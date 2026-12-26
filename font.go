@@ -4,10 +4,13 @@ import (
  "encoding/binary"
  "errors"
  "fmt"
+ "sort"
 )
 
 // FontTable describes a table in a single-face SFNT font.
 type FontTable struct { Offset, Length uint32 }
+
+type fontTableRange struct { tag string; start, end uint32 }
 
 // FontContainer owns a copy of a TrueType or OpenType SFNT container.
 // Inspection validates the directory, not the contents of individual tables.
@@ -26,6 +29,7 @@ func ParseFontContainer(data []byte) (*FontContainer,error) {
  if count==0 || count>4096 || count>(len(data)-12)/16 {return nil,errors.New("goheadless: invalid font table directory")}
  end:=12+count*16
  tables:=make(map[string]FontTable,count)
+ ranges:=make([]fontTableRange,0,count)
  for i:=0;i<count;i++ {
   entry:=data[12+i*16:12+(i+1)*16]
   tag:=string(entry[:4])
@@ -34,6 +38,17 @@ func ParseFontContainer(data []byte) (*FontContainer,error) {
   if uint64(off)<uint64(end) || uint64(off)+uint64(size)>uint64(len(data)) {return nil,fmt.Errorf("goheadless: font table %q out of bounds",tag)}
   if _,ok:=tables[tag];ok{return nil,fmt.Errorf("goheadless: duplicate font table %q",tag)}
   tables[tag]=FontTable{Offset:off,Length:size}
+  if size>0 { ranges=append(ranges,fontTableRange{tag:tag,start:off,end:off+size}) }
+ }
+ sort.Slice(ranges,func(i,j int)bool {
+  if ranges[i].start==ranges[j].start { return ranges[i].end<ranges[j].end }
+  return ranges[i].start<ranges[j].start
+ })
+ for i:=1;i<len(ranges);i++ {
+  previous,current:=ranges[i-1],ranges[i]
+  if current.start<previous.end && (current.start!=previous.start || current.end!=previous.end) {
+   return nil,fmt.Errorf("goheadless: font tables %q and %q overlap",previous.tag,current.tag)
+  }
  }
  return &FontContainer{data:append([]byte(nil),data...),tables:tables},nil
 }

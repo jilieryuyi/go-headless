@@ -31,6 +31,31 @@ func TestFontContainer(t *testing.T) {
  if _,err:=ParseFontContainer(data);err==nil{t.Fatal("accepted out-of-bounds table")}
 }
 
+func TestFontContainerRejectsPartialTableOverlap(t *testing.T) {
+ makeFont := func(firstOffset, firstLength, secondOffset, secondLength uint32) []byte {
+  data := make([]byte, 64)
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:6], 2)
+  copy(data[12:16], "head")
+  binary.BigEndian.PutUint32(data[20:24], firstOffset)
+  binary.BigEndian.PutUint32(data[24:28], firstLength)
+  copy(data[28:32], "maxp")
+  binary.BigEndian.PutUint32(data[36:40], secondOffset)
+  binary.BigEndian.PutUint32(data[40:44], secondLength)
+  return data
+ }
+
+ if _, err := ParseFontContainer(makeFont(44, 12, 52, 8)); err == nil {
+  t.Fatal("accepted partially overlapping font tables")
+ }
+ if _, err := ParseFontContainer(makeFont(44, 8, 52, 8)); err != nil {
+  t.Fatalf("rejected adjacent font tables: %v", err)
+ }
+ if _, err := ParseFontContainer(makeFont(44, 8, 44, 8)); err != nil {
+  t.Fatalf("rejected identical shared table data: %v", err)
+ }
+}
+
 func TestFontMetricsAndCmap(t *testing.T) {
  head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
  hhea:=make([]byte,10);binary.BigEndian.PutUint16(hhea[4:],800);binary.BigEndian.PutUint16(hhea[6:],0xff38)

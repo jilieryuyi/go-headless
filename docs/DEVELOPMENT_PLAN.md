@@ -5649,3 +5649,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The user's failing test output showed the namespace-plus-named syntax error first and additional errors afterward. The regression expected the later duplicate-binding diagnostic, but the test searched only the formatted aggregate summary, which exposes the first diagnostic plus a count of remaining errors. Inspecting the typed `ErrorList` verifies all emitted diagnostics without changing parser behavior.
 
 **Acceptance:** The regression passes when any member of `ErrorList` contains the expected duplicate-binding diagnostic, while all existing one-error cases retain their behavior. CI is excluded.
+
+
+## Stage 3942 — Reject partially overlapping SFNT table data
+
+- [x] Audit SFNT directory bounds, duplicate-tag handling, and table data ownership in `ParseFontContainer`.
+- [x] Reject partially overlapping non-empty table byte ranges after validating each table against the file and directory bounds.
+- [x] Preserve legal adjacency and exact shared data ranges; ignore zero-length ranges for overlap checks.
+- [x] Add regression coverage in the existing `font_test.go` module test file.
+- [ ] Run the focused font-container tests and `go test ./... -json -timeout=300s` against the updated `main` checkout.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Rationale:** Individual table bounds checks do not detect two distinct SFNT tables aliasing only part of the same byte range. Partial overlap can make independent table parsers interpret shared bytes inconsistently. The range check is performed only after existing directory/bounds/duplicate-tag validation, and intentionally permits adjacent ranges and exact shared ranges to avoid rejecting fonts that deduplicate identical table payloads.
+
+**Acceptance:** Partially overlapping non-empty table ranges are rejected with a diagnostic naming both tags; adjacent and exactly identical shared ranges remain accepted. Focused and full local Go tests must pass. CI is excluded.
