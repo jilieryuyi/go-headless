@@ -4028,6 +4028,14 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || string(fallback.Name) != "fallback" { t.Fatalf("async generator fallback = %#v", assignment.Right) }
 				functionRest, ok := function.ParameterList.Rest.(*ast.Identifier)
 				if !ok || string(functionRest.Name) != "rest" { t.Fatalf("async generator rest parameter = %#v", function.ParameterList.Rest) }
+				body, ok := function.Body.(*ast.BlockStatement)
+				if !ok || len(body.List) != 1 { t.Fatalf("async generator body = %#v", function.Body) }
+				yieldStatement, ok := body.List[0].(*ast.ExpressionStatement)
+				if !ok { t.Fatalf("async generator body statement = %T", body.List[0]) }
+				yield, ok := yieldStatement.Expression.(*ast.YieldExpression)
+				if !ok || yield.Delegate { t.Fatalf("async generator yield expression = %#v", yieldStatement.Expression) }
+				yieldArgument, ok := yield.Argument.(*ast.Identifier)
+				if !ok || string(yieldArgument.Name) != "first" { t.Fatalf("async generator yield argument = %#v", yield.Argument) }
 			},
 		},
 	}
