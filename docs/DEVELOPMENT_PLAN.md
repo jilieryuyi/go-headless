@@ -5400,3 +5400,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. A nested cycle/depth error no longer leaves earlier single substitutions or ligature removals from the same contextual rule partially applied. The rollback boundary is one invocation of `applyOpenTypeContextSubstitutionRuleGraph`; errors propagate through parent invocations, so each affected parent restores its own entry state. Non-error non-matches retain their existing behavior.
 
 **Next:** Validate malformed nested LookupList references at parse time and verify they fail before shaping mutates any clusters; keep parser-level validation separate from runtime cycle/depth protection.
+
+## GSUB Stage 3888 — Fix nested ligature component assertion index (2026-12-27)
+
+- [x] Reproduce the user's reported failure from the actual cluster dump: the second ligature is at current cluster index 2, while index 3 is the untouched glyph 5 ("e").
+- [x] Correct the existing regression assertion to inspect `clusters[2].LigatureComponents`, consistent with the already-asserted final sequence `[90, 11, 14, 5, 16, 99]`.
+- [x] Keep the change in the existing `font_test.go`; no production change was needed because both ligature outputs and component lists were present in the reported result.
+- [ ] User to rerun the focused regression and complete `go test ./... -json -timeout=300s`.
+- [ ] After validation, proceed to parser-level validation of malformed nested LookupList references.
+
+**Status:** TEST ASSERTION FIX COMMITTED; LOCAL VALIDATION PENDING. The failure was an inconsistent test index: the result showed the second ligature at index 2 with components [c,d], but the assertion incorrectly inspected index 3 (the unconsumed glyph "e"). No shaping behavior was changed.
+
+**Commit:** `718e799f1619dc49b0a79adf1cba8fbe387ce35e`.
+
+**Next:** Validate that every parsed GSUB SubstLookupRecord LookupListIndex is within the LookupList bounds, and add malformed-font regressions in the existing font test file.
