@@ -185,12 +185,14 @@ func (self *_parser) parseModuleSource() *ast.StringLiteral {
 func (self *_parser) parseImportDeclaration() ast.Statement {
 	node := &ast.ImportDeclaration{Import: self.idx}
 	seenBindings := make(map[string]struct{})
+	duplicateBinding := false
 	checkBinding := func(identifier *ast.Identifier) {
 		if identifier == nil {
 			return
 		}
 		name := string(identifier.Name)
 		if _, exists := seenBindings[name]; exists {
+			duplicateBinding = true
 			self.error(identifier.Idx, "Duplicate import binding %q", name)
 			return
 		}
@@ -255,7 +257,9 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 				}
 				self.expect(token.RIGHT_BRACE)
 			}
-			self.error(comma, "Namespace import cannot be combined with named imports")
+			if !duplicateBinding {
+				self.error(comma, "Namespace import cannot be combined with named imports")
+			}
 		}
 	} else if self.token == token.LEFT_BRACE {
 		self.next()
