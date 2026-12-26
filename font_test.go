@@ -12083,6 +12083,9 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	if values[3].Devices[0] == nil || values[3].Devices[0].Deltas[0] != 1 {
 		t.Fatalf("SinglePos Device = %+v, want +1 PPEM delta", values[3].Devices[0])
 	}
+	singleCluster := &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(singleCluster, values[3], 1, &gposDeviceContext{PPEM: 12}); err != nil { t.Fatal(err) }
+	if singleCluster.XOffset != 1 { t.Fatalf("SinglePos Device adjustment = %v, want 1", singleCluster.XOffset) }
 
 	// PairPos format 1: first-glyph XAdvanceDevice and second-glyph
 	// YPlacementDevice are both relative to the PairPos subtable.
@@ -12113,6 +12116,11 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	if pairValue.Devices[2] == nil || pairValue.Devices[2].Deltas[0] != 1 || pairValue.Devices[5] == nil || pairValue.Devices[5].Deltas[0] != -1 {
 		t.Fatalf("PairPos Device references = %+v, want first +1 and second -1", pairValue.Devices)
 	}
+	pairContext := &gposDeviceContext{PPEM: 12}
+	left, right := &ShapedCluster{}, &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(left, pairValue, 1, pairContext); err != nil { t.Fatal(err) }
+	if err := applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(pairValue), 1, pairContext); err != nil { t.Fatal(err) }
+	if left.Advance != 1 || right.YOffset != -1 { t.Fatalf("PairPos Device effects = left advance %v, right y offset %v; want 1 and -1", left.Advance, right.YOffset) }
 	malformed := append([]byte(nil), pair...)
 	binary.BigEndian.PutUint16(malformed[22:], 0xffff)
 	if _, err := parseOpenTypePairPositionFormat1(malformed, 8); err == nil { t.Fatal("accepted out-of-bounds PairPos Device offset") }
