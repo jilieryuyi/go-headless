@@ -11906,3 +11906,52 @@ func TestOpenTypeVariationRegionZeroPeakAxisIsIgnored(t *testing.T) {
 		t.Fatalf("zero-peak axis scalar = %v, want 1", got)
 	}
 }
+
+
+func TestOpenTypeGDEFLoadsItemVariationStore(t *testing.T) {
+	storeData := make([]byte, 36)
+	binary.BigEndian.PutUint16(storeData[0:], 1)
+	binary.BigEndian.PutUint32(storeData[2:], 16)
+	binary.BigEndian.PutUint16(storeData[6:], 1)
+	binary.BigEndian.PutUint32(storeData[8:], 26)
+	binary.BigEndian.PutUint16(storeData[16:], 1)
+	binary.BigEndian.PutUint16(storeData[18:], 1)
+	binary.BigEndian.PutUint16(storeData[20:], 0xc000)
+	binary.BigEndian.PutUint16(storeData[24:], 0x4000)
+	binary.BigEndian.PutUint16(storeData[26:], 1)
+	binary.BigEndian.PutUint16(storeData[28:], 1)
+	binary.BigEndian.PutUint16(storeData[30:], 1)
+	binary.BigEndian.PutUint16(storeData[34:], 7)
+
+	gdef := make([]byte, 18+len(storeData))
+	binary.BigEndian.PutUint16(gdef[0:], 1)
+	binary.BigEndian.PutUint16(gdef[2:], 3)
+	binary.BigEndian.PutUint32(gdef[14:], 18)
+	copy(gdef[18:], storeData)
+
+	parsed, err := parseOpenTypeGDEF(gdef, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if parsed.variationStore == nil {
+		t.Fatal("GDEF 1.3 ItemVariationStore was not retained")
+	}
+	got, err := parsed.variationStore.evaluateDelta(0, 0, []float64{0})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != 7 {
+		t.Fatalf("GDEF VariationIndex delta = %v, want 7", got)
+	}
+}
+
+func TestOpenTypeGDEFRejectsMalformedItemVariationStore(t *testing.T) {
+	gdef := make([]byte, 18+8)
+	binary.BigEndian.PutUint16(gdef[0:], 1)
+	binary.BigEndian.PutUint16(gdef[2:], 3)
+	binary.BigEndian.PutUint32(gdef[14:], 18)
+	binary.BigEndian.PutUint16(gdef[18:], 2) // Unsupported ItemVariationStore format.
+	if _, err := parseOpenTypeGDEF(gdef, 1); err == nil {
+		t.Fatal("expected malformed GDEF ItemVariationStore to be rejected")
+	}
+}
