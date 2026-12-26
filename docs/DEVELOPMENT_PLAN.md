@@ -7081,10 +7081,10 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Seed the target with a minimally valid SFNT containing head, hhea, maxp, loca, and glyf tables, plus truncated/empty inputs.
 - [x] Exercise simple and composite outline entry points, valid and out-of-range glyph IDs, font metrics, cmap lookup, and kerning after successful container parsing.
 - [x] Run `go test ./... -json -timeout=300s`; user reports all tests pass (2026-12-26).
-- [ ] Run a bounded fuzz session; resolve any discovered panic or regression.
+- [ ] Run a bounded fuzz session against the latest valid two-glyph/Format-12 seed; resolve any discovered panic or regression.
 
-**Status:** IN_PROGRESS — FUZZ TARGET COMMITTED; LOCAL VALIDATION PENDING
+**Status:** IN_PROGRESS — FULL TEST SUITE PASSES; BOUNDED FUZZ SESSION PENDING
 
-**Progress:** Commit `f5ce8be4` adds `FuzzFontContainerGlyphOutline` to the existing font module test file. Inputs are capped at 1 MiB to keep fuzzing bounded. Parse and outline errors are treated as expected outcomes for malformed inputs; the invariant under test is that parsing and outline entry points do not panic. The target uses the existing public parser and outline APIs and introduces no dependency or production-code change. Local execution is pending; CI is excluded.
+**Progress:** Commit `f5ce8be4` adds `FuzzFontContainerGlyphOutline` to the existing `font_test.go` module test file; commit `c82e9c60` simplifies expected-error handling. Commit `f72610fa` replaces the empty-glyf seed with a valid two-glyph fixture containing a simple glyph and a composite glyph. Commit `4de4b442` adds a valid Format-12 cmap mapping and exercises `Metrics`, `GlyphIndex`, `Kerning`, simple outlines, composite outlines, and an out-of-range glyph. Inputs are capped at 1 MiB. The user reports that `go test ./... -json -timeout=300s` passes on the latest `main` head, validating compilation and execution of the fuzz seed corpus in the regular test suite. A time-bounded fuzzing session remains pending; CI is excluded.
 
 **Acceptance:** Seed corpus runs under the normal test suite; a bounded fuzz run completes without panic; malformed SFNT/glyf inputs return errors or valid outlines without process crashes; full local Go tests pass. CI results are excluded.
