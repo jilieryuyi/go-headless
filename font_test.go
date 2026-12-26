@@ -1497,6 +1497,72 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	for i,table := range wideTables { offset:=len(wideData);wideData=append(wideData,table.data...);entry:=wideData[12+16*i:];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(offset));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
 	wideFont,err:=ParseFontContainer(wideData);if err!=nil{t.Fatal(err)}
 	if _,err:=wideFont.GlyphOutline(1);err==nil{t.Fatal("accepted composite expansion beyond the component budget")}
+
+ // Composite coordinate validation accepts the largest value strictly
+ // inside the configured limit, but rejects a transform that crosses it.
+ const boundaryPoints = 32769
+ makeBoundaryFont := func(scale uint16) *FontContainer {
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 2)
+
+  // Each point advances X by the largest positive int16 delta. The final
+  // point is exactly (1<<30)-1, one unit inside the composite coordinate cap.
+  simple := make([]byte, 14+3*boundaryPoints)
+  binary.BigEndian.PutUint16(simple, 1)
+  binary.BigEndian.PutUint16(simple[10:], boundaryPoints-1)
+  pos := 14
+  for i := 0; i < boundaryPoints; i++ {
+   simple[pos+i] = 0x21 // on-curve, unchanged Y, long signed X delta
+  }
+  pos += boundaryPoints
+  for i := 0; i < boundaryPoints; i++ {
+   binary.BigEndian.PutUint16(simple[pos+2*i:], 0x7fff)
+  }
+
+  composite := make([]byte, 20)
+  binary.BigEndian.PutUint16(composite, 0xffff)
+  binary.BigEndian.PutUint16(composite[10:], 0x000b) // words, XY arguments, uniform scale
+  binary.BigEndian.PutUint16(composite[12:], 0)
+  binary.BigEndian.PutUint16(composite[18:], scale)
+
+  glyf := append(append([]byte(nil), simple...), composite...)
+  loca := make([]byte, 12)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+  tables := []struct {
+   tag string
+   data []byte
+  }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i:]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil {
+   t.Fatalf("parse coordinate-boundary font: %v", err)
+  }
+  return font
+ }
+ if _, err := makeBoundaryFont(0x4000).GlyphOutline(1); err != nil {
+  t.Fatalf("rejected coordinate at (1<<30)-1: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x8000).GlyphOutline(1); err == nil {
+  t.Fatal("accepted composite transform exceeding the coordinate limit")
+ }
+
 }
 
 func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
