@@ -5066,6 +5066,21 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if _, err := truncatedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
 		t.Fatal("accepted a UVS payload whose local boundary truncates its header")
 	}
+
+	// A scalar cannot be listed as both a default range and an explicit
+	// non-default mapping for the same variation selector.
+	overlap := append([]byte(nil), data...)
+	cmapOffset = int(binary.BigEndian.Uint32(overlap[12+16*3+8:]))
+	overlap[cmapOffset+20+33] = 0
+	overlap[cmapOffset+20+34] = 0
+	overlap[cmapOffset+20+35] = 'A'
+	overlapFont, err := ParseFontContainer(overlap)
+	if err != nil {
+		t.Fatalf("parse font with overlapping UVS mappings: %v", err)
+	}
+	if _, err := overlapFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted a scalar present in both default and non-default UVS tables")
+	}
 }
 
 func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
