@@ -22071,3 +22071,46 @@ func TestPageInlineStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 		t.Errorf("main-page navigation error = %q, want embedded import URL and HTTP 404 context", message)
 	}
 }
+
+
+// TestPageStylesheetImportRedirectFailureRedactsURLPassword verifies that
+// redirect-loop errors from imported stylesheets retain safe URL context.
+func TestPageStylesheetImportRedirectFailureRedactsURLPassword(t *testing.T) {
+	importURL := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>@import url("`+importURL+`");</style></head><body>candidate</body></html>`)
+		case "/loop.css":
+			http.Redirect(w, r, "/loop.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	importURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/loop.css"
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	err = page.Navigate(context.Background(), server.URL+"/page")
+	if err == nil {
+		t.Fatal("main-page navigation unexpectedly succeeded despite imported stylesheet redirect loop")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("main-page navigation error = %q, want redacted imported stylesheet URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("main-page navigation error leaked imported stylesheet URL password: %q", message)
+	}
+	if !strings.Contains(message, "/loop.css") || !strings.Contains(strings.ToLower(message), "redirect") {
+		t.Errorf("main-page navigation error = %q, want imported stylesheet redirect context", message)
+	}
+}
