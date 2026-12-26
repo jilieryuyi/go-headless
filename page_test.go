@@ -43729,3 +43729,46 @@ func TestChildFrameInlineCSSImportCountLimitRejectsExcessImports(t *testing.T) {
 		t.Errorf("embedded import requests before rejecting over-budget sibling list = %d, want 0", got)
 	}
 }
+
+// TestNavigateInlineCSSImportCountLimitRejectsExcessImports verifies that
+// main-frame embedded style elements enforce the CSS @import count limit.
+func TestNavigateInlineCSSImportCountLimitRejectsExcessImports(t *testing.T) {
+	var importHits atomic.Int32
+	var imports strings.Builder
+	for i := 0; i < maxCSSImportCount+1; i++ {
+		imports.WriteString(`@import "`)
+		imports.WriteString(fmt.Sprint(i))
+		imports.WriteString(`.css";`)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>`+imports.String()+`</style></head><body>inline count</body></html>`)
+			return
+		}
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		importHits.Add(1)
+		_, _ = io.WriteString(w, `.imported { color: green; }`)
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = page.Navigate(context.Background(), server.URL+"/")
+	if err == nil {
+		t.Fatal("main-frame navigation succeeded beyond the CSS import count limit in an embedded stylesheet")
+	}
+	if !strings.Contains(err.Error(), "CSS @import count exceeds limit") {
+		t.Fatalf("navigation error = %v, want CSS import count limit error", err)
+	}
+	if got := importHits.Load(); got != 0 {
+		t.Errorf("embedded import requests before rejecting over-budget sibling list = %d, want 0", got)
+	}
+}
