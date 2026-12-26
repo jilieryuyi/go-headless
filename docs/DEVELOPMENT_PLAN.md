@@ -2168,9 +2168,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Expose design-space axis overrides on `SFNTShaper.VariationCoordinates` and use them when selecting GSUB ligature lookups.
 - [x] Add focused tests in `font_test.go` for matching and non-matching conditions, inclusive interval boundaries, alternate lookup extraction, invalid axis references, and invalid FeatureIndex references.
 - [x] Add a first-match precedence regression fixture.
-- [ ] Add a multi-axis condition-set regression fixture.
+- [x] Add a multi-axis condition-set regression fixture, including all-conditions-match semantics, independent per-axis non-matches, and malformed trailing-condition rejection.
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; record user-reported results.
 - [ ] GPOS currently has no implemented positioning/shaping consumer. Preserve the generic GSUB/GPOS selector foundation, but do not claim GPOS application until a GPOS execution path exists.
+
+**Implementation follow-up:** Added a two-axis FeatureVariations condition-set regression and changed the selector to continue validating every condition after a non-match. This prevents an early axis mismatch from masking a malformed later condition. Commits: `211a206` (selector validation) and `8ea24e3` (multi-axis regression). Focused and full-suite tests remain pending user execution.
 
 **Latest validation follow-up (third run):** `TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences` still panicked at a `binary.BigEndian.PutUint16` fixture write. Expanded both backing buffers in that test to 48 bytes (from 36 and 38) to eliminate undersized fixture storage while preserving the invalid AxisIndex and FeatureIndex cases. Commit: `6d341fe`. The user should pull this exact commit before rerunning; the panic line number alone does not establish whether the local checkout contains the prior fixture-size correction.
 
