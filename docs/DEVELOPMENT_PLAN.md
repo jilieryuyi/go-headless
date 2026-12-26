@@ -4339,11 +4339,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Return an explicit parse error for an unsupported directly selected GPOS Lookup type.
 - [x] Preserve unknown contextual dependency lookups so referenced execution continues to fail explicitly at the point of use.
 - [x] Add a regression to the existing selected PairPos integration test by mutating the first selected Lookup type to an unsupported value.
-- [ ] Run the focused selected PairPos regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this parser change.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the direct selected Lookup rejection change.
 
-**Status:** IN PROGRESS — parser validation and regression committed; awaiting local validation.
+**Status:** COMPLETE — unsupported directly selected GPOS Lookup types now fail explicitly; covered by the user's subsequent full-suite pass.
 
 **Rationale:** The parser previously preserved unknown lookup kinds as `unsupported` entries so contextual references could report an explicit error. However, the same preservation path also accepted an unknown lookup when it was directly selected by a Feature. The ordinary positioning execution loop did not reject that entry, allowing a selected feature to become a silent no-op. Directly selected unsupported lookups now fail during parsing; contextual-only dependencies retain the existing deferred-error behavior.
 
-**Validation boundary:** The code and regression are committed to `main`. The user's prior full-suite pass validates Stage 3827 only; Stage 3828 has not yet been locally validated. CI remains excluded.
+**Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing after Stage 3828 was committed. CI remains excluded.
+
+
+## GPOS Stage 3829 — Make unsupported contextual Lookup regression reach the intended branch
+
+- [x] Inspect the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` regression.
+- [x] Correct its requested LookupList index to match the fixture's `lookupListIndex`, ensuring the test reaches the unsupported-lookup rejection branch rather than merely testing a missing lookup.
+- [ ] Run the focused contextual unsupported-lookup regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the regression correction.
+
+**Status:** IN PROGRESS — test corrected and committed; awaiting local validation.
+
+**Rationale:** The fixture created an unsupported lookup with `lookupListIndex: 1` but invoked the executor for index 0. The executor therefore failed because the requested lookup was absent, so the test passed without exercising the intended unsupported-lookup branch. The invocation now requests index 1 and directly covers the explicit unsupported-type error path.
+
+**Validation boundary:** This is a test-only correction. The user's latest full-suite pass validates Stage 3828; Stage 3829 has not yet been locally validated. CI remains excluded.
