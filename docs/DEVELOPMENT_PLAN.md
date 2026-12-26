@@ -1563,7 +1563,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify point and contour overflows are rejected after aggregation across components.
 - [x] Repeat exact-boundary and overflow checks when the same outline is reached through a nested composite.
 - [x] Keep all regressions in the existing font_test.go module test file.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite (user reported go test ./... -json -timeout=300s passed).
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
