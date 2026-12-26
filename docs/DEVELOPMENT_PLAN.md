@@ -6760,27 +6760,43 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a composite fixture using a full 2×2 component matrix and `SCALED_COMPONENT_OFFSET`.
 - [x] Use nonzero off-diagonal coefficients so both input offset axes contribute to the transformed translation.
 - [x] Assert the resulting contour coordinates, covering the transformed offset and transformed child geometry together.
-- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN PROGRESS — fixture corrections committed; validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `cac0b69c` added the fixture. Commit `db9d19ef` corrected the unrepresentable +2.0 signed F2Dot14 coefficient to +1.75, and `6e8b7358` corrected the second point's Y coordinate. With matrix a=1.5, c=0.5, e=-0.25, d=1.75 and XY offset (4,6), the expected points are (5,13) and (35,23). The latest user test output reports actual points (5,13) and (35,23), but its expected second point remains (35,13); this isolates the remaining failure to a stale test expectation, not the transform result. Current `main` already contains the corrected expectation. Pull the latest `main` commit `6e8b7358` or newer before rerunning. No production code change is indicated by this failure.
+**Progress:** Commit `cac0b69c` added the fixture. Commit `db9d19ef` corrected the unrepresentable +2.0 signed F2Dot14 coefficient to +1.75, and `6e8b7358` corrected the second point's Y coordinate. With matrix a=1.5, c=0.5, e=-0.25, d=1.75 and XY offset (4,6), the expected points are (5,13) and (35,23). The user subsequently reported that the full `go test ./... -json -timeout=300s` suite passes, validating the corrected case. Validation is user-reported; this editing environment did not execute Go tests. CI results are excluded.
 
 **Rationale:** Earlier scaled-offset fixtures covered uniform scaling. The full matrix path needs direct coverage because both offset coordinates contribute to each output axis.
 
-**Acceptance:** The corrected fixture produces the expected points; focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+**Acceptance:** The corrected fixture produces the expected points; focused and full local Go test suites pass (user-reported). CI results are excluded.
 
 ## Stage 4015 — Verify anisotropic XY-scale component offsets
 
 - [x] Add a component fixture using the separate X/Y scale encoding and a nonzero XY offset.
 - [x] Compare scaled and explicitly unscaled offset modes against the same child geometry.
 - [x] Assert both transformed contour points to distinguish X and Y scale handling.
-- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN PROGRESS — regression coverage committed; validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `e2fa4d54` adds paired scaled/unscaled offset cases to `TestCompositeGlyphOutline`. Commit `db9d19ef` corrects their expected points to account for the shared simple glyph's actual coordinates. With X/Y scales 1.5×/0.5× and offset (4,6), expected points are (6,3)/(36,3) for scaled offsets and (4,6)/(34,6) for unscaled offsets. The current reported failure concerns the earlier 2×2 case, so Stage 4015 also remains unverified.
+**Progress:** Commit `e2fa4d54` adds paired scaled/unscaled offset cases to `TestCompositeGlyphOutline`. Commit `db9d19ef` corrects their expected points to account for the shared simple glyph's actual coordinates. With X/Y scales 1.5×/0.5× and offset (4,6), expected points are (6,3)/(36,3) for scaled offsets and (4,6)/(34,6) for unscaled offsets. The user subsequently reported a full-suite pass, validating these cases together with the full 2×2 fixture. Validation is user-reported; this editing environment did not execute Go tests. CI results are excluded.
 
 **Rationale:** Stage 4014 covers off-diagonal 2×2 transforms; this stage independently exercises the `WE_HAVE_AN_X_AND_Y_SCALE` branch and its scaled-offset behavior.
 
-**Acceptance:** Both offset modes decode, the X and Y translations follow their respective scale factors only in the scaled mode, and transformed child geometry matches the expected points. Focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+**Acceptance:** Both offset modes decode, the X and Y translations follow their respective scale factors only in the scaled mode, and transformed child geometry matches the expected points. Focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4016 — Verify nested composite transform composition
+
+- [x] Add a nested composite fixture with a transformed simple-glyph child and a second outer transform.
+- [x] Use distinct inner and outer transforms plus nonzero translations so transform order is observable.
+- [x] Assert the final contour coordinates after both recursive transformations.
+- [ ] Run the focused nested-composite test and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN PROGRESS — regression test committed; validation pending.
+
+**Progress:** Commit `801943d1` adds `TestNestedCompositeGlyphTransforms`. The inner component applies a 1.5× scale and translation; the outer component applies a 2×2 transform with an off-diagonal coefficient and a second translation. The expected final points are (13,8) and (43,23). The test was added after the user-reported full-suite pass for Stages 4014 and 4015; it has not yet been executed in this environment.
+
+**Rationale:** Individual component transform tests do not fully establish that recursive composite expansion preserves the correct order of nested transforms and translations. A nested fixture verifies that child geometry is transformed at each composite level.
+
+**Acceptance:** The nested outline decodes with the expected coordinates and both focused and full local Go test suites pass. CI results are excluded.
