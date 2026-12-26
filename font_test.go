@@ -9507,6 +9507,48 @@ func TestOpenTypePairPositionFormat1RejectsSiblingOverlap(t *testing.T) {
 	})
 }
 
+
+func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
+	data := make([]byte, 58)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 42) // first Device offset
+	binary.BigEndian.PutUint16(data[18:], 50) // second Device offset
+	// Coverage glyph 3.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 3)
+	// Both ClassDefs use class zero, which is the only matrix cell.
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 3)
+	binary.BigEndian.PutUint16(data[30:], 1)
+	binary.BigEndian.PutUint16(data[32:], 0)
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 4)
+	binary.BigEndian.PutUint16(data[38:], 1)
+	binary.BigEndian.PutUint16(data[40:], 0)
+	for _, offset := range []int{42, 50} {
+		binary.BigEndian.PutUint16(data[offset:], 12)
+		binary.BigEndian.PutUint16(data[offset+2:], 12)
+		binary.BigEndian.PutUint16(data[offset+4:], 1)
+	}
+	binary.BigEndian.PutUint16(data[48:], 0x4000)
+	binary.BigEndian.PutUint16(data[56:], 0xc000)
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil { t.Fatalf("parse PairPos format 2 Device references: %v", err) }
+	if len(lookup.classMatrix) != 1 { t.Fatalf("class matrix length = %d, want 1", len(lookup.classMatrix)) }
+	value := lookup.classMatrix[0]
+	if value.Devices[2] == nil || value.Devices[2].Deltas[0] != 1 || value.Devices[5] == nil || value.Devices[5].Deltas[0] != -1 {
+		t.Fatalf("PairPos format 2 Device references = %+v, want +1/-1", value.Devices)
+	}
+}
+
 func TestOpenTypePairPositionFormat2(t *testing.T) {
 	data := make([]byte, 166)
 	binary.BigEndian.PutUint16(data[0:], 2)
