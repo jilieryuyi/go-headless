@@ -6717,6 +6717,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — malformed-flag regressions committed; local validation pending.
 
+**Latest test correction:** The user reported a failure in the earlier positive simple-glyph overflow assertion. The fixture helper intentionally changes the last delta to `+1` when the point count is 32,770, making that input the exact inclusive `1<<30` boundary rather than an overflow. Commit `920408b8` changes the earlier overflow case from 32,770 to 32,771 points and documents the special final-delta behavior. The failure was in the test fixture's point-count expectation, not evidence of a production decoder regression. Re-run the focused and full suites on the latest `main`; neither Stage 4010 nor Stage 4011 is newly revalidated by this correction.
+
 **Progress:** Commit `18ec2eb4` extends the existing composite glyph outline test in `font_test.go`. It verifies that a component cannot request both `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET`, and cannot combine uniform scale, independent X/Y scale, or 2×2 matrix encodings. Each case mutates only the flags of an otherwise valid composite fixture, ensuring rejection is attributable to the contradictory flags. Existing production checks in `font_composite.go` are exercised without changing decoding behavior. This editing environment cannot execute Go tests; CI results are excluded.
 
 **Rationale:** The composite decoder already rejects conflicting offset modes and unsupported combinations of transform-encoding bits. Explicit regression coverage protects those format invariants against future changes to flag parsing.
