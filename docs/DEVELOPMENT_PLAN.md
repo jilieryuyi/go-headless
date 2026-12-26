@@ -1615,3 +1615,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation update — 2026-12-26:** The user reports the full `go test ./... -json -timeout=300s` suite passes after commit `8c295a9e`. Stage 3680 is accepted on that user-reported result. The editing environment did not independently execute Go tests; CI results remain excluded.
+
+
+## Stage 3681 — Retain diagnostic payloads for failed passive media responses
+
+- [x] Extend the existing failed-media navigation regression to assert the response body is retained for an HTTP 404 media response.
+- [x] Assert the HTTP 410 text-track response body is retained as well.
+- [x] Keep the checks in the existing `page_pipeline_test.go` module test file.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+
+**Status:** IN_PROGRESS — RESPONSE-BODY ASSERTIONS ADDED, VALIDATION PENDING
+
+**Progress:** Commits `85b8547a` and `c181ce35` extend `TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors` to ensure non-2xx passive media responses preserve their diagnostic payloads as well as status, kind, and error reporting. The follow-up commit corrects the expected newline escaping in the Go string literals. The user's latest full-suite pass predates these additional assertions. This editing environment did not execute Go tests; CI results are excluded.
