@@ -14027,6 +14027,33 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if shaped.Clusters[0].Advance != 125 {
 		t.Fatalf("shaped advance = %v, want 125 from alternate Feature lookup", shaped.Clusters[0].Advance)
 	}
+
+	// The ConditionTable endpoints are inclusive. Coordinates immediately
+	// outside the interval must retain the base Feature lookup list.
+	for _, tc := range []struct {
+		coordinate float64
+		wantLookup int
+		wantAlt    bool
+	}{
+		{coordinate: 649, wantLookup: 0},
+		{coordinate: 650, wantLookup: 1, wantAlt: true},
+		{coordinate: 700, wantLookup: 1, wantAlt: true},
+		{coordinate: 701, wantLookup: 0},
+	} {
+		selected, selectErr := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": tc.coordinate})
+		if selectErr != nil {
+			t.Fatalf("select GPOS Feature for wght=%v: %v", tc.coordinate, selectErr)
+		}
+		if len(selected) != 1 || selected[0].lookupListIndex != tc.wantLookup {
+			t.Fatalf("wght=%v selected lookups=%+v, want lookup %d", tc.coordinate, selected, tc.wantLookup)
+		}
+		if tc.wantAlt && selected[0].unsupported {
+			t.Fatalf("wght=%v selected alternate lookup unexpectedly marked unsupported", tc.coordinate)
+		}
+		if !tc.wantAlt && !selected[0].unsupported {
+			t.Fatalf("wght=%v should retain unsupported base lookup 0, got %+v", tc.coordinate, selected[0])
+		}
+	}
 }
 
 func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) {
