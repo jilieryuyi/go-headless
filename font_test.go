@@ -9467,8 +9467,9 @@ func TestOpenTypeFeatureVariationsRejectsInvalidUnreferencedCoordinates(t *testi
 }
 
 func TestOpenTypeFeatureVariationsRejectsInvalidAxisMetadata(t *testing.T) {
-	data := make([]byte, 8)
+	data := make([]byte, 12)
 	binary.BigEndian.PutUint16(data[4:], 1)
+	binary.BigEndian.PutUint32(data[8:], 0) // No FeatureVariationRecords.
 	axes := []FontVariationAxis{{Tag: "wght"}}
 	for _, tc := range []struct {
 		name string
