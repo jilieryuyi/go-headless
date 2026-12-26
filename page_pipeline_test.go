@@ -1362,24 +1362,32 @@ func TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects(t *testing.T) {
 }
 
 func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy(t *testing.T) {
-	var authorization, cookie, metadata string
-	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		authorization = r.Header.Get("Authorization")
-		cookie = r.Header.Get("Cookie")
-		metadata = r.Header.Get("X-Redirect-Metadata")
+	var finalAuthorization, finalCookie, finalMetadata string
+	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		finalAuthorization = r.Header.Get("Authorization")
+		finalCookie = r.Header.Get("Cookie")
+		finalMetadata = r.Header.Get("X-Redirect-Metadata")
 		_, _ = w.Write([]byte("ok"))
 	}))
-	defer destination.Close()
+	defer final.Close()
+
+	var intermediateAuthorization, intermediateCookie string
+	intermediate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		intermediateAuthorization = r.Header.Get("Authorization")
+		intermediateCookie = r.Header.Get("Cookie")
+		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
+	}))
+	defer intermediate.Close()
 
 	tlsServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, destination.URL+"/final", http.StatusFound)
+		http.Redirect(w, r, intermediate.URL+"/hop", http.StatusFound)
 	}))
 	defer tlsServer.Close()
 
 	client := tlsServer.Client()
 	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
-		// A caller policy may add headers while inspecting or rewriting a
-		// redirect. The loader's downgrade guard must run after this callback.
+		// A caller policy may add headers while inspecting or rewriting every
+		// redirect. The loader must apply its sticky downgrade guard afterward.
 		next.Header.Set("Authorization", "Bearer reintroduced")
 		next.Header.Set("Cookie", "session=reintroduced")
 		next.Header.Set("X-Redirect-Metadata", "preserved")
@@ -1392,11 +1400,14 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPol
 		Header: http.Header{"Authorization": {"Bearer original"}, "Cookie": {"session=original"}},
 	}, 128, NewResourceBudget(128))
 	if err != nil { t.Fatal(err) }
-	if authorization != "" || cookie != "" {
-		t.Fatalf("downgraded request credentials = Authorization %q Cookie %q, want both empty", authorization, cookie)
+	if intermediateAuthorization != "" || intermediateCookie != "" {
+		t.Fatalf("first downgraded request credentials = Authorization %q Cookie %q, want both empty", intermediateAuthorization, intermediateCookie)
 	}
-	if metadata != "preserved" {
-		t.Fatalf("non-sensitive redirect metadata = %q, want preserved", metadata)
+	if finalAuthorization != "" || finalCookie != "" {
+		t.Fatalf("subsequent HTTP request credentials = Authorization %q Cookie %q, want both empty", finalAuthorization, finalCookie)
+	}
+	if finalMetadata != "preserved" {
+		t.Fatalf("non-sensitive redirect metadata = %q, want preserved", finalMetadata)
 	}
 	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
 }
