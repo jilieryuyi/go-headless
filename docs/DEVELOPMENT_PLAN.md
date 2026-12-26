@@ -3328,3 +3328,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** SCRIPT STRUCTURE VALIDATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's preceding full-suite pass validates the earlier FeatureList fix only.
 
 **Commits:** `17ad8c2885f3760ba91d8205490f6819c7d1c1ae`, `a5e72198d8d26b111bdb38178c8522779b1a0955`.
+
+## GPOS Feature table offset validation — 2026-12-27
+
+- [x] Extract FeatureList index resolution into `openTypeFeatureTable` so relative offsets are checked before slicing.
+- [x] Validate FeatureList header and complete six-byte FeatureRecord array, selected index range, and Feature offset placement after the record array.
+- [x] Reject Feature offsets that overlap FeatureRecords or cannot contain the four-byte Feature header.
+- [x] Route selected GPOS feature parsing through the checked resolver while preserving FeatureVariations alternate-table behavior.
+- [x] Add focused tests for overlapping, out-of-bounds, truncated, and valid Feature tables.
+- [ ] Run focused feature-selection tests and the full local test suite.
+
+**Status:** FEATURE OFFSET VALIDATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Commits:** `67152e8132979b2ca1f8886985953fcab74bb558`, `5ad77b7999d21bb49af532ef114a4eb3544e7e63`.
