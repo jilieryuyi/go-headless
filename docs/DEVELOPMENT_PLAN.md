@@ -1547,10 +1547,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Count points and contours after each component is expanded into the composite outline.
 - [x] Reject a composite as soon as its expanded point or contour count exceeds the declared maximum.
 - [x] Add exact-boundary and over-boundary regressions in the existing `font_test.go`.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite (user reported go test ./... -json -timeout=300s passed).
 
-**Status:** IN PROGRESS — MAXP EXPANDED-OUTLINE LIMITS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Progress:** The decoder now applies the version 1.0 `maxp` maxima for expanded composite point and contour counts, in addition to its independent global allocation budgets and the component/depth checks from Stage 3669. Checks happen during expansion so oversized output is rejected before allocating the next contour. Tests remain grouped in `font_test.go`. Source: Microsoft OpenType `maxp` specification. CI is excluded.
 
 **Acceptance:** Composite outlines at the declared point and contour maxima are accepted; exceeding either maximum is rejected; the full local Go test suite passes.
+
+
+## Stage 3671 — Verify maxp aggregate limits across multiple and nested components
+
+- [x] Add a two-component fixture whose expanded outline aggregates points and contours from both components.
+- [x] Verify exact maxCompositePoints and maxCompositeContours boundaries for multi-component outlines.
+- [x] Verify point and contour overflows are rejected after aggregation across components.
+- [x] Repeat exact-boundary and overflow checks when the same outline is reached through a nested composite.
+- [x] Keep all regressions in the existing font_test.go module test file.
+- [ ] Run focused composite glyph tests and the full local Go test suite.
+
+**Status:** IN_PROGRESS — AGGREGATE MULTI-COMPONENT AND NESTED REGRESSIONS ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded.
+
+**Acceptance:** Both multi-component and nested outlines are accepted exactly at the declared point and contour maxima, rejected when either maximum is exceeded, and the complete local Go test suite passes.
