@@ -5614,3 +5614,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The earlier user-reported full-suite pass predates the MultipleSubst changes. No local test execution is available in this work session; do not treat the new tests as passing until the user runs them.
 
 **Next:** After validation, compare MultipleSubst empty-Sequence behavior to the OpenType specification and add direct non-Extension nested Type 2 coverage. Then consider contextual GSUB formats 1 and 2.
+
+## GSUB Stage 3901 — Repair overlapping ExtensionSubst LigatureSubst fixture (2026-12-27)
+
+- [x] Trace the reported failure to the synthetic test font: the wrapped LigatureSubst payload at GSUB bytes 96–122 overlapped Lookup 2, originally located at byte 112.
+- [x] Relocate Lookup 2 to byte 128, update its LookupList-relative offset, grow the GSUB table, and shift following SFNT table offsets.
+- [x] Preserve the original production parser bounds checks; do not weaken validation to accommodate an invalid fixture.
+- [ ] User to rerun the focused interleaved GSUB test and full test suite.
+
+**Status:** TEST FIXTURE CORRECTION COMMITTED; LOCAL VALIDATION PENDING. The user's failure is consistent with the overlapping fixture layout. The current test source now keeps the LigatureSubst payload and nested Lookup 2 in disjoint byte ranges.
+
+**Next:** Once the focused test passes, continue MultipleSubst empty-Sequence semantics and broaden contextual GSUB coverage.
