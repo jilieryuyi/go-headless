@@ -3280,6 +3280,29 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	binary.BigEndian.PutUint16(invalidFormat4Glyph[format4SubtableOffset+32:], 0xffff)
 	f.Add(invalidFormat4Glyph)
 
+	// Format-12 groups must be ordered, stay within Unicode scalar values,
+	// and map entirely to existing glyph IDs. Mutate one invariant per seed.
+	format12Base := buildSeed(false, false, false, false, false, false, false)
+	var format12CmapOffset int
+	for i := 0; i < 6; i++ {
+		entry := format12Base[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			format12CmapOffset = int(binary.BigEndian.Uint32(entry[8:]))
+			break
+		}
+	}
+	format12SubtableOffset := format12CmapOffset + int(binary.BigEndian.Uint32(format12Base[format12CmapOffset+8:]))
+	for _, mutate := range []func([]byte){
+		func(seed []byte) { binary.BigEndian.PutUint32(seed[format12SubtableOffset+16:], 0x42) }, // start > end
+		func(seed []byte) { binary.BigEndian.PutUint32(seed[format12SubtableOffset+20:], 0x110000) }, // beyond Unicode
+		func(seed []byte) { binary.BigEndian.PutUint32(seed[format12SubtableOffset+24:], 2) }, // glyph outside maxp
+		func(seed []byte) { binary.BigEndian.PutUint32(seed[format12SubtableOffset+8:], 1) }, // nonzero language
+	} {
+		malformedGroup := append([]byte(nil), format12Base...)
+		mutate(malformedGroup)
+		f.Add(malformedGroup)
+	}
+
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
