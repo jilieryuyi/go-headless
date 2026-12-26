@@ -611,24 +611,31 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 	if scriptOffset < 0 || scriptOffset > len(data)-2 || featureOffset < 0 || featureOffset > len(data)-2 {
 		return nil, errors.New("goheadless: invalid GPOS ScriptList or FeatureList offset")
 	}
+
 	scriptCount := int(binary.BigEndian.Uint16(data[scriptOffset:]))
+	scriptRecordsEnd := 2 + scriptCount*6
+	if scriptRecordsEnd > len(data)-scriptOffset {
+		return nil, errors.New("goheadless: truncated GPOS ScriptList")
+	}
 	selectedScript := -1
 	for _, wanted := range []string{"DFLT", "latn"} {
-		if scriptCount > (len(data)-scriptOffset-2)/6 {
-			return nil, errors.New("goheadless: truncated GPOS ScriptList")
-		}
 		for i := 0; i < scriptCount; i++ {
 			record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
-			if string(record[:4]) == wanted {
-				selectedScript = scriptOffset + int(binary.BigEndian.Uint16(record[4:6]))
-				break
+			if string(record[:4]) != wanted {
+				continue
 			}
+			relative := int(binary.BigEndian.Uint16(record[4:6]))
+			if relative < scriptRecordsEnd || relative > len(data)-scriptOffset-4 {
+				return nil, errors.New("goheadless: selected GPOS Script offset is invalid or truncated")
+			}
+			selectedScript = scriptOffset + relative
+			break
 		}
 		if selectedScript >= 0 {
 			break
 		}
 	}
-	if selectedScript < 0 || selectedScript > len(data)-2 {
+	if selectedScript < 0 {
 		return nil, nil
 	}
 	script := data[selectedScript:]
@@ -636,11 +643,16 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		return nil, errors.New("goheadless: truncated selected GPOS Script")
 	}
 	defaultOffset := int(binary.BigEndian.Uint16(script[:2]))
+	langSysCount := int(binary.BigEndian.Uint16(script[2:4]))
+	scriptHeaderEnd := 4 + langSysCount*6
+	if scriptHeaderEnd > len(script) {
+		return nil, errors.New("goheadless: truncated selected GPOS Script LangSys records")
+	}
 	if defaultOffset == 0 {
 		return nil, nil
 	}
-	if defaultOffset > len(script)-6 {
-		return nil, errors.New("goheadless: selected GPOS default LangSys out of bounds")
+	if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 {
+		return nil, errors.New("goheadless: selected GPOS default LangSys offset is invalid or out of bounds")
 	}
 	lang := script[defaultOffset:]
 	if binary.BigEndian.Uint16(lang[:2]) != 0 {
