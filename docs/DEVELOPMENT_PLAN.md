@@ -1227,10 +1227,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Follow the empty component with a drawable simple glyph component.
 - [x] Verify the empty glyph contributes no contour and does not prevent later components from expanding.
 - [x] Keep the regression in the existing `font_test.go` file.
-- [ ] Run the focused empty-component test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `912458e0` adds a three-glyph SFNT fixture: glyph 0 is empty, glyph 1 has a two-point contour, and glyph 2 composes them in that order. The assertion checks that the final outline contains exactly the drawable component's contour with its original coordinates. This documents valid empty-glyph behavior without changing production code. The user subsequently reported that `go test ./... -json -timeout=300s` passed with all tests after commit `912458e0`, validating Stage 3648. CI is excluded.
+
+**Acceptance:** Empty components are accepted, contribute no points or contours, and do not disrupt following components; focused and full local Go test runs pass.
+
+
+## Stage 3649 — Reject point attachment to an empty component
+
+- [x] Build a composite whose first component supplies a valid parent point.
+- [x] Follow it with an empty glyph component using point-matching arguments.
+- [x] Assert that attaching child point 0 fails because the empty component has no points.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused empty-point-attachment test and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `912458e0` adds a three-glyph SFNT fixture: glyph 0 is empty, glyph 1 has a two-point contour, and glyph 2 composes them in that order. The assertion checks that the final outline contains exactly the drawable component's contour with its original coordinates. This documents valid empty-glyph behavior without changing production code. The user's preceding full-suite pass validates Stage 3647, not this newly added Stage 3648 test. CI is excluded.
+**Progress:** Commit `2b36078c` adds a focused SFNT regression. The first component contributes a drawable contour; the second references a zero-length glyph and requests point-to-point attachment at child point 0. The public `GlyphOutline` call must reject the nonexistent child point. This exercises the distinction between a valid empty XY-positioned component (Stage 3648) and an invalid point-attached empty component. Production code is unchanged. The user's full-suite pass reported before this commit validates Stage 3648, not this new test. CI is excluded.
 
-**Acceptance:** Empty components are accepted, contribute no points or contours, and do not disrupt following components; focused and full local Go test runs pass.
+**Acceptance:** Empty components remain valid when positioned by XY arguments, but point attachment to a component with no points returns an error; focused and full local Go test runs pass.
