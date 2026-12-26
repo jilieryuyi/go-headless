@@ -3312,7 +3312,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the original transport body is closed exactly once before Fetch returns.
 - [x] Assert the returned byte slice retains the complete payload.
 - [x] Assert the detached response snapshot body remains independently readable after the transport body closes.
-- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current synchronized checkout.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
@@ -3327,7 +3327,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the read error remains discoverable through errors.Is.
 - [x] Assert bytes returned alongside the error remain charged to the resource budget.
 - [x] Assert Fetch returns no partial response and closes the transport body exactly once.
-- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current synchronized checkout.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
@@ -3342,12 +3342,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify each fetch receives its own complete response payload.
 - [x] Assert every transport response body is closed exactly once.
 - [x] Assert Fetch does not replace the shared client's Transport, CookieJar, or CheckRedirect policy.
-- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current synchronized checkout.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; FOCUSED RACE PENDING
 
-**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. A prior full-suite pass report was received, but a subsequent compile failure in this same test file shows that report cannot be treated as validation of the exact committed source; confirm the local checkout matches the recorded main HEAD before relying on it. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
+**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. The user now reports the full local test suite passes on the current checkout; focused repeated and race validation remain pending. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
 
 **Acceptance criteria:** Concurrent Fetch calls sharing one client must not mutate caller-owned client configuration or cross-contaminate response snapshots, and each response body must be closed exactly once. Keep coverage in `page_pipeline_test.go`.
 
@@ -3357,14 +3357,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Wait until both initial async fetch workers have started before releasing the first completion.
 - [x] Wait for the first async script's Promise microtask checkpoint before releasing the second async fetch.
 - [x] Preserve the existing first-defer barrier and later-defer/third-async pumping scenario.
-- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current synchronized checkout.
 - [ ] Run the focused regression repeatedly (`-count=30`) and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; REPEATED AND RACE VALIDATION PENDING
 
 **Failure report:** The user reported one failure on the preceding revision in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`: the first deferred script observed an order other than `async-first|async-first-microtask|async-second`. The test previously relied on 10 ms versus 20 ms fetch delays to establish the order of two independent async fetch completions. Timer delivery order is not a reliable synchronization primitive when the test process is under scheduler load.
 
-**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. A prior full-suite pass report was received, but a subsequent compile failure in this same test file shows that report cannot be treated as validation of the exact committed source; confirm the local checkout matches the recorded main HEAD before relying on it. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
+**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. The user now reports the full local test suite passes on the current checkout; focused repeated and race validation remain pending. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
 
 **Acceptance criteria:** The test deterministically establishes the intended initial async completion order and continues to prove that Promise microtasks are checkpointed before the first defer, and that the third async completion is pumped during the later deferred fetch.
 
@@ -3374,7 +3374,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Force the first Fetch to traverse HTTPS → HTTP and verify its downgraded hop receives no CookieJar cookie.
 - [x] Start an independent Fetch directly on HTTP after the first downgrade is active.
 - [x] Verify the independent Fetch still receives its eligible CookieJar cookie and the shared client retains the original Jar.
-- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision after synchronizing the local checkout.
+- [ ] Run the focused regression and focused `go test -race` on the exact updated revision after synchronizing the local checkout.
 
 **Status:** IN PROGRESS — FETCH-SCOPED REGRESSION COMMITTED; VALIDATION PENDING AFTER TEST-COMPILE REPAIR
 
@@ -3388,7 +3388,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Replace `strings.NewReader` with `bytes.NewReader` for the `closeTrackingResourceBody.Reader` field, whose declared type is `*bytes.Reader`.
 - [x] Avoid comparing a function-backed `http.RoundTripper` interface directly; compare the reflected function code pointers while retaining the existing client-preservation assertion.
-- [ ] Run the focused concurrent-fetch regression, the Stage 3798 redirect-isolation regression, and the full `go test ./... -json -timeout=300s` on the exact updated revision.
+- [ ] Run the focused concurrent-fetch regression, the Stage 3798 redirect-isolation regression, and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — TEST COMPILE ERRORS FIXED IN SOURCE; EXACT-REVISION VALIDATION PENDING
 
@@ -3396,7 +3396,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Progress:** The test now constructs its tracked body with `bytes.NewReader([]byte(payload))`. The shared Transport preservation assertion now checks the reflected function pointer instead of comparing the interface value. No production code was changed.
 
-**Validation boundary:** Earlier full-suite pass reports cannot establish that this source revision compiled; the newly reported compiler diagnostics prove that the local source used for that run differed from the source currently recorded on `main`, or that the run was not performed against this exact commit. Verify the local checkout's HEAD before reporting validation.
+**Validation boundary:** The user now reports `go test ./... -json -timeout=300s` passes on the current checkout. The remote source reconciliation confirms both reported compile errors are absent from `main`; focused regression and race validation remain pending.
 
 **2026-12-26 source reconciliation:** Re-fetched `page_pipeline_test.go` directly from `main` (blob `be98a95f27576f3881a3ca26e838a3a910a9f59f`). The concurrent-fetch regression now uses `bytes.NewReader` for the `*bytes.Reader` field, and the Transport assertion uses `reflect.ValueOf(...).Pointer()` rather than comparing function-backed interface values. The only remaining `strings.NewReader(payload)` occurrence is in `closeTrackingRequestBody`, whose `Reader` field is `io.Reader` and is valid. Neither reported compiler error is present in the fetched `main` file. Treat the user's diagnostics as evidence from a stale/different local checkout; do not add a redundant source patch. Exact-checkout focused/full-suite and race validation remain pending.
 
