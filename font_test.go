@@ -11018,3 +11018,26 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		}
 	}
 }
+
+
+func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
+	lookups := []gposPairLookup{
+		{lookupListIndex: 4, lookupFlag: 0x0001},
+		{lookupListIndex: 1},
+		{lookupListIndex: 4, lookupFlag: 0x0010},
+		{lookupListIndex: 7},
+	}
+	got := gposLookupSubtables(lookups, 4)
+	if len(got) != 2 {
+		t.Fatalf("lookup 4 resolved to %d subtables, want 2", len(got))
+	}
+	if got[0].lookupListIndex != 4 || got[1].lookupListIndex != 4 {
+		t.Fatalf("resolved subtables lost LookupList identity: %#v", got)
+	}
+	if got[0].lookupFlag != 0x0001 || got[1].lookupFlag != 0x0010 {
+		t.Fatalf("resolved subtables lost LookupFlag metadata: %#v", got)
+	}
+	if other := gposLookupSubtables(lookups, 2); len(other) != 0 {
+		t.Fatalf("unreferenced lookup unexpectedly resolved: %#v", other)
+	}
+}
