@@ -5336,10 +5336,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Exercise an outer ContextSubst beginning at a nonzero cluster index and invoking an inner ContextSubst that performs two ordered LigatureSubst removals.
 - [x] Verify inner SequenceIndex remapping after the first ligature, the outer later SequenceIndex target after both removals, and returned removal positions in the outer function-entry coordinate space ([2, 4]).
 - [x] Assert prefix/suffix clusters and both ligature component-text lists remain intact.
-- [ ] User to run the focused nested ContextSubst regression and go test ./... -json -timeout=300s.
+- [x] User confirmed go test ./... -json -timeout=300s passes with the nested ContextSubst regression.
 
-**Status:** INTEGRATION REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Production code was not changed: this scenario is designed to validate the recursive origin-position mapping already implemented by applyOpenTypeContextSubstitutionRuleGraph.
+**Status:** INTEGRATION REGRESSION COMMITTED; USER CONFIRMED FULL-SUITE VALIDATION PASSED. Production code was not changed: this scenario is designed to validate the recursive origin-position mapping already implemented by applyOpenTypeContextSubstitutionRuleGraph.
 
 **Commit:** 104d0a824892e312c7b21868e8419cec4cec1903.
 
 **Next:** Test repeated SubstLookupRecords targeting an input component that has already been absorbed by a prior ligature, and define the intended no-op/target behavior from the OpenType lookup sequencing rules before changing execution semantics.
+
+
+## GSUB Stage 3884 — Consumed SequenceIndex remapping after LigatureSubst (2026-12-27)
+
+- [x] Add TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature in the existing font_test.go file.
+- [x] Apply a ligature to contextual input SequenceIndex 0, consuming input 1.
+- [x] Execute a subsequent LookupRecord targeting the consumed SequenceIndex 1 and verify it resolves to the resulting ligature glyph.
+- [x] Execute a further record targeting SequenceIndex 0 and verify both logical input positions consistently resolve to the same current ligature cluster.
+- [x] Assert ordered substitutions, one removed position ([1]), merged text, and preserved LigatureComponents.
+- [ ] User to run the focused regression and go test ./... -json -timeout=300s.
+
+**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. The current implementation explicitly remaps consumed sequence positions to the surviving ligature target; this test locks down that behavior before any semantic changes are considered.
+
+**Commit:** 10e0d62ec74b74f25b3f1e311f9f22fb50039cd9.
+
+**Next:** Review GSUB lookup ordering and test nested lookup-path cycle detection and sibling reuse, ensuring the same LookupList index can be reused by separate records but cannot recursively re-enter itself on an active path.
