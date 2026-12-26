@@ -3204,6 +3204,36 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(invalidCmapLength)
 
+	// Exercise directory invariants that are easy to miss when mutating
+	// otherwise-valid table payloads: partial table overlap and duplicate tags.
+	partialTableOverlap := append([]byte(nil), malformedBase...)
+	var glyfOffset, cmapOffset uint32
+	var cmapEntry []byte
+	for i := 0; i < 6; i++ {
+		entry := partialTableOverlap[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "glyf":
+			glyfOffset = binary.BigEndian.Uint32(entry[8:12])
+		case "cmap":
+			cmapOffset = binary.BigEndian.Uint32(entry[8:12])
+			cmapEntry = entry
+		}
+	}
+	if cmapEntry != nil && glyfOffset < cmapOffset {
+		binary.BigEndian.PutUint32(cmapEntry[8:12], glyfOffset+1)
+		f.Add(partialTableOverlap)
+	}
+
+	duplicateTableTag := append([]byte(nil), malformedBase...)
+	for i := 0; i < 6; i++ {
+		entry := duplicateTableTag[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			copy(entry[:4], "glyf")
+			break
+		}
+	}
+	f.Add(duplicateTableTag)
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
