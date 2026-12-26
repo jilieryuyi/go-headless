@@ -10797,7 +10797,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	for _, off := range []int{82,112} {
 		binary.BigEndian.PutUint16(data[off:], 1)
 		binary.BigEndian.PutUint16(data[off+2:], 2)
-		binary.BigEndian.PutUint16(data[off+4:], 3)
+		binary.BigEndian.PutUint16(data[off+4:], 4)
 		binary.BigEndian.PutUint16(data[off+6:], 1)
 		binary.BigEndian.PutUint16(data[off+8:], 0)
 		binary.BigEndian.PutUint16(data[off+10:], 1)
