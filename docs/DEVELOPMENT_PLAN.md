@@ -1672,11 +1672,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the default net/http redirect limit stops the cycle after ten redirect responses.
 - [x] Assert the redirect failure is reported as one non-fatal resource error and does not abort document navigation.
 - [x] Assert no intermediate redirect response is committed as a media resource.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+- [x] Record the user's fresh report that `go test ./... -json -timeout=300s` passes on the current `main` checkout.
 
-**Status:** IN_PROGRESS — REDIRECT-LOOP REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `9c020952` adds `TestNavigateStopsPassiveMediaRedirectLoopAsResourceError`. Commit `918e1aaa` corrects the expected redirect count to net/http's default ten-redirect limit rather than assuming immediate cycle detection. The user's latest full-suite pass validates Stage 3683 but predates this redirect-loop regression. This editing environment did not execute Go tests; CI results are excluded.
+**Progress:** Commit `9c020952` adds `TestNavigateStopsPassiveMediaRedirectLoopAsResourceError`. Commit `918e1aaa` corrects the expected redirect count to net/http's default ten-redirect limit rather than assuming immediate cycle detection. The user now reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing the corrected ten-redirect assertion. Stage 3684 is accepted as complete on that fresh user-reported result. This editing environment did not independently execute Go tests; CI results are excluded.
 
 
-**Validation discrepancy — 2026-12-26:** The user reported a failure whose diagnostic says the redirect-loop assertion expected 2 requests. The current `main` version of this test expects 10 requests, matching the correction in commit `918e1aaa` and Go's default redirect limit. The fetched current test source contains `got != 10` and the failure text says `want 10 before net/http redirect limit`. This report therefore appears to come from a checkout that does not contain the corrected test commit. No source change is justified by this particular failure report. Stage 3684 remains pending validation against current `main`; please update the local checkout before rerunning. The editing environment did not execute Go tests; CI results are excluded.
+**Validation discrepancy — 2026-12-26:** The user reported a failure whose diagnostic says the redirect-loop assertion expected 2 requests. The current `main` version of this test expects 10 requests, matching the correction in commit `918e1aaa` and Go's default redirect limit. The fetched current test source contains `got != 10` and the failure text says `want 10 before net/http redirect limit`. This report therefore appears to come from a checkout that does not contain the corrected test commit. No source change is justified by this particular failure report. That discrepancy is superseded by the user's fresh full-suite pass on the current `main` checkout. The corrected test is accepted as validated. The editing environment did not execute Go tests; CI results are excluded.
+
+
+## Stage 3685 — Strengthen passive media redirect-loop diagnostics
+
+- [ ] Extend the existing redirect-loop regression in `page_pipeline_test.go` to assert the single `Page.ResourceErrors()` entry identifies the originally discovered media URL.
+- [ ] Assert the diagnostic preserves the underlying net/http redirect-limit cause where the current error contract exposes it.
+- [ ] Keep the assertions in the existing module test; do not add a test file.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
+
+**Status:** TODO — NEXT PRIORITY
+
+**Rationale:** Stage 3684 currently verifies navigation remains successful, the ten-request redirect bound, one non-fatal error, and absence of committed intermediate responses. It does not verify that the user-facing diagnostic remains attributable to the original discovered media URL or retains a useful redirect-limit cause. This is the next narrow acceptance gap before returning to the broader media-discovery matrix. No production behavior is presumed missing; inspect the existing error path before changing implementation. CI results are excluded.
