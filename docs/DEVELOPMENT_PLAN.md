@@ -2094,10 +2094,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Confirm child-frame embedded stylesheet coverage already rejects an over-budget sibling import list.
 - [x] Add an exact-budget regression for a child-frame embedded `<style>` block in the existing `page_test.go`.
 - [x] Assert child navigation succeeds and every permitted imported stylesheet is requested exactly once.
-- [ ] Run `TestChildFrameInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `0686eed1` adds the exact-budget counterpart to Stage 3716. The test confirms that a child-frame embedded stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and requests every permitted stylesheet exactly once. The user reports the full local Go test suite passes with this regression included. No production code was changed. CI results are excluded.
+
+**Acceptance:** A child-frame embedded stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
+
+## Stage 3720 — Cover child-frame CSS imports relative to cross-origin redirect URLs
+
+- [x] Trace child-frame stylesheet loading and recursive import expansion through the final response URL.
+- [x] Add a child-frame regression where a linked stylesheet redirects to another origin and imports a relative stylesheet.
+- [x] Assert the nested stylesheet is requested from the redirect target origin, never the original document origin.
+- [ ] Run `TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** The embedded-style import-count audit found that child-frame coverage had the over-budget rejection case but lacked the matching exact-budget success case. This test exercises the child-frame embedded-style expansion path independently of linked stylesheets and the main-frame path. The change adds regression coverage only; production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Main-frame coverage already verifies that relative `@import` URLs resolve against the final URL after a cross-origin stylesheet redirect. The child-frame path has no matching regression. This stage adds a child-frame counterpart to protect URL-base handling across that separate navigation path. Production code is unchanged; local validation is pending. CI results are excluded.
 
-**Acceptance:** A child-frame embedded stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
+**Acceptance:** Relative imports in a child-frame stylesheet redirected across origins resolve against the redirect response URL and do not fall back to the original origin.
