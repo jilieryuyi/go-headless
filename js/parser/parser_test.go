@@ -3964,8 +3964,8 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || string(property.Name.Name) != "value" { t.Fatalf("async function parameter property = %#v", pattern.Properties[0]) }
 				rest, ok := declaration.Function.ParameterList.Rest.(*ast.Identifier)
 				if !ok || string(rest.Name) != "remaining" { t.Fatalf("async function rest parameter = %#v", declaration.Function.ParameterList.Rest) }
-				body, ok := declaration.Function.Body.(*ast.BlockStatement)
-				if !ok || len(body.List) != 1 { t.Fatalf("async function body = %#v", declaration.Function.Body) }
+				body := declaration.Function.Body
+				if body == nil || len(body.List) != 1 { t.Fatalf("async function body = %#v", declaration.Function.Body) }
 				expression, ok := body.List[0].(*ast.ExpressionStatement)
 				if !ok { t.Fatalf("async function body statement = %T", body.List[0]) }
 				if _, ok := expression.Expression.(*ast.AwaitExpression); !ok { t.Fatalf("async function body expression = %T", expression.Expression) }
