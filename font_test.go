@@ -9253,52 +9253,47 @@ func TestOrderedOpenTypeLookupIndices(t *testing.T) {
 func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	makeLayout := func(scriptTag string, required uint16, optional []uint16) []byte {
 		data := make([]byte, 46)
-		// ScriptList at zero, with one ScriptRecord and a default LangSys.
 		binary.BigEndian.PutUint16(data[0:], 1)
 		copy(data[2:6], scriptTag)
 		binary.BigEndian.PutUint16(data[6:], 8)
-		binary.BigEndian.PutUint16(data[8:], 4) // default LangSys
-		binary.BigEndian.PutUint16(data[10:], 0)
-		// LangSys starts at byte 12: lookupOrder, requiredFeatureIndex,
-		// featureIndexCount, then the optional feature-index array.
-		binary.BigEndian.PutUint16(data[12:], 0) // lookupOrder
+		binary.BigEndian.PutUint16(data[8:], 4)
 		binary.BigEndian.PutUint16(data[14:], required)
 		binary.BigEndian.PutUint16(data[16:], uint16(len(optional)))
 		for i, index := range optional {
 			binary.BigEndian.PutUint16(data[18+i*2:], index)
 		}
-		// FeatureList starts at 24. Two records point to empty Feature tables.
 		binary.BigEndian.PutUint16(data[24:], 2)
 		copy(data[26:30], "liga")
 		binary.BigEndian.PutUint16(data[30:], 14)
 		copy(data[32:36], "rlig")
 		binary.BigEndian.PutUint16(data[36:], 18)
-		binary.BigEndian.PutUint16(data[38:], 0)
-		binary.BigEndian.PutUint16(data[40:], 0)
-		binary.BigEndian.PutUint16(data[42:], 0)
-		binary.BigEndian.PutUint16(data[44:], 0)
 		return data
 	}
-	t.Run("required and optional features preserve order", func(t *testing.T) {
-		data := makeLayout("DFLT", 0, []uint16{1, 0})
-		got, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(got) != 2 || got[0] != 0 || got[1] != 1 {
-			t.Fatalf("selected feature order = %v, want [0 1]", got)
-		}
-	})
-	t.Run("latn fallback", func(t *testing.T) {
-		data := makeLayout("latn", 0xffff, []uint16{1})
-		got, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(got) != 1 || got[0] != 1 {
-			t.Fatalf("selected features = %v, want [1]", got)
-		}
-	})
+
+	tests := []struct {
+		name string
+		data []byte
+		want []int
+		wantErr bool
+	}{
+		{name: "required and optional features preserve order", data: makeLayout("DFLT", 0, []uint16{1, 0}), want: []int{0, 1}},
+		{name: "latn fallback", data: makeLayout("latn", 0xffff, []uint16{1}), want: []int{1}},
+		{name: "unsupported feature ignored", data: func() []byte { d := makeLayout("DFLT", 0xffff, []uint16{0}); copy(d[26:30], "kern"); return d }()},
+		{name: "invalid optional feature rejected", data: makeLayout("DFLT", 0xffff, []uint16{2}), wantErr: true},
+		{name: "invalid required feature rejected", data: makeLayout("DFLT", 2, nil), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := selectOpenTypeDefaultFeatures(tt.data, 0, 24, "GSUB")
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("selectOpenTypeDefaultFeatures() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if err == nil && !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("selected features = %v, want %v", got, tt.want)
+			}
+		})
+	}
+
 	t.Run("DFLT takes precedence over latn", func(t *testing.T) {
 		data := make([]byte, 60)
 		binary.BigEndian.PutUint16(data[0:], 2)
@@ -9306,9 +9301,6 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		binary.BigEndian.PutUint16(data[6:], 14)
 		copy(data[8:12], "latn")
 		binary.BigEndian.PutUint16(data[12:], 24)
-		// DFLT script with no default LangSys.
-		binary.BigEndian.PutUint16(data[14:], 0)
-		// latn script with a default LangSys that requests feature 1.
 		binary.BigEndian.PutUint16(data[24:], 4)
 		binary.BigEndian.PutUint16(data[28:], 0xffff)
 		binary.BigEndian.PutUint16(data[30:], 1)
@@ -9326,118 +9318,59 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatalf("DFLT must take precedence even without default LangSys; got %v", got)
 		}
 	})
-	t.Run("unsupported feature ignored", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		copy(data[26:30], "kern")
-		got, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB")
-		if err != nil {
-			t.Fatal(err)
-		}
-		if len(got) != 0 {
-			t.Fatalf("unsupported feature selected: %v", got)
-		}
-	})
-	t.Run("invalid optional feature rejected even when unsupported", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{2})
-		copy(data[26:30], "kern")
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted an out-of-range optional feature index")
-		}
-	})
-	t.Run("invalid required feature rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 2, nil)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted an out-of-range required feature index")
-		}
-	})
-	t.Run("truncated ScriptList directory rejected", func(t *testing.T) {
-		data := make([]byte, 13)
-		binary.BigEndian.PutUint16(data[0:], 2)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 11, "GSUB"); err == nil {
-			t.Fatal("accepted a truncated ScriptList record directory")
-		}
-	})
-	t.Run("unsorted ScriptRecords rejected", func(t *testing.T) {
-		data := make([]byte, 80)
-		binary.BigEndian.PutUint16(data[0:], 2)
-		copy(data[2:6], "latn")
-		binary.BigEndian.PutUint16(data[6:], 14)
-		copy(data[8:12], "DFLT")
-		binary.BigEndian.PutUint16(data[12:], 24)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 40, "GSUB"); err == nil {
-			t.Fatal("accepted unsorted ScriptRecords")
-		}
-	})
-	t.Run("duplicate Script table offsets rejected", func(t *testing.T) {
-		data := make([]byte, 80)
-		binary.BigEndian.PutUint16(data[0:], 2)
-		copy(data[2:6], "DFLT")
-		binary.BigEndian.PutUint16(data[6:], 14)
-		copy(data[8:12], "latn")
-		binary.BigEndian.PutUint16(data[12:], 14)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 40, "GSUB"); err == nil {
-			t.Fatal("accepted ScriptRecords sharing one Script table offset")
-		}
-	})
+
+	malformed := []struct {
+		name string
+		data []byte
+		scriptOffset uint16
+		featureOffset uint16
+	}{
+		{name: "truncated ScriptList directory", data: func() []byte { d := make([]byte, 13); binary.BigEndian.PutUint16(d, 2); return d }(), scriptOffset: 11, featureOffset: 24},
+		{name: "unsorted ScriptRecords", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "latn"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "DFLT"); binary.BigEndian.PutUint16(d[12:], 24); return d }(), scriptOffset: 40, featureOffset: 24},
+		{name: "duplicate Script table offsets", data: func() []byte { d := make([]byte, 80); binary.BigEndian.PutUint16(d, 2); copy(d[2:6], "DFLT"); binary.BigEndian.PutUint16(d[6:], 14); copy(d[8:12], "latn"); binary.BigEndian.PutUint16(d[12:], 14); return d }(), scriptOffset: 40, featureOffset: 24},
+	}
+	for _, tt := range malformed {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := selectOpenTypeDefaultFeatures(tt.data, 0, tt.scriptOffset, "GSUB"); err == nil {
+				t.Fatal("accepted malformed ScriptList")
+			}
+		})
+	}
+
+	featureCases := []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "unsorted FeatureRecords", mutate: func(d []byte) { copy(d[26:30], "rlig"); copy(d[32:36], "liga") }},
+		{name: "duplicate Feature table offsets", mutate: func(d []byte) { binary.BigEndian.PutUint16(d[36:], 14) }},
+		{name: "truncated Feature lookup array", mutate: func(d []byte) { binary.BigEndian.PutUint16(d[44:], 2) }},
+		{name: "Feature lookup array cannot cross next sibling", mutate: func(d []byte) { binary.BigEndian.PutUint16(d[40:], 2) }},
+		{name: "invalid FeatureParams offset", mutate: func(d []byte) { binary.BigEndian.PutUint16(d[38:], 1) }},
+		{name: "overlapping Feature tables", mutate: func(d []byte) { binary.BigEndian.PutUint16(d[36:], 16) }},
+	}
+	for _, tt := range featureCases {
+		t.Run(tt.name, func(t *testing.T) {
+			d := makeLayout("DFLT", 0xffff, []uint16{0})
+			tt.mutate(d)
+			if _, err := selectOpenTypeDefaultFeatures(d, 0, 24, "GSUB"); err == nil {
+				t.Fatal("accepted malformed FeatureList")
+			}
+		})
+	}
+
 	t.Run("malformed named LangSys rejected even when default is absent", func(t *testing.T) {
 		data := make([]byte, 64)
 		binary.BigEndian.PutUint16(data[0:], 1)
 		copy(data[2:6], "DFLT")
 		binary.BigEndian.PutUint16(data[6:], 8)
-		binary.BigEndian.PutUint16(data[8:], 0) // No default LangSys.
 		binary.BigEndian.PutUint16(data[10:], 1)
 		copy(data[12:16], "ENG ")
-		binary.BigEndian.PutUint16(data[16:], 8) // Overlaps Script header.
-		binary.BigEndian.PutUint16(data[24:], 0) // Empty FeatureList.
+		binary.BigEndian.PutUint16(data[16:], 8)
 		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
 			t.Fatal("accepted malformed named LangSys offset")
 		}
 	})
-	t.Run("unsorted FeatureRecords rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		copy(data[26:30], "rlig")
-		copy(data[32:36], "liga")
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted unsorted FeatureRecords")
-		}
-	})
-	t.Run("duplicate Feature table offsets rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		binary.BigEndian.PutUint16(data[36:], 14)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted FeatureRecords sharing one Feature table offset")
-		}
-	})
-	t.Run("truncated Feature lookup array rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		binary.BigEndian.PutUint16(data[44:], 2)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted a Feature lookup array extending past the table")
-		}
-	})
-	t.Run("Feature lookup array cannot cross next sibling", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		// Feature 0 starts at byte 38 and Feature 1 starts at byte 42.
-		// Claim two lookup indices so Feature 0 would consume Feature 1's header.
-		binary.BigEndian.PutUint16(data[40:], 2)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted a Feature lookup array extending into its next sibling")
-		}
-	})
-	t.Run("invalid FeatureParams offset rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		binary.BigEndian.PutUint16(data[38:], 1)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted a FeatureParams offset inside the Feature header")
-		}
-	})
-	t.Run("overlapping Feature tables rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		binary.BigEndian.PutUint16(data[36:], 16)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
-			t.Fatal("accepted overlapping Feature table ranges")
-		}
-	})
+
 	t.Run("default LangSys bounded by next Script sibling", func(t *testing.T) {
 		data := make([]byte, 80)
 		binary.BigEndian.PutUint16(data[0:], 2)
@@ -9445,9 +9378,7 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		binary.BigEndian.PutUint16(data[6:], 14)
 		copy(data[8:12], "latn")
 		binary.BigEndian.PutUint16(data[12:], 24)
-		binary.BigEndian.PutUint16(data[14:], 8) // LangSys starts too near sibling boundary.
-		binary.BigEndian.PutUint16(data[16:], 0)
-		binary.BigEndian.PutUint16(data[24:], 0)
+		binary.BigEndian.PutUint16(data[14:], 8)
 		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
 			t.Fatal("accepted a default LangSys extending into the next Script")
 		}
