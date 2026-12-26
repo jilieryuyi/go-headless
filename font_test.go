@@ -9491,6 +9491,30 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			}
 		})
 	}
+	// A type-2 nested lookup must reach the MultipleSubst parser with a
+	// structurally valid Format 1 header before malformed Sequence offsets
+	// are diagnosed. Reusing the ContextSubst bytes here would only test a
+	// format mismatch and mask the Sequence boundary check.
+	multipleSequenceData := append([]byte(nil), graphData...)
+	multipleSequenceGSUB := multipleSequenceData[:len(gsub)]
+	put16(multipleSequenceGSUB, 80, 2)  // LookupList[1]: MultipleSubst.
+	put16(multipleSequenceGSUB, 88, 1)  // MultipleSubst Format 1.
+	put16(multipleSequenceGSUB, 90, 12) // Coverage follows the Sequence offset array.
+	put16(multipleSequenceGSUB, 92, 1)  // One Sequence.
+	put16(multipleSequenceGSUB, 94, 0xffff) // Deliberately invalid Sequence offset.
+	put16(multipleSequenceGSUB, 100, 1) // Coverage Format 1.
+	put16(multipleSequenceGSUB, 102, 1) // One covered input glyph.
+	put16(multipleSequenceGSUB, 104, 0)
+	multipleSequenceFont := &FontContainer{data: multipleSequenceData, tables: font.tables}
+	multipleSequenceShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	multipleSequenceErr := (SFNTShaper{Font: multipleSequenceFont}).applyGSUBSubstitutions(&multipleSequenceShaped, 1)
+	if multipleSequenceErr == nil || !strings.Contains(multipleSequenceErr.Error(), "Sequence 0 offset out of bounds") {
+		t.Fatalf("malformed MultipleSubst Sequence offset error = %v, want Sequence 0 offset out of bounds", multipleSequenceErr)
+	}
+	if len(multipleSequenceShaped.Clusters) != 1 || multipleSequenceShaped.Clusters[0].GlyphID != 0 {
+		t.Fatalf("malformed MultipleSubst Sequence changed glyphs before parse failure: %#v", multipleSequenceShaped.Clusters)
+	}
+
 	// ExtensionSubst Format 1 wraps a bounded SingleSubst Format 1 target.
 	// The extension offset is relative to the ExtensionSubst subtable start.
 	extensionData := append([]byte(nil), graphData...)
