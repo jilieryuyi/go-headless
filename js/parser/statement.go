@@ -45,7 +45,7 @@ func (self *_parser) parseStatement() ast.Statement {
 		return &ast.BadStatement{From: self.idx, To: self.idx + 1}
 	}
 
-	if self.token == token.KEYWORD && self.literal == "import" {
+	if self.token == token.KEYWORD && string(self.parsedLiteral) == "import" {
 		next := self.peek()
 		if next != token.LEFT_PARENTHESIS && next != token.PERIOD {
 			if self.statementDepth > 1 {
@@ -54,7 +54,7 @@ func (self *_parser) parseStatement() ast.Statement {
 			return self.parseImportDeclaration()
 		}
 	}
-	if self.token == token.KEYWORD && self.literal == "export" {
+	if self.token == token.KEYWORD && string(self.parsedLiteral) == "export" {
 		if self.statementDepth > 1 {
 			self.error(self.idx, "Export declaration is only valid at the top level")
 		}
