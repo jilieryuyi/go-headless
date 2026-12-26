@@ -825,6 +825,7 @@ func orderedOpenTypeLookupIndices(indices []int) []int {
 // openTypeContextSubstitutionLookup contains format-3 context rules and the
 // type-1 lookup actions referenced by those rules.
 type openTypeContextSubstitutionLookup struct {
+	LookupIndex int
 	Rules         []*openTypeContextSubstitutionRule
 	Substitutions map[uint16]openTypeSingleSubstitutionLookup
 	Ligatures     map[uint16]map[uint16][]openTypeLigatureRule
@@ -932,6 +933,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		subtables, subErr := parseSubtables(lookup, kind)
 		if subErr != nil { return nil, subErr }
 		contextLookup := openTypeContextSubstitutionLookup{
+			LookupIndex: selectedIndex,
 			Substitutions: make(map[uint16]openTypeSingleSubstitutionLookup),
 			LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition,
 			NestedLookupFlags: make(map[uint16]uint16), NestedMarkFilteringSets: make(map[uint16]uint16),
@@ -1033,6 +1035,42 @@ func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
 }
 
 
+// openTypeGSUBLigatureLookup retains the original LookupList index and
+// filtering metadata alongside parsed LigatureSubst rules.
+type openTypeGSUBLigatureLookup struct {
+	LookupIndex int
+	Rules map[uint16][]openTypeLigatureRule
+	LookupFlag uint16
+	MarkFilteringSet uint16
+	GlyphDefinition *gposGlyphDefinition
+}
+
+// openTypeGSUBExecutionLookup is one supported operation in LookupList order.
+type openTypeGSUBExecutionLookup struct {
+	LookupIndex int
+	LookupType uint16
+	Context *openTypeContextSubstitutionLookup
+	Ligatures map[uint16][]openTypeLigatureRule
+	LookupFlag uint16
+	MarkFilteringSet uint16
+	GlyphDefinition *gposGlyphDefinition
+}
+
+// buildOpenTypeGSUBExecutionPlan merges supported type-4 and type-5 lookups
+// without losing their relative LookupList order.
+func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup, ligatures []openTypeGSUBLigatureLookup) []openTypeGSUBExecutionLookup {
+	plan := make([]openTypeGSUBExecutionLookup, 0, len(contexts)+len(ligatures))
+	for i := range contexts {
+		lookup := &contexts[i]
+		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: 5, Context: lookup, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
+	}
+	for _, lookup := range ligatures {
+		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: 4, Ligatures: lookup.Rules, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
+	}
+	sort.SliceStable(plan, func(i, j int) bool { return plan[i].LookupIndex < plan[j].LookupIndex })
+	return plan
+}
+
 // parseSelectedGSUBLigatureLookups resolves the default LangSys of DFLT, then
 // latn, and returns supported rlig/liga type-4 lookups in feature/lookup order.
 // Unsupported lookup types are deliberately skipped rather than misapplied.
@@ -1043,6 +1081,14 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openT
 // parseSelectedGSUBLigatureLookupsWithCoordinates applies fvar coordinates
 // when selecting GSUB FeatureVariations. The base FontContainer remains immutable.
 func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(overrides map[string]float64) ([]map[uint16][]openTypeLigatureRule, error) {
+	entries, err := f.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(overrides)
+	if err != nil { return nil, err }
+	result := make([]map[uint16][]openTypeLigatureRule, 0, len(entries))
+	for _, entry := range entries { result = append(result, entry.Rules) }
+	return result, nil
+}
+
+func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(overrides map[string]float64) ([]openTypeGSUBLigatureLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok {
@@ -1115,7 +1161,12 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 	}
 	sortedStarts := append([]int(nil), lookupStarts...)
 	sort.Ints(sortedStarts)
-	result := make([]map[uint16][]openTypeLigatureRule, 0)
+	result := make([]openTypeGSUBLigatureLookup, 0)
+	var glyphDefinition *gposGlyphDefinition
+	if gdefData, ok := f.Table("GDEF"); ok {
+		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
+		if err != nil { return nil, err }
+	}
 	for _, lookupIndex := range lookupIndices {
 		if lookupIndex < 0 || lookupIndex >= lookupCount {
 			return nil, errors.New("goheadless: selected GSUB lookup index out of range")
@@ -1135,6 +1186,9 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 		lookupType := binary.BigEndian.Uint16(lookup[0:2])
 		lookupFlag := binary.BigEndian.Uint16(lookup[2:4])
 		subtableCount := int(binary.BigEndian.Uint16(lookup[4:6]))
+		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
+		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ligature lookup: %w", markSetErr) }
+		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
 		extra := 0
 		if lookupFlag&0x0010 != 0 {
 			extra = 2
@@ -1172,7 +1226,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 			if parseErr != nil {
 				return nil, parseErr
 			}
-			result = append(result, rules)
+			result = append(result, openTypeGSUBLigatureLookup{LookupIndex: lookupIndex, Rules: rules, LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition})
 		}
 	}
 	return result, nil
