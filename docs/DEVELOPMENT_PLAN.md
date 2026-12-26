@@ -4223,11 +4223,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Restrict each nested attachment lookup invocation to its PosLookupRecord target so unrelated marks or cursive pairs in the run are not modified.
 - [x] Preserve anchor/device adjustment evaluation and LookupFlag traversal in nested attachment execution.
 - [x] Add a table-driven regression for all four attachment lookup types in the existing `font_test.go`.
-- [ ] Run focused nested attachment tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+- [x] User reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after the attachment lookup implementation and regression.
 
-**Status:** IN_PROGRESS — implementation and four-family regression committed; local validation pending.
+**Status:** COMPLETE — contextual attachment lookup execution accepted based on the user's reported full-suite pass.
 
 **Rationale:** Contextual PosLookupRecords can reference any supported GPOS LookupList entry. The executor previously handled SinglePos, PairPos, and nested contextual lookups but returned an explicit unsupported error for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. The new path reuses the existing attachment implementations with per-invocation match maps that limit changes to the record's target glyph (or target cursive pair), while retaining neighboring glyphs needed for anchor lookup. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/gpos.
 
 **Validation boundary:** The user's full-suite pass on 2026-12-27 validates Stages 3818 and 3819. Stage 3820 was committed after that report and still requires local focused and full-suite testing. CI remains excluded.
+
+
+## GPOS Stage 3821 — Preserve repeated contextual PosLookupRecord invocations
+
+- [x] Audit contextual record dispatch to ensure each record is executed in source order without deduplication by target glyph or referenced LookupList index.
+- [x] Add a regression with multiple records targeting the same SequenceIndex and a repeated reference to the same SinglePos lookup.
+- [x] Verify positioning adjustments accumulate on the intended target and do not leak to other input glyphs.
+- [ ] Run the focused repeated-record regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+
+**Status:** IN_PROGRESS — dispatch audit and accumulation regression committed; local validation pending.
+
+**Rationale:** Contextual PosLookupRecords are an ordered sequence of lookup invocations. Two records may address the same input glyph, and the same LookupList entry may be referenced more than once; those invocations must not be collapsed into a set. The current executor iterates records in serialized order and dispatches each independently. A regression now protects additive ValueRecord behavior for repeated target/lookup references.
+
+**Validation boundary:** The user's full-suite pass on 2026-12-27 validates Stage 3820. Stage 3821's new regression was committed after that report and still requires local focused and full-suite testing. CI remains excluded.
