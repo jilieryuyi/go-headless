@@ -25997,3 +25997,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Timer hooks can close over Page state and other host objects. Previously, the owner exited without clearing those function references, and a late hook update could repopulate them after shutdown. The owner now clears both hooks before closing its done channel, and hook installation checks the shutdown state under the same mutex. CI is excluded.
+
+## Runtime Owner follow-up — Scope timer callbacks to one hook snapshot (2026-12-27)
+
+- [x] Snapshot the deadline provider and handler together under the timer-hook mutex so a deadline cannot dispatch a handler from a later hook installation.
+- [x] Run the deadline provider inside the owner callback execution scope, preserving nested execution state and deferring reentrant Page notifications.
+- [x] Extend the deadline-panic regression to assert execution-state entry and restoration.
+- [ ] User-local focused Runtime Owner timer tests and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. The event loop previously fetched the deadline and handler in separate snapshots, allowing a concurrent hook update to pair an old deadline with a new handler. Deadline providers also ran outside the owner execution marker, unlike the other host callback paths. The loop now takes one consistent snapshot and executes the provider through the owner-scoped panic boundary. CI is excluded.
