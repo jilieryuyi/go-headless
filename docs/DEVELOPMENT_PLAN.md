@@ -4236,7 +4236,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key &= fallback`, `key |= fallback`, and `key ^= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.AND`, `token.OR`, and `token.EXCLUSIVE_OR`, both operands, and the nested array default/rest binding structure.
 
-**Validation boundary:** Stage 3857 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so these new regressions are not yet claimed as validated.
+**Validation:** The user's reported full-suite pass on the current `main` checkout containing Stage 3858 also covers the Stage 3857 regressions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 ## Stage 3858 — Assert shift-assignment computed keys with nested array defaults and rest
 
