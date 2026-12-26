@@ -1775,10 +1775,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a regression that exposes a truncated six-byte maxp v1.0 table through the SFNT table directory.
 - [x] Verify that a composite glyph's horizontal-metrics lookup rejects the malformed maxp table rather than silently accepting incomplete composite limits.
-- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite after this regression.
+- [x] Run the focused composite horizontal-metrics test and the full local Go test suite after this regression.
+
+**Status:** COMPLETE — LOCAL TESTS PASSING.
+
+**Progress:** The Stage 3685 implementation rejects truncated maxp v1.0 tables, but its regression coverage previously exercised only exceeded component/depth limits. The existing grouped TestCompositeGlyphHorizontalMetricsUseMyMetrics fixture now includes a malformed-font variant whose maxp table directory length is shortened to six bytes. Calling horizontal metrics for a composite must return an error. Regression test: 83897081c63c5b4893f19c5ccb75e357a816a031. The user reported that the full local test suite passed after this regression. CI is excluded.
+
+**Acceptance:** Composite horizontal-metrics lookup rejects truncated maxp v1.0 data; the existing valid metric inheritance cases continue to pass; focused and full local tests pass.
+
+## Stage 3687 — Validate non-metric composite component subtrees
+
+- [x] Recursively validate every component subtree in horizontal-metrics lookup, not only components marked USE_MY_METRICS.
+- [x] Preserve metric inheritance semantics by selecting the recursively resolved metric source only for flagged components.
+- [x] Share a bounded component budget across the complete traversal to prevent branching composite graphs from bypassing the safety cap.
+- [x] Add a grouped regression proving a cycle hidden in a non-USE_MY_METRICS branch is rejected.
+- [ ] Run focused composite horizontal-metrics tests and the full local Go test suite.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** The Stage 3685 implementation rejects truncated maxp v1.0 tables, but its regression coverage previously exercised only exceeded component/depth limits. The existing grouped TestCompositeGlyphHorizontalMetricsUseMyMetrics fixture now includes a malformed-font variant whose maxp table directory length is shortened to six bytes. Calling horizontal metrics for a composite must return an error. Regression test: 83897081c63c5b4893f19c5ccb75e357a816a031. Local validation is pending; CI is excluded.
+**Progress:** The resolver previously checked every immediate component glyph ID but recursively followed only USE_MY_METRICS components. A nested cycle or a maxp depth violation inside an unselected component subtree could therefore evade validation even though GlyphOutline traverses all component branches. The resolver now recursively validates every child subtree, uses the child's resolved metric source only when USE_MY_METRICS is set, and shares a global component-record budget across the graph. A regression mutates glyph 2 so its second, non-metric component references nested glyph 3, which points back to glyph 2. The lookup must reject the hidden cycle. Production: 076616bd449ebe30dc724e18dfc71dabd3950281; regression: ad352e1736d9d6043551676199b5a4885019516e. Local validation is pending; CI is excluded.
 
-**Acceptance:** Composite horizontal-metrics lookup rejects truncated maxp v1.0 data; the existing valid metric inheritance cases continue to pass; focused and full local tests pass.
+**Acceptance:** All composite component subtrees are structurally traversed; cycles and maxp depth violations cannot hide in non-metric branches; USE_MY_METRICS inheritance remains unchanged; focused and full local tests pass.
