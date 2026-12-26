@@ -1373,6 +1373,102 @@ func TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient(t *testing.T
 	}
 }
 
+func TestHTTPResourceLoaderConcurrentRedirectDowngradesRemainFetchScoped(t *testing.T) {
+	jar, err := cookiejar.New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jarURL, err := url.Parse("https://example.test/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	jar.SetCookies(jarURL, []*http.Cookie{{Name: "session", Value: "shared", Path: "/"}})
+
+	downgradedHop := make(chan struct{})
+	var signalDowngradedHop sync.Once
+	var mu sync.Mutex
+	var initialHTTPSCookie, downgradedHTTPCookie, independentHTTPCookie string
+	transport := resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		switch {
+		case request.URL.Scheme == "https" && request.URL.Path == "/start":
+			mu.Lock()
+			initialHTTPSCookie = request.Header.Get("Cookie")
+			mu.Unlock()
+			return &http.Response{
+				StatusCode: http.StatusFound,
+				Header: http.Header{"Location": []string{"http://example.test/after"}},
+				Body: io.NopCloser(strings.NewReader("redirect")),
+				Request: request,
+			}, nil
+		case request.URL.Scheme == "http" && request.URL.Path == "/after":
+			mu.Lock()
+			downgradedHTTPCookie = request.Header.Get("Cookie")
+			mu.Unlock()
+			signalDowngradedHop.Do(func() { close(downgradedHop) })
+		case request.URL.Scheme == "http" && request.URL.Path == "/independent":
+			mu.Lock()
+			independentHTTPCookie = request.Header.Get("Cookie")
+			mu.Unlock()
+		default:
+			return nil, fmt.Errorf("unexpected transport request %s %s", request.Method, request.URL)
+		}
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: io.NopCloser(strings.NewReader("ok")),
+			Request: request,
+		}, nil
+	})
+	client := &http.Client{Transport: transport, Jar: jar}
+	loader := &HTTPResourceLoader{Client: client}
+
+	downgradeURL, _ := url.Parse("https://example.test/start")
+	downgradeDone := make(chan error, 1)
+	go func() {
+		_, fetchErr := loader.Fetch(context.Background(), ResourceRequest{
+			URL: downgradeURL, Kind: ResourceKindDocument,
+		}, 32, NewResourceBudget(32))
+		downgradeDone <- fetchErr
+	}()
+
+	select {
+	case <-downgradedHop:
+	case <-time.After(time.Second):
+		t.Fatal("HTTPS fetch did not reach its downgraded HTTP hop")
+	}
+
+	// This independent Fetch begins on HTTP and has not itself downgraded.
+	// Its CookieJar lookup must not inherit the first Fetch's sticky guard.
+	independentURL, _ := url.Parse("http://example.test/independent")
+	result, err := loader.Fetch(context.Background(), ResourceRequest{
+		URL: independentURL, Kind: ResourceKindDocument,
+	}, 32, NewResourceBudget(32))
+	if err != nil {
+		t.Fatalf("independent HTTP fetch: %v", err)
+	}
+	if string(result.Body) != "ok" {
+		t.Fatalf("independent HTTP body = %q, want ok", result.Body)
+	}
+	if err := <-downgradeDone; err != nil {
+		t.Fatalf("HTTPS-to-HTTP fetch: %v", err)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	if !strings.Contains(initialHTTPSCookie, "session=shared") {
+		t.Errorf("initial HTTPS Cookie = %q, want session=shared", initialHTTPSCookie)
+	}
+	if downgradedHTTPCookie != "" {
+		t.Errorf("downgraded HTTP Cookie = %q, want stripped", downgradedHTTPCookie)
+	}
+	if !strings.Contains(independentHTTPCookie, "session=shared") {
+		t.Errorf("independent initial HTTP Cookie = %q, want session=shared", independentHTTPCookie)
+	}
+	if client.Jar != jar {
+		t.Error("Fetch replaced the caller-owned shared CookieJar")
+	}
+}
+
 func TestHTTPResourceLoaderPreservesCompleteResponseRequestSnapshot(t *testing.T) {
 	requestURL, err := url.Parse("https://example.test/resource")
 	if err != nil { t.Fatal(err) }
