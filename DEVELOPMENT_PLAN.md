@@ -25336,9 +25336,9 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Keep the fixture local to the test and avoid adding a test file or changing production code.
 - [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the signed byte-offset tests were committed.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+**Status:** CORRECTION COMMITTED — LOCAL VALIDATION REQUIRED
 
-**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127). The user subsequently reported a passing full suite after the test was committed. A follow-up fixture review corrected the expected second-point delta from 20 to the fixture's actual 10 units in commit `76658b78`; this expectation-only correction is tracked for revalidation in Stage 3634. The implementation already uses `int8`; these tests lock in signed decoding at the boundaries and with mixed signs. CI is excluded.
+**Progress:** The reported failures show expected second-point coordinates using a 20-unit delta, but the simple-glyph fixture encodes a 10-unit delta. Commit `76658b78` already corrects the three expected coordinates to -118, 137, and -118 respectively and corrects the fixture comment to 10 units. The current `main` version of `font_test.go` contains those corrected values; the reported output corresponds to the earlier expectations (-108, 147, -108). No production change is needed. Please synchronize the local checkout with current `main` before rerunning. The earlier full-suite pass does not validate the corrected state. CI is excluded.
 
 **Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
 
