@@ -13621,7 +13621,7 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	// Build a minimal GSUB 1.0 table with one ContextSubst format-3 lookup.
 	// IgnoreMarks must let the rule match glyphs 0 and 1 across glyph 2, and
 	// the nested SingleSubst must replace glyph 1 with glyph 4.
-	gsub := make([]byte, 104)
+	gsub := make([]byte, 106)
 	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gsub[4:], 10) // ScriptList
 	binary.BigEndian.PutUint16(gsub[6:], 30) // FeatureList
@@ -13640,35 +13640,35 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	binary.BigEndian.PutUint16(gsub[40:], 1)
 	binary.BigEndian.PutUint16(gsub[42:], 0)
 	binary.BigEndian.PutUint16(gsub[44:], 2)
-	binary.BigEndian.PutUint16(gsub[46:], 4)
-	binary.BigEndian.PutUint16(gsub[48:], 5) // ContextSubst lookup
-	binary.BigEndian.PutUint16(gsub[50:], 0x0008) // IgnoreMarks
-	binary.BigEndian.PutUint16(gsub[52:], 1)
-	binary.BigEndian.PutUint16(gsub[54:], 8)
-	binary.BigEndian.PutUint16(gsub[56:], 3) // ContextSubst format 3
-	binary.BigEndian.PutUint16(gsub[58:], 2) // Two input glyphs
-	binary.BigEndian.PutUint16(gsub[60:], 1) // One SubstLookupRecord
-	binary.BigEndian.PutUint16(gsub[62:], 14)
-	binary.BigEndian.PutUint16(gsub[64:], 20)
-	binary.BigEndian.PutUint16(gsub[66:], 1) // Apply to second input glyph
-	binary.BigEndian.PutUint16(gsub[68:], 1) // Nested lookup 1
-	binary.BigEndian.PutUint16(gsub[70:], 1) // First Coverage: glyph 0
-	binary.BigEndian.PutUint16(gsub[72:], 1)
-	binary.BigEndian.PutUint16(gsub[74:], 0)
-	binary.BigEndian.PutUint16(gsub[76:], 1) // Second Coverage: glyph 1
-	binary.BigEndian.PutUint16(gsub[78:], 1)
+	binary.BigEndian.PutUint16(gsub[46:], 6)
+	binary.BigEndian.PutUint16(gsub[50:], 5) // ContextSubst lookup
+	binary.BigEndian.PutUint16(gsub[52:], 0x0008) // IgnoreMarks
+	binary.BigEndian.PutUint16(gsub[54:], 1)
+	binary.BigEndian.PutUint16(gsub[56:], 8)
+	binary.BigEndian.PutUint16(gsub[58:], 3) // ContextSubst format 3
+	binary.BigEndian.PutUint16(gsub[60:], 2) // Two input glyphs
+	binary.BigEndian.PutUint16(gsub[62:], 1) // One SubstLookupRecord
+	binary.BigEndian.PutUint16(gsub[64:], 14)
+	binary.BigEndian.PutUint16(gsub[66:], 20)
+	binary.BigEndian.PutUint16(gsub[68:], 1) // Apply to second input glyph
+	binary.BigEndian.PutUint16(gsub[70:], 1) // Nested lookup 1
+	binary.BigEndian.PutUint16(gsub[72:], 1) // First Coverage: glyph 0
+	binary.BigEndian.PutUint16(gsub[74:], 1)
+	binary.BigEndian.PutUint16(gsub[76:], 0)
+	binary.BigEndian.PutUint16(gsub[78:], 1) // Second Coverage: glyph 1
 	binary.BigEndian.PutUint16(gsub[80:], 1)
-	binary.BigEndian.PutUint16(gsub[82:], 1) // Nested SingleSubst lookup
-	binary.BigEndian.PutUint16(gsub[84:], 0)
-	binary.BigEndian.PutUint16(gsub[86:], 1)
-	binary.BigEndian.PutUint16(gsub[88:], 8)
-	binary.BigEndian.PutUint16(gsub[90:], 2) // SingleSubst format 2
-	binary.BigEndian.PutUint16(gsub[92:], 8)
-	binary.BigEndian.PutUint16(gsub[94:], 1)
-	binary.BigEndian.PutUint16(gsub[96:], 4) // Substitute glyph 4
-	binary.BigEndian.PutUint16(gsub[98:], 1) // Coverage format 1
-	binary.BigEndian.PutUint16(gsub[100:], 1)
+	binary.BigEndian.PutUint16(gsub[82:], 1)
+	binary.BigEndian.PutUint16(gsub[84:], 1) // Nested SingleSubst lookup
+	binary.BigEndian.PutUint16(gsub[86:], 0)
+	binary.BigEndian.PutUint16(gsub[88:], 1)
+	binary.BigEndian.PutUint16(gsub[90:], 8)
+	binary.BigEndian.PutUint16(gsub[92:], 2) // SingleSubst format 2
+	binary.BigEndian.PutUint16(gsub[94:], 8)
+	binary.BigEndian.PutUint16(gsub[96:], 1)
+	binary.BigEndian.PutUint16(gsub[98:], 4) // Substitute glyph 4
+	binary.BigEndian.PutUint16(gsub[100:], 1) // Coverage format 1
 	binary.BigEndian.PutUint16(gsub[102:], 1)
+	binary.BigEndian.PutUint16(gsub[104:], 1)
 
 	// GDEF 1.0 GlyphClassDef: glyphs 0-1 are bases; glyph 2 is a mark.
 	gdef := make([]byte, 28)
