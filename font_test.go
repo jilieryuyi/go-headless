@@ -11789,8 +11789,9 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 1, unsupported: true},
 	}
-	if err := applyGPOSReferencedLookupAt(clusters, lookups, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err == nil {
-		t.Fatal("unsupported contextual lookup type unexpectedly executed")
+	err := applyGPOSReferencedLookupAt(clusters, lookups, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil || !strings.Contains(err.Error(), "unsupported lookup type") {
+		t.Fatalf("unsupported contextual lookup error = %v, want explicit unsupported lookup type error", err)
 	}
 	if clusters[0].XOffset != 0 || clusters[0].Advance != 10 {
 		t.Fatalf("unsupported contextual lookup changed glyph positioning: %#v", clusters[0])
