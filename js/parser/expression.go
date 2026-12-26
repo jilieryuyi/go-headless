@@ -30,7 +30,7 @@ func (self *_parser) parsePrimaryExpression() ast.Expression {
 			Idx:  idx,
 		}
 	case token.KEYWORD:
-		if parsedLiteral == "import" {
+		if string(parsedLiteral) == "import" {
 			next := self.peek()
 			if next == token.LEFT_PARENTHESIS || next == token.PERIOD {
 				self.next()
