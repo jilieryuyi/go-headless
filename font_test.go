@@ -14484,7 +14484,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 		if lookups[i].lookupListIndex != want.index {
 			t.Fatalf("lookup[%d] index = %d, want %d", i, lookups[i].lookupListIndex, want.index)
 		}
-		if got := lookups[i].single[1].XAdvance; got != want.advance {
+		if got := lookups[i].single[1].XAdvance; int(got) != int(want.advance) {
 			t.Fatalf("lookup[%d] glyph 1 XAdvance = %v, want %v", i, got, want.advance)
 		}
 	}

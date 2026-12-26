@@ -3937,3 +3937,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — compile-time test defect corrected; user validation pending.
  
 **Validation boundary:** The user reported a package compilation failure in Stage 3802's assertion (`int16` compared with `float64`). This correction addresses that exact compiler error; no test execution is claimed. CI is excluded.
+
+
+## GPOS Stage 3802 follow-up — Make numeric assertion type-independent
+
+- [x] Compare the parsed XAdvance and expected numeric value after explicit integer conversion, avoiding Go's prohibition on comparing distinct numeric types.
+- [ ] Re-run the focused test and full local suite.
+
+**Status:** IN PROGRESS — assertion hardened after the same compile diagnostic was reported again; user validation pending.
+
+**Validation boundary:** The current main source already stores the fixture's expected advance as int16. The reported compiler diagnostic still identifies the same comparison, so this follow-up makes the comparison itself explicit and type-independent. No local test execution is claimed. CI is excluded.
