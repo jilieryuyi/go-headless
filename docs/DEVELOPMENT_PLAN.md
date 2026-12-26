@@ -4553,15 +4553,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3839 — Audit contextual lookup target filtering against LookupFlag
 
-- [ ] Verify whether the contextual lookup's starting glyph is filtered by the parent LookupFlag before rule matching, including direct and recursively referenced contextual lookups.
-- [ ] Compare the behavior with the OpenType LookupFlag processing model and existing filtered input/backtrack/lookahead tests.
-- [ ] Add a regression to the existing `font_test.go` proving ignored starting glyphs cannot trigger a contextual rule, while eligible starting glyphs still match across skipped glyphs.
-- [ ] If the audit confirms a production defect, apply the smallest fix without changing nested lookup flag semantics or SequenceIndex mapping.
-- [ ] Run the focused contextual LookupFlag regressions and `go test ./... -json -timeout=300s` locally; record the user's result if execution is external.
+- [x] Verify whether the contextual lookup's starting glyph is filtered by the parent LookupFlag, including direct and recursively referenced contextual lookups.
+- [x] Compare the behavior with the OpenType LookupFlag processing model and existing filtered input/backtrack/lookahead tests.
+- [x] Confirm existing `font_test.go` regressions cover the current-glyph exception, ignored glyphs in the remaining input stream, backtrack/lookahead filtering, and independent nested-lookup flags.
+- [x] Confirm no production change is required: the OpenType Layout Common Table Formats specification states that the current glyph is always tested against the first input pattern; LookupFlag filters other input glyphs and chained backtrack/lookahead glyphs.
+- [x] User reports `go test ./... -json -timeout=300s` passing after the PairPos fixture correction (2026-12-27).
 
-**Status:** TODO — AUDIT REQUIRED.
+**Status:** COMPLETE — SPECIFICATION AUDIT PASSED; NO PRODUCTION CHANGE REQUIRED.
 
-**Rationale:** The current contextual matcher builds a lookup-visible glyph stream but explicitly retains the caller-supplied starting cluster even when the parent LookupFlag would otherwise ignore its glyph class. The main contextual dispatch loop currently visits every cluster. Confirm the specification-level requirement and add a focused regression before changing behavior. Keep all coverage in `font_test.go`; CI results are excluded.
+**Rationale:** The initial audit hypothesis was incorrect. The current matcher deliberately retains the current glyph even when its class would otherwise be ignored, which matches the OpenType rule that LookupFlag does not filter the current glyph. Existing tests `TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph`, `TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag`, and `TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream` cover the current-glyph exception, nested flag independence, and filtering of other input/backtrack/lookahead glyphs. The latter also confirms that original cluster indices are retained for SequenceIndex dispatch. No production behavior was changed. Specification reference: [OpenType Layout Common Table Formats — LookupFlag](https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2). CI results remain excluded.
+
+## GPOS Stage 3840 — Audit contextual lookup iteration after a successful input match
+
+- [ ] Compare the outer contextual lookup traversal with the OpenType rule for advancing past glyphs that participated in a successful input sequence match.
+- [ ] Determine precisely whether skipped glyphs excluded by LookupFlag are revisited, and whether chained lookahead glyphs remain eligible as subsequent lookup starts.
+- [ ] Inspect existing contextual overlap, repeated-match, and nested PosLookupRecord regressions before changing traversal.
+- [ ] If a cursor-advance defect is confirmed, add focused cases to the existing `font_test.go` and make the smallest correction while preserving original cluster indices.
+- [ ] Run focused contextual traversal tests and the full `go test ./... -json -timeout=300s` suite; record external user-reported results accurately.
+
+**Status:** TODO — SPECIFICATION / BEHAVIOR AUDIT REQUIRED.
+
+**Rationale:** `applyGPOSContextualLookup` currently visits every cluster index even after `applyGPOSContextualLookupAt` reports a successful match. OpenType describes advancing past the glyphs in the matched input sequence, while not skipping chained lookahead glyphs. Audit the exact cursor semantics—including LookupFlag-excluded glyphs—before deciding whether the current loop is incorrect. Keep regressions in `font_test.go`; CI results are excluded.
 
 
 ## GPOS Stage 3838 validation correction — PairPos format 2 fixture bounds
