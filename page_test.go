@@ -44947,6 +44947,9 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		t.Fatal(err)
 	}
 	defer browser.Close()
+	// Release before Browser.Close as well: shutdown may wait for the
+	// superseded navigation whose server handler is intentionally paused.
+	defer releaseLate()
 	page, err := browser.NewPage()
 	if err != nil {
 		t.Fatal(err)
