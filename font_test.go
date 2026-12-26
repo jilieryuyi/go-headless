@@ -13955,7 +13955,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[90:], 1)
 	binary.BigEndian.PutUint16(gpos[92:], 1) // Glyph 1
 
-	// FeatureVariations at 96. Substitution offset 16 => byte 112.
+	// FeatureVariations at 96. ConditionSet offset 16 => byte 112; substitution offset 32 => byte 128.
 	binary.BigEndian.PutUint16(gpos[96:], 1)
 	binary.BigEndian.PutUint32(gpos[100:], 1)
 	binary.BigEndian.PutUint32(gpos[104:], 16) // ConditionSet at byte 112
