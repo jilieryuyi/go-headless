@@ -4733,7 +4733,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a regression in the existing `text_layout_test.go` proving adjacent inline items are shaped as separate runs even when their final visual fragments merge.
 - [ ] Run the focused inline-run regression and full `go test ./... -json -timeout=300s` locally.
 
-**Status:** API AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** API AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; USER-REPORTED FULL TEST SUITE PASS.
 
 **Findings:** `ShapedText` is one shaping-run result and has no run identifier. `SFNTShaper.ShapeText` builds one cluster sequence, applies GSUB and then GPOS to that sequence, and returns it as a single run. `BuildTextLines` calls `ShapeText(item.Text, item.Style)` separately for each `InlineTextContent` item. Adjacent runs may subsequently be merged into a visual `TextFragment`, but that presentation merge occurs after shaping and does not rerun GPOS across the combined text. Therefore PairPos must not cross independently shaped inline-item boundaries, and the current API structure already enforces that boundary without adding a synthetic run ID to every cluster.
 
@@ -4748,10 +4748,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add focused regressions to the existing `inline_text_test.go` for both same-style coalescing and different-style separation.
 - [ ] Run focused text-run tests and full `go test ./... -json -timeout=300s` locally.
 
-**Status:** CONTRACT CONFIRMED; REGRESSIONS IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** CONTRACT CONFIRMED; REGRESSIONS IMPLEMENTED AND COMMITTED; USER-REPORTED FULL TEST SUITE PASS.
 
 **Findings:** `FormatTextRuns` coalesces adjacent content when both `TextStyle` and `AllowSoftWrap` match, including text originating from separate DOM text nodes. This lets a compatible source sequence reach `ShapeText` as one run, preserving within-run kerning/GPOS across DOM node boundaries. A style or wrapping-policy change intentionally creates a separate shaping item; `BuildTextLines` shapes each item independently. Visual fragment merging does not join shaping runs retroactively.
 
 **Regression:** Added `TestFormatTextRunsCoalescesAdjacentCompatibleDOMRuns` and `TestFormatTextRunsKeepsDifferentStylesAsSeparateItems` to the existing `inline_text_test.go`. Commit: `e9ca2d7c9196cda451aea161c27188f6b3e0e781`.
 
 **Next:** Validate Stages 3848–3849. Then audit whether GPOS PairPos traversal respects direction/script/language feature selection consistently for the shaping run; prioritize a narrowly scoped regression for the next unverified selection boundary.
+
+## GPOS Stage 3850 — Pin script and language selection contract
+
+- [x] Audit GPOS feature selection for script preference and LangSys behavior.
+- [x] Add a regression to existing `font_test.go` with DFLT and latn scripts plus a named ENG LangSys.
+- [x] Verify the current API deterministically selects the DFLT default LangSys and does not accidentally consume unrequested ENG or latn features.
+- [ ] Run the focused selector regression and full `go test ./... -json -timeout=300s` locally.
+
+**Status:** AUDIT COMPLETE; REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Findings:** `selectOpenTypePositioningFeatures` currently prefers DFLT over latn and reads the selected Script's default LangSys only. It does not accept an explicit script or language request, so named LangSys records cannot be selected according to caller locale today. This stage pins existing deterministic behavior rather than pretending the current API supports locale-aware selection. Supporting named LangSys requires threading script/language context through the shaping API and should be a separately designed change.
+
+**Regression:** `TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence` verifies DFLT default `kern` wins over named ENG `dist` and latn default `mark`. Commit: `35f9687d47a433e88b376f2c7c29424c57228056`.
+
+**Next:** After validation, decide whether the font shaping API should accept explicit script/language tags. If yes, design the context flow from text item/style into `SFNTShaper` before modifying the selector; if not, document DFLT/latn default-LangSys fallback as an intentional current limitation.
