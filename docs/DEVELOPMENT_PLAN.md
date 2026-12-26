@@ -1044,3 +1044,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `c3dc42f5` adds a case with a=1/2, c=1/4, b=1/4 and d=-1. The second source point (20,20) transforms to (15,-15); the fixture's component translation (10,5) produces the asserted final point (25,-10). The user reports that the full local test suite passes on the current `main` checkout. CI is excluded.
 
 **Acceptance:** Every coefficient in the F2Dot14 2×2 matrix is independently exercised with a negative value, and the full local test suite passes.
+
+
+## Stage 3637 — Cover F2Dot14 signed coefficient boundaries
+
+- [x] Add a 2×2 matrix case using the maximum positive and minimum negative signed 16-bit coefficients.
+- [x] Assert the rounded transformed coordinates at the signed representation extremes.
+- [x] Keep the regression in the existing `font_test.go` matrix table.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `f12806cd` adds a matrix with a=32767/16384 and d=-2. The user reports that the full local test suite passes on the current `main` checkout. CI is excluded.
+
+**Acceptance:** The largest positive and smallest negative F2Dot14 values decode correctly and produce the expected rounded outline coordinates; the full local suite passes.
+
+
+## Stage 3638 — Exercise signed F2Dot14 limits in all matrix positions
+
+- [x] Add one matrix containing the maximum positive coefficient in a and b and the minimum negative coefficient in c and d.
+- [x] Assert both output coordinates after cross-axis contributions and component translation.
+- [x] Keep the regression in the existing `font_test.go` matrix table.
+- [ ] Run the focused matrix test and the full local test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `85b30be6` adds a matrix with raw F2Dot14 coefficients (a, c, b, d) = (32767, -32768, 32767, -32768). The source point (20,20) exercises all four boundary contributions; after component translation, the expected point is (10,-75). Test-only; no production code changed. CI is excluded.
+
+**Acceptance:** Every matrix position handles both signed representation extremes correctly; focused and full local tests pass.
