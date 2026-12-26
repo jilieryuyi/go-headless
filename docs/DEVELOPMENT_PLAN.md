@@ -4790,8 +4790,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Add an import/var collision regression with a declaration after an expression in a labelled block.
 - [ ] Add an import/var collision regression with a declaration after an expression in an if consequent block.
 - [ ] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout (user-reported).
 
 - [x] Add an import/var collision regression with a declaration after an expression in a labelled block.
 - [x] Add an import/var collision regression with a declaration after an expression in an if consequent block.
@@ -4799,12 +4799,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
-
-**Rationale:** The visitor follows labelled and conditional statement edges before descending into blocks. These cases ensure the wrapper traversal does not lose later declarations in the nested statement list.
-
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 **Commit:** `40d861420ded3714969ea08bcbc076f4d321942c`.
 
-**Validation:** Stage 3891 cases have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `158b70c075a786a0efe55f0addfef01254f5d9ae`, before these additions. CI is excluded.
+**Validation:** The user reports the full suite passes on `main` HEAD `7ac16c597bf59dd9af7086a6e64fced1477c0338`, including both Stage 3891 nested-wrapper regressions. CI results are excluded.
 
 **Rationale:** The visitor follows labelled and conditional statement edges before descending into blocks. These cases ensure the wrapper traversal does not lose later declarations in the nested statement list.
+
+
+
+## Stage 3892 — Verify later declarations in control-flow bodies
+
+- [ ] Add later-statement import/var collision regressions for while and do-while bodies.
+- [ ] Add a later-statement import/var collision regression for a with body.
+- [ ] Add later-statement import/var collision regressions for for, for-in, and for-of bodies.
+- [ ] Add a later-statement import/var collision regression for an if alternate block.
+- [ ] Keep all cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — CONTROL-FLOW BODY STATEMENT-LIST COVERAGE.
+
+**Rationale:** Existing cases place `var` at the start of these bodies. Later-statement variants verify that all control-flow edges descend into the complete body block rather than only recognizing an initial declaration.
