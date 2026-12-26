@@ -4195,7 +4195,7 @@ func buildOffDiagonalCompositeOverflowFont(t *testing.T, positive, sourceX bool)
 		glyphs = append(glyphs, glyph)
 	}
 
-	// Map the accumulated Y coordinate into X using the off-diagonal term.
+	// Map the accumulated source coordinate across the opposite axis.
 	final := make([]byte, 26)
 	binary.BigEndian.PutUint16(final, 0xffff)
 	binary.BigEndian.PutUint16(final[10:], 0x0083) // words, XY args, 2x2 matrix
