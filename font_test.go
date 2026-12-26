@@ -996,6 +996,19 @@ func TestCompositeGlyphOutline(t *testing.T) {
   if parseErr!=nil{t.Fatalf("parse reserved-flag fixture %04x: %v",reserved,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted reserved component flag bits %04x",reserved)}
  }
+ // Scaled and unscaled component-offset modes are defined only for XY
+ // component arguments. Point-attachment arguments must not silently carry
+ // either offset-mode flag.
+ for _,tc:=range []struct{name string;flag uint16}{
+  {"scaled offset with point arguments",0x0801},
+  {"unscaled offset with point arguments",0x1001},
+ }{
+  malformed:=append([]byte(nil),data...)
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17+10:],tc.flag)
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted %s",tc.name)}
+ }
  // Offset mode flags are mutually exclusive, and exactly one transform
  // encoding may be selected for a component.
  for _,tc:=range []struct{name string;flags uint16}{
