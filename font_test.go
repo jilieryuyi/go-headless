@@ -9452,6 +9452,21 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		wantError string
 	}{
 		{
+			name: "extension header truncated",
+			mutate: func(data []byte) { put16(data, 86, 28) }, // Leave only four bytes in the extension subtable.
+			wantError: "truncated GSUB ExtensionSubst header",
+		},
+		{
+			name: "unsupported extension format",
+			mutate: func(data []byte) { put16(data, 88, 2) },
+			wantError: "unsupported GSUB ExtensionSubst format 2",
+		},
+		{
+			name: "extension offset points into header",
+			mutate: func(data []byte) { binary.BigEndian.PutUint32(data[92:96], 4) },
+			wantError: "ExtensionSubst extension offset out of bounds",
+		},
+		{
 			name: "extension offset out of bounds",
 			mutate: func(data []byte) { binary.BigEndian.PutUint32(data[92:96], 0xffffffff) },
 			wantError: "ExtensionSubst extension offset out of bounds",
