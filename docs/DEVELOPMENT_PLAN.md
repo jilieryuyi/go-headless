@@ -2080,10 +2080,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Confirm linked main-frame stylesheet coverage already accepts exactly `maxCSSImportCount` imports.
 - [x] Add a matching exact-budget regression for an embedded main-frame `<style>` block in the existing `page_test.go`.
 - [x] Assert navigation succeeds and every permitted imported stylesheet is requested exactly once.
-- [ ] Run `TestNavigateInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestNavigateInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `8c3cf9da` adds the exact-budget counterpart to Stage 3717. The test confirms that an embedded main-frame stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and requests every permitted stylesheet exactly once. The user reports the full local Go test suite passes with this regression included. No production code was changed. CI results are excluded.
+
+**Acceptance:** An embedded main-frame stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
+
+
+## Stage 3719 — Cover exact child-frame embedded stylesheet import count boundary
+
+- [x] Confirm child-frame embedded stylesheet coverage already rejects an over-budget sibling import list.
+- [x] Add an exact-budget regression for a child-frame embedded `<style>` block in the existing `page_test.go`.
+- [x] Assert child navigation succeeds and every permitted imported stylesheet is requested exactly once.
+- [ ] Run `TestChildFrameInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** The import-count audit found asymmetric boundary coverage: linked main-frame stylesheets already have both over-budget and exact-budget cases, while embedded main-frame stylesheets had only the over-budget case. The embedded-style expansion call site creates its own counter, so the exact limit must be verified on that path independently. This stage adds only regression coverage; production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** The embedded-style import-count audit found that child-frame coverage had the over-budget rejection case but lacked the matching exact-budget success case. This test exercises the child-frame embedded-style expansion path independently of linked stylesheets and the main-frame path. The change adds regression coverage only; production code is unchanged. Local validation is pending. CI results are excluded.
 
-**Acceptance:** An embedded main-frame stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
+**Acceptance:** A child-frame embedded stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
