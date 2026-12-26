@@ -2233,10 +2233,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Associate Unicode combining-mark clusters with the immediately preceding covered base glyph; calculate anchor-derived offsets and preserve both glyph advances while applying anchor-derived offsets.
 - [x] Allow ExtensionPos type 9 to wrap MarkToBase type 4 and add direct extension-resolution regression coverage.
 - [x] Add parser, malformed-count/class, anchor-format, and mark-attachment regressions in the existing `font_test.go`.
-- [ ] Add a complete synthetic GPOS ScriptList/FeatureList/LookupList `mark`-feature shaping fixture and run focused plus full-suite validation.
+- [x] Add a complete synthetic GPOS ScriptList/FeatureList/LookupList `mark`-feature fixture and verify selected lookup application, stacked marks, anchor offsets, and unchanged advances.
+- [ ] Run the new focused MarkToBase end-to-end tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** IN PROGRESS — MARK-TO-BASE FORMAT 1 PARSER AND BASIC COMBINING-MARK ATTACHMENT COMMITTED; USER VALIDATION AND END-TO-END FEATURE-SELECTION TEST PENDING.
+**Status:** IN PROGRESS — MARK-TO-BASE FORMAT 1 PARSER, COVERAGE-DRIVEN ATTACHMENT, AND SYNTHETIC `mark` FEATURE END-TO-END FIXTURE COMMITTED; USER VALIDATION OF THE LATEST FIXTURE PENDING.
 
-**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and Unicode combining-mark attachment to the immediately preceding covered base glyph. Both glyph advances remain unchanged. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. A complete selected-feature shaping fixture and user-run tests are still pending. CI is excluded.
+**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and coverage-driven attachment of mark glyphs to the preceding covered base glyph, including stacked marks. Both glyph advances remain unchanged. A synthetic ScriptList/FeatureList/LookupList fixture exercises the selected `mark` feature and shaping integration. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. A complete selected-feature shaping fixture and user-run tests are still pending. CI is excluded.
 
 **Acceptance:** Selected `mark` features can apply valid MarkToBase anchors to shaped glyphs; offsets align the mark anchor with the base anchor; advances remain unchanged; unsupported or malformed structures are rejected or skipped according to the parser's established strictness; the complete test suite passes.
+
+ 
+## Stage 3716 — Implement GPOS Mark-to-Ligature attachment
+
+- [ ] Parse MarkToLigaturePos lookup type 5 Format 1, including MarkCoverage, LigatureCoverage, ClassCount, MarkArray, LigatureArray, LigatureAttach tables, component counts, and per-component class anchors.
+- [ ] Reuse the validated Anchor formats 1–3 parser and validate every nested relative offset, class index, component count, and anchor matrix bound.
+- [ ] Associate covered marks with the preceding covered ligature glyph and select the correct component anchor using the shaped ligature cluster's component metadata; do not guess a component when metadata is absent.
+- [ ] Extend shaping cluster metadata only as required to preserve ligature component boundaries through GSUB substitutions.
+- [ ] Add parser, malformed-table, selected-feature, and end-to-end regressions in the existing `font_test.go`.
+- [ ] Run focused MarkToLigature tests and `go test ./... -json -timeout=300s`; record user-reported results.
+
+**Status:** PLANNED — MARK-TO-LIGATURE IS THE NEXT GPOS MARK ATTACHMENT FAMILY.
+
+**Implementation notes:** MarkToLigature cannot safely reuse the simple MarkToBase predecessor rule: a ligature may contain multiple components and each mark can attach to a distinct component. The implementation must preserve component boundaries from GSUB before applying component-specific anchors. MarkToMark, GDEF filtering, full Device/VariationIndex evaluation, and cursive positioning remain separate work. CI is excluded.
+
+**Acceptance:** Selected `mark` features apply valid MarkToLigature component anchors to the correct component; malformed nested arrays are rejected; no component is guessed when shaping metadata is unavailable; all glyph advances remain unchanged; full tests pass.
