@@ -26075,9 +26075,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Trace the reported false acceptance in `TestOpenTypeMarkToBasePositioning` to the fixture mutation targeting bytes 42–43, which are outside the BaseArray record at bytes 46–47.
 - [x] Correct the mutation to write the BaseArray-relative anchor offset at byte 46.
 - [x] Use offset 16, placing the anchor at absolute byte 60 with only four bytes remaining in the bounded 20-byte BaseArray; this correctly exercises the six-byte minimum Anchor header boundary.
-- [ ] User-local focused MarkToBase test and full-suite validation.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** TEST FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. The failure was caused by a malformed regression mutation, not by a parser acceptance bug: the old test wrote to the two padding bytes immediately before BaseArray. The parser's BaseArray record begins at byte 46, so the test now mutates that record's offset field and targets a genuinely truncated anchor. Test commit: `e39edc7cd3d2f0464b0d0ad223fd70710366b86f`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Test fixture correction commit: `e39edc7cd3d2f0464b0d0ad223fd70710366b86f`. The failure was caused by a malformed regression mutation, not by a parser acceptance bug: the old test wrote to the two padding bytes immediately before BaseArray. The parser's BaseArray record begins at byte 46, so the test now mutates that record's offset field and targets a genuinely truncated anchor. Test commit: `e39edc7cd3d2f0464b0d0ad223fd70710366b86f`. CI is excluded.
 
 
 ## MarkToBase BaseAnchor truncation test hardening (2026-12-27)
@@ -26085,6 +26085,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Recheck the reported failure against the current parser: BaseArray anchor offsets are validated against the bounded BaseArray slice and Anchor format 1 requires at least six bytes.
 - [x] Make the regression fixture's intended bytes explicit: assert the BaseArray record contains relative offset 16.
 - [x] Truncate the enclosing table at byte 62 so the referenced Anchor at byte 60 has only two bytes available, eliminating dependence on unused trailing padding.
-- [ ] User-local focused MarkToBase test and full-suite validation.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** TEST FIXTURE HARDENED AND COMMITTED; LOCAL VALIDATION PENDING. The previous fixture expected four bytes to remain, but the repeated acceptance report shows that setup did not reliably exercise the intended truncated input in the user's tested checkout. The new fixture asserts the encoded offset and shortens the actual input slice, so the parser receives a BaseArray ending two bytes after the Anchor start. No parser validation has been weakened. Test commit: `da62711fa3756fcb14630298277bf4fef3fead12`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Test fixture hardening commit: `da62711fa3756fcb14630298277bf4fef3fead12`. The previous fixture expected four bytes to remain, but the repeated acceptance report shows that setup did not reliably exercise the intended truncated input in the user's tested checkout. The new fixture asserts the encoded offset and shortens the actual input slice, so the parser receives a BaseArray ending two bytes after the Anchor start. No parser validation has been weakened. Test commit: `da62711fa3756fcb14630298277bf4fef3fead12`. CI is excluded.
+
+
+## GPOS MarkToLigature / MarkToMark final-anchor truncation audit (2026-12-27)
+
+- [x] Audit nested Anchor offsets in the final LigatureAttach component and final Mark2Array record.
+- [x] Add a MarkToLigature regression that truncates the final component Anchor at the LigatureArray boundary.
+- [x] Add a MarkToMark regression that truncates the final Mark2Anchor at the Mark2Array boundary.
+- [x] Keep both regressions in the existing `font_test.go` module test file; no new test files.
+- [ ] User-local focused MarkToLigature and MarkToMark tests, followed by the full suite.
+
+**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new fixtures truncate the actual enclosing input slices so the last nested Anchor has fewer than the six bytes required for an Anchor header. This specifically exercises the terminal-child boundary, which is distinct from the already-covered case where an Anchor crosses into a following sibling. Parser behavior is unchanged. Test commit: `5e7e0eec17e4ca28a7788337245cfab1ea3ba682`. CI is excluded.
