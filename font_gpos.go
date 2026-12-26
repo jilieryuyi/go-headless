@@ -751,11 +751,61 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 	if scriptHeaderEnd > len(script) {
 		return nil, errors.New("goheadless: truncated selected GPOS Script LangSys records")
 	}
+
+	// LangSysRecords are a sorted, unique directory just like ScriptRecords.
+	// Validate every named language entry, including entries not selected by
+	// this shaper, before using the default LangSys.
+	type langSysRange struct {
+		tag   string
+		start int
+		end   int
+	}
+	ranges := make([]langSysRange, 0, langSysCount+1)
+	seenOffsets := make(map[int]bool, langSysCount+1)
+	validateLangSys := func(tag string, offset int) error {
+		if offset < scriptHeaderEnd || offset > len(script)-6 {
+			return fmt.Errorf("goheadless: GPOS LangSysRecord %q has an invalid or truncated offset", tag)
+		}
+		if seenOffsets[offset] {
+			return fmt.Errorf("goheadless: GPOS LangSysRecord %q shares a LangSys table offset", tag)
+		}
+		seenOffsets[offset] = true
+		lang := script[offset:]
+		count := int(binary.BigEndian.Uint16(lang[4:6]))
+		size := 6 + count*2
+		if size > len(lang) {
+			return fmt.Errorf("goheadless: GPOS LangSysRecord %q has truncated feature indices", tag)
+		}
+		ranges = append(ranges, langSysRange{tag: tag, start: offset, end: offset + size})
+		return nil
+	}
+	if defaultOffset != 0 {
+		if err := validateLangSys("<default>", defaultOffset); err != nil {
+			return nil, err
+		}
+	}
+	previousLangSysTag := ""
+	for i := 0; i < langSysCount; i++ {
+		record := script[4+i*6 : 10+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousLangSysTag {
+			return nil, errors.New("goheadless: GPOS LangSysRecords are not sorted by unique LangSysTag")
+		}
+		previousLangSysTag = tag
+		offset := int(binary.BigEndian.Uint16(record[4:6]))
+		if err := validateLangSys(tag, offset); err != nil {
+			return nil, err
+		}
+	}
+	for i := range ranges {
+		for j := i + 1; j < len(ranges); j++ {
+			if ranges[i].start < ranges[j].end && ranges[j].start < ranges[i].end {
+				return nil, fmt.Errorf("goheadless: GPOS LangSys tables %q and %q overlap", ranges[i].tag, ranges[j].tag)
+			}
+		}
+	}
 	if defaultOffset == 0 {
 		return nil, nil
-	}
-	if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 {
-		return nil, errors.New("goheadless: selected GPOS default LangSys offset is invalid or out of bounds")
 	}
 	lang := script[defaultOffset:]
 	lookupOrder := binary.BigEndian.Uint16(lang[:2])
