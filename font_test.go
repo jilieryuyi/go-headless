@@ -10499,3 +10499,85 @@ func TestOpenTypeCursivePositioning(t *testing.T) {
 	binary.BigEndian.PutUint16(badCount[4:],1)
 	if _,err:=parseOpenTypeCursivePositioning(badCount,8);err==nil { t.Fatal("accepted CursivePos record count differing from Coverage") }
 }
+
+func TestSelectedGPOSCursivePositioning(t *testing.T) {
+	for _, extension:=range []bool{false,true} {
+		name:="direct"
+		lookupType:=uint16(3)
+		lookupStart:=56
+		subtableStart:=56
+		if extension { name="ExtensionPos"; lookupType=9; subtableStart=64 }
+		t.Run(name,func(t *testing.T) {
+			gpos:=make([]byte,subtableStart+34)
+			binary.BigEndian.PutUint16(gpos[0:],1)
+			binary.BigEndian.PutUint16(gpos[4:],10)
+			binary.BigEndian.PutUint16(gpos[6:],30)
+			binary.BigEndian.PutUint16(gpos[8:],44)
+			binary.BigEndian.PutUint16(gpos[10:],1)
+			copy(gpos[12:16],"DFLT")
+			binary.BigEndian.PutUint16(gpos[16:],8)
+			binary.BigEndian.PutUint16(gpos[18:],4)
+			binary.BigEndian.PutUint16(gpos[24:],0xffff)
+			binary.BigEndian.PutUint16(gpos[26:],1)
+			binary.BigEndian.PutUint16(gpos[28:],0)
+			binary.BigEndian.PutUint16(gpos[30:],1)
+			copy(gpos[32:36],"curs")
+			binary.BigEndian.PutUint16(gpos[36:],8)
+			binary.BigEndian.PutUint16(gpos[40:],1)
+			binary.BigEndian.PutUint16(gpos[42:],0)
+			binary.BigEndian.PutUint16(gpos[44:],1)
+			binary.BigEndian.PutUint16(gpos[46:],4)
+			binary.BigEndian.PutUint16(gpos[48:],lookupType)
+			binary.BigEndian.PutUint16(gpos[50:],0)
+			binary.BigEndian.PutUint16(gpos[52:],1)
+			binary.BigEndian.PutUint16(gpos[54:],8)
+			if extension {
+				binary.BigEndian.PutUint16(gpos[56:],1)
+				binary.BigEndian.PutUint16(gpos[58:],3)
+				binary.BigEndian.PutUint32(gpos[60:],8)
+			}
+			sub:=gpos[subtableStart:]
+			binary.BigEndian.PutUint16(sub[0:],1)
+			binary.BigEndian.PutUint16(sub[2:],14)
+			binary.BigEndian.PutUint16(sub[4:],2)
+			binary.BigEndian.PutUint16(sub[6:],0)
+			binary.BigEndian.PutUint16(sub[8:],22)
+			binary.BigEndian.PutUint16(sub[10:],28)
+			binary.BigEndian.PutUint16(sub[12:],0)
+			binary.BigEndian.PutUint16(sub[14:],1)
+			binary.BigEndian.PutUint16(sub[16:],2)
+			binary.BigEndian.PutUint16(sub[18:],1)
+			binary.BigEndian.PutUint16(sub[20:],2)
+			binary.BigEndian.PutUint16(sub[22:],1)
+			binary.BigEndian.PutUint16(sub[24:],10)
+			binary.BigEndian.PutUint16(sub[26:],20)
+			binary.BigEndian.PutUint16(sub[28:],1)
+			binary.BigEndian.PutUint16(sub[30:],3)
+			binary.BigEndian.PutUint16(sub[32:],4)
+
+			fontData:=make([]byte,len(gpos)+20+10+6)
+			copy(fontData,gpos)
+			headOffset:=uint32(len(gpos))
+			hheaOffset:=headOffset+20
+			maxpOffset:=hheaOffset+10
+			binary.BigEndian.PutUint16(fontData[int(headOffset)+18:],1000)
+			binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:],8)
+			font:=&FontContainer{data:fontData,tables:map[string]FontTable{
+				"GPOS":{Offset:0,Length:uint32(len(gpos))},
+				"head":{Offset:headOffset,Length:20},
+				"hhea":{Offset:hheaOffset,Length:10},
+				"maxp":{Offset:maxpOffset,Length:6},
+			}}
+			lookups,err:=font.parseSelectedGPOSPairLookups(nil)
+			if err!=nil { t.Fatalf("select cursive lookup: %v",err) }
+			if len(lookups)!=1 || lookups[0].cursive==nil { t.Fatalf("selected lookups = %+v, want CursivePos",lookups) }
+			shaped:=ShapedText{Clusters:[]ShapedCluster{
+				{Text:"left",GlyphID:1,HasGlyph:true,Advance:5},
+				{Text:"right",GlyphID:2,HasGlyph:true,Advance:7},
+			}}
+			if err:=(SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped,1);err!=nil { t.Fatalf("apply selected cursive: %v",err) }
+			if shaped.Clusters[1].XOffset!=12 || shaped.Clusters[1].YOffset!=16 { t.Fatalf("unexpected selected cursive result: %+v",shaped.Clusters) }
+		})
+		_ = lookupStart
+	}
+}
