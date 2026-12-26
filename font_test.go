@@ -32,6 +32,23 @@ func TestFontContainer(t *testing.T) {
  if _,err:=ParseFontContainer(data);err==nil{t.Fatal("accepted out-of-bounds table")}
 }
 
+
+func TestFontContainerRejectsDuplicateTableTags(t *testing.T) {
+ data:=make([]byte,12+2*16+8)
+ copy(data,"OTTO")
+ binary.BigEndian.PutUint16(data[4:6],2)
+ for i:=0;i<2;i++ {
+  entry:=data[12+i*16:12+(i+1)*16]
+  copy(entry,"head")
+  binary.BigEndian.PutUint32(entry[8:12],44+uint32(i)*4)
+  binary.BigEndian.PutUint32(entry[12:16],4)
+  copy(data[44+i*4:48+i*4],[]byte{byte(i+1),2,3,4})
+ }
+ if _,err:=ParseFontContainer(data);err==nil {
+  t.Fatal("accepted duplicate SFNT table tags")
+ }
+}
+
 func TestFontContainerRejectsPartialTableOverlap(t *testing.T) {
  makeFont := func(firstOffset, firstLength, secondOffset, secondLength uint32) []byte {
   data := make([]byte, 64)
