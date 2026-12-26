@@ -35,11 +35,12 @@ type gposGlyphDefinition struct {
 	glyphClasses      []uint16
 	markAttachClasses []uint16
 	markGlyphSets     [][]uint16
+	variationStore    *itemVariationStore
 }
 
 // parseOpenTypeGDEF reads the GDEF data needed to interpret GPOS LookupFlags.
-// Attachment lists, ligature carets, and ItemVariationStore data are retained
-// as bounded sibling regions but are not interpreted by this positioning path.
+// Attachment lists and ligature carets are retained as bounded sibling regions;
+// the GDEF 1.3 ItemVariationStore is parsed for GPOS VariationIndex resolution.
 func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, error) {
 	if len(data) < 12 {
 		return nil, errors.New("goheadless: truncated GDEF header")
@@ -69,8 +70,9 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		markGlyphSetsOffset = int(binary.BigEndian.Uint16(data[12:14]))
 		offsets = append(offsets, markGlyphSetsOffset)
 	}
+	itemVariationStoreOffset := 0
 	if minor >= 3 {
-		itemVariationStoreOffset := int(binary.BigEndian.Uint32(data[14:18]))
+		itemVariationStoreOffset = int(binary.BigEndian.Uint32(data[14:18]))
 		if itemVariationStoreOffset != 0 {
 			if itemVariationStoreOffset < headerEnd || itemVariationStoreOffset > len(data)-8 {
 				return nil, errors.New("goheadless: GDEF ItemVariationStore offset out of bounds")
@@ -128,6 +130,13 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 			return nil, err
 		}
 		result.markGlyphSets = sets
+	}
+	if itemVariationStoreOffset != 0 {
+		store, err := parseOpenTypeItemVariationStore(bounded(itemVariationStoreOffset))
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: invalid GDEF ItemVariationStore: %w", err)
+		}
+		result.variationStore = store
 	}
 	return result, nil
 }
