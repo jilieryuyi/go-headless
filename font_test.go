@@ -9142,8 +9142,12 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 	if err != nil {
 		t.Fatalf("execute ligature over one MultipleSubst descendant: %v", err)
 	}
-	if !matched || len(removed) != 0 || len(clusters) != 1 || clusters[0].GlyphID != 9 {
-		t.Fatalf("partial MultipleSubst origin removal = matched %v, removed %v, clusters %#v; want true/[]/[9]", matched, removed, clusters)
+	if !matched || len(removed) != 0 || len(clusters) != 2 ||
+		clusters[0].GlyphID != 9 || clusters[1].GlyphID != 5 {
+		t.Fatalf("MultipleSubst descendant ligature result = matched %v, removed %v, clusters %#v; want true/[]/[9 5]", matched, removed, clusters)
+	}
+	if clusters[0].Text != "a" || clusters[0].LigatureComponents == nil || len(clusters[0].LigatureComponents) != 2 {
+		t.Fatalf("MultipleSubst descendant ligature source metadata = %#v; want both expanded descendants retained in glyph 9", clusters[0])
 	}
 }
 
@@ -9462,9 +9466,9 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			wantError: "lookup 1 has reserved type 0",
 		},
 		{
-			name: "valid but unsupported MultipleSubst lookup type",
+			name: "MultipleSubst lookup rejects malformed Sequence offsets",
 			lookupType: 2,
-			wantError: "unsupported type 2",
+			wantError: "offsets or sequence count out of bounds",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -9483,7 +9487,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			if len(malformedShaped.Clusters) != 2 ||
 				malformedShaped.Clusters[0].GlyphID != 0 ||
 				malformedShaped.Clusters[1].GlyphID != 2 {
-				t.Fatalf("invalid/unsupported nested lookup changed glyphs: %#v", malformedShaped.Clusters)
+				t.Fatalf("invalid nested lookup changed glyphs: %#v", malformedShaped.Clusters)
 			}
 		})
 	}
