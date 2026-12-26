@@ -3557,3 +3557,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — REST-BINDING AND PROPERTY-KEY REGRESSION CASES COMMITTED; VALIDATION PENDING.
 
 **Validation boundary:** The user reported a passing full suite on parent revision `354cf6c6d4367d97fac200730c19e32f94217852`. These additional cases have not yet been tested.
+
+
+## Stage 3810 — Track default-initialized destructuring bindings
+
+- [x] Add duplicate-export regressions for shorthand object defaults, keyed object defaults, and array defaults.
+- [x] Keep the cases in the centralized module parser regression test.
+- [ ] Run focused parser tests and the full Go suite on this exact revision.
+
+**Status:** IN PROGRESS — DEFAULT-INITIALIZER BINDING REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Validation boundary:** The user reported a passing full suite on parent revision `d35298fd9d68d406a9514fb8be45e56ac0f1ffef`. The default-initializer cases in this stage have not yet been tested.
