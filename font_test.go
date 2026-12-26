@@ -10585,7 +10585,7 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	coverage := func(glyph uint16) []byte {
 		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
 	}
-	context := []byte{0, 3, 0, 2, 0, 1, 0, 10, 0, 16, 0, 1, 0, 2}
+	context := []byte{0, 3, 0, 2, 0, 1, 0, 14, 0, 20, 0, 1, 0, 2}
 	context = append(context, coverage(4)...)
 	context = append(context, coverage(7)...)
 	rules, err := parseOpenTypeContextPositionFormat3(context, 16, 4)
