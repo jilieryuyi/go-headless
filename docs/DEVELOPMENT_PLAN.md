@@ -3940,10 +3940,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a nested computed-key binding with a default initializer.
 - [x] Assert the nested computed key remains computed.
 - [x] Assert the default assignment retains its binding target and fallback expression.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — NESTED COMPUTED-KEY DEFAULT-INITIALIZER REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — NESTED COMPUTED-KEY DEFAULT-INITIALIZER REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({outer: {[key]: value = fallback}}) => value;`. It verifies the nested object pattern, computed key identifier, and `AssignExpression` initializer with distinct `value` binding and `fallback` expression.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3837 — Assert computed object keys nested in array patterns
+
+- [x] Add an array binding pattern containing an object pattern with a computed key.
+- [x] Assert the array element is reinterpreted as an object binding pattern.
+- [x] Assert the nested computed key and binding identifier are preserved.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — ARRAY-NESTED COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ([{[key]: value}]) => value;`. It verifies the parameter's `ArrayPattern`, its nested `ObjectPattern`, and the computed property key and binding as distinct identifiers.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.
