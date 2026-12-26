@@ -149,7 +149,11 @@ func (self *_parser) parseStatement() ast.Statement {
 func (self *_parser) parseModuleIdentifier() *ast.Identifier {
 	idx := self.idx
 	name := self.parsedLiteral
-	if !token.IsId(self.token) {
+	keyword, _ := token.IsKeyword(string(name))
+	// Module import/export names use IdentifierName, which includes reserved
+	// words such as "class" and "default". Local bindings remain restricted
+	// by parseModuleBindingIdentifier.
+	if !token.IsId(self.token) && keyword == 0 {
 		self.errorUnexpectedToken(self.token)
 		return &ast.Identifier{Name: name, Idx: idx}
 	}
