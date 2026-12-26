@@ -7126,6 +7126,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Re-run `go test ./... -json -timeout=300s` after adding the Format-12 U+10FFFF maximum-scalar seed; user reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` on the current `main` head; user again reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head; user reports all tests pass again (2026-12-26).
+- [x] Re-run `go test ./... -json -timeout=300s` on `main` after commit `b5a63d47`; the user reports all tests pass (2026-12-26).
 
 **Status:** IN_PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED-FUZZ VALIDATION PENDING
 
