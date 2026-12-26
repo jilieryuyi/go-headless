@@ -1595,9 +1595,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Follow the last component carrying USE_MY_METRICS, including nested composite metric inheritance.
 - [x] Preserve the composite glyph's own hmtx metrics when no component sets USE_MY_METRICS.
 - [x] Add grouped regressions for multiple flagged components, nested inheritance, and the no-flag fallback in the existing font_test.go.
-- [ ] Run focused horizontal/composite metric tests and the full local Go test suite.
+- [x] Run focused horizontal/composite metric tests and the full local Go test suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Progress:** `GlyphHorizontalMetrics` now resolves the effective metric glyph for TrueType composites before reading `hmtx`. The resolver parses component argument and transform lengths, follows nested `USE_MY_METRICS` references, and applies the OpenType rule that the last flagged component takes precedence. Fonts without a `glyf` table retain the existing direct-`hmtx` behavior; composites without the flag also retain their own metric entry. Regressions cover last-flag-wins, nested inheritance, and fallback. Source: Microsoft OpenType `glyf` specification and `gvar` specification. CI is excluded.
 
