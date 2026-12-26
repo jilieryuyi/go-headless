@@ -2834,3 +2834,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `b499eb45` distinguishes URL parse failures (identified through `*url.Error`) from invalid method failures while continuing to suppress the underlying error text. Commit `ea77ea61` asserts the correct diagnostic category for both malformed-path and invalid-method cases, in addition to checking password redaction and transport non-invocation.
 
 **Rationale:** Replacing raw parser errors with a single generic message prevents credential disclosure, but it also hides which input was rejected. The loader can retain useful diagnostic precision by classifying the typed URL parse error separately from method validation without returning either underlying error string.
+
+
+## Stage 3764 — Prevent malformed URL authority leakage in request diagnostics
+
+- [x] Stop echoing the request URL from request-construction failures; `URL.Redacted()` does not sanitize credential-like text embedded in a malformed `Host` field.
+- [x] Preserve distinct safe categories for URL parse failures and invalid HTTP methods.
+- [x] Strengthen regression coverage to assert that neither the password nor URL authority is echoed.
+- [ ] Run the focused request-construction diagnostic regressions and complete local test suite.
+
+**Status:** IN PROGRESS — FIX IMPLEMENTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `fe596908` removes the URL entirely from request-construction diagnostics while preserving the typed URL-versus-method classification. Commit `b8c028ae` updates the regression to reject leakage of both password and authority text and continues to assert that the transport is never invoked.
+
+**Validation note:** The user reported a failure in `TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError`: `url.URL.Redacted()` left the password visible because the test placed userinfo-like data in `URL.Host`, not `URL.User`. This stage addresses the actual failure by avoiding URL reflection rather than trying to sanitize malformed authority representations.
