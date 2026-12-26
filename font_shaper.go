@@ -10,7 +10,12 @@ import (
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
 // metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions and
 // legacy kerning, but not GPOS, bidi, full grapheme shaping or font fallback.
-type SFNTShaper struct { Font *FontContainer }
+type SFNTShaper struct {
+	Font *FontContainer
+	// VariationCoordinates supplies design-space fvar axis values for shaping.
+	// Missing axes use their fvar defaults; unknown axes are rejected.
+	VariationCoordinates map[string]float64
+}
 
 func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  var out ShapedText
@@ -56,15 +61,8 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
   prev=glyph
   prevCluster=len(out.Clusters)-1
  }
- // Apply only the supported standard ligature substitutions after cmap
- // mapping. The substitution preserves the exact source text and stores the
- // final glyph ID so rasterization never has to remap the merged cluster.
- if err := s.applyGSUBLigatures(&out, scale); err != nil {
-  return ShapedText{}, err
- }
- // Apply only the supported standard ligature substitutions after cmap
- // mapping. The substitution preserves the exact source text and stores the
- // final glyph ID so rasterization never has to remap the merged cluster.
+ // Apply supported standard ligature substitutions using this shaper's
+ // variation coordinates. The merged cluster retains its source text.
  if err := s.applyGSUBLigatures(&out, scale); err != nil {
   return ShapedText{}, err
  }
@@ -118,7 +116,7 @@ func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error 
  if shaped == nil || len(shaped.Clusters) < 2 {
   return nil
  }
- lookups, err := s.Font.parseSelectedGSUBLigatureLookups()
+ lookups, err := s.Font.parseSelectedGSUBLigatureLookupsWithCoordinates(s.VariationCoordinates)
  if err != nil {
   return err
  }
