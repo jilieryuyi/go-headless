@@ -4018,13 +4018,16 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok { t.Fatalf("async generator keyed parameter = %T", object.Properties[0]) }
 				array, ok := property.Value.(*ast.ArrayPattern)
 				if !ok || len(array.Elements) != 1 || array.Rest == nil { t.Fatalf("async generator nested array parameter = %#v", property.Value) }
+				arrayRest, ok := array.Rest.(*ast.Identifier)
+				if !ok || string(arrayRest.Name) != "remaining" { t.Fatalf("async generator array rest = %#v", array.Rest) }
 				assignment, ok := array.Elements[0].(*ast.AssignExpression)
 				if !ok { t.Fatalf("async generator default parameter = %T", array.Elements[0]) }
 				first, ok := assignment.Left.(*ast.Identifier)
 				if !ok || string(first.Name) != "first" { t.Fatalf("async generator first binding = %#v", assignment.Left) }
 				fallback, ok := assignment.Right.(*ast.Identifier)
 				if !ok || string(fallback.Name) != "fallback" { t.Fatalf("async generator fallback = %#v", assignment.Right) }
-				if _, ok := function.ParameterList.Rest.(*ast.Identifier); !ok { t.Fatalf("async generator rest parameter = %#v", function.ParameterList.Rest) }
+				functionRest, ok := function.ParameterList.Rest.(*ast.Identifier)
+				if !ok || string(functionRest.Name) != "rest" { t.Fatalf("async generator rest parameter = %#v", function.ParameterList.Rest) }
 			},
 		},
 	}
