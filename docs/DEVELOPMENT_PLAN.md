@@ -7265,11 +7265,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 - [x] Extend the mixed-format cmap fixture by changing the Format-12 record's subtable format to an unsupported format number while retaining the valid Format-4 record.
 - [x] Assert that the unsupported record does not displace the supported Format-4 mapping.
-- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [x] Run `go test ./... -json -timeout=300s` against the updated `main` head; the user reports all tests pass (2026-12-26).
 - [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
 
-**Status:** IN PROGRESS — FALLBACK REGRESSION ASSERTION COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — FULL-SUITE USER-REPORTED PASS; BOUNDED-FUZZ VALIDATION PENDING.
 
-**Progress:** Commit `4b4a9082` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a fixture whose second Unicode encoding record points to an otherwise in-bounds subtable marked as unsupported format 14. The valid Format-4 record remains available and maps 'A' to glyph 1; the assertion ensures unsupported formats are ignored for selection rather than causing a false "no supported cmap" result or displacing a usable mapping. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+**Progress:** Commit `4b4a9082` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a fixture whose second Unicode encoding record points to an otherwise in-bounds subtable marked as unsupported format 14. The valid Format-4 record remains available and maps 'A' to glyph 1; the assertion ensures unsupported formats are ignored for selection rather than causing a false "no supported cmap" result or displacing a usable mapping. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering this stage's regression assertion. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** Format-12 precedence remains intact; shared offsets remain accepted; unsupported formats do not prevent fallback to a supported Unicode cmap; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
