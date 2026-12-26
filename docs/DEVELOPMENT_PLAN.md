@@ -5876,10 +5876,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate every loca offset is within glyf and the complete offset sequence is nondecreasing before outline decoding.
 - [x] Share complete-index validation across simple and composite outline entry points, scanning once before composite expansion.
 - [x] Add regressions for truncated and oversized loca tables, plus unrelated descending and out-of-bounds offsets, in the existing font_test.go.
-- [ ] Run focused font-outline tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3957 implementation and regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The outline decoders previously accepted a loca table with extra entries and checked only the requested glyph's immediate neighbors. That allowed malformed offsets elsewhere in the index to remain undetected, and duplicated range-validation logic between simple and composite paths. Exact table sizing and one complete monotonic/bounds scan establish a consistent index invariant before any outline is expanded.
 
-**Acceptance:** Both outline APIs reject truncated or oversized loca tables and any descending or out-of-glyf offset anywhere in the index. Valid simple and composite glyphs continue to decode. The user's reported full-suite pass preceded these changes and is not treated as post-change validation. CI is excluded.
+**Acceptance:** Both outline APIs reject truncated or oversized loca tables and any descending or out-of-glyf offset anywhere in the index. Valid simple and composite glyphs continue to decode. The reported test pass applies to the Stage 3957 changes; it is not represented as a command executed in this environment. CI is excluded.
+
+
+## Stage 3958 — Cover short-format loca decoding
+
+- [x] Add a valid short-format loca fixture with a two-byte glyph offset and verify simple and composite outline entry points.
+- [x] Add short-format descending-offset and out-of-glyf regressions.
+- [x] Add a truncated short-format loca regression.
+- [ ] Run focused font-outline tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — SHORT-FORMAT REGRESSION COVERAGE COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** Existing outline fixtures primarily exercised long-format loca entries. Short-format offsets use a distinct representation (stored in units of two bytes), so they need direct positive and malformed-input coverage to prevent format-specific regressions.
+
+**Acceptance:** Valid short-format loca data decodes through both outline APIs; truncated, descending, and out-of-glyf short-format indexes are rejected. CI is excluded.
