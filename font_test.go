@@ -11182,7 +11182,7 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	}
 }
 
-func TestOpenTypeGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
+func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
 		{
@@ -11193,13 +11193,15 @@ func TestOpenTypeGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
 				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
 			}},
 		},
+		// RightToLeft is a defined LookupFlag bit. It affects cursive
+		// attachment direction, not whether SinglePos may be executed.
 		{lookupListIndex: 1, lookupFlag: 0x0001, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
 	}
-	if err := applyGPOSContextualRecords(clusters, lookups, 1); err == nil {
-		t.Fatal("contextual lookup with unsupported LookupFlag unexpectedly executed")
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatalf("valid RightToLeft flag rejected for SinglePos: %v", err)
 	}
-	if clusters[0].XOffset != 0 {
-		t.Fatalf("unsupported LookupFlag changed glyph positioning: %v", clusters[0].XOffset)
+	if clusters[0].XOffset != 5 {
+		t.Fatalf("contextual SinglePos XOffset = %v, want 5", clusters[0].XOffset)
 	}
 }
 

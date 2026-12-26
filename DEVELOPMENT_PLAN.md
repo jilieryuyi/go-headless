@@ -1,3 +1,14 @@
+## Regression fix — Treat RightToLeft as a defined GPOS LookupFlag bit (2026-12-27)
+
+- [x] Replace the stale test that classified LookupFlag bit 0 (RightToLeft) as unsupported.
+- [x] Assert a contextual PosLookupRecord can execute a referenced SinglePos lookup carrying RightToLeft; this flag does not invalidate SinglePos.
+- [x] Keep reserved-bit and invalid MarkFilteringSet rejection covered by dedicated LookupFlag validation tests.
+- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
+
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The failure was a stale test expectation, not a production execution regression.
+
+---
+
 ## Current increment — Apply GPOS LookupFlag during contextual matching (2026-12-27)
 
 - [x] Mark contextual/chained-context input, backtrack, and lookahead matching against the glyph stream visible to the parent lookup.
