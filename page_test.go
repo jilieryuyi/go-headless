@@ -44474,3 +44474,80 @@ func TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t 
 		t.Fatal("child document did not commit after resolving escaped reserved characters in CSS import paths")
 	}
 }
+
+
+// TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs verifies
+// protocol-relative imports inherit the child document scheme and retain their origin.
+func TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs(t *testing.T) {
+	var mainHits, nestedHits, wrongOriginHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			mainHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("nested/theme.css");`)
+		case "/assets/css/nested/theme.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: teal; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			protocolRelativeURL := strings.TrimPrefix(cssServer.URL, "http:")
+			_, _ = fmt.Fprintf(w, `@import url("%s/assets/css/main.css");`, protocolRelativeURL)
+		case "/assets/css/main.css", "/assets/css/nested/theme.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with protocol-relative CSS import: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"protocol-relative stylesheet": mainHits.Load(),
+		"nested stylesheet": nestedHits.Load(),
+		"stylesheet requested from child origin": wrongOriginHits.Load(),
+	} {
+		want := int32(1)
+		if strings.Contains(name, "child origin") {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving protocol-relative CSS imports")
+	}
+}
