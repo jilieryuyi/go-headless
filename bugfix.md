@@ -6271,5 +6271,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Coverage was expanded from its offset to the end of the subtable before Anchor sibling offsets were collected and applied.
 - **Fix:** Collect Anchor targets first, bound Coverage at the next Anchor target, compute and validate its exact encoded size, then parse only that bounded region.
 - **Coverage:** Added a malformed Coverage extent regression to the existing TestOpenTypeCursivePositioning test.
-- **Status:** Implementation and tests committed directly to `main`; user-local focused and full-suite verification pending.
+- **Status:** Implementation and tests committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2142 — Shared CursivePos Anchor references rejected as duplicates
+
+- **Symptom:** Valid Entry/Exit records reusing one Anchor offset were rejected as duplicate sibling offsets.
+- **Root cause:** The parser treated repeated references as overlapping table declarations instead of multiple references to one target.
+- **Fix:** Sort and deduplicate Anchor target offsets for sibling-boundary calculation while allowing each record to resolve the shared target.
+- **Coverage:** Added a regression to the existing TestOpenTypeCursivePositioning test where glyph 2 Entry reuses glyph 1 Exit Anchor.
+- **Status:** Implementation and regression committed directly to `main`; local validation pending.
 - **CI:** Ignored completely.
