@@ -2737,8 +2737,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Accept absolute HTTP(S) resource URLs with RFC case-insensitive scheme spelling.
 - [x] Normalize the scheme on a private URL copy before constructing the net/http request, preserving the caller's URL value.
 - [x] Add a regression to the existing page-pipeline test module for uppercase HTTP and caller-URL immutability.
-- [ ] Run the focused regression and complete local test suite.
+- [x] Run the focused regression and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Rationale:** URI schemes are case-insensitive, while net/http transport selection expects canonical lowercase http/https. The resource loader now validates case-insensitively and canonicalizes only its private request URL, avoiding an unnecessary rejection or caller-visible mutation.
+
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing commits `00e4185e`, `853ff509`, and `cd966fb8`. Stage 3757 is accepted as complete based on that local test report. CI results are excluded.
