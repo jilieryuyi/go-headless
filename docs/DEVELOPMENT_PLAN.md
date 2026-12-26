@@ -2744,3 +2744,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added a bounded parser in `font_variations.go` for the GDEF ItemVariationStore structure. It retains axis support regions and per-item deltas without yet applying region scalars to a live variation coordinate vector. Both standard and long-word delta encodings are decoded to signed design-unit values. The parser validates all referenced region indices and data ranges. Added focused valid and malformed fixtures to the existing font test file. Commits: `35003656529ac9966769c37ba6570ff268650a66`, `09a744ba08b675764008e325f71225ce4a1249fe`, and `91531f8904fe3d28cde7d5a14bfa36a6025a0fba`.
 
 **Scope note:** This stage provides parsing only. Variation-region scalar evaluation, delta-set index resolution, and wiring VariationIndex into GPOS ValueRecord/Anchor application remain follow-up work. Stage 3727's full-suite validation is recorded as passing per the user's report. No test result is claimed yet for Stage 3728. CI remains excluded.
+
+
+## Stage 3729 — Evaluate variation-region deltas and load GDEF 1.3 stores
+
+- [x] Evaluate each VariationRegion against normalized fvar coordinates, including per-axis interpolation and zero-peak axes.
+- [x] Resolve ItemVariationData outer/inner indices and accumulate weighted signed deltas.
+- [x] Reject coordinate dimension mismatches, non-finite/out-of-range coordinates, and invalid outer/inner indices.
+- [x] Retain the parsed ItemVariationStore on the GDEF glyph-definition state for GDEF 1.3 fonts.
+- [x] Reject malformed GDEF ItemVariationStore payloads instead of silently retaining an opaque bounded slice.
+- [x] Add grouped interpolation and GDEF integration regressions in the existing `font_test.go`.
+- [ ] Run focused variation/GDEF tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** VARIATION DELTA EVALUATION AND GDEF STORE INTEGRATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added support-region scalar evaluation and ItemVariationData delta accumulation to `font_variations.go`. GDEF 1.3 parsing now stores the decoded ItemVariationStore in `gposGlyphDefinition`, making the variation data available to subsequent GPOS ValueRecord and Anchor wiring. Tests cover peak/interpolated/boundary scalars, zero-peak axes, index errors, and GDEF loading/rejection. Commits: `f6e6747b0ff19da77bbef35d8df34732da2bcdc2`, `30b7c26fbc5a9f20dcd60c3c586417a589c58303`, `346f00a0c6a193e1e9b6e01810e96f2f402a6aec`, and `359a712edf8b1c57c396ee84bf7c78384766a0e7`.
+
+**Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 parser tests have not yet been confirmed by a user-run full test suite. No test result is claimed for Stages 3728–3729. CI remains excluded.
