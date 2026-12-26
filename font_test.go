@@ -6279,6 +6279,22 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if _, err := font.GlyphIndexForVariation('A', 'A'); err == nil {
 		t.Fatal("accepted a non-variation-selector code point")
 	}
+	for _, tc := range []struct {
+		name string
+		base, selector rune
+	}{
+		{"negative base scalar", rune(-1), 0xfe0f},
+		{"surrogate base scalar", rune(0xd800), 0xfe0f},
+		{"base scalar above Unicode maximum", rune(0x110000), 0xfe0f},
+		{"selector in BMP gap", 'A', 0xfe10},
+		{"selector above supplementary range", 'A', 0xe01f0},
+	} {
+		t.Run("invalid input/"+tc.name, func(t *testing.T) {
+			if _, err := font.GlyphIndexForVariation(tc.base, tc.selector); err == nil {
+				t.Fatalf("accepted base=%U selector=%U", tc.base, tc.selector)
+			}
+		})
+	}
 
 	// The default UVS table ends where the non-default table begins. A
 	// count that would read through that boundary must be rejected.
