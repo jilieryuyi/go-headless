@@ -1361,6 +1361,46 @@ func TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects(t *testing.T) {
 	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
 }
 
+func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy(t *testing.T) {
+	var authorization, cookie, metadata string
+	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		authorization = r.Header.Get("Authorization")
+		cookie = r.Header.Get("Cookie")
+		metadata = r.Header.Get("X-Redirect-Metadata")
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer destination.Close()
+
+	tlsServer := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, destination.URL+"/final", http.StatusFound)
+	}))
+	defer tlsServer.Close()
+
+	client := tlsServer.Client()
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		// A caller policy may add headers while inspecting or rewriting a
+		// redirect. The loader's downgrade guard must run after this callback.
+		next.Header.Set("Authorization", "Bearer reintroduced")
+		next.Header.Set("Cookie", "session=reintroduced")
+		next.Header.Set("X-Redirect-Metadata", "preserved")
+		return nil
+	}
+	requestURL, err := url.Parse(tlsServer.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument,
+		Header: http.Header{"Authorization": {"Bearer original"}, "Cookie": {"session=original"}},
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if authorization != "" || cookie != "" {
+		t.Fatalf("downgraded request credentials = Authorization %q Cookie %q, want both empty", authorization, cookie)
+	}
+	if metadata != "preserved" {
+		t.Fatalf("non-sensitive redirect metadata = %q, want preserved", metadata)
+	}
+	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
+}
+
 func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	var finalAuthorization, finalCookie, finalCustomHeader string
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
