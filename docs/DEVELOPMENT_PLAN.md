@@ -3654,9 +3654,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reject unknown coordinate tags and duplicate axis tags in the standalone selector.
 - [x] Reject non-finite and out-of-domain values on unreferenced axes.
 - [x] Add table-driven regressions to the existing `font_test.go`.
-- [ ] Run focused FeatureVariations tests and the complete local test suite.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; user reported all tests passed.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The selector is independently callable. Validating only axes encountered in the selected ConditionSet allows invalid data elsewhere in the supplied normalized-coordinate map to pass unnoticed.
 
