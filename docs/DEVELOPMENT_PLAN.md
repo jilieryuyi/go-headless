@@ -1843,3 +1843,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
 
 **Progress:** This was a concrete diagnostic leak path: script fetch errors could flow into script error event messages or navigation errors without passing through `fetchResource`. The shared sanitizer is now applied at the script fetch boundary. CI results are excluded.
+
+
+## Stage 3699 — Unify Page image response diagnostics
+
+- [x] Audit the Page image-loading branch against the child-Frame image diagnostic contract.
+- [x] Align Page empty-response and HTTP-status failures with the shared `fetch image` prefix already used for transport failures and child-Frame image failures.
+- [x] Strengthen the existing Page/child-Frame HTTP-status regression to require the consistent `fetch image` prefix for both contexts.
+- [ ] Run the focused image transport/status regressions and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** The audit found that Page image transport errors already used `fetch image`, but its empty-response and HTTP-status branches still said `load image`. This differed from the corresponding child-Frame branches and made the public resource diagnostics depend on the failure type. The Page branches now use `fetch image`, and `TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted` asserts the common prefix for both contexts. This editing environment cannot run Go tests; CI results are excluded.
