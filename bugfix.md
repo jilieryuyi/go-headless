@@ -6233,3 +6233,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added grouped atomicity subtests for missing context, invalid VariationIndex, and negative advance; each checks all four positioning scalars remain unchanged after failure.
 - **Status:** Committed directly to `main`; user-local focused and full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2138 — Non-finite scale and overflow could enter GPOS positioning
+
+- **Symptom:** NaN/Inf scale values or finite values overflowing during scalar positioning could commit non-finite offsets or advances into a ShapedCluster.
+- **Root cause:** The executor previously validated negative horizontal advance but did not validate scale or the finiteness of staged positioning outputs.
+- **Fix:** Reject non-finite scale up front; after scalar and Device/VariationIndex evaluation, reject NaN/Inf in XOffset, YOffset, Advance, or YAdvance before committing the local cluster copy.
+- **Coverage:** Added grouped atomicity cases for a valid Device adjustment followed by an invalid VariationIndex, infinite scale, and finite-scale overflow. Failure cases assert the original cluster is unchanged.
+- **Status:** Committed directly to `main`; user-local focused and full-suite verification pending.
+- **CI:** Ignored completely.
