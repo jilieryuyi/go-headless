@@ -7740,10 +7740,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Check the locally bounded non-default UVS payload contains its four-byte count header before reading it.
 - [x] Add a regression where two individually in-range offsets are only two bytes apart.
 - [x] Keep the regression in the existing `font_test.go` cmap format-14 test group.
-- [ ] Run focused format-14 tests and the full local test suite.
+- [x] Run the full local test suite after truncated-header validation.
 
-**Status:** IN PROGRESS — PANIC GUARD AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** After Stage 4074 introduced per-payload boundaries, review found a shorter malformed-input edge case: two valid-in-subtable offsets can be fewer than four bytes apart. The first payload then has a local slice shorter than its count header, so reading the count without checking the local length could panic. Both default and non-default paths now reject local payloads shorter than four bytes before decoding the count. Regression commit uses an offset gap of two bytes to exercise the boundary. Implementation commit: `f2a5aa88`; test commit: `ccf04fe0`. The user-reported full-suite pass validates the prior stages 4072–4074, not these new Stage 4075 changes. CI is excluded.
+**Progress:** After Stage 4074 introduced per-payload boundaries, review found a shorter malformed-input edge case: two valid-in-subtable offsets can be fewer than four bytes apart. The first payload then has a local slice shorter than its count header, so reading the count without checking the local length could panic. Both default and non-default paths now reject local payloads shorter than four bytes before decoding the count. Regression commit uses an offset gap of two bytes to exercise the boundary. Implementation commit: `f2a5aa88`; test commit: `ccf04fe0`. The user reports that `go test ./... -json -timeout=300s` passes after these Stage 4075 changes. CI is excluded.
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.
 
 **Acceptance:** Truncated local UVS headers return a parse error without panic; valid format-14 sequences still resolve; the full local test suite passes.
