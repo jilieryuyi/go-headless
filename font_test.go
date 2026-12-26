@@ -5989,6 +5989,23 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse cmap format-14 fixture: %v", err)
 	}
+
+	// The format-14 lookup must enforce the same canonical encoding-record
+	// ordering as the ordinary Unicode cmap lookup.
+	unsortedDirectory := append([]byte(nil), data...)
+	cmapOffset := int(binary.BigEndian.Uint32(unsortedDirectory[12+16*3+8:]))
+	binary.BigEndian.PutUint16(unsortedDirectory[cmapOffset+4:], 3)
+	binary.BigEndian.PutUint16(unsortedDirectory[cmapOffset+6:], 10)
+	binary.BigEndian.PutUint16(unsortedDirectory[cmapOffset+12:], 0)
+	binary.BigEndian.PutUint16(unsortedDirectory[cmapOffset+14:], 5)
+	unsortedFont, err := ParseFontContainer(unsortedDirectory)
+	if err != nil {
+		t.Fatalf("parse font with unsorted cmap encoding records: %v", err)
+	}
+	if _, err := unsortedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted unsorted cmap encoding records during variation lookup")
+	}
+
 	for _, tc := range []struct {
 		base, selector rune
 		want           uint16
