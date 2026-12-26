@@ -6729,11 +6729,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused fixture for a composite component using `SCALED_COMPONENT_OFFSET`.
 - [x] Add the matching `UNSCALED_COMPONENT_OFFSET` fixture with identical geometry, scale, and XY arguments.
 - [x] Assert that the scaled offset is transformed by the component matrix while the unscaled offset is preserved.
-- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` after the committed regression additions.
+- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — regression coverage committed; updated-checkout validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `39f26e97` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. Two minimal one-component fonts share the same simple glyph, XY arguments, and 1.5× F2Dot14 scale; only the offset-mode flag differs. The scaled case expects the translation (10, 20) to become (15, 30), while the unscaled case expects (10, 20) to remain unchanged. Both cases also assert the transformed contour endpoint. The tests remain in the existing font module test file. The user reported a full-suite pass before the subsequent regression additions; that result does not validate the later commits.
+**Progress:** Commit `39f26e97` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. Two minimal one-component fonts share the same simple glyph, XY arguments, and 1.5× F2Dot14 scale; only the offset-mode flag differs. The scaled case expects the translation (10, 20) to become (15, 30), while the unscaled case expects (10, 20) to remain unchanged. Both cases also assert the transformed contour endpoint. The user subsequently reported that the full suite passes on the checkout containing these regression additions.
 
 **Rationale:** Existing coverage exercised scaled offsets with a 0.5× transform. The paired 1.5× fixtures extend coverage to magnification and a nonzero Y translation.
 
@@ -6745,9 +6745,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a one-point simple glyph fixture whose transformed point has fractional coordinates.
 - [x] Verify positive and negative half-grid XY offsets with `ROUND_XY_TO_GRID`.
 - [x] Compare rounded and unrounded component offsets while keeping the child transform identical.
-- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Progress:** Commit `7d6299da` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. A one-point child at (1,1) is transformed by 0.5×, while the component's scaled XY translation is ±(0.5,0.5). The paired cases assert the observable difference between rounding the offset before adding transformed child geometry and leaving the offset unrounded. Positive and negative half-grid cases also lock down the rounding direction. No production behavior was changed because the decoder already applies `math.Round` to scaled offsets when the flag is present.
 
