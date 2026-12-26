@@ -6588,3 +6588,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `94474a3a59381a7a05c15da002f02908ec201df6`.
 - **Validation:** Not run locally in this environment; focused and full-suite user-local tests pending. CI results are excluded.
 - **Status:** DIAGNOSTIC TEST COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2170 — Malformed nested MultipleSubst tests used stale table bounds
+
+- **Symptom:** Malformed MultipleSubst subtests returned `lookup 2 has truncated subtable offsets` instead of the expected Sequence/Coverage validation errors.
+- **Root cause:** The valid nested fixture had moved Lookup 2 to byte 128 and enlarged the GSUB table, but malformed variants still sliced the original GSUB length and reused the original table directory. This made Lookup 2 appear truncated before the intended mutation was parsed.
+- **Fix:** Clone and mutate the full expanded GSUB data, and construct the malformed FontContainer with the updated `multipleTables` directory.
+- **Commit:** `693e5544bc6f9001260da4153bdcb2046fcde04d`.
+- **Validation:** Not run locally in this environment; focused and full-suite tests remain pending. CI results are excluded.
+- **Status:** FIXTURE CORRECTED — LOCAL VALIDATION PENDING.
