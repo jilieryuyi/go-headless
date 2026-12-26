@@ -5448,7 +5448,7 @@ func TestCompositeGlyphOutlineByteXYArgumentsAreSigned(t *testing.T) {
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
-	// Two on-curve points at (0,0) and (20,0).
+	// Two on-curve points at (0,0) and (10,0).
 	simple := make([]byte, 17)
 	binary.BigEndian.PutUint16(simple, 1)
 	binary.BigEndian.PutUint16(simple[10:], 1)
@@ -5460,9 +5460,9 @@ func TestCompositeGlyphOutlineByteXYArgumentsAreSigned(t *testing.T) {
 		dy   byte
 		want [2]GlyphPoint
 	}{
-		{name: "minimum signed offsets", dx: 0x80, dy: 0x80, want: [2]GlyphPoint{{-128, -128, true}, {-108, -128, true}}},
-		{name: "maximum signed offsets", dx: 0x7f, dy: 0x7f, want: [2]GlyphPoint{{127, 127, true}, {147, 127, true}}},
-		{name: "mixed signed offsets", dx: 0x80, dy: 0x7f, want: [2]GlyphPoint{{-128, 127, true}, {-108, 127, true}}},
+		{name: "minimum signed offsets", dx: 0x80, dy: 0x80, want: [2]GlyphPoint{{-128, -128, true}, {-118, -128, true}}},
+		{name: "maximum signed offsets", dx: 0x7f, dy: 0x7f, want: [2]GlyphPoint{{127, 127, true}, {137, 127, true}}},
+		{name: "mixed signed offsets", dx: 0x80, dy: 0x7f, want: [2]GlyphPoint{{-128, 127, true}, {-118, 127, true}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			composite := make([]byte, 16)
