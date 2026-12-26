@@ -3032,8 +3032,24 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		hhea := make([]byte, 10)
 		maxp := make([]byte, 6)
 		binary.BigEndian.PutUint16(maxp[4:], 2)
+
+		// Glyph zero is a two-point simple contour. Glyph one is a composite
+		// that references glyph zero with a zero XY translation.
+		simple := make([]byte, 17)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 1)
+		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
+		composite := make([]byte, 18)
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		binary.BigEndian.PutUint16(composite[10:], 0x0003)
+		binary.BigEndian.PutUint16(composite[12:], 0)
+		binary.BigEndian.PutUint16(composite[14:], 0)
+		binary.BigEndian.PutUint16(composite[16:], 0)
+		glyf := append(append([]byte(nil), simple...), composite...)
 		loca := make([]byte, 12)
-		glyf := make([]byte, 0)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+
 		tables := []struct {
 			tag  string
 			data []byte
@@ -3064,10 +3080,11 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		if err != nil {
 			return
 		}
-		// Exercise both public outline entry points. Glyph zero is valid only
-		// when present; glyph one also probes the common out-of-range path.
+		// The valid seed contains both a simple and a composite glyph. Glyph
+		// two is deliberately outside its two-glyph maxp range.
 		_, _ = font.SimpleGlyphOutline(0)
 		_, _ = font.GlyphOutline(0)
 		_, _ = font.GlyphOutline(1)
+		_, _ = font.GlyphOutline(2)
 	})
 }
