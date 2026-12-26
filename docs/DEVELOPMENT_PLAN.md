@@ -4833,3 +4833,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commit:** `7f8071fc8c6ba2e2e242782b75fbfa9e3702c9b3`.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout after the Stage 3892 regressions. This is recorded as user-reported validation, not a command executed in this environment. CI is excluded.
+
+
+## Stage 3893 — Cover unbraced control-flow bodies in module var traversal
+
+- [x] Add an import/var collision regression for an unbraced if consequent.
+- [x] Add an import/var collision regression for an unbraced if alternate.
+- [x] Add regressions for unbraced while, do-while, for, for-in, and for-of bodies.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table in `js/parser/parser_test.go`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `17fe0956389788fae115259e43502f235f148efb`.
+
+**Rationale:** The recursive module-var visitor follows statement bodies independent of whether they are blocks. Existing regressions primarily use braced bodies; these cases verify that direct VariableStatement bodies are also visited and that parser binding checks do not accidentally depend on block wrappers. No production change or additional test file was required.
+
+**Validation:** The user's preceding full-suite pass predates this stage and does not validate these new cases. Local execution is not available in this editing session; do not mark the stage complete until the user reports validation against this exact `main` update. CI is excluded.
