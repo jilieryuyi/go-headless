@@ -7843,6 +7843,6 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Status:** TEST COMMITTED — LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `c3dc42f5` adds a case with a=1/2, c=1/4, b=1/4 and d=-1. The second source point (20,20) must transform to (25,-10) before the component translation is added; the expected final point is (25,-10) after the fixture's translation is included in the constructed expected coordinates. This complements Stage 3635, which already covers negative a, b and c coefficients. No production code changed. CI is excluded.
+**Progress:** Commit `c3dc42f5` adds a case with a=1/2, c=1/4, b=1/4 and d=-1. The second source point (20,20) transforms to (15,-15); the fixture's component translation (10,5) produces the asserted final point (25,-10). This complements Stage 3635, which already covers negative a, b and c coefficients. No production code changed. CI is excluded.
 
 **Acceptance:** Every coefficient in the F2Dot14 2×2 matrix is independently exercised with a negative value, and the focused plus full local suites pass.
