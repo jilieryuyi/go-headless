@@ -14,7 +14,7 @@
 - [x] Replace the stale test that classified LookupFlag bit 0 (RightToLeft) as unsupported.
 - [x] Assert a contextual PosLookupRecord can execute a referenced SinglePos lookup carrying RightToLeft; this flag does not invalidate SinglePos.
 - [x] Keep reserved-bit and invalid MarkFilteringSet rejection covered by dedicated LookupFlag validation tests.
-- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
+- [x] User-local `go test ./... -json -timeout=300s` after this correction.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The failure was a stale test expectation, not a production execution regression.
 
@@ -26148,7 +26148,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep all cases in the existing `TestOpenTypeContextualPositioningFormat3Parsers` test in `font_test.go`.
 - [x] User-local focused format 3 validation and full-suite validation.
 
-**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new cases mutate Coverage glyph counts so the declared Coverage payload crosses the next sibling boundary or the end of the enclosing subtable, and separately verify empty Coverage rejection. Existing format 3 parser bounds appear correct; parser code is unchanged. Test commit: `d0ab041eed8e5a86a4ace20c37187ee88f81ef6c`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FOCUSED AND FULL-SUITE PASS. The new cases mutate Coverage glyph counts so the declared Coverage payload crosses the next sibling boundary or the end of the enclosing subtable, and separately verify empty Coverage rejection. Existing format 3 parser bounds appear correct; parser code is unchanged. Test commit: `d0ab041eed8e5a86a4ace20c37187ee88f81ef6c`. CI is excluded.
 
 
 ## Stage 3877 — Expand reachable nested GSUB ContextSubst lookup graphs iteratively
