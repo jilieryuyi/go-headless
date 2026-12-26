@@ -4770,3 +4770,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Regression:** `TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence` verifies DFLT default `kern` wins over named ENG `dist` and latn default `mark`. Commit: `35f9687d47a433e88b376f2c7c29424c57228056`.
 
 **Next:** After validation, decide whether the font shaping API should accept explicit script/language tags. If yes, design the context flow from text item/style into `SFNTShaper` before modifying the selector; if not, document DFLT/latn default-LangSys fallback as an intentional current limitation.
+
+## GPOS Stage 3851 — Audit explicit script/language context propagation
+
+- [x] Inspect TextStyle and the computed-style conversion path for script/language fields.
+- [x] Inspect SFNTShaper configuration and the ShapeText → GSUB/GPOS pipeline.
+- [x] Confirm GPOS selection is currently DFLT-first/latn-fallback and default-LangSys-only.
+- [x] Record the API boundary and avoid silently guessing a language from Unicode text.
+- [ ] Decide and implement a public script/language configuration contract before enabling named LangSys selection.
+
+**Status:** API AUDIT COMPLETE; FEATURE WORK DEFERRED PENDING AN EXPLICIT API DESIGN.
+
+**Findings:** TextStyle currently carries CSS presentation properties (font family/size/weight/style, line height, color, whitespace, alignment, transform, vertical alignment, and visibility), but no OpenType script or language-system tags. SFNTShaper exposes the font, Device PPEM, and variation coordinates, but no script/language request. ShapeText passes only the shaped run and variation coordinates into the GSUB/GPOS application paths. Consequently, named LangSys selection cannot be made correctly from the current inputs. Inferring language from Unicode ranges or silently treating a named LangSys as the default would be incorrect; the existing DFLT-first/latn-fallback default-LangSys behavior remains the explicit current contract.
+
+**Design decision required:** If locale-aware shaping is introduced, decide whether script/language belongs to per-run shaping options, a dedicated shaping context, or SFNTShaper defaults. The same context must be consumed consistently by GSUB and GPOS, and should preserve a documented fallback policy. Do not add fields to CSS TextStyle unless the project intentionally defines how non-CSS shaping metadata enters computed inline runs.
+
+**Next:** Continue GPOS coverage audits that can be validated with existing inputs (including optional feature policy and script fallback edge cases). Revisit named LangSys only after the shaping-context API is approved.
