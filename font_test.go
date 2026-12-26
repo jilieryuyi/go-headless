@@ -3772,4 +3772,40 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	if unsupportedGlyph != 1 {
 		t.Fatalf("GlyphIndex('A') with unsupported Unicode cmap format = %d; want supported Format-4 glyph 1", unsupportedGlyph)
 	}
+
+	// A valid nonzero idRangeOffset is measured from its own word in the
+	// idRangeOffset array. The referenced glyph ID is then adjusted by
+	// idDelta; here raw glyph 2 plus delta -1 must produce glyph 1.
+	rangeOffsetData := append([]byte(nil), data...)
+	var rangeCmapOffset, rangeCmapLengthField int
+	for i := 0; i < len(tables); i++ {
+		entry := rangeOffsetData[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			rangeCmapOffset = int(binary.BigEndian.Uint32(entry[8:12]))
+			rangeCmapLengthField = 12 + 16*i + 12
+			break
+		}
+	}
+	oldCmap := rangeOffsetData[rangeCmapOffset : rangeCmapOffset+len(cmap)]
+	expandedCmap := make([]byte, len(oldCmap)+2)
+	copy(expandedCmap, oldCmap[:52])
+	copy(expandedCmap[54:], oldCmap[52:])
+	binary.BigEndian.PutUint32(expandedCmap[16:], 54)
+	binary.BigEndian.PutUint16(expandedCmap[22:], 34) // Format-4 length.
+	binary.BigEndian.PutUint16(expandedCmap[46:], 0xffff) // 'A' idDelta.
+	binary.BigEndian.PutUint16(expandedCmap[48:], 6) // Offset from this idRangeOffset word to glyphIdArray.
+	binary.BigEndian.PutUint16(expandedCmap[52:], 2) // Raw glyph ID in glyphIdArray.
+	rangeOffsetData = append(rangeOffsetData[:rangeCmapOffset], append(expandedCmap, rangeOffsetData[rangeCmapOffset+len(cmap):]...)...)
+	binary.BigEndian.PutUint32(rangeOffsetData[rangeCmapLengthField:], uint32(len(expandedCmap)))
+	rangeOffsetFont, err := ParseFontContainer(rangeOffsetData)
+	if err != nil {
+		t.Fatalf("parse font with valid Format-4 idRangeOffset: %v", err)
+	}
+	rangeOffsetGlyph, err := rangeOffsetFont.GlyphIndex('A')
+	if err != nil {
+		t.Fatalf("GlyphIndex('A') with valid Format-4 idRangeOffset: %v", err)
+	}
+	if rangeOffsetGlyph != 1 {
+		t.Fatalf("GlyphIndex('A') with valid Format-4 idRangeOffset = %d; want glyph 1", rangeOffsetGlyph)
+	}
 }
