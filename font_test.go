@@ -1078,7 +1078,6 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
   rebuilt := make([]byte, 12+16*tableCount)
   copy(rebuilt, data[:12+16*tableCount])
   for i := 0; i < tableCount; i++ {
-   entry := rebuilt[12+i*16 : 12+(i+1)*16]
    source := data[12+i*16 : 12+(i+1)*16]
    var tableData []byte
    switch string(source[:4]) {
@@ -1093,6 +1092,8 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    }
    offset := len(rebuilt)
    rebuilt = append(rebuilt, tableData...)
+   // append may reallocate rebuilt; reacquire the directory entry afterward.
+   entry := rebuilt[12+i*16 : 12+(i+1)*16]
    binary.BigEndian.PutUint32(entry[8:12], uint32(offset))
    binary.BigEndian.PutUint32(entry[12:16], uint32(len(tableData)))
   }
