@@ -22533,7 +22533,7 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 		&url.Error{Op: "fetch", URL: "https://alice:first-secret@example.test/one", Err: firstCause},
 		fmt.Errorf("secondary failure: %w", &url.Error{Op: "redirect", URL: "https://bob:second-secret@example.test/two", Err: secondCause}),
 		fmt.Errorf("tertiary failure: %w", &url.Error{Op: "redirect", URL: "http://carol:third-secret@example.test:bad/path", Err: thirdCause}),
-		&url.Error{Op: "outer", URL: "https://erin:outer-secret@example.test/wrapper", Err: nested},
+		&url.Error{Op: "outer", URL: "https://outer-user:outer-secret@example.test/wrapper", Err: nested},
 	)
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return nil, fmt.Errorf("aggregate wrapper: %w", joined)
@@ -22545,7 +22545,7 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 			t.Fatalf("joined resource diagnostic leaked sensitive URL text %q: %v", secret, err)
 		}
 	}
-	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test", "erin:xxxxx@example.test", "invalid URL"} {
+	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test", "outer-user:xxxxx@example.test", "invalid URL"} {
 		if !strings.Contains(message, safe) {
 			t.Fatalf("joined resource diagnostic lost sanitized URL marker %q: %v", safe, err)
 		}
