@@ -4680,6 +4680,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "default"`,
 		},
 		{
+			name: "duplicate default re-export before named default generator",
+			source: `export { item as default } from "./earlier.js"; export default function* value() {}`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default re-export before named default async generator",
+			source: `export { item as default } from "./earlier.js"; export default async function* value() {}`,
+			want: `Duplicate export name "default"`,
+		},
+		{
 			name: "duplicate default re-export after named default generator",
 			source: `export default function* value() {} export { item as default } from "./later.js";`,
 			want: `Duplicate export name "default"`,
