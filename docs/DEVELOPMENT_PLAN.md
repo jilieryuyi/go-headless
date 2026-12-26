@@ -1843,11 +1843,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reproduce cross-API inconsistencies: `VerticalMetrics` and `GlyphVerticalOriginY` accepted invalid `head.unitsPerEm` values that `Metrics` correctly rejected.
 - [x] Make `VerticalMetrics` and `GlyphVerticalOriginY` reuse `Metrics` as the single source of truth for core head/maxp validation and glyph count.
 - [x] Add grouped regressions to the existing `font_test.go` vertical metrics and VORG tests; no new test file was created.
-- [ ] Run the full local Go test suite after fixing the compile regressions from the shared metadata helper removal and vertical-origin glyph-count reference.
+- [x] Run the full local Go test suite after fixing the compile regressions from the shared metadata helper removal and vertical-origin glyph-count reference; the user confirmed all tests pass.
 
-**Status:** IN_PROGRESS — FIX APPLIED, VALIDATION PENDING.
+**Status:** COMPLETED.
 
-**Progress:** The audit found that both vertical metrics and vertical-origin lookup had bypassed the shared `head.unitsPerEm` validation. Both now call `Metrics` and use its validated glyph count. Regression tests cover all three vertical APIs using malformed units-per-em data. The VORG fixtures now include the core tables needed by the shared validation. The user confirmed the full test suite passed after the initial shared Metrics change. The subsequent VORG consistency extension revealed that the existing vertical metrics fixtures omitted the newly required `hhea` table. The main valid fixture and malformed-table fixtures now include a minimal `hhea`, ensuring tests reach their intended vertical validation paths. The follow-up compile exposed two stale references left by removal of `fontGlyphCount`: composite horizontal metric traversal now obtains the validated count from `Metrics()`, and VORG record range validation now uses the already validated `fontMetrics.GlyphCount`.
+**Progress:** The audit found that both vertical metrics and vertical-origin lookup had bypassed the shared `head.unitsPerEm` validation. Both now call `Metrics` and use its validated glyph count. Regression tests cover all three vertical APIs using malformed units-per-em data. The VORG fixtures now include the core tables needed by the shared validation. The user confirmed the full test suite passed after the initial shared Metrics change. The subsequent VORG consistency extension revealed that the existing vertical metrics fixtures omitted the newly required `hhea` table. The main valid fixture and malformed-table fixtures now include a minimal `hhea`, ensuring tests reach their intended vertical validation paths. The follow-up compile exposed two stale references left by removal of `fontGlyphCount`: composite horizontal metric traversal now obtains the validated count from `Metrics()`, and VORG record range validation now uses the already validated `fontMetrics.GlyphCount`. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full, validating the fixture and compile fixes.
 
 **Acceptance:** Horizontal and vertical metrics/origin APIs apply identical core head/maxp validation; malformed units-per-em values fail consistently; valid-font fixtures remain accepted; full local tests pass.
 
@@ -1858,10 +1858,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Check payload interval handling for truncated data, overlapping payloads, trailing bytes, and shared offsets without rejecting valid shared data.
 - [x] Add a focused valid shared-payload variation-sequence regression to the existing cmap test section in `font_test.go`.
 - [x] Fix the confirmed shared-offset inconsistency while preserving default/non-default UVS behavior.
-- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+- [x] Run the full local Go test suite; the user confirmed `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED.
 
-**Progress:** Core metric metadata validation is now consistent across horizontal metrics, vertical metrics, and VORG vertical-origin lookup. The audit confirmed that the parser incorrectly rejected repeated offsets even when multiple selector records referenced the same payload format. Format 14 offsets identify payload locations and may be shared; the parser now deduplicates same-type offsets for interval calculations while rejecting cross-type aliases. Existing malformed-boundary tests remain in place, and a grouped regression verifies two selectors sharing one default UVS payload. Trailing bytes remain bounded by the next payload offset rather than being rejected solely for not matching a guessed exact-length rule.
+**Progress:** Core metric metadata validation is now consistent across horizontal metrics, vertical metrics, and VORG vertical-origin lookup. The audit confirmed that the parser incorrectly rejected repeated offsets even when multiple selector records referenced the same payload format. Format 14 offsets identify payload locations and may be shared; the parser now deduplicates same-type offsets for interval calculations while rejecting cross-type aliases. Existing malformed-boundary tests remain in place, and a grouped regression verifies two selectors sharing one default UVS payload. Trailing bytes remain bounded by the next payload offset rather than being rejected solely for not matching a guessed exact-length rule. The user confirmed the full local Go test suite passes after the shared-offset implementation and its grouped regression.
 
 **Acceptance:** Format 14 payloads cannot read into neighboring data or be accepted with malformed ranges; valid shared payload offsets are accepted; valid variation-sequence mappings remain unchanged; grouped tests and full suite pass.
+
+
+## Stage 3693 — Audit cmap format 14 selector and scalar validation boundaries
+
+- [ ] Verify selector and base scalar inputs reject invalid Unicode values (including surrogate code points and values above U+10FFFF) before any conversion or table lookup can produce misleading results.
+- [ ] Audit default UVS range arithmetic and non-default scalar mapping validation for integer overflow, surrogate intersections, and sorted/non-overlapping invariants.
+- [ ] Add grouped boundary regressions to the existing cmap tests in `font_test.go`; do not create a new test file.
+- [ ] Fix only confirmed inconsistencies while preserving valid variation-sequence lookups.
+- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+
+**Status:** TODO.
+
+**Progress:** Stages 3691 and 3692 are complete and have passed the user's full local test suite. The next audit narrows to Unicode scalar and selector boundaries in format 14 lookup, complementing the payload interval work without broadening into unrelated cmap formats.
+
+**Acceptance:** Invalid Unicode scalars and malformed UVS ranges are rejected consistently without overflow or panic; valid variation sequences retain their existing glyph results; grouped tests and full suite pass.
