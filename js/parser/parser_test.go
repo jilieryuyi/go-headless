@@ -4738,6 +4738,11 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `export const { nested: [value = shared] } = source; export { other as shared };`,
 		},
 		{
+			name: "computed key is ignored while nested property value binding is exported",
+			source: `export const { [shared]: { value = fallback } } = source; export { other as value };`,
+			want: `Duplicate export name "value"`,
+		},
+		{
 			name: "duplicate default name between default export and named specifier",
 			source: `export default 1; export { other as default };`,
 			want: `Duplicate export name "default"`,
