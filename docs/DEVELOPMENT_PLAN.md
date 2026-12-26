@@ -5440,3 +5440,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `0cfaea91d37f630c30750260c6b75c1ed17d624c`.
 
 **Next:** Once compilation succeeds, resume the planned GSUB malformed LookupList reference validation.
+
+## GSUB Stage 3891 — Reject malformed second-level LookupList references transactionally (2026-12-27)
+
+- [x] Reuse the existing synthetic SFNT graph fixture with a real root ContextSubst -> nested ContextSubst -> SingleSubst lookup chain.
+- [x] Corrupt the second-level ContextSubst SubstLookupRecord to reference LookupList index 3 when the LookupList contains only indices 0, 1, and 2.
+- [x] Assert the SFNT GSUB entry point returns the parser's lookup-index-out-of-range error.
+- [x] Assert the original shaped glyph sequence remains unchanged, proving the malformed graph is rejected before substitutions are applied.
+- [x] Keep the regression in the existing `font_test.go`; no additional test file and no production code change because the parser already enforces the bound in `parseOpenTypeContextSubstitutionFormat3`.
+- [ ] User to run the focused synthetic SFNT GSUB regression and the complete `go test ./... -json -timeout=300s` suite.
+
+**Status:** NESTED MALFORMED-REFERENCE REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Inspection confirmed that both root and nested ContextSubst Format 3 records already validate LookupListIndex against the actual LookupList count. This stage adds missing end-to-end coverage for a malformed reference below the root level and verifies rejection occurs before shaping mutation.
+
+**Commit:** `94cfc2457bf1c569ab4b193314a1c9f472f64bd9`.
+
+**Next:** Review parser failure atomicity for malformed nested lookup subtable offsets and truncated nested lookup headers, using the same synthetic SFNT fixture and without duplicating the existing low-level offset checks.
