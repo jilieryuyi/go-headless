@@ -6085,7 +6085,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Require format 0 pair records to exactly fill the declared subtable length.
 - [ ] Require pair keys to be strictly increasing and unique.
 - [ ] Reject left or right glyph IDs outside maxp.numGlyphs.
-- [ ] Add unsorted-pair and invalid-glyph regressions to the existing `font_test.go`.
+- [ ] Reject trailing bytes after the declared pair array.
+- [ ] Add unsorted, duplicate, trailing-byte, and invalid-glyph regressions to the existing `font_test.go`.
 - [ ] Preserve valid sorted kerning lookup behavior.
 - [ ] Run focused kerning tests and the full local Go suite.
 
