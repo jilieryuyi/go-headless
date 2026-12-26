@@ -8613,27 +8613,30 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	hhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(hhea[4:], 800)
 	binary.BigEndian.PutUint16(hhea[6:], uint16(65536-200))
-	binary.BigEndian.PutUint16(hhea[34:], 4)
+	binary.BigEndian.PutUint16(hhea[34:], 5)
 	maxp := make([]byte, 6)
-	binary.BigEndian.PutUint16(maxp[4:], 4)
-	hmtx := make([]byte, 16)
-	for i, advance := range []uint16{500, 400, 450, 700} {
+	binary.BigEndian.PutUint16(maxp[4:], 5)
+	hmtx := make([]byte, 20)
+	for i, advance := range []uint16{500, 400, 450, 700, 300} {
 		binary.BigEndian.PutUint16(hmtx[i*4:], advance)
 	}
-	cmap := make([]byte, 52)
+	cmap := make([]byte, 64)
 	binary.BigEndian.PutUint16(cmap[2:], 1)
 	binary.BigEndian.PutUint16(cmap[4:], 3)
 	binary.BigEndian.PutUint16(cmap[6:], 10)
 	binary.BigEndian.PutUint32(cmap[8:], 12)
 	binary.BigEndian.PutUint16(cmap[12:], 12)
-	binary.BigEndian.PutUint32(cmap[16:], 40)
-	binary.BigEndian.PutUint32(cmap[24:], 2)
+	binary.BigEndian.PutUint32(cmap[16:], 52)
+	binary.BigEndian.PutUint32(cmap[24:], 3)
 	binary.BigEndian.PutUint32(cmap[28:], 65)
 	binary.BigEndian.PutUint32(cmap[32:], 66)
 	binary.BigEndian.PutUint32(cmap[36:], 1)
 	binary.BigEndian.PutUint32(cmap[40:], 67)
 	binary.BigEndian.PutUint32(cmap[44:], 67)
-	binary.BigEndian.PutUint32(cmap[48:], 0) // combining mark maps to glyph zero
+	binary.BigEndian.PutUint32(cmap[48:], 0) // first combining mark maps to glyph zero
+	binary.BigEndian.PutUint32(cmap[52:], 68)
+	binary.BigEndian.PutUint32(cmap[56:], 68)
+	binary.BigEndian.PutUint32(cmap[60:], 4) // second combining mark maps to glyph four
 
 	// Minimal GSUB 1.0: DFLT/default LangSys -> liga -> lookup 0 -> A+B => glyph 3.
 	gsub := make([]byte, 80)
@@ -8673,14 +8676,14 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(gsub[76:], 1)
 	binary.BigEndian.PutUint16(gsub[78:], 1)
 
-	// GPOS 1.0: DFLT/default LangSys -> mark -> Lookup Type 5.
-	// The ligature glyph (3) has two components; mark glyph 0 attaches
-	// to the final component anchor (30,40) from mark anchor (3,4).
-	gpos := make([]byte, 118)
+	// GPOS 1.0: DFLT/default LangSys -> mark -> MarkToLigature then MarkToMark.
+	// The ligature glyph (3) has two components; glyph 0 attaches to its
+	// final component, then glyph 4 attaches to that first mark.
+	gpos := make([]byte, 180)
 	binary.BigEndian.PutUint32(gpos[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 30)
-	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[8:], 46)
 	binary.BigEndian.PutUint16(gpos[10:], 1)
 	copy(gpos[12:16], "DFLT")
 	binary.BigEndian.PutUint16(gpos[16:], 8)
@@ -8691,14 +8694,18 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 	copy(gpos[32:36], "mark")
 	binary.BigEndian.PutUint16(gpos[36:], 8)
-	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[40:], 2)
 	binary.BigEndian.PutUint16(gpos[42:], 0)
 	binary.BigEndian.PutUint16(gpos[44:], 1)
-	binary.BigEndian.PutUint16(gpos[46:], 4)
-	binary.BigEndian.PutUint16(gpos[48:], 5)
-	binary.BigEndian.PutUint16(gpos[52:], 1)
-	binary.BigEndian.PutUint16(gpos[54:], 8)
-	sub := gpos[56:]
+	// LookupList: MarkToLigature first, then MarkToMark.
+	binary.BigEndian.PutUint16(gpos[46:], 2)
+	binary.BigEndian.PutUint16(gpos[48:], 6)
+	binary.BigEndian.PutUint16(gpos[50:], 76)
+	binary.BigEndian.PutUint16(gpos[52:], 5)
+	binary.BigEndian.PutUint16(gpos[54:], 0)
+	binary.BigEndian.PutUint16(gpos[56:], 1)
+	binary.BigEndian.PutUint16(gpos[58:], 8)
+	sub := gpos[60:122]
 	binary.BigEndian.PutUint16(sub[0:], 1)
 	binary.BigEndian.PutUint16(sub[2:], 12)
 	binary.BigEndian.PutUint16(sub[4:], 20)
@@ -8728,6 +8735,37 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(sub[56:], 1)
 	binary.BigEndian.PutUint16(sub[58:], 30)
 	binary.BigEndian.PutUint16(sub[60:], 40)
+
+	// Second selected mark lookup: MarkToMark attaches glyph 4 to the
+	// preceding glyph-0 mark, which was positioned on the ligature above.
+	binary.BigEndian.PutUint16(gpos[122:], 6)
+	binary.BigEndian.PutUint16(gpos[124:], 0)
+	binary.BigEndian.PutUint16(gpos[126:], 1)
+	binary.BigEndian.PutUint16(gpos[128:], 8)
+	markMark := gpos[130:]
+	binary.BigEndian.PutUint16(markMark[0:], 1)
+	binary.BigEndian.PutUint16(markMark[2:], 12)
+	binary.BigEndian.PutUint16(markMark[4:], 20)
+	binary.BigEndian.PutUint16(markMark[6:], 1)
+	binary.BigEndian.PutUint16(markMark[8:], 28)
+	binary.BigEndian.PutUint16(markMark[10:], 40)
+	binary.BigEndian.PutUint16(markMark[12:], 1)
+	binary.BigEndian.PutUint16(markMark[14:], 1)
+	binary.BigEndian.PutUint16(markMark[16:], 4) // Mark1: second mark.
+	binary.BigEndian.PutUint16(markMark[20:], 1)
+	binary.BigEndian.PutUint16(markMark[22:], 1)
+	binary.BigEndian.PutUint16(markMark[24:], 0) // Mark2: first mark.
+	binary.BigEndian.PutUint16(markMark[28:], 1)
+	binary.BigEndian.PutUint16(markMark[30:], 0)
+	binary.BigEndian.PutUint16(markMark[32:], 6)
+	binary.BigEndian.PutUint16(markMark[34:], 1)
+	binary.BigEndian.PutUint16(markMark[36:], 3)
+	binary.BigEndian.PutUint16(markMark[38:], 4)
+	binary.BigEndian.PutUint16(markMark[40:], 1)
+	binary.BigEndian.PutUint16(markMark[42:], 4)
+	binary.BigEndian.PutUint16(markMark[44:], 1)
+	binary.BigEndian.PutUint16(markMark[46:], 10)
+	binary.BigEndian.PutUint16(markMark[48:], 20)
 
 	tables := []struct {
 		tag  string
@@ -8812,6 +8850,34 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	if len(unmatched.Clusters) != 2 || unmatched.Clusters[0].GlyphID != 1 || unmatched.Clusters[1].GlyphID != 1 || unmatched.Clusters[0].Text != "A" || unmatched.Clusters[1].Text != "A" {
 		t.Fatalf("unmatched sequence was changed: %+v", unmatched.Clusters)
 	}
+
+	// A second combining mark is positioned relative to the first mark,
+	// proving that MarkToMark inherits the MarkToLigature placement through
+	// the complete ShapeText pipeline rather than only in an isolated helper.
+	stacked, err := (SFNTShaper{Font: font}).ShapeText("ABCD", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatalf("ShapeText GSUB -> GPOS stacked MarkToMark: %v", err)
+	}
+	if len(stacked.Clusters) != 3 {
+		t.Fatalf("stacked shaping produced %d clusters, want ligature + two marks: %+v", len(stacked.Clusters), stacked.Clusters)
+	}
+	stackedLigature, firstMark, secondMark := stacked.Clusters[0], stacked.Clusters[1], stacked.Clusters[2]
+	if stackedLigature.GlyphID != 3 || stackedLigature.Text != "AB" || firstMark.GlyphID != 0 || firstMark.Text != "C" || secondMark.GlyphID != 4 || secondMark.Text != "D" {
+		t.Fatalf("unexpected stacked source/glyph sequence: %+v", stacked.Clusters)
+	}
+	if math.Abs(firstMark.XOffset-(-6.73)) > 1e-9 || math.Abs(firstMark.YOffset-0.36) > 1e-9 {
+		t.Fatalf("MarkToLigature parent mark position = (%v,%v), want (-6.73,0.36)", firstMark.XOffset, firstMark.YOffset)
+	}
+	if math.Abs(secondMark.XOffset-(-11.66)) > 1e-9 || math.Abs(secondMark.YOffset-0.52) > 1e-9 {
+		t.Fatalf("MarkToMark stacked position = (%v,%v), want (-11.66,0.52)", secondMark.XOffset, secondMark.YOffset)
+	}
+	if stackedLigature.Advance != 7 || firstMark.Advance != 5 || secondMark.Advance != 3 {
+		t.Fatalf("stacked mark positioning changed advances: %+v", stacked.Clusters)
+	}
+	if err := ValidateShapedText("ABCD", stacked); err != nil {
+		t.Fatalf("stacked shaping lost source text: %v", err)
+	}
+
 }
 
 
