@@ -8119,7 +8119,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[8:], 20)
 			binary.BigEndian.PutUint16(data[10:], 0)
 			binary.BigEndian.PutUint16(data[12:], 1)
-			binary.BigEndian.PutUint16(data[14:], 6)
+			binary.BigEndian.PutUint16(data[18:], 6)
 			binary.BigEndian.PutUint16(data[20:], 0)
 			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
 				t.Fatal("accepted a FeatureList record crossing into LookupList")
