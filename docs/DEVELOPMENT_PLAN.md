@@ -6623,11 +6623,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a case for one zero alignment byte.
 - [x] Add cases for one non-zero trailing byte and multiple trailing bytes.
 - [x] Rebuild the padded SFNT fixture in one allocation, then write all directory offsets and lengths into the final buffer.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this corrected `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on the corrected `main` checkout; user reports the full suite passes (2026-12-26).
 
-**Status:** IN_PROGRESS — a repeated user-reported failure showed the incremental fixture rebuild was still unreliable; the fixture builder has now been replaced with a single-allocation reconstruction, pending validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` introduced the three padding cases. The first reported failure was `invalid glyph location data` for the valid zero-padding case. Commit `f7c9690` attempted to reacquire table-directory slices after `append`, but the user reproduced the same failure, so that change was insufficient. Commit `7b12a1c` replaces incremental appends with a two-pass reconstruction: collect the table payloads and total size, allocate the final SFNT buffer once, then copy payloads and write each table-directory entry into the final buffer. This removes backing-array reallocation and stale-slice concerns entirely. The corrected fixture has not yet been run by the user. No production code or new test file was changed. CI results are excluded.
+**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` introduced the three padding cases. The first reported failure was `invalid glyph location data` for the valid zero-padding case. Commit `f7c9690` attempted to reacquire table-directory slices after `append`, but the user reproduced the same failure, so that change was insufficient. Commit `7b12a1c` replaces incremental appends with a two-pass reconstruction: collect the table payloads and total size, allocate the final SFNT buffer once, then copy payloads and write each table-directory entry into the final buffer. This removes backing-array reallocation and stale-slice concerns entirely. The user subsequently reports the full suite passes on the corrected `main` checkout. This is user-reported local validation, not a command executed in this editing environment. No production code or new test file was changed. CI results are excluded.
 
 **Rationale:** Regression tests must validate the intended glyph-record boundary rather than pass or fail because their own rebuilt SFNT directory or `loca` data is corrupted.
 
@@ -6638,12 +6638,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing glyph-outline expansion-budget test with a large simple-glyph coordinate fixture.
 - [x] Verify the largest coordinate strictly inside the composite limit remains accepted.
 - [x] Verify a positive near-maximum F2Dot14 component scale that pushes the transformed coordinate beyond the limit is rejected.
-- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on this updated `main` checkout; user reports the full suite passes (2026-12-26).
 
-**Status:** IN_PROGRESS — coordinate-boundary regression cases committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commits `1d0aae6` and `e08b464` add the boundary cases and use a positive near-maximum F2Dot14 scale to the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. A compact generated simple glyph accumulates the largest positive signed 16-bit X delta across 32,769 points, placing its final point at `(1<<30)-1`. A 1.0 component scale must remain accepted; a near-2.0 positive scale must be rejected because the transformed coordinate exceeds the decoder's `1<<30` bound. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4006. CI results are excluded.
+**Progress:** Commits `1d0aae6` and `e08b464` add the boundary cases and use a positive near-maximum F2Dot14 scale to the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. A compact generated simple glyph accumulates the largest positive signed 16-bit X delta across 32,769 points, placing its final point at `(1<<30)-1`. A 1.0 component scale must remain accepted; a near-2.0 positive scale must be rejected because the transformed coordinate exceeds the decoder's `1<<30` bound. No new test file or production file was added. The user subsequently reports the full suite passes on a `main` checkout containing these tests. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Composite transforms operate on untrusted signed F2Dot14 coefficients and accumulated glyph coordinates. The decoder must enforce its output-coordinate bound after applying the transform, while preserving the exact in-range boundary.
 
 **Acceptance:** The in-range boundary point decodes successfully; a transformed point beyond the coordinate cap returns an error without panic or integer overflow; existing composite transforms and outline expansion-budget tests remain accepted; focused and full local Go test suites pass. CI results are excluded.
+
+## Stage 4007 — Bound accumulated simple-glyph coordinates
+
+- [x] Accumulate decoded X/Y deltas in `int64` before applying coordinate limits.
+- [x] Reject simple-glyph coordinates outside the established inclusive `±(1<<30)` bound before converting to `int`.
+- [x] Extend the existing glyph-outline expansion-budget test with an exact in-range simple-glyph boundary and an over-limit accumulated coordinate.
+- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — implementation and regression cases committed; post-change local validation pending.
+
+**Progress:** Commit `690568c` changes simple-glyph coordinate accumulation to `int64` and rejects accumulated values outside the coordinate cap before conversion to platform-sized `int`. Commit `a4a643b` extends the existing `TestGlyphOutlineExpansionBudgets` fixture: the final point at `(1<<30)-1` remains accepted by both simple and composite outline APIs, while one additional maximum positive delta must be rejected by `SimpleGlyphOutline`. The existing composite-transform overflow case remains. No new test file was added. The user's reported full-suite pass predates these Stage 4007 changes and does not validate them. CI results are excluded.
+
+**Rationale:** Composite glyph expansion already bounds transformed output coordinates, but the simple-glyph decoder previously accumulated untrusted deltas in `int` without a coordinate cap. Using `int64` for accumulation prevents platform-dependent integer overflow before validation, and enforcing the same bound at simple-glyph decode protects direct simple-outline callers and composite children.
+
+**Acceptance:** The largest tested in-range simple-glyph coordinate is accepted; accumulated coordinates outside the cap are rejected without integer overflow; existing composite coordinate and expansion-budget cases remain accepted; focused and full local Go test suites pass. CI results are excluded.
