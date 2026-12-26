@@ -25618,10 +25618,26 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 - [x] Bound FeatureList validation by the next top-level list offset.
 - [x] Bound LookupList and its Lookup records by the next top-level list offset.
 - [x] Add GSUB and GPOS regressions for duplicate top-level offsets and FeatureList records crossing into LookupList.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** The three top-level list starts are sorted for boundary calculation, duplicate starts are rejected, and each list is validated against a prefix ending at its next sibling. Lookup directory parsing and all Lookup slices now use the bounded LookupList view. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** All three top-level lists are disjoint by start boundary; internal Script, Feature, and Lookup structures cannot read into a following top-level list; full local Go tests pass.
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
+## Stage 3670 — Validate OpenType Layout FeatureVariations
+
+- [x] Validate the FeatureVariations table version as 1.0 when referenced by a Layout 1.1 table.
+- [x] Validate the FeatureVariationRecord array length before iterating records.
+- [x] Validate each ConditionSet and FeatureTableSubstitution relative offset against the enclosing Layout table.
+- [x] Validate ConditionSet offset-array length and FeatureTableSubstitution version and record-array length.
+- [x] Add GSUB and GPOS regressions for valid FeatureVariations, unsupported versions, and truncated records in font_test.go.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Layout 1.1 now validates the referenced FeatureVariations header and records rather than checking only the outer offset. All 32-bit relative offsets are range-checked before conversion to int, and record counts are bounded by remaining bytes. Tests remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid empty FeatureVariations 1.0 tables pass; unsupported versions and truncated record arrays fail cleanly; malformed ConditionSet and FeatureTableSubstitution headers/arrays are rejected; full local Go tests pass.
