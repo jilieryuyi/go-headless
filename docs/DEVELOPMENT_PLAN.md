@@ -7613,11 +7613,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Verify a nonzero glyph-array entry receives idDelta modulo 65536.
 - [x] Verify a scalar outside the mapped segment still falls back to glyph zero.
 - [x] Keep the regression with the existing font and cmap tests in `font_test.go`.
-- [ ] Run `go test ./... -run '^TestFontCmap4PreservesZeroGlyphFromGlyphArray$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+- [x] The user reports that the glyph-zero regression is included in the passing full-suite run.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN PROGRESS — CMAP FORMAT-4 GLYPH-ZERO REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** OpenType cmap format 4 requires a zero glyph ID read from the glyphIdArray to remain zero; idDelta is applied only to nonzero glyph IDs. The implementation already follows this rule, but the existing regression coverage did not isolate the zero-entry case with a nonzero delta. The new compact fixture checks both the zero-preservation rule and the adjacent nonzero mapping. Test commit: `4facd92a`. The user-reported full-suite pass applies to Stage 4065–4066 and predates this new test. CI is excluded.
+**Progress:** OpenType cmap format 4 requires a zero glyph ID read from the glyphIdArray to remain zero; idDelta is applied only to nonzero glyph IDs. The implementation already follows this rule, but the existing regression coverage did not isolate the zero-entry case with a nonzero delta. The new compact fixture checks both the zero-preservation rule and the adjacent nonzero mapping. Test commit: `4facd92a`. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. This is user-reported local validation; no CI result was consulted.
 
 **Acceptance:** Format-4 glyph-array zero values remain zero, nonzero values receive idDelta correctly, and missing scalars continue to map to glyph zero.
+
