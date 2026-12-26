@@ -52,7 +52,6 @@ func (f *FontContainer) VerticalMetrics() (FontVerticalMetrics, error) {
 	metrics.Descent = int16(binary.BigEndian.Uint16(vhea[6:8]))
 	metrics.LineGap = int16(binary.BigEndian.Uint16(vhea[8:10]))
 	metrics.GlyphCount = glyphCount
-	longMetrics := int(binary.BigEndian.Uint16(vhea[34:36]))
 	vmtx, ok := f.Table("vmtx")
 	wantLength := 4*longMetrics + 2*(int(glyphCount)-longMetrics)
 	if !ok || len(vmtx) != wantLength {
@@ -114,7 +113,7 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 	for i := 0; i < count; i++ {
 		record := table[8+4*i : 12+4*i]
 		index := int(binary.BigEndian.Uint16(record[:2]))
-		if index <= previous || index >= int(metrics.GlyphCount) {
+		if index <= previous || index >= int(glyphCount) {
 			return 0, errors.New("goheadless: invalid VORG glyph index order or range")
 		}
 		previous = index
