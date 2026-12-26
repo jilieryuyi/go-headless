@@ -1520,9 +1520,13 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   // Each point advances the selected axis by a signed int16 delta. Most
   // fixtures end one unit inside the cap; the 32,770-point positive fixture
   // uses a final one-unit delta to reach the exact inclusive upper bound.
-  // Reserve both full coordinate streams so the Y-axis fixture can encode
-  // explicit zero X deltas before its signed Y deltas.
-  simple := make([]byte, 14+5*pointCount)
+  // Reserve the encoded coordinate streams. Y-axis cases include an
+  // explicit zero X stream before their signed Y deltas.
+  simpleSize := 14 + 3*pointCount
+  if yAxis {
+   simpleSize = 14 + 5*pointCount
+  }
+  simple := make([]byte, simpleSize)
   binary.BigEndian.PutUint16(simple, 1)
   binary.BigEndian.PutUint16(simple[10:], uint16(pointCount-1))
   pos := 14
