@@ -6999,16 +6999,32 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Acceptance:** The grid-rounding flag is rejected with point attachment; valid XY rounding and valid point a## Stage 4029 — Validate transformed point attachment across composite components
 
-- [ ] Audit point-to-point attachment behavior when the child has a non-identity transform and the parent already contains multiple components.
+- [x] Audit point-to-point attachment behavior when the child has a non-identity transform and the parent already contains multiple components.
 - [x] Add a regression proving the attachment point is selected from the accumulated parent outline, not only the first component.
 - [x] Reuse existing scaled, reflected, and 2×2 transformed-child attachment regressions to verify child transformation precedes translation solving.
 - [x] Retain existing invalid parent and child point-index rejection coverage.
-- [ ] Run focused point-attachment tests and `go test ./... -json -timeout=300s`.
+- [x] Run focused point-attachment tests and `go test ./... -json -timeout=300s` (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN PROGRESS — ACCUMULATED-PARENT REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Stages 4027 and 4028 have user-reported full-suite validation. Commit `f7cd9457` extends the existing `TestPointMatchedCompositeGlyph` fixture with a three-component composite: its third component attaches to parent point index 3, which belongs to the second component already appended to the parent outline. Commit `58bbccfd` corrects the expected coordinates to match the fixture's 20-unit source contour. Commit `8f07327b` updates the out-of-range component reference from glyph 6 to glyph 7 because the expanded fixture now declares seven glyphs. Existing scaled, reflected, and 2×2 matrix cases already verify that child attachment points are transformed before the translation is solved; existing malformed-index coverage checks out-of-range parent and child indices. The GitHub editing environment cannot execute Go tests; the user must validate this new fixture on the updated checkout. CI results are excluded.
+**Progress:** Stages 4027 and 4028 have user-reported full-suite validation. Commit `f7cd9457` extends the existing `TestPointMatchedCompositeGlyph` fixture with a three-component composite: its third component attaches to parent point index 3, which belongs to the second component already appended to the parent outline. Commit `58bbccfd` corrects the expected coordinates to match the fixture's 20-unit source contour. Commit `8f07327b` updates the out-of-range component reference from glyph 6 to glyph 7 because the expanded fixture now declares seven glyphs. Existing scaled, reflected, and 2×2 matrix cases already verify that child attachment points are transformed before the translation is solved; existing malformed-index coverage checks out-of-range parent and child indices. The user reports that `go test ./... -json -timeout=300s` passes with the accumulated-parent regression in the updated checkout. This is user-reported local validation; CI results are excluded.
 
 **Rationale:** Point attachment is sensitive to component ordering and transform order. Tests that attach only to the first component or use identity transforms do not prove that later parent points and transformed child points are handled correctly.
 
 **Acceptance:** A later parent component can be used as the attachment target; transformed child attachment points align exactly with the requested parent point; out-of-range point indices return errors without panic; existing valid XY and point-attachment cases remain unchanged; focused and full local Go tests pass. CI results are excluded.
+
+
+## Stage 4030 — Verify valid composite instruction payload handling
+
+- [x] Audit final-component WE_HAVE_INSTRUCTIONS parsing, instruction-length bounds, and glyph-record alignment handling.
+- [x] Add a positive regression for a final component with an empty instruction program.
+- [x] Add a positive regression for a non-empty instruction program followed by the permitted zero alignment byte.
+- [ ] Run focused composite-instruction tests and `go test ./... -json -timeout=300s` against the updated test fixture.
+
+**Status:** IN PROGRESS — POSITIVE REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `0470a431` adds `TestCompositeGlyphInstructionPayload` to the existing `font_test.go` module test file. It builds a minimal composite glyph whose final component sets `WE_HAVE_INSTRUCTIONS`, then checks both a zero-length instruction program and a three-byte payload requiring one zero alignment byte. Both cases assert that unhinted outline extraction returns the unchanged component contour. Existing negative coverage continues to exercise missing instruction-length words and instruction payloads extending beyond the loca-bounded glyph record. The GitHub editing environment cannot execute Go tests; the latest user-reported full-suite pass predates this new test. CI results are excluded.
+
+**Rationale:** Existing malformed-input tests prove that truncated instruction data is rejected, but they do not prove that valid instruction-bearing composite records—including the odd-length payload alignment case—remain accepted.
+
+**Acceptance:** Valid empty and non-empty composite instruction payloads decode without changing unhinted contours; missing lengths, truncated payloads, and invalid trailing padding are rejected; focused and full local Go test suites pass. CI results are excluded.
