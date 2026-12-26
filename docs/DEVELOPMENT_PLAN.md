@@ -6876,7 +6876,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — recursion-boundary regression committed; runtime validation pending.
 
-**Progress:** Commit `57370392` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. A compact fixture builder creates a chain of composite glyphs, each with one final XY component and no points, terminating in an empty glyph. A 32-composite chain reaches the current inclusive recursion boundary and must decode; a 33-composite chain reaches depth 33 and must return an error. This isolates the depth guard from the independent expanded-point and component-count budgets. No production code changed, and no post-change Go test execution is available in this editing environment.
+**Progress:** Commit `57370392` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. Commit `6c6c367d` corrects the generated fixture's final `loca` entry so it exactly matches the end of the `glyf` data. A compact fixture builder creates a chain of composite glyphs, each with one final XY component and no points, terminating in an empty glyph. A 32-composite chain reaches the current inclusive recursion boundary and must decode; a 33-composite chain reaches depth 33 and must return an error. This isolates the depth guard from the independent expanded-point and component-count budgets. No production code changed, and no post-change Go test execution is available in this editing environment.
 
 **Rationale:** Existing tests cover recursive cycles and large expansion budgets, but do not pin the exact inclusive depth boundary. This regression prevents accidental off-by-one changes and ensures deeply nested but permitted outlines remain decodable.
 
