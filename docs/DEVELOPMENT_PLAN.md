@@ -3172,3 +3172,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused and full local tests.
 
 **Status:** TODO.
+
+
+## Validation discrepancy — 2026-12-27
+
+- [x] Compared the latest reported failure text with the current `main` source.
+- [x] Confirmed current `font_test.go` contains the corrected Coverage fixture and the newer diagnostic assertion.
+- [x] Confirmed commit `61340a0720b863ec72509e3e0b79e3ddacfacaa2` changes the original empty Coverage fixture to Coverage containing glyph 1, while retaining a zero-sized class matrix.
+- [ ] User environment must update to the commit above (or a later `main` commit) and rerun the focused test before this regression can be considered validated.
+
+**Observed discrepancy:** The latest failure still prints the removed fatal string `zero-sized class-pair matrix should match with a zero adjustment`. That exact string is absent from the current `main` test body. The reported test therefore appears to have run against a checkout that does not include commit `61340a0`. No parser change is justified by this stale-source failure.
+
+**Next action:** Pause additional PairPos behavior changes until the corrected focused test is executed from the updated checkout. Then resume Stage 3768 multiple-lookup accumulation and ordering coverage.
