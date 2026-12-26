@@ -609,8 +609,11 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 	}
 	if self.token == token.LEFT_BRACE {
 		self.next()
+		localBindingIdentifiers := make([]bool, 0)
 		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
-			local := self.parseModuleBindingIdentifier()
+			localIsBindingIdentifier := self.token == token.IDENTIFIER
+			local := self.parseModuleIdentifier()
+			localBindingIdentifiers = append(localBindingIdentifiers, localIsBindingIdentifier)
 			exported := local
 			if self.token == token.IDENTIFIER && self.literal == "as" {
 				self.next()
@@ -626,11 +629,20 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 		if self.token == token.IDENTIFIER && self.literal == "from" {
 			self.next()
 			node.Source = self.parseModuleSource()
+		} else {
+			for i, specifier := range node.Specifiers {
+				if localBindingIdentifiers[i] {
+					continue
+				}
+				if keyword, _ := token.IsKeyword(string(specifier.Local.Name)); keyword != 0 {
+					self.error(specifier.Local.Idx, "Local export name must be a binding identifier")
+				}
+			}
 		}
 		self.optionalSemicolon()
 		return node
 	}
-	if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
+		if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
 		node.Default = true
 		self.registerModuleExportName("default", self.idx)
 		self.next()
