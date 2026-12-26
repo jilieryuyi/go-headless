@@ -44719,3 +44719,96 @@ func TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect(t *test
 		t.Fatal("HTTPS child document did not commit after resolving imports from the redirected stylesheet URL")
 	}
 }
+
+
+// TestChildFrameReplacementCancelsRedirectedStylesheetImport verifies a
+// superseding child navigation cancels stale redirected CSS work.
+func TestChildFrameReplacementCancelsRedirectedStylesheetImport(t *testing.T) {
+	importStarted := make(chan struct{})
+	importCanceled := make(chan struct{})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/stable":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p>stable child</p></body></html>`)
+		case "/candidate":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>candidate child</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			http.Redirect(w, r, "/blocked-import.css", http.StatusFound)
+		case "/blocked-import.css":
+			close(importStarted)
+			<-r.Context().Done()
+			close(importCanceled)
+		case "/replacement":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><p>replacement child</p></body></html>`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/stable"); err != nil {
+		t.Fatalf("navigate stable child: %v", err)
+	}
+	stableDocument, stableURL := child.Document(), child.URL()
+	if stableDocument == nil || stableURL != server.URL+"/stable" {
+		t.Fatalf("stable child snapshot = (%v, %q), want committed stable document at %q", stableDocument, stableURL, server.URL+"/stable")
+	}
+
+	candidateResult := make(chan error, 1)
+	go func() {
+		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate")
+	}()
+	select {
+	case <-importStarted:
+	case <-time.After(3 * time.Second):
+		t.Fatal("candidate navigation did not reach redirected stylesheet import")
+	}
+
+	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
+		t.Fatalf("navigate replacement child: %v", err)
+	}
+	select {
+	case <-importCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("replacement navigation did not cancel redirected stylesheet import")
+	}
+	select {
+	case err := <-candidateResult:
+		if err == nil {
+			t.Fatal("superseded child navigation succeeded after redirected stylesheet cancellation")
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("superseded child navigation did not return after cancellation")
+	}
+	if child.Document() == stableDocument || child.URL() != server.URL+"/replacement" {
+		t.Fatal("superseded navigation replaced or disturbed the replacement child snapshot")
+	}
+	if got := child.Document().QuerySelector("p"); got == nil || got.TextContent() != "replacement child" {
+		t.Fatal("replacement child document was not committed")
+	}
+	if stableURL != server.URL+"/stable" {
+		t.Fatalf("previous stable child URL changed unexpectedly: %q", stableURL)
+	}
+}
