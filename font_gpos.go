@@ -325,6 +325,32 @@ func gposLookupSubtables(lookups []gposPairLookup, lookupListIndex int) []gposPa
 	return result
 }
 
+func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
+	if cluster == nil { return nil }
+	cluster.XOffset += float64(value.XPlacement)*scale
+	cluster.YOffset += float64(value.YPlacement)*scale
+	cluster.Advance += float64(value.XAdvance)*scale
+	cluster.YAdvance += float64(value.YAdvance)*scale
+	targets := []*float64{&cluster.XOffset, &cluster.YOffset, &cluster.Advance, &cluster.YAdvance}
+	for i, device := range value.Devices[:4] {
+		if device == nil { continue }
+		if context == nil { return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context") }
+		adjustment, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
+		if err != nil { return err }
+		if adjustment.Variation { *targets[i] += adjustment.Delta*scale } else { *targets[i] += adjustment.Delta }
+	}
+	if cluster.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
+	return nil
+}
+
+func secondOpenTypeGPOSValueRecord(value gposPairAdjustment) gposPairAdjustment {
+	return gposPairAdjustment{
+		XPlacement: value.SecondXPlacement, YPlacement: value.SecondYPlacement,
+		XAdvance: value.SecondXAdvance, YAdvance: value.SecondYAdvance,
+		Devices: [8]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]},
+	}
+}
+
 func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustment, bool) {
 	if lookup.format1 != nil {
 		value, ok := lookup.format1[uint32(first)<<16|uint32(second)]
@@ -881,14 +907,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			}
 			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
 				cluster := &clusters[target]
-				cluster.XOffset += float64(value.XPlacement) * scale
-				cluster.YOffset += float64(value.YPlacement) * scale
-				cluster.Advance += float64(value.XAdvance) * scale
-				cluster.YAdvance += float64(value.YAdvance) * scale
-				if cluster.Advance < 0 {
-					return fmt.Errorf("goheadless: contextual GPOS single adjustment produced negative horizontal advance")
-				}
-				return nil
+				return applyOpenTypeGPOSValueRecord(cluster, value, scale, deviceContext)
 			}
 		}
 		if lookup.format1 != nil || lookup.classMatrix != nil {
@@ -904,18 +923,8 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 				continue
 			}
 			left, right := &clusters[target], &clusters[rightIndex]
-			left.XOffset += float64(value.XPlacement) * scale
-			left.YOffset += float64(value.YPlacement) * scale
-			left.Advance += float64(value.XAdvance) * scale
-			left.YAdvance += float64(value.YAdvance) * scale
-			right.XOffset += float64(value.SecondXPlacement) * scale
-			right.YOffset += float64(value.SecondYPlacement) * scale
-			right.Advance += float64(value.SecondXAdvance) * scale
-			right.YAdvance += float64(value.SecondYAdvance) * scale
-			if left.Advance < 0 || right.Advance < 0 {
-				return fmt.Errorf("goheadless: contextual GPOS pair adjustment produced negative horizontal advance")
-			}
-			return nil
+			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
+			return applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext)
 		}
 		if lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported attachment lookup", lookup.lookupListIndex)
@@ -1041,13 +1050,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				if !ok {
 					continue
 				}
-				cluster.XOffset += float64(value.XPlacement) * scale
-				cluster.YOffset += float64(value.YPlacement) * scale
-				cluster.Advance += float64(value.XAdvance) * scale
-				cluster.YAdvance += float64(value.YAdvance) * scale
-				if cluster.Advance < 0 {
-					return fmt.Errorf("goheadless: GPOS single adjustment produced negative horizontal advance")
-				}
+				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, deviceContext); err != nil { return err }
 			}
 		}
 		for i := 0; i < len(shaped.Clusters); i++ {
@@ -1062,20 +1065,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			value, ok := pairs.adjustment(left.GlyphID, right.GlyphID)
-			if !ok {
-				continue
-			}
-			left.XOffset += float64(value.XPlacement) * scale
-			left.YOffset += float64(value.YPlacement) * scale
-			left.Advance += float64(value.XAdvance) * scale
-			left.YAdvance += float64(value.YAdvance) * scale
-			right.XOffset += float64(value.SecondXPlacement) * scale
-			right.YOffset += float64(value.SecondYPlacement) * scale
-			right.Advance += float64(value.SecondXAdvance) * scale
-			right.YAdvance += float64(value.SecondYAdvance) * scale
-			if left.Advance < 0 || right.Advance < 0 {
-				return fmt.Errorf("goheadless: GPOS pair adjustment produced negative horizontal advance")
-			}
+			if !ok { continue }
+			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
+			if err := applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext); err != nil { return err }
 		}
 	}
 	return nil
