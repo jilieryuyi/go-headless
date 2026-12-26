@@ -12597,7 +12597,8 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 
 
 func TestOpenTypePairPositionFormat2EmptyMatrixDoesNotAllocate(t *testing.T) {
-	data := make([]byte, 32)
+	// The final empty ClassDef format 1 header occupies bytes [28, 34).
+	data := make([]byte, 34)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 16) // Coverage
 	binary.BigEndian.PutUint16(data[8:], 22) // ClassDef1
