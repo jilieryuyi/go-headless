@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"sort"
 )
 
 // openTypeLayoutTable is the validated common directory shared by GSUB and
@@ -248,27 +249,64 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 	if len(coverage) != setCount {
 		return nil, errors.New("goheadless: GSUB ligature set count does not match coverage")
 	}
-	result := make(map[uint16][]openTypeLigatureRule, setCount)
-	for i, firstGlyph := range coverage {
-		setOffset := int(binary.BigEndian.Uint16(data[6+i*2:]))
-		setAbsolute := setOffset
-		if setOffset < headerEnd || setAbsolute < headerEnd || setAbsolute > len(data)-2 || setAbsolute >= coverageOffset {
+	setOffsets := make([]int, setCount)
+	for i := range setOffsets {
+		setOffsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if setOffsets[i] < headerEnd || setOffsets[i] >= coverageOffset {
 			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offset out of bounds", i)
 		}
-		set := data[setAbsolute:coverageOffset]
+	}
+	orderedSetOffsets := append([]int(nil), setOffsets...)
+	sort.Ints(orderedSetOffsets)
+	for i := 1; i < len(orderedSetOffsets); i++ {
+		if orderedSetOffsets[i] == orderedSetOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GSUB ligature set offset")
+		}
+	}
+	result := make(map[uint16][]openTypeLigatureRule, setCount)
+	for i, firstGlyph := range coverage {
+		setAbsolute := setOffsets[i]
+		setEnd := coverageOffset
+		for _, nextOffset := range orderedSetOffsets {
+			if nextOffset > setAbsolute {
+				setEnd = nextOffset
+				break
+			}
+		}
+		set := data[setAbsolute:setEnd]
+		if len(set) < 2 {
+			return nil, fmt.Errorf("goheadless: truncated GSUB ligature set %d", i)
+		}
 		ligatureCount := int(binary.BigEndian.Uint16(set))
 		if ligatureCount > (len(set)-2)/2 {
 			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offsets are truncated", i)
 		}
 		setHeaderEnd := 2 + 2*ligatureCount
-		rules := make([]openTypeLigatureRule, 0, ligatureCount)
-		for j := 0; j < ligatureCount; j++ {
-			relative := int(binary.BigEndian.Uint16(set[2+j*2:]))
-			absolute := relative
-			if relative < setHeaderEnd || absolute > len(set)-4 {
+		ligatureOffsets := make([]int, ligatureCount)
+		for j := range ligatureOffsets {
+			ligatureOffsets[j] = int(binary.BigEndian.Uint16(set[2+j*2:]))
+			if ligatureOffsets[j] < setHeaderEnd || ligatureOffsets[j] > len(set)-4 {
 				return nil, fmt.Errorf("goheadless: GSUB ligature set %d rule %d offset out of bounds", i, j)
 			}
-			ligature := set[absolute:]
+		}
+		orderedLigatureOffsets := append([]int(nil), ligatureOffsets...)
+		sort.Ints(orderedLigatureOffsets)
+		for j := 1; j < len(orderedLigatureOffsets); j++ {
+			if orderedLigatureOffsets[j] == orderedLigatureOffsets[j-1] {
+				return nil, fmt.Errorf("goheadless: duplicate GSUB ligature record offset in set %d", i)
+			}
+		}
+		rules := make([]openTypeLigatureRule, 0, ligatureCount)
+		for j := 0; j < ligatureCount; j++ {
+			relative := ligatureOffsets[j]
+			ruleEnd := len(set)
+			for _, nextOffset := range orderedLigatureOffsets {
+				if nextOffset > relative {
+					ruleEnd = nextOffset
+					break
+				}
+			}
+			ligature := set[relative:ruleEnd]
 			output := binary.BigEndian.Uint16(ligature[0:2])
 			componentCount := int(binary.BigEndian.Uint16(ligature[2:4]))
 			if output >= glyphCount || componentCount < 2 || componentCount > (len(ligature)-4)/2+1 {
