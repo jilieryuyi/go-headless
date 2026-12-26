@@ -2022,10 +2022,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing grouped variation-selector test with a text run containing only BMP and supplementary selectors.
 - [x] Assert each standalone selector is preserved as its own zero-advance cluster.
 - [x] Assert whole-run font selection does not require a cmap glyph when every scalar is default-ignorable.
-- [ ] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; record the user's result.
+- [x] Run focused variation-sequence tests and `go test ./... -json -timeout=300s`; the user reports the full suite passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Stage 3702 covers a leading selector before a covered base character. A selector-only run is a distinct boundary: every scalar is default-ignorable, so a valid font should be selectable without any glyph coverage, while shaping must still preserve exact source text. The grouped test now covers both BMP FE0F and supplementary U+E0100 in the same selector-only run, expecting two zero-advance clusters and successful whole-run font selection.
+**Progress:** Stage 3702 covers a leading selector before a covered base character. A selector-only run is a distinct boundary: every scalar is default-ignorable, so a valid font should be selectable without any glyph coverage, while shaping must still preserve exact source text. The grouped test covers BMP FE0F and supplementary U+E0100 in the same selector-only run, expecting two zero-advance clusters and successful whole-run font selection. The user subsequently reported the full test suite passing; this closes the stage. No CI result was consulted.
 
 **Acceptance:** Selector-only runs preserve each selector and source order with zero advance; font selection accepts the run without standalone selector glyphs; ordinary text and base+selector behavior remain unchanged; focused and full tests pass.
