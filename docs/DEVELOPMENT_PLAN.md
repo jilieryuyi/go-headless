@@ -7622,3 +7622,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Acceptance:** Format-4 glyph-array zero values remain zero, nonzero values receive idDelta correctly, and missing scalars continue to map to glyph zero.
 
+
+
+## Stage 4068 — Accept cmap format-12 ranges adjacent to surrogate code points
+
+- [x] Add a valid group ending at U+D7FF, immediately before the surrogate block.
+- [x] Add a valid group beginning at U+E000, immediately after the surrogate block.
+- [x] Verify actual mappings on both sides and glyph-zero fallback within the surrogate gap and after the final group.
+- [x] Keep the regression in the existing `font_test.go` cmap test section.
+- [ ] Run `go test ./... -run '^TestFontCmap12AcceptsRangesAdjacentToSurrogates$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new regression is committed.
+
+**Status:** IN PROGRESS — CMAP FORMAT-12 SURROGATE-ADJACENT VALID-INPUT REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The format-12 parser must reject groups containing surrogate code points, but must not over-reject valid scalar groups immediately adjacent to the surrogate block. The regression pins both inclusive boundaries and confirms the gap remains unmapped. Test commit: `8ddf533d`. The user-reported full-suite pass applies to Stage 4067 and predates this new test. CI is excluded.
+
+**Acceptance:** Valid groups ending at U+D7FF and starting at U+E000 are accepted and map correctly; surrogate scalar inputs remain invalid, and unrelated unmapped scalars return glyph zero.
