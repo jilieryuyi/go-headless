@@ -10936,11 +10936,16 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 	if err != nil {
 		t.Fatalf("parse ChainContextPos format 2 with range ClassDefs: %v", err)
 	}
+	equalGlyphs := func(got, want []uint16) bool {
+		if len(got) != len(want) { return false }
+		for i := range want { if got[i] != want[i] { return false } }
+		return true
+	}
 	if len(rules) != 1 ||
-		len(rules[0].Backtrack) != 1 || !reflect.DeepEqual(rules[0].Backtrack[0], []uint16{2, 3, 4}) ||
-		len(rules[0].Input) != 2 || !reflect.DeepEqual(rules[0].Input[0], []uint16{4}) ||
-		!reflect.DeepEqual(rules[0].Input[1], []uint16{5, 6, 7}) ||
-		len(rules[0].Lookahead) != 1 || !reflect.DeepEqual(rules[0].Lookahead[0], []uint16{2, 3, 4}) {
+		len(rules[0].Backtrack) != 1 || !equalGlyphs(rules[0].Backtrack[0], []uint16{2, 3, 4}) ||
+		len(rules[0].Input) != 2 || !equalGlyphs(rules[0].Input[0], []uint16{4}) ||
+		!equalGlyphs(rules[0].Input[1], []uint16{5, 6, 7}) ||
+		len(rules[0].Lookahead) != 1 || !equalGlyphs(rules[0].Lookahead[0], []uint16{2, 3, 4}) {
 		t.Fatalf("unexpected range-expanded chained rules: %#v", rules)
 	}
 	if len(rules[0].Records) != 1 ||
