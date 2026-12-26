@@ -74,6 +74,12 @@ func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
   <source src="">
   <source src="mailto:media@example.test">
 </audio>
+<audio id="invalid-explicit-src" src="data:audio/mpeg;base64,AAAA">
+  <source src="/must-not-fallback.mp3">
+</audio>
+<video id="nested-only">
+  <div><source src="/nested-only.mp4"></div>
+</video>
 </body></html>`))
 	if err != nil {
 		t.Fatalf("parse document: %v", err)
