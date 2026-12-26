@@ -15064,3 +15064,68 @@ func TestSelectedGPOSAttachmentSubtablesUseFirstMatch(t *testing.T) {
 		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("later CursivePos subtable changed pair: %+v", shaped.Clusters[1]) }
 	})
 }
+
+func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) {
+	t.Run("MarkToBase", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 2, HasGlyph: true, Advance: 5},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		marks := map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		missing := &gposMarkBaseLookup{marks: marks, bases: map[uint16][]*gposMarkBaseAnchor{1: {nil}}}
+		valid := &gposMarkBaseLookup{marks: marks, bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20}}}}
+		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, missing, flags, 1); err != nil { t.Fatal(err) }
+		if flags.matchedAttachmentGlyphs[1] { t.Fatal("missing base anchor was recorded as a match") }
+		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, valid, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != -1 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("valid fallback did not attach mark: %+v", shaped.Clusters[1]) }
+	})
+	t.Run("MarkToLigature", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 12, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 3, HasGlyph: true, Advance: 4},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		marks := map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		missing := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{nil}, {nil}}}}}
+		valid := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{nil}, {{X: 30, Y: 40}}}}}}
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, missing, flags, 1); err != nil { t.Fatal(err) }
+		if flags.matchedAttachmentGlyphs[1] { t.Fatal("missing ligature anchor was recorded as a match") }
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, valid, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 { t.Fatalf("valid fallback did not attach mark: %+v", shaped.Clusters[1]) }
+	})
+	t.Run("MarkToMark", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true, Advance: 4},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		marks := map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
+		missing := &gposMarkMarkLookup{marks: marks, mark2: map[uint16][]*gposMarkBaseAnchor{1: {nil}}}
+		valid := &gposMarkMarkLookup{marks: marks, mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10, Y: 20}}}}
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, missing, flags, 1); err != nil { t.Fatal(err) }
+		if flags.matchedAttachmentGlyphs[1] { t.Fatal("missing mark2 anchor was recorded as a match") }
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, valid, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 2 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("valid fallback did not attach mark: %+v", shaped.Clusters[1]) }
+	})
+	t.Run("Cursive", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true, Advance: 7},
+		}}
+		flags := &gposPairLookup{matchedCursivePairs: make(map[uint64]bool)}
+		missing := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: nil},
+			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+		}}
+		valid := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, missing, flags, 1); err != nil { t.Fatal(err) }
+		pairKey := uint64(0)<<32 | uint64(1)
+		if flags.matchedCursivePairs[pairKey] { t.Fatal("missing cursive exit anchor was recorded as a match") }
+		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, valid, flags, 1); err != nil { t.Fatal(err) }
+		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("valid fallback did not position cursive pair: %+v", shaped.Clusters[1]) }
+	})
+}
