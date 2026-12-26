@@ -2014,25 +2014,51 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 		t.Fatal("accepted composite expansion beyond the shared point budget")
 	}
 
-	// A shallow composite with empty components must still respect the
-	// independent component-count limit.
-	const tooManyComponents = maxGlyphOutlineComponents + 1
-	wide := make([]byte, 10+tooManyComponents*6)
-	binary.BigEndian.PutUint16(wide, 0xffff)
-	pos = 10
-	for i := 0; i < tooManyComponents; i++ {
-		flags := uint16(0x22)
-		if i == tooManyComponents-1 { flags = 0x02 }
-		binary.BigEndian.PutUint16(wide[pos:], flags)
-		pos += 6
+	// Empty components isolate the component-count budget from point expansion.
+	// The exact limit must remain accepted; only the next component is rejected.
+	makeWideCompositeFont := func(componentCount int) *FontContainer {
+		wide := make([]byte, 10+componentCount*6)
+		binary.BigEndian.PutUint16(wide, 0xffff)
+		pos := 10
+		for i := 0; i < componentCount; i++ {
+			flags := uint16(0x22) // XY arguments and another component follows.
+			if i == componentCount-1 {
+				flags = 0x02 // Final component.
+			}
+			binary.BigEndian.PutUint16(wide[pos:], flags)
+			pos += 6 // Zero-valued byte arguments are already present.
+		}
+		wideLoca := make([]byte, 12)
+		binary.BigEndian.PutUint32(wideLoca[8:], uint32(len(wide)))
+		wideTables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", wideLoca}, {"glyf", wide}}
+		wideData := make([]byte, 12+16*len(wideTables))
+		copy(wideData, "OTTO")
+		binary.BigEndian.PutUint16(wideData[4:], uint16(len(wideTables)))
+		for i, table := range wideTables {
+			offset := len(wideData)
+			wideData = append(wideData, table.data...)
+			entry := wideData[12+16*i:]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(wideData)
+		if err != nil {
+			t.Fatalf("parse %d-component font: %v", componentCount, err)
+		}
+		return font
 	}
-	wideLoca := make([]byte, 12)
-	binary.BigEndian.PutUint32(wideLoca[8:], uint32(len(wide)))
-	wideTables := []struct { tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",wideLoca},{"glyf",wide}}
-	wideData := make([]byte,12+16*len(wideTables));copy(wideData,"OTTO");binary.BigEndian.PutUint16(wideData[4:],uint16(len(wideTables)))
-	for i,table := range wideTables { offset:=len(wideData);wideData=append(wideData,table.data...);entry:=wideData[12+16*i:];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(offset));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
-	wideFont,err:=ParseFontContainer(wideData);if err!=nil{t.Fatal(err)}
-	if _,err:=wideFont.GlyphOutline(1);err==nil{t.Fatal("accepted composite expansion beyond the component budget")}
+	atComponentLimit := makeWideCompositeFont(maxGlyphOutlineComponents)
+	if _, err := atComponentLimit.GlyphOutline(1); err != nil {
+		t.Fatalf("rejected composite at the %d-component limit: %v", maxGlyphOutlineComponents, err)
+	}
+	beyondComponentLimit := makeWideCompositeFont(maxGlyphOutlineComponents + 1)
+	if _, err := beyondComponentLimit.GlyphOutline(1); err == nil {
+		t.Fatal("accepted composite expansion beyond the component budget")
+	}
 
  // Composite coordinate validation accepts the largest value strictly
  // inside the configured limit, but rejects a transform that crosses it.
