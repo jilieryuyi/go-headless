@@ -11087,7 +11087,10 @@ func TestOpenTypeGPOSContextualRecordsTargetSequenceIndex(t *testing.T) {
 			featureSelected: true,
 			contextual: []gposContextRule{{
 				Input: [][]uint16{{10}, {20}},
-				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 2, LookupListIndex: 2},
+				},
 			}},
 		},
 		{
@@ -11096,12 +11099,18 @@ func TestOpenTypeGPOSContextualRecordsTargetSequenceIndex(t *testing.T) {
 				20: {XPlacement: 7},
 			},
 		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{
+				30: {XPlacement: 4},
+			},
+		},
 	}
 	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
 		t.Fatal(err)
 	}
-	if clusters[0].XOffset != 0 || clusters[1].XOffset != 7 || clusters[2].XOffset != 0 {
-		t.Fatalf("contextual SinglePos escaped SequenceIndex target: offsets = [%v %v %v]", clusters[0].XOffset, clusters[1].XOffset, clusters[2].XOffset)
+	if clusters[0].XOffset != 0 || clusters[1].XOffset != 7 || clusters[2].XOffset != 4 {
+		t.Fatalf("contextual SinglePos escaped SequenceIndex targets: offsets = [%v %v %v]", clusters[0].XOffset, clusters[1].XOffset, clusters[2].XOffset)
 	}
 
 	// A failed context match must not dispatch its referenced lookup.
