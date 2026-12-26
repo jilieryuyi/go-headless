@@ -1563,6 +1563,7 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 	featureRecordsEnd := 2 + featureCount*6
 	type featureEntry struct { tag string; start int; end int }
 	featureEntries := make([]featureEntry, 0, featureCount)
+	featureOffsets := make([]int, featureCount)
 	seenFeatureOffsets := make(map[int]bool, featureCount)
 	previousFeatureTag := ""
 	for i := 0; i < featureCount; i++ {
@@ -1574,7 +1575,20 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 		if offset < featureRecordsEnd || offset > len(data)-featureOffset-4 { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q offset out of bounds", tableTag, tag) }
 		if seenFeatureOffsets[offset] { return nil, fmt.Errorf("goheadless: %s FeatureRecords share a Feature table offset", tableTag) }
 		seenFeatureOffsets[offset] = true
-		feature := data[featureOffset+offset:]
+		featureOffsets[i] = offset
+	}
+	orderedFeatureOffsets := append([]int(nil), featureOffsets...)
+	sort.Ints(orderedFeatureOffsets)
+	for i := 0; i < featureCount; i++ {
+		record := data[featureOffset+2+i*6 : featureOffset+8+i*6]
+		tag := string(record[:4])
+		offset := featureOffsets[i]
+		featureEnd := len(data)-featureOffset
+		for _, next := range orderedFeatureOffsets {
+			if next > offset && next < featureEnd { featureEnd = next }
+		}
+		feature := data[featureOffset+offset : featureOffset+featureEnd]
+		if len(feature) < 4 { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has a truncated Feature header", tableTag, tag) }
 		lookupCount := int(binary.BigEndian.Uint16(feature[2:4]))
 		size := 4 + lookupCount*2
 		if size > len(feature) { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has truncated lookup indices", tableTag, tag) }
@@ -1589,6 +1603,7 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 			}
 		}
 	}
+
 	// Validate every LangSys reference before filtering unsupported feature tags.
 	for _, index := range indices {
 		if index < 0 || index >= featureCount { return nil, fmt.Errorf("goheadless: selected %s feature index out of range", tableTag) }
