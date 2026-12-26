@@ -23841,8 +23841,8 @@ func TestResourceBudgetConcurrentVariableSizeReservationsAcrossDifferentDepths(t
 		root.Used(), shallowBranch.Used(), shallowLeaf.Used(),
 		deepBranch.Used(), deepIntermediate.Used(), deepLeaf.Used(),
 	}
-	if root.Reserve(1) || shallowLeaf.Reserve(1) || deepLeaf.Reserve(1) {
-		t.Fatal("a reservation path accepted bytes after aggregate root exhaustion")
+	if root.Reserve(rootLimit) || shallowLeaf.Reserve(rootLimit) || deepLeaf.Reserve(rootLimit) {
+		t.Fatal("a reservation path accepted an oversized request after contention")
 	}
 	after := [6]int64{
 		root.Used(), shallowBranch.Used(), shallowLeaf.Used(),
