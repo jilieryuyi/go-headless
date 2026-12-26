@@ -8933,3 +8933,97 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeFeatureVariationsSelectFirstMatchingRecord(t *testing.T) {
+	data := make([]byte, 52)
+	const variationsOffset = 4
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint16(data[variationsOffset+2:], 0)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	// One record: ConditionSet at +16, FeatureTableSubstitution at +30.
+	binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+	binary.BigEndian.PutUint32(data[variationsOffset+12:], 30)
+	conditionSet := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[conditionSet:], 1)
+	binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+	condition := conditionSet + 6
+	binary.BigEndian.PutUint16(data[condition:], 1) // format 1
+	binary.BigEndian.PutUint16(data[condition+2:], 0) // axis index 0
+	binary.BigEndian.PutUint16(data[condition+4:], uint16(int16(-8192)))
+	binary.BigEndian.PutUint16(data[condition+6:], uint16(int16(8192)))
+
+	substitution := variationsOffset + 30
+	binary.BigEndian.PutUint16(data[substitution:], 1)
+	binary.BigEndian.PutUint16(data[substitution+2:], 0)
+	binary.BigEndian.PutUint16(data[substitution+4:], 1)
+	binary.BigEndian.PutUint16(data[substitution+6:], 0) // FeatureIndex 0
+	binary.BigEndian.PutUint32(data[substitution+8:], 12)
+	alternate := substitution + 12
+	binary.BigEndian.PutUint16(data[alternate:], 0) // FeatureParams offset
+	binary.BigEndian.PutUint16(data[alternate+2:], 1)
+	binary.BigEndian.PutUint16(data[alternate+4:], 2) // LookupList index
+
+	axes := []FontVariationAxis{{Tag: "wght", MinValue: 100, DefaultValue: 400, MaxValue: 900}}
+	selected, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes, map[string]float64{"wght": 0.5}, 1, "GSUB")
+	if err != nil {
+		t.Fatalf("select matching FeatureVariations record: %v", err)
+	}
+	feature, ok := selected[0]
+	if !ok || len(feature) != 6 || binary.BigEndian.Uint16(feature[2:]) != 1 || binary.BigEndian.Uint16(feature[4:]) != 2 {
+		t.Fatalf("selected alternate feature = %v, present=%v; want one lookup index 2", feature, ok)
+	}
+
+	// Both ends of the F2DOT14 interval are inclusive; just outside it does not match.
+	for _, coordinate := range []float64{-0.5001, 0.5001} {
+		selected, err = selectOpenTypeFeatureVariations(data, variationsOffset, axes, map[string]float64{"wght": coordinate}, 1, "GSUB")
+		if err != nil {
+			t.Fatalf("select non-matching record at %v: %v", coordinate, err)
+		}
+		if len(selected) != 0 {
+			t.Fatalf("coordinate %v unexpectedly selected alternate features: %v", coordinate, selected)
+		}
+	}
+	for _, coordinate := range []float64{-0.5, 0.5} {
+		selected, err = selectOpenTypeFeatureVariations(data, variationsOffset, axes, map[string]float64{"wght": coordinate}, 1, "GSUB")
+		if err != nil || len(selected[0]) == 0 {
+			t.Fatalf("inclusive boundary %v did not match: features=%v error=%v", coordinate, selected, err)
+		}
+	}
+}
+
+func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
+	data := make([]byte, 28)
+	const variationsOffset = 4
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+	conditionSet := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[conditionSet:], 1)
+	binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+	condition := conditionSet + 6
+	binary.BigEndian.PutUint16(data[condition:], 1)
+	binary.BigEndian.PutUint16(data[condition+2:], 1) // missing axis 1
+	binary.BigEndian.PutUint16(data[condition+4:], 0)
+	binary.BigEndian.PutUint16(data[condition+6:], 0)
+	_, err := selectOpenTypeFeatureVariations(data, variationsOffset,
+		[]FontVariationAxis{{Tag: "wght"}}, map[string]float64{"wght": 0}, 1, "GPOS")
+	if err == nil {
+		t.Fatal("accepted FeatureVariation condition with out-of-range axis index")
+	}
+
+	// A replacement referring beyond FeatureList.count is rejected.
+	data = make([]byte, 34)
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+12:], 16)
+	substitution := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[substitution:], 1)
+	binary.BigEndian.PutUint16(data[substitution+4:], 1)
+	binary.BigEndian.PutUint16(data[substitution+6:], 1) // FeatureIndex 1, count is 1
+	binary.BigEndian.PutUint32(data[substitution+8:], 12)
+	_, err = selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, "GSUB")
+	if err == nil {
+		t.Fatal("accepted alternate FeatureIndex outside FeatureList")
+	}
+}
