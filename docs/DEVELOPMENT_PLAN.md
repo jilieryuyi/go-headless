@@ -1739,6 +1739,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** The metric resolver previously validated a component glyph ID only when recursion followed that component through `USE_MY_METRICS`. An out-of-range component that did not contribute metrics could therefore pass the horizontal-metrics entry point even though the composite record was structurally invalid. The resolver now checks every component ID against the font glyph count immediately after reading the component header. The grouped regression mutates the non-metric component of an otherwise valid composite to reference glyph ID `numGlyphs`, then verifies that `GlyphHorizontalMetrics` rejects it. Production fix: `43c29a860f56e639d5a34182c3973d9553ea9540`; regression: `24d72ad844a8a86f133da0e3708e9cff572f6e1f`. The user reported the full test suite passing before Stage 3683; this new regression has not yet been run. CI is excluded.
+**Progress:** The metric resolver previously validated a component glyph ID only when recursion followed that component through `USE_MY_METRICS`. An out-of-range component that did not contribute metrics could therefore pass the horizontal-metrics entry point even though the composite record was structurally invalid. The resolver now checks every component ID against the font glyph count immediately after reading the component header. The first implementation referenced a glyph-count variable outside its scope; this was corrected by reading the shared `maxp.numGlyphs` value inside the resolver. The grouped regression mutates the non-metric component of an otherwise valid composite to reference glyph ID `numGlyphs`, then verifies that `GlyphHorizontalMetrics` rejects it. Scope fix: `85f5ef5f1b0db35c68597e08d559db399603ca4b`; initial production change: `43c29a860f56e639d5a34182c3973d9553ea9540`; regression: `24d72ad844a8a86f133da0e3708e9cff572f6e1f`. The user reported the full test suite passing before Stage 3683; the new changes remain unverified locally. CI is excluded.
 
 **Acceptance:** Every composite component glyph ID is within `maxp.numGlyphs`, independent of metric-selection flags; valid metric inheritance remains unchanged; focused and full local tests pass.
+
+
+## Stage 3684 — Validate composite glyph bounds in horizontal metric lookup
+
+- [x] Reject composite glyph headers whose signed x/y minimum bounds exceed their corresponding maximum bounds.
+- [x] Align horizontal metric lookup with the existing composite outline bounds validation.
+- [x] Add a malformed-bounds regression to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
+- [ ] Run focused composite horizontal-metrics tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** `GlyphOutline` already rejected reversed signed composite bounding boxes, but `GlyphHorizontalMetrics` could accept the same malformed glyph because its separate component resolver did not inspect the composite header bounds. The metrics resolver now performs the same signed xMin/xMax and yMin/yMax ordering check before processing component records. A regression mutates the existing composite fixture so xMin exceeds xMax and verifies that horizontal metric lookup rejects it. Production change: `38da9d572d2e3be287d40f529167fc4b8d2d23f0`; regression: `f25ed3bd167aaf23f579281483d3243d1713ee5c`. Local validation is pending. CI is excluded.
+
+**Acceptance:** Horizontal metric lookup rejects malformed composite bounds consistently with outline decoding; valid composite metrics and inheritance remain unchanged; focused and full local tests pass.
