@@ -6110,3 +6110,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** `Kerning` bounds each declared subtable but previously returned after processing the declared count without checking whether the top-level kern table had unconsumed bytes. This accepts malformed table payloads and makes the declared subtable count inconsistent with the table length.
 
 **Acceptance:** The declared version-0 subtable sequence consumes the kern table exactly; truncated subtables and undeclared trailing bytes are rejected, while valid kerning results remain unchanged. CI is excluded.
+
+
+## Stage 3973 — Verify valid multi-subtable legacy kerning behavior
+
+- [ ] Cover a version-0 kern table containing multiple valid format 0 subtables.
+- [ ] Verify additive accumulation and the horizontal override coverage bit.
+- [ ] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run focused kerning tests and the full local Go suite.
+
+**Status:** IN PROGRESS — MULTI-SUBTABLE OVERRIDE REGRESSION ADDED; LOCAL TEST VALIDATION PENDING.
+
+**Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
+
+**Acceptance:** A two-subtable format 0 table is fully consumed and returns the override adjustment; existing single-subtable results remain unchanged. CI is excluded.
