@@ -35,16 +35,20 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  u16:=func(b []byte)uint16{return binary.BigEndian.Uint16(b)}
  var start,end uint32
  i:=int(glyph)
- switch int16(u16(head[50:])) {
- case 0:
-  if len(loca)<2*(int(m.GlyphCount)+1){return out,bad}
-  start=uint32(u16(loca[2*i:]))*2;end=uint32(u16(loca[2*i+2:]))*2
- case 1:
-  if len(loca)<4*(int(m.GlyphCount)+1){return out,bad}
-  start=binary.BigEndian.Uint32(loca[4*i:]);end=binary.BigEndian.Uint32(loca[4*i+4:])
- default:return out,bad
+ locaFormat:=int16(u16(head[50:]))
+ entrySize:=2
+ if locaFormat==1{entrySize=4}else if locaFormat!=0{return out,bad}
+ if len(loca)<entrySize*(int(m.GlyphCount)+1){return out,bad}
+ readOffset:=func(index int)uint32{
+  if entrySize==2{return uint32(u16(loca[index*2:]))*2}
+  return binary.BigEndian.Uint32(loca[index*4:])
  }
+ start,end=readOffset(i),readOffset(i+1)
+ if i>0&&readOffset(i-1)>start{return out,bad}
+ if i+2<=int(m.GlyphCount)&&end>readOffset(i+2){return out,bad}
  if start>end||uint64(end)>uint64(len(glyf)){return out,bad}
+ if i>0&&uint64(readOffset(i-1))>uint64(len(glyf)){return out,bad}
+ if i+2<=int(m.GlyphCount)&&uint64(readOffset(i+2))>uint64(len(glyf)){return out,bad}
  if start==end{return out,nil}
  b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
  count:=int(int16(u16(b)));if count<0{return out,errors.New("goheadless: composite glyph not supported")}
