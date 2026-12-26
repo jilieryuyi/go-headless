@@ -6937,7 +6937,6 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 
 	t.Run("canceled while waiting for release", func(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
-		defer cancel()
 		started := make(chan struct{})
 		fetcher := &concurrentScriptTestFetcher{
 			fetchStarted: started,
@@ -6945,6 +6944,18 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 		}
 		budget := NewResourceBudget(64)
 		done := make(chan error, 1)
+		joined := false
+		defer func() {
+			cancel()
+			if joined {
+				return
+			}
+			select {
+			case <-done:
+			case <-time.After(time.Second):
+				t.Error("fetch worker did not exit during test cleanup")
+			}
+		}()
 		go func() {
 			response, fetchErr := fetcher.Fetch(ctx, request, 64, budget)
 			if response != nil {
@@ -6961,6 +6972,7 @@ func TestConcurrentScriptTestFetcherHonorsCancellationAndLimits(t *testing.T) {
 		cancel()
 		select {
 		case fetchErr := <-done:
+			joined = true
 			if !errors.Is(fetchErr, context.Canceled) {
 				t.Fatalf("fetch error = %v, want context.Canceled", fetchErr)
 			}
