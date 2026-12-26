@@ -119,6 +119,9 @@ func TestFontContainerRejectsPartialTableOverlap(t *testing.T) {
  if _, err := ParseFontContainer(makeFont(44, 8, 44, 8)); err != nil {
   t.Fatalf("rejected identical shared table data: %v", err)
  }
+ if _, err := ParseFontContainer(makeFont(0xfffffff0, 0x40, 0, 0)); err == nil {
+  t.Fatal("accepted font table range whose 32-bit end offset would wrap")
+ }
 }
 
 func TestFontMetricsAndCmap(t *testing.T) {
