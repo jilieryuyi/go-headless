@@ -5669,3 +5669,88 @@ func TestCompositeGlyphOutlineWordXYArgumentsAreSigned(t *testing.T) {
 		})
 	}
 }
+
+// TestCompositeGlyphOutlineExpandedPointBudgetBoundary distinguishes an
+// exact shared allocation-budget fit from the first over-budget expansion.
+// Each leaf contributes 65,536 decoded points and the composite allocates a
+// second transformed copy, so eight components consume exactly 1<<20 points.
+func TestCompositeGlyphOutlineExpandedPointBudgetBoundary(t *testing.T) {
+ makeFont := func(componentCount int) *FontContainer {
+  const leafPoints = 65536
+  simple := make([]byte, 10+4+512+leafPoints)
+  binary.BigEndian.PutUint16(simple, 1)
+  binary.BigEndian.PutUint16(simple[10:], leafPoints-1)
+  pos := 14
+  for i := 0; i < leafPoints/256; i++ {
+   simple[pos] = 0x2b // on-curve, short X, unchanged Y, repeat flag
+   simple[pos+1] = 255
+   pos += 2
+  }
+  for i := 0; i < leafPoints; i++ {
+   simple[pos+i] = 1
+  }
+
+  composite := make([]byte, 10+componentCount*6)
+  binary.BigEndian.PutUint16(composite, 0xffff)
+  pos = 10
+  for i := 0; i < componentCount; i++ {
+   flags := uint16(0x22) // XY byte arguments and another component follows
+   if i == componentCount-1 {
+    flags = 0x02 // final component
+   }
+   binary.BigEndian.PutUint16(composite[pos:], flags)
+   binary.BigEndian.PutUint16(composite[pos+2:], 0)
+   pos += 6 // zero-valued byte arguments
+  }
+
+  glyf := append(append([]byte(nil), simple...), composite...)
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 2)
+  loca := make([]byte, 12)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+  tables := []struct {
+   tag string
+   data []byte
+  }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp},
+   {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil {
+   t.Fatalf("parse %d-component point-budget fixture: %v", componentCount, err)
+  }
+  return font
+ }
+
+ for _, tc := range []struct {
+  name string
+  components int
+  wantError bool
+ }{
+  {"exact expanded allocation budget", 8, false},
+  {"one component over expanded allocation budget", 9, true},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   _, err := makeFont(tc.components).GlyphOutline(1)
+   if (err != nil) != tc.wantError {
+    t.Fatalf("GlyphOutline with %d components error = %v; wantError %v", tc.components, err, tc.wantError)
+   }
+  })
+ }
+}
