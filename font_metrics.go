@@ -317,13 +317,18 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mappings")
 			}
 			var previousScalar uint32
+			defaultRangeIndex := 0
 			for j := uint64(0); j < n; j++ {
 				entry := p[4+j*5 : 9+j*5]
 				scalar, glyph := u24(entry), u16(entry[3:])
 				if scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff) || (j > 0 && scalar <= previousScalar) || glyph >= metrics.GlyphCount {
 					return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mapping")
 				}
-				for _, r := range defaultRanges {
+				for defaultRangeIndex < len(defaultRanges) && defaultRanges[defaultRangeIndex][1] < scalar {
+					defaultRangeIndex++
+				}
+				if defaultRangeIndex < len(defaultRanges) {
+					r := defaultRanges[defaultRangeIndex]
 					if scalar >= r[0] && scalar <= r[1] {
 						return 0, errors.New("goheadless: overlapping cmap 14 default and non-default UVS mappings")
 					}
