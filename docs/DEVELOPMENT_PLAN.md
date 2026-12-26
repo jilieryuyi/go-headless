@@ -7570,3 +7570,20 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** The prior composite overflow stages exercised scale and off-diagonal matrix terms. This stage isolates the translation term: the source outline itself is valid, but the component's signed XY offset moves its final point beyond the supported coordinate range. Positive and negative cases share one table-driven regression. Commits: `fa2f9625` (regression) and `923650e9` (correct the composite record's argument layout). The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression included. This is user-reported local validation; no CI result was consulted.
 
 **Acceptance:** Valid source outlines at both coordinate boundaries are accepted, while a composite translation that moves a point beyond either boundary is rejected without panic or integer overflow.
+
+
+## Stage 4065 — Reject malformed composite component metadata
+
+- [x] Add table-driven malformed-font cases for reserved component flag bits and instruction flags appearing before the final component.
+- [x] Cover scaled/unscaled offset flags and grid-rounding flags when arguments are point indices rather than XY values.
+- [x] Cover conflicting scaled and unscaled offset modes.
+- [x] Cover reversed composite glyph bounding-box limits.
+- [x] Keep all cases in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new cases are committed.
+
+**Status:** IN_PROGRESS — MALFORMED-METADATA REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** This stage extends composite-glyph negative coverage beyond coordinate arithmetic. A compact table-driven fixture checks structural flag combinations that must be rejected before component outlines can be interpreted, plus invalid composite bounding-box ordering. No production behavior was changed because the current decoder already contains explicit rejection checks for these conditions. Test commit: `ff69bda8`. The user-reported full-suite pass applies to Stage 4064 and predates these new cases. CI is excluded.
+
+**Acceptance:** Every malformed metadata variant is rejected deterministically without panic, while existing valid composite glyph, offset, matrix, and instruction tests remain intact.
