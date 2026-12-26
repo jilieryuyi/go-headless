@@ -4395,9 +4395,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert imported-name and local-binding AST fields independently.
 - [x] Add named exports that alias local bindings to reserved-word export names.
 - [x] Assert local and exported names independently, including source-less export specifiers.
-- [ ] Run the focused module-declaration regression and full Go suite.
+- [x] Run the focused module-declaration regression and full Go suite.
 
-**Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout, including the keyword-name import/export regression and the production parser correction in commit `0e320a2ffce049f8a8a6d5fcacb99e39aabb197d`. The GitHub editing environment does not execute Go commands; CI results remain excluded.
 
 **Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with named imports of `class` and `default` under ordinary local aliases, plus named exports that alias local bindings to `class` and `default`. Assertions verify imported/local and local/exported identifiers independently. Also extended `TestParseModuleDeclarationsRejectMissingClauses` to reject `import { class }` and `export { class }`, ensuring reserved words cannot be used as local bindings without aliases. Code commits: `bcec8a4012e340d0e596b2f4240a9b9ea627fc9c`, `200de0aaf2d6314df84e58c2397f27a4f59f9541`.
 
@@ -4406,3 +4408,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Implementation correction (2026-12-26):** The first correction used `token.IsId`, but the reported `class` regression demonstrated that dedicated reserved-word tokens are not all in the identifier-token range. The parser now accepts a module name when either `token.IsId(self.token)` is true or `token.IsKeyword(string(name))` recognizes its spelling. This implements the IdentifierName side of import/export specifiers without relaxing `parseModuleBindingIdentifier`, which continues to restrict local bindings. Production correction commit: `0e320a2ffce049f8a8a6d5fcacb99e39aabb197d`.
 
 **Validation boundary:** Focused and full Go test runs are pending on this exact commit. The GitHub editing environment cannot execute Go commands; CI results are excluded. The reported failure may have come from a checkout before the first correction, but the second correction addresses the demonstrated token-category gap directly.
+
+
+## Stage 3869 — Cover nested binding parameters on async generator default exports
+
+- [x] Add an async generator function as a default export to the existing module-declaration AST regression table.
+- [x] Assert default-export wrapper, function name, and async/generator flags.
+- [x] Assert nested object/array parameter destructuring, default initializer, array rest, and function rest parameter.
+- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function* stream({items: [first = fallback, ...remaining]}, ...rest) { yield first; }`. Assertions independently verify the default export, async/generator flags, named function, nested object/array binding pattern, default initializer, array rest, and function rest parameter. Test commit: `f84d3cc271391705f9feb54aa0b201e69c5a485a`.
+
+**Validation boundary:** The user's full-suite pass applies to the checkout before this new Stage 3869 regression. Do not mark this stage complete until the focused parser test and full suite pass on the exact updated `main` checkout. CI results are excluded.
