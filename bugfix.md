@@ -6519,3 +6519,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commits:** 56d917eea2fe3c5b8780721ea98b0782f008b67b, 6f59df5709cb2095dac563f8a2feaf989f230c43, 011a5ea9095abbe32b816be3187a49a88dbcd107, 1a0221921938d7c3704ced61d62efd8ee165120d, 507c92d63e59c08c4b87f0933acac5d326f06afc.
 - **Validation:** Pending user-local focused and full-suite run after these changes.
 - **Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
+
+- **Additional boundary coverage:** Commit `83ec6519a7316d5c87cbfc8505bbb92117825feb` adds duplicate Feature offsets, truncated lookup arrays, invalid FeatureParams offsets, overlapping Feature tables, and a default LangSys crossing the next Script sibling boundary.
