@@ -2528,3 +2528,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** OnRequest reports received HTTP responses, not only successful resource loads. A non-2xx status still has a response and should remain observable while also producing a non-fatal ResourceErrors diagnostic.
 
 **Acceptance:** The text-track HTTP 404 is visible to OnRequest exactly once and remains present in the committed resource/error snapshots; response-less transport failures remain absent from OnRequest.
+
+## Stage 3748 — Observe the final response for redirected passive text tracks
+
+- [x] Add an end-to-end navigation regression for a text-track URL that redirects to a final WebVTT resource.
+- [x] Assert OnRequest receives the document response and final redirected text-track response exactly once, with matching request/response request URLs.
+- [x] Assert the committed text-track response retains the final URL and successful status without a resource error.
+- [ ] Run the focused redirect regression and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit 5411786d adds TestNavigateObservesPassiveTextTrackRedirectFinalResponse to page_test.go. The fixture separates the initial redirect endpoint from the final WebVTT endpoint, checks each is reached once, and asserts the response observer sees only the final response request URL paired consistently with response.Request. It also checks the committed ResourceKindTextTrack response's final URL and absence of a non-fatal resource error. The latest user-reported full-suite pass predates this test. CI results are excluded.
+
+**Rationale:** Redirect handling must preserve the identity of the response-producing request for observers, while resource snapshots must retain the final URL. Existing general navigation redirect coverage does not independently establish this contract for the passive text-track pipeline.
+
+**Acceptance:** A successfully redirected passive text track is observed once at its final URL, committed with the final URL and success status, and produces no resource error.
