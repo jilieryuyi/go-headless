@@ -3982,6 +3982,31 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 
+		{
+			source: `export default async function load({value}, ...remaining) { await value; }`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default { t.Fatalf("default async function export = %#v", statement) }
+				declaration, ok := exportNode.Declaration.(*ast.FunctionDeclaration)
+				if !ok { t.Fatalf("default async function declaration = %T", exportNode.Declaration) }
+				if declaration.Function == nil || !declaration.Function.Async { t.Fatalf("async function literal = %#v", declaration.Function) }
+				if declaration.Function.ParameterList == nil || len(declaration.Function.ParameterList.List) != 1 || declaration.Function.ParameterList.Rest == nil {
+					t.Fatalf("async function parameters = %#v", declaration.Function.ParameterList)
+				}
+				pattern, ok := declaration.Function.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 { t.Fatalf("async function object parameter = %#v", declaration.Function.ParameterList.List[0].Target) }
+				property, ok := pattern.Properties[0].(*ast.PropertyShort)
+				if !ok || string(property.Name.Name) != "value" { t.Fatalf("async function parameter property = %#v", pattern.Properties[0]) }
+				rest, ok := declaration.Function.ParameterList.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "remaining" { t.Fatalf("async function rest parameter = %#v", declaration.Function.ParameterList.Rest) }
+				body, ok := declaration.Function.Body.(*ast.BlockStatement)
+				if !ok || len(body.List) != 1 { t.Fatalf("async function body = %#v", declaration.Function.Body) }
+				expression, ok := body.List[0].(*ast.ExpressionStatement)
+				if !ok { t.Fatalf("async function body statement = %T", body.List[0]) }
+				if _, ok := expression.Expression.(*ast.AwaitExpression); !ok { t.Fatalf("async function body expression = %T", expression.Expression) }
+			},
+		},
+
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
 		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
