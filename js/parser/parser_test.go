@@ -1440,3 +1440,38 @@ func TestParseModuleExpressionsAndNesting(t *testing.T) {
 	_, _, err = testParse(`if (true) export * from "./nested.js";`)
 	if err == nil { t.Fatal("nested export declaration unexpectedly parsed without an error") }
 }
+
+
+func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
+	tests := []string{
+		`import local;`,
+		`import { value };`,
+		`import * as namespace;`,
+		`import local from;`,
+		`import "./side-effect.js" from "./second.js";`,
+		`export *;`,
+		`export * as namespace;`,
+		`export default;`,
+	}
+	for _, source := range tests {
+		t.Run(source, func(t *testing.T) {
+			_, _, err := testParse(source)
+			if err == nil {
+				t.Fatalf("invalid module declaration parsed without an error: %s", source)
+			}
+		})
+	}
+}
+
+func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
+	for _, source := range []string{
+		`export const value = 1;`,
+		`export function value() { return 1; }`,
+		`export default function value() { return 1; }`,
+		`export default class Value {}`,
+	} {
+		if _, _, err := testParse(source); err != nil {
+			t.Errorf("parse %q: %v", source, err)
+		}
+	}
+}
