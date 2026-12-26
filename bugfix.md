@@ -6460,3 +6460,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Evidence:** User-reported compiler diagnostics identified the two undefined references at the recursion guard's depth and cycle error paths.
 - **Validation:** Fix committed; awaiting the user's rerun of `go test ./... -json -timeout=300s`.
 - **Status:** FIX COMMITTED — USER VALIDATION PENDING.
+
+
+## Bugfix 2160 follow-up — Document actual nested ContextSubst parser boundary
+
+- Clarified the parser comment to state precisely that direct nested type-1, type-4, and type-5 references are parsed.
+- Deeper graph expansion and nested ContextSubst execution are explicitly not claimed as implemented.
+- **Validation:** Documentation-only follow-up; no test result claimed.
+- **Status:** SCOPE DOCUMENTED — IMPLEMENTATION STILL IN PROGRESS.
