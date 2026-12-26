@@ -6439,5 +6439,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Change:** Added `openTypeGSUBNestedLookupPath` with a maximum depth of 16, active-path cycle rejection, and leave semantics that allow the same lookup to be reused by separate sibling records.
 - **Regression:** Added `TestOpenTypeGSUBNestedLookupPathGuard` covering direct/indirect active-path re-entry, sibling reuse after leaving, and the depth boundary.
 - **Limitation:** The guard primitive is not yet connected to ContextSubst parsing/execution; nested type-5 lookup support remains pending in Stage 3876.
-- **Validation:** The user-reported full-suite pass applies to Stage 3875. The newly added guard test requires a fresh test run.
-- **Status:** IN PROGRESS — GUARD PRIMITIVE IMPLEMENTED; INTEGRATION PENDING.
+- **Validation:** User reports `go test ./... -json -timeout=300s` passing after the guard regression was added.
+- **Status:** GUARD PRIMITIVE COMPLETED — USER-REPORTED FULL-SUITE PASS; ContextSubst integration remains tracked by Bugfix 2158.
