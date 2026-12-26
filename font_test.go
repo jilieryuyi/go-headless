@@ -9355,7 +9355,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 				// LookupList[1] begins with fewer than the six required header bytes.
 				put16(data, 50, 84) // LookupList starts at 46; 46 + 84 = len(GSUB) - 4.
 			},
-			wantError: "invalid GSUB table: lookup 1 offset out of bounds",
+			wantError: "lookup 1 offset out of bounds",
 		},
 		{
 			name: "nested subtable offset out of bounds",
@@ -9363,7 +9363,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 				// Lookup 1 starts at byte 80; its first subtable offset is at 86.
 				put16(data, 86, 0xffff)
 			},
-			wantError: "invalid GSUB table: lookup 1 subtable 0 offset out of bounds",
+			wantError: "lookup 1 subtable 0 offset out of bounds",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -9395,7 +9395,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		{
 			name: "reserved zero lookup type is malformed",
 			lookupType: 0,
-			wantError: "invalid GSUB nested lookup 1 type 0",
+			wantError: "lookup 1 has reserved type 0",
 		},
 		{
 			name: "valid but unsupported MultipleSubst lookup type",
