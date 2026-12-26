@@ -24,6 +24,11 @@ func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16, int16, err
 	// CFF fonts have no glyf/loca outline data and always use their own hmtx
 	// entry. TrueType composites may redirect metrics with USE_MY_METRICS.
 	if _, hasGlyf := f.Table("glyf"); hasGlyf {
+		// Match the outline APIs: validate the complete loca index, not only
+		// the adjacent offsets needed to retrieve the requested glyph.
+		if err := f.validateGlyphLocations(); err != nil {
+			return 0, 0, err
+		}
 		metricGlyph, err = f.compositeMetricGlyph(glyph, make(map[uint16]bool), 0)
 		if err != nil { return 0, 0, err }
 	}
