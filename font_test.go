@@ -3315,6 +3315,27 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	binary.BigEndian.PutUint32(format12GlyphSpan[format12SubtableOffset+24:], 1)
 	f.Add(format12GlyphSpan)
 
+	// Encoding-record offsets must begin after the complete cmap directory
+	// and leave room for a format word. Exercise directory aliasing, a
+	// truncated format header, and an offset beyond the cmap table.
+	format12CmapLength := 0
+	for i := 0; i < 6; i++ {
+		entry := format12Base[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			format12CmapLength = int(binary.BigEndian.Uint32(entry[12:]))
+			break
+		}
+	}
+	for _, offset := range []uint32{
+		0, // Points into the cmap header/encoding directory.
+		uint32(format12CmapLength - 1), // Leaves no complete format word.
+		0xffffffff, // Outside the cmap table.
+	} {
+		badCmapOffset := append([]byte(nil), format12Base...)
+		binary.BigEndian.PutUint32(badCmapOffset[format12CmapOffset+8:], offset)
+		f.Add(badCmapOffset)
+	}
+
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
