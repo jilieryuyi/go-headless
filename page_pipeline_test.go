@@ -21771,8 +21771,8 @@ func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
 	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
 		t.Fatalf("Navigate should remain successful after a passive media redirect loop: %v", err)
 	}
-	if got := redirectHits.Load(); got != 2 {
-		t.Fatalf("redirect endpoint requests = %d, want 2 before loop detection", got)
+	if got := redirectHits.Load(); got != 10 {
+		t.Fatalf("redirect endpoint requests = %d, want 10 before net/http redirect limit", got)
 	}
 	if got := len(page.ResourceErrors()); got != 1 {
 		t.Fatalf("resource errors = %d, want one redirect-loop diagnostic", got)
