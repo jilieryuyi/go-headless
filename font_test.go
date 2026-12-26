@@ -14354,6 +14354,11 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[72:], 56)
 
 	writePairSubtable := func(start int, adjustment int16) {
+		// Keep the fixture self-sizing: each PairPos subtable occupies 50 bytes,
+		// including the final ClassDef2 range record.
+		if required := start + 50; len(gpos) < required {
+			gpos = append(gpos, make([]byte, required-len(gpos))...)
+		}
 		binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 		binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 		binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
