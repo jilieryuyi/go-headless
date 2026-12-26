@@ -8140,7 +8140,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[26:], 0)
 			binary.BigEndian.PutUint16(data[28:], 0)
 			binary.BigEndian.PutUint16(data[30:], 0)
-			binary.BigEndian.PutUint16(data[32:], 0)
+			binary.BigEndian.PutUint16(data[32:], 1)
 			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
 				t.Fatal("accepted a Script default LangSys crossing into the next Script")
 			}
@@ -10561,7 +10561,7 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	binary.BigEndian.PutUint16(data[36:], 3)
 	binary.BigEndian.PutUint16(data[38:], 4)
 	// BaseArray: one base, one class anchor at BaseArray + 4.
-	binary.BigEndian.PutUint16(data[40:], 1)
+	binary.BigEndian.PutUint16(data[40:], 0)
 	binary.BigEndian.PutUint16(data[42:], 4)
 	binary.BigEndian.PutUint16(data[44:], 1)
 	binary.BigEndian.PutUint16(data[46:], 10)
@@ -15433,7 +15433,7 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 // the engine's optional-feature allow-list.
 func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *testing.T) {
 	makeLayout := func(required uint16, optional []uint16) []byte {
-		data := make([]byte, 48)
+		data := make([]byte, 56)
 		binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
 		copy(data[2:6], "DFLT")
 		binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
@@ -15448,32 +15448,33 @@ func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *tes
 
 		const featureOffset = 32
 		binary.BigEndian.PutUint16(data[featureOffset:], 2)
-		copy(data[featureOffset+2:featureOffset+6], "xxxx")
+		// FeatureRecords are sorted by FeatureTag: kern precedes xxxx.
+		copy(data[featureOffset+2:featureOffset+6], "kern")
 		binary.BigEndian.PutUint16(data[featureOffset+6:], 14)
-		copy(data[featureOffset+8:featureOffset+12], "kern")
+		copy(data[featureOffset+8:featureOffset+12], "xxxx")
 		binary.BigEndian.PutUint16(data[featureOffset+12:], 20)
 		return data
 	}
 
 	t.Run("unknown required feature is retained before supported optional feature", func(t *testing.T) {
-		data := makeLayout(0, []uint16{1})
+		data := makeLayout(1, []uint16{0})
 		got, err := selectOpenTypePositioningFeatures(data, 0, 32)
 		if err != nil {
 			t.Fatalf("select required and optional GPOS features: %v", err)
 		}
-		want := []int{0, 1}
+		want := []int{1, 0}
 		if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 			t.Fatalf("selected feature indices = %v, want %v", got, want)
 		}
 	})
 
 	t.Run("required feature repeated in optional list is applied once", func(t *testing.T) {
-		data := makeLayout(0, []uint16{0, 1})
+		data := makeLayout(1, []uint16{1, 0})
 		got, err := selectOpenTypePositioningFeatures(data, 0, 32)
 		if err != nil {
 			t.Fatalf("select duplicate required GPOS feature: %v", err)
 		}
-		want := []int{0, 1}
+		want := []int{1, 0}
 		if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 			t.Fatalf("selected feature indices = %v, want %v", got, want)
 		}
@@ -16716,12 +16717,12 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	copy(data[20:24], "ENG ")
 	binary.BigEndian.PutUint16(data[24:], 18)
 	// LangSys lookupOrder is reserved and must be zero.
-	// Default DFLT LangSys selects feature 0 (kern).
+	// Default DFLT LangSys selects feature 1 (kern).
 	binary.BigEndian.PutUint16(data[26:], 0)
 	binary.BigEndian.PutUint16(data[28:], 0xffff)
 	binary.BigEndian.PutUint16(data[30:], 1)
 	binary.BigEndian.PutUint16(data[32:], 0)
-	// Named ENG LangSys selects feature 1 (dist), but is not requested.
+	// Named ENG LangSys selects feature 0 (dist), but is not requested.
 	binary.BigEndian.PutUint16(data[34:], 0)
 	binary.BigEndian.PutUint16(data[36:], 0xffff)
 	binary.BigEndian.PutUint16(data[38:], 1)
@@ -16738,7 +16739,7 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 
 	const featureOffset = 72
 	binary.BigEndian.PutUint16(data[featureOffset:], 3)
-	for i, tag := range []string{"kern", "dist", "mark"} {
+	for i, tag := range []string{"dist", "kern", "mark"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
 		binary.BigEndian.PutUint16(data[record+4:], uint16(20+i*4))
@@ -16753,8 +16754,8 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	if err != nil {
 		t.Fatalf("select GPOS features: %v", err)
 	}
-	if len(got) != 1 || got[0] != 0 {
-		t.Fatalf("selected GPOS feature indices = %v, want [0] (DFLT default kern only)", got)
+	if len(got) != 1 || got[0] != 1 {
+		t.Fatalf("selected GPOS feature indices = %v, want [1] (DFLT default kern only)", got)
 	}
 }
 // TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT verifies
