@@ -9323,6 +9323,26 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	if err := (SFNTShaper{Font: cycleFont}).applyGSUBSubstitutions(&cycleShaped, 1); err == nil || !strings.Contains(err.Error(), "cyclic GSUB nested lookup") {
 		t.Fatalf("cyclic font-table nested ContextSubst error = %v, want cycle rejection", err)
 	}
+
+	// A malformed LookupListIndex in a second-level ContextSubst must be
+	// rejected while parsing the lookup graph, before any glyph is changed.
+	invalidReferenceData := append([]byte(nil), graphData...)
+	invalidReferenceGSUB := invalidReferenceData[:len(gsub)]
+	put16(invalidReferenceGSUB, 98, 3) // LookupList has indices [0, 1, 2].
+	invalidReferenceFont := &FontContainer{data: invalidReferenceData, tables: font.tables}
+	invalidReferenceShaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}}
+	invalidReferenceErr := (SFNTShaper{Font: invalidReferenceFont}).applyGSUBSubstitutions(&invalidReferenceShaped, 1)
+	if invalidReferenceErr == nil || !strings.Contains(invalidReferenceErr.Error(), "lookup index out of range") {
+		t.Fatalf("malformed second-level LookupListIndex error = %v, want lookup index out of range", invalidReferenceErr)
+	}
+	if len(invalidReferenceShaped.Clusters) != 2 ||
+		invalidReferenceShaped.Clusters[0].GlyphID != 0 ||
+		invalidReferenceShaped.Clusters[1].GlyphID != 2 {
+		t.Fatalf("malformed nested lookup changed glyphs before parse failure: %#v", invalidReferenceShaped.Clusters)
+	}
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
