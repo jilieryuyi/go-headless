@@ -593,7 +593,7 @@ type gposContextualExecutionKey struct {
 	position        int
 }
 
-func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList, allLookups []gposPairLookup, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int) error {
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
@@ -608,7 +608,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPair
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			matched, err := applyGPOSContextualLookupAt(clusters, allLookupsForIndex(lookupList, lookup.lookupListIndex), lookup.lookupListIndex, target, scale, active, depth)
+			matched, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth)
 			if err != nil {
 				return err
 			}
@@ -694,7 +694,7 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 						return false, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), target, scale, active, depth+1); err != nil {
+					if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), lookups, target, scale, active, depth+1); err != nil {
 						return false, err
 					}
 				}
