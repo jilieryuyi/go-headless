@@ -66,3 +66,43 @@ func (f *FontContainer) GlyphVerticalMetrics(glyph uint16) (uint16, int16, error
 	return binary.BigEndian.Uint16(vmtx[4*(longMetrics-1):]),
 		int16(binary.BigEndian.Uint16(vmtx[4*longMetrics+2*(index-longMetrics):])), nil
 }
+
+
+// GlyphVerticalOriginY returns the VORG vertical origin for a glyph in design units.
+func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
+	metrics, err := f.VerticalMetrics()
+	if err != nil {
+		return 0, err
+	}
+	if glyph >= metrics.GlyphCount {
+		return 0, errors.New("goheadless: invalid vertical origin glyph index")
+	}
+	table, ok := f.Table("VORG")
+	if !ok || len(table) < 8 {
+		return 0, errors.New("goheadless: missing or truncated VORG table")
+	}
+	if binary.BigEndian.Uint16(table[0:2]) != 1 || binary.BigEndian.Uint16(table[2:4]) != 0 {
+		return 0, errors.New("goheadless: unsupported VORG version")
+	}
+	defaultOrigin := int16(binary.BigEndian.Uint16(table[4:6]))
+	count := int(binary.BigEndian.Uint16(table[6:8]))
+	if len(table) != 8+4*count {
+		return 0, errors.New("goheadless: invalid VORG record array length")
+	}
+	previous := -1
+	for i := 0; i < count; i++ {
+		record := table[8+4*i:]
+		index := int(binary.BigEndian.Uint16(record[:2]))
+		if index <= previous || index >= int(metrics.GlyphCount) {
+			return 0, errors.New("goheadless: invalid VORG glyph index order or range")
+		}
+		previous = index
+		if index == int(glyph) {
+			return int16(binary.BigEndian.Uint16(record[2:4])), nil
+		}
+		if index > int(glyph) {
+			break
+		}
+	}
+	return defaultOrigin, nil
+}
