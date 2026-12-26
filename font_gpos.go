@@ -1229,3 +1229,153 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 	}
 	return extension[int(targetOffset):], nil
 }
+
+
+// gposLookupRecord identifies a positioning lookup to execute at one input
+// sequence position. Contextual lookup execution is intentionally separate
+// from binary parsing so records can be validated before being dispatched.
+type gposLookupRecord struct {
+	SequenceIndex uint16
+	LookupListIndex uint16
+}
+
+type gposContextRule struct {
+	Backtrack [][]uint16
+	Input [][]uint16
+	Lookahead [][]uint16
+	Records []gposLookupRecord
+}
+
+// parseOpenTypeContextPositionFormat3 parses the coverage-based ContextPos
+// format. Coverage offsets and PosLookupRecords are bounded independently;
+// referenced lookup execution is performed by the shaping stage.
+func parseOpenTypeContextPositionFormat3(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 6 || binary.BigEndian.Uint16(data[:2]) != 3 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ContextPos format 3")
+	}
+	inputCount := int(binary.BigEndian.Uint16(data[2:4]))
+	recordCount := int(binary.BigEndian.Uint16(data[4:6]))
+	if inputCount == 0 {
+		return nil, errors.New("goheadless: GPOS ContextPos input glyph count is zero")
+	}
+	headerEnd := 6 + inputCount*2
+	if headerEnd > len(data) || recordCount > (len(data)-headerEnd)/4 {
+		return nil, errors.New("goheadless: truncated GPOS ContextPos coverage offsets or PosLookupRecords")
+	}
+	offsets := make([]int, inputCount)
+	for i := range offsets {
+		offsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
+			return nil, errors.New("goheadless: GPOS ContextPos Coverage offset out of bounds")
+		}
+	}
+	coverages, err := parseOpenTypeContextCoverageSiblings(data, offsets, glyphCount)
+	if err != nil { return nil, err }
+	records, err := parseOpenTypePositionLookupRecords(data[headerEnd:headerEnd+recordCount*4], recordCount, inputCount, lookupCount)
+	if err != nil { return nil, err }
+	return []gposContextRule{{Input: coverages, Records: records}}, nil
+}
+
+// parseOpenTypeChainContextPositionFormat3 parses the coverage-based chained
+// ContextPos format, preserving the specification's nearest-first backtrack
+// sequence and the input/lookahead coverage order.
+func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != 3 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ChainContextPos format 3")
+	}
+	position := 2
+	readCoverageOffsets := func(count int, label string) ([]int, error) {
+		if count < 0 || count > (len(data)-position)/2 {
+			return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s coverage offsets", label)
+		}
+		values := make([]int, count)
+		for i := range values {
+			values[i] = int(binary.BigEndian.Uint16(data[position+i*2:]))
+		}
+		position += count*2
+		return values, nil
+	}
+	backCount := int(binary.BigEndian.Uint16(data[position:]))
+	position += 2
+	backOffsets, err := readCoverageOffsets(backCount, "backtrack")
+	if err != nil { return nil, err }
+	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos input count") }
+	inputCount := int(binary.BigEndian.Uint16(data[position:]))
+	position += 2
+	if inputCount == 0 { return nil, errors.New("goheadless: GPOS ChainContextPos input glyph count is zero") }
+	inputOffsets, err := readCoverageOffsets(inputCount, "input")
+	if err != nil { return nil, err }
+	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos lookahead count") }
+	lookaheadCount := int(binary.BigEndian.Uint16(data[position:]))
+	position += 2
+	lookaheadOffsets, err := readCoverageOffsets(lookaheadCount, "lookahead")
+	if err != nil { return nil, err }
+	if position > len(data)-2 { return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosLookupRecord count") }
+	recordCount := int(binary.BigEndian.Uint16(data[position:]))
+	position += 2
+	if recordCount > (len(data)-position)/4 {
+		return nil, errors.New("goheadless: truncated GPOS ChainContextPos PosLookupRecords")
+	}
+	allOffsets := make([]int, 0, backCount+inputCount+lookaheadCount)
+	allOffsets = append(allOffsets, backOffsets...)
+	allOffsets = append(allOffsets, inputOffsets...)
+	allOffsets = append(allOffsets, lookaheadOffsets...)
+	for _, offset := range allOffsets {
+		if offset < position || offset > len(data)-4 {
+			return nil, errors.New("goheadless: GPOS ChainContextPos Coverage offset out of bounds")
+		}
+	}
+	back, err := parseOpenTypeContextCoverageSiblings(data, backOffsets, glyphCount)
+	if err != nil { return nil, err }
+	input, err := parseOpenTypeContextCoverageSiblings(data, inputOffsets, glyphCount)
+	if err != nil { return nil, err }
+	lookahead, err := parseOpenTypeContextCoverageSiblings(data, lookaheadOffsets, glyphCount)
+	if err != nil { return nil, err }
+	records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, inputCount, lookupCount)
+	if err != nil { return nil, err }
+	return []gposContextRule{{Backtrack: back, Input: input, Lookahead: lookahead, Records: records}}, nil
+}
+
+func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount uint16) ([][]uint16, error) {
+	result := make([][]uint16, len(offsets))
+	if len(offsets) == 0 { return result, nil }
+	ordered := append([]int(nil), offsets...)
+	sort.Ints(ordered)
+	for i, offset := range ordered {
+		if i > 0 && offset == ordered[i-1] {
+			return nil, errors.New("goheadless: duplicate GPOS contextual Coverage offset")
+		}
+	}
+	for i, offset := range offsets {
+		end := len(data)
+		for _, next := range ordered {
+			if next > offset { end = next; break }
+		}
+		if offset < 0 || offset > end-4 {
+			return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
+		}
+		coverage, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
+		if err != nil { return nil, err }
+		if len(coverage) == 0 {
+			return nil, errors.New("goheadless: GPOS contextual Coverage is empty")
+		}
+		result[i] = coverage
+	}
+	return result, nil
+}
+
+func parseOpenTypePositionLookupRecords(data []byte, count, inputCount int, lookupCount uint16) ([]gposLookupRecord, error) {
+	if count < 0 || count > len(data)/4 || count*4 != len(data) {
+		return nil, errors.New("goheadless: invalid GPOS PosLookupRecord array length")
+	}
+	result := make([]gposLookupRecord, count)
+	for i := range result {
+		sequence := binary.BigEndian.Uint16(data[i*4:])
+		lookup := binary.BigEndian.Uint16(data[i*4+2:])
+		if int(sequence) >= inputCount || lookup >= lookupCount {
+			return nil, errors.New("goheadless: GPOS PosLookupRecord sequence or lookup index out of range")
+		}
+		result[i] = gposLookupRecord{SequenceIndex: sequence, LookupListIndex: lookup}
+	}
+	return result, nil
+}
