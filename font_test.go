@@ -6041,3 +6041,69 @@ func TestCompositeGlyphOutlineRejectsOutOfRangeComponentGlyph(t *testing.T) {
 		t.Fatal("accepted component glyph ID equal to maxp.numGlyphs")
 	}
 }
+
+func TestCompositeGlyphOutlineSkipsEmptyComponentAndContinues(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1) // long loca offsets
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+
+	// Glyph 0 is intentionally empty. Glyph 1 is a one-contour simple glyph.
+	leaf := make([]byte, 17)
+	binary.BigEndian.PutUint16(leaf, 1)
+	binary.BigEndian.PutUint16(leaf[10:], 1)
+	leaf[14], leaf[15], leaf[16] = 0x31, 0x33, 10
+
+	// The composite references the empty glyph first and the drawable glyph second.
+	root := make([]byte, 22)
+	binary.BigEndian.PutUint16(root, 0xffff)
+	binary.BigEndian.PutUint16(root[10:], 0x22) // more components, XY byte args
+	binary.BigEndian.PutUint16(root[12:], 0)
+	binary.BigEndian.PutUint16(root[16:], 0x02) // final component, XY byte args
+	binary.BigEndian.PutUint16(root[18:], 1)
+
+	glyphs := [][]byte{nil, leaf, root}
+	glyf := make([]byte, 0)
+	loca := make([]byte, 4*(len(glyphs)+1))
+	for i, glyph := range glyphs {
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyph...)
+	}
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"loca", loca}, {"glyf", glyf},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse empty-component fixture: %v", err)
+	}
+	outline, err := font.GlyphOutline(2)
+	if err != nil {
+		t.Fatalf("accepted empty component followed by drawable component: %v", err)
+	}
+	if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 {
+		t.Fatalf("outline after empty component = %+v, want one two-point contour", outline)
+	}
+	if outline.Contours[0][0] != (GlyphPoint{0, 0, true}) ||
+		outline.Contours[0][1] != (GlyphPoint{10, 0, true}) {
+		t.Fatalf("drawable component points = %+v, want original leaf coordinates", outline.Contours[0])
+	}
+}
