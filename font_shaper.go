@@ -83,8 +83,8 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
 }
 
 
-// applyOpenTypeContextSubstitutionRule matches one consecutive glyph sequence
-// and applies its nested SingleSubst lookup records in their encoded order.
+// applyOpenTypeContextSubstitutionRule matches the visible glyph sequence and
+// applies nested SingleSubst/LigatureSubst records in their encoded order.
 func applyOpenTypeContextSubstitutionRule(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule) bool {
 	return applyOpenTypeContextSubstitutionRuleWithFlags(clusters, start, rule, substitutions, ligatures, 0, 0, nil, nil, nil)
 }
