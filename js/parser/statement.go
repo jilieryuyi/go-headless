@@ -364,8 +364,29 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 			self.errorUnexpectedToken(self.token)
 			return node
 		}
-		node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
-		self.optionalSemicolon()
+
+		// Default-exported functions and classes are declarations, not
+		// expression statements. Parse them through their declaration AST
+		// wrappers while allowing the optional name required by default
+		// exports (parseFunction/parseClass with declaration=false).
+		switch self.token {
+		case token.FUNCTION:
+			node.Declaration = &ast.FunctionDeclaration{
+				Function: self.parseFunction(false, false, self.idx),
+			}
+		case token.ASYNC:
+			if function := self.parseMaybeAsyncFunction(false); function != nil {
+				node.Declaration = &ast.FunctionDeclaration{Function: function}
+			} else {
+				node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
+				self.optionalSemicolon()
+			}
+		case token.CLASS:
+			node.Declaration = &ast.ClassDeclaration{Class: self.parseClass(false)}
+		default:
+			node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
+			self.optionalSemicolon()
+		}
 		return node
 	}
 	node.Declaration = self.parseStatement()
