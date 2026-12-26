@@ -12688,6 +12688,26 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 		return data
 	}
 
+	t.Run("VariationIndex reference preserves outer and inner indices", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[16:], 42)
+		binary.BigEndian.PutUint16(data[18:], 42)
+		binary.BigEndian.PutUint16(data[42:], 2)       // OuterIndex
+		binary.BigEndian.PutUint16(data[44:], 7)       // InnerIndex
+		binary.BigEndian.PutUint16(data[46:], 0x8000)  // VariationIndex format
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err != nil {
+			t.Fatalf("parse PairPos Format 2 VariationIndex: %v", err)
+		}
+		value := lookup.classMatrix[0]
+		for _, field := range []int{2, 5} {
+			device := value.Devices[field]
+			if device == nil || !device.VariationIndex || device.OuterIndex != 2 || device.InnerIndex != 7 {
+				t.Fatalf("ValueRecord Device[%d] = %+v, want VariationIndex outer=2 inner=7", field, device)
+			}
+		}
+	})
+
 	t.Run("shared Device reference is accepted", func(t *testing.T) {
 		data := fixture()
 		binary.BigEndian.PutUint16(data[18:], 42)
