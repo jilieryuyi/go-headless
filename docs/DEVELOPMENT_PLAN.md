@@ -5286,3 +5286,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Test commits:** `294dc82bea97a306207400561cde6c158f4495ef` (scenario coverage), followed by the combining-mark literal correction.
 
 **Next:** Expand the same regression family to multiple nested ligature removals and nested ContextSubst return-position propagation, then inspect handling of repeated records targeting a component already merged by an earlier record.
+
+
+## GSUB Stage 3880 — Repair malformed ScriptList test field types (2026-12-27)
+
+- [x] Fix the malformed-structure test table to use `scriptOffset int`, matching the `selectOpenTypeDefaultFeatures` API.
+- [x] Remove stale `featureOffset` struct-literal fields left behind after the test fixture was simplified; retain the ScriptList malformed-input cases.
+- [x] Keep the repair in the existing `font_test.go` file.
+- [ ] User to rerun `go test ./... -json -timeout=300s`; this remote edit session cannot execute the Go toolchain.
+
+**Status:** COMPILE ERROR REPORTED BY USER; SOURCE CORRECTION COMMITTED; LOCAL FULL-SUITE VALIDATION PENDING.
+
+**Commits:** `c443ac3327fb109c8db8576c1ab61a39fcc0bb11` (offset type correction), `b9cff8f59018a1f51dd0b002e6f68a34b7b1c437` (remove remaining stale field literal).
+
+**Next:** After compilation is confirmed, continue with nested ContextSubst removal propagation and multiple ligature actions, preserving ignored marks and the original cluster coordinate mapping.
