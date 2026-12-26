@@ -9383,6 +9383,13 @@ func TestSelectedGPOSSinglePositioning(t *testing.T) {
 	if shaped.Clusters[0].Advance != 85 || shaped.Clusters[1].Advance != 100 {
 		t.Fatalf("SinglePos advances = (%v, %v), want (85, 100)", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
 	}
+	oneGlyph := ShapedText{Clusters: []ShapedCluster{{GlyphID: 3, HasGlyph: true, Advance: 100}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&oneGlyph, 1); err != nil {
+		t.Fatalf("apply SinglePos to one-glyph run: %v", err)
+	}
+	if oneGlyph.Clusters[0].Advance != 85 {
+		t.Fatalf("one-glyph SinglePos advance = %v, want 85", oneGlyph.Clusters[0].Advance)
+	}
 }
 
 // TestOpenTypeClassDefinitionFormat2 verifies ordered class ranges and
@@ -9445,6 +9452,15 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	}
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 2 {
 		t.Fatalf("unexpected extension target: %v", target)
+	}
+	binary.BigEndian.PutUint16(lookup[10:], 1) // SinglePos.
+	binary.BigEndian.PutUint16(lookup[16:], 1) // SinglePos format 1 target.
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	if err != nil {
+		t.Fatalf("resolve SinglePos ExtensionPos: %v", err)
+	}
+	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 {
+		t.Fatalf("unexpected SinglePos extension target: %v", target)
 	}
 }
 
