@@ -886,43 +886,55 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		}
 	}
 
+	// Build each malformed font by mutating the backing SFNT bytes before
+	// parsing. glyphData and Table intentionally return defensive copies.
+	fontWithComponentFlags := func(glyph uint16, componentOffset int, flags uint16) *FontContainer {
+		malformed := append([]byte(nil), data...)
+		var locaOffset, glyfOffset uint32
+		numTables := int(binary.BigEndian.Uint16(malformed[4:]))
+		for i := 0; i < numTables; i++ {
+			entry := malformed[12+16*i : 12+16*(i+1)]
+			switch string(entry[:4]) {
+			case "loca":
+				locaOffset = binary.BigEndian.Uint32(entry[8:])
+			case "glyf":
+				glyfOffset = binary.BigEndian.Uint32(entry[8:])
+			}
+		}
+		glyphStart := binary.BigEndian.Uint32(malformed[int(locaOffset)+4*int(glyph):])
+		binary.BigEndian.PutUint16(malformed[int(glyfOffset+glyphStart)+componentOffset:], flags)
+		parsed, parseErr := ParseFontContainer(malformed)
+		if parseErr != nil {
+			t.Fatalf("parse mutated composite glyph %d: %v", glyph, parseErr)
+		}
+		return parsed
+	}
+
 	// SCALED_COMPONENT_OFFSET and UNSCALED_COMPONENT_OFFSET are mutually
 	// exclusive; either flag alone is valid, but setting both is malformed.
-	compositeData, err := font.glyphData(4)
-	if err != nil {
-		t.Fatalf("read composite glyph for malformed-flag regression: %v", err)
-	}
 	for _, flag := range []uint16{0x0800, 0x1000} {
-		binary.BigEndian.PutUint16(compositeData[10:], 0x0003|flag)
-		if _, _, err := font.GlyphHorizontalMetrics(4); err != nil {
+		flagFont := fontWithComponentFlags(4, 10, 0x0003|flag)
+		if _, _, err := flagFont.GlyphHorizontalMetrics(4); err != nil {
 			t.Errorf("rejected component offset flag %#04x by itself: %v", flag, err)
 		}
 	}
-	binary.BigEndian.PutUint16(compositeData[10:], 0x0003|0x0800|0x1000)
-	if _, _, err := font.GlyphHorizontalMetrics(4); err == nil {
+	conflictingFlagsFont := fontWithComponentFlags(4, 10, 0x0003|0x0800|0x1000)
+	if _, _, err := conflictingFlagsFont.GlyphHorizontalMetrics(4); err == nil {
 		t.Fatal("accepted conflicting scaled and unscaled component offset flags")
 	}
 
 	// The first composite component establishes the origin and therefore
 	// must use XY arguments, not point-number attachment.
-	firstComponent, err := font.glyphData(2)
-	if err != nil {
-		t.Fatalf("read composite glyph for first-component regression: %v", err)
-	}
-	firstFlags := binary.BigEndian.Uint16(firstComponent[10:])
-	binary.BigEndian.PutUint16(firstComponent[10:], firstFlags&^0x0002)
-	if _, _, err := font.GlyphHorizontalMetrics(2); err == nil {
+	firstComponentFont := fontWithComponentFlags(2, 10, 0x0200|0x0020|0x0001)
+	if _, _, err := firstComponentFont.GlyphHorizontalMetrics(2); err == nil {
 		t.Fatal("accepted point-number attachment on the first composite component")
 	}
-	binary.BigEndian.PutUint16(firstComponent[10:], firstFlags)
 
 	// OVERLAP_COMPOUND is permitted only on the first component record.
-	secondFlags := binary.BigEndian.Uint16(firstComponent[18:])
-	binary.BigEndian.PutUint16(firstComponent[18:], secondFlags|0x0400)
-	if _, _, err := font.GlyphHorizontalMetrics(2); err == nil {
+	secondComponentFont := fontWithComponentFlags(2, 18, 0x0200|0x0400|0x0003)
+	if _, _, err := secondComponentFont.GlyphHorizontalMetrics(2); err == nil {
 		t.Fatal("accepted OVERLAP_COMPOUND on a non-first component")
 	}
-	binary.BigEndian.PutUint16(firstComponent[18:], secondFlags)
 }
 
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
