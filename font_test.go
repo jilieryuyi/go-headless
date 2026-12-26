@@ -16178,3 +16178,114 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("valid fallback did not position cursive pair: %+v", shaped.Clusters[1]) }
 	})
 }
+
+func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
+	makeFont := func(secondValueFormat uint16) *FontContainer {
+		gpos := make([]byte, 144)
+		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
+		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
+		binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
+		binary.BigEndian.PutUint16(gpos[8:], 58) // LookupList
+
+		// DFLT default LangSys selects Feature 0.
+		binary.BigEndian.PutUint16(gpos[10:], 1)
+		copy(gpos[12:16], "DFLT")
+		binary.BigEndian.PutUint16(gpos[16:], 8)
+		binary.BigEndian.PutUint16(gpos[18:], 4)
+		binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+		binary.BigEndian.PutUint16(gpos[26:], 1)
+		binary.BigEndian.PutUint16(gpos[28:], 0)
+
+		// Feature 0 selects Lookup 0.
+		binary.BigEndian.PutUint16(gpos[32:], 1)
+		copy(gpos[34:38], "kern")
+		binary.BigEndian.PutUint16(gpos[38:], 8)
+		binary.BigEndian.PutUint16(gpos[42:], 1)
+		binary.BigEndian.PutUint16(gpos[44:], 0)
+
+		// One Lookup with two ordered PairPos format 1 subtables.
+		binary.BigEndian.PutUint16(gpos[58:], 1)
+		binary.BigEndian.PutUint16(gpos[60:], 6)
+		binary.BigEndian.PutUint16(gpos[64:], 2) // Pair Adjustment
+		binary.BigEndian.PutUint16(gpos[68:], 2)
+		binary.BigEndian.PutUint16(gpos[70:], 10)
+		binary.BigEndian.PutUint16(gpos[72:], 56)
+
+		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
+			coverageOffset := uint16(16)
+			if secondValueFormat != 0 {
+				coverageOffset = 18
+			}
+			binary.BigEndian.PutUint16(gpos[start:], 1) // PairPos format 1
+			binary.BigEndian.PutUint16(gpos[start+2:], coverageOffset)
+			binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
+			binary.BigEndian.PutUint16(gpos[start+6:], secondValueFormat)
+			binary.BigEndian.PutUint16(gpos[start+8:], 1) // PairSetCount
+			binary.BigEndian.PutUint16(gpos[start+10:], 10)
+			binary.BigEndian.PutUint16(gpos[start+10:], 1) // PairValueCount
+			binary.BigEndian.PutUint16(gpos[start+12:], secondGlyph)
+			binary.BigEndian.PutUint16(gpos[start+14:], uint16(firstAdvance))
+			if secondValueFormat != 0 {
+				binary.BigEndian.PutUint16(gpos[start+16:], uint16(secondAdvance))
+			}
+			coverage := start + int(coverageOffset)
+			binary.BigEndian.PutUint16(gpos[coverage:], 1) // Coverage format 1
+			binary.BigEndian.PutUint16(gpos[coverage+2:], 1)
+			binary.BigEndian.PutUint16(gpos[coverage+4:], firstGlyph)
+		}
+		// Subtable 1 matches A/B (3,4); subtable 2 matches B/C (4,5).
+		writePairSubtable(74, 3, 4, -10, -1)
+		writePairSubtable(120, 4, 5, -20, -1)
+
+		fontData := make([]byte, len(gpos)+20+10+6)
+		copy(fontData, gpos)
+		headOffset := uint32(len(gpos))
+		hheaOffset := headOffset + 20
+		maxpOffset := hheaOffset + 10
+		binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+		binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+		return &FontContainer{
+			data: fontData,
+			tables: map[string]FontTable{
+				"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+				"head": {Offset: headOffset, Length: 20},
+				"hhea": {Offset: hheaOffset, Length: 10},
+				"maxp": {Offset: maxpOffset, Length: 6},
+			},
+		}
+	}
+
+	for _, tc := range []struct {
+		name               string
+		secondValueFormat  uint16
+		wantAdvances       [3]float64
+	}{
+		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, wantAdvances: [3]float64{90, 99, 100}},
+		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, wantAdvances: [3]float64{90, 80, 100}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := makeFont(tc.secondValueFormat)
+			lookups, err := font.parseSelectedGPOSPairLookups(nil)
+			if err != nil {
+				t.Fatalf("parse selected PairPos lookups: %v", err)
+			}
+			if len(lookups) != 2 || lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 0 {
+				t.Fatalf("parsed subtables = %+v, want two subtables in Lookup 0", lookups)
+			}
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 3, HasGlyph: true, Advance: 100},
+				{GlyphID: 4, HasGlyph: true, Advance: 100},
+				{GlyphID: 5, HasGlyph: true, Advance: 100},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply selected PairPos lookup: %v", err)
+			}
+			for i, want := range tc.wantAdvances {
+				if shaped.Clusters[i].Advance != want {
+					t.Fatalf("cluster %d advance = %v, want %v; clusters=%+v", i, shaped.Clusters[i].Advance, want, shaped.Clusters)
+				}
+			}
+		})
+	}
+}
+
