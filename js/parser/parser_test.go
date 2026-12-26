@@ -4116,7 +4116,7 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 		},
 		{
 			name: "import conflicts with destructured declaration",
-			source: `import { value } from "./first.js"; const { value: nested } = source;`,
+			source: `import { value } from "./first.js"; const { nested: value } = source;`,
 			want: `Duplicate import binding "value"`,
 		},
 		{
