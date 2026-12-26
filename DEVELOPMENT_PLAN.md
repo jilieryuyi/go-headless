@@ -25845,3 +25845,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Rationale:** MarkToBase previously parsed Coverage and Mark/Base arrays using the entire remaining subtable, and Anchor offsets were resolved against the entire containing array. Malformed nested offsets could therefore read into a following sibling table or anchor. The parser now applies sibling-bounded slices at both levels while retaining valid Anchor formats and existing positioning behavior. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Existing MarkToBase shaping remains valid; malformed top-level sibling offsets, cross-array anchors, truncated anchors, and duplicate anchor targets are rejected; the complete local Go suite passes.
+
+
+### Stage 3755 follow-up — second ValueRecord execution isolation
+
+- [x] Confirmed the reported failure persists after correcting the test fixture's source slots; do not mark the stage complete.
+- [x] Split the second-record fixture into a named source value and a named normalized value, with explicit pointer-identity checks for the VariationIndex and pixel Device references.
+- [x] Added direct evaluator assertions proving the second XPlacement VariationIndex resolves to +2 design units and the second YPlacement Device resolves to +2 PPEM units before shared execution.
+- [ ] Re-run `go test ./... -run '^TestOpenTypeGPOSValueRecordDeviceParsingAndExecution$' -count=1 -v`; use the first failing assertion to distinguish slot mapping, Device evaluation, and executor application.
+- [ ] Fix the production mapping/execution path if the direct checks pass but the resulting offsets still omit the adjustments; then run the full local suite.
+
+**Status:** IN_PROGRESS. The latest user-provided failure demonstrates that the previous fixture-only change was insufficient. The latest commit adds narrow diagnostics; no local test execution is available from the GitHub editing session, so no pass is claimed.
