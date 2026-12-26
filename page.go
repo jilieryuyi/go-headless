@@ -3165,7 +3165,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				originalURL := cloneURL(resourceURL)
 				if node := passiveRequests[i].node; node != nil {
 					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
-						if declaredURL := resolveResourceURL(parsed, raw); declaredURL != nil {
+						if declaredURL := resolveResourceURL(finalURL, raw); declaredURL != nil {
 							originalURL = declaredURL
 						}
 					}
