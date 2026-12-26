@@ -8802,7 +8802,7 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 
 
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
-	format1 := []byte{0, 1, 0, 6, 0, 2, 0, 1, 0, 1, 0, 5}
+	format1 := []byte{0, 1, 0, 8, 0, 2, 0, 0, 0, 1, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
 	if err != nil { t.Fatal(err) }
 	if got[5] != 7 { t.Fatalf("format 1 substitution = %d, want 7", got[5]) }
@@ -8829,14 +8829,14 @@ func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
 		3: {{5: 8}},
 	}
 	clusters := []ShapedCluster{{GlyphID: 3, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
-	if !applyOpenTypeContextSubstitutionRule(clusters, 0, rule, substitutions, nil) {
+	if !applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, substitutions, nil) {
 		t.Fatal("expected contextual input sequence to match")
 	}
 	if clusters[0].GlyphID != 7 || clusters[1].GlyphID != 8 {
 		t.Fatalf("context lookup results = [%d %d], want [7 8]", clusters[0].GlyphID, clusters[1].GlyphID)
 	}
 	unmatched := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
-	if applyOpenTypeContextSubstitutionRule(unmatched, 0, rule, substitutions, nil) {
+	if applyOpenTypeContextSubstitutionRule(&unmatched, 0, rule, substitutions, nil) {
 		t.Fatal("unexpectedly matched a glyph outside the input Coverage")
 	}
 	if unmatched[0].GlyphID != 4 || unmatched[1].GlyphID != 5 {
@@ -8860,7 +8860,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		4: {3: {{OutputGlyph: 9, Components: []uint16{5}}}},
 	}
 	substitutions := map[uint16]openTypeSingleSubstitutionLookup{5: {{9: 10}}}
-	if !applyOpenTypeContextSubstitutionRule(clusters, 0, rule, substitutions, ligatures) {
+	if !applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, substitutions, ligatures) {
 		t.Fatal("expected contextual sequence to match")
 	}
 	if len(clusters) != 1 || clusters[0].GlyphID != 10 || clusters[0].Text != "ab" {
@@ -8878,7 +8878,7 @@ func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 	}
 	clusters := []ShapedCluster{{GlyphID: 3, Text: "a", HasGlyph: true}, {GlyphID: 7, Text: "x", HasGlyph: true}}
 	ligatures := map[uint16]map[uint16][]openTypeLigatureRule{4: {3: {{OutputGlyph: 9, Components: []uint16{5}}}}}
-	if applyOpenTypeContextSubstitutionRule(clusters, 0, rule, nil, ligatures) {
+	if applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, nil, ligatures) {
 		t.Fatal("unexpectedly matched a context outside the input Coverage")
 	}
 	if len(clusters) != 2 || clusters[0].GlyphID != 3 || clusters[1].GlyphID != 7 {
