@@ -4268,14 +4268,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a parent contextual rule that invokes a nested contextual lookup successfully before a later parent record fails.
 - [x] Verify the nested lookup's successful SinglePos adjustment remains isolated inside the parent's staged copy and is discarded with the parent failure.
 - [x] Fix all three new contextual regression call sites to consume the helper's `(matched, error)` return values; the compile failure was caused by treating the two-result helper as a one-result function.
-- [ ] Run the focused nested rollback regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+- [x] User reported `go test ./... -json -timeout=300s` passing after syncing the nested rollback regression.
 
-**Status:** IN_PROGRESS — nested rollback regression and compile-signature correction committed; local validation pending.
+**Status:** COMPLETE — nested rollback regression and compile-signature correction are covered by the user's subsequent full-suite pass.
 
 **Rationale:** Stage 3822 established per-rule staging. Nested contextual execution introduces a second transaction boundary: a child rule can succeed and commit into its parent's staging slice, while a later sibling record can still fail. The parent must remain the outer commit boundary so no nested adjustment leaks into the caller's clusters after the parent rule fails.
 
-**Validation boundary:** The user reported the full suite passing on 2026-12-27 after the Stage 3822 changes. Stage 3823's nested rollback regression was added after that report and requires a new local run. CI remains excluded.
+**Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing after synchronizing the Stage 3823 changes. CI remains excluded.
 
 
 ## GPOS Stage 3824 — Assert contextual rollback result contract
@@ -4283,11 +4282,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Update the missing-reference rollback regression to capture both `matched` and `error`, asserting an errored invocation never reports a successful match.
 - [x] Apply the same result-contract assertion to nested-parent rollback and invalid SequenceIndex rollback regressions.
 - [x] Keep all three regressions in the existing `font_test.go` module test file.
-- [ ] Run the three focused contextual rollback tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally.
+- [x] User reported `go test ./... -json -timeout=300s` passing with all three result-contract assertions compiled and executed.
 
 **Status:** IN PROGRESS — regression assertions committed; local Go validation is unavailable in the current remote-editing session.
 
 **Rationale:** The reported compiler errors still describe an older one-result call-site form. The current `main` already used `_, err :=` at all three locations, so the user's checkout and the repository head are not aligned. This increment strengthens the tests beyond mere compilation: an invocation that fails after matching must return `matched == false` and a non-nil error, while preserving the original clusters. This makes the two-result API contract explicit and protects atomic rollback semantics.
 
-**Validation boundary:** GitHub `main` was inspected before and after the edit. No local Go command or CI result was used. The latest user-provided failure is consistent with a stale local source snapshot; synchronize the local `main` before interpreting the same line-number diagnostics as a new regression.
+**Validation boundary:** The user confirmed `go test ./... -json -timeout=300s` passes after synchronizing `main`. CI remains excluded.
+
+
+## GPOS Stage 3825 — Reject unsupported selected PairPos formats explicitly
+
+- [x] Replace the silent skip for unsupported PairPos subtable formats with an explicit parse error.
+- [x] Extend the existing selected PairPos format 1 integration regression to mutate a selected subtable to an unsupported format and assert parsing fails.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused selected PairPos test locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this change.
+
+**Status:** IN_PROGRESS — implementation and regression committed; awaiting user-reported local validation.
+
+**Rationale:** The selected GPOS parser previously used `continue` for an unknown PairPos format. That silently discarded a selected positioning subtable, allowing shaping to succeed with incomplete glyph positioning. Unsupported selected layout data must fail explicitly, consistent with the project's strict handling of unsupported contextual and extension lookup formats.
+
+**Validation boundary:** The user reported the full suite passing before Stage 3825. The new Stage 3825 change has not yet been locally validated. CI remains excluded.
