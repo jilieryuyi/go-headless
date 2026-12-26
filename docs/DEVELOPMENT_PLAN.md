@@ -4267,10 +4267,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a parent contextual rule that invokes a nested contextual lookup successfully before a later parent record fails.
 - [x] Verify the nested lookup's successful SinglePos adjustment remains isolated inside the parent's staged copy and is discarded with the parent failure.
+- [x] Fix all three new contextual regression call sites to consume the helper's `(matched, error)` return values; the compile failure was caused by treating the two-result helper as a one-result function.
 - [ ] Run the focused nested rollback regression locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
 
-**Status:** IN_PROGRESS — nested rollback regression committed; local validation pending.
+**Status:** IN_PROGRESS — nested rollback regression and compile-signature correction committed; local validation pending.
 
 **Rationale:** Stage 3822 established per-rule staging. Nested contextual execution introduces a second transaction boundary: a child rule can succeed and commit into its parent's staging slice, while a later sibling record can still fail. The parent must remain the outer commit boundary so no nested adjustment leaks into the caller's clusters after the parent rule fails.
 
