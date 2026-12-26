@@ -10873,6 +10873,10 @@ func TestOpenTypeMarkToLigaturePositioning(t *testing.T) {
 	if _, err := parseOpenTypeMarkToLigaturePositioning(badHeaderOffset, 10); err == nil {
 		t.Fatal("accepted LigatureAttach anchor overlapping component records")
 	}
+	truncatedLastComponentAnchor := append([]byte(nil), data[:60]...)
+	if _, err := parseOpenTypeMarkToLigaturePositioning(truncatedLastComponentAnchor, 10); err == nil {
+		t.Fatal("accepted truncated final LigatureAttach anchor at array boundary")
+	}
 	for _, tc := range []struct {
 		name string
 		offset int
@@ -11145,6 +11149,10 @@ func TestOpenTypeMarkToMarkPositioning(t *testing.T) {
 	badAnchor := append([]byte(nil),data...)
 	binary.BigEndian.PutUint16(badAnchor[42:],0xffff)
 	if _,err:=parseOpenTypeMarkToMarkPositioning(badAnchor,8);err==nil { t.Fatal("accepted out-of-bounds Mark2Anchor") }
+	truncatedLastMark2Anchor := append([]byte(nil), data[:57]...)
+	if _, err := parseOpenTypeMarkToMarkPositioning(truncatedLastMark2Anchor, 8); err == nil {
+		t.Fatal("accepted truncated final Mark2Anchor at array boundary")
+	}
 
 	// Keep malformed array and nested-anchor boundaries covered in the same
 	// module test. These mutations preserve the surrounding fixture so each
