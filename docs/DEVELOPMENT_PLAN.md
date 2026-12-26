@@ -2594,3 +2594,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3746 established this distinction for passive text tracks and Stage 3747 for HTTP status responses. Passive media transport failures need the same explicit observer contract: callbacks describe actual responses, while response-less failures remain available through resource diagnostics.
 
 **Acceptance:** A passive media transport failure remains non-fatal, appears as a ResourceErrors diagnostic without a fabricated response, and does not trigger OnRequest; the document response is still observed once.
+
+## Stage 3752 — Reconcile conflicting redirect URL metadata in passive-resource diagnostics
+
+- [x] Trace the shared passive-resource HTTP-status diagnostic used by media and text-track resources.
+- [x] Identify that ResourceResponse.FinalURL and Response.Request.URL can disagree: the former can contain the redirect destination while the latter still contains the original request URL.
+- [x] Update diagnostic URL selection to prefer a FinalURL that differs from the discovered call-site URL, while falling back to a differing Response.Request.URL when FinalURL is absent or still points to the original URL.
+- [x] Preserve the original URL as the final fallback for non-redirected responses and incomplete custom fetcher metadata.
+- [ ] Run both redirected passive text-track/media HTTP 404 regressions and go test ./... -json -timeout=300s on the updated checkout.
+- [ ] Confirm the final diagnostics include the redirected destination, resource kind, and HTTP status without changing observer or resource snapshot semantics.
+
+**Status:** IN_PROGRESS — IMPLEMENTED, VALIDATION PENDING
+
+**Progress:** Commits c0786adc and 18807152 update the shared diagnostic path in page.go. The selection now reconciles both URL metadata fields against the originally discovered URL rather than unconditionally trusting Response.Request.URL. This directly addresses the paired user-reported failures in TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure and TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure. The existing integration regressions in page_test.go already assert the final URL and HTTP 404 context, so no extra test file or duplicate test case was added. This environment has no repository checkout or Go workspace, so local tests have not been executed here; the reported failing run remains the pre-fix reproduction, not post-fix validation. CI results are excluded.
+
+**Rationale:** Passive media and text-track resources share one response-status diagnostic branch. A metadata source that retains the original request URL must not override another source that records the actual redirect destination. URL selection is therefore based on whether each candidate differs from the original discovered URL.
+
+**Acceptance:** Both redirected passive-resource HTTP 404 regressions pass; each diagnostic identifies the correct resource kind, final redirected URL, and HTTP status. The navigation remains successful, final HTTP responses remain committed, and OnRequest continues to observe only actual responses.
