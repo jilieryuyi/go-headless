@@ -6547,13 +6547,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with an X-reflection matrix and point-to-point attachment.
 - [x] Place all four F2Dot14 coefficients immediately after the two word-sized point indices (bytes 26–33).
 - [x] Keep each composite glyph record at its exact 34-byte length and align `loca` endpoints.
-- [x] Add specific rejection context to composite-glyph decoding so the next failure identifies the rejecting condition.
-- [x] Diagnose the reflected fixture's actual parent attachment point from the reported decoded contours.
-- [x] Correct the reflected test expectation to match parent point index 0 and the resulting reflected contour order.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
+- [x] Add specific rejection context to composite-glyph decoding so malformed components identify the rejecting condition.
+- [x] Diagnose the reflected fixture's actual parent attachment point and correct the test expectation to match parent point index 0.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; the user reports the complete suite passes on the current `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — decoder diagnostics added; awaiting a fresh test report.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** The user reports the same `invalid composite glyph` failure after fixture commits `7ae480b` and `053fd92`. The current fixture was re-fetched and verified: the final 2×2 matrix coefficients occupy bytes 26–33, both matrix glyphs are 34 bytes, and their `loca` endpoints are 131 and 165. The production decoder was also re-fetched and its component parsing path reviewed. Since the previous generic error did not identify which validation rejected the glyph, commits `a9aaea6`, `f82fef2`, and `ebcee0b` add branch-specific error context, wrap recursive component errors with the component glyph ID, and correct diagnostic labels. The decoder's validation behavior is unchanged. The subsequent user run reached the reflected-coordinate assertions, proving the earlier invalid-glyph rejection no longer reproduces. It reported parent contour points `(10,0),(30,0)` and reflected child points `(30,0),(10,0)`. The fixture's parent point argument is index 0, so the child point index 1 correctly attaches to `(10,0)`; the prior expected values incorrectly targeted `(30,0)`. Commit `40fa3da` updates the test to assert the actual specified attachment and reflected point order. Full-suite validation is still pending. The latest user-supplied failure output still contains the pre-correction expectation text (`attached child point (30,0)` and reflected points `(50,0),(30,0)`). The current `main` version of `font_test.go` instead expects the corrected parent-point-0 attachment `(10,0)` and reflected contour `(30,0),(10,0)`; commit `40fa3da` changes precisely that assertion. Treat the supplied failure as stale-checkout evidence and do not change decoder behavior based on it. Request a fresh local run against HEAD `34ac42d` before changing Stage 4000 validation status. CI results are excluded.
+**Progress:** Commits `a9aaea6`, `f82fef2`, and `ebcee0b` add branch-specific composite-glyph rejection context and component-glyph error wrapping without changing validation behavior. Commit `40fa3da` corrects the reflected test to match its actual parent point index 0: the parent point is `(10,0)`, and the reflected child contour is `(30,0),(10,0)`. The previous failure report described the stale pre-correction assertion. The user now reports `go test ./... -json -timeout=300s` passes; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
-**Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and focused plus full Go test suites pass. CI results are excluded.
+**Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and the user-reported full local Go test suite passes. CI results are excluded.
+
+## Stage 4001 — Reject malformed composite component flag combinations
+
+- [x] Extend the existing `TestPointMatchedCompositeGlyph` module test with malformed component flag cases.
+- [x] Cover reserved component flag bits.
+- [x] Cover mutually exclusive scaled/unscaled offset flags.
+- [x] Cover the instruction flag appearing before the final component.
+- [x] Cover mutually exclusive component transform encodings.
+- [ ] Run the focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — regression cases committed; post-change local validation pending.
+
+**Progress:** Commit `2af470c` adds four malformed-flag cases to the existing `font_test.go` test function. Each case mutates the first component flags in the same bounded SFNT fixture and verifies `GlyphOutline` rejects it. No test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4001. CI results are excluded.
+
+**Rationale:** Composite component flags determine the byte layout and interpretation of arguments, transforms, offsets, and trailing instructions. Reserved bits and mutually exclusive encodings must fail closed; accepting them can desynchronize parsing or silently reinterpret malformed font data.
+
+**Acceptance:** All four malformed flag combinations return an error without panic, existing valid composite transforms and point attachment remain accepted, and the updated focused plus full local test suites pass. CI results are excluded.
