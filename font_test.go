@@ -12135,6 +12135,73 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 			t.Fatal("accepted truncated default LangSys feature indices")
 		}
 	})
+
+	makeLangSysScript := func(firstTag, secondTag string, firstOffset, secondOffset uint16) []byte {
+		data := make([]byte, 80)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 8)
+		// Script table: default LangSys at +16, followed by two named records.
+		binary.BigEndian.PutUint16(data[8:], 16)
+		binary.BigEndian.PutUint16(data[10:], 2)
+		copy(data[12:16], firstTag)
+		binary.BigEndian.PutUint16(data[16:], firstOffset)
+		copy(data[18:22], secondTag)
+		binary.BigEndian.PutUint16(data[22:], secondOffset)
+		// Empty default LangSys at absolute byte 24.
+		binary.BigEndian.PutUint16(data[24:], 0)
+		binary.BigEndian.PutUint16(data[26:], 0xffff)
+		binary.BigEndian.PutUint16(data[28:], 0)
+		// Empty named LangSys tables at absolute bytes 40 and 48.
+		binary.BigEndian.PutUint16(data[48:], 0)
+		binary.BigEndian.PutUint16(data[50:], 0xffff)
+		binary.BigEndian.PutUint16(data[52:], 0)
+		binary.BigEndian.PutUint16(data[56:], 0)
+		binary.BigEndian.PutUint16(data[58:], 0xffff)
+		binary.BigEndian.PutUint16(data[60:], 0)
+		// Empty FeatureList.
+		binary.BigEndian.PutUint16(data[64:], 0)
+		return data
+	}
+
+	t.Run("duplicate LangSysTag rejected", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "ENG ", 32, 40)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted duplicate GPOS LangSysTag records")
+		}
+	})
+
+	t.Run("unsorted LangSysTags rejected", func(t *testing.T) {
+		data := makeLangSysScript("ZHH ", "ENG ", 32, 40)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted unsorted GPOS LangSysTag records")
+		}
+	})
+
+	t.Run("invalid unselected LangSys offset rejected", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "FRA ", 32, 0xffff)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted invalid offset in unselected GPOS LangSysRecord")
+		}
+	})
+
+	t.Run("named LangSys aliases default offset rejected", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "FRA ", 16, 40)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted named GPOS LangSysRecord sharing default LangSys offset")
+		}
+	})
+
+	t.Run("LangSys tables overlap rejected", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "FRA ", 20, 40)
+		// Extend the default LangSys through byte 31 so its body overlaps
+		// the first named LangSys beginning at Script-relative offset 20.
+		binary.BigEndian.PutUint16(data[28:], 2)
+		binary.BigEndian.PutUint16(data[30:], 0)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
+			t.Fatal("accepted overlapping GPOS LangSys tables")
+		}
+	})
 }
 
 func TestOpenTypeFeatureTableRejectsInvalidOffsets(t *testing.T) {
