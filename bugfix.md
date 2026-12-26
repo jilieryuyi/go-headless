@@ -6378,3 +6378,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression:** Added wght coordinates 99, 100, 400, 900, and 901. Values outside the fvar range clamp to 100/900; the default maps to zero; none match the conditional normalized interval [0.5, 0.75].
 - **Production code:** No change required; `NormalizeVariationCoordinates` already clamps to the fvar axis bounds before normalization.
 - **Validation:** Pending user execution after commit `834b891`. The preceding GPOS endpoint regression passed according to the user's full-suite report.
+
+
+## Bugfix 2153 — Incorrect GPOS normalized upper-bound test coordinate
+
+- **Symptom:** `TestSelectedGPOSFeatureVariationsReplaceBaseLookups` expected wght=701 to select the base Feature, but the selector correctly chose the alternate Feature.
+- **Root cause:** With fvar min/default/max 100/400/900, wght=701 normalizes to (701-400)/(900-400)=0.602. This lies inside the inclusive ConditionTable interval [0.5, 0.75]. The first integer coordinate above the upper boundary is 776, which normalizes to 0.752.
+- **Fix:** Changed the out-of-range upper test coordinate from 701 to 776. No production code change.
+- **Validation:** Pending user rerun after the correction commit.
