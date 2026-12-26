@@ -6105,9 +6105,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve valid single- and multi-subtable kerning lookup behavior.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** IN PROGRESS — TABLE-BOUNDARY VALIDATION AND REGRESSION ADDED; LOCAL TEST VALIDATION PENDING.
-
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).n note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** `Kerning` bounds each declared subtable but previously returned after processing the declared count without checking whether the top-level kern table had unconsumed bytes. This accepts malformed table payloads and makes the declared subtable count inconsistent with the table length.
 
@@ -6121,9 +6119,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [x] Run focused kerning tests and the full local Go suite.
 
-**Status:** IN PROGRESS — MULTI-SUBTABLE ADDITIVE AND OVERRIDE REGRESSIONS ADDED; LOCAL TEST VALIDATION PENDING.
-
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).n note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
 
