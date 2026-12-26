@@ -2475,11 +2475,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end navigation regression for a track resource that returns HTTP 404.
 - [x] Assert the failed text-track response remains typed as ResourceKindTextTrack, retains its initiator, final URL, and text/vtt Accept preference.
 - [x] Assert the failed text track is fetched once, navigation succeeds, and exactly one non-fatal diagnostic identifies the text-track URL and HTTP status.
-- [ ] Run the focused regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit c3eccae9 adds TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError to the existing page_test.go module test file. This extends the recently validated audio/video failure contract to the other passive resource kind handled by the same navigation batch: text tracks. The regression checks typed response retention, request metadata, single-fetch behavior, non-fatal navigation, and the diagnostic. No production behavior changed. The latest user-reported full-suite pass predates this test, so it does not validate Stage 3744. CI results are excluded.
+**Progress:** Commit c3eccae9 adds TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError to the existing page_test.go module test file. This extends the audio/video failure contract to text tracks. The regression checks typed response retention, request metadata, single-fetch behavior, non-fatal navigation, and the diagnostic. The user subsequently reported the full go test ./... -json -timeout=300s suite passing on the checkout containing this regression, validating Stage 3744. Production behavior is unchanged. CI results are excluded.
 
 **Rationale:** Media and text tracks share passive loading orchestration but have distinct resource kinds and Accept preferences. A focused failure-path regression prevents text-track errors from being mislabeled, silently dropped, or promoted to fatal navigation errors.
 
@@ -2490,11 +2490,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end navigation regression for a text-track request whose connection is closed before a response is returned.
 - [x] Assert the failed request is attempted once and does not create a fabricated response in Page.Resources().
 - [x] Assert document navigation succeeds and Page.ResourceErrors() retains the text-track kind and original URL.
-- [ ] Run both text-track failure regressions and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run both text-track failure regressions and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit c1fc6690 adds TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError beside the HTTP-status regression in page_test.go. The fixture closes the text-track connection without producing an HTTP response, isolates the request from the document connection to avoid transparent retry ambiguity, and checks that the main document remains committed without a synthetic text-track response. The error assertion checks the text-track-specific diagnostic prefix and original URL. No production behavior changed. The last user-reported full-suite pass predates this regression and the Stage 3744 regression, so neither is yet validated by that run. CI results are excluded.
+**Progress:** Commit c1fc6690 adds TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError beside the HTTP-status regression in page_test.go. The fixture closes the text-track connection without producing an HTTP response, isolates the request from the document connection to avoid transparent retry ambiguity, and verifies that the main document remains committed without a fabricated text-track response. The user subsequently reported the full go test ./... -json -timeout=300s suite passing on the checkout containing this regression and the Stage 3744 HTTP-status regression, validating both stages. Production behavior is unchanged. CI results are excluded.
 
 **Rationale:** Stage 3744 covers an HTTP response with a failing status; this stage covers a transport failure where no response exists. Keeping the cases separate verifies both branches of the passive-resource fetch result handling.
 
