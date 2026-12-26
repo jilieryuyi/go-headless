@@ -4979,9 +4979,8 @@ func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
 	binary.BigEndian.PutUint32(format13[24:], 1)
 
 	makeFont := func(includeFormat12 bool) *FontContainer {
-		records := 1
 		cmap := make([]byte, 12)
-		binary.BigEndian.PutUint16(cmap[2:], uint16(records))
+		binary.BigEndian.PutUint16(cmap[2:], 1)
 		binary.BigEndian.PutUint16(cmap[4:], 0)
 		binary.BigEndian.PutUint16(cmap[6:], 6)
 		binary.BigEndian.PutUint32(cmap[8:], 12)
@@ -4995,14 +4994,17 @@ func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
 			binary.BigEndian.PutUint32(format12[20:], 0x1f601)
 			binary.BigEndian.PutUint32(format12[24:], 2)
 
-			// Add a second encoding record for the format-12 Unicode cmap.
-			cmap = append([]byte(nil), cmap...)
-			cmap = append(cmap, make([]byte, len(format12))...)
+			// Both directory records precede either subtable payload.
+			cmap = make([]byte, 20)
 			binary.BigEndian.PutUint16(cmap[2:], 2)
+			binary.BigEndian.PutUint16(cmap[4:], 0)
+			binary.BigEndian.PutUint16(cmap[6:], 6)
+			binary.BigEndian.PutUint32(cmap[8:], 20)
 			binary.BigEndian.PutUint16(cmap[12:], 3)
 			binary.BigEndian.PutUint16(cmap[14:], 10)
-			binary.BigEndian.PutUint32(cmap[16:], uint32(12+len(format13)))
-			copy(cmap[20+len(format13):], format12)
+			binary.BigEndian.PutUint32(cmap[16:], 48)
+			cmap = append(cmap, format13...)
+			cmap = append(cmap, format12...)
 		}
 		tables := []struct {
 			tag  string
