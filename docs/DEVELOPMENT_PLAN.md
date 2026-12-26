@@ -3590,6 +3590,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add valid default function/class cases to ensure their internal names do not become additional exported names.
 - [x] Parse default-exported function and class forms as declaration AST nodes while allowing anonymous default declarations.
 - [x] Add named, anonymous, and async default-function regressions alongside subsequent declarations.
+- [x] Assert default function/class declarations and default expressions retain their distinct AST statement forms.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
 
 **Status:** IN PROGRESS — DEFAULT-EXPORT DECLARATION PARSING FIX AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
