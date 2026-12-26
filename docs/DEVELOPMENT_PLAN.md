@@ -4875,3 +4875,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3893 covered unbraced conditional and loop bodies. These two cases exercise the remaining visitor edges that accept arbitrary statements: `WithStatement.Body` and `LabelledStatement.Statement`. They remain in the module's existing test table; no production change or extra test file was needed.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after this stage's regression commit. The result is recorded as user-reported validation; no local execution is claimed. CI is excluded.
+
+
+## Stage 3895 — Verify destructured var bindings in unbraced statement bodies
+
+- [x] Add an array-pattern import/var collision regression in an unbraced if body.
+- [x] Add a nested object-pattern import/var collision regression in an unbraced while body.
+- [x] Add an object shorthand import/var collision regression in an unbraced for body.
+- [x] Add an object rest-pattern import/var collision regression in an unbraced labelled body.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `4c5f40d7bd98cb1cfdd201befa23ef1d9680727d`.
+
+**Rationale:** The visitor recursively registers array and object binding targets, including nested properties, shorthand names, and rest targets. Existing destructuring regressions use braced control-flow bodies; these cases combine destructuring with direct, unbraced statement edges to guard against regressions at the intersection of the two traversal paths. No production change or additional test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3894, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
