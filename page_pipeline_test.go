@@ -22192,18 +22192,17 @@ func TestNavigateCSSImportDirectCycleStopsRecursion(t *testing.T) {
 	if got := nestedHits.Load(); got != 1 {
 		t.Errorf("nested stylesheet requests = %d, want 1", got)
 	}
-	for selector, property, want := range []struct{ selector, property, want string }{
+	for _, check := range []struct{ selector, property, want string }{
 		{".root", "color", "green"},
 		{".nested", "font-size", "17px"},
 	} {
-		style, err := page.Document().ComputedStyle(property.selector)
+		style, err := page.Document().ComputedStyle(check.selector)
 		if err != nil {
-			t.Errorf("ComputedStyle(%s): %v", property.selector, err)
+			t.Errorf("ComputedStyle(%s): %v", check.selector, err)
 			continue
 		}
-		if got, ok := style.Get(property.property); !ok || got != property.want {
-			t.Errorf("%s %s = %q (present %v), want %q", property.selector, property.property, got, ok, property.want)
+		if got, ok := style.Get(check.property); !ok || got != check.want {
+			t.Errorf("%s %s = %q (present %v), want %q", check.selector, check.property, got, ok, check.want)
 		}
-		_ = selector
 	}
 }
