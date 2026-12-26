@@ -1262,10 +1262,11 @@ func parseOpenTypeContextPositionFormat3(data []byte, glyphCount, lookupCount ui
 	if headerEnd > len(data) || recordCount > (len(data)-headerEnd)/4 {
 		return nil, errors.New("goheadless: truncated GPOS ContextPos coverage offsets or PosLookupRecords")
 	}
+	recordsEnd := headerEnd + recordCount*4
 	offsets := make([]int, inputCount)
 	for i := range offsets {
 		offsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
-		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
+		if offsets[i] < recordsEnd || offsets[i] > len(data)-4 {
 			return nil, errors.New("goheadless: GPOS ContextPos Coverage offset out of bounds")
 		}
 	}
@@ -1320,8 +1321,9 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 	allOffsets = append(allOffsets, backOffsets...)
 	allOffsets = append(allOffsets, inputOffsets...)
 	allOffsets = append(allOffsets, lookaheadOffsets...)
+	recordsEnd := position + recordCount*4
 	for _, offset := range allOffsets {
-		if offset < position || offset > len(data)-4 {
+		if offset < recordsEnd || offset > len(data)-4 {
 			return nil, errors.New("goheadless: GPOS ChainContextPos Coverage offset out of bounds")
 		}
 	}
