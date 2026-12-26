@@ -5078,3 +5078,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Offset aliasing is valid when multiple contextual positions share the same Coverage table. The sibling-boundary calculation still uses the next strictly greater offset, so a shared table receives one consistent bounded slice; malformed/truncated Coverage tables remain rejected.
 
 **Next:** Validate locally. The GSUB contextual parity audit is recorded in Stage 3868; after validation, proceed with the bounded GSUB ContextSubst format 3 vertical slice. Keep regressions consolidated in `font_test.go`; CI remains excluded.
+
+
+## GSUB Stage 3868 — Contextual substitution parity audit (2026-12-27)
+
+- [x] Inspect the shared GSUB/GPOS layout-directory parser and the implemented GSUB lookup parser/executor.
+- [x] Confirm GSUB currently implements selected `rlig`/`liga` type-4 LigatureSubst format 1 plus FeatureVariations selection.
+- [x] Confirm no GSUB ContextSubst or ChainContextSubst parser/executor exists in the current source tree; GPOS contextual positioning support must not be mistaken for GSUB support.
+- [ ] Design a bounded GSUB contextual rule representation that reuses common Coverage parsing without coupling substitution execution to GPOS value/anchor structures.
+- [ ] Implement and test GSUB ContextSubst format 3 first, including coverage offset aliasing, record sequence-index validation, and lookup-list index validation.
+- [ ] Add contextual substitution execution with recursion/cycle protection and lookup-flag-aware glyph traversal before expanding to formats 1/2 and chained formats.
+- [ ] Document supported GSUB lookup types and unsupported shaping behavior in the public shaping documentation.
+
+**Status:** AUDIT COMPLETED; CONTEXTUAL GSUB SUPPORT TODO.
+
+**Audit evidence:** `font_layout.go` contains the GSUB LigatureSubst format-1 parser and selected `rlig`/`liga` lookup selection; `font_shaper.go` applies those ligature rules. The GSUB contextual lookup families are not implemented. The shared `openTypeLayoutTable` validates the common directory only and does not provide contextual substitution semantics.
+
+**Next:** Complete local validation of GPOS Stage 3867 first. Then implement GSUB ContextSubst format 3 as a bounded, independently tested vertical slice, reusing the one-file `font_test.go` organization. CI remains excluded.
