@@ -5516,3 +5516,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** test `e1b5c1223c39c4c2cb32bd45d0219733cafcc879`.
 
 **Next:** Resume the planned bounded GSUB ExtensionSubst implementation only after the corrected regression and complete suite pass.
+
+## GSUB Regression Follow-up — Stabilize malformed Lookup assertions (2026-12-27)
+
+- [x] Re-fetch the current `main` test source and compare all three reported failures with the assertions actually committed there.
+- [x] Use stable, specific error substrings for truncated LookupList entries and invalid subtable offsets.
+- [x] Correct the reserved type 0 expectation to match the table-level validator's `lookup 1 has reserved type 0` diagnostic.
+- [x] Retain the no-glyph-mutation assertions for all malformed/unsupported nested lookup cases.
+- [ ] User to rerun the focused test and full suite against the latest `main` commit.
+
+**Status:** ASSERTIONS UPDATED; LOCAL VALIDATION PENDING. The reported diagnostics originate in the whole-table GSUB validator, which runs before nested lookup graph parsing. The test now asserts the actual validation layer's stable identifying substrings. The first two cases had already been corrected in the fetched main source; this follow-up also makes their matching less brittle and fixes the remaining type-0 assertion.
+
+**Commit:** test `189e3b2e0074e4f0ea5ed2f3101f16fb4cb8d796`.
+
+**Next:** Once the corrected regression passes, continue ExtensionSubst Format 1 implementation and bounded offset validation.
