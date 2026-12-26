@@ -25700,10 +25700,12 @@ The user confirmed `go test ./... -json -timeout=300s` passes after this stage's
 - [x] Bound ConditionSet headers, offset arrays, and ConditionTables by the next referenced nested table.
 - [x] Bound FeatureTableSubstitution headers, records, and alternate Feature tables by the next referenced nested table.
 - [x] Add GSUB and GPOS regressions for cross-sibling references, duplicate targets, and valid out-of-order record offsets in the existing font_test.go.
-- [ ] Run focused FeatureVariations tests and the complete local Go test suite.
+- [x] Run focused FeatureVariations tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** Validation now gathers every nonzero ConditionSet and FeatureTableSubstitution target before parsing nested data, rejects duplicate target starts, and uses the next referenced target as the enclosing boundary. ConditionSet offset arrays and ConditionTables are constrained to that slice; substitution headers, record arrays, and alternate Feature tables are constrained likewise. GSUB and GPOS regression cases cover valid out-of-order targets, duplicate targets, ConditionSet cross-sibling offsets, and substitution record arrays crossing into a later sibling. Tests remain grouped in font_test.go. The implementation and tests are committed; the user's local Go suite is still required for acceptance. CI is excluded.
 
 **Acceptance:** Valid out-of-order sibling targets pass; duplicate nested targets and any ConditionSet or FeatureTableSubstitution structure crossing into another referenced sibling fail cleanly; full local Go tests pass.
+
+The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-boundary implementation. CI remains excluded.
