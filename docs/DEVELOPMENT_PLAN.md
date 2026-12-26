@@ -7090,6 +7090,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add fuzz seeds for exact shared table ranges and same-start/different-end overlaps (commit `ba3951d7`).
 - [x] Run `go test ./... -json -timeout=300s` after the shared-range boundary seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head after the shared-range fuzz coverage; the user again reports all tests pass (2026-12-26).
+- [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head before the TrueType-signature seed addition; the user reports all tests pass (2026-12-26).
+- [ ] Run `go test ./... -json -timeout=300s` after adding the accepted TrueType SFNT signature unit case and fuzz seed.
 - [x] Run `go test ./... -json -timeout=300s` after the invalid-directory and empty-table-offset seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a malformed glyph seed with the final byte of a word-argument composite component truncated while the SFNT directory and long-loca bounds remain consistent (commit `5e5df4d0`).
 - [x] Run `go test ./... -json -timeout=300s` after adding the truncated composite-component seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
