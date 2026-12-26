@@ -9092,6 +9092,49 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 
 
 
+func TestOpenTypeFeatureVariationsRejectsOffsetsIntoHeaderAndRecords(t *testing.T) {
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag, func(t *testing.T) {
+			for _, target := range []uint32{4, 8, 12} {
+				t.Run(fmt.Sprintf("ConditionSet offset %d", target), func(t *testing.T) {
+					data := make([]byte, 64)
+					binary.BigEndian.PutUint16(data[0:], 1)
+					binary.BigEndian.PutUint32(data[4:], 1)
+					binary.BigEndian.PutUint32(data[8:], target)
+					binary.BigEndian.PutUint32(data[12:], 48)
+					binary.BigEndian.PutUint16(data[32:], 0) // valid empty ConditionSet
+					binary.BigEndian.PutUint16(data[48:], 1) // FeatureTableSubstitution 1.0
+					binary.BigEndian.PutUint16(data[50:], 0)
+					binary.BigEndian.PutUint16(data[52:], 0)
+					if err := validateOpenTypeFeatureVariations(data, 0, 1, 1<<16, tag); err == nil {
+						t.Fatalf("validator accepted ConditionSet offset %d into header/records", target)
+					}
+					if _, err := selectOpenTypeFeatureVariations(data, 0, nil, nil, 1, tag); err == nil {
+						t.Fatalf("selector accepted ConditionSet offset %d into header/records", target)
+					}
+				})
+				t.Run(fmt.Sprintf("FeatureTableSubstitution offset %d", target), func(t *testing.T) {
+					data := make([]byte, 64)
+					binary.BigEndian.PutUint16(data[0:], 1)
+					binary.BigEndian.PutUint32(data[4:], 1)
+					binary.BigEndian.PutUint32(data[8:], 32)
+					binary.BigEndian.PutUint32(data[12:], target)
+					binary.BigEndian.PutUint16(data[32:], 0) // valid empty ConditionSet
+					binary.BigEndian.PutUint16(data[48:], 1) // valid substitution sibling
+					binary.BigEndian.PutUint16(data[50:], 0)
+					binary.BigEndian.PutUint16(data[52:], 0)
+					if err := validateOpenTypeFeatureVariations(data, 0, 1, 1<<16, tag); err == nil {
+						t.Fatalf("validator accepted FeatureTableSubstitution offset %d into header/records", target)
+					}
+					if _, err := selectOpenTypeFeatureVariations(data, 0, nil, nil, 1, tag); err == nil {
+						t.Fatalf("selector accepted FeatureTableSubstitution offset %d into header/records", target)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsSiblingBoundaries(t *testing.T) {
 	for _, tag := range []string{"GSUB", "GPOS"} {
 		t.Run(tag, func(t *testing.T) {
