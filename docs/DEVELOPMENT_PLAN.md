@@ -5455,3 +5455,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `94cfc2457bf1c569ab4b193314a1c9f472f64bd9`.
 
 **Next:** Review parser failure atomicity for malformed nested lookup subtable offsets and truncated nested lookup headers, using the same synthetic SFNT fixture and without duplicating the existing low-level offset checks.
+
+## GSUB Stage 3892 — Validate malformed nested Lookup headers and subtable offsets (2026-12-27)
+
+- [x] Extend the existing synthetic SFNT nested ContextSubst graph regression in `font_test.go`.
+- [x] Add a second-level Lookup whose LookupList offset leaves fewer than the six required header bytes.
+- [x] Add a second-level Lookup whose first Subtable offset is outside the nested Lookup bounds.
+- [x] Assert each malformed graph returns the corresponding parser error.
+- [x] Assert the original glyph sequence remains unchanged for both malformed-font cases.
+- [x] Reuse the existing test file and existing parser checks; no production code change was needed.
+- [ ] User to run the focused SFNT GSUB nested-lookup test and the complete `go test ./... -json -timeout=300s` suite.
+
+**Status:** MALFORMED NESTED-LOOKUP REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The existing parser already bounds-checks Lookup headers and Subtable offsets. This stage verifies those checks through a real nested LookupList graph and verifies failure occurs before glyph mutation.
+
+**Commit:** `9dc974117e1fb2e883707a84c9d623e0bb196abd`.
+
+**Next:** Continue reviewing nested GSUB lookup graph validation for malformed lookup types and unsupported nested lookup structures, preserving the distinction between malformed font data and intentionally unsupported features.
