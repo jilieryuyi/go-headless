@@ -7165,3 +7165,16 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Acceptance:** All eight malformed-flag seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
 
+## Stage 4037 — Fuzz malformed Format-4 cmap glyph-array references
+
+- [x] Add an in-bounds Format-4 seed with an odd `idRangeOffset`.
+- [x] Add an in-bounds Format-4 seed whose even `idRangeOffset` points beyond the glyph array.
+- [x] Add an in-bounds Format-4 seed whose glyph-array value resolves outside `maxp.numGlyphs`.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head; record only an actual local result or an explicitly user-reported result.
+
+**Status:** IN PROGRESS — FORMAT-4 CORRUPTION SEEDS COMMITTED; TEST VALIDATION PENDING.
+
+**Progress:** Commit `e230c6ab` extends the existing font-container fuzz target using a valid Format-4 glyph-array fixture. The new cases independently corrupt offset parity, offset reachability, and the resolved glyph ID while preserving the surrounding SFNT directory and cmap subtable structure. The parser already checks each invariant in `GlyphIndex`; these seeds make those checks directly reachable from the corpus. The GitHub editing environment cannot execute Go commands, so the new seeds require local full-suite and bounded-fuzz validation. CI is excluded.
+
+**Acceptance:** All three malformed cmap seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
