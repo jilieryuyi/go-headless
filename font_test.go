@@ -12216,6 +12216,49 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	if err := applyOpenTypeGPOSValueRecord(singleCluster, values[3], 1, &gposDeviceContext{PPEM: 12}); err != nil { t.Fatal(err) }
 	if singleCluster.XOffset != 1 { t.Fatalf("SinglePos Device adjustment = %v, want 1", singleCluster.XOffset) }
 
+	overlappingSingle := append([]byte(nil), single...)
+	binary.BigEndian.PutUint16(overlappingSingle[6:], 12) // Device points into Coverage.
+	if _, err := parseOpenTypeSinglePositioning(overlappingSingle, 8); err == nil {
+		t.Fatal("accepted SinglePos Device table overlapping Coverage")
+	}
+
+	sharedSingle := make([]byte, 28)
+	binary.BigEndian.PutUint16(sharedSingle[0:], 2)
+	binary.BigEndian.PutUint16(sharedSingle[2:], 12)
+	binary.BigEndian.PutUint16(sharedSingle[4:], 0x0010)
+	binary.BigEndian.PutUint16(sharedSingle[6:], 20)
+	binary.BigEndian.PutUint16(sharedSingle[8:], 20) // Both ValueRecords share one Device table.
+	binary.BigEndian.PutUint16(sharedSingle[10:], 20)
+	binary.BigEndian.PutUint16(sharedSingle[12:], 1)
+	binary.BigEndian.PutUint16(sharedSingle[14:], 2)
+	binary.BigEndian.PutUint16(sharedSingle[16:], 3)
+	binary.BigEndian.PutUint16(sharedSingle[18:], 4)
+	copy(sharedSingle[20:], []byte{0, 12, 0, 12, 0, 1, 0x40, 0})
+	sharedValues, err := parseOpenTypeSinglePositioning(sharedSingle, 8)
+	if err != nil {
+		t.Fatalf("valid shared SinglePos Device reference rejected: %v", err)
+	}
+	if sharedValues[3].Devices[0] == nil || sharedValues[4].Devices[0] == nil {
+		t.Fatalf("shared SinglePos Device references not retained: %+v", sharedValues)
+	}
+
+	crossingSingle := make([]byte, 34)
+	binary.BigEndian.PutUint16(crossingSingle[0:], 2)
+	binary.BigEndian.PutUint16(crossingSingle[2:], 12)
+	binary.BigEndian.PutUint16(crossingSingle[4:], 0x0010)
+	binary.BigEndian.PutUint16(crossingSingle[6:], 20)
+	binary.BigEndian.PutUint16(crossingSingle[8:], 26)
+	binary.BigEndian.PutUint16(crossingSingle[10:], 2)
+	binary.BigEndian.PutUint16(crossingSingle[12:], 1)
+	binary.BigEndian.PutUint16(crossingSingle[14:], 2)
+	binary.BigEndian.PutUint16(crossingSingle[16:], 3)
+	binary.BigEndian.PutUint16(crossingSingle[18:], 4)
+	copy(crossingSingle[20:], []byte{0, 1, 0, 2, 0, 1}) // First Device is truncated by the next sibling.
+	copy(crossingSingle[26:], []byte{0, 1, 0, 2, 0, 1, 0x40, 0})
+	if _, err := parseOpenTypeSinglePositioning(crossingSingle, 8); err == nil {
+		t.Fatal("accepted SinglePos Device table crossing into its next sibling")
+	}
+
 	// PairPos format 1: first-glyph XAdvanceDevice and second-glyph
 	// YPlacementDevice are both relative to the PairPos subtable.
 	pair := make([]byte, 44)
