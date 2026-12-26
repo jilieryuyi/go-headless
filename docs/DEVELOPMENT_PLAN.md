@@ -4981,10 +4981,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `f5ce6a0cbd04ed880771093f16b6ce4bf605f235`.
 
 **Rationale:** Exported variable declarations register every bound identifier as an exported name. The recursive binding-target visitor handles object shorthand, renamed properties, array rest, and nested patterns; these tests protect those paths against future traversal regressions. No production change or additional test file was needed.
 
-**Validation:** The preceding user-reported full-suite pass validates Stage 3899, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3900 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
