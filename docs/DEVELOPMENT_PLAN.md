@@ -4682,14 +4682,30 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add GDEF classes for a leading Mark and Ligature before the first eligible glyph.
 - [x] Add another Mark and Ligature between the first and second eligible pair glyphs.
 - [x] Keep the second PairPos subtable targeting the consumed second glyph and the following glyph.
-- [ ] Run the focused Format 2 cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run the focused Format 2 cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout (user reported the full suite passed on 2026-12-27).
 
-**Status:** SECOND FIX APPLIED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — SECOND FIX VALIDATED BY USER'S FULL TEST RUN.
 
 **Progress:** Expanded `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` in `font_test.go`. The run now begins with ignored Mark/Ligature glyphs, then contains A / ignored Mark / ignored Ligature / B / C. The selected Lookup sets both IgnoreMarks and IgnoreLigatures, while GDEF classifies the two filtered glyph types. The first subtable must still match A/B; the later subtable must not restart from consumed B to match B/C. This covers both initial cursor seeking and multiple filtered glyph classes between pair members. Commit: `9819b8b679c1da73a0f4387c06cd75cde484d106`.
 
 **Failure and correction:** The user's Stage 3845 run exposed a malformed test fixture: the test wrote the Lookup type/flags/count directly at the LookupList offset, omitting the LookupList count and the relative offset to Lookup 0. The parser consequently interpreted the subtable-offset bytes as a second Lookup offset and reported `lookup 1 offset out of bounds`. Corrected the fixture to encode LookupList count 1, Lookup 0 offset 6, and the Lookup header/subtable offsets relative to its actual start; expanded the GPOS buffer to contain both complete Format 2 subtables. Fix commit: `14da858d23b2ffa8bad2b54b5ec7fda5b35b6839`.
 
-**Validation boundary:** The first fixture correction did not resolve the user's repeated `lookup 1 offset out of bounds` failure. Further inspection confirmed the LookupList header must be validated against its own top-level list boundary; the fixture now places LookupList at offset 64 (separated from the FeatureList end), encodes count 1 and relative Lookup offset 6 there, and relocates the Lookup header and subtables consistently. Second fix commit: `e90dc1ca6b87614c9276325bda7ddfb895708067`. This remains an unverified fixture correction: no synchronized checkout is available here, so do not mark Stage 3845 complete until the user reruns the focused test and full suite. CI results remain excluded.
+**Validation boundary:** The first fixture correction did not resolve the user's repeated `lookup 1 offset out of bounds` failure. Further inspection confirmed the LookupList header must be validated against its own top-level list boundary; the fixture now places LookupList at offset 64 (separated from the FeatureList end), encodes count 1 and relative Lookup offset 6 there, and relocates the Lookup header and subtables consistently. Second fix commit: `e90dc1ca6b87614c9276325bda7ddfb895708067`. The user subsequently reported `go test ./... -json -timeout=300s` passed in full (2026-12-27), validating the corrected fixture and regression. CI results remain excluded.
 
-**Next:** Re-run the Stage 3845 regression after the second offset-layout correction. If the same parser error remains, add temporary fixture-byte assertions and trace the exact LookupList offset/count read before changing production parsing. Only after this fixture parses should cursor behavior be audited further.
+**Next:** Audit whether the consumed-second-glyph cursor state is correctly scoped to an individual LookupList entry, and cover run boundaries / clusters without glyphs.
+
+## GPOS Stage 3846 — Keep PairPos consumed-glyph state isolated between LookupList entries
+
+- [x] Extend the existing PairPos Format 2 regression in `font_test.go`; do not add another test file.
+- [x] Select two LookupList entries from the same `kern` feature.
+- [x] Keep Lookup 0's two subtables proving that consumed B cannot restart as B/C within that Lookup.
+- [x] Add independent Lookup 1 matching B/C and assert that it can start a fresh pair after Lookup 0.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` locally.
+
+**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Extended `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` with a second selected LookupList entry. Lookup 0 retains IgnoreMarks | IgnoreLigatures and two Format 2 subtables; its second subtable must not restart from consumed B. Lookup 1 has no filtering flags and independently applies the B/C adjustment. Expected advances now prove A receives Lookup 0's adjustment while B receives Lookup 1's adjustment. This directly checks that consumed glyph state is keyed by LookupList index rather than leaking across separate lookups. Commit: `adfd71be159ed2e3e46c6dd734860f207a9f1526`.
+
+**Validation boundary:** This new Stage 3846 extension has not yet been run by the user. CI results remain excluded.
+
+**Next:** After validation, add a focused case for a no-glyph cluster between eligible pair members and confirm cursor traversal does not cross a shaping-run boundary.
