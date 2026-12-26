@@ -9229,6 +9229,35 @@ func TestOpenTypeFeatureVariationsSelectionRejectsSiblingCrossing(t *testing.T) 
 	}
 }
 
+func TestOpenTypeFeatureVariationsRejectsMalformedLaterRecordAfterMatch(t *testing.T) {
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag, func(t *testing.T) {
+			data := make([]byte, 40)
+			const variationsOffset = 0
+			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+			binary.BigEndian.PutUint16(data[variationsOffset+2:], 0)
+			binary.BigEndian.PutUint32(data[variationsOffset+4:], 2)
+			// The first record is unconditional and otherwise valid. Its
+			// empty ConditionSet and empty FeatureTableSubstitution follow
+			// the complete two-record array.
+			binary.BigEndian.PutUint32(data[8:], 24)
+			binary.BigEndian.PutUint32(data[12:], 26)
+			// The second record is malformed: its ConditionSet offset
+			// aliases the FeatureVariations header/record array.
+			binary.BigEndian.PutUint32(data[16:], 8)
+			binary.BigEndian.PutUint32(data[20:], 0)
+			binary.BigEndian.PutUint16(data[24:], 0) // empty ConditionSet
+			binary.BigEndian.PutUint16(data[26:], 1)  // FeatureTableSubstitution 1.0
+			binary.BigEndian.PutUint16(data[28:], 0)
+			binary.BigEndian.PutUint16(data[30:], 0)
+
+			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
+				t.Fatal("selector accepted malformed later record after an earlier unconditional match")
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsSelectFirstMatchingRecord(t *testing.T) {
 	data := make([]byte, 52)
 	const variationsOffset = 4
