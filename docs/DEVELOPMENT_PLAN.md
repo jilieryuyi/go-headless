@@ -5480,10 +5480,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add real synthetic SFNT regressions for nested type 0 and nested type 2.
 - [x] Assert neither malformed nor unsupported nested lookup types mutate the shaped glyph sequence.
 - [x] Keep regressions in the existing `font_test.go`; no additional test file.
-- [ ] User to run the focused SFNT GSUB nested-lookup test and complete `go test ./... -json -timeout=300s`.
+- [x] User confirmed the complete `go test ./... -json -timeout=300s` suite passes.
 
-**Status:** PRODUCTION VALIDATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The parser now distinguishes invalid reserved/out-of-range lookup type values from valid GSUB lookup types that are not yet supported by this nested contextual execution path.
+**Status:** PRODUCTION VALIDATION, REGRESSIONS, AND USER-REPORTED FULL TEST VALIDATION COMPLETE. The parser now distinguishes invalid reserved/out-of-range lookup type values from valid GSUB lookup types that are not yet supported by this nested contextual execution path.
 
 **Commits:** production `15112b6500e112d2d1f773c0c16409901f84b35d`; tests `e18ec5a12527bf26c550a1aade441570dac766f1`.
 
 **Next:** Review GSUB extension lookup type 7 behavior. Determine whether extension subtables reached through contextual LookupRecords should be parsed and executed or explicitly rejected as valid-but-unsupported, and add coverage that prevents an extension wrapper from being mistaken for malformed data.
+
+## GSUB Stage 3894 — Explicitly classify nested ExtensionSubst as valid but unsupported (2026-12-27)
+
+- [x] Trace nested LookupRecord dispatch for GSUB lookup type 7.
+- [x] Confirm the contextual graph parser validates the GSUB lookup type range before dispatch and routes valid type 7 to the explicit unsupported-type error rather than the malformed-type error.
+- [x] Add an SFNT nested-lookup regression for ExtensionSubst type 7.
+- [x] Assert the error identifies type 7 as unsupported and leaves the original glyph sequence unchanged.
+- [x] Keep the regression in the existing `font_test.go`.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The current contextual nested-lookup executor intentionally supports nested types 1, 4, and 5 only. ExtensionSubst type 7 is a valid GSUB lookup type, but its wrapper and extension target are not yet resolved in this execution path; it is explicitly rejected as unsupported, not treated as malformed data. This avoids silently misinterpreting its ExtensionSubst wrapper bytes as the wrapped lookup's subtable.
+
+**Commit:** test `e0377304d9ff8b0035b35198205e6ca1612008c8`.
+
+**Next:** Implement bounded GSUB ExtensionSubst unwrapping for nested LookupRecords, beginning with ExtensionSubst format 1 and supported wrapped types 1, 4, and 5. Reject recursive type-7 wrapping and validate the 32-bit extension offset within each bounded extension subtable.
