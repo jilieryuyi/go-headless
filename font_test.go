@@ -12073,6 +12073,13 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
+	t.Run("unselected Script offset validated", func(t *testing.T) {
+		data := makeTwoScripts("DFLT", "latn", 14, 0xffff)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted invalid offset in unselected GPOS ScriptRecord")
+		}
+	})
+
 	t.Run("selected script offset points into records", func(t *testing.T) {
 		data := makeBase()
 		binary.BigEndian.PutUint16(data[6:], 2)
