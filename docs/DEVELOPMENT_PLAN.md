@@ -6043,3 +6043,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Format 4 maps BMP code points, but its segment validation previously allowed ranges that included UTF-16 surrogate code points. Format 12 already rejects these non-scalar values. Applying the same scalar-value invariant to format 4 makes the supported Unicode cmap formats consistent.
 
 **Acceptance:** No format 4 segment may intersect U+D800–U+DFFF; ordinary BMP ranges and the terminal U+FFFF sentinel remain valid. CI is excluded.
+
+
+## Stage 3969 — Validate Unicode cmap language fields
+
+- [ ] Require the format 4 language field to be zero for supported Unicode subtables.
+- [ ] Require the format 12 language field to be zero for supported Unicode subtables.
+- [ ] Add malformed-language regressions to the existing `font_test.go`.
+- [ ] Preserve valid zero-language cmap mappings.
+- [ ] Run focused cmap tests and the full local Go suite.
+
+**Status:** IN PROGRESS — LANGUAGE-FIELD VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** The parser selects Unicode cmap subtables (platform 0, or Windows Unicode encodings 1 and 10). Their format 4 and format 12 language fields are required to be zero; accepting a nonzero language value would accept a subtable outside the selected language-independent Unicode mapping contract.
+
+**Acceptance:** Selected format 4 and format 12 subtables with nonzero language fields are rejected, while zero-language mappings continue to work. CI is excluded.
