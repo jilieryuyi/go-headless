@@ -6249,24 +6249,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a zero `numberOfLongHorMetrics` regression.
 - [x] Add a count-greater-than-`maxp.numGlyphs` regression.
 - [x] Keep the cases in the existing `font_test.go` horizontal-metrics section.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The hhea long-metric count controls how hmtx is partitioned between full advance-width/side-bearing records and trailing side-bearing-only records. Zero and values above the glyph count are structurally invalid and must be rejected before hmtx indexing.
 
 **Acceptance:** `GlyphHorizontalMetrics` rejects zero and out-of-range long-metric counts for a one-glyph font, while valid boundary counts continue to work. CI results are excluded.
 
 
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
 ## Stage 3982 — Cover the all-long hmtx boundary
 
 - [x] Add a valid two-glyph fixture where `numberOfLongHorMetrics == maxp.numGlyphs`.
 - [x] Verify both glyphs return their independent advance widths and side bearings.
 - [x] Keep the regression alongside existing horizontal-metrics tests in `font_test.go`.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The hmtx layout has a boundary case in which every glyph has a full four-byte long metric and no trailing side-bearing-only records. Existing coverage exercises a mixed layout but does not explicitly protect this all-long case.
 
 **Acceptance:** A valid font with two glyphs and two long metrics returns both records correctly; malformed zero and over-count cases remain rejected. CI results are excluded.
+
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
