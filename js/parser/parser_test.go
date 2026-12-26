@@ -3662,6 +3662,67 @@ func TestParseModuleDeclarations(t *testing.T) {
 				}
 			},
 		},
+		{
+			source: `export default ({[source?.field]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default optional-chain computed-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("optional-chain computed-key declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("optional-chain computed-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("optional-chain computed-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("optional-chain computed property = %#v", pattern.Properties[0])
+				}
+				chain, ok := property.Key.(*ast.OptionalChain)
+				if !ok {
+					t.Fatalf("computed optional chain = %#v", property.Key)
+				}
+				optional, ok := chain.Expression.(*ast.Optional)
+				if !ok {
+					t.Fatalf("optional-chain segment = %#v", chain.Expression)
+				}
+				member, ok := optional.Expression.(*ast.DotExpression)
+				if !ok || string(member.Identifier.Name) != "field" {
+					t.Fatalf("optional-chain member = %#v", optional.Expression)
+				}
+				receiver, ok := member.Left.(*ast.Identifier)
+				if !ok || string(receiver.Name) != "source" {
+					t.Fatalf("optional-chain receiver = %#v", member.Left)
+				}
+				array, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(array.Elements) != 1 {
+					t.Fatalf("optional-chain array pattern = %#v", property.Value)
+				}
+				initializer, ok := array.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("optional-chain array default = %#v", array.Elements[0])
+				}
+				binding, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(binding.Name) != "first" {
+					t.Fatalf("optional-chain array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("optional-chain array fallback = %#v", initializer.Right)
+				}
+				rest, ok := array.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "remaining" {
+					t.Fatalf("optional-chain array rest = %#v", array.Rest)
+				}
+			},
+		},
 	}
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
