@@ -4871,9 +4871,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reject nonzero reserved `lookupOrder` values in every LangSys table, including unselected named-language entries.
 - [x] Reject overlapping default and named LangSys table bodies.
 - [x] Add regression cases for duplicate tags, unsorted tags, invalid unselected offsets, default-offset aliasing, and overlapping LangSys bodies.
-- [ ] Run the focused malformed-Script test and full local suite against these commits.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed with the LangSys directory implementation and regression tests present.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
 **Implementation commits:** `e614b10e01ec1b5b0fc3120ca1940a53dc104f3a` (`fix(font): validate GPOS LangSys directory`) and `6edbd6f80cdf34d8f4cc81a954d1ab6c96ebf849` (`fix(font): validate reserved fields in all GPOS LangSys tables`).
 
@@ -4882,3 +4882,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** LangSysRecords form a sorted directory within each Script table. The parser now validates the complete named-language directory before returning from the default-LangSys selection path, so malformed unselected entries are not silently accepted. It also checks actual LangSys table extents (header plus feature-index array) to detect aliases and overlaps, while preserving the existing default-LangSys selection behavior.
 
 **Next:** Validate Stage 3857. Then audit FeatureRecord ordering/duplicate tags and Feature table offsets/extents, including lookup-index array bounds and overlap with neighboring Feature tables. CI remains excluded from development decisions.
+
+## GPOS Stage 3858 — Validate FeatureRecord directory invariants
+
+- [x] Require FeatureRecords to be sorted by strictly increasing FeatureTag; reject duplicates and out-of-order tags.
+- [x] Validate every FeatureRecord offset against the complete FeatureRecord array and table bounds, including unselected features.
+- [x] Reject FeatureRecords that alias the same Feature table.
+- [x] Validate Feature table lookup-index array lengths before consuming selected features.
+- [x] Validate nonzero FeatureParams offsets do not point into the Feature header or lookup-index array.
+- [x] Reject overlapping Feature table header/lookup-index bodies.
+- [x] Add malformed-input regression cases in the existing `font_test.go`.
+- [ ] Run the focused malformed-Script test and full local suite against these commits.
+
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation commit:** `e2742acdc3851def19819b8ae0eb075409509b8b` (`fix(font): validate GPOS FeatureRecord directory`).
+
+**Test commits:** `e87a5e4afeb88e157f3befbf13edaf4d51797726` (`test(font): cover GPOS FeatureRecord directory invariants`) and `c01da6480e609a386ca51b2951da03264e777839` (`test(font): correct GPOS FeatureParams overlap fixture`).
+
+**Rationale:** FeatureRecords are a sorted directory keyed by unique FeatureTags. The parser now validates the entire directory before filtering to positioning features, preventing malformed unselected records from bypassing validation. Feature table extents include the four-byte header and declared LookupListIndex array; FeatureParams offsets must begin after that inline data.
+
+**Next:** Validate Stage 3858. Then audit LookupList directory records and Lookup table offsets/extents, including lookup subtable offsets, mark-filtering-set fields, and malformed unselected lookup records. CI remains excluded from development decisions.
