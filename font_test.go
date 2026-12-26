@@ -1517,8 +1517,8 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   maxp := make([]byte, 6)
   binary.BigEndian.PutUint16(maxp[4:], 2)
 
-  // Each point advances X by the largest positive int16 delta. The final
-  // point is exactly (1<<30)-1, one unit inside the composite coordinate cap.
+  // Each point advances the selected axis by a signed int16 delta. The final
+  // point is exactly one unit inside the coordinate cap.
   simple := make([]byte, 14+3*pointCount)
   binary.BigEndian.PutUint16(simple, 1)
   binary.BigEndian.PutUint16(simple[10:], uint16(pointCount-1))
