@@ -3484,7 +3484,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep dynamic `import()` and `import.meta` as expressions rather than static declarations.
 - [x] Reject import/export declarations in nested statement positions.
 - [x] Add parser coverage to the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
-- [ ] Expand IdentifierName handling for reserved words in imported/exported names and validate malformed clause combinations.
+- [x] Accept reserved IdentifierName forms such as `default` in imported and exported names, while retaining the parser's ordinary binding checks for aliases.
+- [ ] Validate malformed clause combinations and missing/duplicate module clauses.
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
