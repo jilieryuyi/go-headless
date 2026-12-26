@@ -695,7 +695,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if errors.As(err, &urlErr) {
 			category = "invalid request URL"
 		}
-		return nil, fmt.Errorf("goheadless: create %s request for %s: %s", resource.Kind, requestURL.Redacted(), category)
+		return nil, fmt.Errorf("goheadless: create %s request: %s", resource.Kind, category)
 	}
 	// RoundTrippers observe the URL before net/http writes the request line;
 	// normalize an empty HTTP path to the effective origin-form slash.
