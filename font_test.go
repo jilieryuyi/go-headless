@@ -9816,6 +9816,12 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
 	if err != nil { t.Fatalf("resolve MarkToMark ExtensionPos: %v", err) }
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToMark extension target: %v", target) }
+	for _, lookupType := range []uint16{7, 8} {
+		binary.BigEndian.PutUint16(lookup[10:], lookupType)
+		target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+		if err != nil { t.Fatalf("resolve contextual ExtensionPos type %d: %v", lookupType, err) }
+		if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected contextual extension target for type %d: %v", lookupType, target) }
+	}
 }
 
 func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) {
