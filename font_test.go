@@ -15433,7 +15433,7 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 // the engine's optional-feature allow-list.
 func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *testing.T) {
 	makeLayout := func(required uint16, optional []uint16) []byte {
-		data := make([]byte, 56)
+		data := make([]byte, 64)
 		binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
 		copy(data[2:6], "DFLT")
 		binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
@@ -15448,11 +15448,11 @@ func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *tes
 
 		const featureOffset = 32
 		binary.BigEndian.PutUint16(data[featureOffset:], 2)
-		// FeatureRecords are sorted by FeatureTag: kern precedes xxxx.
+		// FeatureRecords are sorted by FeatureTag: kern precedes xxxx. Their tables are placed well inside the data bounds.
 		copy(data[featureOffset+2:featureOffset+6], "kern")
-		binary.BigEndian.PutUint16(data[featureOffset+6:], 14)
+		binary.BigEndian.PutUint16(data[featureOffset+6:], 16)
 		copy(data[featureOffset+8:featureOffset+12], "xxxx")
-		binary.BigEndian.PutUint16(data[featureOffset+12:], 20)
+		binary.BigEndian.PutUint16(data[featureOffset+12:], 24)
 		return data
 	}
 
@@ -16704,7 +16704,7 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	// selecting dist, while its default LangSys selects kern. The latn
 	// default selects mark. With no language/script request in this API,
 	// selection must remain deterministic: DFLT default LangSys wins.
-	data := make([]byte, 104)
+	data := make([]byte, 112)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	copy(data[2:6], "DFLT")
 	binary.BigEndian.PutUint16(data[6:], 16)
@@ -16742,10 +16742,10 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 	for i, tag := range []string{"dist", "kern", "mark"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
-		binary.BigEndian.PutUint16(data[record+4:], uint16(20+i*4))
+		binary.BigEndian.PutUint16(data[record+4:], uint16(24+i*4))
 	}
-	// Empty, valid Feature tables at absolute offsets 92, 96, and 100.
-	for _, offset := range []int{92, 96, 100} {
+	// Empty, valid Feature tables at absolute offsets 96, 100, and 104.
+	for _, offset := range []int{96, 100, 104} {
 		binary.BigEndian.PutUint16(data[offset:], 0)
 		binary.BigEndian.PutUint16(data[offset+2:], 0)
 	}
