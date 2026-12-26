@@ -5448,7 +5448,7 @@ func TestCompositeGlyphOutlineByteXYArgumentsAreSigned(t *testing.T) {
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
-	// Two on-curve points at (0,0) and (10,0).
+	// Two on-curve points at (0,0) and (20,0).
 	simple := make([]byte, 17)
 	binary.BigEndian.PutUint16(simple, 1)
 	binary.BigEndian.PutUint16(simple[10:], 1)
