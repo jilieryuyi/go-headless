@@ -216,9 +216,14 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	var sub []byte
 	var subOffset uint64
 	offsets := make([]uint64, 0, count)
+	var previousPlatform, previousEncoding uint16
 	for i := 0; i < count; i++ {
 		record := b[4+i*8 : 4+(i+1)*8]
 		platform, encoding := u16(record), u16(record[2:])
+		if i > 0 && (platform < previousPlatform || (platform == previousPlatform && encoding <= previousEncoding)) {
+			return 0, errors.New("goheadless: invalid cmap encoding record order")
+		}
+		previousPlatform, previousEncoding = platform, encoding
 		offset := uint64(binary.BigEndian.Uint32(record[4:]))
 		offsets = append(offsets, offset)
 		if offset < uint64(directoryEnd) || offset+2 > uint64(len(b)) {
