@@ -4723,24 +4723,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3888 — Cover switch default and later-clause var traversal
 
-- [ ] Add an import/var collision regression in a `default` clause.
-- [ ] Add an import/var collision regression in a non-first `case` clause.
-- [ ] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
-
 - [x] Add an import/var collision regression in a `default` clause.
 - [x] Add an import/var collision regression in a non-first `case` clause.
 - [x] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout (user-reported).
 
-**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
-
-**Rationale:** The visitor walks every switch clause and every statement in each clause's consequent list. Existing coverage checks a single case clause; these tests guard the default-clause and later-case iterations separately.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `aa2846fb7cbcd1f0a2344158984c8ad16ae0d28d`.
 
-**Validation:** Stage 3888 tests have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `0911438018d50f57a347ffc5835f4de5eac5cf64`. CI is excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on `main` HEAD `96cf8a5c6f8dbb8d1ea418b7aa69f7d2c51d15d9`, including both Stage 3888 switch-clause regressions. CI results are excluded.
 
 **Rationale:** The visitor walks every switch clause and every statement in each clause's consequent list. Existing coverage checks a single case clause; these tests guard the default-clause and later-case iterations separately.
+
+
+
+## Stage 3889 — Verify all statements in a switch clause are visited
+
+- [ ] Add an import/var collision regression where a switch clause has a non-declaration statement before the `var` declaration.
+- [ ] Keep the regression in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — SWITCH CONSEQUENT LIST ITERATION.
+
+**Rationale:** The switch visitor iterates each clause's complete `Consequent` slice. A declaration following an earlier statement protects against accidentally inspecting only the first statement in a clause.
