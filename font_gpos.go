@@ -556,12 +556,102 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 	return value, nil
 }
 
+// applyGPOSReferencedLookupAt applies the supported non-contextual
+// positioning subtables of one referenced LookupList entry at a single
+// matched input position. It deliberately does not scan the complete run.
+func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPairLookup, target int, scale float64) error {
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
+	}
+	for _, lookup := range lookupList {
+		if lookup.lookupFlag != 0 {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d uses unsupported LookupFlag 0x%04x", lookup.lookupListIndex, lookup.lookupFlag)
+		}
+		if lookup.single != nil {
+			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
+				cluster := &clusters[target]
+				cluster.XOffset += float64(value.XPlacement) * scale
+				cluster.YOffset += float64(value.YPlacement) * scale
+				cluster.Advance += float64(value.XAdvance) * scale
+				cluster.YAdvance += float64(value.YAdvance) * scale
+				if cluster.Advance < 0 {
+					return fmt.Errorf("goheadless: contextual GPOS single adjustment produced negative horizontal advance")
+				}
+				return nil
+			}
+		}
+		if lookup.format1 != nil || lookup.classMatrix != nil {
+			if target+1 >= len(clusters) || !clusters[target+1].HasGlyph {
+				continue
+			}
+			value, ok := lookup.adjustment(clusters[target].GlyphID, clusters[target+1].GlyphID)
+			if !ok {
+				continue
+			}
+			left, right := &clusters[target], &clusters[target+1]
+			left.XOffset += float64(value.XPlacement) * scale
+			left.YOffset += float64(value.YPlacement) * scale
+			left.Advance += float64(value.XAdvance) * scale
+			left.YAdvance += float64(value.YAdvance) * scale
+			right.XOffset += float64(value.SecondXPlacement) * scale
+			right.YOffset += float64(value.SecondYPlacement) * scale
+			right.Advance += float64(value.SecondXAdvance) * scale
+			right.YAdvance += float64(value.SecondYAdvance) * scale
+			if left.Advance < 0 || right.Advance < 0 {
+				return fmt.Errorf("goheadless: contextual GPOS pair adjustment produced negative horizontal advance")
+			}
+			return nil
+		}
+		if lookup.contextual != nil || lookup.chainedContextual != nil || lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d references an unsupported nested or attachment lookup", lookup.lookupListIndex)
+		}
+	}
+	return nil
+}
+
+func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLookup, scale float64) error {
+	for _, parent := range lookups {
+		if !parent.featureSelected {
+			continue
+		}
+		if parent.lookupFlag != 0 && (len(parent.contextual) != 0 || len(parent.chainedContextual) != 0) {
+			return fmt.Errorf("goheadless: contextual GPOS parent lookup %d uses unsupported LookupFlag 0x%04x", parent.lookupListIndex, parent.lookupFlag)
+		}
+		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
+		for _, rules := range ruleSets {
+			for position := range clusters {
+				for _, rule := range rules {
+					inputIndices, matched := matchOpenTypeContextRule(clusters, position, rule)
+					if !matched {
+						continue
+					}
+				for _, record := range rule.Records {
+						sequence := int(record.SequenceIndex)
+						if sequence < 0 || sequence >= len(inputIndices) {
+							return fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
+						}
+					target := inputIndices[sequence]
+						if err := applyGPOSReferencedLookupAt(clusters, gposLookupSubtables(lookups, int(record.LookupListIndex)), target, scale); err != nil {
+							return err
+						}
+					}
+					break
+				}
+			}
+		}
+	}
+	return nil
+}
+
 func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
 	}
 	lookups, err := s.Font.parseSelectedGPOSPairLookups(s.VariationCoordinates)
 	if err != nil {
+		return err
+	}
+	if err := applyGPOSContextualRecords(shaped.Clusters, lookups, scale); err != nil {
 		return err
 	}
 	for _, pairs := range lookups {
