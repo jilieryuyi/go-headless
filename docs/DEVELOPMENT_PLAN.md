@@ -6920,12 +6920,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reuse the existing signed-coordinate boundary font builder in `TestGlyphOutlineExpansionBudgets`.
 - [x] Add a near-2.0 uniform-scale case that transforms an exact negative X boundary point below `-(1<<30)`.
 - [x] Add the equivalent negative Y-axis transformed-overflow case.
-- [ ] Run the focused glyph-outline regression and `go test ./... -json -timeout=300s` against the commit containing these assertions.
+- [x] Run the focused glyph-outline regression and `go test ./... -json -timeout=300s` against the commit containing these assertions (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `769e1665` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go` with negative X and Y composite-transform overflow cases. Each source simple-glyph coordinate is valid at exactly `-(1<<30)`; a near-2.0 F2Dot14 uniform scale must make `GlyphOutline` reject the transformed coordinate. This complements the existing positive transformed-overflow regression and the exact positive/negative simple and composite coordinate-boundary coverage. No new test file or production code was added. The user reported that the full `go test ./... -json -timeout=300s` suite passed before this commit; that result does not validate the new assertions. This GitHub editing session cannot execute Go commands locally, so validation remains pending. CI results are excluded.
+**Progress:** Commit `769e1665` extends the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go` with negative X and Y composite-transform overflow cases. Each source simple-glyph coordinate is valid at exactly `-(1<<30)`; a near-2.0 F2Dot14 uniform scale must make `GlyphOutline` reject the transformed coordinate. This complements the existing positive transformed-overflow regression and the exact positive/negative simple and composite coordinate-boundary coverage. No new test file or production code was added. The user subsequently reported that `go test ./... -json -timeout=300s` passes in full on the checkout containing these assertions. This is user-reported local validation; this GitHub editing environment did not independently execute Go tests. CI results are excluded.
 
 **Rationale:** Existing transformed-coordinate overflow coverage exercises the positive X direction. The output-coordinate guard must be symmetric for negative coordinates and must protect both axes after component transforms.
 
 **Acceptance:** Exact negative X/Y boundary coordinates remain accepted without an expanding transform; applying the near-2.0 component scale beyond the negative limit returns an error for both axes; all existing positive/negative coordinate and transform regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4025 — Verify coordinate limits under non-uniform and 2×2 composite transforms
+
+- [ ] Extend the existing composite transform boundary fixtures to cover non-uniform X/Y scaling at the positive and negative coordinate limits.
+- [ ] Add 2×2 matrix cases where cross-axis coefficients push X or Y beyond the inclusive coordinate bound.
+- [ ] Verify exact in-range transformed coordinates remain accepted and one-step out-of-range results are rejected.
+- [ ] Run focused transform-boundary tests and `go test ./... -json -timeout=300s`.
+
+**Status:** NOT STARTED.
+
+**Rationale:** Stage 4024 closes the negative overflow gap for uniform scaling. The decoder also supports independent X/Y scales and full 2×2 matrices; cross-axis terms can amplify a coordinate even when the corresponding same-axis coefficient is small. Boundary coverage should prove the same post-transform limit is enforced for every supported transform form.
+
+**Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass. CI results are excluded.
