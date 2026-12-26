@@ -4700,12 +4700,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Select two LookupList entries from the same `kern` feature.
 - [x] Keep Lookup 0's two subtables proving that consumed B cannot restart as B/C within that Lookup.
 - [x] Add independent Lookup 1 matching B/C and assert that it can start a fresh pair after Lookup 0.
+- [x] Run the focused regression and full `go test ./... -json -timeout=300s` locally (user reported the full suite passed on 2026-12-27).
+
+**Status:** COMPLETE — USER REPORTED FULL TEST SUITE PASS.
+
+**Progress:** Extended `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` with a second selected LookupList entry. Lookup 0 retains IgnoreMarks | IgnoreLigatures and two Format 2 subtables; its second subtable must not restart from consumed B. Lookup 1 has no filtering flags and independently applies the B/C adjustment. Expected advances now prove A receives Lookup 0's adjustment while B receives Lookup 1's adjustment. This directly checks that consumed glyph state is keyed by LookupList index rather than leaking across separate lookups. Commit: `adfd71be159ed2e3e46c6dd734860f207a9f1526`. The user reported the full test suite passed on 2026-12-27.
+
+**Validation boundary:** This new Stage 3846 extension has not yet been run by the user. CI results remain excluded.
+
+**Next:** A no-glyph cluster between eligible pair members has now been added to the regression under Stage 3847. Shaping-run boundaries are not currently represented by an explicit run identifier on `ShapedCluster`; inspect upstream shaping segmentation before adding any boundary semantics rather than treating arbitrary no-glyph placeholders as run separators.
+
+## GPOS Stage 3847 — PairPos traversal across no-glyph clusters
+
+- [x] Extend the existing PairPos Format 2 regression in `font_test.go`; do not add a new test file.
+- [x] Insert a no-glyph cluster between A and the next eligible glyph sequence.
+- [x] Keep ignored Mark and Ligature clusters in the same sequence to verify all skipped entries are transparent to lookup traversal.
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` locally.
 
 **Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Extended `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` with a second selected LookupList entry. Lookup 0 retains IgnoreMarks | IgnoreLigatures and two Format 2 subtables; its second subtable must not restart from consumed B. Lookup 1 has no filtering flags and independently applies the B/C adjustment. Expected advances now prove A receives Lookup 0's adjustment while B receives Lookup 1's adjustment. This directly checks that consumed glyph state is keyed by LookupList index rather than leaking across separate lookups. Commit: `adfd71be159ed2e3e46c6dd734860f207a9f1526`.
+**Progress:** Added an empty `ShapedCluster` (`HasGlyph == false`) between A and the following ignored Mark/Ligature and B. The existing expected advances continue to assert that PairPos can find A/B across both filtered glyphs and a no-glyph placeholder, while Lookup 1 independently processes B/C. Commit: `9718d546d5d5c31a1596a2c2bbf3b9d3ceb9f198`.
 
-**Validation boundary:** This new Stage 3846 extension has not yet been run by the user. CI results remain excluded.
+**Boundary note:** `ShapedCluster` traversal currently exposes glyph presence and cluster data but no explicit shaping-run identifier in the inspected GPOS path. Do not infer a run boundary from a no-glyph placeholder without checking the upstream shaping model; a separate audit is required before implementing run-boundary behavior.
 
-**Next:** After validation, add a focused case for a no-glyph cluster between eligible pair members and confirm cursor traversal does not cross a shaping-run boundary.
+**Next:** Validate Stage 3847, then inspect shaping-run segmentation and the caller contract that constructs `ShapedText` to determine whether a single `ShapedText` can contain multiple independently shaped runs.
