@@ -8960,7 +8960,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		5: {{7: 8}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, remapRule, remapSubstitutions, remapLigatures, nil,
+		&clusters, 0, remapRule, remapSubstitutions, nil, remapLigatures, nil,
 		0x0008, 0, gdef, map[uint16]uint16{4: 0x0008, 5: 0x0008}, nil, nil, 0,
 	)
 	if err != nil {
@@ -8998,7 +8998,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		7: {5: {{OutputGlyph: 15, Components: []uint16{6}}}},
 	}
 	matched, removed, err = applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, multipleRule, nil, multipleLigatures, nil,
+		&clusters, 0, multipleRule, nil, nil, multipleLigatures, nil,
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9052,7 +9052,7 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 		9: {{6: 16}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 1, outerRule, substitutions, ligatures,
+		&clusters, 1, outerRule, substitutions, nil, ligatures,
 		map[uint16][]*openTypeContextSubstitutionRule{8: {innerRule}},
 		0, 0, nil, nil, nil, nil, 0,
 	)
@@ -9083,6 +9083,44 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 }
 
 
+func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 3, Text: "a", HasGlyph: true},
+		{GlyphID: 5, Text: "b", HasGlyph: true},
+	}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{3}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 4},
+			// The first action expands input 0. Input 1 must then resolve
+			// to the shifted third cluster, not the inserted second glyph.
+			{SequenceIndex: 1, LookupListIndex: 5},
+		},
+	}
+	multiples := map[uint16]openTypeMultipleSubstitutionLookup{
+		4: {{{3: {7, 8}}}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		5: {{5: 9}},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rule, substitutions, multiples, nil, nil,
+		0, 0, nil, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute MultipleSubst with shifted later SequenceIndex: %v", err)
+	}
+	if !matched || len(removed) != 0 {
+		t.Fatalf("MultipleSubst contextual match/removals = %v/%v, want true/[]", matched, removed)
+	}
+	if len(clusters) != 3 || clusters[0].GlyphID != 7 || clusters[1].GlyphID != 8 || clusters[2].GlyphID != 9 {
+		t.Fatalf("MultipleSubst SequenceIndex remapping result = %#v, want glyphs [7 8 9]", clusters)
+	}
+	if clusters[0].Text != "a" || clusters[1].Text != "" || clusters[2].Text != "b" {
+		t.Fatalf("MultipleSubst SequenceIndex remapping text = %#v, want [a empty b]", clusters)
+	}
+}
+
 func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 3, Text: "a", HasGlyph: true},
@@ -9107,7 +9145,7 @@ func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T)
 		6: {{10: 11}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, rule, substitutions, ligatures, nil,
+		&clusters, 0, rule, substitutions, nil, ligatures, nil,
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9736,7 +9774,7 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 	var path openTypeGSUBNestedLookupPath
 	leave, err := path.enter(0, 0)
 	if err != nil { t.Fatalf("enter root lookup: %v", err) }
-	matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, rootRule, substitutions, nil, nestedContexts, 0, 0, nil, nil, nil, &path, 0)
+	matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, rootRule, substitutions, nil, nil, nestedContexts, 0, 0, nil, nil, nil, &path, 0)
 	leave()
 	if applyErr != nil { t.Fatalf("execute nested ContextSubst: %v", applyErr) }
 	if !matched || clusters[0].GlyphID != 1 {
@@ -9758,7 +9796,7 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 	var cyclePath openTypeGSUBNestedLookupPath
 	leaveCycleRoot, err := cyclePath.enter(0, 0)
 	if err != nil { t.Fatalf("enter cycle root lookup: %v", err) }
-	_, _, cycleErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, cycleRoot, nil, nil, cycleContexts, 0, 0, nil, nil, nil, &cyclePath, 0)
+	_, _, cycleErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, cycleRoot, nil, nil, nil, cycleContexts, 0, 0, nil, nil, nil, &cyclePath, 0)
 	leaveCycleRoot()
 	if cycleErr == nil || !strings.Contains(cycleErr.Error(), "cyclic GSUB nested lookup") {
 		t.Fatalf("cycle error = %v, want contextual lookup cycle rejection", cycleErr)
@@ -9778,7 +9816,7 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 	var depthPath openTypeGSUBNestedLookupPath
 	leaveDepthRoot, err := depthPath.enter(0, 0)
 	if err != nil { t.Fatalf("enter depth root lookup: %v", err) }
-	_, _, depthErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, depthRoot, nil, nil, depthContexts, 0, 0, nil, nil, nil, &depthPath, 0)
+	_, _, depthErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, depthRoot, nil, nil, nil, depthContexts, 0, 0, nil, nil, nil, &depthPath, 0)
 	leaveDepthRoot()
 	if depthErr == nil || !strings.Contains(depthErr.Error(), "depth exceeds limit") {
 		t.Fatalf("depth error = %v, want nested lookup depth rejection", depthErr)
@@ -18492,7 +18530,9 @@ func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T
 				&clusters, 0, rule,
 				map[uint16]openTypeSingleSubstitutionLookup{1: []map[uint16]uint16{{1: 10}}},
 				nil,
+				nil,
 				map[uint16][]*openTypeContextSubstitutionRule{7: {nested}},
+
 				0, 0, nil, nil, nil, tc.path, tc.depth,
 			)
 			if err == nil {
