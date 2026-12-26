@@ -6114,9 +6114,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3973 — Verify valid multi-subtable legacy kerning behavior
 
-- [ ] Cover a version-0 kern table containing multiple valid format 0 subtables.
+- [x] Cover a version-0 kern table containing multiple valid format 0 subtables.
 - [x] Verify additive accumulation and the horizontal override coverage bit.
-- [ ] Keep the regression in the existing `font_test.go` module test file.
+- [x] Keep the regression in the existing `font_test.go` module test file.
 - [ ] Run focused kerning tests and the full local Go suite.
 
 **Status:** IN PROGRESS — MULTI-SUBTABLE ADDITIVE AND OVERRIDE REGRESSIONS ADDED; LOCAL TEST VALIDATION PENDING.
