@@ -3402,3 +3402,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **2026-12-26 source reconciliation:** Re-fetched `page_pipeline_test.go` directly from `main` (blob `be98a95f27576f3881a3ca26e838a3a910a9f59f`). The concurrent-fetch regression now uses `bytes.NewReader` for the `*bytes.Reader` field, and the Transport assertion uses `reflect.ValueOf(...).Pointer()` rather than comparing function-backed interface values. The only remaining `strings.NewReader(payload)` occurrence is in `closeTrackingRequestBody`, whose `Reader` field is `io.Reader` and is valid. Neither reported compiler error is present in the fetched `main` file. Treat the user's diagnostics as evidence from a stale/different local checkout; do not add a redundant source patch. The user now reports the full suite passes on the current checkout; focused regression and race validation remain pending.
 
 **Acceptance criteria:** The package compiles, the shared-client concurrency test preserves the caller's Transport/Jar/redirect policy, and the concurrent redirect downgrade isolation regression passes.
+
+## Stage 3800 — Fetch top-level external module entry points
+
+- [x] Include discovered `ResourceKindModuleScript` entry points in the navigation resource-loading phase.
+- [x] Fetch module entry points with a JavaScript-oriented `Accept` header under the shared navigation cancellation and byte budget.
+- [x] Retain successful module responses through the existing committed resource pipeline and report failures as non-fatal resource errors.
+- [x] Add an integration regression in the existing `page_test.go` module proving the entry point is fetched exactly once with the expected content negotiation.
+- [ ] Implement static import/export dependency discovery, recursive module graph loading, cycle handling, and module execution in subsequent stages.
+- [ ] Run the focused module navigation regression and `go test ./... -json -timeout=300s` on the exact updated main revision.
+
+**Status:** IN PROGRESS — ENTRY-POINT FETCH IMPLEMENTED; NEW CHANGE NOT YET VALIDATED
+
+**Scope:** This stage fetches only top-level external module entry points. It does not parse imports, recursively fetch dependencies, evaluate modules, or claim ECMAScript module semantics. Module source remains an opaque resource response. Existing test files are extended; no new test file is created.
