@@ -16427,6 +16427,7 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 		{GlyphID: 4, HasGlyph: true, Advance: 100}, // Leading ignored Mark
 		{GlyphID: 7, HasGlyph: true, Advance: 100}, // Leading ignored Ligature
 		{GlyphID: 3, HasGlyph: true, Advance: 100}, // A
+		{}, // A no-glyph cluster is transparent to PairPos traversal.
 		{GlyphID: 4, HasGlyph: true, Advance: 100}, // Intervening Mark
 		{GlyphID: 7, HasGlyph: true, Advance: 100}, // Intervening Ligature
 		{GlyphID: 5, HasGlyph: true, Advance: 100}, // B
@@ -16435,7 +16436,7 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply selected PairPos format 2 lookup: %v", err)
 	}
-	want := []float64{100, 100, 90, 100, 100, 80, 100}
+	want := []float64{100, 100, 90, 0, 100, 100, 80, 100}
 	for i, advance := range want {
 		if shaped.Clusters[i].Advance != advance {
 			t.Fatalf("cluster %d advance = %v, want %v; clusters=%+v", i, shaped.Clusters[i].Advance, advance, shaped.Clusters)
