@@ -6410,15 +6410,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** The selected ContextSubst and LigatureSubst parser paths appended LookupList indices while traversing selected Feature records. A font whose features reference lookups out of index order could therefore receive an execution order different from the LookupList order; duplicate references could also obscure ordering assumptions.
 - **Fix:** Added `orderedOpenTypeLookupIndices` to deduplicate and sort selected indices, and applied it to both selected GSUB lookup-family parser paths.
 - **Regression:** Added `TestOrderedOpenTypeLookupIndices` to the existing `font_test.go`, covering unordered indices, duplicate references, and empty input.
-- **Scope limitation:** The current shaper still executes the type-4 ligature pass before the type-5 contextual pass. This change normalizes order within each parser family; full cross-type LookupList interleaving remains tracked in GSUB Stage 3874.
+- **Scope limitation:** The current shaper still executes the type-4 ligature pass before the type-5 contextual pass. This change normalizes order within each parser family; full cross-type LookupList interleaving is tracked in GSUB Stage 3875.
 - **Validation:** User reports `go test ./... -json -timeout=300s` passing after this increment.
 - **Status:** COMPLETED — user-reported full-suite pass.
 
 
-## Bugfix 2157 — Cross-type GSUB lookup execution remains globally grouped
+## Bugfix 2157 — Cross-type GSUB lookup execution was globally grouped
 
-- **Observed limitation:** Selected type-4 LigatureSubst and type-5 ContextSubst lookup indices are now ordered within their respective parser paths, but the shaper still applies every selected ligature lookup before every selected contextual lookup.
-- **Impact:** When selected features reference type-4 and type-5 lookups whose LookupList order interleaves, the resulting substitutions can differ from the required lookup execution sequence.
-- **Current action:** No behavior change is claimed in this increment. Stage 3875 tracks the indexed execution-plan refactor and an end-to-end GSUB table regression.
-- **Validation:** User reports `go test ./... -json -timeout=300s` passing after the Stage 3874 changes. This confirms the current regression suite, not the not-yet-implemented cross-type semantics.
-- **Status:** OPEN — implementation planned in Stage 3875.
+- **Symptom:** The shaper previously ran all selected type-4 LigatureSubst lookups before all selected type-5 ContextSubst lookups, even when their LookupList indices interleaved.
+- **Fix:** Added indexed parser entries and a merged GSUB execution plan. The main SFNT shaping pipeline now dispatches supported type-4/type-5 lookups in LookupList order and recomputes advances/legacy kerning once after the sequence.
+- **Regression coverage:** Added a cross-type execution-plan ordering test, including LookupFlag retention, and routed the existing real GSUB/GDEF ContextSubst integration fixture through the unified pipeline. A separate end-to-end fixture proving an interleaved type-4/type-5 observable glyph result remains pending.
+- **Validation:** User reports the full suite passed before these latest code changes. The newly added/modified code requires fresh focused and full local test execution; no local execution or CI result is claimed.
+- **Status:** IMPLEMENTED — END-TO-END REGRESSION AND VALIDATION PENDING.
