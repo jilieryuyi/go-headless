@@ -6545,15 +6545,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 4000 — Cover reflection before point attachment
 
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with an X-reflection matrix and point-to-point attachment.
-- [x] Attach a non-origin child point so the negative matrix coefficient affects the computed translation.
 - [x] Place all four F2Dot14 coefficients immediately after the two word-sized point indices (bytes 26–33).
-- [x] Keep each composite glyph record at its exact 34-byte length and align `loca` endpoints with those lengths.
+- [x] Keep each composite glyph record at its exact 34-byte length and align `loca` endpoints.
+- [x] Add specific rejection context to composite-glyph decoding so the next failure identifies the rejecting condition.
 - [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IN_PROGRESS — matrix offsets and glyph record lengths corrected; validation pending.
+**Status:** IN_PROGRESS — decoder diagnostics added; awaiting a fresh test report.
 
-**Progress:** Commit `7ae480b` corrected the coefficient offsets but unnecessarily expanded each 34-byte composite record to 36 bytes. The decoder correctly allows at most one zero alignment byte after the final component; the two additional zero bytes therefore caused the same `invalid composite glyph` result. Commit `053fd92` retains the correct coefficient offsets (26, 28, 30, 32), restores both records to 34 bytes, and restores the corresponding `loca` endpoints to 131 and 165. This is a fixture-only correction; the reported failure predates it. Validation remains pending. CI results are excluded.
+**Progress:** The user reports the same `invalid composite glyph` failure after fixture commits `7ae480b` and `053fd92`. The current fixture was re-fetched and verified: the final 2×2 matrix coefficients occupy bytes 26–33, both matrix glyphs are 34 bytes, and their `loca` endpoints are 131 and 165. The production decoder was also re-fetched and its component parsing path reviewed. Since the previous generic error did not identify which validation rejected the glyph, commit `a9aaea6` adds branch-specific error context and wraps recursive component errors with the component glyph ID. This is diagnostic instrumentation, not a claim that the underlying defect is fixed. The next user-run failure message should identify the exact rejecting condition. CI results are excluded.
 
-**Rationale:** The four 16-bit matrix coefficients occupy bytes 26–33, so the final component ends at byte 34. No extra payload is needed. The glyf decoder accepts only the single zero byte permitted for two-byte alignment; appending two bytes makes the fixture malformed.
-
-**Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and the focused plus full Go test suites pass. CI results are excluded.
+**Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and focused plus full Go test suites pass. CI results are excluded.
