@@ -645,8 +645,8 @@ func openTypeFeatureTable(data []byte, featureListOffset, featureIndex int) ([]b
 
 
 // openTypePositioningFeatureLookupIndices validates the GPOS Feature header
-// and returns its LookupList indices. GPOS FeatureParams is reserved and must
-// be zero; the bounded input prevents indices from crossing into a sibling.
+// and returns its LookupList indices. Optional FeatureParams offsets are
+// checked against the bounded payload so they cannot overlap lookup indices.
 func openTypePositioningFeatureLookupIndices(feature []byte) ([]int, error) {
 	if len(feature) < 4 {
 		return nil, errors.New("goheadless: selected GPOS feature is truncated")
