@@ -1939,6 +1939,18 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted negative simple-glyph Y coordinate exceeding the coordinate limit")
  }
 
+ // A transform can push an otherwise valid negative coordinate beyond the
+ // inclusive lower bound. Cover both axes independently so the post-transform
+ // guard cannot regress to checking only positive or X coordinates.
+ negativeOverflowX := makeBoundaryFont(0x7fff, 32768, true, false)
+ if _, err := negativeOverflowX.GlyphOutline(1); err == nil {
+  t.Fatal("accepted composite transform below the negative X coordinate limit")
+ }
+ negativeOverflowY := makeBoundaryFont(0x7fff, 32768, true, true)
+ if _, err := negativeOverflowY.GlyphOutline(1); err == nil {
+  t.Fatal("accepted composite transform below the negative Y coordinate limit")
+ }
+
  // Verify the inclusive positive limit on both coordinate streams. The
  // final one-unit delta makes the accumulated coordinate exactly 1<<30.
  positiveUpperX := makeBoundaryFont(0x4000, 32770, false, false, true)
