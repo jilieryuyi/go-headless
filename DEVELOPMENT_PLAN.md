@@ -1,3 +1,14 @@
+## Current increment — Complete GPOS feature-tag selection coverage (2026-12-27)
+
+- [x] Extend selected GPOS feature tags to include above-base and below-base mark positioning (`abvm`, `blwm`), alongside common horizontal/vertical alternates and side-bearing/optical positioning tags (`halt`, `vhal`, `vpal`, `valt`, `palt`, `lfbd`, `rtbd`, `opbd`).
+- [x] Expand the existing GPOS feature-selection regression in `font_test.go` to verify `abvm`/`blwm` are selected in LangSys order and unknown feature tags remain excluded. Reuse the existing font test module; no new test file.
+- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
+- [ ] Follow-up: validate feature-specific lookup semantics and script/language selection before claiming broad OpenType shaping compatibility.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The user-reported full-suite pass is the pre-change baseline and does not validate this increment.
+
+---
+
 ## Stage 2774 — Audit Page observer registration and callback snapshot semantics (2026-12-24)
 
 - [x] Trace `OnChange` registration against concurrent dispatch and Page.Close; registration and callback snapshotting both use `jsMu`, so their ordering is serialized.

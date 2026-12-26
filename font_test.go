@@ -10980,10 +10980,11 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 
 
 func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
-	data := make([]byte, 52)
+	data := make([]byte, 64)
 
-	// DFLT default LangSys selects kern, mark, mkmk, and one unsupported
-	// feature. Selection must preserve order while retaining mkmk.
+	// DFLT default LangSys selects common horizontal/vertical positioning,
+	// mark attachment, and above/below-base mark features. Unknown features
+	// remain excluded and the selected feature order is preserved.
 	binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
 	copy(data[2:6], "DFLT")
 	binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
@@ -10991,24 +10992,24 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 	binary.BigEndian.PutUint16(data[10:], 0) // No named LangSys records.
 	binary.BigEndian.PutUint16(data[12:], 0) // LookupOrder.
 	binary.BigEndian.PutUint16(data[14:], 0xffff)
-	binary.BigEndian.PutUint16(data[16:], 4) // Feature index count.
-	for i := 0; i < 4; i++ {
+	binary.BigEndian.PutUint16(data[16:], 6) // Feature index count.
+	for i := 0; i < 6; i++ {
 		binary.BigEndian.PutUint16(data[18+i*2:], uint16(i))
 	}
 
 	const featureOffset = 26
-	binary.BigEndian.PutUint16(data[featureOffset:], 4)
-	for i, tag := range []string{"kern", "mark", "mkmk", "xxxx"} {
+	binary.BigEndian.PutUint16(data[featureOffset:], 6)
+	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "xxxx"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
-		binary.BigEndian.PutUint16(data[record+4:], uint16(30+i*2))
+		binary.BigEndian.PutUint16(data[record+4:], uint16(38+i*2))
 	}
 
 	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
 	if err != nil {
 		t.Fatalf("select GPOS positioning features: %v", err)
 	}
-	want := []int{0, 1, 2}
+	want := []int{0, 1, 2, 3, 4}
 	if len(indices) != len(want) {
 		t.Fatalf("selected feature indices = %v, want %v", indices, want)
 	}
