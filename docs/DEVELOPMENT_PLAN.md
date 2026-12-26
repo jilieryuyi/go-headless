@@ -5996,3 +5996,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Format 12 maps Unicode scalar values, but the group validator previously accepted ranges containing U+D800–U+DFFF. Those values are UTF-16 surrogate code points, not Unicode scalar values. Rejecting any group that intersects this interval prevents malformed mappings from being accepted even when a lookup happens to request a different character in the same group.
 
 **Acceptance:** Format 12 groups remain ordered, non-overlapping, within U+10FFFF, and must not intersect the surrogate interval. Valid BMP and supplementary-plane groups remain supported. The full-suite result is user-reported, not a command executed in this environment. CI is excluded.
+
+
+## Stage 3966 — Bound cmap subtables by neighboring encoding-record offsets
+
+- [ ] Limit the selected format 4 or format 12 subtable to the next distinct encoding-record offset.
+- [ ] Preserve legal encoding records that share the exact same subtable offset.
+- [ ] Add a regression where a second encoding record points into the selected subtable.
+- [ ] Run focused cmap tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — SUBTABLE SPAN VALIDATION AND REGRESSION COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** The cmap parser previously bounded a selected subtable only by the end of the entire cmap table. A different encoding record could point into the selected subtable's payload, while the selected subtable's declared length extended across that offset. Restricting the selected subtable to the next distinct record offset prevents the parser from consuming bytes that are also declared as another subtable. Identical offsets remain valid aliases.
+
+**Acceptance:** A selected format 4 or format 12 subtable cannot extend across a later distinct encoding-record offset; multiple records may still share one exact offset. CI is excluded.
