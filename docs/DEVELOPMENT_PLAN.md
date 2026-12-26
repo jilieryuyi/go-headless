@@ -3433,3 +3433,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — URL RESOLUTION PRIMITIVE IMPLEMENTED AND USER-REPORTED FULL-SUITE VALIDATED; SOURCE EXTRACTION AND GRAPH LOADING PENDING
 
 **Scope:** This is a URL-resolution primitive only. It does not parse JavaScript module syntax, implement import maps, fetch dependencies, or execute modules. Bare specifiers fail explicitly instead of being misinterpreted as relative paths. The repository's current `js/parser` grammar does not expose static import/export module declarations, so dependency discovery must not assume `parser.ParseFile` can parse module source; implement and test a bounded lexical module-source scanner before wiring recursive fetches.
+
+
+## Stage 3802 — Extract static module dependencies
+
+- [x] Add a bounded lexical scanner that skips line/block comments, quoted strings, template literals, and regular-expression literals.
+- [x] Discover side-effect imports, import-from declarations, and re-export-from declarations in source order.
+- [x] Exclude dynamic import(), import.meta, member-property lookalikes, and nested module-like declarations.
+- [x] Reject malformed UTF-8 and unterminated lexical constructs with explicit errors.
+- [x] Add focused table-driven coverage to the existing `page_pipeline_test.go`; do not create a separate test file.
+- [ ] Integrate discovered specifiers with URL resolution and recursive resource fetching.
+- [ ] Add module graph identity, deduplication, cycle handling, and navigation-cancellation coverage.
+- [ ] Run focused scanner tests and the full Go suite on the exact updated revision.
+
+**Status:** IN PROGRESS — SOURCE SCANNER AND REGRESSION COVERAGE COMMITTED; RECURSIVE GRAPH INTEGRATION AND POST-CHANGE LOCAL VALIDATION PENDING
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the new scanner. The current environment has not executed Go tests against this revision; the stage remains incomplete until the focused and full local test commands pass on the updated source.
