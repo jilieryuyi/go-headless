@@ -2199,6 +2199,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add GPOS Extension Positioning lookup type 9 resolution for PairPos lookup type 2, with extension format/type/offset validation.
 - [x] Add an end-to-end synthetic GPOS table fixture covering ScriptList → FeatureList → LookupList → ExtensionPos → PairPos; verify selected DFLT/kern lookup and signed pair adjustment.
 - [x] Correct the PairPos Format 2 test fixture so its class matrix begins immediately after the 16-byte header, before the Coverage and ClassDef tables.
+- [ ] Resolve the user-reported persistent `TestOpenTypePairPositionFormat2` zero-adjustment failure; added intermediate assertions for ClassDef mappings and class-matrix entry 3 to isolate the failing layer.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
 **Status:** IN PROGRESS — GPOS PAIR POSITIONING FORMATS 1 AND 2 PLUS EXTENSION LOOKUP RESOLUTION IMPLEMENTED; ADVANCED VALUE ADJUSTMENTS, MARK POSITIONING, AND BROADER LOOKUP COVERAGE PENDING.
