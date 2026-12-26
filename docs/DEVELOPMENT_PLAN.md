@@ -1161,10 +1161,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing composite scaled-offset table with a mixed-sign translation.
 - [x] Exercise the cross-axis matrix term while rounding a positive half-grid X offset and a negative fractional Y offset.
 - [x] Assert both expanded glyph points and keep the case in `font_test.go`.
-- [ ] Run the focused composite scaled-offset test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Commit `1dfd8edfe` adds a mixed-sign case to `TestCompositeGlyphOutlineRoundScaledOffset`, reusing the existing SFNT fixture and matrix table. The case uses the matrix (a,c,b,d) = (1/2,1/4,0,1), an XY offset of (+1,-1), and `ROUND_XY_TO_GRID`; it asserts the two transformed points independently. This is test-only; production behavior is unchanged. The user-reported full-suite pass preceding this commit closes the validation of Stages 3639–3643, but does not validate this new Stage 3644 regression. CI is excluded.
 
 **Acceptance:** Mixed-sign scaled offsets under a cross-axis matrix produce the expected rounded points; the focused test and full local Go test suite pass.
+
+**Validation:** User reported that `go test ./... -json -timeout=300s` completed with all tests passing after commit `1dfd8edfe`; Stage 3644 is therefore closed as user-validated.
+
+
+## Stage 3645 — Reject cyclic composite glyph references
+
+- [x] Add a self-referencing composite glyph fixture.
+- [x] Add a two-glyph mutual-reference cycle fixture.
+- [x] Assert both cycles are rejected through the public `GlyphOutline` entry point.
+- [x] Keep coverage in the existing `font_test.go` module test file.
+- [ ] Run the focused cycle test and full local Go test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `634ac4db` adds two cycle cases using a shared compact SFNT fixture. The cases distinguish immediate self-reference from an indirect two-glyph cycle; both must fail without recursing until the depth limit. This is test-only; production behavior is unchanged. The preceding user-reported full-suite pass validates Stage 3644, not this newly added Stage 3645 test. CI is excluded.
+
+**Acceptance:** Self-cycles and indirect composite-glyph cycles are rejected by `GlyphOutline`; focused and full local Go test runs pass.
