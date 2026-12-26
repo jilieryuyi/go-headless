@@ -141,6 +141,34 @@ func TestFontCmap4(t *testing.T) {
  for _,tc:=range []struct{r rune;want uint16}{{'A',9},{'B',0},{0xffff,0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
 }
 
+func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
+ makeFont := func(mutator func([]byte)) *FontContainer {
+  head := make([]byte, 20); binary.BigEndian.PutUint16(head[18:], 1000)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6); binary.BigEndian.PutUint16(maxp[4:], 100)
+  cmap := make([]byte, 12+34)
+  binary.BigEndian.PutUint16(cmap[2:], 1); binary.BigEndian.PutUint16(cmap[4:], 3); binary.BigEndian.PutUint16(cmap[6:], 1); binary.BigEndian.PutUint32(cmap[8:], 12)
+  sub := cmap[12:]; binary.BigEndian.PutUint16(sub, 4); binary.BigEndian.PutUint16(sub[2:], 34); binary.BigEndian.PutUint16(sub[6:], 4)
+  binary.BigEndian.PutUint16(sub[14:], 65); binary.BigEndian.PutUint16(sub[16:], 0xffff)
+  binary.BigEndian.PutUint16(sub[20:], 65); binary.BigEndian.PutUint16(sub[22:], 0xffff)
+  binary.BigEndian.PutUint16(sub[24:], 0); binary.BigEndian.PutUint16(sub[26:], 1)
+  binary.BigEndian.PutUint16(sub[28:], 4); binary.BigEndian.PutUint16(sub[32:], 9)
+  if mutator != nil { mutator(sub) }
+  tables := []struct { tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"cmap",cmap}}
+  data := make([]byte,12+16*len(tables)); copy(data,"OTTO"); binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,table := range tables { entry:=data[12+16*i:]; copy(entry,table.tag); binary.BigEndian.PutUint32(entry[8:],uint32(len(data))); binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))); data=append(data,table.data...) }
+  font,err:=ParseFontContainer(data); if err!=nil { t.Fatalf("build font: %v",err) }; return font
+ }
+ cases:=[]struct{name string;mutate func([]byte)}{
+  {"nonzero reserved pad",func(b []byte){binary.BigEndian.PutUint16(b[18:],1)}},
+  {"unsorted segments",func(b []byte){binary.BigEndian.PutUint16(b[20:],64)}},
+  {"missing sentinel",func(b []byte){binary.BigEndian.PutUint16(b[22:],0xfffe)}},
+  {"odd glyph offset",func(b []byte){binary.BigEndian.PutUint16(b[28:],3)}},
+  {"glyph offset into segment arrays",func(b []byte){binary.BigEndian.PutUint16(b[28:],2)}},
+ }
+ for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){if _,err:=makeFont(tc.mutate).GlyphIndex('A');err==nil{t.Fatal("accepted malformed cmap format 4")}}) }
+}
+
 func TestFontHorizontalMetrics(t *testing.T) {
  head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
  hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)

@@ -64,15 +64,38 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
   if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size{return 0,errors.New("goheadless: invalid cmap 4 segments")}
   sub=sub[:size]
+  // The reservedPad separates endCode and startCode and must be zero.
+  if u16(sub[14+2*n:])!=0{return 0,errors.New("goheadless: invalid cmap 4 reserved pad")}
+  endBase,startBase,deltaBase,rangeBase:=14,16+2*n,16+4*n,16+6*n
+  glyphArrayBase:=16+8*n
+  var previousEnd uint16
   for i:=0;i<n;i++{
-   end:=u16(sub[14+2*i:]);start:=u16(sub[16+2*n+2*i:]);delta:=u16(sub[16+4*n+2*i:]);pos:=16+6*n+2*i;off:=u16(sub[pos:])
-   if start>end{return 0,errors.New("goheadless: invalid cmap 4 range")}
-   if r>0xffff||uint32(r)<uint32(start)||uint32(r)>uint32(end){continue}
-   if off==0{glyph=uint32(uint16(uint32(r)+uint32(delta)))}else{
-    p:=pos+int(off)+2*(int(r)-int(start));if p+2>size{return 0,errors.New("goheadless: invalid cmap 4 glyph offset")}
-    g:=u16(sub[p:]);if g!=0{glyph=uint32(uint16(uint32(g)+uint32(delta)))}
+   endCode:=u16(sub[endBase+2*i:])
+   startCode:=u16(sub[startBase+2*i:])
+   delta:=u16(sub[deltaBase+2*i:])
+   rangePos:=rangeBase+2*i
+   rangeOffset:=int(u16(sub[rangePos:]))
+   if startCode>endCode||(i>0&&startCode<=previousEnd){return 0,errors.New("goheadless: invalid cmap 4 segment range")}
+   if i==n-1&&(startCode!=0xffff||endCode!=0xffff){return 0,errors.New("goheadless: invalid cmap 4 sentinel segment")}
+   previousEnd=endCode
+   if rangeOffset!=0 {
+    if rangeOffset%2!=0{return 0,errors.New("goheadless: invalid cmap 4 glyph offset")}
+    first:=rangePos+rangeOffset
+    last:=first+2*(int(endCode)-int(startCode))
+    if first<glyphArrayBase||last<first||last+2>size{return 0,errors.New("goheadless: invalid cmap 4 glyph array range")}
    }
-   break
+   for code:=uint32(startCode);code<=uint32(endCode);code++{
+    var mapped uint32
+    if rangeOffset==0 {
+     mapped=uint32(uint16(code+uint32(delta)))
+    } else {
+     p:=rangePos+rangeOffset+2*(int(code)-int(startCode))
+     raw:=u16(sub[p:])
+     if raw!=0{mapped=uint32(uint16(uint32(raw)+uint32(delta)))}
+    }
+    if mapped>=uint32(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap 4 glyph range")}
+    if code==uint32(r){glyph=mapped}
+   }
   }
  }
  if glyph>=uint32(m.GlyphCount){return 0,errors.New("goheadless: invalid glyph index")}

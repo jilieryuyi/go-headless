@@ -5671,10 +5671,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject format 12 groups that are unsorted or overlap earlier Unicode ranges.
 - [x] Validate every group's final glyph ID against `maxp.numGlyphs`, even when the requested rune does not fall inside that group.
 - [x] Add regressions for unsorted groups, overlapping groups, glyph-range overflow, and valid ordered groups in the existing `font_test.go`.
-- [ ] Run focused cmap tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Record the user's report that focused cmap tests and `go test ./... -json -timeout=300s` pass on the updated `main` checkout (2026-12-26). This is user-reported validation, not a command executed in this environment.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — CMAP FORMAT 12 GROUP VALIDATION COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Format 12 requires ordered, non-overlapping Unicode groups, and every group's glyph IDs must remain within the font's glyph domain. Previously, lookup validated only the group matching the requested rune, allowing malformed groups elsewhere in the subtable to remain undetected and potentially behave inconsistently across lookup sequences.
 
 **Acceptance:** Invalid ordering, overlap, and out-of-range glyph spans fail deterministically for any lookup; valid ordered groups retain existing lookup behavior. User-reported or locally executed full Go tests must pass. CI is excluded.
+
+
+## Stage 3944 — Validate cmap format 4 segment and glyph-array integrity
+
+- [x] Validate reserved padding, ordered non-overlapping segments, and the terminal U+FFFF sentinel.
+- [x] Validate even `idRangeOffset` values and ensure referenced glyph words lie wholly within the glyphIdArray, not earlier segment arrays.
+- [x] Validate every character mapping in every segment against `maxp.numGlyphs`, not only the requested rune.
+- [x] Add malformed format 4 regression cases to the existing `font_test.go`.
+- [ ] Run focused cmap tests and `go test ./... -json -timeout=300s` on updated `main`.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The previous format 4 parser checked only coarse subtable sizing and the mapping for the requested code point. That allowed malformed segment ordering, reserved data, and offsets into non-glyph arrays to survive unrelated lookups.
+
+**Acceptance:** Malformed segment structure, invalid glyph-array offsets, and out-of-range mappings are rejected deterministically; valid format 4 mappings continue to work. CI is excluded.
