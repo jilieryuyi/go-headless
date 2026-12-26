@@ -4100,6 +4100,26 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with earlier lexical declaration",
+			source: `const value = 1; import { other as value } from "./second.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with later lexical declaration",
+			source: `import { value } from "./first.js"; const value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with function declaration",
+			source: `import { value } from "./first.js"; function value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with destructured declaration",
+			source: `import { value } from "./first.js"; const { value: nested } = source;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "namespace and named imports cannot be combined",
 			source: `import * as namespace, { value } from "./invalid-mixed-import.js";`,
 			want: `Namespace import cannot be combined with named imports`,
