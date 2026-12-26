@@ -6517,12 +6517,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a uniform 1.5× transform and point-to-point attachment.
 - [x] Assert that the transformed child point is aligned with the selected point from the already assembled parent outline.
 - [x] Assert the remaining child point retains the component transform after attachment.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on the updated `main` checkout (2026-12-26).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Progress:** Commits `c9aafe3` and `bb109b7` extend the existing test in `font_test.go`; no test file was added. The new glyph places a parent component at X=10, then attaches a child component's first point transformed by 1.5 to parent point 1 at X=30. The expected transformed child contour is (30,0), (60,0). The user subsequently reported `go test ./... -json -timeout=300s` passes on the updated checkout. CI results are excluded.
+
+**Rationale:** Point attachment uses point indices rather than XY arguments. Its translation must be computed after applying the child component's linear transform; otherwise the selected points will not coincide or the remaining child geometry will be misplaced.
+
+**Acceptance:** The transformed child's first point exactly equals parent point 1 at (30,0), and its second point is (60,0). The existing valid untransformed attachment and invalid point-index rejection remain covered. CI results are excluded.
+
+## Stage 3999 — Cover two-by-two matrix before point attachment
+
+- [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a two-by-two F2Dot14 transform and point-to-point attachment.
+- [x] Assert the selected child point aligns with the parent point after applying the full matrix.
+- [x] Assert the remaining child point preserves both matrix components after attachment.
 - [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
 
 **Status:** IN_PROGRESS — regression fixture committed; local validation pending.
 
-**Progress:** Commits `c9aafe3` and `bb109b7` extend the existing test in `font_test.go`; no test file was added. The new glyph first places a parent component at X=10, then attaches a child component's first point transformed by 1.5 to parent point 1 at X=30. The expected transformed child contour is (30,0), (60,0). The user reported the full suite passing before this latest change; the new regression still requires local execution. CI results are excluded.
+**Progress:** Commit `282d15c` adds a fifth glyph to the existing fixture in `font_test.go`; no test file was added. Its second component uses the matrix x'=x, y'=x+y and attaches child point 0 to parent point 1 at (30,0). The remaining child point is expected at (50,20), proving that the off-diagonal matrix term is preserved after attachment. The user reported the full suite passing before this latest test change; the new case still requires local execution. CI results are excluded.
 
-**Rationale:** Point attachment uses point indices rather than XY arguments. Its translation must be computed after applying the child component's linear transform; otherwise the selected points will not coincide or the remaining child geometry will be misplaced. This regression pins the transform-before-attachment order.
+**Rationale:** Existing coverage checks uniform scaling before point attachment. A two-by-two matrix exercises the off-diagonal terms and catches implementations that accidentally treat a general transform as a diagonal scale or apply the wrong matrix element when computing the attachment translation.
 
-**Acceptance:** The transformed child's first point exactly equals parent point 1 at (30,0), and its second point is (60,0). The existing valid untransformed attachment and invalid point-index rejection remain covered. CI results are excluded.
+**Acceptance:** The parent and child attachment points both equal (30,0), and the transformed child endpoint equals (50,20). Existing scale, untransformed attachment, and invalid-index cases continue to pass. CI results are excluded.
