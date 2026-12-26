@@ -1825,12 +1825,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3697 — Align image transport diagnostic wording
 
 - [x] Reproduce the reported assertion mismatch by comparing the image transport error producer with both Page/child-Frame regression expectations.
-- [x] Change the transport-failure diagnostic prefix from `load image` to `fetch image`, retaining the redacted URL and wrapped cause.
-- [ ] Re-run both reported regressions and the full local Go test suite against the synchronized `main` checkout.
+- [x] Change the Page image transport-failure diagnostic prefix from `load image` to `fetch image`, retaining the redacted URL and wrapped cause.
+- [x] Change the child-Frame image transport-failure diagnostic to the same `fetch image` wording so direct image requests and CSS background images expose consistent diagnostics.
+- [ ] Re-run `TestPageAndChildFrameImageTransportErrorsAreCommitted`, `TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted`, and `go test ./... -json -timeout=300s` against the updated `main` checkout.
 
-**Status:** IN_PROGRESS — FIX COMMITTED; VALIDATION PENDING
+**Status:** IN PROGRESS — DIAGNOSTIC FIX COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** The remote `main` source contains the `fetch image` wording, while the user's subsequent local run still reported `load image`; this remains a checkout/version synchronization issue until verified locally. CI results are excluded.
+**Progress:** Commit `91e978a4` aligned the Page image transport error, but the reported child-Frame failures use a separate diagnostic branch in `page.go`. Commit `e56e1f92` now changes that branch from `load child frame image` to the same `fetch image` prefix. Both child-frame image elements and CSS background images share this fetch path. The editing environment can update GitHub files but cannot execute the repository's Go test suite; validation must be performed in the user's local checkout. CI results are excluded.
+
 ## Stage 3698 — Sanitize script fetch errors at the direct fetch boundary
 
 - [x] Trace script fetches and confirm `fetchScriptResourceWithRequest` calls `ResourceFetcher.Fetch` directly instead of using the sanitized `fetchResource` helper.
