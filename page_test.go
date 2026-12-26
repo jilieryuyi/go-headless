@@ -43860,3 +43860,74 @@ func TestChildFrameInlineCSSImportCountLimitAllowsExactBudget(t *testing.T) {
 		t.Errorf("child embedded import requests at maximum allowed count = %d, want %d", got, want)
 	}
 }
+
+
+// TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL verifies
+// that child-frame @import URLs use the final URL of a redirected stylesheet.
+func TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL(t *testing.T) {
+	var redirectedHits, nestedHits, wrongOriginHits atomic.Int32
+	redirectedServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			redirectedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("nested.css"); .main { color: red; }`)
+		case "/assets/css/nested.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: rgb(1, 2, 3); }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer redirectedServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			http.Redirect(w, r, redirectedServer.URL+"/assets/css/main.css", http.StatusFound)
+		case "/assets/css/nested.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with cross-origin redirected stylesheet: %v", err)
+	}
+	if got := redirectedHits.Load(); got != 1 {
+		t.Errorf("redirected stylesheet requests = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Errorf("relative nested stylesheet requests at redirect origin = %d, want 1", got)
+	}
+	if got := wrongOriginHits.Load(); got != 0 {
+		t.Errorf("relative nested stylesheet requests at original origin = %d, want 0", got)
+	}
+}
