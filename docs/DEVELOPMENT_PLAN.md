@@ -3535,13 +3535,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Validation boundary:** The user reported a passing full suite on parent revision `de6a32392db7cdc37e0be797fae07a933654a997`. The declaration-name extension in `33b0e8533530c49de3204a6136a2da49256a16b3` has not yet been tested; no test-pass claim is made for it.
 
 
+
 ## Stage 3808 — Track destructured exported bindings
 
 - [x] Recursively collect exported identifiers from array binding patterns.
 - [x] Recursively collect exported identifiers from object shorthand, keyed, nested, and rest binding patterns.
 - [x] Add duplicate-name regressions for object, array, and nested destructuring declarations.
+- [x] Run focused parser tests and the full Go suite on this exact revision (user-reported full-suite pass on parent revision `354cf6c6d4367d97fac200730c19e32f94217852`).
+
+**Status:** COMPLETE — THE USER REPORTED THE FULL GO SUITE PASSED ON THIS DESTRUCTURING-BINDING REVISION.
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passed on `354cf6c6d4367d97fac200730c19e32f94217852`. The follow-up rest/property-key regressions in this next commit will require a new test run.
+
+
+## Stage 3809 — Verify destructuring rest bindings and property-key exclusion
+
+- [x] Add duplicate-export regressions for object and array rest bindings.
+- [x] Add valid cases proving object property keys (including computed keys) are not registered as local binding names.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
 
-**Status:** IN PROGRESS — DESTRUCTURING-BINDING TRACKING AND REGRESSION CASES COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — REST-BINDING AND PROPERTY-KEY REGRESSION CASES COMMITTED; VALIDATION PENDING.
 
-**Validation boundary:** The user reported a passing full suite on parent revision `cd5f24d1fb91ce45d1eaf870e2299629c6bab689`. The destructuring extension in `354cf6c6d4367d97fac200730c19e32f94217852` has not yet been tested; no test-pass claim is made.
+**Validation boundary:** The user reported a passing full suite on parent revision `354cf6c6d4367d97fac200730c19e32f94217852`. These additional cases have not yet been tested.
