@@ -1387,30 +1387,42 @@ func TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost(t *testing.T) {
 }
 
 func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testing.T) {
-	var transportHits atomic.Int32
-	client := &http.Client{Transport: resourceRoundTripperFunc(func(*http.Request) (*http.Response, error) {
-		transportHits.Add(1)
-		return nil, errors.New("transport must not be invoked")
-	})}
-	requestURL := &url.URL{
-		Scheme: "http",
-		Host: "alice:super-secret@example.test",
-		Path: "/bad%zz",
-	}
-	_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
-		URL: requestURL,
-		Kind: ResourceKindDocument,
-	}, 16, NewResourceBudget(16))
-	if err == nil { t.Fatal("Fetch unexpectedly succeeded") }
-	message := err.Error()
-	if strings.Contains(message, "super-secret") {
-		t.Fatalf("request construction diagnostic leaked URL password: %q", message)
-	}
-	if !strings.Contains(message, "alice:xxxxx@example.test") {
-		t.Fatalf("request construction diagnostic lost redacted URL context: %q", message)
-	}
-	if got := transportHits.Load(); got != 0 {
-		t.Fatalf("transport calls = %d, want 0 for malformed request URL", got)
+	for _, test := range []struct {
+		name string
+		path string
+		method string
+	}{
+		{name: "malformed URL path", path: "/bad%zz"},
+		{name: "invalid method", path: "/resource", method: "GE T"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var transportHits atomic.Int32
+			client := &http.Client{Transport: resourceRoundTripperFunc(func(*http.Request) (*http.Response, error) {
+				transportHits.Add(1)
+				return nil, errors.New("transport must not be invoked")
+			})}
+			requestURL := &url.URL{
+				Scheme: "http",
+				Host: "alice:super-secret@example.test",
+				Path: test.path,
+			}
+			_, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+				URL: requestURL,
+				Kind: ResourceKindDocument,
+				Method: test.method,
+			}, 16, NewResourceBudget(16))
+			if err == nil { t.Fatal("Fetch unexpectedly succeeded") }
+			message := err.Error()
+			if strings.Contains(message, "super-secret") {
+				t.Fatalf("request construction diagnostic leaked URL password: %q", message)
+			}
+			if !strings.Contains(message, "alice:xxxxx@example.test") {
+				t.Fatalf("request construction diagnostic lost redacted URL context: %q", message)
+			}
+			if got := transportHits.Load(); got != 0 {
+				t.Fatalf("transport calls = %d, want 0 for invalid request input", got)
+			}
+		})
 	}
 }
 
