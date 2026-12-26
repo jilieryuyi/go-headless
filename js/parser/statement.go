@@ -149,7 +149,7 @@ func (self *_parser) parseStatement() ast.Statement {
 func (self *_parser) parseModuleIdentifier() *ast.Identifier {
 	idx := self.idx
 	name := self.parsedLiteral
-	if self.token != token.IDENTIFIER && self.token != token.KEYWORD && self.token != token.DEFAULT {
+	if !token.IsId(self.token) {
 		self.errorUnexpectedToken(self.token)
 		return &ast.Identifier{Name: name, Idx: idx}
 	}
