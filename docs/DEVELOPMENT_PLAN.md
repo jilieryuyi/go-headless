@@ -2029,8 +2029,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Exercise an over-budget sibling `@import` list during child-frame navigation.
 - [x] Assert the import-count limit error is returned before any imported stylesheet request is issued.
-- [ ] Run `TestChildFrameCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `a9a514a4` adds the regression to the existing `page_test.go`. Stage 3713's child-frame cached-import depth-boundary test is marked complete based on the user's report that the full suite passed. This stage checks that child-frame serial fetching cannot begin an over-budget sibling batch. No production code was changed. CI results are excluded.
+**Progress:** Commit `a9a514a4` adds the regression to the existing `page_test.go`. Stage 3713's child-frame cached-import depth-boundary test is marked complete based on the user's report that the full suite passed. This stage checks that child-frame serial fetching cannot begin an over-budget sibling batch. The user reports the full suite passed with the regression included. No production code was changed. CI results are excluded.
