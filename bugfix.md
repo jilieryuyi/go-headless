@@ -6569,3 +6569,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `0435a0263f8b6e2842b47c4f8c020523bc5e4eb9`.
 - **Validation:** Not run locally in this environment. Focused and full-suite user-local tests remain pending. CI results are excluded.
 - **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2168 — Prevent MultipleSubst Coverage from crossing a lookup boundary
+
+- **Symptom:** `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` failed while parsing the nested ExtensionSubst MultipleSubst with `GSUB multiple substitution offsets or sequence count out of bounds`.
+- **Root cause:** MultipleSubst starts at byte 96 and its Coverage offset 14 requires bytes 110..115. The following Lookup 2 started at byte 112, so the parser correctly bounded the ExtensionSubst target at byte 112 and rejected the truncated Coverage.
+- **Correction:** Grew the GSUB fixture by 16 bytes, moved Lookup 2 from byte 112 to byte 128, updated LookupList[2]'s relative offset to 82, extended the GSUB table length, and shifted subsequent SFNT table offsets. This keeps the entire MultipleSubst payload within the preceding lookup boundary.
+- **Commit:** `dd2dc5a19aebc78aa9385ecdf951ebf9f02ccdaa`.
+- **Validation:** Not run locally in this environment. Focused and full-suite user-local tests remain pending. CI results are excluded.
+- **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
