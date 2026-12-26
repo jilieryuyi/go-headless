@@ -658,10 +658,28 @@ func redactResourceFetchError(err error) error {
 		}
 		return errors.Join(redacted...)
 	}
-	var urlErr *url.Error
-	if !errors.As(err, &urlErr) || urlErr == nil {
-		return err
+	// Handle URL errors only at the node where they occur. Using errors.As
+	// here would select the first URL error hidden inside an ordinary wrapper
+	// and could discard sibling branches of a wrapped errors.Join.
+	if urlErr, ok := err.(*url.Error); ok && urlErr != nil {
+		diagnosticURL := "invalid URL"
+		if parsed, parseErr := url.Parse(urlErr.URL); parseErr == nil {
+			diagnosticURL = parsed.Redacted()
+		}
+		return &url.Error{
+			Op:  urlErr.Op,
+			URL: diagnosticURL,
+			Err: redactResourceFetchError(urlErr.Err),
+		}
 	}
+	// Preserve the cause chain while recursively sanitizing ordinary %w
+	// wrappers. Their original Error string may contain an unsanitized cause,
+	// so it must not be retained verbatim.
+	if cause := errors.Unwrap(err); cause != nil {
+		return fmt.Errorf("%w", redactResourceFetchError(cause))
+	}
+	return err
+	/*
 	diagnosticURL := "invalid URL"
 	if parsed, parseErr := url.Parse(urlErr.URL); parseErr == nil {
 		diagnosticURL = parsed.Redacted()
@@ -669,8 +687,9 @@ func redactResourceFetchError(err error) error {
 	return &url.Error{
 		Op:  urlErr.Op,
 		URL: diagnosticURL,
-		Err: redactResourceFetchError(urlErr.Err),
+ 		Err: redactResourceFetchError(urlErr.Err),
 	}
+	*/
 }
 
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
