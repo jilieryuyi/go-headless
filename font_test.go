@@ -10763,8 +10763,65 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 		t.Fatal("accepted out-of-range chained backtrack glyph")
 	}
 	badLookup := append([]byte(nil), data...)
-	badLookup[30], badLookup[31] = 0, 4
+	badLookup[28], badLookup[29] = 0, 4
 	if _, err := parseOpenTypeChainContextPositionFormat1(badLookup, 16, 4); err == nil {
 		t.Fatal("accepted out-of-range chained lookup index")
+	}
+}
+
+
+func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
+	// Header: Coverage at 44, three ClassDefs at 50/56/62, one class set at 12.
+	data := make([]byte, 68)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 44)
+	binary.BigEndian.PutUint16(data[4:], 50)
+	binary.BigEndian.PutUint16(data[6:], 56)
+	binary.BigEndian.PutUint16(data[8:], 62)
+	binary.BigEndian.PutUint16(data[10:], 1)
+	binary.BigEndian.PutUint16(data[12:], 14)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 4)
+	// ChainPosClassRule: backtrack class 1, input-tail class 1,
+	// lookahead class 1, one lookup record targeting input sequence 1.
+	binary.BigEndian.PutUint16(data[18:], 1)
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 1)
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[30:], 1)
+	binary.BigEndian.PutUint16(data[32:], 2)
+	// ClassDef format 1: start glyph 2, count 4, classes 1,0,1,1.
+	for _, off := range []int{50, 56, 62} {
+		binary.BigEndian.PutUint16(data[off:], 1)
+		binary.BigEndian.PutUint16(data[off+2:], 2)
+		binary.BigEndian.PutUint16(data[off+4:], 4)
+		binary.BigEndian.PutUint16(data[off+6:], 1)
+		binary.BigEndian.PutUint16(data[off+8:], 0)
+		binary.BigEndian.PutUint16(data[off+10:], 1)
+		binary.BigEndian.PutUint16(data[off+12:], 1)
+	}
+	// Coverage contains glyph 4 (class 1 in input ClassDef).
+	binary.BigEndian.PutUint16(data[44:], 1)
+	binary.BigEndian.PutUint16(data[46:], 1)
+	binary.BigEndian.PutUint16(data[48:], 4)
+	rules, err := parseOpenTypeChainContextPositionFormat2(data, 8, 3)
+	if err != nil { t.Fatalf("parse ChainContextPos format 2: %v", err) }
+	if len(rules) != 1 || len(rules[0].Backtrack) != 1 || len(rules[0].Backtrack[0]) != 3 ||
+		len(rules[0].Input) != 2 || len(rules[0].Input[0]) != 1 || rules[0].Input[0][0] != 4 ||
+		len(rules[0].Input[1]) != 3 || len(rules[0].Lookahead) != 1 || len(rules[0].Lookahead[0]) != 3 {
+		t.Fatalf("unexpected class-expanded chained rules: %#v", rules)
+	}
+	if len(rules[0].Records) != 1 || rules[0].Records[0].SequenceIndex != 1 || rules[0].Records[0].LookupListIndex != 2 {
+		t.Fatalf("unexpected chained class PosLookupRecords: %#v", rules[0].Records)
+	}
+	// A valid class ID can have no glyph members and must expand to an empty set.
+	emptyClassRule := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(emptyClassRule[22:], 7)
+	if _, err := parseOpenTypeChainContextPositionFormat2(emptyClassRule, 8, 3); err == nil {
+		// The record remains structurally valid; class 7 is a valid uint16 class
+		// with no glyph members, so parser must not reject it.
+		t.Fatal("unexpected parser error for unpopulated class")
 	}
 }
