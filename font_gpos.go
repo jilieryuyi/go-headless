@@ -8,9 +8,10 @@ import (
 	"sort"
 )
 
-// gposPairAdjustment contains the four scalar positioning values from a
-// PairPos ValueRecord. Device/VariationIndex tables are parsed structurally by
-// the enclosing GPOS validator but are not evaluated by this initial path.
+// gposPairAdjustment contains the scalar positioning values from both
+// ValueRecords in a PairPos pair, together with their corresponding
+// Device/VariationIndex references. The first record occupies Device slots
+// 0–3 and the second record occupies slots 4–7.
 type gposPairAdjustment struct {
 	XPlacement int16
 	YPlacement int16
