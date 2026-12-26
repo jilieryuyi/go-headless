@@ -29,6 +29,14 @@ func (self *_parser) parsePrimaryExpression() ast.Expression {
 			Name: parsedLiteral,
 			Idx:  idx,
 		}
+	case token.KEYWORD:
+		if parsedLiteral == "import" {
+			next := self.peek()
+			if next == token.LEFT_PARENTHESIS || next == token.PERIOD {
+				self.next()
+				return &ast.Identifier{Name: parsedLiteral, Idx: idx}
+			}
+		}
 	case token.NULL:
 		self.next()
 		return &ast.NullLiteral{
