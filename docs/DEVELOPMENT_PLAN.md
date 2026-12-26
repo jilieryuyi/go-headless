@@ -2519,11 +2519,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the passive text-track HTTP 404 regression with an OnRequest observer.
 - [x] Assert the document, successful media response, and failed text-track HTTP response are each observed exactly once.
-- [ ] Run the focused text-track HTTP-status regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused text-track HTTP-status regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit 9fe7ef4b extends TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError in page_test.go. It verifies that OnRequest observes the document, media, and text-track responses exactly once, including the text-track HTTP 404. Together with Stage 3746, this distinguishes response-less transport failures (not observed) from HTTP failures (observed despite their non-success status). No production behavior changed. The user's latest full-suite pass predates this assertion. CI results are excluded.
+**Progress:** Commit 9fe7ef4b extends TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError in page_test.go. It verifies that OnRequest observes the document, media, and text-track responses exactly once, including the text-track HTTP 404, and rejects extra notifications. Together with Stage 3746, this distinguishes response-less transport failures (not observed) from HTTP failures (observed despite their non-success status). The user subsequently reported the full go test ./... -json -timeout=300s suite passing on the checkout containing these assertions, validating Stage 3747. No production behavior changed. CI results are excluded.
 
 **Rationale:** OnRequest reports received HTTP responses, not only successful resource loads. A non-2xx status still has a response and should remain observable while also producing a non-fatal ResourceErrors diagnostic.
 
