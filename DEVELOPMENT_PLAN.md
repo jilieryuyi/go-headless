@@ -25979,3 +25979,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The preceding cancellation regression covered parent-context cancellation, while the timer watcher also has a separate explicit-stop path. This test exercises that path directly and protects the guarantee that Page teardown can close an owner even when its parent context remains active. CI is excluded.
+
+## Runtime Owner follow-up — Isolate timer deadline provider panics (2026-12-27)
+
+- [x] Invoke timer deadline providers through the Runtime Owner's panic-isolation boundary.
+- [x] Treat a failed deadline lookup as no scheduled timer for that owner-loop iteration, without terminating the owner goroutine.
+- [x] Add `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` to the existing `javascript_test.go` module test file.
+- [ ] User-local focused Runtime Owner timer tests and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer handlers were already panic-isolated, but the deadline provider was invoked directly on the owner goroutine before entering the event select. A panic there could escape the goroutine and crash the process. The provider now runs behind the same recovery boundary as other host callbacks; a failed lookup is treated as no timer for that loop iteration, leaving the owner available for requests and other events. CI is excluded.
