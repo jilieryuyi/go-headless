@@ -988,6 +988,30 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		t.Fatal("accepted OVERLAP_COMPOUND on a non-first component")
 	}
 
+	// A non-metric component still participates in the composite graph:
+	// nested cycles and maxp depth violations must not be hidden by omitting
+	// USE_MY_METRICS on the branch that contains them.
+	nonMetricCycleData := append([]byte(nil), data...)
+	var cycleLocaOffset, cycleGlyfOffset uint32
+	for i := 0; i < int(binary.BigEndian.Uint16(nonMetricCycleData[4:])); i++ {
+		entry := nonMetricCycleData[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			cycleLocaOffset = binary.BigEndian.Uint32(entry[8:])
+		case "glyf":
+			cycleGlyfOffset = binary.BigEndian.Uint32(entry[8:])
+		}
+	}
+	glyphTwoStart := binary.BigEndian.Uint32(nonMetricCycleData[int(cycleLocaOffset)+4*2:])
+	secondComponent := int(cycleGlyfOffset+glyphTwoStart) + 18
+	binary.BigEndian.PutUint16(nonMetricCycleData[secondComponent:], 0x0003) // clear USE_MY_METRICS
+	binary.BigEndian.PutUint16(nonMetricCycleData[secondComponent+2:], 3) // glyph 3 points back to glyph 2
+	nonMetricCycleFont, err := ParseFontContainer(nonMetricCycleData)
+	if err != nil { t.Fatalf("parse non-metric cycle fixture: %v", err) }
+	if _, _, err := nonMetricCycleFont.GlyphHorizontalMetrics(2); err == nil {
+		t.Fatal("accepted a cycle hidden in a non-USE_MY_METRICS component subtree")
+	}
+
 	// Every component glyph index must be valid, even when that component
 	// does not carry USE_MY_METRICS and is not recursively selected.
 	invalidChildData := append([]byte(nil), data...)
