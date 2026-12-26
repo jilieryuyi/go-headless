@@ -1563,15 +1563,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify point and contour overflows are rejected after aggregation across components.
 - [x] Repeat exact-boundary and overflow checks when the same outline is reached through a nested composite.
 - [x] Keep all regressions in the existing font_test.go module test file.
-- [x] Run focused composite glyph tests and the full local Go test suite (user reported go test ./... -json -timeout=300s passed).
+- [ ] Re-run focused composite glyph tests and the full local Go test suite after correcting the composite fixture header.
 
-**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
+**Status:** FIXED — TEST FIXTURE HEADER CORRECTED; LOCAL REVALIDATION PENDING.
 
 **Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded.
 
 **Acceptance:** Both multi-component and nested outlines are accepted exactly at the declared point and contour maxima, rejected when either maximum is exceeded, and the complete local Go test suite passes.
 
 
+
+**Follow-up:** The reported failure was caused by the test fixture, not the outline decoder: its helper wrote component flags and glyph index at byte offsets 0 and 2, overwriting the 10-byte glyph header. The helper now writes `numberOfContours = -1`, places component flags at offset 10 and glyph index at offset 12, and leaves the zero XY arguments at offsets 14–17. Re-run local tests before considering this stage complete.
 ## Stage 3672 — Exercise maxp component-depth limits across longer chains
 
 - [x] Build a four-level composite-to-composite chain ending in a simple glyph.
