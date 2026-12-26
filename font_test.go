@@ -8264,3 +8264,106 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		}
 	})
 }
+
+
+func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[4:], 800)
+	binary.BigEndian.PutUint16(hhea[6:], uint16(65536-200))
+	binary.BigEndian.PutUint16(hhea[34:], 4)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+	hmtx := make([]byte, 16)
+	for i, advance := range []uint16{500, 400, 450, 700} {
+		binary.BigEndian.PutUint16(hmtx[i*4:], advance)
+	}
+	cmap := make([]byte, 40)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 10)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	binary.BigEndian.PutUint16(cmap[12:], 12)
+	binary.BigEndian.PutUint32(cmap[16:], 28)
+	binary.BigEndian.PutUint32(cmap[24:], 1)
+	binary.BigEndian.PutUint32(cmap[28:], 65)
+	binary.BigEndian.PutUint32(cmap[32:], 66)
+	binary.BigEndian.PutUint32(cmap[36:], 1)
+
+	// Minimal GSUB 1.0: DFLT/default LangSys -> liga -> lookup 0 -> A+B => glyph 3.
+	gsub := make([]byte, 80)
+	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
+	binary.BigEndian.PutUint16(gsub[4:], 10) // ScriptList
+	binary.BigEndian.PutUint16(gsub[6:], 30) // FeatureList
+	binary.BigEndian.PutUint16(gsub[8:], 44) // LookupList
+	binary.BigEndian.PutUint16(gsub[10:], 1)
+	copy(gsub[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gsub[16:], 8)
+	binary.BigEndian.PutUint16(gsub[18:], 4) // Script default LangSys
+	binary.BigEndian.PutUint16(gsub[22:], 0xffff)
+	binary.BigEndian.PutUint16(gsub[24:], 1)
+	binary.BigEndian.PutUint16(gsub[26:], 0)
+	binary.BigEndian.PutUint16(gsub[30:], 1)
+	copy(gsub[32:36], "liga")
+	binary.BigEndian.PutUint16(gsub[36:], 8)
+	binary.BigEndian.PutUint16(gsub[38:], 0)
+	binary.BigEndian.PutUint16(gsub[40:], 1)
+	binary.BigEndian.PutUint16(gsub[42:], 0)
+	binary.BigEndian.PutUint16(gsub[44:], 1)
+	binary.BigEndian.PutUint16(gsub[46:], 4)
+	binary.BigEndian.PutUint16(gsub[48:], 4) // LigatureSubst lookup
+	binary.BigEndian.PutUint16(gsub[52:], 1)
+	binary.BigEndian.PutUint16(gsub[54:], 8)
+	binary.BigEndian.PutUint16(gsub[56:], 1)
+	binary.BigEndian.PutUint16(gsub[58:], 18)
+	binary.BigEndian.PutUint16(gsub[60:], 1)
+	binary.BigEndian.PutUint16(gsub[62:], 8)
+	binary.BigEndian.PutUint16(gsub[64:], 1)
+	binary.BigEndian.PutUint16(gsub[66:], 4)
+	binary.BigEndian.PutUint16(gsub[68:], 3)
+	binary.BigEndian.PutUint16(gsub[70:], 2)
+	binary.BigEndian.PutUint16(gsub[72:], 2)
+	binary.BigEndian.PutUint16(gsub[74:], 1)
+	binary.BigEndian.PutUint16(gsub[76:], 1)
+	binary.BigEndian.PutUint16(gsub[78:], 1)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"hmtx", hmtx}, {"cmap", cmap}, {"GSUB", gsub},
+	}
+	fontData := make([]byte, 12+16*len(tables))
+	copy(fontData, "OTTO")
+	binary.BigEndian.PutUint16(fontData[4:], uint16(len(tables)))
+	for i, table := range tables {
+		record := fontData[12+i*16:]
+		copy(record[:4], table.tag)
+		binary.BigEndian.PutUint32(record[8:], uint32(len(fontData)))
+		binary.BigEndian.PutUint32(record[12:], uint32(len(table.data)))
+		fontData = append(fontData, table.data...)
+	}
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaped, err := (SFNTShaper{Font: font}).ShapeText("AB", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(shaped.Clusters) != 1 {
+		t.Fatalf("got %d clusters, want one ligature cluster: %+v", len(shaped.Clusters), shaped.Clusters)
+	}
+	cluster := shaped.Clusters[0]
+	if cluster.Text != "AB" || !cluster.HasGlyph || cluster.GlyphID != 3 {
+		t.Fatalf("unexpected ligature cluster: %+v", cluster)
+	}
+	if cluster.Advance != 7 {
+		t.Fatalf("ligature advance = %v, want 7px", cluster.Advance)
+	}
+	if err := ValidateShapedText("AB", shaped); err != nil {
+		t.Fatalf("ligature lost source text: %v", err)
+	}
+}
