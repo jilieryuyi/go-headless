@@ -11705,6 +11705,15 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
 		t.Fatalf("unexpected ContextPos records: %#v", rules[0].Records)
 	}
+	sharedContextCoverage := append([]byte(nil), context...)
+	sharedContextCoverage[8], sharedContextCoverage[9] = sharedContextCoverage[6], sharedContextCoverage[7]
+	sharedContextRules, err := parseOpenTypeContextPositionFormat3(sharedContextCoverage, 16, 4)
+	if err != nil {
+		t.Fatalf("parse ContextPos with shared Coverage: %v", err)
+	}
+	if got := sharedContextRules[0].Input; len(got) != 2 || got[0][0] != 4 || got[1][0] != 4 {
+		t.Fatalf("shared ContextPos Coverage was not reused: %#v", got)
+	}
 	if _, err := parseOpenTypeContextPositionFormat3(context, 16, 2); err == nil {
 		t.Fatal("expected out-of-range contextual lookup index to fail")
 	}
@@ -11746,10 +11755,14 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat3(badOffset, 16, 4); err == nil {
 		t.Fatal("expected Coverage offset overlapping ChainContextPos header to fail")
 	}
-	duplicateCoverage := append([]byte(nil), chain...)
-	duplicateCoverage[8], duplicateCoverage[9] = duplicateCoverage[4], duplicateCoverage[5]
-	if _, err := parseOpenTypeChainContextPositionFormat3(duplicateCoverage, 16, 4); err == nil {
-		t.Fatal("expected duplicate Coverage offsets across chained rule sections to fail")
+	sharedChainCoverage := append([]byte(nil), chain...)
+	sharedChainCoverage[8], sharedChainCoverage[9] = sharedChainCoverage[4], sharedChainCoverage[5]
+	sharedChainRules, err := parseOpenTypeChainContextPositionFormat3(sharedChainCoverage, 16, 4)
+	if err != nil {
+		t.Fatalf("parse ChainContextPos with shared backtrack/input Coverage: %v", err)
+	}
+	if sharedChainRules[0].Backtrack[0][0] != sharedChainRules[0].Input[0][0] {
+		t.Fatalf("shared ChainContextPos Coverage differs: backtrack=%v input=%v", sharedChainRules[0].Backtrack[0], sharedChainRules[0].Input[0])
 	}
 	truncatedBacktrackCoverage := append([]byte(nil), chain...)
 	binary.BigEndian.PutUint16(truncatedBacktrackCoverage[22:], 2)
