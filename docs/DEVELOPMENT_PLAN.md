@@ -5065,13 +5065,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify `export * as class from "..."` accepts a reserved-word export name.
 - [x] Verify namespace re-export names share the same uniqueness namespace as named re-exports.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by the reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `b0dfda81abcb6bb5f4bd4c3ec31c16524686600d`.
 
 **Rationale:** Namespace re-exports use the same module `IdentifierName` grammar as named re-exports. The parser implementation already routes namespace export names through `parseModuleIdentifier` and registers them in the shared export-name set; these tests lock down reserved-word acceptance and collision behavior across namespace and named re-export forms. No production change or additional test file was needed.
 
-**Acceptance:** Both reserved-word namespace re-export forms parse, duplicate public names are rejected across namespace and named re-exports, and the focused plus full local test suites pass on the exact commit. CI is excluded.
+**Acceptance:** Both reserved-word namespace re-export forms parse, duplicate public names are rejected across namespace and named re-exports, and the user-reported full local test suite passes on the updated `main` checkout. CI is excluded.
