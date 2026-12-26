@@ -5786,13 +5786,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3951 — Validate composite instruction flag placement
 
-- [ ] Reject WE_HAVE_INSTRUCTIONS on a component that declares MORE_COMPONENTS.
-- [ ] Preserve valid instruction payload handling on the final component.
-- [ ] Add malformed flag-placement regression coverage to the existing `font_test.go`.
+- [x] Reject WE_HAVE_INSTRUCTIONS on a component that declares MORE_COMPONENTS.
+- [x] Preserve valid instruction payload handling on the final component.
+- [x] Add malformed flag-placement regression coverage to the existing `font_test.go`.
 - [ ] Run focused composite-outline tests and the full local Go suite after changes.
 
-**Status:** TODO.
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
 
 **Rationale:** The composite instruction payload belongs after the final component record. Accepting the instruction-present bit on a component that also declares another component creates ambiguous parsing and can hide malformed component streams.
 
-**Acceptance:** A component with both WE_HAVE_INSTRUCTIONS (0x0100) and MORE_COMPONENTS (0x0020) is rejected; valid final-component instruction payloads remain accepted when their declared length fits. CI is excluded.
+**Acceptance:** A component with both WE_HAVE_INSTRUCTIONS (0x0100) and MORE_COMPONENTS (0x0020) is rejected; valid final-component instruction payloads remain accepted when their declared length fits. The full local Go suite must pass after this change. CI is excluded.
