@@ -5889,11 +5889,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a valid short-format loca fixture with a two-byte glyph offset and verify simple and composite outline entry points.
 - [x] Add short-format descending-offset and out-of-glyf regressions.
-- [x] Add a truncated short-format loca regression.
+- [x] Add truncated and oversized short-format loca regressions.
+- [x] Verify an empty glyph in short-format loca and exercise global descending/out-of-bounds failures through both outline APIs.
 - [ ] Run focused font-outline tests and the full local Go suite after these changes.
 
 **Status:** IN PROGRESS — SHORT-FORMAT REGRESSION COVERAGE COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
 
 **Rationale:** Existing outline fixtures primarily exercised long-format loca entries. Short-format offsets use a distinct representation (stored in units of two bytes), so they need direct positive and malformed-input coverage to prevent format-specific regressions.
 
-**Acceptance:** Valid short-format loca data decodes through both outline APIs; truncated, descending, and out-of-glyf short-format indexes are rejected. CI is excluded.
+**Acceptance:** Valid short-format loca data decodes through both outline APIs, including an empty glyph; truncated, oversized, descending, and out-of-glyf short-format indexes are rejected. Global malformed offsets are rejected by both public outline APIs. CI is excluded.
