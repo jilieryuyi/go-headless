@@ -4570,9 +4570,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Inspect existing contextual overlap, repeated-match, and nested PosLookupRecord regressions before changing traversal.
 - [x] Update `applyGPOSContextualLookupAt` to return the final matched input cluster index and advance the top-level lookup cursor beyond it after a successful match. Nested PosLookupRecord dispatch remains target-specific and does not use the top-level cursor.
 - [x] Add `TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead` to the existing `font_test.go`: an overlapping rule at the second input glyph must not run, while a rule beginning at the chained lookahead glyph remains eligible.
-- [ ] Run the focused contextual traversal regression and full `go test ./... -json -timeout=300s` suite; the user's last full-suite pass predates this change.
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passing after the cursor correction (2026-12-27).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** The previous traversal called the contextual matcher at every physical cluster index, even after a successful input-sequence match. The OpenType lookup processing model advances past glyphs in the matched input sequence; chained lookahead glyphs are not consumed. The new cursor uses the final original cluster index returned by the matcher, preserving SequenceIndex mapping and leaving lookahead available for the next iteration. The focused regression checks both non-overlap and lookahead behavior. Keep regressions in `font_test.go`; CI results are excluded. Specification reference: [OpenType Layout Common Table Formats — lookup processing](https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2).
 
@@ -4603,3 +4603,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `d1cbc04884d37029365b5c2a19cc4ed1e1e1707b`.
 
 **Diagnosis:** The latest reported stack is inconsistent with the currently fetched remote source, which already allocates 174 bytes and therefore cannot produce an empty slice at `gpos[170:]`. The new helper-level growth makes the fixture safe even if its initial allocation is reduced in a future edit, but it can only take effect once this commit is present in the local checkout. Do not mark Stage 3838 complete or start Stage 3839 until the user reports a passing full-suite run. CI results remain excluded.
+
+
+## GPOS Stage 3841 — Audit LookupList traversal and per-glyph lookup completion
+
+- [ ] Compare the current top-level GPOS feature/LookupList execution order with the OpenType rule: finish a lookup across the applicable glyph sequence before moving to the next lookup.
+- [ ] Check whether a successful lookup operation advances the glyph cursor past every glyph that participated in its input/context, while preserving the documented exceptions (e.g. PairPos second glyph with a null ValueRecord).
+- [ ] Audit how each lookup's multiple subtables are tried in declared order and ensure only the first applicable subtable contributes for a given glyph position.
+- [ ] Inspect existing tests for LookupList ordering, subtable precedence, contextual cursor advancement, PairPos null second ValueRecord, and nested PosLookupRecord execution.
+- [ ] Add focused regression coverage to existing `font_test.go` only if the source audit identifies a concrete gap; avoid changing behavior based on assumptions.
+- [ ] Run focused tests and the full `go test ./... -json -timeout=300s` suite; record user-reported results accurately.
+
+**Status:** TODO — SPECIFICATION / IMPLEMENTATION AUDIT REQUIRED.
+
+**Rationale:** OpenType specifies lookup-major processing over the glyph sequence, ordered by LookupList, and states that a lookup normally advances past glyphs participating in a successful positioning operation, with a documented PairPos exception. The recent contextual fix makes this cursor behavior explicit for ContextPos/ChainContextPos. Audit the common lookup driver and all supported GPOS lookup kinds for consistent cursor and subtable precedence semantics. Specification reference: [OpenType GPOS — processing order](https://learn.microsoft.com/en-us/typography/opentype/spec/gpos). Keep tests grouped in `font_test.go`; CI results are excluded.
