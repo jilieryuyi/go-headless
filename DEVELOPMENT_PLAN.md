@@ -25252,3 +25252,34 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `f7245210` corrects the public `GlyphIndex` comment, which still claimed only formats 4 and 12 despite the already-implemented format-10 and format-13 decoders. No runtime behavior changed. The user reports the full local test suite passes. CI is excluded.
 
 **Acceptance:** Public GoDoc accurately describes the formats handled by `GlyphIndex`, without conflating format-14 variation-sequence lookup with ordinary scalar lookup.
+
+
+## Stage 3628 — Complete both off-diagonal composite-transform overflow directions
+
+- [x] Cover positive and negative Y-to-X overflow through the 2×2 matrix off-diagonal coefficient.
+- [x] Cover positive and negative X-to-Y overflow through the opposite off-diagonal coefficient.
+- [x] Verify the source glyph and the 23-level intermediate composite remain valid before the final transform is rejected.
+- [x] Keep all cases and shared fixture construction in the existing `font_test.go` module test file.
+- [x] Receive the user's report that `go test ./... -json -timeout=300s` passes after the completed matrix was committed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** The composite-coordinate regression matrix now covers both directions of the 2×2 off-diagonal transform, with positive and negative source coordinates. The shared fixture was generalized to generate either X- or Y-axis source vectors; the new X-to-Y cases confirm that the intermediate composite stays within the coordinate bound and that the final transform is rejected. The existing cumulative nested-transform test remains in the same font test module. The user reports the full local suite passes after these changes. CI is excluded.
+
+**Acceptance:** Both off-diagonal coefficients reject positive and negative transformed-coordinate overflow without rejecting valid source glyphs or in-range intermediate composites.
+
+
+## Stage 3629 — Verify the composite component budget's exact acceptance boundary
+
+- [x] Refactor the existing component-budget fixture builder inside `TestGlyphOutlineExpansionBudgets`; do not add a new test file.
+- [x] Add a case proving a composite with exactly `maxGlyphOutlineComponents` empty components is accepted.
+- [x] Retain the adjacent `maxGlyphOutlineComponents + 1` rejection case.
+- [x] Keep this test independent of the point-expansion budget by using empty component glyphs.
+- [ ] Run `go test ./... -run '^TestGlyphOutlineExpansionBudgets$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after this test change.
+
+**Status:** TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commit `49a9b867` strengthens the existing font-module budget test to exercise both sides of the component-count boundary: exactly 4096 components must succeed, while 4097 must fail. The fixture builder is local to the existing `TestGlyphOutlineExpansionBudgets` test, so no extra test file or production change is needed. The user's latest full-suite pass predates this new boundary assertion and is not claimed as validation of this commit. CI is excluded.
+
+**Acceptance:** The component budget is inclusive at its documented maximum and rejects only expansions that exceed it.
