@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"math/bits"
 	"sort"
-	"unicode"
-	"unicode/utf8"
 )
 
 // gposPairAdjustment contains the four scalar positioning values from a
@@ -598,31 +596,39 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 }
 
 func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, scale float64) error {
-	if lookup == nil { return nil }
-	for i := 1; i < len(shaped.Clusters); i++ {
+	if shaped == nil || lookup == nil { return nil }
+	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
-		if !mark.HasGlyph || !isCombiningMarkCluster(mark.Text) { continue }
-		base := &shaped.Clusters[i-1]
-		if !base.HasGlyph { continue }
-		markRecord, ok := lookup.marks[mark.GlyphID]
-		if !ok { continue }
-		baseAnchors, ok := lookup.bases[base.GlyphID]
-		if !ok || int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil { continue }
+		if !mark.HasGlyph { continue }
+		markRecord, isMark := lookup.marks[mark.GlyphID]
+		if !isMark { continue }
+
+		baseIndex := -1
+		for j := i - 1; j >= 0; j-- {
+			candidate := &shaped.Clusters[j]
+			if !candidate.HasGlyph { break }
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
+			if _, isBase := lookup.bases[candidate.GlyphID]; isBase {
+				baseIndex = j
+				break
+			}
+			break
+		}
+		if baseIndex < 0 { continue }
+		baseAnchors := lookup.bases[shaped.Clusters[baseIndex].GlyphID]
+		if int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil { continue }
+
+		// The mark's origin follows the advances of the base and any
+		// intervening marks. Offset it back to the base origin before
+		// aligning the two anchor coordinates.
+		precedingAdvance := 0.0
+		for j := baseIndex; j < i; j++ { precedingAdvance += shaped.Clusters[j].Advance }
 		baseAnchor := baseAnchors[markRecord.Class]
-		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X)) * scale
-		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y) * scale
-		// The mark's cluster origin follows the base advance in this simple
-		// one-glyph-per-scalar shaper; compensate so the anchors coincide.
-		mark.XOffset -= base.Advance
+		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
+		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y)*scale
 	}
 	return nil
 }
-
-func isCombiningMarkCluster(text string) bool {
-	r, _ := utf8.DecodeRuneInString(text)
-	return unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) || unicode.Is(unicode.Me, r)
-}
-
 
 // parseOpenTypeClassDefinition expands a ClassDef table to one class value per
 // glyph. Unlisted glyphs are class zero as required by the OpenType layout
