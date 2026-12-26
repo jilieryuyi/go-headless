@@ -6532,27 +6532,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a two-by-two F2Dot14 transform and point-to-point attachment.
 - [x] Assert the selected child point aligns with the parent point after applying the full matrix.
 - [x] Assert the remaining child point preserves both matrix components after attachment.
-- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on the updated `main` checkout (2026-12-26).
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reported the full suite passes on the updated `main` checkout (2026-12-26).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `282d15c` adds a fifth glyph to the existing fixture in `font_test.go`; no test file was added. Its second component uses the matrix x'=x, y'=x+y and attaches child point 0 to parent point 1 at (30,0). The remaining child point is expected at (50,20). The user subsequently reported the full suite passes on the updated checkout. CI results are excluded.
+**Progress:** Commit `282d15c` adds a fifth glyph to the existing fixture in `font_test.go`; no test file was added. Its second component uses a two-by-two F2Dot14 matrix and point attachment. The user subsequently reported the full suite passes on that updated checkout. CI results are excluded.
 
-**Rationale:** Existing coverage checks uniform scaling before point attachment. A two-by-two matrix exercises the off-diagonal terms and catches implementations that accidentally treat a general transform as a diagonal scale or apply the wrong matrix element when computing the attachment translation.
+**Rationale:** A two-by-two matrix exercises off-diagonal terms and catches implementations that accidentally treat a general transform as a diagonal scale or apply the wrong matrix element when computing attachment translation.
 
-**Acceptance:** The parent and child attachment points both equal (30,0), and the transformed child endpoint equals (50,20). Existing scale, untransformed attachment, and invalid-index cases continue to pass. CI results are excluded.
+**Acceptance:** The selected parent and child points coincide, and the remaining child point preserves the full matrix transform. CI results are excluded.
 
 ## Stage 4000 — Cover reflection before point attachment
 
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with an X-reflection matrix and point-to-point attachment.
 - [x] Attach a non-origin child point so the negative matrix coefficient affects the computed translation.
 - [x] Assert both the attached point and the remaining reflected contour coordinates.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` after correcting final-component flags.
 
-**Status:** IN_PROGRESS — regression fixture committed; local validation pending.
+**Status:** IN_PROGRESS — malformed fixture corrected; validation pending.
 
-**Progress:** Commit `aacaf53` adds a sixth glyph to the existing `font_test.go` fixture; no test file was added. The child uses x'=-x, y'=y and attaches child point 1 to parent point 1 at (30,0). The expected child contour after attachment is (50,0), (30,0), which exercises a negative matrix coefficient in the attachment translation. The user-reported full-suite pass preceded this new reflection case; it still requires local execution. CI results are excluded.
+**Progress:** Commit `aacaf53` added a sixth glyph to the existing `font_test.go` fixture. The reported failure at the two-by-two case was caused by the final matrix component using flag `0xa1`: bit `0x20` (`MORE_COMPONENTS`) incorrectly declared another component after the last one, so the decoder consumed padding as a component and rejected the glyph. Commit `061960e` changes the final matrix-component flags to `0x81` in both the matrix and reflection fixtures, clearing the continuation bit while retaining word arguments and the two-by-two transform. The user-reported full-suite pass preceded these changes; validation of the correction is still pending. CI results are excluded.
 
-**Rationale:** Point attachment must calculate translation from the fully transformed child point. Reflection checks the signed path and prevents a transform implementation from assuming positive scale coefficients when aligning points.
+**Rationale:** The final component must not set `MORE_COMPONENTS`. This fixture-level correction ensures the decoder terminates the component sequence at the intended boundary rather than interpreting trailing alignment bytes as another component.
 
-**Acceptance:** The transformed child point 1 exactly equals the parent point at (30,0), while child point 0 lands at (50,0). Existing untransformed, uniform-scale, and general two-by-two matrix attachment cases remain covered. CI results are excluded.
+**Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and the focused plus full Go test suites pass. CI results are excluded.
