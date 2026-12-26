@@ -2159,11 +2159,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare main-frame dot-segment normalization coverage with child-frame nested import URL tests.
 - [x] Add a child-frame regression using parent-directory and current-directory segments across multiple import levels.
 - [x] Assert each normalized stylesheet is requested at its canonical path and the child document commits.
-- [ ] Run `TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Main-frame coverage verifies nested CSS imports containing both `..` and `.` segments, including a second-level traversal. Child-frame tests now cover redirects, final URL bases, and query propagation, but not dot-segment normalization. This stage adds the equivalent child-frame regression with exact request counters for each normalized path. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** The child-frame regression is present in the existing `page_test.go`, checks parent-directory and current-directory normalization across recursive imports, and verifies canonical request counts plus child-document commit. The user reports that `go test ./... -json -timeout=300s` passes with this test included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Acceptance:** Dot segments in nested child-frame CSS imports normalize against each importing stylesheet URL, fetch only the canonical target paths, and allow child navigation to commit.
 
@@ -2173,10 +2174,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare main-frame recursive percent-encoded CSS path coverage with child-frame import URL tests.
 - [x] Add a child-frame regression with a percent-encoded space in the initial stylesheet URL and a nested relative import.
 - [x] Assert decoded request paths and exact escaped paths at both recursive levels.
-- [ ] Run `TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Main-frame coverage verifies percent-encoded spaces are preserved in both initial and nested recursive CSS import URLs. Child-frame coverage now includes redirects, query propagation, and dot-segment normalization, but lacks the equivalent encoded-path assertion. This stage adds a child-frame counterpart with decoded and escaped path checks. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** The child-frame regression is present in the existing `page_test.go`, verifies decoded request paths and exact escaped paths for the initial and nested stylesheet URLs, and confirms child-document commit. The user reports that `go test ./... -json -timeout=300s` passes with this test included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Acceptance:** Child-frame recursive CSS imports preserve percent-encoded path segments through URL resolution and issue requests for the intended decoded resources with their expected escaped paths.
+
+
+## Stage 3726 — Preserve percent-encoded paths after child-frame stylesheet redirects
+
+- [ ] Add a child-frame regression where a stylesheet redirects to a final URL containing a percent-encoded path segment.
+- [ ] Add a nested relative `@import` from that final URL, also containing a percent-encoded segment.
+- [ ] Assert the nested import resolves against the final redirect URL, preserves the escaped path, and is not requested from the original origin.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO
+
+**Rationale:** Stage 3725 covers percent-encoded initial and nested paths without a redirect; Stages 3720–3723 cover redirected URL bases and query handling separately. Their intersection remains untested: URL resolution from a redirected final URL while retaining percent-encoded path segments. Keep the regression in the existing `page_test.go` module test file.
+
+**Acceptance:** A child-frame stylesheet redirected to a final URL containing encoded path segments loads its nested relative import from the canonical final-URL base, preserves the expected decoded and escaped paths, avoids requests to the original origin, and commits the child document.
