@@ -532,6 +532,7 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 	if count > (len(langSys)-6)/2 {
 		return nil, errors.New("goheadless: truncated selected GSUB feature indices")
 	}
+	featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
 	indices := make([]int, 0, count+1)
 	if required != 0xffff {
 		indices = append(indices, required)
@@ -539,13 +540,17 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 	for i := 0; i < count; i++ {
 		indices = append(indices, int(binary.BigEndian.Uint16(langSys[6+i*2:])))
 	}
-	featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
-	result := make([]int, 0, len(indices))
-	seen := make(map[int]bool)
+	// Validate every LangSys reference before filtering unsupported feature
+	// tags. An unsupported feature is still required to reference a valid
+	// FeatureRecord; otherwise later consumers could observe malformed indices.
 	for _, index := range indices {
 		if index < 0 || index >= featureCount {
 			return nil, errors.New("goheadless: selected GSUB feature index out of range")
 		}
+	}
+	result := make([]int, 0, len(indices))
+	seen := make(map[int]bool)
+	for _, index := range indices {
 		if seen[index] {
 			continue
 		}
