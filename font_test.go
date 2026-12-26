@@ -3222,6 +3222,36 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	if cmapEntry != nil && glyfOffset < cmapOffset {
 		binary.BigEndian.PutUint32(cmapEntry[8:12], glyfOffset+1)
 		f.Add(partialTableOverlap)
+
+	// A shared table payload is accepted only when both non-empty ranges
+	// match exactly; equal starts with different ends are still an overlap.
+	sharedTableRange := append([]byte(nil), malformedBase...)
+	var headOffset, headLength uint32
+	for i := 0; i < 6; i++ {
+		entry := sharedTableRange[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "head" {
+			headOffset = binary.BigEndian.Uint32(entry[8:12])
+			headLength = binary.BigEndian.Uint32(entry[12:16])
+		}
+		if string(entry[:4]) == "hhea" {
+			binary.BigEndian.PutUint32(entry[8:12], headOffset)
+			binary.BigEndian.PutUint32(entry[12:16], headLength)
+		}
+	}
+	f.Add(sharedTableRange)
+
+	sameStartDifferentEnd := append([]byte(nil), malformedBase...)
+	var sameStartOffset uint32
+	for i := 0; i < 6; i++ {
+		entry := sameStartDifferentEnd[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "head" {
+			sameStartOffset = binary.BigEndian.Uint32(entry[8:12])
+		}
+		if string(entry[:4]) == "hhea" {
+			binary.BigEndian.PutUint32(entry[8:12], sameStartOffset)
+		}
+	}
+	f.Add(sameStartDifferentEnd)
 	}
 
 	// A directory count larger than the available records must be rejected
