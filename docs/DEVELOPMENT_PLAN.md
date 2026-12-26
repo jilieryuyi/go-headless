@@ -3629,8 +3629,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a regression that selects an alternate Feature at normalized coordinate -1.0.
 - [x] Add a regression that selects an alternate Feature at normalized coordinate +1.0.
 - [x] Keep both cases in the existing `font_test.go` FeatureVariations test section.
-- [ ] Run focused FeatureVariations tests and the complete local test suite.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; user reported all tests passed.
 
-**Status:** REGRESSION IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Stage 3783 established the legal normalized coordinate domain. This stage locks down the distinct semantic requirement that both endpoints are inclusive, not merely valid encodings.
+
+
+## GPOS Stage 3785 — Reject out-of-domain normalized axis coordinates
+
+- [x] Reject finite normalized coordinates below -1.0 or above +1.0 during FeatureVariations selection.
+- [x] Extend the existing non-finite-coordinate regression table with below-minimum and above-maximum finite values.
+- [x] Keep the validation in the existing FeatureVariations selection path and tests in `font_test.go`.
+- [ ] Run focused FeatureVariations tests and the complete local test suite.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The selector is independently callable and must enforce the normalized-coordinate contract even when its caller bypasses the font variation normalization pipeline.
