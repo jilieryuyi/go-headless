@@ -257,6 +257,10 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 	if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
 		node.Default = true
 		self.next()
+		if self.token == token.SEMICOLON || self.token == token.EOF || self.token == token.RIGHT_BRACE {
+			self.errorUnexpectedToken(self.token)
+			return node
+		}
 		node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
 		self.optionalSemicolon()
 		return node
