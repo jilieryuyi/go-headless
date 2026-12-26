@@ -4542,9 +4542,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify the Coverage range maps the first glyph to PairSet index 0.
 - [x] Exercise two selected PairPos lookups and verify their ValueRecord fields accumulate.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused Stage 3838 regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passing on the updated `main` tree; this includes the focused Stage 3838 integration regression.
 
-**Status:** IN PROGRESS — integration regression committed; awaiting local validation.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Stage 3837 covers PairPos format 2 with Coverage format 2. This increment covers the complementary PairPos format 1 path, where CoverageIndex selects a PairSet. It verifies that expanding the Coverage table does not corrupt the PairSet offsets or selected lookup ordering. No production code was changed. CI results remain excluded.
+
+
+## GPOS Stage 3839 — Audit contextual lookup target filtering against LookupFlag
+
+- [ ] Verify whether the contextual lookup's starting glyph is filtered by the parent LookupFlag before rule matching, including direct and recursively referenced contextual lookups.
+- [ ] Compare the behavior with the OpenType LookupFlag processing model and existing filtered input/backtrack/lookahead tests.
+- [ ] Add a regression to the existing `font_test.go` proving ignored starting glyphs cannot trigger a contextual rule, while eligible starting glyphs still match across skipped glyphs.
+- [ ] If the audit confirms a production defect, apply the smallest fix without changing nested lookup flag semantics or SequenceIndex mapping.
+- [ ] Run the focused contextual LookupFlag regressions and `go test ./... -json -timeout=300s` locally; record the user's result if execution is external.
+
+**Status:** TODO — AUDIT REQUIRED.
+
+**Rationale:** The current contextual matcher builds a lookup-visible glyph stream but explicitly retains the caller-supplied starting cluster even when the parent LookupFlag would otherwise ignore its glyph class. The main contextual dispatch loop currently visits every cluster. Confirm the specification-level requirement and add a focused regression before changing behavior. Keep all coverage in `font_test.go`; CI results are excluded.
