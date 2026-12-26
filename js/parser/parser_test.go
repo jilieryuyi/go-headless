@@ -1718,7 +1718,7 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default function*() {} export const publicName = 1;`,
 		`export default async function*() {} export const publicName = 1;`,
 		`export default async (value) => value; export const publicName = 1;`,
-		`export default async (value) => { await value; } export const publicName = 1;`,
+		`export default async (value) => { await value; }; export const publicName = 1;`,
 		`export default async value => await value; export const publicName = 1;`,
 		`export default async (first, ...rest) => await first; export const publicName = 1;`,
 		`export default async value => value; export const publicName = 1;`,
