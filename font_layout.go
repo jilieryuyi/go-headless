@@ -376,3 +376,185 @@ func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
 		return nil, errors.New("goheadless: unsupported OpenType Coverage format")
 	}
 }
+
+
+// parseSelectedGSUBLigatureLookups resolves the default LangSys of DFLT, then
+// latn, and returns supported rlig/liga type-4 lookups in feature/lookup order.
+// Unsupported lookup types are deliberately skipped rather than misapplied.
+func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openTypeLigatureRule, error) {
+	layout, err := f.parseOpenTypeLayoutTable("GSUB")
+	if err != nil {
+		if _, ok := f.Table("GSUB"); !ok {
+			return nil, nil
+		}
+		return nil, err
+	}
+	data, _ := f.Table("GSUB")
+	metrics, err := f.Metrics()
+	if err != nil {
+		return nil, err
+	}
+	featureIndices, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB")
+	if err != nil {
+		return nil, err
+	}
+	lookupIndices := make([]int, 0)
+	seenLookups := make(map[int]bool)
+	for _, featureIndex := range featureIndices {
+		featureOffset := int(layout.FeatureListOffset)
+		featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
+		if featureIndex < 0 || featureIndex >= featureCount {
+			return nil, errors.New("goheadless: selected GSUB feature index out of range")
+		}
+		record := data[featureOffset+2+featureIndex*6 : featureOffset+8+featureIndex*6]
+		feature := featureOffset + int(binary.BigEndian.Uint16(record[4:6]))
+		count := int(binary.BigEndian.Uint16(data[feature+2:]))
+		for i := 0; i < count; i++ {
+			index := int(binary.BigEndian.Uint16(data[feature+4+i*2:]))
+			if !seenLookups[index] {
+				seenLookups[index] = true
+				lookupIndices = append(lookupIndices, index)
+			}
+		}
+	}
+	if len(lookupIndices) == 0 {
+		return nil, nil
+	}
+
+	// Bound each Lookup table by its next sibling so a malformed subtable
+	// cannot consume bytes belonging to another lookup.
+	lookupBase := int(layout.LookupListOffset)
+	lookupCount := len(layout.LookupOffsets)
+	lookupStarts := make([]int, lookupCount)
+	for i, off := range layout.LookupOffsets {
+		lookupStarts[i] = lookupBase + int(off)
+	}
+	sortedStarts := append([]int(nil), lookupStarts...)
+	sort.Ints(sortedStarts)
+	result := make([]map[uint16][]openTypeLigatureRule, 0)
+	for _, lookupIndex := range lookupIndices {
+		if lookupIndex < 0 || lookupIndex >= lookupCount {
+			return nil, errors.New("goheadless: selected GSUB lookup index out of range")
+		}
+		start := lookupStarts[lookupIndex]
+		end := len(data)
+		for _, next := range sortedStarts {
+			if next > start {
+				end = next
+				break
+			}
+		}
+		if start < 0 || start > end-6 {
+			return nil, errors.New("goheadless: invalid selected GSUB lookup bounds")
+		}
+		lookup := data[start:end]
+		lookupType := binary.BigEndian.Uint16(lookup[0:2])
+		lookupFlag := binary.BigEndian.Uint16(lookup[2:4])
+		subtableCount := int(binary.BigEndian.Uint16(lookup[4:6]))
+		extra := 0
+		if lookupFlag&0x0010 != 0 {
+			extra = 2
+		}
+		headerEnd := 6 + 2*subtableCount + extra
+		if headerEnd > len(lookup) {
+			return nil, errors.New("goheadless: truncated selected GSUB lookup header")
+		}
+		if lookupType != 4 {
+			continue
+		}
+		subOffsets := make([]int, subtableCount)
+		for i := range subOffsets {
+			subOffsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
+			if subOffsets[i] < headerEnd || subOffsets[i] > len(lookup)-2 {
+				return nil, errors.New("goheadless: selected GSUB subtable offset out of bounds")
+			}
+		}
+		ordered := append([]int(nil), subOffsets...)
+		sort.Ints(ordered)
+		for i := 1; i < len(ordered); i++ {
+			if ordered[i] == ordered[i-1] {
+				return nil, errors.New("goheadless: duplicate selected GSUB subtable offset")
+			}
+		}
+		for _, subOffset := range subOffsets {
+			subEnd := len(lookup)
+			for _, next := range ordered {
+				if next > subOffset {
+					subEnd = next
+					break
+				}
+			}
+			rules, parseErr := parseOpenTypeLigatureSubtable(lookup[subOffset:subEnd], metrics.GlyphCount)
+			if parseErr != nil {
+				return nil, parseErr
+			}
+			result = append(result, rules)
+		}
+	}
+	return result, nil
+}
+
+// selectOpenTypeDefaultFeatures selects required and optional feature indices
+// from DFLT, falling back to latn. It preserves LangSys feature order and only
+// returns records tagged rlig or liga.
+func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int, tableTag string) ([]int, error) {
+	if scriptOffset < 0 || scriptOffset > len(data)-2 || featureOffset < 0 || featureOffset > len(data)-2 {
+		return nil, fmt.Errorf("goheadless: invalid %s ScriptList or FeatureList offset", tableTag)
+	}
+	scriptCount := int(binary.BigEndian.Uint16(data[scriptOffset:]))
+	selectedScript := -1
+	for _, wanted := range []string{"DFLT", "latn"} {
+		for i := 0; i < scriptCount; i++ {
+			record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
+			if string(record[:4]) == wanted {
+				selectedScript = scriptOffset + int(binary.BigEndian.Uint16(record[4:6]))
+				break
+			}
+		}
+		if selectedScript >= 0 {
+			break
+		}
+	}
+	if selectedScript < 0 {
+		return nil, nil
+	}
+	script := data[selectedScript:]
+	defaultOffset := int(binary.BigEndian.Uint16(script[0:2]))
+	if defaultOffset == 0 {
+		return nil, nil
+	}
+	langSys := script[defaultOffset:]
+	if len(langSys) < 6 {
+		return nil, errors.New("goheadless: truncated selected GSUB default LangSys")
+	}
+	required := int(binary.BigEndian.Uint16(langSys[2:4]))
+	count := int(binary.BigEndian.Uint16(langSys[4:6]))
+	if count > (len(langSys)-6)/2 {
+		return nil, errors.New("goheadless: truncated selected GSUB feature indices")
+	}
+	indices := make([]int, 0, count+1)
+	if required != 0xffff {
+		indices = append(indices, required)
+	}
+	for i := 0; i < count; i++ {
+		indices = append(indices, int(binary.BigEndian.Uint16(langSys[6+i*2:])))
+	}
+	featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
+	result := make([]int, 0, len(indices))
+	seen := make(map[int]bool)
+	for _, index := range indices {
+		if index < 0 || index >= featureCount {
+			return nil, errors.New("goheadless: selected GSUB feature index out of range")
+		}
+		if seen[index] {
+			continue
+		}
+		seen[index] = true
+		record := data[featureOffset+2+index*6 : featureOffset+8+index*6]
+		tag := string(record[:4])
+		if tag == "rlig" || tag == "liga" {
+			result = append(result, index)
+		}
+	}
+	return result, nil
+}
