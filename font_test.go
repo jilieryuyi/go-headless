@@ -13617,6 +13617,112 @@ func TestOpenTypeGSUBLookupFlagValidationUsesGDEF(t *testing.T) {
 	}
 }
 
+func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
+	// Build a minimal GSUB 1.0 table with one ContextSubst format-3 lookup.
+	// IgnoreMarks must let the rule match glyphs 0 and 1 across glyph 2, and
+	// the nested SingleSubst must replace glyph 1 with glyph 4.
+	gsub := make([]byte, 104)
+	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
+	binary.BigEndian.PutUint16(gsub[4:], 10) // ScriptList
+	binary.BigEndian.PutUint16(gsub[6:], 30) // FeatureList
+	binary.BigEndian.PutUint16(gsub[8:], 44) // LookupList
+	binary.BigEndian.PutUint16(gsub[10:], 1)
+	copy(gsub[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gsub[16:], 8)
+	binary.BigEndian.PutUint16(gsub[18:], 4) // Script default LangSys
+	binary.BigEndian.PutUint16(gsub[22:], 0xffff)
+	binary.BigEndian.PutUint16(gsub[24:], 1)
+	binary.BigEndian.PutUint16(gsub[26:], 0)
+	binary.BigEndian.PutUint16(gsub[30:], 1)
+	copy(gsub[32:36], "rlig")
+	binary.BigEndian.PutUint16(gsub[36:], 8)
+	binary.BigEndian.PutUint16(gsub[40:], 1)
+	binary.BigEndian.PutUint16(gsub[42:], 0)
+	binary.BigEndian.PutUint16(gsub[44:], 2)
+	binary.BigEndian.PutUint16(gsub[46:], 4)
+	binary.BigEndian.PutUint16(gsub[48:], 5) // ContextSubst lookup
+	binary.BigEndian.PutUint16(gsub[50:], 0x0008) // IgnoreMarks
+	binary.BigEndian.PutUint16(gsub[52:], 1)
+	binary.BigEndian.PutUint16(gsub[54:], 8)
+	binary.BigEndian.PutUint16(gsub[56:], 3) // ContextSubst format 3
+	binary.BigEndian.PutUint16(gsub[58:], 2) // Two input glyphs
+	binary.BigEndian.PutUint16(gsub[60:], 1) // One SubstLookupRecord
+	binary.BigEndian.PutUint16(gsub[62:], 14)
+	binary.BigEndian.PutUint16(gsub[64:], 20)
+	binary.BigEndian.PutUint16(gsub[66:], 1) // Apply to second input glyph
+	binary.BigEndian.PutUint16(gsub[68:], 1) // Nested lookup 1
+	binary.BigEndian.PutUint16(gsub[70:], 1) // First Coverage: glyph 0
+	binary.BigEndian.PutUint16(gsub[72:], 1)
+	binary.BigEndian.PutUint16(gsub[74:], 0)
+	binary.BigEndian.PutUint16(gsub[76:], 1) // Second Coverage: glyph 1
+	binary.BigEndian.PutUint16(gsub[78:], 1)
+	binary.BigEndian.PutUint16(gsub[80:], 1)
+	binary.BigEndian.PutUint16(gsub[82:], 1) // Nested SingleSubst lookup
+	binary.BigEndian.PutUint16(gsub[84:], 0)
+	binary.BigEndian.PutUint16(gsub[86:], 1)
+	binary.BigEndian.PutUint16(gsub[88:], 8)
+	binary.BigEndian.PutUint16(gsub[90:], 2) // SingleSubst format 2
+	binary.BigEndian.PutUint16(gsub[92:], 8)
+	binary.BigEndian.PutUint16(gsub[94:], 1)
+	binary.BigEndian.PutUint16(gsub[96:], 4) // Substitute glyph 4
+	binary.BigEndian.PutUint16(gsub[98:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(gsub[100:], 1)
+	binary.BigEndian.PutUint16(gsub[102:], 1)
+
+	// GDEF 1.0 GlyphClassDef: glyphs 0-1 are bases; glyph 2 is a mark.
+	gdef := make([]byte, 28)
+	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
+	binary.BigEndian.PutUint16(gdef[4:], 12)
+	binary.BigEndian.PutUint16(gdef[12:], 2) // ClassDef format 2
+	binary.BigEndian.PutUint16(gdef[14:], 2)
+	binary.BigEndian.PutUint16(gdef[16:], 0)
+	binary.BigEndian.PutUint16(gdef[18:], 1)
+	binary.BigEndian.PutUint16(gdef[20:], 1)
+	binary.BigEndian.PutUint16(gdef[22:], 2)
+	binary.BigEndian.PutUint16(gdef[24:], 2)
+	binary.BigEndian.PutUint16(gdef[26:], 3)
+
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:], 5)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 5)
+	hmtx := make([]byte, 20)
+	for i := 0; i < 5; i++ {
+		binary.BigEndian.PutUint16(hmtx[i*4:], 500)
+	}
+
+	fontData := make([]byte, 0, len(gsub)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "\\u0301", HasGlyph: true}, // Ignored mark must remain in output.
+		{GlyphID: 1, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBContextSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GSUB contextual lookup with font GDEF: %v", err)
+	}
+	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 0 ||
+		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "\\u0301" ||
+		shaped.Clusters[2].GlyphID != 4 {
+		t.Fatalf("GDEF-filtered GSUB result = %#v, want glyphs [0 2 4] with mark preserved", shaped.Clusters)
+	}
+}
+
 func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
 	gdef := &gposGlyphDefinition{markGlyphSets: [][]uint16{{1, 3, 5}}}
 	if err := validateGPOSLookupFlag(0x0010, 0, gdef); err != nil {
