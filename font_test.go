@@ -2099,7 +2099,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   const simplePointCount = 20000
   simple := make([]byte, 14+simplePointCount)
   binary.BigEndian.PutUint16(simple, 1)
-  binary.BigEndian.PutUint16(simple[10:], simplePointCount-1)
+  binary.BigEndian.PutUint16(simple[10:], uint16(simplePointCount-1))
   // One on-curve point flag per point; both coordinate deltas are zero.
   for i := 0; i < simplePointCount; i++ {
    simple[14+i] = 0x31
