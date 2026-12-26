@@ -14500,7 +14500,8 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 
 	// If both alternate Features reference the same lookup, the selected
 	// LookupList index is executed only once.
-	binary.BigEndian.PutUint16(gpos[330:], 1)
+	// Mutate the backing font data: FontContainer owns a copy of the GPOS bytes.
+	binary.BigEndian.PutUint16(font.data[330:], 1)
 	lookups, err = font.parseSelectedGPOSPairLookups(nil)
 	if err != nil {
 		t.Fatalf("parse duplicate alternate GPOS lookup references: %v", err)

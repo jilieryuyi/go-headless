@@ -3958,3 +3958,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — both malformed test fixtures corrected; user validation pending.
 
 **Validation boundary:** The user reported two parser failures: the first fixture placed FeatureVariations before the end of its LookupList, and the second omitted/misplaced the FeatureVariations record count and offsets. Production validation remains unchanged. No local test execution is claimed. CI is excluded.
+
+
+## GPOS Stage 3802 follow-up — Mutate the parsed font's backing table in deduplication regression
+
+- [x] Diagnose why the duplicate-lookup assertion still observed lookup indices 1 and 2: the test changed the original `gpos` fixture slice after constructing `FontContainer`, but the container had already copied those bytes into `fontData`.
+- [x] Change the second-pass fixture mutation to update `font.data`, the backing bytes actually read by `FontContainer.Table` and the GPOS parser.
+- [x] Keep the regression focused on production behavior: two alternate Features referencing the same LookupList index must yield one parsed lookup and apply its SinglePos adjustment once.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this fixture correction.
+
+**Status:** IN PROGRESS — stale test-fixture mutation corrected; user validation pending.
+
+**Validation boundary:** The reported failure was caused by mutating a detached fixture buffer, not by the production lookup deduplication path. The first parse uses the copied table and correctly selects lookups 1 and 2; the attempted duplicate-reference mutation then changed only the unused original slice. This correction targets the actual backing data. No local Go test execution is claimed; CI is excluded.
