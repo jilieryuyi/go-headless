@@ -5046,13 +5046,35 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Confirm SequenceIndex must be less than the contextual input glyph count and LookupListIndex must be less than the parsed LookupList count.
 - [x] Add direct positive coverage for multiple ordered records and negative cases for truncated/trailing arrays, negative counts, boundary-equal sequence/lookup indices, and zero input/lookup counts.
 - [x] Keep the regression in `font_test.go`; no production change was necessary because the shared validator already enforces these invariants.
-- [ ] Run the focused PosLookupRecord validation test and the full local suite after this test addition.
+- [x] Run the focused PosLookupRecord validation test and the full local suite after this test addition (user confirmed `go test ./... -json -timeout=300s` passed).
 
-**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** VERIFIED — USER CONFIRMED THE FULL LOCAL TEST SUITE PASSED AFTER THE REGRESSION.
 
 **Test commit:** `e6bcef786b57dcba1d433e2a82f2807c0ec413dd` (`test(font): cover contextual lookup record validation`).
+
+**Validation confirmation:** User subsequently confirmed the full local suite passed; CI remains excluded.
 
 **Audit note:** All six contextual parser paths route record slices through `parseOpenTypePositionLookupRecords`. This centralizes exact-length and index validation; format-specific parsers additionally bound the record slice to their own rule/subtable extent.
 
 **Next:** After validation, review whether contextual format 3 Coverage offsets can alias offsets across backtrack/input/lookahead groups (the helper currently rejects duplicate offsets globally), then inspect GSUB contextual equivalents for parity. Keep tests grouped in `font_test.go`; CI remains excluded.
 
+
+
+## GPOS Stage 3867 — Shared contextual Coverage offset support (2026-12-27)
+
+- [x] Review the OpenType ContextPos and ChainContextPos format 3 Coverage offset model; distinct input positions may reference the same Coverage table.
+- [x] Remove the parser's blanket rejection of duplicate Coverage offsets while retaining bounds checks against the next distinct sibling.
+- [x] Add a positive ContextPos format 3 regression for two input positions sharing one Coverage table.
+- [x] Convert the ChainContextPos format 3 duplicate-offset rejection case into a positive cross-group backtrack/input alias regression.
+- [ ] Run the focused contextual format 3 parser test and the full local suite after these changes.
+- [ ] Review GSUB contextual parsing parity and record the actual implementation status; do not assume a GSUB counterpart exists without locating it.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Implementation commit:** `e5b802bbe4ded0b86b62ae7c884de99dfc70efe0` (`fix(font): allow shared contextual Coverage offsets`).
+
+**Test commit:** `0038a886b604042e70c028280b4163856edc2539` (`test(font): accept shared contextual Coverage tables`).
+
+**Rationale:** Offset aliasing is valid when multiple contextual positions share the same Coverage table. The sibling-boundary calculation still uses the next strictly greater offset, so a shared table receives one consistent bounded slice; malformed/truncated Coverage tables remain rejected.
+
+**Next:** Validate locally, then inspect the GSUB contextual parser surface before deciding whether parity work is applicable. Keep regressions consolidated in `font_test.go`; CI remains excluded.
