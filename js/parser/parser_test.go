@@ -1587,9 +1587,9 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok {
 					t.Fatalf("items property = %T", objectPattern.Properties[0])
 				}
-				itemsKey, keyOK := items.Key.(*ast.Identifier)
+				itemsKey, keyOK := items.Key.(*ast.StringLiteral)
 				arrayPattern, valueOK := items.Value.(*ast.ArrayPattern)
-				if !keyOK || string(itemsKey.Name) != "items" || !valueOK {
+				if !keyOK || string(itemsKey.Value) != "items" || !valueOK {
 					t.Fatalf("items property key/value = %#v / %#v", items.Key, items.Value)
 				}
 				if len(arrayPattern.Elements) != 1 {
@@ -1628,18 +1628,18 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok {
 					t.Fatalf("aliased property = %T", pattern.Properties[0])
 				}
-				aliasKey, keyOK := alias.Key.(*ast.Identifier)
+				aliasKey, keyOK := alias.Key.(*ast.StringLiteral)
 				aliasValue, valueOK := alias.Value.(*ast.Identifier)
-				if !keyOK || string(aliasKey.Name) != "source" || !valueOK || string(aliasValue.Name) != "local" {
+				if !keyOK || string(aliasKey.Value) != "source" || !valueOK || string(aliasValue.Name) != "local" {
 					t.Fatalf("aliased property key/value = %#v / %#v", alias.Key, alias.Value)
 				}
 				nestedProperty, ok := pattern.Properties[1].(*ast.PropertyKeyed)
 				if !ok {
 					t.Fatalf("nested property = %T", pattern.Properties[1])
 				}
-				nestedKey, keyOK := nestedProperty.Key.(*ast.Identifier)
+				nestedKey, keyOK := nestedProperty.Key.(*ast.StringLiteral)
 				nestedPattern, valueOK := nestedProperty.Value.(*ast.ObjectPattern)
-				if !keyOK || string(nestedKey.Name) != "nested" || !valueOK {
+				if !keyOK || string(nestedKey.Value) != "nested" || !valueOK {
 					t.Fatalf("nested property key/value = %#v / %#v", nestedProperty.Key, nestedProperty.Value)
 				}
 				if len(nestedPattern.Properties) != 1 {
