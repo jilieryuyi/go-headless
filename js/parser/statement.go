@@ -438,7 +438,9 @@ func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) 
 func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 	registerBindings := func(bindings []*ast.Binding) {
 		for _, binding := range bindings {
-			if binding == nil { continue }
+			if binding == nil {
+				continue
+			}
 			var registerTarget func(ast.BindingTarget)
 			var registerExpression func(ast.Expression)
 			registerTarget = func(target ast.BindingTarget) {
@@ -447,16 +449,24 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 					name := string(target.Name)
 					if _, exists := self.moduleBindings[name]; exists {
 						self.error(target.Idx, "Duplicate import binding %q", name)
-					} else { self.moduleDeclaredBindings[name] = struct{}{} }
+					} else {
+						self.moduleDeclaredBindings[name] = struct{}{}
+					}
 				case *ast.ArrayPattern:
-					for _, element := range target.Elements { registerExpression(element) }
+					for _, element := range target.Elements {
+						registerExpression(element)
+					}
 					registerExpression(target.Rest)
 				case *ast.ObjectPattern:
 					for _, property := range target.Properties {
 						switch property := property.(type) {
 						case *ast.PropertyShort:
 							name := string(property.Name.Name)
-							if _, exists := self.moduleBindings[name]; exists { self.error(property.Name.Idx, "Duplicate import binding %q", name) } else { self.moduleDeclaredBindings[name] = struct{}{} }
+							if _, exists := self.moduleBindings[name]; exists {
+								self.error(property.Name.Idx, "Duplicate import binding %q", name)
+							} else {
+								self.moduleDeclaredBindings[name] = struct{}{}
+							}
 						case *ast.PropertyKeyed:
 							registerExpression(property.Value)
 						case *ast.SpreadElement:
@@ -465,17 +475,17 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 					}
 				}
 			}
+			registerExpression = func(expression ast.Expression) {
+				switch expression := expression.(type) {
+				case ast.BindingTarget:
+					registerTarget(expression)
+				case *ast.AssignExpression:
+					registerExpression(expression.Left)
+				case *ast.SpreadElement:
+					registerExpression(expression.Expression)
+				}
+			}
 			registerTarget(binding.Target)
-		}
-	}
-	registerExpression = func(expression ast.Expression) {
-		switch expression := expression.(type) {
-		case ast.BindingTarget:
-			registerTarget(expression)
-		case *ast.AssignExpression:
-			registerExpression(expression.Left)
-		case *ast.SpreadElement:
-			registerExpression(expression.Expression)
 		}
 	}
 	var visit func(ast.Statement)
@@ -484,33 +494,71 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 		case *ast.VariableStatement:
 			registerBindings(node.List)
 		case *ast.BlockStatement:
-			for _, child := range node.List { visit(child) }
+			for _, child := range node.List {
+				visit(child)
+			}
 		case *ast.IfStatement:
-			if node.Consequent != nil { visit(node.Consequent) }
-			if node.Alternate != nil { visit(node.Alternate) }
+			if node.Consequent != nil {
+				visit(node.Consequent)
+			}
+			if node.Alternate != nil {
+				visit(node.Alternate)
+			}
 		case *ast.DoWhileStatement:
-			if node.Body != nil { visit(node.Body) }
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.WhileStatement:
-			if node.Body != nil { visit(node.Body) }
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.WithStatement:
-			if node.Body != nil { visit(node.Body) }
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.ForStatement:
-			if init, ok := node.Initializer.(*ast.ForLoopInitializerVarDeclList); ok { registerBindings(init.List) }
-			if node.Body != nil { visit(node.Body) }
+			if init, ok := node.Initializer.(*ast.ForLoopInitializerVarDeclList); ok {
+				registerBindings(init.List)
+			}
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.ForInStatement:
-			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil { registerBindings([]*ast.Binding{into.Binding}) }
-			if node.Body != nil { visit(node.Body) }
+			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil {
+				registerBindings([]*ast.Binding{into.Binding})
+			}
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.ForOfStatement:
-			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil { registerBindings([]*ast.Binding{into.Binding}) }
-			if node.Body != nil { visit(node.Body) }
+			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil {
+				registerBindings([]*ast.Binding{into.Binding})
+			}
+			if node.Body != nil {
+				visit(node.Body)
+			}
 		case *ast.SwitchStatement:
-			for _, clause := range node.Body { if clause != nil { for _, child := range clause.Consequent { visit(child) } } }
+			for _, clause := range node.Body {
+				if clause != nil {
+					for _, child := range clause.Consequent {
+						visit(child)
+					}
+				}
+			}
 		case *ast.TryStatement:
-			if node.Body != nil { visit(node.Body) }
-			if node.Catch != nil && node.Catch.Body != nil { visit(node.Catch.Body) }
-			if node.Finally != nil { visit(node.Finally) }
+			if node.Body != nil {
+				visit(node.Body)
+			}
+			if node.Catch != nil && node.Catch.Body != nil {
+				visit(node.Catch.Body)
+			}
+			if node.Finally != nil {
+				visit(node.Finally)
+			}
 		case *ast.LabelledStatement:
-			if node.Statement != nil { visit(node.Statement) }
+			if node.Statement != nil {
+				visit(node.Statement)
+			}
 		}
 	}
 	// Direct top-level var declarations are already registered by
