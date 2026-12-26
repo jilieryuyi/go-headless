@@ -7956,11 +7956,11 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 			t.Errorf("SelectSFNTFont(%q) = %p, err=%v; want variation-capable font",sequence,selected,selectErr)
 		}
 	}
-	supplementary,err:=(SFNTShaper{Font:font}).ShapeText("A\\U000E0100",TextStyle{FontSize:"20px"})
-	if err!=nil || len(supplementary.Clusters)!=1 || supplementary.Clusters[0].Text!="A\\U000E0100" || supplementary.Clusters[0].Advance!=14 {
+	supplementary,err:=(SFNTShaper{Font:font}).ShapeText("A\U000E0100",TextStyle{FontSize:"20px"})
+	if err!=nil || len(supplementary.Clusters)!=1 || supplementary.Clusters[0].Text!="A\U000E0100" || supplementary.Clusters[0].Advance!=14 {
 		t.Errorf("supplementary variation sequence shape=%+v, err=%v; want one 14px alternate cluster",supplementary,err)
 	}
-	if selected,selectErr:=SelectSFNTFont("A\\U000E0100",[]*FontContainer{font}); selectErr!=nil || selected!=font {
+	if selected,selectErr:=SelectSFNTFont("A\U000E0100",[]*FontContainer{font}); selectErr!=nil || selected!=font {
 		t.Errorf("SelectSFNTFont(supplementary UVS) = %p, err=%v; want variation-capable font",selected,selectErr)
 	}
 }
