@@ -2,8 +2,10 @@ package goheadless
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -92,7 +94,11 @@ func scanModuleSource(source string) ([]moduleSourceToken, error) {
 				i++
 			}
 			if !closed { return nil, fmt.Errorf("goheadless: unterminated string in module source at byte %d", start) }
-			tokens = append(tokens, moduleSourceToken{kind:'s', value:source[start+1:i-1], line:line})
+			value, decodeErr := decodeModuleStringLiteral(source[start+1:i-1])
+			if decodeErr != nil {
+				return nil, fmt.Errorf("goheadless: invalid module string literal at byte %d: %w", start, decodeErr)
+			}
+			tokens = append(tokens, moduleSourceToken{kind:'s', value:value, line:line})
 			canStartRegex = false
 			continue
 		}
@@ -149,6 +155,67 @@ func jsKeywordAllowsRegex(value string) bool {
 	default:
 		return false
 	}
+}
+
+// decodeModuleStringLiteral converts the contents of a JavaScript
+// StringLiteral to its cooked UTF-8 value. Module specifiers are resolved from
+// the cooked value, not from the source spelling between the quotes.
+func decodeModuleStringLiteral(raw string) (string, error) {
+	units := make([]uint16, 0, len(raw))
+	appendRune := func(r rune) { units = append(units, utf16.Encode([]rune{r})...) }
+	for i := 0; i < len(raw); {
+		r, size := utf8.DecodeRuneInString(raw[i:])
+		if r != '\\\\' {
+			appendRune(r)
+			i += size
+			continue
+		}
+		i++
+		if i >= len(raw) { return "", fmt.Errorf("trailing escape") }
+		c := raw[i]
+		i++
+		switch c {
+		case '\\n':
+			continue
+		case '\\r':
+			if i < len(raw) && raw[i] == '\\n' { i++ }
+			continue
+		case 'b': appendRune('\\b')
+		case 'f': appendRune('\\f')
+		case 'n': appendRune('\\n')
+		case 'r': appendRune('\\r')
+		case 't': appendRune('\\t')
+		case 'v': appendRune('\\v')
+		case '0':
+			if i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { return "", fmt.Errorf("legacy octal escape is not valid in a module") }
+			appendRune(0)
+		case 'x':
+			if i+2 > len(raw) { return "", fmt.Errorf("short hexadecimal escape") }
+			value, err := strconv.ParseUint(raw[i:i+2], 16, 8)
+			if err != nil { return "", fmt.Errorf("invalid hexadecimal escape") }
+			appendRune(rune(value)); i += 2
+		case 'u':
+			if i < len(raw) && raw[i] == '{' {
+				end := strings.IndexByte(raw[i+1:], '}')
+				if end < 0 { return "", fmt.Errorf("unterminated Unicode code point escape") }
+				digits := raw[i+1:i+1+end]
+				if len(digits) == 0 || len(digits) > 6 { return "", fmt.Errorf("invalid Unicode code point escape") }
+				value, err := strconv.ParseUint(digits, 16, 32)
+				if err != nil || value > utf8.MaxRune || (value >= 0xd800 && value <= 0xdfff) { return "", fmt.Errorf("invalid Unicode code point escape") }
+				appendRune(rune(value)); i += end + 2
+			} else {
+				if i+4 > len(raw) { return "", fmt.Errorf("short Unicode escape") }
+				value, err := strconv.ParseUint(raw[i:i+4], 16, 16)
+				if err != nil { return "", fmt.Errorf("invalid Unicode escape") }
+				units = append(units, uint16(value)); i += 4
+			}
+		default:
+			// ECMAScript identity escapes contribute the escaped character.
+			r, size := utf8.DecodeRuneInString(raw[i-1:])
+			appendRune(r); i = i - 1 + size
+		}
+	}
+	return string(utf16.Decode(units)), nil
 }
 
 // isModuleItemBoundary rejects import/export keywords that occur while an
