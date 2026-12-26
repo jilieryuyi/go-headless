@@ -1517,8 +1517,9 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   maxp := make([]byte, 6)
   binary.BigEndian.PutUint16(maxp[4:], 2)
 
-  // Each point advances the selected axis by a signed int16 delta. The final
-  // point is exactly one unit inside the coordinate cap.
+  // Each point advances the selected axis by a signed int16 delta. Most
+  // fixtures end one unit inside the cap; the 32,770-point positive fixture
+  // uses a final one-unit delta to reach the exact inclusive upper bound.
   simple := make([]byte, 14+3*pointCount)
   binary.BigEndian.PutUint16(simple, 1)
   binary.BigEndian.PutUint16(simple[10:], uint16(pointCount-1))
