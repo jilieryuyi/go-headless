@@ -4120,6 +4120,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in nested block",
+			source: `import { value } from "./first.js"; if (true) { var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in loop initializer",
+			source: `import { value } from "./first.js"; for (var value = 0; value < 1; value++) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in switch clause",
+			source: `import { value } from "./first.js"; switch (key) { case 1: var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "namespace and named imports cannot be combined",
 			source: `import * as namespace, { value } from "./invalid-mixed-import.js";`,
 			want: `Namespace import cannot be combined with named imports`,
