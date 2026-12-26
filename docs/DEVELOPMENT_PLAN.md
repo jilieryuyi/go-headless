@@ -6187,9 +6187,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject nonzero reserved bytes in hhea (bytes 24 through 31).
 - [x] Reject nonzero hhea metricDataFormat (bytes 32 through 33).
 - [x] Add focused malformed-field regressions to the existing `font_test.go`.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IN PROGRESS — RESERVED HHEA FIELD VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The hhea specification reserves four signed 16-bit fields and requires metricDataFormat to be zero. Horizontal-metrics lookup currently ignores these fields and can accept malformed header metadata.
 
@@ -6201,9 +6203,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reproduce the reported panic in `TestFontHorizontalMetricsRejectsIncorrectHeaderLength`: the 35-byte truncated fixture attempted a two-byte write at offset 34.
 - [x] Guard construction of the final `numberOfLongHorMetrics` field so it is written only when the complete two-byte field exists.
 - [x] Preserve both malformed cases: 35-byte truncation and 37-byte trailing-byte payload.
-- [ ] Run the focused horizontal-metrics regression and the full local Go suite on the updated main checkout.
+- [x] Run the focused horizontal-metrics regression and the full local Go suite on the updated main checkout.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The previous test panicked while building its truncated input, so it never reached `GlyphHorizontalMetrics` and did not verify rejection of the malformed hhea header. The fixture now leaves the incomplete field absent in the 35-byte case and initializes it for the 37-byte case.
 
@@ -6214,9 +6218,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Remove the final-field write from the 35-byte and 37-byte malformed hhea fixtures.
 - [x] Keep each fixture focused exclusively on exact table-length rejection; the parser must reject the length before interpreting header fields.
-- [ ] Run the focused horizontal-metrics tests and full local Go suite after syncing main.
+- [x] Run the focused horizontal-metrics tests and full local Go suite after syncing main.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The malformed-length regression does not need a valid `numberOfLongHorMetrics` value because the hhea length check is the behavior under test. Removing the write entirely makes both malformed fixtures independent of field-boundary construction and prevents this test setup from panicking.
 
@@ -6227,10 +6233,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Expand the existing horizontal-metrics reserved-field regression to mutate each byte from hhea offsets 24 through 33 independently.
 - [x] Cover all eight reserved bytes and both bytes of metricDataFormat without creating additional test files.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The parser rejects every nonzero byte in the reserved region, but the regression previously exercised only one byte in the reserved area and one byte in metricDataFormat. Independent byte coverage protects against future narrowing or off-by-one errors in the validation range.
 
 **Acceptance:** Each of the ten byte positions independently causes GlyphHorizontalMetrics to reject the malformed header; valid zero-valued reserved fields remain accepted. CI results are excluded.
+
+
+## Stage 3981 — Reject invalid hhea long-metric counts
+
+- [x] Add a zero `numberOfLongHorMetrics` regression.
+- [x] Add a count-greater-than-`maxp.numGlyphs` regression.
+- [x] Keep the cases in the existing `font_test.go` horizontal-metrics section.
+- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The hhea long-metric count controls how hmtx is partitioned between full advance-width/side-bearing records and trailing side-bearing-only records. Zero and values above the glyph count are structurally invalid and must be rejected before hmtx indexing.
+
+**Acceptance:** `GlyphHorizontalMetrics` rejects zero and out-of-range long-metric counts for a one-glyph font, while valid boundary counts continue to work. CI results are excluded.
