@@ -7825,13 +7825,13 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Resolve glyph IDs from the trimmed uint16 glyph array and reject out-of-range glyph IDs.
 - [x] Preserve preference for format 12 and format 13 over format 10, and format 10 over BMP-only format 4.
 - [x] Add supplementary-plane and unmapped-scalar coverage to the existing `font_test.go`.
-- [ ] Run focused cmap tests and the full local test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Added OpenType cmap format 10 support. Unlike formats 12 and 13, format 10 stores a contiguous Unicode interval followed by one uint16 glyph ID per scalar. The parser validates exact array sizing, scalar boundaries, and every glyph ID before returning a mapping. Selection priority is format 12, format 13, format 10, then format 4. Implementation commit: `c7ca3655`; regression commit: `852f34d3`. The user-reported full-suite pass validates Stage 4079, not this new format-10 support. CI is excluded.
+**Progress:** Added OpenType cmap format 10 support. Unlike formats 12 and 13, format 10 stores a contiguous Unicode interval followed by one uint16 glyph ID per scalar. The parser validates exact array sizing, scalar boundaries, and every glyph ID before returning a mapping. Selection priority is format 12, format 13, format 10, then format 4. Implementation commit: `c7ca3655`; regression commit: `852f34d3`. The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout, validating this implementation and regression. CI is excluded.
 
-**Acceptance:** Valid supplementary-plane format-10 mappings resolve correctly; unmapped scalars return glyph zero; malformed ranges, truncated arrays, and invalid glyph IDs are rejected; the full local test suite passes.
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current `main` checkout. CI is excluded.\n\n**Acceptance:** Valid supplementary-plane format-10 mappings resolve correctly; unmapped scalars return glyph zero; malformed ranges, truncated arrays, and invalid glyph IDs are rejected; the full local test suite passes.
 
 
 ## Stage 3636 — Cover the negative F2Dot14 d coefficient
