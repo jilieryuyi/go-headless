@@ -4611,3 +4611,63 @@ func TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFontCmap4PreservesZeroGlyphFromGlyphArray(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+
+	cmap := make([]byte, 12+36)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 1)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	sub := cmap[12:]
+	binary.BigEndian.PutUint16(sub, 4)
+	binary.BigEndian.PutUint16(sub[2:], 36)
+	binary.BigEndian.PutUint16(sub[6:], 4) // two segments
+	binary.BigEndian.PutUint16(sub[8:], 4)
+	binary.BigEndian.PutUint16(sub[10:], 1)
+	binary.BigEndian.PutUint16(sub[14:], 'B')
+	binary.BigEndian.PutUint16(sub[16:], 0xffff)
+	binary.BigEndian.PutUint16(sub[20:], 'A')
+	binary.BigEndian.PutUint16(sub[22:], 0xffff)
+	binary.BigEndian.PutUint16(sub[24:], 1) // Apply only to nonzero glyph-array entries.
+	binary.BigEndian.PutUint16(sub[26:], 1)
+	binary.BigEndian.PutUint16(sub[28:], 4) // First glyph-array word is four bytes after this word.
+	binary.BigEndian.PutUint16(sub[30:], 0)
+	binary.BigEndian.PutUint16(sub[32:], 0) // A maps to glyph zero and must remain zero.
+	binary.BigEndian.PutUint16(sub[34:], 2) // B maps to glyph 2 + delta 1 = glyph 3.
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse Format-4 zero-glyph fixture: %v", err)
+	}
+	for _, tc := range []struct {
+		scalar rune
+		want   uint16
+	}{{'A', 0}, {'B', 3}, {'C', 0}} {
+		got, lookupErr := font.GlyphIndex(tc.scalar)
+		if lookupErr != nil || got != tc.want {
+			t.Fatalf("GlyphIndex(%U) = %d, err=%v; want %d", tc.scalar, got, lookupErr, tc.want)
+		}
+	}
+}
