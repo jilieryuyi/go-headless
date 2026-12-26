@@ -81,6 +81,27 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 			}
 		})
 	}
+
+	// Malformed flag and coordinate streams must fail cleanly instead of
+	// accepting partial point data or reading beyond the glyph record.
+	for _, tc := range []struct {
+		name string
+		flags []byte
+		coordinates []byte
+	}{
+		{name: "missing repeat count", flags: []byte{0x39}},
+		{name: "repeat count expands beyond point count", flags: []byte{0x39, 0x02}},
+		{name: "truncated short X delta", flags: []byte{0x33, 0x13}},
+		{name: "truncated short Y delta", flags: []byte{0x35, 0x25}},
+		{name: "truncated long X delta", flags: []byte{0x31, 0x01}, coordinates: []byte{0x12}},
+		{name: "truncated long Y delta", flags: []byte{0x31, 0x11}},
+	} {
+		t.Run("malformed/"+tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0); err == nil {
+				t.Fatal("accepted malformed simple-glyph flag or coordinate stream")
+			}
+		})
+	}
 }
 
 
