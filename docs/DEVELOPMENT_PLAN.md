@@ -4448,9 +4448,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the yielded argument is the `first` binding identifier.
 - [x] Run the focused module-declaration regression and full Go suite on the exact commit.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+**Status:** IN PROGRESS — ASSERTION FIXED; VALIDATION PENDING.
 
-**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing yield-body assertion commit `f8b6c95d181115dc388619314a6e04e799b1eee1`. The GitHub editing environment cannot independently execute Go commands; CI results remain excluded.
+**Validation correction:** A subsequent user-reported full-suite run exposed a compile error in the new body assertion: `FunctionLiteral.Body` is already `*ast.BlockStatement`, not an interface. The test incorrectly used a type assertion. Fixed by assigning the concrete pointer directly and retaining nil/statement-count checks. Fix commit: `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run focused and full tests on the corrected commit before completing this stage.
 
 **Delivered test refinement:** Extended the existing async-generator default-export case in `TestParseModuleDeclarations` to inspect the function body and assert `yield first` is represented by a non-delegating `*ast.YieldExpression` whose argument is the identifier `first`. Test commit: `f8b6c95d181115dc388619314a6e04e799b1eee1`.
 
@@ -4468,4 +4468,4 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Added a separate `export default function* delegated() { yield* source; }` case to `TestParseModuleDeclarations`. The assertions distinguish delegated yield (`Delegate == true`) from ordinary yield and verify the argument AST. Test commit: `8dcbb4044aadffd1387fcbd25c66658a50f84228`.
 
-**Validation boundary:** The user-reported full-suite pass applies to Stage 3871 before this new delegated-yield case. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
+**Validation boundary:** The latest user-reported test run found a compile error in the preceding Stage 3871 assertion, now corrected in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
