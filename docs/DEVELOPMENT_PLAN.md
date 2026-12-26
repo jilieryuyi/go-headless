@@ -2107,10 +2107,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace child-frame stylesheet loading and recursive import expansion through the final response URL.
 - [x] Add a child-frame regression where a linked stylesheet redirects to another origin and imports a relative stylesheet.
 - [x] Assert the nested stylesheet is requested from the redirect target origin, never the original document origin.
-- [ ] Run `TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `81642ef8` adds a child-frame counterpart to the main-frame cross-origin redirect-base test. The user reports the full local Go test suite passes with this regression included. Production code is unchanged. CI results are excluded.
+
+**Acceptance:** Relative imports in a child-frame stylesheet redirected across origins resolve against the redirect response URL and do not fall back to the original origin.
+
+## Stage 3721 — Cover redirected CSS import cache reuse in child frames
+
+- [x] Compare child-frame redirected import handling with existing main-frame final-URL cache coverage.
+- [x] Add a child-frame regression with two import branches that converge on one canonical stylesheet URL.
+- [x] Assert the redirect alias and sibling branch load once and the canonical stylesheet is fetched only once.
+- [ ] Run `TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Main-frame coverage already verifies that relative `@import` URLs resolve against the final URL after a cross-origin stylesheet redirect. The child-frame path has no matching regression. This stage adds a child-frame counterpart to protect URL-base handling across that separate navigation path. Production code is unchanged; local validation is pending. CI results are excluded.
+**Progress:** Main-frame tests already cover reuse of a redirected stylesheet's canonical final-URL cache entry across sibling branches. Child-frame tests cover direct import cycles and depth-cache interactions, but lack this redirected-alias convergence case. This stage adds the corresponding child-frame regression in the existing `page_test.go`; production code is unchanged. Local validation is pending. CI results are excluded.
 
-**Acceptance:** Relative imports in a child-frame stylesheet redirected across origins resolve against the redirect response URL and do not fall back to the original origin.
+**Acceptance:** When a child-frame import branch reaches a stylesheet through a redirect and another branch imports that final URL directly, the canonical stylesheet is fetched once and navigation commits successfully.
