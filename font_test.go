@@ -9499,6 +9499,38 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB ExtensionSubst ContextSubst result = %#v, want glyph 1", contextShaped.Clusters)
 	}
 
+	// Two extension subtables in one Lookup must agree on the wrapped
+	// lookup type. Insert a second bounded extension record into the GSUB
+	// table and shift following SFNT table offsets without changing payloads.
+	mixedExtensionData := make([]byte, 0, len(extensionData)+10)
+	mixedExtensionData = append(mixedExtensionData, extensionData[:len(gsub)]...)
+	mixedExtensionData = append(mixedExtensionData, make([]byte, 10)...)
+	mixedExtensionData = append(mixedExtensionData, extensionData[len(gsub):]...)
+	mixedTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length += 10
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += 10
+		}
+		mixedTables[tag] = table
+	}
+	mixedGSUB := mixedExtensionData[:len(gsub)+10]
+	put16(mixedGSUB, 84, 2)  // Two ExtensionSubst subtables.
+	put16(mixedGSUB, 88, 54) // Second extension subtable at GSUB offset 134.
+	put16(mixedGSUB, 134, 1) // ExtensionSubst Format 1.
+	put16(mixedGSUB, 136, 4) // Conflicts with first subtable's wrapped type 1.
+	binary.BigEndian.PutUint32(mixedGSUB[138:142], 8)
+	mixedExtensionFont := &FontContainer{data: mixedExtensionData, tables: mixedTables}
+	mixedExtensionShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	mixedExtensionErr := (SFNTShaper{Font: mixedExtensionFont}).applyGSUBSubstitutions(&mixedExtensionShaped, 1)
+	if mixedExtensionErr == nil || !strings.Contains(mixedExtensionErr.Error(), "inconsistent GSUB ExtensionSubst lookup types") {
+		t.Fatalf("mixed ExtensionSubst wrapped types error = %v, want inconsistent wrapped type rejection", mixedExtensionErr)
+	}
+	if len(mixedExtensionShaped.Clusters) != 1 || mixedExtensionShaped.Clusters[0].GlyphID != 0 {
+		t.Fatalf("mixed ExtensionSubst lookup mutated glyphs: %#v", mixedExtensionShaped.Clusters)
+	}
+
 	for _, tc := range []struct {
 		name string
 		mutate func([]byte)
