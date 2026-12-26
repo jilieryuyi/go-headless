@@ -165,10 +165,10 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
   next := make([]byte, len(oldCmap)+8)
   binary.BigEndian.PutUint16(next[2:], 2)
   binary.BigEndian.PutUint16(next[4:], 3)
-  binary.BigEndian.PutUint16(next[6:], 10)
+  binary.BigEndian.PutUint16(next[6:], 1)
   binary.BigEndian.PutUint32(next[8:], 20)
   binary.BigEndian.PutUint16(next[12:], 3)
-  binary.BigEndian.PutUint16(next[14:], 1)
+  binary.BigEndian.PutUint16(next[14:], 10)
   secondOffset := uint32(20)
   if !shared { secondOffset = 21 }
   binary.BigEndian.PutUint32(next[16:], secondOffset)
@@ -182,6 +182,36 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  }
  if _, err := makeDirectoryVariant(false).GlyphIndex(0x100); err == nil {
   t.Fatal("accepted cmap format 12 subtable crossing a distinct encoding-record offset")
+ }
+
+ makeOrderedDirectory := func(records [][3]uint32) *FontContainer {
+  font := makeFont([][3]uint32{{0x100, 0x110, 1}})
+  table := font.tables["cmap"]
+  oldStart, oldEnd := int(table.Offset), int(table.Offset+table.Length)
+  oldCmap := font.data[oldStart:oldEnd]
+  next := make([]byte, len(oldCmap)+8*(len(records)-1))
+  binary.BigEndian.PutUint16(next[2:], uint16(len(records)))
+  for i, record := range records {
+   entry := next[4+i*8:]
+   binary.BigEndian.PutUint16(entry, uint16(record[0]))
+   binary.BigEndian.PutUint16(entry[2:], uint16(record[1]))
+   binary.BigEndian.PutUint32(entry[4:], record[2])
+  }
+  copy(next[4+8*len(records):], oldCmap[12:])
+  font.data = append(append([]byte(nil), font.data[:oldStart]...), next...)
+  font.tables["cmap"] = FontTable{Offset: table.Offset, Length: uint32(len(next))}
+  return font
+ }
+ if _, err := makeOrderedDirectory([][3]uint32{{3, 1, 20}, {3, 10, 20}}).GlyphIndex(0x100); err != nil {
+  t.Fatalf("rejected sorted cmap encoding records: %v", err)
+ }
+ for _, records := range [][][3]uint32{
+  {{3, 10, 20}, {3, 1, 20}},
+  {{3, 1, 20}, {3, 1, 20}},
+ } {
+  if _, err := makeOrderedDirectory(records).GlyphIndex(0x100); err == nil {
+   t.Fatalf("accepted unsorted or duplicate cmap encoding records: %v", records)
+  }
  }
 }
 
@@ -212,7 +242,7 @@ func TestFontCmap4(t *testing.T) {
  cmapData:=f.data[cmapOffset:cmapOffset+cmapLength+8]
  binary.BigEndian.PutUint16(cmapData[2:],2)
  binary.BigEndian.PutUint16(cmapData[4:],3);binary.BigEndian.PutUint16(cmapData[6:],1);binary.BigEndian.PutUint32(cmapData[8:],20)
- binary.BigEndian.PutUint16(cmapData[12:],3);binary.BigEndian.PutUint16(cmapData[14:],1);binary.BigEndian.PutUint32(cmapData[16:],21)
+ binary.BigEndian.PutUint16(cmapData[12:],3);binary.BigEndian.PutUint16(cmapData[14:],10);binary.BigEndian.PutUint32(cmapData[16:],21)
  if _,err:=f.GlyphIndex('A');err==nil{t.Fatal("accepted cmap subtable overlapping a distinct encoding-record offset")}
 
 }
