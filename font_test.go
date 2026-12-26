@@ -13432,6 +13432,12 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 		}
 	})
 
+	t.Run("device overlaps Coverage", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(22, 34, 42), 8); err == nil {
+			t.Fatal("accepted Device table starting inside Coverage data")
+		}
+	})
+
 	t.Run("truncated device payload", func(t *testing.T) {
 		if _, err := parseOpenTypePairPositionFormat1(build(26, 0, 33), 8); err == nil {
 			t.Fatal("accepted truncated first Device payload")
