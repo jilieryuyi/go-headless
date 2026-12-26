@@ -1970,11 +1970,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exercise a linked stylesheet that imports a second credential-bearing stylesheet URL.
 - [x] Make the nested import fail through an HTTP redirect loop and assert the surfaced navigation error retains nested URL and redirect context.
 - [x] Assert nested URL userinfo is redacted and the original password is never exposed.
-- [ ] Run `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `95f83268` adds `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This exercises the recursive import-expansion branch, where a successfully fetched parent stylesheet discovers a failing nested import. The latest user-reported full-suite pass predates this regression; validation is pending. CI results are excluded.
+**Progress:** Commit `95f83268` adds `TestPageNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This exercises the recursive import-expansion branch, where a successfully fetched parent stylesheet discovers a failing nested import. The user reports that the full Go test suite passes with this regression included. CI results are excluded.
 
 
 ## Stage 3710 — Cover child-frame nested stylesheet import redirect credential redaction
@@ -1982,8 +1982,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exercise a child frame loading an external stylesheet that recursively imports a second stylesheet.
 - [x] Make the nested child-frame import fail through an HTTP redirect loop.
 - [x] Assert the child navigation error retains nested resource and redirect context while redacting URL userinfo and never exposing the password.
-- [ ] Run `TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `73ef2967` adds `TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_test.go`, alongside the existing child-frame stylesheet diagnostic coverage. This extends recursive import redirect coverage from the main Page to independently navigated child Frames. Stage 3709 remains validation-pending until the user reports a full-suite pass after its regression was added. CI results are excluded.
+**Progress:** Commit `73ef2967` adds `TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_test.go`, alongside the existing child-frame stylesheet diagnostic coverage. This extends recursive import redirect coverage from the main Page to independently navigated child Frames. The user reports that the full Go test suite passes with this regression included. CI results are excluded.
