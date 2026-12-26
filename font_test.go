@@ -13990,8 +13990,8 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	fvarOffset := maxpOffset + 6
 	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
 	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 2)
-	// fvar defines wght 100..900 with default 400. The shaper override
-	// 650 normalizes to +0.5 and activates the GPOS FeatureVariationRecord.
+	// fvar defines wght 100..900 (default 400) and wdth 50..200
+	// (default 100). Both normalized axis conditions are required.
 	fvar := fontData[int(fvarOffset):]
 	binary.BigEndian.PutUint16(fvar[0:], 1)
 	binary.BigEndian.PutUint16(fvar[4:], 16)
