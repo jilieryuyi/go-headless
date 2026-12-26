@@ -3687,3 +3687,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered test:** Extended the existing `js/parser/parser_test.go` default-export AST table with `export default async (value = fallback, ...rest) => await value`. The regression asserts the async arrow node, parameter-list shape, identifier binding target, exact default initializer identifier, exact rest binding identifier, and await expression body. The assertion strengthening is committed as `a49e86aceb153c21ea3ea22b86eb3d1e45cedbd5`; the initial regression was committed as `7b8ab65919d6fd800d243b3b383f895ad06661b0`. No production parser behavior changed.
 
 **Validation boundary:** The user-reported full-suite pass preceded this Stage 3819 test addition and is not treated as validation of the new regression. The current environment cannot execute a local Go checkout, so the focused and full local test commands remain outstanding.
+
+
+## Stage 3820 — Reject default initializers on rest parameters
+
+- [x] Reject assignment/default-initializer expressions on rest parameters in the shared function-parameter parser.
+- [x] Add negative regressions for default-exported arrow functions and ordinary function declarations.
+- [ ] Run focused parser tests and the full Go suite on the exact commits.
+
+**Status:** IN PROGRESS — PARSER VALIDATION AND REGRESSIONS COMMITTED; LOCAL TEST EXECUTION PENDING.
+
+**Delivered source:** `js/parser/statement.go` now detects an `*ast.AssignExpression` parsed after an ellipsis and reports `Rest parameter may not have a default initializer` before converting the expression into a binding target. This shared parser path applies to arrow functions and ordinary functions.
+
+**Delivered tests:** Added both `export default (...rest = fallback) => rest` and `function collect(...rest = fallback) {}` to the existing malformed-module/parser regression table in `js/parser/parser_test.go`. No new test file was created.
+
+**Commits:** parser fix `194c995fbff2b350cb11310f556d34b9b89d5ad2`; regression tests `3cc61b252b7f981e23b54ea91b737470b3708a14`.
+
+**Validation boundary:** These commits have not been run locally in this environment. Do not treat earlier user-reported suite passes as validation of Stage 3819 or Stage 3820.
