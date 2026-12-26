@@ -6686,7 +6686,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain one-point-beyond cases proving accumulated coordinates below `-(1<<30)` are rejected.
 - [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — exact-boundary regression committed; local validation pending.
+**Status:** IN_PROGRESS — exact-boundary regression committed; local validation pending. The first validation exposed a fixture-layout defect in the Y-axis case: the Y delta writer started at byte 14 and overwrote the per-point flag array. Commit `391fb107` fixes the offset so the Y delta stream starts after all point flags, matching the TrueType glyph data layout. The failure was in test-fixture construction, not evidence of a production outline-decoder regression. Re-run focused and full tests against this commit before completing the stage.
 
 **Progress:** Commit `e26e843b` changes the negative X/Y fixture from the one-unit-inside value to the exact inclusive lower bound. Commit `713d62fe` aligns the test comments and diagnostics with the new exact value. The existing next-point cases continue to verify rejection below the limit. The prior user-reported full-suite pass validates Stage 4008 before this new exact-limit refinement, not these latest changes. This editing environment cannot execute Go tests; CI results are excluded.
 
