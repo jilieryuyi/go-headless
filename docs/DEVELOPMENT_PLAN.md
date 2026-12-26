@@ -4542,9 +4542,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify the Coverage range maps the first glyph to PairSet index 0.
 - [x] Exercise two selected PairPos lookups and verify their ValueRecord fields accumulate.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [x] User reports the full `go test ./... -json -timeout=300s` suite passing on the updated `main` tree; this includes the focused Stage 3838 integration regression.
+- [x] The initial full-suite pass was user-reported on 2026-12-27.
+- [x] Fix the fixture-construction panic reported in the subsequent full-suite run: the second PairPos subtable writes through byte 173, so the GPOS fixture now allocates 174 bytes (commit `8f53ec3`).
+- [ ] Re-run the focused PairPos format 2 regression and the full `go test ./... -json -timeout=300s` suite after the fixture correction.
 
-**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
+**Status:** IMPLEMENTATION COMPLETE; VALIDATION REOPENED — FIXTURE PANIC CORRECTED, AWAITING USER TEST RESULT.
 
 **Rationale:** Stage 3837 covers PairPos format 2 with Coverage format 2. This increment covers the complementary PairPos format 1 path, where CoverageIndex selects a PairSet. It verifies that expanding the Coverage table does not corrupt the PairSet offsets or selected lookup ordering. No production code was changed. CI results remain excluded.
 
@@ -4560,3 +4562,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TODO — AUDIT REQUIRED.
 
 **Rationale:** The current contextual matcher builds a lookup-visible glyph stream but explicitly retains the caller-supplied starting cluster even when the parent LookupFlag would otherwise ignore its glyph class. The main contextual dispatch loop currently visits every cluster. Confirm the specification-level requirement and add a focused regression before changing behavior. Keep all coverage in `font_test.go`; CI results are excluded.
+
+
+## GPOS Stage 3838 validation correction — PairPos format 2 fixture bounds
+
+- [x] Trace the reported panic to `font_test.go:14487` in the second PairPos format 2 fixture write.
+- [x] Confirm the fixture allocated 170 bytes while its second subtable begins at offset 124 and writes a uint16 at offset 172.
+- [x] Increase the fixture allocation to 174 bytes without changing subtable offsets, encoded OpenType data, or assertions.
+- [ ] User reruns `TestSelectedGPOSPairPositionFormat2CoverageFormat2`.
+- [ ] User reruns `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; VALIDATION PENDING.
+
+**Commit:** `8f53ec3f91f93c58c1c51f71b483925c4ab9abcd`.
+
+**Scope:** Test-fixture correction only. No production GPOS parser or positioning behavior was changed. Do not advance to Stage 3839 until the user confirms the corrected full suite passes. CI results remain excluded.
