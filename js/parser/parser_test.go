@@ -1534,6 +1534,41 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default (...[first, ...remaining]) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expressionStatement, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("default rest arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expressionStatement.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok {
+					t.Fatalf("default rest arrow expression = %T", expressionStatement.Expression)
+				}
+				if len(arrow.ParameterList.List) != 0 {
+					t.Fatalf("ordinary parameters = %d, want 0", len(arrow.ParameterList.List))
+				}
+				pattern, ok := arrow.ParameterList.Rest.(*ast.ArrayPattern)
+				if !ok {
+					t.Fatalf("rest binding pattern = %T", arrow.ParameterList.Rest)
+				}
+				if len(pattern.Elements) != 1 {
+					t.Fatalf("rest array elements = %d, want 1", len(pattern.Elements))
+				}
+				first, ok := pattern.Elements[0].(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("first rest-pattern binding = %#v", pattern.Elements[0])
+				}
+				remaining, ok := pattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("nested rest-pattern binding = %#v", pattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default 42;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
