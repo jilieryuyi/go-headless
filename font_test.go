@@ -2192,8 +2192,10 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
  // Independent X/Y scales must preserve inclusive endpoints and reject
  // overflow on either axis, including negative coordinates.
- if _, err := nonUniformPositiveXBoundary.GlyphOutline(1); err != nil {
+ if outline, err := nonUniformPositiveXBoundary.GlyphOutline(1); err != nil {
   t.Fatalf("rejected exact positive X boundary with non-uniform transform: %v", err)
+ } else if got := outline.Contours[0][len(outline.Contours[0])-1].X; got != 1<<30 {
+  t.Fatalf("composite exact positive X boundary=%d, want %d", got, 1<<30)
  }
  if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 32767, 16384).GlyphOutline(1); err == nil {
   t.Fatal("accepted positive X overflow with non-uniform transform")
