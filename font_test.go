@@ -198,6 +198,20 @@ func TestSimpleGlyphOutline(t *testing.T) {
  if o.Contours[0][0]!=(GlyphPoint{0,0,true})||o.Contours[0][1]!=(GlyphPoint{20,0,true}){t.Fatalf("points=%+v",o.Contours)}
  o,err=f.SimpleGlyphOutline(1);if err!=nil||len(o.Contours)!=0{t.Fatalf("empty=%+v err=%v",o,err)}
  if _,err=f.SimpleGlyphOutline(2);err==nil{t.Fatal("accepted invalid glyph")}
+ // Reserved simple-glyph point flag bits must be rejected by both outline APIs.
+ var glyfOffset uint32
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++ {
+  entry:=data[12+16*i:]
+  if string(entry[:4])=="glyf" { glyfOffset=binary.BigEndian.Uint32(entry[8:]);break }
+ }
+ for _,reserved:=range []byte{0x40,0x80,0xc0} {
+  malformed:=append([]byte(nil),data...)
+  malformed[int(glyfOffset)+14]|=reserved
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil { t.Fatalf("parse reserved-point-flag fixture %02x: %v",reserved,parseErr) }
+  if _,outlineErr:=badFont.SimpleGlyphOutline(0);outlineErr==nil { t.Errorf("SimpleGlyphOutline accepted reserved point flag %02x",reserved) }
+  if _,outlineErr:=badFont.GlyphOutline(0);outlineErr==nil { t.Errorf("GlyphOutline accepted reserved point flag %02x",reserved) }
+ }
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
