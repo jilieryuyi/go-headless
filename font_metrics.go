@@ -50,12 +50,15 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
   size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
   if size<16||size>uint64(len(sub))||groups>(size-16)/12{return 0,errors.New("goheadless: invalid cmap 12 groups")}
+  var previousEnd uint32
   for i:=uint64(0);i<groups;i++{
    p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
-   if start>end||end>0x10ffff{return 0,errors.New("goheadless: invalid cmap 12 range")}
-   if uint32(r)>=start&&uint32(r)<=end{v:=uint64(base)+uint64(uint32(r)-start);if v>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid glyph index")};glyph=uint32(v)}
-  }
- } else {
+   if start>end||end>0x10ffff||(i>0&&start<=previousEnd){return 0,errors.New("goheadless: invalid cmap 12 range")}
+   lastGlyph:=uint64(base)+uint64(end-start)
+   if lastGlyph>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap 12 glyph range")}
+   previousEnd=end
+   if uint32(r)>=start&&uint32(r)<=end{glyph=base+(uint32(r)-start)}
+  } } else {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
   if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size{return 0,errors.New("goheadless: invalid cmap 4 segments")}

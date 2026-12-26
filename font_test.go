@@ -73,6 +73,58 @@ func TestFontMetricsAndCmap(t *testing.T) {
  if _,err:=f.GlyphIndex(0xd800);err==nil{t.Fatal("accepted surrogate")}
 }
 
+func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
+ makeFont := func(groups [][3]uint32) *FontContainer {
+  head := make([]byte, 20)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 100)
+  cmap := make([]byte, 28+12*len(groups))
+  binary.BigEndian.PutUint16(cmap[2:], 1)
+  binary.BigEndian.PutUint16(cmap[4:], 3)
+  binary.BigEndian.PutUint16(cmap[6:], 10)
+  binary.BigEndian.PutUint32(cmap[8:], 12)
+  sub := cmap[12:]
+  binary.BigEndian.PutUint16(sub, 12)
+  binary.BigEndian.PutUint32(sub[4:], uint32(16+12*len(groups)))
+  binary.BigEndian.PutUint32(sub[12:], uint32(len(groups)))
+  for i, group := range groups {
+   p := sub[16+12*i:]
+   binary.BigEndian.PutUint32(p, group[0])
+   binary.BigEndian.PutUint32(p[4:], group[1])
+   binary.BigEndian.PutUint32(p[8:], group[2])
+  }
+  tables := []struct { tag string; data []byte }{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   entry := data[12+16*i:]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(len(data)))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+   data = append(data, table.data...)
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil { t.Fatalf("build font: %v", err) }
+  return font
+ }
+ cases := []struct { name string; groups [][3]uint32 }{
+  {"unsorted", [][3]uint32{{0x100, 0x110, 1}, {0x50, 0x60, 20}}},
+  {"overlapping", [][3]uint32{{0x100, 0x110, 1}, {0x108, 0x120, 20}}},
+  {"glyph range overflow", [][3]uint32{{0x100, 0x110, 95}}},
+ }
+ for _, tc := range cases {
+  t.Run(tc.name, func(t *testing.T) {
+   if _, err := makeFont(tc.groups).GlyphIndex('A'); err == nil { t.Fatal("accepted invalid cmap format 12 groups") }
+  })
+ }
+ if _, err := makeFont([][3]uint32{{0x100, 0x110, 1}, {0x120, 0x130, 20}}).GlyphIndex('A'); err != nil {
+  t.Fatalf("rejected ordered non-overlapping groups: %v", err)
+ }
+}
+
 func TestFontCmap4(t *testing.T) {
  head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],100)

@@ -5664,3 +5664,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Individual table bounds checks do not detect two distinct SFNT tables aliasing only part of the same byte range. Partial overlap can make independent table parsers interpret shared bytes inconsistently. The range check is performed only after existing directory/bounds/duplicate-tag validation, and intentionally permits adjacent ranges and exact shared ranges to avoid rejecting fonts that deduplicate identical table payloads.
 
 **Acceptance:** Partially overlapping non-empty table ranges are rejected with a diagnostic naming both tags; adjacent and exactly identical shared ranges remain accepted. Focused and full local Go tests must pass. CI is excluded.
+
+
+## Stage 3943 — Validate cmap format 12 group ordering and glyph ranges
+
+- [x] Reject format 12 groups that are unsorted or overlap earlier Unicode ranges.
+- [x] Validate every group's final glyph ID against `maxp.numGlyphs`, even when the requested rune does not fall inside that group.
+- [x] Add regressions for unsorted groups, overlapping groups, glyph-range overflow, and valid ordered groups in the existing `font_test.go`.
+- [ ] Run focused cmap tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Rationale:** Format 12 requires ordered, non-overlapping Unicode groups, and every group's glyph IDs must remain within the font's glyph domain. Previously, lookup validated only the group matching the requested rune, allowing malformed groups elsewhere in the subtable to remain undetected and potentially behave inconsistently across lookup sequences.
+
+**Acceptance:** Invalid ordering, overlap, and out-of-range glyph spans fail deterministically for any lookup; valid ordered groups retain existing lookup behavior. User-reported or locally executed full Go tests must pass. CI is excluded.
