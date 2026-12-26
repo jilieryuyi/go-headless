@@ -13762,6 +13762,7 @@ type valueConcurrentResourceFetcher struct {
 	calls *atomic.Int32
 	capabilityCalls *atomic.Int32
 	failures map[string]error
+	budgetOverrides map[string]*ResourceBudget
 }
 
 func (f valueConcurrentResourceFetcher) SupportsConcurrentFetch() bool {
@@ -13775,7 +13776,13 @@ func (f valueConcurrentResourceFetcher) Fetch(_ context.Context, request Resourc
 		return nil, err
 	}
 	body := []byte(request.URL.Path)
-	if maxBytes <= 0 || int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
+	if maxBytes <= 0 || int64(len(body)) > maxBytes {
+		return nil, errResourceBudgetExceeded
+	}
+	if override := f.budgetOverrides[request.URL.Path]; override != nil {
+		budget = override
+	}
+	if !budget.Reserve(int64(len(body))) {
 		return nil, errResourceBudgetExceeded
 	}
 	return &ResourceResponse{
@@ -13849,6 +13856,69 @@ func TestFetchResourceBatchDiscardsLateValueFetcherResponsesAfterCancellation(t 
 		if result.response != nil {
 			t.Errorf("result %d exposed a late value-fetcher response: %#v", i, result.response)
 		}
+	}
+}
+
+func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetcher(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/first"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/second"}, Kind: ResourceKindImage},
+	}
+	parent := NewResourceBudget(int64(len("/first")))
+	firstChild := newChildResourceBudget(1024, parent)
+	secondChild := newChildResourceBudget(1024, parent)
+	var calls, capabilityCalls atomic.Int32
+	fetcher := valueConcurrentResourceFetcher{
+		calls: &calls,
+		capabilityCalls: &capabilityCalls,
+		budgetOverrides: map[string]*ResourceBudget{
+			"/first": firstChild,
+			"/second": secondChild,
+		},
+	}
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, parent)
+	if got := calls.Load(); got != int32(len(requests)) {
+		t.Errorf("fetch calls = %d, want %d", got, len(requests))
+	}
+	if got := capabilityCalls.Load(); got != 1 {
+		t.Errorf("concurrent capability checks = %d, want 1", got)
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	successes, failures := 0, 0
+	for i, result := range results {
+		if result.err != nil {
+			failures++
+			if !errors.Is(result.err, errResourceBudgetExceeded) {
+				t.Errorf("result %d error = %v, want resource-budget error", i, result.err)
+			}
+			if result.response != nil {
+				t.Errorf("rejected result %d returned response: %#v", i, result.response)
+			}
+			continue
+		}
+		successes++
+		if result.response == nil {
+			t.Errorf("successful result %d has nil response", i)
+			continue
+		}
+		if got, want := string(result.response.Body), requests[i].URL.Path; got != want {
+			t.Errorf("successful result %d body = %q, want %q", i, got, want)
+		}
+	}
+	if successes != 1 || failures != 1 {
+		t.Errorf("successes = %d, failures = %d, want one of each", successes, failures)
+	}
+	firstUsed, secondUsed := firstChild.Used(), secondChild.Used()
+	if (firstUsed == 0) == (secondUsed == 0) {
+		t.Errorf("child budget usage = %d/%d, want exactly one admitted child", firstUsed, secondUsed)
+	}
+	if got, want := firstUsed+secondUsed, int64(len("/first")); got != want {
+		t.Errorf("sum of child usage = %d, want %d", got, want)
+	}
+	if got, want := parent.Used(), int64(len("/first")); got != want {
+		t.Errorf("parent budget used = %d, want %d", got, want)
 	}
 }
 
