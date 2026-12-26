@@ -1417,11 +1417,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify the repeated flag `0x3b` means on-curve + positive short X delta + zero Y delta + repeat; with payload bytes `12, 8`, the two points are `(12,0)` and `(20,0)`, not an origin followed by a translated point.
 - [x] Verify the existing `font_test.go` fixture asserts both decoded points and includes `wantFirst: GlyphPoint{12, 0, true}`.
 - [x] Confirm the simple-glyph decoder expands the repeat count before consuming per-point coordinate deltas.
-- [ ] Re-run the focused test and full suite from the exact current `main` checkout containing the corrected fixture.
+- [x] Re-run the focused test and full suite from the exact current `main` checkout containing the corrected fixture.
 
-**Status:** IN_PROGRESS — CURRENT SOURCE ALREADY CONTAINS THE EXPECTATION FIX; REPORTED FAILURE IS FROM A STALE OR DIFFERENT CHECKOUT.
-
-**Progress:** The reported failure says the first point was `{X:12 Y:0 OnCurve:true}` but expected the origin. The current GitHub `main` version of `font_test.go` (blob `b91a265b63c490bed1fca06e4561da800ed746c9`) already sets the repeated-positive-short-vector case's first expected point to `GlyphPoint{12, 0, true}` and its second expected point to `GlyphPoint{20, 0, true}`. The decoder in `font_outline.go` expands the repeated flag and correctly applies the positive short X delta to each point. Therefore this report does not identify a remaining production-code defect in the current source; it indicates the failing test was run against an older or otherwise divergent checkout. No production change is justified. The next verification must confirm the local checkout is on `main` and contains the current fixture before rerunning. CI remains excluded.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.nt was `{X:12 Y:0 OnCurve:true}` but expected the origin. The current GitHub `main` version of `font_test.go` (blob `b91a265b63c490bed1fca06e4561da800ed746c9`) already sets the repeated-positive-short-vector case's first expected point to `GlyphPoint{12, 0, true}` and its second expected point to `GlyphPoint{20, 0, true}`. The decoder in `font_outline.go` expands the repeated flag and correctly applies the positive short X delta to each point. Therefore this report does not identify a remaining production-code defect in the current source; it indicates the failing test was run against an older or otherwise divergent checkout. No production change is justified. The user subsequently synchronized the current `main` checkout and reported the full local Go test suite passing; this closes the previously pending checkout verification. CI remains excluded.
 
 **Acceptance:** On the exact current `main` checkout, the focused repeated-flag test and full local suite pass; if the failure persists, capture the local `git rev-parse HEAD` and the test's current source lines before changing implementation.
 
@@ -1431,11 +1429,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an explicit `checkFirst` fixture switch and only assert the first point when requested.
 - [x] Enable the first-point assertion for the repeated positive short-vector case, which specifically needs to verify both decoded points.
 - [x] Keep all regressions in the existing `font_test.go` module test file; do not change production decoding logic.
-- [ ] Run the focused signed-coordinate test and the full local Go test suite.
+- [x] Run the focused signed-coordinate test and the full local Go test suite.
 
-**Status:** IN_PROGRESS — TEST FIX COMMITTED; LOCAL VALIDATION PENDING.
-
-**Progress:** The previous Stage 3661 correction added `wantFirst` for the repeated-flag case but the shared test loop compared the first point unconditionally. Other table entries leave `wantFirst` at its zero value (`GlyphPoint{0,0,false}`), while their first decoded point is correctly on-curve, producing the five reported false failures. The fixture now has an explicit `checkFirst` boolean; only the repeated-positive-short-vector case enables it. This preserves meaningful verification of both points in that regression and removes accidental assertions from unrelated cases. Production code is unchanged. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.n added `wantFirst` for the repeated-flag case but the shared test loop compared the first point unconditionally. Other table entries leave `wantFirst` at its zero value (`GlyphPoint{0,0,false}`), while their first decoded point is correctly on-curve, producing the five reported false failures. The fixture now has an explicit `checkFirst` boolean; only the repeated-positive-short-vector case enables it. This preserves meaningful verification of both points in that regression and removes accidental assertions from unrelated cases. Production code is unchanged. The user subsequently reported the full local Go test suite passing. CI is excluded.
 
 **Acceptance:** The signed-coordinate test no longer compares unspecified first-point expectations, the repeated-flag case still checks both points, and focused plus full local tests pass.
 
@@ -1445,7 +1441,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Confirm the fixture contains `checkFirst bool` and guards the first-point assertion with `if tc.checkFirst`.
 - [x] Confirm only the repeated-positive-short-vector case sets `checkFirst: true`.
 - [x] Compare the new failure signature with the committed source and determine that the reported unconditional assertion is not present in current `main`.
-- [ ] Verify the user's local HEAD and working-tree version, then rerun focused and full tests on the synchronized checkout.
+- [x] Verify the user's local HEAD and working-tree version, then rerun focused and full tests on the synchronized checkout.
 
 **Status:** IN PROGRESS — REMOTE MAIN CONTAINS THE FIX; USER TEST OUTPUT STILL MATCHES THE PRE-FIX TEST BODY.
 
@@ -1459,10 +1455,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Continue rejecting reserved bit 7.
 - [x] Add coverage proving both `SimpleGlyphOutline` and `GlyphOutline` accept bit 6 without changing decoded contour geometry.
 - [x] Keep the regression in the existing font outline test section.
-- [ ] Run focused outline tests and the full local Go test suite.
+- [x] Run focused outline tests and the full local Go test suite.
 
 **Status:** IN PROGRESS — SPEC-COMPLIANCE FIX COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Inspection found a real TrueType compatibility defect: `simpleGlyphOutline` rejected both bits 6 and 7 using mask `0xc0`. In the TrueType simple-glyph point flag, bit 6 is `OVERLAP_SIMPLE` metadata (introduced for overlap handling) and is valid; bit 7 remains reserved. The decoder now rejects only bit 7. Existing reserved-flag coverage was corrected so bit 6 is explicitly accepted by both public outline APIs while bit 7 remains rejected. The metadata does not affect the unhinted point coordinates or on-curve state. CI is excluded.
+**Progress:** Inspection found a real TrueType compatibility defect: `simpleGlyphOutline` rejected both bits 6 and 7 using mask `0xc0`. In the TrueType simple-glyph point flag, bit 6 is `OVERLAP_SIMPLE` metadata (introduced for overlap handling) and is valid; bit 7 remains reserved. The decoder now rejects only bit 7. Existing reserved-flag coverage was corrected so bit 6 is explicitly accepted by both public outline APIs while bit 7 remains rejected. The metadata does not affect the unhinted point coordinates or on-curve state. The user subsequently reported the full local Go test suite passing. CI is excluded.
 
 **Acceptance:** Both outline APIs accept an otherwise valid glyph with `OVERLAP_SIMPLE`, reject bit 7, preserve point geometry, and the full local Go test suite passes.
+
+## Stage 3665 — Enforce OVERLAP_SIMPLE placement on the first encoded flag byte
+
+- [x] Check the OpenType `glyf` specification for the placement constraint on `OVERLAP_SIMPLE`.
+- [x] Accept bit 6 on the first encoded flag byte, while continuing to reject bit 7.
+- [x] Reject bit 6 on later encoded flag bytes, including through both public outline APIs.
+- [x] Keep the regression in the existing `font_test.go` simple-outline test section.
+- [ ] Run focused font outline tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — SPEC-CONSTRAINT FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The OpenType specification states that `OVERLAP_SIMPLE` (bit 6) must be set on the first flag byte for the glyph. The prior Stage 3664 change correctly stopped treating bit 6 as reserved but accepted it at any point. The decoder now rejects bit 6 when a prior encoded flag has already been expanded, while preserving valid use on the first encoded flag (including its repeat run). Tests verify that a later flag byte carrying bit 6 is rejected by both `SimpleGlyphOutline` and `GlyphOutline`. Bit 7 remains rejected. CI is excluded.
+
+**Acceptance:** The first encoded flag may carry `OVERLAP_SIMPLE`; later encoded flags may not; bit 7 remains rejected; focused and full local tests pass.
