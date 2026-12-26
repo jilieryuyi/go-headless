@@ -2328,8 +2328,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Apply horizontal LTR cursive attachment to adjacent covered glyphs using the left glyph's ExitAnchor and right glyph's EntryAnchor; null anchors and non-glyph clusters are skipped.
 - [x] Preserve source text, cluster identity, and advances; cursive attachment adjusts placement only and does not change advance values.
 - [x] Add parser boundary tests, selected `curs` feature tests, ExtensionPos Type 9 wrapping Type 3 tests, and direct positioning tests to the existing `font_test.go`; no new test file created.
-- [ ] Run focused cursive tests and `go test ./... -json -timeout=300s` against the new commits; record user-reported results.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the CursivePos parser, feature selection, ExtensionPos, and positioning implementation.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; WAITING FOR USER-RUN FOCUSED AND FULL-SUITE VALIDATION.
+**Status:** IMPLEMENTATION, REGRESSION TESTS, AND USER-REPORTED FULL-SUITE VALIDATION COMPLETE.
 
 **Scope notes:** CursivePos is lookup type 3 and uses EntryExitRecord anchors rather than mark classes. The current implementation deliberately supports horizontal LTR only. RTL and vertical cursive attachment remain deferred and must not be inferred as supported. Preserve the existing Anchor parser and bounded-slice validation conventions. ExtensionPos type 9 must resolve the effective lookup type before dispatch. CI remains excluded.
+
+## Stage 3719 — Implement GPOS contextual and chained contextual positioning
+
+- [ ] Define bounded representations for ContextPos lookup type 7 and ChainContextPos lookup type 8, including ordered LookupRecords.
+- [ ] Parse Format 1 glyph-rule sets, Format 2 class-rule sets, and Format 3 coverage-based rules for ContextPos; reject unsupported formats explicitly.
+- [ ] Parse chained contextual formats 1–3, validating backtrack/input/lookahead counts, class/coverage references, sequence indices, and lookup indices.
+- [ ] Resolve contextual positioning records against the selected GPOS lookup list and preserve lookup ordering and recursion safeguards.
+- [ ] Apply referenced positioning lookups to the correct input sequence positions without corrupting cluster text, glyph identity, or advances.
+- [ ] Support ExtensionPos wrapping lookup types 7 and 8 after validating extension target bounds and effective lookup type.
+- [ ] Add focused parser and shaping tests to existing `font_test.go`; avoid creating another test file.
+- [ ] Run focused contextual positioning tests and `go test ./... -json -timeout=300s`; record user-reported results.
+
+**Status:** PLANNED — GPOS SINGLE, PAIR, CURSIVE, MARK-TO-BASE, MARK-TO-LIGATURE, AND MARK-TO-MARK PATHS HAVE IMPLEMENTATIONS; CONTEXTUAL POSITIONING IS THE NEXT MAJOR LOOKUP FAMILY.
+
+**Scope notes:** Contextual positioning applies other GPOS lookups through LookupRecords, so implementation must avoid recursive cycles and must respect lookup flags and sequence indices. Reuse GSUB/layout parsing primitives only where their binary formats and semantics match exactly. Do not treat a successfully parsed contextual rule as applied unless its referenced positioning lookups are actually executed. CI remains excluded.
