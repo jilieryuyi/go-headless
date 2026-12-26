@@ -2379,7 +2379,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Inspect existing audio/video discovery and confirm explicit media `src` takes precedence over child candidates.
 - [x] Add focused coverage for skipping unusable source URLs, selecting only the first usable direct `source[src]` child, and ignoring nested candidates.
 - [x] Assert media kind, initiator, resolved URL, and discovery order in the existing `page_pipeline_test.go`.
-- [ ] Re-run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after replacing the ambiguous relative candidate with an explicit absolute URL.
+- [x] Re-run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after replacing the ambiguous relative candidate with an explicit absolute URL.
 
 **Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
@@ -2393,7 +2393,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a video with a poster, invalid source candidate, selected fallback source, and later alternative.
 - [x] Assert the poster is discovered before the selected media source and surrounding image requests retain document order.
-- [ ] Run `TestDiscoverResourcesOrdersVideoPosterBeforeSelectedMediaSource` and `go test ./... -json -timeout=300s` after these fixture additions.
+- [x] Run `TestDiscoverResourcesOrdersVideoPosterBeforeSelectedMediaSource` and `go test ./... -json -timeout=300s` after these fixture additions.
 
 **Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
@@ -2411,7 +2411,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the document navigation still succeeds and the media request is issued exactly once.
 - [x] Assert the failed response remains in the committed resource snapshot with its media kind, initiator, status, and final URL.
 - [x] Assert the failure is exposed through the non-fatal resource-error snapshot with the original media URL and HTTP status.
-- [ ] Run the focused media regressions and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused media regressions and `go test ./... -json -timeout=300s` on the updated checkout.
 
 **Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
