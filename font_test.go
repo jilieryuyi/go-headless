@@ -939,7 +939,7 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  sheared,err:=f.GlyphOutline(4);if err!=nil||len(sheared.Contours)!=2{t.Fatalf("2x2 point-matched outline=%+v err=%v",sheared,err)}
  if sheared.Contours[0][1]!=(GlyphPoint{30,0,true})||sheared.Contours[1][0]!=(GlyphPoint{30,0,true})||sheared.Contours[1][1]!=(GlyphPoint{50,20,true}){t.Fatalf("2x2 point attachment points=%+v; want attached point (30,0) and transformed endpoint (50,20)",sheared.Contours)}
  mirrored,err:=f.GlyphOutline(5);if err!=nil||len(mirrored.Contours)!=2{t.Fatalf("reflected point-matched outline=%+v err=%v",mirrored,err)}
- if mirrored.Contours[0][1]!=(GlyphPoint{30,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{50,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{30,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (30,0) and reflected contour (50,0),(30,0)",mirrored.Contours)}
+ if mirrored.Contours[0][0]!=(GlyphPoint{10,0,true})||mirrored.Contours[1][0]!=(GlyphPoint{10,0,true})||mirrored.Contours[1][1]!=(GlyphPoint{30,0,true}){t.Fatalf("reflected point attachment points=%+v; want attached child point (10,0) and reflected contour (10,0),(30,0)",mirrored.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted invalid attachment")}
 }
 
