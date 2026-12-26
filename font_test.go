@@ -11623,7 +11623,10 @@ func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 		{GlyphID: 3, HasGlyph: true}, // Base; ignored.
 		{GlyphID: 1, HasGlyph: true}, // Mark; lookahead.
 	}
-	lookup := &gposPairLookup{lookupFlag: 0x001e, markFilteringSet: 0, glyphDefinition: gdef}
+	// IgnoreBaseGlyphs, IgnoreLigatures, and UseMarkFilteringSet are
+	// combined here. IgnoreMarks is deliberately absent: setting it would
+	// suppress every mark regardless of the filtering-set membership.
+	lookup := &gposPairLookup{lookupFlag: 0x0016, markFilteringSet: 0, glyphDefinition: gdef}
 	rule := gposContextRule{
 		Backtrack: [][]uint16{{4}},
 		Input:     [][]uint16{{1}, {4}},

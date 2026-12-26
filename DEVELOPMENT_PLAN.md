@@ -1,3 +1,14 @@
+## Regression fix — Make contextual mark-filter fixture flags consistent (2026-12-27)
+
+- [x] Correct the visible-glyph matcher fixture to combine IgnoreBaseGlyphs, IgnoreLigatures, and UseMarkFilteringSet without IgnoreMarks.
+- [x] Preserve the intended assertion that marks included in the selected GDEF filtering set remain visible, while excluded glyph classes are skipped.
+- [x] Keep the independent MarkAttachmentType checks unchanged.
+- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
+
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The previous fixture combined IgnoreMarks with UseMarkFilteringSet, so its expected visible marks contradicted the LookupFlag semantics.
+
+---
+
 ## Regression fix — Treat RightToLeft as a defined GPOS LookupFlag bit (2026-12-27)
 
 - [x] Replace the stale test that classified LookupFlag bit 0 (RightToLeft) as unsupported.
