@@ -585,19 +585,42 @@ func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLoo
 // parseOpenTypeAnchor reads an Anchor table relative to its containing mark
 // attachment array. Device tables are bounds-checked but not evaluated.
 func parseOpenTypeAnchor(data []byte, offset int) (*gposMarkBaseAnchor, error) {
-	if offset == 0 { return nil, nil }
-	if offset < 0 || offset > len(data)-6 { return nil, errors.New("goheadless: GPOS mark attachment anchor offset out of bounds") }
-	anchor := data[offset:]
+	if offset == 0 {
+		return nil, nil
+	}
+	if offset < 0 || offset > len(data)-6 {
+		return nil, errors.New("goheadless: GPOS mark attachment anchor offset out of bounds")
+	}
+	return parseOpenTypeAnchorData(data[offset:])
+}
+
+// parseOpenTypeAnchorData parses an Anchor table already sliced to its own
+// bounded region. Unlike parseOpenTypeAnchor, it does not interpret offset 0
+// as a missing anchor: the first byte is the Anchor format field.
+func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
+	if len(anchor) < 6 {
+		return nil, errors.New("goheadless: GPOS mark attachment anchor out of bounds")
+	}
+	result := &gposMarkBaseAnchor{
+		X: int16(binary.BigEndian.Uint16(anchor[2:4])),
+		Y: int16(binary.BigEndian.Uint16(anchor[4:6])),
+	}
 	format := binary.BigEndian.Uint16(anchor[:2])
-	result := &gposMarkBaseAnchor{X:int16(binary.BigEndian.Uint16(anchor[2:4])), Y:int16(binary.BigEndian.Uint16(anchor[4:6]))}
 	switch format {
 	case 1:
 	case 2:
-		if len(anchor) < 8 { return nil, errors.New("goheadless: truncated GPOS Anchor format 2") }
+		if len(anchor) < 8 {
+			return nil, errors.New("goheadless: truncated GPOS Anchor format 2")
+		}
 	case 3:
-		if len(anchor) < 10 { return nil, errors.New("goheadless: truncated GPOS Anchor format 3") }
-		for _, deviceOffset := range []int{int(binary.BigEndian.Uint16(anchor[6:8])), int(binary.BigEndian.Uint16(anchor[8:10]))} {
-			if deviceOffset != 0 && (deviceOffset < 0 || offset > len(data)-deviceOffset || offset+deviceOffset > len(data)-6) {
+		if len(anchor) < 10 {
+			return nil, errors.New("goheadless: truncated GPOS Anchor format 3")
+		}
+		for _, deviceOffset := range []int{
+			int(binary.BigEndian.Uint16(anchor[6:8])),
+			int(binary.BigEndian.Uint16(anchor[8:10])),
+		} {
+			if deviceOffset != 0 && (deviceOffset < 0 || deviceOffset > len(anchor)-6) {
 				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
 			}
 		}
@@ -686,7 +709,7 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		record:=markArray[2+i*4:2+(i+1)*4]
 		class:=binary.BigEndian.Uint16(record[:2]);offset:=int(binary.BigEndian.Uint16(record[2:]))
 		if class>=classCount{return nil,errors.New("goheadless: invalid GPOS MarkRecord class")}
-		anchor,anchorErr:=parseOpenTypeAnchor(markAnchor(offset),0);if anchorErr!=nil{return nil,anchorErr}
+		anchor,anchorErr:=parseOpenTypeAnchorData(markAnchor(offset));if anchorErr!=nil{return nil,anchorErr}
 		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
 	}
 	for i,glyph:=range baseCoverage {
@@ -694,7 +717,7 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		anchors:=make([]*gposMarkBaseAnchor,int(classCount))
 		for class:=0;class<int(classCount);class++ {
 			offset:=int(binary.BigEndian.Uint16(record[class*2:]));if offset==0{continue}
-			anchor,anchorErr:=parseOpenTypeAnchor(baseAnchor(offset),0);if anchorErr!=nil{return nil,anchorErr}
+			anchor,anchorErr:=parseOpenTypeAnchorData(baseAnchor(offset));if anchorErr!=nil{return nil,anchorErr}
 			anchors[class]=anchor
 		}
 		result.bases[glyph]=anchors
