@@ -21,6 +21,12 @@ type ShapedCluster struct {
 	// different glyph while retaining the same source cluster.
 	GlyphID  uint16
 	HasGlyph bool
+	// XOffset and YOffset are signed positioning adjustments in CSS pixels.
+	// YAdvance is a signed vertical advance adjustment; Advance remains the
+	// non-negative horizontal advance consumed by the current line layout.
+	XOffset  float64
+	YOffset  float64
+	YAdvance float64
 }
 
 // ShapedText is the output contract for a font shaping backend. Ascent,
@@ -72,6 +78,13 @@ func ValidateShapedText(input string, shaped ShapedText) error {
 		}
 		if math.IsNaN(cluster.Advance) || math.IsInf(cluster.Advance, 0) || cluster.Advance < 0 {
 			return fmt.Errorf("goheadless: shaped cluster %d advance must be finite and non-negative", i)
+		}
+		for name, value := range map[string]float64{
+			"x offset": cluster.XOffset, "y offset": cluster.YOffset, "y advance": cluster.YAdvance,
+		} {
+			if math.IsNaN(value) || math.IsInf(value, 0) {
+				return fmt.Errorf("goheadless: shaped cluster %d %s must be finite", i, name)
+			}
 		}
 		text.WriteString(cluster.Text)
 	}
