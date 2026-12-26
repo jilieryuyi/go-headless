@@ -10273,6 +10273,32 @@ func TestOpenTypeMarkToMarkPositioning(t *testing.T) {
 	badAnchor := append([]byte(nil),data...)
 	binary.BigEndian.PutUint16(badAnchor[42:],0xffff)
 	if _,err:=parseOpenTypeMarkToMarkPositioning(badAnchor,8);err==nil { t.Fatal("accepted out-of-bounds Mark2Anchor") }
+
+	// Keep malformed array and nested-anchor boundaries covered in the same
+	// module test. These mutations preserve the surrounding fixture so each
+	// assertion reaches the intended MarkToMark validation branch.
+	for _, tc := range []struct {
+		name string
+		edit func([]byte)
+	}{
+		{"zero class count", func(b []byte) { binary.BigEndian.PutUint16(b[6:], 0) }},
+		{"Mark1 count differs from coverage", func(b []byte) { binary.BigEndian.PutUint16(b[28:], 2) }},
+		{"Mark2 count differs from coverage", func(b []byte) { binary.BigEndian.PutUint16(b[40:], 1) }},
+		{"Mark1 anchor overlaps records", func(b []byte) { binary.BigEndian.PutUint16(b[32:], 2) }},
+		{"Mark2 anchor overlaps records", func(b []byte) { binary.BigEndian.PutUint16(b[42:], 2) }},
+		{"Mark2 anchor out of bounds", func(b []byte) { binary.BigEndian.PutUint16(b[42:], 0xffff) }},
+		{"Mark1 array points into header", func(b []byte) { binary.BigEndian.PutUint16(b[8:], 0) }},
+		{"Mark2 array points into header", func(b []byte) { binary.BigEndian.PutUint16(b[10:], 0) }},
+	} {
+		t.Run("reject "+tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), data...)
+			tc.edit(malformed)
+			if _, err := parseOpenTypeMarkToMarkPositioning(malformed, 8); err == nil {
+				t.Fatalf("accepted malformed MarkToMark data: %s", tc.name)
+			}
+		})
+	}
+
 }
 
 func TestSelectedGPOSMarkToMarkPositioning(t *testing.T) {
