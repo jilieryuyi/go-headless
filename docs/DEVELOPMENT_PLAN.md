@@ -3179,12 +3179,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Seed each branch deterministically, then contend with 256 requests per branch using sizes from one through seven bytes.
 - [x] Assert accepted byte totals match leaf, intermediate, and root accounting, and no local or aggregate limit is exceeded.
 - [x] Assert oversized follow-up reservations are rejected without changing any counter.
-- [ ] Run the focused variable-size regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the variable-size regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `daf194a7` and `4b2930d8` add and stabilize `TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting` in `page_pipeline_test.go`. Each of two branches receives an initial one-byte reservation, then 256 concurrent requests with sizes cycling from one to seven bytes. The test checks accepted-byte accounting at every level and verifies rejected oversized follow-ups are atomic.
 
 **Implementation review:** The reservation path recursively acquires each ancestor before publishing usage at the current node. Variable-size contention exercises the interaction between local ceilings and the shared root ceiling without depending on goroutine winner order. No production change is justified without a failing regression.
 
 **Acceptance criteria:** For variable-size concurrent reservations, every accepted byte must be reflected exactly once at every level, no budget may exceed its configured maximum, and rejected requests must not partially charge the hierarchy. Keep coverage in `page_pipeline_test.go`.
+
+
+**Validation note:** The user reports the full local suite passed after commit `75f2ea03`, which contains this stage's variable-size nested reservation regression. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
+
+
+## Stage 3787 — Preserve shared root capacity when a sibling reaches its local ceiling
+
+- [x] Add concurrent reservations to sibling branches with asymmetric local ceilings (10 and 90 bytes) under a 100-byte root.
+- [x] Assert the narrow branch reaches its own ceiling while the wide branch can consume the remaining root capacity.
+- [x] Assert leaf and intermediate usage agree exactly for both branches and root usage equals the sum.
+- [x] Assert local and aggregate over-limit follow-up reservations are rejected without changing accounting.
+- [ ] Run the focused sibling-local-exhaustion regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `aa729230` adds `TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity` to `page_pipeline_test.go`. Forty attempts contend in a narrow 10-byte branch while 120 attempts contend in a 90-byte branch under a 100-byte shared root. The test asserts that local rejection in the narrow branch does not consume parent capacity needed by its sibling.
+
+**Implementation review:** `Reserve` validates a node's local ceiling before recursing to the parent, so locally rejected reservations should not consume shared ancestor capacity. The regression exercises that guarantee concurrently. No production change is justified absent a failing test.
+
+**Acceptance criteria:** A sibling's local limit must not reserve or leak unused capacity from shared ancestors; sibling branches collectively remain bounded by the root, with exact accounting at every level. Keep coverage in `page_pipeline_test.go`.
