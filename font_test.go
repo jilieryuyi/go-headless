@@ -9115,6 +9115,52 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	}
 }
 
+func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}
+	rootRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	nestedRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		2: {{0: 1}},
+	}
+	nestedContexts := map[uint16][]*openTypeContextSubstitutionRule{1: {nestedRule}}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil { t.Fatalf("enter root lookup: %v", err) }
+	matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, rootRule, substitutions, nil, nestedContexts, 0, 0, nil, nil, nil, &path, 0)
+	leave()
+	if applyErr != nil { t.Fatalf("execute nested ContextSubst: %v", applyErr) }
+	if !matched || clusters[0].GlyphID != 1 {
+		t.Fatalf("nested ContextSubst result = matched %v, clusters %#v; want glyph 1", matched, clusters)
+	}
+
+	cycleRoot := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	cycleChild := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+	}
+	cycleContexts := map[uint16][]*openTypeContextSubstitutionRule{
+		1: {cycleChild},
+		0: {cycleRoot},
+	}
+	var cyclePath openTypeGSUBNestedLookupPath
+	leaveCycleRoot, err := cyclePath.enter(0, 0)
+	if err != nil { t.Fatalf("enter cycle root lookup: %v", err) }
+	_, _, cycleErr := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 0, cycleRoot, nil, nil, cycleContexts, 0, 0, nil, nil, nil, &cyclePath, 0)
+	leaveCycleRoot()
+	if cycleErr == nil || !strings.Contains(cycleErr.Error(), "cyclic GSUB nested lookup") {
+		t.Fatalf("cycle error = %v, want contextual lookup cycle rejection", cycleErr)
+	}
+}
+
 func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
 	var path openTypeGSUBNestedLookupPath
 	leaveRoot, err := path.enter(2, 0)
