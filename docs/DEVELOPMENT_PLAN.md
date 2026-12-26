@@ -1994,8 +1994,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit existing cycle tests and distinguish redirect-to-ancestor coverage from a direct A → B → A import graph.
 - [x] Add a direct two-stylesheet cycle regression to the existing `page_pipeline_test.go`.
 - [x] Assert the cycle terminates without refetching the root ancestor and preserves rules from both stylesheets.
-- [ ] Run `TestNavigateCSSImportDirectCycleStopsRecursion` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestNavigateCSSImportDirectCycleStopsRecursion` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `7197f074` adds the direct-cycle regression; follow-up commit `54a03555` corrects its table iteration. Existing coverage already exercised redirect aliases returning to an ancestor, import cache reuse across top-level sheets, fragment normalization, canonical redirect cache reuse, and cache-aware depth limits. This stage targets the distinct direct URL back-edge path. No production code was changed. CI results are excluded.
+**Progress:** Commit `7197f074` adds the direct-cycle regression; follow-up commit `54a03555` corrects its table iteration. Existing coverage already exercised redirect aliases returning to an ancestor, import cache reuse across top-level sheets, fragment normalization, canonical redirect cache reuse, and cache-aware depth limits. This stage targets the distinct direct URL back-edge path. The user reports the full suite passed with this regression included. No production code was changed. CI results are excluded.
