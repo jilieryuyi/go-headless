@@ -4929,6 +4929,49 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 	}
 }
 
+func TestPageRuntimeOwnerWakeCallbackPanicRestoresExecutionState(t *testing.T) {
+	started := make(chan struct{})
+	var panicOnce sync.Once
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil, func(*js.Runtime) {
+		panicOnce.Do(func() {
+			if !owner.executing.Load() {
+				t.Error("wake callback ran without marking the owner as executing")
+			}
+			close(started)
+			panic("wake callback failure")
+		})
+	})
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	owner.notify()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not dispatch the wake callback")
+	}
+
+	value, err := owner.do(context.Background(), func(*js.Runtime) (any, error) {
+		return "owner-alive", nil
+	})
+	if err != nil {
+		t.Fatalf("Runtime owner request failed after wake callback panic: %v", err)
+	}
+	if value != "owner-alive" {
+		t.Fatalf("Runtime owner request result = %v, want owner-alive", value)
+	}
+	if owner.executing.Load() {
+		t.Fatal("Runtime owner remained marked as executing after wake callback panic")
+	}
+	select {
+	case <-owner.done:
+		t.Fatal("wake callback panic unexpectedly terminated the Runtime owner")
+	default:
+	}
+}
+
 func TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState(t *testing.T) {
 	started := make(chan struct{})
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
