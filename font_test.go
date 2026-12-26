@@ -5040,6 +5040,19 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	if _, err := font.GlyphIndexForVariation('A', 'A'); err == nil {
 		t.Fatal("accepted a non-variation-selector code point")
 	}
+
+	// The default UVS table ends where the non-default table begins. A
+	// count that would read through that boundary must be rejected.
+	malformed := append([]byte(nil), data...)
+	cmapOffset := int(binary.BigEndian.Uint32(malformed[12+16*3+8:]))
+	binary.BigEndian.PutUint32(malformed[cmapOffset+20+21:], 2)
+	malformedFont, err := ParseFontContainer(malformed)
+	if err != nil {
+		t.Fatalf("parse font with malformed adjacent UVS payloads: %v", err)
+	}
+	if _, err := malformedFont.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted a default UVS count that overlaps the next payload table")
+	}
 }
 
 func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
