@@ -1345,11 +1345,13 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 		}
 	}
 	sort.Ints(anchorOffsets)
-	for i := 1; i < len(anchorOffsets); i++ {
-		if anchorOffsets[i] == anchorOffsets[i-1] {
-			return nil, errors.New("goheadless: duplicate GPOS CursivePos Anchor offset")
+	uniqueAnchorOffsets := anchorOffsets[:0]
+	for _, offset := range anchorOffsets {
+		if len(uniqueAnchorOffsets) == 0 || uniqueAnchorOffsets[len(uniqueAnchorOffsets)-1] != offset {
+			uniqueAnchorOffsets = append(uniqueAnchorOffsets, offset)
 		}
 	}
+	anchorOffsets = uniqueAnchorOffsets
 
 	coverageEnd := len(data)
 	for _, offset := range anchorOffsets {
