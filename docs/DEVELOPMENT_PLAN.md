@@ -7178,3 +7178,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `e230c6ab` extends the existing font-container fuzz target using a valid Format-4 glyph-array fixture. The new cases independently corrupt offset parity, offset reachability, and the resolved glyph ID while preserving the surrounding SFNT directory and cmap subtable structure. The parser already checks each invariant in `GlyphIndex`; these seeds make those checks directly reachable from the corpus. The GitHub editing environment cannot execute Go commands, so the new seeds require local full-suite and bounded-fuzz validation. CI is excluded.
 
 **Acceptance:** All three malformed cmap seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
+
+## Stage 4038 — Fuzz malformed Format-12 cmap groups
+
+- [x] Add a Format-12 group whose start code point exceeds its end code point.
+- [x] Add a Format-12 group extending beyond the Unicode maximum scalar.
+- [x] Add a Format-12 group whose mapped glyph ID is outside `maxp.numGlyphs`.
+- [x] Add a Format-12 seed with an invalid nonzero language field.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session and resolve any discovered panic or regression.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head; record only an actual local result or an explicitly user-reported result.
+
+**Status:** IN PROGRESS — FORMAT-12 CORRUPTION SEEDS COMMITTED; TEST VALIDATION PENDING.
+
+**Progress:** Commit `5fd421d0` extends the existing font-container fuzz corpus with four independently malformed Format-12 seeds. Each mutation preserves the SFNT directory and subtable length while targeting group ordering, Unicode scalar bounds, glyph-index bounds, or the format's language field. The checks already exist in `GlyphIndex`; the new seeds make them directly reachable from the fuzz harness. The GitHub editing environment cannot execute Go commands, so the new seeds require local full-suite and bounded-fuzz validation. CI is excluded.
+
+**Acceptance:** All four malformed cmap seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
