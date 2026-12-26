@@ -5591,11 +5591,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extract `registerModuleImportBinding` to check imported local identifiers against earlier imports and module declarations.
 - [x] Preserve per-declaration duplicate detection, cross-declaration conflicts, and source-positioned diagnostics.
 - [x] Keep import parsing control flow and AST construction unchanged.
-- [x] Review the existing `TestParseModuleDuplicateBindingsAndExports` table; it already covers duplicate local names, default/namespace/named combinations, and conflicts across declarations, so no redundant test was added.
-- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Review the existing `TestParseModuleDuplicateBindingsAndExports` table; existing cases cover duplicate local names, default/namespace/named combinations, and cross-declaration conflicts.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — IMPORT COLLISION HELPER COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — IMPORT COLLISION HELPER COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Import collision checks previously lived in a closure inside `parseImportDeclaration`, while module declarations use a dedicated registration helper. Extracting the import-side check makes both directions of module-scope collision detection easier to audit without conflating their separate maps.
 
 **Acceptance:** Repeated local names within one import declaration and conflicts with prior imports or module declarations produce the same diagnostics at the same identifier positions. AST output remains unchanged. CI is excluded.
+
+
+## Stage 3938 — Preserve bindings recovered from invalid mixed imports
+
+- [x] Add a regression proving that a named local binding parsed from an invalid namespace-plus-named import remains registered for a later import collision.
+- [x] Keep the regression in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after adding the regression.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The parser deliberately consumes a named-import list after a namespace import so it can report useful binding diagnostics instead of stopping at the syntax error. The regression verifies that this recovery path also updates module binding state, not merely the AST node.
+
+**Acceptance:** A later import reusing a local name from the recovered named-import list reports `Duplicate import binding`; the existing namespace-plus-named syntax diagnostic behavior remains unchanged. CI is excluded.
