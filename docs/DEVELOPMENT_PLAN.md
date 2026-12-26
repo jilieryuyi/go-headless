@@ -4368,7 +4368,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the nested keyed array pattern, default initializer, array rest, and object rest bindings.
 - [x] Run the focused parser regression and full Go suite on the exact commit, based on user-reported full-suite validation.
 
-**Status:** COMPLETED — OPTIONAL-CALL COMPUTED KEY WITH NESTED OBJECT/ARRAY BINDINGS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+**Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION REOPENED AFTER A TEST-FILE COMPILE ERROR.
+
+**Follow-up (2026-12-26):** The user reported a package compile failure at `parser_test.go:3942` (`expected 1 expression`). Inspection found the test-table closing brace had been placed before the nested optional-call case, leaving a composite-literal element outside the table. Commit `36158e0a40af8ccff76e51a093ec622e39f96e58` moves the closing brace after all cases. Re-run the focused test and full suite before completing this stage.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
 
@@ -4382,7 +4384,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert destructured object parameters, rest parameters, and an awaited body expression.
 - [ ] Run the focused parser regression and full Go suite on the exact commit.
 
-**Status:** IN_PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+**Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+
+**Follow-up (2026-12-26):** The user's compile failure at line 3942 was caused by the preceding Stage 3866 test-table brace placement, not by the async function test body. The table boundary was repaired in commit `36158e0a40af8ccff76e51a093ec622e39f96e58`. Both Stage 3866 and Stage 3867 now require focused and full-suite validation on the repaired checkout.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function load({value}, ...remaining) { await value; }`. The test checks the default export wrapper, named function declaration, async flag, object parameter binding, rest parameter, block body, and await expression. Commit: `d4b129a37afa0d85f779e1a6b932060c6ce75bce`.
 
