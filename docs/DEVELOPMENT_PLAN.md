@@ -2950,9 +2950,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Bound each LigatureAttach by its next sibling and each nested Anchor by the next Anchor target.
 - [x] Apply equivalent per-array Anchor bounds to MarkToMark Mark1/Mark2 records.
 - [x] Add malformed-offset, sibling-overlap, duplicate-target, and truncated-anchor regressions in font_test.go.
-- [ ] Run focused MarkToLigature/MarkToMark tests and the complete local Go test suite.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+## Stage 3759 — Bound Device tables nested inside GPOS Anchor format 3
+
+- [x] Compute the encoded byte size for packed Device tables and VariationIndex tables.
+- [x] Bound Anchor XDevice and YDevice tables by the next sibling Device offset, independent of offset ordering.
+- [x] Reject a Device table whose encoded payload crosses into the next Device table while retaining valid reversed offsets and shared boundaries.
+- [x] Add grouped regressions for two valid sibling Device tables, overlap/crossing, and reversed X/Y offsets.
+- [ ] Run the focused Anchor format 3 Device regression and complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** MarkToLigature and MarkToMark previously parsed Coverage and nested arrays using the entire remaining subtable, and resolved Anchor offsets against unbounded arrays/attachments. The parsers now bound each top-level sibling, each LigatureAttach, and each nested Anchor by its next sibling target; duplicate and header-overlapping targets are rejected. Existing valid attachment behavior and zero optional Mark2 anchors remain supported. Tests stay grouped in font_test.go; CI is excluded.
+**Progress:** Anchor format 3 offsets were checked against the full remaining Anchor slice. A valid first Device table could therefore consume bytes belonging to the second Device table. The parser now derives each Device table's encoded size from its format and bounds it by the next referenced Device offset before parsing. Tests remain grouped in font_test.go; CI is excluded.
