@@ -44316,3 +44316,89 @@ func TestChildFrameResolvesPercentEncodedPathsInRecursiveCSSImports(t *testing.T
 		t.Fatal("child document did not commit after resolving percent-encoded CSS import paths")
 	}
 }
+
+
+// TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect verifies
+// nested relative imports retain escaped path segments after a stylesheet redirect.
+func TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect(t *testing.T) {
+	var redirectedHits, mainHits, nestedHits, wrongOriginHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/styles/themes/theme dark.css":
+			mainHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/assets/styles/themes/theme%20dark.css" {
+				t.Errorf("escaped redirected stylesheet path = %q, want /assets/styles/themes/theme%%20dark.css", got)
+			}
+			_, _ = io.WriteString(w, `@import url("../tokens/color%20palette.css");`)
+		case "/assets/styles/tokens/color palette.css":
+			nestedHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/assets/styles/tokens/color%20palette.css" {
+				t.Errorf("escaped nested stylesheet path = %q, want /assets/styles/tokens/color%%20palette.css", got)
+			}
+			_, _ = io.WriteString(w, `p { color: teal; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			redirectedHits.Add(1)
+			http.Redirect(w, r, cssServer.URL+"/assets/styles/themes/theme%20dark.css", http.StatusFound)
+		case "/assets/styles/themes/theme dark.css", "/assets/styles/tokens/color palette.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with percent-encoded imports after stylesheet redirect: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"redirect response": redirectedHits.Load(),
+		"percent-encoded redirected stylesheet": mainHits.Load(),
+		"percent-encoded nested stylesheet": nestedHits.Load(),
+		"relative import sent to original origin": wrongOriginHits.Load(),
+	} {
+		want := int32(1)
+		if strings.Contains(name, "original origin") {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving encoded imports from the redirected stylesheet URL")
+	}
+}
