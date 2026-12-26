@@ -9017,7 +9017,6 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		t.Fatalf("consecutive ligature components were not preserved: %#v", clusters)
 	}
 }
-}
 
 func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 	rule := &openTypeContextSubstitutionRule{
