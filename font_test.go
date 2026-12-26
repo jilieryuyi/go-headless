@@ -8036,6 +8036,10 @@ func TestOpenTypeLayoutRecordTagOrdering(t *testing.T) {
 				binary.BigEndian.PutUint16(data[8:], 16)
 				copy(data[10:14], second)
 				binary.BigEndian.PutUint16(data[14:], 24)
+				// Both LangSys tables have no required feature; zero is not the
+				// sentinel and would be invalid with an empty FeatureList.
+				binary.BigEndian.PutUint16(data[16:], 0xffff)
+				binary.BigEndian.PutUint16(data[24:], 0xffff)
 				return data
 			}
 			makeScriptList := func(script []byte) []byte {
@@ -13484,7 +13488,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[6:], 32)
 	binary.BigEndian.PutUint16(gpos[8:], 58)
 
-	// DFLT default LangSys selects both kern and xxxx, in that order.
+	// DFLT default LangSys selects both Feature indices 0 and 1.
 	binary.BigEndian.PutUint16(gpos[10:], 1)
 	copy(gpos[12:16], "DFLT")
 	binary.BigEndian.PutUint16(gpos[16:], 8)
@@ -13494,11 +13498,11 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
+	// FeatureList records are sorted by tag: dist -> lookup 0 and kern -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
-	copy(gpos[34:38], "kern")
+	copy(gpos[34:38], "dist")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "dist")
+	copy(gpos[40:44], "kern")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
@@ -13706,7 +13710,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 	binary.BigEndian.PutUint16(gpos[6:], 32)
 	binary.BigEndian.PutUint16(gpos[8:], 58)
 
-	// DFLT default LangSys selects both kern and xxxx, in that order.
+	// DFLT default LangSys selects both Feature indices 0 and 1.
 	binary.BigEndian.PutUint16(gpos[10:], 1)
 	copy(gpos[12:16], "DFLT")
 	binary.BigEndian.PutUint16(gpos[16:], 8)
@@ -13716,11 +13720,11 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 	binary.BigEndian.PutUint16(gpos[30:], 1)
 
-	// FeatureList maps kern -> lookup 0 and dist -> lookup 1; both are selected.
+	// FeatureList records are sorted by tag: dist -> lookup 0 and kern -> lookup 1; both are selected.
 	binary.BigEndian.PutUint16(gpos[32:], 2)
-	copy(gpos[34:38], "kern")
+	copy(gpos[34:38], "dist")
 	binary.BigEndian.PutUint16(gpos[38:], 14)
-	copy(gpos[40:44], "dist")
+	copy(gpos[40:44], "kern")
 	binary.BigEndian.PutUint16(gpos[44:], 20)
 	binary.BigEndian.PutUint16(gpos[48:], 1)
 	binary.BigEndian.PutUint16(gpos[50:], 0)
