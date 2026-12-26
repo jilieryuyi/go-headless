@@ -6617,3 +6617,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Code commit:** `66ce8e61882c788e7a85afc62cc8ad470549e005`.
 - **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
 - **Status:** FIXTURE CORRECTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2173 — Sequence offset landed beyond the bounded ExtensionSubst payload
+
+- **Symptom:** The truncated-sequence test returned `Sequence 0 offset out of bounds` rather than the expected truncated glyph-array error.
+- **Cause:** The prior test placed the Sequence count at the final two bytes of the target payload, but the parser requires the Sequence offset to leave a complete two-byte count inside its bound. That setup reached offset validation instead of glyph-array length validation.
+- **Correction:** Move the Sequence table start to byte 124 (payload-relative offset 28) and declare three output glyphs. Only one glyph ID can fit before the target payload ends at byte 128, so the parser reaches and rejects the truncated array. Lookup 2 remains untouched.
+- **Code commit:** `07b2a4097467cb39a3768e268afaa2d24a857f1e`.
+- **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
+- **Status:** FIXTURE REFINED — LOCAL VALIDATION PENDING.
