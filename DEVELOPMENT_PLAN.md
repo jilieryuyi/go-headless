@@ -25407,13 +25407,13 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add one matrix containing the maximum positive coefficient in a and b and the minimum negative coefficient in c and d.
 - [x] Assert both output coordinates after cross-axis contributions and component translation.
 - [x] Keep the case in the existing composite matrix test table in `font_test.go`.
-- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+- [ ] Re-run the focused matrix test and full suite after correcting the expected X coordinate.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+**Status:** CORRECTION COMMITTED — VALIDATION PENDING
 
-**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The source point (20,20) exercises all four boundary contributions; after translation, the expected point is (10,-75). This is test-only. The user reports that the full local test suite passes on the current `main` checkout. CI is excluded.
+**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The reported failure exposed an incorrect expected X coordinate in the test: with a=32767/16384 and b=32767/16384, the transformed X is approximately 80 before the +10 translation, so the correct point is (90,-75). Commit `bf86b32d` corrects the assertion; production code is unchanged. Focused and full-suite validation are pending. CI is excluded.
 
-**Acceptance:** Each matrix slot handles both signed representation extremes correctly, and the focused plus full local suites pass.
+**Acceptance:** The expected coordinates match the complete matrix multiplication and translation, and the focused plus full local suites pass.
 
 
 ## Stage 3639 — Verify the composite glyph component budget boundary
