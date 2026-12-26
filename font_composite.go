@@ -2,7 +2,6 @@ package goheadless
 
 import (
  "encoding/binary"
- "errors"
  "fmt"
  "math"
 )
@@ -18,7 +17,6 @@ func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
 
 func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
  var out GlyphOutline
- bad:=errors.New("goheadless: invalid composite glyph")
  if depth>32||active[glyph]{return out,fmt.Errorf("goheadless: invalid composite glyph: recursion depth or cycle")}
  b,err:=f.glyphData(glyph);if err!=nil{return out,err}
  if len(b)==0{return out,nil}
@@ -59,22 +57,22 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   case 0x40:
    var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated x/y scale")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix")}
   case 0x80:
-   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting offset scaling flags")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid parent point index")};e,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid child point index")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: outline point budget exceeded")}
+   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c")};e,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient b")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d")}
   default:return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: transformed coordinate out of range")
   }
-  if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated instruction length")}
+  if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting scaled and unscaled offset flags")}
   if flags&0x800!=0{dx,dy=a*dx+e*dy,c*dx+d*dy}
   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
   child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
-   p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated instructions")}
-   q,ok:=pointAt(child,childPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid trailing composite padding")}
+   p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: parent point index %d out of range",parentPoint)}
+   q,ok:=pointAt(child,childPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: child point index %d out of range",childPoint)}
    dx=float64(p.X)-(a*float64(q.X)+e*float64(q.Y));dy=float64(p.Y)-(c*float64(q.X)+d*float64(q.Y))
   }
   for _,contour:=range child.Contours{
    total+=len(contour)
-   if total>maxGlyphOutlinePoints || len(contour)>maxGlyphOutlinePoints-budget.points { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
+   if total>maxGlyphOutlinePoints || len(contour)>maxGlyphOutlinePoints-budget.points { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: expanded point budget exceeded") }
    budget.points += len(contour)
    dst:=make([]GlyphPoint,len(contour))
    for i,p:=range contour{x,y:=a*float64(p.X)+e*float64(p.Y)+dx,c*float64(p.X)+d*float64(p.Y)+dy
