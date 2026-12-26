@@ -8615,6 +8615,31 @@ func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
 			t.Fatalf("unexpected ligature rules: %#v", rules)
 		}
 	})
+	t.Run("coverage may precede ligature sets", func(t *testing.T) {
+		// Coverage occupies [8,14); the LigatureSet begins at byte 14.
+		// Both offsets are relative to the LigatureSubst subtable.
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 8)
+		binary.BigEndian.PutUint16(data[4:], 1)
+		binary.BigEndian.PutUint16(data[6:], 14)
+		binary.BigEndian.PutUint16(data[8:], 1)  // Coverage format 1.
+		binary.BigEndian.PutUint16(data[10:], 1) // One covered glyph.
+		binary.BigEndian.PutUint16(data[12:], 1) // First glyph.
+		binary.BigEndian.PutUint16(data[14:], 1) // One Ligature table.
+		binary.BigEndian.PutUint16(data[16:], 4) // Ligature offset from LigatureSet.
+		binary.BigEndian.PutUint16(data[18:], 3) // Output glyph.
+		binary.BigEndian.PutUint16(data[20:], 2) // Component count.
+		binary.BigEndian.PutUint16(data[22:], 2) // Second component.
+		rules, err := parseOpenTypeLigatureSubtable(data, 4)
+		if err != nil {
+			t.Fatalf("parse Coverage-before-LigatureSet layout: %v", err)
+		}
+		got := rules[1]
+		if len(got) != 1 || got[0].OutputGlyph != 3 || len(got[0].Components) != 1 || got[0].Components[0] != 2 {
+			t.Fatalf("unexpected rules for Coverage-before-LigatureSet layout: %#v", rules)
+		}
+	})
 	t.Run("coverage format two", func(t *testing.T) {
 		coverage := []byte{0, 2, 0, 1, 0, 2, 0, 3, 0, 0}
 		glyphs, err := parseOpenTypeCoverage(coverage, 8)
