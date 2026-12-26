@@ -97,7 +97,7 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 	for i := 0; i < count; i++ {
 		record := table[8+4*i : 12+4*i]
 		index := int(binary.BigEndian.Uint16(record[:2]))
-		if index <= previous || index >= int(glyphCount) {
+		if index <= previous || index >= int(fontMetrics.GlyphCount) {
 			return 0, errors.New("goheadless: invalid VORG glyph index order or range")
 		}
 		previous = index
