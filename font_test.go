@@ -12199,7 +12199,7 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	second := &ShapedCluster{}
 	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(gposPairAdjustment{
 		SecondYPlacement: 3, SecondXAdvance: 2,
-		Devices: [8]*gposDeviceTable{variation, pixel},
+		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, variation, pixel},
 	}), 2, context); err != nil { t.Fatal(err) }
 	if second.XOffset != 4 || second.YOffset != 8 || second.Advance != 4 {
 		t.Fatalf("second ValueRecord result = offsets (%v,%v) advance %v, want (4,8) and 4", second.XOffset, second.YOffset, second.Advance)
