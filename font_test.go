@@ -14431,7 +14431,7 @@ func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
 	// One selected Lookup contains two PairPos subtables that both match
 	// glyph pair (3,4). The first subtable must win; the second must not
 	// contribute another adjustment to the same pair occurrence.
-	gpos := make([]byte, 170)
+	gpos := make([]byte, 174) // Includes the final uint16 written by the second subtable fixture.
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
