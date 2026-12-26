@@ -13987,6 +13987,86 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentDirectAndNestedReservationsShareRootCapacity(t *testing.T) {
+	const (
+		rootLimit = int64(97)
+		workersPerSource = 128
+	)
+	root := NewResourceBudget(rootLimit)
+	branches := []*ResourceBudget{
+		newChildResourceBudget(70, root),
+		newChildResourceBudget(70, root),
+	}
+	leaves := []*ResourceBudget{
+		newChildResourceBudget(70, branches[0]),
+		newChildResourceBudget(70, branches[1]),
+	}
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var directAccepted atomic.Int64
+	var nestedAccepted [2]atomic.Int64
+	for i := 0; i < workersPerSource; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			<-start
+			if root.Reserve(1) {
+				directAccepted.Add(1)
+			}
+		}()
+		for branch := range leaves {
+			wg.Add(1)
+			go func(index int) {
+				defer wg.Done()
+				<-start
+				if leaves[index].Reserve(1) {
+					nestedAccepted[index].Add(1)
+				}
+			}(branch)
+		}
+	}
+	close(start)
+	wg.Wait()
+
+	var nestedTotal int64
+	for i := range leaves {
+		accepted := nestedAccepted[i].Load()
+		leafUsage := leaves[i].Used()
+		branchUsage := branches[i].Used()
+		if accepted != leafUsage {
+			t.Errorf("branch %d accepted nested reservations = %d, leaf usage = %d", i, accepted, leafUsage)
+		}
+		if leafUsage != branchUsage {
+			t.Errorf("branch %d leaf usage = %d, intermediate usage = %d", i, leafUsage, branchUsage)
+		}
+		if leafUsage > 70 {
+			t.Errorf("branch %d usage = %d, exceeds local limit 70", i, leafUsage)
+		}
+		nestedTotal += leafUsage
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage = %d, want exactly %d", got, rootLimit)
+	}
+	if got := directAccepted.Load() + nestedTotal; got != rootLimit {
+		t.Errorf("direct plus nested accepted reservations = %d, want root capacity %d", got, rootLimit)
+	}
+	if directAccepted.Load() > rootLimit {
+		t.Errorf("direct accepted reservations = %d, exceeds root capacity %d", directAccepted.Load(), rootLimit)
+	}
+	if root.Reserve(1) {
+		t.Fatal("root accepted a direct reservation after mixed direct/nested exhaustion")
+	}
+	for i, leaf := range leaves {
+		if leaf.Reserve(1) {
+			t.Errorf("branch %d accepted a nested reservation after mixed direct/nested exhaustion", i)
+		}
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage changed after rejected boundary reservations = %d, want %d", got, rootLimit)
+	}
+}
+
 func TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent(t *testing.T) {
 	const (
 		limit   = int64(64)
