@@ -11159,7 +11159,7 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 1, unsupported: true},
 	}
-	if err := applyGPOSReferencedLookupAt(clusters, lookups, 0, 1); err == nil {
+	if err := applyGPOSReferencedLookupAt(clusters, lookups, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err == nil {
 		t.Fatal("unsupported contextual lookup type unexpectedly executed")
 	}
 	if clusters[0].XOffset != 0 || clusters[0].Advance != 10 {
@@ -11216,5 +11216,78 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 	}
 	if clusters[0].XOffset != 2 {
 		t.Fatalf("later contextual subtable also applied: offset = %v, want 2", clusters[0].XOffset)
+	}
+}
+
+
+func TestOpenTypeGPOSNestedContextualLookupExecutesReferencedSinglePos(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 6}}},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[0].XOffset != 6 {
+		t.Fatalf("nested contextual SinglePos was not applied: offset = %v, want 6", clusters[0].XOffset)
+	}
+}
+
+func TestOpenTypeGPOSContextualLookupCycleRejected(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+			}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("cyclic contextual lookup unexpectedly executed")
+	}
+	if clusters[0].XOffset != 0 {
+		t.Fatalf("cyclic contextual lookup changed positioning: %v", clusters[0].XOffset)
+	}
+}
+
+func TestOpenTypeGPOSContextualLookupDepthLimit(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+2)
+	for i := range lookups {
+		lookups[i] = gposPairLookup{
+			lookupListIndex: i,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(i + 1)}},
+			}},
+		}
+	}
+	lookups[len(lookups)-1] = gposPairLookup{
+		lookupListIndex: len(lookups)-1,
+		single: map[uint16]gposPairAdjustment{10: {XPlacement: 1}},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("excessively deep contextual lookup unexpectedly executed")
+	}
+	if clusters[0].XOffset != 0 {
+		t.Fatalf("depth-limited contextual lookup changed positioning: %v", clusters[0].XOffset)
 	}
 }
