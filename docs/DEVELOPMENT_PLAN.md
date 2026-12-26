@@ -4145,8 +4145,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the LangSys ordering and two PairPos multi-Lookup tests locally.
 - [ ] Run the complete go test ./... -json -timeout=300s suite and triage all remaining failures, including the fourth failure omitted from the report.
 
-**Status:** IN PROGRESS — fixture corrections committed; local validation pending.
+**Status:** COMPLETE — the user reported `go test ./... -json -timeout=300s` passing after the fixture corrections (2026-12-27).
 
 **Rationale:** The PairPos tests had valid LookupList mappings but encoded FeatureRecords in the order kern, dist, which violates the strict ascending tag-order invariant. Swapping only the tags to dist, kern keeps Feature indices 0 and 1 and their lookup references intact. The LangSys tag-ordering fixture left requiredFeatureIndex at its zero-value while using an empty FeatureList; zero is a real Feature index, not the no-required-feature sentinel. The fixture now writes 0xFFFF into the requiredFeatureIndex field of each LangSys table, allowing the test to reach the intended ordering check.
 
 **Validation boundary:** No local Go command was executed in this editing environment. CI remains excluded.
+
+## GPOS Stage 3816 — First-match semantics for attachment positioning subtables
+
+- [x] Share attachment-target match state across MarkToBase subtables within the same LookupList entry, keyed by shaped cluster occurrence.
+- [x] Apply the same per-target first-match rule to MarkToLigature and MarkToMark subtables.
+- [x] Track CursivePos matches by left/right shaped-cluster occurrence, allowing repeated glyph-ID pairs at different positions to be evaluated independently.
+- [x] Record a match only after the subtable has a complete applicable attachment (including required anchors); a later subtable may still match when an earlier one does not.
+- [x] Add focused regressions proving later MarkToBase, MarkToLigature, MarkToMark, and CursivePos subtables cannot overwrite the first successful attachment for the same occurrence.
+- [ ] Run the new attachment first-match regression and existing attachment positioning tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and fix any failures.
+
+**Status:** IN PROGRESS — occurrence-scoped first-match tracking and focused regressions committed; local validation pending.
+
+**Rationale:** PairPos and SinglePos already used occurrence-keyed match tracking, but attachment lookups were still applied subtable-by-subtable without shared state. That allowed a later subtable in the same Lookup to reposition a mark or cursive pair already handled by an earlier subtable. The implementation now shares a target-cluster map for MarkToBase, MarkToLigature, and MarkToMark, and a pair-occurrence map for CursivePos. Different LookupList entries retain independent maps and continue to accumulate in order. The key uses shaped cluster positions rather than glyph IDs, so repeated glyphs and repeated cursive pairs remain independent.
+
+**Validation boundary:** The user reported the complete `go test ./... -json -timeout=300s` suite passing after the Stage 3815 fixture corrections. Stage 3816's new code and tests have not yet been run locally. CI remains excluded.
+
