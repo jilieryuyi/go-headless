@@ -4132,7 +4132,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run go test ./... -json -timeout=300s locally and triage all remaining failures.
 - [ ] Extend first-match execution coverage to mark, cursive, and other attachment lookup subtables.
 
-**Status:** IN PROGRESS — PairPos execution fix and regression committed; local validation pending.
+**Status:** IN PROGRESS — PairPos and SinglePos execution fixes and regressions committed; local validation pending.
 
 **Rationale:** Parsing already retained the LookupList index and source subtable order, but the ordinary shaping loop applied every parsed PairPos and SinglePos subtable independently. OpenType subtables within one Lookup are alternatives, not independent lookups: for each glyph pair, the first matching subtable wins. The new per-Lookup matched-pair and matched-glyph sets prevent later subtables from applying to a pair or glyph occurrence already handled by an earlier subtable, while separate LookupList entries continue to accumulate in their original order. Match state is keyed by cluster positions rather than glyph IDs, so repeated occurrences of the same glyph pair are independently evaluated. A successful match is recorded even when the ValueRecord is all zero.
 
