@@ -2306,9 +2306,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the late response does not alter the replacement Document, URL, resource snapshot, or resource-error list.
 - [ ] Run `TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources` and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+- [x] Complete local `go test ./... -json -timeout=300s` — user-reported pass on 2026-12-26.
 
-**Progress:** Commit `041786d2` adds a regression to `page_test.go`. The redirected import endpoint waits until its request context is canceled, then emits a delayed HTTP 404 after the replacement child navigation has committed. The test checks the superseded navigation error and verifies the late failure cannot pollute the replacement's resources or resource errors. Commits `f0c2ce97` and `d3827d60` make the test release its intentionally paused server handler on every cleanup path, including before Browser.Close, so an early assertion failure cannot strand the handler and block test teardown. Commit `14277f1f` consolidates this into one `sync.Once`-guarded defer registered after `Browser.Close`, ensuring the handler is released first on every exit path without redundant cleanup. Local validation is pending. Production code is unchanged. CI results are excluded.
+**Status:** IMPLEMENTED — FULL-SUITE VALIDATION PASSED; FOCUSED VALIDATION PENDING
+
+**Progress:** Commit `041786d2` adds a regression to `page_test.go`. The redirected import endpoint waits until its request context is canceled, then emits a delayed HTTP 404 after the replacement child navigation has committed. The test checks the superseded navigation error and verifies the late failure cannot pollute the replacement's resources or resource errors. Commits `f0c2ce97` and `d3827d60` make the test release its intentionally paused server handler on every cleanup path, including before Browser.Close, so an early assertion failure cannot strand the handler and block test teardown. Commit `14277f1f` consolidates this into one `sync.Once`-guarded defer registered after `Browser.Close`, ensuring the handler is released first on every exit path without redundant cleanup. The user reports that the complete local Go test suite passes on 2026-12-26; focused repeated validation remains pending. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Stage 3732 verifies stale resource discovery stops after redirected-import cancellation and that the replacement has no resource errors at that point. This stage deliberately delays a failing server response until after replacement commit to exercise the late-completion boundary. Reuse `page_test.go`.
 
@@ -2321,7 +2323,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Release the first deferred fetch only after both initial async scripts have executed and the first async script's Promise microtask has actually run.
 - [ ] Run the focused regression repeatedly and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+- [x] Complete local `go test ./... -json -timeout=300s` — user-reported pass on 2026-12-26.
+
+**Status:** IMPLEMENTED — FULL-SUITE VALIDATION PASSED; FOCUSED VALIDATION PENDING
 
 **Progress:** Commits `43c76c2c` and `0ab814a3` make the deferred-fetch barrier wait for the first async script's actual Promise-microtask callback as well as both async script executions. Commit `c4e7866a` additionally protects all three barrier flags with the existing test mutex. Commit `2d266c08` gives the regression its own cancellable execution context and cancels outstanding fetches before Runtime-owner teardown, preventing a failed assertion from stranding blocked fetch workers during test cleanup. Commit `0a5964f8` adds a focused `concurrentScriptTestFetcher` subtest that cancels a fetch while it is blocked on its release channel and asserts prompt `context.Canceled` completion with no resource-budget consumption. Commit `cdd3eae1` also makes that subtest cancel and join its worker on early-failure paths, so a failed assertion cannot leave its goroutine behind. The reported `go test ./... -json -timeout=300s` run timed out after 5m15s without identifying a failing test; this does not establish that this regression caused the timeout. Focused repeated validation, full-suite diagnosis, and race-detector validation remain pending. CI results are excluded.
 
