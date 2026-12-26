@@ -4195,7 +4195,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Rationale:** The previous filter path applied MarkAttachmentType and UseMarkFilteringSet cumulatively. The OpenType specification states that a selected MarkFilteringSet supersedes MarkAttachmentType, while IgnoreMarks supersedes both. It also requires the corresponding GDEF class-definition tables whenever the respective flags are used. The parser now preserves table-presence information so an absent ClassDef cannot be mistaken for an all-zero definition. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2.
 
-**Validation boundary:** The user's full-suite pass on 2026-12-27 validates the preceding stages, not these new Stage 3818 changes. This execution environment cannot resolve GitHub for a local checkout, so Stage 3818 still requires a local Go test run. CI remains excluded.
+**Validation boundary:** The user reported a full-suite pass on 2026-12-27 after Stage 3818 and the subsequent GPOS stages had been committed. CI remains excluded.
 
 
 ## GPOS Stage 3819 — Contextual LookupFlag current-glyph semantics
@@ -4211,7 +4211,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Rationale:** OpenType Layout common-table rules state that a lookup's LookupFlag filters glyphs around the current glyph, but does not filter the current glyph itself. For chained contextual lookups the flags also apply to backtrack and lookahead sequences. Nested lookups apply their own flags after the parent context has matched; the parent flags do not carry into nested lookup execution. The previous implementation built one filtered stream and accidentally removed the current glyph whenever its class matched an Ignore flag, preventing valid contextual matches. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2.
 
-**Validation boundary:** The user-reported full-suite pass on 2026-12-27 predates Stages 3818 and 3819. Neither stage has been run locally in this execution environment. CI remains excluded.
+**Validation boundary:** The user reported a full-suite pass on 2026-12-27 after Stages 3818 and 3819 had been committed. CI remains excluded.
 
 
 ## GPOS Stage 3820 — Execute attachment lookups referenced by contextual positioning
@@ -4229,7 +4229,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Rationale:** Contextual PosLookupRecords can reference any supported GPOS LookupList entry. The executor previously handled SinglePos, PairPos, and nested contextual lookups but returned an explicit unsupported error for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. The new path reuses the existing attachment implementations with per-invocation match maps that limit changes to the record's target glyph (or target cursive pair), while retaining neighboring glyphs needed for anchor lookup. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/gpos.
 
-**Validation boundary:** The user's full-suite pass on 2026-12-27 validates Stages 3818 and 3819. Stage 3820 was committed after that report and still requires local focused and full-suite testing. CI remains excluded.
+**Validation boundary:** The user reported a full-suite pass on 2026-12-27 after Stage 3820 had been committed. CI remains excluded.
 
 
 ## GPOS Stage 3821 — Preserve repeated contextual PosLookupRecord invocations
