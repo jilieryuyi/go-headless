@@ -5944,10 +5944,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Require the format 4 glyphIdArray payload length to contain complete 16-bit entries.
 - [x] Add a regression where the format 4 length leaves an odd trailing byte after the segment arrays.
-- [ ] Run focused cmap tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3962 implementation and regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — GLYPH-ARRAY ALIGNMENT VALIDATION AND REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — GLYPH-ARRAY ALIGNMENT VALIDATION AND REGRESSION TEST COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Format 4 stores glyphIdArray entries as 16-bit values. The parser already bounded each referenced glyph entry, but it did not reject a declared subtable whose trailing glyph-array region had an odd byte count. Enforcing word alignment makes the declared payload structurally consistent before any segment lookup.
 
 **Acceptance:** Format 4 subtables with an odd-sized glyphIdArray payload are rejected; valid even-sized arrays and existing segment/range checks remain supported. CI is excluded.
+
+
+## Stage 3963 — Validate cmap format 4 search parameters
+
+- [x] Validate searchRange against the largest power of two not exceeding segCount.
+- [x] Validate entrySelector against the corresponding base-two exponent.
+- [x] Validate rangeShift against the remaining segment count.
+- [x] Update valid format 4 fixtures and add independent malformed-field regressions.
+- [ ] Run focused cmap tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — SEARCH-PARAMETER VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** Format 4 stores three derived search parameters alongside segCountX2. The parser previously ignored them, allowing internally inconsistent headers. Validating these values checks the header's declared binary-search layout against its actual segment count.
+
+**Acceptance:** Valid format 4 tables with correctly derived search parameters remain accepted; incorrect searchRange, entrySelector, or rangeShift values are rejected. CI is excluded.
