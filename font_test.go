@@ -346,6 +346,10 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 			t.Errorf("%s short-loca outline=%+v err=%v", name, outline, decodeErr)
 		}
 	}
+	}
+	if empty, emptyErr := font.GlyphOutline(1); emptyErr != nil || len(empty.Contours) != 0 {
+		t.Errorf("empty short-loca glyph=%+v err=%v", empty, emptyErr)
+	}
 
 	// The final short-loca entry is a byte offset multiplied by two. A
 	// descending final entry and an entry beyond glyf must both be rejected.
@@ -375,8 +379,20 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse truncated short-loca fixture: %v", err)
 	}
-	if _, err := shortFont.GlyphOutline(0); err == nil {
+ 	if _, err := shortFont.GlyphOutline(0); err == nil {
 		t.Fatal("GlyphOutline accepted a truncated short-loca table")
+	}
+
+	oversizedLoca := append(append([]byte(nil), loca...), 0, 0)
+	oversizedFont, err := ParseFontContainer(buildFont(oversizedLoca))
+	if err != nil {
+		t.Fatalf("parse oversized short-loca fixture: %v", err)
+	}
+	if _, err := oversizedFont.SimpleGlyphOutline(0); err == nil {
+		t.Fatal("SimpleGlyphOutline accepted an oversized short-loca table")
+	}
+	if _, err := oversizedFont.GlyphOutline(0); err == nil {
+		t.Fatal("GlyphOutline accepted an oversized short-loca table")
 	}
 }
 
@@ -494,12 +510,14 @@ func TestCompositeGlyphOutline(t *testing.T) {
  binary.BigEndian.PutUint32(unrelatedDescending[locaOffset+12:],36)
  descendingFont,parseErr:=ParseFontContainer(unrelatedDescending)
  if parseErr!=nil{t.Fatalf("parse unrelated descending-loca fixture: %v",parseErr)}
- if _,outlineErr:=descendingFont.GlyphOutline(0);outlineErr==nil{t.Fatal("accepted a loca index with a descending later entry")}
+ if _,outlineErr:=descendingFont.SimpleGlyphOutline(0);outlineErr==nil{t.Fatal("SimpleGlyphOutline accepted a loca index with a descending later entry")}
+ if _,outlineErr:=descendingFont.GlyphOutline(0);outlineErr==nil{t.Fatal("GlyphOutline accepted a loca index with a descending later entry")}
  unrelatedOutOfBounds:=append([]byte(nil),data...)
  binary.BigEndian.PutUint32(unrelatedOutOfBounds[locaOffset+12:],0xffffffff)
  outOfBoundsFont,parseErr:=ParseFontContainer(unrelatedOutOfBounds)
  if parseErr!=nil{t.Fatalf("parse unrelated out-of-bounds-loca fixture: %v",parseErr)}
- if _,outlineErr:=outOfBoundsFont.GlyphOutline(0);outlineErr==nil{t.Fatal("accepted a loca index with an out-of-bounds later entry")}
+ if _,outlineErr:=outOfBoundsFont.SimpleGlyphOutline(0);outlineErr==nil{t.Fatal("SimpleGlyphOutline accepted a loca index with an out-of-bounds later entry")}
+ if _,outlineErr:=outOfBoundsFont.GlyphOutline(0);outlineErr==nil{t.Fatal("GlyphOutline accepted a loca index with an out-of-bounds later entry")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
