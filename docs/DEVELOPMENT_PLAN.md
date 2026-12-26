@@ -6221,3 +6221,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The malformed-length regression does not need a valid `numberOfLongHorMetrics` value because the hhea length check is the behavior under test. Removing the write entirely makes both malformed fixtures independent of field-boundary construction and prevents this test setup from panicking.
 
 **Acceptance:** Both 35-byte and 37-byte hhea payloads are rejected without a fixture panic; the full local Go suite passes. CI results are excluded.
+
+
+## Stage 3980 — Cover every reserved hhea byte independently
+
+- [x] Expand the existing horizontal-metrics reserved-field regression to mutate each byte from hhea offsets 24 through 33 independently.
+- [x] Cover all eight reserved bytes and both bytes of metricDataFormat without creating additional test files.
+- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The parser rejects every nonzero byte in the reserved region, but the regression previously exercised only one byte in the reserved area and one byte in metricDataFormat. Independent byte coverage protects against future narrowing or off-by-one errors in the validation range.
+
+**Acceptance:** Each of the ten byte positions independently causes GlyphHorizontalMetrics to reject the malformed header; valid zero-valued reserved fields remain accepted. CI results are excluded.
