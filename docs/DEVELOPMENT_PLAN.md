@@ -4159,10 +4159,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Record a match only after the subtable has a complete applicable attachment (including required anchors); a later subtable may still match when an earlier one does not.
 - [x] Add focused regressions proving later MarkToBase, MarkToLigature, MarkToMark, and CursivePos subtables cannot overwrite the first successful attachment for the same occurrence.
 - [x] Add focused regressions proving a later subtable can still match when an earlier attachment subtable lacks a required anchor.
-- [ ] Run the new attachment first-match regression and existing attachment positioning tests locally.
-- [ ] Run go test ./... -json -timeout=300s locally and fix any failures.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passing on 2026-12-27 after the attachment regressions.
 
-**Status:** IN PROGRESS — occurrence-scoped first-match tracking and focused regressions committed; local validation pending.
+**Status:** COMPLETE — implementation and regression coverage accepted based on the user's reported full-suite pass.
 
 **Rationale:** PairPos and SinglePos already used occurrence-keyed match tracking, but attachment lookups were still applied subtable-by-subtable without shared state. That allowed a later subtable in the same Lookup to reposition a mark or cursive pair already handled by an earlier subtable. The implementation now shares a target-cluster map for MarkToBase, MarkToLigature, and MarkToMark, and a pair-occurrence map for CursivePos. Different LookupList entries retain independent maps and continue to accumulate in order. The key uses shaped cluster positions rather than glyph IDs, so repeated glyphs and repeated cursive pairs remain independent.
 
@@ -4173,12 +4172,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add MarkToBase coverage proving a subtable with a missing base anchor does not consume the mark occurrence and a later subtable can attach it.
 - [x] Add equivalent missing-anchor fallback coverage for MarkToLigature and MarkToMark.
 - [x] Add CursivePos coverage proving a missing exit/entry anchor does not consume the glyph-pair occurrence and a later subtable can position it.
-- [ ] Run the focused Stage 3816 and Stage 3817 attachment regressions locally.
-- [ ] Run the complete `go test ./... -json -timeout=300s` suite locally and fix any failures.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passing on 2026-12-27 after the missing-anchor fallback regressions.
 
-**Status:** IN PROGRESS — four fallback regressions committed; local validation pending.
+**Status:** COMPLETE — all four attachment lookup families have fallback regression coverage; user-reported full-suite validation passed.
 
 **Rationale:** First-match handling has two complementary requirements: a later subtable must not overwrite a successful earlier match, but an earlier subtable that lacks a required anchor must not block a later valid match. The new tests explicitly cover both sides for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. These tests exercise repeated-subtable behavior using the same occurrence-scoped state used by the shaping path.
 
 **Validation boundary:** The user reported the full suite passing after Stage 3815. The Stage 3816/3817 changes have not yet been run locally. CI remains excluded.
 
+
+## GPOS Stage 3818 — LookupFlag mark-filter precedence and GDEF class requirements
+
+- [x] Make UseMarkFilteringSet supersede MarkAttachmentType when both are present, as required by OpenType LookupFlag semantics.
+- [x] Ensure IgnoreMarks supersedes both mark-filtering mechanisms.
+- [x] Track whether GDEF GlyphClassDef and MarkAttachClassDef tables are actually present instead of treating zero-filled fallback arrays as definitions.
+- [x] Reject IgnoreBaseGlyphs, IgnoreLigatures, or IgnoreMarks when GDEF GlyphClassDef is absent.
+- [x] Reject a non-zero MarkAttachmentType when GDEF MarkAttachClassDef is absent.
+- [x] Add regressions for both precedence rules and missing required GDEF class definitions in the existing `font_test.go`.
+- [ ] Run focused LookupFlag/GDEF tests locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+
+**Status:** IN_PROGRESS — implementation, tests, and plan update committed; local validation pending.
+
+**Rationale:** The previous filter path applied MarkAttachmentType and UseMarkFilteringSet cumulatively. The OpenType specification states that a selected MarkFilteringSet supersedes MarkAttachmentType, while IgnoreMarks supersedes both. It also requires the corresponding GDEF class-definition tables whenever the respective flags are used. The parser now preserves table-presence information so an absent ClassDef cannot be mistaken for an all-zero definition. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2.
+
+**Validation boundary:** The user's full-suite pass on 2026-12-27 validates the preceding stages, not these new Stage 3818 changes. This execution environment cannot resolve GitHub for a local checkout, so Stage 3818 still requires a local Go test run. CI remains excluded.
