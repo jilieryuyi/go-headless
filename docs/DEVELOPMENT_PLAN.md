@@ -3139,12 +3139,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert every zero-byte reservation succeeds while positive reservations stop exactly at the shared aggregate limit.
 - [x] Assert root and intermediate usage equal the combined leaf usage after contention.
 - [x] Assert zero-byte and rejected positive reservations after exhaustion do not change any leaf or ancestor counter.
-- [ ] Run the focused mixed-reservation regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the mixed-reservation regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `652b7e5e` and `23ca6751` add and tighten `TestResourceBudgetConcurrentPositiveAndZeroReservationsStayConsistent` in `page_pipeline_test.go`. The test starts 256 workers across two leaves; each worker attempts a zero-byte and a one-byte reservation. It verifies all zero-byte reservations succeed, exactly 64 positive reservations fit, ancestor accounting matches leaf totals, and post-exhaustion boundary calls preserve every counter.
 
 **Implementation review:** The current `Reserve` implementation checks arithmetic and local limits before reserving at the parent, then publishes usage after parent success. The test exercises this ordering under mixed contention; no production change is justified without a failing regression.
 
 **Acceptance criteria:** Mixed concurrent reservations must preserve exact accounting at every hierarchy level, with zero-byte reservations remaining successful no-ops even after aggregate exhaustion. Keep coverage in `page_pipeline_test.go`.
+
+
+**Validation note:** The user reports the full local suite passed after commit `74e10a57`, which contains this stage's mixed positive/zero-byte concurrency regression. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
+
+
+## Stage 3785 — Account for direct root and nested branch reservations under shared contention
+
+- [x] Add concurrent direct root reservations alongside reservations through two independent nested branches.
+- [x] Assert direct and nested successes together consume exactly the root capacity, without relying on which goroutines win.
+- [x] Assert each branch's leaf usage matches its intermediate usage and accepted-reservation count.
+- [x] Assert direct and nested reservations are rejected after aggregate root exhaustion without changing root usage.
+- [ ] Run the focused mixed direct/nested regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `7918d114` adds `TestResourceBudgetConcurrentDirectAndNestedReservationsShareRootCapacity` to `page_pipeline_test.go`. It races direct root reservations against two independently budgeted child branches, each with its own intermediate and leaf budget. It verifies exact root utilization, branch accounting, and rejection after exhaustion.
+
+**Implementation review:** `ResourceBudget.Reserve` serializes all reservations through the shared root while each child publishes usage only after its parent accepts. The regression checks the combined direct/descendant accounting contract; no production change is justified absent a failing test.
+
+**Acceptance criteria:** Direct root consumers and nested consumers must share the root ceiling atomically; each accepted nested reservation must be charged exactly once at every level, and rejected reservations must leave all counters unchanged. Keep coverage in `page_pipeline_test.go`.
