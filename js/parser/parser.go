@@ -106,6 +106,7 @@ type _parser struct {
 	mode Mode
 	opts options
 	statementDepth int
+	moduleExports  map[string]struct{}
 
 	file *file.File
 }
@@ -212,6 +213,7 @@ func (self *_parser) slice(idx0, idx1 file.Idx) string {
 func (self *_parser) parse() (*ast.Program, error) {
 	self.openScope()
 	defer self.closeScope()
+	self.moduleExports = make(map[string]struct{})
 	self.next()
 	program := self.parseProgram()
 	if false {

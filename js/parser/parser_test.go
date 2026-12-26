@@ -1456,6 +1456,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`import { value, other as value } from "./duplicate-import.js";`,
 		`import value, * as value from "./duplicate-import.js";`,
 		`export { value as publicName, other as publicName };`,
+		`export { first as publicName }; export { second as publicName };`,
+		`export default 1; export default 2;`,
 		`import { default } from "./reserved.js";`,
 		`export { default };`,
 	}

@@ -242,20 +242,26 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 	return node
 }
 
+func (self *_parser) registerModuleExport(identifier *ast.Identifier) {
+	if identifier == nil {
+		return
+	}
+	self.registerModuleExportName(string(identifier.Name), identifier.Idx)
+}
+
+func (self *_parser) registerModuleExportName(name string, idx file.Idx) {
+	if self.moduleExports == nil {
+		self.moduleExports = make(map[string]struct{})
+	}
+	if _, exists := self.moduleExports[name]; exists {
+		self.error(idx, "Duplicate export name %q", name)
+		return
+	}
+	self.moduleExports[name] = struct{}{}
+}
+
 func (self *_parser) parseExportDeclaration() ast.Statement {
 	node := &ast.ExportDeclaration{Export: self.idx}
-	seenExports := make(map[string]struct{})
-	checkExport := func(identifier *ast.Identifier) {
-		if identifier == nil {
-			return
-		}
-		name := string(identifier.Name)
-		if _, exists := seenExports[name]; exists {
-			self.error(identifier.Idx, "Duplicate export name %q", name)
-			return
-		}
-		seenExports[name] = struct{}{}
-	}
 	self.next()
 	if self.token == token.MULTIPLY {
 		node.All = true
@@ -263,6 +269,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 		if self.token == token.IDENTIFIER && self.literal == "as" {
 			self.next()
 			node.Namespace = self.parseModuleIdentifier()
+			self.registerModuleExport(node.Namespace)
 		}
 		if self.token != token.IDENTIFIER || self.literal != "from" {
 			self.errorUnexpectedToken(self.token)
@@ -282,7 +289,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 				self.next()
 				exported = self.parseModuleIdentifier()
 			}
-			checkExport(exported)
+			self.registerModuleExport(exported)
 			node.Specifiers = append(node.Specifiers, ast.ExportSpecifier{Local: local, Export: exported})
 			if self.token != token.RIGHT_BRACE {
 				self.expect(token.COMMA)
@@ -298,6 +305,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 	}
 	if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
 		node.Default = true
+		self.registerModuleExportName("default", self.idx)
 		self.next()
 		if self.token == token.SEMICOLON || self.token == token.EOF || self.token == token.RIGHT_BRACE {
 			self.errorUnexpectedToken(self.token)

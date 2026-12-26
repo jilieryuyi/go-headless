@@ -3508,3 +3508,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — TARGETED PARSER FIX COMMITTED; LOCAL TEST EXECUTION IS STILL REQUIRED BEFORE COMPLETION.
 
 **Validation boundary:** The regression is reproduced by the existing assertion at `js/parser/parser_test.go:457`. This commit has not been locally compiled or tested in the current execution environment; no test-pass claim is made.
+
+
+## Stage 3806 — Reject duplicate explicit exports across module declarations
+
+- [x] Track explicitly exported names for the lifetime of one parsed source file.
+- [x] Reject repeated names across separate named export lists, namespace re-exports, and default exports.
+- [x] Add cross-declaration duplicate-name regressions to the existing `js/parser/parser_test.go`.
+- [ ] Verify valid distinct exports, focused module parser tests, classic-script compatibility, and the full Go suite on the exact revision.
+
+**Status:** IN PROGRESS — CROSS-DECLARATION TRACKING AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
+
+**Scope:** This check applies to explicit export names. `export *` does not reserve unknown names because those are resolved from the re-exported module.
