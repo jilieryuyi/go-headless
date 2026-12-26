@@ -155,8 +155,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		// SinglePos (type 1), PairPos (type 2), and ExtensionPos (type 9)
-		// are the currently supported positioning lookup families.
+		// SinglePos (type 1), PairPos (type 2), mark attachment (types 4–6),
+		// and ExtensionPos (type 9) are supported positioning lookup families.
 		if lookupType != 1 && lookupType != 2 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 9 {
 			continue
 		}
