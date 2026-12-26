@@ -21,12 +21,38 @@ type glyphOutlineBudget struct {
 }
 
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
+ if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
  return f.simpleGlyphOutline(glyph, &glyphOutlineBudget{})
 }
 
-// glyphData validates the complete loca index before exposing one glyph record.
-// Checking every entry once per lookup prevents malformed offsets elsewhere in
-// the index from escaping validation through a different glyph request.
+// validateGlyphLocations checks the complete index once at each public outline
+// entry point, including offsets unrelated to the requested glyph.
+func (f *FontContainer) validateGlyphLocations() error {
+ bad:=errors.New("goheadless: invalid glyph location data")
+ m,err:=f.Metrics();if err!=nil{return err}
+ head,ok:=f.Table("head");if !ok||len(head)<54{return bad}
+ loca,ok:=f.Table("loca");if !ok{return bad}
+ glyf,ok:=f.Table("glyf");if !ok{return bad}
+ locaFormat:=int16(binary.BigEndian.Uint16(head[50:]))
+ entrySize:=2
+ if locaFormat==1{entrySize=4}else if locaFormat!=0{return bad}
+ expected:=entrySize*(int(m.GlyphCount)+1)
+ if len(loca)!=expected{return bad}
+ readOffset:=func(index int)uint32{
+  if entrySize==2{return uint32(binary.BigEndian.Uint16(loca[index*2:]))*2}
+  return binary.BigEndian.Uint32(loca[index*4:])
+ }
+ var previous uint32
+ for i:=0;i<=int(m.GlyphCount);i++ {
+  offset:=readOffset(i)
+  if uint64(offset)>uint64(len(glyf)) || (i>0&&offset<previous) {return bad}
+  previous=offset
+ }
+ return nil
+}
+
+// glyphData returns one record after validating its local range. The public
+// outline entry points validate the complete loca index before decoding.
 func (f *FontContainer) glyphData(glyph uint16) ([]byte,error) {
  bad:=errors.New("goheadless: invalid glyph location data")
  m,err:=f.Metrics();if err!=nil{return nil,err}
@@ -37,19 +63,16 @@ func (f *FontContainer) glyphData(glyph uint16) ([]byte,error) {
  locaFormat:=int16(binary.BigEndian.Uint16(head[50:]))
  entrySize:=2
  if locaFormat==1{entrySize=4}else if locaFormat!=0{return nil,bad}
- expected:=entrySize*(int(m.GlyphCount)+1)
- if len(loca)!=expected{return nil,bad}
+ if len(loca)!=entrySize*(int(m.GlyphCount)+1){return nil,bad}
  readOffset:=func(index int)uint32{
   if entrySize==2{return uint32(binary.BigEndian.Uint16(loca[index*2:]))*2}
   return binary.BigEndian.Uint32(loca[index*4:])
  }
- var previous uint32
- for i:=0;i<=int(m.GlyphCount);i++ {
-  offset:=readOffset(i)
-  if uint64(offset)>uint64(len(glyf)) || offset&1!=0 || (i>0&&offset<previous) {return nil,bad}
-  previous=offset
- }
- start,end:=readOffset(int(glyph)),readOffset(int(glyph)+1)
+ i:=int(glyph)
+ start,end:=readOffset(i),readOffset(i+1)
+ if start>end||uint64(end)>uint64(len(glyf)){return nil,bad}
+ if i>0&&readOffset(i-1)>start{return nil,bad}
+ if i+2<=int(m.GlyphCount)&&end>readOffset(i+2){return nil,bad}
  return glyf[int(start):int(end)],nil
 }
 
@@ -59,6 +82,7 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  b,err:=f.glyphData(glyph);if err!=nil{return out,err}
  if len(b)==0{return out,nil}
  if len(b)<10{return out,bad}
+ u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
  count:=int(int16(u16(b)));if count<0{return out,errors.New("goheadless: composite glyph not supported")}
  // The glyf header stores signed x/y minima and maxima; reversed bounds are malformed.
  if int16(u16(b[2:]))>int16(u16(b[6:])) || int16(u16(b[4:]))>int16(u16(b[8:])) { return out,bad }
