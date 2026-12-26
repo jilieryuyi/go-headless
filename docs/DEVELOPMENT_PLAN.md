@@ -3101,3 +3101,37 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TODO.
 
 **Rationale:** After parser structure and class-value validation, exercise end-to-end selection of distinct matrix cells to detect indexing, record-field mapping, and second-glyph application regressions.
+
+
+## Stage 3765 implementation update — 2026-12-27
+
+- [x] Confirmed that Coverage cardinality is independent of class-matrix dimensions; Coverage gates the first glyph and does not index matrix cells.
+- [x] Confirmed existing ClassDef format 1/2 parsers reject class IDs outside the corresponding Class1Count/Class2Count.
+- [x] Added PairPos-level regressions for invalid ClassDef1 and ClassDef2 class IDs.
+- [x] Added a positive regression for implicit class zero and first-glyph Coverage gating.
+- [ ] Run focused and full local tests after these additions.
+
+**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+## Stage 3766 implementation update — 2026-12-27
+
+- [x] Added a 2×2 PairPos Format 2 matrix with four distinct adjustment records.
+- [x] Verified all four class-pair combinations select their own ValueRecord.
+- [x] Verified first-glyph XAdvance and second-glyph YAdvance are mapped and applied correctly.
+- [ ] Run focused and full local tests after these additions.
+
+**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Validation note:** The user's full-suite pass reported at the start of this round validates the previously committed Stage 3764 changes. It predates the Stage 3765/3766 test additions and is not claimed as validation for those additions.
+
+## Next task — Stage 3767: GPOS PairPos Format 2 Feature-to-execution integration
+
+- [ ] Build an end-to-end GPOS table fixture that selects a PairPos Format 2 lookup through the FeatureList.
+- [ ] Verify selected lookup application to a shaped glyph pair, including a nonzero class pair.
+- [ ] Verify unselected feature lookups do not modify the shaped run.
+- [ ] Keep the regression in `font_test.go`.
+- [ ] Run focused and full local tests.
+
+**Status:** TODO.
+
+**Rationale:** Direct parser tests now cover matrix cell selection and ValueRecord application. The next gap is proving the parsed Format 2 lookup remains correctly wired through feature selection and the shaper's normal execution path.
