@@ -7299,3 +7299,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `4ab2c88f` adds a second variant of the valid Format-4 glyph-array fixture. It changes the referenced raw glyph ID from 2 to 0 while retaining `idDelta = -1`, and requires `GlyphIndex('A')` to return glyph zero. This guards the Format-4 rule that a zero glyph-array entry is a missing-glyph sentinel and must not have `idDelta` applied. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** Nonzero glyph-array entries receive `idDelta`; zero entries remain glyph zero; malformed offsets remain rejected; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
+
+
+## Stage 4047 — Isolate Unicode cmap fuzz coverage
+
+- [x] Add a dedicated `FuzzFontGlyphIndexCmap` target to the existing font module test file; do not create a separate test file.
+- [x] Seed valid Format-4 and Format-12 mappings, empty/truncated cmap data, an unsupported version, and an encoding-record directory offset.
+- [x] Exercise representative BMP, surrogate-boundary, supplementary-plane, and maximum-Unicode scalar values; assert every successful glyph index is below `maxp.numGlyphs`.
+- [ ] Run `go test ./... -count=1 -timeout=300s` against this commit.
+- [ ] Run `go test -run=^$ -fuzz=FuzzFontGlyphIndexCmap -fuzztime=60s` and record the result.
+
+**Status:** IN_PROGRESS — FUZZ TARGET AND SEEDS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** This stage extends the existing `font_test.go` module test file with a dedicated cmap fuzz target. It builds a minimal valid SFNT container around arbitrary cmap bytes, allowing fuzz mutations to reach the cmap directory and Format-4/Format-12 parsing paths without depending on unrelated outline data. Successful mappings are checked against the font's four-glyph domain. The GitHub editing environment cannot execute Go commands, so no local test or fuzz pass is claimed. CI is excluded.
+
+**Acceptance:** The full local Go suite passes, the focused cmap fuzz target completes its bounded run without a panic or invalid glyph result, and all tests remain grouped in `font_test.go`.

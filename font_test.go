@@ -3826,3 +3826,98 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 		t.Fatalf("GlyphIndex('A') with zero Format-4 glyph-array entry = %d; want glyph 0", zeroArrayGlyph)
 	}
 }
+
+
+// FuzzFontGlyphIndexCmap exercises the Unicode cmap directory and supported
+// Format-4/Format-12 decoders independently of the rest of the font tables.
+// Every accepted mapping must remain inside maxp.numGlyphs; malformed input
+// may return an error but must never panic.
+func FuzzFontGlyphIndexCmap(f *testing.F) {
+	makeFont := func(cmap []byte) []byte {
+		head := make([]byte, 20)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 4)
+		tables := []struct {
+			tag  string
+			data []byte
+		}{
+			{"head", head},
+			{"hhea", hhea},
+			{"maxp", maxp},
+			{"cmap", cmap},
+		}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(len(data)))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+			data = append(data, table.data...)
+		}
+		return data
+	}
+
+	format4 := make([]byte, 12+34)
+	binary.BigEndian.PutUint16(format4[2:], 1)
+	binary.BigEndian.PutUint16(format4[4:], 3)
+	binary.BigEndian.PutUint16(format4[6:], 1)
+	binary.BigEndian.PutUint32(format4[8:], 12)
+	sub4 := format4[12:]
+	binary.BigEndian.PutUint16(sub4, 4)
+	binary.BigEndian.PutUint16(sub4[2:], 34)
+	binary.BigEndian.PutUint16(sub4[6:], 4)
+	binary.BigEndian.PutUint16(sub4[8:], 4)
+	binary.BigEndian.PutUint16(sub4[10:], 1)
+	binary.BigEndian.PutUint16(sub4[14:], 'A')
+	binary.BigEndian.PutUint16(sub4[16:], 0xffff)
+	binary.BigEndian.PutUint16(sub4[20:], 'A')
+	binary.BigEndian.PutUint16(sub4[22:], 0xffff)
+	binary.BigEndian.PutUint16(sub4[24:], 0xffff) // idDelta -1
+	binary.BigEndian.PutUint16(sub4[26:], 1)      // sentinel idDelta
+	binary.BigEndian.PutUint16(sub4[28:], 4)      // relative to this idRangeOffset word
+	binary.BigEndian.PutUint16(sub4[32:], 2)      // raw glyph 2 -> glyph 1
+
+	format12 := make([]byte, 12+28)
+	binary.BigEndian.PutUint16(format12[2:], 1)
+	binary.BigEndian.PutUint16(format12[4:], 3)
+	binary.BigEndian.PutUint16(format12[6:], 10)
+	binary.BigEndian.PutUint32(format12[8:], 12)
+	sub12 := format12[12:]
+	binary.BigEndian.PutUint16(sub12, 12)
+	binary.BigEndian.PutUint32(sub12[4:], 28)
+	binary.BigEndian.PutUint32(sub12[12:], 1)
+	binary.BigEndian.PutUint32(sub12[16:], 0x1f600)
+	binary.BigEndian.PutUint32(sub12[20:], 0x1f600)
+	binary.BigEndian.PutUint32(sub12[24:], 1)
+
+	f.Add(format4)
+	f.Add(format12)
+	f.Add([]byte{})
+	f.Add([]byte{0, 1, 0, 0}) // unsupported cmap version
+	badOffset := append([]byte(nil), format12...)
+	binary.BigEndian.PutUint32(badOffset[8:], 4) // inside encoding-record directory
+	f.Add(badOffset)
+
+	f.Fuzz(func(t *testing.T, cmap []byte) {
+		if len(cmap) > 1<<20 {
+			t.Skip()
+		}
+		font, err := ParseFontContainer(makeFont(cmap))
+		if err != nil {
+			return
+		}
+		for _, scalar := range []rune{0, 'A', 0xd7ff, 0xe000, 0xffff, 0x10000, 0x1f600, 0x10ffff} {
+			glyph, err := font.GlyphIndex(scalar)
+			if err != nil {
+				continue
+			}
+			if glyph >= 4 {
+				t.Fatalf("GlyphIndex(%U) = %d, outside maxp.numGlyphs 4", scalar, glyph)
+			}
+		}
+	})
+}
