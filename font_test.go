@@ -1973,6 +1973,55 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted positive simple-glyph Y coordinate exceeding the coordinate limit")
  }
 
+ // The recursion guard is inclusive at depth 32 and rejects the next
+ // nested level. Build a chain of single-component glyphs ending in an
+ // empty glyph so the test isolates recursion depth from point budgets.
+ makeDepthFont := func(compositeCount int) *FontContainer {
+  numGlyphs := compositeCount + 2 // empty glyph 0, chain, empty terminal
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], uint16(numGlyphs))
+  glyf := make([]byte, compositeCount*16)
+  for i := 0; i < compositeCount; i++ {
+   record := glyf[i*16 : (i+1)*16]
+   binary.BigEndian.PutUint16(record, 0xffff)
+   binary.BigEndian.PutUint16(record[10:], 0x02) // final component, XY byte args
+   binary.BigEndian.PutUint16(record[12:], uint16(i+2))
+  }
+  loca := make([]byte, (numGlyphs+1)*4)
+  for glyphID := 2; glyphID <= numGlyphs; glyphID++ {
+   binary.BigEndian.PutUint32(loca[glyphID*4:], uint32((glyphID-1)*16))
+  }
+  tables := []struct { tag string; data []byte }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, parseErr := ParseFontContainer(data)
+  if parseErr != nil {
+   t.Fatalf("parse %d-level composite chain: %v", compositeCount, parseErr)
+  }
+  return font
+ }
+ if _, err := makeDepthFont(32).GlyphOutline(1); err != nil {
+  t.Fatalf("rejected composite chain ending at recursion depth 32: %v", err)
+ }
+ if _, err := makeDepthFont(33).GlyphOutline(1); err == nil {
+  t.Fatal("accepted composite chain exceeding recursion depth 32")
+ }
+
 }
 
 func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
