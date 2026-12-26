@@ -340,7 +340,7 @@ func TestFontHorizontalMetricsRejectsIncorrectHeaderLength(t *testing.T) {
 }
 
 func TestFontHorizontalMetricsRejectsNonzeroReservedHeaderFields(t *testing.T) {
- for _,tc:=range []struct{name string;offset int}{{"reserved field",24},{"metric data format",32}} {
+ for _,tc:=range []struct{name string;offset int}{{"reserved byte 24",24},{"reserved byte 25",25},{"reserved byte 26",26},{"reserved byte 27",27},{"reserved byte 28",28},{"reserved byte 29",29},{"reserved byte 30",30},{"reserved byte 31",31},{"metric data format high byte",32},{"metric data format low byte",33}} {
   head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
   hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],1);hhea[tc.offset]=1
   maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],1)
