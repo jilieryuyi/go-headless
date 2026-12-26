@@ -7052,11 +7052,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Audit the flattened point-index lookup used for composite parent and child attachment.
 - [x] Add a two-contour simple-glyph fixture and attach a second component using point index 2, the first point in the second contour, on both parent and child.
 - [x] Assert that point attachment preserves all four contour boundaries and aligns the selected points.
-- [ ] Run focused point-attachment tests and `go test ./... -json -timeout=300s` against the new multi-contour regression.
+- [x] Run focused point-attachment tests and `go test ./... -json -timeout=300s` against the new multi-contour regression (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `fd992b11` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture deliberately uses point index 2, which cannot be resolved correctly by code that assumes point indices belong to the first contour only. Both components contain two contours; the assertion verifies all four contours remain distinct and that the second component's first point is aligned to the corresponding point in the first component. No production-code change was necessary: `pointAt` already walks contours while decrementing the flattened point index. The GitHub editing environment cannot execute Go tests; validation awaits a user-reported local run. CI results are excluded.
+**Progress:** Commit `fd992b11` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture deliberately uses point index 2, which cannot be resolved correctly by code that assumes point indices belong to the first contour only. Both components contain two contours; the assertion verifies all four contours remain distinct and that the second component's first point is aligned to the corresponding point in the first component. No production-code change was necessary: `pointAt` already walks contours while decrementing the flattened point index. The user reports that `go test ./... -json -timeout=300s` passes, validating the multi-contour regression. This is user-reported local validation; CI results are excluded. CI results are excluded.
 
 **Rationale:** Existing point-attachment regressions used one-contour components. A flattened point index crossing a contour boundary is a distinct indexing invariant and deserves direct coverage.
 
@@ -7068,8 +7068,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Move the `boundsGlyfOffset` lookup before all composite metadata and flag-variant subtests that use it.
 - [x] Move the lookup immediately after the base fixture is parsed, making its function scope and initialization order explicit.
 - [x] Preserve the existing `USE_MY_METRICS` and `OVERLAP_COMPOUND` geometry assertions and shared module-level test organization.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally against the updated `main` head and resolve any subsequent failures.
+- [x] Re-run `go test ./... -json -timeout=300s` against the updated `main` head; user reports all tests pass (2026-12-26).
 
-**Status:** IN_PROGRESS — DECLARATION MOVED TO FIXTURE INITIALIZATION; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26)
 
-**Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The first placement change did not resolve the user's repeated compiler report. A follow-up commit moves the declaration and table scan directly after the base fixture parse, before any nested fixture builders or variant assertions. The test remains grouped in `font_test.go`. No production behavior or test coverage was removed. The current report is a compile-stage failure with zero test cases executed; CI is excluded.
+**Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The first placement change did not resolve the user's repeated compiler report. A follow-up commit moves the declaration and table scan directly after the base fixture parse, before any nested fixture builders or variant assertions. The test remains grouped in `font_test.go`. No production behavior or test coverage was removed. The user subsequently reports that the full local test suite passes on the updated `main` head. This confirms the declaration-order compilation failure is resolved. Validation is user-reported; CI is excluded.
