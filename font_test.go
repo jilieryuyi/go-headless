@@ -12528,3 +12528,69 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 	})
 }
 
+
+
+func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
+	fixture := func() []byte {
+		data := make([]byte, 58)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 0x0040)
+		binary.BigEndian.PutUint16(data[6:], 0x0020)
+		binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+		binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 42)
+		binary.BigEndian.PutUint16(data[18:], 50)
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		binary.BigEndian.PutUint16(data[26:], 1)
+		binary.BigEndian.PutUint16(data[28:], 3)
+		binary.BigEndian.PutUint16(data[30:], 1)
+		binary.BigEndian.PutUint16(data[32:], 0)
+		binary.BigEndian.PutUint16(data[34:], 1)
+		binary.BigEndian.PutUint16(data[36:], 4)
+		binary.BigEndian.PutUint16(data[38:], 1)
+		binary.BigEndian.PutUint16(data[40:], 0)
+		for _, offset := range []int{42, 50} {
+			binary.BigEndian.PutUint16(data[offset:], 12)
+			binary.BigEndian.PutUint16(data[offset+2:], 12)
+			binary.BigEndian.PutUint16(data[offset+4:], 1)
+		}
+		binary.BigEndian.PutUint16(data[48:], 0x4000)
+		binary.BigEndian.PutUint16(data[56:], 0xc000)
+		return data
+	}
+
+	t.Run("shared Device reference is accepted", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[18:], 42)
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err != nil {
+			t.Fatalf("parse shared PairPos format 2 Device reference: %v", err)
+		}
+		value := lookup.classMatrix[0]
+		if value.Devices[2] == nil || value.Devices[5] == nil ||
+			value.Devices[2].Deltas[0] != 1 || value.Devices[5].Deltas[0] != 1 {
+			t.Fatalf("shared Device values = %+v, want both references to +1", value.Devices)
+		}
+	})
+
+	t.Run("Device reference inside ClassDef is rejected", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[16:], 27)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Device reference overlapping ClassDef1")
+		}
+	})
+
+	t.Run("Device payload crossing next Device sibling is rejected", func(t *testing.T) {
+		data := fixture()
+		binary.BigEndian.PutUint16(data[18:], 48)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Device payload crossing the next Device sibling")
+		}
+	})
+}
