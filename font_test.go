@@ -14035,10 +14035,15 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		wantLookup int
 		wantAlt    bool
 	}{
+		{coordinate: 99, wantLookup: 0},  // clamps to axis minimum
+		{coordinate: 100, wantLookup: 0}, // normalized -1
+		{coordinate: 400, wantLookup: 0}, // default normalized 0
 		{coordinate: 649, wantLookup: 0},
 		{coordinate: 650, wantLookup: 1, wantAlt: true},
 		{coordinate: 700, wantLookup: 1, wantAlt: true},
 		{coordinate: 701, wantLookup: 0},
+		{coordinate: 900, wantLookup: 0}, // normalized +1
+		{coordinate: 901, wantLookup: 0}, // clamps to axis maximum
 	} {
 		selected, selectErr := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": tc.coordinate})
 		if selectErr != nil {
