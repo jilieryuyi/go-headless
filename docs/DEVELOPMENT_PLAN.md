@@ -3540,3 +3540,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `d82de41e22c1146dc39c20fbaf30ad030c49b7e7`.
+
+
+## GPOS Stage 3777 — Feature table sibling bounds and reserved parameters
+
+- [x] Bound each selected Feature table at the next Feature table offset instead of exposing the remainder of the GPOS table.
+- [x] Validate FeatureRecord offsets before resolving a selected Feature.
+- [x] Reject nonzero GPOS FeatureParams reserved offsets.
+- [x] Parse LookupList indices only from the bounded Feature payload.
+- [x] Add sibling-overrun and reserved-parameter regressions to the existing `font_test.go`.
+- [ ] Run focused Feature table tests and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change.
+
+**Commit:** `1231ecb76b8104aca48064073346438b0d6c48fd`.
