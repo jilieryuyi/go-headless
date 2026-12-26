@@ -839,6 +839,14 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 	// happen to be referenced by a ConditionTable in the selected record.
 	axisTags := make(map[string]struct{}, len(axes))
 	for _, axis := range axes {
+		if len(axis.Tag) != 4 {
+			return nil, fmt.Errorf("goheadless: %s variation axis has invalid tag %q", tag, axis.Tag)
+		}
+		for _, character := range []byte(axis.Tag) {
+			if character < 0x20 || character > 0x7e {
+				return nil, fmt.Errorf("goheadless: %s variation axis has invalid tag %q", tag, axis.Tag)
+			}
+		}
 		if _, exists := axisTags[axis.Tag]; exists {
 			return nil, fmt.Errorf("goheadless: %s variation axes contain duplicate tag %q", tag, axis.Tag)
 		}
