@@ -6360,3 +6360,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+
+## Stage 3988 — Cover SFNT table directory count limits
+
+- [x] Verify the maximum supported directory count (4096) is accepted.
+- [x] Verify 4097 entries are rejected.
+- [x] Verify a directory with zero entries is rejected.
+- [ ] Run focused font-container tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The parser has an explicit table-count limit and separately rejects empty directories. Boundary tests pin both behaviors and guard the directory-size arithmetic against off-by-one regressions.
+
+**Acceptance:** Exactly 4096 zero-length, uniquely tagged entries at the directory boundary parse successfully; 4097 entries and zero entries are rejected. CI results are excluded.
