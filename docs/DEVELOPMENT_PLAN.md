@@ -1614,6 +1614,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** Added `FontVerticalMetrics`, `VerticalMetrics()`, and `GlyphVerticalMetrics()` in `font_vertical.go`. The per-glyph accessor mirrors the TrueType `hmtx` compact layout: glyphs beyond `numberOfLongVerMetrics` reuse the last advance height and read their own top side bearing from the trailing array. Validation rejects missing or malformed headers, nonzero reserved fields, invalid metric counts, malformed `maxp`, and truncated or trailing `vmtx` data. Tests are grouped in `font_test.go`. CI is excluded.
+**Progress:** Added `FontVerticalMetrics`, `VerticalMetrics()`, and `GlyphVerticalMetrics()` in `font_vertical.go`. The per-glyph accessor mirrors the TrueType `hmtx` compact layout: glyphs beyond `numberOfLongVerMetrics` reuse the last advance height and read their own top side bearing from the trailing array. Validation rejects missing or malformed headers, nonzero reserved fields, invalid metric counts, malformed `maxp`, and truncated or trailing `vmtx` data. Tests are grouped in `font_test.go`; negative signed bearings are encoded as their exact 16-bit two's-complement values in the fixtures. CI is excluded.
 
 **Acceptance:** Valid vertical font metrics and all glyph metric entries decode correctly, including glyphs using the final shared advance height; malformed headers and metric arrays are rejected; the full local Go test suite passes.
