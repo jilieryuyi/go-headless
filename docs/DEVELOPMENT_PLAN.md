@@ -2963,9 +2963,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Detect nil dynamic values stored in the `ResourceFetcher` interface before capability negotiation or fetch dispatch.
 - [x] Preserve support for non-nil pointer and value implementations, and safely handle all nil-able dynamic kinds.
 - [x] Add a regression test using a typed-nil `*recordingScriptFetcher`.
-- [ ] Run the focused typed-nil regression and complete the local test suite.
+- [x] Run the focused typed-nil regression and complete the local test suite; the user reports the full suite passed.
 
-**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `7e828b09` adds nil-able dynamic-value detection to the batch boundary. Commit `944d96ea` adds `TestFetchResourceBatchRejectsTypedNilFetcher`.
 
