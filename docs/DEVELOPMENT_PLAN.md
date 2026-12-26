@@ -3681,6 +3681,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the integration regression in the existing `font_test.go`.
 - [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Unit coverage of the FeatureVariations parser does not alone prove that the GPOS shaping lookup-selection pipeline applies an alternate Feature as a replacement. This regression exercises the integration boundary.
+
+
+## GPOS Stage 3789 — Execute a GPOS lookup selected by an alternate Feature
+
+- [x] Extend the GPOS FeatureVariations integration fixture with a real SinglePos lookup as the alternate Feature target.
+- [x] Assert the original base lookup is not selected and the replacement lookup is parsed.
+- [x] Apply the selected replacement lookup to a shaped glyph and assert its XAdvance adjustment is applied.
+- [x] Keep the regression within the existing `font_test.go`.
+- [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** Stage 3788 verified the selected lookup index and replacement parsing. This stage extends coverage through actual GPOS application, ensuring that the alternate Feature's lookup affects shaping rather than merely appearing in the parsed lookup list.
