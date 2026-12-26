@@ -42,7 +42,7 @@ func TestFontContainerValidatesTableDirectoryCountBoundary(t *testing.T) {
   binary.BigEndian.PutUint16(data[4:6],uint16(count))
   for i:=0;i<count;i++ {
    entry:=data[12+16*i:12+16*(i+1)]
-   copy(entry,fmt.Sprintf("T%03d",i))
+   copy(entry,fmt.Sprintf("%04X",i))
    binary.BigEndian.PutUint32(entry[8:12],uint32(directoryEnd))
   }
   return data
