@@ -7809,10 +7809,26 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Map every scalar in a format-13 group to its single constant glyph ID.
 - [x] Prefer format 12 over format 13 when both are available, while preferring format 13 over BMP-only format 4.
 - [x] Add format-13 mapping and format-12 precedence coverage to the existing `font_test.go`.
+- [x] Run focused cmap tests and the full local test suite.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Added support for OpenType cmap format 13, the many-to-one counterpart to format 12. It uses the same 12-byte group layout but maps each code point in a group to one constant glyph ID instead of incrementing the glyph ID. Selection priority is format 12, then format 13, then format 4, preserving the richer sequential mapping when available while allowing full-repertoire fallback when only format 13 is present. Implementation commit: `bcc51fd2`; regression commit: `0745332f`; fixture-offset correction: `3fde894e`. The user reports that `go test ./... -json -timeout=300s` passes with format-13 support on `main`. CI is excluded.
+
+**Acceptance:** Valid format-13 groups map every included scalar to the declared glyph; malformed groups are rejected; format 12 wins when both full-repertoire formats are present; the full local test suite passes.
+
+
+## Stage 4080 — Support cmap format 10 trimmed Unicode arrays
+
+- [x] Recognize cmap format 10 as a Unicode full-repertoire candidate.
+- [x] Validate the reserved field, language, declared subtable length, array count, and Unicode scalar interval.
+- [x] Resolve glyph IDs from the trimmed uint16 glyph array and reject out-of-range glyph IDs.
+- [x] Preserve preference for format 12 and format 13 over format 10, and format 10 over BMP-only format 4.
+- [x] Add supplementary-plane and unmapped-scalar coverage to the existing `font_test.go`.
 - [ ] Run focused cmap tests and the full local test suite.
 
 **Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Added support for OpenType cmap format 13, the many-to-one counterpart to format 12. It uses the same 12-byte group layout but maps each code point in a group to one constant glyph ID instead of incrementing the glyph ID. Selection priority is format 12, then format 13, then format 4, preserving the richer sequential mapping when available while allowing full-repertoire fallback when only format 13 is present. Implementation commit: `bcc51fd2`; regression commit: `0745332f`; fixture-offset correction: `3fde894e`. The user-reported full-suite pass validates Stages 4077–4078, not this new format-13 support. CI is excluded.
+**Progress:** Added OpenType cmap format 10 support. Unlike formats 12 and 13, format 10 stores a contiguous Unicode interval followed by one uint16 glyph ID per scalar. The parser validates exact array sizing, scalar boundaries, and every glyph ID before returning a mapping. Selection priority is format 12, format 13, format 10, then format 4. Implementation commit: `c7ca3655`; regression commit: `852f34d3`. The user-reported full-suite pass validates Stage 4079, not this new format-10 support. CI is excluded.
 
-**Acceptance:** Valid format-13 groups map every included scalar to the declared glyph; malformed groups are rejected; format 12 wins when both full-repertoire formats are present; the full local test suite passes.
+**Acceptance:** Valid supplementary-plane format-10 mappings resolve correctly; unmapped scalars return glyph zero; malformed ranges, truncated arrays, and invalid glyph IDs are rejected; the full local test suite passes.
