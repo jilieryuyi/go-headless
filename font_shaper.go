@@ -13,6 +13,8 @@ import (
 // full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
+	// DevicePPEM selects classic GPOS Device-table pixel adjustments; zero disables them.
+	DevicePPEM uint16
 	// VariationCoordinates supplies design-space fvar axis values for shaping.
 	// Missing axes use their fvar defaults; unknown axes are rejected.
 	VariationCoordinates map[string]float64
