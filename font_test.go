@@ -9,7 +9,6 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
-	"strings"
 	"testing"
 )
 
@@ -11920,7 +11919,7 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		{lookupListIndex: 1, unsupported: true},
 	}
 	err := applyGPOSReferencedLookupAt(clusters, lookups, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
-	if err == nil || !strings.Contains(err.Error(), "unsupported lookup type") {
+	if err == nil || err.Error() != "goheadless: contextual GPOS lookup 1 has an unsupported lookup type" {
 		t.Fatalf("unsupported contextual lookup error = %v, want explicit unsupported lookup type error", err)
 	}
 	if clusters[0].XOffset != 0 || clusters[0].Advance != 10 {
