@@ -78,7 +78,7 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
  bounds := image.Rect(left, top, right, bottom)
  w,h:=bounds.Dx(),bounds.Dy()
  if w<=0||h<=0{return nil,nil}
- if w>4096||h>4096||w*h>4*1024*1024||int64(w)*int64(h)*int64(len(edges))>100000000{return nil,errors.New("goheadless: text raster budget exceeded")}
+ if w>4096||h>4096||w*h>4*1024*1024||int64(w)*int64(h)*16*int64(len(edges))>100000000{return nil,errors.New("goheadless: text raster budget exceeded")}
  mask:=image.NewAlpha(bounds)
  // Four-by-four supersampling with nonzero winding fill.
  for y:=bounds.Min.Y;y<bounds.Max.Y;y++ {for x:=bounds.Min.X;x<bounds.Max.X;x++ {

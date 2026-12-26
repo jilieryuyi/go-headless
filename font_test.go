@@ -7768,3 +7768,99 @@ func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
+	const pointCount = 1000
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1) // long loca
+
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:], 1)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 1)
+	hmtx := make([]byte, 4)
+	binary.BigEndian.PutUint16(hmtx, 1000)
+
+	// Map 'A' to glyph zero with a two-segment Format-4 subtable.
+	cmap := make([]byte, 4+8+32)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 0)
+	binary.BigEndian.PutUint16(cmap[6:], 3)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	format4 := cmap[12:]
+	binary.BigEndian.PutUint16(format4, 4)
+	binary.BigEndian.PutUint16(format4[2:], 32)
+	binary.BigEndian.PutUint16(format4[6:], 4)
+	binary.BigEndian.PutUint16(format4[8:], 4)
+	binary.BigEndian.PutUint16(format4[10:], 1)
+	binary.BigEndian.PutUint16(format4[14:], 'A')
+	binary.BigEndian.PutUint16(format4[16:], 0xffff)
+	binary.BigEndian.PutUint16(format4[20:], 'A')
+	binary.BigEndian.PutUint16(format4[22:], 0xffff)
+	binary.BigEndian.PutUint16(format4[24:], uint16(int16(-65)))
+	binary.BigEndian.PutUint16(format4[26:], 1)
+
+	// Alternating points span a 500x500 design-unit box and produce about
+	// one thousand non-degenerate edges. At 200px, the mask is 100x100:
+	// pixelCount*edgeCount fits the old budget, but 16x supersampling work
+	// exceeds the actual bounded-work allowance.
+	glyph := make([]byte, 14+pointCount+pointCount*4)
+	binary.BigEndian.PutUint16(glyph, 1)
+	binary.BigEndian.PutUint16(glyph[6:], 500)
+	binary.BigEndian.PutUint16(glyph[8:], 500)
+	binary.BigEndian.PutUint16(glyph[10:], pointCount-1)
+	for i := 0; i < pointCount; i++ {
+		glyph[14+i] = 0x01 // on-curve, signed 16-bit X and Y deltas
+	}
+	xStart := 14 + pointCount
+	yStart := xStart + pointCount*2
+	var previous int16
+	for i := 0; i < pointCount; i++ {
+		current := int16(0)
+		if i%2 != 0 {
+			current = 500
+		}
+		binary.BigEndian.PutUint16(glyph[xStart+i*2:], uint16(current-previous))
+		previous = current
+	}
+	previous = 0
+	for i := 0; i < pointCount; i++ {
+		current := int16(0)
+		if i%2 != 0 {
+			current = 500
+		}
+		binary.BigEndian.PutUint16(glyph[yStart+i*2:], uint16(current-previous))
+		previous = current
+	}
+
+	loca := make([]byte, 8)
+	binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"hmtx", hmtx},
+		{"cmap", cmap}, {"loca", loca}, {"glyf", glyph},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse raster-budget fixture: %v", err)
+	}
+	_, err = (SFNTRasterizer{Font: font}).RasterizeText("A", TextStyle{FontSize: "200px"})
+	if err == nil || !strings.Contains(err.Error(), "text raster budget exceeded") {
+		t.Fatalf("RasterizeText error = %v; want supersampling-aware raster budget rejection", err)
+	}
+}

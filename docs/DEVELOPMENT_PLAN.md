@@ -1903,11 +1903,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify non-empty ranges cannot intersect the surrogate block and all glyph array entries remain inside maxp.numGlyphs.
 - [x] Add a valid U+10FFFF terminal-range regression to the existing Format 10 test in font_test.go; keep malformed cases grouped in that test.
 - [x] Audit production logic; no arithmetic or payload-boundary defect was found, so no production change was required for Stage 3695.
-- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+- [x] Run focused cmap tests and the full local Go test suite; user confirms `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED.
 
-**Progress:** Stage 3694's Format 13 malformed-group regressions have passed the user's full local test suite. Stage 3695 adds a valid U+10FFFF boundary regression; its full-suite validation is still pending. The Format 10 implementation already uses uint64 for start-plus-count, checks the exclusive end against U+110000, rejects surrogate intersections for non-empty ranges, and validates every glyph-array entry. This stage adds an explicit valid upper-boundary case to protect the inclusive final scalar U+10FFFF.
+**Progress:** Stage 3694's Format 13 malformed-group regressions and Stage 3695's U+10FFFF boundary regression have passed the user's full local test suite. The Format 10 implementation already uses uint64 for start-plus-count, checks the exclusive end against U+110000, rejects surrogate intersections for non-empty ranges, and validates every glyph-array entry. This stage adds an explicit valid upper-boundary case to protect the inclusive final scalar U+10FFFF.
 
 **Acceptance:** Format 10 accepts a one-entry range at U+10FFFF, rejects ranges extending beyond Unicode or crossing surrogates, rejects truncated/inconsistent payloads and out-of-domain glyph IDs, and preserves glyph-zero fallback; focused tests and full suite pass.
 
@@ -1918,10 +1918,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject format 10 under Unicode encoding 6 and format 13 under Unicode encoding 4; retain valid format 10/12/13 and legacy format 4 selection.
 - [x] Add grouped compatibility regressions to existing cmap tests and correct fixtures to use specification-conformant encoding IDs.
 - [x] Preserve format preference only among compatible Unicode subtables; incompatible records cannot mask a valid mapping.
-- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+- [x] Run focused cmap tests and the full local Go test suite; user confirms `go test ./... -json -timeout=300s` passes.
+
+**Status:** COMPLETED.
+
+**Progress:** The OpenType specification assigns Unicode platform encoding 4 to formats 10/12, encoding 6 to format 13, and encoding 5 to variation sequences; format 4 uses BMP Unicode encodings. The selector now checks format/encoding compatibility before ranking candidates. Regression fixtures verify valid Format 10 under encoding 4 and reject mismatched Format 10/13 records. The user confirms the full local test suite passes, closing this audit.
+
+**Acceptance:** Only specification-compatible Unicode platform/encoding/subtable combinations are selected; incompatible records cannot mask valid mappings; valid supported mappings and format preference remain intact; grouped tests and full suite pass.
+
+
+## Stage 3697 — Bound SFNT text rasterization by supersampled edge work
+
+- [x] Trace the rasterizer's per-pixel, per-edge winding loop and compare its actual work with the existing pixel/edge budget.
+- [x] Include the 4×4 supersampling factor in the work estimate so the guard bounds the operations actually performed.
+- [x] Add a regression in the existing `font_test.go` with a bounded glyph outline whose old pixel×edge estimate passed but whose 16-sample work exceeds the limit.
+- [ ] Run the focused rasterizer regression and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** The OpenType specification assigns Unicode platform encoding 4 to formats 10/12, encoding 6 to format 13, and encoding 5 to variation sequences; format 4 uses BMP Unicode encodings. The previous selector accepted every format under platform 0 and therefore could select a structurally valid subtable attached to the wrong encoding record. The selection now checks the format/encoding pair before ranking candidates. Regression fixtures verify valid Format 10 under encoding 4 and reject mismatched Format 10/13 records. Stage 3695's U+10FFFF regression remains pending full-suite confirmation because the user has not yet supplied a test result for that stage.
+**Progress:** The previous guard estimated `width × height × edgeCount`, but each pixel evaluates every edge at 16 sample points. That undercount allowed up to sixteen times the intended winding-test work. The guard now uses `width × height × 16 × edgeCount` while retaining the existing dimension, pixel, and edge-count limits. The regression constructs a valid 1000-point TrueType glyph and verifies rejection occurs before allocating or rasterizing an over-budget mask. Local execution is pending the user's test run; no CI result is used.
 
-**Acceptance:** Only specification-compatible Unicode platform/encoding/subtable combinations are selected; incompatible records cannot mask valid mappings; valid supported mappings and format preference remain intact; grouped tests and full suite pass.
+**Acceptance:** The rasterizer rejects inputs whose actual 4×4 supersampled edge-evaluation count exceeds 100 million, accepts existing in-budget glyphs unchanged, and passes focused and full local tests.
