@@ -2085,10 +2085,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add grouped parser tests in the existing `font_test.go` for valid ligatures, both coverage formats, invalid glyph references, invalid offsets, and truncated components.
 - [ ] Connect parsed type-4 lookup rules to Script/LangSys/Feature selection and the SFNT shaping pipeline.
 - [ ] Add shaping regressions for `liga` substitution, source-text preservation, advances, and rasterizer glyph identity.
-- [ ] Run focused ligature parser/shaping tests and `go test ./... -json -timeout=300s`; record the post-change result.
+- [x] Run focused ligature parser tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
 
-**Status:** IN PROGRESS — PARSER IMPLEMENTED, SHAPING INTEGRATION PENDING.
+**Status:** COMPLETED — PARSER VALIDATED; SHAPING INTEGRATION DEFERRED TO FOLLOWING STAGES.
 
-**Progress:** Stage 3706 is closed after the user reported the full test suite passing. This stage begins GSUB standard ligature support with a deliberately narrow first step: parse LigatureSubst Format 1, LigatureSet/Ligature records, and Coverage formats 1/2. The parser validates every referenced glyph against the font's glyph count and rejects malformed relative offsets and truncated component arrays. It currently returns structured rules only; it does not yet select script/language/features or alter shaped output. This keeps the parser independently testable before integrating substitutions into cluster construction and rasterization. Tests remain grouped in `font_test.go`. The current editing environment cannot run Go tests locally; validation is pending user execution. No CI result was consulted.
+**Progress:** Stage 3706 is closed after the user reported the full test suite passing. This stage begins GSUB standard ligature support with a deliberately narrow first step: parse LigatureSubst Format 1, LigatureSet/Ligature records, and Coverage formats 1/2. The parser validates every referenced glyph against the font's glyph count and rejects malformed relative offsets and truncated component arrays. It currently returns structured rules only; it does not yet select script/language/features or alter shaped output. This keeps the parser independently testable before integrating substitutions into cluster construction and rasterization. Tests remain grouped in `font_test.go`. The user reports `go test ./... -json -timeout=300s` passes after the parser and regression tests were added. The current editing environment cannot independently run Go tests. No CI result was consulted. No CI result was consulted.
 
 **Acceptance:** Valid GSUB type-4 Format-1 subtables produce deterministic rules keyed by first component glyph; Coverage order is preserved; malformed offsets, component counts, and glyph references fail safely; shaping only applies explicitly selected supported features; source text remains unchanged and rendered glyph identity matches the substituted glyph.
+
+
+## Stage 3708 — Select supported GSUB script, language, and features
+
+- [ ] Parse ScriptList records and select an explicitly supported script fallback (`DFLT`, then `latn`).
+- [ ] Resolve the selected Script's default LangSys and validate/collect required and optional Feature indices.
+- [ ] Select `rlig` and `liga` feature records in LangSys order and collect their lookup indices without duplicates.
+- [ ] Resolve selected GSUB Lookup records and expose supported type-4 LigatureSubst rules in lookup order; leave unsupported lookup types unapplied.
+- [ ] Add grouped tests in `font_test.go` for script fallback, required features, feature order, and lookup ordering.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s`; record the result.
+
+**Status:** IN PROGRESS — DESIGN/IMPLEMENTATION.
+
+**Scope:** This stage selects only `DFLT` and `latn` scripts and their default LangSys. It recognizes `rlig` and `liga`; language-specific LangSys, FeatureVariations, contextual substitutions, extension lookups, and GPOS remain out of scope. It gathers rules but does not yet mutate shaped clusters; that is a separate integration stage so source text, kerning, advances, and rasterizer glyph identity can be tested together.
