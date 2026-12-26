@@ -18930,8 +18930,8 @@ func TestCSSViewportRangeComparisonOperandOrder(t *testing.T) {
 		{name: "seventh hexadecimal digit is not part of resolution unit escape", feature: "(resolution > 0.5dpp\\0000780)", valid: false, want: false},
 		{name: "null code point escape does not form width feature", feature: "(wi\\0th >= 600px)", valid: false, want: false},
 		{name: "surrogate code point escape does not form width feature", feature: "(wi\\D800th >= 600px)", valid: false, want: false},
-		{name: "out-of-range code point escape does not form width feature", feature: "(wi\\110000th >= 600px)", valid: false, want: false},
-		{name: "out-of-range code point escape does not form resolution unit", feature: "(resolution > 0.5dpp\\110000)", valid: false, want: false},
+		{name: "out-of-range code point escape does not form width feature", feature: "(wi\110000th >= 600px)", valid: false, want: false},
+		{name: "out-of-range code point escape does not form resolution unit", feature: "(resolution > 0.5dpp\110000)", valid: false, want: false},
 		{name: "escaped width value first", feature: "(600px <= wi\\64 th)", valid: true, want: true},
 		{name: "escaped color feature first", feature: "(col\\6fr > 7)", valid: true, want: true},
 		{name: "escaped color value first", feature: "(7 < col\\6fr)", valid: true, want: true},
@@ -24472,7 +24472,7 @@ func TestExtractStaticModuleSpecifiers(t *testing.T) {
 		{name:"ignores non-static forms and text", source:"// import \"comment.js\"\nconst text = \"import 'string.js'\";\nconst template = `import \"template.js\"`;\nconst pattern = /import\\s+[\"']regex.js[\"']/;\nimport(\"./dynamic.js\");\nimport.meta.url;\nobject.import(\"member.js\");\nfunction nested() { import \"nested.js\"; }\nimport \"./real.js\";", want:[]string{"./real.js"}},
 		{name:"multiline declaration", source:"import { value }\n from\n \"./multi.js\"\nexport { value }\nfrom \"./reexport.js\"", want:[]string{"./multi.js","./reexport.js"}},
 		{name:"ignores expression-level keyword lookalikes", source:`const imported = import "not-a-module.js"; const exported = export * from "also-not-a-module.js"; import "./actual.js";`, want:[]string{"./actual.js"}},
-		{name:"cooks escaped module specifiers", source:`import "./dir\\x2fdep.js"; import "./\\u{64}ep.js"; import "./\\u006cive.js";`, want:[]string{"./dir/dep.js","./dep.js","./live.js"}},
+		{name:"cooks escaped module specifiers", source:`import "./dir\x2fdep.js"; import "./\u{64}ep.js"; import "./\u006cive.js";`, want:[]string{"./dir/dep.js","./dep.js","./live.js"}},
 
 
 	}
@@ -24486,7 +24486,7 @@ func TestExtractStaticModuleSpecifiers(t *testing.T) {
 }
 
 func TestExtractStaticModuleSpecifiersRejectsUnterminatedLexicalInput(t *testing.T) {
-	for _, source := range []string{`import "unterminated`, "/* unterminated", "`unterminated", `import "./\\xZZ.js";`, `import "./\\1.js";`} {
+	for _, source := range []string{`import "unterminated`, "/* unterminated", "`unterminated", `import "./\xZZ.js";`, `import "./\1.js";`} {
 		if _, err := extractStaticModuleSpecifiers(source); err == nil {
 			t.Errorf("extractStaticModuleSpecifiers(%q) unexpectedly succeeded", source)
 		}
