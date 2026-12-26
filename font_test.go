@@ -8125,6 +8125,48 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a FeatureList record crossing into LookupList")
 			}
 		})
+		t.Run(tag+" accepts valid FeatureVariations 1.1", func(t *testing.T) {
+			data := make([]byte, 32)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 18)
+			binary.BigEndian.PutUint32(data[10:], 24)
+			binary.BigEndian.PutUint16(data[24:], 1)
+			binary.BigEndian.PutUint16(data[26:], 0)
+			binary.BigEndian.PutUint32(data[28:], 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err != nil {
+				t.Fatalf("rejected valid FeatureVariations table: %v", err)
+			}
+		})
+		t.Run(tag+" rejects unsupported FeatureVariations version", func(t *testing.T) {
+			data := make([]byte, 32)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 18)
+			binary.BigEndian.PutUint32(data[10:], 24)
+			binary.BigEndian.PutUint16(data[24:], 2)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted unsupported FeatureVariations version")
+			}
+		})
+		t.Run(tag+" rejects truncated FeatureVariationRecords", func(t *testing.T) {
+			data := make([]byte, 32)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 18)
+			binary.BigEndian.PutUint32(data[10:], 24)
+			binary.BigEndian.PutUint16(data[24:], 1)
+			binary.BigEndian.PutUint32(data[28:], 1)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted truncated FeatureVariationRecords")
+			}
+		})
 		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[4:], 9)
