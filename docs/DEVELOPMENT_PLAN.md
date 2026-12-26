@@ -4202,11 +4202,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the nested array default initializer and rest binding independently.
 - [x] Record user-reported full Go suite validation after this regression was committed.
 
-**Status:** COMPLETED — COMPOUND-ASSIGNMENT COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+**Status:** IN_PROGRESS — COMPOUND-ASSIGNMENT COMPUTED-KEY REGRESSION ADDED; OPERATOR EXPECTATION CORRECTED AFTER USER-REPORTED TEST FAILURE.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[(key += fallback)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `AssignExpression` key with `token.ADD_ASSIGN`, its `key` and `fallback` operands, nested `ArrayPattern`, assignment initializer, and rest binding. The prior simple `token.ASSIGN` case remains independently covered.
 
-**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing Stage 3855 (2026-12-26). This validation predates Stage 3856 below.
+**Validation boundary:** A subsequent user-reported full-suite run failed in the compound-assignment computed-key assertion. The AST stores the normalized base operator (`token.PLUS` for `+=`), not the lexical assignment token. The test expectation has been corrected; a passing full-suite run on the corrected commit is still required.
 
 ## Stage 3856 — Assert logical-assignment computed keys with nested array defaults and rest
 
@@ -4218,6 +4218,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — LOGICAL-ASSIGNMENT COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSIONS ADDED; VALIDATION PENDING.
 
-**Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key &&= fallback`, `key ||= fallback`, and `key ??= fallback`. Each case asserts `ast.AssignExpression`, respectively `token.LOGICAL_AND_ASSIGN`, `token.LOGICAL_OR_ASSIGN`, and `token.COALESCE_ASSIGN`, both operands, and the nested array default/rest binding structure.
+**Delivered tests:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with computed keys using `key &&= fallback`, `key ||= fallback`, and `key ??= fallback`. Each case asserts `ast.AssignExpression`, respectively the normalized operators `token.LOGICAL_AND`, `token.LOGICAL_OR`, and `token.COALESCE`, both operands, and the nested array default/rest binding structure.
 
-**Validation boundary:** Stage 3856 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so these new regressions are not yet claimed as validated.
+**Validation boundary:** The user-reported test failure occurred after the Stage 3856 regressions were added. Their expected AST operators have now been corrected to the parser's normalized base operators. No local Go workspace is available in this editing environment, so these regressions are not yet claimed as validated.
