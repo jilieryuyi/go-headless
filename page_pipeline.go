@@ -648,6 +648,16 @@ func redactResourceFetchError(err error) error {
 	if err == nil {
 		return nil
 	}
+	// errors.Join can carry several independent URL errors. Sanitize every
+	// branch rather than allowing errors.As to select only the first one.
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		causes := joined.Unwrap()
+		redacted := make([]error, len(causes))
+		for i, cause := range causes {
+			redacted[i] = redactResourceFetchError(cause)
+		}
+		return errors.Join(redacted...)
+	}
 	var urlErr *url.Error
 	if !errors.As(err, &urlErr) || urlErr == nil {
 		return err

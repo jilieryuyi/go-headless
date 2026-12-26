@@ -1804,19 +1804,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit HTTP response body read errors and identify the same nested URL disclosure path.
 - [x] Apply the shared URL-error sanitizer at the custom fetcher boundary and response-body read boundary.
 - [x] Add regressions for custom fetcher errors and HTTP response body reader errors, including preservation of `errors.Is` cause matching.
-- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` locally against this exact commit.
+- [x] Validate with the user's reported `go test ./... -json -timeout=300s` full-suite pass after the implementation commit.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** `fetchResource` now sanitizes `*url.Error` chains from arbitrary ResourceFetcher implementations before callers add their own redacted resource labels. HTTP response body read failures pass through the same sanitizer, covering custom RoundTripper-provided readers. Regressions `TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause` and `TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError` verify password masking and preservation of underlying error matching. The current user-reported full-suite pass predates this change and is not treated as validation. CI results are excluded.
+**Progress:** `fetchResource` now sanitizes `*url.Error` chains from arbitrary ResourceFetcher implementations before callers add their own redacted resource labels. HTTP response body read failures pass through the same sanitizer, covering custom RoundTripper-provided readers. Regressions `TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause` and `TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError` verify password masking and preservation of underlying error matching. The user subsequently reported a full-suite pass on the current `main` containing commit `4956f55b`; this is recorded as user-reported validation. This editing environment did not independently execute Go tests. CI results are excluded.
 
-## Stage 3696 — Audit remaining diagnostic serialization boundaries
+## Stage 3696 — Sanitize joined resource error branches
 
-- [ ] Review observer callbacks, accumulated resource errors, navigation result snapshots, and exported error accessors for accidental reformatting of nested URL errors.
-- [ ] Confirm sanitization occurs before errors are retained or exposed, without rewriting arbitrary non-URL caller errors.
-- [ ] Add focused regressions for any remaining concrete leak.
+- [x] Review accumulated resource errors and public snapshots; confirm resource failures are sanitized before retention and snapshots preserve error identity without reformatting.
+- [x] Identify that `errors.As` sanitizes only the first `*url.Error` in an `errors.Join` tree.
+- [x] Recursively sanitize every multi-error unwrap branch while retaining `errors.Is` matching for all causes.
+- [x] Add a regression with two credential-bearing URL errors in separate joined branches.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** The shared sanitizer now detects the multi-error `Unwrap() []error` contract and rebuilds the joined error after sanitizing every branch. Regression `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` checks both passwords are hidden, both redacted URLs remain diagnosable, and both underlying causes remain discoverable through `errors.Is`. The user's latest full-suite report validates the preceding commit `4956f55b`, not this new change. CI results are excluded.
+
+## Stage 3697 — Audit observer and public diagnostic boundaries
+
+- [ ] Review request observers, script error reporting, navigation error wrapping, and resource-error accessors for any path that can format unsanitized URL-bearing errors.
+- [ ] Add focused regressions only for concrete leaks that bypass the shared fetch boundary.
+- [ ] Preserve caller-provided error identity and avoid rewriting unrelated error types.
 - [ ] Validate focused tests and the full local suite before completion.
 
 **Status:** TODO
 
-**Rationale:** Custom fetcher and response-body error paths now share the URL-chain sanitizer. Continue checking public diagnostic retention and observer boundaries for paths that may bypass the common fetch wrapper. CI results are excluded.
+**Rationale:** Joined error trees now receive complete URL-chain sanitization. Continue reviewing callback and exported diagnostic boundaries, particularly where error text is materialized into script event messages. CI results are excluded.
+
