@@ -4370,7 +4370,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION REOPENED AFTER A TEST-FILE COMPILE ERROR.
 
-**Follow-up (2026-12-26):** The user reported a package compile failure at `parser_test.go:3942` (`expected 1 expression`). Inspection found the test-table closing brace had been placed before the nested optional-call case, leaving a composite-literal element outside the table. Commit `36158e0a40af8ccff76e51a093ec622e39f96e58` moves the closing brace after all cases. Re-run the focused test and full suite before completing this stage.
+**Follow-up (2026-12-26):** The user reported the same parser compile diagnostic again after the table-brace repair. The optional-call nested-pattern case was reduced to a minimal valid table entry to remove unnecessary syntax from the failing region. Commit `0b426c18af7fead8fe107dad1012213871862d3a`. Re-run the focused parser test and full suite; do not mark this stage complete until the exact checkout passes.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
 
