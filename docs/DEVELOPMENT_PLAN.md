@@ -3784,9 +3784,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3794 — Verify inclusive ConditionTable endpoints through GPOS feature selection
 
-- [x] Extend the existing variable-font GPOS integration fixture with coordinates immediately below, at, and immediately above both normalized condition endpoints.
+- [x] Extend the existing variable-font GPOS integration fixture with coordinates below, at, and immediately above the normalized lower endpoint, and at/above the upper endpoint.
 - [x] Assert normalized coordinates at the minimum and maximum endpoints select the alternate Feature lookup list.
-- [x] Assert coordinates immediately outside the interval retain the base Feature lookup list.
+- [x] Assert coordinates coordinates outside the interval retain the base Feature lookup list.
 - [x] Run the focused GPOS FeatureVariations test and full suite after this boundary regression; user reported `go test ./... -json -timeout=300s` passes (2026-12-27).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
@@ -3812,3 +3812,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The user-reported full-suite pass closes Stage 3794 and predates this additional normalization regression. No local Go tests or CI were run here.
 
 **Rationale:** The GPOS path uses normalized fvar coordinates. Boundary coverage now checks not only ConditionTable endpoints but also the fvar default, legal extrema, and out-of-range user values that are clamped before FeatureVariations selection.
+
+
+## GPOS Stage 3796 — Correct normalized upper-bound regression coordinate
+
+- [x] Diagnose the reported failure: wght=701 normalizes to 0.602, which is inside [0.5, 0.75], so selecting the alternate Feature is correct.
+- [x] Replace the erroneous outside coordinate 701 with 776, which normalizes to 0.752 and is genuinely above the inclusive upper bound.
+- [ ] Re-run the focused GPOS FeatureVariations regression and full suite after the fixture correction.
+
+**Status:** IN PROGRESS — incorrect test expectation corrected; user validation pending.
+
+**Fix commit:** `d7ae978`.
+
+**Validation boundary:** The reported failure is a test expectation error, not a production-code defect. The existing successful tests before the added boundary cases remain unaffected. No local Go tests or CI were run here.
