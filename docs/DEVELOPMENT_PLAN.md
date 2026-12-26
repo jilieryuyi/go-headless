@@ -1946,8 +1946,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the stylesheet import diagnostic audit from linked stylesheets to `@import` rules inside embedded `<style>` elements on the main Page.
 - [x] Add a regression where the embedded import targets a credential-bearing URL that returns HTTP 404.
 - [x] Assert redacted userinfo, password non-disclosure, and retained import/status context.
-- [ ] Run `TestPageInlineStylesheetImportFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageInlineStylesheetImportFailureRedactsURLPassword` and `go test ./... -json -timeout=300s`; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `e2ebb310` adds `TestPageInlineStylesheetImportFailureRedactsURLPassword` to the existing `page_pipeline_test.go` module test file. This closes a distinct coverage gap: inline `<style>` imports are expanded through the navigation's embedded-stylesheet preparation path rather than the linked stylesheet loop. The user reports that the full Go test suite passes with this regression included. CI results are excluded.
+
+
+## Stage 3708 — Cover stylesheet import redirect failure credential redaction
+
+- [x] Exercise an embedded CSS `@import` whose credential-bearing URL enters an HTTP redirect loop.
+- [x] Assert the surfaced main-page navigation error retains the imported stylesheet path and redirect context.
+- [x] Assert URL userinfo is redacted and the original password is never exposed.
+- [ ] Run `TestPageStylesheetImportRedirectFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Commit `e2ebb310` adds `TestPageInlineStylesheetImportFailureRedactsURLPassword` to the existing `page_pipeline_test.go` module test file. This closes a distinct coverage gap: inline `<style>` imports are expanded through the navigation's embedded-stylesheet preparation path rather than the linked stylesheet loop. No production code was changed. The user-reported full-suite pass predates this newly added regression; do not mark this stage validated until it is rerun. CI results are excluded.
+**Progress:** Commit `499a4cd7` adds `TestPageStylesheetImportRedirectFailureRedactsURLPassword` to the existing `page_pipeline_test.go`. This covers the fetch-error/redirect-chain branch in addition to the HTTP 404 status branch covered by Stage 3705 and the embedded-import status branch covered by Stage 3707. The latest user-reported full-suite pass predates this new regression; do not mark this stage validated until rerun. CI results are excluded.
