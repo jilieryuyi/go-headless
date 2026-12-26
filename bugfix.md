@@ -6322,3 +6322,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression:** Added grouped cases for relative targets 4, 8, and 12 (version/count/header and record fields) for both nested table types. Each case asserts that both the structural validator and standalone selector reject the malformed table.
 - **Organization:** Tests remain in the existing `font_test.go`.
 - **Status:** Code and tests committed as `9df6f5a`; post-change focused and full-suite execution remains pending. The user-reported passing full-suite run is the pre-change baseline only.
+
+
+## Bugfix 2147 — Malformed later FeatureVariationRecord hidden by first-match selection
+
+- **Scope:** Standalone GSUB and GPOS FeatureVariations selector.
+- **Symptom:** First-match selection could appear to make later records irrelevant, creating a risk that malformed records after an unconditional match would escape validation.
+- **Audit result:** The selector already invokes `validateOpenTypeFeatureVariations` on the complete table before iterating records or returning an alternate. No production-code change was required.
+- **Regression:** Added a two-record fixture whose first record is an unconditional valid match and whose second record points its ConditionSet offset into the FeatureVariations record array. The selector must reject the whole table for both GSUB and GPOS.
+- **Test location:** Existing `font_test.go`.
+- **Status:** Regression committed as `180c457`; post-change focused and full-suite execution pending.
