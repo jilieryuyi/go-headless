@@ -37,8 +37,25 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
   return nil
  }
  for _,cl:=range shaped.Clusters {
-  r,_:=utf8.DecodeRuneInString(cl.Text)
+  r,size:=utf8.DecodeRuneInString(cl.Text)
+  // Standalone variation selectors are default-ignorable source clusters.
+  // They remain in shaping output for source preservation but have no outline.
+  if isUnicodeVariationSelector(r) {
+   pen+=cl.Advance
+   continue
+  }
   id,err:=s.Font.GlyphIndex(r);if err!=nil{return nil,err}
+  // ShapeText keeps a base+selector pair in one cluster and may select an
+  // explicit cmap format-14 glyph. Rasterization must use that same glyph,
+  // rather than silently drawing the base glyph a second time.
+  if rsize<len(cl.Text) {
+   selector,selectorSize:=utf8.DecodeRuneInString(cl.Text[rsize:])
+   if selectorSize>0 && isUnicodeVariationSelector(selector) {
+    variationGlyph,variationErr:=s.Font.GlyphIndexForVariation(r,selector)
+    if variationErr!=nil{return nil,variationErr}
+    if variationGlyph!=0 { id=variationGlyph }
+   }
+  }
   outline,err:=s.Font.GlyphOutline(id);if err!=nil{return nil,err}
   for _,contour:=range outline.Contours {
    if len(contour)==0{continue}
