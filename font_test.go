@@ -14085,11 +14085,12 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[52:], 1)
 	binary.BigEndian.PutUint16(gpos[54:], 0) // Base lookup 0
 
-	// LookupList at 60. Lookup 0 is unsupported; lookup 1 is SinglePos.
+	// LookupList at 60. Lookup 0 is a valid, unselected CursivePos lookup
+	// with no subtables; lookup 1 is SinglePos.
 	binary.BigEndian.PutUint16(gpos[60:], 2)
 	binary.BigEndian.PutUint16(gpos[62:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 12)
-	binary.BigEndian.PutUint16(gpos[66:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[66:], 3)
 	binary.BigEndian.PutUint16(gpos[72:], 1)
 	binary.BigEndian.PutUint16(gpos[76:], 1)
 	binary.BigEndian.PutUint16(gpos[78:], 8)
@@ -14539,12 +14540,12 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[36:], 0)
 	binary.BigEndian.PutUint16(gpos[38:], 1)
 
-	// Three lookups: an unsupported base lookup and two SinglePos lookups.
+	// Three lookups: an unselected empty CursivePos lookup and two SinglePos lookups.
 	binary.BigEndian.PutUint16(gpos[60:], 3)
 	binary.BigEndian.PutUint16(gpos[62:], 8)   // lookup 0 at 68
 	binary.BigEndian.PutUint16(gpos[64:], 14)  // lookup 1 at 74
 	binary.BigEndian.PutUint16(gpos[66:], 170) // lookup 2 at 230
-	binary.BigEndian.PutUint16(gpos[68:], 0x7fff)
+	binary.BigEndian.PutUint16(gpos[68:], 3)
 	binary.BigEndian.PutUint16(gpos[74:], 1)
 	binary.BigEndian.PutUint16(gpos[78:], 1)
 	binary.BigEndian.PutUint16(gpos[80:], 8)
@@ -14687,7 +14688,7 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[34:], 1)
 	binary.BigEndian.PutUint16(gpos[36:], 0)
 
-	// Base Feature selects unsupported lookup 0; alternate selects lookup 1.
+	// Base Feature selects an unselected empty CursivePos lookup 0; alternate selects lookup 1.
 	binary.BigEndian.PutUint16(gpos[42:], 1)
 	copy(gpos[44:48], "kern")
 	binary.BigEndian.PutUint16(gpos[48:], 8)
@@ -14695,7 +14696,7 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[52:], 1)
 	binary.BigEndian.PutUint16(gpos[54:], 0)
 
-	// Lookup 0 is unsupported. Lookup 1 is ExtensionPos wrapping SinglePos.
+	// Lookup 0 is an unselected empty CursivePos lookup. Lookup 1 is ExtensionPos wrapping SinglePos.
 	binary.BigEndian.PutUint16(gpos[60:], 2)
 	binary.BigEndian.PutUint16(gpos[62:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 12)
