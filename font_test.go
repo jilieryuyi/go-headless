@@ -10074,3 +10074,77 @@ func TestOpenTypeMarkToMarkPositioning(t *testing.T) {
 	if _,err:=parseOpenTypeMarkToMarkPositioning(badAnchor,8);err==nil { t.Fatal("accepted out-of-bounds Mark2Anchor") }
 }
 
+func TestSelectedGPOSMarkToMarkPositioning(t *testing.T) {
+	gpos := make([]byte, 106)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "mark")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 6) // MarkToMark lookup.
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	sub := gpos[56:]
+	binary.BigEndian.PutUint16(sub[0:], 1)
+	binary.BigEndian.PutUint16(sub[2:], 12)
+	binary.BigEndian.PutUint16(sub[4:], 20)
+	binary.BigEndian.PutUint16(sub[6:], 1)
+	binary.BigEndian.PutUint16(sub[8:], 28)
+	binary.BigEndian.PutUint16(sub[10:], 40)
+	binary.BigEndian.PutUint16(sub[12:], 1)
+	binary.BigEndian.PutUint16(sub[14:], 1)
+	binary.BigEndian.PutUint16(sub[16:], 3) // Mark1 glyph.
+	binary.BigEndian.PutUint16(sub[20:], 1)
+	binary.BigEndian.PutUint16(sub[22:], 1)
+	binary.BigEndian.PutUint16(sub[24:], 2) // Mark2 glyph.
+	binary.BigEndian.PutUint16(sub[28:], 1)
+	binary.BigEndian.PutUint16(sub[30:], 0)
+	binary.BigEndian.PutUint16(sub[32:], 6)
+	binary.BigEndian.PutUint16(sub[34:], 1)
+	binary.BigEndian.PutUint16(sub[36:], 3)
+	binary.BigEndian.PutUint16(sub[38:], 4)
+	binary.BigEndian.PutUint16(sub[40:], 1)
+	binary.BigEndian.PutUint16(sub[42:], 4)
+	binary.BigEndian.PutUint16(sub[44:], 1)
+	binary.BigEndian.PutUint16(sub[46:], 10)
+	binary.BigEndian.PutUint16(sub[48:], 20)
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{data:fontData,tables:map[string]FontTable{
+		"GPOS":{Offset:0,Length:uint32(len(gpos))},
+		"head":{Offset:headOffset,Length:20},
+		"hhea":{Offset:hheaOffset,Length:10},
+		"maxp":{Offset:maxpOffset,Length:6},
+	}}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil { t.Fatalf("select MarkToMark feature: %v",err) }
+	if len(lookups)!=1 || lookups[0].markMark==nil { t.Fatalf("selected lookups = %+v, want MarkToMark",lookups) }
+	shaped:=ShapedText{Clusters:[]ShapedCluster{
+		{Text:"parent",GlyphID:2,HasGlyph:true,Advance:5},
+		{Text:"mark",GlyphID:3,HasGlyph:true,Advance:4},
+	}}
+	if err:=(SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped,1);err!=nil { t.Fatalf("apply selected MarkToMark: %v",err) }
+	if shaped.Clusters[1].XOffset!=2 || shaped.Clusters[1].YOffset!=16 || shaped.Clusters[1].Advance!=4 {
+		t.Fatalf("unexpected selected MarkToMark result: %+v",shaped.Clusters)
+	}
+}
+
