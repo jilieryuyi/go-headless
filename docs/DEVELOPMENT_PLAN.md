@@ -4638,3 +4638,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION FIXTURE COMMITTED; AWAITING USER-REPORTED FULL-SUITE VALIDATION.
 
 **Rationale:** Stage 3841 preserved the first matching subtable's decision when a later subtable encountered the same pair. Stage 3842 additionally enforces the Lookup-wide cursor boundary when later subtables match a different pair beginning at the consumed second glyph. CI results remain excluded.
+
+## GPOS Stage 3843 — Preserve PairPos cursor semantics across LookupFlag-skipped glyphs
+
+- [x] Extend the existing `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables` in `font_test.go`; do not create a new test file.
+- [x] Add a minimal GDEF 1.0 GlyphClassDef fixture classifying the intervening glyph as a Mark.
+- [x] Set the selected PairPos Lookup's `IgnoreMarks` flag and place that mark between the first and second glyph of a matched pair.
+- [x] Make a later subtable match the consumed second glyph with the following glyph, proving the skipped physical cluster does not break Lookup-wide consumption tracking.
+- [x] Assert the mark is unchanged, the first pair adjustment applies, and the later overlapping pair adjustment is suppressed.
+- [ ] Run the focused cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [ ] Record the user's post-change full-suite result before closing this stage.
+
+**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The previous cursor regression used only consecutive glyph clusters. The new case uses glyphs A / ignored mark / B / C, with GDEF classifying the mark and the Lookup setting `IgnoreMarks`. The first PairPos subtable matches A/B across the filtered mark and has a non-null ValueRecord2; the second subtable would match B/C if the consumed-glyph state were keyed to the wrong physical position or lost across filtered clusters. The assertion expects only A/B to be positioned and the mark/C to remain unchanged. The fixture is added to the existing font module test. Commit: `2af9d5c4ae9da4beef5df2a986e8477830c52a9f`.
+
+**Validation boundary:** This editing environment has no local Go checkout or Go toolchain, so formatting, focused tests, and the full local suite have not been executed here. No test-pass claim is made. CI results remain excluded.
+
+**Next:** After the user confirms this test passes, continue the GPOS cursor audit with PairPos behavior across filtered non-glyph clusters and confirm parity for PairPos Format 1 and Format 2.
