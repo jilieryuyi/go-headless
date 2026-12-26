@@ -3084,11 +3084,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused concurrency regression to `page_pipeline_test.go` with two leaf budgets under separate intermediate budgets sharing one root.
 - [x] Race both leaf reservations against a root limit that admits exactly one complete reservation.
 - [x] Assert exactly one branch succeeds, root usage is exact, each intermediate budget matches its leaf, and the losing branch publishes no usage.
-- [ ] Run the focused nested-budget regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the nested-budget regression was committed.
 - [ ] Review the regression under the race detector when local execution is available.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `57890557` adds `TestResourceBudgetConcurrentNestedReservationsKeepEveryLevelConsistent` to the existing `page_pipeline_test.go`. Two goroutines simultaneously reserve through distinct two-level child chains sharing a root with capacity for one reservation. The assertions are independent of which goroutine wins.
 
+**Validation note:** The user reports the full local test suite passed after commit `57890557`. This is recorded as user-reported validation; race-detector execution remains pending. CI results are excluded.
+
 **Acceptance criteria:** Concurrent nested reservations must never exceed the root ceiling; each successful reservation must be reflected exactly once at every ancestor, and a rejected branch must leave its intermediate and leaf usage unchanged. No new test file is needed.
+
+
+## Stage 3782 — Preserve zero-byte reservation semantics at exhausted nested limits
+
+- [x] Review existing resource-budget tests and avoid duplicating negative-reservation and integer-overflow coverage.
+- [x] Add a regression for a full leaf budget whose ancestors still have capacity; a zero-byte reservation must succeed without changing any usage counter.
+- [x] Add a regression for a fully exhausted root-to-leaf budget chain; a zero-byte reservation must still succeed without changing any usage counter.
+- [ ] Run the focused zero-byte budget regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `24837bb2` adds `TestResourceBudgetZeroByteReservationAtExhaustedNestedLimits` to `page_pipeline_test.go`. It checks both a locally exhausted leaf and a fully exhausted ancestor chain. Existing negative and overflow tests were reviewed and left intact.
+
+**Implementation expectation:** `Reserve(0)` is a valid no-op even when a budget has reached its byte ceiling. All levels must retain their prior usage. No production change is justified unless the regression demonstrates otherwise.
+
+**Acceptance criteria:** Zero-byte reservations succeed at exhausted local and ancestor limits, and no budget's usage counter changes. Keep coverage in the existing test file.
