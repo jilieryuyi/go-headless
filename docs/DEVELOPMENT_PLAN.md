@@ -4091,3 +4091,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** OpenType layout directory record arrays are ordered by their four-byte tags. The validators already checked nested offsets and bounds but did not enforce this ordering, allowing duplicate or out-of-order Script, Feature, and language-system records to pass structural validation.
 
 **Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3810 (2026-12-27). Stage 3811's parser change and regression have not yet been run locally; CI is excluded.
+
+
+## GPOS Stage 3812 — Keep FeatureVariations fixtures valid under global LookupList validation
+
+- [x] Preserve the Stage 3809 invariant that every GPOS LookupList entry must use a defined lookup type, whether selected or not.
+- [x] Replace deliberately reserved 0x7fff lookup types in the three FeatureVariations shaping fixtures with valid, unselected CursivePos (type 3) entries with zero subtables.
+- [x] Keep the base Feature references pointed at lookup 0 and the alternate Features pointed at the intended SinglePos/ExtensionPos lookups, so the tests continue to prove replacement behavior.
+- [ ] Run the three focused FeatureVariations regressions and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — fixture correction committed; user validation pending.
+
+**Rationale:** The three reported failures were caused by test fixtures that encoded reserved lookup type 32767 in LookupList entry 0. Stage 3809 correctly validates every directory entry before Feature selection, so replacing a Feature cannot make a malformed LookupList entry acceptable. The fixtures now use a valid but unselected type-3 CursivePos lookup with no subtables. This retains the intended assertion—alternate Feature lookup references replace the base Feature references—without weakening production validation.
+
+**Validation boundary:** No local Go command was executed in this editing environment. The user-provided failing run predates this fixture correction; request a fresh focused/full-suite run before marking the stage complete. CI remains excluded.
