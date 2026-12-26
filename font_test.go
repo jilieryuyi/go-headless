@@ -14324,10 +14324,12 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 
 	// Unsupported PairPos formats must fail explicitly instead of silently
 	// dropping the selected lookup and producing incomplete positioning.
-	// FontContainer owns a copy of the GPOS bytes; mutate the backing font
-	// data so the parser observes the malformed selected subtable.
-	binary.BigEndian.PutUint16(font.data[72:], 3)
-	if _, err := font.parseSelectedGPOSPairLookups(nil); err == nil {
+	// Build a fresh font snapshot with the malformed field already present so
+	// both layout validation and selected-lookup parsing read the same bytes.
+	malformedData := append([]byte(nil), font.data...)
+	binary.BigEndian.PutUint16(malformedData[72:], 3)
+	malformedFont := &FontContainer{data: malformedData, tables: font.tables}
+	if _, err := malformedFont.parseSelectedGPOSPairLookups(nil); err == nil {
 		t.Fatal("accepted unsupported selected PairPos format")
 	}
 }
