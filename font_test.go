@@ -3312,6 +3312,7 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 
 	format12GlyphSpan := append([]byte(nil), format12Base...)
 	binary.BigEndian.PutUint32(format12GlyphSpan[format12SubtableOffset+20:], uint32('B'))
+	binary.BigEndian.PutUint32(format12GlyphSpan[format12SubtableOffset+24:], 1)
 	f.Add(format12GlyphSpan)
 
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
