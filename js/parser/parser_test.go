@@ -1369,6 +1369,15 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `import { default as fallback } from "./default.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ImportDeclaration)
+				if !ok || len(node.Named) != 1 || string(node.Named[0].Imported.Name) != "default" || string(node.Named[0].Local.Name) != "fallback" {
+					t.Fatalf("default named import = %#v", statement)
+				}
+			},
+		},
+		{
 			source: `export * from "./all.js";`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1391,6 +1400,15 @@ func TestParseModuleDeclarations(t *testing.T) {
 				node, ok := statement.(*ast.ExportDeclaration)
 				if !ok { t.Fatalf("statement type = %T", statement) }
 				if len(node.Specifiers) != 1 || string(node.Specifiers[0].Local.Name) != "local" || string(node.Specifiers[0].Export.Name) != "publicName" { t.Fatalf("specifiers = %#v", node.Specifiers) }
+			},
+		},
+		{
+			source: `export { local as default };`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || len(node.Specifiers) != 1 || string(node.Specifiers[0].Export.Name) != "default" {
+					t.Fatalf("default export name = %#v", statement)
+				}
 			},
 		},
 		{
