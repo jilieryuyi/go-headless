@@ -23,7 +23,11 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  if len(b)<10{return out,fmt.Errorf("goheadless: invalid composite glyph: short glyph header")}
  u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
  contours:=int16(u16(b))
- if contours>=0{return f.simpleGlyphOutline(glyph,budget)}
+ if contours>=0{
+  outline,err:=f.simpleGlyphOutline(glyph,budget)
+  if err!=nil{return out,fmt.Errorf("goheadless: simple glyph %d outline: %w",glyph,err)}
+  return outline,nil
+ }
  if contours!=-1{return out,fmt.Errorf("goheadless: invalid composite glyph: invalid contour count")}
  // Composite glyphs use the same signed bounding-box header as simple glyphs.
  if int16(u16(b[2:]))>int16(u16(b[6:])) || int16(u16(b[4:]))>int16(u16(b[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
