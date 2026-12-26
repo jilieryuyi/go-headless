@@ -1219,8 +1219,8 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  // parent outline rather than only its first component.
  accumulated:=make([]byte,34);binary.BigEndian.PutUint16(accumulated,0xffff)
  binary.BigEndian.PutUint16(accumulated[10:],0x23);binary.BigEndian.PutUint16(accumulated[12:],0);binary.BigEndian.PutUint16(accumulated[14:],10)
- binary.BigEndian.PutUint16(accumulated[18:],0x23);binary.BigEndian.PutUint16(accumulated[20:],0);binary.BigEndian.PutUint16(accumulated[22:],1);binary.BigEndian.PutUint16(accumulated[24:],0)
- binary.BigEndian.PutUint16(accumulated[26:],0x03);binary.BigEndian.PutUint16(accumulated[28:],0);binary.BigEndian.PutUint16(accumulated[30:],3);binary.BigEndian.PutUint16(accumulated[32:],0)
+ binary.BigEndian.PutUint16(accumulated[18:],0x21);binary.BigEndian.PutUint16(accumulated[20:],0);binary.BigEndian.PutUint16(accumulated[22:],1);binary.BigEndian.PutUint16(accumulated[24:],0)
+ binary.BigEndian.PutUint16(accumulated[26:],0x01);binary.BigEndian.PutUint16(accumulated[28:],0);binary.BigEndian.PutUint16(accumulated[30:],3);binary.BigEndian.PutUint16(accumulated[32:],0)
  glyf:=append(append(append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...),reflected...),accumulated...)
  loca:=make([]byte,32);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131);binary.BigEndian.PutUint32(loca[24:],165);binary.BigEndian.PutUint32(loca[28:],199)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
