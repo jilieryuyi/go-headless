@@ -5476,11 +5476,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a `var` declaration in a multiply labelled `for-in` initializer conflicts with a same-named module import.
 - [x] Verify a destructured `var` declaration in a labelled `for-of` initializer conflicts with a same-named module import.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Rationale:** The visitor composes labelled-statement recursion with separate handling for classic, `for-in`, and `for-of` variable initializers. Explicit combinations protect these traversal paths, including nested labels and destructuring, rather than testing each node only in isolation.
+
+**Acceptance:** Each module-level loop initializer is registered as a module binding and conflicts with an imported name; focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3930 — Cover nested destructuring shapes in for-in and for-of var bindings
+
+- [x] Verify an identifier nested inside an object/array pattern and array rest element in a `for-in` var initializer conflicts with a same-named import.
+- [x] Verify an identifier nested inside an array/object pattern with a default initializer in a `for-of` var initializer conflicts with a same-named import.
+- [x] Verify an object-rest binding in a `for-of` var initializer conflicts with a same-named import.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
 - [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
 **Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The visitor composes labelled-statement recursion with separate handling for classic, `for-in`, and `for-of` variable initializers. Explicit combinations protect these traversal paths, including nested labels and destructuring, rather than testing each node only in isolation.
+**Rationale:** Existing loop-initializer coverage checks a destructured identifier in a labelled `for-of`, while the binding walker recursively handles nested patterns, default assignments, and rest elements. The added cases exercise those recursive branches in both loop forms.
 
-**Acceptance:** Each module-level loop initializer is registered as a module binding and conflicts with an imported name; focused and full local Go test suites pass. CI is excluded.
+**Acceptance:** Every nested binding identifier is registered as a module-level `var` and conflicts with a same-named import; focused and full local Go test suites pass. CI is excluded.
