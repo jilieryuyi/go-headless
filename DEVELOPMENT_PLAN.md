@@ -26078,3 +26078,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused MarkToBase test and full-suite validation.
 
 **Status:** TEST FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. The failure was caused by a malformed regression mutation, not by a parser acceptance bug: the old test wrote to the two padding bytes immediately before BaseArray. The parser's BaseArray record begins at byte 46, so the test now mutates that record's offset field and targets a genuinely truncated anchor. Test commit: `e39edc7cd3d2f0464b0d0ad223fd70710366b86f`. CI is excluded.
+
+
+## MarkToBase BaseAnchor truncation test hardening (2026-12-27)
+
+- [x] Recheck the reported failure against the current parser: BaseArray anchor offsets are validated against the bounded BaseArray slice and Anchor format 1 requires at least six bytes.
+- [x] Make the regression fixture's intended bytes explicit: assert the BaseArray record contains relative offset 16.
+- [x] Truncate the enclosing table at byte 62 so the referenced Anchor at byte 60 has only two bytes available, eliminating dependence on unused trailing padding.
+- [ ] User-local focused MarkToBase test and full-suite validation.
+
+**Status:** TEST FIXTURE HARDENED AND COMMITTED; LOCAL VALIDATION PENDING. The previous fixture expected four bytes to remain, but the repeated acceptance report shows that setup did not reliably exercise the intended truncated input in the user's tested checkout. The new fixture asserts the encoded offset and shortens the actual input slice, so the parser receives a BaseArray ending two bytes after the Anchor start. No parser validation has been weakened. Test commit: `da62711fa3756fcb14630298277bf4fef3fead12`. CI is excluded.
