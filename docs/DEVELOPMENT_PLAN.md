@@ -2514,3 +2514,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** OnRequest is documented as a response observer. A transport failure with no response belongs in ResourceErrors, not in response-observer notifications; an HTTP 404 remains a real response and is observable.
 
 **Acceptance:** A response-less passive text-track failure creates a resource diagnostic but no OnRequest notification, while the document response remains observable.
+
+## Stage 3747 — Preserve response observation for passive HTTP error responses
+
+- [x] Extend the passive text-track HTTP 404 regression with an OnRequest observer.
+- [x] Assert the document, successful media response, and failed text-track HTTP response are each observed exactly once.
+- [ ] Run the focused text-track HTTP-status regression and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit 9fe7ef4b extends TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError in page_test.go. It verifies that OnRequest observes the document, media, and text-track responses exactly once, including the text-track HTTP 404. Together with Stage 3746, this distinguishes response-less transport failures (not observed) from HTTP failures (observed despite their non-success status). No production behavior changed. The user's latest full-suite pass predates this assertion. CI results are excluded.
+
+**Rationale:** OnRequest reports received HTTP responses, not only successful resource loads. A non-2xx status still has a response and should remain observable while also producing a non-fatal ResourceErrors diagnostic.
+
+**Acceptance:** The text-track HTTP 404 is visible to OnRequest exactly once and remains present in the committed resource/error snapshots; response-less transport failures remain absent from OnRequest.
