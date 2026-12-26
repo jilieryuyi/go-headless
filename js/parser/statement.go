@@ -642,7 +642,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 		self.optionalSemicolon()
 		return node
 	}
-		if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
+	if self.token == token.DEFAULT || self.token == token.IDENTIFIER && self.literal == "default" {
 		node.Default = true
 		self.registerModuleExportName("default", self.idx)
 		self.next()
