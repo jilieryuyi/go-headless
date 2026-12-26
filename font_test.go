@@ -11729,7 +11729,7 @@ func TestOpenTypeGPOSDeviceTableParsing(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !got.VariationIndex || got.StartSize != 3 || got.EndSize != 9 || len(got.Deltas) != 0 {
+		if !got.VariationIndex || got.StartSize != 3 || got.EndSize != 9 || got.OuterIndex != 3 || got.InnerIndex != 9 || len(got.Deltas) != 0 {
 			t.Fatalf("VariationIndex parse = %+v", got)
 		}
 	})
