@@ -2293,6 +2293,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Added eight malformed-input cases to the existing MarkToMark parser test. The cases exercise zero class count, Mark1/Mark2 record-count mismatch against Coverage, anchor offsets overlapping their record arrays, out-of-bounds Mark2 anchors, and Mark1/Mark2 array offsets pointing into the subtable header. The current editing environment has no local repository checkout or Go toolchain, so the newly added tests have not been executed here. The previously reported full-suite pass predates these eight new cases and is not used as evidence for this increment. Added a full `ShapeText("ABCD")` regression to the existing GSUB ligature test: the first combining mark attaches to the final ligature component through MarkToLigature, and a second distinct mark glyph attaches to that already-positioned mark through a selected ExtensionPos (type 9) wrapping MarkToMark (type 6). Assertions cover the resulting three clusters, glyph/source identities, exact scaled X/Y offsets, unchanged advances, and `ValidateShapedText`. The test is committed, but no local Go toolchain is available here; focused and full-suite execution remain pending user validation. CI remains excluded.
 
 
+## MarkToBase nil-anchor panic follow-up
+
+- [x] Trace the reported panic to dereferencing a nil Anchor returned by `parseOpenTypeAnchor(..., 0)` when a bounded Anchor slice was passed with offset zero.
+- [x] Add `parseOpenTypeAnchorData` for Anchor bytes already sliced to their sibling-bounded region; preserve offset zero as the existing null-anchor sentinel only in the offset-based wrapper.
+- [x] Route both MarkRecord and BaseRecord bounded Anchor parsing through the new helper, fixing both sides of MarkToBase rather than only the first panic site.
+- [x] Add a focused regression assertion that parses a valid Anchor beginning at byte zero of a bounded slice; existing MarkToBase positioning and malformed-boundary tests exercise the MarkRecord/BaseRecord paths.
+- [ ] Run `go test ./... -json -timeout=300s` locally and report the result.
+
+**Status:** NIL-DEREFERENCE FIX AND REGRESSION TEST COMMITTED; LOCAL TEST VERIFICATION PENDING.
+
+**Regression analysis:** The bounded-sibling parser intentionally passes each Anchor as a slice beginning at the Anchor header. The generic offset parser treats offset zero as a null offset and returns `(nil, nil)`, which was then dereferenced by MarkRecord parsing. BaseRecord used the same incorrect call pattern and would have had the same failure once reached. The new byte-slice parser distinguishes an already-resolved Anchor slice from an optional offset, and validates the Anchor and Device offsets within that bounded slice. CI remains excluded.
+
 ## Build regression follow-up — Restore MarkToBase application path
 
 - [x] Trace the reported undefined symbol to the MarkToBase parser-boundary hardening change: `applyOpenTypeMarkToBase` was unintentionally removed while `parseOpenTypeMarkToBasePositioning` was being rewritten.
