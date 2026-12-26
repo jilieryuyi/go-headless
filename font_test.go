@@ -7563,10 +7563,13 @@ func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
 
 func TestFontGlyphVerticalOriginY(t *testing.T) {
 	makeFont := func(vorg []byte) *FontContainer {
+		head := make([]byte, 20)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		hhea := make([]byte, 10)
 		maxp := make([]byte, 6)
 		binary.BigEndian.PutUint16(maxp[4:], 4)
 		tables := []struct{ tag string; data []byte }{
-			{"maxp", maxp}, {"VORG", vorg},
+			{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"VORG", vorg},
 		}
 		data := make([]byte, 12+16*len(tables))
 		copy(data, "OTTO")
@@ -7602,6 +7605,12 @@ func TestFontGlyphVerticalOriginY(t *testing.T) {
 	if _, err := font.GlyphVerticalOriginY(4); err == nil {
 		t.Fatal("accepted out-of-range glyph")
 	}
+	badFont := &FontContainer{data: append([]byte(nil), font.data...), tables: font.tables}
+	headTable := badFont.tables["head"]
+	binary.BigEndian.PutUint16(badFont.data[int(headTable.Offset)+18:], 15)
+	if _, err := badFont.GlyphVerticalOriginY(0); err == nil {
+		t.Fatal("GlyphVerticalOriginY accepted invalid unitsPerEm")
+	}
 }
 
 func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
@@ -7621,9 +7630,10 @@ func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			head:=make([]byte,20); binary.BigEndian.PutUint16(head[18:],1000)
+			hhea:=make([]byte,10)
 			vhea:=make([]byte,36); binary.BigEndian.PutUint16(vhea[34:],1)
 			maxp:=make([]byte,6); binary.BigEndian.PutUint16(maxp[4:],4)
-			tables:=[]struct{tag string; data []byte}{{"head",head},{"vhea",vhea},{"maxp",maxp},{"VORG",tc.data}}
+			tables:=[]struct{tag string; data []byte}{{"head",head},{"hhea",hhea},{"vhea",vhea},{"maxp",maxp},{"VORG",tc.data}}
 			data:=make([]byte,12+16*len(tables)); copy(data,"OTTO"); binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
 			for i,table:=range tables { offset:=len(data); data=append(data,table.data...); entry:=data[12+16*i:12+16*(i+1)]; copy(entry,table.tag); binary.BigEndian.PutUint32(entry[8:],uint32(offset)); binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
 			font,err:=ParseFontContainer(data); if err!=nil {t.Fatalf("parse malformed VORG fixture: %v",err)}
