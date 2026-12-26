@@ -11816,6 +11816,40 @@ func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testi
 }
 
 
+func TestOpenTypeGPOSContextualRecordsAccumulateRepeatedTargetLookups(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 2},
+					// A repeated reference is a separate invocation, not a
+					// duplicate to be deduplicated by target or lookup index.
+					{SequenceIndex: 1, LookupListIndex: 1},
+				},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{20: {XPlacement: 2}}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{20: {XPlacement: 5}}},
+	}
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatalf("apply repeated contextual records: %v", err)
+	}
+	if got, want := clusters[1].XOffset, float64(9); got != want {
+		t.Fatalf("repeated SequenceIndex target accumulated offset = %v, want %v", got, want)
+	}
+	if clusters[0].XOffset != 0 {
+		t.Fatalf("repeated target records modified the wrong glyph: %+v", clusters)
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
