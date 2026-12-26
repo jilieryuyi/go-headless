@@ -25306,11 +25306,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Cover all pairwise combinations of mutually exclusive transform-format flags (uniform, independent-axis, and 2×2).
 - [x] Size the shared composite fixture to hold the largest transform record so invalid combinations fail for the flag combination itself, not an unrelated truncation.
 - [x] Keep all cases in the existing `TestCompositeGlyphOutlineRejectsMalformedComponentFlags` test; no new test file.
-- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsMalformedComponentFlags$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after these additions.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the expanded malformed flag matrix was committed.
 
-**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `7042c226` expands the malformed flag matrix with the three remaining reserved bits and all three pairwise combinations of transform-format flags. The fixture now has enough bytes for a complete 2×2 transform, ensuring these cases specifically exercise flag validation. This is test-only; the user's latest full-suite pass predates these additions and is not claimed as validation of this commit. CI is excluded.
+**Progress:** Commit `7042c226` expands the malformed flag matrix with the three remaining reserved bits and all three pairwise combinations of transform-format flags. The user subsequently reported that the full local test suite passes after these additions. The fixture holds enough bytes for a complete 2×2 transform, so the tests isolate flag validation. CI is excluded.
 
 **Acceptance:** All reserved component flag bits and mutually exclusive transform-format combinations are rejected, while valid transform variants remain covered by the existing positive tests.
