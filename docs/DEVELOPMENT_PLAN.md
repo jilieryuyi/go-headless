@@ -4037,10 +4037,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a computed member-expression key whose value is a nested array binding pattern.
 - [x] Assert the member receiver and property identifier remain intact.
 - [x] Assert the nested array default initializer and rest binding independently.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full Go suite validation on the current main checkout.
 
-**Status:** IN_PROGRESS — COMPUTED MEMBER-KEY ARRAY DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — COMPUTED MEMBER-KEY ARRAY DEFAULT-AND-REST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[source.field]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `DotExpression` key, receiver, nested `ArrayPattern`, assignment initializer, and rest binding.
 
-**Validation boundary:** The user-reported full-suite pass validates Stage 3842 and earlier changes. It predates this newly added Stage 3843 regression. No local Go workspace is available in this editing environment, so no local test result is claimed.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26).
+
+
+## Stage 3844 — Assert call-expression keys with nested array defaults and rest
+
+- [x] Add a computed call-expression key whose value is a nested array binding pattern.
+- [x] Assert the call callee and argument remain intact.
+- [x] Assert the nested array default initializer and rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — COMPUTED CALL-KEY ARRAY DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[resolve(key)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `CallExpression` key, callee, argument, nested `ArrayPattern`, assignment initializer, and rest binding.
+
+**Validation boundary:** The user-reported full-suite pass validates Stage 3843 and earlier changes. It predates this newly added Stage 3844 regression. No local Go workspace is available in this editing environment, so no local test result is claimed.
