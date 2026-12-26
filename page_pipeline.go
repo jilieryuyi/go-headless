@@ -676,7 +676,7 @@ func redactResourceFetchError(err error) error {
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
-	if resource.URL == nil || (!strings.EqualFold(resource.URL.Scheme, "http") && !strings.EqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" {
+	if resource.URL == nil || (!asciiEqualFold(resource.URL.Scheme, "http") && !asciiEqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" {
 		return nil, errors.New("goheadless: resource URL must be absolute HTTP(S)")
 	}
 	// URL schemes are case-insensitive. Normalize only the per-request copy
@@ -802,6 +802,20 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		Header: resp.Header.Clone(), Body: body, Response: responseSnapshot,
 		ResponseRequestMetadataComplete: resp.Request != nil,
 	}, nil
+}
+
+// asciiEqualFold compares protocol tokens using ASCII-only case folding.
+// URI schemes are ASCII tokens; Unicode case-fold equivalents are not valid
+// substitutes for their ASCII letters.
+func asciiEqualFold(a, b string) bool {
+	if len(a) != len(b) { return false }
+	for i := 0; i < len(a); i++ {
+		ac, bc := a[i], b[i]
+		if ac >= 'A' && ac <= 'Z' { ac += 'a' - 'A' }
+		if bc >= 'A' && bc <= 'Z' { bc += 'a' - 'A' }
+		if ac != bc { return false }
+	}
+	return true
 }
 
 func cloneURL(source *url.URL) *url.URL {
