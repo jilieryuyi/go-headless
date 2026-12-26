@@ -251,7 +251,7 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 	result := make(map[uint16][]openTypeLigatureRule, setCount)
 	for i, firstGlyph := range coverage {
 		setOffset := int(binary.BigEndian.Uint16(data[6+i*2:]))
-		setAbsolute := 6 + setOffset
+		setAbsolute := setOffset
 		if setOffset < headerEnd || setAbsolute < headerEnd || setAbsolute > len(data)-2 || setAbsolute >= coverageOffset {
 			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offset out of bounds", i)
 		}
