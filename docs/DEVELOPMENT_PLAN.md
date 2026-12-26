@@ -2889,3 +2889,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** Stage 3765 covered several URL errors joined at the top level. Nested error graphs exercise the other recursive path: a URL error whose wrapped cause is itself a joined error. This guards against future changes that sanitize top-level branches but accidentally leak a nested URL while formatting the outer `url.Error`.
 
+
+
+## Stage 3767 — Preserve every joined cause through ordinary error wrappers
+
+- [x] Replace descendant-searching `errors.As` in the recursive sanitizer with node-local `*url.Error` handling.
+- [x] Recursively sanitize ordinary single-cause `%w` wrappers instead of selecting only the first nested URL error.
+- [x] Extend the joined-error regression so the complete join is wrapped in an ordinary formatted error; assert all branches, sanitized URL markers, and `errors.Is` causes remain available.
+- [ ] Run the focused wrapped-join regression and complete local test suite.
+
+**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `ee5fa93b` updates `redactResourceFetchError` to recognize a `*url.Error` only at the current error node, then recurse through ordinary single-cause wrappers. This avoids `errors.As` selecting only one URL error hidden below a wrapper around `errors.Join`. Commit `1099d5e7` changes the existing joined-error regression to wrap the complete aggregate in `fmt.Errorf("%w")`, asserting that all independent branches remain represented and sanitized.
+
+**Rationale:** A recursive sanitizer must preserve the topology of an error graph. Searching descendants with `errors.As` before traversing ordinary wrappers can collapse a wrapped multi-cause error into its first matching URL branch, losing sibling diagnostics and their discoverable causes. Sanitizing each node locally preserves all joined branches without retaining potentially sensitive wrapper text.
+
