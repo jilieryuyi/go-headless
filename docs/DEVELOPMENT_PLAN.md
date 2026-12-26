@@ -3611,3 +3611,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered tests:** The existing `js/parser/parser_test.go` asserts that default-exported generator and async-generator forms produce `*ast.FunctionDeclaration` nodes with the expected `Generator`/`Async` flags, and that a default-exported derived class produces `*ast.ClassDeclaration` with a non-nil superclass. Positive cases append a subsequent named export to ensure declaration parsing does not consume the following module item.
 
 **Validation boundary:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing commit `80e9a9642254b4552dbc8daecb512690b1502ccd`. This is user-reported validation, not a command executed in this editing environment. No CI result is used.
+
+
+## Stage 3814 — Cover anonymous default generator declarations
+
+- [x] Add anonymous generator and anonymous async-generator default-export AST regressions.
+- [x] Verify each anonymous declaration remains a declaration node with no internal name and the expected generator flags.
+- [x] Verify a following named export remains parseable after each anonymous declaration.
+- [x] Run focused default-export parser tests and the full Go suite on the exact revision (user-reported full-suite pass on 2026-12-26).
+
+**Status:** COMPLETED — ANONYMOUS GENERATOR AND ASYNC-GENERATOR DEFAULT-EXPORT REGRESSIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Delivered tests:** Added anonymous `function*` and `async function*` default-export cases to the existing centralized parser tests. Assertions cover declaration AST kind, absent internal name, and async/generator flags; positive parse cases append a subsequent named export. No production parser code changed.
+
+**Validation boundary:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing the anonymous-generator regressions in commit `514d1e6c05eef732b55dedccf16b3fdb3502373a`. This is user-reported validation, not an independently executed test in this environment.
+
+## Stage 3815 — Validate default-export expression fallback boundaries
+
+- [x] Add focused regressions for `async` expression forms following `export default`, ensuring they remain expressions rather than being mistaken for async function declarations.
+- [x] Assert default-export AST statement kinds and non-nil expression payloads.
+- [x] Keep named/anonymous function and class declaration paths unchanged.
+- [ ] Run focused parser tests and the full Go suite on the exact revision.
+
+**Status:** IN PROGRESS — ASYNC-ARROW AND ASYNC-CALL EXPRESSION REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Delivered tests:** Added `export default async (value) => value`, single-parameter async arrow, and `async (value)` call-expression cases to the existing `js/parser/parser_test.go`. Each asserts that the default declaration is an `*ast.ExpressionStatement` with a non-nil expression; positive parsing cases append a following named export. No production parser code changed.
+
+**Validation boundary:** The new tests are in commit `f822e2691c15b1d0b7d26fed1f22ee8afd662bf8` and have not yet been run on that exact revision.
