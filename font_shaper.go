@@ -121,6 +121,7 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 		position++
 	}
 	removedOrigins := make([]int, 0)
+	removedOriginSet := make(map[int]struct{})
 	remapAfterRemoval := func(removed []int, target int) {
 		if len(removed) == 0 { return }
 		removedSet := make(map[int]struct{}, len(removed))
@@ -136,9 +137,19 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 			if wasRemoved { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-shift }
 		}
 		nextOrigins := make([]int, 0, len(originPositions)-len(removedSet))
+		removedCandidates := make(map[int]struct{})
 		for i, origin := range originPositions {
-			if _, remove := removedSet[i]; remove { removedOrigins = append(removedOrigins, origin); continue }
+			if _, remove := removedSet[i]; remove { removedCandidates[origin] = struct{}{}; continue }
 			nextOrigins = append(nextOrigins, origin)
+		}
+		remainingOrigins := make(map[int]struct{}, len(nextOrigins))
+		for _, origin := range nextOrigins { remainingOrigins[origin] = struct{}{} }
+		for origin := range removedCandidates {
+			if _, remains := remainingOrigins[origin]; remains { continue }
+			if _, reported := removedOriginSet[origin]; !reported {
+				removedOrigins = append(removedOrigins, origin)
+				removedOriginSet[origin] = struct{}{}
+			}
 		}
 		originPositions = nextOrigins
 	}
