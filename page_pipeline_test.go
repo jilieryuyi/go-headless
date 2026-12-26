@@ -2747,6 +2747,71 @@ func TestResourceBudgetRejectsNegativeReservations(t *testing.T) {
 	}
 }
 
+func TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants(t *testing.T) {
+	const maxInt64 = int64(^uint64(0) >> 1)
+
+	t.Run("leaf overflow", func(t *testing.T) {
+		root := NewResourceBudget(0)
+		parent := newChildResourceBudget(0, root)
+		leaf := newChildResourceBudget(0, parent)
+		if !leaf.Reserve(maxInt64) {
+			t.Fatal("initial maximum reservation failed")
+		}
+		if leaf.Reserve(1) {
+			t.Fatal("leaf accepted an overflowing reservation")
+		}
+		for name, budget := range map[string]*ResourceBudget{
+			"root": root, "parent": parent, "leaf": leaf,
+		} {
+			if got := budget.Used(); got != maxInt64 {
+				t.Errorf("%s usage after rejected overflow = %d, want %d", name, got, maxInt64)
+			}
+		}
+	})
+
+	t.Run("intermediate overflow", func(t *testing.T) {
+		root := NewResourceBudget(0)
+		parent := newChildResourceBudget(0, root)
+		leaf := newChildResourceBudget(0, parent)
+		if !parent.Reserve(maxInt64) {
+			t.Fatal("initial intermediate maximum reservation failed")
+		}
+		if leaf.Reserve(1) {
+			t.Fatal("leaf reservation succeeded after intermediate overflow")
+		}
+		if got := leaf.Used(); got != 0 {
+			t.Errorf("leaf usage after intermediate rejection = %d, want 0", got)
+		}
+		if got := parent.Used(); got != maxInt64 {
+			t.Errorf("parent usage after rejected descendant reservation = %d, want %d", got, maxInt64)
+		}
+		if got := root.Used(); got != maxInt64 {
+			t.Errorf("root usage after rejected descendant reservation = %d, want %d", got, maxInt64)
+		}
+	})
+
+	t.Run("root overflow", func(t *testing.T) {
+		root := NewResourceBudget(0)
+		parent := newChildResourceBudget(0, root)
+		leaf := newChildResourceBudget(0, parent)
+		if !root.Reserve(maxInt64) {
+			t.Fatal("initial root maximum reservation failed")
+		}
+		if leaf.Reserve(1) {
+			t.Fatal("leaf reservation succeeded after root overflow")
+		}
+		if got := leaf.Used(); got != 0 {
+			t.Errorf("leaf usage after root rejection = %d, want 0", got)
+		}
+		if got := parent.Used(); got != 0 {
+			t.Errorf("parent usage after root rejection = %d, want 0", got)
+		}
+		if got := root.Used(); got != maxInt64 {
+			t.Errorf("root usage after rejected descendant reservation = %d, want %d", got, maxInt64)
+		}
+	})
+}
+
 func TestResourceBudgetRejectsUsageOverflow(t *testing.T) {
 	unlimited := NewResourceBudget(0)
 	maxInt64 := int64(^uint64(0) >> 1)
