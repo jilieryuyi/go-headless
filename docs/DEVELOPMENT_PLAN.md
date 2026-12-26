@@ -4850,14 +4850,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate that ScriptRecords are sorted by strictly increasing ScriptTag, rejecting duplicate and out-of-order tags.
 - [x] Validate every ScriptRecord offset against the complete ScriptRecord array and table bounds before selecting DFLT/latn.
 - [x] Reject two ScriptRecords that alias the same Script table offset.
-- [x] Add regression tests for duplicate tags, unsorted tags, and shared Script table offsets.
+- [x] Validate offsets for unselected ScriptRecords as well as the selected DFLT/latn record.
+- [x] Add regression tests for duplicate tags, unsorted tags, shared Script table offsets, and invalid unselected Script offsets.
 - [ ] Run the focused malformed-Script test and full local test suite against these commits.
 
 **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Implementation commit:** `701d8810ac6e00f31ac63cdbe99e7abf0df4ca11` (`fix(font): validate GPOS ScriptRecord directory`).
 
-**Test commit:** `d1d9592636a7c12dbd2d4ab1488845b6a562b21d` (`test(font): cover GPOS ScriptRecord directory invariants`).
+**Test commits:** `d1d9592636a7c12dbd2d4ab1488845b6a562b21d` (`test(font): cover GPOS ScriptRecord directory invariants`) and `16fa35547b913d0a462bb579ab1d41a11f7055eb` (`test(font): validate unselected GPOS Script offsets`).
 
 **Rationale:** OpenType ScriptRecords are a sorted directory keyed by unique four-byte ScriptTags. Rejecting duplicate/out-of-order entries avoids making Script selection depend on record order. Distinct ScriptRecords must also not alias one Script table body. The parser validates the complete directory before applying its existing DFLT-first, then latn fallback policy.
 
