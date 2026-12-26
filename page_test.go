@@ -2662,11 +2662,12 @@ func TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder(t *testin
 		_, _ = w.Write([]byte("body { color: red; }"))
 	}))
 	defer server.Close()
-	defer releaseStylesheets()
 
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
+	// Release blocked stylesheet handlers before browser shutdown waits for fetch cleanup.
+	defer releaseStylesheets()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
@@ -2740,11 +2741,12 @@ func TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	defer releaseImports()
 
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
+	// Release blocked import handlers before browser shutdown waits for fetch cleanup.
+	defer releaseImports()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	page.pipeline.fetcher = &HTTPResourceLoader{Client: server.Client()}
