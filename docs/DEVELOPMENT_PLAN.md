@@ -4806,7 +4806,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Correct the DFLT default and named ENG LangSys field offsets, explicitly writing the reserved `lookupOrder` field as zero.
 - [x] Move the `latn` Script and its default LangSys to non-overlapping offsets.
 - [x] Move the FeatureList and its three Feature tables so they do not overlap the Script/LangSys records.
-- [ ] Run the focused GPOS selection regression and `go test ./... -json -timeout=300s` locally.
+- [x] User confirmed the full local suite `go test ./... -json -timeout=300s` passed after the fixture correction and diagnostic update.
 
 **Status:** COMPLETED — FIXTURE CORRECTED, COMMITTED, AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
@@ -4839,7 +4839,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add coverage for a default LangSys offset beyond the table.
 - [x] Add coverage for a truncated default LangSys header.
 - [x] Add coverage for a default LangSys whose declared feature-index array exceeds the remaining bytes.
-- [ ] Run the focused malformed-Script test and full local suite against this commit.
+- [ ] Run `go test ./... -run '^TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables
+
+**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Validation baseline:** The user confirmed the full suite passed after Stages 3853 and 3854. The additional Stage 3855 cases have not yet been run locally; do not treat the earlier pass as validation of these new tests.
+
+**Commit:** `cd764bdd84d15242f176c9fb5c8dc443df995243` (`test(font): cover GPOS LangSys offset boundaries`).
+
+**Next:** Validate Stage 3855. Then review selected ScriptRecord ordering/duplicate tags and whether malformed unselected records should be rejected by the shared OpenType Layout directory parser, without changing currently supported deterministic DFLT/latn selection semantics. CI remains excluded from development decisions.
+ -count=1 -v` and `go test ./... -json -timeout=300s` against this commit.
 
 **Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
