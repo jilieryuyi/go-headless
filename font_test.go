@@ -7001,3 +7001,80 @@ func TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents(t *testing.T)
 		})
 	}
 }
+
+func TestCompositeGlyphOutlineMaxpComponentDepthLongChain(t *testing.T) {
+	makeFont := func(maxDepth uint16, compositeDepth int) *FontContainer {
+		simple := make([]byte, 15)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 0)
+		binary.BigEndian.PutUint16(simple[12:], 0)
+		simple[14] = 0x31
+
+		glyphs := make([][]byte, compositeDepth+1)
+		glyphs[0] = simple
+		for glyph := 1; glyph <= compositeDepth; glyph++ {
+			child := uint16(glyph + 1)
+			if glyph == compositeDepth { child = 0 }
+			composite := make([]byte, 18)
+			binary.BigEndian.PutUint16(composite, 0xffff)
+			binary.BigEndian.PutUint16(composite[10:], 0x0003)
+			binary.BigEndian.PutUint16(composite[12:], child)
+			glyphs[glyph] = composite
+		}
+
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 32)
+		binary.BigEndian.PutUint32(maxp, 0x00010000)
+		binary.BigEndian.PutUint16(maxp[4:], uint16(len(glyphs)))
+		binary.BigEndian.PutUint16(maxp[28:], 1)
+		binary.BigEndian.PutUint16(maxp[30:], maxDepth)
+
+		loca := make([]byte, 4*(len(glyphs)+1))
+		glyf := make([]byte, 0, len(simple)+18*compositeDepth)
+		for i, glyph := range glyphs {
+			binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+			glyf = append(glyf, glyph...)
+		}
+		binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+		tables := []struct{ tag string; data []byte }{
+			{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+		}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil { t.Fatalf("parse maxp depth-chain fixture: %v", err) }
+		return font
+	}
+
+	const chainDepth = 4
+	t.Run("exact declared depth", func(t *testing.T) {
+		outline, err := makeFont(chainDepth, chainDepth).GlyphOutline(1)
+		if err != nil { t.Fatalf("rejected component chain at maxp.maxComponentDepth: %v", err) }
+		if len(outline.Contours) != 1 || len(outline.Contours[0]) != 1 {
+			t.Fatalf("expanded outline = %+v; want one contour with one point", outline)
+		}
+	})
+	t.Run("one level beyond declared depth", func(t *testing.T) {
+		if _, err := makeFont(chainDepth-1, chainDepth).GlyphOutline(1); err == nil {
+			t.Fatal("accepted component chain deeper than maxp.maxComponentDepth")
+		}
+	})
+	t.Run("zero declared depth", func(t *testing.T) {
+		if _, err := makeFont(0, 1).GlyphOutline(1); err == nil {
+			t.Fatal("accepted a composite with maxp.maxComponentDepth set to zero")
+		}
+	})
+}
