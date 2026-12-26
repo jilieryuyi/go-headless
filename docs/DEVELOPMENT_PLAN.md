@@ -4684,10 +4684,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the second PairPos subtable targeting the consumed second glyph and the following glyph.
 - [ ] Run the focused Format 2 cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** FIX APPLIED AND COMMITTED; LOCAL VALIDATION PENDING.
 
 **Progress:** Expanded `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` in `font_test.go`. The run now begins with ignored Mark/Ligature glyphs, then contains A / ignored Mark / ignored Ligature / B / C. The selected Lookup sets both IgnoreMarks and IgnoreLigatures, while GDEF classifies the two filtered glyph types. The first subtable must still match A/B; the later subtable must not restart from consumed B to match B/C. This covers both initial cursor seeking and multiple filtered glyph classes between pair members. Commit: `9819b8b679c1da73a0f4387c06cd75cde484d106`.
 
-**Validation boundary:** The user reported that the complete suite passed after the preceding Stage 3844 commit. The expanded Stage 3845 regression has not yet been run locally in this environment because no synchronized checkout is available. CI results remain excluded.
+**Failure and correction:** The user's Stage 3845 run exposed a malformed test fixture: the test wrote the Lookup type/flags/count directly at the LookupList offset, omitting the LookupList count and the relative offset to Lookup 0. The parser consequently interpreted the subtable-offset bytes as a second Lookup offset and reported `lookup 1 offset out of bounds`. Corrected the fixture to encode LookupList count 1, Lookup 0 offset 6, and the Lookup header/subtable offsets relative to its actual start; expanded the GPOS buffer to contain both complete Format 2 subtables. Fix commit: `14da858d23b2ffa8bad2b54b5ec7fda5b35b6839`.
 
-**Next:** After validating this case, inspect GPOS PairPos cursor semantics around filtered glyphs at run boundaries and verify that Lookup filtering remains isolated between separate LookupList entries.
+**Validation boundary:** The fixture correction is committed, but the focused regression and full suite have not yet been rerun locally in this environment because no synchronized checkout is available. CI results remain excluded.
+
+**Next:** Re-run the corrected Stage 3845 regression and full suite. Then inspect GPOS PairPos cursor semantics around filtered glyphs at run boundaries and verify that Lookup filtering remains isolated between separate LookupList entries.
