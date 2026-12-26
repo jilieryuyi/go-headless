@@ -7587,3 +7587,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** This stage extends composite-glyph negative coverage beyond coordinate arithmetic. A compact table-driven fixture checks structural flag combinations that must be rejected before component outlines can be interpreted, plus invalid composite bounding-box ordering. No production behavior was changed because the current decoder already contains explicit rejection checks for these conditions. Test commit: `ff69bda8`. The user-reported full-suite pass applies to Stage 4064 and predates these new cases. CI is excluded.
 
 **Acceptance:** Every malformed metadata variant is rejected deterministically without panic, while existing valid composite glyph, offset, matrix, and instruction tests remain intact.
+
+
+## Stage 4066 — Reject invalid composite point-attachment indices
+
+- [x] Build a composite with a valid first XY component and a second point-matched component.
+- [x] Add a parent-point index case equal to the parent outline's point count.
+- [x] Add a child-point index case equal to the child outline's point count.
+- [x] Keep both cases together in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsOutOfRangeAttachmentPoints$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new cases are committed.
+
+**Status:** IN_PROGRESS — POINT-ATTACHMENT BOUNDARY REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The decoder resolves point attachment against the already accumulated parent outline and the newly decoded child outline. This stage explicitly checks both index spaces at their upper boundary, ensuring malformed attachment references cannot silently resolve or panic. Test commit: `7bda829a`. The user-reported full-suite pass predates this new regression. CI is excluded.
+
+**Acceptance:** Both invalid parent and child attachment indices are rejected, while the existing valid nested point-attachment and cross-contour attachment tests continue to pass.
