@@ -9420,6 +9420,8 @@ func TestOpenTypeFeatureVariationsRejectsNonFiniteCoordinates(t *testing.T) {
 		{name: "NaN", coordinate: math.NaN()},
 		{name: "positive infinity", coordinate: math.Inf(1)},
 		{name: "negative infinity", coordinate: math.Inf(-1)},
+		{name: "below minus one", coordinate: -1.0001},
+		{name: "above plus one", coordinate: 1.0001},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes,
