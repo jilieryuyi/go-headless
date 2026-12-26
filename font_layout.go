@@ -233,7 +233,7 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 			}
 			conditionCount := int(binary.BigEndian.Uint16(data[condition:]))
 			conditionHeaderEnd := 2 + conditionCount*4
-			if conditionHeaderEnd > conditionEnd-condition {
+			if conditionHeaderEnd > conditionEnd-condition || (conditionCount > 0 && conditionEnd-condition < 8) {
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
 			}
 			conditionTableStarts := make([]int, conditionCount)
