@@ -5216,9 +5216,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a reusable active-path guard with a fixed maximum depth; verify cycle rejection, sibling reuse, and depth-boundary behavior in the existing `font_test.go`.
 - [ ] Execute nested ContextSubst actions at their encoded SubstLookupRecord position, preserving sequence-index remapping after ligature merges.
 - [ ] Add an explicit maximum nested lookup depth and active-path cycle detection; malformed cyclic references must fail safely without stack overflow or unbounded work.
+- [x] Validate the standalone recursion guard regression; user reports `go test ./... -json -timeout=300s` passing.
 - [ ] Add grouped regressions in the existing `font_test.go` for nested ContextSubst success, direct/indirect cycles, depth limit, and LookupFlag propagation.
 - [ ] Run focused GSUB tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — RECURSION GUARD PRIMITIVE IMPLEMENTED; PARSER/EXECUTOR INTEGRATION PENDING.
+**Status:** IN PROGRESS — RECURSION GUARD PRIMITIVE USER-VALIDATED; PARSER/EXECUTOR INTEGRATION PENDING.
 
 **Scope:** Keep currently supported SingleSubst and LigatureSubst nested behavior stable. Do not broaden unsupported GSUB lookup types as part of this stage. CI remains excluded.
