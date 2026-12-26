@@ -4310,11 +4310,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Correct the ExtensionPos parser comment to describe its accepted non-extension lookup-type range (1–8).
 - [x] Extend the existing ExtensionPos resolver regression to explicitly cover CursivePos lookup type 3.
 - [x] Keep the regression in the existing `font_test.go` file.
-- [ ] Run the focused ExtensionPos resolver test locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this test addition.
+- [x] The user's full-suite run exercised the new CursivePos ExtensionPos regression without reporting a failure.
+- [ ] Re-run the focused PairPos format rejection regression after correcting its mutation target.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this correction.
 
-**Status:** IN_PROGRESS — comment and regression committed; awaiting local validation.
+**Status:** IN PROGRESS — the CursivePos resolver regression passed in the user's run; a separate existing PairPos rejection test exposed a test-fixture mutation bug, now corrected.
 
 **Rationale:** The ExtensionPos resolver accepts lookup types 1 through 8, but the resolver regression previously exercised 1, 2, 4, 5, 6, 7, and 8 only. Type 3 (CursivePos) was the sole accepted non-extension lookup type without direct resolver coverage. This closes that narrow test gap without changing runtime behavior.
 
-**Validation boundary:** The user's full-suite pass confirms Stage 3825. Stage 3826 is a new test-only addition and remains unverified locally. CI remains excluded.
+**Validation boundary:** The user's latest run failed only in the PairPos rejection regression because it mutated the fixture buffer rather than the FontContainer's copied backing data. The CursivePos regression was not among the failures. The corrected test has not yet been locally validated. CI remains excluded.
+
+
+## GPOS Stage 3827 — Fix PairPos malformed-format regression fixture ownership
+
+- [x] Trace the reported failure to mutation of the original `gpos` builder slice after `FontContainer.data` had received a copy.
+- [x] Mutate `font.data` at the selected PairPos format field so the parser sees the intentionally malformed format.
+- [ ] Run the focused `TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFields` test locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the fixture correction.
+
+**Status:** IN_PROGRESS — test fixture corrected and committed; awaiting local validation.
+
+**Rationale:** The implementation already returns an explicit error for unsupported PairPos formats. The regression incorrectly changed the pre-copy construction slice, while parsing reads the independent `FontContainer.data` buffer. The test therefore continued to parse the original valid format and reported a false negative. The fix targets the exact backing bytes consumed by the parser; no production behavior change is needed.
+
+**Validation boundary:** The user reported one failure in the PairPos rejection assertion. The fix is based on inspection of the fixture construction and parser input. No local Go test or CI result is claimed.
