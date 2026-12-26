@@ -1410,3 +1410,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The existing parser rejected both malformed instruction cases, but returned the same generic structure error for a missing two-byte instruction length and for a payload shorter than its declared length. The parser now distinguishes these failure points, and the existing `TestCompositeGlyphOutlineRejectsTruncatedComponentRecords` table checks the exact messages. No additional test file was created. Stage 3659 checkout identity and full-suite validation remain pending; CI is excluded.
 
 **Acceptance:** Both malformed instruction forms produce their specific errors, existing valid instruction payload fixtures remain accepted, and the full local test suite passes.
+
+## Stage 3661 — Reconcile repeated positive short-vector regression with the current main source
+
+- [x] Inspect the reported `TestSimpleGlyphOutlineSignedCoordinateDeltas/repeated_positive_short-vector_flag` failure against the current `main` source.
+- [x] Verify the repeated flag `0x3b` means on-curve + positive short X delta + zero Y delta + repeat; with payload bytes `12, 8`, the two points are `(12,0)` and `(20,0)`, not an origin followed by a translated point.
+- [x] Verify the existing `font_test.go` fixture asserts both decoded points and includes `wantFirst: GlyphPoint{12, 0, true}`.
+- [x] Confirm the simple-glyph decoder expands the repeat count before consuming per-point coordinate deltas.
+- [ ] Re-run the focused test and full suite from the exact current `main` checkout containing the corrected fixture.
+
+**Status:** IN_PROGRESS — CURRENT SOURCE ALREADY CONTAINS THE EXPECTATION FIX; REPORTED FAILURE IS FROM A STALE OR DIFFERENT CHECKOUT.
+
+**Progress:** The reported failure says the first point was `{X:12 Y:0 OnCurve:true}` but expected the origin. The current GitHub `main` version of `font_test.go` (blob `b91a265b63c490bed1fca06e4561da800ed746c9`) already sets the repeated-positive-short-vector case's first expected point to `GlyphPoint{12, 0, true}` and its second expected point to `GlyphPoint{20, 0, true}`. The decoder in `font_outline.go` expands the repeated flag and correctly applies the positive short X delta to each point. Therefore this report does not identify a remaining production-code defect in the current source; it indicates the failing test was run against an older or otherwise divergent checkout. No production change is justified. The next verification must confirm the local checkout is on `main` and contains the current fixture before rerunning. CI remains excluded.
+
+**Acceptance:** On the exact current `main` checkout, the focused repeated-flag test and full local suite pass; if the failure persists, capture the local `git rev-parse HEAD` and the test's current source lines before changing implementation.
