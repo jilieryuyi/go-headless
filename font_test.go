@@ -12044,7 +12044,7 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 
 	// PairPos format 1: first-glyph XAdvanceDevice and second-glyph
 	// YPlacementDevice are both relative to the PairPos subtable.
-	pair := make([]byte, 32)
+	pair := make([]byte, 44)
 	binary.BigEndian.PutUint16(pair[0:], 1)
 	binary.BigEndian.PutUint16(pair[2:], 12)
 	binary.BigEndian.PutUint16(pair[4:], 0x0040) // first XAdvanceDevice
@@ -12056,16 +12056,24 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	binary.BigEndian.PutUint16(pair[16:], 3)
 	binary.BigEndian.PutUint16(pair[18:], 1)
 	binary.BigEndian.PutUint16(pair[20:], 4)
-	binary.BigEndian.PutUint16(pair[22:], 24) // first XAdvanceDevice offset
-	binary.BigEndian.PutUint16(pair[24:], 28) // second YPlacementDevice offset
-	binary.BigEndian.PutUint16(pair[26:], 12)
-	binary.BigEndian.PutUint16(pair[28:], 12)
-	binary.BigEndian.PutUint16(pair[30:], 1)
-	// The first offset is intentionally out of range for a complete Device;
-	// it must be rejected instead of being silently treated as scalar data.
-	if _, err := parseOpenTypePairPositionFormat1(pair, 8); err == nil {
-		t.Fatal("accepted truncated PairPos ValueRecord Device table")
+	binary.BigEndian.PutUint16(pair[22:], 28) // first XAdvanceDevice offset
+	binary.BigEndian.PutUint16(pair[24:], 36) // second YPlacementDevice offset
+	for _, offset := range []int{28, 36} {
+		binary.BigEndian.PutUint16(pair[offset:], 12)
+		binary.BigEndian.PutUint16(pair[offset+2:], 12)
+		binary.BigEndian.PutUint16(pair[offset+4:], 1)
 	}
+	binary.BigEndian.PutUint16(pair[34:], 0x4000) // +1 first glyph
+	binary.BigEndian.PutUint16(pair[42:], 0xc000) // -1 second glyph
+	pairValues, err := parseOpenTypePairPositionFormat1(pair, 8)
+	if err != nil { t.Fatalf("parse PairPos Device records: %v", err) }
+	pairValue := pairValues[uint32(3)<<16|4]
+	if pairValue.Devices[2] == nil || pairValue.Devices[2].Deltas[0] != 1 || pairValue.Devices[5] == nil || pairValue.Devices[5].Deltas[0] != -1 {
+		t.Fatalf("PairPos Device references = %+v, want first +1 and second -1", pairValue.Devices)
+	}
+	malformed := append([]byte(nil), pair...)
+	binary.BigEndian.PutUint16(malformed[22:], 0xffff)
+	if _, err := parseOpenTypePairPositionFormat1(malformed, 8); err == nil { t.Fatal("accepted out-of-bounds PairPos Device offset") }
 
 	// Exercise the shared executor with both pixel and design-unit adjustments.
 	pixel := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
@@ -12085,10 +12093,10 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	second := &ShapedCluster{}
 	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(gposPairAdjustment{
 		SecondYPlacement: 3, SecondXAdvance: 2,
-		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, variation, pixel},
+		Devices: [8]*gposDeviceTable{variation, pixel},
 	}), 2, context); err != nil { t.Fatal(err) }
-	if second.YOffset != 14 || second.Advance != 4 {
-		t.Fatalf("second ValueRecord result = offset %v advance %v, want 14 and 4", second.YOffset, second.Advance)
+	if second.XOffset != 8 || second.YOffset != 8 || second.Advance != 4 {
+		t.Fatalf("second ValueRecord result = offsets (%v,%v) advance %v, want (8,8) and 4", second.XOffset, second.YOffset, second.Advance)
 	}
 }
 
