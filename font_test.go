@@ -7860,7 +7860,7 @@ func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 		t.Fatalf("parse raster-budget fixture: %v", err)
 	}
 	_, err = (SFNTRasterizer{Font: font}).RasterizeText("A", TextStyle{FontSize: "200px"})
-	if err == nil || !strings.Contains(err.Error(), "text raster budget exceeded") {
+	if err == nil || err.Error() != "goheadless: text raster budget exceeded" {
 		t.Fatalf("RasterizeText error = %v; want supersampling-aware raster budget rejection", err)
 	}
 }
