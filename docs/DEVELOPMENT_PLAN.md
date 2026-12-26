@@ -5206,13 +5206,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Implementation detail:** The parser retains each supported lookup's original LookupList index and filtering metadata. The shaper merges supported type-4/type-5 lookups and dispatches them in index order. Nested lookups invoked by ContextSubst remain executed at their SubstLookupRecord positions. The new end-to-end fixture also checks that the final ligature advance is recomputed from the resulting glyph metrics. Existing parser wrappers remain available.
 
-**Next:** Integrate the active-path guard into nested ContextSubst parsing and execution, then add nested-success and malformed-cycle GSUB table fixtures. CI remains excluded.
+**Next:** Add recursive nested ContextSubst execution using the active-path guard, then extend graph parsing beyond one nested edge and add real-table success/cycle fixtures. CI remains excluded.
 
 
 ## GSUB Stage 3876 — Nested ContextSubst recursion and safety (2026-12-27)
 
-- [ ] Extend nested ContextSubst parsing so a ContextSubst lookup may reference another supported ContextSubst lookup, while retaining its LookupList index and LookupFlag metadata.
-- [ ] Represent nested lookup references as a bounded lookup graph rather than recursively expanding parser structures without limits.
+- [x] Parse direct nested ContextSubst Format 3 subtables and retain them as lookup-indexed graph edges alongside their LookupFlag/MarkFilteringSet metadata.
+- [ ] Recursively populate deeper graph edges without unbounded parser expansion; keep cycles representable for execution-time detection.
+- [x] Introduce a lookup-indexed nested ContextSubst edge map; avoid recursive expansion during parsing.
 - [x] Add a reusable active-path guard with a fixed maximum depth; verify cycle rejection, sibling reuse, and depth-boundary behavior in the existing `font_test.go`.
 - [ ] Execute nested ContextSubst actions at their encoded SubstLookupRecord position, preserving sequence-index remapping after ligature merges.
 - [ ] Add an explicit maximum nested lookup depth and active-path cycle detection; malformed cyclic references must fail safely without stack overflow or unbounded work.
@@ -5220,6 +5221,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Add grouped regressions in the existing `font_test.go` for nested ContextSubst success, direct/indirect cycles, depth limit, and LookupFlag propagation.
 - [ ] Run focused GSUB tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — RECURSION GUARD PRIMITIVE USER-VALIDATED; PARSER/EXECUTOR INTEGRATION PENDING.
+**Status:** IN PROGRESS — GUARD USER-VALIDATED; DIRECT NESTED CONTEXT RULES PARSED; RECURSIVE EXECUTION PENDING.
 
 **Scope:** Keep currently supported SingleSubst and LigatureSubst nested behavior stable. Do not broaden unsupported GSUB lookup types as part of this stage. CI remains excluded.
