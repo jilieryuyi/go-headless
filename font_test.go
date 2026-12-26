@@ -8908,7 +8908,7 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		{name: "instance size too small", mutate: func(data []byte) []byte {
 			data = append(data, make([]byte, 10)...)
 			binary.BigEndian.PutUint16(data[12:], 1)
-			binary.BigEndian.PutUint16(data[14:], 10)
+			binary.BigEndian.PutUint16(data[14:], 7)
 			return data
 		}},
 		{name: "truncated instance record", mutate: func(data []byte) []byte {
