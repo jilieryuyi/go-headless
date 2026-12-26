@@ -2737,9 +2737,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Support both compact word/int8 rows and long-word/int16 rows as selected by the high bit of wordDeltaCount.
 - [x] Validate offsets, dimensions, region references, support coordinate ordering, row widths, and truncated data.
 - [x] Add grouped valid/malformed parser tests in the existing `font_test.go`.
-- [ ] Run focused ItemVariationStore tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused ItemVariationStore tests and `go test ./... -json -timeout=300s` on the synchronized local checkout; user reports the complete suite passes.
 
-**Status:** ITEMVARIATIONSTORE PARSER IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** ITEMVARIATIONSTORE PARSER AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** Added a bounded parser in `font_variations.go` for the GDEF ItemVariationStore structure. It retains axis support regions and per-item deltas without yet applying region scalars to a live variation coordinate vector. Both standard and long-word delta encodings are decoded to signed design-unit values. The parser validates all referenced region indices and data ranges. Added focused valid and malformed fixtures to the existing font test file. Commits: `35003656529ac9966769c37ba6570ff268650a66`, `09a744ba08b675764008e325f71225ce4a1249fe`, and `91531f8904fe3d28cde7d5a14bfa36a6025a0fba`.
 
@@ -2754,10 +2754,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain the parsed ItemVariationStore on the GDEF glyph-definition state for GDEF 1.3 fonts.
 - [x] Reject malformed GDEF ItemVariationStore payloads instead of silently retaining an opaque bounded slice.
 - [x] Add grouped interpolation and GDEF integration regressions in the existing `font_test.go`.
-- [ ] Run focused variation/GDEF tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused variation/GDEF tests and `go test ./... -json -timeout=300s` on the synchronized local checkout; user reports the complete suite passes.
 
-**Status:** VARIATION DELTA EVALUATION AND GDEF STORE INTEGRATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** VARIATION DELTA EVALUATION, GDEF STORE INTEGRATION, AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** Added support-region scalar evaluation and ItemVariationData delta accumulation to `font_variations.go`. GDEF 1.3 parsing now stores the decoded ItemVariationStore in `gposGlyphDefinition`, making the variation data available to subsequent GPOS ValueRecord and Anchor wiring. Tests cover peak/interpolated/boundary scalars, zero-peak axes, index errors, and GDEF loading/rejection. Commits: `f6e6747b0ff19da77bbef35d8df34732da2bcdc2`, `30b7c26fbc5a9f20dcd60c3c586417a589c58303`, `346f00a0c6a193e1e9b6e01810e96f2f402a6aec`, and `359a712edf8b1c57c396ee84bf7c78384766a0e7`. VariationIndex parsing now also exposes the encoded OuterIndex/InnerIndex explicitly (`7b58635c01c6da9b6925b1f7f718e38d57731723`), with a regression assertion (`b18049cb90b8372893ef1fd984aed73e47e02f7c`). The explicit fields were added to the Device record in `be6884bb8a5d1cafd1a34edace9eeb6c8654cc0a`. Additional ItemVariationData fixtures cover compact int8 and long-word int32 encodings (`65baaa411e5f54a71db6a2c48499f535995e3096`).
 
 **Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 parser tests have not yet been confirmed by a user-run full test suite. No test result is claimed for Stages 3728–3729. CI remains excluded.
+
+
+## Stage 3730 — Retain and evaluate GPOS Anchor Device references
+
+- [x] Retain Anchor format 3 XDevice and YDevice references instead of discarding their parsed payloads.
+- [x] Resolve ordinary Device adjustments by ppem, returning zero outside the declared PPEM range.
+- [x] Resolve VariationIndex references through the GDEF ItemVariationStore and normalized coordinate vector.
+- [x] Keep pixel Device adjustments distinguishable from design-unit VariationIndex adjustments.
+- [x] Add grouped Anchor format 3 and adjustment-evaluation tests in `font_test.go`.
+- [ ] Run focused Anchor/Device tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** ANCHOR DEVICE REFERENCES RETAINED AND EVALUATION HELPERS IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Anchor format 3 now stores X/Y Device references in its parsed anchor record. Added a shared evaluator that resolves packed Device deltas by ppem and VariationIndex deltas through the ItemVariationStore, while explicitly identifying their different units so callers cannot accidentally mix pixel and design-unit adjustments. Added a helper that produces normalized variation coordinates in fvar axis order. Tests cover retained X/Y references, ppem range behavior, and variation delta evaluation. Commits: `193e50b3a1974268900908a1cd9fc42ccf78225d`, `aa7a078c0daf63ac89b51a518aaf17517232e9d5`, `cf7e73c279df6de636f27e1fd01748d08befac0d`, and `891af76779b7632554d7670ab4484c8573469360`.
+
+**Scope note:** This stage provides parsed-reference retention and calculation helpers. The next stage will pass the active ppem/normalized coordinates through the shaping execution path and apply these values to actual glyph offsets/advances and attachment anchors. Stages 3728 and 3729 full-suite validation are recorded as passing based on the user's report. No test result is claimed yet for Stage 3730. CI remains excluded.
