@@ -202,10 +202,22 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 		self.optionalSemicolon()
 		return node
 	}
+	hasDefault := false
+	hadDefaultComma := false
 	if self.token == token.IDENTIFIER && self.literal != "from" {
 		node.Default = self.parseModuleBindingIdentifier()
+		hasDefault = true
 		checkBinding(node.Default)
-		if self.token == token.COMMA { self.next() }
+		if self.token == token.COMMA {
+			hadDefaultComma = true
+			self.next()
+		}
+	}
+	if hasDefault && !hadDefaultComma && (self.token == token.MULTIPLY || self.token == token.LEFT_BRACE) {
+		self.errorUnexpectedToken(self.token)
+	}
+	if hasDefault && hadDefaultComma && self.token == token.IDENTIFIER && self.literal == "from" {
+		self.errorUnexpectedToken(self.token)
 	}
 	if self.token == token.MULTIPLY {
 		self.next()
