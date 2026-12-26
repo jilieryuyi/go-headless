@@ -7720,3 +7720,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Font lookup previously supported cmap formats 4 and 12 only, so text shaping could not resolve standardized Unicode variation sequences. `GlyphIndexForVariation` now reads format-14 selector records, uses the ordinary scalar mapping for default UVS ranges, and uses explicit glyph IDs for non-default mappings. Unsupported sequences return glyph zero; the original `GlyphIndex` API remains unchanged. Implementation commit: `b1912045`; regression commit: `d7b7b22b`. Follow-up review corrected two parser/test details: the format-14 length includes trailing default/non-default UVS data, and the subtable must not extend past the next cmap directory offset. Fix commits: `55e8de1d` and `2a09b5f8`. The malformed-glyph regression now checks an actual out-of-range glyph ID rather than a truncated record. Test correction commit: `5c6a1b7f`. The user-reported full-suite pass preceded these changes and is not evidence for this increment. The current environment has no local repository checkout, so focused and full local commands remain to be run by the user. CI is excluded.
 
 **Acceptance:** Default and non-default variation sequences resolve according to cmap format 14; unsupported sequences return glyph zero; malformed format-14 data is rejected without panic; scalar-only glyph lookup remains backward compatible.
+
+
+## Stage 4074 — Bound cmap format-14 UVS payload tables
+
+- [x] Collect nonzero default and non-default UVS payload offsets before parsing payload contents.
+- [x] Bound each offset-addressed payload by the next greater payload offset within the format-14 subtable.
+- [x] Reject payload counts that would consume bytes from an adjacent UVS table.
+- [x] Preserve valid shared offsets rather than imposing an unsupported uniqueness constraint.
+- [x] Add an adjacent-payload overrun regression to the existing `font_test.go` variation-sequence test.
+- [ ] Run focused format-14 regressions and the full local test suite.
+
+**Status:** IN PROGRESS — PARSER HARDENING AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Review found that format-14 payload counts were bounded by the end of the whole subtable, allowing a malformed default/non-default UVS payload to consume bytes belonging to the next offset-addressed payload. The parser now determines each payload's local boundary from the next greater referenced offset and validates its count against that boundary. Equal offsets remain permitted; the parser does not assume payload offsets must be unique. Implementation commit: `f17b7a42`; compatibility refinement: `221f6f4c`; regression commit: `77ff94e6`. Local Go tests have not been run in this environment. CI is excluded.
+
+**Acceptance:** Valid default and non-default UVS payloads continue to resolve; a payload whose declared count crosses into the next UVS payload is rejected without panic; the full local test suite passes.
