@@ -155,6 +155,65 @@ func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.
 }
 
 
+// TestNavigateRetainsPassiveMediaTransportFailureAsResourceError verifies
+// that a media transport failure is non-fatal to document navigation but is
+// still reported without fabricating a response for the failed request.
+func TestNavigateRetainsPassiveMediaTransportFailureAsResourceError(t *testing.T) {
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><audio src="/disconnected-audio.mp3"></audio></body></html>`)
+		case "/disconnected-audio.mp3":
+			mediaHits.Add(1)
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				return
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when a passive media request disconnects: %v", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media request count = %d, want 1", got)
+	}
+
+	resources := page.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil ||
+		resources[0].Request.URL.Path != "/" {
+		t.Fatalf("committed resources = %#v, want only the document response and no fabricated media response", resources)
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+		t.Fatalf("resource errors = %v, want one non-fatal media transport error", resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "load media resource") ||
+		!strings.Contains(message, "/disconnected-audio.mp3") {
+		t.Errorf("media resource diagnostic = %q, want media transport context and original URL", message)
+	}
+}
+
+
 type blockingStylesheetProcessor struct {
 	entered chan struct{}
 	release chan struct{}
