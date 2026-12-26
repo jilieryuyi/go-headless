@@ -10775,12 +10775,12 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	// Header: Coverage at 76, three ClassDefs at 82/96/110, two class sets.
-	data := make([]byte, 124)
+	data := make([]byte, 126)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 76)
 	binary.BigEndian.PutUint16(data[4:], 82)
 	binary.BigEndian.PutUint16(data[6:], 96)
-	binary.BigEndian.PutUint16(data[8:], 110)
+	binary.BigEndian.PutUint16(data[8:], 112)
 	binary.BigEndian.PutUint16(data[10:], 2)
 	binary.BigEndian.PutUint16(data[12:], 16)
 	// Class set 1 is absent; Class set 0 starts at 16.
@@ -10798,7 +10798,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	binary.BigEndian.PutUint16(data[34:], 1)
 	binary.BigEndian.PutUint16(data[36:], 2)
 	// ClassDef format 1: start glyph 2, count 4, classes 1,0,1,1.
-	for _, off := range []int{82, 96, 110} {
+	for _, off := range []int{82, 112} {
 		binary.BigEndian.PutUint16(data[off:], 1)
 		binary.BigEndian.PutUint16(data[off+2:], 2)
 		binary.BigEndian.PutUint16(data[off+4:], 4)
@@ -10807,6 +10807,16 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 		binary.BigEndian.PutUint16(data[off+10:], 1)
 		binary.BigEndian.PutUint16(data[off+12:], 1)
 	}
+	// Input ClassDef maps Coverage glyph 4 to class 0 while keeping three
+	// glyphs in class 1 for the following input position.
+	binary.BigEndian.PutUint16(data[96:], 1)
+	binary.BigEndian.PutUint16(data[98:], 2)
+	binary.BigEndian.PutUint16(data[100:], 5)
+	binary.BigEndian.PutUint16(data[102:], 1)
+	binary.BigEndian.PutUint16(data[104:], 0)
+	binary.BigEndian.PutUint16(data[106:], 0)
+	binary.BigEndian.PutUint16(data[108:], 1)
+	binary.BigEndian.PutUint16(data[110:], 1)
 	// Coverage contains glyph 4 (class 1 in input ClassDef).
 	binary.BigEndian.PutUint16(data[76:], 1)
 	binary.BigEndian.PutUint16(data[78:], 1)
