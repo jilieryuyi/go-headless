@@ -95,6 +95,66 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 }
 
 
+// TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError verifies
+// that a failed audio/video fetch is observable without failing document
+// navigation, and that its response remains in the committed resource snapshot.
+func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.T) {
+	var mediaHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video src="/missing-video.mp4"></video></body></html>`)
+		case "/missing-video.mp4":
+			mediaHits.Add(1)
+			http.Error(w, "media unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when a passive media resource returns HTTP 404: %v", err)
+	}
+	if got := mediaHits.Load(); got != 1 {
+		t.Fatalf("media request count = %d, want 1", got)
+	}
+
+	resources := page.Resources()
+	if len(resources) != 1 {
+		t.Fatalf("committed resources = %d, want one failed media response: %#v", len(resources), resources)
+	}
+	resource := resources[0]
+	if resource == nil || resource.Request.Kind != ResourceKindMedia || resource.Request.Initiator != "video" {
+		t.Fatalf("committed media request = %#v, want video media resource", resource)
+	}
+	if resource.StatusCode != http.StatusNotFound {
+		t.Errorf("committed media status = %d, want %d", resource.StatusCode, http.StatusNotFound)
+	}
+	if resource.FinalURL == nil || resource.FinalURL.String() != server.URL+"/missing-video.mp4" {
+		t.Errorf("committed media final URL = %v, want %s", resource.FinalURL, server.URL+"/missing-video.mp4")
+	}
+
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal media status error: %v", len(resourceErrors), resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "/missing-video.mp4") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("media resource diagnostic = %q, want original URL and HTTP 404 context", message)
+	}
+}
+
+
 type blockingStylesheetProcessor struct {
 	entered chan struct{}
 	release chan struct{}
