@@ -156,5 +156,6 @@ func (f *FontContainer) Kerning(left, right uint16) (int, error) {
   for lo<hi { mid:=(lo+hi)/2; p:=sub[14+6*mid:]; k:=binary.BigEndian.Uint32(p); if k<key {lo=mid+1} else {hi=mid} }
   if lo<n { p:=sub[14+6*lo:]; if binary.BigEndian.Uint32(p)==key { v:=int(int16(u(p[4:]))); if coverage&8!=0 {result=v} else {result+=v} } }
  }
+ if pos!=len(b) { return 0,bad }
  return result,nil
 }

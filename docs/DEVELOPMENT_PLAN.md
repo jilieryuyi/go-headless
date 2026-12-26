@@ -6071,9 +6071,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add malformed sentinel delta and glyph-offset regressions to the existing `font_test.go`.
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION IS COMMITTED; A REPORTED REGRESSION FAILURE IDENTIFIED AN INCORRECT TEST FIXTURE OFFSET. THE SENTINEL'S idRangeOffset IS AT SUBTABLE BYTE OFFSET 30 (NOT 32); THE FIXTURE HAS BEEN CORRECTED AND A FRESH TEST RUN IS REQUIRED.
+**Status:** COMPLETED — SENTINEL VALIDATION AND MALFORMED-INPUT REGRESSIONS COMMITTED; USER-REPORTED FULL-SUITE PASS AFTER FIXTURE CORRECTION (2026-12-26).
 
-**Validation note:** The previously reported full-suite pass did not expose this fixture defect. The latest user-reported run failed this test; no post-correction test result is available yet. Tests were not executed in this editing environment. CI results are excluded.
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after correcting the fixture offset. This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Format 4 uses a terminal U+FFFF sentinel segment. Requiring its canonical delta and zero glyph-array offset prevents the sentinel from resolving to a nonzero glyph or referencing unrelated glyph-array data.
 
@@ -6082,16 +6082,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3971 — Validate legacy kern format 0 pair records
 
-- [ ] Require format 0 pair records to exactly fill the declared subtable length.
-- [ ] Require pair keys to be strictly increasing and unique.
-- [ ] Reject left or right glyph IDs outside maxp.numGlyphs.
-- [ ] Reject trailing bytes after the declared pair array.
-- [ ] Add unsorted, duplicate, trailing-byte, and invalid-glyph regressions to the existing `font_test.go`.
-- [ ] Preserve valid sorted kerning lookup behavior.
-- [ ] Run focused kerning tests and the full local Go suite.
+- [x] Require format 0 pair records to exactly fill the declared subtable length.
+- [x] Require pair keys to be strictly increasing and unique.
+- [x] Reject left or right glyph IDs outside maxp.numGlyphs.
+- [x] Reject trailing bytes after the declared pair array.
+- [x] Add unsorted, duplicate, trailing-byte, and invalid-glyph regressions to the existing `font_test.go`.
+- [x] Preserve valid sorted kerning lookup behavior.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — PAIR-RECORD VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — PAIR-RECORD VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** `Kerning` uses binary search over format 0 pair records. Unsorted or duplicate keys can produce incorrect lookups, while out-of-range glyph IDs and unexplained trailing bytes should not be accepted as a well-formed format 0 subtable.
 
 **Acceptance:** Format 0 pair arrays are exact-length, strictly sorted, unique, and reference existing glyphs. CI is excluded.
+
+
+## Stage 3972 — Reject trailing bytes after declared kern subtables
+
+- [ ] Require the declared version-0 kern subtable count to consume the complete kern table payload.
+- [ ] Reject unaccounted bytes after the final declared subtable.
+- [ ] Add a regression for a valid format 0 subtable followed by one undeclared table byte to the existing `font_test.go`.
+- [ ] Preserve valid single- and multi-subtable kerning lookup behavior.
+- [ ] Run focused kerning tests and the full local Go suite.
+
+**Status:** IN PROGRESS — TABLE-BOUNDARY VALIDATION AND REGRESSION ADDED; LOCAL TEST VALIDATION PENDING.
+
+**Rationale:** `Kerning` bounds each declared subtable but previously returned after processing the declared count without checking whether the top-level kern table had unconsumed bytes. This accepts malformed table payloads and makes the declared subtable count inconsistent with the table length.
+
+**Acceptance:** The declared version-0 subtable sequence consumes the kern table exactly; truncated subtables and undeclared trailing bytes are rejected, while valid kerning results remain unchanged. CI is excluded.
