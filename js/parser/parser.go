@@ -105,6 +105,7 @@ type _parser struct {
 
 	mode Mode
 	opts options
+	statementDepth int
 
 	file *file.File
 }
