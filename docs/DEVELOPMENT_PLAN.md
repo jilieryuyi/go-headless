@@ -6611,7 +6611,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `9ff7ebe` adds the oversized instruction-payload case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture is rebuilt with updated `loca` offsets and table lengths, and the final component declares one instruction byte while its record ends immediately after the length word. This complements Stage 4003's missing-length-word case. No new test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded. CI results are excluded.
+**Progress:** Commit `9ff7ebe` adds the oversized instruction-payload case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The fixture is rebuilt with updated `loca` offsets and table lengths, and the final component declares one instruction byte while its record ends immediately after the length word. This complements Stage 4003's missing-length-word case. No new test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** A valid instruction-length field is not sufficient: the declared byte count must fit entirely inside the current composite glyph record. This guards against reads into the next glyph or unrelated table data.
 
@@ -6626,7 +6626,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — trailing-padding regression cases committed; post-change local validation pending.
 
-**Progress:** Commits `49ba10f` and `6796539` add two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user's full-suite pass predates these commits and is not counted as validation of Stage 4005. CI results are excluded.
+**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` add the valid alignment case and two malformed trailing-data cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The SFNT fixture is rebuilt with adjusted table offsets and all affected long-`loca` entries. The cases assert that one zero alignment byte remains accepted, while a non-zero single padding byte and two trailing bytes are rejected. The existing decoder permits at most one zero alignment byte. No new test file or production file was added. The user's full-suite pass predates these commits and is not counted as validation of Stage 4005. CI results are excluded.
 
 **Rationale:** Composite glyph records are length-bounded by `loca`; accepting arbitrary trailing bytes can hide malformed structure or desynchronize subsequent data interpretation. A single zero alignment byte is the only tolerated trailing data.
 
