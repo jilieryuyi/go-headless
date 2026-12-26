@@ -8952,8 +8952,8 @@ func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 
 
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
-	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3}, {LookupIndex: 1}}
-	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2}, {LookupIndex: 0}}
+	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3, LookupFlag: 0x0008}, {LookupIndex: 1}}
+	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2, LookupFlag: 0x0002}, {LookupIndex: 0}}
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	wantIndices := []int{0, 1, 2, 3}
 	wantTypes := []uint16{4, 5, 4, 5}
@@ -8962,6 +8962,9 @@ func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.
 		if plan[i].LookupIndex != wantIndices[i] || plan[i].LookupType != wantTypes[i] {
 			t.Fatalf("plan[%d] = (index %d, type %d), want (index %d, type %d)", i, plan[i].LookupIndex, plan[i].LookupType, wantIndices[i], wantTypes[i])
 		}
+	}
+	if plan[3].LookupFlag != 0x0008 || plan[2].LookupFlag != 0x0002 {
+		t.Fatalf("lookup flags were not retained in execution plan: %#v", plan)
 	}
 }
 
@@ -13745,8 +13748,8 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 		{GlyphID: 2, Text: "mark", HasGlyph: true}, // Ignored mark must remain in output.
 		{GlyphID: 1, Text: "b", HasGlyph: true},
 	}}
-	if err := (SFNTShaper{Font: font}).applyGSUBContextSubstitutions(&shaped, 1); err != nil {
-		t.Fatalf("apply GSUB contextual lookup with font GDEF: %v", err)
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply ordered GSUB contextual lookup with font GDEF: %v", err)
 	}
 	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 0 ||
 		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark" ||
