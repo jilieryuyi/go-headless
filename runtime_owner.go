@@ -243,9 +243,29 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		case <-timerC:
 			_, handler := o.timerHooks()
 			if handler != nil {
+				// Timer callbacks can execute arbitrary JavaScript. Give them the
+				// same interruption and shutdown guarantees as request, wake, and
+				// completion callbacks so a runaway timer cannot pin the owner.
+				timerCtx, cancelTimer := context.WithTimeout(ctx, scriptExecutionLimit)
+				timerFinished := make(chan struct{})
+				timerWatcherFinished := make(chan struct{})
+				go func() {
+					defer close(timerWatcherFinished)
+					select {
+					case <-timerCtx.Done():
+						runtime.Interrupt(timerCtx.Err())
+					case <-o.stop:
+						runtime.Interrupt(errPageRuntimeOwnerClosed)
+					case <-timerFinished:
+					}
+				}()
 				o.executing.Store(true)
 				_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
 				o.executing.Store(false)
+				close(timerFinished)
+				<-timerWatcherFinished
+				cancelTimer()
+				runtime.ClearInterrupt()
 			}
 		case completion := <-o.completions:
 			discard := func(err error) {
