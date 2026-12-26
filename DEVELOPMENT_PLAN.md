@@ -25976,6 +25976,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add a regression that starts a non-terminating JavaScript timer callback and closes the owner without canceling its parent context.
 - [x] Verify explicit `pageRuntimeOwner.close()` interrupts the active callback and waits for the owner goroutine to exit.
 - [x] Keep the regression in the existing `javascript_test.go` module test file.
-- [ ] User-local focused Runtime Owner timer tests and `go test ./... -json -timeout=300s` after this change.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
-**Status:** TEST COMMITTED — LOCAL VALIDATION PENDING. The preceding cancellation regression covered parent-context cancellation, while the timer watcher also has a separate explicit-stop path. This test exercises that path directly and protects the guarantee that Page teardown can close an owner even when its parent context remains active. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The preceding cancellation regression covered parent-context cancellation, while the timer watcher also has a separate explicit-stop path. This test exercises that path directly and protects the guarantee that Page teardown can close an owner even when its parent context remains active. CI is excluded.
