@@ -1693,9 +1693,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Track every nonzero default and non-default UVS payload offset while validating format-14 selector records.
 - [x] Reject duplicate offsets so distinct logical UVS payload structures cannot alias the same byte range.
 - [x] Add a regression to the existing format-14 variation test in `font_test.go`; do not create a separate test file.
-- [ ] Run the focused format-14 variation tests and the full local Go test suite.
+- [x] Run the focused format-14 variation tests and the full local Go test suite (full suite reported passing by user).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PASSED (USER-REPORTED).
 
 **Progress:** Format-14 payload boundaries were already constrained by the next greater payload offset, preventing a count from consuming a neighboring structure. However, two nonzero offsets could still be identical, causing a default-range structure and a non-default mapping structure (or structures from different selectors) to alias the same bytes. The parser now tracks offsets across the complete selector-record directory and rejects repeated offsets before interpreting any payload. The existing format-14 test now mutates the non-default offset to equal the default offset and verifies rejection. Production fix: `8d5fa6fb3e54ee1d7213059848c63391e7e4b6b5`; regression: `9896f91e63d6aa001e5057b82639cc77a9011637`. No CI results were consulted.
 
