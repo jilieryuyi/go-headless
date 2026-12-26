@@ -9122,6 +9122,18 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	if len(graphShaped.Clusters) != 1 || graphShaped.Clusters[0].GlyphID != 1 {
 		t.Fatalf("parsed nested ContextSubst result = %#v, want glyph 1", graphShaped.Clusters)
 	}
+
+	// Turn the second-level action into a reference back to the root lookup.
+	// This is a real GSUB table cycle (Lookup 0 -> Lookup 1 -> Lookup 0), not
+	// merely an in-memory graph passed directly to the executor.
+	cycleData := append([]byte(nil), graphData...)
+	cycleGSUB := cycleData[:len(gsub)]
+	put16(cycleGSUB, 98, 0) // Nested ContextSubst now invokes root Lookup 0.
+	cycleFont := &FontContainer{data: cycleData, tables: font.tables}
+	cycleShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: cycleFont}).applyGSUBSubstitutions(&cycleShaped, 1); err == nil || !strings.Contains(err.Error(), "cyclic GSUB nested lookup") {
+		t.Fatalf("cyclic font-table nested ContextSubst error = %v, want cycle rejection", err)
+	}
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
