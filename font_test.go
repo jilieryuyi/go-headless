@@ -7332,7 +7332,7 @@ func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 		{"short header", base[:7]},
 		{"unsupported major version", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b,2); return b }()},
 		{"unsupported minor version", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b[2:],1); return b }()},
-		{"truncated records", func() []byte { b:=append([]byte(nil),base...); binary.BigEndian.PutUint16(b[6:],1); return b }()},
+		{"truncated records", func() []byte { b:=append([]byte(nil),base[:10]...); binary.BigEndian.PutUint16(b[6:],1); return b }()},
 		{"trailing bytes", func() []byte { b:=append([]byte(nil),base...); return append(b,0) }()},
 		{"duplicate glyph index", func() []byte { b:=make([]byte,16); binary.BigEndian.PutUint16(b,1); binary.BigEndian.PutUint16(b[6:],2); binary.BigEndian.PutUint16(b[8:],1); binary.BigEndian.PutUint16(b[12:],1); return b }()},
 		{"unsorted glyph indices", func() []byte { b:=make([]byte,16); binary.BigEndian.PutUint16(b,1); binary.BigEndian.PutUint16(b[6:],2); binary.BigEndian.PutUint16(b[8:],2); binary.BigEndian.PutUint16(b[12:],1); return b }()},
