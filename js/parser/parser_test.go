@@ -1749,7 +1749,7 @@ func TestParseModuleDeclarations(t *testing.T) {
 				}
 				operand, ok := key.Operand.(*ast.Identifier)
 				if !ok || string(operand.Name) != "key" {
-					t.Fatalf("computed prefix-decrement operand = %#v", key.Left)
+					t.Fatalf("computed prefix-decrement operand = %#v", key.Operand)
 				}
 				arrayPattern, ok := property.Value.(*ast.ArrayPattern)
 				if !ok || len(arrayPattern.Elements) != 1 {
