@@ -635,6 +635,11 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		client.Jar = redirectJar
 	}
 	previousCheckRedirect := client.CheckRedirect
+	// net/http may rebuild redirect headers from the initial request on each
+	// hop, not only from the immediately preceding request. Once a chain has
+	// crossed from HTTPS to HTTP, keep credentials suppressed for every
+	// subsequent redirect in that chain.
+	downgraded := false
 	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
 		var policyErr error
 		if previousCheckRedirect != nil {
@@ -645,6 +650,9 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		if len(via) > 0 && via[len(via)-1].URL != nil &&
 			strings.EqualFold(via[len(via)-1].URL.Scheme, "https") &&
 			strings.EqualFold(next.URL.Scheme, "http") {
+			downgraded = true
+		}
+		if downgraded {
 			for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
 				next.Header.Del(header)
 			}
