@@ -44908,6 +44908,7 @@ func TestChildFrameSupersessionDuringRedirectedStylesheetFetchPreventsStaleResou
 // verifies a late failing response from a canceled import cannot affect the
 // resource-error snapshot of the replacement child Document.
 func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources(t *testing.T) {
+	importStarted := make(chan struct{})
 	importCanceled := make(chan struct{})
 	releaseLateResponse := make(chan struct{})
 	lateResponseWritten := make(chan struct{})
@@ -44925,6 +44926,7 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		case "/redirect-import.css":
 			http.Redirect(w, r, "/late-error.css", http.StatusFound)
 		case "/late-error.css":
+			close(importStarted)
 			<-r.Context().Done()
 			close(importCanceled)
 			<-releaseLateResponse
@@ -44963,12 +44965,17 @@ func TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResource
 		candidateResult <- child.Navigate(context.Background(), server.URL+"/candidate")
 	}()
 	select {
-	case <-importCanceled:
+	case <-importStarted:
 	case <-time.After(3 * time.Second):
-		t.Fatal("redirected stylesheet request was not canceled by supersession")
+		t.Fatal("redirected stylesheet request did not start")
 	}
 	if err := child.Navigate(context.Background(), server.URL+"/replacement"); err != nil {
 		t.Fatalf("replacement child navigation: %v", err)
+	}
+	select {
+	case <-importCanceled:
+	case <-time.After(3 * time.Second):
+		t.Fatal("redirected stylesheet request was not canceled by supersession")
 	}
 	select {
 	case err := <-candidateResult:
