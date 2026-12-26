@@ -3326,6 +3326,12 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	nonEmptyTableAtEOF[28] = 0xa5
 	f.Add(nonEmptyTableAtEOF)
 
+	// The same table with a two-byte length overruns EOF by one byte and
+	// must be rejected, even though its first byte is present.
+	nonEmptyTablePastEOF := append([]byte(nil), nonEmptyTableAtEOF...)
+	binary.BigEndian.PutUint32(nonEmptyTablePastEOF[24:28], 2)
+	f.Add(nonEmptyTablePastEOF)
+
 	// Exercise the parser's maximum accepted directory size with unique,
 	// zero-length custom tables whose offsets all point exactly at EOF.
 	const maxDirectoryTables = 4096
