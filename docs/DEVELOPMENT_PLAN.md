@@ -5594,10 +5594,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Store nested MultipleSubst subtables in encoded order and apply only the first matching subtable.
 - [x] Expand the target cluster into output glyph clusters while preserving source text on the first glyph and break-after metadata on the final glyph.
 - [x] Remap later contextual SequenceIndex positions and origin tracking when a nested MultipleSubst inserts glyphs.
-- [x] Add SFNT end-to-end coverage for ExtensionSubst-wrapped MultipleSubst and malformed Sequence offset, output glyph, and Coverage/sequence count cases, including no-mutation assertions.
-- [ ] Add a multi-input contextual rule where MultipleSubst expands an earlier sequence position and a later SubstLookupRecord targets the shifted position.
+- [x] Add SFNT end-to-end coverage for ExtensionSubst-wrapped MultipleSubst and malformed Sequence offset, truncated Sequence data, output glyph, and Coverage/sequence count cases, including no-mutation assertions.
+- [x] Add a multi-input contextual rule where MultipleSubst expands an earlier sequence position and a later SubstLookupRecord targets the shifted position.
+- [x] Preserve original-source tracking when one expanded output is later consumed, reporting an origin removed only after its final descendant disappears.
 - [ ] User to run the focused nested GSUB regression and full test suite.
 
-**Status:** IMPLEMENTATION AND INITIAL SFNT REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The executor keeps nested action order and adjusts subsequent input positions after one-to-many expansion. Empty output sequences are currently rejected explicitly; deletion semantics are not yet implemented.
+**Status:** IMPLEMENTATION AND SFNT/EXECUTOR REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The executor keeps nested action order, adjusts subsequent input positions after one-to-many expansion, preserves text on the first output glyph and break metadata on the final output glyph, and tracks expanded source origins through later removals. Empty output sequences are currently rejected explicitly; deletion semantics are not yet implemented.
 
 **Next:** Verify SequenceIndex remapping after expansion with a two-input contextual rule, then add malformed/truncated Sequence table coverage and revisit empty Sequence semantics against the OpenType specification.
+
+## GSUB Stage 3900 — Verify MultipleSubst insertion remapping and origin tracking (2026-12-27)
+
+- [x] Add a direct contextual-executor regression where a MultipleSubst expands input SequenceIndex 0 and a later SingleSubst record targets the shifted SequenceIndex 1.
+- [x] Assert output glyph order, source text distribution, and contextual action targeting after expansion.
+- [x] Ensure origin tracking does not report an expanded source as removed while another descendant glyph still exists.
+- [x] Add malformed truncated Sequence-array coverage with transactional no-mutation assertion.
+- [ ] User to run focused MultipleSubst and ExtensionSubst tests, then full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The earlier user-reported full-suite pass predates the MultipleSubst changes. No local test execution is available in this work session; do not treat the new tests as passing until the user runs them.
+
+**Next:** After validation, compare MultipleSubst empty-Sequence behavior to the OpenType specification and add direct non-Extension nested Type 2 coverage. Then consider contextual GSUB formats 1 and 2.
