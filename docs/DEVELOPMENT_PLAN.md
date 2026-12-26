@@ -1707,10 +1707,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate that `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET` are not both set on a composite glyph component.
 - [x] Return a deterministic malformed-composite error before using component metric data.
 - [x] Add a malformed-flag regression to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
-- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite.
+- [x] Run the focused composite horizontal-metrics test and the full local Go test suite (full suite reported passing by user).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PASSED (USER-REPORTED).
 
 **Progress:** The composite metric resolver already rejected reserved bits and conflicting transform encodings, but it did not reject the mutually exclusive scaled/unscaled component-offset flags. It now rejects the combination before advancing through component arguments or selecting `USE_MY_METRICS`. The regression verifies each flag remains accepted individually, then mutates a valid composite component to set both flags and verifies `GlyphHorizontalMetrics` returns an error. Production fix: `cce21503a1cf2dc6e5ecb04cb38c1784eea99777`; regression commits: `c3dc698ea10b92e428b1ea098e090eb206fc95b` and `a892592d4645a9c90183a9fd73d5f04a6791ca15`. Stage 3680 local validation was reported passing by the user. CI was not consulted.
 
 **Acceptance:** A component with either offset flag alone remains valid; setting both is rejected without panic; existing USE_MY_METRICS and full font tests pass.
+
+
+## Stage 3682 — Align composite metric component ordering validation
+
+- [x] Require the first composite component to use XY arguments in the `USE_MY_METRICS` resolver.
+- [x] Reject `OVERLAP_COMPOUND` on every component after the first.
+- [x] Add regressions to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
+- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The outline parser already enforced two composite-record structural constraints that the separate horizontal-metrics resolver did not: the first component must use XY arguments, and `OVERLAP_COMPOUND` may appear only on the first component. The metrics resolver now applies the same checks before interpreting component arguments or selecting `USE_MY_METRICS`. Regressions mutate the existing composite fixture to exercise point-number attachment on the first component and `OVERLAP_COMPOUND` on the second component. Production fix: `436638a0de9f4b53259b8ee1053304893611be65`; tests: `5e0b26ab98b9079fef94930bb97485ccfecce7c9`. Stage 3681 local validation was reported passing by the user. CI was not consulted.
+
+**Acceptance:** Valid composites retain their horizontal metrics; malformed first-component attachment and misplaced overlap metadata are rejected without panic; focused and full font tests pass.
