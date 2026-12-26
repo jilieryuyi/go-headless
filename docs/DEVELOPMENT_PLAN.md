@@ -1802,10 +1802,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare the composite component flag and record-tail validation rules in GlyphOutline and horizontal-metrics resolution.
 - [x] Add a grouped regression proving maxComponentDepth is enforced in an acyclic, non-USE_MY_METRICS branch.
 - [x] Retain existing valid nested and last-component USE_MY_METRICS inheritance assertions in the grouped fixture.
+- [x] Run focused font tests and the full local Go test suite.
+
+**Status:** COMPLETE — LOCAL TESTS PASSING.
+
+**Progress:** Stage 3687 completed the full component-subtree traversal and shared traversal budget. The flag, instruction-placement, transform, and trailing-padding checks were compared across both paths; no additional acceptance mismatch was confirmed in those areas. A concrete coverage gap was found in Stage 3687: its non-metric branch regression covered cycles but not maxComponentDepth. The grouped test now builds an acyclic glyph 2 → glyph 3 → glyph 4 chain in an unselected branch, lowers maxComponentDepth to one, and requires horizontal-metrics lookup to reject it. Regression commit: 270560d30e830c34b18eb09fa840c8c0ebf8e342. The user reported that `go test ./... -json -timeout=300s` passed after this regression. CI is excluded.
+
+**Acceptance:** Horizontal-metrics lookup rejects the same malformed composite component encodings as outline decoding wherever validation does not require expanded point geometry; valid `USE_MY_METRICS` resolution remains unchanged; focused and full local tests pass.
+
+## Stage 3689 — Validate the complete loca index for horizontal metrics
+
+- [x] Validate the complete loca/glyf layout before horizontal-metrics lookup for TrueType fonts.
+- [x] Add a grouped regression where an unrelated loca entry is out of range while the requested glyph's local offsets remain valid.
+- [x] Confirm the outline API rejects the same malformed fixture.
 - [ ] Run focused font tests and the full local Go test suite.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** Stage 3687 completed the full component-subtree traversal and shared traversal budget. The flag, instruction-placement, transform, and trailing-padding checks were compared across both paths; no additional acceptance mismatch was confirmed in those areas. A concrete coverage gap was found in Stage 3687: its non-metric branch regression covered cycles but not maxComponentDepth. The grouped test now builds an acyclic glyph 2 → glyph 3 → glyph 4 chain in an unselected branch, lowers maxComponentDepth to one, and requires horizontal-metrics lookup to reject it. Regression commit: 270560d30e830c34b18eb09fa840c8c0ebf8e342. Local validation is pending; CI is excluded.
+**Progress:** `GlyphOutline` and `SimpleGlyphOutline` call `validateGlyphLocations`, which checks every loca offset for range and monotonicity. `GlyphHorizontalMetrics` previously used only `glyphData`'s local checks, so corruption in a distant loca entry could go unnoticed. The TrueType horizontal-metrics path now validates the full index first. The grouped regression corrupts loca entry 1 but requests glyph 4, whose adjacent offsets remain valid, and asserts that both horizontal metrics and outline decoding reject the font. Production: 67d245881bdd20573f14cc3c365eae53a4867552; regression: a0983deaaea16aea826be9dce3a9d63f57dcad49. Local validation is pending; CI is excluded.
 
-**Acceptance:** Horizontal-metrics lookup rejects the same malformed composite component encodings as outline decoding wherever validation does not require expanded point geometry; valid `USE_MY_METRICS` resolution remains unchanged; focused and full local tests pass.
+**Acceptance:** TrueType horizontal-metrics lookup and outline decoding consistently reject malformed global loca indexes; valid glyph metrics and `USE_MY_METRICS` inheritance remain unchanged; focused and full local tests pass.
