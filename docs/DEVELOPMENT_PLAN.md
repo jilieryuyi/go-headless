@@ -4743,20 +4743,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [ ] Add an import/var collision regression where a switch clause has a non-declaration statement before the `var` declaration.
 - [ ] Keep the regression in `TestParseModuleDuplicateBindingsAndExports`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout (user-reported).
 
 - [x] Add an import/var collision regression where a switch clause has a non-declaration statement before the `var` declaration.
 - [x] Keep the regression in `TestParseModuleDuplicateBindingsAndExports`.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** REGRESSION TEST COMMITTED — VALIDATION PENDING.
-
-**Rationale:** The switch visitor iterates each clause's complete `Consequent` slice. A declaration following an earlier statement protects against accidentally inspecting only the first statement in a clause.
-
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 **Commit:** `7337dcc6c92080591010c56cea6e3f00dfcbf308`.
 
-**Validation:** The new Stage 3889 test has not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `3cf3466ac9dd3a65136e320c4e811f8739e5e08a`. CI is excluded.
+**Validation:** The user reports the full suite passes on `main` HEAD `c306f999d2dc8bcbdd2c85e100d7ab5b07725f91`, including the Stage 3889 switch-consequent regression. CI results are excluded.
 
 **Rationale:** The switch visitor iterates each clause's complete `Consequent` slice. A declaration following an earlier statement protects against accidentally inspecting only the first statement in a clause.
+
+
+
+## Stage 3890 — Verify block and try-clause statement-list traversal
+
+- [ ] Add a try-body regression with a non-declaration statement before the conflicting `var`.
+- [ ] Add a catch-body regression with a non-declaration statement before the conflicting `var`.
+- [ ] Add a finally-body regression with a non-declaration statement before the conflicting `var`.
+- [ ] Keep all cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — TRY CLAUSE STATEMENT-LIST COVERAGE.
+
+**Rationale:** Existing try/catch/finally regressions place the conflicting declaration as the first statement in each block. These cases ensure traversal still discovers it after an ordinary expression statement.
