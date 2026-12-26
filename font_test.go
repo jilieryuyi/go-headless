@@ -9629,6 +9629,11 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			wantError: "invalid or truncated GSUB multiple substitution Sequence 0",
 		},
 		{
+			name: "empty sequence prohibited by OpenType",
+			mutate: func(data []byte) { put16(data, 104, 0) },
+			wantError: "invalid or truncated GSUB multiple substitution Sequence 0",
+		},
+		{
 			name: "output glyph out of range",
 			mutate: func(data []byte) { put16(data, 106, 4) },
 			wantError: "output glyph 4 out of range",
