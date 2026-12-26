@@ -9462,6 +9462,15 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 {
 		t.Fatalf("unexpected SinglePos extension target: %v", target)
 	}
+	binary.BigEndian.PutUint16(lookup[10:], 4) // MarkToBase.
+	binary.BigEndian.PutUint16(lookup[16:], 1) // MarkToBase format 1 target.
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	if err != nil {
+		t.Fatalf("resolve MarkToBase ExtensionPos: %v", err)
+	}
+	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 {
+		t.Fatalf("unexpected MarkToBase extension target: %v", target)
+	}
 }
 
 func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) {
@@ -9472,7 +9481,7 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
 		t.Fatal("accepted out-of-bounds ExtensionPos target")
 	}
-	binary.BigEndian.PutUint16(lookup[10:], 4)
+	binary.BigEndian.PutUint16(lookup[10:], 7)
 	binary.BigEndian.PutUint32(lookup[12:], 8)
 	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
 		t.Fatal("accepted unsupported extension lookup type")
@@ -9619,6 +9628,17 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	binary.BigEndian.PutUint16(data[44:], 1)
 	binary.BigEndian.PutUint16(data[46:], 10)
 	binary.BigEndian.PutUint16(data[48:], 20)
+
+	anchor2 := []byte{0, 2, 0, 5, 0, 6, 0, 9}
+	parsedAnchor, err := parseOpenTypeAnchor(anchor2, 0)
+	if err != nil || parsedAnchor.X != 5 || parsedAnchor.Y != 6 {
+		t.Fatalf("parse Anchor format 2: anchor=%+v err=%v", parsedAnchor, err)
+	}
+	anchor3 := []byte{0, 3, 0, 7, 0, 8, 0, 0, 0, 0}
+	parsedAnchor, err = parseOpenTypeAnchor(anchor3, 0)
+	if err != nil || parsedAnchor.X != 7 || parsedAnchor.Y != 8 {
+		t.Fatalf("parse Anchor format 3: anchor=%+v err=%v", parsedAnchor, err)
+	}
 
 	lookup, err := parseOpenTypeMarkToBasePositioning(data, 8)
 	if err != nil { t.Fatalf("parse MarkToBase: %v", err) }
