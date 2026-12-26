@@ -4851,3 +4851,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The recursive module-var visitor follows statement bodies independent of whether they are blocks. Existing regressions primarily use braced bodies; these cases verify that direct VariableStatement bodies are also visited and that parser binding checks do not accidentally depend on block wrappers. No production change or additional test file was required.
 
 **Validation:** The user's preceding full-suite pass predates this stage and does not validate these new cases. Local execution is not available in this editing session; do not mark the stage complete until the user reports validation against this exact `main` update. CI is excluded.
+
+
+## Stage 3893 validation update
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3893 regression commit `17fe0956389788fae115259e43502f235f148efb`. This validates the seven new unbraced control-flow cases according to the user's local run. No CI result is used.
