@@ -6386,3 +6386,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** With fvar min/default/max 100/400/900, wght=701 normalizes to (701-400)/(900-400)=0.602. This lies inside the inclusive ConditionTable interval [0.5, 0.75]. The first integer coordinate above the upper boundary is 776, which normalizes to 0.752.
 - **Fix:** Changed the out-of-range upper test coordinate from 701 to 776. No production code change.
 - **Validation:** Pending user rerun after the correction commit.
+
+
+## Bugfix 2154 — Multi-axis GPOS FeatureVariations integration regression
+
+- **Coverage gap:** Existing multi-axis FeatureVariations tests exercised the selector directly, while the GPOS variable-font integration fixture used only a single fvar axis.
+- **Regression:** Expanded the GPOS integration fixture to define wght and wdth axes, added two ConditionTables to the same ConditionSet, and asserted that both conditions are required before the alternate Feature lookup is selected. The wdth boundary matrix covers values 50, 100, 150, 151, and 200.
+- **Production code:** No change; the existing selector receives normalized coordinates for all fvar axes.
+- **Validation:** Pending user execution after commit `4064856`. The earlier correction in Bugfix 2153 also remains pending a confirming test report.
