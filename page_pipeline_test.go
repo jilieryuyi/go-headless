@@ -13761,6 +13761,7 @@ func (f valueResourceFetcher) Fetch(_ context.Context, request ResourceRequest, 
 type valueConcurrentResourceFetcher struct {
 	calls *atomic.Int32
 	capabilityCalls *atomic.Int32
+	failures map[string]error
 }
 
 func (f valueConcurrentResourceFetcher) SupportsConcurrentFetch() bool {
@@ -13770,6 +13771,9 @@ func (f valueConcurrentResourceFetcher) SupportsConcurrentFetch() bool {
 
 func (f valueConcurrentResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
 	f.calls.Add(1)
+	if err := f.failures[request.URL.Path]; err != nil {
+		return nil, err
+	}
 	return &ResourceResponse{
 		Request: request,
 		FinalURL: cloneURL(request.URL),
@@ -13840,6 +13844,52 @@ func TestFetchResourceBatchDiscardsLateValueFetcherResponsesAfterCancellation(t 
 		}
 		if result.response != nil {
 			t.Errorf("result %d exposed a late value-fetcher response: %#v", i, result.response)
+		}
+	}
+}
+
+func TestFetchResourceBatchPreservesValueConcurrentFetcherErrors(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/success-before"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/failure"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/success-after"}, Kind: ResourceKindImage},
+	}
+	expectedFailure := errors.New("value concurrent fetch failed")
+	var calls, capabilityCalls atomic.Int32
+	fetcher := valueConcurrentResourceFetcher{
+		calls: &calls,
+		capabilityCalls: &capabilityCalls,
+		failures: map[string]error{"/failure": expectedFailure},
+	}
+	results := fetchResourceBatch(context.Background(), fetcher, requests, 1024, NewResourceBudget(1024))
+	if got := calls.Load(); got != int32(len(requests)) {
+		t.Errorf("fetch calls = %d, want %d", got, len(requests))
+	}
+	if got := capabilityCalls.Load(); got != 1 {
+		t.Errorf("concurrent capability checks = %d, want 1", got)
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if i == 1 {
+			if !errors.Is(result.err, expectedFailure) {
+				t.Errorf("failed result error = %v, want wrapped expected failure", result.err)
+			}
+			if result.response != nil {
+				t.Errorf("failed result unexpectedly returned response: %#v", result.response)
+			}
+			continue
+		}
+		if result.err != nil {
+			t.Errorf("successful result %d error = %v, want nil", i, result.err)
+		}
+		if result.response == nil {
+			t.Errorf("successful result %d response is nil", i)
+			continue
+		}
+		if got, want := string(result.response.Body), requests[i].URL.Path; got != want {
+			t.Errorf("successful result %d body = %q, want %q", i, got, want)
 		}
 	}
 }
