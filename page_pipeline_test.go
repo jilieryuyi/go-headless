@@ -1331,6 +1331,36 @@ func TestHTTPResourceLoaderRedirectDoesNotRestoreStrippedAuthorization(t *testin
 	if got := result.Request.Header.Get("Cookie"); got != "session=secret" { t.Fatalf("original request Cookie = %q, want original cookie", got) }
 }
 
+func TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects(t *testing.T) {
+	var nextCookie string
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/start" {
+			http.SetCookie(w, &http.Cookie{Name: "session", Value: "persisted", Path: "/"})
+			http.Redirect(w, r, "/next", http.StatusFound)
+			return
+		}
+		nextCookie = r.Header.Get("Cookie")
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer server.Close()
+
+	jar, err := cookiejar.New(nil)
+	if err != nil { t.Fatal(err) }
+	client := server.Client()
+	client.Jar = jar
+	requestURL, err := url.Parse(server.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument, Method: http.MethodGet,
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if client.Jar != jar { t.Fatal("Fetch mutated the shared HTTP client CookieJar") }
+	if !strings.Contains(nextCookie, "session=persisted") {
+		t.Fatalf("same-origin HTTPS redirect Cookie = %q, want session=persisted", nextCookie)
+	}
+	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
+}
+
 func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	var finalAuthorization, finalCookie, finalCustomHeader string
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
