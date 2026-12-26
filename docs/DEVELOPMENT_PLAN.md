@@ -3984,9 +3984,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the property value is reinterpreted as an array binding pattern with its element intact.
 - [x] Record user-reported full Go suite validation on the current main checkout.
 
-**Status:** COMPLETED — COMPUTED-PROPERTY ARRAY-BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.nded `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [value]}) => value;`. It verifies the outer `ObjectPattern`, computed `PropertyKeyed`, key identifier, and nested `ArrayPattern` element.
+**Status:** COMPLETED — COMPUTED-PROPERTY ARRAY-BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
-**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [value]}) => value;`. It verifies the outer `ObjectPattern`, computed `PropertyKeyed`, key identifier, and nested `ArrayPattern` element.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26).
+
 
 ## Stage 3840 — Assert nested object patterns under computed binding properties
 
@@ -3994,9 +3997,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the computed key, nested shorthand binding, and nested object rest binding independently.
 - [x] Record user-reported full Go suite validation on the current main checkout.
 
-**Status:** COMPLETED — NESTED COMPUTED-PROPERTY OBJECT-BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.nded `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: {value, ...remaining}}) => value;`. The assertion verifies the outer computed `PropertyKeyed`, nested `ObjectPattern`, shorthand `value` binding, and `remaining` rest binding. The test remains in the existing parser module test file.
+**Status:** COMPLETED — NESTED COMPUTED-PROPERTY OBJECT-BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
-**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: {value, ...remaining}}) => value;`. It verifies the outer computed `PropertyKeyed`, nested `ObjectPattern`, shorthand `value` binding, and `remaining` rest binding.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26).
 
 
 ## Stage 3841 — Assert array rest bindings under computed object properties
@@ -4004,10 +4009,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a computed object-binding property whose value is an array pattern with a rest binding.
 - [x] Assert the computed key and array pattern remain distinct AST nodes.
 - [x] Assert the first array binding and rest binding are preserved independently.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full Go suite validation on the current main checkout.
 
-**Status:** IN PROGRESS — COMPUTED-PROPERTY ARRAY-REST BINDING REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — COMPUTED-PROPERTY ARRAY-REST BINDING REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [first, ...remaining]}) => first;`. It verifies the outer computed `PropertyKeyed`, key identifier, nested `ArrayPattern`, first binding, and array rest binding.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26).
+
+
+## Stage 3842 — Assert defaults and rest bindings inside computed-property array patterns
+
+- [x] Add a computed object-binding property whose array value combines a default initializer and rest binding.
+- [x] Assert the computed key and nested array pattern structure.
+- [x] Assert the default target, fallback expression, and rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — COMPUTED-PROPERTY ARRAY DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[key]: [first = fallback, ...remaining]}) => first;`. It verifies the computed key, nested `ArrayPattern`, `AssignExpression` operator and operands, and array rest binding.
 
 **Validation boundary:** The user-reported full-suite pass predates this newly added regression. No local Go workspace is available in this editing environment, so no local test result is claimed.
