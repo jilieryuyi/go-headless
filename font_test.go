@@ -2309,6 +2309,26 @@ func TestNestedPointMatchedCompositeGlyph(t *testing.T) {
 			}
 		}
 	}
+
+	// The flattened outline has four points. Both attachment indices must
+	// reject index 4 even though the nested glyph has multiple contours.
+	glyfOffset := int(font.tables["glyf"].Offset)
+	secondComponent := glyfOffset + len(simple) + len(inner) + 18
+	for _, tc := range []struct {
+		name   string
+		offset int
+	}{
+		{name: "parent", offset: secondComponent + 4},
+		{name: "child", offset: secondComponent + 6},
+	} {
+		t.Run(tc.name+"_point_index_out_of_range", func(t *testing.T) {
+			binary.BigEndian.PutUint16(font.data[tc.offset:], 4)
+			if _, err := font.GlyphOutline(2); err == nil {
+				t.Fatalf("accepted out-of-range %s point index 4", tc.name)
+			}
+			binary.BigEndian.PutUint16(font.data[tc.offset:], 2)
+		})
+	}
 }
 
  
