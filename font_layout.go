@@ -818,9 +818,10 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 				}
 				minimum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+4:]))) / 16384
 				maximum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+6:]))) / 16384
+				// Validate and evaluate every condition in the set. A prior
+				// non-match must not hide a malformed later condition.
 				if coordinate < minimum || coordinate > maximum {
 					matches = false
-					break
 				}
 			}
 		}
