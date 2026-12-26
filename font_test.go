@@ -13912,7 +13912,7 @@ func TestOpenTypePositioningFeatureTableBoundsAndReservedParams(t *testing.T) {
 func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	// GPOS 1.1: default LangSys selects feature 0 (kern). FeatureVariations
 	// replaces its base Feature (lookup 0) with one selecting SinglePos lookup 1.
-	gpos := make([]byte, 148)
+	gpos := make([]byte, 164)
 	binary.BigEndian.PutUint16(gpos[0:], 1)
 	binary.BigEndian.PutUint16(gpos[2:], 1)
 	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
@@ -13955,29 +13955,34 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[90:], 1)
 	binary.BigEndian.PutUint16(gpos[92:], 1) // Glyph 1
 
-	// FeatureVariations at 96. ConditionSet offset 16 => byte 112; substitution offset 32 => byte 128.
+	// FeatureVariations at 96. ConditionSet is at 112; substitution is at 144.
 	binary.BigEndian.PutUint16(gpos[96:], 1)
 	binary.BigEndian.PutUint32(gpos[100:], 1)
 	binary.BigEndian.PutUint32(gpos[104:], 16) // ConditionSet at byte 112
-	binary.BigEndian.PutUint32(gpos[108:], 32) // FeatureTableSubstitution at byte 128
+	binary.BigEndian.PutUint32(gpos[108:], 48) // FeatureTableSubstitution at byte 144
 
-	// ConditionSet: axis 0 (wght) must be within normalized [0.5, 0.75].
-	binary.BigEndian.PutUint16(gpos[112:], 1)
-	binary.BigEndian.PutUint32(gpos[114:], 6)
-	binary.BigEndian.PutUint16(gpos[118:], 1) // Condition format 1
-	binary.BigEndian.PutUint16(gpos[120:], 0) // axis index 0
-	binary.BigEndian.PutUint16(gpos[122:], 0x2000)
-	binary.BigEndian.PutUint16(gpos[124:], 0x3000)
-	binary.BigEndian.PutUint16(gpos[128:], 1)  // substitution major version
-	binary.BigEndian.PutUint16(gpos[130:], 0)  // substitution minor version
-	binary.BigEndian.PutUint16(gpos[132:], 1)
-	binary.BigEndian.PutUint16(gpos[134:], 0) // replace feature 0
-	binary.BigEndian.PutUint32(gpos[136:], 12)
-	binary.BigEndian.PutUint16(gpos[140:], 0) // alternate FeatureParams
-	binary.BigEndian.PutUint16(gpos[142:], 1)
-	binary.BigEndian.PutUint16(gpos[144:], 1) // replacement lookup 1
+	// Both axis conditions must match: wght in [0.5, 0.75] and wdth in [0, 0.5].
+	binary.BigEndian.PutUint16(gpos[112:], 2)
+	binary.BigEndian.PutUint32(gpos[114:], 10)
+	binary.BigEndian.PutUint32(gpos[118:], 18)
+	binary.BigEndian.PutUint16(gpos[122:], 1) // wght Condition format 1
+	binary.BigEndian.PutUint16(gpos[124:], 0) // axis index 0
+	binary.BigEndian.PutUint16(gpos[126:], 0x2000)
+	binary.BigEndian.PutUint16(gpos[128:], 0x3000)
+	binary.BigEndian.PutUint16(gpos[130:], 1) // wdth Condition format 1
+	binary.BigEndian.PutUint16(gpos[132:], 1) // axis index 1
+	binary.BigEndian.PutUint16(gpos[134:], 0)
+	binary.BigEndian.PutUint16(gpos[136:], 0x2000)
+	binary.BigEndian.PutUint16(gpos[144:], 1)  // substitution major version
+	binary.BigEndian.PutUint16(gpos[146:], 0)  // substitution minor version
+	binary.BigEndian.PutUint16(gpos[148:], 1)
+	binary.BigEndian.PutUint16(gpos[150:], 0) // replace feature 0
+	binary.BigEndian.PutUint32(gpos[152:], 12)
+	binary.BigEndian.PutUint16(gpos[156:], 0) // alternate FeatureParams
+	binary.BigEndian.PutUint16(gpos[158:], 1)
+	binary.BigEndian.PutUint16(gpos[160:], 1) // replacement lookup 1
 
-	fontData := make([]byte, len(gpos)+20+10+6+36)
+	fontData := make([]byte, len(gpos)+20+10+6+56)
 	copy(fontData, gpos)
 	headOffset := uint32(len(gpos))
 	hheaOffset := headOffset + 20
@@ -13991,12 +13996,16 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(fvar[0:], 1)
 	binary.BigEndian.PutUint16(fvar[4:], 16)
 	binary.BigEndian.PutUint16(fvar[6:], 2)
-	binary.BigEndian.PutUint16(fvar[8:], 1)
+	binary.BigEndian.PutUint16(fvar[8:], 2)
 	binary.BigEndian.PutUint16(fvar[10:], 20)
 	copy(fvar[16:20], "wght")
 	binary.BigEndian.PutUint32(fvar[20:], uint32(100<<16))
 	binary.BigEndian.PutUint32(fvar[24:], uint32(400<<16))
 	binary.BigEndian.PutUint32(fvar[28:], uint32(900<<16))
+	copy(fvar[36:40], "wdth")
+	binary.BigEndian.PutUint32(fvar[40:], uint32(50<<16))
+	binary.BigEndian.PutUint32(fvar[44:], uint32(100<<16))
+	binary.BigEndian.PutUint32(fvar[48:], uint32(200<<16))
 	font := &FontContainer{
 		data: fontData,
 		tables: map[string]FontTable{
@@ -14004,7 +14013,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 			"head": {Offset: headOffset, Length: 20},
 			"hhea": {Offset: hheaOffset, Length: 10},
 			"maxp": {Offset: maxpOffset, Length: 6},
-			"fvar": {Offset: fvarOffset, Length: 36},
+			"fvar": {Offset: fvarOffset, Length: 56},
 		},
 	}
 	lookups, err := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": 650})
@@ -14021,7 +14030,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		t.Fatalf("replacement SinglePos value = %+v, want XAdvance 25", value)
 	}
 	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 100}}}
-	if err := (SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 650}}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+	if err := (SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 650, "wdth": 100}}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply replacement GPOS SinglePos lookup: %v", err)
 	}
 	if shaped.Clusters[0].Advance != 125 {
@@ -14059,6 +14068,27 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 			t.Fatalf("wght=%v should retain unsupported base lookup 0, got %+v", tc.coordinate, selected[0])
 		}
 	}
+	// The alternate requires both axis conditions. The wdth endpoint 150
+	// is inclusive; 151 normalizes above +0.5 and must retain the base Feature.
+	for _, tc := range []struct {
+		wdth       float64
+		wantLookup int
+	}{
+		{wdth: 50, wantLookup: 0},
+		{wdth: 100, wantLookup: 1},
+		{wdth: 150, wantLookup: 1},
+		{wdth: 151, wantLookup: 0},
+		{wdth: 200, wantLookup: 0},
+	} {
+		selected, selectErr := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": 650, "wdth": tc.wdth})
+		if selectErr != nil {
+			t.Fatalf("select GPOS Feature for wght=650 wdth=%v: %v", tc.wdth, selectErr)
+		}
+		if len(selected) != 1 || selected[0].lookupListIndex != tc.wantLookup {
+			t.Fatalf("wght=650 wdth=%v selected lookups=%+v, want lookup %d", tc.wdth, selected, tc.wantLookup)
+		}
+	}
+
 }
 
 func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) {
