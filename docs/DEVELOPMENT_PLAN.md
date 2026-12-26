@@ -5427,3 +5427,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `9202afff2afda9102de5d3f4796458f68ba2398e`.
 
 **Next:** Once the suite compiles, continue with GSUB parser validation of malformed nested LookupList references.
+
+## GSUB Stage 3890 — Make nested substitution fixture type explicit (2026-12-27)
+
+- [x] Inspect the actual declaration in `font_layout.go`: `openTypeSingleSubstitutionLookup` is the named slice type `[]map[uint16]uint16`.
+- [x] Replace the ambiguous elided nested composite literal with an explicit `[]map[uint16]uint16{{1: 10}}` value in the rollback regression.
+- [x] Keep the fix localized to `font_test.go`; no production behavior changed.
+- [ ] User to rerun `go test ./... -json -timeout=300s` to verify compilation and execute the suite.
+
+**Status:** TYPE-EXPLICIT FIX COMMITTED; LOCAL VALIDATION PENDING. The previous correction still relied on nested composite-literal elision and did not compile in the user's environment. The fixture now spells out the named slice's underlying element type explicitly.
+
+**Commit:** `0cfaea91d37f630c30750260c6b75c1ed17d624c`.
+
+**Next:** Once compilation succeeds, resume the planned GSUB malformed LookupList reference validation.
