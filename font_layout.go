@@ -835,6 +835,23 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 	if err := validateOpenTypeFeatureVariations(data, offset, featureCount, 1<<16, tag); err != nil {
 		return nil, err
 	}
+	// Validate the complete normalized-coordinate input, not only axes that
+	// happen to be referenced by a ConditionTable in the selected record.
+	axisTags := make(map[string]struct{}, len(axes))
+	for _, axis := range axes {
+		if _, exists := axisTags[axis.Tag]; exists {
+			return nil, fmt.Errorf("goheadless: %s variation axes contain duplicate tag %q", tag, axis.Tag)
+		}
+		axisTags[axis.Tag] = struct{}{}
+	}
+	for axisTag, coordinate := range coords {
+		if _, ok := axisTags[axisTag]; !ok {
+			return nil, fmt.Errorf("goheadless: %s has normalized coordinate for unknown axis %q", tag, axisTag)
+		}
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return nil, fmt.Errorf("goheadless: %s axis %q has invalid normalized coordinate %v", tag, axisTag, coordinate)
+		}
+	}
 	if offset < 0 || offset > len(data)-8 {
 		return nil, fmt.Errorf("goheadless: invalid %s FeatureVariations offset", tag)
 	}
