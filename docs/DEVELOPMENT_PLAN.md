@@ -2375,3 +2375,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** ClassDef format 1 and format 2 are both supported. Coverage glyphs are partitioned by their ClassDef value for first-glyph matching; subsequent PosClassRule class IDs are expanded to glyph sets for the existing `gposContextRule` representation. A post-implementation review corrected an edge case where a valid but currently unpopulated class was incorrectly rejected based on map cardinality. The focused and full local Go test suites have not been run in this execution environment; the user's reported passing full-suite result predates this increment.
 
 **Acceptance:** Valid class-based contextual rules preserve input sequence and PosLookupRecord indices; malformed offsets, class definitions, and class references are rejected before shaping. CI results are excluded.
+
+
+## Stage 3721 — GPOS chained contextual positioning formats 1 and 2
+
+- [x] Parse ChainContextPos Format 1 glyph rules with bounded ChainPosRuleSet/ChainPosRule siblings, backtrack/input/lookahead glyph arrays, Coverage correspondence, and PosLookupRecords.
+- [x] Parse ChainContextPos Format 2 class rules with bounded Coverage and three ClassDef tables, class-set/rule offsets, and class-to-glyph expansion.
+- [x] Dispatch selected GPOS lookup type 8 formats 1, 2, and 3 to their respective parsers.
+- [x] Add a Format 1 parser regression to the existing `font_test.go`, covering all three glyph sequences, lookup records, and malformed glyph/lookup indices.
+- [ ] Add Format 2 positive and malformed ClassDef/class-reference regression cases to the existing `font_test.go`.
+- [ ] Run focused and full local Go test suites against this increment; user-reported passing full-suite status predates these changes.
+- [ ] Verify chained matching order and execute its PosLookupRecords in ShapeText.
+
+**Status:** IMPLEMENTED PARSERS AND DISPATCH; REGRESSION AND LOCAL VALIDATION IN PROGRESS.
+
+**Acceptance:** Format 1 preserves nearest-first backtrack ordering and input/lookahead ordering; Format 2 validates all ClassDef and class references; all PosLookupRecords must point to a valid input sequence and lookup index. Parsing alone is not counted as shaping execution. CI results are excluded.
