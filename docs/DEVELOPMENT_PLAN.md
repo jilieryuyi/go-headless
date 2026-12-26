@@ -1536,3 +1536,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
 
 **Progress:** Commit 1d75da98 moves the final security check to the transport boundary, so credentials cannot be reintroduced by redirect request reconstruction after CheckRedirect. Commit 4ddb9e2f verifies Authorization, Proxy-Authorization, Cookie, and Cookie2 are absent from the request handed to the underlying transport, while non-sensitive metadata and the original request remain unchanged. The user's latest test report still fails the older multi-hop test; this new fix has not yet been locally validated. CI is excluded.
+
+
+## Stage 3676 — Clear net/http redirect header-copy sources after TLS downgrade
+
+- [x] Trace why the transport wrapper did not prevent the final server from receiving Authorization.
+- [x] Clear sensitive headers not only from the next redirect request but also from all prior per-fetch requests in the redirect chain.
+- [x] Preserve the separate ResourceRequest snapshot returned by Fetch.
+- [ ] Run the original multi-hop downgrade regression, the custom redirect-hook regression, and `go test ./... -json -timeout=300s` locally.
+
+**Status:** ROOT-CAUSE FIX IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Repeated user-reported failures showed that credentials were still reaching the final HTTP server after both CheckRedirect cleanup and transport-boundary filtering. The missing step was clearing the header-copy source: net/http can rebuild later redirect headers from the initial request in `via`, rather than relying only on the immediately preceding request. Commit 8b413b75 now clears the sensitive headers from every internal request in the redirect chain as soon as a downgrade is detected, in addition to clearing the next request and enforcing the transport wrapper. The public `ResourceRequest` snapshot is separately cloned after Fetch and remains unchanged. The exact failing regression must be rerun on the latest main before this is considered validated. CI is excluded.
