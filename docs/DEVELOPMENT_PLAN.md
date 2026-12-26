@@ -1677,3 +1677,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — REDIRECT-LOOP REGRESSION ADDED, VALIDATION PENDING
 
 **Progress:** Commit `9c020952` adds `TestNavigateStopsPassiveMediaRedirectLoopAsResourceError`. Commit `918e1aaa` corrects the expected redirect count to net/http's default ten-redirect limit rather than assuming immediate cycle detection. The user's latest full-suite pass validates Stage 3683 but predates this redirect-loop regression. This editing environment did not execute Go tests; CI results are excluded.
+
+
+**Validation discrepancy — 2026-12-26:** The user reported a failure whose diagnostic says the redirect-loop assertion expected 2 requests. The current `main` version of this test expects 10 requests, matching the correction in commit `918e1aaa` and Go's default redirect limit. The fetched current test source contains `got != 10` and the failure text says `want 10 before net/http redirect limit`. This report therefore appears to come from a checkout that does not contain the corrected test commit. No source change is justified by this particular failure report. Stage 3684 remains pending validation against current `main`; please update the local checkout before rerunning. The editing environment did not execute Go tests; CI results are excluded.
