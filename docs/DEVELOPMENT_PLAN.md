@@ -4016,10 +4016,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Expand the existing ExtensionPos invalid-target unit test to reject zero, header-overlapping, and too-short target offsets.
 - [x] Reject unsupported ExtensionPos format values, including zero, non-one, and the maximum uint16 value.
 - [x] Reject unsupported wrapped lookup types, including zero, ExtensionPos type 9, and the maximum uint16 value.
-- [ ] Run the focused ExtensionPos parser tests and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused ExtensionPos parser tests and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — malformed-header and relative-offset regression cases added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** The current parser validates the ExtensionPos format, wrapped lookup type, and 32-bit relative target range. These boundary tests make the lower-bound and unsupported-value contracts explicit alongside the existing overflow case, without changing supported lookup behavior.
 
-**Validation boundary:** The user reported the full suite passes after Stage 3805. Stage 3806's new parser cases have not yet been run locally; CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3806 (2026-12-27). CI is excluded.
+
+
+## GPOS Stage 3807 — Bound ExtensionPos targets to their own subtable
+
+- [x] Change the ExtensionPos resolver to accept the already-bounded current subtable slice rather than the entire LookupList entry.
+- [x] Resolve the 32-bit ExtensionOffset only within that subtable, preventing it from reaching a following sibling subtable.
+- [x] Add a regression where an ExtensionOffset lands exactly at the next sibling boundary and require rejection.
+- [ ] Run focused ExtensionPos tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — resolver now receives the bounded subtable slice; sibling-boundary regression added; user validation pending.
+
+**Rationale:** Selected lookup parsing already determines each subtable's end from the next sibling offset. Passing the full LookupList-entry slice to the ExtensionPos resolver discarded that tighter boundary, allowing a malformed 32-bit offset to cross into a sibling subtable. The resolver now operates only on the current subtable bytes.
+
+**Validation boundary:** The user reported the full suite passes after Stage 3806. Stage 3807's production change and regression have not yet been run locally; CI is excluded.

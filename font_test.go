@@ -10092,7 +10092,7 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	binary.BigEndian.PutUint16(lookup[10:], 2) // PairPos
 	binary.BigEndian.PutUint32(lookup[12:], 8)
 	binary.BigEndian.PutUint16(lookup[16:], 2) // PairPos format 2 target
-	target, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	target, err := parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 	if err != nil {
 		t.Fatalf("resolve ExtensionPos: %v", err)
 	}
@@ -10101,7 +10101,7 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	}
 	binary.BigEndian.PutUint16(lookup[10:], 1) // SinglePos.
 	binary.BigEndian.PutUint16(lookup[16:], 1) // SinglePos format 1 target.
-	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 	if err != nil {
 		t.Fatalf("resolve SinglePos ExtensionPos: %v", err)
 	}
@@ -10110,20 +10110,20 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	}
 	binary.BigEndian.PutUint16(lookup[10:], 4) // MarkToBase.
 	binary.BigEndian.PutUint16(lookup[16:], 1) // MarkToBase format 1 target.
-	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 	if err != nil { t.Fatalf("resolve MarkToBase ExtensionPos: %v", err) }
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToBase extension target: %v", target) }
 	binary.BigEndian.PutUint16(lookup[10:], 5) // MarkToLigature.
-	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 	if err != nil { t.Fatalf("resolve MarkToLigature ExtensionPos: %v", err) }
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToLigature extension target: %v", target) }
 	binary.BigEndian.PutUint16(lookup[10:], 6) // MarkToMark.
-	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 	if err != nil { t.Fatalf("resolve MarkToMark ExtensionPos: %v", err) }
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToMark extension target: %v", target) }
 	for _, lookupType := range []uint16{7, 8} {
 		binary.BigEndian.PutUint16(lookup[10:], lookupType)
-		target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+		target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
 		if err != nil { t.Fatalf("resolve contextual ExtensionPos type %d: %v", lookupType, err) }
 		if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected contextual extension target for type %d: %v", lookupType, target) }
 	}
@@ -10134,15 +10134,24 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	binary.BigEndian.PutUint16(lookup[8:], 1)
 	binary.BigEndian.PutUint16(lookup[10:], 2)
 	binary.BigEndian.PutUint32(lookup[12:], 0xffffffff)
-	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup[8:]); err == nil {
 		t.Fatal("accepted out-of-bounds ExtensionPos target")
+	}
+
+	// A target at the next sibling boundary is outside this subtable.
+	sibling := make([]byte, 8)
+	binary.BigEndian.PutUint16(sibling[0:], 1)
+	binary.BigEndian.PutUint16(sibling[2:], 2)
+	binary.BigEndian.PutUint32(sibling[4:], 8)
+	if _, err := parseOpenTypeExtensionPositioningSubtable(sibling); err == nil {
+		t.Fatal("accepted ExtensionPos target beyond its bounded subtable")
 	}
 
 	for _, targetOffset := range []uint32{0, 7, 8} {
 		binary.BigEndian.PutUint16(lookup[8:], 1)
 		binary.BigEndian.PutUint16(lookup[10:], 2)
 		binary.BigEndian.PutUint32(lookup[12:], targetOffset)
-		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup[8:]); err == nil {
 			t.Errorf("accepted invalid ExtensionPos target offset %d", targetOffset)
 		}
 	}
@@ -10150,7 +10159,7 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	binary.BigEndian.PutUint32(lookup[12:], 8)
 	for _, extensionFormat := range []uint16{0, 2, 0xffff} {
 		binary.BigEndian.PutUint16(lookup[8:], extensionFormat)
-		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup[8:]); err == nil {
 			t.Errorf("accepted unsupported ExtensionPos format %d", extensionFormat)
 		}
 	}
@@ -10158,7 +10167,7 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	binary.BigEndian.PutUint16(lookup[8:], 1)
 	for _, lookupType := range []uint16{0, 9, 0xffff} {
 		binary.BigEndian.PutUint16(lookup[10:], lookupType)
-		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup[8:]); err == nil {
 			t.Errorf("accepted unsupported extension lookup type %d", lookupType)
 		}
 	}
