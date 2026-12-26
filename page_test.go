@@ -43931,3 +43931,67 @@ func TestChildFrameResolvesRelativeCSSImportsAgainstCrossOriginRedirectURL(t *te
 		t.Errorf("relative nested stylesheet requests at original origin = %d, want 0", got)
 	}
 }
+
+
+// TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL verifies that
+// sibling child-frame imports reuse a stylesheet fetched through a redirect.
+func TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
+	var aliasHits, branchHits, finalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/alias.css"); @import url("/branch.css");`)
+		case "/alias.css":
+			aliasHits.Add(1)
+			http.Redirect(w, r, "/final.css", http.StatusFound)
+		case "/branch.css":
+			branchHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/final.css");`)
+		case "/final.css":
+			finalHits.Add(1)
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `p { color: rgb(1, 2, 3); }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with converging redirected CSS imports: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"redirect alias": aliasHits.Load(),
+		"sibling branch": branchHits.Load(),
+		"canonical stylesheet": finalHits.Load(),
+	} {
+		if got != 1 {
+			t.Errorf("%s request count = %d, want 1", name, got)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after reusing the canonical redirected stylesheet cache entry")
+	}
+}
