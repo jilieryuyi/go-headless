@@ -1699,19 +1699,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the resource error retains the sanitized username and masks the URL password.
 - [x] Assert the diagnostic does not contain the literal password.
 - [x] Keep the change limited to diagnostic behavior; preserve the existing redirect bound and non-fatal navigation contract.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` against the updated `main` head (user-reported full-suite pass).
 
-**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Rationale:** Passive-resource diagnostics deliberately format the discovered URL with `URL.Redacted()`. The redirect-loop regression now verifies attribution and the underlying net/http cause, but does not protect the credential-redaction contract. A regression should ensure a URL password never appears in the user-facing resource error while the sanitized URL remains useful for identifying the resource.
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3686 and Stage 3687. Stage 3686 is accepted based on this fresh user-reported full-suite result. The editing environment did not independently execute Go tests; CI results are excluded.
 
 ## Stage 3687 — Redact credentials from passive media HTTP-status diagnostics
 
 - [x] Add a regression in the existing `page_pipeline_test.go` module test file for a passive media URL containing HTTP userinfo that receives an HTTP 404 response.
 - [x] Assert the failed response remains a non-fatal navigation error and produces one resource diagnostic.
 - [x] Assert the diagnostic retains the sanitized username and HTTP status context without exposing the URL password.
-- [ ] Run the focused Stage 3686 and Stage 3687 regressions, then `go test ./... -json -timeout=300s` against the updated `main` head.
+- [x] Run the focused Stage 3686 and Stage 3687 regressions, then `go test ./... -json -timeout=300s` against the updated `main` head (user-reported full-suite pass).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing commits `3d0a9bee` and `bd39f691`. Stage 3687 is accepted based on this fresh user-reported full-suite result. The editing environment did not independently execute Go tests; CI results are excluded.
+
+## Stage 3688 — Redact credentials from child-frame image diagnostics
+
+- [x] Add a regression in the existing `page_test.go` module test file for a child-frame image URL containing HTTP userinfo that receives an HTTP 404 response.
+- [x] Assert child-frame navigation commits successfully and records one image resource error.
+- [x] Assert the diagnostic preserves the sanitized username and HTTP status while excluding the URL password.
+- [ ] Run the focused child-frame regression and `go test ./... -json -timeout=300s` against the updated `main` head.
 
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
-**Progress:** Commit `3d0a9bee` adds `TestNavigateRedactsPasswordFromPassiveMediaHTTPStatusError`. This covers the separate non-2xx response path, complementing Stage 3686's redirect/fetch-error path. Both paths format the discovered passive-resource URL for user-facing diagnostics; this regression protects the HTTP-status branch specifically. No test execution is claimed in this editing environment. CI results are excluded.
+**Progress:** Commit `125b2558` adds `TestChildFrameImageHTTPStatusDiagnosticRedactsURLPassword`. Child-frame image diagnostics are produced by a separate resource-loading path from the main-frame passive-media pipeline, so this regression independently protects the same credential-redaction contract for child-frame resource errors. No test execution is claimed in this editing environment. CI results are excluded.
