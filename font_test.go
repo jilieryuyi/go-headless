@@ -2437,7 +2437,7 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
 }
 
 func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
- makeFont := func(round bool, offset int16) *FontContainer {
+ makeFont := func(flags uint16, transform []uint16, offsetX, offsetY int16) *FontContainer {
   head := make([]byte, 54)
   binary.BigEndian.PutUint16(head[18:], 1000)
   binary.BigEndian.PutUint16(head[50:], 1)
@@ -2452,15 +2452,15 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
   simple[14], simple[15] = 0x37, 0x37
   simple[16], simple[17], simple[18], simple[19] = 1, 1, 1, 1
 
-  component := make([]byte, 20)
+  component := make([]byte, 18+2*len(transform))
   binary.BigEndian.PutUint16(component, 0xffff)
-  flags := uint16(0x080b) // words, XY arguments, scaled offset, uniform scale
-  if round { flags |= 0x0004 } // ROUND_XY_TO_GRID
   binary.BigEndian.PutUint16(component[10:], flags)
   binary.BigEndian.PutUint16(component[12:], 0)
-  binary.BigEndian.PutUint16(component[14:], uint16(offset))
-  binary.BigEndian.PutUint16(component[16:], uint16(offset))
-  binary.BigEndian.PutUint16(component[18:], 8192) // 1/2 scale
+  binary.BigEndian.PutUint16(component[14:], uint16(offsetX))
+  binary.BigEndian.PutUint16(component[16:], uint16(offsetY))
+  for i, coefficient := range transform {
+   binary.BigEndian.PutUint16(component[18+2*i:], coefficient)
+  }
 
   glyf := append(append([]byte(nil), simple...), component...)
   loca := make([]byte, 12)
@@ -2487,18 +2487,35 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
 
  cases := []struct {
   name string
-  round bool
-  offset int16
+  flags uint16
+  transform []uint16
+  offsetX, offsetY int16
   want [2]GlyphPoint
  }{
-  {"fractional scaled offset", false, 1, [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
-  {"rounded scaled offset", true, 1, [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
-  {"negative fractional scaled offset", false, -1, [2]GlyphPoint{{0, 0, true}, {1, 1, true}}},
-  {"negative rounded scaled offset", true, -1, [2]GlyphPoint{{-1, -1, true}, {0, 0, true}}},
+  {"uniform fractional scaled offset", 0x080b, []uint16{8192}, 1, 1,
+   [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
+  {"uniform rounded scaled offset", 0x080f, []uint16{8192}, 1, 1,
+   [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
+  {"negative fractional scaled offset", 0x080b, []uint16{8192}, -1, -1,
+   [2]GlyphPoint{{0, 0, true}, {1, 1, true}}},
+  {"non-uniform unscaled offset", 0x0043, []uint16{8192, 16384}, 1, 1,
+   [2]GlyphPoint{{2, 2, true}, {2, 3, true}}},
+  {"non-uniform scaled offset", 0x0843, []uint16{8192, 16384}, 1, 1,
+   [2]GlyphPoint{{1, 2, true}, {2, 3, true}}},
+  {"non-uniform rounded scaled offset", 0x0847, []uint16{8192, 16384}, 1, 1,
+   [2]GlyphPoint{{2, 2, true}, {2, 3, true}}},
+  {"matrix unscaled offset", 0x0083, []uint16{8192, 0, 4096, 16384}, 1, 1,
+   [2]GlyphPoint{{2, 2, true}, {3, 4, true}}},
+  {"matrix scaled offset", 0x0883, []uint16{8192, 0, 4096, 16384}, 1, 1,
+   [2]GlyphPoint{{2, 3, true}, {2, 4, true}}},
+  {"matrix rounded scaled offset", 0x0887, []uint16{8192, 0, 4096, 16384}, 1, 1,
+   [2]GlyphPoint{{2, 2, true}, {3, 4, true}}},
+  {"matrix negative scaled offset", 0x0883, []uint16{8192, 0, 4096, 16384}, -1, -1,
+   [2]GlyphPoint{{0, 0, true}, {1, 1, true}}},
  }
  for _, tc := range cases {
   t.Run(tc.name, func(t *testing.T) {
-   outline, err := makeFont(tc.round, tc.offset).GlyphOutline(1)
+   outline, err := makeFont(tc.flags, tc.transform, tc.offsetX, tc.offsetY).GlyphOutline(1)
    if err != nil { t.Fatalf("decode composite: %v", err) }
    if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 ||
     outline.Contours[0][0] != tc.want[0] || outline.Contours[0][1] != tc.want[1] {
@@ -2507,7 +2524,6 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
   })
  }
 }
-
 // TestNestedPointMatchedCompositeGlyph verifies that point indices in a
 // nested composite refer to the fully expanded parent and child point lists.
 // The child is first scaled and translated, then sheared and attached to a
