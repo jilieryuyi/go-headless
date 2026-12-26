@@ -902,6 +902,27 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 	if _, _, err := font.GlyphHorizontalMetrics(4); err == nil {
 		t.Fatal("accepted conflicting scaled and unscaled component offset flags")
 	}
+
+	// The first composite component establishes the origin and therefore
+	// must use XY arguments, not point-number attachment.
+	firstComponent, err := font.glyphData(2)
+	if err != nil {
+		t.Fatalf("read composite glyph for first-component regression: %v", err)
+	}
+	firstFlags := binary.BigEndian.Uint16(firstComponent[10:])
+	binary.BigEndian.PutUint16(firstComponent[10:], firstFlags&^0x0002)
+	if _, _, err := font.GlyphHorizontalMetrics(2); err == nil {
+		t.Fatal("accepted point-number attachment on the first composite component")
+	}
+	binary.BigEndian.PutUint16(firstComponent[10:], firstFlags)
+
+	// OVERLAP_COMPOUND is permitted only on the first component record.
+	secondFlags := binary.BigEndian.Uint16(firstComponent[18:])
+	binary.BigEndian.PutUint16(firstComponent[18:], secondFlags|0x0400)
+	if _, _, err := font.GlyphHorizontalMetrics(2); err == nil {
+		t.Fatal("accepted OVERLAP_COMPOUND on a non-first component")
+	}
+	binary.BigEndian.PutUint16(firstComponent[18:], secondFlags)
 }
 
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
