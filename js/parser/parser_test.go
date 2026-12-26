@@ -4160,6 +4160,11 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var after statement in switch clause",
+			source: `import { value } from "./first.js"; switch (key) { case 1: consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with var in nested array pattern default",
 			source: `import { value } from "./first.js"; if (true) { var [value = fallback] = source; }`,
 			want: `Duplicate import binding "value"`,
