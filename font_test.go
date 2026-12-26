@@ -4540,7 +4540,7 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		binary.BigEndian.PutUint16(simple[10:], 1)
 		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
 
-		composite := make([]byte, 26)
+		composite := make([]byte, 18)
 		binary.BigEndian.PutUint16(composite, 0xffff)
 		if reverseBounds {
 			binary.BigEndian.PutUint16(composite[2:], 1)
@@ -4596,6 +4596,29 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := makeFont(tc.flags, tc.reverseBounds).GlyphOutline(1); err == nil {
 				t.Fatal("accepted malformed composite component metadata")
+			}
+		})
+	}
+
+	// USE_MY_METRICS and OVERLAP_COMPOUND are defined metadata bits. They
+	// do not alter the unhinted outline, but must remain accepted.
+	for _, tc := range []struct {
+		name  string
+		flags uint16
+	}{
+		{name: "USE_MY_METRICS", flags: 0x0203},
+		{name: "OVERLAP_COMPOUND", flags: 0x0403},
+		{name: "both metadata flags", flags: 0x0603},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			outline, err := makeFont(tc.flags, false).GlyphOutline(1)
+			if err != nil {
+				t.Fatalf("rejected valid component metadata flags: %v", err)
+			}
+			if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 ||
+				outline.Contours[0][0] != (GlyphPoint{0, 0, true}) ||
+				outline.Contours[0][1] != (GlyphPoint{10, 0, true}) {
+				t.Fatalf("metadata flags changed outline: %+v", outline.Contours)
 			}
 		})
 	}
