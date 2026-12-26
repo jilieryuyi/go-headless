@@ -10257,6 +10257,24 @@ func TestOpenTypeMarkToLigaturePositioning(t *testing.T) {
 	if _, err := parseOpenTypeMarkToLigaturePositioning(badHeaderOffset, 10); err == nil {
 		t.Fatal("accepted LigatureAttach anchor overlapping component records")
 	}
+	for _, tc := range []struct {
+		name string
+		offset int
+		value uint16
+	}{
+		{"Coverage crosses into next sibling", 4, 16},
+		{"duplicate top-level sibling", 4, 12},
+		{"MarkAnchor crosses into LigatureArray", 32, 8},
+		{"component Anchor crosses into next Anchor", 46, 10},
+	} {
+		t.Run("reject "+tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), data...)
+			binary.BigEndian.PutUint16(malformed[tc.offset:], tc.value)
+			if _, err := parseOpenTypeMarkToLigaturePositioning(malformed, 10); err == nil {
+				t.Fatalf("accepted malformed MarkToLigature data: %s", tc.name)
+			}
+		})
+	}
 }
 
 func TestSelectedGPOSMarkToLigaturePositioning(t *testing.T) {
@@ -10432,6 +10450,10 @@ func TestOpenTypeMarkToMarkPositioning(t *testing.T) {
 		{"Mark2 anchor out of bounds", func(b []byte) { binary.BigEndian.PutUint16(b[42:], 0xffff) }},
 		{"Mark1 array points into header", func(b []byte) { binary.BigEndian.PutUint16(b[8:], 0) }},
 		{"Mark2 array points into header", func(b []byte) { binary.BigEndian.PutUint16(b[10:], 0) }},
+		{"Mark1 Coverage crosses into Mark2 Coverage", func(b []byte) { binary.BigEndian.PutUint16(b[4:], 16) }},
+		{"duplicate top-level sibling", func(b []byte) { binary.BigEndian.PutUint16(b[4:], 12) }},
+		{"Mark1 Anchor crosses into Mark2Array", func(b []byte) { binary.BigEndian.PutUint16(b[32:], 8) }},
+		{"Mark2 Anchor crosses into next Anchor", func(b []byte) { binary.BigEndian.PutUint16(b[42:], 8) }},
 	} {
 		t.Run("reject "+tc.name, func(t *testing.T) {
 			malformed := append([]byte(nil), data...)
