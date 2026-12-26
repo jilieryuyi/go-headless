@@ -1462,6 +1462,23 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default async (first, ...rest) => await first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default async rest arrow export = %#v", statement) }
+				expression, ok := node.Declaration.(*ast.ExpressionStatement)
+				if !ok { t.Fatalf("async rest arrow declaration = %T", node.Declaration) }
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || !arrow.Async { t.Fatalf("async rest arrow expression = %#v", expression.Expression) }
+				if arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 || arrow.ParameterList.Rest == nil {
+					t.Fatalf("async rest arrow parameters = %#v", arrow.ParameterList)
+				}
+				body, ok := arrow.Body.(*ast.ExpressionBody)
+				if !ok { t.Fatalf("async rest arrow body = %T", arrow.Body) }
+				if _, ok := body.Expression.(*ast.AwaitExpression); !ok { t.Fatalf("async rest arrow body expression = %T", body.Expression) }
+			},
+		},
+		{
 			source: `export default async (value);`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1703,6 +1720,7 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default async (value) => value; export const publicName = 1;`,
 		`export default async (value) => { await value; } export const publicName = 1;`,
 		`export default async value => await value; export const publicName = 1;`,
+		`export default async (first, ...rest) => await first; export const publicName = 1;`,
 		`export default async value => value; export const publicName = 1;`,
 		`export default async (value); export const publicName = 1;`,
 	} {
