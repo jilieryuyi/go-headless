@@ -3727,12 +3727,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert a default-exported arrow with an array-pattern rest parameter is represented as an arrow expression.
 - [x] Assert the rest parameter is an `*ast.ArrayPattern`, not a spread expression or bad node.
 - [x] Assert the ordinary element binding and nested rest binding are preserved by name.
-- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+- [x] Record user-reported full-suite pass on the current `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — DESTRUCTURED REST AST ASSERTIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — DESTRUCTURED REST AST ASSERTIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Strengthened the existing `TestParseDefaultExportDeclarationAST` table in `js/parser/parser_test.go` for `export default (...[first, ...remaining]) => first;`. The test verifies the default-export expression, arrow-function node, empty ordinary parameter list, array-pattern rest node, first identifier binding, and nested rest identifier. No production parser code changed.
 
 **Commit:** `3f2229fdede9383ce0aa33a27dff98ae0cea47c5`.
 
-**Validation boundary:** The user-reported full-suite pass validates the preceding Stage 3821 checkout, not this new AST assertion. This environment cannot execute a local Go checkout.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3822 AST assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
