@@ -4200,11 +4200,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the compound assignment operator and left/right operands independently.
 - [x] Preserve the simple-assignment computed-key regression as a separate case.
 - [x] Assert the nested array default initializer and rest binding independently.
-- [x] Record user-reported full Go suite validation after this regression was committed.
+- [ ] Record a passing user-reported full Go suite run on the corrected regression commit.
 
 **Status:** IN_PROGRESS — COMPOUND-ASSIGNMENT COMPUTED-KEY REGRESSION ADDED; OPERATOR EXPECTATION CORRECTED AFTER USER-REPORTED TEST FAILURE.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[(key += fallback)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `AssignExpression` key with `token.ADD_ASSIGN`, its `key` and `fallback` operands, nested `ArrayPattern`, assignment initializer, and rest binding. The prior simple `token.ASSIGN` case remains independently covered.
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[(key += fallback)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `AssignExpression` key with normalized operator `token.PLUS`, its `key` and `fallback` operands, nested `ArrayPattern`, assignment initializer, and rest binding. The prior simple `token.ASSIGN` case remains independently covered.
 
 **Validation boundary:** A subsequent user-reported full-suite run failed in the compound-assignment computed-key assertion. The AST stores the normalized base operator (`token.PLUS` for `+=`), not the lexical assignment token. The test expectation has been corrected; a passing full-suite run on the corrected commit is still required.
 
