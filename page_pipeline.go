@@ -676,7 +676,7 @@ func redactResourceFetchError(err error) error {
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
-	if resource.URL == nil || (!asciiEqualFold(resource.URL.Scheme, "http") && !asciiEqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" {
+	if resource.URL == nil || (!asciiEqualFold(resource.URL.Scheme, "http") && !asciiEqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" || resource.URL.Opaque != "" {
 		return nil, errors.New("goheadless: resource URL must be absolute HTTP(S)")
 	}
 	// URL schemes are case-insensitive. Normalize only the per-request copy
