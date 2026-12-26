@@ -15,6 +15,8 @@ func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
  budget:=&glyphOutlineBudget{}
  if maxp,ok:=f.Table("maxp");ok && len(maxp)>=4 && binary.BigEndian.Uint32(maxp[:4])==0x00010000 {
   if len(maxp)<32{return GlyphOutline{},fmt.Errorf("goheadless: invalid maxp table: truncated version 1.0")}
+  budget.maxCompositePoints=int(binary.BigEndian.Uint16(maxp[10:]))
+  budget.maxCompositeContours=int(binary.BigEndian.Uint16(maxp[12:]))
   budget.maxComponentElements=int(binary.BigEndian.Uint16(maxp[28:]))
   budget.maxComponentDepth=int(binary.BigEndian.Uint16(maxp[30:]))
   budget.hasMaxpCompositeLimits=true
@@ -96,6 +98,9 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   }
   for _,contour:=range child.Contours{
    total+=len(contour)
+   if budget.hasMaxpCompositeLimits && (total>budget.maxCompositePoints || len(out.Contours)+1>budget.maxCompositeContours) {
+    return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: maxp composite point or contour limit exceeded")
+   }
    if total>maxGlyphOutlinePoints || len(contour)>maxGlyphOutlinePoints-budget.points { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: expanded point budget exceeded") }
    budget.points += len(contour)
    dst:=make([]GlyphPoint,len(contour))
