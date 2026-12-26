@@ -1843,11 +1843,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reproduce cross-API inconsistencies: `VerticalMetrics` and `GlyphVerticalOriginY` accepted invalid `head.unitsPerEm` values that `Metrics` correctly rejected.
 - [x] Make `VerticalMetrics` and `GlyphVerticalOriginY` reuse `Metrics` as the single source of truth for core head/maxp validation and glyph count.
 - [x] Add grouped regressions to the existing `font_test.go` vertical metrics and VORG tests; no new test file was created.
-- [x] Run the full local Go test suite; the user reported `go test ./... -json -timeout=300s` passes.
+- [ ] Run the full local Go test suite after the additional VORG validation change. The user's latest passing result preceded this final addition.
 
-**Status:** COMPLETED.
+**Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** The audit found that both vertical metrics and vertical-origin lookup had bypassed the shared `head.unitsPerEm` validation. Both now call `Metrics` and use its validated glyph count. Regression tests cover all three vertical APIs using malformed units-per-em data. The VORG fixtures now include the core tables needed by the shared validation. The user confirmed the full test suite passes after the implementation.
+**Progress:** The audit found that both vertical metrics and vertical-origin lookup had bypassed the shared `head.unitsPerEm` validation. Both now call `Metrics` and use its validated glyph count. Regression tests cover all three vertical APIs using malformed units-per-em data. The VORG fixtures now include the core tables needed by the shared validation. The user confirmed the full test suite passed after the initial shared Metrics change. The subsequent VORG consistency extension still requires a fresh full-suite run.
 
 **Acceptance:** Horizontal and vertical metrics/origin APIs apply identical core head/maxp validation; malformed units-per-em values fail consistently; valid-font fixtures remain accepted; full local tests pass.
 
