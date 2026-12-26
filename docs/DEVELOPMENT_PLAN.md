@@ -2319,3 +2319,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Regression analysis:** Commit `90568c0542eb8364f50c48c8024e345c845ea759` rewrote the MarkToBase parser to bound sibling arrays and anchors, but its patch also removed the adjacent `applyOpenTypeMarkToBase` function. The parser and existing tests continued to reference that function, producing the reported package-level undefined-symbol errors. This follow-up restores the runtime positioning function rather than weakening or deleting its callers/tests. No CI status was inspected or used.
 
 **Commit:** `284fdaa6542915a0794934529244bb27b512a971` (`fix(font): restore MarkToBase positioning application`). The current environment does not provide a local repository checkout or Go toolchain; source-level symbol checks are not a substitute for the user's full local test command.
+
+## Stage 3718 — Implement GPOS cursive attachment positioning
+
+- [ ] Add a dedicated CursivePos Format 1 representation for per-glyph EntryAnchor and ExitAnchor records.
+- [ ] Parse CursivePos Coverage and EntryExitRecord arrays with bounded sibling offsets; validate coverage count, anchor offsets, Anchor formats 1–3, and malformed/overlapping records.
+- [ ] Include the OpenType `curs` feature in selected GPOS feature collection and support lookup type 3 plus ExtensionPos type 9 wrapping type 3.
+- [ ] Apply cursive attachment to adjacent covered glyphs using the left glyph's ExitAnchor and right glyph's EntryAnchor, with explicit handling for missing anchors and unsupported writing direction.
+- [ ] Preserve source text and cluster identity; validate the resulting offsets/advances and reject negative advances if the chosen attachment model changes them.
+- [ ] Add parser boundary tests, selected-feature/ExtensionPos tests, and direct positioning tests to the existing `font_test.go`; do not create a new test file.
+- [ ] Run focused cursive tests and `go test ./... -json -timeout=300s`; record user-reported results.
+
+**Status:** PLANNED — PREVIOUS GPOS MARK ATTACHMENT WORK HAS USER-REPORTED FULL-SUITE PASS; CURSIVE POSITIONING IS THE NEXT GPOS LOOKUP FAMILY.
+
+**Scope notes:** CursivePos is lookup type 3 and uses EntryExitRecord anchors rather than mark classes. Start with horizontal LTR positioning and clearly reject or defer unsupported RTL/vertical direction behavior rather than silently applying incorrect offsets. Preserve the existing Anchor parser and bounded-slice validation conventions. ExtensionPos type 9 must resolve the effective lookup type before dispatch. CI remains excluded.
