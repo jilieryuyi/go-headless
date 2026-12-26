@@ -3020,3 +3020,60 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
   })
  }
 }
+
+
+// FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
+// panic during parsing or bounded outline extraction.
+func FuzzFontContainerGlyphOutline(f *testing.F) {
+	buildSeed := func() []byte {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1) // long loca
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 2)
+		loca := make([]byte, 12)
+		glyf := make([]byte, 0)
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		return data
+	}
+	f.Add(buildSeed())
+	f.Add([]byte("OTTO"))
+	f.Add([]byte{})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		// Keep fuzz inputs bounded so parser behavior, not test harness memory
+		// pressure, determines the result.
+		if len(data) > 1<<20 {
+			t.Skip()
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			return
+		}
+		// Exercise both public outline entry points. Glyph zero is valid only
+		// when present; glyph one also probes the common out-of-range path.
+		if _, err := font.SimpleGlyphOutline(0); err != nil {
+			// Malformed outline records are expected to return errors.
+		}
+		if _, err := font.GlyphOutline(0); err != nil {
+			// Malformed composite records are expected to return errors.
+		}
+		if _, err := font.GlyphOutline(1); err != nil {
+			// Out-of-range glyph IDs and malformed records must not panic.
+		}
+	})
+}
