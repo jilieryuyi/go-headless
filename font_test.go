@@ -171,6 +171,21 @@ func TestFontCmap4(t *testing.T) {
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
  for _,tc:=range []struct{r rune;want uint16}{{'A',9},{'B',0},{0xffff,0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
+ // A distinct encoding-record offset inside this subtable must bound its span.
+ cmapOffset:=int(f.tables["cmap"].Offset)
+ cmapLength:=int(f.tables["cmap"].Length)
+ originalSubtable:=append([]byte(nil),f.data[cmapOffset+12:cmapOffset+cmapLength]...)
+ f.data=append(f.data,make([]byte,8)...)
+ copy(f.data[cmapOffset+20:],originalSubtable)
+ cmapEntry:=12+16*3
+ binary.BigEndian.PutUint32(f.data[cmapEntry+12:],uint32(cmapLength+8))
+ f.tables["cmap"]=FontTable{Offset:uint32(cmapOffset),Length:uint32(cmapLength+8)}
+ cmapData:=f.data[cmapOffset:cmapOffset+cmapLength+8]
+ binary.BigEndian.PutUint16(cmapData[2:],2)
+ binary.BigEndian.PutUint16(cmapData[4:],3);binary.BigEndian.PutUint16(cmapData[6:],1);binary.BigEndian.PutUint32(cmapData[8:],20)
+ binary.BigEndian.PutUint16(cmapData[12:],3);binary.BigEndian.PutUint16(cmapData[14:],1);binary.BigEndian.PutUint32(cmapData[16:],21)
+ if _,err:=f.GlyphIndex('A');err==nil{t.Fatal("accepted cmap subtable overlapping a distinct encoding-record offset")}
+
 }
 
 func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
