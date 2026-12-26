@@ -2619,3 +2619,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** SELECTED-LOOKUP ORDER PRESERVED IN CONTEXT DISPATCH; CURRENT VALIDATION PENDING.
 
 **Progress:** The contextual dispatcher is invoked when the selected parent Lookup is reached in the ordinary GPOS worklist, preserving its relative order with other selected lookups. Dependency-only lookups remain scoped to the PosLookupRecord target.
+
+
+### Stage 3724 progress — Nested contextual lookup execution and safety
+
+- [x] Allow a contextual PosLookupRecord to invoke another ContextPos or ChainContextPos lookup at the exact referenced input position.
+- [x] Carry an active `(LookupListIndex, cluster position)` stack through nested dispatch and reject cycles with an explicit error.
+- [x] Bound nested contextual dispatch with a maximum depth of 32.
+- [x] Add grouped tests for nested ContextPos -> SinglePos execution, self-reference cycle rejection, and recursion depth overflow.
+- [x] Retain explicit errors for unsupported lookup kinds and nonzero LookupFlags during nested execution.
+- [ ] Validate focused contextual GPOS tests and the complete Go test suite after this change; pending user run.
+
+**Status:** NESTED CONTEXTUAL DISPATCH IMPLEMENTED WITH CYCLE AND DEPTH GUARDS; CURRENT-CHANGE VALIDATION PENDING.
+
+**Scope note:** The recursion guard keys the active call by original LookupList index and shaped-cluster position. This permits the same lookup to execute at a different position while preventing re-entry into the same lookup/position pair. Attachment lookups and LookupFlag filtering remain separate follow-up work.
