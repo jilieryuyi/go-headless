@@ -26016,3 +26016,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused Runtime Owner cleanup tests and `go test ./... -json -timeout=300s` after this change.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Runtime Owner cleanup previously ran arbitrary host code synchronously without the cancellation watcher used by requests, timers, wake handlers, and host completions. If cleanup entered a non-terminating JavaScript loop, explicit Page shutdown could wait forever. Cleanup now responds to owner stop, parent-context cancellation, and the standard script execution limit, and joins its watcher before Runtime teardown continues. CI is excluded.
+
+## Runtime Owner regression follow-up — Stabilize deadline panic test (2026-12-27)
+
+- [x] Reproduce the reported failure: the deadline provider intentionally panicked on every event-loop iteration, so the assertion could race a subsequent callback that had legitimately set `executing=true`.
+- [x] Restrict the injected panic to the first deadline lookup with `sync.Once`; later lookups return no deadline.
+- [x] Preserve assertions that the panic callback starts inside the execution scope, the owner remains usable, and the execution marker is restored after the request handoff.
+- [ ] User-local focused `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated`, cleanup interruption regression, and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. The reported failure exposed a nondeterministic test setup rather than evidence that the execution marker was left set by panic recovery: the callback was configured to panic on every polling iteration, and the final assertion could overlap the next iteration. The regression now injects exactly one panic and then allows the event loop to settle. The cleanup interruption change from the preceding section remains unverified until the full suite passes. CI is excluded.
