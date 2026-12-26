@@ -959,6 +959,27 @@ func TestCompositeGlyphOutline(t *testing.T) {
   })
  }
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
+ // USE_MY_METRICS and OVERLAP_COMPOUND are valid composite metadata
+ // flags. Outline extraction does not consume them as argument or transform
+ // encodings, so they must preserve the component's geometry.
+ for _,tc:=range []struct{name string;metadata uint16}{
+  {name:"USE_MY_METRICS",metadata:0x0200},
+  {name:"OVERLAP_COMPOUND",metadata:0x0400},
+  {name:"both composite metadata flags",metadata:0x0600},
+ }{
+  t.Run(tc.name,func(t *testing.T){
+   variant:=append([]byte(nil),data...)
+   binary.BigEndian.PutUint16(variant[int(boundsGlyfOffset)+17+10:],0x000b|tc.metadata)
+   variantFont,variantErr:=ParseFontContainer(variant)
+   if variantErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,variantErr)}
+   outline,outlineErr:=variantFont.GlyphOutline(1)
+   if outlineErr!=nil{t.Fatalf("decode %s fixture: %v",tc.name,outlineErr)}
+   want:=[2]GlyphPoint{{10,5,true},{20,5,true}}
+   if len(outline.Contours)!=1||len(outline.Contours[0])!=2||outline.Contours[0][0]!=want[0]||outline.Contours[0][1]!=want[1]{
+    t.Fatalf("%s points=%+v; want %v",tc.name,outline.Contours,want)
+   }
+  })
+ }
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
  var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
