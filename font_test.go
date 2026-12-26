@@ -11949,7 +11949,7 @@ func TestOpenTypeGPOSContextualLookupExecutesAttachmentLookupsAtTarget(t *testin
 				marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: *anchor(1, 2)}},
 				mark2: map[uint16][]*gposMarkBaseAnchor{1: {anchor(5, 10)}},
 			}},
-			wantX: -1, wantY: 8, checkIndex: 1,
+			wantX: -1, wantY: 8, checkIndex: 1, target: 1,
 		},
 		{
 			name: "CursivePos",
