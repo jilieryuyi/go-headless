@@ -30,9 +30,9 @@
 - [x] Store mark-set Coverage glyph IDs compactly and use binary search for membership, avoiding per-set glyph-count-sized bitmaps.
 - [x] Extend existing font tests in `font_test.go` for class expansion, mark-set membership, malformed class/coverage data, and LookupFlag references; no new test file.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
-- [ ] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching and ordinary positioning.
+- [x] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching, ordinary positioning, and supported mark/cursive attachment traversal.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This increment adds GDEF parsing and attaches metadata to parsed GPOS lookups; LookupFlag filtering execution remains a separate follow-up.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. GDEF metadata is now consumed by ordinary positioning, contextual matching, and supported mark/cursive attachment paths; user-local validation remains pending.
 
 ---
 

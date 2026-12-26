@@ -11547,7 +11547,7 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 
 	t.Run("MarkToLigature ignores ligature candidate", func(t *testing.T) {
 		shaped := &ShapedText{Clusters: []ShapedCluster{
-			{GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"fi"}},
 			{GlyphID: 2, HasGlyph: true},
 		}}
 		ligature := &gposMarkLigatureLookup{
