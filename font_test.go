@@ -7984,3 +7984,88 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 		t.Errorf("SelectSFNTFont(supplementary UVS) = %p, err=%v; want variation-capable font",selected,selectErr)
 	}
 }
+
+
+func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
+	makeFont := func(tag string, table []byte) *FontContainer {
+		return &FontContainer{
+			data: append([]byte(nil), table...),
+			tables: map[string]FontTable{tag: {Offset: 0, Length: uint32(len(table))}},
+		}
+	}
+	makeValid := func(tag string) []byte {
+		// Version 1.0 header followed by empty ScriptList and FeatureList,
+		// then one LookupList entry whose lookup has no subtables.
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 0)
+		binary.BigEndian.PutUint16(data[4:], 10)
+		binary.BigEndian.PutUint16(data[6:], 12)
+		binary.BigEndian.PutUint16(data[8:], 14)
+		binary.BigEndian.PutUint16(data[10:], 0)
+		binary.BigEndian.PutUint16(data[12:], 0)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 4)
+		binary.BigEndian.PutUint16(data[18:], 1) // lookup type
+		binary.BigEndian.PutUint16(data[20:], 0) // lookup flags
+		binary.BigEndian.PutUint16(data[22:], 0) // subtable count
+		return data
+	}
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag+" valid directory", func(t *testing.T) {
+			layout, err := makeFont(tag, makeValid(tag)).parseOpenTypeLayoutTable(tag)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if layout.Tag != tag || layout.Major != 1 || layout.Minor != 0 || len(layout.LookupOffsets) != 1 {
+				t.Fatalf("unexpected parsed layout directory: %+v", layout)
+			}
+		})
+		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[4:], 9)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted ScriptList overlapping the table header")
+			}
+		})
+		t.Run(tag+" rejects truncated lookup offsets", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[14:], 2)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a truncated LookupList offset array")
+			}
+		})
+		t.Run(tag+" rejects invalid subtable offset", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[22:], 1)
+			data = append(data, 0, 0)
+			// Lookup table begins at 18; its subtable offset must follow
+			// the complete lookup header and offset array.
+			binary.BigEndian.PutUint16(data[24:], 7)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a subtable offset overlapping the lookup header")
+			}
+		})
+	}
+	t.Run("version 1.1 header", func(t *testing.T) {
+		data := make([]byte, 28)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 1)
+		binary.BigEndian.PutUint16(data[4:], 14)
+		binary.BigEndian.PutUint16(data[6:], 16)
+		binary.BigEndian.PutUint16(data[8:], 18)
+		binary.BigEndian.PutUint16(data[14:], 0)
+		binary.BigEndian.PutUint16(data[16:], 0)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 4)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		font := makeFont("GSUB", data)
+		layout, err := font.parseOpenTypeLayoutTable("GSUB")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if layout.Minor != 1 || len(layout.LookupOffsets) != 1 {
+			t.Fatalf("unexpected version 1.1 layout directory: %+v", layout)
+		}
+	})
+}
