@@ -11816,6 +11816,34 @@ func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testi
 }
 
 
+func TestOpenTypeGPOSContextualRecordsDoNotPartiallyApplyOnError(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 99},
+				},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{20: {XPlacement: 7}}},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil {
+		t.Fatal("expected missing referenced lookup error")
+	}
+	if clusters[0] != before[0] || clusters[1] != before[1] {
+		t.Fatalf("failed contextual lookup partially changed clusters: got %+v, want %+v", clusters, before)
+	}
+}
+
 func TestOpenTypeGPOSContextualRecordsAccumulateRepeatedTargetLookups(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 10},
