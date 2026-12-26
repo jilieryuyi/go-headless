@@ -135,7 +135,7 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 // parseOpenTypeGDEFMarkGlyphSets expands the version 1 MarkGlyphSetsDef table
 // into glyph membership maps. Coverage offsets are 32-bit and relative to the
 // MarkGlyphSetsDef table, not to the enclosing GDEF table.
-func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]bool, error) {
+func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16, error) {
 	if len(data) < 4 || binary.BigEndian.Uint16(data[:2]) != 1 {
 		return nil, errors.New("goheadless: unsupported or truncated GDEF MarkGlyphSetsDef")
 	}
