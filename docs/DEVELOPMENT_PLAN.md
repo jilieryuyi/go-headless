@@ -5629,10 +5629,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add EOF cases for a missing local alias after `as` and a trailing comma inside the recovered named-import list.
 - [x] Reuse `TestParseModuleDeclarationsRejectMissingClauses` so malformed inputs share the existing parse-error assertion.
-- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after the new cases.
+- [x] Review the user's test report: neither new EOF case was identified among the reported failures; the sole failure was the separate aggregated-diagnostic assertion in Stage 3938.
 
-**Status:** IN_PROGRESS — MALFORMED EOF CASES COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — EOF REGRESSION CASES COMMITTED; NO FAILURES REPORTED FOR THESE CASES.
 
 **Rationale:** The recovery loop parses local aliases and comma-separated specifiers after an invalid namespace import. EOF immediately after `as` and immediately after a comma exercise distinct incomplete states within that loop.
 
 **Acceptance:** Both incomplete forms return a parse error and terminate cleanly without accepting a partial import. CI is excluded.
+
+## Stage 3941 — Assert diagnostics across aggregated parser errors
+
+- [x] Update the module duplicate-binding regression assertion to inspect every member of `ErrorList`, rather than only the aggregate `Error()` summary.
+- [x] Preserve the original syntax diagnostic and duplicate-binding diagnostic; do not reorder or suppress parser errors to satisfy the test.
+- [ ] Run the focused module parser test and `go test ./... -json -timeout=300s` after the assertion fix.
+
+**Status:** IN_PROGRESS — AGGREGATED-ERROR ASSERTION FIX COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The user's failing test output showed the namespace-plus-named syntax error first and additional errors afterward. The regression expected the later duplicate-binding diagnostic, but the test searched only the formatted aggregate summary, which exposes the first diagnostic plus a count of remaining errors. Inspecting the typed `ErrorList` verifies all emitted diagnostics without changing parser behavior.
+
+**Acceptance:** The regression passes when any member of `ErrorList` contains the expected duplicate-binding diagnostic, while all existing one-error cases retain their behavior. CI is excluded.
