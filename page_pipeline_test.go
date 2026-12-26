@@ -1465,6 +1465,47 @@ func TestDowngradeAwareRoundTripperStripsCredentialsAtSendBoundary(t *testing.T)
 	}
 }
 
+func TestHTTPResourceLoaderRedirectPolicyCanReturnUseLastResponse(t *testing.T) {
+	var destinationHits int
+	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		destinationHits++
+		_, _ = w.Write([]byte("unexpected destination"))
+	}))
+	defer destination.Close()
+
+	redirect := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Location", destination.URL+"/target")
+		w.WriteHeader(http.StatusFound)
+		_, _ = w.Write([]byte("redirect response body"))
+	}))
+	defer redirect.Close()
+
+	client := redirect.Client()
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		return http.ErrUseLastResponse
+	}
+	requestURL, err := url.Parse(redirect.URL + "/start")
+	if err != nil { t.Fatal(err) }
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+		Header: http.Header{"Authorization": {"Bearer original"}},
+	}, 128, NewResourceBudget(128))
+	if err != nil { t.Fatal(err) }
+	if destinationHits != 0 {
+		t.Fatalf("redirect destination hits = %d, want 0 when CheckRedirect returns ErrUseLastResponse", destinationHits)
+	}
+	if result.StatusCode != http.StatusFound {
+		t.Fatalf("status = %d, want %d", result.StatusCode, http.StatusFound)
+	}
+	if string(result.Body) != "redirect response body" {
+		t.Fatalf("body = %q, want redirect response body", result.Body)
+	}
+	if result.Request.Header.Get("Authorization") != "Bearer original" {
+		t.Fatalf("original request snapshot Authorization = %q, want original credential", result.Request.Header.Get("Authorization"))
+	}
+}
+
 func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	var finalAuthorization, finalCookie, finalCustomHeader string
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
