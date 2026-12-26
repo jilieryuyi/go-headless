@@ -4577,3 +4577,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `8f53ec3f91f93c58c1c51f71b483925c4ab9abcd`.
 
 **Scope:** Test-fixture correction only. No production GPOS parser or positioning behavior was changed. Do not advance to Stage 3839 until the user confirms the corrected full suite passes. CI results remain excluded.
+
+
+## GPOS Stage 3838 follow-up — make PairPos fixture self-sizing
+
+- [x] Re-check the repeated panic against the current remote `main`: the fixture allocation is 174 bytes, but the reported failure still corresponds to an empty slice at the final ClassDef2 write.
+- [x] Remove dependence on the top-level hard-coded allocation being large enough: `writePairSubtable` now extends the GPOS byte slice to `start + 50` before writing each 50-byte fixture.
+- [x] Preserve the two subtable offsets (74 and 124), Coverage/ClassDef contents, and positioning assertions.
+- [ ] Confirm the local checkout contains commit `d1cbc04`.
+- [ ] Re-run `TestSelectedGPOSPairPositionFormat2CoverageFormat2` and the full `go test ./... -json -timeout=300s` suite.
+
+**Status:** SELF-SIZING FIX COMMITTED; USER VALIDATION PENDING.
+
+**Commit:** `d1cbc04884d37029365b5c2a19cc4ed1e1e1707b`.
+
+**Diagnosis:** The latest reported stack is inconsistent with the currently fetched remote source, which already allocates 174 bytes and therefore cannot produce an empty slice at `gpos[170:]`. The new helper-level growth makes the fixture safe even if its initial allocation is reduced in a future edit, but it can only take effect once this commit is present in the local checkout. Do not mark Stage 3838 complete or start Stage 3839 until the user reports a passing full-suite run. CI results remain excluded.
