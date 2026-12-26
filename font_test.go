@@ -13634,10 +13634,21 @@ func TestOpenTypePositioningFeatureTableBoundsAndReservedParams(t *testing.T) {
 		}
 	})
 
-	t.Run("reserved FeatureParams offset must be zero", func(t *testing.T) {
+	t.Run("FeatureParams cannot overlap lookup index array", func(t *testing.T) {
 		feature := []byte{0, 1, 0, 0}
 		if _, err := openTypePositioningFeatureLookupIndices(feature); err == nil {
-			t.Fatal("accepted nonzero reserved GPOS FeatureParams offset")
+			t.Fatal("accepted FeatureParams offset into Feature header")
+		}
+	})
+
+	t.Run("valid nonzero FeatureParams offset", func(t *testing.T) {
+		feature := []byte{0, 4, 0, 0, 0, 0}
+		indices, err := openTypePositioningFeatureLookupIndices(feature)
+		if err != nil {
+			t.Fatalf("accepted valid optional FeatureParams offset: %v", err)
+		}
+		if len(indices) != 0 {
+			t.Fatalf("lookup indices = %v, want none", indices)
 		}
 	})
 

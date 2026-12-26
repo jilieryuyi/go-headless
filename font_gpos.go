@@ -651,12 +651,13 @@ func openTypePositioningFeatureLookupIndices(feature []byte) ([]int, error) {
 	if len(feature) < 4 {
 		return nil, errors.New("goheadless: selected GPOS feature is truncated")
 	}
-	if binary.BigEndian.Uint16(feature[:2]) != 0 {
-		return nil, errors.New("goheadless: GPOS FeatureParams reserved offset is nonzero")
-	}
+	paramsOffset := int(binary.BigEndian.Uint16(feature[:2]))
 	count := int(binary.BigEndian.Uint16(feature[2:4]))
 	if count > (len(feature)-4)/2 {
 		return nil, errors.New("goheadless: selected GPOS feature lookup indices are truncated")
+	}
+	if paramsOffset != 0 && (paramsOffset < 4+2*count || paramsOffset > len(feature)-2) {
+		return nil, errors.New("goheadless: selected GPOS FeatureParams offset is invalid")
 	}
 	indices := make([]int, count)
 	for i := range indices {

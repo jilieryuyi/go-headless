@@ -3546,7 +3546,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Bound each selected Feature table at the next Feature table offset instead of exposing the remainder of the GPOS table.
 - [x] Validate FeatureRecord offsets before resolving a selected Feature.
-- [x] Reject nonzero GPOS FeatureParams reserved offsets.
+- [x] Validate optional GPOS FeatureParams offsets without rejecting valid nonzero offsets.
 - [x] Parse LookupList indices only from the bounded Feature payload.
 - [x] Add sibling-overrun and reserved-parameter regressions to the existing `font_test.go`.
 - [ ] Run focused Feature table tests and `go test ./... -json -timeout=300s` on this revision.
@@ -3554,3 +3554,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change.
 
 **Commit:** `1231ecb76b8104aca48064073346438b0d6c48fd`.
+
+
+## GPOS Stage 3778 — Accept valid optional FeatureParams offsets
+
+- [x] Align selected GPOS Feature parsing with the Feature table format: FeatureParams is an optional relative offset, not an always-zero reserved field.
+- [x] Reject FeatureParams offsets that overlap the Feature header or LookupListIndex array.
+- [x] Reject FeatureParams offsets that point outside the bounded Feature payload.
+- [x] Add regression coverage for valid nonzero FeatureParams and invalid overlapping offsets in the existing `font_test.go`.
+- [ ] Run focused Feature table tests and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this correction.
