@@ -702,6 +702,59 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 	return result,nil
 }
 
+// applyOpenTypeMarkToBase aligns each combining mark with the matching
+// anchor class on the nearest preceding base glyph. Intervening marks are
+// skipped so a run can contain multiple marks attached to the same base.
+func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, scale float64) error {
+	if shaped == nil || lookup == nil {
+		return nil
+	}
+	for i := 0; i < len(shaped.Clusters); i++ {
+		mark := &shaped.Clusters[i]
+		if !mark.HasGlyph {
+			continue
+		}
+		markRecord, isMark := lookup.marks[mark.GlyphID]
+		if !isMark {
+			continue
+		}
+
+		baseIndex := -1
+		for j := i - 1; j >= 0; j-- {
+			candidate := &shaped.Clusters[j]
+			if !candidate.HasGlyph {
+				break
+			}
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark {
+				continue
+			}
+			if _, isBase := lookup.bases[candidate.GlyphID]; isBase {
+				baseIndex = j
+			}
+			break
+		}
+		if baseIndex < 0 {
+			continue
+		}
+		baseAnchors := lookup.bases[shaped.Clusters[baseIndex].GlyphID]
+		if int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil {
+			continue
+		}
+
+		// The mark origin follows the advances of the base and any
+		// intervening marks. Offset it back to the base origin before
+		// aligning the two anchor coordinates.
+		precedingAdvance := 0.0
+		for j := baseIndex; j < i; j++ {
+			precedingAdvance += shaped.Clusters[j].Advance
+		}
+		baseAnchor := baseAnchors[markRecord.Class]
+		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
+		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y) * scale
+	}
+	return nil
+}
+
 func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gposMarkLigatureLookup, error) {
 	if len(data) < 12 || binary.BigEndian.Uint16(data[:2]) != 1 {
 		return nil, errors.New("goheadless: unsupported or truncated GPOS MarkToLigature format")
