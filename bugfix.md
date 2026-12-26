@@ -6303,3 +6303,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Coverage:** Added grouped regressions to TestOpenTypeGPOSValueRecordDeviceParsingAndExecution for Coverage overlap, PairSet overlap, shared Device references, and Device sibling crossing.
 - **Status:** Implementation and tests committed directly to `main`; local validation pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2145 — GPOS FeatureVariations replacement executes through shaping
+
+- **Symptom:** Earlier coverage verified alternate Feature lookup selection, but did not prove that a replacement SinglePos lookup was executed by the shaping pipeline.
+- **Root cause:** The integration fixture had not previously exercised the complete FeatureTableSubstitution 1.0 payload, alternate Feature lookup resolution, and GPOS ValueRecord application together.
+- **Fix:** Corrected the fixture to encode the FeatureTableSubstitution major/minor version explicitly and isolate the Script/LangSys region from following tables; improved unsupported-version diagnostics with the parsed version and absolute offset.
+- **Coverage:** The existing `TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups` now verifies that the alternate lookup replaces the base lookup and applies XAdvance +25 to a glyph whose initial advance is 100.
+- **Status:** User reports `go test ./... -json -timeout=300s` passes on current `main`; validation is user-reported, not locally executed in this environment.
+- **CI:** Ignored completely.
