@@ -26160,7 +26160,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Execute nested type-5 ContextSubst rules recursively in encoded SubstLookupRecord order.
 - [x] Enforce active-path cycle detection and maximum nested lookup depth in the execution path.
 - [x] Add direct runtime regressions for a nested ContextSubst-to-SingleSubst action and a cyclic lookup graph.
-- [ ] Add an end-to-end parsed-font regression proving the multi-level lookup graph executes through SFNTShaper.
+- [x] Add an end-to-end parsed-font regression proving the multi-level lookup graph executes through SFNTShaper.
 - [ ] Run focused GSUB nested-context tests and `go test ./... -json -timeout=300s` locally after these changes.
 
 **Status:** PARSER AND RUNTIME IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Parser commit: `5bc509f35504c221a4b6fb2fddebae23bd677c33`; parser regression commit: `15c6c57907f73f34eb49b7e129831e034d7f38bd`; runtime implementation commits: `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, and `c2abbc3f95536142d10a7e31c86e48fbd25bd062`; runtime regression commit: `8b71b3689ffd765a3fb1e766aae19d5762711069`. Nested type-5 references now execute through the same parsed lookup graph, with the root lookup included in the active path, a bounded depth, and rollback of cluster mutations if a cycle/depth error is encountered. Direct helper tests cover successful nested SingleSubst execution and cycle rejection. The user's reported full-suite pass applies to the state before these runtime changes; this increment has not yet been locally validated. CI results are excluded.
