@@ -1840,13 +1840,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Trace the current validation boundaries for the SFNT directory and the `head`, `hhea`, and `maxp` tables used by font metrics and glyph decoding.
 - [x] Compare the shared core metadata checks used by horizontal and vertical metrics APIs.
-- [x] Reproduce a cross-API inconsistency: vertical metrics accepted an invalid `head.unitsPerEm` value that horizontal `Metrics` correctly rejected.
-- [x] Make `VerticalMetrics` reuse `Metrics` as the single source of truth for core head/maxp validation and glyph count.
-- [x] Add regression coverage to the existing `TestFontVerticalMetrics` in `font_test.go`; no new test file was created.
-- [ ] Run focused font tests and the full local Go test suite; record the user's result if local execution is unavailable in the editing environment.
+- [x] Reproduce cross-API inconsistencies: `VerticalMetrics` and `GlyphVerticalOriginY` accepted invalid `head.unitsPerEm` values that `Metrics` correctly rejected.
+- [x] Make `VerticalMetrics` and `GlyphVerticalOriginY` reuse `Metrics` as the single source of truth for core head/maxp validation and glyph count.
+- [x] Add grouped regressions to the existing `font_test.go` vertical metrics and VORG tests; no new test file was created.
+- [x] Run the full local Go test suite; the user reported `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED.
 
-**Progress:** The audit found a concrete inconsistency: `Metrics` rejects `unitsPerEm` outside 16–16384, but `VerticalMetrics` previously checked only that the head table contained the field and did not validate its value. Consequently `GlyphVerticalMetrics` could accept a malformed font rejected by the horizontal metrics API. `VerticalMetrics` now calls `Metrics` and uses its validated glyph count. The existing grouped vertical metrics test now verifies rejection through all three APIs for the same malformed font. This preserves the existing lightweight fixture layout and does not impose TrueType-only restrictions on CFF fonts.
+**Progress:** The audit found that both vertical metrics and vertical-origin lookup had bypassed the shared `head.unitsPerEm` validation. Both now call `Metrics` and use its validated glyph count. Regression tests cover all three vertical APIs using malformed units-per-em data. The VORG fixtures now include the core tables needed by the shared validation. The user confirmed the full test suite passes after the implementation.
 
-**Acceptance:** Horizontal and vertical metrics APIs apply identical core head/maxp validation; malformed units-per-em values fail consistently; existing valid-font fixtures remain accepted; focused and full local tests pass.
+**Acceptance:** Horizontal and vertical metrics/origin APIs apply identical core head/maxp validation; malformed units-per-em values fail consistently; valid-font fixtures remain accepted; full local tests pass.
+
+
+## Stage 3692 — Audit cmap format 14 variation-sequence payload boundaries
+
+- [ ] Verify format 14 selector records, default UVS tables, and non-default UVS tables against their specified offset/count layouts.
+- [ ] Check payload interval handling for truncated data, overlapping payloads, trailing bytes, and shared offsets without rejecting valid shared data.
+- [ ] Add focused malformed and valid variation-sequence regressions to the existing cmap test section in `font_test.go`.
+- [ ] Fix only confirmed parser inconsistencies while preserving default/non-default UVS behavior.
+- [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
+
+**Status:** TODO.
+
+**Progress:** Core metric metadata validation is now consistent across horizontal metrics, vertical metrics, and VORG vertical-origin lookup. The next bounded audit targets the format 14 parser's independently offset-addressed payloads, where counts and neighboring payload boundaries must be reconciled safely.
+
+**Acceptance:** Format 14 payloads cannot read into neighboring data or be accepted with malformed ranges; valid variation-sequence mappings remain unchanged; grouped tests and full suite pass.
