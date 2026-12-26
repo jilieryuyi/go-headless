@@ -3605,9 +3605,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Reject NaN and positive/negative infinity in normalized axis coordinates before evaluating FeatureVariations conditions.
 - [x] Add table-driven regressions in the existing `font_test.go`.
-- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+- [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; user reported the full suite passed.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 
 ## GPOS Stage 3783 — Enforce normalized FeatureVariations condition bounds
@@ -3621,3 +3621,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
 
 **Rationale:** F2DOT14 can encode values outside the normalized variation-coordinate domain. Accepting such values creates malformed ConditionTable ranges that cannot match a valid normalized axis coordinate and weakens structural validation. Valid endpoints -1.0 and +1.0 remain accepted.
+
+
+## GPOS Stage 3784 — FeatureVariations inclusive normalized endpoints
+
+- [x] Verify the OpenType ConditionTable Format 1 range comparison is inclusive at both ends.
+- [x] Add a regression that selects an alternate Feature at normalized coordinate -1.0.
+- [x] Add a regression that selects an alternate Feature at normalized coordinate +1.0.
+- [x] Keep both cases in the existing `font_test.go` FeatureVariations test section.
+- [ ] Run focused FeatureVariations tests and the complete local test suite.
+
+**Status:** REGRESSION IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** Stage 3783 established the legal normalized coordinate domain. This stage locks down the distinct semantic requirement that both endpoints are inclusive, not merely valid encodings.
