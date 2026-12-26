@@ -26265,3 +26265,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Re-run the full test suite after focused validation passes.
 
 **Status:** FIXTURE BOUNDS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+
+
+## Stage 3887 — Test malformed nested MultipleSubst payloads at the parser boundary
+
+- [x] Keep the successful nested ExtensionSubst → MultipleSubst shaping case as the end-to-end integration check.
+- [x] Test malformed Sequence/Coverage variants by unwrapping the ExtensionSubst fixture and invoking the MultipleSubst parser on its exact bounded payload.
+- [x] Assert the wrapper still identifies lookup type 2 before checking each malformed payload error.
+- [ ] Run the focused interleaved GSUB test and full suite locally.
+
+**Status:** TEST SCOPE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
