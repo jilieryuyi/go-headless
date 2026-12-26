@@ -1780,19 +1780,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit navigation URL parse failures and identify wrapped `url.Error` values that can echo malformed URLs containing credentials.
 - [x] Replace raw parse-error wrapping for main-frame and child-frame navigation with fixed, non-sensitive diagnostics while preserving rejection behavior.
 - [x] Add a regression in the existing `page_test.go` module test file covering malformed credential-bearing URLs in both main-frame and child-frame navigation.
+- [x] Validate with the user's reported `go test ./... -json -timeout=300s` full-suite pass after the implementation commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Resource-loading diagnostics for stylesheets, images, passive resources, and HTTP fetches already format URLs through `URL.Redacted()`. The audit found a separate leak in malformed navigation URL handling: wrapping `url.Parse` / `url.ParseRequestURI` errors can echo the complete input URL. Main-frame and child-frame navigation now return stable generic parse diagnostics instead, and `TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials` covers both entry points. The user subsequently reported a full-suite pass on the current `main` containing commit `09c307e9`; this is recorded as user-reported validation. This editing environment did not independently execute Go tests. CI results are excluded.
+
+## Stage 3694 — Redact nested URL errors from resource transports
+
+- [x] Review HTTP resource loader error wrapping and identify that the nested `*url.Error` string can re-expose URL userinfo despite a redacted outer resource label.
+- [x] Add a recursive sanitizer for `*url.Error` chains that redacts parseable URLs and uses a fixed label for malformed URL values.
+- [x] Preserve error unwrapping so callers can still use `errors.As` and `errors.Is` against the underlying transport cause.
+- [x] Add a regression to the existing `page_pipeline_test.go` module test file using a failing custom RoundTripper and a credential-bearing resource URL.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
 
-**Progress:** Resource-loading diagnostics for stylesheets, images, passive resources, and HTTP fetches already format URLs through `URL.Redacted()`. The audit found a separate leak in malformed navigation URL handling: wrapping `url.Parse` / `url.ParseRequestURI` errors can echo the complete input URL. Main-frame and child-frame navigation now return stable generic parse diagnostics instead, and `TestInvalidNavigationURLDiagnosticsDoNotExposeCredentials` covers both entry points. The current user-reported full-suite pass predates this stage and is not treated as validation of these new changes. CI results are excluded.
+**Progress:** `HTTPResourceLoader.Fetch` previously formatted the requested URL safely but wrapped the `http.Client.Do` error unchanged. The standard library's `*url.Error` includes its URL in its own `Error()` string, so the nested error could still reveal credentials. The new sanitizer recursively reconstructs URL errors with redacted URL strings while preserving the underlying cause chain. Regression `TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError` checks both password secrecy and `errors.As` compatibility. The current user-reported full-suite pass predates this change and is not treated as validation. CI results are excluded.
 
-## Stage 3694 — Audit remaining externally observable URL-bearing diagnostics
+## Stage 3695 — Audit non-HTTP resource and observer error surfaces
 
-- [ ] Review request observer errors, redirect failures, CSS import failures, and resource decode errors for nested raw URL strings.
-- [ ] Distinguish URL redaction from error causes supplied by custom transports and processors.
-- [ ] Add targeted regressions only where an externally visible credential leak is reproducible.
+- [ ] Review custom resource fetchers, request observers, response body readers, and parser/decoder error propagation for nested sensitive URL strings.
+- [ ] Keep arbitrary caller-supplied error text intact unless a concrete URL-bearing leak can be identified and safely normalized.
+- [ ] Add focused regressions in existing module test files.
 - [ ] Validate focused tests and the full local suite before completion.
 
 **Status:** TODO
 
-**Rationale:** The primary navigation and resource URL formatting paths have been reviewed. Continue checking nested error causes and extension points without weakening useful diagnostics or changing resource recovery semantics. CI results are excluded.
+**Rationale:** The HTTP client wrapper now masks URL values in its standard error chain. Continue with other extension points and preserve useful underlying error identity. CI results are excluded.

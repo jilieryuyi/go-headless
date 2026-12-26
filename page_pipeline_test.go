@@ -21862,3 +21862,32 @@ func TestNavigateRedactsPasswordFromPassiveMediaHTTPStatusError(t *testing.T) {
 		t.Errorf("resource diagnostic = %q, want HTTP 404 context", message)
 	}
 }
+
+
+func TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError(t *testing.T) {
+	client := &http.Client{
+		Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+			return nil, errors.New("transport refused request")
+		}),
+	}
+	resourceURL, err := url.Parse("https://alice:super-secret@example.test/private.js")
+	if err != nil { t.Fatal(err) }
+	_, err = (&HTTPResourceLoader{Client: client}).Fetch(
+		context.Background(),
+		ResourceRequest{Kind: ResourceKindScript, URL: resourceURL},
+		1024,
+		nil,
+	)
+	if err == nil { t.Fatal("Fetch unexpectedly succeeded") }
+	message := err.Error()
+	if strings.Contains(message, "super-secret") {
+		t.Fatalf("transport diagnostic leaked URL password: %v", err)
+	}
+	if !strings.Contains(message, "alice:xxxxx@example.test") {
+		t.Fatalf("transport diagnostic lost sanitized URL context: %v", err)
+	}
+	var urlErr *url.Error
+	if !errors.As(err, &urlErr) {
+		t.Fatalf("Fetch error no longer unwraps to *url.Error: %T", err)
+	}
+}

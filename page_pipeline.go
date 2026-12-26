@@ -641,6 +641,28 @@ func (t *downgradeAwareRoundTripper) RoundTrip(req *http.Request) (*http.Respons
 	return base.RoundTrip(outgoing)
 }
 
+// redactResourceFetchError masks URLs embedded in net/http's url.Error chain.
+// A separately redacted resource label is not sufficient: formatting the wrapped
+// url.Error with %w would otherwise print its original URL, including userinfo.
+func redactResourceFetchError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var urlErr *url.Error
+	if !errors.As(err, &urlErr) || urlErr == nil {
+		return err
+	}
+	diagnosticURL := "invalid URL"
+	if parsed, parseErr := url.Parse(urlErr.URL); parseErr == nil {
+		diagnosticURL = parsed.Redacted()
+	}
+	return &url.Error{
+		Op:  urlErr.Op,
+		URL: diagnosticURL,
+		Err: redactResourceFetchError(urlErr.Err),
+	}
+}
+
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
@@ -718,7 +740,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	resp, err := client.Do(req)
 	if err != nil {
 		if ctxErr := ctx.Err(); ctxErr != nil { return nil, ctxErr }
-		return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), err)
+		return nil, fmt.Errorf("goheadless: fetch %s %s: %w", resource.Kind, resource.URL.Redacted(), redactResourceFetchError(err))
 	}
 	defer resp.Body.Close()
 	if resp.Request != nil && resp.Request.URL != nil { req.URL = resp.Request.URL }
