@@ -10734,3 +10734,37 @@ func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 		t.Fatal("accepted PosClassRule input class outside class range")
 	}
 }
+
+
+func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 32, 0, 1, // Format 1 header and Coverage offset.
+		0, 8, // One ChainPosRuleSet.
+		0, 1, 0, 4, // One ChainPosRule at +4.
+		0, 1, 0, 2, // One backtrack glyph: 2.
+		0, 2, 0, 5, // Two input glyphs, first supplied by Coverage; next is 5.
+		0, 1, 0, 9, // One lookahead glyph: 9.
+		0, 1, 0, 1, 0, 2, // One PosLookupRecord (sequence 1, lookup 2).
+		0, 1, 0, 1, 0, 4, // Coverage: first input glyph 4.
+	}
+	rules, err := parseOpenTypeChainContextPositionFormat1(data, 16, 4)
+	if err != nil { t.Fatalf("parse ChainContextPos format 1: %v", err) }
+	if len(rules) != 1 || len(rules[0].Backtrack) != 1 || rules[0].Backtrack[0][0] != 2 ||
+		len(rules[0].Input) != 2 || rules[0].Input[0][0] != 4 || rules[0].Input[1][0] != 5 ||
+		len(rules[0].Lookahead) != 1 || rules[0].Lookahead[0][0] != 9 {
+		t.Fatalf("unexpected chained contextual rules: %#v", rules)
+	}
+	if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("unexpected chained PosLookupRecords: %#v", rules[0].Records)
+	}
+	badGlyph := append([]byte(nil), data...)
+	badGlyph[14], badGlyph[15] = 0, 16
+	if _, err := parseOpenTypeChainContextPositionFormat1(badGlyph, 16, 4); err == nil {
+		t.Fatal("accepted out-of-range chained backtrack glyph")
+	}
+	badLookup := append([]byte(nil), data...)
+	badLookup[30], badLookup[31] = 0, 4
+	if _, err := parseOpenTypeChainContextPositionFormat1(badLookup, 16, 4); err == nil {
+		t.Fatal("accepted out-of-range chained lookup index")
+	}
+}
