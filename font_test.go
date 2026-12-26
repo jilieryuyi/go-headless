@@ -3025,7 +3025,7 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
 // FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
 // panic during parsing or bounded outline extraction.
 func FuzzFontContainerGlyphOutline(f *testing.F) {
-	buildSeed := func(format4, glyphArray, glyphArrayDelta bool) []byte {
+	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan bool) []byte {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1) // long loca
@@ -3056,6 +3056,9 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 			subtableSize := 32
 			if glyphArray {
 				subtableSize += 2
+				if glyphArraySpan {
+					subtableSize += 2
+				}
 			}
 			cmap = make([]byte, 4+8+subtableSize)
 			binary.BigEndian.PutUint16(cmap[2:], 1)
@@ -3069,7 +3072,11 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 			binary.BigEndian.PutUint16(sub[8:], 4)  // searchRange
 			binary.BigEndian.PutUint16(sub[10:], 1) // entrySelector
 			// rangeShift is zero.
-			binary.BigEndian.PutUint16(sub[14:], 'A')
+			endCode := uint16('A')
+			if glyphArraySpan {
+				endCode = 'B'
+			}
+			binary.BigEndian.PutUint16(sub[14:], endCode)
 			binary.BigEndian.PutUint16(sub[16:], 0xffff)
 			// reservedPad at [18:20] is zero.
 			binary.BigEndian.PutUint16(sub[20:], 'A')
@@ -3084,6 +3091,9 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 				binary.BigEndian.PutUint16(sub[24:], delta)
 				binary.BigEndian.PutUint16(sub[28:], 4) // Point the first segment at the glyph array.
 				binary.BigEndian.PutUint16(sub[32:], glyphArrayValue)
+				if glyphArraySpan {
+					binary.BigEndian.PutUint16(sub[34:], glyphArrayValue)
+				}
 			} else {
 				binary.BigEndian.PutUint16(sub[24:], 0xffc0) // A maps to glyph 1.
 			}
@@ -3119,10 +3129,11 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
-	f.Add(buildSeed(false, false, false))
-	f.Add(buildSeed(true, false, false))
-	f.Add(buildSeed(true, true, false))
-	f.Add(buildSeed(true, true, true))
+	f.Add(buildSeed(false, false, false, false))
+	f.Add(buildSeed(true, false, false, false))
+	f.Add(buildSeed(true, true, false, false))
+	f.Add(buildSeed(true, true, true, false))
+	f.Add(buildSeed(true, true, false, true))
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
@@ -3139,6 +3150,7 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		// two is deliberately outside its two-glyph maxp range.
 		_, _ = font.Metrics()
 		_, _ = font.GlyphIndex('A')
+		_, _ = font.GlyphIndex('B')
 		_, _ = font.GlyphIndex(0x1f600)
 		_, _ = font.Kerning(0, 1)
 		_, _ = font.SimpleGlyphOutline(0)
