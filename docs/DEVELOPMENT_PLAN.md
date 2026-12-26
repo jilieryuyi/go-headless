@@ -5024,3 +5024,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3901 separated re-export specifier source names from local bindings. This stage extends the namespace matrix: source-side names may repeat when their public aliases differ, but public export names must remain unique across re-export declarations and between local exports and re-exports. No production change or additional test file was needed.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3902 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
+
+
+## Stage 3903 — Verify default export-name collisions across syntax forms
+
+- [x] Reject a default export followed by a named export specifier aliased to `default`.
+- [x] Reject the reverse declaration order.
+- [x] Reject a named default-exported function combined with another `default` export specifier.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `26b3670acd9639555c0aae69dc4ddc5464124c4b`.
+
+**Rationale:** The parser registers `default` through both the dedicated default-export path and ordinary export specifiers. These cases ensure both paths share the same exported-name uniqueness rule regardless of declaration order, including a named default-exported function. No production change or additional test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3902, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
