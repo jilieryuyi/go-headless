@@ -5819,10 +5819,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Accept exactly -1 as the composite-glyph discriminator.
 - [x] Reject all other negative contour counts before parsing component records.
 - [x] Add regression coverage for -2 and the minimum signed 16-bit value to the existing `font_test.go`.
-- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION COVERAGE VERIFIED BY USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The TrueType glyph header reserves -1 to identify composite glyphs. Treating every negative value as composite silently accepts malformed contour-count encodings and can route arbitrary headers into component parsing.
 
-**Acceptance:** Only -1 enters the composite decoder; all other negative values are rejected while simple and valid composite glyph behavior remains unchanged. The full local Go suite must pass after this change. CI is excluded.
+**Acceptance:** Only -1 enters the composite decoder; all other negative values are rejected while simple and valid composite glyph behavior remains unchanged. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
+
+
+## Stage 3954 — Validate simple-glyph trailing data and padding
+
+- [x] Consume simple-glyph instructions and coordinate streams before validating the record tail.
+- [x] Permit the single zero byte required for two-byte glyph alignment.
+- [x] Reject non-zero trailing bytes and more than one trailing byte.
+- [x] Add grouped valid-padding and malformed-tail regression cases to the existing `font_test.go`.
+- [ ] Run focused simple-glyph tests and the full local Go suite after changes.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Rationale:** The simple-glyph decoder validated coordinate payload bounds but returned without checking leftover bytes. This allowed arbitrary trailing data to be silently accepted, unlike the stricter composite-glyph path.
+
+**Acceptance:** Simple glyph records accept fully consumed payloads and at most one zero alignment byte; non-zero or excessive trailing data is rejected. The full local Go suite must pass after this change. CI is excluded.
