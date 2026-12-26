@@ -6194,3 +6194,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The hhea specification reserves four signed 16-bit fields and requires metricDataFormat to be zero. Horizontal-metrics lookup currently ignores these fields and can accept malformed header metadata.
 
 **Acceptance:** `GlyphHorizontalMetrics` rejects any nonzero byte in hhea[24:34]. CI is excluded.
+
+
+## Stage 3978 — Correct truncated hhea regression fixture
+
+- [x] Reproduce the reported panic in `TestFontHorizontalMetricsRejectsIncorrectHeaderLength`: the 35-byte truncated fixture attempted a two-byte write at offset 34.
+- [x] Guard construction of the final `numberOfLongHorMetrics` field so it is written only when the complete two-byte field exists.
+- [x] Preserve both malformed cases: 35-byte truncation and 37-byte trailing-byte payload.
+- [ ] Run the focused horizontal-metrics regression and the full local Go suite on the updated main checkout.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** The previous test panicked while building its truncated input, so it never reached `GlyphHorizontalMetrics` and did not verify rejection of the malformed hhea header. The fixture now leaves the incomplete field absent in the 35-byte case and initializes it for the 37-byte case.
+
+**Acceptance:** The focused test completes without panic and confirms both undersized and oversized hhea tables are rejected. The full local suite passes. CI results are excluded.
