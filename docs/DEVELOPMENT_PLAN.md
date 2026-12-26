@@ -3417,3 +3417,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The failure report showed the parser returned the Feature table beginning at the correct byte; the fixture had placed its fields two bytes too late. No local Go test execution is claimed.
 
 **Commit:** `782cf44b7fb0e00677f62c16b10a2190410d27d0`.
+
+## GPOS Stage 3770 follow-up — Coverage overlap regression (2026-12-27)
+
+- [x] Added a negative regression proving a PairPos Format 1 Device offset into the Coverage table is rejected by sibling-bound parsing.
+- [x] Kept the new case in the existing `TestOpenTypePairPositionFormat1DeviceSiblingBounds` test in `font_test.go`.
+- [ ] Validate the Feature table fixture correction and all Stage 3770 Device-bound cases with focused tests.
+- [ ] Run `go test ./... -json -timeout=300s` and report the result before closing these pending validation items.
+
+**Status:** ADDITIONAL NEGATIVE REGRESSION COMMITTED — VALIDATION PENDING.
+
+**Validation boundary:** No new test command was executed in this environment. The earlier user-reported failure was repaired in the test fixture, but no post-repair test result has yet been supplied.
+
+**Commit:** `1145fca01ad7014f0ec9bfc9d9dfb6be8d556959`.
