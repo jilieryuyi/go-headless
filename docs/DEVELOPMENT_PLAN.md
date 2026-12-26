@@ -6382,9 +6382,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Replace the three-digit decimal fixture tag with a four-digit hexadecimal tag, keeping all 4096 generated four-byte tags unique.
 - [x] Preserve the production parser's duplicate-tag rejection behavior; this failure was caused by test data, not parser logic.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally and confirm the full suite passes.
+- [x] Re-run `go test ./... -json -timeout=300s` locally; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Root cause:** `fmt.Sprintf("T%03d", i)` produced only four-byte strings for low indices and five-byte strings from 1000 onward; copying only the first four bytes caused values such as `T100` to repeat. The fixture now uses `%04X`, yielding a unique four-character tag for every index from 0 through 4095.
 
@@ -6393,15 +6393,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Follow-up validation note:** A subsequent local failure still reporting duplicate tag `"T100"` is evidence that the test process ran the pre-fix fixture (`fmt.Sprintf("T%03d", i)`). The current `main` version of `font_test.go` uses `fmt.Sprintf("%04X", i)` and produces unique four-byte tags for all 4096 entries. Before rerunning, synchronize the checkout to the current `main` commit and verify the fixture source; do not alter duplicate-tag rejection in production code to accommodate stale test data.
 
 
+
 ## Stage 3990 — Guard SFNT table range arithmetic against uint32 wraparound
 
 - [x] Extend the existing table-range overlap test with a table offset near the uint32 maximum and a length that would wrap a 32-bit end calculation.
 - [x] Assert the parser rejects the out-of-file range while retaining the current uint64 bounds check.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused font-container test and full local Go suite.
+- [x] Run the focused font-container test and full local Go suite; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** SFNT directory offsets and lengths are uint32 values. Their sum must be widened before addition; otherwise a malicious offset/length pair can wrap and appear to reference a small in-bounds range. The parser already uses uint64 arithmetic, and this regression protects that security property.
 
 **Acceptance:** A range beginning at `0xfffffff0` with length `0x40` is rejected against the bounded font input. Existing adjacent and exact-shared table ranges remain accepted. CI results are excluded.
+
+
+
+## Stage 3991 — Cover composite glyph recursion depth boundary
+
+- [x] Add a chain of composite glyphs with a predictable depth encoded through loca/glyf tables.
+- [x] Verify a chain at the configured maximum depth (32) is accepted.
+- [x] Verify the next depth (33) is rejected.
+- [x] Keep the regression alongside existing composite-outline tests in `font_test.go`.
+- [ ] Run focused composite-outline tests and the full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** Composite glyphs can recursively reference other composite glyphs. The decoder has a depth limit of 32; explicit tests on both sides of that boundary protect against off-by-one changes and uncontrolled recursion.
+
+**Acceptance:** A 32-level composite chain decodes successfully, while a 33-level chain returns an error without panic. CI results are excluded.
