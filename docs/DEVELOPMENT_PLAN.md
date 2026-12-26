@@ -7086,7 +7086,6 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Re-run `go test ./... -json -timeout=300s` after adding the Format-4 and Format-12 seeds; user reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` after adding the Format-12 U+10FFFF maximum-scalar seed; user reports all tests pass (2026-12-26).
 - [ ] Run a bounded fuzz session against the latest valid two-glyph/Format-4 direct, glyph-array, glyph-array-plus-delta, multi-codepoint glyph-array, Format-12 non-BMP, and U+10FFFF seeds; resolve any discovered panic or regression.
-- [ ] Run a bounded fuzz session against the latest valid two-glyph/Format-4 direct, glyph-array, glyph-array-plus-delta, and multi-codepoint glyph-array seeds plus Format 12; resolve any discovered panic or regression.
 
 **Status:** IN_PROGRESS — FULL SUITE USER-REPORTED PASS; BOUNDED FUZZ SESSION PENDING
 
