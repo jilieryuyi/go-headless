@@ -16337,9 +16337,9 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	binary.BigEndian.PutUint16(gpos[42:], 1)
 	binary.BigEndian.PutUint16(gpos[44:], 0)
 
-	// Lookup 0 ignores marks and contains two ordered PairPos format 2 subtables.
+	// Lookup 0 ignores marks and ligatures and contains two ordered PairPos format 2 subtables.
 	binary.BigEndian.PutUint16(gpos[58:], 2) // Pair Adjustment
-	binary.BigEndian.PutUint16(gpos[60:], 0x0008) // IgnoreMarks
+	binary.BigEndian.PutUint16(gpos[60:], 0x000c) // IgnoreMarks | IgnoreLigatures
 	binary.BigEndian.PutUint16(gpos[62:], 2)
 	binary.BigEndian.PutUint16(gpos[64:], 10)
 	binary.BigEndian.PutUint16(gpos[66:], 66)
@@ -16371,12 +16371,12 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 		binary.BigEndian.PutUint16(gpos[start+52:], 1)
 		binary.BigEndian.PutUint16(gpos[start+54:], 1)
 	}
-	// First subtable matches A/B across the ignored mark. The second would
-	// match B/C if the consumed B were incorrectly reused as a first glyph.
+	// First subtable matches A/B across an ignored mark and ligature. The
+	// second would match B/C if consumed B were reused as a first glyph.
 	writePairSubtable(68, 3, 5, -10)
 	writePairSubtable(124, 5, 6, -20)
 
-	fontData := make([]byte, len(gpos)+20+10+6+20)
+	fontData := make([]byte, len(gpos)+20+10+6+26)
 	copy(fontData, gpos)
 	headOffset := uint32(len(gpos))
 	hheaOffset := headOffset + 20
@@ -16388,9 +16388,12 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	binary.BigEndian.PutUint16(gdef[0:], 1) // GDEF 1.0
 	binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef
 	binary.BigEndian.PutUint16(gdef[12:], 1) // ClassDef format 1
-	binary.BigEndian.PutUint16(gdef[14:], 4) // Mark glyph ID
-	binary.BigEndian.PutUint16(gdef[16:], 1)
-	binary.BigEndian.PutUint16(gdef[18:], 3) // Mark glyph class
+	binary.BigEndian.PutUint16(gdef[14:], 4) // First glyph ID in class range
+	binary.BigEndian.PutUint16(gdef[16:], 4) // Four glyph classes: Mark, Base, Base, Ligature
+	binary.BigEndian.PutUint16(gdef[18:], 3) // Glyph 4: Mark
+	binary.BigEndian.PutUint16(gdef[20:], 0) // Glyph 5: Base
+	binary.BigEndian.PutUint16(gdef[22:], 0) // Glyph 6: Base
+	binary.BigEndian.PutUint16(gdef[24:], 2) // Glyph 7: Ligature
 
 	font := &FontContainer{
 		data: fontData,
@@ -16399,7 +16402,7 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 			"head": {Offset: headOffset, Length: 20},
 			"hhea": {Offset: hheaOffset, Length: 10},
 			"maxp": {Offset: maxpOffset, Length: 6},
-			"GDEF": {Offset: gdefOffset, Length: 20},
+			"GDEF": {Offset: gdefOffset, Length: 26},
 		},
 	}
 	lookups, err := font.parseSelectedGPOSPairLookups(nil)
@@ -16410,15 +16413,18 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 		t.Fatalf("parsed PairPos format 2 subtables = %+v, want two subtables in Lookup 0", lookups)
 	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
-		{GlyphID: 3, HasGlyph: true, Advance: 100},
-		{GlyphID: 4, HasGlyph: true, Advance: 100},
-		{GlyphID: 5, HasGlyph: true, Advance: 100},
-		{GlyphID: 6, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100}, // Leading ignored Mark
+		{GlyphID: 7, HasGlyph: true, Advance: 100}, // Leading ignored Ligature
+		{GlyphID: 3, HasGlyph: true, Advance: 100}, // A
+		{GlyphID: 4, HasGlyph: true, Advance: 100}, // Intervening Mark
+		{GlyphID: 7, HasGlyph: true, Advance: 100}, // Intervening Ligature
+		{GlyphID: 5, HasGlyph: true, Advance: 100}, // B
+		{GlyphID: 6, HasGlyph: true, Advance: 100}, // C
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply selected PairPos format 2 lookup: %v", err)
 	}
-	want := []float64{90, 100, 100, 100}
+	want := []float64{100, 100, 90, 100, 100, 100, 100}
 	for i, advance := range want {
 		if shaped.Clusters[i].Advance != advance {
 			t.Fatalf("cluster %d advance = %v, want %v; clusters=%+v", i, shaped.Clusters[i].Advance, advance, shaped.Clusters)
