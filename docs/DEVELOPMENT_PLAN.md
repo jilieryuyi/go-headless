@@ -3927,3 +3927,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** Stage 3803 has not been executed locally in this environment. CI is excluded.
 
 **Rationale:** Multi-Feature replacement now reaches actual shaping through direct SinglePos lookups. This stage checks that FeatureVariations replacement also feeds the extension-lookup dispatch path, including its 32-bit subtable offset and effective lookup type.
+
+ 
+## GPOS Stage 3803 follow-up — Fix test compilation type mismatch
+ 
+- [x] Correct the expected SinglePos XAdvance test value type from float64 to int16 to match the production representation.
+- [ ] Re-run the focused FeatureVariations integration tests and full local suite.
+ 
+**Status:** IN PROGRESS — compile-time test defect corrected; user validation pending.
+ 
+**Validation boundary:** The user reported a package compilation failure in Stage 3802's assertion (`int16` compared with `float64`). This correction addresses that exact compiler error; no test execution is claimed. CI is excluded.

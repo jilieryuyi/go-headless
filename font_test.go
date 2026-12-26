@@ -14479,7 +14479,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	}
 	for i, want := range []struct {
 		index  int
-		advance float64
+		advance int16
 	}{{1, 25}, {2, 40}} {
 		if lookups[i].lookupListIndex != want.index {
 			t.Fatalf("lookup[%d] index = %d, want %d", i, lookups[i].lookupListIndex, want.index)
