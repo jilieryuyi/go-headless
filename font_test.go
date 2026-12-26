@@ -12297,6 +12297,32 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	binary.BigEndian.PutUint16(malformed[22:], 0xffff)
 	if _, err := parseOpenTypePairPositionFormat1(malformed, 8); err == nil { t.Fatal("accepted out-of-bounds PairPos Device offset") }
 
+	overlappingPairCoverage := append([]byte(nil), pair...)
+	binary.BigEndian.PutUint16(overlappingPairCoverage[22:], 12)
+	if _, err := parseOpenTypePairPositionFormat1(overlappingPairCoverage, 8); err == nil {
+		t.Fatal("accepted PairPos Device overlapping Coverage")
+	}
+	overlappingPairSet := append([]byte(nil), pair...)
+	binary.BigEndian.PutUint16(overlappingPairSet[22:], 20)
+	if _, err := parseOpenTypePairPositionFormat1(overlappingPairSet, 8); err == nil {
+		t.Fatal("accepted PairPos Device overlapping PairSet records")
+	}
+	sharedPairDevice := append([]byte(nil), pair...)
+	binary.BigEndian.PutUint16(sharedPairDevice[24:], 28)
+	sharedPairValues, err := parseOpenTypePairPositionFormat1(sharedPairDevice, 8)
+	if err != nil {
+		t.Fatalf("valid shared PairPos Device reference rejected: %v", err)
+	}
+	sharedPairValue := sharedPairValues[uint32(3)<<16|4]
+	if sharedPairValue.Devices[2] == nil || sharedPairValue.Devices[5] == nil {
+		t.Fatalf("shared PairPos Device references not retained: %+v", sharedPairValue.Devices)
+	}
+	crossingPairDevice := append([]byte(nil), pair...)
+	binary.BigEndian.PutUint16(crossingPairDevice[24:], 34)
+	if _, err := parseOpenTypePairPositionFormat1(crossingPairDevice, 8); err == nil {
+		t.Fatal("accepted PairPos Device crossing into its next sibling")
+	}
+
 	// Exercise the shared executor with both pixel and design-unit adjustments.
 	pixel := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
 	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
