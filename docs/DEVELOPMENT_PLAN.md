@@ -3477,3 +3477,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TERMINAL DEVICE TRUNCATION REGRESSION ADDED — VALIDATION PENDING.
 
 **Commit:** `db2f6e9e136691c872ca417447dbf3f513e47ed0`.
+
+## GPOS Stage 3773 — PairPos Format 2 VariationIndex decoding
+
+- [x] Add a PairPos Format 2 regression with both ValueRecords sharing a VariationIndex Device table.
+- [x] Assert that parsing preserves the VariationIndex marker and the distinct OuterIndex/InnerIndex values on both ValueRecord fields.
+- [x] Keep the regression in the existing `TestOpenTypePairPositionFormat2DeviceSiblingBounds` test.
+- [ ] Run the focused PairPos Format 2 Device sibling-bound test.
+- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+
+**Status:** VARIATIONINDEX DECODING REGRESSION ADDED — VALIDATION PENDING.
+
+**Commit:** `2d5ff4c334bd4f92b5ad1d942454ca6e6c5f6f32`.
+
+**Validation boundary:** The previously reported full-suite pass validates Stage 3771, before the Stage 3772 and Stage 3773 additions. It does not validate these newer tests.
