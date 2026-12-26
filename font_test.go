@@ -3158,6 +3158,9 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
+	// Declare the shared valid seed immediately after the builder so every
+	// subsequent seed mutation is in scope, independent of seed ordering.
+	malformedBase := buildSeed(false, false, false, false, false, false, false)
 	f.Add(buildSeed(false, false, false, false, false, false, false))
 	trueTypeSeed := buildSeed(false, false, false, false, false, false, false)
 	copy(trueTypeSeed, "\x00\x01\x00\x00")
@@ -3170,8 +3173,6 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(buildSeed(true, true, false, true, false, false, false))
 	f.Add(buildSeed(false, false, false, false, false, false, true))
 
-	// Shared valid base for mutations that preserve the SFNT directory layout.
-	malformedBase := buildSeed(false, false, false, false, false, false, false)
 
 	// Valid equal-offset loca entries represent empty glyph records. Keep
 	// both leading- and trailing-empty cases in the corpus so outline lookup
