@@ -7797,11 +7797,11 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	var mu sync.Mutex
 	var executed []string
 	asyncFirstExecuted, asyncLaterExecuted, asyncFirstMicrotaskCompleted := false, false, false
-releaseDeferIfReady := func() {
-	if asyncFirstExecuted && asyncLaterExecuted && asyncFirstMicrotaskCompleted {
-		releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
+	releaseDeferIfReady := func() {
+		if asyncFirstExecuted && asyncLaterExecuted && asyncFirstMicrotaskCompleted {
+			releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
+		}
 	}
-}
 	page := newInitializedPipelineTestPage(t, http.DefaultClient, "parser-pipeline-async-completion-during-later-defer-fetch")
 	page.pipeline = pagePipeline{
 		fetcher: fetcher,
