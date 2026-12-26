@@ -63,6 +63,12 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 		}
 		components++
 		if components > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
+		if flags&0x0400 != 0 && components != 1 {
+			return 0, errors.New("goheadless: invalid composite metrics: OVERLAP_COMPOUND on non-first component")
+		}
+		if components == 1 && flags&0x0002 == 0 {
+			return 0, errors.New("goheadless: invalid composite metrics: first component requires XY arguments")
+		}
 		if flags&0x0200 != 0 { selected, hasSelected = child, true }
 		argBytes := 2
 		if flags&1 != 0 { argBytes = 4 }
