@@ -79,5 +79,7 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
   }
  }
  first:=0;for _,last:=range ends{out.Contours=append(out.Contours,pts[first:last+1]);first=last+1}
+ // Simple glyph records may have one zero byte of two-byte alignment padding.
+ if len(b)-pos>1 || (pos<len(b) && b[pos]!=0) { return GlyphOutline{},bad }
  return out,nil
 }
