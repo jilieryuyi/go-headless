@@ -9589,3 +9589,58 @@ func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
 		t.Fatalf("shaped advances = (%v, %v), want (80, 100)", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
 	}
 }
+
+func TestOpenTypeMarkToBasePositioning(t *testing.T) {
+	data := make([]byte, 50)
+	binary.BigEndian.PutUint16(data[0:], 1)  // MarkToBase format 1.
+	binary.BigEndian.PutUint16(data[2:], 12) // MarkCoverage.
+	binary.BigEndian.PutUint16(data[4:], 20) // BaseCoverage.
+	binary.BigEndian.PutUint16(data[6:], 1)  // ClassCount.
+	binary.BigEndian.PutUint16(data[8:], 28) // MarkArray.
+	binary.BigEndian.PutUint16(data[10:], 40) // BaseArray.
+	// MarkCoverage contains glyph 2.
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 2)
+	// BaseCoverage contains glyph 1.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 1)
+	// MarkArray: one class-0 record, anchor at MarkArray + 6.
+	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	binary.BigEndian.PutUint16(data[32:], 6)
+	binary.BigEndian.PutUint16(data[34:], 1) // Anchor format 1.
+	binary.BigEndian.PutUint16(data[36:], 3)
+	binary.BigEndian.PutUint16(data[38:], 4)
+	// BaseArray: one base, one class anchor at BaseArray + 4.
+	binary.BigEndian.PutUint16(data[40:], 1)
+	binary.BigEndian.PutUint16(data[42:], 4)
+	binary.BigEndian.PutUint16(data[44:], 1)
+	binary.BigEndian.PutUint16(data[46:], 10)
+	binary.BigEndian.PutUint16(data[48:], 20)
+
+	lookup, err := parseOpenTypeMarkToBasePositioning(data, 8)
+	if err != nil { t.Fatalf("parse MarkToBase: %v", err) }
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text:"A", GlyphID:1, HasGlyph:true, Advance:8},
+		{Text:"\u0301", GlyphID:2, HasGlyph:true, Advance:5},
+	}}
+	if err := applyOpenTypeMarkToBase(&shaped, lookup, 1); err != nil { t.Fatalf("apply MarkToBase: %v", err) }
+	mark := shaped.Clusters[1]
+	if mark.XOffset != -1 || mark.YOffset != 16 || mark.Advance != 0 {
+		t.Fatalf("unexpected mark positioning: %+v", mark)
+	}
+
+	badClass := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badClass[30:], 1)
+	if _, err := parseOpenTypeMarkToBasePositioning(badClass, 8); err == nil {
+		t.Fatal("accepted MarkRecord class outside ClassCount")
+	}
+	badCount := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(badCount[28:], 2)
+	if _, err := parseOpenTypeMarkToBasePositioning(badCount, 8); err == nil {
+		t.Fatal("accepted MarkArray count inconsistent with MarkCoverage")
+	}
+}
+
