@@ -9500,27 +9500,30 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	}
 
 	// Two extension subtables in one Lookup must agree on the wrapped
-	// lookup type. Insert a second bounded extension record into the GSUB
-	// table and shift following SFNT table offsets without changing payloads.
-	mixedExtensionData := make([]byte, 0, len(extensionData)+10)
-	mixedExtensionData = append(mixedExtensionData, extensionData[:len(gsub)]...)
+	// lookup type. Insert four bytes after the Lookup header so both relative
+	// subtable offsets fit before the first ExtensionSubst payload.
+	mixedExtensionData := make([]byte, 0, len(extensionData)+14)
+	mixedExtensionData = append(mixedExtensionData, extensionData[:88]...)
+	mixedExtensionData = append(mixedExtensionData, make([]byte, 4)...)
+	mixedExtensionData = append(mixedExtensionData, extensionData[88:len(gsub)]...)
 	mixedExtensionData = append(mixedExtensionData, make([]byte, 10)...)
 	mixedExtensionData = append(mixedExtensionData, extensionData[len(gsub):]...)
 	mixedTables := make(map[string]FontTable, len(font.tables))
 	for tag, table := range font.tables {
 		if tag == "GSUB" {
-			table.Length += 10
+			table.Length += 14
 		} else if table.Offset >= uint32(len(gsub)) {
-			table.Offset += 10
+			table.Offset += 14
 		}
 		mixedTables[tag] = table
 	}
-	mixedGSUB := mixedExtensionData[:len(gsub)+10]
+	mixedGSUB := mixedExtensionData[:len(gsub)+14]
 	put16(mixedGSUB, 84, 2)  // Two ExtensionSubst subtables.
-	put16(mixedGSUB, 88, 54) // Second extension subtable at GSUB offset 134.
-	put16(mixedGSUB, 134, 1) // ExtensionSubst Format 1.
-	put16(mixedGSUB, 136, 4) // Conflicts with first subtable's wrapped type 1.
-	binary.BigEndian.PutUint32(mixedGSUB[138:142], 8)
+	put16(mixedGSUB, 86, 12) // First extension subtable at GSUB offset 92.
+	put16(mixedGSUB, 88, 58) // Second extension subtable at GSUB offset 138.
+	put16(mixedGSUB, 138, 1) // ExtensionSubst Format 1.
+	put16(mixedGSUB, 140, 4) // Conflicts with first subtable's wrapped type 1.
+	binary.BigEndian.PutUint32(mixedGSUB[142:146], 8)
 	mixedExtensionFont := &FontContainer{data: mixedExtensionData, tables: mixedTables}
 	mixedExtensionShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
 	mixedExtensionErr := (SFNTShaper{Font: mixedExtensionFont}).applyGSUBSubstitutions(&mixedExtensionShaped, 1)
