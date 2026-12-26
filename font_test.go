@@ -8266,6 +8266,19 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatalf("unsupported feature selected: %v", got)
 		}
 	})
+	t.Run("invalid optional feature rejected even when unsupported", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{2})
+		copy(data[26:30], "kern")
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted an out-of-range optional feature index")
+		}
+	})
+	t.Run("invalid required feature rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 2, nil)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted an out-of-range required feature index")
+		}
+	})
 }
 
 
