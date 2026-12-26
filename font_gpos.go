@@ -1387,3 +1387,89 @@ func parseOpenTypePositionLookupRecords(data []byte, count, inputCount int, look
 	}
 	return result, nil
 }
+
+
+// parseOpenTypeContextPositionFormat1 parses glyph-based ContextPos rules.
+// RuleSet and PosRule offsets are resolved against their bounded sibling
+// regions; each rule's first glyph is supplied by the parent Coverage index.
+func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount uint16) ([]gposContextRule, error) {
+	if len(data) < 6 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported or truncated GPOS ContextPos format 1")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	ruleSetCount := int(binary.BigEndian.Uint16(data[4:6]))
+	headerEnd := 6 + ruleSetCount*2
+	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: invalid GPOS ContextPos format 1 header or Coverage offset")
+	}
+	coverageEnd := len(data)
+	if coverageOffset < coverageEnd { coverageEnd = len(data) }
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
+	if err != nil { return nil, err }
+	if len(coverage) != ruleSetCount {
+		return nil, errors.New("goheadless: GPOS ContextPos Coverage count does not match RuleSet count")
+	}
+	setOffsets := make([]int, 0, ruleSetCount)
+	for i := 0; i < ruleSetCount; i++ {
+		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offset == 0 { continue }
+		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
+			return nil, errors.New("goheadless: GPOS ContextPos RuleSet offset out of bounds")
+		}
+		setOffsets = append(setOffsets, offset)
+	}
+	if err := validateOpenTypeContextSiblingOffsets(setOffsets); err != nil { return nil, err }
+	var rules []gposContextRule
+	for i := 0; i < ruleSetCount; i++ {
+		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offset == 0 { continue }
+		end := contextualSiblingEnd(offset, append(append([]int(nil), setOffsets...), coverageOffset), len(data))
+		if offset > end-2 { return nil, errors.New("goheadless: truncated GPOS ContextPos RuleSet") }
+		count := int(binary.BigEndian.Uint16(data[offset:]))
+		if count > (end-offset-2)/2 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule offsets") }
+		ruleOffsets := make([]int, count)
+		for j := range ruleOffsets {
+			ruleOffsets[j] = offset + int(binary.BigEndian.Uint16(data[offset+2+j*2:]))
+			if ruleOffsets[j] < offset+2+count*2 || ruleOffsets[j] > end-4 {
+				return nil, errors.New("goheadless: GPOS ContextPos PosRule offset out of bounds")
+			}
+		}
+		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
+		for _, ruleOffset := range ruleOffsets {
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, end)
+			if ruleOffset > ruleEnd-4 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule") }
+			glyphs := int(binary.BigEndian.Uint16(data[ruleOffset:]))
+			recordCount := int(binary.BigEndian.Uint16(data[ruleOffset+2:]))
+			if glyphs == 0 { return nil, errors.New("goheadless: GPOS ContextPos PosRule has zero input glyphs") }
+			inputEnd := ruleOffset+4+(glyphs-1)*2
+			recordsEnd := inputEnd+recordCount*4
+			if inputEnd > ruleEnd || recordsEnd > ruleEnd { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule glyphs or records") }
+			input := make([][]uint16, glyphs)
+			input[0] = []uint16{coverage[i]}
+			for k:=1;k<glyphs;k++ {
+				gid:=binary.BigEndian.Uint16(data[ruleOffset+4+(k-1)*2:])
+				if gid>=glyphCount { return nil, errors.New("goheadless: GPOS ContextPos input glyph out of range") }
+				input[k]=[]uint16{gid}
+			}
+			records, err := parseOpenTypePositionLookupRecords(data[inputEnd:recordsEnd], recordCount, glyphs, lookupCount)
+			if err != nil { return nil, err }
+			rules=append(rules,gposContextRule{Input:input,Records:records})
+		}
+	}
+	return rules,nil
+}
+
+func validateOpenTypeContextSiblingOffsets(offsets []int) error {
+	ordered:=append([]int(nil),offsets...)
+	sort.Ints(ordered)
+	for i:=1;i<len(ordered);i++ {
+		if ordered[i]==ordered[i-1] { return errors.New("goheadless: duplicate GPOS contextual sibling offset") }
+	}
+	return nil
+}
+
+func contextualSiblingEnd(offset int, siblings []int, fallback int) int {
+	end:=fallback
+	for _,next:=range siblings { if next>offset && next<end { end=next } }
+	return end
+}
