@@ -6502,12 +6502,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing composite-offset regression in `font_test.go` with a negative XY offset whose half-scale result is exactly -0.5.
 - [x] Verify the unrounded and ROUND_XY_TO_GRID paths independently, including the negative half-way rounding direction.
 - [x] Keep the new cases in the existing composite-glyph test function; do not add a test file.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — implementation committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `e3bfb2c` extends the existing `TestCompositeGlyphOutlineRoundScaledOffset` table with negative fractional and negative rounded offset cases. The fixture now encodes signed XY offsets and verifies the expected distinction between final-point rounding and pre-placement offset rounding. The test has not been executed in this environment: there is no local repository checkout, and network access prevented cloning. Do not mark this stage complete until the focused and full local test commands pass. CI results are excluded.
+**Validation note:** Commit `e3bfb2c` extends the existing `TestCompositeGlyphOutlineRoundScaledOffset` table with negative fractional and negative rounded offset cases. The user subsequently reported `go test ./... -json -timeout=300s` passes. This editing environment does not independently execute Go tests; CI results are excluded.
 
 **Rationale:** Stage 3996 pins positive fractional offset behavior. Negative half-way values exercise the opposite sign path of `math.Round` and protect signed XY argument decoding, scaled-offset transformation, and grid-rounding order.
 
 **Acceptance:** With source points (1,1) and (2,2), half-scale, and XY offset (-1,-1), the unrounded path produces (0,0) and (1,1), while ROUND_XY_TO_GRID rounds the transformed offset (-0.5,-0.5) to (-1,-1) before placement and produces (-1,-1) and (0,0). CI results are excluded.
+
+## Stage 3998 — Cover point attachment after component transformation
+
+- [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with a component using a uniform 2× transform and point-to-point attachment.
+- [x] Assert that the transformed child point is aligned with the selected point from the already assembled parent outline.
+- [x] Assert the remaining child point retains the component transform after attachment.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — regression fixture committed; local validation pending.
+
+**Progress:** Commit `c9aafe3` extends the existing test in `font_test.go`; no test file was added. The new glyph first places a parent component at X=10, then attaches a uniformly doubled child component's first point to parent point 1 at X=30. The expected transformed child contour is (30,0), (70,0). The user reported the full suite passing before this latest change; the new regression still requires local execution. CI results are excluded.
+
+**Rationale:** Point attachment uses point indices rather than XY arguments. Its translation must be computed after applying the child component's linear transform; otherwise the selected points will not coincide or the remaining child geometry will be misplaced. This regression pins the transform-before-attachment order.
+
+**Acceptance:** The transformed child's first point exactly equals parent point 1 at (30,0), and its second point is (70,0). The existing valid untransformed attachment and invalid point-index rejection remain covered. CI results are excluded.
