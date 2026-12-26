@@ -2341,3 +2341,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Test-server handlers blocked on explicit release channels must be unblocked before browser shutdown can wait for navigation cleanup, and before server shutdown waits for active connections. Redundant defers obscure the required LIFO ordering and can make cleanup reasoning harder.
 
 **Acceptance:** Every intentionally paused handler in these navigation regressions is released before the component teardown that may wait for it, including early assertion failures.
+## Stage 3736 — Unblock Eval/navigation overlap handler before browser teardown
+
+- [x] Trace the unconditional HTTP handler wait in TestPageEvalOverlapsNavigationAndUsesCommittedDocument.
+- [x] Register the response-release cleanup after Browser.Close so LIFO teardown releases the handler first.
+- [ ] Repeat the focused regression and run the complete Go test suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit 73561eba moves the releaseResponse defer in TestPageEvalOverlapsNavigationAndUsesCommittedDocument to immediately after defer browser.Close(). The server handler waits unconditionally on allowResponse and does not observe request-context cancellation; previously Browser.Close could therefore wait on the blocked navigation before the earlier-registered release defer ran. The new order closes allowResponse first during teardown, then closes the browser, then closes the server. This is a confirmed cleanup-order hazard in the test, but it is not yet established as the sole cause of the reported full-suite timeout. Local validation is pending. CI results are excluded.
+
+**Rationale:** An HTTP test handler that ignores request cancellation must be explicitly released before any teardown step that can wait for the in-flight navigation.
+
+**Acceptance:** On every exit path after browser creation, releaseResponse runs before Browser.Close and Server.Close; the focused regression and full suite complete within their configured timeouts.
