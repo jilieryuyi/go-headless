@@ -1886,8 +1886,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Audit Page image transport, HTTP-status, and decode error paths for URL redaction.
 - [x] Add a table-driven Page regression covering all three failure classes with credential-bearing image URLs.
 - [x] Assert that redacted userinfo remains visible, the original password never appears, and each failure retains its diagnostic context.
-- [ ] Run `TestPageImageDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestPageImageDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally; user reported the full suite passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Existing password-redaction regressions covered child-frame image failures but did not directly exercise the main Page image-loading path. The Page implementation independently formats transport, HTTP-status, and decode errors, so this adds direct coverage for all three branches. This is a test-only change; local execution is pending and CI results are excluded.
+
+
+## Stage 3703 — Cover CSS background image diagnostic credential redaction
+
+- [x] Audit Page and child-Frame CSS background image error producers for credential-bearing URL diagnostics.
+- [x] Add table-driven coverage for transport, HTTP 404, and decode failures in both Page and child-Frame contexts.
+- [x] Assert redacted userinfo, password non-disclosure, and failure-specific diagnostic context.
+- [ ] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Existing password-redaction regressions covered child-frame image failures but did not directly exercise the main Page image-loading path. The Page implementation independently formats transport, HTTP-status, and decode errors, so this adds direct coverage for all three branches. This is a test-only change; local execution is pending and CI results are excluded.
+**Progress:** Stage 3702 added equivalent credential-redaction coverage for ordinary Page image elements. CSS background images use the same image-fetch pipeline but are discovered and committed through a separate stylesheet-resource path, so this stage covers all three image failure classes for both Page and child Frames. This is a test-only change; local execution is pending and CI results are excluded.
