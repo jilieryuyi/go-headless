@@ -259,6 +259,13 @@ func TestSimpleGlyphOutline(t *testing.T) {
  if parseErr!=nil { t.Fatalf("parse descending-loca fixture: %v",parseErr) }
  if _,outlineErr:=badLocaFont.SimpleGlyphOutline(0);outlineErr==nil { t.Error("SimpleGlyphOutline accepted a descending next loca offset") }
  if _,outlineErr:=badLocaFont.GlyphOutline(0);outlineErr==nil { t.Error("GlyphOutline accepted a descending next loca offset") }
+ // The preceding loca entry must not point beyond the requested glyph start.
+ precedingLoca:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(precedingLoca[locaTableOffset:],18)
+ precedingFont,parseErr:=ParseFontContainer(precedingLoca)
+ if parseErr!=nil { t.Fatalf("parse out-of-order preceding-loca fixture: %v",parseErr) }
+ if _,outlineErr:=precedingFont.SimpleGlyphOutline(1);outlineErr==nil { t.Error("SimpleGlyphOutline accepted a preceding loca offset beyond the glyph start") }
+ if _,outlineErr:=precedingFont.GlyphOutline(1);outlineErr==nil { t.Error("GlyphOutline accepted a preceding loca offset beyond the glyph start") }
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
@@ -362,6 +369,12 @@ func TestCompositeGlyphOutline(t *testing.T) {
  trailingFont,parseErr:=ParseFontContainer(trailingData)
  if parseErr!=nil{t.Fatalf("parse trailing-data fixture: %v",parseErr)}
  if _,outlineErr:=trailingFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted non-zero trailing glyph data")}
+ // The same preceding-offset invariant applies when the requested glyph is composite.
+ precedingLoca:=append([]byte(nil),data...)
+ binary.BigEndian.PutUint32(precedingLoca[locaOffset:],18)
+ precedingFont,parseErr:=ParseFontContainer(precedingLoca)
+ if parseErr!=nil{t.Fatalf("parse composite preceding-loca fixture: %v",parseErr)}
+ if _,outlineErr:=precedingFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted composite glyph with a preceding loca offset beyond its start")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
