@@ -3671,3 +3671,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The selector accepts caller-supplied axis metadata and can be invoked independently of `VariationAxes`. Enforcing the OpenType four-byte printable Tag contract at this boundary prevents malformed metadata from being treated as valid normalized-coordinate axes.
+
+
+## GPOS Stage 3788 — Verify FeatureVariations replacement in GPOS lookup selection
+
+- [x] Build a GPOS 1.1 fixture with a selected base Feature referencing lookup 0.
+- [x] Add an unconditional FeatureVariation replacing that Feature with a table referencing lookup 1.
+- [x] Exercise the complete `parseSelectedGPOSPairLookups` integration path and assert the base lookup is replaced, not merged.
+- [x] Keep the integration regression in the existing `font_test.go`.
+- [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** Unit coverage of the FeatureVariations parser does not alone prove that the GPOS shaping lookup-selection pipeline applies an alternate Feature as a replacement. This regression exercises the integration boundary.
