@@ -6588,3 +6588,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Composite glyph expansion is recursive and consumes untrusted font data. Cycles must terminate with a controlled error, and component IDs must be checked against the font's glyph count before any dependent table access.
 
 **Acceptance:** Cyclic and out-of-range component references return errors without panic or unbounded recursion; existing valid nested and transformed composites remain accepted; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4003 — Validate composite instruction-length boundaries
+
+- [x] Extend the existing composite glyph test with a final component that sets the instructions flag but omits the required instruction-length word.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — truncated-instruction regression case committed; post-change local validation pending.
+
+**Progress:** Commit `f6fefc6` adds the malformed case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. It sets `WE_HAVE_INSTRUCTIONS` on the final component while keeping the glyph record bounded at its existing `loca` endpoint, so the decoder must reject the missing instruction-length word. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4003. CI results are excluded.
+
+**Rationale:** Composite instruction data follows the final component and is length-prefixed. Reading this length must remain bounded by the current glyph record, not merely by the enclosing `glyf` table.
+
+**Acceptance:** A final component with a truncated instruction-length field returns an error without panic or out-of-record reads; valid composite glyphs continue to decode; focused and full local Go test suites pass. CI results are excluded.
