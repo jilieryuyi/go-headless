@@ -36,6 +36,8 @@ type gposPairLookup struct {
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
 	cursive *gposCursiveLookup
+	contextual []gposContextRule
+	chainedContextual []gposContextRule
 	single map[uint16]gposPairAdjustment
 	format1 map[uint32]gposPairAdjustment
 	coverage []bool
@@ -159,7 +161,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
 		// SinglePos, PairPos, CursivePos, mark attachment, and ExtensionPos.
-		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 9 {
+		if lookupType != 1 && lookupType != 2 && lookupType != 3 && lookupType != 4 && lookupType != 5 && lookupType != 6 && lookupType != 7 && lookupType != 8 && lookupType != 9 {
 			continue
 		}
 		offsets := make([]int, count)
@@ -222,6 +224,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				parsed.markLigature, parseErr = parseOpenTypeMarkToLigaturePositioning(subtable, metrics.GlyphCount)
 			case 6:
 				parsed.markMark, parseErr = parseOpenTypeMarkToMarkPositioning(subtable, metrics.GlyphCount)
+			case 7:
+				parsed.contextual, parseErr = parseOpenTypeContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
+			case 8:
+				parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
 			default:
 				return nil, errors.New("goheadless: unsupported selected GPOS ExtensionPos lookup type")
 			}
@@ -1220,7 +1226,7 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
 	}
 	extensionType := binary.BigEndian.Uint16(extension[2:4])
-	if extensionType != 1 && extensionType != 2 && extensionType != 3 && extensionType != 4 && extensionType != 5 && extensionType != 6 {
+	if extensionType != 1 && extensionType != 2 && extensionType != 3 && extensionType != 4 && extensionType != 5 && extensionType != 6 && extensionType != 7 && extensionType != 8 {
 		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
 	}
 	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
