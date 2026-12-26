@@ -3306,6 +3306,32 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		if err != nil {
 			return
 		}
+
+		// A parsed font owns its input, and Table returns an independent copy.
+		// Preserve representative table payloads before mutating either side.
+		tableSnapshots := make(map[string]string, 6)
+		for _, tag := range []string{"head", "hhea", "maxp", "loca", "glyf", "cmap"} {
+			if table, ok := font.Table(tag); ok {
+				tableSnapshots[tag] = string(table)
+			}
+		}
+		for i := range data {
+			data[i] ^= 0xff
+		}
+		for tag, want := range tableSnapshots {
+			table, ok := font.Table(tag)
+			if !ok || string(table) != want {
+				t.Fatalf("table %q changed after caller input mutation", tag)
+			}
+			if len(table) > 0 {
+				table[0] ^= 0xff
+				again, ok := font.Table(tag)
+				if !ok || string(again) != want {
+					t.Fatalf("table %q exposes mutable internal storage", tag)
+				}
+			}
+		}
+
 		// The valid seed contains both a simple and a composite glyph. Glyph
 		// two is deliberately outside its two-glyph maxp range.
 		_, _ = font.Metrics()
