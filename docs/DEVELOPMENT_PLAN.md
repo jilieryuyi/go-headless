@@ -4569,10 +4569,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Trace the reported panic to `font_test.go:14487` in the second PairPos format 2 fixture write.
 - [x] Confirm the fixture allocated 170 bytes while its second subtable begins at offset 124 and writes a uint16 at offset 172.
 - [x] Increase the fixture allocation to 174 bytes without changing subtable offsets, encoded OpenType data, or assertions.
-- [ ] User reruns `TestSelectedGPOSPairPositionFormat2CoverageFormat2`.
-- [ ] User reruns `go test ./... -json -timeout=300s`.
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passing after the follow-up self-sizing fix (2026-12-27).
 
-**Status:** FIX COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Commit:** `8f53ec3f91f93c58c1c51f71b483925c4ab9abcd`.
 
@@ -4584,10 +4583,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Re-check the repeated panic against the current remote `main`: the fixture allocation is 174 bytes, but the reported failure still corresponds to an empty slice at the final ClassDef2 write.
 - [x] Remove dependence on the top-level hard-coded allocation being large enough: `writePairSubtable` now extends the GPOS byte slice to `start + 50` before writing each 50-byte fixture.
 - [x] Preserve the two subtable offsets (74 and 124), Coverage/ClassDef contents, and positioning assertions.
-- [ ] Confirm the local checkout contains commit `d1cbc04`.
-- [ ] Re-run `TestSelectedGPOSPairPositionFormat2CoverageFormat2` and the full `go test ./... -json -timeout=300s` suite.
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passing after the self-sizing fixture fix (2026-12-27).
 
-**Status:** SELF-SIZING FIX COMMITTED; USER VALIDATION PENDING.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Commit:** `d1cbc04884d37029365b5c2a19cc4ed1e1e1707b`.
 
