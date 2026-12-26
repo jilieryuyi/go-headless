@@ -3430,3 +3430,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** No new test command was executed in this environment. The earlier user-reported failure was repaired in the test fixture, but no post-repair test result has yet been supplied.
 
 **Commit:** `1145fca01ad7014f0ec9bfc9d9dfb6be8d556959`.
+
+## GPOS Feature fixture repeated-failure hardening (2026-12-27)
+
+- [x] Replaced field-by-field writes in the valid Feature fixture with an explicit six-byte Feature table payload at byte offset 8.
+- [x] Added a pre-resolver byte-for-byte fixture assertion so a shifted fixture is reported separately from a resolver failure.
+- [ ] Confirm the local checkout is on the latest `main` commit and rerun the focused Feature test.
+- [ ] Rerun the PairPos Format 1 Device sibling-bound regression and the full Go test suite.
+
+**Status:** FIXTURE LAYOUT MADE EXPLICIT — VALIDATION PENDING.
+
+**Diagnostic note:** The repeated output still places `LookupIndexCount=1` at returned-slice bytes 4–5, which corresponds to a Feature table beginning two bytes later than the corrected fixture. The current `main` source writes the six-byte Feature table at byte 8 and the resolver returns from the record's relative offset. The new precondition will distinguish a stale local checkout from an unexpected fixture mutation.
+
+**Commit:** `0d1f8691c929ebe62ce8fffb7225d4063ab8b897`.
