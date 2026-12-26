@@ -1186,9 +1186,6 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 		lookupType := binary.BigEndian.Uint16(lookup[0:2])
 		lookupFlag := binary.BigEndian.Uint16(lookup[2:4])
 		subtableCount := int(binary.BigEndian.Uint16(lookup[4:6]))
-		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
-		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ligature lookup: %w", markSetErr) }
-		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
 		extra := 0
 		if lookupFlag&0x0010 != 0 {
 			extra = 2
@@ -1200,6 +1197,9 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 		if lookupType != 4 {
 			continue
 		}
+		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
+		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ligature lookup: %w", markSetErr) }
+		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
 		subOffsets := make([]int, subtableCount)
 		for i := range subOffsets {
 			subOffsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
@@ -1214,20 +1214,15 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 				return nil, errors.New("goheadless: duplicate selected GSUB subtable offset")
 			}
 		}
+		combinedRules := make(map[uint16][]openTypeLigatureRule)
 		for _, subOffset := range subOffsets {
 			subEnd := len(lookup)
-			for _, next := range ordered {
-				if next > subOffset {
-					subEnd = next
-					break
-				}
-			}
+			for _, next := range ordered { if next > subOffset { subEnd = next; break } }
 			rules, parseErr := parseOpenTypeLigatureSubtable(lookup[subOffset:subEnd], metrics.GlyphCount)
-			if parseErr != nil {
-				return nil, parseErr
-			}
-			result = append(result, openTypeGSUBLigatureLookup{LookupIndex: lookupIndex, Rules: rules, LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition})
+			if parseErr != nil { return nil, parseErr }
+			for first, entries := range rules { combinedRules[first] = append(combinedRules[first], entries...) }
 		}
+		result = append(result, openTypeGSUBLigatureLookup{LookupIndex: lookupIndex, Rules: combinedRules, LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition})
 	}
 	return result, nil
 }
