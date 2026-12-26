@@ -1369,3 +1369,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The existing 2×2 truncation fixture only exercised one incomplete matrix payload and merely checked that an error occurred. The new fixtures stop at each successive coefficient boundary and assert the exact a, b, c, or d diagnostic. This is test-only coverage; production transform behavior is unchanged. No new test file is added. CI is excluded.
 
 **Acceptance:** Truncation before each of the four F2Dot14 matrix coefficients is rejected with the matching coefficient-specific diagnostic, and focused plus full local tests pass.
+
+
+## Stage 3658 — Fix matrix coefficient name shadowing the glyph byte buffer
+
+- [x] Rename the local second matrix coefficient to `matrixB` so it cannot shadow the glyph byte slice `b`.
+- [x] Preserve the coefficient read order, error labels, and all transform equations.
+- [ ] Run `go test ./...` to confirm package compilation and the font regression suite.
+
+**Status:** IN_PROGRESS — COMPILER REGRESSION FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The user reported compile errors in `FontContainer.glyphOutline` where the new local float64 coefficient named `b` shadowed the glyph byte slice `b`, breaking subsequent `len(b)` and slice expressions. Renaming only the matrix coefficient to `matrixB` restores the byte-slice identifier while keeping the TrueType matrix equations unchanged. The four coefficient-boundary tests from Stage 3657 remain in the existing `font_test.go`. CI is excluded.
+
+**Acceptance:** The package compiles, all four truncated-coefficient diagnostics are asserted correctly, and the full local Go test suite passes.
