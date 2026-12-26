@@ -1194,10 +1194,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Build an acyclic composite graph in which two sibling components reference the same leaf glyph through separate intermediate composites.
 - [x] Verify both expansions are retained as separate contours with unchanged point coordinates.
 - [x] Keep the fixture and assertions in `font_test.go`.
-- [ ] Run the focused shared-subcomponent test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `ef4839dd` adds a four-glyph fixture: a simple leaf, two composites that each reference the leaf, and a root composite that references both intermediates. This complements Stage 3645 by ensuring cycle detection is path-local and does not incorrectly treat a previously completed sibling expansion as a cycle. Test-only; production behavior is unchanged. The user subsequently reported that `go test ./... -json -timeout=300s` passed with all tests after commit `ef4839dd`, validating Stage 3646. CI is excluded.
+
+**Acceptance:** A repeated acyclic subcomponent expands successfully for both siblings and preserves both contours; focused and full local Go test runs pass.
+
+**Validation:** User reported a full local test-suite pass after commit `ef4839dd`; Stage 3646 is closed as user-validated.
+
+
+## Stage 3647 — Reject composite component glyph IDs outside maxp.numGlyphs
+
+- [x] Construct a validly indexed composite glyph whose component ID equals `maxp.numGlyphs`.
+- [x] Assert the public `GlyphOutline` API rejects the invalid component reference.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused out-of-range component test and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `ef4839dd` adds a four-glyph fixture: a simple leaf, two composites that each reference the leaf, and a root composite that references both intermediates. This complements Stage 3645 by ensuring cycle detection is path-local and does not incorrectly treat a previously completed sibling expansion as a cycle. Test-only; production behavior is unchanged. The user's preceding full-suite pass validates Stage 3645, not this newly added Stage 3646 test. CI is excluded.
+**Progress:** Commit `d2fb2514` adds a minimal two-glyph SFNT fixture. Glyph 1 references glyph ID 2, which is outside the valid range [0, 2). The test exercises the recursive component lookup rather than only testing a public root glyph argument. Production code is unchanged; the existing `glyphData` range check is expected to reject the reference. CI is excluded.
 
-**Acceptance:** A repeated acyclic subcomponent expands successfully for both siblings and preserves both contours; focused and full local Go test runs pass.
+**Acceptance:** Component glyph IDs greater than or equal to `maxp.numGlyphs` are rejected through `GlyphOutline`; focused and full local Go test runs pass.
