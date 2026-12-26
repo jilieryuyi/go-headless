@@ -3473,3 +3473,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered source:** `module_source.go` now enforces module-item boundaries and cooks JavaScript string escapes, including hexadecimal escapes, Unicode code points, UTF-16 surrogate pairs, identity escapes, and LF/CRLF continuations. It rejects malformed escapes and legacy decimal/octal escapes. `page_pipeline_test.go` covers expression lookalikes, escaped specifiers, invalid escapes, surrogate pairs, and line continuations. Relevant commits include `aec93d7e`, `02820440`, `11474d9a`, `904310ee`, `eac2877b`, `7c9c3c79`, `beffef5e`, `1ffa3db8`, `b23e0562`, and `d6adf20e`.
 
 **Validation boundary:** The user reported a passing full Go suite on graph-integration commit `b80a062f19b93974e31e5092fb2b49c113a5eb7d`. The scanner-hardening source and new regression coverage committed after that revision have not yet been run locally.
+
+
+## Stage 3804 — Add ECMAScript module declarations to the JavaScript parser
+
+- [ ] Introduce AST nodes for import declarations and named, default, and star export declarations.
+- [ ] Parse side-effect imports, default imports, namespace imports, named imports, and combinations of import clauses.
+- [ ] Parse local exports, re-exports, star exports, namespace re-exports, and default exports.
+- [ ] Preserve source positions and cooked string-literal module specifiers in every declaration node.
+- [ ] Keep dynamic `import()` and `import.meta` as expressions rather than static declarations.
+- [ ] Reject module declarations in nested statement positions and add module-context early-error checks.
+- [ ] Add parser tests in the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
+- [ ] Verify classic-script parsing and existing parser tests remain unchanged.
+- [ ] Run focused parser tests and the full Go suite on the exact updated revision.
+
+**Status:** PLANNED — PARSER GAP CONFIRMED; MODULE AST AND GRAMMAR WORK NOT YET STARTED
+
+**Implementation note:** The current `js/ast` statement model has no import/export declaration nodes, and `js/parser/statement.go` dispatches ordinary statements without module declaration cases. The token package does not define dedicated import/export tokens. The next parser change must account for these gaps rather than trying to execute module source as an ordinary script. Module linking and evaluation will follow after parser support is in place.
