@@ -4186,10 +4186,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a computed assignment-expression key whose value is a nested array binding pattern.
 - [x] Assert the assignment operator and left/right operands independently.
 - [x] Assert the nested array default initializer and rest binding independently.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full Go suite validation after this regression was committed.
 
-**Status:** IN_PROGRESS — ASSIGNMENT-EXPRESSION COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — ASSIGNMENT-EXPRESSION COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[(key = fallback)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `AssignExpression` key with `token.ASSIGN`, its `key` and `fallback` operands, nested `ArrayPattern`, assignment initializer, and rest binding.
 
-**Validation boundary:** Stage 3854 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so this new regression is not yet claimed as validated.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing Stage 3854 (2026-12-26). This validation predates Stage 3855 below.
+
+## Stage 3855 — Assert compound-assignment computed keys with nested array defaults and rest
+
+- [x] Add a computed compound-assignment expression key whose value is a nested array binding pattern.
+- [x] Assert the compound assignment operator and left/right operands independently.
+- [x] Preserve the simple-assignment computed-key regression as a separate case.
+- [x] Assert the nested array default initializer and rest binding independently.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — COMPOUND-ASSIGNMENT COMPUTED-KEY ARRAY-DEFAULT-AND-REST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[(key += fallback)]: [first = fallback, ...remaining]}) => first;`. It verifies the computed `AssignExpression` key with `token.ADD_ASSIGN`, its `key` and `fallback` operands, nested `ArrayPattern`, assignment initializer, and rest binding. The prior simple `token.ASSIGN` case remains independently covered.
+
+**Validation boundary:** Stage 3855 was committed after the user's reported full-suite pass. No local Go workspace is available in this editing environment, so this new regression is not yet claimed as validated.
