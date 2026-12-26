@@ -2530,8 +2530,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Include the standard `mkmk` feature tag in default GPOS positioning feature selection.
 - [x] Add a grouped selector regression proving `mkmk` is retained in LangSys order alongside `kern` and `mark`, while unsupported feature tags remain excluded.
-- [ ] Run the focused feature-selection test and full Go suite locally; validation pending.
+- [x] Run the focused feature-selection test and full Go suite locally; user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTATION, REGRESSION, AND FULL-SUITE VALIDATION REPORTED PASSING.
 
 **Rationale:** MarkToMark lookup parsing and application already exist, but the default GPOS feature selector omitted the standard `mkmk` tag. Fonts that expose stacked-mark positioning only through that feature could therefore never reach the implemented MarkToMark path. This change closes the feature-selection gap without changing lookup parsing or attachment math.
+
+
+## Stage 3724 — Execute GPOS contextual PosLookupRecords
+
+- [ ] Retain the original LookupList index on each parsed positioning lookup so contextual records can resolve their targets exactly.
+- [ ] Expand the selected lookup worklist to include referenced LookupList entries, without applying unreferenced lookups as ordinary features.
+- [ ] Apply each matched PosLookupRecord to the shaped cluster identified by its SequenceIndex, preserving record order.
+- [ ] Initially support referenced SinglePos and PairPos lookups with precise target-position scoping; explicitly track unsupported lookup kinds for subsequent stages rather than silently applying them globally.
+- [ ] Add grouped tests for SequenceIndex targeting, multiple records, lookup-list index resolution, and nonmatching context.
+- [ ] Add recursion/cycle protection before enabling nested contextual lookup execution.
+- [ ] Run focused and full Go tests; local validation pending.
+
+**Status:** DESIGN/IMPLEMENTATION QUEUED; NO LOOKUP-RECORD EXECUTION CLAIMED.
+
+**Implementation constraints:** Contextual lookups may be referenced even when they are not directly selected by a LangSys feature. LookupList indices are not interchangeable with the compact slice position of selected lookups. LookupFlags must eventually be honored by the target lookup, and contextual records must not cause the referenced lookup to run over the entire glyph run. Preserve the existing rule matcher and its nearest-first backtrack semantics.
