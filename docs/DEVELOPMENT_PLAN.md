@@ -7694,11 +7694,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Give the same scalar different glyph mappings in each subtable so the selected format is observable.
 - [x] Verify format 12 wins over format 4 for the same supported Unicode scalar.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Re-run the focused regression and full local suite after correcting its compile-time constant conversion.
+- [ ] Re-run the focused regression and full local suite after correcting its compile-time constant expression.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; COMPILE ERROR CORRECTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — TEST FIX REFINED; VALIDATION PENDING.
 
-**Progress:** The format-priority regression encoded a negative constant directly as `uint16`, which Go rejects at compile time. Replaced the conversion with unsigned 16-bit subtraction so the intended modulo-65536 idDelta is represented without a constant overflow. Fix commit: `79785c7a`. The user-reported compile failure confirms the current checkout had not passed compilation; the earlier pass record is superseded pending a fresh local run. CI is excluded.
+**Progress:** The prior attempted correction still failed because converting constant operands to `uint16` did not prevent compile-time constant folding: the subtraction remained the unrepresentable constant -64. Replaced it with the equivalent positive modulo-65536 expression `uint16(0x10000-int('A')+1)`, which is representable as a uint16 constant and preserves the intended idDelta. Fix commit: `7ed29089`. The user reproduced the compile error after the earlier attempted fix; that earlier fix is superseded. Do not mark this stage complete until the user reports a fresh focused and full-suite pass. CI is excluded.
 
 **Acceptance:** The regression compiles, confirms that format 12 wins over format 4, and the full local suite passes.
 
