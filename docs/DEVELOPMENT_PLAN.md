@@ -3290,3 +3290,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REMOTE FIX VERIFIED; USER TEST RESULT IS FROM PRE-FIX LOCAL FIXTURES. No production parser change is justified by these diagnostics. Do not rework the same fixture until the local commit SHA confirms the updated source is being tested.
 
 **Evidence requested:** output of `git log -1 --format="%H"` from the exact directory where Go tests are executed.
+
+## GPOS feature-selection regression — include dist (2026-12-27)
+
+- [x] Investigated `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark`: its fixture contains six feature records tagged `kern`, `mark`, `mkmk`, `abvm`, `blwm`, and `dist`.
+- [x] Verified the selector's supported-tag allowlist includes the standard GPOS `dist` feature, so returning indices `[0 1 2 3 4 5]` is consistent with implementation and OpenType feature support.
+- [x] Updated the regression expectation to include index 5 and documented why `dist` must be retained; no production selector change was needed.
+- [ ] Run `go test ./... -run '^TestOpenTypePositioningFeatureSelectionIncludesMarkToMark$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` and report the result.
+
+**Status:** EXPECTATION CORRECTED TO MATCH THE SUPPORTED GPOS FEATURE SET; LOCAL VALIDATION PENDING.
+
+**Commit:** `a8646e5f4290b1a87cae3e14a52bc628cf28ed5d`.
