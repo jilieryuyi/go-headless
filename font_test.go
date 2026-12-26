@@ -4359,8 +4359,8 @@ func TestNestedCompositeGlyphOutlineRejectsCumulativeCoordinateOverflow(t *testi
 	if err != nil {
 		t.Fatalf("first composite transform should remain within range: %v", err)
 	}
-	if got := first.Contours[0][points-1].X; got <= 1<<30 {
-		t.Fatalf("first composite final X = %d; want a value above 2^30 only if source exceeds bound", got)
+	if got := first.Contours[0][points-1].X; got <= 0 || got > 1<<30 {
+		t.Fatalf("first composite final X = %d; want a positive value within the supported range", got)
 	}
 	if _, err := font.GlyphOutline(2); err == nil {
 		t.Fatal("accepted nested composite transforms whose cumulative coordinate exceeds the supported limit")
