@@ -1751,21 +1751,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3691 — Redact credentials from child-frame parser-blocking script transport diagnostics
 
-- [ ] Add a regression to the existing `page_test.go` module test file for a child-frame parser-blocking classic script URL containing HTTP userinfo whose server connection terminates before an HTTP response.
-- [ ] Assert the child-frame navigation fails as required for a parser-blocking transport failure.
-- [ ] Assert the returned navigation error preserves the sanitized username and parser-blocking script context without exposing the URL password.
-- [ ] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally before accepting the stage.
-
 - [x] Add a regression to the existing `page_test.go` module test file for a child-frame parser-blocking classic script URL containing HTTP userinfo whose server connection terminates before an HTTP response.
 - [x] Assert the child-frame navigation fails as required for a parser-blocking transport failure.
 - [x] Assert the returned navigation error preserves the sanitized username and parser-blocking script context without exposing the URL password.
 - [x] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the updated `main` checkout.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
 
-**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
 
-**Progress:** The parser-blocking fetch error now formats the parsed URL through `url.URL.Redacted()`, while preserving the existing failure/rollback semantics. `TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword` exercises a real child-frame navigation whose script endpoint resets its connection, and checks the error context, masked userinfo, and absence of the literal password. The user reports the full local suite passes after this change. This editing environment cannot execute Go tests; CI results are excluded.
+**Progress:** Commit `6998e8bf` updates the child-frame parser-blocking fetch error to format the parsed URL through `url.URL.Redacted()`, preserving existing failure and candidate rollback semantics. `TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword` exercises a real child-frame navigation whose script endpoint resets its connection and checks the masked username, absence of the literal password, and parser-blocking context. The user's full-suite pass report was received before this implementation, so it is not treated as validation of this commit. This editing environment has no local repository checkout and cannot independently execute Go tests. CI results are excluded.
 
 ## Stage 3692 — Redact credentials from child-frame deferred and async script diagnostics
 
