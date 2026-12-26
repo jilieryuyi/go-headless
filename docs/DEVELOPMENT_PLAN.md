@@ -3184,3 +3184,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Observed discrepancy:** The latest failure still prints the removed fatal string `zero-sized class-pair matrix should match with a zero adjustment`. That exact string is absent from the current `main` test body. The reported test therefore appears to have run against a checkout that does not include commit `61340a0`. No parser change is justified by this stale-source failure.
 
 **Next action:** Pause additional PairPos behavior changes until the corrected focused test is executed from the updated checkout. Then resume Stage 3768 multiple-lookup accumulation and ordering coverage.
+
+
+## Empty PairPos matrix fixture correction 2 — 2026-12-27
+
+- [x] Followed up on the new diagnostic: `truncated GPOS ClassDef format 1`.
+- [x] Confirmed ClassDef format 1 requires a six-byte header even when its glyph count is zero.
+- [x] Extended the test buffer from 32 to 34 bytes so the final ClassDef at offset 28 has its complete `[28,34)` header.
+- [ ] Re-run the focused empty-matrix test and full suite.
+
+**Status:** FIXTURE BOUNDS CORRECTED; VALIDATION PENDING.
+
+The previous Coverage correction was present in the reported checkout. This new failure exposed a separate fixture truncation: the final empty ClassDef header was only four bytes long. No production parser behavior was changed.
