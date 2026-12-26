@@ -716,6 +716,79 @@ func TestFontHorizontalMetrics(t *testing.T) {
 }
 
 
+func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:], 5)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 5)
+	hmtx := make([]byte, 20)
+	for i, metric := range []struct{ advance uint16; bearing int16 }{
+		{400, -10}, {500, 20}, {600, 30}, {700, 40}, {800, 50},
+	} {
+		binary.BigEndian.PutUint16(hmtx[4*i:], metric.advance)
+		binary.BigEndian.PutUint16(hmtx[4*i+2:], uint16(metric.bearing))
+	}
+	simple := make([]byte, 10)
+	makeComponent := func(glyph uint16, flags uint16) []byte {
+		record := make([]byte, 8)
+		binary.BigEndian.PutUint16(record, flags|0x0003)
+		binary.BigEndian.PutUint16(record[2:], glyph)
+		return record
+	}
+	makeComposite := func(records ...[]byte) []byte {
+		data := make([]byte, 10)
+		binary.BigEndian.PutUint16(data, 0xffff)
+		for _, record := range records { data = append(data, record...) }
+		return data
+	}
+	glyphs := [][]byte{
+		simple,
+		simple,
+		makeComposite(makeComponent(0, 0x0200|0x0020), makeComponent(1, 0x0200)),
+		makeComposite(makeComponent(2, 0x0200)),
+		makeComposite(makeComponent(0, 0)),
+	}
+	loca := make([]byte, 4*(len(glyphs)+1))
+	glyf := make([]byte, 0)
+	for i, glyphData := range glyphs {
+		if len(glyf)&1 != 0 { glyf = append(glyf, 0) }
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyphData...)
+	}
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+	tables := []struct{ tag string; data []byte }{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"hmtx", hmtx}, {"loca", loca}, {"glyf", glyf},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil { t.Fatalf("parse USE_MY_METRICS fixture: %v", err) }
+	for _, tc := range []struct{ glyph uint16; advance uint16; bearing int16 }{
+		{2, 500, 20}, // last flagged component (glyph 1)
+		{3, 500, 20}, // nested composite inherits glyph 2's selected metrics
+		{4, 800, 50}, // no flag: use the composite's own hmtx entry
+	} {
+		advance, bearing, err := font.GlyphHorizontalMetrics(tc.glyph)
+		if err != nil || advance != tc.advance || bearing != tc.bearing {
+			t.Errorf("glyph %d metrics = (%d, %d), err=%v; want (%d, %d)",
+				tc.glyph, advance, bearing, err, tc.advance, tc.bearing)
+		}
+	}
+}
+
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
  for _,tc:=range []struct{name string;hmtxLength int}{{"truncated",3},{"trailing byte",5}} {
   head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
