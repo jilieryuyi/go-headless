@@ -4960,3 +4960,143 @@ func TestFontCmapPrefersFormat12OverFormat4(t *testing.T) {
 		t.Fatalf("GlyphIndex('A') = %d, err=%v; want format-12 glyph 2", got, err)
 	}
 }
+
+
+func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+
+	// FE0F: U+0041 is a default UVS and keeps its base glyph; U+0042
+	// has an explicit non-default glyph. U+0043 is unsupported.
+	format14 := make([]byte, 38)
+	binary.BigEndian.PutUint16(format14, 14)
+	binary.BigEndian.PutUint32(format14[2:], uint32(len(format14)))
+	binary.BigEndian.PutUint32(format14[6:], 1)
+	format14[10], format14[11], format14[12] = 0, 0xfe, 0x0f
+	binary.BigEndian.PutUint32(format14[13:], 21) // default UVS table
+	binary.BigEndian.PutUint32(format14[17:], 29) // non-default UVS table
+	binary.BigEndian.PutUint32(format14[21:], 1)
+	format14[25], format14[26], format14[27] = 0, 0, 'A'
+	format14[28] = 0
+	binary.BigEndian.PutUint32(format14[29:], 1)
+	format14[33], format14[34], format14[35] = 0, 0, 'B'
+	binary.BigEndian.PutUint16(format14[36:], 2)
+
+	format12 := make([]byte, 28)
+	binary.BigEndian.PutUint16(format12, 12)
+	binary.BigEndian.PutUint32(format12[4:], uint32(len(format12)))
+	binary.BigEndian.PutUint32(format12[12:], 1)
+	binary.BigEndian.PutUint32(format12[16:], 'A')
+	binary.BigEndian.PutUint32(format12[20:], 'C')
+	binary.BigEndian.PutUint32(format12[24:], 1)
+
+	cmap := make([]byte, 20)
+	binary.BigEndian.PutUint16(cmap[2:], 2)
+	binary.BigEndian.PutUint16(cmap[4:], 0)
+	binary.BigEndian.PutUint16(cmap[6:], 5)
+	binary.BigEndian.PutUint32(cmap[8:], 20)
+	binary.BigEndian.PutUint16(cmap[12:], 3)
+	binary.BigEndian.PutUint16(cmap[14:], 10)
+	binary.BigEndian.PutUint32(cmap[16:], uint32(20+len(format14)))
+	cmap = append(cmap, format14...)
+	cmap = append(cmap, format12...)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse cmap format-14 fixture: %v", err)
+	}
+	for _, tc := range []struct {
+		base, selector rune
+		want           uint16
+	}{
+		{'A', 0xfe0f, 1}, // default UVS
+		{'B', 0xfe0f, 2}, // non-default UVS
+		{'C', 0xfe0f, 0}, // unsupported sequence
+		{'A', 0xfe0e, 0}, // selector absent from format 14
+	} {
+		got, lookupErr := font.GlyphIndexForVariation(tc.base, tc.selector)
+		if lookupErr != nil || got != tc.want {
+			t.Fatalf("GlyphIndexForVariation(%U, %U) = %d, err=%v; want %d", tc.base, tc.selector, got, lookupErr, tc.want)
+		}
+	}
+	if _, err := font.GlyphIndexForVariation('A', 'A'); err == nil {
+		t.Fatal("accepted a non-variation-selector code point")
+	}
+}
+
+func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	format14 := make([]byte, 26)
+	binary.BigEndian.PutUint16(format14, 14)
+	binary.BigEndian.PutUint32(format14[2:], uint32(len(format14)))
+	binary.BigEndian.PutUint32(format14[6:], 1)
+	format14[10], format14[11], format14[12] = 0, 0xfe, 0x0f
+	binary.BigEndian.PutUint32(format14[17:], 21)
+	binary.BigEndian.PutUint32(format14[21:], 1)
+	format14[25] = 0 // The glyph ID is intentionally truncated by the malformed length.
+
+	format12 := make([]byte, 28)
+	binary.BigEndian.PutUint16(format12, 12)
+	binary.BigEndian.PutUint32(format12[4:], uint32(len(format12)))
+	binary.BigEndian.PutUint32(format12[12:], 1)
+	binary.BigEndian.PutUint32(format12[16:], 'A')
+	binary.BigEndian.PutUint32(format12[20:], 'A')
+	binary.BigEndian.PutUint32(format12[24:], 1)
+
+	cmap := make([]byte, 20)
+	binary.BigEndian.PutUint16(cmap[2:], 2)
+	binary.BigEndian.PutUint16(cmap[4:], 0)
+	binary.BigEndian.PutUint16(cmap[6:], 5)
+	binary.BigEndian.PutUint32(cmap[8:], 20)
+	binary.BigEndian.PutUint16(cmap[12:], 3)
+	binary.BigEndian.PutUint16(cmap[14:], 10)
+	binary.BigEndian.PutUint32(cmap[16:], uint32(20+len(format14)))
+	cmap = append(cmap, format14...)
+	cmap = append(cmap, format12...)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse malformed cmap format-14 fixture container: %v", err)
+	}
+	if _, err := font.GlyphIndexForVariation('A', 0xfe0f); err == nil {
+		t.Fatal("accepted a truncated cmap format-14 non-default mapping table")
+	}
+}
