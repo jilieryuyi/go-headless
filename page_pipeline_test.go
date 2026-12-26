@@ -1345,7 +1345,7 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	intermediate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		intermediateAuthorization = r.Header.Get("Authorization")
 		intermediateCookie = r.Header.Get("Cookie")
-		http.Redirect(w, r, intermediate.URL+"/hop", http.StatusFound)
+		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
 	}))
 	defer intermediate.Close()
 
@@ -1359,7 +1359,7 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 		if !strings.Contains(r.Header.Get("Cookie"), "jar-session=secret") {
 			t.Errorf("initial HTTPS CookieJar cookie = %q, want jar-session=secret", r.Header.Get("Cookie"))
 		}
-		http.Redirect(w, r, final.URL+"/final", http.StatusFound)
+		http.Redirect(w, r, intermediate.URL+"/hop", http.StatusFound)
 	}))
 	defer redirect.Close()
 
