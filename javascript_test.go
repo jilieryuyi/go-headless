@@ -4895,3 +4895,36 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnCancellation(t *testing.T) 
 		t.Fatal("Runtime owner did not interrupt a running timer callback after cancellation")
 	}
 }
+
+func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	owner.setTimerHooks(
+		func() (time.Time, bool) { return time.Now(), true },
+		func(runtime *js.Runtime) {
+			close(started)
+			_, _ = runtime.RunString(`for (;;) {}`)
+		},
+	)
+
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("Runtime owner did not dispatch the due timer")
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-closed:
+	case <-time.After(2 * time.Second):
+		t.Fatal("explicit owner close did not interrupt the running timer callback")
+	}
+}
