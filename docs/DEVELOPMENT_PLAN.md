@@ -1208,7 +1208,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Scope:** This increment adds resource discovery only. It does not claim media source selection, media decoding/playback, text-track parsing, or a Media Source implementation. In particular, `source[src]` candidate selection is deferred rather than downloading every candidate indiscriminately. The user reports the full local suite passing after this stage's implementation and regression tests. CI is excluded.
+**Scope:** This increment adds resource discovery only. It does not claim media source selection, media decoding/playback, text-track parsing, or a Media Source implementation. The current discovery implementation selects at most the first direct `source[src]` child with a usable HTTP(S) URL when no explicit media `src` is present; it does not download every alternative. Stage 3738 adds focused coverage for that selection contract. The user reports the full local suite passing after this stage's implementation and regression tests. CI is excluded.
 
 ## Stage 3651 — Restrict media resource discovery to HTML namespace
 
@@ -2373,3 +2373,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** A cancellation regression must first establish that the target request has started, then perform the superseding action, and only afterward assert cancellation.
 
 **Acceptance:** The focused test repeatedly observes the redirected request start, supersedes it, observes request-context cancellation, and verifies the late stale error cannot pollute replacement resources.
+
+## Stage 3738 — Verify first-usable HTML media source selection
+
+- [x] Inspect existing audio/video discovery and confirm explicit media `src` takes precedence over child candidates.
+- [x] Add focused coverage for skipping unusable source URLs, selecting only the first usable direct `source[src]` child, and ignoring nested candidates.
+- [x] Assert media kind, initiator, resolved URL, and discovery order in the existing `page_pipeline_test.go`.
+- [ ] Run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after this test addition.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `07d5f2c6` adds a focused resource-discovery regression to the existing pipeline test file. It verifies that an explicit `audio[src]` suppresses child source candidates, invalid data/javascript/mailto/empty source URLs are skipped, only the first usable direct HTML source is selected, later alternatives are not fetched, and nested source elements are ignored. The test also asserts the resolved URL, resource kind, initiator, and document-order index. The user reported the complete Go test suite passed before this new regression was added; the new test and resulting full suite still require local validation. No production behavior changed. CI results are excluded.
+
+**Rationale:** Existing implementation already contains conservative first-usable-source selection, but the plan still described source candidate selection as deferred and no focused regression documented its selection rules. Lock down the implemented behavior before expanding media support.
+
+**Acceptance:** An explicit media `src` is authoritative; otherwise discovery selects at most the first direct HTML source child with a usable HTTP(S) URL, skips unusable candidates, ignores nested candidates, and preserves request metadata and document order.
+
