@@ -3552,19 +3552,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add duplicate-export regressions for object and array rest bindings.
 - [x] Add valid cases proving object property keys (including computed keys) are not registered as local binding names.
-- [ ] Run focused parser tests and the full Go suite on this exact revision.
+- [x] Run focused parser tests and the full Go suite on this exact revision (user-reported full-suite pass on `97200d079808d80a7319340c82b26577688e59d3`).
 
-**Status:** IN PROGRESS — REST-BINDING AND PROPERTY-KEY REGRESSION CASES COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETE — REST-BINDING AND PROPERTY-KEY REGRESSION CASES COMMITTED; THE USER REPORTED THE FULL GO SUITE PASSED.
 
-**Validation boundary:** The user reported a passing full suite on parent revision `354cf6c6d4367d97fac200730c19e32f94217852`. These additional cases have not yet been tested.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passed on `97200d079808d80a7319340c82b26577688e59d3`, which includes these regressions.
 
 
 ## Stage 3810 — Track default-initialized destructuring bindings
 
 - [x] Add duplicate-export regressions for shorthand object defaults, keyed object defaults, and array defaults.
 - [x] Keep the cases in the centralized module parser regression test.
+- [x] Run focused parser tests and the full Go suite on this exact revision (user-reported full-suite pass on `97200d079808d80a7319340c82b26577688e59d3`).
+
+**Status:** COMPLETE — DEFAULT-INITIALIZER BINDING REGRESSIONS COMMITTED; THE USER REPORTED THE FULL GO SUITE PASSED.
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passed on `97200d079808d80a7319340c82b26577688e59d3`, which includes these cases.
+
+
+## Stage 3811 — Cover nested patterns and cross-form export collisions
+
+- [x] Add duplicate-export coverage for nested object binding patterns.
+- [x] Cover collisions between namespace re-exports, named export lists, and declaration exports.
+- [x] Add valid mixed object/array rest-binding examples with explicit exports.
 - [ ] Run focused parser tests and the full Go suite on this exact revision.
 
-**Status:** IN PROGRESS — DEFAULT-INITIALIZER BINDING REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — NESTED-PATTERN AND CROSS-FORM REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Validation boundary:** The user reported a passing full suite on parent revision `d35298fd9d68d406a9514fb8be45e56ac0f1ffef`. The default-initializer cases in this stage have not yet been tested.
+**Validation boundary:** The user reported a passing full suite on parent revision `97200d079808d80a7319340c82b26577688e59d3`. These new Stage 3811 cases have not yet been tested.
