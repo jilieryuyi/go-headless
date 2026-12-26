@@ -2253,12 +2253,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an HTTPS child-frame regression where a stylesheet redirects to a different HTTPS origin.
 - [x] Add a nested relative import and verify it resolves against the final redirected stylesheet URL.
 - [x] Assert both redirect target resources use TLS, are requested exactly once, and are never fetched from the original origin.
-- [ ] Run `TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `1fd3620d` adds the regression to the existing `page_test.go`. It uses two TLS test origins with a test-only root pool, redirects the child frame's root stylesheet to the second HTTPS origin, and checks that a nested relative import resolves against the redirected stylesheet URL. The test asserts TLS on both origins, exact request counts, no nested requests to the original origin, and child-document commit. Local validation is pending. Production code is unchanged. CI results are excluded.
+**Progress:** Commit `1fd3620d` adds the regression to the existing `page_test.go`. It uses two TLS test origins with a test-only root pool, redirects the child frame's root stylesheet to the second HTTPS origin, and checks that a nested relative import resolves against the redirected stylesheet URL. The test asserts TLS on both origins, exact request counts, no nested requests to the original origin, and child-document commit. The user reports the full suite passes with this regression included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Child-frame tests cover cross-origin HTTP redirects and HTTPS protocol-relative imports separately. Their combination exercises final-URL base selection across a secure cross-origin redirect and ensures nested CSS imports do not downgrade or fall back to the original origin. Reuse the existing `page_test.go` module test file.
 
 **Acceptance:** An HTTPS child-frame stylesheet may redirect to a distinct HTTPS origin; nested relative imports resolve from the final redirected URL, all target requests remain TLS-protected, no nested request leaks to the original origin, and the child document commits.
+
+
+## Stage 3731 — Cancel child-frame redirected CSS imports on navigation replacement
+
+- [ ] Commit a stable child document, then start a replacement navigation whose nested CSS import follows a redirect to a blocked response.
+- [ ] Replace the child navigation while the redirected import is in flight and assert the request context is canceled.
+- [ ] Assert the canceled navigation returns an error and cannot replace the previously committed Document or URL.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO
+
+**Rationale:** Existing cancellation tests cover redirected imports canceled by ancestor replacement and Page.Close. A direct child-frame navigation replacement is a distinct lifecycle boundary and should prove stale redirected stylesheet work cannot commit over the replacement document. Reuse the existing `page_test.go` module test file.
+
+**Acceptance:** Replacing a child-frame navigation cancels its in-flight redirected nested stylesheet request, returns an error from the superseded navigation, and preserves the new committed child document and URL.
