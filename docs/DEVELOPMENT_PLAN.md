@@ -3448,10 +3448,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Share the navigation context and resource byte budget with every dependency fetch; bound graph depth and request count.
 - [x] Add an end-to-end navigation test covering transitive imports, re-exports, duplicate edges, and a cycle in the existing `page_pipeline_test.go`.
 - [x] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
-- [ ] Run focused scanner/graph tests and the full Go suite on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the graph-integration revision before the latest scanner-hardening patch.
+- [ ] Run focused scanner/graph tests and the full Go suite on the exact latest revision.
 
-**Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING AND REGRESSION COVERAGE IMPLEMENTED; POST-CHANGE LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING AND REGRESSION COVERAGE IMPLEMENTED; LATEST SCANNER HARDENING AWAITS LOCAL VALIDATION
 
 **Delivered source:** `module_source.go` contains lexical scanning and static import/export extraction; `module_graph.go` performs bounded depth-first dependency fetches; `page.go` integrates the graph into navigation; `page_pipeline.go` retains per-navigation graph identity; `page_pipeline_test.go` contains scanner, transitive graph, duplicate-root/shared-dependency, cycle, cancellation, and budget regressions. Relevant commits include `76c8975d`, `b1b8a794`, `f508b77a`, `90b86eb7`, `6da4d068`, `7d3ce795`, `6c95ad30`, and `896631c8`.
 
 **Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the checkout before this stage's changes. That result is not attributed to the scanner or recursive graph integration. The current environment has not executed Go tests against this revision; the stage remains incomplete until focused and full local test commands pass on the updated source.
+
+
+## Stage 3803 — Harden static module declaration recognition
+
+- [x] Require import/export candidates to occur at a top-level module-item boundary rather than in an expression continuation.
+- [x] Add regression coverage for import/export keyword lookalikes in variable initializers.
+- [ ] Add coverage for escaped module specifier string literals and decode their ECMAScript string values.
+- [ ] Validate the focused scanner regressions and full suite on the exact updated revision.
+
+**Status:** IN PROGRESS — EXPRESSION-LEVEL FALSE POSITIVES ADDRESSED; STRING-LITERAL COOKING AND LOCAL VALIDATION PENDING
+
+**Validation boundary:** The user reported a passing full Go suite on the preceding graph-integration revision. The scanner-hardening source and regression added in this stage have not yet been run locally.
