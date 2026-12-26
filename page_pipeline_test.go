@@ -20913,10 +20913,16 @@ func TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors(t *testing.T
 			if resource.Request.Kind != ResourceKindMedia || resource.StatusCode != http.StatusNotFound {
 				t.Errorf("media response = (kind %s, status %d), want (media, 404)", resource.Request.Kind, resource.StatusCode)
 			}
+			if string(resource.Body) != "media unavailable\\n" {
+				t.Errorf("failed media body = %q, want diagnostic payload", resource.Body)
+			}
 		case "/missing.vtt":
 			retained[resource.FinalURL.Path] = true
 			if resource.Request.Kind != ResourceKindTextTrack || resource.StatusCode != http.StatusGone {
 				t.Errorf("track response = (kind %s, status %d), want (text-track, 410)", resource.Request.Kind, resource.StatusCode)
+			}
+			if string(resource.Body) != "track unavailable\\n" {
+				t.Errorf("failed text-track body = %q, want diagnostic payload", resource.Body)
 			}
 		}
 	}
