@@ -3267,10 +3267,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert all accepted child reservations are bounded by and exactly fill the finite root capacity.
 - [x] Assert each leaf's usage matches its intermediate branch and aggregate root accounting.
 - [x] Assert every branch rejects further reservations after root exhaustion.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing the concurrent unlimited-child regression.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Adds `TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor` to the existing `page_pipeline_test.go`. Four sibling branches use zero and negative local ceilings, each with an unlimited leaf, and contend for a finite 257-byte root. The regression checks exact aggregate acceptance, per-branch accounting, and rejection after root exhaustion. The user reports the full local test suite passes on the updated checkout; this is recorded as user-reported validation, not an independent execution in this environment.
+
+**Acceptance criteria:** Unlimited local child budgets must not bypass finite ancestor limits under concurrency; all accepted bytes must be charged exactly once at every level. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3792 — Keep concurrent resource-budget usage snapshots monotonic
+
+- [x] Add concurrent writers and readers against one finite resource budget.
+- [x] Assert each reader observes nondecreasing usage snapshots.
+- [x] Assert no snapshot exceeds the configured ceiling.
+- [x] Assert all in-capacity reservations succeed and final usage equals the exact accepted total.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
 
-**Progress:** Adds `TestResourceBudgetConcurrentUnlimitedChildrenShareFiniteAncestor` to the existing `page_pipeline_test.go`. Four sibling branches use zero and negative local ceilings, each with an unlimited leaf, and contend for a finite 257-byte root. The regression checks exact aggregate acceptance, per-branch accounting, and rejection after root exhaustion. This extends non-positive-limit coverage to concurrent sibling contention without changing production behavior.
+**Progress:** Adds `TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic` to the existing `page_pipeline_test.go`. Four readers repeatedly call the synchronized `Used` accessor while eight writers reserve a total of 512 bytes. Each reader checks that observations never decrease or exceed the ceiling; the final counter must equal the exact accepted total. No production change is made because the accessor already serializes reads with the same mutex used by reservations.
 
-**Acceptance criteria:** Unlimited local child budgets must not bypass finite ancestor limits under concurrency; all accepted bytes must be charged exactly once at every level. Keep coverage in `page_pipeline_test.go`.
+**Acceptance criteria:** Concurrent readers must observe valid, monotonic budget usage snapshots while reservations proceed; final usage must match successful reservations exactly. Keep coverage in `page_pipeline_test.go`.
