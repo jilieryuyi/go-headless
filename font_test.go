@@ -25811,3 +25811,120 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 		t.Fatalf("shaped clusters = (%+v, %+v); want first advance/x-offset (70, 5), second advance/y-offset (120, 11)", shaped.Clusters[0], shaped.Clusters[1])
 	}
 }
+
+func TestSelectedGPOSPairPositionFormat2SharedLookupSelectedByMultipleFeatures(t *testing.T) {
+	gpos := make([]byte, 180)
+	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 32)
+	binary.BigEndian.PutUint16(gpos[8:], 58)
+
+	// DFLT default LangSys selects both kern and xxxx, in that order.
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 2)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+
+	// FeatureList maps kern -> lookup 0 and xxxx -> lookup 1; both are selected.
+	binary.BigEndian.PutUint16(gpos[32:], 2)
+	copy(gpos[34:38], "kern")
+	binary.BigEndian.PutUint16(gpos[38:], 14)
+	copy(gpos[40:44], "xxxx")
+	binary.BigEndian.PutUint16(gpos[44:], 20)
+	binary.BigEndian.PutUint16(gpos[48:], 1)
+	binary.BigEndian.PutUint16(gpos[50:], 0)
+	binary.BigEndian.PutUint16(gpos[54:], 1)
+	binary.BigEndian.PutUint16(gpos[56:], 0)
+
+	// LookupList: two selected PairPos format 2 lookups. Their adjustments
+	// must accumulate once each, in LookupList order.
+	binary.BigEndian.PutUint16(gpos[58:], 2)
+	binary.BigEndian.PutUint16(gpos[60:], 6)
+	binary.BigEndian.PutUint16(gpos[62:], 60)
+
+	writePairLookup := func(start int, firstFormat, secondFormat uint16, firstValue, secondValue int16) {
+		binary.BigEndian.PutUint16(gpos[start:], 2) // Pair Adjustment
+		binary.BigEndian.PutUint16(gpos[start+4:], 1)
+		binary.BigEndian.PutUint16(gpos[start+6:], 8)
+		sub := start + 8
+		binary.BigEndian.PutUint16(gpos[sub:], 2)
+		binary.BigEndian.PutUint16(gpos[sub+2:], 32) // Coverage follows the expanded matrix
+		binary.BigEndian.PutUint16(gpos[sub+4:], firstFormat)
+		binary.BigEndian.PutUint16(gpos[sub+6:], secondFormat)
+		binary.BigEndian.PutUint16(gpos[sub+8:], 38) // ClassDef1
+		binary.BigEndian.PutUint16(gpos[sub+10:], 46) // ClassDef2
+		binary.BigEndian.PutUint16(gpos[sub+12:], 2)
+		binary.BigEndian.PutUint16(gpos[sub+14:], 2)
+		// Four matrix cells; the final (1,1) cell has both ValueRecords.
+		for cell := 0; cell < 4; cell++ {
+			first, second := int16(0), int16(0)
+			if cell == 3 { first, second = firstValue, secondValue }
+			at := sub + 16 + cell*4
+			binary.BigEndian.PutUint16(gpos[at:], uint16(first))
+			binary.BigEndian.PutUint16(gpos[at+2:], uint16(second))
+		}
+		// Coverage format 1 contains first glyph 3.
+		binary.BigEndian.PutUint16(gpos[sub+32:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+34:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+36:], 3)
+		// ClassDef1: glyph 3 -> class 1.
+		binary.BigEndian.PutUint16(gpos[sub+38:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+40:], 3)
+		binary.BigEndian.PutUint16(gpos[sub+42:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+44:], 1)
+		// ClassDef2: glyph 4 -> class 1.
+		binary.BigEndian.PutUint16(gpos[sub+46:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+48:], 4)
+		binary.BigEndian.PutUint16(gpos[sub+50:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+52:], 1)
+	}
+	writePairLookup(64, 0x0004, 0x0002, -30, 11) // first XAdvance, second YPlacement
+	writePairLookup(118, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("select GPOS PairPos format 2 lookups: %v", err)
+	}
+	if len(lookups) != 1 {
+		t.Fatalf("selected lookup count = %d, want one deduplicated lookup", len(lookups))
+	}
+	if lookups[0].lookupListIndex != 0 {
+		t.Fatalf("selected lookup index = %d, want 0", lookups[0].lookupListIndex)
+	}
+	first, ok := lookups[0].adjustment(3, 4)
+	if !ok || first.XAdvance != -30 || first.SecondYPlacement != 11 {
+		t.Fatalf("lookup 0 adjustment = %+v, matched=%v; want first XAdvance -30 and second YPlacement 11", first, ok)
+	}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply selected GPOS PairPos format 2: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[0].XOffset != 0 || shaped.Clusters[1].Advance != 100 || shaped.Clusters[1].YOffset != 11 {
+		t.Fatalf("shared lookup shaped clusters = (%+v, %+v); want one application: first advance 70, second y-offset 11", shaped.Clusters[0], shaped.Clusters[1])
+	}
+}
