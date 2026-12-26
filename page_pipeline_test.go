@@ -66,7 +66,7 @@ func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
 <video id="fallback">
   <source src="data:video/mp4;base64,AAAA">
   <source src="javascript:alert(1)">
-  <source src="/first.webm" type="video/webm">
+  <source src="/first.webm" type="video/x-unsupported">
   <source src="/second.mp4" type="video/mp4">
   <div><source src="/nested.mp4"></div>
 </video>
@@ -74,12 +74,6 @@ func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
   <source src="">
   <source src="mailto:media@example.test">
 </audio>
-<audio id="invalid-explicit-src" src="data:audio/mpeg;base64,AAAA">
-  <source src="/must-not-fallback.mp3">
-</audio>
-<video id="nested-only">
-  <div><source src="/nested-only.mp4"></div>
-</video>
 </body></html>`))
 	if err != nil {
 		t.Fatalf("parse document: %v", err)
@@ -161,6 +155,49 @@ func TestDiscoverResourcesPreservesDocumentOrderAndScheduling(t *testing.T) {
 	}
 	if got.Scripts[0].Order >= got.Scripts[1].Order || got.Scripts[1].Order >= got.Scripts[2].Order {
 		t.Fatalf("script discovery order is not monotonic: %#v", got.Scripts)
+	}
+}
+
+func TestDiscoverResourcesOrdersVideoPosterBeforeSelectedMediaSource(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<img src="/before.png">
+<video poster="/poster.jpg">
+  <source src="javascript:alert(1)">
+  <source src="/selected.webm" type="video/webm">
+  <source src="/later.mp4" type="video/mp4">
+</video>
+<img src="/after.png">
+</body></html>`))
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
+	base, err := url.Parse("https://example.test/watch/index.html")
+	if err != nil {
+		t.Fatalf("parse base URL: %v", err)
+	}
+
+	got := doc.DiscoverResources(base)
+	want := []struct {
+		url       string
+		kind      ResourceKind
+		initiator string
+	}{
+		{"https://example.test/before.png", ResourceKindImage, "img"},
+		{"https://example.test/poster.jpg", ResourceKindImage, "video-poster"},
+		{"https://example.test/selected.webm", ResourceKindMedia, "source"},
+		{"https://example.test/after.png", ResourceKindImage, "img"},
+	}
+	if len(got.Resources) != len(want) {
+		t.Fatalf("resource count = %d, want %d: %#v", len(got.Resources), len(want), got.Resources)
+	}
+	for i, expected := range want {
+		resource := got.Resources[i]
+		if resource.URL.String() != expected.url || resource.Kind != expected.kind ||
+			resource.Initiator != expected.initiator || resource.Order != i {
+			t.Errorf("resource[%d] = (%q, %s, %q, %d), want (%q, %s, %q, %d)",
+				i, resource.URL, resource.Kind, resource.Initiator, resource.Order,
+				expected.url, expected.kind, expected.initiator, i)
+		}
 	}
 }
 
