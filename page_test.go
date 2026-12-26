@@ -44086,3 +44086,85 @@ func TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirec
 		t.Fatal("child document did not commit after resolving the final redirected stylesheet URL")
 	}
 }
+
+
+// TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL verifies
+// relative imports preserve the path base and explicit query strings after redirect.
+func TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) {
+	var redirectedHits, nestedHits, leafHits, wrongOriginHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch {
+		case r.URL.Path == "/assets/css/main.css" && r.URL.Query().Get("version") == "42":
+			redirectedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("nested.css?theme=dark");`)
+		case r.URL.Path == "/assets/css/nested.css" && r.URL.Query().Get("theme") == "dark":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("leaf.css");`)
+		case r.URL.Path == "/assets/css/leaf.css" && r.URL.RawQuery == "":
+			leafHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: rgb(1, 2, 3); }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			http.Redirect(w, r, finalServer.URL+"/assets/css/main.css?version=42", http.StatusFound)
+		case "/assets/css/nested.css", "/assets/css/leaf.css":
+			wrongOriginHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with query-bearing redirected stylesheet: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"redirected stylesheet with version query": redirectedHits.Load(),
+		"nested stylesheet with theme query": nestedHits.Load(),
+		"leaf stylesheet without query": leafHits.Load(),
+		"relative imports incorrectly sent to original origin": wrongOriginHits.Load(),
+	} {
+		want := int32(1)
+		if strings.Contains(name, "incorrectly") {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving imports from a query-bearing redirected URL")
+	}
+}
