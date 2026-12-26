@@ -192,6 +192,7 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
  }
  cases:=[]struct{name string;mutate func([]byte)}{
   {"nonzero reserved pad",func(b []byte){binary.BigEndian.PutUint16(b[18:],1)}},
+  {"inverted segment range",func(b []byte){binary.BigEndian.PutUint16(b[14:],66)}},
   {"incorrect search range",func(b []byte){binary.BigEndian.PutUint16(b[8:],2)}},
   {"incorrect entry selector",func(b []byte){binary.BigEndian.PutUint16(b[10:],2)}},
   {"incorrect range shift",func(b []byte){binary.BigEndian.PutUint16(b[12:],2)}},
