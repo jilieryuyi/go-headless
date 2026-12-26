@@ -11041,3 +11041,35 @@ func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
 		t.Fatalf("unreferenced lookup unexpectedly resolved: %#v", other)
 	}
 }
+
+
+func TestOpenTypeGPOSContextLookupWorklist(t *testing.T) {
+	queue := []int{2}
+	seen := map[int]bool{2: true}
+	rules := []gposContextRule{
+		{Records: []gposLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 5},
+			{SequenceIndex: 1, LookupListIndex: 1},
+			{SequenceIndex: 0, LookupListIndex: 5},
+		}},
+		{Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}}},
+	}
+	queue = appendGPOSContextLookupReferences(queue, seen, rules)
+	want := []int{2, 5, 1, 3}
+	if len(queue) != len(want) {
+		t.Fatalf("lookup worklist = %v, want %v", queue, want)
+	}
+	for i := range want {
+		if queue[i] != want[i] {
+			t.Fatalf("lookup worklist = %v, want %v", queue, want)
+		}
+	}
+	// A second pass models a referenced contextual lookup that points back
+	// to an already scheduled lookup; the seen set prevents worklist cycles.
+	queue = appendGPOSContextLookupReferences(queue, seen, []gposContextRule{
+		{Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}}},
+	})
+	if len(queue) != len(want) {
+		t.Fatalf("cyclic reference expanded lookup worklist: %v", queue)
+	}
+}
