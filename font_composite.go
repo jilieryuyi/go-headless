@@ -18,11 +18,11 @@ func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
 func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
  var out GlyphOutline
  if depth>32||active[glyph]{return out,fmt.Errorf("goheadless: invalid composite glyph: recursion depth or cycle")}
- b,err:=f.glyphData(glyph);if err!=nil{return out,err}
- if len(b)==0{return out,nil}
- if len(b)<10{return out,fmt.Errorf("goheadless: invalid composite glyph: short glyph header")}
+ glyphBytes,err:=f.glyphData(glyph);if err!=nil{return out,err}
+ if len(glyphBytes)==0{return out,nil}
+ if len(glyphBytes)<10{return out,fmt.Errorf("goheadless: invalid composite glyph: short glyph header")}
  u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
- contours:=int16(u16(b))
+ contours:=int16(u16(glyphBytes))
  if contours>=0{
   outline,err:=f.simpleGlyphOutline(glyph,budget)
   if err!=nil{return out,fmt.Errorf("goheadless: simple glyph %d outline: %w",glyph,err)}
@@ -30,12 +30,12 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  }
  if contours!=-1{return out,fmt.Errorf("goheadless: invalid composite glyph: invalid contour count")}
  // Composite glyphs use the same signed bounding-box header as simple glyphs.
- if int16(u16(b[2:]))>int16(u16(b[6:])) || int16(u16(b[4:]))>int16(u16(b[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
+ if int16(u16(glyphBytes[2:]))>int16(u16(glyphBytes[6:])) || int16(u16(glyphBytes[4:]))>int16(u16(glyphBytes[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
  active[glyph]=true;defer delete(active,glyph)
  pos:=10;total:=0
  for {
-  if pos+4>len(b){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated component header")}
-  flags,id:=u16(b[pos:]),u16(b[pos+2:]);pos+=4
+  if pos+4>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated component header")}
+  flags,id:=u16(glyphBytes[pos:]),u16(glyphBytes[pos+2:]);pos+=4
   // Reject reserved composite-component flag bits instead of silently
   // interpreting malformed records as valid component transforms.
   if flags & ^uint16(0x1fef) != 0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: reserved component flags") }
@@ -46,14 +46,14 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   var dx,dy float64
   var parentPoint,childPoint int
   if flags&1!=0{
-   if pos+4>len(b){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated word arguments")}
-   if flags&2!=0{dx=float64(int16(u16(b[pos:])));dy=float64(int16(u16(b[pos+2:])))}else{parentPoint=int(u16(b[pos:]));childPoint=int(u16(b[pos+2:]))};pos+=4
+   if pos+4>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated word arguments")}
+   if flags&2!=0{dx=float64(int16(u16(glyphBytes[pos:])));dy=float64(int16(u16(glyphBytes[pos+2:])))}else{parentPoint=int(u16(glyphBytes[pos:]));childPoint=int(u16(glyphBytes[pos+2:]))};pos+=4
   }else{
-   if pos+2>len(b){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated byte arguments")}
-   if flags&2!=0{dx=float64(int8(b[pos]));dy=float64(int8(b[pos+1]))}else{parentPoint=int(b[pos]);childPoint=int(b[pos+1])};pos+=2
+   if pos+2>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated byte arguments")}
+   if flags&2!=0{dx=float64(int8(glyphBytes[pos]));dy=float64(int8(glyphBytes[pos+1]))}else{parentPoint=int(glyphBytes[pos]);childPoint=int(glyphBytes[pos+1])};pos+=2
   }
   a,matrixB,c,d:=1.0,1.0,0.0,0.0
-  read:=func()(float64,bool){if pos+2>len(b){return 0,false};v:=float64(int16(u16(b[pos:])))/16384;pos+=2;return v,true}
+  read:=func()(float64,bool){if pos+2>len(glyphBytes){return 0,false};v:=float64(int16(u16(glyphBytes[pos:])))/16384;pos+=2;return v,true}
   switch flags&0xc8 {
   case 0:
   case 8:
@@ -61,7 +61,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   case 0x40:
    var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated x/y scale")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated y scale")}
   case 0x80:
-   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a")};matrixB,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient b")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d")}
+   var ok bool;a,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient a")};matrixB,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient glyphBytes")};c,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient c")};d,ok=read();if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated 2x2 matrix coefficient d")}
   default:return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: transformed coordinate out of range")
   }
   if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting scaled and unscaled offset flags")}
@@ -89,15 +89,15 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   }
   if flags&0x20==0{
    if flags&0x100!=0{
-    if pos+2>len(b){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
-    n:=int(u16(b[pos:]));pos+=2
-    if n>len(b)-pos{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
+    if pos+2>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
+    n:=int(u16(glyphBytes[pos:]));pos+=2
+    if n>len(glyphBytes)-pos{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure")}
     pos+=n
    }
    break
   }
  }
  // glyf records are padded to a two-byte boundary; allow only one zero pad byte.
- if len(b)-pos>1 || (pos<len(b) && b[pos]!=0) { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
+ if len(glyphBytes)-pos>1 || (pos<len(glyphBytes) && glyphBytes[pos]!=0) { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
  return out,nil
 }
