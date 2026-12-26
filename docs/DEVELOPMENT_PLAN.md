@@ -4500,3 +4500,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered tests and fix:** Extended TestParseModuleDeclarationsRejectMissingClauses with three malformed default-import clause forms (test commit: 7e0b519c3a78becc69aae8038b1762549c11d6dc). Updated parseImportDeclaration to require the comma before a secondary named/namespace clause and reject a dangling comma immediately before `from` (fix commit: ae33c23df0b3d5210ac4a945cdc91724eeac0f8d).
 
 **Validation boundary:** The user-reported full-suite pass on b87645b2c7bcbd73e347f2381ab845a0112ff944 validates Stage 3873, but predates the Stage 3874 tests and parser fix. Validate on the current main checkout. CI results are excluded.
+
+
+## Stage 3875 — Preserve duplicate-binding diagnostics in malformed mixed imports
+
+- [x] Reproduce the reported parser path in `parseImportDeclaration`: namespace imports stopped at a following comma before the named-import binding could be checked.
+- [x] Consume a following named-import list for diagnostic recovery after a namespace import.
+- [x] Reuse the existing import-binding duplicate detector so namespace/named collisions report the specific duplicate local binding.
+- [x] Keep the namespace-plus-named form invalid by reporting a syntax error at the separating comma.
+- [ ] Run `go test ./js/parser -run 'TestParseModuleDuplicateBindingsAndExports|TestParseModuleDeclarationsRejectMissingClauses' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — PARSER FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Delivered fix:** Commit `0e79ee3dbb86b3c8722d1aecb69e08d365fe3c6b` updates `js/parser/statement.go`. After parsing `* as value`, a comma followed by a named-import list is now consumed for error recovery. The existing `checkBinding` closure detects a repeated local name before the parser emits the separate invalid-combination syntax diagnostic. This preserves the invalid grammar while ensuring the actionable `Duplicate import binding "value"` diagnostic is not masked by an earlier unexpected-comma error. The existing `TestParseModuleDuplicateBindingsAndExports/duplicate_namespace_and_named_import` is the targeted regression; no new test file was created.
+
+**Validation boundary:** The GitHub editing environment cannot execute the repository's Go test commands, and no CI results are consulted. The fix is not marked complete until the focused parser tests and full suite are run against this exact commit. Stage 3874's outstanding validation remains open.
