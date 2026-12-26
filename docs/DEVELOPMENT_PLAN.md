@@ -4575,9 +4575,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Traverse module-level control-flow statements to find nested `var` declarations.
 - [x] Include `var` declarations in blocks, loop headers, and switch clauses.
 - [x] Add regression cases to the existing parser module-binding test table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Delivered change:** Added a statement-tree traversal for module-level control-flow constructs. It records nested `var` bindings (including destructuring and loop-header bindings) in the same declaration registry used by top-level declarations, so a local import cannot silently shadow a module-scoped `var`. Regression cases cover a nested block, a `for` initializer, and a `switch` clause. A follow-up guard avoids double-reporting direct top-level `var` collisions already handled by the regular declaration registrar. Commits: `2f3f4bf834de483b6dc2c36725665577f043c94a`, `4ab900b0bf82cad06139201adac8959bd7f09ccc`, `8066c748bd3b8e58724972f0b87e9c22a7259732`. No additional test file was created.
+
+
+**Stage 3879 validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` HEAD `1a6e160b9153798689bb34ef4ecbd49758def28c`. Stage 3879 is accepted as complete. CI results are excluded.
+
+## Stage 3880 — Traverse defaulted and nested patterns in module-scoped var declarations
+
+- [x] Traverse assignment-pattern wrappers so default values do not hide declared identifiers.
+- [x] Cover nested array, object, and rest-pattern var declarations.
+- [x] Add regression cases to the existing module duplicate-binding test table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — NESTED MODULE-SCOPED VAR COLLISION CHECKS AND REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — DEFAULTED NESTED VAR PATTERN REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Delivered change:** Added a statement-tree traversal for module-level control-flow constructs. It records nested `var` bindings (including destructuring and loop-header bindings) in the same declaration registry used by top-level declarations, so a local import cannot silently shadow a module-scoped `var`. Regression cases cover a nested block, a `for` initializer, and a `switch` clause. A follow-up guard avoids double-reporting direct top-level `var` collisions already handled by the regular declaration registrar. Commits: `2f3f4bf834de483b6dc2c36725665577f043c94a`, `4ab900b0bf82cad06139201adac8959bd7f09ccc`, `8066c748bd3b8e58724972f0b87e9c22a7259732`. No additional test file was created.
+**Delivered change:** Extended the nested module-scoped `var` binding walker to recurse through assignment-pattern wrappers and spread elements, matching the existing top-level declaration binding traversal. Added regression cases for defaulted array patterns, defaulted object patterns in loop initializers, and nested rest patterns. No additional test file was created.
