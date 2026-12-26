@@ -1903,3 +1903,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
 **Progress:** Stage 3702 added equivalent credential-redaction coverage for ordinary Page image elements. CSS background images use the same image-fetch pipeline but are discovered and committed through a separate stylesheet-resource path, so this stage covers all three image failure classes for both Page and child Frames. This is a test-only change; local execution is pending and CI results are excluded.
+
+
+## Stage 3704 — Match CSS background decode diagnostics to frame context
+
+- [x] Cross-check the Stage 3703 decode assertion against both Page and child-Frame diagnostic producers.
+- [x] Assert `decode image` for Page and `decode child frame image` for child Frames, matching the existing public diagnostic context.
+- [x] Keep transport and HTTP-status expectations shared across both contexts.
+- [ ] Run `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING
+
+**Progress:** Source inspection found that child-Frame decode diagnostics intentionally include the additional `child frame` context, unlike the main Page's `decode image` diagnostic. The Stage 3703 test initially expected the Page wording in both contexts. This update makes the assertion reflect the actual, established diagnostic distinction; production code is unchanged.
