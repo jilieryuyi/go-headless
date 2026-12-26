@@ -3601,11 +3601,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3813 — Cover generator and heritage forms in default exports
 
-- [ ] Add parser regressions for default-exported generator functions, async generators, and classes with `extends` expressions.
-- [ ] Assert declaration AST kinds and generator/async/heritage fields where exposed by the existing AST.
-- [ ] Verify following module declarations remain parseable and export-name accounting remains limited to `default`.
+- [x] Add parser regressions for default-exported generator functions, async generators, and classes with `extends` expressions.
+- [x] Assert declaration AST kinds and generator/async/heritage fields where exposed by the existing AST.
+- [x] Verify following module declarations remain parseable and export-name accounting remains limited to `default`.
 - [ ] Run focused default-export parser tests and the full Go suite on the exact revision.
 
-**Status:** IN PROGRESS — NEXT PARSER EDGE-CASE SLICE SCOPED; IMPLEMENTATION AND VALIDATION PENDING.
+**Status:** IN PROGRESS — GENERATOR, ASYNC-GENERATOR, AND DERIVED-CLASS REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Scope:** Extend the existing `js/parser/parser_test.go` module parser tests; do not create another parser test file. Preserve the current distinction between declaration forms and default-export expressions. Only change production parsing if the new regressions expose a concrete grammar or AST defect.
+**Delivered tests:** The existing `js/parser/parser_test.go` now asserts that default-exported generator and async-generator forms produce `*ast.FunctionDeclaration` nodes with the expected `Generator`/`Async` flags, and that a default-exported derived class produces `*ast.ClassDeclaration` with a non-nil superclass. Positive cases also append a subsequent named export to ensure declaration parsing does not consume the following module item.
+
+**Validation boundary:** These new regressions have not been run in this editing environment. Keep Stage 3813 IN PROGRESS until the user reports focused and full-suite results for the exact revision.
