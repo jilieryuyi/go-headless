@@ -4011,12 +4011,12 @@ func TestParseModuleDeclarations(t *testing.T) {
 				function := declaration.Function
 				if !function.Generator || function.Async { t.Fatalf("delegated generator flags = async:%v generator:%v", function.Async, function.Generator) }
 				if function.Name == nil || string(function.Name.Name) != "delegated" { t.Fatalf("delegated generator name = %#v", function.Name) }
-				body, ok := function.Body.(*ast.BlockStatement)
-				if !ok || len(body.List) != 1 { t.Fatalf("delegated generator body = %#v", function.Body) }
-				statement, ok := body.List[0].(*ast.ExpressionStatement)
+				body := function.Body
+				if body == nil || len(body.List) != 1 { t.Fatalf("delegated generator body = %#v", function.Body) }
+				expressionStatement, ok := body.List[0].(*ast.ExpressionStatement)
 				if !ok { t.Fatalf("delegated generator statement = %T", body.List[0]) }
-				yield, ok := statement.Expression.(*ast.YieldExpression)
-				if !ok || !yield.Delegate { t.Fatalf("delegated yield expression = %#v", statement.Expression) }
+				yield, ok := expressionStatement.Expression.(*ast.YieldExpression)
+				if !ok || !yield.Delegate { t.Fatalf("delegated yield expression = %#v", expressionStatement.Expression) }
 				argument, ok := yield.Argument.(*ast.Identifier)
 				if !ok || string(argument.Name) != "source" { t.Fatalf("delegated yield argument = %#v", yield.Argument) }
 			},
