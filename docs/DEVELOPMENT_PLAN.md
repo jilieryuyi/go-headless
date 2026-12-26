@@ -4446,10 +4446,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Inspect the async generator function body as a block statement and verify its single expression statement.
 - [x] Assert the expression is a non-delegating `YieldExpression`.
 - [x] Assert the yielded argument is the `first` binding identifier.
-- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+- [x] Run the focused module-declaration regression and full Go suite on the exact commit.
 
-**Status:** IN PROGRESS — YIELD AST ASSERTIONS ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing yield-body assertion commit `f8b6c95d181115dc388619314a6e04e799b1eee1`. The GitHub editing environment cannot independently execute Go commands; CI results remain excluded.
 
 **Delivered test refinement:** Extended the existing async-generator default-export case in `TestParseModuleDeclarations` to inspect the function body and assert `yield first` is represented by a non-delegating `*ast.YieldExpression` whose argument is the identifier `first`. Test commit: `f8b6c95d181115dc388619314a6e04e799b1eee1`.
 
 **Validation boundary:** The user-reported full-suite pass applies to Stage 3870 before these new yield-body assertions. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3871. CI results are excluded.
+
+
+## Stage 3872 — Cover delegated yield expressions in generator exports
+
+- [x] Add a default-exported generator containing `yield* source` to the existing module-declaration AST regression table.
+- [x] Assert the declaration is a synchronous generator with the expected name.
+- [x] Assert the body contains a `YieldExpression` with `Delegate` set and argument identifier `source`.
+- [ ] Run the focused module-declaration regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — DELEGATED-YIELD AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Added a separate `export default function* delegated() { yield* source; }` case to `TestParseModuleDeclarations`. The assertions distinguish delegated yield (`Delegate == true`) from ordinary yield and verify the argument AST. Test commit: `8dcbb4044aadffd1387fcbd25c66658a50f84228`.
+
+**Validation boundary:** The user-reported full-suite pass applies to Stage 3871 before this new delegated-yield case. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
