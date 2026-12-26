@@ -5657,9 +5657,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject partially overlapping non-empty table byte ranges after validating each table against the file and directory bounds.
 - [x] Preserve legal adjacency and exact shared data ranges; ignore zero-length ranges for overlap checks.
 - [x] Add regression coverage in the existing `font_test.go` module test file.
-- [ ] Run the focused font-container tests and `go test ./... -json -timeout=300s` against the updated `main` checkout.
+- [x] Record the user's report that the focused font-container tests and `go test ./... -json -timeout=300s` pass on the updated `main` checkout (2026-12-26). This is user-reported validation, not a command executed in this environment.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — SFNT TABLE-RANGE VALIDATION AND REGRESSION COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Individual table bounds checks do not detect two distinct SFNT tables aliasing only part of the same byte range. Partial overlap can make independent table parsers interpret shared bytes inconsistently. The range check is performed only after existing directory/bounds/duplicate-tag validation, and intentionally permits adjacent ranges and exact shared ranges to avoid rejecting fonts that deduplicate identical table payloads.
 
