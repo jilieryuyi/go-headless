@@ -7879,7 +7879,7 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 	binary.BigEndian.PutUint16(hmtx[4:],500)
 	binary.BigEndian.PutUint16(hmtx[8:],700)
 
-	// Format 12 maps A and B to glyph 1. Format 14 maps A+FE0F
+	// Format 12 maps A to glyph zero and B to glyph 1. Format 14 maps A+FE0F
 	// to glyph 2; B+FE0F is unsupported and falls back to B's base glyph.
 	cmap:=make([]byte,20+40+41)
 	binary.BigEndian.PutUint16(cmap[2:],2)
