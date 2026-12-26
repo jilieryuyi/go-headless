@@ -3186,7 +3186,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				}
 				diagnostic := fmt.Sprintf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, diagnosticURL.Redacted(), loaded.StatusCode)
 				if diagnosticURL.String() != originalURL.String() {
-					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (declared src %q; final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), declaredSource, diagnosticURL.Redacted(), loaded.StatusCode)
+					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), diagnosticURL.Redacted(), loaded.StatusCode)
 				}
 				candidate.resourceErrors = append(candidate.resourceErrors, errors.New(diagnostic))
 			}
