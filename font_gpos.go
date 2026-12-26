@@ -1278,16 +1278,21 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				if !matched {
 					continue
 				}
+				// Execute a matched rule against a staged cluster slice. A later
+				// malformed or unsupported PosLookupRecord must not leave earlier
+				// records partially applied to the caller's shaped run.
+				staged := append([]ShapedCluster(nil), clusters...)
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)
 					if sequence < 0 || sequence >= len(inputIndices) {
 						return false, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+					if err := applyGPOSReferencedLookupAt(staged, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 						return false, err
 					}
 				}
+				copy(clusters, staged)
 				return true, nil
 			}
 		}
