@@ -9327,8 +9327,8 @@ func TestOpenTypeFeatureVariationsRejectsNonFiniteCoordinates(t *testing.T) {
 	condition := conditionSet + 6
 	binary.BigEndian.PutUint16(data[condition:], 1)
 	binary.BigEndian.PutUint16(data[condition+2:], 0)
-	binary.BigEndian.PutUint16(data[condition+4:], uint16(int16(-16384)))
-	binary.BigEndian.PutUint16(data[condition+6:], uint16(int16(16384)))
+	binary.BigEndian.PutUint16(data[condition+4:], 0xC000) // -16384 in F2DOT14
+	binary.BigEndian.PutUint16(data[condition+6:], 0x4000) // +16384 in F2DOT14
 	axes := []FontVariationAxis{{Tag: "wght"}}
 
 	for _, tc := range []struct {
