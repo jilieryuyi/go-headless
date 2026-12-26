@@ -13509,6 +13509,28 @@ func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
 			t.Fatalf("valid reverse-order Device offsets rejected: %v", err)
 		}
 	})
+	t.Run("terminal Device table truncated at Anchor boundary", func(t *testing.T) {
+		truncated := make([]byte, 17)
+		binary.BigEndian.PutUint16(truncated, 3)
+		binary.BigEndian.PutUint16(truncated[6:], 10)
+		copy(truncated[10:], deviceWithTwoDeltas[:7])
+		if _, err := parseOpenTypeAnchorData(truncated); err == nil {
+			t.Fatal("accepted terminal Device table truncated by Anchor boundary")
+		}
+	})
+	t.Run("terminal Device delta payload truncated", func(t *testing.T) {
+		truncated := make([]byte, 16)
+		binary.BigEndian.PutUint16(truncated, 3)
+		binary.BigEndian.PutUint16(truncated[6:], 10)
+		// Header declares PPEM 1..16 in 2-bit format: two packed words
+		// are required, but only one is available.
+		binary.BigEndian.PutUint16(truncated[10:], 1)
+		binary.BigEndian.PutUint16(truncated[12:], 16)
+		binary.BigEndian.PutUint16(truncated[14:], 1)
+		if _, err := parseOpenTypeAnchorData(truncated); err == nil {
+			t.Fatal("accepted terminal Device table with truncated delta payload")
+		}
+	})
 }
 
 
