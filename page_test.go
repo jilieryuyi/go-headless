@@ -233,6 +233,11 @@ func TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError(t *test
 			t.Errorf("OnRequest notifications for %q = %d, want 1 (all observed: %v)", path, observed[path], observed)
 		}
 	}
+	select {
+	case path := <-observedResponses:
+		t.Errorf("unexpected extra OnRequest notification for %q (all observed: %v)", path, observed)
+	default:
+	}
 	if got := trackHits.Load(); got != 1 {
 		t.Fatalf("text-track request count = %d, want 1", got)
 	}
