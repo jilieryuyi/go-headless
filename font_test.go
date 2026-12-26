@@ -3212,6 +3212,20 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(invalidCmapLength)
 
+	// A 32-bit offset-plus-length calculation would wrap this table range
+	// back into the beginning of the file. The parser must validate the sum
+	// in a wider integer domain before constructing any slice.
+	wrappedTableRange := append([]byte(nil), malformedBase...)
+	for i := 0; i < 6; i++ {
+		entry := wrappedTableRange[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "glyf" {
+			binary.BigEndian.PutUint32(entry[8:12], ^uint32(0)-15)
+			binary.BigEndian.PutUint32(entry[12:16], 32)
+			break
+		}
+	}
+	f.Add(wrappedTableRange)
+
 	// Exercise directory invariants that are easy to miss when mutating
 	// otherwise-valid table payloads: partial table overlap and duplicate tags.
 	partialTableOverlap := append([]byte(nil), malformedBase...)
