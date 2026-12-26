@@ -1824,14 +1824,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3697 — Align image transport diagnostic wording
 
-- [x] Reproduce the reported assertion mismatch by comparing the image transport error producer with both Page/child-Frame regression expectations.
-- [x] Change the Page image transport-failure diagnostic prefix from `load image` to `fetch image`, retaining the redacted URL and wrapped cause.
-- [x] Change the child-Frame image transport-failure diagnostic to the same `fetch image` wording so direct image requests and CSS background images expose consistent diagnostics.
-- [ ] Re-run `TestPageAndChildFrameImageTransportErrorsAreCommitted`, `TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted`, and `go test ./... -json -timeout=300s` against the updated `main` checkout.
+- [x] Reproduce the assertion mismatch by comparing Page and child-Frame image transport error producers with regression expectations.
+- [x] Align Page and child-Frame image transport failures on the `fetch image` diagnostic prefix, retaining redacted URLs and wrapped causes.
+- [x] Align the child-Frame empty-response and HTTP-status diagnostic prefixes for consistent image error reporting.
+- [ ] Re-run `TestPageAndChildFrameImageTransportErrorsAreCommitted`, `TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted`, and `go test ./... -json -timeout=300s` against the latest `main` commit.
 
-**Status:** IN PROGRESS — DIAGNOSTIC FIX COMMITTED; LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — DIAGNOSTIC NORMALIZATION COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Commit `91e978a4` aligned the Page image transport error, but the reported child-Frame failures use a separate diagnostic branch in `page.go`. Commit `e56e1f92` now changes that branch from `load child frame image` to the same `fetch image` prefix. Both child-frame image elements and CSS background images share this fetch path. The editing environment can update GitHub files but cannot execute the repository's Go test suite; validation must be performed in the user's local checkout. CI results are excluded.
+**Progress:** Commits `91e978a4` and `e56e1f92` aligned the Page and child-Frame transport-failure branches. The latest user-reported output still contains the exact old `load child frame image` transport prefix, even though the current GitHub `main` transport branch already uses `fetch image`; this indicates the tested local checkout does not yet contain commit `e56e1f92` (or a later commit). To remove all remaining wording divergence, commit `2f73967a` also aligns the child-Frame empty-response and HTTP-status branches. Before interpreting another test run, synchronize the local checkout with `origin/main` and verify `git rev-parse HEAD`. Local Go tests have not been executable from the GitHub editing environment. CI results are excluded.
 
 ## Stage 3698 — Sanitize script fetch errors at the direct fetch boundary
 
