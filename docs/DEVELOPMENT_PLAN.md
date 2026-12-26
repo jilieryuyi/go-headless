@@ -2505,11 +2505,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the passive text-track transport-failure regression with an OnRequest observer.
 - [x] Assert the successful document response is observed exactly once.
 - [x] Assert a text-track fetch that terminates before receiving an HTTP response does not produce an OnRequest response notification.
-- [ ] Run the focused text-track transport regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused text-track transport regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit 0332515e extends TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError in page_test.go. The test now records response-observer notifications, requires the document response notification, and rejects any notification for the disconnected text-track request. This codifies the distinction between request attempts, resource errors, and received HTTP responses without changing production behavior. The user-reported full-suite pass validates Stages 3744 and 3745, but predates this observer assertion. CI results are excluded.
+**Progress:** Commit 0332515e extends TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError in page_test.go. The test now records response-observer notifications, requires the document response notification, and rejects any notification for the disconnected text-track request. The user subsequently reported the full go test ./... -json -timeout=300s suite passing on the checkout containing this assertion, validating Stage 3746. This codifies the distinction between request attempts, resource errors, and received HTTP responses without changing production behavior. CI results are excluded.
 
 **Rationale:** OnRequest is documented as a response observer. A transport failure with no response belongs in ResourceErrors, not in response-observer notifications; an HTTP 404 remains a real response and is observable.
 
