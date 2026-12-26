@@ -3162,6 +3162,24 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	f.Add(buildSeed(true, true, false, true, false, false, false))
 	f.Add(buildSeed(false, false, false, false, false, false, true))
 
+	// Truncate the final byte of a word-argument composite component while
+	// keeping the SFNT directory and long-loca offsets internally consistent.
+	truncatedComposite := buildSeed(false, false, false, false, false, false, false)
+	var glyfOffset, locaOffset int
+	for i := 0; i < 6; i++ {
+		entry := truncatedComposite[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "glyf":
+			glyfOffset = int(binary.BigEndian.Uint32(entry[8:]))
+			binary.BigEndian.PutUint32(entry[12:], 34) // 17-byte simple + 17-byte truncated composite
+		case "loca":
+			locaOffset = int(binary.BigEndian.Uint32(entry[8:]))
+		}
+	}
+	binary.BigEndian.PutUint32(truncatedComposite[locaOffset+8:], 34)
+	_ = glyfOffset // The table length and loca endpoint delimit the truncated record.
+	f.Add(truncatedComposite)
+
 	// Keep malformed container-layout cases in the seed corpus as well as
 	// relying on mutations to discover directory and table-boundary failures.
 	malformedBase := buildSeed(false, false, false, false, false, false, false)
