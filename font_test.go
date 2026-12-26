@@ -11846,6 +11846,35 @@ func TestOpenTypeGPOSContextualRecordsDoNotPartiallyApplyOnError(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSContextualRecordsRejectInvalidSequenceWithoutPartialApply(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 2, LookupListIndex: 1},
+				},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{20: {XPlacement: 7}}},
+	}
+	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil {
+		t.Fatal("expected out-of-range SequenceIndex error")
+	}
+	for i := range clusters {
+		if clusters[i].XOffset != 0 || clusters[i].YOffset != 0 || clusters[i].Advance != 10 {
+			t.Fatalf("invalid SequenceIndex partially changed clusters: %+v", clusters)
+		}
+	}
+}
+
 func TestOpenTypeGPOSContextualRecordsAccumulateRepeatedTargetLookups(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 10},
