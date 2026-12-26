@@ -197,6 +197,12 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 			return
 		}
 		seenBindings[name] = struct{}{}
+		if _, exists := self.moduleBindings[name]; exists {
+			duplicateBinding = true
+			self.error(identifier.Idx, "Duplicate import binding %q", name)
+			return
+		}
+		self.moduleBindings[name] = struct{}{}
 	}
 	self.next()
 	if self.token == token.STRING {
