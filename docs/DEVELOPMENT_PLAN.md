@@ -5718,6 +5718,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject simple glyph point counts that would exceed the remaining budget before allocating point and flag arrays.
 - [x] Add a global composite-component expansion limit across nested glyphs.
 - [x] Keep the existing recursion-depth and cycle guards.
+- [x] Add a grouped regression case that expands repeated 65,536-point simple glyphs through a composite and verifies the shared point budget rejects expansion.
 - [ ] Add grouped regression cases for point-budget and component-budget exhaustion.
 - [ ] Run focused outline tests and `go test ./... -json -timeout=300s` after implementation.
 

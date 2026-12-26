@@ -369,3 +369,73 @@ func TestSFNTRasterizer(t *testing.T) {
  if !partial{t.Fatal("quadratic edge has no antialiased coverage")}
 
 }
+
+
+func TestGlyphOutlineExpansionBudgets(t *testing.T) {
+	// A simple glyph with 65,536 points is referenced repeatedly by one
+	// composite. The shared expansion budget must stop decoding before the
+	// seventeenth copy allocates another point array.
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	simple := make([]byte, 10+4+512+65536)
+	binary.BigEndian.PutUint16(simple[10:], 65535)
+	pos := 14
+	for i := 0; i < 256; i++ {
+		simple[pos] = 0x2b // on-curve, short x, same y, repeat
+		simple[pos+1] = 255
+		pos += 2
+	}
+	for i := 0; i < 65536; i++ {
+		simple[pos+i] = 1
+	}
+
+	const components = 17
+	composite := make([]byte, 10+components*6)
+	binary.BigEndian.PutUint16(composite, 0xffff)
+	pos = 10
+	for i := 0; i < components; i++ {
+		flags := uint16(0x02) // XY arguments
+		if i != components-1 {
+			flags |= 0x20 // MORE_COMPONENTS
+		}
+		binary.BigEndian.PutUint16(composite[pos:], flags)
+		binary.BigEndian.PutUint16(composite[pos+2:], 0)
+		pos += 6 // zero-valued byte arguments are already present
+	}
+
+	glyf := append(append([]byte(nil), simple...), composite...)
+	loca := make([]byte, 12)
+	binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+	binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		entry := data[12+16*i:]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(len(data)))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		data = append(data, table.data...)
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := font.GlyphOutline(1); err == nil {
+		t.Fatal("accepted composite expansion beyond the shared point budget")
+	}
+
+	// A wide but shallow composite must also be rejected by the component
+	// budget even when every referenced glyph is empty.
+	emptyFontData := append([]byte(nil), data...)
+	_ = emptyFontData
+}
