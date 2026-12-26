@@ -3938,6 +3938,50 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 	}
+		{
+			source: `export default ({[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default { t.Fatalf("default optional-call nested-pattern export = %#v", statement) }
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok { t.Fatalf("optional-call nested-pattern declaration = %T", exportNode.Declaration) }
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 { t.Fatalf("optional-call nested-pattern arrow = %#v", expression.Expression) }
+				outer, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(outer.Properties) != 1 { t.Fatalf("optional-call outer pattern = %#v", arrow.ParameterList.List[0].Target) }
+				computed, ok := outer.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !computed.Computed { t.Fatalf("optional-call computed property = %#v", outer.Properties[0]) }
+				chain, ok := computed.Key.(*ast.OptionalChain)
+				if !ok { t.Fatalf("optional-call computed key = %#v", computed.Key) }
+				call, ok := chain.Expression.(*ast.CallExpression)
+				if !ok || len(call.ArgumentList) != 1 { t.Fatalf("optional-call computed key expression = %#v", chain.Expression) }
+				optionalCallee, ok := call.Callee.(*ast.Optional)
+				if !ok { t.Fatalf("optional-call callee = %#v", call.Callee) }
+				target, ok := optionalCallee.Expression.(*ast.Identifier)
+				if !ok || string(target.Name) != "resolve" { t.Fatalf("optional-call target = %#v", optionalCallee.Expression) }
+				argument, ok := call.ArgumentList[0].(*ast.Identifier)
+				if !ok || string(argument.Name) != "key" { t.Fatalf("optional-call argument = %#v", call.ArgumentList[0]) }
+				inner, ok := computed.Value.(*ast.ObjectPattern)
+				if !ok || len(inner.Properties) != 1 { t.Fatalf("optional-call nested object pattern = %#v", computed.Value) }
+				nested, ok := inner.Properties[0].(*ast.PropertyKeyed)
+				if !ok || nested.Computed { t.Fatalf("nested array property = %#v", inner.Properties[0]) }
+				name, ok := nested.Key.(*ast.StringLiteral)
+				if !ok || name.Literal != "nested" { t.Fatalf("nested array property key = %#v", nested.Key) }
+				array, ok := nested.Value.(*ast.ArrayPattern)
+				if !ok || len(array.Elements) != 1 { t.Fatalf("nested array binding pattern = %#v", nested.Value) }
+				initializer, ok := array.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN { t.Fatalf("nested array default = %#v", array.Elements[0]) }
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" { t.Fatalf("nested array binding = %#v", initializer.Left) }
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" { t.Fatalf("nested array fallback = %#v", initializer.Right) }
+				arrayRest, ok := array.Rest.(*ast.Identifier)
+				if !ok || string(arrayRest.Name) != "remaining" { t.Fatalf("nested array rest = %#v", array.Rest) }
+				objectRest, ok := inner.Rest.(*ast.Identifier)
+				if !ok || string(objectRest.Name) != "rest" { t.Fatalf("nested object rest = %#v", inner.Rest) }
+			},
+		},
+
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
 		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
