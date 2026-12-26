@@ -11328,3 +11328,21 @@ func TestOpenTypeGPOSNestedContextualLookupFallsThroughUnmatchedSubtable(t *test
 		t.Fatalf("nested lookup did not continue to its first matching subtable: offset = %v, want 8", clusters[0].XOffset)
 	}
 }
+
+
+func TestOpenTypeGPOSMarkFilteringSetMetadata(t *testing.T) {
+	lookup := []byte{0, 0, 0, 0x10, 0, 1, 0, 8, 0, 7}
+	set, err := parseGPOSMarkFilteringSet(lookup, 0x0010, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set != 7 {
+		t.Fatalf("MarkFilteringSet = %d, want 7", set)
+	}
+	if _, err := parseGPOSMarkFilteringSet(lookup[:9], 0x0010, 1); err == nil {
+		t.Fatal("truncated MarkFilteringSet unexpectedly accepted")
+	}
+	if set, err := parseGPOSMarkFilteringSet(lookup, 0, 1); err != nil || set != 0 {
+		t.Fatalf("lookup without UseMarkFilteringSet returned (%d, %v), want (0, nil)", set, err)
+	}
+}
