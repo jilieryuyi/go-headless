@@ -201,10 +201,29 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			return
 		}
 		o.cleanupHandler = nil
-		// Cleanup executes on the Runtime owner goroutine just like request,
-		// wake, and completion callbacks. Preserve the previous state so
-		// cleanup remains correct when invoked from another active callback.
+		// Cleanup is host code and may execute arbitrary JavaScript. Bound
+		// it just like other owner callbacks so explicit close or context
+		// cancellation cannot leave teardown stuck in a non-terminating script.
+		cleanupCtx, cancelCleanup := context.WithTimeout(ctx, scriptExecutionLimit)
+		cleanupFinished := make(chan struct{})
+		cleanupWatcherFinished := make(chan struct{})
+		go func() {
+			defer close(cleanupWatcherFinished)
+			select {
+			case <-cleanupCtx.Done():
+				runtime.Interrupt(cleanupCtx.Err())
+			case <-o.stop:
+				runtime.Interrupt(errPageRuntimeOwnerClosed)
+			case <-cleanupFinished:
+			}
+		}()
+		// Preserve the previous execution state because cleanup may be nested
+		// in an already active owner callback during initialization failure.
 		_ = o.invokeCallbackWhileExecuting(func() { handler(runtime) })
+		close(cleanupFinished)
+		<-cleanupWatcherFinished
+		cancelCleanup()
+		runtime.ClearInterrupt()
 	}
 	defer cleanup()
 	if err := ctx.Err(); err != nil {
