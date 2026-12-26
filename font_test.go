@@ -12210,6 +12210,86 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 			t.Fatal("accepted overlapping GPOS LangSys tables")
 		}
 	})
+
+	makeFeatureDirectory := func(firstTag, secondTag string, firstOffset, secondOffset uint16) []byte {
+		data := make([]byte, 96)
+		// One DFLT Script with a default LangSys selecting FeatureRecord 0.
+		binary.BigEndian.PutUint16(data[0:], 1)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 8)
+		binary.BigEndian.PutUint16(data[8:], 4)
+		binary.BigEndian.PutUint16(data[10:], 0)
+		binary.BigEndian.PutUint16(data[12:], 0)
+		binary.BigEndian.PutUint16(data[14:], 0xffff)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 0)
+		// FeatureList at byte 32, with two records.
+		binary.BigEndian.PutUint16(data[32:], 2)
+		copy(data[34:38], firstTag)
+		binary.BigEndian.PutUint16(data[38:], firstOffset)
+		copy(data[40:44], secondTag)
+		binary.BigEndian.PutUint16(data[44:], secondOffset)
+		return data
+	}
+
+	t.Run("duplicate FeatureTag rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "kern", 14, 20)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted duplicate GPOS FeatureTag records")
+		}
+	})
+
+	t.Run("unsorted FeatureTags rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("mark", "kern", 14, 20)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted unsorted GPOS FeatureTag records")
+		}
+	})
+
+	t.Run("Feature offset into records rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 2, 20)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted GPOS Feature offset into FeatureRecord array")
+		}
+	})
+
+	t.Run("invalid unselected Feature offset rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 14, 0xffff)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted invalid offset in unselected GPOS FeatureRecord")
+		}
+	})
+
+	t.Run("shared Feature table offset rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 14, 14)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted GPOS FeatureRecords sharing one Feature table offset")
+		}
+	})
+
+	t.Run("overlapping Feature tables rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 14, 20)
+		binary.BigEndian.PutUint16(data[46+2:], 2)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted overlapping GPOS Feature tables")
+		}
+	})
+
+	t.Run("truncated Feature lookup indices rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 14, 20)
+		binary.BigEndian.PutUint16(data[46+2:], 3)
+		if _, err := selectOpenTypePositioningFeatures(data[:53], 0, 32); err == nil {
+			t.Fatal("accepted truncated GPOS Feature lookup-index array")
+		}
+	})
+
+	t.Run("FeatureParams overlapping inline data rejected", func(t *testing.T) {
+		data := makeFeatureDirectory("kern", "mark", 14, 20)
+		binary.BigEndian.PutUint16(data[46:], 4)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted GPOS FeatureParams offset overlapping inline data")
+		}
+	})
 }
 
 func TestOpenTypeFeatureTableRejectsInvalidOffsets(t *testing.T) {
