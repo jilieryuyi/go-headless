@@ -66,7 +66,7 @@ func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
 <video id="fallback">
   <source src="data:video/mp4;base64,AAAA">
   <source src="javascript:alert(1)">
-  <source src="/first.webm" type="video/x-unsupported">
+  <source src="first.webm" type="video/x-unsupported">
   <source src="/second.mp4" type="video/mp4">
   <div><source src="/nested.mp4"></div>
 </video>
