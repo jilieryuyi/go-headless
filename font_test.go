@@ -383,6 +383,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
 	simple := make([]byte, 10+4+512+65536)
+	binary.BigEndian.PutUint16(simple, 1) // one contour ending at point 65,535
 	binary.BigEndian.PutUint16(simple[10:], 65535)
 	pos := 14
 	for i := 0; i < 256; i++ {

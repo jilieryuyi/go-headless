@@ -5704,11 +5704,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Handle async result channel closure while queued completions remain pending, so completed work drains without a closed-channel receive loop.
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — follow-up scheduling regression fixed; awaiting validation.
+**Status:** IN PROGRESS — fixes for sequential async/defer ordering and glyph-budget fixture applied; awaiting validation.
 
 **Root cause:** The child-frame scheduler collected async fetch completions for post-`DOMContentLoaded` execution, but also called `processReadyAsync(false)` after parser-blocking scripts and while settling deferred scripts. That allowed a ready async script to execute before `DOMContentLoaded`, violating the intended queue boundary and making replacement unable to discard it.
 
-**Acceptance:** With request observers, completed async fetches remain queued through parser-blocking and deferred execution, and execute only after the `DOMContentLoaded` dispatch and microtask checkpoint. Without request observers, async completions may execute while a deferred resource is loading. A replacement that supersedes the old navigation must cancel the old scheduler before any queued async source executes. CI is excluded.
+**Acceptance:** With request observers, completed async fetches remain queued through parser-blocking and deferred execution, and execute only after the `DOMContentLoaded` dispatch and microtask checkpoint. When the fetcher does not support concurrent requests, process async scripts before deferred scripts; concurrent fetchers may complete async work during deferred loading. A replacement that supersedes the old navigation must cancel the old scheduler before any queued async source executes. CI is excluded.
 
 **Follow-up:** Preserve HTML async/defer overlap when there are no request observers: an async completion may execute while a deferred resource is loading. When request observers are registered, collect and publish async request notifications before candidate commit, but defer execution until after DOMContentLoaded so a replacement can retire the old Runtime safely.
 ## Stage 3946 — Bound TrueType outline expansion resources
