@@ -5153,7 +5153,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Share GSUB/GPOS LookupFlag structural validation and validate selected and nested lookup flag references.
 - [x] Apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet when matching ContextSubst input sequences and nested LigatureSubst components.
 - [x] Preserve filtered-out glyph clusters while matching contextual sequences and forming ligatures.
-- [x] Add focused GDEF-aware GSUB filtering regressions to the existing `font_test.go`.
+- [x] Add focused GDEF-aware GSUB filtering regressions to the existing `font_test.go`, covering glyph classes, mark attachment classes, MarkGlyphSets, and filter precedence.
 - [ ] Add full font-table integration fixtures covering LookupFlag fields and real GDEF tables.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 

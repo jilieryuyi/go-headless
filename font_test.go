@@ -8860,6 +8860,37 @@ func TestApplyOpenTypeContextSubstitutionSkipsIgnoredMark(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGSUBLookupFlagFiltersGlyphs(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{1, 2, 3, 3, 3},
+		markAttachClasses: []uint16{0, 0, 1, 2, 1},
+		markGlyphSets: [][]uint16{{2, 4}},
+	}
+	cases := []struct {
+		name string
+		filter gsubLookupFilter
+		glyph uint16
+		want bool
+	}{
+		{name: "ignore base", filter: gsubLookupFilter{lookupFlag: 0x0002, glyphDefinition: gdef}, glyph: 0, want: true},
+		{name: "ignore ligature", filter: gsubLookupFilter{lookupFlag: 0x0004, glyphDefinition: gdef}, glyph: 1, want: true},
+		{name: "ignore marks", filter: gsubLookupFilter{lookupFlag: 0x0008, glyphDefinition: gdef}, glyph: 2, want: true},
+		{name: "matching attachment class", filter: gsubLookupFilter{lookupFlag: 0x0100, glyphDefinition: gdef}, glyph: 2, want: false},
+		{name: "different attachment class", filter: gsubLookupFilter{lookupFlag: 0x0200, glyphDefinition: gdef}, glyph: 2, want: true},
+		{name: "mark filtering set member", filter: gsubLookupFilter{lookupFlag: 0x0010, glyphDefinition: gdef}, glyph: 4, want: false},
+		{name: "mark filtering set nonmember", filter: gsubLookupFilter{lookupFlag: 0x0010, glyphDefinition: gdef}, glyph: 3, want: true},
+		{name: "mark filtering set takes precedence", filter: gsubLookupFilter{lookupFlag: 0x0210, glyphDefinition: gdef}, glyph: 2, want: false},
+		{name: "ignore marks takes precedence", filter: gsubLookupFilter{lookupFlag: 0x0218, glyphDefinition: gdef}, glyph: 2, want: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := gsubLookupIgnoresGlyph(tc.filter, tc.glyph); got != tc.want {
+				t.Fatalf("gsubLookupIgnoresGlyph(%#v, %d) = %v, want %v", tc.filter, tc.glyph, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestApplyOpenTypeNestedLigaturePreservesIgnoredMark(t *testing.T) {
 	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2}, hasGlyphClassDef: true}
 	clusters := []ShapedCluster{
