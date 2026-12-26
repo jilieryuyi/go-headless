@@ -872,6 +872,22 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 	if recordCount > uint64((len(data)-offset-8)/8) {
 		return nil, fmt.Errorf("goheadless: truncated %s FeatureVariationRecords", tag)
 	}
+	// Do an explicit selector-side preflight of every record's two nested
+	// offsets before evaluating any condition. Besides the full structural
+	// validator above, this keeps first-match selection from ever observing
+	// a table whose later record aliases the header or record array.
+	minimumNestedOffset := uint64(8) + recordCount*8
+	for recordIndex := uint64(0); recordIndex < recordCount; recordIndex++ {
+		record := offset + 8 + int(recordIndex*8)
+		for _, raw := range []uint32{
+			binary.BigEndian.Uint32(data[record:]),
+			binary.BigEndian.Uint32(data[record+4:]),
+		} {
+			if raw != 0 && uint64(raw) < minimumNestedOffset {
+				return nil, fmt.Errorf("goheadless: invalid %s FeatureVariationRecord %d nested table offset %d overlaps header or records", tag, recordIndex, raw)
+			}
+		}
+	}
 	for recordIndex := uint64(0); recordIndex < recordCount; recordIndex++ {
 		record := offset + 8 + int(recordIndex*8)
 		conditionOffset := uint64(binary.BigEndian.Uint32(data[record:]))
