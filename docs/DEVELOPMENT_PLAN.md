@@ -5202,13 +5202,30 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an earlier exported lexical declaration conflicts with a later import binding of the same name.
 - [x] Verify an earlier exported destructured `var` declaration conflicts with a later import binding of the same name.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `f59e3d55bd32cd5f4d6997b81353cddde4d22318`.
 
 **Rationale:** Stage 3912 covered exported function and class declarations before imports. These cases extend declaration-order coverage to exported lexical and destructured `var` bindings, including binding extraction from an object pattern. No production change or additional test file was needed.
 
 **Acceptance:** Earlier exported lexical and destructured `var` declarations are detected as conflicts with later imports using the same local binding. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3914 — Cover exported destructured lexical bindings preceding imports
+
+- [x] Verify an earlier exported destructured `let` binding conflicts with a later import binding of the same name.
+- [x] Verify an earlier exported destructured `const` binding conflicts with a later import binding of the same name.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `86b067ae414e0e00f896eb344f982782173855fe`.
+
+**Rationale:** Stage 3913 covered exported lexical declarations and destructured `var` bindings before imports. This stage extends the same declaration-order matrix to destructured `let` and `const` declarations, verifying that binding-pattern names are registered consistently across all three declaration kinds. Cases remain in the existing module duplicate-binding table; no new test file or production change was needed.
+
+**Acceptance:** Earlier exported destructured `let` and `const` bindings are both detected as conflicts with later imports using the same local name. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
