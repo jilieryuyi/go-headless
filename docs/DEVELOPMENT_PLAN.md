@@ -4366,10 +4366,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an optional-call computed key whose value is a nested object binding pattern.
 - [x] Assert the optional-call chain, callee, target identifier, and argument.
 - [x] Assert the nested keyed array pattern, default initializer, array rest, and object rest bindings.
+- [x] Run the focused parser regression and full Go suite on the exact commit, based on user-reported full-suite validation.
+
+**Status:** COMPLETED — OPTIONAL-CALL COMPUTED KEY WITH NESTED OBJECT/ARRAY BINDINGS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
+
+**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing Stage 3866. This is user-reported validation; the current GitHub editing environment cannot independently execute Go commands.
+
+
+## Stage 3867 — Cover async default-exported function declarations and parameter bindings
+
+- [x] Add an async named function declaration as a default module export.
+- [x] Assert the async function flag and declaration AST shape.
+- [x] Assert destructured object parameters, rest parameters, and an awaited body expression.
 - [ ] Run the focused parser regression and full Go suite on the exact commit.
 
 **Status:** IN_PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function load({value}, ...remaining) { await value; }`. The test checks the default export wrapper, named function declaration, async flag, object parameter binding, rest parameter, block body, and await expression. Commit: `d4b129a37afa0d85f779e1a6b932060c6ce75bce`.
 
-**Validation boundary:** The user reports the full Go suite passes on the checkout before this new Stage 3866 regression. The current editing environment cannot execute Go commands, so Stage 3866 remains in progress until the focused and full local test runs are confirmed on this exact commit.
+**Validation boundary:** The user's full-suite pass applies to the checkout before this Stage 3867 regression was added. The current editing environment cannot execute Go commands, so this stage remains in progress until the focused and full local test runs are confirmed on this exact commit.
