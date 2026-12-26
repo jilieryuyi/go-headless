@@ -1393,7 +1393,7 @@ func TestHTTPResourceLoaderRedactsCredentialsInRequestConstructionError(t *testi
 		method string
 		wantCategory string
 	}{
-		{name: "malformed URL path", path: "/bad%zz", wantCategory: "invalid request URL"},
+		{name: "malformed URL authority", path: "/resource", wantCategory: "invalid request URL"},
 		{name: "invalid method", path: "/resource", method: "GE T", wantCategory: "invalid request method"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
