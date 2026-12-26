@@ -3425,14 +3425,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3801 — Resolve URL-like module specifiers
 
 - [x] Resolve relative, root-relative, query, and absolute HTTP(S) module specifiers against the importing module URL.
-- [x] Reject nil referrers, empty specifiers, unsupported schemes, and bare specifiers that require import maps.
+- [x] Reject nil referrers, empty specifiers, unsupported schemes, and bare specifiers that require import-map support.
 - [x] Add focused table-driven resolver coverage to the existing `page_pipeline_test.go`.
-- [ ] Integrate source-level static import/export extraction and recursively load the resulting dependency graph.
-- [x] Validate the resolver regression through the user-reported passing `go test ./... -json -timeout=300s` run on 2026-12-26 (the focused resolver test is part of the package suite).
+- [x] Integrate the resolver with the static dependency scanner and recursive graph loader in Stage 3802.
+- [x] Record the user-reported passing `go test ./... -json -timeout=300s` result from 2026-12-26 for the resolver-only revision.
 
-**Status:** IN PROGRESS — URL RESOLUTION PRIMITIVE IMPLEMENTED AND USER-REPORTED FULL-SUITE VALIDATED; SOURCE EXTRACTION AND GRAPH LOADING PENDING
+**Status:** COMPLETED — URL RESOLUTION PRIMITIVE IMPLEMENTED AND CONSUMED BY STATIC MODULE GRAPH LOADING
 
-**Scope:** This is a URL-resolution primitive only. It does not parse JavaScript module syntax, implement import maps, fetch dependencies, or execute modules. Bare specifiers fail explicitly instead of being misinterpreted as relative paths. The repository's current `js/parser` grammar does not expose static import/export module declarations, so dependency discovery must not assume `parser.ParseFile` can parse module source; implement and test a bounded lexical module-source scanner before wiring recursive fetches.
+**Scope:** This stage establishes URL resolution only. Bare specifiers remain explicit errors until import-map support is implemented. The `js/parser` grammar does not expose static import/export module declarations, so Stage 3802 uses a bounded lexical scanner rather than assuming `parser.ParseFile` can parse module source. Post-Stage-3802 validation is tracked separately and is not inferred from the earlier user-reported test run.
 
 
 ## Stage 3802 — Extract static module dependencies
