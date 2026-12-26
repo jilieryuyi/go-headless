@@ -7101,6 +7101,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Run `go test ./... -json -timeout=300s` after adding the maximum-directory-count seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a fully materialized 4097-entry directory seed to verify the parser rejects the first count above its 4096-entry limit (commit `c9e15975`).
 - [x] Run `go test ./... -json -timeout=300s` after adding the 4097-entry over-limit seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
+- [x] Add an SFNT table-range seed whose 32-bit offset-plus-length sum wraps, ensuring the parser's wider-bound arithmetic rejects it (commit `b282cf5d`).
+- [ ] Run `go test ./... -json -timeout=300s` after adding the wrapped-range seed.
 - [ ] Run `go test ./... -json -timeout=300s` after adding the valid empty custom-table boundary seed.
 - [ ] Run `go test ./... -json -timeout=300s` after expanding the ownership invariant to all parsed table tags; the user's preceding pass predates this final test edit.
 - [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest `main` head; bounded fuzz validation remains pending.
