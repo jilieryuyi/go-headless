@@ -161,7 +161,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		sort.Ints(ordered)
 		for i := 1; i < len(ordered); i++ {
 			if ordered[i] == ordered[i-1] {
-				return nil, errors.New("goheadless: duplicate selected GPOS PairPos offset")
+				return nil, errors.New("goheadless: duplicate selected GPOS positioning subtable offset")
 			}
 		}
 		for _, offset := range offsets {
@@ -325,14 +325,13 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 			return nil, errors.New("goheadless: invalid or truncated GPOS SinglePos ValueRecords")
 		}
 		position := 8
-		for i, glyph := range coverage {
+		for _, glyph := range coverage {
 			value, err := parseOpenTypeValueRecord(data[position:position+recordSize], valueFormat)
 			if err != nil {
 				return nil, err
 			}
 			result[glyph] = value
 			position += recordSize
-			_ = i
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS SinglePos format")
@@ -449,7 +448,7 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 }
 
 func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) error {
-	if shaped == nil || len(shaped.Clusters) < 2 {
+	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
 	}
 	lookups, err := s.Font.parseSelectedGPOSPairLookups(s.VariationCoordinates)
@@ -619,7 +618,7 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 
 
 // parseOpenTypeExtensionPositioningSubtable resolves a GPOS ExtensionPos
-// wrapper. Only PairPos (lookup type 2) is consumed by the current shaper.
+// wrapper for the supported SinglePos (type 1) and PairPos (type 2) consumers.
 func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHeaderEnd int) ([]byte, error) {
 	if offset < lookupHeaderEnd || offset < 0 || offset > len(lookup)-8 {
 		return nil, errors.New("goheadless: GPOS ExtensionPos header out of bounds")
