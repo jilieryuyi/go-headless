@@ -3648,3 +3648,80 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		_, _ = font.GlyphOutline(2)
 	})
 }
+
+// TestGlyphIndexPrefersFormat12OverFormat4 verifies that a supported
+// Format-12 subtable wins over Format 4 when both are present in one cmap.
+// The two formats intentionally map the same character to different glyphs.
+func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	cmap := make([]byte, 4+2*8+32+28)
+	binary.BigEndian.PutUint16(cmap[2:], 2)
+	// Keep records in the parser's required lexicographic order.
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 1)
+	binary.BigEndian.PutUint32(cmap[8:], 20)
+	binary.BigEndian.PutUint16(cmap[12:], 3)
+	binary.BigEndian.PutUint16(cmap[14:], 10)
+	binary.BigEndian.PutUint32(cmap[16:], 52)
+
+	// Format 4 maps 'A' to glyph 1 using idDelta.
+	format4 := cmap[20:52]
+	binary.BigEndian.PutUint16(format4, 4)
+	binary.BigEndian.PutUint16(format4[2:], 32)
+	binary.BigEndian.PutUint16(format4[6:], 4) // segCountX2
+	binary.BigEndian.PutUint16(format4[8:], 4) // searchRange
+	binary.BigEndian.PutUint16(format4[10:], 1)
+	binary.BigEndian.PutUint16(format4[14:], 'A')
+	binary.BigEndian.PutUint16(format4[16:], 0xffff)
+	binary.BigEndian.PutUint16(format4[20:], 'A')
+	binary.BigEndian.PutUint16(format4[22:], 0xffff)
+	binary.BigEndian.PutUint16(format4[24:], 0xffc0) // 'A' - 64 = glyph 1
+	binary.BigEndian.PutUint16(format4[26:], 1)      // sentinel delta
+
+	// Format 12 maps 'A' to glyph 0; this must be selected over Format 4.
+	format12 := cmap[52:]
+	binary.BigEndian.PutUint16(format12, 12)
+	binary.BigEndian.PutUint32(format12[4:], 28)
+	binary.BigEndian.PutUint32(format12[12:], 1)
+	binary.BigEndian.PutUint32(format12[16:], 'A')
+	binary.BigEndian.PutUint32(format12[20:], 'A')
+	binary.BigEndian.PutUint32(format12[24:], 0)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head},
+		{"hhea", hhea},
+		{"maxp", maxp},
+		{"cmap", cmap},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse font with both cmap formats: %v", err)
+	}
+	got, err := font.GlyphIndex('A')
+	if err != nil {
+		t.Fatalf("GlyphIndex('A'): %v", err)
+	}
+	if got != 0 {
+		t.Fatalf("GlyphIndex('A') = %d; want Format-12 glyph 0 rather than Format-4 glyph 1", got)
+	}
+}
