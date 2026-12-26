@@ -6393,7 +6393,7 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints
 	// before its point 0 is attached to point 1 of the accumulated parent.
 	root := make([]byte, 26)
 	binary.BigEndian.PutUint16(root, 0xffff)
-	binary.BigEndian.PutUint16(root[10:], 0x2b) // more, byte XY args, uniform scale
+	binary.BigEndian.PutUint16(root[10:], 0x2a) // more, byte XY args, uniform scale
 	binary.BigEndian.PutUint16(root[12:], 1)
 	binary.BigEndian.PutUint16(root[16:], 32768) // scale = 2
 	binary.BigEndian.PutUint16(root[18:], 0x09)  // word point args, uniform scale
