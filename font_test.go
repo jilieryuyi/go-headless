@@ -14302,3 +14302,54 @@ func TestOpenTypeFeatureVariationsReplacesMultipleFeatures(t *testing.T) {
 		t.Fatalf("selected alternate Feature count = %d, want 2", len(selected))
 	}
 }
+
+
+func TestOpenTypeFeatureVariationsFirstMatchingRecordReplacesMultipleFeatures(t *testing.T) {
+	// Both records match unconditionally and each replaces Feature 0 and 1.
+	// The first record must win as a whole: neither alternate from the later
+	// record may leak into the selected replacement map.
+	data := make([]byte, 88)
+	const offset = 4
+	binary.BigEndian.PutUint16(data[offset:], 1) // FeatureVariations 1.0
+	binary.BigEndian.PutUint32(data[offset+4:], 2)
+	binary.BigEndian.PutUint32(data[offset+8+4:], 24) // first substitution
+	binary.BigEndian.PutUint32(data[offset+16+4:], 54) // second substitution
+
+	for recordIndex, lookupIndices := range [][]uint16{{4, 5}, {6, 7}} {
+		substitution := offset + 24 + recordIndex*30
+		binary.BigEndian.PutUint16(data[substitution:], 1)
+		binary.BigEndian.PutUint16(data[substitution+2:], 0)
+		binary.BigEndian.PutUint16(data[substitution+4:], 2)
+		binary.BigEndian.PutUint16(data[substitution+6:], 0)
+		binary.BigEndian.PutUint32(data[substitution+8:], 18)
+		binary.BigEndian.PutUint16(data[substitution+12:], 1)
+		binary.BigEndian.PutUint32(data[substitution+14:], 24)
+
+		for featureIndex, lookupIndex := range lookupIndices {
+			feature := substitution + 18 + featureIndex*6
+			binary.BigEndian.PutUint16(data[feature:], 0)
+			binary.BigEndian.PutUint16(data[feature+2:], 1)
+			binary.BigEndian.PutUint16(data[feature+4:], lookupIndex)
+		}
+	}
+
+	selected, err := selectOpenTypeFeatureVariations(data, offset, nil, nil, 2, "GPOS")
+	if err != nil {
+		t.Fatalf("select first matching multi-Feature record: %v", err)
+	}
+	for featureIndex, wantLookup := range map[int]uint16{0: 4, 1: 5} {
+		feature, ok := selected[featureIndex]
+		if !ok {
+			t.Fatalf("Feature %d missing from first matching record: %v", featureIndex, selected)
+		}
+		if len(feature) != 6 {
+			t.Fatalf("Feature %d alternate length = %d, want 6", featureIndex, len(feature))
+		}
+		if got := binary.BigEndian.Uint16(feature[4:]); got != wantLookup {
+			t.Fatalf("Feature %d lookup = %d, want first record lookup %d", featureIndex, got, wantLookup)
+		}
+	}
+	if len(selected) != 2 {
+		t.Fatalf("selected Feature count = %d, want 2", len(selected))
+	}
+}

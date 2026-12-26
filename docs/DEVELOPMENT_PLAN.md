@@ -3852,9 +3852,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert the final glyph advance changes from 100 to 125 only when both conditions match.
 - [ ] Run the focused GPOS FeatureVariations regression and full local suite after this extension.
 
-**Status:** IN PROGRESS — end-to-end multi-axis shaping regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** The preceding Stage 3795–3797 changes were confirmed by the user's report that `go test ./... -json -timeout=300s` passes (2026-12-27). The new Stage 3798 assertions have not yet been executed locally in this environment. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after the Stage 3798 assertions were added (2026-12-27). This stage is closed on the basis of that user-run full-suite result; CI is excluded.
 
 **Rationale:** Lookup-index selection alone does not prove that the selected alternate Feature reaches the final shaping result. This stage verifies both positive and negative multi-axis cases through coordinate normalization, FeatureVariations replacement, SinglePos lookup parsing, and GPOS application.
 
@@ -3866,8 +3866,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify each replacement preserves its distinct lookup list and does not overwrite the other replacement.
 - [ ] Run the focused FeatureVariations selector tests and full local suite after this extension.
 
-**Status:** IN PROGRESS — multi-Feature substitution regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
-**Validation boundary:** Stage 3798 end-to-end shaping assertions and this Stage 3799 selector regression have not yet been executed locally in this environment. The user-reported full-suite pass predates both changes. CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3798 and 3799 were added (2026-12-27). Both stages are closed on the basis of that user-run full-suite result; CI is excluded.
 
 **Rationale:** A single FeatureVariationRecord may replace more than one Feature table. Testing the returned replacement map directly protects against accidentally retaining only one alternate or associating a replacement with the wrong Feature index.
+
+
+## GPOS Stage 3800 — First matching record wins across multiple Feature replacements
+
+- [x] Add two matching FeatureVariationRecords, each replacing the same two Feature indices with distinct Lookup indices.
+- [x] Verify the selected map contains both replacements from the first matching record.
+- [x] Verify no replacement from the later matching record leaks into the result.
+- [ ] Run the focused first-match and FeatureVariations tests, then the full local suite.
+
+**Status:** IN PROGRESS — first-match/multi-Feature interaction regression added; user validation pending.
+
+**Validation boundary:** Stages 3798 and 3799 are closed based on the user's reported full-suite pass on 2026-12-27. The new Stage 3800 regression has not yet been executed locally in this environment. CI is excluded.
+
+**Rationale:** First-match precedence and multi-Feature replacement were previously tested independently. This combined regression ensures the selector returns one complete replacement set from the earliest matching record, rather than mixing substitutions from multiple records.
