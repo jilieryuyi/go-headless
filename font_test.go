@@ -4808,6 +4808,43 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 			}
 		})
 	}
+	// OVERLAP_COMPOUND is legal on the first component only.
+	makeTwoComponentFont := func(firstFlags, secondFlags uint16) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 2)
+		simple := make([]byte, 17)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 1)
+		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
+		composite := make([]byte, 22)
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		binary.BigEndian.PutUint16(composite[10:], firstFlags)
+		binary.BigEndian.PutUint16(composite[12:], 0)
+		binary.BigEndian.PutUint16(composite[16:], secondFlags)
+		binary.BigEndian.PutUint16(composite[18:], 0)
+		glyf := append(append([]byte(nil), simple...), composite...)
+		loca := make([]byte, 12)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+		tables := []struct { tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+		data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+		for i,table:=range tables { offset:=len(data);data=append(data,table.data...);entry:=data[12+16*i:12+16*(i+1)];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(offset));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
+		font,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("parse two-component fixture: %v",err)};return font
+	}
+	t.Run("OVERLAP_COMPOUND on first component",func(t *testing.T) {
+		outline,err:=makeTwoComponentFont(0x0422,0x0002).GlyphOutline(1)
+		if err!=nil { t.Fatalf("rejected OVERLAP_COMPOUND on first component: %v",err) }
+		if len(outline.Contours)!=2 { t.Fatalf("contours=%d; want 2",len(outline.Contours)) }
+	})
+	t.Run("OVERLAP_COMPOUND on second component",func(t *testing.T) {
+		_,err:=makeTwoComponentFont(0x0022,0x0402).GlyphOutline(1)
+		if err==nil { t.Fatal("accepted OVERLAP_COMPOUND on second component") }
+	})
+
 }
 
 
