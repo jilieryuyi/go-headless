@@ -5185,10 +5185,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an earlier exported function declaration conflicts with a later import binding of the same name.
 - [x] Verify an earlier exported class declaration conflicts with a later import binding of the same name.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `b1a199632e077e3627131691f2d482fa48353e3c`.
 
