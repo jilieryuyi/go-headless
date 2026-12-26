@@ -20,6 +20,8 @@ type gposPairAdjustment struct {
 	SecondYPlacement int16
 	SecondXAdvance int16
 	SecondYAdvance int16
+	Devices [8]*gposDeviceTable
+	DeviceOffsets [8]uint16
 }
 
 type gposMarkBaseAnchor struct { X, Y int16; XDevice, YDevice *gposDeviceTable }
@@ -660,10 +662,8 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 		if len(data) < 6+recordSize {
 			return nil, errors.New("goheadless: truncated GPOS SinglePos format 1 ValueRecord")
 		}
-		value, err := parseOpenTypeValueRecord(data[6:6+recordSize], valueFormat)
-		if err != nil {
-			return nil, err
-		}
+		value, err := parseOpenTypeValueRecordAt(data, 6, valueFormat, 6+recordSize)
+		if err != nil { return nil, err }
 		for _, glyph := range coverage {
 			result[glyph] = value
 		}
@@ -677,10 +677,8 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 		}
 		position := 8
 		for _, glyph := range coverage {
-			value, err := parseOpenTypeValueRecord(data[position:position+recordSize], valueFormat)
-			if err != nil {
-				return nil, err
-			}
+			value, err := parseOpenTypeValueRecordAt(data, position, valueFormat, 8+count*recordSize)
+			if err != nil { return nil, err }
 			result[glyph] = value
 			position += recordSize
 		}
@@ -773,14 +771,13 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 			if second >= glyphCount || (j > 0 && second <= previous) {
 				return nil, errors.New("goheadless: invalid GPOS PairValueRecord second glyph order or range")
 			}
-			firstValue, parseErr := parseOpenTypeValueRecord(entry[2:2+recordSize1], valueFormat1)
-			if parseErr != nil {
-				return nil, parseErr
-			}
-			secondValue, parseErr := parseOpenTypeValueRecord(entry[2+recordSize1:entrySize], valueFormat2)
-			if parseErr != nil {
-				return nil, parseErr
-			}
+			entryOffset := offset + 2 + j*entrySize
+			firstValue, parseErr := parseOpenTypeValueRecordAt(data, entryOffset+2, valueFormat1, headerEnd)
+			if parseErr != nil { return nil, parseErr }
+			secondValue, parseErr := parseOpenTypeValueRecordAt(data, entryOffset+2+recordSize1, valueFormat2, headerEnd)
+			if parseErr != nil { return nil, parseErr }
+			copy(firstValue.Devices[4:], secondValue.Devices[:4])
+			copy(firstValue.DeviceOffsets[4:], secondValue.DeviceOffsets[:4])
 			firstValue.SecondXPlacement = secondValue.XPlacement
 			firstValue.SecondYPlacement = secondValue.YPlacement
 			firstValue.SecondXAdvance = secondValue.XAdvance
@@ -808,15 +805,37 @@ func parseOpenTypeValueRecord(data []byte, format uint16) (gposPairAdjustment, e
 	position := 0
 	fields := []*int16{&value.XPlacement, &value.YPlacement, &value.XAdvance, &value.YAdvance}
 	for bit := uint(0); bit < 8; bit++ {
-		if format&(1<<bit) == 0 {
-			continue
-		}
-		v := int16(binary.BigEndian.Uint16(data[position:]))
+		if format&(1<<bit) == 0 { continue }
+		v := binary.BigEndian.Uint16(data[position:])
 		position += 2
-		if bit < 4 {
-			*fields[bit] = v
-		}
+		if bit < 4 { *fields[bit] = int16(v) } else { value.DeviceOffsets[bit-4] = v }
 	}
+	return value, nil
+}
+
+func resolveOpenTypeValueRecordDevices(subtable []byte, value *gposPairAdjustment, minimumOffset int) error {
+	if value == nil { return nil }
+	for i, offset := range value.DeviceOffsets {
+		if offset == 0 { continue }
+		deviceOffset := int(offset)
+		if deviceOffset < minimumOffset || deviceOffset > len(subtable)-6 {
+			return fmt.Errorf("goheadless: GPOS ValueRecord Device offset %d out of bounds", deviceOffset)
+		}
+		device, err := parseOpenTypeDeviceTable(subtable[deviceOffset:])
+		if err != nil { return err }
+		value.Devices[i] = &device
+	}
+	return nil
+}
+
+func parseOpenTypeValueRecordAt(subtable []byte, offset int, format uint16, minimumDeviceOffset int) (gposPairAdjustment, error) {
+	size := bits.OnesCount16(format)*2
+	if offset < 0 || offset > len(subtable)-size {
+		return gposPairAdjustment{}, errors.New("goheadless: GPOS ValueRecord offset out of bounds")
+	}
+	value, err := parseOpenTypeValueRecord(subtable[offset:offset+size], format)
+	if err != nil { return value, err }
+	if err := resolveOpenTypeValueRecordDevices(subtable, &value, minimumDeviceOffset); err != nil { return value, err }
 	return value, nil
 }
 
@@ -1831,14 +1850,12 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	size1 := bits.OnesCount16(valueFormat1) * 2
 	size2 := bits.OnesCount16(valueFormat2) * 2
 	for i := 0; i < matrixCount; i++ {
-		first, parseErr := parseOpenTypeValueRecord(data[position:position+size1], valueFormat1)
-		if parseErr != nil {
-			return result, parseErr
-		}
-		second, parseErr := parseOpenTypeValueRecord(data[position+size1:position+size1+size2], valueFormat2)
-		if parseErr != nil {
-			return result, parseErr
-		}
+		first, parseErr := parseOpenTypeValueRecordAt(data, position, valueFormat1, matrixEnd)
+		if parseErr != nil { return result, parseErr }
+		second, parseErr := parseOpenTypeValueRecordAt(data, position+size1, valueFormat2, matrixEnd)
+		if parseErr != nil { return result, parseErr }
+		copy(first.Devices[4:], second.Devices[:4])
+		copy(first.DeviceOffsets[4:], second.DeviceOffsets[:4])
 		first.SecondXPlacement = second.XPlacement
 		first.SecondYPlacement = second.YPlacement
 		first.SecondXAdvance = second.XAdvance
