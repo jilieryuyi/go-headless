@@ -285,6 +285,8 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
   {"unsorted segments",func(b []byte){binary.BigEndian.PutUint16(b[16:],64);binary.BigEndian.PutUint16(b[22:],64)}},
   {"overlapping segments",func(b []byte){binary.BigEndian.PutUint16(b[22:],65)}},
   {"missing sentinel",func(b []byte){binary.BigEndian.PutUint16(b[22:],0xfffe)}},
+  {"invalid sentinel delta",func(b []byte){binary.BigEndian.PutUint16(b[26:],2)}},
+  {"invalid sentinel range offset",func(b []byte){binary.BigEndian.PutUint16(b[32:],2)}},
   {"odd glyph offset",func(b []byte){binary.BigEndian.PutUint16(b[28:],3)}},
   {"glyph offset into segment arrays",func(b []byte){binary.BigEndian.PutUint16(b[28:],2)}},
   {"glyph offset beyond subtable",func(b []byte){binary.BigEndian.PutUint16(b[28:],0xfffe)}},
