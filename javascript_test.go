@@ -4929,6 +4929,51 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 	}
 }
 
+func TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	owner.setTimerHooks(
+		func() (time.Time, bool) { return time.Now(), true },
+		func(*js.Runtime) {
+			owner.setTimerHooks(nil, nil)
+			if !owner.executing.Load() {
+				t.Error("timer callback ran without marking the owner as executing")
+			}
+			close(started)
+			panic("timer callback failure")
+		},
+	)
+
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not dispatch the timer callback")
+	}
+
+	value, err := owner.do(context.Background(), func(*js.Runtime) (any, error) {
+		return "owner-alive", nil
+	})
+	if err != nil {
+		t.Fatalf("Runtime owner request failed after timer callback panic: %v", err)
+	}
+	if value != "owner-alive" {
+		t.Fatalf("Runtime owner request result = %v, want owner-alive", value)
+	}
+	if owner.executing.Load() {
+		t.Fatal("Runtime owner remained marked as executing after timer callback panic")
+	}
+	select {
+	case <-owner.done:
+		t.Fatal("timer callback panic unexpectedly terminated the Runtime owner")
+	default:
+	}
+}
+
 func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	deadlineCalled := make(chan struct{})
 	deadlineObservedExecuting := make(chan bool, 1)
