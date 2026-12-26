@@ -4311,14 +4311,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing ExtensionPos resolver regression to explicitly cover CursivePos lookup type 3.
 - [x] Keep the regression in the existing `font_test.go` file.
 - [x] The user's full-suite run exercised the new CursivePos ExtensionPos regression without reporting a failure.
-- [ ] Re-run the focused PairPos format rejection regression after correcting its mutation target.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this correction.
+- [x] The user's subsequent full-suite run passed after the PairPos malformed-format regression fixture was isolated.
 
-**Status:** IN PROGRESS — the CursivePos resolver regression passed in the user's run; a separate existing PairPos rejection test exposed a test-fixture mutation bug, now corrected.
+**Status:** COMPLETE — CursivePos ExtensionPos dispatch coverage and the associated PairPos fixture correction are covered by the user's subsequent full-suite pass.
 
 **Rationale:** The ExtensionPos resolver accepts lookup types 1 through 8, but the resolver regression previously exercised 1, 2, 4, 5, 6, 7, and 8 only. Type 3 (CursivePos) was the sole accepted non-extension lookup type without direct resolver coverage. This closes that narrow test gap without changing runtime behavior.
 
-**Validation boundary:** The user's latest run failed only in the PairPos rejection regression because it mutated the fixture buffer rather than the FontContainer's copied backing data. The CursivePos regression was not among the failures. The corrected test has not yet been locally validated. CI remains excluded.
+**Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing after the PairPos fixture correction. CI remains excluded.
 
 
 ## GPOS Stage 3827 — Fix PairPos malformed-format regression fixture ownership
