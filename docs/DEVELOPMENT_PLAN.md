@@ -5049,11 +5049,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Parse source-side export names using the module `IdentifierName` grammar, including reserved words such as `default` and `class`.
 - [x] Preserve the restriction that source-less local export names must be valid binding identifiers.
 - [x] Add positive and negative cases to the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** `parseExportDeclaration` now accepts module `IdentifierName` tokens in the source-side position of named re-exports, so forms such as `export { default } from "./source.js"` and `export { class as default } from "./source.js"` parse consistently with keyword-named imports. For source-less exports, keyword tokens in the local position are rejected as invalid local binding identifiers. Regression cases are grouped in the existing parser module test file. Implementation commit: `812094678d59764653344b2288408156ae03ff86`; regression commit: `86348f8690a25a307876e30508cbaa866fbcc181`; formatting follow-up: `842476fcb914a7faa8151b296a316024b635cf59`. The GitHub editing environment does not provide a local Go checkout, so this increment is not marked validated until the focused and full local suites run on this exact `main` head. CI results are excluded.
+**Progress:** `parseExportDeclaration` now accepts module `IdentifierName` tokens in the source-side position of named re-exports, so forms such as `export { default } from "./source.js"` and `export { class as default } from "./source.js"` parse consistently with keyword-named imports. For source-less exports, keyword tokens in the local position are rejected as invalid local binding identifiers. Regression cases are grouped in the existing parser module test file. Implementation commit: `812094678d59764653344b2288408156ae03ff86`; regression commit: `86348f8690a25a307876e30508cbaa866fbcc181`; formatting follow-up: `842476fcb914a7faa8151b296a316024b635cf59`. The user reports `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26). The full suite includes the focused parser package regression tests; this is recorded as user-reported local validation, not as a command executed by the GitHub editing environment. CI results are excluded.
 
 **Acceptance:** Keyword source names are accepted only when a `from` clause makes them re-export names; source-less local export bindings remain restricted. Both focused and full local test commands pass on the exact commit.
