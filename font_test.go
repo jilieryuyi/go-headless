@@ -14893,6 +14893,128 @@ func TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFiel
 	}
 }
 
+
+func TestSelectedGPOSPairPositionFormat1CoverageFormat2(t *testing.T) {
+	gpos := make([]byte, 140)
+	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 32)
+	binary.BigEndian.PutUint16(gpos[8:], 58)
+
+	// DFLT selects two features; each feature selects a distinct PairPos lookup.
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 2)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+
+	binary.BigEndian.PutUint16(gpos[32:], 2)
+	copy(gpos[34:38], "dist")
+	binary.BigEndian.PutUint16(gpos[38:], 14)
+	copy(gpos[40:44], "kern")
+	binary.BigEndian.PutUint16(gpos[44:], 20)
+	binary.BigEndian.PutUint16(gpos[48:], 1)
+	binary.BigEndian.PutUint16(gpos[50:], 0)
+	binary.BigEndian.PutUint16(gpos[54:], 1)
+	binary.BigEndian.PutUint16(gpos[56:], 1)
+
+	binary.BigEndian.PutUint16(gpos[58:], 2)
+	binary.BigEndian.PutUint16(gpos[60:], 6)
+	binary.BigEndian.PutUint16(gpos[62:], 44)
+
+	writePairLookup := func(start int, firstFormat, secondFormat uint16, firstValue, secondValue int16) {
+		binary.BigEndian.PutUint16(gpos[start:], 2)
+		binary.BigEndian.PutUint16(gpos[start+4:], 1)
+		binary.BigEndian.PutUint16(gpos[start+6:], 8)
+		sub := start + 8
+		binary.BigEndian.PutUint16(gpos[sub:], 1) // PairPos format 1
+		binary.BigEndian.PutUint16(gpos[sub+2:], 20) // Coverage follows the PairSet (format 2)
+		binary.BigEndian.PutUint16(gpos[sub+4:], firstFormat)
+		binary.BigEndian.PutUint16(gpos[sub+6:], secondFormat)
+		binary.BigEndian.PutUint16(gpos[sub+8:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+10:], 12)
+		// One PairValueRecord for second glyph 4.
+		binary.BigEndian.PutUint16(gpos[sub+12:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+14:], 4)
+		binary.BigEndian.PutUint16(gpos[sub+16:], uint16(firstValue))
+		binary.BigEndian.PutUint16(gpos[sub+18:], uint16(secondValue))
+		// Coverage format 2 maps glyph 3 to PairSet index 0.
+		binary.BigEndian.PutUint16(gpos[sub+20:], 2)
+		binary.BigEndian.PutUint16(gpos[sub+22:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+24:], 3)
+		binary.BigEndian.PutUint16(gpos[sub+26:], 3)
+		binary.BigEndian.PutUint16(gpos[sub+28:], 0)
+	}
+	writePairLookup(64, 0x0004, 0x0002, -30, 11) // first XAdvance, second YPlacement
+	writePairLookup(102, 0x0001, 0x0004, 5, 20) // first XPlacement, second XAdvance
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("select GPOS PairPos format 1 lookups: %v", err)
+	}
+	if len(lookups) != 2 {
+		t.Fatalf("selected lookup count = %d, want 2", len(lookups))
+	}
+	for i, want := range []int{0, 1} {
+		if lookups[i].lookupListIndex != want {
+			t.Fatalf("lookup %d has LookupList index %d, want %d", i, lookups[i].lookupListIndex, want)
+		}
+	}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply selected GPOS PairPos format 1 lookups: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[0].XOffset != 5 ||
+		shaped.Clusters[1].Advance != 120 || shaped.Clusters[1].YOffset != 11 {
+		t.Fatalf("shaped clusters = (%+v, %+v); want first advance/x-offset (70, 5), second advance/y-offset (120, 11)", shaped.Clusters[0], shaped.Clusters[1])
+	}
+
+	// Unsupported PairPos formats must fail explicitly instead of silently
+	// dropping the selected lookup and producing incomplete positioning.
+	// Build a fresh font snapshot with the malformed field already present so
+	// both layout validation and selected-lookup parsing read the same bytes.
+	malformedData := append([]byte(nil), font.data...)
+	binary.BigEndian.PutUint16(malformedData[72:], 3)
+	malformedFont := &FontContainer{data: malformedData, tables: font.tables}
+	if _, err := malformedFont.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted unsupported selected PairPos format")
+	}
+
+	// Unknown lookup kinds referenced by contextual rules are retained for
+	// contextual execution to reject, but a directly selected unknown lookup
+	// must fail during feature parsing rather than becoming a no-op.
+	unsupportedLookupData := append([]byte(nil), font.data...)
+	binary.BigEndian.PutUint16(unsupportedLookupData[64:], 10)
+	unsupportedLookupFont := &FontContainer{data: unsupportedLookupData, tables: font.tables}
+	if _, err := unsupportedLookupFont.parseSelectedGPOSPairLookups(nil); err == nil {
+		t.Fatal("accepted unsupported selected GPOS lookup type")
+	}
+}
+
 func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 	build := func(firstDeviceOffset, secondDeviceOffset int, size int) []byte {
 		data := make([]byte, size)
