@@ -1215,6 +1215,35 @@ func parseOpenTypeAnchor(data []byte, offset int) (*gposMarkBaseAnchor, error) {
 // parseOpenTypeAnchorData parses an Anchor table already sliced to its own
 // bounded region. Unlike parseOpenTypeAnchor, it does not interpret offset 0
 // as a missing anchor: the first byte is the Anchor format field.
+func openTypeDeviceTableSize(data []byte) (int, error) {
+	if len(data) < 6 {
+		return 0, errors.New("goheadless: truncated GPOS Device table")
+	}
+	start := binary.BigEndian.Uint16(data[0:2])
+	end := binary.BigEndian.Uint16(data[2:4])
+	format := binary.BigEndian.Uint16(data[4:6])
+	if format == 0x8000 {
+		return 6, nil
+	}
+	if start > end {
+		return 0, errors.New("goheadless: GPOS Device start size exceeds end size")
+	}
+	bitsPerDelta := 0
+	switch format {
+	case 1:
+		bitsPerDelta = 2
+	case 2:
+		bitsPerDelta = 4
+	case 3:
+		bitsPerDelta = 8
+	default:
+		return 0, errors.New("goheadless: invalid GPOS Device delta format")
+	}
+	count := int(end-start) + 1
+	wordCount := (count*bitsPerDelta + 15) / 16
+	return 6 + wordCount*2, nil
+}
+
 func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 	if len(anchor) < 6 {
 		return nil, errors.New("goheadless: GPOS mark attachment anchor out of bounds")
@@ -1234,21 +1263,44 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 		if len(anchor) < 10 {
 			return nil, errors.New("goheadless: truncated GPOS Anchor format 3")
 		}
-		for _, field := range []struct {
+		fields := []struct {
 			offset int
 			target **gposDeviceTable
 		}{
 			{offset: int(binary.BigEndian.Uint16(anchor[6:8])), target: &result.XDevice},
 			{offset: int(binary.BigEndian.Uint16(anchor[8:10])), target: &result.YDevice},
-		} {
+		}
+		deviceOffsets := make([]int, 0, len(fields))
+		for _, field := range fields {
+			if field.offset == 0 {
+				continue
+			}
+			if field.offset < 10 || field.offset > len(anchor)-6 {
+				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
+			}
+			deviceOffsets = append(deviceOffsets, field.offset)
+		}
+		sort.Ints(deviceOffsets)
+		for _, field := range fields {
 			deviceOffset := field.offset
 			if deviceOffset == 0 {
 				continue
 			}
-			if deviceOffset < 10 || deviceOffset > len(anchor)-6 {
-				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
+			end := len(anchor)
+			for _, next := range deviceOffsets {
+				if next > deviceOffset {
+					end = next
+					break
+				}
 			}
-			device, err := parseOpenTypeDeviceTable(anchor[deviceOffset:])
+			size, sizeErr := openTypeDeviceTableSize(anchor[deviceOffset:end])
+			if sizeErr != nil {
+				return nil, sizeErr
+			}
+			if size > end-deviceOffset {
+				return nil, errors.New("goheadless: GPOS Anchor Device table crosses its next sibling")
+			}
+			device, err := parseOpenTypeDeviceTable(anchor[deviceOffset : deviceOffset+size])
 			if err != nil {
 				return nil, err
 			}
