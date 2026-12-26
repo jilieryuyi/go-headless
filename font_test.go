@@ -3303,6 +3303,17 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		f.Add(malformedGroup)
 	}
 
+	// Format-12 ranges may not intersect the UTF-16 surrogate block, and
+	// the final glyph ID of a multi-code-point group must remain in maxp.
+	surrogateFormat12 := append([]byte(nil), format12Base...)
+	binary.BigEndian.PutUint32(surrogateFormat12[format12SubtableOffset+16:], 0xd7ff)
+	binary.BigEndian.PutUint32(surrogateFormat12[format12SubtableOffset+20:], 0xe000)
+	f.Add(surrogateFormat12)
+
+	format12GlyphSpan := append([]byte(nil), format12Base...)
+	binary.BigEndian.PutUint32(format12GlyphSpan[format12SubtableOffset+20:], uint32('B'))
+	f.Add(format12GlyphSpan)
+
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
