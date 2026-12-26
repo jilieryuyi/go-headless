@@ -3752,3 +3752,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Coverage:** Header/record target matrix and malformed-later-record-after-first-match scenario remain exercised for both GSUB and GPOS.
 - **Status:** Corrected test fixtures committed; focused and full-suite execution pending user validation.
 - **Commit:** `ca73d19`.
+
+
+## Stage 3792 — Selector-side FeatureVariations record preflight
+
+- **Trigger:** User-reported full-suite run still failed 14 selector assertions after the nonzero-base fixture correction.
+- **Change:** Added an explicit preflight in `selectOpenTypeFeatureVariations` that scans every FeatureVariationRecord before condition evaluation and rejects any nonzero ConditionSet or FeatureTableSubstitution offset that overlaps the FeatureVariations header or complete record array.
+- **Purpose:** Enforce the selector's all-record safety invariant directly at the selection boundary, before first-match behavior can return an alternate.
+- **Validation:** Pending user focused and full-suite run; this environment has not executed Go tests.
+- **Commit:** `036b257`.
