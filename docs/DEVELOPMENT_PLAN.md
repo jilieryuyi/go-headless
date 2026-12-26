@@ -3485,12 +3485,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject import/export declarations in nested statement positions.
 - [x] Add parser coverage to the existing `js/parser/parser_test.go`; keep navigation/graph tests in `page_pipeline_test.go`.
 - [x] Accept reserved IdentifierName forms such as `default` in imported and exported names, while retaining the parser's ordinary binding checks for aliases.
-- [ ] Validate malformed clause combinations and missing/duplicate module clauses.
+- [x] Reject empty `export default` declarations and add negative coverage for missing import/export clauses and module source strings.
+- [ ] Validate duplicate commas/specifiers, malformed mixed import clauses, and missing/duplicate module clauses beyond the covered cases.
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — INITIAL MODULE AST AND DECLARATION GRAMMAR COMMITTED; GRAMMAR EDGE CASES AND LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — INITIAL MODULE AST/GRAMMAR AND MISSING-CLAUSE VALIDATION ADDED; LATEST LOCAL VALIDATION PENDING
 
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
-**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the pre-parser revision at the start of this continuation. The AST/parser changes and their new tests have not yet been executed locally; do not attribute that earlier result to this revision.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on the pre-parser revision at the start of this continuation. The latest parser edge-case changes and their new tests have not yet been executed locally; do not attribute the earlier passing result to this revision.
