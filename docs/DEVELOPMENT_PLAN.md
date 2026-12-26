@@ -3856,10 +3856,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported arrow parameter with a non-ASCII object property key.
 - [x] Assert the parser retains the key as a string literal and the binding as a separate identifier.
 - [x] Compare the key through `unistring.String.String()`, exercising the Unicode-backed representation.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — UNICODE PROPERTY-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — UNICODE PROPERTY-KEY AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({café: value}) => value;`. It checks the default export, arrow parameter object pattern, cooked Unicode property key, and separate local binding. The test reuses the module declaration test file; no new test file or production behavior was added.
 
-**Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new Unicode-key regression has not yet been executed in this editing environment and requires a fresh test run.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3831 — Assert computed object keys in module parameter patterns
+
+- [x] Add a default-exported arrow parameter with a computed object-destructuring key.
+- [x] Assert the AST marks the property as computed.
+- [x] Assert the computed key expression and bound value remain distinct identifiers.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — COMPUTED PROPERTY-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` for `export default ({[key]: value}) => value;`. The assertions verify the default export, arrow parameter object pattern, `PropertyKeyed.Computed`, computed key identifier, and separate binding identifier. This complements the non-computed Unicode key case without introducing a new test file or changing parser behavior.
+
+**Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new computed-key regression has not yet been executed in this editing environment and requires a fresh test run.
