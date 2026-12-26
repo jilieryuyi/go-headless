@@ -689,8 +689,13 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 	req, err := http.NewRequestWithContext(ctx, method, requestURL.String(), nil)
 	if err != nil {
 		// net/url parse errors can embed the complete input URL, including
-		// userinfo. Do not wrap that parser error into a public diagnostic.
-		return nil, fmt.Errorf("goheadless: create %s request for %s: invalid request URL or method", resource.Kind, requestURL.Redacted())
+		// userinfo. Classify the failure without exposing the parser details.
+		category := "invalid request method"
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			category = "invalid request URL"
+		}
+		return nil, fmt.Errorf("goheadless: create %s request for %s: %s", resource.Kind, requestURL.Redacted(), category)
 	}
 	// RoundTrippers observe the URL before net/http writes the request line;
 	// normalize an empty HTTP path to the effective origin-form slash.
