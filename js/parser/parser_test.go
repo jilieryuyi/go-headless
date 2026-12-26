@@ -4534,6 +4534,19 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "default"`,
 		},
 		{
+			name: "keyword-named default re-export",
+			source: `export { default } from "./source.js";`,
+		},
+		{
+			name: "keyword-named re-export alias",
+			source: `export { class as default } from "./source.js";`,
+		},
+		{
+			name: "reserved word is not a local export binding",
+			source: `export { default };`,
+			want: `Local export name must be a binding identifier`,
+		},
+		{
 			name: "duplicate default export",
 			source: `export default 1; export default 2;`,
 			want: `Duplicate export name "default"`,
