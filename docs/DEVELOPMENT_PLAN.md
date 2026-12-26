@@ -3684,6 +3684,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — PARAMETER-SHAPE REGRESSION COMMITTED; VALIDATION PENDING.
 
-**Delivered test:** Extended the existing `js/parser/parser_test.go` default-export AST table with `export default async (value = fallback, ...rest) => await value`. The regression checks the async arrow node, parameter-list shape, rest binding, and await expression body. No production parser behavior changed. Commit: `7b8ab65919d6fd800d243b3b383f895ad06661b0`.
+**Delivered test:** Extended the existing `js/parser/parser_test.go` default-export AST table with `export default async (value = fallback, ...rest) => await value`. The regression asserts the async arrow node, parameter-list shape, identifier binding target, exact default initializer identifier, exact rest binding identifier, and await expression body. The assertion strengthening is committed as `a49e86aceb153c21ea3ea22b86eb3d1e45cedbd5`; the initial regression was committed as `7b8ab65919d6fd800d243b3b383f895ad06661b0`. No production parser behavior changed.
 
-**Validation boundary:** The user-reported full-suite pass preceded this Stage 3819 test addition and is not treated as validation of the new regression. The current environment cannot reach GitHub to create a local checkout, so the focused and full local test commands remain outstanding.
+**Validation boundary:** The user-reported full-suite pass preceded this Stage 3819 test addition and is not treated as validation of the new regression. The current environment cannot execute a local Go checkout, so the focused and full local test commands remain outstanding.
