@@ -1341,6 +1341,14 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	}))
 	defer final.Close()
 
+	var intermediateAuthorization, intermediateCookie string
+	intermediate := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		intermediateAuthorization = r.Header.Get("Authorization")
+		intermediateCookie = r.Header.Get("Cookie")
+		http.Redirect(w, r, intermediate.URL+"/hop", http.StatusFound)
+	}))
+	defer intermediate.Close()
+
 	redirect := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer secret" {
 			t.Errorf("initial HTTPS Authorization = %q, want original credential", r.Header.Get("Authorization"))
@@ -1374,8 +1382,10 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	}, 128, NewResourceBudget(128))
 	if err != nil { t.Fatal(err) }
 	if client.Jar != jar { t.Fatal("Fetch mutated the shared HTTP client CookieJar") }
-	if finalAuthorization != "" { t.Fatalf("downgraded HTTP Authorization = %q, want stripped", finalAuthorization) }
-	if finalCookie != "" { t.Fatalf("downgraded HTTP Cookie = %q, want stripped", finalCookie) }
+	if intermediateAuthorization != "" { t.Fatalf("first downgraded HTTP Authorization = %q, want stripped", intermediateAuthorization) }
+	if intermediateCookie != "" { t.Fatalf("first downgraded HTTP Cookie = %q, want stripped", intermediateCookie) }
+	if finalAuthorization != "" { t.Fatalf("subsequent HTTP Authorization = %q, want stripped", finalAuthorization) }
+	if finalCookie != "" { t.Fatalf("subsequent HTTP Cookie = %q, want stripped", finalCookie) }
 	if finalCustomHeader != "preserved" { t.Fatalf("non-sensitive header = %q, want preserved", finalCustomHeader) }
 	if result.Response == nil || result.Response.Request == nil { t.Fatal("final response request snapshot is missing") }
 	for _, header := range []string{"Authorization", "Cookie"} {
