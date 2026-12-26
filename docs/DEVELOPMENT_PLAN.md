@@ -3926,10 +3926,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported arrow parameter with a nested object pattern containing a computed key.
 - [x] Assert the outer static property and nested object pattern are preserved.
 - [x] Assert the nested computed key and bound identifier remain distinct.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — NESTED COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — NESTED COMPUTED-KEY AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({outer: {[key]: value}}) => value;`. It verifies the outer non-computed `outer` property, nested `ObjectPattern`, nested computed `PropertyKeyed`, and separate `key` / `value` identifiers.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3836 — Assert defaults on nested computed destructuring properties
+
+- [x] Add a nested computed-key binding with a default initializer.
+- [x] Assert the nested computed key remains computed.
+- [x] Assert the default assignment retains its binding target and fallback expression.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — NESTED COMPUTED-KEY DEFAULT-INITIALIZER REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({outer: {[key]: value = fallback}}) => value;`. It verifies the nested object pattern, computed key identifier, and `AssignExpression` initializer with distinct `value` binding and `fallback` expression.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.

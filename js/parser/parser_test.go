@@ -1598,6 +1598,55 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({outer: {[key]: value = fallback}}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default nested-computed-default export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("nested-computed-default arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("nested-computed-default arrow = %#v", expression.Expression)
+				}
+				outerPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(outerPattern.Properties) != 1 {
+					t.Fatalf("outer object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				outerProperty, ok := outerPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || outerProperty.Computed {
+					t.Fatalf("outer keyed property = %#v", outerPattern.Properties[0])
+				}
+				nestedPattern, ok := outerProperty.Value.(*ast.ObjectPattern)
+				if !ok || len(nestedPattern.Properties) != 1 {
+					t.Fatalf("nested object pattern = %#v", outerProperty.Value)
+				}
+				nestedProperty, ok := nestedPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !nestedProperty.Computed {
+					t.Fatalf("nested computed property = %#v", nestedPattern.Properties[0])
+				}
+				key, ok := nestedProperty.Key.(*ast.Identifier)
+				if !ok || string(key.Name) != "key" {
+					t.Fatalf("nested computed key = %#v", nestedProperty.Key)
+				}
+				initializer, ok := nestedProperty.Value.(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("nested computed default initializer = %#v", nestedProperty.Value)
+				}
+				binding, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(binding.Name) != "value" {
+					t.Fatalf("nested computed default binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("nested computed default fallback = %#v", initializer.Right)
+				}
+			},
+		},
+		{
 			source: `export default ({outer: {[key]: value}}) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
