@@ -1305,7 +1305,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			}
 			loaded := result.response
 			if loaded == nil {
-				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: resource loader returned an empty response", imageURL.Redacted()))
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: fetch image %s: resource loader returned an empty response", imageURL.Redacted()))
 				continue
 			}
 			childResources = append(childResources, loaded)
@@ -1315,7 +1315,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 				return frameNavigationCancellationError(err)
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: load child frame image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
+				childResourceErrors = append(childResourceErrors, fmt.Errorf("goheadless: fetch image %s: unexpected HTTP status %d", imageURL.Redacted(), loaded.StatusCode))
 				continue
 			}
 			decoded, decodeErr := DecodeRasterImage(loaded.Body)
