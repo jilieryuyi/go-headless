@@ -6251,5 +6251,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** The parsers used slices extending to the end of the parent subtable/array and validated nested offsets against those oversized slices rather than the next sibling boundary.
 - **Fix:** Bound all top-level Coverage/array siblings, each LigatureAttach record, and each Mark/Mark2/Component Anchor by sorted sibling offsets; reject duplicate and header-overlapping targets.
 - **Coverage:** Added regressions for Coverage overlap, duplicate sibling offsets, Mark1 Anchor crossing into the next array, Mark2 Anchor crossing into a following Anchor, MarkRecord Anchor crossing into LigatureArray, and LigatureAttach component Anchor crossing into its next Anchor.
+- **Status:** Implementation and tests committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2140 — GPOS Anchor Device offsets could cross sibling Device tables
+
+- **Symptom:** An Anchor format 3 Device table could consume bytes belonging to the other Device table referenced by the same Anchor.
+- **Root cause:** Device parsing received the entire remaining Anchor slice; offsets were range-checked but not bounded against the next sibling offset.
+- **Fix:** Derive encoded Device table size from its format and packed delta count; bound each referenced Device by the next greater X/Y Device offset before parsing.
+- **Coverage:** Added valid two-Device, crossing, and reversed-offset regressions in the existing Anchor format 3 test.
 - **Status:** Implementation and tests committed directly to `main`; user-local focused and full-suite verification pending.
 - **CI:** Ignored completely.
