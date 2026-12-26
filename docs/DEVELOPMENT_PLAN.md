@@ -1624,9 +1624,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Resolve per-glyph vertical origin overrides, falling back to the table default.
 - [x] Validate exact record-array length, supported version, glyph-index range, and strictly increasing unique glyph indices.
 - [x] Add grouped valid and malformed VORG regressions in the existing `font_test.go`.
-- [ ] Run focused VORG tests and the full local Go test suite.
+- [x] Run focused VORG tests and the full local Go test suite (full suite reported passing by user).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Added `GlyphVerticalOriginY()` in `font_vertical.go`. It returns the per-glyph `vertOriginY` when an override exists and otherwise returns `defaultVertOriginY`. The parser validates VORG version 1.0, exact table length, glyph indices against `maxp.numGlyphs`, and strictly increasing record order (which also rejects duplicates). Tests cover defaults, overrides, invalid glyph requests, malformed versions, truncated/trailing data, duplicate/unsorted records, and out-of-range indices. CI is excluded.
 
@@ -1721,10 +1721,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Require the first composite component to use XY arguments in the `USE_MY_METRICS` resolver.
 - [x] Reject `OVERLAP_COMPOUND` on every component after the first.
 - [x] Add regressions to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`, mutating the backing SFNT fixture before parsing.
-- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite after correcting the fixture mutation.
+- [x] Run the focused composite horizontal-metrics test and the full local Go test suite after correcting the fixture mutation (full suite reported passing by user).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** The outline parser already enforced two composite-record structural constraints that the separate horizontal-metrics resolver did not: the first component must use XY arguments, and `OVERLAP_COMPOUND` may appear only on the first component. The metrics resolver now applies the same checks before interpreting component arguments or selecting `USE_MY_METRICS`. The first regression attempt mutated `glyphData` output, but `glyphData` (like `Table`) deliberately returns a defensive copy; the parser therefore continued to see the original valid bytes. The tests now clone and mutate the backing SFNT fixture, locate the `loca` and `glyf` tables through the directory, and parse a fresh font for each malformed case. They exercise the mutually exclusive offset flags (including valid single-flag cases), point-number attachment on the first component, and `OVERLAP_COMPOUND` on the second component. Production fix: `436638a0de9f4b53259b8ee1053304893611be65`; initial test: `5e0b26ab98b9079fef94930bb97485ccfecce7c9`; corrected fixture tests: `5b45f96a4de19eec962d14d9d9cf825449cb87b2`. Stage 3681 local validation was reported passing by the user. CI was not consulted.
 
 **Acceptance:** Valid composites retain their horizontal metrics; malformed first-component attachment and misplaced overlap metadata are rejected without panic; focused and full font tests pass.
+
+
+## Stage 3683 — Validate every referenced composite component glyph
+
+- [x] Check each component glyph ID against `maxp.numGlyphs` while parsing composite records for horizontal metrics.
+- [x] Reject invalid component references even when the component does not carry `USE_MY_METRICS` and is not recursively traversed.
+- [x] Add a regression to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go` using a mutated backing SFNT fixture.
+- [ ] Run the focused composite horizontal-metrics test and the full local Go test suite after this change.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The metric resolver previously validated a component glyph ID only when recursion followed that component through `USE_MY_METRICS`. An out-of-range component that did not contribute metrics could therefore pass the horizontal-metrics entry point even though the composite record was structurally invalid. The resolver now checks every component ID against the font glyph count immediately after reading the component header. The grouped regression mutates the non-metric component of an otherwise valid composite to reference glyph ID `numGlyphs`, then verifies that `GlyphHorizontalMetrics` rejects it. Production fix: `43c29a860f56e639d5a34182c3973d9553ea9540`; regression: `24d72ad844a8a86f133da0e3708e9cff572f6e1f`. The user reported the full test suite passing before Stage 3683; this new regression has not yet been run. CI is excluded.
+
+**Acceptance:** Every composite component glyph ID is within `maxp.numGlyphs`, independent of metric-selection flags; valid metric inheritance remains unchanged; focused and full local tests pass.
