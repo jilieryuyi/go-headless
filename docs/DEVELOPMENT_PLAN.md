@@ -4284,7 +4284,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep all three regressions in the existing `font_test.go` module test file.
 - [x] User reported `go test ./... -json -timeout=300s` passing with all three result-contract assertions compiled and executed.
 
-**Status:** IN PROGRESS — regression assertions committed; local Go validation is unavailable in the current remote-editing session.
+**Status:** COMPLETE — all three regression assertions are covered by the user's full-suite pass.
 
 **Rationale:** The reported compiler errors still describe an older one-result call-site form. The current `main` already used `_, err :=` at all three locations, so the user's checkout and the repository head are not aligned. This increment strengthens the tests beyond mere compilation: an invocation that fails after matching must return `matched == false` and a non-nil error, while preserving the original clusters. This makes the two-result API contract explicit and protects atomic rollback semantics.
 
