@@ -11847,6 +11847,35 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 }
 
 
+func TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 3, 2}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 0, HasGlyph: true},
+	}
+	lookup := gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
+	rule := gposContextRule{Input: [][]uint16{{1}, {0}}}
+	indices, matched := matchOpenTypeContextRuleWithLookup(clusters, 0, rule, &lookup)
+	if !matched {
+		t.Fatal("IgnoreMarks incorrectly filtered the current mark glyph")
+	}
+	if len(indices) != 2 || indices[0] != 0 || indices[1] != 2 {
+		t.Fatalf("lookup-visible input indices = %v, want [0 2]", indices)
+	}
+
+	baseLookup := gposPairLookup{lookupFlag: 0x0002, glyphDefinition: gdef}
+	baseRule := gposContextRule{Input: [][]uint16{{0}, {1}}}
+	baseClusters := []ShapedCluster{
+		{GlyphID: 0, HasGlyph: true},
+		{GlyphID: 1, HasGlyph: true},
+	}
+	baseIndices, baseMatched := matchOpenTypeContextRuleWithLookup(baseClusters, 0, baseRule, &baseLookup)
+	if !baseMatched || len(baseIndices) != 2 || baseIndices[0] != 0 || baseIndices[1] != 1 {
+		t.Fatalf("IgnoreBaseGlyphs must preserve the current base glyph: indices=%v matched=%v", baseIndices, baseMatched)
+	}
+}
+
 func TestOpenTypeGPOSNestedContextualLookupExecutesReferencedSinglePos(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
