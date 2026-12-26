@@ -271,6 +271,12 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 				if minimum > maximum {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d has reversed range", tag, i, j)
 				}
+				// ConditionTable Format 1 stores normalized axis coordinates.
+				// The representable F2DOT14 range is wider than the valid
+				// normalized interval, which is strictly [-1.0, +1.0].
+				if minimum < -16384 || maximum > 16384 {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d range exceeds normalized coordinates", tag, i, j)
+				}
 			}
 		}
 		substitution := substitutionStarts[int(i)]
