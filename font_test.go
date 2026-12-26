@@ -3025,7 +3025,7 @@ func TestCompositeGlyphInstructionPayload(t *testing.T) {
 // FuzzFontContainerGlyphOutline ensures malformed SFNT and glyf data never
 // panic during parsing or bounded outline extraction.
 func FuzzFontContainerGlyphOutline(f *testing.F) {
-	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan, format12NonBMP bool) []byte {
+	buildSeed := func(format4, glyphArray, glyphArrayDelta, glyphArraySpan, format12NonBMP, format12MaxScalar bool) []byte {
 		head := make([]byte, 54)
 		binary.BigEndian.PutUint16(head[18:], 1000)
 		binary.BigEndian.PutUint16(head[50:], 1) // long loca
@@ -3114,6 +3114,10 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 				codePoint = 0x1f600
 				glyphID = 1
 			}
+			if format12MaxScalar {
+				codePoint = 0x10ffff
+				glyphID = 1
+			}
 			binary.BigEndian.PutUint32(cmap[28:], codePoint)
 			binary.BigEndian.PutUint32(cmap[32:], codePoint)
 			binary.BigEndian.PutUint32(cmap[36:], glyphID)
@@ -3135,12 +3139,13 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		return data
 	}
-	f.Add(buildSeed(false, false, false, false, false))
-	f.Add(buildSeed(false, false, false, false, true))
-	f.Add(buildSeed(true, false, false, false, false))
-	f.Add(buildSeed(true, true, false, false, false))
-	f.Add(buildSeed(true, true, true, false, false))
-	f.Add(buildSeed(true, true, false, true, false))
+	f.Add(buildSeed(false, false, false, false, false, false))
+	f.Add(buildSeed(false, false, false, false, true, false))
+	f.Add(buildSeed(false, false, false, false, false, true))
+	f.Add(buildSeed(true, false, false, false, false, false))
+	f.Add(buildSeed(true, true, false, false, false, false))
+	f.Add(buildSeed(true, true, true, false, false, false))
+	f.Add(buildSeed(true, true, false, true, false, false))
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
@@ -3159,6 +3164,7 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		_, _ = font.GlyphIndex('A')
 		_, _ = font.GlyphIndex('B')
 		_, _ = font.GlyphIndex(0x1f600)
+		_, _ = font.GlyphIndex(0x10ffff)
 		_, _ = font.Kerning(0, 1)
 		_, _ = font.SimpleGlyphOutline(0)
 		_, _ = font.GlyphOutline(0)
