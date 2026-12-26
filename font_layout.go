@@ -804,6 +804,48 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 	return result, nil
 }
 
+// parseOpenTypeMultipleSubstitutionSubtable parses GSUB MultipleSubst Format 1.
+// Sequence offsets and Coverage offsets are relative to the subtable start.
+func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (map[uint16][]uint16, error) {
+	if glyphCount == 0 || len(data) < 6 || binary.BigEndian.Uint16(data[0:2]) != 1 {
+		return nil, errors.New("goheadless: invalid GSUB multiple substitution format 1 subtable")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	sequenceCount := int(binary.BigEndian.Uint16(data[4:6]))
+	headerEnd := 6 + sequenceCount*2
+	if sequenceCount == 0 || headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB multiple substitution offsets or sequence count out of bounds")
+	}
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid GSUB multiple substitution Coverage: %w", err)
+	}
+	if len(coverage) != sequenceCount {
+		return nil, errors.New("goheadless: GSUB multiple substitution sequence count does not match Coverage")
+	}
+	result := make(map[uint16][]uint16, sequenceCount)
+	for i, input := range coverage {
+		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offset < headerEnd || offset > len(data)-2 {
+			return nil, fmt.Errorf("goheadless: GSUB multiple substitution Sequence %d offset out of bounds", i)
+		}
+		count := int(binary.BigEndian.Uint16(data[offset:]))
+		if count == 0 || count > (len(data)-offset-2)/2 {
+			return nil, fmt.Errorf("goheadless: invalid or truncated GSUB multiple substitution Sequence %d", i)
+		}
+		outputs := make([]uint16, count)
+		for j := range outputs {
+			glyph := binary.BigEndian.Uint16(data[offset+2+j*2:])
+			if glyph >= glyphCount {
+				return nil, fmt.Errorf("goheadless: GSUB multiple substitution output glyph %d out of range", glyph)
+			}
+			outputs[j] = glyph
+		}
+		result[input] = outputs
+	}
+	return result, nil
+}
+
 // orderedOpenTypeLookupIndices returns each selected LookupList index once,
 // in LookupList order. Feature records may refer to lookups in a different
 // order, but GSUB execution follows the lookup sequence rather than feature
@@ -822,12 +864,16 @@ func orderedOpenTypeLookupIndices(indices []int) []int {
 	return ordered
 }
 
+// openTypeMultipleSubstitutionLookup stores MultipleSubst subtables in encoded order.
+type openTypeMultipleSubstitutionLookup []map[uint16][]uint16
+
 // openTypeContextSubstitutionLookup contains format-3 context rules and the
 // type-1 lookup actions referenced by those rules.
 type openTypeContextSubstitutionLookup struct {
 	LookupIndex int
 	Rules         []*openTypeContextSubstitutionRule
 	Substitutions map[uint16]openTypeSingleSubstitutionLookup
+	Multiples map[uint16]openTypeMultipleSubstitutionLookup
 	Ligatures     map[uint16]map[uint16][]openTypeLigatureRule
 	LookupFlag uint16
 	MarkFilteringSet uint16
@@ -856,7 +902,7 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 	if wrappedType == 7 {
 		return 0, nil, errors.New("goheadless: recursive GSUB ExtensionSubst wrapping is not supported")
 	}
-	if wrappedType != 1 && wrappedType != 4 && wrappedType != 5 {
+	if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
 		return 0, nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d", wrappedType)
 	}
 	relative := uint64(binary.BigEndian.Uint32(data[4:8]))
@@ -967,6 +1013,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		contextLookup := openTypeContextSubstitutionLookup{
 			LookupIndex: selectedIndex,
 			Substitutions: make(map[uint16]openTypeSingleSubstitutionLookup),
+			Multiples: make(map[uint16]openTypeMultipleSubstitutionLookup),
 			LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition,
 			NestedLookupFlags: make(map[uint16]uint16), NestedMarkFilteringSets: make(map[uint16]uint16),
 		}
@@ -1039,6 +1086,16 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				nestedSubtables = wrappedSubtables
 			}
 			switch nestedKind {
+			case 2:
+				parsed := make(openTypeMultipleSubstitutionLookup, 0, len(nestedSubtables))
+				for _, nestedSubtable := range nestedSubtables {
+					sequences, parseErr := parseOpenTypeMultipleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
+					if parseErr != nil {
+						return nil, parseErr
+					}
+					parsed = append(parsed, sequences)
+				}
+				contextLookup.Multiples[lookupIndex] = parsed
 			case 1:
 				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
 				for _, nestedSubtable := range nestedSubtables {
@@ -1084,7 +1141,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 				contextLookup.NestedContexts[lookupIndex] = parsed
 			default:
-				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
+				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
 			}
 		}
 		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
