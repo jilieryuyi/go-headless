@@ -10844,3 +10844,43 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 		t.Fatal("accepted Coverage input class outside ChainPosClassSet range")
 	}
 }
+
+
+func TestOpenTypeContextualPositioningRuleMatcher(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+		{Text: "\uFE0F"},
+		{GlyphID: 4, HasGlyph: true},
+		{GlyphID: 5, HasGlyph: true},
+		{Text: "\uFE0F"},
+		{GlyphID: 9, HasGlyph: true},
+	}
+	rule := gposContextRule{
+		Backtrack: [][]uint16{{2}, {1}},
+		Input: [][]uint16{{4}, {5}},
+		Lookahead: [][]uint16{{9}},
+	}
+	indices, ok := matchOpenTypeContextRule(clusters, 3, rule)
+	if !ok || len(indices) != 2 || indices[0] != 3 || indices[1] != 4 {
+		t.Fatalf("unexpected contextual match: indices=%v matched=%v", indices, ok)
+	}
+	wrongBacktrack := rule
+	wrongBacktrack.Backtrack = [][]uint16{{1}, {2}}
+	if _, ok := matchOpenTypeContextRule(clusters, 3, wrongBacktrack); ok {
+		t.Fatal("matched backtrack glyphs in the wrong (non-nearest-first) order")
+	}
+	wrongInput := rule
+	wrongInput.Input = [][]uint16{{4}, {6}}
+	if _, ok := matchOpenTypeContextRule(clusters, 3, wrongInput); ok {
+		t.Fatal("matched an input sequence with a mismatching glyph")
+	}
+	wrongLookahead := rule
+	wrongLookahead.Lookahead = [][]uint16{{8}}
+	if _, ok := matchOpenTypeContextRule(clusters, 3, wrongLookahead); ok {
+		t.Fatal("matched a mismatching lookahead glyph")
+	}
+	if _, ok := matchOpenTypeContextRule(clusters, 2, rule); ok {
+		t.Fatal("matched a rule starting at a non-glyph cluster")
+	}
+}
