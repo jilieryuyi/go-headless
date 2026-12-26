@@ -9534,6 +9534,49 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("mixed ExtensionSubst lookup mutated glyphs: %#v", mixedExtensionShaped.Clusters)
 	}
 
+	// Same-type ExtensionSubst subtables are retained in their original
+	// Lookup order and each wrapped target is parsed independently.
+	orderedExtensionData := make([]byte, 0, len(extensionData)+26)
+	orderedExtensionData = append(orderedExtensionData, extensionData[:88]...)
+	orderedExtensionData = append(orderedExtensionData, make([]byte, 4)...)
+	orderedExtensionData = append(orderedExtensionData, extensionData[88:len(gsub)]...)
+	orderedExtensionData = append(orderedExtensionData, make([]byte, 22)...)
+	orderedExtensionData = append(orderedExtensionData, extensionData[len(gsub):]...)
+	orderedTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length += 26
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += 26
+		}
+		orderedTables[tag] = table
+	}
+	orderedGSUB := orderedExtensionData[:len(gsub)+26]
+	put16(orderedGSUB, 84, 2)
+	put16(orderedGSUB, 86, 12)
+	put16(orderedGSUB, 88, 58)
+	put16(orderedGSUB, 138, 1) // Second ExtensionSubst Format 1.
+	put16(orderedGSUB, 140, 1) // Same wrapped SingleSubst type.
+	binary.BigEndian.PutUint32(orderedGSUB[142:146], 8)
+	put16(orderedGSUB, 146, 1) // Second SingleSubst Format 1.
+	put16(orderedGSUB, 148, 8)
+	put16(orderedGSUB, 150, 1) // Glyph 1 -> glyph 2.
+	put16(orderedGSUB, 154, 1) // Coverage Format 1.
+	put16(orderedGSUB, 156, 1)
+	put16(orderedGSUB, 158, 1)
+	orderedFont := &FontContainer{data: orderedExtensionData, tables: orderedTables}
+	orderedLookups, orderedErr := orderedFont.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(nil)
+	if orderedErr != nil {
+		t.Fatalf("parse same-type nested ExtensionSubst subtables: %v", orderedErr)
+	}
+	if len(orderedLookups) == 0 {
+		t.Fatal("expected root contextual lookup for same-type ExtensionSubst subtables")
+	}
+	orderedSubs := orderedLookups[0].Substitutions[1]
+	if len(orderedSubs) != 2 || orderedSubs[0][0] != 1 || orderedSubs[1][1] != 2 {
+		t.Fatalf("same-type ExtensionSubst targets = %#v, want ordered mappings 0->1 then 1->2", orderedSubs)
+	}
+
 	for _, tc := range []struct {
 		name string
 		mutate func([]byte)
