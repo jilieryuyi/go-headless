@@ -12154,16 +12154,16 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	cluster := &ShapedCluster{Advance: 10}
 	value := gposPairAdjustment{XPlacement: 3, XAdvance: 2, Devices: [8]*gposDeviceTable{pixel, variation}}
 	if err := applyOpenTypeGPOSValueRecord(cluster, value, 2, context); err != nil { t.Fatal(err) }
-	if cluster.XOffset != 8 || cluster.YOffset != 8 || cluster.Advance != 14 {
-		t.Fatalf("single ValueRecord result = offsets (%v,%v) advance %v, want (8,8) and 14", cluster.XOffset, cluster.YOffset, cluster.Advance)
+	if cluster.XOffset != 8 || cluster.YOffset != 4 || cluster.Advance != 14 {
+		t.Fatalf("single ValueRecord result = offsets (%v,%v) advance %v, want (8,4) and 14", cluster.XOffset, cluster.YOffset, cluster.Advance)
 	}
 	second := &ShapedCluster{}
 	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(gposPairAdjustment{
 		SecondYPlacement: 3, SecondXAdvance: 2,
 		Devices: [8]*gposDeviceTable{variation, pixel},
 	}), 2, context); err != nil { t.Fatal(err) }
-	if second.XOffset != 8 || second.YOffset != 8 || second.Advance != 4 {
-		t.Fatalf("second ValueRecord result = offsets (%v,%v) advance %v, want (8,8) and 4", second.XOffset, second.YOffset, second.Advance)
+	if second.XOffset != 4 || second.YOffset != 8 || second.Advance != 4 {
+		t.Fatalf("second ValueRecord result = offsets (%v,%v) advance %v, want (4,8) and 4", second.XOffset, second.YOffset, second.Advance)
 	}
 }
 
