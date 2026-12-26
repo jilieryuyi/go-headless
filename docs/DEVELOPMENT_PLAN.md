@@ -5325,6 +5325,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No production behavior was changed because the current remapping implementation is intended to support sequential removals; this test now pins that contract.
 
-**Commit:** 38669f0a51bfa79f9d1de181b82526d4870ccb74.
+**Commits:** 38669f0a51bfa79f9d1de181b82526d4870ccb74 (regression addition), 181b6d378691fc458f116d8bef06d4957ac43e03 (correct test function closure).
 
 **Next:** Add a nested ContextSubst-inside-ContextSubst case where the inner rule removes multiple components, then verify the parent remaps later sibling records and reports all removals in its own entry coordinate space.
