@@ -2751,8 +2751,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add an HTTPS regression using the existing TLS test-server client.
 - [x] Verify an uppercase `HTTPS` scheme is normalized for transport without mutating the caller's URL.
-- [ ] Run the focused HTTPS regression and complete local test suite.
+- [x] Run the focused HTTPS regression and complete local test suite.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Rationale:** Stage 3757 exercises uppercase HTTP. HTTPS uses the same normalization path but selects a different transport security path, so an explicit TLS-backed regression guards against accidentally fixing only cleartext requests.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing the Stage 3758 uppercase-HTTPS regression. The focused regression and full Go test suite are accepted as passing based on that local report. CI results are excluded.
+
+
+## Stage 3759 — Restrict HTTP resource scheme matching to ASCII case folding
+
+- [ ] Ensure HTTP(S) scheme validation follows the URI scheme's ASCII case-insensitive rules rather than Unicode case folding.
+- [ ] Add a regression proving Unicode case-fold lookalikes are rejected before transport.
+- [ ] Preserve acceptance and normalization of ordinary uppercase ASCII HTTP and HTTPS schemes.
+- [ ] Run focused scheme-validation regressions and the complete local test suite.
+
+**Status:** IN PROGRESS — INVESTIGATION AND IMPLEMENTATION
+
+**Rationale:** `strings.EqualFold` applies Unicode case folding, while URI scheme syntax is ASCII. A manually constructed URL can therefore pass a Unicode-fold comparison even though its scheme is not a valid HTTP or HTTPS scheme. The loader should recognize only ASCII case variants and reject lookalikes consistently at its validation boundary.
