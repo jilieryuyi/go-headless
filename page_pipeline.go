@@ -676,13 +676,17 @@ func redactResourceFetchError(err error) error {
 func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
 	if l == nil || l.Client == nil { return nil, errors.New("goheadless: resource loader is not initialized") }
 	if ctx == nil { return nil, errors.New("goheadless: resource context must not be nil") }
-	if resource.URL == nil || (resource.URL.Scheme != "http" && resource.URL.Scheme != "https") || resource.URL.Host == "" {
+	if resource.URL == nil || (!strings.EqualFold(resource.URL.Scheme, "http") && !strings.EqualFold(resource.URL.Scheme, "https")) || resource.URL.Host == "" {
 		return nil, errors.New("goheadless: resource URL must be absolute HTTP(S)")
 	}
+	// URL schemes are case-insensitive. Normalize only the per-request copy
+	// because net/http transports recognize the canonical lowercase forms.
+	requestURL := cloneURL(resource.URL)
+	requestURL.Scheme = strings.ToLower(requestURL.Scheme)
 	if maxBytes <= 0 { return nil, errors.New("goheadless: resource byte limit must be positive") }
 	method := resource.Method
 	if method == "" { method = http.MethodGet }
-	req, err := http.NewRequestWithContext(ctx, method, resource.URL.String(), nil)
+	req, err := http.NewRequestWithContext(ctx, method, requestURL.String(), nil)
 	if err != nil { return nil, fmt.Errorf("goheadless: create %s request: %w", resource.Kind, err) }
 	// RoundTrippers observe the URL before net/http writes the request line;
 	// normalize an empty HTTP path to the effective origin-form slash.
