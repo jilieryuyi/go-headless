@@ -9428,6 +9428,66 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			}
 		})
 	}
+	// ExtensionSubst Format 1 wraps a bounded SingleSubst Format 1 target.
+	// The extension offset is relative to the ExtensionSubst subtable start.
+	extensionData := append([]byte(nil), graphData...)
+	extensionGSUB := extensionData[:len(gsub)]
+	put16(extensionGSUB, 80, 7)  // Lookup 1: ExtensionSubst.
+	put16(extensionGSUB, 88, 1)  // ExtensionSubst Format 1.
+	put16(extensionGSUB, 90, 1)  // Wrapped SingleSubst lookup type.
+	binary.BigEndian.PutUint32(extensionGSUB[92:96], 8)
+	put16(extensionGSUB, 96, 1)  // SingleSubst Format 1.
+	put16(extensionGSUB, 98, 8)  // Coverage offset.
+	put16(extensionGSUB, 100, 1) // DeltaGlyphID: 0 -> 1.
+	put16(extensionGSUB, 104, 1) // Coverage Format 1.
+	put16(extensionGSUB, 106, 1)
+	put16(extensionGSUB, 108, 0)
+	extensionFont := &FontContainer{data: extensionData, tables: font.tables}
+	extensionShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: extensionFont}).applyGSUBSubstitutions(&extensionShaped, 1); err != nil {
+		t.Fatalf("execute nested GSUB ExtensionSubst: %v", err)
+	}
+	if len(extensionShaped.Clusters) != 1 || extensionShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("nested GSUB ExtensionSubst result = %#v, want glyph 1", extensionShaped.Clusters)
+	}
+
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+		wantError string
+	}{
+		{
+			name: "extension offset out of bounds",
+			mutate: func(data []byte) { binary.BigEndian.PutUint32(data[92:96], 0xffffffff) },
+			wantError: "ExtensionSubst extension offset out of bounds",
+		},
+		{
+			name: "recursive extension wrapper rejected",
+			mutate: func(data []byte) { put16(data, 90, 7) },
+			wantError: "recursive GSUB ExtensionSubst",
+		},
+		{
+			name: "unsupported wrapped lookup rejected",
+			mutate: func(data []byte) { put16(data, 90, 2) },
+			wantError: "wraps unsupported lookup type 2",
+		},
+	} {
+		t.Run("nested ExtensionSubst "+tc.name, func(t *testing.T) {
+			malformedData := append([]byte(nil), extensionData...)
+			malformedGSUB := malformedData[:len(gsub)]
+			tc.mutate(malformedGSUB)
+			malformedFont := &FontContainer{data: malformedData, tables: font.tables}
+			malformedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed nested ExtensionSubst error = %v, want %q", err, tc.wantError)
+			}
+			if len(malformedShaped.Clusters) != 1 || malformedShaped.Clusters[0].GlyphID != 0 {
+				t.Fatalf("malformed nested ExtensionSubst mutated glyphs: %#v", malformedShaped.Clusters)
+			}
+		})
+	}
+
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
