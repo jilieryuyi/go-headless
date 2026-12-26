@@ -287,8 +287,10 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 		if substitutionEnd-substitution < 6 {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d FeatureTableSubstitution header out of bounds", tag, i)
 		}
-		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
-			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d unsupported FeatureTableSubstitution version", tag, i)
+		substitutionMajor := binary.BigEndian.Uint16(data[substitution:])
+		substitutionMinor := binary.BigEndian.Uint16(data[substitution+2:])
+		if substitutionMajor != 1 || substitutionMinor != 0 {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d unsupported FeatureTableSubstitution version %d.%d at offset %d", tag, i, substitutionMajor, substitutionMinor, substitution)
 		}
 		subCount := int(binary.BigEndian.Uint16(data[substitution+4:]))
 		if subCount > (substitutionEnd-substitution-6)/6 {
