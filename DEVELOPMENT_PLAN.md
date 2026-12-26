@@ -5,7 +5,7 @@
 - [x] Apply the parent lookup's GDEF MarkAttachmentType and UseMarkFilteringSet rules consistently to all contextual sequence regions.
 - [x] Remove the temporary nonzero LookupFlag rejection from contextual lookups now that the matcher honors the flags.
 - [x] Add focused tests to the existing `font_test.go` for filtered input/backtrack/lookahead and ignored starting glyphs.
-- [ ] Apply LookupFlag to MarkToBase, MarkToLigature, MarkToMark, and CursivePos attachment traversal.
+- [x] Apply LookupFlag filtering to MarkToBase/MarkToLigature mark and base candidates, MarkToMark attachment marks, and CursivePos visible-neighbor traversal.
 - [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching now uses the parent lookup's GDEF metadata. Mark/cursive attachment traversal remains a separate follow-up.

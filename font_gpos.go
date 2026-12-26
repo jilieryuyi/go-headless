@@ -985,16 +985,16 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			processedContextLookups[pairs.lookupListIndex] = true
 		}
 		if pairs.markBase != nil {
-			if err := applyOpenTypeMarkToBase(shaped, pairs.markBase, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale); err != nil { return err }
 		}
 		if pairs.markLigature != nil {
-			if err := applyOpenTypeMarkToLigature(shaped, pairs.markLigature, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale); err != nil { return err }
 		}
 		if pairs.markMark != nil {
-			if err := applyOpenTypeMarkToMark(shaped, pairs.markMark, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale); err != nil { return err }
 		}
 		if pairs.cursive != nil {
-			if err := applyOpenTypeCursivePositioning(shaped, pairs.cursive, scale); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale); err != nil { return err }
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
@@ -1052,16 +1052,21 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 // final source component. The shaper records component boundaries during GSUB;
 // marks are never attached when that metadata is absent or inconsistent.
 func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLookup, scale float64) error {
+	return applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, scale)
+}
+
+func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64) error {
 	if shaped == nil || lookup == nil { return nil }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
-		if !mark.HasGlyph { continue }
+		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) { continue }
 		markRecord, isMark := lookup.marks[mark.GlyphID]
 		if !isMark { continue }
 		baseIndex := -1
 		for j := i-1; j >= 0; j-- {
 			candidate := &shaped.Clusters[j]
 			if !candidate.HasGlyph { break }
+			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
 			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
 			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
 			break
@@ -1220,10 +1225,30 @@ func parseOpenTypeCursiveCoverage(data []byte, glyphCount uint16) ([]uint16,erro
 // applyOpenTypeCursivePositioning connects adjacent covered glyphs in the
 // supported horizontal LTR model. It preserves advances and source clusters.
 func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLookup, scale float64) error {
+	return applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, scale)
+}
+
+func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64) error {
 	if shaped==nil || lookup==nil { return nil }
-	for i:=0;i+1<len(shaped.Clusters);i++ {
-		left,right:=&shaped.Clusters[i],&shaped.Clusters[i+1]
-		if !left.HasGlyph || !right.HasGlyph { continue }
+	for i:=0;i<len(shaped.Clusters);i++ {
+		leftIndex := i
+		if flags != nil {
+			leftIndex = nextGPOSLookupGlyph(shaped.Clusters, i, *flags)
+		} else {
+			for leftIndex < len(shaped.Clusters) && !shaped.Clusters[leftIndex].HasGlyph { leftIndex++ }
+			if leftIndex >= len(shaped.Clusters) { leftIndex = -1 }
+		}
+		if leftIndex < 0 { break }
+		rightIndex := leftIndex+1
+		if flags != nil {
+			rightIndex = nextGPOSLookupGlyph(shaped.Clusters, rightIndex, *flags)
+		} else {
+			for rightIndex < len(shaped.Clusters) && !shaped.Clusters[rightIndex].HasGlyph { rightIndex++ }
+			if rightIndex >= len(shaped.Clusters) { rightIndex = -1 }
+		}
+		if rightIndex < 0 { break }
+		i = leftIndex
+		left,right:=&shaped.Clusters[leftIndex],&shaped.Clusters[rightIndex]
 		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
 		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
 		right.XOffset=left.XOffset+left.Advance+(float64(exit.Exit.X-entry.Entry.X))*scale
@@ -1335,12 +1360,16 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 // anchor class on the nearest preceding base glyph. Intervening marks are
 // skipped so a run can contain multiple marks attached to the same base.
 func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, scale float64) error {
+	return applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, scale)
+}
+
+func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64) error {
 	if shaped == nil || lookup == nil {
 		return nil
 	}
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
-		if !mark.HasGlyph {
+		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) {
 			continue
 		}
 		markRecord, isMark := lookup.marks[mark.GlyphID]
@@ -1353,6 +1382,9 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 			candidate := &shaped.Clusters[j]
 			if !candidate.HasGlyph {
 				break
+			}
+			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) {
+				continue
 			}
 			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark {
 				continue
@@ -1514,15 +1546,20 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 // preceding covered Mark2 glyph. Existing placement on the parent mark is
 // inherited, allowing a chain of stacked marks to retain the anchor origin.
 func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, scale float64) error {
+	return applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, scale)
+}
+
+func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64) error {
 	if shaped == nil || lookup == nil { return nil }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
-		if !mark1.HasGlyph { continue }
+		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) { continue }
 		markRecord, ok := lookup.marks[mark1.GlyphID]
 		if !ok { continue }
 		parentIndex := i-1
 		if parentIndex < 0 || !shaped.Clusters[parentIndex].HasGlyph { continue }
 		parent := &shaped.Clusters[parentIndex]
+		if flags != nil && gposLookupIgnoresGlyph(*flags, parent.GlyphID) { continue }
 		anchors, ok := lookup.mark2[parent.GlyphID]
 		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil { continue }
 		precedingAdvance := parent.Advance
