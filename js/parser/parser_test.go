@@ -3723,12 +3723,6 @@ func TestParseModuleDeclarations(t *testing.T) {
 				}
 			},
 		},
-	}
-	for _, test := range tests {
-		_, program, err := testParse(test.source)
-		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
-		if len(program.Body) != 1 { t.Fatalf("parse %q produced %d statements", test.source, len(program.Body)) }
-		test.check(t, program.Body[0])
 		{
 			source: `export default ({[resolve?.(key)]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
@@ -3764,6 +3758,12 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || string(rest.Name) != "remaining" { t.Fatalf("optional-call array rest = %#v", array.Rest) }
 			},
 		},
+	}
+	for _, test := range tests {
+		_, program, err := testParse(test.source)
+		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
+		if len(program.Body) != 1 { t.Fatalf("parse %q produced %d statements", test.source, len(program.Body)) }
+		test.check(t, program.Body[0])
 	}
 }
 
