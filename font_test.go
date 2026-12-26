@@ -9584,6 +9584,57 @@ func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
 	}
 }
 
+
+func TestOpenTypePairPositionFormat2RejectsSiblingOverlap(t *testing.T) {
+	t.Run("rejects duplicate Coverage and ClassDef targets", func(t *testing.T) {
+		data := make([]byte, 112)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 80)
+		binary.BigEndian.PutUint16(data[8:], 86)
+		binary.BigEndian.PutUint16(data[10:], 86)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted duplicate ClassDef offsets")
+		}
+	})
+
+	t.Run("rejects matrix crossing into first side table", func(t *testing.T) {
+		data := make([]byte, 112)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 20)
+		binary.BigEndian.PutUint16(data[4:], 1)
+		binary.BigEndian.PutUint16(data[8:], 86)
+		binary.BigEndian.PutUint16(data[10:], 96)
+		binary.BigEndian.PutUint16(data[12:], 2)
+		binary.BigEndian.PutUint16(data[14:], 2)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted class-pair matrix overlapping Coverage")
+		}
+	})
+
+	t.Run("bounds Coverage by next ClassDef sibling", func(t *testing.T) {
+		data := make([]byte, 112)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 80)
+		binary.BigEndian.PutUint16(data[8:], 84)
+		binary.BigEndian.PutUint16(data[10:], 96)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		// Coverage format 1 declares one glyph, but only its four-byte
+		// header fits before the ClassDef1 sibling starts.
+		binary.BigEndian.PutUint16(data[80:], 1)
+		binary.BigEndian.PutUint16(data[82:], 1)
+		binary.BigEndian.PutUint16(data[84:], 1) // ClassDef1 format 1
+		binary.BigEndian.PutUint16(data[86:], 0)
+		binary.BigEndian.PutUint16(data[88:], 0)
+		binary.BigEndian.PutUint16(data[96:], 1) // ClassDef2 format 1
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted Coverage records crossing into ClassDef1")
+		}
+	})
+}
+
 func TestOpenTypePairPositionFormat2RejectsTruncatedMatrix(t *testing.T) {
 	data := make([]byte, 32)
 	binary.BigEndian.PutUint16(data[0:], 2)
