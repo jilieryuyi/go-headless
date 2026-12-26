@@ -6508,3 +6508,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commits:** `8375715e9bf1e6ce33fb70113322ae0f55ac20fa`, `015f0d75a30accf63230af348aa99f22f2655c08`.
 - **Validation:** These new tests have not been run locally in this editing session. The user's full-suite pass was reported before the runtime implementation commits and must be rerun against current `main`.
 - **Status:** REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2163 — GSUB feature selector trusted malformed Script/LangSys/FeatureList directories
+
+- **Symptom:** selectOpenTypeDefaultFeatures read ScriptList records and selected Script/LangSys/FeatureList tables with weaker bounds checks than the GPOS selector, allowing malformed counts, offsets, duplicate directories, or overlapping records to reach unsafe slices or produce order-dependent selection.
+- **Fix:** Validate ScriptList record count/order/offsets, bound the selected Script by the next Script sibling, validate the default and named LangSys records and their non-overlapping ranges, and validate FeatureList ordering, offsets, lookup-array sizes, FeatureParams offsets, and table overlap before selecting supported rlig/liga features.
+- **Scope:** Selection behavior remains DFLT-first then latn, using only the default LangSys. Named language systems are validated but not selected; script/language options are a separate compatibility feature.
+- **Regression:** Added malformed ScriptList truncation, unsorted and duplicate ScriptRecord, malformed named LangSys, and unsorted FeatureRecord cases in the existing font_test.go.
+- **Commits:** 56d917eea2fe3c5b8780721ea98b0782f008b67b, 6f59df5709cb2095dac563f8a2feaf989f230c43, 011a5ea9095abbe32b816be3187a49a88dbcd107, 1a0221921938d7c3704ced61d62efd8ee165120d, 507c92d63e59c08c4b87f0933acac5d326f06afc.
+- **Validation:** Pending user-local focused and full-suite run after these changes.
+- **Status:** IMPLEMENTATION COMMITTED — LOCAL VALIDATION PENDING.
