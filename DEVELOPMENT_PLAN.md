@@ -25759,3 +25759,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Rationale:** PairPos format 1 previously bounded each PairSet by other PairSet offsets but parsed Coverage against the entire remaining subtable. This allowed Coverage to consume bytes from a PairSet, and PairSet records could likewise cross into Coverage. The parser now sorts all referenced Coverage/PairSet offsets, rejects duplicate or header-overlapping targets, and gives each nested table only its sibling-bounded slice. Existing valid format 1 data remains supported; tests stay grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid PairPos format 1 data continues to parse; Coverage and PairSet sibling overlaps and duplicate/invalid offsets are rejected; the complete local Go suite passes.
+
+
+## Stage 3678 — Bound GPOS MarkToBase sibling tables and anchors
+
+- [x] Treat MarkCoverage, BaseCoverage, MarkArray, and BaseArray as sibling tables and reject duplicate or header-overlapping targets.
+- [x] Bound both Coverage tables and both arrays by their next sibling before parsing.
+- [x] Bound each MarkArray and BaseArray Anchor by its next anchor target; reject offsets into record arrays and duplicate anchor targets.
+- [x] Add regressions for Coverage crossing, MarkAnchor crossing, and truncated BaseAnchor in the existing font_test.go.
+- [ ] Run focused MarkToBase tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** MarkToBase previously parsed Coverage and Mark/Base arrays using the entire remaining subtable, and Anchor offsets were resolved against the entire containing array. Malformed nested offsets could therefore read into a following sibling table or anchor. The parser now applies sibling-bounded slices at both levels while retaining valid Anchor formats and existing positioning behavior. Tests remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Existing MarkToBase shaping remains valid; malformed top-level sibling offsets, cross-array anchors, truncated anchors, and duplicate anchor targets are rejected; the complete local Go suite passes.
