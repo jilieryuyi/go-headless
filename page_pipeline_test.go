@@ -1412,6 +1412,59 @@ func TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPol
 	if string(result.Body) != "ok" { t.Fatalf("body = %q, want ok", result.Body) }
 }
 
+type testRoundTripperFunc func(*http.Request) (*http.Response, error)
+
+func (f testRoundTripperFunc) RoundTrip(req *http.Request) (*http.Response, error) {
+	return f(req)
+}
+
+func TestDowngradeAwareRoundTripperStripsCredentialsAtSendBoundary(t *testing.T) {
+	state := &redirectDowngradeState{}
+	state.mark()
+	var sent *http.Request
+	transport := &downgradeAwareRoundTripper{
+		state: state,
+		base: testRoundTripperFunc(func(req *http.Request) (*http.Response, error) {
+			sent = req
+			return &http.Response{
+				StatusCode: http.StatusOK,
+				Header: make(http.Header),
+				Body: io.NopCloser(strings.NewReader("ok")),
+				Request: req,
+			}, nil
+		}),
+	}
+	target, err := url.Parse("http://example.test/final")
+	if err != nil { t.Fatal(err) }
+	original := &http.Request{
+		Method: http.MethodGet,
+		URL: target,
+		Header: http.Header{
+			"Authorization": {"Bearer secret"},
+			"Proxy-Authorization": {"Basic secret"},
+			"Cookie": {"session=secret"},
+			"Cookie2": {"legacy=secret"},
+			"X-Request-Metadata": {"preserved"},
+		},
+	}
+	response, err := transport.RoundTrip(original)
+	if err != nil { t.Fatal(err) }
+	if response == nil { t.Fatal("transport returned nil response") }
+	_ = response.Body.Close()
+	if sent == nil { t.Fatal("base transport did not receive a request") }
+	for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "Cookie2"} {
+		if got := sent.Header.Get(header); got != "" {
+			t.Errorf("sent %s = %q, want stripped", header, got)
+		}
+		if got := original.Header.Get(header); got == "" {
+			t.Errorf("original request %s was mutated", header)
+		}
+	}
+	if got := sent.Header.Get("X-Request-Metadata"); got != "preserved" {
+		t.Errorf("sent non-sensitive metadata = %q, want preserved", got)
+	}
+}
+
 func TestHTTPResourceLoaderHTTPSDowngradeStripsSensitiveHeaders(t *testing.T) {
 	var finalAuthorization, finalCookie, finalCustomHeader string
 	final := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
