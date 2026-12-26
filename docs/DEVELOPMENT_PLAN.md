@@ -4962,10 +4962,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `5f1348256f8bea9816e6d156764891e700862763`.
 
 **Rationale:** Export-name registration occurs while parsing export declarations, while declaration binding registration also runs later for source elements. These cases verify duplicate-name checks are symmetric across source order and cover collisions between namespace re-exports and local export specifiers. No production change or additional test file was needed.
 
-**Validation:** The preceding user-reported full-suite pass validates Stage 3898, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3899 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
