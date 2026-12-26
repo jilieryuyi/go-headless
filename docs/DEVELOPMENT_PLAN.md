@@ -1686,7 +1686,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the existing redirect-loop regression in `page_pipeline_test.go` to assert the single `Page.ResourceErrors()` entry identifies the originally discovered media URL.
 - [x] Assert the diagnostic preserves the net/http `stopped after 10 redirects` cause.
-- [ ] Keep the assertions in the existing module test; do not add a test file.
+- [x] Keep the assertions in the existing module test; do not add a test file.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
 
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
