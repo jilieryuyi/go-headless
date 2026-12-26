@@ -4928,3 +4928,41 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 		t.Fatal("explicit owner close did not interrupt the running timer callback")
 	}
 }
+
+func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
+	deadlineCalled := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+	defer owner.close()
+
+	owner.setTimerHooks(
+		func() (time.Time, bool) {
+			close(deadlineCalled)
+			panic("timer deadline failure")
+		},
+		func(*js.Runtime) {},
+	)
+
+	select {
+	case <-deadlineCalled:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not evaluate the timer deadline")
+	}
+
+	value, err := owner.do(context.Background(), func(*js.Runtime) (any, error) {
+		return "owner-alive", nil
+	})
+	if err != nil {
+		t.Fatalf("Runtime owner request failed after deadline panic: %v", err)
+	}
+	if value != "owner-alive" {
+		t.Fatalf("Runtime owner request result = %v, want owner-alive", value)
+	}
+	select {
+	case <-owner.done:
+		t.Fatal("timer deadline panic unexpectedly terminated the Runtime owner")
+	default:
+	}
+}
