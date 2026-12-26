@@ -1287,7 +1287,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// OpenType Lookup subtables are alternatives: for a given glyph pair,
 	// only the first subtable in a Lookup that matches may contribute an
 	// adjustment. Different LookupList entries still accumulate in order.
-	matchedPairsByLookup := make(map[int]map[uint32]bool)
+	matchedPairsByLookup := make(map[int]map[uint64]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
@@ -1337,10 +1337,13 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				break
 			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
-			pairKey := uint32(left.GlyphID)<<16 | uint32(right.GlyphID)
+			// Match state is per glyph-pair occurrence, not per glyph-ID
+			// combination: repeated pairs at different run positions each
+			// need their own first-matching-subtable decision.
+			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
 			matchedPairs := matchedPairsByLookup[pairs.lookupListIndex]
 			if matchedPairs == nil {
-				matchedPairs = make(map[uint32]bool)
+				matchedPairs = make(map[uint64]bool)
 				matchedPairsByLookup[pairs.lookupListIndex] = matchedPairs
 			}
 			if matchedPairs[pairKey] {
