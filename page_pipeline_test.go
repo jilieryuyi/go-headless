@@ -24488,3 +24488,52 @@ func TestExtractStaticModuleSpecifiersRejectsUnterminatedLexicalInput(t *testing
 		}
 	}
 }
+
+
+func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
+	var mu sync.Mutex
+	requestCounts := make(map[string]int)
+	bodies := map[string][]byte{
+		"/document": []byte(`<html><body><script type="module" src="/main.js"></script></body></html>`),
+		"/main.js": []byte(`import "./dep.js"; import { value } from "./other.js"; export * from "./dep.js";`),
+		"/dep.js": []byte(`import "./main.js"; export const dep = true;`),
+		"/other.js": []byte(`import "./leaf.js"; export { value } from "./leaf.js";`),
+		"/leaf.js": []byte(`export const value = 1;`),
+	}
+	fetcher := resourceFetcherFunc(func(ctx context.Context, request ResourceRequest, maxBytes int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		if err := ctx.Err(); err != nil { return nil, err }
+		mu.Lock()
+		requestCounts[request.URL.Path]++
+		body, ok := bodies[request.URL.Path]
+		mu.Unlock()
+		if !ok { return nil, fmt.Errorf("unexpected request: %s", request.URL.Redacted()) }
+		if int64(len(body)) > maxBytes || !budget.Reserve(int64(len(body))) {
+			return nil, errResourceBudgetExceeded
+		}
+		return &ResourceResponse{
+			Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
+			Header: make(http.Header), Body: append([]byte(nil), body...),
+		}, nil
+	})
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	page.pipeline.fetcher = fetcher
+	if err := page.Navigate(context.Background(), "https://example.test/document"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+
+	mu.Lock()
+	defer mu.Unlock()
+	for _, path := range []string{"/main.js", "/dep.js", "/other.js", "/leaf.js"} {
+		if got := requestCounts[path]; got != 1 {
+			t.Errorf("request count for %s = %d, want exactly one; all counts: %#v", path, got, requestCounts)
+		}
+	}
+	if got := requestCounts["/document"]; got != 1 {
+		t.Errorf("document request count = %d, want 1", got)
+	}
+}
