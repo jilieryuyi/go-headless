@@ -2066,10 +2066,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace main-frame embedded `<style>` processing to its stylesheet import expansion call site.
 - [x] Add an over-budget sibling-import regression to the existing `page_test.go`.
 - [x] Assert main-frame navigation returns the CSS import-count limit error before issuing any imported stylesheet request.
-- [ ] Run `TestNavigateInlineCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestNavigateInlineCSSImportCountLimitRejectsExcessImports` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commit `f09a48d3` adds a main-frame counterpart to Stage 3716 using an embedded `<style>` block with `maxCSSImportCount+1` distinct sibling imports. It asserts that the import budget rejects the graph before any imported stylesheet request is made. This closes a separate execution-path coverage gap: linked main-frame stylesheets already had count-boundary coverage, while embedded stylesheets use their own expansion call site. No production code was changed. Local validation is pending. CI results are excluded.
 
 **Acceptance:** Main-frame embedded stylesheets reject over-budget import lists before issuing imported resource requests.
+
+
+**Progress:** Commit `f09a48d3` adds a main-frame counterpart to Stage 3716 using an embedded `<style>` block with `maxCSSImportCount+1` distinct sibling imports. It asserts that the import budget rejects the graph before any imported stylesheet request is made. This closes a separate execution-path coverage gap: linked main-frame stylesheets already had count-boundary coverage, while embedded stylesheets use their own expansion call site. The user reports that the full local Go test suite passes with this regression included. No production code was changed. CI results are excluded.
+
+**Acceptance:** Main-frame embedded stylesheets reject over-budget import lists before issuing imported resource requests.
+
+
+## Stage 3718 — Cover exact main-frame embedded stylesheet import count boundary
+
+- [x] Confirm linked main-frame stylesheet coverage already accepts exactly `maxCSSImportCount` imports.
+- [x] Add a matching exact-budget regression for an embedded main-frame `<style>` block in the existing `page_test.go`.
+- [x] Assert navigation succeeds and every permitted imported stylesheet is requested exactly once.
+- [ ] Run `TestNavigateInlineCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** The import-count audit found asymmetric boundary coverage: linked main-frame stylesheets already have both over-budget and exact-budget cases, while embedded main-frame stylesheets had only the over-budget case. The embedded-style expansion call site creates its own counter, so the exact limit must be verified on that path independently. This stage adds only regression coverage; production code is unchanged. Local validation is pending. CI results are excluded.
+
+**Acceptance:** An embedded main-frame stylesheet with exactly `maxCSSImportCount` distinct imports completes navigation and fetches each imported stylesheet once.
