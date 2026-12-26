@@ -5658,3 +5658,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST FIXTURE CLASSIFICATION CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. Production parsing remains unchanged.
 
 **Next:** Continue from fresh test output; do not conflate malformed lookup payloads with malformed Sequence offsets.
+
+
+## GSUB ExtensionSubst validation-order fix — 2026-12-27
+
+- **Status:** IN_PROGRESS (implementation committed; local full-suite verification pending).
+- **Issue:** TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder exposed that the second ExtensionSubst payload's invalid extension offset was reported before the Lookup-wide inconsistent wrapped lookup type.
+- **Change:** font_layout.go now validates each ExtensionSubst wrapper header and the common wrapped lookup type across the complete Lookup before dereferencing any extension offset. A second pass then resolves each bounded payload using the existing offset checks.
+- **Regression evidence:** The existing mixed ExtensionSubst wrapped types fixture exercises the exact mixed-type/invalid-offset ordering; the adjacent valid-type-plus-invalid-offset fixture continues to require the extension-offset error. Both preserve the no-glyph-mutation-on-parse-failure assertion.
+- **Commit:** 77461f488d03649b92d85a97e522e45c6c6a32eb.
+- **Acceptance:** Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder and then go test ./... -json -timeout=300s; only mark complete after local validation.
