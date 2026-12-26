@@ -30,6 +30,11 @@ func TestFontContainer(t *testing.T) {
  }
  binary.BigEndian.PutUint32(data[20:24],31)
  if _,err:=ParseFontContainer(data);err==nil{t.Fatal("accepted out-of-bounds table")}
+
+ // The TrueType scaler signature is accepted alongside the OTTO signature.
+ binary.BigEndian.PutUint32(data[20:24],28)
+ copy(data,"\x00\x01\x00\x00")
+ if _,err:=ParseFontContainer(data);err!=nil{t.Fatalf("rejected TrueType signature: %v",err)}
 }
 
 
@@ -3154,6 +3159,9 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		return data
 	}
 	f.Add(buildSeed(false, false, false, false, false, false, false))
+	trueTypeSeed := buildSeed(false, false, false, false, false, false, false)
+	copy(trueTypeSeed, "\\x00\\x01\\x00\\x00")
+	f.Add(trueTypeSeed)
 	f.Add(buildSeed(false, false, false, false, true, false, false))
 	f.Add(buildSeed(false, false, false, false, false, true, false))
 	f.Add(buildSeed(true, false, false, false, false, false, false))
