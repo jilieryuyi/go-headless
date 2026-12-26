@@ -6904,12 +6904,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a simple glyph with 20,000 points and an inner composite with 16 references to it.
 - [x] Add an outer composite with two references to the inner composite.
 - [x] Verify that repeated nested expansion is rejected by the shared expanded-point budget.
-- [ ] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change.
+- [x] Run the focused expansion-budget regression and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — nested cumulative-point-budget regression committed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `8876968a` adds the nested point-budget fixture to the existing `TestGlyphOutlineExpansionBudgets`; commit `3ce8ad6f` fixes the explicit uint16 encoding of the contour endpoint. The 20,000-point simple glyph is referenced 16 times by an inner composite, which is then referenced twice by an outer composite. The inner and outer records are individually small, but recursive decoding and repeated contour expansion must share the global `maxGlyphOutlinePoints` budget. `GlyphOutline(2)` must reject the expanded result. No production code changed; the recursive outline implementation already shares a single point-budget object.
+**Progress:** Commit `8876968a` adds the nested point-budget fixture to the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`; commit `3ce8ad6f` fixes the explicit uint16 encoding of the contour endpoint; commit `3af925dc` completes the empty simple-glyph instruction header; commit `7c006985` records the nested component-budget validation and this point-budget stage. The fixture uses a 20,000-point simple glyph, an inner composite with 16 references, and an outer composite with two references to the inner glyph. The user reports that `go test ./... -json -timeout=300s` passes on the updated `main` checkout, so the Stage 4023 regression is recorded as user-reported validated. This editing environment has no repository checkout and cannot independently execute Go tests; no local execution is claimed. CI results are excluded.
 
 **Rationale:** The existing shallow oversized-point fixture proves rejection within one composite, but not cumulative accounting across nested composites and repeated child outlines.
 
-**Acceptance:** The nested repeated-point expansion is rejected; the existing shallow point-budget, nested component-budget, recursion-depth, and cycle regressions remain intact; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** The nested repeated-point expansion is rejected; the existing shallow point-budget, nested component-budget, recursion-depth, and cycle regressions remain intact; focused and full local Go test suites pass (user-reported). CI results are excluded.
