@@ -2988,10 +2988,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a concrete `ResourceFetcher` implementation with a non-pointer value receiver.
 - [x] Verify batch dispatch invokes the value implementation for every request and preserves response bodies and result cardinality.
+- [x] Run the focused regression and complete local Go test suite on the updated commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit `2c2b7f94` adds `TestFetchResourceBatchAcceptsNonNilValueFetcher` and a value-receiver test implementation to `page_pipeline_test.go`. The user reports the full repository test suite passed after this test was added.
+
+**Validation note:** The user's `go test ./... -json -timeout=300s` result is recorded as user-reported validation. CI results are excluded.
+
+## Stage 3775 — Exercise concurrent capability negotiation on value fetchers
+
+- [x] Add a value-receiver implementation of `ConcurrentResourceFetcher`.
+- [x] Verify capability negotiation occurs once and all batch requests are dispatched.
+- [x] Verify responses remain associated with their original request slots.
 - [ ] Run the focused regression and complete local Go test suite on the updated commit.
 
 **Status:** IN_PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
 
-**Progress:** Commit `2c2b7f94` adds `TestFetchResourceBatchAcceptsNonNilValueFetcher` and a value-receiver test implementation to `page_pipeline_test.go`. An isolated Go 1.23.2 harness passed `go test -race -count=1` for the value-receiver method and interface dispatch. This isolated check is not a substitute for the repository test suite.
-
-**Validation note:** The user's full-suite pass was reported before the Stage 3774 regression was added. The updated repository code has not yet been tested with `go test ./... -json -timeout=300s`. CI results are excluded.
+**Progress:** Commit `22e4cdd4` adds `TestFetchResourceBatchUsesValueConcurrentFetcher` in the existing `page_pipeline_test.go`. Atomic counters verify capability negotiation and dispatch counts without introducing test races; response-body assertions verify result-slot ordering.
