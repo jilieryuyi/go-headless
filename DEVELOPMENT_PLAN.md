@@ -26006,3 +26006,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reports `go test ./... -json -timeout=300s` passed after this change.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The event loop previously fetched the deadline and handler in separate snapshots, allowing a concurrent hook update to pair an old deadline with a new handler. Deadline providers also ran outside the owner execution marker, unlike the other host callback paths. The loop now takes one consistent snapshot and executes the provider through the owner-scoped panic boundary. CI is excluded.
+
+## Runtime Owner follow-up — Interrupt cleanup callbacks during shutdown (2026-12-27)
+
+- [x] Run cleanup callbacks with a bounded context and an interruption watcher.
+- [x] Interrupt cleanup JavaScript when the owner stop signal or parent context fires; retain a script execution timeout as a final bound.
+- [x] Wait for the watcher to exit and clear the Runtime interrupt before publishing owner completion.
+- [x] Add `TestPageRuntimeOwnerCleanupCallbackIsInterruptedOnExplicitClose` to the existing `javascript_test.go` module test file.
+- [ ] User-local focused Runtime Owner cleanup tests and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Runtime Owner cleanup previously ran arbitrary host code synchronously without the cancellation watcher used by requests, timers, wake handlers, and host completions. If cleanup entered a non-terminating JavaScript loop, explicit Page shutdown could wait forever. Cleanup now responds to owner stop, parent-context cancellation, and the standard script execution limit, and joins its watcher before Runtime teardown continues. CI is excluded.
