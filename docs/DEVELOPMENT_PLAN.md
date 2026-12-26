@@ -5492,11 +5492,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify an identifier nested inside an array/object pattern with a default initializer in a `for-of` var initializer conflicts with a same-named import.
 - [x] Verify an object-rest binding in a `for-of` var initializer conflicts with a same-named import.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Existing loop-initializer coverage checks a destructured identifier in a labelled `for-of`, while the binding walker recursively handles nested patterns, default assignments, and rest elements. The added cases exercise those recursive branches in both loop forms.
 
 **Acceptance:** Every nested binding identifier is registered as a module-level `var` and conflicts with a same-named import; focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3931 — Cover nested shorthand defaults in for-in var patterns
+
+- [x] Verify a shorthand default binding nested under a computed object-pattern property in a `for-in` var initializer conflicts with a same-named import.
+- [x] Keep the regression case in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION CASE ADDED; LOCAL VALIDATION PENDING.
+
+**Rationale:** The binding traversal treats keyed properties and shorthand properties through different AST paths. This case verifies that a shorthand default binding nested under a computed property is still registered, while the computed key itself is not mistaken for a binding.
+
+**Acceptance:** The nested shorthand binding conflicts with a same-named module import; focused and full local Go test suites pass. CI is excluded.
