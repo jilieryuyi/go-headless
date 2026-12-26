@@ -3233,7 +3233,12 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	for _, flags := range []uint16{
 		0x0013, // Reserved component flag bit 4.
 		0x2013, // Reserved component flag bit 13.
+		0x4013, // Reserved component flag bit 14.
+		0x8013, // Reserved component flag bit 15.
 		0x0123, // MORE_COMPONENTS and WE_HAVE_INSTRUCTIONS together.
+		0x0801, // Scaled component offset with point-attachment arguments.
+		0x1001, // Unscaled component offset with point-attachment arguments.
+		0x0005, // Grid rounding with point-attachment arguments.
 	} {
 		malformedFlags := append([]byte(nil), malformedBase...)
 		var glyfOffset int
