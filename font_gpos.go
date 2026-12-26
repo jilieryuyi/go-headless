@@ -24,6 +24,9 @@ type gposPairAdjustment struct {
 	SecondYAdvance int16
 	Devices [8]*gposDeviceTable
 	DeviceOffsets [8]uint16
+	// SecondValueRecordPresent distinguishes a null ValueRecord2 (format 2 == 0),
+	// which permits the second glyph to be reused as the next first glyph.
+	SecondValueRecordPresent bool
 }
 
 type gposMarkBaseAnchor struct { X, Y int16; XDevice, YDevice *gposDeviceTable }
@@ -1084,6 +1087,7 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 			}
 		}
 		firstValue, secondValue := pairs[i].first, pairs[i].second
+		firstValue.SecondValueRecordPresent = valueFormat2 != 0
 		copy(firstValue.Devices[4:], secondValue.Devices[:4])
 		copy(firstValue.DeviceOffsets[4:], secondValue.DeviceOffsets[:4])
 		firstValue.SecondXPlacement = secondValue.XPlacement
@@ -1357,6 +1361,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// only the first subtable in a Lookup that matches may contribute an
 	// adjustment. Different LookupList entries still accumulate in order.
 	matchedPairsByLookup := make(map[int]map[uint64]bool)
+	matchedPairConsumesSecondByLookup := make(map[int]map[uint64]bool)
 	matchedGlyphsByLookup := make(map[int]map[int]bool)
 	matchedAttachmentGlyphsByLookup := make(map[int]map[int]bool)
 	matchedCursivePairsByLookup := make(map[int]map[uint64]bool)
@@ -1437,7 +1442,15 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				matchedPairs = make(map[uint64]bool)
 				matchedPairsByLookup[pairs.lookupListIndex] = matchedPairs
 			}
+			matchedPairConsumesSecond := matchedPairConsumesSecondByLookup[pairs.lookupListIndex]
 			if matchedPairs[pairKey] {
+				// Repeated subtables must preserve the cursor decision made by
+				// the first matching subtable for this pair occurrence.
+				if matchedPairConsumesSecond[pairKey] {
+					i = rightIndex
+				} else {
+					i = rightIndex - 1
+				}
 				continue
 			}
 			value, ok := pairs.adjustment(left.GlyphID, right.GlyphID)
@@ -1448,6 +1461,16 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			// adjustment is a successful subtable match and suppresses later
 			// subtables belonging to this same Lookup.
 			matchedPairs[pairKey] = true
+			if matchedPairConsumesSecond == nil {
+				matchedPairConsumesSecond = make(map[uint64]bool)
+				matchedPairConsumesSecondByLookup[pairs.lookupListIndex] = matchedPairConsumesSecond
+			}
+			matchedPairConsumesSecond[pairKey] = value.SecondValueRecordPresent
+			if value.SecondValueRecordPresent {
+				i = rightIndex
+			} else {
+				i = rightIndex - 1
+			}
 			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
 			if err := applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext); err != nil { return err }
 		}
@@ -2466,6 +2489,7 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 				}
 			}
 		}
+		first.SecondValueRecordPresent = valueFormat2 != 0
 		copy(first.Devices[4:], second.Devices[:4])
 		copy(first.DeviceOffsets[4:], second.DeviceOffsets[:4])
 		first.SecondXPlacement = second.XPlacement
