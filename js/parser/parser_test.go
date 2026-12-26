@@ -1504,6 +1504,72 @@ func TestParseModuleSpecifierTrailingCommas(t *testing.T) {
 	}
 }
 
+func TestParseDefaultExportDeclarationAST(t *testing.T) {
+	tests := []struct {
+		source string
+		check  func(*testing.T, ast.Statement)
+	}{
+		{
+			source: `export default function internalName() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				if _, ok := node.Declaration.(*ast.FunctionDeclaration); !ok {
+					t.Fatalf("default function declaration = %T", node.Declaration)
+				}
+			},
+		},
+		{
+			source: `export default class InternalClass {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				if _, ok := node.Declaration.(*ast.ClassDeclaration); !ok {
+					t.Fatalf("default class declaration = %T", node.Declaration)
+				}
+			},
+		},
+		{
+			source: `export default async function internalAsyncName() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				if _, ok := node.Declaration.(*ast.FunctionDeclaration); !ok {
+					t.Fatalf("default async function declaration = %T", node.Declaration)
+				}
+			},
+		},
+		{
+			source: `export default 42;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				if _, ok := node.Declaration.(*ast.ExpressionStatement); !ok {
+					t.Fatalf("default expression = %T", node.Declaration)
+				}
+			},
+		},
+	}
+	for _, test := range tests {
+		_, program, err := testParse(test.source)
+		if err != nil {
+			t.Fatalf("parse %q: %v", test.source, err)
+		}
+		if len(program.Body) != 1 {
+			t.Fatalf("parse %q produced %d statements", test.source, len(program.Body))
+		}
+		test.check(t, program.Body[0])
+	}
+}
+
 func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 	for _, source := range []string{
 		`export const value = 1;`,
