@@ -2564,11 +2564,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an end-to-end regression where a passive video URL redirects and the final endpoint returns HTTP 404.
 - [x] Assert OnRequest observes the document and final 404 response exactly once, with consistent request/response request URLs and no extra redirect-hop notification.
 - [x] Assert the committed media resource retains the final URL and 404 status, and ResourceErrors retains the non-fatal media diagnostic.
-- [ ] Run the focused redirected-media 404 regression and go test ./... -json -timeout=300s on the updated checkout.
+- [x] Run the focused redirected-media 404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** IN_PROGRESS — VALIDATION PENDING
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
 
-**Progress:** Commit d4ee5362 adds TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure to page_test.go. The fixture redirects a passive video request to a final endpoint returning HTTP 404. It checks each endpoint is requested once, OnRequest observes only the document and final response exactly once, response.Request matches the callback request, and the committed ResourceKindMedia snapshot and ResourceErrors diagnostic retain the final URL and status. The latest user-reported full-suite pass predates this test. CI results are excluded.
+**Progress:** Commit d4ee5362 adds TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure to page_test.go. The fixture redirects a passive video request to a final endpoint returning HTTP 404. It checks each endpoint is requested once, OnRequest observes only the document and final response exactly once, response.Request matches the callback request, and the committed ResourceKindMedia snapshot and ResourceErrors diagnostic retain the final URL and status. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
 **Rationale:** Stages 3747–3749 establish response observation and diagnostics for direct and redirected passive text-track failures. Passive media has a parallel loading path and needs an explicit redirect-plus-HTTP-failure regression to guard parity rather than relying on text-track coverage.
 
