@@ -1268,7 +1268,7 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  // indefinitely or reading a glyph outside maxp.numGlyphs.
  for _,tc:=range []struct{name string;componentGlyph uint16}{
   {name:"self-referential component",componentGlyph:1},
-  {name:"component glyph out of range",componentGlyph:6},
+  {name:"component glyph out of range",componentGlyph:7},
  } {
   t.Run(tc.name,func(t *testing.T){
    malformed:=append([]byte(nil),data...)
