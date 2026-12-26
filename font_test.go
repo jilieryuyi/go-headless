@@ -702,6 +702,104 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
  for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){if _,err:=makeFont(tc.mutate).GlyphIndex('A');err==nil{t.Fatal("accepted malformed cmap format 4")}}) }
 }
 
+func TestFontVerticalMetrics(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(vhea[4:], 900)
+	binary.BigEndian.PutUint16(vhea[6:], uint16(int16(-250)))
+	binary.BigEndian.PutUint16(vhea[8:], 50)
+	binary.BigEndian.PutUint16(vhea[34:], 2)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 3)
+	vmtx := make([]byte, 10)
+	binary.BigEndian.PutUint16(vmtx, 1000)
+	binary.BigEndian.PutUint16(vmtx[2:], uint16(int16(-20)))
+	binary.BigEndian.PutUint16(vmtx[4:], 1100)
+	binary.BigEndian.PutUint16(vmtx[6:], 30)
+	binary.BigEndian.PutUint16(vmtx[8:], uint16(int16(-40)))
+	tables := []struct{ tag string; data []byte }{
+		{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil { t.Fatalf("parse vertical metrics fixture: %v", err) }
+	metrics, err := font.VerticalMetrics()
+	if err != nil { t.Fatal(err) }
+	if metrics.Ascent != 900 || metrics.Descent != -250 || metrics.LineGap != 50 || metrics.GlyphCount != 3 {
+		t.Fatalf("vertical metrics = %+v", metrics)
+	}
+	for _, tc := range []struct{ glyph uint16; advance uint16; bearing int16 }{
+		{0, 1000, -20}, {1, 1100, 30}, {2, 1100, -40},
+	} {
+		advance, bearing, err := font.GlyphVerticalMetrics(tc.glyph)
+		if err != nil || advance != tc.advance || bearing != tc.bearing {
+			t.Errorf("glyph %d vertical metrics = (%d, %d), err=%v; want (%d, %d)",
+				tc.glyph, advance, bearing, err, tc.advance, tc.bearing)
+		}
+	}
+	if _, _, err := font.GlyphVerticalMetrics(3); err == nil {
+		t.Fatal("accepted out-of-range vertical metric glyph")
+	}
+}
+
+func TestFontVerticalMetricsRejectsMalformedTables(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		vheaLength, vmtxLength int
+		metricCount uint16
+	}{
+		{"short vhea", 35, 4, 1},
+		{"long vhea", 37, 4, 1},
+		{"short vmtx", 36, 3, 1},
+		{"trailing vmtx byte", 36, 5, 1},
+		{"zero long metric count", 36, 4, 0},
+		{"too many long metrics", 36, 4, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			head := make([]byte, 20)
+			binary.BigEndian.PutUint16(head[18:], 1000)
+			vhea := make([]byte, tc.vheaLength)
+			if len(vhea) >= 36 { binary.BigEndian.PutUint16(vhea[34:], tc.metricCount) }
+			maxp := make([]byte, 6)
+			binary.BigEndian.PutUint16(maxp[4:], 1)
+			vmtx := make([]byte, tc.vmtxLength)
+			tables := []struct{ tag string; data []byte }{
+				{"head", head}, {"vhea", vhea}, {"maxp", maxp}, {"vmtx", vmtx},
+			}
+			data := make([]byte, 12+16*len(tables))
+			copy(data, "OTTO")
+			binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+			for i, table := range tables {
+				offset := len(data)
+				data = append(data, table.data...)
+				entry := data[12+16*i : 12+16*(i+1)]
+				copy(entry, table.tag)
+				binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+				binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+			}
+			font, err := ParseFontContainer(data)
+			if err != nil { t.Fatalf("parse malformed fixture: %v", err) }
+			if _, err := font.VerticalMetrics(); err == nil {
+				t.Fatal("accepted malformed vertical metrics")
+			}
+			if _, _, err := font.GlyphVerticalMetrics(0); err == nil {
+				t.Fatal("accepted malformed vertical glyph metrics")
+			}
+		})
+	}
+}
+
 func TestFontHorizontalMetrics(t *testing.T) {
  head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
  hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],2)
