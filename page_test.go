@@ -139,8 +139,24 @@ func TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError(t *testi
 	if err != nil {
 		t.Fatalf("create page: %v", err)
 	}
+	observedRequests := make(chan string, 4)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || response == nil || request.URL == nil {
+			observedRequests <- "<incomplete>"
+			return
+		}
+		observedRequests <- request.URL.Path
+	})
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate should succeed when a passive text track disconnects: %v", err)
+	}
+	if got := <-observedRequests; got != "/" {
+		t.Fatalf("first OnRequest notification path = %q, want document path /", got)
+	}
+	select {
+	case got := <-observedRequests:
+		t.Errorf("OnRequest notified for response-less failed text-track request: %q", got)
+	default:
 	}
 	if got := trackHits.Load(); got != 1 {
 		t.Fatalf("text-track request count = %d, want 1", got)
