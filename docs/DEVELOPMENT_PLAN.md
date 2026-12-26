@@ -5117,10 +5117,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a default import conflicts with a named-import local alias declared later.
 - [x] Verify a default import conflicts with a namespace-import local binding declared later.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `2226dc6687accabbb88aa60b3773b86113b47a5b`.
 
