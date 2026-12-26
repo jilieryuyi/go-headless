@@ -3312,11 +3312,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the original transport body is closed exactly once before Fetch returns.
 - [x] Assert the returned byte slice retains the complete payload.
 - [x] Assert the detached response snapshot body remains independently readable after the transport body closes.
-- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
 
-**Progress:** Adds `TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot` beside the existing HTTP response snapshot tests in `page_pipeline_test.go`. Existing coverage verifies closure on cancellation and read/size failures; this stage explicitly covers the successful return path and proves the replayable response snapshot is detached from the closed transport body. No production change is made because `Fetch` already defers transport-body closure and constructs a separate in-memory snapshot.
+**Progress:** Adds `TestHTTPResourceLoaderClosesTransportBodyAfterSuccessfulSnapshot` beside the existing HTTP response snapshot tests in `page_pipeline_test.go`. Existing coverage verifies closure on cancellation and read/size failures; this stage explicitly covers the successful return path and proves the replayable response snapshot is detached from the closed transport body. The user reports the full local test suite passes on the revision containing this regression; this is user-reported validation, not an independent execution in this editing session. No production change is made because `Fetch` already defers transport-body closure and constructs a separate in-memory snapshot.
 
 **Acceptance criteria:** Every successful HTTPResourceLoader fetch must release the original transport response body exactly once while preserving an independently readable response snapshot. Keep coverage in `page_pipeline_test.go`.
 
@@ -3326,10 +3327,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the read error remains discoverable through errors.Is.
 - [x] Assert bytes returned alongside the error remain charged to the resource budget.
 - [x] Assert Fetch returns no partial response and closes the transport body exactly once.
-- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
 
-**Progress:** Adds `TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError` to `page_pipeline_test.go`. This exercises the io.Reader contract where a single Read may return both n > 0 and a non-EOF error. The loader must account for the consumed bytes before surfacing the error, avoid publishing a partial ResourceResponse, and release the original response body exactly once. No production change is made because the current read loop already accounts n before handling readErr and defers body closure.
+**Progress:** Adds `TestHTTPResourceLoaderAccountsPartialBytesAndClosesBodyOnReadError` to `page_pipeline_test.go`. This exercises the io.Reader contract where a single Read may return both n > 0 and a non-EOF error. The loader must account for the consumed bytes before surfacing the error, avoid publishing a partial ResourceResponse, and release the original response body exactly once. The user reports the full local test suite passes on the revision containing this regression; this is user-reported validation, not an independent execution in this editing session. No production change is made because the current read loop already accounts n before handling readErr and defers body closure.
 
 **Acceptance criteria:** Bytes actually consumed remain charged even when the same read returns an error; failed fetches publish no partial response and release the transport body exactly once. Keep coverage in `page_pipeline_test.go`.
+
+## Stage 3796 — Keep concurrent HTTP resource fetches isolated on a shared client
+
+- [x] Run multiple HTTPResourceLoader.Fetch calls concurrently through one shared http.Client.
+- [x] Verify each fetch receives its own complete response payload.
+- [x] Assert every transport response body is closed exactly once.
+- [x] Assert Fetch does not replace the shared client's Transport, CookieJar, or CheckRedirect policy.
+- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+
+**Status:** IN PROGRESS — CONCURRENCY REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+
+**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
+
+**Acceptance criteria:** Concurrent Fetch calls sharing one client must not mutate caller-owned client configuration or cross-contaminate response snapshots, and each response body must be closed exactly once. Keep coverage in `page_pipeline_test.go`.
