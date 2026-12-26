@@ -2211,15 +2211,14 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 		return result, errors.New("goheadless: invalid GPOS class matrix dimensions")
 	}
 	matrixCount := int(class1Count) * int(class2Count)
-	recordSize := (bits.OnesCount16(valueFormat1) + bits.OnesCount16(valueFormat2)) * 2
+	size1 := bits.OnesCount16(valueFormat1) * 2
+	size2 := bits.OnesCount16(valueFormat2) * 2
+	recordSize := size1 + size2
 	if recordSize != 0 && matrixCount > (len(data)-16)/recordSize {
 		return result, errors.New("goheadless: truncated GPOS class-pair matrix")
 	}
 	matrixEnd := 16 + matrixCount*recordSize
 
-	// Coverage and ClassDef offsets are relative to PairPos. Give each
-	// referenced table a slice ending at the next sibling, and ensure none of
-	// them overlaps the inline class-pair matrix.
 	type pairTable struct {
 		name   string
 		offset int
@@ -2229,31 +2228,80 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 		{name: "ClassDef1", offset: classDef1Offset},
 		{name: "ClassDef2", offset: classDef2Offset},
 	}
-	orderedOffsets := make([]int, len(tables))
+	structuralOffsets := make([]int, len(tables))
 	for i, table := range tables {
-		if table.offset < 16 || table.offset > len(data)-4 {
-			return result, fmt.Errorf("goheadless: GPOS PairPos %s offset out of bounds", table.name)
+		if table.offset < matrixEnd || table.offset > len(data)-4 {
+			return result, fmt.Errorf("goheadless: GPOS PairPos %s offset overlaps class matrix or is out of bounds", table.name)
 		}
-		orderedOffsets[i] = table.offset
+		structuralOffsets[i] = table.offset
 	}
-	sort.Ints(orderedOffsets)
-	for i := 1; i < len(orderedOffsets); i++ {
-		if orderedOffsets[i] == orderedOffsets[i-1] {
+	sort.Ints(structuralOffsets)
+	for i := 1; i < len(structuralOffsets); i++ {
+		if structuralOffsets[i] == structuralOffsets[i-1] {
 			return result, errors.New("goheadless: duplicate GPOS PairPos Coverage or ClassDef offset")
 		}
 	}
-	if len(orderedOffsets) > 0 && matrixEnd > orderedOffsets[0] {
-		return result, errors.New("goheadless: GPOS PairPos class-pair matrix overlaps Coverage or ClassDef")
-	}
-	tableData := func(offset int) []byte {
-		end := len(data)
-		for _, next := range orderedOffsets {
-			if next > offset {
-				end = next
-				break
+
+	// Parse the inline matrix first. Device offsets are relative to PairPos,
+	// so their sibling boundaries must include all three side tables as well
+	// as every other Device target in the matrix.
+	result.classMatrix = make([]gposPairAdjustment, matrixCount)
+	deviceOffsets := make([]int, 0, matrixCount*4)
+	position := 16
+	for i := 0; i < matrixCount; i++ {
+		first, parseErr := parseOpenTypeValueRecord(data[position:position+size1], valueFormat1)
+		if parseErr != nil {
+			return result, parseErr
+		}
+		second, parseErr := parseOpenTypeValueRecord(data[position+size1:position+recordSize], valueFormat2)
+		if parseErr != nil {
+			return result, parseErr
+		}
+		for _, value := range []*gposPairAdjustment{&first, &second} {
+			for _, rawOffset := range value.DeviceOffsets {
+				if rawOffset != 0 {
+					deviceOffsets = append(deviceOffsets, int(rawOffset))
+				}
 			}
 		}
-		return data[offset:end]
+		copy(first.Devices[4:], second.Devices[:4])
+		copy(first.DeviceOffsets[4:], second.DeviceOffsets[:4])
+		first.SecondXPlacement = second.XPlacement
+		first.SecondYPlacement = second.YPlacement
+		first.SecondXAdvance = second.XAdvance
+		first.SecondYAdvance = second.YAdvance
+		result.classMatrix[i] = first
+		position += recordSize
+	}
+
+	sort.Ints(deviceOffsets)
+	uniqueDeviceOffsets := deviceOffsets[:0]
+	for _, offset := range deviceOffsets {
+		if offset < matrixEnd || offset > len(data)-6 {
+			return result, errors.New("goheadless: GPOS PairPos Device offset overlaps class matrix or is out of bounds")
+		}
+		if len(uniqueDeviceOffsets) == 0 || uniqueDeviceOffsets[len(uniqueDeviceOffsets)-1] != offset {
+			uniqueDeviceOffsets = append(uniqueDeviceOffsets, offset)
+		}
+	}
+	deviceOffsets = uniqueDeviceOffsets
+	allOffsets := append(append([]int(nil), structuralOffsets...), deviceOffsets...)
+	sort.Ints(allOffsets)
+	for i := 1; i < len(allOffsets); i++ {
+		if allOffsets[i] == allOffsets[i-1] {
+			return result, errors.New("goheadless: GPOS PairPos Device offset overlaps Coverage or ClassDef")
+		}
+	}
+	siblingEnd := func(offset int) int {
+		for _, next := range allOffsets {
+			if next > offset {
+				return next
+			}
+		}
+		return len(data)
+	}
+	tableData := func(offset int) []byte {
+		return data[offset:siblingEnd(offset)]
 	}
 
 	coverage, err := parseOpenTypeCoverageAt(tableData(coverageOffset), 0, glyphCount)
@@ -2273,26 +2321,28 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 		return result, err
 	}
 	result.class1Count, result.class2Count = class1Count, class2Count
-	if recordSize == 0 {
-		// An all-zero ValueRecord matrix has no payload and needs no allocation.
-		return result, nil
-	}
-	result.classMatrix = make([]gposPairAdjustment, matrixCount)
-	position := 16
-	size1 := bits.OnesCount16(valueFormat1) * 2
-	for i := 0; i < matrixCount; i++ {
-		first, parseErr := parseOpenTypeValueRecordAt(data, position, valueFormat1, matrixEnd)
-		if parseErr != nil { return result, parseErr }
-		second, parseErr := parseOpenTypeValueRecordAt(data, position+size1, valueFormat2, matrixEnd)
-		if parseErr != nil { return result, parseErr }
-		copy(first.Devices[4:], second.Devices[:4])
-		copy(first.DeviceOffsets[4:], second.DeviceOffsets[:4])
-		first.SecondXPlacement = second.XPlacement
-		first.SecondYPlacement = second.YPlacement
-		first.SecondXAdvance = second.XAdvance
-		first.SecondYAdvance = second.YAdvance
-		result.classMatrix[i] = first
-		position += recordSize
+
+	for i := range result.classMatrix {
+		value := &result.classMatrix[i]
+		for field, rawOffset := range value.DeviceOffsets {
+			if rawOffset == 0 {
+				continue
+			}
+			offset := int(rawOffset)
+			end := siblingEnd(offset)
+			deviceSize, sizeErr := openTypeDeviceTableSize(data[offset:end])
+			if sizeErr != nil {
+				return result, sizeErr
+			}
+			if deviceSize > end-offset {
+				return result, errors.New("goheadless: GPOS PairPos Device table crosses its next sibling")
+			}
+			device, parseErr := parseOpenTypeDeviceTable(data[offset : offset+deviceSize])
+			if parseErr != nil {
+				return result, parseErr
+			}
+			value.Devices[field] = &device
+		}
 	}
 	return result, nil
 }
