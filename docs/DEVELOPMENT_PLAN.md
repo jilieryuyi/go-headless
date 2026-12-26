@@ -2379,13 +2379,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Inspect existing audio/video discovery and confirm explicit media `src` takes precedence over child candidates.
 - [x] Add focused coverage for skipping unusable source URLs, selecting only the first usable direct `source[src]` child, and ignoring nested candidates.
 - [x] Assert media kind, initiator, resolved URL, and discovery order in the existing `page_pipeline_test.go`.
-- [ ] Run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after this test addition.
+- [x] User-reported `go test ./... -json -timeout=300s` pass on 2026-12-26, including the focused media source selection regression.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit `07d5f2c6` adds a focused resource-discovery regression to the existing pipeline test file. It verifies that an explicit `audio[src]` suppresses child source candidates, invalid data/javascript/mailto/empty source URLs are skipped, only the first usable direct HTML source is selected, later alternatives are not fetched, and nested source elements are ignored. The test also asserts the resolved URL, resource kind, initiator, and document-order index. The user reported the complete Go test suite passed before this new regression was added; the new test and resulting full suite still require local validation. No production behavior changed. CI results are excluded.
+**Progress:** Commit `07d5f2c6` adds a focused resource-discovery regression to the existing pipeline test file. It verifies that an explicit `audio[src]` suppresses child source candidates, invalid data/javascript/mailto/empty source URLs are skipped, only the first usable direct HTML source is selected, later alternatives are not fetched, and nested source elements are ignored. The test also asserts the resolved URL, resource kind, initiator, and document-order index. The user subsequently reported the complete Go test suite passed on 2026-12-26 after this regression was committed, so the test is included in the reported passing run. A separate `-count=10` repetition was not reported and is not claimed. No production behavior changed. CI results are excluded.
 
 **Rationale:** Existing implementation already contains conservative first-usable-source selection, but the plan still described source candidate selection as deferred and no focused regression documented its selection rules. Lock down the implemented behavior before expanding media support.
 
 **Acceptance:** An explicit media `src` is authoritative; otherwise discovery selects at most the first direct HTML source child with a usable HTTP(S) URL, skips unusable candidates, ignores nested candidates, and preserves request metadata and document order.
+
+## Stage 3739 — Cover media source fallback suppression boundaries
+
+- [x] Add a media element with an invalid explicit `src` and a valid child source candidate.
+- [x] Add a media element whose only source candidate is nested below a non-source wrapper.
+- [ ] Run `TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource` and `go test ./... -json -timeout=300s` after these fixture additions.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `8c5a3b3d` extends the existing media discovery regression fixture. It ensures an explicitly present but non-fetchable media URL does not silently fall back to a child candidate, and that a nested `source` is not treated as a direct media candidate. These assertions are intentionally separate from Stage 3738's already user-reported passing test run; the latest fixture additions still require local validation. No production code changed. CI results are excluded.
+
+**Rationale:** The original first-usable-source test covered valid explicit URLs and nested sources alongside a valid direct candidate, which did not independently prove invalid-explicit-source suppression or nested-only rejection. These cases close those coverage gaps without changing the conservative discovery policy.
+
+**Acceptance:** An explicit `src` attribute remains authoritative even when it cannot be fetched, and only direct source children may be considered as fallback candidates.
 
