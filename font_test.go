@@ -10137,17 +10137,33 @@ func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) 
 	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
 		t.Fatal("accepted out-of-bounds ExtensionPos target")
 	}
-	binary.BigEndian.PutUint16(lookup[10:], 7)
+
+	for _, targetOffset := range []uint32{0, 7, 8} {
+		binary.BigEndian.PutUint16(lookup[8:], 1)
+		binary.BigEndian.PutUint16(lookup[10:], 2)
+		binary.BigEndian.PutUint32(lookup[12:], targetOffset)
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+			t.Errorf("accepted invalid ExtensionPos target offset %d", targetOffset)
+		}
+	}
+
 	binary.BigEndian.PutUint32(lookup[12:], 8)
-	if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
-		t.Fatal("accepted unsupported extension lookup type")
+	for _, extensionFormat := range []uint16{0, 2, 0xffff} {
+		binary.BigEndian.PutUint16(lookup[8:], extensionFormat)
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+			t.Errorf("accepted unsupported ExtensionPos format %d", extensionFormat)
+		}
+	}
+
+	binary.BigEndian.PutUint16(lookup[8:], 1)
+	for _, lookupType := range []uint16{0, 9, 0xffff} {
+		binary.BigEndian.PutUint16(lookup[10:], lookupType)
+		if _, err := parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8); err == nil {
+			t.Errorf("accepted unsupported extension lookup type %d", lookupType)
+		}
 	}
 }
 
-
-// TestSelectedGPOSExtensionPairPositioning exercises the complete layout
-// selection path from DFLT/kern through ExtensionPos to a PairPos format 1
-// subtable, using a minimal in-memory font container.
 func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
 	gpos := make([]byte, 88)
 	// GPOS 1.0 header: ScriptList, FeatureList, LookupList.

@@ -4004,8 +4004,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert the selected GPOS parser rejects the cross-structure target while retaining the successful large-offset SinglePos shaping case.
 - [ ] Run the focused ExtensionPos/FeatureVariations tests and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — cross-boundary rejection regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Stage 3804 propagates the validated LookupList end into selected GPOS parsing. This negative integration case ensures ExtensionPos cannot use a 32-bit relative offset to reinterpret a following top-level FeatureVariations table as a positioning subtable.
 
-**Validation boundary:** The user reported the full suite passes immediately before this new negative regression was added. The new regression has not yet been run locally; CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after this regression was added (2026-12-27). CI is excluded.
+
+
+## GPOS Stage 3806 — Validate ExtensionPos header formats and relative offsets
+
+- [x] Expand the existing ExtensionPos invalid-target unit test to reject zero, header-overlapping, and too-short target offsets.
+- [x] Reject unsupported ExtensionPos format values, including zero, non-one, and the maximum uint16 value.
+- [x] Reject unsupported wrapped lookup types, including zero, ExtensionPos type 9, and the maximum uint16 value.
+- [ ] Run the focused ExtensionPos parser tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — malformed-header and relative-offset regression cases added; user validation pending.
+
+**Rationale:** The current parser validates the ExtensionPos format, wrapped lookup type, and 32-bit relative target range. These boundary tests make the lower-bound and unsupported-value contracts explicit alongside the existing overflow case, without changing supported lookup behavior.
+
+**Validation boundary:** The user reported the full suite passes after Stage 3805. Stage 3806's new parser cases have not yet been run locally; CI is excluded.
