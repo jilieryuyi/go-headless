@@ -421,11 +421,12 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	copy(data, "OTTO")
 	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
 	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
 		entry := data[12+16*i:]
 		copy(entry, table.tag)
-		binary.BigEndian.PutUint32(entry[8:], uint32(len(data)))
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
 		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
-		data = append(data, table.data...)
 	}
 	font, err := ParseFontContainer(data)
 	if err != nil {
@@ -451,7 +452,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	binary.BigEndian.PutUint32(wideLoca[8:], uint32(len(wide)))
 	wideTables := []struct { tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",wideLoca},{"glyf",wide}}
 	wideData := make([]byte,12+16*len(wideTables));copy(wideData,"OTTO");binary.BigEndian.PutUint16(wideData[4:],uint16(len(wideTables)))
-	for i,table := range wideTables { entry:=wideData[12+16*i:];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(len(wideData)));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)));wideData=append(wideData,table.data...) }
+	for i,table := range wideTables { offset:=len(wideData);wideData=append(wideData,table.data...);entry:=wideData[12+16*i:];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(offset));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
 	wideFont,err:=ParseFontContainer(wideData);if err!=nil{t.Fatal(err)}
 	if _,err:=wideFont.GlyphOutline(1);err==nil{t.Fatal("accepted composite expansion beyond the component budget")}
 }
