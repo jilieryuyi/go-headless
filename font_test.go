@@ -12285,7 +12285,7 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 
 	t.Run("FeatureParams overlapping inline data rejected", func(t *testing.T) {
 		data := makeFeatureDirectory("kern", "mark", 14, 20)
-		binary.BigEndian.PutUint16(data[46:], 4)
+		binary.BigEndian.PutUint16(data[46:], 2)
 		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
 			t.Fatal("accepted GPOS FeatureParams offset overlapping inline data")
 		}
