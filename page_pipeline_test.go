@@ -8500,16 +8500,18 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringDeferredFetch(t *testin
 }
 
 func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *testing.T) {
+	firstAsyncRelease := make(chan struct{})
+	laterAsyncRelease := make(chan struct{})
+	firstAsyncMicrotaskCompleted := make(chan struct{})
+	var signalFirstAsyncMicrotaskOnce sync.Once
 	firstDeferRelease := make(chan struct{})
 	laterDeferRelease := make(chan struct{})
 	thirdAsyncRelease := make(chan struct{})
 	var releaseFirstDeferOnce, releaseLaterDeferOnce sync.Once
 	fetcher := &concurrentScriptTestFetcher{
-		delays: map[string]time.Duration{
-			"/async.js":       10 * time.Millisecond,
-			"/async-later.js": 20 * time.Millisecond,
-		},
 		fetchReleaseByPath: map[string]<-chan struct{}{
+			"/async.js":       firstAsyncRelease,
+			"/async-later.js": laterAsyncRelease,
 			"/defer.js":       firstDeferRelease,
 			"/defer-later.js": laterDeferRelease,
 			"/async-third.js": thirdAsyncRelease,
@@ -8545,6 +8547,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 					mu.Lock()
 					asyncFirstMicrotaskCompleted = true
 					mu.Unlock()
+					signalFirstAsyncMicrotaskOnce.Do(func() { close(firstAsyncMicrotaskCompleted) })
 					releaseDeferIfReady()
 				}); err != nil { return err }
 				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); notifyInitialAsyncMicrotask(); })`
@@ -8618,10 +8621,49 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 		finished <- runErr
 	}()
 
+	// Control the first two async fetch completions explicitly. Timer-based
+	// ordering is scheduler-dependent when both timers expire under load; this
+	// test requires the first async Promise checkpoint to precede the second
+	// async script, so establish that order with observable completion signals.
+	deadline := time.Now().Add(time.Second)
+	for {
+		fetcher.mu.Lock()
+		firstStarted, laterStarted := false, false
+		for _, path := range fetcher.fetchStartedPaths {
+			switch path {
+			case "/async.js":
+				firstStarted = true
+			case "/async-later.js":
+				laterStarted = true
+			}
+		}
+		fetcher.mu.Unlock()
+		if firstStarted && laterStarted {
+			close(firstAsyncRelease)
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("initial async fetches did not both start")
+		}
+		select {
+		case runErr := <-finished:
+			t.Fatalf("script execution returned before initial async fetches started: %v", runErr)
+		case <-time.After(time.Millisecond):
+		}
+	}
+	select {
+	case <-firstAsyncMicrotaskCompleted:
+		close(laterAsyncRelease)
+	case runErr := <-finished:
+		t.Fatalf("script execution returned before the first async microtask checkpoint: %v", runErr)
+	case <-time.After(time.Second):
+		t.Fatal("first async Promise microtask did not complete")
+	}
+
 	// Do not release the third async fetch until the second deferred fetch is
 	// demonstrably blocked. Its completion must therefore be pumped by that
 	// fetch, not by the drain at the start of the defer loop.
-	deadline := time.Now().Add(time.Second)
+	deadline = time.Now().Add(time.Second)
 	for {
 		fetcher.mu.Lock()
 		laterDeferStarted := false
