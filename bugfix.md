@@ -6348,5 +6348,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Symptom:** User-reported tests still showed malformed FeatureVariations nested offsets being accepted by the selector, including malformed records after an unconditional first match.
 - **Change:** Added an independent selector-side pass over the entire FeatureVariationRecord array. Any nonzero nested offset below `8 + recordCount*8` is rejected before condition evaluation or first-match return.
 - **Scope:** Both ConditionSet and FeatureTableSubstitution offsets; GSUB and GPOS share the selector.
-- **Validation:** Pending user rerun of focused and full test suites. No Go test execution is claimed here.
+- **Validation:** User reported `go test ./... -json -timeout=300s` passes after this fix (2026-12-27). No independent Go test execution is claimed here.
 - **Commit:** `036b257`.
+- **Status:** CLOSED — USER-REPORTED FULL-SUITE PASS.
+
+
+## Bugfix 2150 — Conditional GPOS FeatureVariations must be exercised through the shaper
+
+- **Audit:** The GPOS pipeline already passes `SFNTShaper.VariationCoordinates` through fvar normalization into `selectOpenTypeFeatureVariations`, then substitutes the selected Feature lookup list before parsing and applying GPOS lookups.
+- **Coverage gap:** The existing end-to-end GPOS replacement regression used an unconditional record, so it did not prove that user-supplied axis coordinates activate the alternate Feature.
+- **Regression:** Updated the existing test fixture with a real `wght` fvar axis (100/400/900), a ConditionSet format-1 interval [0.5, 0.75], and a shaper override of 650 (normalized +0.5). The alternate SinglePos lookup must still change advance from 100 to 125.
+- **Production code:** No change required; the coordinate flow was already wired correctly.
+- **Validation:** Pending user execution after commit `f3f0fe8`. The preceding selector preflight passed according to the user's full-suite report.
