@@ -3608,3 +3608,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
 **Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
+
+
+## GPOS Stage 3783 — Enforce normalized FeatureVariations condition bounds
+
+- [x] Audit ConditionTable Format 1 validation against its normalized F2DOT14 coordinate domain.
+- [x] Reject minimum values below -1.0 and maximum values above +1.0, in addition to the existing reversed-range check.
+- [x] Add lower- and upper-bound regressions to the existing `font_test.go` FeatureVariations test section.
+- [ ] Run the focused FeatureVariations tests, including Stage 3782 non-finite-coordinate cases.
+- [ ] Run `go test ./... -json -timeout=300s` locally and record the result.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** F2DOT14 can encode values outside the normalized variation-coordinate domain. Accepting such values creates malformed ConditionTable ranges that cannot match a valid normalized axis coordinate and weakens structural validation. Valid endpoints -1.0 and +1.0 remain accepted.
