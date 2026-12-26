@@ -6480,9 +6480,9 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms(t *
 	binary.BigEndian.PutUint16(root[28:], 1)    // parent point 1
 	binary.BigEndian.PutUint16(root[30:], 0)    // child point 0
 	binary.BigEndian.PutUint16(root[32:], 8192) // a = 1/2
-	binary.BigEndian.PutUint16(root[34:], 8192) // b = 1/2
-	binary.BigEndian.PutUint16(root[36:], 4096) // c = 1/4
-	binary.BigEndian.PutUint16(root[38:], 16384)// d = 1
+	binary.BigEndian.PutUint16(root[34:], 8192) // c = 1/2
+	binary.BigEndian.PutUint16(root[36:], 4096) // e = 1/4
+	binary.BigEndian.PutUint16(root[38:], 16384) // d = 1
 
 	glyphs := [][]byte{nil, leaf, leaf, root}
 	glyf := make([]byte, 0)
