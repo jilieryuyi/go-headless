@@ -2888,3 +2888,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING.
 
 **Progress:** The fixture's single-axis region has peak 0.5 and normalized coordinate 0.25, producing a region scalar of 0.5. Its stored delta 4 therefore evaluates to 2 design units, then the test's scale 2 produces a 4-unit adjustment. The previous expected value 8 incorrectly treated the region scalar as 1. Corrected both first- and second-ValueRecord assertions to verify the actual scaled VariationIndex contribution while preserving the independent two-pixel Device adjustment and scalar positioning values. No production code changed. CI remains excluded.
+
+
+## Stage 3739 — Expand ItemVariationStore multi-axis execution coverage
+
+- [x] Add a two-axis VariationRegion scalar test proving per-axis support scalars multiply.
+- [x] Add an ItemVariationStore test proving region contributions are summed and an out-of-support region contributes zero.
+- [x] Keep the coverage in the existing font variation test function and existing test file.
+- [ ] Run the focused variation evaluation test and complete local Go test suite.
+
+**Status:** MULTI-AXIS REGRESSION COVERAGE ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added a two-axis support region whose axis scalars multiply to 0.5, plus a two-region ItemVariationData fixture. The first region contributes 10 × 0.5; the second is outside its second-axis support and contributes zero. The expected interpolated delta is therefore 5. No production behavior changed. CI remains excluded.
