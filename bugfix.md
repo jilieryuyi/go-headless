@@ -6549,3 +6549,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commits:** `83664c5847856a77217076ca6079938c2c680f40` (runtime fix), `9328a1eb7d789278f5136dd967bba4e40d80f2ba` (regression).
 - **Validation:** Not run locally in this environment; user-local focused and full-suite validation remains pending. CI results are excluded.
 - **Status:** FIX AND REGRESSION COMMITTED — LOCAL VALIDATION PENDING.
+
+
+## Bugfix 2166 — ExtensionSubst ContextSubst fixture overwrote the next Lookup header
+
+- **Symptom:** `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` failed with `lookup 2 has reserved type 0` while executing a wrapped ContextSubst.
+- **Cause:** The synthetic ContextSubst Coverage was written at bytes 108..113, while LookupList[2]'s header began at byte 112. Writing the final Coverage glyph zeroed the next lookup's type field. The parser's reserved-type rejection was correct.
+- **Fix:** Grow the synthetic GSUB table by eight bytes, relocate LookupList[2] from byte 112 to byte 120, update its LookupList offset, and adjust the GSUB length and subsequent SFNT table offsets.
+- **Regression:** The existing interleaved GSUB test continues to exercise ExtensionSubst-wrapped ContextSubst without overlapping subtable payload and sibling lookup storage.
+- **Commit:** `7db009ebc7d1bda46e6585a7ec949035dd7030ab`.
+- **Validation:** Not run locally in this environment; focused and full-suite user-local tests remain pending. CI results are excluded.
+- **Status:** TEST FIX COMMITTED — LOCAL VALIDATION PENDING.
