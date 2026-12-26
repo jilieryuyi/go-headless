@@ -4284,7 +4284,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering six unary operators. Each property asserts the computed flag, `UnaryExpression.Operator`, identifier operand, nested `ArrayPattern`, default binding, fallback identifier, and rest binding. Existing unary-minus and prefix/postfix increment/decrement cases remain intact. No production parser change or new test file was required.
 
-**Validation boundary:** The user's reported full-suite pass covers Stage 3859, but predates Stage 3860. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+**Validation:** The user subsequently reported a full-suite pass on the checkout containing Stage 3860, so this stage is complete. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
 
 
 ## Stage 3861 — Cover optional-chain computed keys with nested array defaults and rest
