@@ -436,6 +436,13 @@ func fetchResourceBatch(ctx context.Context, fetcher ResourceFetcher, requests [
 		}
 		return results
 	}
+	if fetcher == nil {
+		err := errors.New("goheadless: resource batch fetcher must not be nil")
+		for i := range results {
+			results[i].err = err
+		}
+		return results
+	}
 	// Avoid invoking a custom capability callback when the caller has
 	// already canceled the batch. The callback may block or have side effects.
 	if err := ctx.Err(); err != nil {
