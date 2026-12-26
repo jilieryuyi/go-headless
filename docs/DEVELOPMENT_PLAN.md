@@ -3448,7 +3448,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Share the navigation context and resource byte budget with every dependency fetch; bound graph depth and request count.
 - [x] Add an end-to-end navigation test covering transitive imports, re-exports, duplicate edges, and a cycle in the existing `page_pipeline_test.go`.
 - [x] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on the graph-integration revision before the latest scanner-hardening patch.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on graph-integration commit `b80a062f19b93974e31e5092fb2b49c113a5eb7d` before scanner-hardening changes.
 - [ ] Run focused scanner/graph tests and the full Go suite on the exact latest revision.
 
 **Status:** IN PROGRESS — STATIC DEPENDENCY GRAPH FETCHING AND REGRESSION COVERAGE IMPLEMENTED; LATEST SCANNER HARDENING AWAITS LOCAL VALIDATION
@@ -3470,4 +3470,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — MODULE ITEM RECOGNITION AND STRING-LITERAL COOKING IMPLEMENTED; LATEST LOCAL VALIDATION PENDING
 
-**Validation boundary:** The user reported a passing full Go suite on the preceding graph-integration revision. The scanner-hardening source and regression added in this stage have not yet been run locally.
+**Delivered source:** `module_source.go` now enforces module-item boundaries and cooks JavaScript string escapes, including hexadecimal escapes, Unicode code points, UTF-16 surrogate pairs, identity escapes, and LF/CRLF continuations. It rejects malformed escapes and legacy decimal/octal escapes. `page_pipeline_test.go` covers expression lookalikes, escaped specifiers, invalid escapes, surrogate pairs, and line continuations. Relevant commits include `aec93d7e`, `02820440`, `11474d9a`, `904310ee`, `eac2877b`, `7c9c3c79`, `beffef5e`, `1ffa3db8`, `b23e0562`, and `d6adf20e`.
+
+**Validation boundary:** The user reported a passing full Go suite on graph-integration commit `b80a062f19b93974e31e5092fb2b49c113a5eb7d`. The scanner-hardening source and new regression coverage committed after that revision have not yet been run locally.
