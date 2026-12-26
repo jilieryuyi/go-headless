@@ -47,14 +47,14 @@ func (self *_parser) parseStatement() ast.Statement {
 
 	if self.token == token.KEYWORD && string(self.parsedLiteral) == "import" {
 		next := self.peek()
-		if next != token.LEFT_PARENTHESIS && next != token.PERIOD {
+		if next != token.EOF && next != token.LEFT_PARENTHESIS && next != token.PERIOD {
 			if self.statementDepth > 1 {
 				self.error(self.idx, "Import declaration is only valid at the top level")
 			}
 			return self.parseImportDeclaration()
 		}
 	}
-	if self.token == token.KEYWORD && string(self.parsedLiteral) == "export" {
+	if self.token == token.KEYWORD && string(self.parsedLiteral) == "export" && self.peek() != token.EOF {
 		if self.statementDepth > 1 {
 			self.error(self.idx, "Export declaration is only valid at the top level")
 		}
