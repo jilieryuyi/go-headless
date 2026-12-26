@@ -16,6 +16,10 @@ type gposPairAdjustment struct {
 	YPlacement int16
 	XAdvance   int16
 	YAdvance   int16
+	SecondXPlacement int16
+	SecondYPlacement int16
+	SecondXAdvance int16
+	SecondYAdvance int16
 }
 
 func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float64) ([]map[uint32]gposPairAdjustment, error) {
@@ -277,6 +281,14 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 			if parseErr != nil {
 				return nil, parseErr
 			}
+			secondValue, parseErr := parseOpenTypeValueRecord(entry[2+recordSize1:2+recordSize1+recordSize2], valueFormat2)
+			if parseErr != nil {
+				return nil, parseErr
+			}
+			firstValue.SecondXPlacement = secondValue.XPlacement
+			firstValue.SecondYPlacement = secondValue.YPlacement
+			firstValue.SecondXAdvance = secondValue.XAdvance
+			firstValue.SecondYAdvance = secondValue.YAdvance
 			key := uint32(coverage[i])<<16 | uint32(second)
 			result[key] = firstValue
 			previous = second
@@ -334,7 +346,11 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			left.YOffset += float64(value.YPlacement) * scale
 			left.Advance += float64(value.XAdvance) * scale
 			left.YAdvance += float64(value.YAdvance) * scale
-			if left.Advance < 0 {
+			right.XOffset += float64(value.SecondXPlacement) * scale
+			right.YOffset += float64(value.SecondYPlacement) * scale
+			right.Advance += float64(value.SecondXAdvance) * scale
+			right.YAdvance += float64(value.SecondYAdvance) * scale
+			if left.Advance < 0 || right.Advance < 0 {
 				return fmt.Errorf("goheadless: GPOS pair adjustment produced negative horizontal advance")
 			}
 		}
