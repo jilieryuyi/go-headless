@@ -2851,6 +2851,8 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
    [2]GlyphPoint{{1, 3, true}, {2, 4, true}}},
   {"matrix y-cross-axis rounded scaled offset", 0x0887, []uint16{8192, 4096, 0, 16384}, 1, 1,
    [2]GlyphPoint{{2, 2, true}, {2, 4, true}}},
+  {"matrix mixed-sign rounded scaled offset", 0x0887, []uint16{8192, 4096, 0, 16384}, 1, -1,
+   [2]GlyphPoint{{2, 0, true}, {2, 2, true}}},
  }
  for _, tc := range cases {
   t.Run(tc.name, func(t *testing.T) {
