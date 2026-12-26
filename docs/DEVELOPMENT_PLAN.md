@@ -3884,10 +3884,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported arrow parameter with a computed string-literal property key.
 - [x] Assert the property remains marked computed even though its key expression is a string literal.
 - [x] Assert the cooked key value and independent binding identifier.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record user-reported full-suite validation on the exact current `main` checkout.
 
-**Status:** IN PROGRESS — COMPUTED STRING-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — COMPUTED STRING-KEY AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({["field"]: value}) => value;`. It verifies that the AST preserves both dimensions of the property: `PropertyKeyed.Computed == true` and a `*ast.StringLiteral` key with cooked value `field`. The bound `value` remains a separate identifier. This guards against conflating computed string keys with ordinary non-computed property names.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing this regression (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3833 — Assert member expressions in computed destructuring keys
+
+- [x] Add a default-exported arrow parameter using a dotted member expression as a computed property key.
+- [x] Assert the key is represented as `*ast.DotExpression`.
+- [x] Assert the receiver, member identifier, and destructured binding remain distinct AST nodes.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — COMPUTED MEMBER-EXPRESSION KEY REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in `js/parser/parser_test.go` for `export default ({[source.field]: value}) => value;`. The assertions verify `PropertyKeyed.Computed`, the `DotExpression` key, its `source` receiver and `field` member, and the separate `value` binding. This covers a computed key whose AST is neither an identifier nor a string literal.
 
 **Validation boundary:** The user reports the full Go suite passes on the preceding commit. This new regression has not yet been executed in this editing environment and requires a fresh test run.

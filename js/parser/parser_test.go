@@ -1598,6 +1598,43 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({[source.field]: value}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default member-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("member-key arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("member-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("member-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed member property = %#v", pattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.DotExpression)
+				if !ok || string(key.Identifier.Name) != "field" {
+					t.Fatalf("computed member key = %#v", property.Key)
+				}
+				left, ok := key.Left.(*ast.Identifier)
+				if !ok || string(left.Name) != "source" {
+					t.Fatalf("computed member receiver = %#v", key.Left)
+				}
+				value, ok := property.Value.(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("computed member property binding = %#v", property.Value)
+				}
+			},
+		},
+		{
 			source: `export default ({["field"]: value}) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
