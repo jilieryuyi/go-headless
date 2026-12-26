@@ -13779,6 +13779,71 @@ func (f valueConcurrentResourceFetcher) Fetch(_ context.Context, request Resourc
 	}, nil
 }
 
+type valueLateConcurrentResourceFetcher struct {
+	started chan<- struct{}
+	release <-chan struct{}
+}
+
+func (valueLateConcurrentResourceFetcher) SupportsConcurrentFetch() bool { return true }
+
+func (f valueLateConcurrentResourceFetcher) Fetch(_ context.Context, request ResourceRequest, _ int64, _ *ResourceBudget) (*ResourceResponse, error) {
+	f.started <- struct{}{}
+	<-f.release // Deliberately return after cancellation to exercise batch cleanup.
+	return &ResourceResponse{
+		Request: request,
+		FinalURL: cloneURL(request.URL),
+		StatusCode: http.StatusOK,
+		Header: make(http.Header),
+		Body: []byte("late-value-response"),
+	}, nil
+}
+
+func TestFetchResourceBatchDiscardsLateValueFetcherResponsesAfterCancellation(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/late-one"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/late-two"}, Kind: ResourceKindImage},
+	}
+	started := make(chan struct{}, len(requests))
+	release := make(chan struct{})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	fetcher := valueLateConcurrentResourceFetcher{started: started, release: release}
+	batchDone := make(chan []resourceFetchResult, 1)
+	go func() {
+		batchDone <- fetchResourceBatch(ctx, fetcher, requests, 1024, NewResourceBudget(1024))
+	}()
+
+	for range requests {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			cancel()
+			close(release)
+			t.Fatal("value fetcher did not start every request")
+		}
+	}
+	cancel()
+	close(release)
+
+	var results []resourceFetchResult
+	select {
+	case results = <-batchDone:
+	case <-time.After(time.Second):
+		t.Fatal("batch did not finish after late value-fetcher responses were released")
+	}
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if !errors.Is(result.err, context.Canceled) {
+			t.Errorf("result %d error = %v, want context.Canceled", i, result.err)
+		}
+		if result.response != nil {
+			t.Errorf("result %d exposed a late value-fetcher response: %#v", i, result.response)
+		}
+	}
+}
+
 func TestFetchResourceBatchUsesValueConcurrentFetcher(t *testing.T) {
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/first"}, Kind: ResourceKindImage},
