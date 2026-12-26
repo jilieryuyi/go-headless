@@ -6631,3 +6631,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Composite glyph records are length-bounded by `loca`; accepting arbitrary trailing bytes can hide malformed structure or desynchronize subsequent data interpretation. A single zero alignment byte is the only tolerated trailing data.
 
 **Acceptance:** A single zero padding byte remains accepted; a non-zero padding byte and multiple trailing bytes return errors without panic or out-of-record reads; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4006 — Bound transformed composite coordinates
+
+- [x] Extend the existing glyph-outline expansion-budget test with a large simple-glyph coordinate fixture.
+- [x] Verify the largest coordinate strictly inside the composite limit remains accepted.
+- [x] Verify a valid F2Dot14 component scale that pushes the transformed coordinate beyond the limit is rejected.
+- [ ] Run focused glyph-outline tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — coordinate-boundary regression cases committed; post-change local validation pending.
+
+**Progress:** Commit `1d0aae6` adds the boundary cases to the existing `TestGlyphOutlineExpansionBudgets` in `font_test.go`. A compact generated simple glyph accumulates the largest positive signed 16-bit X delta across 32,769 points, placing its final point at `(1<<30)-1`. A 1.0 component scale must remain accepted; a 2.0 scale must be rejected because the transformed coordinate exceeds the decoder's `1<<30` bound. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4006. CI results are excluded.
+
+**Rationale:** Composite transforms operate on untrusted signed F2Dot14 coefficients and accumulated glyph coordinates. The decoder must enforce its output-coordinate bound after applying the transform, while preserving the exact in-range boundary.
+
+**Acceptance:** The in-range boundary point decodes successfully; a transformed point beyond the coordinate cap returns an error without panic or integer overflow; existing composite transforms and outline expansion-budget tests remain accepted; focused and full local Go test suites pass. CI results are excluded.
