@@ -1721,8 +1721,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression in the existing `page_test.go` module test file for a child-frame image URL containing HTTP userinfo that receives an HTTP 404 response.
 - [x] Assert child-frame navigation commits successfully and records one image resource error.
 - [x] Assert the diagnostic preserves the sanitized username and HTTP status while excluding the URL password.
-- [ ] Run the focused child-frame regression and `go test ./... -json -timeout=300s` against the updated `main` head.
+- [x] Run the focused child-frame regression and `go test ./... -json -timeout=300s` against the updated `main` head (user-reported full-suite pass).
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on the `main` checkout containing Stage 3688's regression commit `125b2558` and plan update `acefda82`. Stage 3688 is accepted based on this fresh user-reported full-suite result. The editing environment did not independently execute Go tests; CI results are excluded.
+
+## Stage 3689 — Redact credentials from child-frame image transport diagnostics
+
+- [x] Add a regression in the existing `page_test.go` module test file for a child-frame image URL containing HTTP userinfo whose server connection is terminated before an HTTP response.
+- [x] Assert child-frame navigation remains non-fatal and records one image transport diagnostic.
+- [x] Assert the diagnostic preserves the sanitized username and image-load context without exposing the URL password.
+- [ ] Run the focused Stage 3689 regression and `go test ./... -json -timeout=300s` against the updated `main` head.
 
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
-**Progress:** Commit `125b2558` adds `TestChildFrameImageHTTPStatusDiagnosticRedactsURLPassword`. Child-frame image diagnostics are produced by a separate resource-loading path from the main-frame passive-media pipeline, so this regression independently protects the same credential-redaction contract for child-frame resource errors. No test execution is claimed in this editing environment. CI results are excluded.
+**Progress:** Commit `86b2df07` adds `TestChildFrameImageTransportDiagnosticRedactsURLPassword`. This covers the child-frame image fetch-error branch separately from the HTTP-status branch accepted in Stage 3688. No test execution is claimed for this new regression. CI results are excluded.
