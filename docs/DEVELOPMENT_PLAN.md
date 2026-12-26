@@ -3549,9 +3549,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate optional GPOS FeatureParams offsets without rejecting valid nonzero offsets.
 - [x] Parse LookupList indices only from the bounded Feature payload.
 - [x] Add sibling-overrun and reserved-parameter regressions to the existing `font_test.go`.
-- [ ] Run focused Feature table tests and `go test ./... -json -timeout=300s` on this revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the Feature table bounds changes.
+- [x] Close the Feature table sibling-bound regression based on the user-reported full-suite pass.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `1231ecb76b8104aca48064073346438b0d6c48fd`.
 
