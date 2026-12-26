@@ -11291,3 +11291,40 @@ func TestOpenTypeGPOSContextualLookupDepthLimit(t *testing.T) {
 		t.Fatalf("depth-limited contextual lookup changed positioning: %v", clusters[0].XOffset)
 	}
 }
+
+
+func TestOpenTypeGPOSNestedContextualLookupFallsThroughUnmatchedSubtable(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{11}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 8}}},
+		{lookupListIndex: 3, single: map[uint16]gposPairAdjustment{10: {XPlacement: 3}}},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[0].XOffset != 8 {
+		t.Fatalf("nested lookup did not continue to its first matching subtable: offset = %v, want 8", clusters[0].XOffset)
+	}
+}
