@@ -9254,8 +9254,11 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	if lookup.class1[3] != 1 || lookup.class2[4] != 1 {
 		t.Fatalf("class definitions = (%d, %d), want (1, 1)", lookup.class1[3], lookup.class2[4])
 	}
-	if len(lookup.classMatrix) != 4 || lookup.classMatrix[3].XPlacement != 4 || lookup.classMatrix[3].XAdvance != 5 || lookup.classMatrix[3].SecondXPlacement != 6 {
-		t.Fatalf("class matrix entry 3 = %+v (len=%d)", lookup.classMatrix[3], len(lookup.classMatrix))
+	if len(lookup.classMatrix) != 4 {
+		t.Fatalf("class matrix length = %d, want 4", len(lookup.classMatrix))
+	}
+	if got := lookup.classMatrix[3]; got.XPlacement != 4 || got.XAdvance != 5 || got.SecondXPlacement != 6 {
+		t.Fatalf("class matrix entry 3 = %+v, want XPlacement=4 XAdvance=5 SecondXPlacement=6", got)
 	}
 	got, ok := lookup.adjustment(3, 4)
 	if !ok {
