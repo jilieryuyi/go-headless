@@ -11914,6 +11914,64 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSContextualLookupExecutesAttachmentLookupsAtTarget(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor { return &gposMarkBaseAnchor{X: x, Y: y} }
+	tests := []struct {
+		name string
+		clusters []ShapedCluster
+		lookup gposPairLookup
+		wantX, wantY float64
+		checkIndex int
+	}{
+		{
+			name: "MarkToBase",
+			clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5}, {GlyphID: 2, HasGlyph: true, Advance: 3}},
+			lookup: gposPairLookup{markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: *anchor(1, 2)}},
+				bases: map[uint16][]*gposMarkBaseAnchor{1: {anchor(5, 10)}},
+			}},
+			wantX: -1, wantY: 8, checkIndex: 1,
+		},
+		{
+			name: "MarkToLigature",
+			clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5, LigatureComponents: []string{"f", "i"}}, {GlyphID: 2, HasGlyph: true, Advance: 3}},
+			lookup: gposPairLookup{markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: *anchor(1, 2)}},
+				ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{anchor(3, 4)}, {anchor(7, 12)}}}},
+			}},
+			wantX: -1, wantY: 10, checkIndex: 1,
+		},
+		{
+			name: "MarkToMark",
+			clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5}, {GlyphID: 2, HasGlyph: true, Advance: 3}},
+			lookup: gposPairLookup{markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: *anchor(1, 2)}},
+				mark2: map[uint16][]*gposMarkBaseAnchor{1: {anchor(5, 10)}},
+			}},
+			wantX: -1, wantY: 8, checkIndex: 1,
+		},
+		{
+			name: "CursivePos",
+			clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5}, {GlyphID: 2, HasGlyph: true, Advance: 3}},
+			lookup: gposPairLookup{cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: anchor(2, 4)}, 2: {Entry: anchor(1, 1)},
+			}}},
+			wantX: 6, wantY: 3, checkIndex: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := applyGPOSReferencedLookupAt(tt.clusters, []gposPairLookup{tt.lookup}, 0, 1, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+				t.Fatalf("execute referenced attachment lookup: %v", err)
+			}
+			got := tt.clusters[tt.checkIndex]
+			if got.XOffset != tt.wantX || got.YOffset != tt.wantY {
+				t.Fatalf("attachment offsets = (%v, %v), want (%v, %v); clusters=%+v", got.XOffset, got.YOffset, tt.wantX, tt.wantY, tt.clusters)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGPOSNestedContextualLookupExecutesReferencedSinglePos(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
