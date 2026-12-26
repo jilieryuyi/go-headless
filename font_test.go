@@ -299,6 +299,87 @@ func TestSimpleGlyphOutline(t *testing.T) {
  if _,outlineErr:=extraFont.GlyphOutline(0);outlineErr==nil {t.Error("GlyphOutline accepted an oversized loca table")}
 }
 
+func TestShortLocaGlyphOutline(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	// indexToLocFormat defaults to zero: short loca entries are divided by two.
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+	glyf := make([]byte, 18)
+	binary.BigEndian.PutUint16(glyf, 1)
+	binary.BigEndian.PutUint16(glyf[10:], 1)
+	glyf[14], glyf[15], glyf[16] = 0x31, 0x33, 20
+	loca := make([]byte, 6)
+	binary.BigEndian.PutUint16(loca[2:], 9)
+	binary.BigEndian.PutUint16(loca[4:], 9)
+
+	buildFont := func(locaData []byte) []byte {
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", locaData}, {"glyf", glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i:]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		return data
+	}
+
+	font, err := ParseFontContainer(buildFont(loca))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, decode := range map[string]func(uint16) (GlyphOutline, error){
+		"simple":    font.SimpleGlyphOutline,
+			"composite": font.GlyphOutline,
+	} {
+		outline, decodeErr := decode(0)
+		if decodeErr != nil || len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 {
+			t.Errorf("%s short-loca outline=%+v err=%v", name, outline, decodeErr)
+		}
+	}
+
+	// The final short-loca entry is a byte offset multiplied by two. A
+	// descending final entry and an entry beyond glyf must both be rejected.
+	for _, tc := range []struct {
+		name   string
+		offset uint16
+	}{
+		{"descending", 8},
+		{"out of bounds", 10},
+	} {
+		malformedLoca := append([]byte(nil), loca...)
+		binary.BigEndian.PutUint16(malformedLoca[4:], tc.offset)
+		badFont, parseErr := ParseFontContainer(buildFont(malformedLoca))
+		if parseErr != nil {
+			t.Fatalf("parse %s short-loca fixture: %v", tc.name, parseErr)
+		}
+		if _, outlineErr := badFont.SimpleGlyphOutline(0); outlineErr == nil {
+			t.Errorf("SimpleGlyphOutline accepted %s short-loca offset", tc.name)
+		}
+		if _, outlineErr := badFont.GlyphOutline(0); outlineErr == nil {
+			t.Errorf("GlyphOutline accepted %s short-loca offset", tc.name)
+		}
+	}
+
+	truncatedLoca := append([]byte(nil), loca[:4]...)
+	shortFont, err := ParseFontContainer(buildFont(truncatedLoca))
+	if err != nil {
+		t.Fatalf("parse truncated short-loca fixture: %v", err)
+	}
+	if _, err := shortFont.GlyphOutline(0); err == nil {
+		t.Fatal("GlyphOutline accepted a truncated short-loca table")
+	}
+}
+
 func TestCompositeGlyphOutline(t *testing.T) {
  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],3)
