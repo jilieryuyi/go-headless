@@ -2551,7 +2551,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the committed resource records the final URL and 404 status, while ResourceErrors retains a non-fatal text-track diagnostic.
 - [x] Run the focused redirected-404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** REOPENED — FIX COMMITTED, VALIDATION PENDING
+**Status:** REOPENED — RESPONSE URL FIX COMMITTED, VALIDATION PENDING
 
 **Progress:** Commit c1ce92d5 adds TestNavigateRetainsRedirectedPassiveTextTrackHTTPStatusFailure to page_test.go. The fixture follows a redirect from the declared captions URL to a final endpoint returning HTTP 404. It verifies one request to each endpoint, one observer notification for the document and final response (not an extra notification for the redirect hop), consistent response.Request identity, the final URL/status in Page.Resources(), and the non-fatal ResourceErrors diagnostic. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
@@ -2561,6 +2561,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Follow-up:** The user later reported a failure at the final-URL diagnostic assertion. Root cause: the passive-resource HTTP-status error used the originally discovered URL even though the fetched response carried the redirected final URL. Commit ca3530be now prefers `loaded.FinalURL` for HTTP-status diagnostics, falling back to the original URL only when the final URL is unavailable. Re-run this regression and the full suite before closing the stage.
 
+**Follow-up:** A subsequent user-reported full-suite run still showed the original URL in the diagnostic despite the prior `FinalURL` preference. The diagnostic source has therefore been strengthened in commit c76523a5: use `loaded.Response.Request.URL` as the authoritative effective URL when present, then fall back to `loaded.FinalURL`, then the original discovered URL. Re-run the redirected text-track and media 404 regressions before closing either stage.
+
 ## Stage 3750 — Preserve passive media HTTP failures across redirects
 
 - [x] Add an end-to-end regression where a passive video URL redirects and the final endpoint returns HTTP 404.
@@ -2568,13 +2570,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the committed media resource retains the final URL and 404 status, and ResourceErrors retains the non-fatal media diagnostic.
 - [x] Run the focused redirected-media 404 regression and go test ./... -json -timeout=300s on the updated checkout.
 
-**Status:** COMPLETE — USER-REPORTED FULL-SUITE VALIDATION PASSED
+**Status:** REOPENED — RESPONSE URL FIX COMMITTED, VALIDATION PENDING
 
 **Progress:** Commit d4ee5362 adds TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure to page_test.go. The fixture redirects a passive video request to a final endpoint returning HTTP 404. It checks each endpoint is requested once, OnRequest observes only the document and final response exactly once, response.Request matches the callback request, and the committed ResourceKindMedia snapshot and ResourceErrors diagnostic retain the final URL and status. The user subsequently reported that go test ./... -json -timeout=300s passed on the checkout containing this test. CI results are excluded.
 
 **Rationale:** Stages 3747–3749 establish response observation and diagnostics for direct and redirected passive text-track failures. Passive media has a parallel loading path and needs an explicit redirect-plus-HTTP-failure regression to guard parity rather than relying on text-track coverage.
 
 **Acceptance:** A redirected passive media request ending in HTTP 404 remains non-fatal to document navigation, is observed once at the final response URL, and is committed with the matching status and resource error.
+
+**Follow-up:** A subsequent user-reported full-suite run still showed the original URL in the diagnostic despite the prior `FinalURL` preference. The diagnostic source has therefore been strengthened in commit c76523a5: use `loaded.Response.Request.URL` as the authoritative effective URL when present, then fall back to `loaded.FinalURL`, then the original discovered URL. Re-run the redirected text-track and media 404 regressions before closing either stage.
 
 ## Stage 3751 — Keep response observers silent for passive media transport failures
 
