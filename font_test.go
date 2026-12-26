@@ -9466,6 +9466,30 @@ func TestOpenTypeFeatureVariationsRejectsInvalidUnreferencedCoordinates(t *testi
 	}
 }
 
+func TestOpenTypeFeatureVariationsRejectsInvalidAxisMetadata(t *testing.T) {
+	data := make([]byte, 8)
+	binary.BigEndian.PutUint16(data[4:], 1)
+	axes := []FontVariationAxis{{Tag: "wght"}}
+	for _, tc := range []struct {
+		name string
+		axes []FontVariationAxis
+	}{
+		{name: "short tag", axes: []FontVariationAxis{{Tag: "wgt"}}},
+		{name: "long tag", axes: []FontVariationAxis{{Tag: "weight"}}},
+		{name: "non printable tag", axes: []FontVariationAxis{{Tag: "wg\x00t"}}},
+		{name: "duplicate tags", axes: []FontVariationAxis{{Tag: "wght"}, {Tag: "wght"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := selectOpenTypeFeatureVariations(data, 4, tc.axes, map[string]float64{"wght": 0}, 0, "GPOS"); err == nil {
+				t.Fatalf("accepted invalid axis metadata: %#v", tc.axes)
+			}
+		})
+	}
+	if _, err := selectOpenTypeFeatureVariations(data, 4, axes, map[string]float64{"wght": 0}, 0, "GPOS"); err != nil {
+		t.Fatalf("rejected valid axis metadata: %v", err)
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
 	data := make([]byte, 48)
 	const variationsOffset = 4
