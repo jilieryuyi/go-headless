@@ -3444,6 +3444,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add focused table-driven coverage to the existing `page_pipeline_test.go`; do not create a separate test file.
 - [x] Integrate discovered specifiers with URL resolution and recursive resource fetching.
 - [x] Add URL-based graph deduplication and cycle handling; fetch dependencies depth-first with deterministic request ordering.
+- [x] Share graph identity across all module entry points in one navigation and deduplicate repeated top-level module URLs.
 - [x] Share the navigation context and resource byte budget with every dependency fetch; bound graph depth and request count.
 - [x] Add an end-to-end navigation test covering transitive imports, re-exports, duplicate edges, and a cycle in the existing `page_pipeline_test.go`.
 - [x] Add explicit navigation-cancellation and dependency-budget exhaustion regression coverage.
