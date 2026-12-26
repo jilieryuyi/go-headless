@@ -3796,6 +3796,9 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	binary.BigEndian.PutUint16(expandedCmap[46:], 1) // Sentinel idDelta.
 	binary.BigEndian.PutUint16(expandedCmap[48:], 4) // Offset from this idRangeOffset word to glyphIdArray.
 	binary.BigEndian.PutUint16(expandedCmap[52:], 2) // Raw glyph ID in glyphIdArray.
+	// Disable Format 12 for this case: otherwise its higher selection
+	// priority correctly wins and masks the Format-4 glyph-array lookup.
+	binary.BigEndian.PutUint16(expandedCmap[54:], 14)
 	rangeOffsetData = append(rangeOffsetData[:rangeCmapOffset], append(expandedCmap, rangeOffsetData[rangeCmapOffset+len(cmap):]...)...)
 	binary.BigEndian.PutUint32(rangeOffsetData[rangeCmapLengthField:], uint32(len(expandedCmap)))
 	rangeOffsetFont, err := ParseFontContainer(rangeOffsetData)

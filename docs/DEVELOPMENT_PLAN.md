@@ -7329,3 +7329,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** The cmap fuzz target now mutates the lookup scalar together with the cmap table bytes. Seed values cover ordinary BMP and supplementary-plane lookups, the boundaries immediately around the surrogate range, the maximum Unicode scalar, and invalid values. The target explicitly checks invalid-scalar rejection and bounds every successful glyph ID by the font's declared glyph count. The change remains in the existing `font_test.go`; no test file was added. Go execution is unavailable in the GitHub editing environment, so validation remains pending. CI is excluded.
 
 **Acceptance:** Full local tests and the bounded cmap fuzz run pass; invalid scalar values never succeed and successful glyph IDs remain in range.
+
+
+## Stage 4049 — Isolate the Format-4 glyph-array regression
+
+- [x] Reproduce the reported failure in `TestGlyphIndexPrefersFormat12OverFormat4` by tracing the selected cmap subtable.
+- [x] Disable the still-valid, higher-priority Format-12 record in the Format-4 glyph-array fixture.
+- [x] Explain in the test why Format 12 must be disabled for this assertion; preserve the separate Format-12 precedence assertion.
+- [ ] Run `go test ./... -json -timeout=300s` against this commit.
+- [ ] Re-run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test and record the result.
+
+**Status:** IN_PROGRESS — ROOT CAUSE IDENTIFIED AND FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The reported zero result was not a Format-4 decoder defect. The fixture retained a valid Format-12 subtable mapping 'A' to glyph zero. Since `GlyphIndex` intentionally prefers Format 12 over Format 4, the parser correctly selected Format 12 and never reached the new Format-4 glyph-array case. The fixture now changes the shifted Format-12 format field to unsupported format 14 before asserting the Format-4 mapping. The independent assertion that Format 12 takes precedence remains unchanged. No production code was changed and no new test file was created. The Go test suite cannot be executed in the GitHub editing environment; local verification remains pending. CI is excluded.
+
+**Acceptance:** The focused test passes with Format 12 still preferred in its dedicated precedence case, while the glyph-array and zero-sentinel cases exercise Format 4 in isolation; the full Go suite passes.
