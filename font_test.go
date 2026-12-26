@@ -11145,6 +11145,19 @@ func TestOpenTypeGPOSContextualPairLookupTargetsSequenceIndex(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 1, unsupported: true},
+	}
+	if err := applyGPOSReferencedLookupAt(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("unsupported contextual lookup type unexpectedly executed")
+	}
+	if clusters[0].XOffset != 0 || clusters[0].Advance != 10 {
+		t.Fatalf("unsupported contextual lookup changed glyph positioning: %#v", clusters[0])
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
