@@ -1590,9 +1590,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add one end-to-end navigation regression in the existing `page_test.go` module test file for `<audio src>`, `<video src>`, and nested `<track src>` resources.
 - [x] Assert each media resource is requested exactly once.
 - [x] Assert audio/video requests advertise media Accept types and text tracks advertise `text/vtt`.
-- [ ] Run the focused media-resource regression and `go test ./... -json -timeout=300s` against this increment.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes against this increment.
 - [ ] Complete the Stage 3650 media-discovery milestone only after the full resource-discovery matrix and local validation are verified.
 
-**Status:** IN_PROGRESS — INTEGRATION REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `12bcf35a` adds `TestNavigateFetchesAudioVideoAndTextTrackResources` to the existing page test module. It exercises the navigation-to-fetch vertical slice for audio, video, and text-track elements without implying media decoding, playback, or WebVTT cue support. The test has not been executed in this editing environment. The user reports the full suite passed before this test was added; a fresh run is required. CI results are excluded.
+
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` after the media integration regression was committed. Stage 3679 is accepted on that user-reported result. The editing environment did not independently execute Go tests. CI results remain excluded.
