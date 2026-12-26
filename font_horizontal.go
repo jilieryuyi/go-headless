@@ -51,6 +51,10 @@ func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]boo
 	contours := int16(binary.BigEndian.Uint16(data))
 	if contours >= 0 { return glyph, nil }
 	if contours != -1 { return 0, errors.New("goheadless: invalid composite metrics: invalid contour count") }
+	if int16(binary.BigEndian.Uint16(data[2:])) > int16(binary.BigEndian.Uint16(data[6:])) ||
+		int16(binary.BigEndian.Uint16(data[4:])) > int16(binary.BigEndian.Uint16(data[8:])) {
+		return 0, errors.New("goheadless: invalid composite metrics: invalid composite bounding box")
+	}
 
 	active[glyph] = true
 	defer delete(active, glyph)
