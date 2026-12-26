@@ -25339,6 +25339,6 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 
 **Status:** REGRESSION TEST COMMITTED — POST-CHANGE VALIDATION PENDING
 
-**Progress:** Commit `3ff8dde1` adds three byte-argument cases: (-128,-128), (127,127), and (-128,127). They assert the resulting two-point contour coordinates, guarding against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. The implementation already uses `int8`; this stage locks that behavior in with boundary tests. The user's latest full-suite pass predates this new test and is not claimed as validation of it. CI is excluded.
+**Progress:** Commits `3ff8dde1`, `dc50d7da`, and `41a818c2` add three byte-argument cases: (-128,-128), (127,127), and (-128,127), with expected endpoints aligned to the fixture's 20-unit local segment. They guard against accidentally decoding byte-sized XY offsets as unsigned values or sign-extending only one axis. The implementation already uses `int8`; this stage locks that behavior in with boundary tests. The user's latest full-suite pass predates this new test and is not claimed as validation of it. CI is excluded.
 
 **Acceptance:** Byte-sized XY arguments decode as signed 8-bit offsets at both boundaries and for mixed signs, without changing the component's local point geometry.
