@@ -6332,3 +6332,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Regression:** Added a two-record fixture whose first record is an unconditional valid match and whose second record points its ConditionSet offset into the FeatureVariations record array. The selector must reject the whole table for both GSUB and GPOS.
 - **Test location:** Existing `font_test.go`.
 - **Status:** Regression committed as `180c457`; post-change focused and full-suite execution pending.
+
+
+## Bugfix 2148 — FeatureVariations selector regression used the absent-table sentinel
+
+- **Symptom:** Twelve selector assertions in the new malformed-offset tests failed because the selector accepted the supplied offset.
+- **Root cause:** The tests passed `offset=0`. In this API, zero explicitly means that no FeatureVariations table is present; the selector correctly returns an empty result before parsing. The validator tests did parse the bytes, but the selector assertions never reached validation. Stage 3791's later-record test had the same fixture defect.
+- **Fix:** Changed the fixtures to use a nonzero base offset, shifted the FeatureVariations header and records accordingly, and kept the nested relative offsets targeting header/record-array bytes.
+- **Production code:** No production change was appropriate; the early return for an absent optional table is intentional.
+- **Status:** Corrected regression fixtures committed as `ca73d19`; user must rerun focused and full tests to validate.
