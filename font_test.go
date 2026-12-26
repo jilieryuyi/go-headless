@@ -339,7 +339,7 @@ func TestShortLocaGlyphOutline(t *testing.T) {
 	}
 	for name, decode := range map[string]func(uint16) (GlyphOutline, error){
 		"simple":    font.SimpleGlyphOutline,
-			"composite": font.GlyphOutline,
+		"composite": font.GlyphOutline,
 	} {
 		outline, decodeErr := decode(0)
 		if decodeErr != nil || len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 {
