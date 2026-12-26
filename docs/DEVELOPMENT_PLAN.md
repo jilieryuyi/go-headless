@@ -6779,7 +6779,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — regression coverage committed; local validation pending.
 
-**Progress:** Regression coverage is being added to the existing `TestCompositeGlyphOutline` in `font_test.go`. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
+**Progress:** Commit `e2fa4d54` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. It uses distinct 1.5× and 0.5× axis scales and compares `SCALED_COMPONENT_OFFSET` with `UNSCALED_COMPONENT_OFFSET`, ensuring the translation is not accidentally treated as uniform scaling.
 
 **Rationale:** Stage 4014 covers off-diagonal 2×2 transforms; this stage independently exercises the `WE_HAVE_AN_X_AND_Y_SCALE` branch and its scaled-offset behavior.
 
