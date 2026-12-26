@@ -3159,6 +3159,17 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
+				// Recover the URL declared by the owning element. The discovered
+				// request URL can already reflect a normalized/effective URL in
+				// some navigation paths, but diagnostics must retain source identity.
+				originalURL := cloneURL(resourceURL)
+				if node := passiveRequests[i].node; node != nil {
+					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
+						if declaredURL := resolveResourceURL(parsed, raw); declaredURL != nil {
+							originalURL = declaredURL
+						}
+					}
+				}
 				diagnosticURL := resourceURL
 				// Prefer whichever response URL records an actual redirect away
 				// from the call-site URL. ResourceFetcher implementations may
@@ -3172,8 +3183,8 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 					diagnosticURL = loaded.Response.Request.URL
 				}
 				diagnostic := fmt.Sprintf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, diagnosticURL.Redacted(), loaded.StatusCode)
-				if diagnosticURL.String() != resourceURL.String() {
-					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, resourceURL.Redacted(), diagnosticURL.Redacted(), loaded.StatusCode)
+				if diagnosticURL.String() != originalURL.String() {
+					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), diagnosticURL.Redacted(), loaded.StatusCode)
 				}
 				candidate.resourceErrors = append(candidate.resourceErrors, errors.New(diagnostic))
 			}
