@@ -7110,9 +7110,9 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add a valid SFNT seed with two non-empty table ranges that are exactly adjacent (commit `ca0928f2`).
 - [x] Run `go test ./... -json -timeout=300s` after adding the adjacent-table-range seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a paired SFNT seed whose second non-empty table overlaps the first by exactly one byte (commit `d32b5b89`).
-- [ ] Run `go test ./... -json -timeout=300s` after adding the one-byte table-overlap seed.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the valid empty custom-table boundary seed.
-- [ ] Run `go test ./... -json -timeout=300s` after expanding the ownership invariant to all parsed table tags; the user's preceding pass predates this final test edit.
+- [x] Run `go test ./... -json -timeout=300s` after adding the one-byte table-overlap seed; the user reports the full suite passes on the latest `main` head (2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` after adding the valid empty custom-table boundary seed; the user reports the full suite passes on the latest `main` head (2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` after expanding the ownership invariant to all parsed table tags; the user reports the full suite passes on the latest `main` head (2026-12-26).
 - [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest `main` head; bounded fuzz validation remains pending.
 - [x] Run `go test ./... -json -timeout=300s` after the invalid-directory and empty-table-offset seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a malformed glyph seed with the final byte of a word-argument composite component truncated while the SFNT directory and long-loca bounds remain consistent (commit `5e5df4d0`).
