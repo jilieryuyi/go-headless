@@ -2728,6 +2728,12 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
    transform: []uint16{0xE000, 0xF000, 0xF000, 16384}, // a=-1/2, c=-1/4, b=-1/4, d=1
    want: [2]GlyphPoint{{10, 5, true}, {-5, 20, true}},
   },
+  {
+   name: "negative two by two matrix d coefficient",
+   flags: 0x0083, // words, XY values, WE_HAVE_A_TWO_BY_TWO
+   transform: []uint16{8192, 4096, 4096, 0xC000}, // a=1/2, c=1/4, b=1/4, d=-1
+   want: [2]GlyphPoint{{10, 5, true}, {25, -10, true}},
+  },
  }
 
  for _, tc := range cases {
