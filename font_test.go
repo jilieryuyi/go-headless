@@ -817,6 +817,64 @@ func TestCompositeGlyphOutline(t *testing.T) {
    if got:=outline.Contours[0][1];got!=wantEnd{t.Fatalf("%s endpoint=%+v; want %+v",tc.name,got,wantEnd)}
   })
  }
+ // ROUND_XY_TO_GRID rounds the transformed XY translation before it is
+ // combined with the transformed child points. Use a child point at (1,1)
+ // and a half-scale transform so this differs from final point rounding.
+ makeRoundingFont:=func(offsetX,offsetY int16,roundToGrid bool)*FontContainer{
+  roundingSimple:=make([]byte,19)
+  binary.BigEndian.PutUint16(roundingSimple,1) // one contour
+  binary.BigEndian.PutUint16(roundingSimple[10:],0) // one point
+  roundingSimple[14]=1 // on-curve, signed 16-bit X/Y deltas follow
+  binary.BigEndian.PutUint16(roundingSimple[15:],1)
+  binary.BigEndian.PutUint16(roundingSimple[17:],1)
+  roundingComponent:=make([]byte,20)
+  binary.BigEndian.PutUint16(roundingComponent,0xffff)
+  flags:=uint16(0x000b|0x0800) // words, XY arguments, uniform scale, scaled offset
+  if roundToGrid{flags|=0x0004}
+  binary.BigEndian.PutUint16(roundingComponent[10:],flags)
+  binary.BigEndian.PutUint16(roundingComponent[12:],0)
+  binary.BigEndian.PutUint16(roundingComponent[14:],uint16(offsetX))
+  binary.BigEndian.PutUint16(roundingComponent[16:],uint16(offsetY))
+  binary.BigEndian.PutUint16(roundingComponent[18:],8192) // 0.5 in F2Dot14
+  roundingGlyph:=append(append([]byte(nil),roundingSimple...),roundingComponent...)
+  roundingMaxp:=append([]byte(nil),maxp...)
+  binary.BigEndian.PutUint16(roundingMaxp[4:],2)
+  roundingLoca:=make([]byte,12)
+  binary.BigEndian.PutUint32(roundingLoca[4:],uint32(len(roundingSimple)))
+  binary.BigEndian.PutUint32(roundingLoca[8:],uint32(len(roundingGlyph)))
+  roundingTables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",roundingMaxp},{"loca",roundingLoca},{"glyf",roundingGlyph}}
+  roundingData:=make([]byte,12+16*len(roundingTables))
+  copy(roundingData,"OTTO")
+  binary.BigEndian.PutUint16(roundingData[4:],uint16(len(roundingTables)))
+  for i,table:=range roundingTables{
+   tableOffset:=len(roundingData)
+   roundingData=append(roundingData,table.data...)
+   entry:=roundingData[12+16*i:12+16*(i+1)]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(tableOffset))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  }
+  roundingFont,parseErr:=ParseFontContainer(roundingData)
+  if parseErr!=nil{t.Fatalf("parse ROUND_XY_TO_GRID fixture: %v",parseErr)}
+  return roundingFont
+ }
+ for _,tc:=range []struct{name string;x,y int16;wantRounded,wantUnrounded GlyphPoint}{
+  {"positive half-grid",1,1,GlyphPoint{2,2,true},GlyphPoint{1,1,true}},
+  {"negative half-grid",-1,-1,GlyphPoint{-1,-1,true},GlyphPoint{0,0,true}},
+ }{
+  t.Run("ROUND_XY_TO_GRID/"+tc.name,func(t *testing.T){
+   rounded,decodeErr:=makeRoundingFont(tc.x,tc.y,true).GlyphOutline(1)
+   if decodeErr!=nil{t.Fatalf("decode rounded offset: %v",decodeErr)}
+   if len(rounded.Contours)!=1||len(rounded.Contours[0])!=1||rounded.Contours[0][0]!=tc.wantRounded{
+    t.Fatalf("rounded point=%+v; want %+v",rounded.Contours,tc.wantRounded)
+   }
+   unrounded,decodeErr:=makeRoundingFont(tc.x,tc.y,false).GlyphOutline(1)
+   if decodeErr!=nil{t.Fatalf("decode unrounded offset: %v",decodeErr)}
+   if len(unrounded.Contours)!=1||len(unrounded.Contours[0])!=1||unrounded.Contours[0][0]!=tc.wantUnrounded{
+    t.Fatalf("unrounded point=%+v; want %+v",unrounded.Contours,tc.wantUnrounded)
+   }
+  })
+ }
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
  var boundsGlyfOffset uint32
