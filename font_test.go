@@ -9015,7 +9015,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(gsub, 88, 1)
 	put16(gsub, 90, 18) // Coverage follows the LigatureSet.
 	put16(gsub, 92, 1)  // LigatureSet count
-	put16(gsub, 94, 4)  // Ligature table offset within set
+	put16(gsub, 94, 8)  // LigatureSet offset within LigatureSubst
 	put16(gsub, 96, 3)  // Ligature output glyph
 	put16(gsub, 98, 2)  // Component count
 	put16(gsub, 100, 2) // Second component glyph
