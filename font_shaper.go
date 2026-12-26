@@ -170,8 +170,8 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 					replacement.HasGlyph = true
 					replacement.Advance = 0
 					replacement.LigatureComponents = nil
-					if i > 0 { replacement.Text = ""; replacement.BreakAfter = false }
-					if i < len(outputs)-1 { replacement.BreakAfter = false }
+					if i > 0 { replacement.Text = "" }
+					replacement.BreakAfter = original.BreakAfter && i == len(outputs)-1
 					replacements[i] = replacement
 				}
 				updated := make([]ShapedCluster, 0, len(*clusters)+len(outputs)-1)
@@ -411,7 +411,7 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 				leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
 				if pathErr != nil { return pathErr }
 				before := append([]ShapedCluster(nil), shaped.Clusters...)
-				matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+				matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 				leave()
 				if applyErr != nil { shaped.Clusters = before; return applyErr }
 				if matched { break }
