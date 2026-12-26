@@ -3342,11 +3342,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify each fetch receives its own complete response payload.
 - [x] Assert every transport response body is closed exactly once.
 - [x] Assert Fetch does not replace the shared client's Transport, CookieJar, or CheckRedirect policy.
-- [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — CONCURRENCY REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
 
-**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
+**Progress:** Adds `TestHTTPResourceLoaderConcurrentFetchesDoNotMutateSharedClient` to `page_pipeline_test.go`. Eight goroutines begin Fetch together against a thread-safe custom RoundTripper. Each response body is tracked independently; assertions cover payload isolation, exactly-once body closure, and preservation of the caller-owned shared client's transport, cookie jar, and redirect policy. The user reports the full local test suite passes on the revision containing this regression; this is user-reported validation, not an independent execution in this editing session. No production change is made because Fetch already shallow-copies the client and wraps per-fetch transport and redirect state.
 
 **Acceptance criteria:** Concurrent Fetch calls sharing one client must not mutate caller-owned client configuration or cross-contaminate response snapshots, and each response body must be closed exactly once. Keep coverage in `page_pipeline_test.go`.
 
@@ -3356,12 +3357,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Wait until both initial async fetch workers have started before releasing the first completion.
 - [x] Wait for the first async script's Promise microtask checkpoint before releasing the second async fetch.
 - [x] Preserve the existing first-defer barrier and later-defer/third-async pumping scenario.
-- [ ] Run the focused regression repeatedly, the full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Run the focused regression repeatedly (`-count=30`) and focused `go test -race` on the exact updated revision.
 
-**Status:** IN PROGRESS — DETERMINISTIC TEST SYNCHRONIZATION COMMITTED; EXACT-REVISION VALIDATION PENDING
+**Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; REPEATED AND RACE VALIDATION PENDING
 
 **Failure report:** The user reported one failure on the preceding revision in `TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch`: the first deferred script observed an order other than `async-first|async-first-microtask|async-second`. The test previously relied on 10 ms versus 20 ms fetch delays to establish the order of two independent async fetch completions. Timer delivery order is not a reliable synchronization primitive when the test process is under scheduler load.
 
-**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
+**Progress:** The test now holds both initial async fetches on explicit release channels, releases the first only after both workers have started, waits for a signal emitted from the first Promise microtask, and only then releases the second async fetch. The later third-async fetch remains blocked until the second deferred fetch is demonstrably in progress. This preserves the behavioral assertions while eliminating timing-based ordering. The user reports the full local test suite passes on the revision containing this deterministic synchronization; this is user-reported validation, not an independent execution in this editing session. No production scheduler change is made: the failure is addressed at the flaky test's completion-order setup, not by weakening the async/defer contract.
 
 **Acceptance criteria:** The test deterministically establishes the intended initial async completion order and continues to prove that Promise microtasks are checkpointed before the first defer, and that the third async completion is pumped during the later deferred fetch.
