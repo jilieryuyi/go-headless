@@ -4931,3 +4931,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Export declarations wrap their underlying declarations in an `ExportDeclaration` node. The parser's module-binding registration explicitly unwraps that node, so these tests verify the import-collision checks remain consistent for exported lexical, function, class, and destructured variable declarations. No production change or additional test file was needed.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes after the Stage 3897 regression commit. This is recorded as user-reported validation; no local execution is claimed. CI is excluded.
+
+
+## Stage 3898 — Verify local bindings of named default exports
+
+- [x] Add an import-collision regression for a named default-exported function.
+- [x] Add an import-collision regression for a named default-exported async function.
+- [x] Add an import-collision regression for a named default-exported class.
+- [x] Verify anonymous default-exported functions do not introduce a local binding.
+- [x] Verify anonymous default-exported classes do not introduce a local binding.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** IN PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `853f8f04788e2ab3a482aba0312bf8e666d91a04`.
+
+**Rationale:** Default exports have a distinct parser path: named function/class declarations carry local module bindings, while anonymous declarations do not. These tests lock down both sides of that distinction for ordinary and async functions. No production change or additional test file was needed.
+
+**Validation:** The preceding user-reported full-suite pass validates Stage 3897, not these newly added cases. Wait for validation against this commit before marking this stage complete. CI is excluded.
