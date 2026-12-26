@@ -2435,7 +2435,7 @@ func TestSFNTRasterizer(t *testing.T) {
  if mask.Bounds().Min.X!=0||mask.Bounds().Min.Y!=-14||mask.Bounds().Max.X!=10||mask.Bounds().Max.Y!=0{t.Fatalf("bounds=%v",mask.Bounds())}
  if mask.AlphaAt(5,-7).A!=255{t.Fatalf("interior=%v",mask.AlphaAt(5,-7))}
  empty,err:=s.RasterizeText("",style);if err!=nil||empty!=nil{t.Fatalf("empty=%v err=%v",empty,err)}
- selectorOnly,err:=s.RasterizeText("\\ufe0f\\U000E0100",style)
+ selectorOnly,err:=s.RasterizeText("\ufe0f\U000E0100",style)
  if err!=nil||selectorOnly!=nil{t.Fatalf("standalone variation selectors rasterized as visible glyphs: mask=%v err=%v",selectorOnly,err)}
  if _,err=(SFNTRasterizer{}).RasterizeText("A",style);err==nil{t.Fatal("accepted nil font")}
  // Exercise the same font through display-list compositing and PNG encoding.
