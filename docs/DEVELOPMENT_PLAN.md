@@ -1599,3 +1599,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` after the media integration regression was committed. Stage 3679 is accepted on that user-reported result. The editing environment did not independently execute Go tests. CI results remain excluded.
+
+
+## Stage 3680 — Preserve and diagnose failed passive media responses
+
+- [x] Add a regression in the existing `page_pipeline_test.go` module test file covering an HTTP 404 media response and HTTP 410 text-track response.
+- [x] Assert both failures remain non-fatal to document navigation.
+- [x] Assert failed responses remain in the committed resource snapshot with their original resource kinds and status codes.
+- [x] Assert `Page.ResourceErrors` exposes URL-specific diagnostics for both failures.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+
+**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** Commit `8c295a9e` adds `TestNavigateRetainsFailedPassiveMediaResponsesAndReportsErrors` alongside the existing media lifecycle tests. This locks down the current contract that passive media failures do not abort an otherwise successful navigation, while preserving response metadata for inspection and exposing diagnostics through `Page.ResourceErrors`. The test has not been executed in this editing environment. The user's latest full-suite pass predates this new regression. CI results are excluded.
