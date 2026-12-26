@@ -3163,9 +3163,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				// request URL can already reflect a normalized/effective URL in
 				// some navigation paths, but diagnostics must retain source identity.
 				originalURL := cloneURL(resourceURL)
+				declaredSource := ""
 				if node := passiveRequests[i].node; node != nil {
-					if raw := strings.TrimSpace(attributeValue(node, "src")); raw != "" {
-						if declaredURL := resolveResourceURL(finalURL, raw); declaredURL != nil {
+					declaredSource = strings.TrimSpace(attributeValue(node, "src"))
+					if declaredSource != "" {
+						if declaredURL := resolveResourceURL(finalURL, declaredSource); declaredURL != nil {
 							originalURL = declaredURL
 						}
 					}
@@ -3184,7 +3186,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				}
 				diagnostic := fmt.Sprintf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, diagnosticURL.Redacted(), loaded.StatusCode)
 				if diagnosticURL.String() != originalURL.String() {
-					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), diagnosticURL.Redacted(), loaded.StatusCode)
+					diagnostic = fmt.Sprintf("goheadless: load %s resource %s (declared src %q; final URL %s): unexpected HTTP status %d", passiveRequests[i].Kind, originalURL.Redacted(), declaredSource, diagnosticURL.Redacted(), loaded.StatusCode)
 				}
 				candidate.resourceErrors = append(candidate.resourceErrors, errors.New(diagnostic))
 			}
