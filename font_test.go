@@ -9557,6 +9557,10 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
 	if err != nil { t.Fatalf("resolve MarkToLigature ExtensionPos: %v", err) }
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToLigature extension target: %v", target) }
+	binary.BigEndian.PutUint16(lookup[10:], 6) // MarkToMark.
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup, 8, 8)
+	if err != nil { t.Fatalf("resolve MarkToMark ExtensionPos: %v", err) }
+	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected MarkToMark extension target: %v", target) }
 }
 
 func TestOpenTypeExtensionPositioningSubtableRejectsInvalidTarget(t *testing.T) {
@@ -9997,5 +10001,76 @@ func TestSelectedGPOSMarkToLigaturePositioning(t *testing.T) {
 	if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 || shaped.Clusters[1].Advance != 4 {
 		t.Fatalf("unexpected selected-feature offsets or advance: %+v",shaped.Clusters[1])
 	}
+}
+
+func TestOpenTypeMarkToMarkPositioning(t *testing.T) {
+	data := make([]byte, 64)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 12) // Mark1Coverage.
+	binary.BigEndian.PutUint16(data[4:], 20) // Mark2Coverage.
+	binary.BigEndian.PutUint16(data[6:], 1)  // ClassCount.
+	binary.BigEndian.PutUint16(data[8:], 28) // Mark1Array.
+	binary.BigEndian.PutUint16(data[10:], 40) // Mark2Array.
+	// Mark1Coverage contains glyph 2.
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 2)
+	// Mark2Coverage contains glyphs 1 and 2; glyph 2 is both Mark1 and Mark2
+	// so it can form a chain of stacked marks.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 2)
+	binary.BigEndian.PutUint16(data[24:], 1)
+	binary.BigEndian.PutUint16(data[26:], 2)
+	// Mark1Array: one class-0 record, anchor at +6.
+	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	binary.BigEndian.PutUint16(data[32:], 6)
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 3)
+	binary.BigEndian.PutUint16(data[38:], 4)
+	// Mark2Array: two records, one class each; anchors at +6 and +12.
+	binary.BigEndian.PutUint16(data[40:], 2)
+	binary.BigEndian.PutUint16(data[42:], 6)
+	binary.BigEndian.PutUint16(data[44:], 12)
+	binary.BigEndian.PutUint16(data[46:], 1)
+	binary.BigEndian.PutUint16(data[48:], 10)
+	binary.BigEndian.PutUint16(data[50:], 20)
+	binary.BigEndian.PutUint16(data[52:], 1)
+	binary.BigEndian.PutUint16(data[54:], 15)
+	binary.BigEndian.PutUint16(data[56:], 25)
+
+	lookup, err := parseOpenTypeMarkToMarkPositioning(data, 8)
+	if err != nil { t.Fatalf("parse MarkToMark: %v", err) }
+	if lookup.marks[2].Anchor.X != 3 || lookup.mark2[1][0].X != 10 || lookup.mark2[2][0].X != 15 {
+		t.Fatalf("unexpected MarkToMark anchors: %+v", lookup)
+	}
+	shaped := ShapedText{Clusters:[]ShapedCluster{
+		{Text:"base-mark",GlyphID:1,HasGlyph:true,Advance:5},
+		{Text:"mark-a",GlyphID:2,HasGlyph:true,Advance:4},
+		{Text:"mark-b",GlyphID:2,HasGlyph:true,Advance:3},
+	}}
+	if err := applyOpenTypeMarkToMark(&shaped,lookup,1); err != nil { t.Fatalf("apply MarkToMark: %v",err) }
+	if shaped.Clusters[1].XOffset != 2 || shaped.Clusters[1].YOffset != 16 ||
+		shaped.Clusters[2].XOffset != 10 || shaped.Clusters[2].YOffset != 37 {
+		t.Fatalf("unexpected stacked mark offsets: %+v",shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance != 5 || shaped.Clusters[1].Advance != 4 || shaped.Clusters[2].Advance != 3 {
+		t.Fatalf("MarkToMark changed glyph advances: %+v",shaped.Clusters)
+	}
+	// A mark without an immediately preceding Mark2 glyph must not attach.
+	unmatched := ShapedText{Clusters:[]ShapedCluster{
+		{Text:"ordinary",GlyphID:7,HasGlyph:true,Advance:5},
+		{Text:"mark",GlyphID:2,HasGlyph:true,Advance:4},
+	}}
+	if err := applyOpenTypeMarkToMark(&unmatched,lookup,1); err != nil { t.Fatalf("apply unmatched MarkToMark: %v",err) }
+	if unmatched.Clusters[1].XOffset != 0 || unmatched.Clusters[1].YOffset != 0 {
+		t.Fatalf("attached Mark1 without Mark2 predecessor: %+v",unmatched.Clusters[1])
+	}
+	badClass := append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badClass[30:],1)
+	if _,err:=parseOpenTypeMarkToMarkPositioning(badClass,8);err==nil { t.Fatal("accepted Mark1 class outside ClassCount") }
+	badAnchor := append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badAnchor[42:],0xffff)
+	if _,err:=parseOpenTypeMarkToMarkPositioning(badAnchor,8);err==nil { t.Fatal("accepted out-of-bounds Mark2Anchor") }
 }
 
