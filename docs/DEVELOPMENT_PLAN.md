@@ -5741,3 +5741,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The composite decoder previously interpreted known transform and placement flags but silently accepted reserved bits. Accepting undefined bits makes malformed component records appear valid and weakens deterministic font validation.
 
 **Acceptance:** Composite glyphs with any reserved component flag bit are rejected; valid XY-offset, scaled, transformed, and point-attached components retain existing behavior. The user-reported full-suite result closes this stage's validation record. This is not represented as a command executed in this environment. CI is excluded.
+
+## Stage 3948 — Reject reserved TrueType simple-glyph point flags
+
+- [x] Identify the undefined high bits in the simple-glyph point flag byte (0x40 and 0x80).
+- [x] Reject either reserved bit before processing repeat counts or coordinate streams.
+- [x] Add grouped regression cases to the existing `font_test.go`, exercising both `SimpleGlyphOutline` and `GlyphOutline`.
+- [ ] Run focused simple-glyph outline tests and `go test ./... -json -timeout=300s` against these changes.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Rationale:** The simple-glyph decoder previously accepted undefined point-flag bits 6 and 7. Silently accepting reserved bits weakens malformed-font rejection and can cause different implementations to interpret the same glyph inconsistently.
+
+**Acceptance:** Any point flag containing 0x40 or 0x80 is rejected; valid on-curve, short-coordinate, same-coordinate, and repeat semantics remain unchanged. The full local Go suite must pass after this change. The user's full-suite pass reported at the start of this increment predates these modifications and is not counted as post-change validation. CI is excluded.
