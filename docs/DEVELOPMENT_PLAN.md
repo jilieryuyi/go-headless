@@ -5374,13 +5374,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a namespace re-export named `default` followed by an expression-form default export reports a duplicate default export.
 - [x] Verify an expression-form default export followed by a namespace re-export named `default` reports a duplicate default export.
 - [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout (covered by user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `42356bff78fb91c4754b3f13e622ff52f500b677`.
 
 **Rationale:** Stage 3922 covers namespace default re-exports colliding with named generator declarations. This stage checks the other default-export declaration family—expression-form defaults—in both source orders, ensuring the shared exported-name registry rejects duplicate public `default` names consistently. Cases remain in the existing module duplicate-binding table.
 
 **Acceptance:** A namespace re-export named `default` conflicts with an expression-form default export regardless of declaration order. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3924 — Cover namespace default re-export collisions with anonymous default declarations
+
+- [x] Verify a namespace re-export named `default` followed by an anonymous default-exported function reports a duplicate default export.
+- [x] Verify an anonymous default-exported function followed by a namespace re-export named `default` reports a duplicate default export.
+- [x] Verify the same two declaration orders for an anonymous default-exported class.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `fdc9f6d5eefd47d15e97edc87b4fa4fe7a79ee43`.
+
+**Rationale:** Stages 3922–3923 cover namespace default re-exports against named generator declarations and expression-form defaults. Anonymous default-exported functions and classes have no local binding name, but still occupy the module's public `default` export. This stage checks both declaration orders for both forms in the existing duplicate-export table.
+
+**Acceptance:** A namespace re-export named `default` conflicts with an anonymous default-exported function or class regardless of source order. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
