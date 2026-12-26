@@ -161,10 +161,12 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
  }
  cases:=[]struct{name string;mutate func([]byte)}{
   {"nonzero reserved pad",func(b []byte){binary.BigEndian.PutUint16(b[18:],1)}},
-  {"unsorted segments",func(b []byte){binary.BigEndian.PutUint16(b[20:],64)}},
+  {"unsorted segments",func(b []byte){binary.BigEndian.PutUint16(b[16:],64);binary.BigEndian.PutUint16(b[22:],64)}},
   {"missing sentinel",func(b []byte){binary.BigEndian.PutUint16(b[22:],0xfffe)}},
   {"odd glyph offset",func(b []byte){binary.BigEndian.PutUint16(b[28:],3)}},
   {"glyph offset into segment arrays",func(b []byte){binary.BigEndian.PutUint16(b[28:],2)}},
+  {"glyph offset beyond subtable",func(b []byte){binary.BigEndian.PutUint16(b[28:],0xfffe)}},
+  {"mapping outside glyph domain",func(b []byte){binary.BigEndian.PutUint16(b[24:],100)}},
  }
  for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){if _,err:=makeFont(tc.mutate).GlyphIndex('A');err==nil{t.Fatal("accepted malformed cmap format 4")}}) }
 }
