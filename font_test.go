@@ -289,7 +289,9 @@ func TestCompositeGlyphOutline(t *testing.T) {
  }
  validInstructions:=append([]byte(nil),instructionFont...)
  binary.BigEndian.PutUint16(validInstructions[int(boundsGlyfOffset)+17+10:],0x0100|0x000b)
- validInstructions=append(validInstructions,0,2,0xaa,0xbb)
+ instructionBytes:=[]byte{0,2,0xaa,0xbb}
+ insertAt:=int(boundsGlyfOffset)+37
+ validInstructions=append(validInstructions[:insertAt],append(instructionBytes,validInstructions[insertAt:]...)...)
  binary.BigEndian.PutUint32(validInstructions[glyfLengthOffset:],57)
  binary.BigEndian.PutUint32(validInstructions[locaOffset+8:],41)
  binary.BigEndian.PutUint32(validInstructions[locaOffset+12:],57)
