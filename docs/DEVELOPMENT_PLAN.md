@@ -2633,3 +2633,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** NESTED CONTEXTUAL DISPATCH IMPLEMENTED WITH CYCLE AND DEPTH GUARDS; CURRENT-CHANGE VALIDATION PENDING.
 
 **Scope note:** The recursion guard keys the active call by original LookupList index and shaped-cluster position. This permits the same lookup to execute at a different position while preventing re-entry into the same lookup/position pair. Attachment lookups and LookupFlag filtering remain separate follow-up work.
+
+
+### Stage 3724 progress — Nested contextual subtable fallback
+
+- [x] Make nested lookup dispatch distinguish a matching contextual subtable from a nonmatching one, so it can continue checking later subtables in the same referenced LookupList entry.
+- [x] Preserve first-matching-subtable semantics: stop after the first match, but do not stop merely because an earlier subtable failed to match.
+- [x] Add a regression with an unmatched first nested subtable and a matching second subtable.
+- [ ] Run focused contextual GPOS tests and the complete Go suite after the nested-dispatch changes; validation pending.
+
+**Status:** NESTED CONTEXTUAL EXECUTION, CYCLE/DEPTH GUARDS, AND SUBTABLE FALLBACK IMPLEMENTED; CURRENT VALIDATION PENDING.
