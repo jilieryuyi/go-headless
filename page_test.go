@@ -5021,13 +5021,12 @@ func TestPageEvalOverlapsNavigationAndUsesCommittedDocument(t *testing.T) {
 		_, _ = w.Write([]byte(`<html><head><title>initial</title></head><body><div id="old"></div></body></html>`))
 	}))
 	defer server.Close()
-	// The handler deliberately waits for the test to release the response.
-	// Release it on every exit before httptest.Server.Close waits for handlers.
-	defer releaseResponse()
 	setPhase("browser creation")
 	browser, err := New()
 	if err != nil { t.Fatal(err) }
 	defer browser.Close()
+	// Release the handler before Browser.Close waits for the in-flight navigation.
+	defer releaseResponse()
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	setPhase("initial navigation")
