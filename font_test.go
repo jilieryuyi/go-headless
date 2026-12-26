@@ -4602,6 +4602,70 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 }
 
 
+func TestCompositeGlyphOutlineComponentBudgetBoundary(t *testing.T) {
+ makeFont := func(componentCount int) *FontContainer {
+  composite := make([]byte, 10, 10+8*componentCount)
+  binary.BigEndian.PutUint16(composite, 0xffff)
+  for i := 0; i < componentCount; i++ {
+   flags := uint16(0x0003) // word XY arguments
+   if i+1 < componentCount {
+    flags |= 0x0020 // MORE_COMPONENTS
+   }
+   record := make([]byte, 8)
+   binary.BigEndian.PutUint16(record, flags)
+   binary.BigEndian.PutUint16(record[2:], 0) // empty glyph
+   composite = append(composite, record...)
+  }
+
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1) // long loca offsets
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 2)
+  loca := make([]byte, 12)
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(composite)))
+  tables := []struct {
+   tag string
+   data []byte
+  }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", composite},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil {
+   t.Fatalf("parse component-budget fixture: %v", err)
+  }
+  return font
+ }
+
+ for _, tc := range []struct {
+  name string
+  components int
+  wantError bool
+ }{
+  {"exact component budget", maxGlyphOutlineComponents, false},
+  {"one over component budget", maxGlyphOutlineComponents + 1, true},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   _, err := makeFont(tc.components).GlyphOutline(1)
+   if (err != nil) != tc.wantError {
+    t.Fatalf("GlyphOutline with %d components error = %v; wantError %v", tc.components, err, tc.wantError)
+   }
+  })
+ }
+}
+
 func TestCompositeGlyphOutlineRejectsTruncatedComponentRecords(t *testing.T) {
 	makeFont := func(record []byte) *FontContainer {
 		composite := make([]byte, 10+len(record))
