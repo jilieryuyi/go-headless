@@ -9217,42 +9217,49 @@ func TestOpenTypePairPositionFormat1RejectsMalformedCoverage(t *testing.T) {
 
 // TestOpenTypePairPositionFormat2 covers compact class-pair matrix lookup.
 func TestOpenTypePairPositionFormat2(t *testing.T) {
-	data := make([]byte, 42)
+	data := make([]byte, 166)
 	binary.BigEndian.PutUint16(data[0:], 2)
-	binary.BigEndian.PutUint16(data[2:], 16) // Coverage
+	binary.BigEndian.PutUint16(data[2:], 80) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x000f)
 	binary.BigEndian.PutUint16(data[6:], 0x000f)
-	binary.BigEndian.PutUint16(data[8:], 22) // ClassDef1
-	binary.BigEndian.PutUint16(data[10:], 30) // ClassDef2
+	binary.BigEndian.PutUint16(data[8:], 86) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 94) // ClassDef2
 	binary.BigEndian.PutUint16(data[12:], 2)
 	binary.BigEndian.PutUint16(data[14:], 2)
-	// Matrix: class pair (0,0), (0,1), (1,0), (1,1).
-	for i := 0; i < 4; i++ {
-		binary.BigEndian.PutUint16(data[16+i*8:], uint16(i+1))
-		binary.BigEndian.PutUint16(data[18+i*8:], 0)
-		binary.BigEndian.PutUint16(data[20+i*8:], uint16(i+2))
-		binary.BigEndian.PutUint16(data[22+i*8:], 0)
-	}
-	binary.BigEndian.PutUint16(data[48-32:], 0) // no-op: keep fixture writes explicit below
 	// Coverage format 1 contains glyph 3.
-	binary.BigEndian.PutUint16(data[16:], 1)
-	binary.BigEndian.PutUint16(data[18:], 1)
-	binary.BigEndian.PutUint16(data[20:], 3)
+	binary.BigEndian.PutUint16(data[80:], 1)
+	binary.BigEndian.PutUint16(data[82:], 1)
+	binary.BigEndian.PutUint16(data[84:], 3)
 	// ClassDef1 format 1: glyph 3 belongs to class 1.
-	binary.BigEndian.PutUint16(data[22:], 1)
-	binary.BigEndian.PutUint16(data[24:], 3)
-	binary.BigEndian.PutUint16(data[26:], 1)
-	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[86:], 1)
+	binary.BigEndian.PutUint16(data[88:], 3)
+	binary.BigEndian.PutUint16(data[90:], 1)
+	binary.BigEndian.PutUint16(data[92:], 1)
 	// ClassDef2 format 1: glyph 4 belongs to class 1.
-	binary.BigEndian.PutUint16(data[30:], 1)
-	binary.BigEndian.PutUint16(data[32:], 4)
-	binary.BigEndian.PutUint16(data[34:], 1)
-	binary.BigEndian.PutUint16(data[36:], 1)
-	// Matrix starts at 38 and has four pairs of empty value records.
+	binary.BigEndian.PutUint16(data[94:], 1)
+	binary.BigEndian.PutUint16(data[96:], 4)
+	binary.BigEndian.PutUint16(data[98:], 1)
+	binary.BigEndian.PutUint16(data[100:], 1)
+	// Four matrix entries, each containing two four-field ValueRecords.
+	for i := 0; i < 4; i++ {
+		base := 102 + i*16
+		binary.BigEndian.PutUint16(data[base:], uint16(i+1))
+		binary.BigEndian.PutUint16(data[base+4:], uint16(i+2))
+	}
 	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
-	if err != nil { t.Fatalf("parse PairPos format 2: %v", err) }
-	if _, ok := lookup.adjustment(3, 4); !ok { t.Fatal("covered class pair was not found") }
-	if _, ok := lookup.adjustment(2, 4); ok { t.Fatal("matched first glyph outside Coverage") }
+	if err != nil {
+		t.Fatalf("parse PairPos format 2: %v", err)
+	}
+	got, ok := lookup.adjustment(3, 4)
+	if !ok {
+		t.Fatal("covered class pair was not found")
+	}
+	if got.XPlacement != 4 || got.XAdvance != 5 || got.SecondXPlacement != 6 {
+		t.Fatalf("class pair adjustment = %+v", got)
+	}
+	if _, ok := lookup.adjustment(2, 4); ok {
+		t.Fatal("matched first glyph outside Coverage")
+	}
 }
 
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
