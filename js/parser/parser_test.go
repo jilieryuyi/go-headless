@@ -4260,6 +4260,41 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var after statement in if alternate",
+			source: `import { value } from "./first.js"; if (condition) {} else { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in while body",
+			source: `import { value } from "./first.js"; while (condition) { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in do-while body",
+			source: `import { value } from "./first.js"; do { consume(); var value = 1; } while (condition);`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in with body",
+			source: `import { value } from "./first.js"; with (scope) { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in for body",
+			source: `import { value } from "./first.js"; for (;;) { consume(); var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in for-in body",
+			source: `import { value } from "./first.js"; for (const item in source) { consume(); var value = item; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var after statement in for-of body",
+			source: `import { value } from "./first.js"; for (const item of source) { consume(); var value = item; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
