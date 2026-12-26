@@ -1919,11 +1919,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3705 — Audit stylesheet-loading credential redaction
 
-- [ ] Trace main-frame and child-frame stylesheet fetch, HTTP-status, parse, and import error diagnostics.
-- [ ] Add focused regressions proving credential-bearing stylesheet URLs are redacted in surfaced navigation errors.
-- [ ] Verify that nested stylesheet-import failures do not expose URL passwords or lose useful error context.
-- [ ] Run focused stylesheet regressions and `go test ./... -json -timeout=300s` locally.
+- [x] Trace child-frame stylesheet fetch and import error diagnostics.
+- [x] Add a focused regression proving credential-bearing imported stylesheet URLs are redacted in surfaced child-navigation errors.
+- [x] Assert redacted userinfo, password non-disclosure, imported URL context, and HTTP 404 context.
+- [ ] Extend coverage to main-frame stylesheet imports and run focused regressions plus `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — SOURCE AUDIT STARTED; REGRESSION WORK PENDING
+**Status:** IN PROGRESS — CHILD-FRAME REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
 **Progress:** Stages 3702–3704 now have user-reported full-suite validation. The image and CSS-background diagnostic paths redact URL userinfo, while stylesheet loading has separate error producers (including child-frame stylesheet fetch and import expansion). This stage checks that adjacent stylesheet diagnostics uphold the same credential non-disclosure contract. CI results are excluded.
