@@ -3749,4 +3749,27 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	if sharedGlyph != 1 {
 		t.Fatalf("GlyphIndex('A') with shared cmap subtable offset = %d; want Format-4 glyph 1", sharedGlyph)
 	}
+
+	// An unsupported Unicode subtable format must not displace a supported
+	// Format-4 mapping from another encoding record.
+	unsupportedFormatData := append([]byte(nil), data...)
+	for i := 0; i < len(tables); i++ {
+		entry := unsupportedFormatData[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			cmapOffset := int(binary.BigEndian.Uint32(entry[8:12]))
+			binary.BigEndian.PutUint16(unsupportedFormatData[cmapOffset+52:], 14)
+			break
+		}
+	}
+	unsupportedFont, err := ParseFontContainer(unsupportedFormatData)
+	if err != nil {
+		t.Fatalf("parse font with unsupported Unicode cmap format: %v", err)
+	}
+	unsupportedGlyph, err := unsupportedFont.GlyphIndex('A')
+	if err != nil {
+		t.Fatalf("GlyphIndex('A') with unsupported Unicode cmap format: %v", err)
+	}
+	if unsupportedGlyph != 1 {
+		t.Fatalf("GlyphIndex('A') with unsupported Unicode cmap format = %d; want supported Format-4 glyph 1", unsupportedGlyph)
+	}
 }
