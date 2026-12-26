@@ -1538,6 +1538,10 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
    delta := int16(0x7fff)
    if negative {
     delta = -32768
+   } else if pointCount == 32770 && i == pointCount-1 {
+    // 32,769 maximum positive deltas reach (1<<30)-1; the final
+    // one-unit delta reaches the exact inclusive upper boundary.
+    delta = 1
    }
    binary.BigEndian.PutUint16(simple[pos+2*i:], uint16(delta))
   }
@@ -1628,6 +1632,40 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  }
  if _, err := makeBoundaryFont(0x4000, 32769, true, true).SimpleGlyphOutline(0); err == nil {
   t.Fatal("accepted negative simple-glyph Y coordinate exceeding the coordinate limit")
+ }
+
+ // Verify the inclusive positive limit on both coordinate streams. The
+ // final one-unit delta makes the accumulated coordinate exactly 1<<30.
+ positiveUpperX := makeBoundaryFont(0x4000, 32770, false, false)
+ positiveUpperXOutline, err := positiveUpperX.SimpleGlyphOutline(0)
+ if err != nil {
+  t.Fatalf("rejected simple-glyph X coordinate at 1<<30: %v", err)
+ }
+ positiveUpperXLast := positiveUpperXOutline.Contours[0][len(positiveUpperXOutline.Contours[0])-1]
+ if positiveUpperXLast.X != 1<<30 {
+  t.Fatalf("positive simple-glyph boundary point X=%d, want %d", positiveUpperXLast.X, 1<<30)
+ }
+ if _, err := positiveUpperX.GlyphOutline(1); err != nil {
+  t.Fatalf("rejected positive composite X coordinate at 1<<30: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, 32771, false, false).SimpleGlyphOutline(0); err == nil {
+  t.Fatal("accepted positive simple-glyph X coordinate exceeding the coordinate limit")
+ }
+
+ positiveUpperY := makeBoundaryFont(0x4000, 32770, false, true)
+ positiveUpperYOutline, err := positiveUpperY.SimpleGlyphOutline(0)
+ if err != nil {
+  t.Fatalf("rejected simple-glyph Y coordinate at 1<<30: %v", err)
+ }
+ positiveUpperYLast := positiveUpperYOutline.Contours[0][len(positiveUpperYOutline.Contours[0])-1]
+ if positiveUpperYLast.Y != 1<<30 {
+  t.Fatalf("positive simple-glyph boundary point Y=%d, want %d", positiveUpperYLast.Y, 1<<30)
+ }
+ if _, err := positiveUpperY.GlyphOutline(1); err != nil {
+  t.Fatalf("rejected positive composite Y coordinate at 1<<30: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, 32771, false, true).SimpleGlyphOutline(0); err == nil {
+  t.Fatal("accepted positive simple-glyph Y coordinate exceeding the coordinate limit")
  }
 
 }
