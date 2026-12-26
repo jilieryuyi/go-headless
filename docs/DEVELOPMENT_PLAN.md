@@ -2933,3 +2933,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** A test cannot simultaneously assert that a valid URL's username is absent and that the same username is present in the sanitized URL marker. The regression should distinguish credential secrets and malformed authority data from the intentionally retained username in a successfully parsed URL.
 
+## Stage 3770 — Reject nil resource fetchers in batch dispatch
+
+- [x] Validate the resource fetcher before capability negotiation or sequential dispatch.
+- [x] Return a deterministic error in every result slot for a non-empty batch with a nil fetcher.
+- [x] Add a regression test asserting result cardinality, per-slot errors, and empty response slots.
+- [ ] Run the focused nil-fetcher regression and complete local test suite.
+
+**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `3446e588` makes `fetchResourceBatch` reject a nil `ResourceFetcher` before invoking any fetcher method. Commit `3714c627` adds `TestFetchResourceBatchRejectsNilFetcher` for a multi-request batch.
+
+**Rationale:** A nil interface passed to the batch helper previously reached `fetchResource` and panicked when its `Fetch` method was invoked. Returning one explicit error per requested slot preserves the helper's stable result shape and avoids starting partial work.
+
