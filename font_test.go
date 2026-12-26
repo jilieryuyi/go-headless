@@ -9340,9 +9340,10 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	})
 }
 	t.Run("truncated ScriptList directory rejected", func(t *testing.T) {
-		data := makeLayout("DFLT", 0xffff, nil)
+		data := make([]byte, 15)
 		binary.BigEndian.PutUint16(data[0:], 2)
-		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+		binary.BigEndian.PutUint16(data[13:], 0)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 13, "GSUB"); err == nil {
 			t.Fatal("accepted a truncated ScriptList record directory")
 		}
 	})
