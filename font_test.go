@@ -12733,6 +12733,13 @@ func TestOpenTypePairPositionFormat2DeviceSiblingBounds(t *testing.T) {
 			t.Fatal("accepted Device payload crossing the next Device sibling")
 		}
 	})
+
+	t.Run("final Device payload truncated at end of subtable is rejected", func(t *testing.T) {
+		data := fixture()[:57]
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted final Device payload truncated by the PairPos subtable boundary")
+		}
+	})
 }
 
 
