@@ -9664,6 +9664,19 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(multipleGSUB, 110, 1) // Coverage Format 1.
 	put16(multipleGSUB, 112, 1)
 	put16(multipleGSUB, 114, 0) // Input glyph 0.
+	// Validate the exact ExtensionSubst slice independently of LookupList
+	// graph discovery, so fixture payload errors and graph-boundary errors
+	// produce distinct failures.
+	wrappedMultipleType, wrappedMultipleData, wrappedMultipleErr := parseOpenTypeGSUBExtensionSubtable(multipleGSUB[88:128])
+	if wrappedMultipleErr != nil {
+		t.Fatalf("parse MultipleSubst ExtensionSubst fixture: %v", wrappedMultipleErr)
+	}
+	if wrappedMultipleType != 2 {
+		t.Fatalf("MultipleSubst ExtensionSubst wrapped type = %d, want 2", wrappedMultipleType)
+	}
+	if _, parseErr := parseOpenTypeMultipleSubstitutionSubtable(wrappedMultipleData, 4); parseErr != nil {
+		t.Fatalf("parse bounded MultipleSubst fixture payload: %v (payload length %d)", parseErr, len(wrappedMultipleData))
+	}
 	put16(multipleGSUB, 128, 1) // Relocated Lookup 2: SingleSubst.
 	put16(multipleGSUB, 130, 0)
 	put16(multipleGSUB, 132, 1)
