@@ -670,7 +670,7 @@ func TestFontLegacyKerning(t *testing.T) {
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
  kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1)
  binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1)
- binary.BigEndian.PutUint16(kern[10:],1)
+ binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[12:],6)
  binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2)
  binary.BigEndian.PutUint16(kern[22:],uint16(65506))
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
@@ -697,14 +697,14 @@ func TestFontLegacyKerningMultipleSubtables(t *testing.T) {
   // First horizontal format 0 subtable contributes -30.
   binary.BigEndian.PutUint16(kern[6:],20)
   binary.BigEndian.PutUint16(kern[8:],1)
-  binary.BigEndian.PutUint16(kern[10:],1)
+  binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[12:],6)
   binary.BigEndian.PutUint16(kern[18:],1)
   binary.BigEndian.PutUint16(kern[20:],2)
   binary.BigEndian.PutUint16(kern[22:],uint16(65506))
   // The second subtable either adds -5 or replaces the prior adjustment.
   binary.BigEndian.PutUint16(kern[26:],20)
   binary.BigEndian.PutUint16(kern[28:],tc.coverage)
-  binary.BigEndian.PutUint16(kern[30:],1)
+  binary.BigEndian.PutUint16(kern[30:],1);binary.BigEndian.PutUint16(kern[32:],6)
   binary.BigEndian.PutUint16(kern[32:],1)
   binary.BigEndian.PutUint16(kern[38:],1)
   binary.BigEndian.PutUint16(kern[40:],2)
@@ -728,6 +728,8 @@ func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
   binary.BigEndian.PutUint16(kern[6:],subtableLength)
   binary.BigEndian.PutUint16(kern[8:],1)
   binary.BigEndian.PutUint16(kern[10:],2)
+  binary.BigEndian.PutUint16(kern[12:],12)
+  binary.BigEndian.PutUint16(kern[14:],1)
   binary.BigEndian.PutUint16(kern[18:],firstLeft);binary.BigEndian.PutUint16(kern[20:],firstRight)
   binary.BigEndian.PutUint16(kern[24:],secondLeft);binary.BigEndian.PutUint16(kern[26:],secondRight)
   tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
@@ -755,7 +757,7 @@ func TestSFNTShaper(t *testing.T) {
  cmap:=make([]byte,40);binary.BigEndian.PutUint16(cmap[2:],1);binary.BigEndian.PutUint16(cmap[4:],3);binary.BigEndian.PutUint16(cmap[6:],10);binary.BigEndian.PutUint32(cmap[8:],12)
  binary.BigEndian.PutUint16(cmap[12:],12);binary.BigEndian.PutUint32(cmap[16:],28);binary.BigEndian.PutUint32(cmap[24:],1)
  binary.BigEndian.PutUint32(cmap[28:],65);binary.BigEndian.PutUint32(cmap[32:],66);binary.BigEndian.PutUint32(cmap[36:],1)
- kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1);binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1);binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2);binary.BigEndian.PutUint16(kern[22:],65506)
+ kern:=make([]byte,24);binary.BigEndian.PutUint16(kern[2:],1);binary.BigEndian.PutUint16(kern[6:],20);binary.BigEndian.PutUint16(kern[8:],1);binary.BigEndian.PutUint16(kern[10:],1);binary.BigEndian.PutUint16(kern[12:],6);binary.BigEndian.PutUint16(kern[18:],1);binary.BigEndian.PutUint16(kern[20:],2);binary.BigEndian.PutUint16(kern[22:],65506)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},{"kern",kern}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
