@@ -1565,6 +1565,47 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({items: [first, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expressionStatement, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("nested array-pattern declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expressionStatement.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("nested array-pattern arrow = %#v", expressionStatement.Expression)
+				}
+				objectPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(objectPattern.Properties) != 1 {
+					t.Fatalf("outer object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				items, ok := objectPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok {
+					t.Fatalf("items property = %T", objectPattern.Properties[0])
+				}
+				itemsKey, keyOK := items.Key.(*ast.Identifier)
+				arrayPattern, valueOK := items.Value.(*ast.ArrayPattern)
+				if !keyOK || string(itemsKey.Name) != "items" || !valueOK {
+					t.Fatalf("items property key/value = %#v / %#v", items.Key, items.Value)
+				}
+				if len(arrayPattern.Elements) != 1 {
+					t.Fatalf("nested array elements = %d, want 1", len(arrayPattern.Elements))
+				}
+				first, ok := arrayPattern.Elements[0].(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("nested array first binding = %#v", arrayPattern.Elements[0])
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("nested array rest binding = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({source: local, nested: {value}}) => local;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
