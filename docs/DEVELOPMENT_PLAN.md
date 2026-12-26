@@ -2070,11 +2070,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `f09a48d3` adds a main-frame counterpart to Stage 3716 using an embedded `<style>` block with `maxCSSImportCount+1` distinct sibling imports. It asserts that the import budget rejects the graph before any imported stylesheet request is made. This closes a separate execution-path coverage gap: linked main-frame stylesheets already had count-boundary coverage, while embedded stylesheets use their own expansion call site. No production code was changed. Local validation is pending. CI results are excluded.
-
-**Acceptance:** Main-frame embedded stylesheets reject over-budget import lists before issuing imported resource requests.
-
-
 **Progress:** Commit `f09a48d3` adds a main-frame counterpart to Stage 3716 using an embedded `<style>` block with `maxCSSImportCount+1` distinct sibling imports. It asserts that the import budget rejects the graph before any imported stylesheet request is made. This closes a separate execution-path coverage gap: linked main-frame stylesheets already had count-boundary coverage, while embedded stylesheets use their own expansion call site. The user reports that the full local Go test suite passes with this regression included. No production code was changed. CI results are excluded.
 
 **Acceptance:** Main-frame embedded stylesheets reject over-budget import lists before issuing imported resource requests.
