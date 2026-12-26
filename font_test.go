@@ -718,6 +718,24 @@ func TestFontLegacyKerningMultipleSubtables(t *testing.T) {
  }
 }
 
+
+func TestFontLegacyKerningEmptyFormat0Subtable(t *testing.T) {
+ head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10)
+ maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],4)
+ kern:=make([]byte,18)
+ binary.BigEndian.PutUint16(kern[2:],1)
+ binary.BigEndian.PutUint16(kern[6:],14)
+ binary.BigEndian.PutUint16(kern[8:],1)
+ // nPairs and all three search parameters are zero for an empty pair array.
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"kern",kern}}
+ data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ got,err:=f.Kerning(1,2)
+ if err!=nil||got!=0{t.Fatalf("empty pair array: got %d, err %v; want 0",got,err)}
+}
+
 func TestFontLegacyKerningRejectsMalformedPairs(t *testing.T) {
  makeFont := func(firstLeft, firstRight, secondLeft, secondRight, subtableLength, searchRange, entrySelector, rangeShift uint16, tableTrailingBytes int) *FontContainer {
   head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000)
