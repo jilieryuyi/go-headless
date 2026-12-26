@@ -2931,9 +2931,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Stage scalar and Device/VariationIndex adjustments in a local ShapedCluster copy.
 - [x] Commit the updated cluster only after all Device evaluations succeed and the resulting horizontal advance is valid.
 - [x] Add grouped regressions for missing Device context, invalid VariationIndex references, and negative resulting advance, asserting the original cluster remains unchanged.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Rationale:** The former executor mutated positioning fields before all Device references were evaluated and before validating the final advance. Errors could return with partially applied state. Execution now uses a local shallow copy and commits only on success. Tests remain grouped in font_test.go. CI is excluded.
+
+
+## Stage 3757 — Reject non-finite GPOS ValueRecord results atomically
+
+- [x] Reject NaN and infinite scale values before applying positioning.
+- [x] Reject non-finite accumulated X/Y offsets, horizontal advance, or vertical advance before committing the staged cluster.
+- [x] Extend grouped atomicity tests with a later Device failure, infinite scale, and finite-scale overflow cases.
 - [ ] Run the focused atomicity regression and complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The former executor mutated positioning fields before all Device references were evaluated and before validating the final advance. Errors could return with partially applied state. Execution now uses a local shallow copy and commits only on success. Tests remain grouped in font_test.go. CI is excluded.
+**Rationale:** Atomic execution now also prevents NaN/Inf scale and overflowed positioning values from entering shaped output. All four staged scalar outputs are checked before the cluster is committed. Tests remain grouped in font_test.go; CI is excluded.
