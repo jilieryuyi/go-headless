@@ -3791,12 +3791,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an object-destructuring arrow parameter with an aliased property and a nested object pattern.
 - [x] Assert the alias key and local binding are represented independently.
 - [x] Assert the nested property value is an object pattern with the expected shorthand binding.
-- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+- [x] Record user-reported full-suite pass on the current `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — ALIASED AND NESTED OBJECT-PATTERN PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — ALIASED AND NESTED OBJECT-PATTERN PARAMETER AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseDefaultExportDeclarationAST` in `js/parser/parser_test.go` for `export default ({source: local, nested: {value}}) => local;`. The test checks the outer object pattern, `PropertyKeyed` alias key/value (`source` / `local`), nested key (`nested`), nested `ObjectPattern`, and inner shorthand property (`value`). No production parser code changed.
 
 **Commit:** `472eacb3e77c48aaab0d5c119029093e3e8fdf18`.
 
-**Validation boundary:** The user-reported full-suite pass applies through Stage 3825, not this new Stage 3826 regression. This environment cannot execute a local Go checkout.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3826 aliased and nested object-pattern assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
