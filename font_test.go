@@ -4769,6 +4769,7 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		{name: "reserved flag bit 14", flags: 0x4000},
 		{name: "reserved flag bit 15", flags: 0x8000},
 		{name: "instructions before final component", flags: 0x0123},
+		{name: "first component requires XY arguments", flags: 0x0001},
 		{name: "conflicting offset modes", flags: 0x1803},
 		{name: "uniform and independent scale flags", flags: 0x004b},
 		{name: "uniform and 2x2 scale flags", flags: 0x008b},
