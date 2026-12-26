@@ -4452,11 +4452,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify Coverage range expansion maps mark glyph 2 and base glyph 1 to their respective MarkArray and BaseArray records.
 - [x] Execute the selected MarkToBase lookup through `SFNTShaper.applyGPOSPairAdjustments` and assert the resulting attachment offsets and unchanged advances.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused Stage 3833 regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+- [x] User reported `go test ./... -json -timeout=300s` passing after Stage 3833 was committed.
 
-**Status:** IN PROGRESS — integration regression committed; awaiting local validation.
+**Status:** COMPLETE — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Stage 3832 covered CursivePos Coverage format 2 through direct and ExtensionPos dispatch. MarkToBase uses two independent Coverage tables whose indices address different arrays; this fixture verifies both format-2 mappings survive feature selection and real attachment execution, rather than only testing the shared Coverage parser. No production behavior was changed.
 
-**Validation boundary:** The user's latest full-suite pass occurred before Stage 3833 was added and must not be treated as validation of this test. CI results remain excluded.
+**Validation boundary:** The user reported the full suite passing after Stage 3833 was committed on 2026-12-27. This result validates the MarkToBase Coverage format 2 regression. CI results remain excluded.
+
+
+## GPOS Stage 3834 — Selected MarkToLigature Coverage format 2 integration
+
+- [x] Add a selected Lookup Type 5 MarkToLigature fixture with MarkCoverage and LigatureCoverage in Coverage format 2.
+- [x] Preserve valid subtable-relative offsets after expanding both Coverage tables.
+- [x] Exercise the lookup against a ligature cluster with GSUB component metadata and verify the resulting mark offset and unchanged advance.
+- [x] Keep the test in the existing `font_test.go` file.
+- [ ] Run the focused Stage 3834 regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+
+**Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
+
+**Rationale:** Stage 3833 validated independent MarkCoverage and BaseCoverage format-2 index mappings. This stage extends the same real selected-lookup path to MarkToLigature, where Coverage indices select MarkArray and LigatureArray records while component anchor selection additionally depends on ligature component metadata. No production code was changed. CI results remain excluded.
