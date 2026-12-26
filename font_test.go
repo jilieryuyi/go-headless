@@ -8406,6 +8406,30 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatalf("rejected defined mark attachment type bits: %v", err)
 			}
 		})
+		t.Run(tag+" rejects truncated MarkFilteringSet field", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[20:], 0x0010)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted UseMarkFilteringSet without its trailing field")
+			}
+		})
+		t.Run(tag+" rejects subtable offset into MarkFilteringSet field", func(t *testing.T) {
+			data := make([]byte, 28)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[14:], 1)
+			binary.BigEndian.PutUint16(data[16:], 4)
+			binary.BigEndian.PutUint16(data[18:], 1)
+			binary.BigEndian.PutUint16(data[20:], 0x0010)
+			binary.BigEndian.PutUint16(data[22:], 1)
+			binary.BigEndian.PutUint16(data[24:], 8)
+			binary.BigEndian.PutUint16(data[26:], 3)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a subtable offset into the trailing MarkFilteringSet field")
+			}
+		})
 		t.Run(tag+" rejects reserved lookup flag bits", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[20:], 0x0020)
