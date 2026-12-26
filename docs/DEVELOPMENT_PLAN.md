@@ -6622,16 +6622,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a case for one zero alignment byte.
 - [x] Add cases for one non-zero trailing byte and multiple trailing bytes.
-- [ ] Rebuild the SFNT fixture without corrupting its table directory.
+- [x] Rebuild the padded SFNT fixture in one allocation, then write all directory offsets and lengths into the final buffer.
 - [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this corrected `main` checkout.
 
-**Status:** IN_PROGRESS — a user-reported test failure exposed a bug in the test fixture builder; corrected table-directory writes are committed, but validation is pending.
+**Status:** IN_PROGRESS — a repeated user-reported failure showed the incremental fixture rebuild was still unreliable; the fixture builder has now been replaced with a single-allocation reconstruction, pending validation.
 
-**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` introduced the three padding cases. The user subsequently reported that the valid zero-padding case failed with `invalid glyph location data`. Inspection found that the fixture builder retained a slice into the SFNT header across `append`, which may reallocate the backing array; it then wrote table offsets through the stale slice. Commit `f7c9690` reacquires the directory entry after appending each table, ensuring offsets and lengths are written into the current buffer. The earlier reported full-suite pass did not establish valid coverage for these cases because the fixture was malformed. The corrected fixture has not yet been run by the user. No production code or new test file was changed. CI results are excluded.
+**Progress:** Commits `49ba10f`, `6796539`, and `d22db77` introduced the three padding cases. The first reported failure was `invalid glyph location data` for the valid zero-padding case. Commit `f7c9690` attempted to reacquire table-directory slices after `append`, but the user reproduced the same failure, so that change was insufficient. Commit `7b12a1c` replaces incremental appends with a two-pass reconstruction: collect the table payloads and total size, allocate the final SFNT buffer once, then copy payloads and write each table-directory entry into the final buffer. This removes backing-array reallocation and stale-slice concerns entirely. The corrected fixture has not yet been run by the user. No production code or new test file was changed. CI results are excluded.
 
-**Rationale:** Regression tests must validate the intended glyph-record boundary rather than pass or fail because their own rebuilt SFNT directory is corrupted.
+**Rationale:** Regression tests must validate the intended glyph-record boundary rather than pass or fail because their own rebuilt SFNT directory or `loca` data is corrupted.
 
-**Acceptance:** The rebuilt font has valid monotonic `loca` entries and table ranges; a single zero padding byte is accepted; a non-zero byte and multiple trailing bytes are rejected; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** The rebuilt font has valid table ranges and monotonic `loca` entries; a single zero padding byte is accepted; a non-zero byte and multiple trailing bytes are rejected; focused and full local Go test suites pass. CI results are excluded.
 
 ## Stage 4006 — Bound transformed composite coordinates
 
