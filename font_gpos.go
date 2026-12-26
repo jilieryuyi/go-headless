@@ -607,7 +607,7 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 		baseAnchors, ok := lookup.bases[base.GlyphID]
 		if !ok || int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil { continue }
 		baseAnchor := baseAnchors[markRecord.Class]
-		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X)-base.Advance/scale*0 /* coordinate adjustment below */) * scale
+		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X)) * scale
 		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y) * scale
 		// The mark's cluster origin follows the base advance in this simple
 		// one-glyph-per-scalar shaper; compensate so the anchors coincide.
@@ -750,7 +750,7 @@ func parseOpenTypeExtensionPositioningSubtable(lookup []byte, offset, lookupHead
 		return nil, errors.New("goheadless: unsupported GPOS ExtensionPos format")
 	}
 	extensionType := binary.BigEndian.Uint16(extension[2:4])
-	if extensionType != 1 && extensionType != 2 {
+	if extensionType != 1 && extensionType != 2 && extensionType != 4 {
 		return nil, errors.New("goheadless: unsupported GPOS extension lookup type")
 	}
 	targetOffset := uint64(binary.BigEndian.Uint32(extension[4:8]))
