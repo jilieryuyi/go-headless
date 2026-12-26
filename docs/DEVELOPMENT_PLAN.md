@@ -5704,7 +5704,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Handle async result channel closure while queued completions remain pending, so completed work drains without a closed-channel receive loop.
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — fixes for sequential async/defer ordering and glyph-budget fixture applied; awaiting validation.
+**Status:** IN PROGRESS — corrected simple-glyph test fixture and added sequential async-before-defer fallback; awaiting validation.
 
 **Root cause:** The child-frame scheduler collected async fetch completions for post-`DOMContentLoaded` execution, but also called `processReadyAsync(false)` after parser-blocking scripts and while settling deferred scripts. That allowed a ready async script to execute before `DOMContentLoaded`, violating the intended queue boundary and making replacement unable to discard it.
 
