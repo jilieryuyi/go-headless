@@ -3148,3 +3148,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Validation:** The user's reported full-suite failure is acknowledged. No post-fix test pass is claimed until the corrected test is run.
 
+
+
+## Stage 3767 implementation update — 2026-12-27
+
+- [x] Added an end-to-end GPOS 1.0 fixture with DFLT default LangSys, FeatureList, and two PairPos Format 2 lookups.
+- [x] The selected `kern` feature resolves lookup 0 and selects a nonzero class pair (1,1).
+- [x] Added a second lookup with a conspicuous positive adjustment under a feature not listed by the active LangSys.
+- [x] Verified the selected lookup list contains only lookup 0 and the selected class pair carries XAdvance -30.
+- [x] Verified normal `applyGPOSPairAdjustments` execution changes the first glyph advance from 100 to 70 while leaving the second glyph unchanged; the unselected lookup must not contribute.
+- [ ] Run the focused integration test and complete local test suite.
+ 
+**Status:** INTEGRATION REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Validation note:** The user's previous failure report predates the corrected empty-Coverage fixture and this integration test. Neither change is claimed as locally validated yet.
+
+## Next task — Stage 3768: PairPos Format 2 lookup interaction and ordering
+
+- [ ] Audit how multiple selected PairPos lookups accumulate adjustments on the same glyph pair.
+- [ ] Add a regression for sequential selected lookups, including distinct ValueRecord fields and preservation of the second glyph's adjustment.
+- [ ] Verify lookup ordering follows FeatureList/LangSys selection and LookupList identity without duplicate application.
+- [ ] Keep tests in `font_test.go`.
+- [ ] Run focused and full local tests.
+
+**Status:** TODO.
