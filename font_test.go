@@ -10230,6 +10230,11 @@ func TestOpenTypeExtensionPositioningSubtable(t *testing.T) {
 	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 {
 		t.Fatalf("unexpected SinglePos extension target: %v", target)
 	}
+	binary.BigEndian.PutUint16(lookup[10:], 3) // CursivePos.
+	binary.BigEndian.PutUint16(lookup[16:], 1) // CursivePos format 1 target.
+	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
+	if err != nil { t.Fatalf("resolve CursivePos ExtensionPos: %v", err) }
+	if len(target) != 2 || binary.BigEndian.Uint16(target) != 1 { t.Fatalf("unexpected CursivePos extension target: %v", target) }
 	binary.BigEndian.PutUint16(lookup[10:], 4) // MarkToBase.
 	binary.BigEndian.PutUint16(lookup[16:], 1) // MarkToBase format 1 target.
 	target, err = parseOpenTypeExtensionPositioningSubtable(lookup[8:])
