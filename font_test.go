@@ -9610,6 +9610,30 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB MultipleSubst result = %#v, want glyphs [1 2] with text/break metadata on final glyph", multipleShaped.Clusters)
 	}
 
+	// Lookup Type 2 must also execute directly, without ExtensionSubst wrapping.
+	directMultipleData := append([]byte(nil), extensionData...)
+	directMultipleGSUB := directMultipleData[:len(gsub)]
+	put16(directMultipleGSUB, 80, 2)  // Lookup 1: MultipleSubst directly.
+	put16(directMultipleGSUB, 88, 1)  // MultipleSubst Format 1.
+	put16(directMultipleGSUB, 90, 16) // Coverage follows the Sequence table.
+	put16(directMultipleGSUB, 92, 1)  // One Sequence.
+	put16(directMultipleGSUB, 94, 8)  // Sequence offset.
+	put16(directMultipleGSUB, 96, 2)  // Two output glyphs.
+	put16(directMultipleGSUB, 98, 1)
+	put16(directMultipleGSUB, 100, 2)
+	put16(directMultipleGSUB, 104, 1) // Coverage Format 1.
+	put16(directMultipleGSUB, 106, 1)
+	put16(directMultipleGSUB, 108, 0) // Input glyph 0.
+	directMultipleFont := &FontContainer{data: directMultipleData, tables: font.tables}
+	directMultipleShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: directMultipleFont}).applyGSUBSubstitutions(&directMultipleShaped, 1); err != nil {
+		t.Fatalf("execute direct GSUB MultipleSubst: %v", err)
+	}
+	if len(directMultipleShaped.Clusters) != 2 ||
+		directMultipleShaped.Clusters[0].GlyphID != 1 || directMultipleShaped.Clusters[1].GlyphID != 2 {
+		t.Fatalf("direct GSUB MultipleSubst result = %#v, want glyphs [1 2]", directMultipleShaped.Clusters)
+	}
+
 	for _, tc := range []struct {
 		name string
 		mutate func([]byte)
