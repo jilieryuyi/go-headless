@@ -4544,9 +4544,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add parser state for module-wide imported local binding names.
 - [x] Reuse the import binding validator across separate import declarations.
 - [x] Add a regression for two import declarations that bind the same local name.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Delivered change:** Parser state now tracks imported local names for the duration of one ParseFile operation. `parseImportDeclaration` continues to catch duplicates within one clause and additionally rejects a local name already introduced by an earlier import declaration. The existing parser test table now covers `import { value } from "./first.js"; import { other as value } from "./second.js";` and expects `Duplicate import binding "value"`. Changes are in commits `f58c7960ebed1056cb4eb592e56276e23b2a6fd9`, `7f93e761806da2920350a18b4dab0f9320a7c1fd`, `49001fc3916128847e6bb97d50c968c3756400c1`, and initialization cleanup `29be8e08f561e6dec4e7e2b2b6f3e5740f773e73`. No new test file was created.
+
+
+**Stage 3877 validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` HEAD `e0933b3999c53f0d9fc2215f6cee197fa707b45a`, which includes the module-wide import duplicate-binding regression. Stage 3877 is accepted as complete. CI results are excluded.
+
+## Stage 3878 — Reject imports that collide with top-level declarations
+
+- [x] Track top-level declaration bindings separately from imported bindings.
+- [x] Detect collisions when a declaration precedes an import.
+- [x] Detect collisions when an import precedes a declaration.
+- [x] Cover lexical, function, and destructured declarations in the existing parser test table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN_PROGRESS — MODULE-WIDE IMPORT BINDING CHECK AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — MODULE-LEVEL IMPORT/DECLARATION COLLISION CHECKS AND REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Delivered change:** Parser state now tracks imported local names for the duration of one ParseFile operation. `parseImportDeclaration` continues to catch duplicates within one clause and additionally rejects a local name already introduced by an earlier import declaration. The existing parser test table now covers `import { value } from "./first.js"; import { other as value } from "./second.js";` and expects `Duplicate import binding "value"`. Changes are in commits `f58c7960ebed1056cb4eb592e56276e23b2a6fd9`, `7f93e761806da2920350a18b4dab0f9320a7c1fd`, `49001fc3916128847e6bb97d50c968c3756400c1`, and initialization cleanup `29be8e08f561e6dec4e7e2b2b6f3e5740f773e73`. No new test file was created.
+**Delivered change:** The top-level source-element loop now registers declaration bindings as it parses each module item. Import declarations consult both prior imports and prior top-level declarations; declarations consult prior imports. Imported and ordinary declaration names are stored separately so ordinary duplicate declarations do not get mislabeled by this import-specific diagnostic. The existing `TestParseModuleDuplicateBindingsAndExports` table now covers import conflicts with preceding/following lexical declarations, a function declaration, and a destructured local binding. Changes: `3610f0a7e13ae276244a7ea2f0ad741f7d79f6b5`, `9ebfac0f9b5775a61fc3504362101c2385898125`, `af04777f1bb5036c2c80f6505e15c5323890b37c`, `6e5b75545db49b64e92c800b9b274947c4cac81e`, `75338bb0a343464efd1d571bf52f83c291b8f8f6`, and test correction `a1669fea6492e6caee0e29a44a4c327c12ce1ecd`. No additional test file was created.
