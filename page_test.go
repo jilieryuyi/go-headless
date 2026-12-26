@@ -43501,3 +43501,73 @@ func TestChildFrameDirectCSSImportCycleStopsRecursion(t *testing.T) {
 		t.Errorf("child stylesheet rules retained: root=%v nested=%v", rootRule, nestedRule)
 	}
 }
+
+
+// TestChildFrameCSSImportCacheDoesNotBypassNestingLimit verifies that a
+// stylesheet cached on one import branch cannot be reused from beyond the
+// maximum @import depth on another branch during child-frame navigation.
+func TestChildFrameCSSImportCacheDoesNotBypassNestingLimit(t *testing.T) {
+	var sharedHits, branchHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/main.css"></head><body><p>depth</p></body></html>`)
+		case "/main.css":
+			_, _ = io.WriteString(w, `@import "/shared.css"; @import "/branch/0.css";`)
+		case "/shared.css":
+			sharedHits.Add(1)
+			_, _ = io.WriteString(w, `.cached { color: green; }`)
+		default:
+			if strings.HasPrefix(r.URL.Path, "/branch/") {
+				branchHits.Add(1)
+				var n int
+				if _, err := fmt.Sscanf(r.URL.Path, "/branch/%d.css", &n); err != nil {
+					http.NotFound(w, r)
+					return
+				}
+				if n < maxCSSImportDepth-1 {
+					_, _ = io.WriteString(w, fmt.Sprintf(`@import "%d.css";`, n+1))
+					return
+				}
+				// This edge targets an already cached stylesheet, but depth
+				// validation must run before the cache lookup.
+				_, _ = io.WriteString(w, `@import "/shared.css";`)
+				return
+			}
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	err = children[0].Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation succeeded: cached import bypassed maximum nesting depth")
+	}
+	if !strings.Contains(err.Error(), "CSS @import nesting exceeds limit") {
+		t.Fatalf("child navigation error = %v, want CSS import nesting limit error", err)
+	}
+	if got := sharedHits.Load(); got != 1 {
+		t.Errorf("cached shared stylesheet requests = %d, want 1", got)
+	}
+	if got, want := branchHits.Load(), int32(maxCSSImportDepth); got != want {
+		t.Errorf("branch stylesheet requests = %d, want %d before rejecting over-depth cached import", got, want)
+	}
+}
