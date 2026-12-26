@@ -4868,10 +4868,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `1f9790451bd250f84ed93f8f6c691916fb1aa784`.
 
 **Rationale:** Stage 3893 covered unbraced conditional and loop bodies. These two cases exercise the remaining visitor edges that accept arbitrary statements: `WithStatement.Body` and `LabelledStatement.Statement`. They remain in the module's existing test table; no production change or extra test file was needed.
 
-**Validation:** The preceding user-reported full-suite pass validates Stage 3893, not these two newly added cases. Do not mark this stage complete until validation is reported for this commit. CI is excluded.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes after this stage's regression commit. The result is recorded as user-reported validation; no local execution is claimed. CI is excluded.
