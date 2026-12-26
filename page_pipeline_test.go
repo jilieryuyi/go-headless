@@ -24537,3 +24537,65 @@ func TestNavigateFetchesStaticModuleDependencyGraphOnce(t *testing.T) {
 		t.Errorf("document request count = %d, want 1", got)
 	}
 }
+
+
+func TestLoadStaticModuleDependenciesStopsAfterNavigationCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	requestCount := 0
+	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		requestCount++
+		body := []byte(`export const value = 1;`)
+		if !budget.Reserve(int64(len(body))) { return nil, errResourceBudgetExceeded }
+		cancel()
+		return &ResourceResponse{
+			Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
+			Header: make(http.Header), Body: body,
+		}, nil
+	})
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher, maxResourceBytes: 1024}}
+	candidate, err := newNavigationCandidate(context.Background(), 0)
+	if err != nil { t.Fatal(err) }
+	defer candidate.close()
+
+	err = page.loadStaticModuleDependencies(
+		ctx, `import "./first.js"; import "./second.js";`,
+		&url.URL{Scheme:"https", Host:"example.test", Path:"/main.js"}, 0, candidate,
+	)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("loadStaticModuleDependencies error = %v, want context.Canceled", err)
+	}
+	if requestCount != 1 {
+		t.Fatalf("dependency request count = %d, want cancellation to stop after first request", requestCount)
+	}
+}
+
+func TestLoadStaticModuleDependenciesSharesNavigationByteBudget(t *testing.T) {
+	requestCount := 0
+	fetcher := resourceFetcherFunc(func(_ context.Context, request ResourceRequest, _ int64, budget *ResourceBudget) (*ResourceResponse, error) {
+		requestCount++
+		body := []byte("dependency payload")
+		if !budget.Reserve(int64(len(body))) { return nil, errResourceBudgetExceeded }
+		return &ResourceResponse{
+			Request: request, FinalURL: cloneURL(request.URL), StatusCode: http.StatusOK,
+			Header: make(http.Header), Body: body,
+		}, nil
+	})
+	page := &Page{pipeline: pagePipeline{fetcher: fetcher, maxResourceBytes: 1024}}
+	candidate, err := newNavigationCandidate(context.Background(), 0)
+	if err != nil { t.Fatal(err) }
+	candidate.budget = NewResourceBudget(4)
+	defer candidate.close()
+
+	err = page.loadStaticModuleDependencies(
+		context.Background(), `import "./dependency.js";`,
+		&url.URL{Scheme:"https", Host:"example.test", Path:"/main.js"}, 0, candidate,
+	)
+	if err != nil { t.Fatalf("loadStaticModuleDependencies: %v", err) }
+	if requestCount != 1 {
+		t.Fatalf("dependency request count = %d, want one attempted request", requestCount)
+	}
+	if len(candidate.resourceErrors) != 1 || !errors.Is(candidate.resourceErrors[0], errResourceBudgetExceeded) {
+		t.Fatalf("resource errors = %v, want shared navigation budget exhaustion", candidate.resourceErrors)
+	}
+}
