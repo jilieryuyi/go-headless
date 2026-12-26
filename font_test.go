@@ -8178,6 +8178,7 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 			binary.BigEndian.PutUint16(data[6:], 16)
 			binary.BigEndian.PutUint16(data[8:], 30)
 			binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 4) // Rule offset relative to ChainPosClassSet.
 			binary.BigEndian.PutUint16(data[22:], 8)
 			binary.BigEndian.PutUint16(data[24:], 0)
 			binary.BigEndian.PutUint16(data[26:], 0)
