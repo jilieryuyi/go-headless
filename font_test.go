@@ -9076,8 +9076,8 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 	}
 	if len(clusters[1].LigatureComponents) != 2 ||
 		clusters[1].LigatureComponents[0] != "a" || clusters[1].LigatureComponents[1] != "b" ||
-		len(clusters[3].LigatureComponents) != 2 ||
-		clusters[3].LigatureComponents[0] != "c" || clusters[3].LigatureComponents[1] != "d" {
+		len(clusters[2].LigatureComponents) != 2 ||
+		clusters[2].LigatureComponents[0] != "c" || clusters[2].LigatureComponents[1] != "d" {
 		t.Fatalf("nested ligature component text was not preserved: %#v", clusters)
 	}
 }
