@@ -5719,10 +5719,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep the existing recursion-depth and cycle guards.
 - [x] Add a grouped regression case that expands repeated 65,536-point simple glyphs through a composite and verifies the shared point budget rejects expansion.
 - [x] Add grouped regression cases for shared point-budget and global component-budget exhaustion.
-- [ ] Run focused outline tests and `go test ./... -json -timeout=300s` after implementation.
+- [x] User reported `go test ./... -json -timeout=300s` passing on the updated `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — RESOURCE BOUNDS IMPLEMENTED; REGRESSION COVERAGE AND VALIDATION PENDING.
+**Status:** COMPLETE — shared expansion budgets, grouped regressions, and user-reported full-suite validation passed (2026-12-26).
 
 **Rationale:** The existing recursion-depth guard did not bound the total number of expanded components across a tree, and the simple-glyph decoder allocated point arrays based on untrusted contour endpoints before applying a global expansion budget. A bounded depth alone does not prevent a wide composite tree from consuming excessive memory.
 
 **Acceptance:** Point allocations are rejected before allocation when the shared budget would be exceeded; nested composite expansion is bounded globally; existing valid simple, transformed composite, and point-attached composite outlines continue to work. CI is excluded.
+
+
+## Stage 3947 — Reject reserved TrueType composite component flags
+
+- [x] Audit the composite component flag mask against the defined TrueType flag bits.
+- [x] Reject reserved bits, including 0x0010 and bits above the defined component flags.
+- [x] Add grouped regression cases to the existing composite glyph outline test.
+- [x] Correct the composite regression fixture's SFNT table-directory offsets so the test exercises the intended glyph data.
+- [ ] Run focused composite outline tests and `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — VALIDATION PENDING.
+
+**Rationale:** The composite decoder previously interpreted known transform and placement flags but silently accepted reserved bits. Accepting undefined bits makes malformed component records appear valid and weakens deterministic font validation.
+
+**Acceptance:** Composite glyphs with any reserved component flag bit are rejected; valid XY-offset, scaled, transformed, and point-attached components retain existing behavior. CI is excluded.

@@ -42,6 +42,9 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  for {
   if pos+4>len(b){return GlyphOutline{},bad}
   flags,id:=u16(b[pos:]),u16(b[pos+2:]);pos+=4
+  // Reject reserved composite-component flag bits instead of silently
+  // interpreting malformed records as valid component transforms.
+  if flags & ^uint16(0x1fef) != 0 { return GlyphOutline{},bad }
   budget.components++
   if budget.components > maxGlyphOutlineComponents { return GlyphOutline{},bad }
   var dx,dy float64

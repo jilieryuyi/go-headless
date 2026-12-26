@@ -210,11 +210,25 @@ func TestCompositeGlyphOutline(t *testing.T) {
  loca:=make([]byte,16);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],37);binary.BigEndian.PutUint32(loca[12:],53)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
- for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+ for i,tab:=range tables{offset:=len(data);data=append(data,tab.data...);e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(offset));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)))}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted cyclic composite")}
+ // Reserved component flags are malformed even when all component data is
+ // otherwise valid. Reuse the valid font and alter only the component flags.
+ var glyfOffset uint32
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
+  entry:=data[12+16*i:]
+  if string(entry[:4])=="glyf"{glyfOffset=binary.BigEndian.Uint32(entry[8:]);break}
+ }
+ for _,reserved:=range []uint16{0x0010,0x2000,0x4000,0x8000}{
+  malformed:=append([]byte(nil),data...)
+  binary.BigEndian.PutUint16(malformed[int(glyfOffset)+17+10:],0x0002|reserved)
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil{t.Fatalf("parse reserved-flag fixture %04x: %v",reserved,parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted reserved component flag bits %04x",reserved)}
+ }
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
