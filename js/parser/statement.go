@@ -182,6 +182,30 @@ func (self *_parser) parseModuleSource() *ast.StringLiteral {
 	return node
 }
 
+// registerModuleImportBinding records an imported local name and rejects
+// collisions with earlier imports or declarations in the module scope.
+func (self *_parser) registerModuleImportBinding(identifier *ast.Identifier, seen map[string]struct{}) bool {
+	if identifier == nil {
+		return true
+	}
+	name := string(identifier.Name)
+	if _, exists := seen[name]; exists {
+		self.error(identifier.Idx, "Duplicate import binding %q", name)
+		return false
+	}
+	seen[name] = struct{}{}
+	if _, exists := self.moduleBindings[name]; exists {
+		self.error(identifier.Idx, "Duplicate import binding %q", name)
+		return false
+	}
+	if _, exists := self.moduleDeclaredBindings[name]; exists {
+		self.error(identifier.Idx, "Duplicate import binding %q", name)
+		return false
+	}
+	self.moduleBindings[name] = struct{}{}
+	return true
+}
+
 func (self *_parser) parseImportDeclaration() ast.Statement {
 	node := &ast.ImportDeclaration{Import: self.idx}
 	seenBindings := make(map[string]struct{})
@@ -190,24 +214,9 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 		if identifier == nil {
 			return
 		}
-		name := string(identifier.Name)
-		if _, exists := seenBindings[name]; exists {
+		if !self.registerModuleImportBinding(identifier, seenBindings) {
 			duplicateBinding = true
-			self.error(identifier.Idx, "Duplicate import binding %q", name)
-			return
 		}
-		seenBindings[name] = struct{}{}
-		if _, exists := self.moduleBindings[name]; exists {
-			duplicateBinding = true
-			self.error(identifier.Idx, "Duplicate import binding %q", name)
-			return
-		}
-		if _, exists := self.moduleDeclaredBindings[name]; exists {
-			duplicateBinding = true
-			self.error(identifier.Idx, "Duplicate import binding %q", name)
-			return
-		}
-		self.moduleBindings[name] = struct{}{}
 	}
 	self.next()
 	if self.token == token.STRING {
