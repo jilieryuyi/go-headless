@@ -4523,6 +4523,22 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			source: `import { value } from "./first.js"; const nested = () => { var value = 1; };`,
 		},
 		{
+			name: "async-function-local var does not conflict with import",
+			source: `import { value } from "./first.js"; async function nested() { var value = 1; }`,
+		},
+		{
+			name: "generator-local var does not conflict with import",
+			source: `import { value } from "./first.js"; function* nested() { var value = 1; }`,
+		},
+		{
+			name: "async-generator-local var does not conflict with import",
+			source: `import { value } from "./first.js"; async function* nested() { var value = 1; }`,
+		},
+		{
+			name: "class-static-block var does not conflict with import",
+			source: `import { value } from "./first.js"; class Example { static { var value = 1; } }`,
+		},
+		{
 			name: "class-method-local var does not conflict with import",
 			source: `import { value } from "./first.js"; class Example { method() { var value = 1; } }`,
 		},

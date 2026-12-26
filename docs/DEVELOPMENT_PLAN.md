@@ -5426,11 +5426,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add the equivalent case for an anonymous default-exported generator.
 - [x] Add the equivalent case for an anonymous default-exported async generator.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Rationale:** The existing table verifies that anonymous ordinary functions and classes do not introduce local bindings that collide with imports. The async-function, generator, and async-generator declaration paths need the same positive coverage; their public default export must not accidentally become a local lexical binding.
+
+**Acceptance:** Each anonymous default declaration parses alongside an imported binding with the same unrelated local name, while duplicate public default-export checks remain independently enforced. Focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3927 — Guard module var-binding collection against function and class scope leakage
+
+- [x] Verify `var` inside an async function does not conflict with a module import of the same name.
+- [x] Verify `var` inside a generator function does not conflict with a module import of the same name.
+- [x] Verify `var` inside an async-generator function does not conflict with a module import of the same name.
+- [x] Verify `var` inside a class static initialization block does not conflict with a module import of the same name.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
 - [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
 **Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The existing table verifies that anonymous ordinary functions and classes do not introduce local bindings that collide with imports. The async-function, generator, and async-generator declaration paths need the same positive coverage; their public default export must not accidentally become a local lexical binding.
+**Rationale:** Module-level `var` collection deliberately walks control-flow statements but must stop at function and class scope boundaries. Existing coverage includes ordinary functions, arrow functions, and class methods; async functions, generators, async generators, and class static blocks are distinct scope forms worth checking explicitly.
 
-**Acceptance:** Each anonymous default declaration parses alongside an imported binding with the same unrelated local name, while duplicate public default-export checks remain independently enforced. Focused and full local Go test suites pass. CI is excluded.
+**Acceptance:** These function/class-local `var` declarations remain independent of same-named module imports, while genuine module-level `var` collisions continue to be rejected. Focused and full local Go test suites pass. CI is excluded.
