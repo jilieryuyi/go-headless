@@ -42,7 +42,7 @@ Progress is based on observable behavior and tests, not commit or stage counts. 
 |---|---|---|---|
 | P1-01 | Central bounded resource loader for navigation and currently supported resource types | COMPLETED | Existing resource loader and navigation pipeline integration tests. |
 | P1-02 | Child-frame request observer and resource/error snapshots | COMPLETED | Child resource responses and errors are exposed through the existing frame/page contracts. |
-| P1-03 | Resource cache, priority scheduling, font/media/module graph loading | TODO | Only implement after a concrete end-to-end consumer and resource-budget contract are selected. |
+| P1-03 | Resource cache, priority scheduling, font and module-script graph loading | PARTIAL | Typed passive audio/video/text-track discovery and bounded fetch/diagnostic handling are implemented and covered by Stages 3650–3754. Media decoding/playback remains unsupported. Font loading and module-script graph fetch/execution, plus cache and priority scheduling, remain deferred until their consumers and resource-budget contracts are specified. |
 | P1-04 | Reload/stop/history and richer navigation lifecycle | COMPLETED | Relative navigation, same-document Fragment commits/traversal, forward-branch truncation and bounded history are implemented. Ordinary document navigation does not wait behind the Fragment preflight while Eval owns the Runtime. The user reports the full `go test ./... -json -timeout=300s` suite passing after the overlap and history regressions. |
 
 ### P2 — DOM and browser host environment
