@@ -5647,3 +5647,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** SPECIFICATION REVIEW, EMPTY-SEQUENCE REGRESSION, AND DIRECT LOOKUP FIXTURE COMMITTED; LOCAL VALIDATION PENDING. This confirms the existing parser behavior is correct; zero-output MultipleSubst must not be implemented as deletion.
 
 **Next:** After validation, continue contextual GSUB format coverage and broader lookup-order interactions.
+
+## GSUB Stage 3904 — Correct malformed MultipleSubst fixture classification (2026-12-27)
+
+- [x] Trace the failure to the synthetic fixture: changing LookupList[1] from ContextSubst to MultipleSubst reuses the old ContextSubst payload; it does not construct a MultipleSubst Format 1 header with a bad Sequence offset.
+- [x] Change the assertion to expect the parser's correct malformed Format 1 header error.
+- [x] Keep dedicated Sequence-offset and truncated-Sequence cases in the actual MultipleSubst fixture tests, where the table structure is valid up to the field under test.
+- [ ] User to rerun focused and full tests.
+
+**Status:** TEST FIXTURE CLASSIFICATION CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. Production parsing remains unchanged.
+
+**Next:** Continue from fresh test output; do not conflate malformed lookup payloads with malformed Sequence offsets.
