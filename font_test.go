@@ -11839,3 +11839,70 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
+	region := variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}}
+	for _, tc := range []struct {
+		name string
+		coordinate float64
+		want float64
+	}{
+		{name: "peak", coordinate: 0, want: 1},
+		{name: "positive interpolation", coordinate: 0.5, want: 0.5},
+		{name: "negative interpolation", coordinate: -0.25, want: 0.75},
+		{name: "region boundary", coordinate: 1, want: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := variationRegionScalar(region, []float64{tc.coordinate})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if math.Abs(got-tc.want) > 1e-9 {
+				t.Fatalf("region scalar = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{region},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{-3}},
+		}},
+	}
+	got, err := store.evaluateDelta(0, 0, []float64{0.5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(got-(-1.5)) > 1e-9 {
+		t.Fatalf("interpolated delta = %v, want -1.5", got)
+	}
+	if _, err := store.evaluateDelta(1, 0, []float64{0}); err == nil {
+		t.Fatal("expected invalid outer index to fail")
+	}
+	if _, err := store.evaluateDelta(0, 1, []float64{0}); err == nil {
+		t.Fatal("expected invalid inner index to fail")
+	}
+	if _, err := store.evaluateDelta(0, 0, nil); err == nil {
+		t.Fatal("expected coordinate dimension mismatch to fail")
+	}
+	if _, err := variationRegionScalar(region, []float64{math.NaN()}); err == nil {
+		t.Fatal("expected non-finite coordinate to fail")
+	}
+}
+
+func TestOpenTypeVariationRegionZeroPeakAxisIsIgnored(t *testing.T) {
+	region := variationRegion{Axes: []variationRegionAxis{
+		{Start: -1, Peak: 0, End: 1},
+		{Start: 0, Peak: 0, End: 0},
+	}}
+	got, err := variationRegionScalar(region, []float64{0.25, 0.9})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != 1 {
+		t.Fatalf("zero-peak axis scalar = %v, want 1", got)
+	}
+}
