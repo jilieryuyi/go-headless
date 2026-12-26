@@ -11073,3 +11073,95 @@ func TestOpenTypeGPOSContextLookupWorklist(t *testing.T) {
 		t.Fatalf("cyclic reference expanded lookup worklist: %v", queue)
 	}
 }
+
+
+func TestOpenTypeGPOSContextualRecordsTargetSequenceIndex(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+		{GlyphID: 30, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{
+				20: {XPlacement: 7},
+			},
+		},
+	}
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[0].XOffset != 0 || clusters[1].XOffset != 7 || clusters[2].XOffset != 0 {
+		t.Fatalf("contextual SinglePos escaped SequenceIndex target: offsets = [%v %v %v]", clusters[0].XOffset, clusters[1].XOffset, clusters[2].XOffset)
+	}
+
+	// A failed context match must not dispatch its referenced lookup.
+	clusters[0].GlyphID = 11
+	clusters[1].XOffset = 0
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[1].XOffset != 0 {
+		t.Fatalf("nonmatching context applied referenced SinglePos: offset = %v", clusters[1].XOffset)
+	}
+}
+
+func TestOpenTypeGPOSContextualPairLookupTargetsSequenceIndex(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 20, HasGlyph: true, Advance: 10},
+		{GlyphID: 30, HasGlyph: true, Advance: 10},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			chainedContextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {20}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(20)<<16 | uint32(30): {XAdvance: 4, SecondXPlacement: 3},
+			},
+		},
+	}
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[0].Advance != 10 || clusters[1].Advance != 14 || clusters[2].XOffset != 3 {
+		t.Fatalf("contextual PairPos targeted wrong clusters: %#v", clusters)
+	}
+}
+
+func TestOpenTypeGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{lookupListIndex: 1, lookupFlag: 0x0001, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
+	}
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err == nil {
+		t.Fatal("contextual lookup with unsupported LookupFlag unexpectedly executed")
+	}
+	if clusters[0].XOffset != 0 {
+		t.Fatalf("unsupported LookupFlag changed glyph positioning: %v", clusters[0].XOffset)
+	}
+}
