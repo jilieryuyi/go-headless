@@ -8035,6 +8035,20 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a truncated LookupList offset array")
 			}
 		})
+		t.Run(tag+" accepts defined lookup flag bits", func(t *testing.T) {
+			data := append(makeValid(tag), 0, 7)
+			binary.BigEndian.PutUint16(data[20:], 0x001f)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err != nil {
+				t.Fatalf("rejected defined lookup flags: %v", err)
+			}
+		})
+		t.Run(tag+" rejects reserved lookup flag bits", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[20:], 0x0020)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a reserved lookup flag bit")
+			}
+		})
 		t.Run(tag+" rejects invalid subtable offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[22:], 1)
