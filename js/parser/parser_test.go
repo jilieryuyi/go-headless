@@ -4440,6 +4440,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "earlier named default-exported generator conflicts with later import",
+			source: `export default function* value() {} import { value } from "./later.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "earlier named default-exported async generator conflicts with later import",
+			source: `export default async function* value() {} import { value } from "./later.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with exported lexical declaration",
 			source: `import { value } from "./first.js"; export const value = 1;`,
 			want: `Duplicate import binding "value"`,
