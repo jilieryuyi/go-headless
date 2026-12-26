@@ -10452,3 +10452,50 @@ func TestSelectedGPOSMarkToMarkPositioning(t *testing.T) {
 	}
 }
 
+func TestOpenTypeCursivePositioning(t *testing.T) {
+	data:=make([]byte,34)
+	binary.BigEndian.PutUint16(data[0:],1) // CursivePos format 1.
+	binary.BigEndian.PutUint16(data[2:],14) // Coverage.
+	binary.BigEndian.PutUint16(data[4:],2)
+	binary.BigEndian.PutUint16(data[6:],0)  // glyph 1 has no EntryAnchor.
+	binary.BigEndian.PutUint16(data[8:],22) // glyph 1 ExitAnchor.
+	binary.BigEndian.PutUint16(data[10:],28) // glyph 2 EntryAnchor.
+	binary.BigEndian.PutUint16(data[12:],0) // glyph 2 has no ExitAnchor.
+	binary.BigEndian.PutUint16(data[14:],1) // Coverage format 1.
+	binary.BigEndian.PutUint16(data[16:],2)
+	binary.BigEndian.PutUint16(data[18:],1)
+	binary.BigEndian.PutUint16(data[20:],2)
+	binary.BigEndian.PutUint16(data[22:],1) // ExitAnchor format 1.
+	binary.BigEndian.PutUint16(data[24:],10)
+	binary.BigEndian.PutUint16(data[26:],20)
+	binary.BigEndian.PutUint16(data[28:],1) // EntryAnchor format 1.
+	binary.BigEndian.PutUint16(data[30:],3)
+	binary.BigEndian.PutUint16(data[32:],4)
+
+	lookup,err:=parseOpenTypeCursivePositioning(data,8)
+	if err!=nil { t.Fatalf("parse CursivePos: %v",err) }
+	if lookup.records[1].Exit==nil || lookup.records[1].Exit.X!=10 || lookup.records[2].Entry==nil || lookup.records[2].Entry.Y!=4 {
+		t.Fatalf("unexpected CursivePos anchors: %+v",lookup.records)
+	}
+	shaped:=ShapedText{Clusters:[]ShapedCluster{
+		{Text:"left",GlyphID:1,HasGlyph:true,Advance:5},
+		{Text:"right",GlyphID:2,HasGlyph:true,Advance:7},
+	}}
+	if err:=applyOpenTypeCursivePositioning(&shaped,lookup,1);err!=nil { t.Fatalf("apply CursivePos: %v",err) }
+	if shaped.Clusters[1].XOffset!=12 || shaped.Clusters[1].YOffset!=16 {
+		t.Fatalf("unexpected cursive attachment offsets: %+v",shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance!=5 || shaped.Clusters[1].Advance!=7 || shaped.Clusters[0].Text!="left" || shaped.Clusters[1].Text!="right" {
+		t.Fatalf("CursivePos changed advances or source clusters: %+v",shaped.Clusters)
+	}
+
+	badCoverage:=append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badCoverage[2:],8) // Coverage overlaps the EntryExitRecord array.
+	if _,err:=parseOpenTypeCursivePositioning(badCoverage,8);err==nil { t.Fatal("accepted Coverage overlapping EntryExitRecords") }
+	badAnchor:=append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badAnchor[8:],0xffff)
+	if _,err:=parseOpenTypeCursivePositioning(badAnchor,8);err==nil { t.Fatal("accepted out-of-bounds ExitAnchor") }
+	badCount:=append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badCount[4:],1)
+	if _,err:=parseOpenTypeCursivePositioning(badCount,8);err==nil { t.Fatal("accepted CursivePos record count differing from Coverage") }
+}
