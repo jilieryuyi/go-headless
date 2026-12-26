@@ -7881,22 +7881,25 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 
 	// Format 12 maps A and B to glyph 1. Format 14 maps A+FE0F
 	// to glyph 2; B+FE0F is unsupported and falls back to B's base glyph.
-	cmap:=make([]byte,20+28+30)
+	cmap:=make([]byte,20+40+30)
 	binary.BigEndian.PutUint16(cmap[2:],2)
 	binary.BigEndian.PutUint16(cmap[4:],0)
 	binary.BigEndian.PutUint16(cmap[6:],4)
 	binary.BigEndian.PutUint32(cmap[8:],20)
 	binary.BigEndian.PutUint16(cmap[12:],0)
 	binary.BigEndian.PutUint16(cmap[14:],5)
-	binary.BigEndian.PutUint32(cmap[16:],48)
-	format12:=cmap[20:48]
+	binary.BigEndian.PutUint32(cmap[16:],60)
+	format12:=cmap[20:60]
 	binary.BigEndian.PutUint16(format12,12)
-	binary.BigEndian.PutUint32(format12[4:],28)
-	binary.BigEndian.PutUint32(format12[12:],1)
+	binary.BigEndian.PutUint32(format12[4:],40)
+	binary.BigEndian.PutUint32(format12[12:],2)
 	binary.BigEndian.PutUint32(format12[16:],65)
-	binary.BigEndian.PutUint32(format12[20:],66)
+	binary.BigEndian.PutUint32(format12[20:],65)
 	binary.BigEndian.PutUint32(format12[24:],1)
-	format14:=cmap[48:]
+	binary.BigEndian.PutUint32(format12[28:],66)
+	binary.BigEndian.PutUint32(format12[32:],66)
+	binary.BigEndian.PutUint32(format12[36:],1)
+	format14:=cmap[60:]
 	binary.BigEndian.PutUint16(format14,14)
 	binary.BigEndian.PutUint32(format14[2:],30)
 	binary.BigEndian.PutUint32(format14[6:],1)
