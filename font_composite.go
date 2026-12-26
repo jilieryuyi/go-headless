@@ -43,6 +43,9 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   // only on its first component record.
   if flags&0x0400!=0 && componentIndex!=0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: OVERLAP_COMPOUND on non-first component") }
   componentIndex++
+  // The first component establishes the composite origin and must use XY
+  // arguments; point-number attachment is only meaningful after points exist.
+  if componentIndex==1 && flags&2==0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: first component requires XY arguments") }
   // Instructions are stored after the final component, never before another component.
   if flags&0x120==0x120 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: instructions flag before final component") }
   budget.components++
