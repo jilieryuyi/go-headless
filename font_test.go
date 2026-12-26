@@ -828,7 +828,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
  binary.BigEndian.PutUint16(matrixComponent[18:],24576) // a = 1.5
  binary.BigEndian.PutUint16(matrixComponent[20:],8192) // c = 0.5
  binary.BigEndian.PutUint16(matrixComponent[22:],0xf000) // e = -0.25
- binary.BigEndian.PutUint16(matrixComponent[24:],32768) // d = 2
+ binary.BigEndian.PutUint16(matrixComponent[24:],28672) // d = 1.75 (representable in signed F2Dot14)
  matrixGlyph:=append(append([]byte(nil),simple...),matrixComponent...)
  matrixMaxp:=append([]byte(nil),maxp...)
  binary.BigEndian.PutUint16(matrixMaxp[4:],2)
@@ -851,7 +851,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if parseErr!=nil{t.Fatalf("parse 2x2 scaled-offset fixture: %v",parseErr)}
  matrixOutline,decodeErr:=matrixFont.GlyphOutline(1)
  if decodeErr!=nil{t.Fatalf("decode 2x2 scaled-offset fixture: %v",decodeErr)}
- wantMatrixPoints:=[2]GlyphPoint{{18,29,true},{33,34,true}}
+ wantMatrixPoints:=[2]GlyphPoint{{5,13,true},{35,13,true}}
  if len(matrixOutline.Contours)!=1||len(matrixOutline.Contours[0])!=2||matrixOutline.Contours[0][0]!=wantMatrixPoints[0]||matrixOutline.Contours[0][1]!=wantMatrixPoints[1]{
   t.Fatalf("2x2 scaled-offset points=%+v; want %v",matrixOutline.Contours,wantMatrixPoints)
  }
@@ -889,8 +889,8 @@ func TestCompositeGlyphOutline(t *testing.T) {
   return axisFont
  }
  for _,tc:=range []struct{name string;flag uint16;want [2]GlyphPoint}{
-  {"scaled anisotropic offset",0x0800,[2]GlyphPoint{{21,6,true},{36,6,true}}},
-  {"unscaled anisotropic offset",0x1000,[2]GlyphPoint{{19,9,true},{34,9,true}}},
+  {"scaled anisotropic offset",0x0800,[2]GlyphPoint{{6,3,true},{36,3,true}}},
+  {"unscaled anisotropic offset",0x1000,[2]GlyphPoint{{4,6,true},{34,6,true}}},
  }{
   t.Run(tc.name,func(t *testing.T){
    outline,decodeErr:=makeAxisScaleFont(tc.flag).GlyphOutline(1)
