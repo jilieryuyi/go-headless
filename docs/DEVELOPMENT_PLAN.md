@@ -5144,3 +5144,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3908 covered default-import bindings registered before later named or namespace imports. These reverse-order cases ensure the shared module-binding registry also detects collisions when named or namespace imports appear first. No production change or additional test file was needed.
 
 **Acceptance:** Duplicate local import names are rejected for both declaration orders across default/named and default/namespace combinations. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
+
+
+## Stage 3910 — Cover function and class declarations preceding imports
+
+- [x] Verify an earlier top-level function declaration conflicts with a later import binding of the same name.
+- [x] Verify an earlier top-level class declaration conflicts with a later import binding of the same name.
+- [x] Keep regression cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the exact updated `main` checkout.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `5996e4852717f1d4eff8dd60e3b02b653d3b3fdb`.
+
+**Rationale:** Existing coverage checks imports that precede function and class declarations. These cases exercise the reverse source order, ensuring module declaration binding registration catches collisions when the declaration has already been parsed before the import. No production change or additional test file was needed.
+
+**Acceptance:** Earlier top-level function and class declarations are both detected as conflicting with later imports using the same local binding. Focused and full local test suites pass on the exact updated `main` checkout. CI is excluded.
