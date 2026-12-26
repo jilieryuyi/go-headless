@@ -1789,10 +1789,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve metric inheritance semantics by selecting the recursively resolved metric source only for flagged components.
 - [x] Share a bounded component budget across the complete traversal to prevent branching composite graphs from bypassing the safety cap.
 - [x] Add a grouped regression proving a cycle hidden in a non-USE_MY_METRICS branch is rejected.
-- [ ] Run focused composite horizontal-metrics tests and the full local Go test suite.
+- [x] Run focused composite horizontal-metrics tests and the full local Go test suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETE — LOCAL TESTS PASSING.
 
-**Progress:** The resolver previously checked every immediate component glyph ID but recursively followed only USE_MY_METRICS components. A nested cycle or a maxp depth violation inside an unselected component subtree could therefore evade validation even though GlyphOutline traverses all component branches. The resolver now recursively validates every child subtree, uses the child's resolved metric source only when USE_MY_METRICS is set, and shares a global component-record budget across the graph. A regression mutates glyph 2 so its second, non-metric component references nested glyph 3, which points back to glyph 2. The lookup must reject the hidden cycle. Production: 076616bd449ebe30dc724e18dfc71dabd3950281; regression: ad352e1736d9d6043551676199b5a4885019516e. Local validation is pending; CI is excluded.
+**Progress:** The resolver previously checked every immediate component glyph ID but recursively followed only USE_MY_METRICS components. A nested cycle or a maxp depth violation inside an unselected component subtree could therefore evade validation even though GlyphOutline traverses all component branches. The resolver now recursively validates every child subtree, uses the child's resolved metric source only when USE_MY_METRICS is set, and shares a global component-record budget across the graph. A regression mutates glyph 2 so its second, non-metric component references nested glyph 3, which points back to glyph 2. The lookup must reject the hidden cycle. Production: 076616bd449ebe30dc724e18dfc71dabd3950281; regression: ad352e1736d9d6043551676199b5a4885019516e. The user reported that `go test ./... -json -timeout=300s` passed after this change. CI is excluded.
 
 **Acceptance:** All composite component subtrees are structurally traversed; cycles and maxp depth violations cannot hide in non-metric branches; USE_MY_METRICS inheritance remains unchanged; focused and full local tests pass.
+
+## Stage 3688 — Align composite metrics flag validation with outline decoding
+
+- [ ] Compare the composite component flag and record-tail validation rules in GlyphOutline and horizontal-metrics resolution.
+- [ ] Add grouped malformed-record regressions for any confirmed acceptance mismatch.
+- [ ] Keep metric inheritance behavior unchanged for valid composites.
+- [ ] Run focused font tests and the full local Go test suite.
+
+**Status:** INVESTIGATION.
+
+**Progress:** Stage 3687 completed the full component-subtree traversal and shared traversal budget. The next audit checks parser parity for malformed component records, especially instruction placement, flag combinations, component arguments/transforms, and trailing padding. Only confirmed behavioral mismatches will be changed; CI is excluded.
+
+**Acceptance:** Horizontal-metrics lookup rejects the same malformed composite component encodings as outline decoding wherever validation does not require expanded point geometry; valid `USE_MY_METRICS` resolution remains unchanged; focused and full local tests pass.
