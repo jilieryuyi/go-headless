@@ -11115,7 +11115,9 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 	if err != nil {
 		t.Fatalf("select GPOS positioning features: %v", err)
 	}
-	want := []int{0, 1, 2, 3, 4}
+	// dist is a supported standard GPOS feature tag and must be retained
+	// alongside kern, mark, mkmk, abvm, and blwm.
+	want := []int{0, 1, 2, 3, 4, 5}
 	if len(indices) != len(want) {
 		t.Fatalf("selected feature indices = %v, want %v", indices, want)
 	}
