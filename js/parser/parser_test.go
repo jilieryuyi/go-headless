@@ -4330,6 +4330,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in unbraced with body",
+			source: `import { value } from "./first.js"; with (scope) var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in unbraced labelled statement",
+			source: `import { value } from "./first.js"; outer: var value = 1;`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
