@@ -2204,10 +2204,10 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   yAxis bool
   matrix []uint16
  }{
-  {"positive Y to X", 32770, false, true, []uint16{16384, 32767, 0, 16384}},
-  {"negative Y to X", 32768, true, true, []uint16{16384, 32767, 0, 16384}},
-  {"positive X to Y", 32770, false, false, []uint16{16384, 0, 32767, 16384}},
-  {"negative X to Y", 32768, true, false, []uint16{16384, 0, 32767, 16384}},
+  {"positive Y to X", 32770, false, true, []uint16{16384, 0, 32767, 16384}},
+  {"negative Y to X", 32768, true, true, []uint16{16384, 0, 32767, 16384}},
+  {"positive X to Y", 32770, false, false, []uint16{16384, 32767, 0, 16384}},
+  {"negative X to Y", 32768, true, false, []uint16{16384, 32767, 0, 16384}},
  }
  for _, tc := range matrixCases {
   t.Run("matrix cross-axis "+tc.name, func(t *testing.T) {
