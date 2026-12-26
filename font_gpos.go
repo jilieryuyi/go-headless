@@ -1409,8 +1409,9 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: invalid GPOS ContextPos format 1 header or Coverage offset")
 	}
-	coverageEnd := len(data)
-	if coverageOffset < coverageEnd { coverageEnd = len(data) }
+	allOffsets := append(append([]int(nil), setOffsets...), coverageOffset)
+	if err := validateOpenTypeContextSiblingOffsets(allOffsets); err != nil { return nil, err }
+	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil { return nil, err }
 	if len(coverage) != ruleSetCount {
