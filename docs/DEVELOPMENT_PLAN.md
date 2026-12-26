@@ -5023,3 +5023,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Next:** After validation, continue ChainContextPos format 1 rule-set/rule sibling adversarial cases, then review PosLookupRecord count/sequence bounds across all contextual formats. Keep tests in `font_test.go`; CI remains excluded.
 
+## GPOS Stage 3865 — ChainContextPos format 1 RuleSet/Rule boundary regression (2026-12-27)
+
+- [x] Audit ChainContextPos format 1 Coverage and ChainPosRuleSet peer boundaries.
+- [x] Confirm each ChainPosRule offset is constrained to its containing RuleSet and each rule is bounded by the next rule or Coverage.
+- [x] Add an adversarial fixture that redirects the RuleSet's relative ChainPosRule offset into the following, otherwise-valid Coverage table.
+- [x] Keep the regression in the existing `TestOpenTypeChainContextPositioningFormat1Parser` test in `font_test.go`.
+- [ ] Run focused ChainContextPos format 1 and ContextPos format 2 tests, then the full local suite.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Test commit:** `0120614f2d8991a82c1c1cda1423cda0c2012d12` (`test(font): reject ChainContextPos rule crossing Coverage`).
+
+**Audit note:** The rule offset is relative to its ChainPosRuleSet. The adversarial target is exactly the next sibling Coverage start, so the test detects an implementation that validates the target against the entire subtable rather than the containing RuleSet's bounded extent.
+
+**Next:** After local validation, audit shared contextual PosLookupRecord validation (sequence indices, lookup indices, and record-array exact extents) across formats 1–3. Preserve the one-file test organization and keep CI excluded.
+
