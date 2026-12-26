@@ -8188,10 +8188,13 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		binary.BigEndian.PutUint16(data[6:], 8)
 		binary.BigEndian.PutUint16(data[8:], 4) // default LangSys
 		binary.BigEndian.PutUint16(data[10:], 0)
-		binary.BigEndian.PutUint16(data[12:], required)
-		binary.BigEndian.PutUint16(data[14:], uint16(len(optional)))
+		// LangSys starts at byte 12: lookupOrder, requiredFeatureIndex,
+		// featureIndexCount, then the optional feature-index array.
+		binary.BigEndian.PutUint16(data[12:], 0) // lookupOrder
+		binary.BigEndian.PutUint16(data[14:], required)
+		binary.BigEndian.PutUint16(data[16:], uint16(len(optional)))
 		for i, index := range optional {
-			binary.BigEndian.PutUint16(data[16+i*2:], index)
+			binary.BigEndian.PutUint16(data[18+i*2:], index)
 		}
 		// FeatureList starts at 24. Two records point to empty Feature tables.
 		binary.BigEndian.PutUint16(data[24:], 2)
