@@ -1417,7 +1417,10 @@ func TestParseModuleDeclarations(t *testing.T) {
 				node, ok := statement.(*ast.ExportDeclaration)
 				if !ok || !node.Default { t.Fatalf("default async arrow export = %#v", statement) }
 				expression, ok := node.Declaration.(*ast.ExpressionStatement)
-				if !ok || expression.Expression == nil { t.Fatalf("async arrow declaration = %#v", node.Declaration) }
+				if !ok { t.Fatalf("async arrow declaration = %T", node.Declaration) }
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || !arrow.Async { t.Fatalf("async arrow expression = %#v", expression.Expression) }
+				if _, ok := arrow.Body.(*ast.ExpressionBody); !ok { t.Fatalf("async arrow body = %T", arrow.Body) }
 			},
 		},
 		{
@@ -1426,7 +1429,10 @@ func TestParseModuleDeclarations(t *testing.T) {
 				node, ok := statement.(*ast.ExportDeclaration)
 				if !ok || !node.Default { t.Fatalf("default async concise arrow export = %#v", statement) }
 				expression, ok := node.Declaration.(*ast.ExpressionStatement)
-				if !ok || expression.Expression == nil { t.Fatalf("async concise arrow declaration = %#v", node.Declaration) }
+				if !ok { t.Fatalf("async concise arrow declaration = %T", node.Declaration) }
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || !arrow.Async { t.Fatalf("async concise arrow expression = %#v", expression.Expression) }
+				if _, ok := arrow.Body.(*ast.ExpressionBody); !ok { t.Fatalf("async concise arrow body = %T", arrow.Body) }
 			},
 		},
 		{
@@ -1435,7 +1441,11 @@ func TestParseModuleDeclarations(t *testing.T) {
 				node, ok := statement.(*ast.ExportDeclaration)
 				if !ok || !node.Default { t.Fatalf("default async call export = %#v", statement) }
 				expression, ok := node.Declaration.(*ast.ExpressionStatement)
-				if !ok || expression.Expression == nil { t.Fatalf("async call declaration = %#v", node.Declaration) }
+				if !ok { t.Fatalf("async call declaration = %T", node.Declaration) }
+				call, ok := expression.Expression.(*ast.CallExpression)
+				if !ok { t.Fatalf("async call expression = %T", expression.Expression) }
+				callee, ok := call.Callee.(*ast.Identifier)
+				if !ok || string(callee.Name) != "async" { t.Fatalf("async call callee = %#v", call.Callee) }
 			},
 		},
 		{
