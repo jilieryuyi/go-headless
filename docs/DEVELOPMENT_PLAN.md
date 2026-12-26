@@ -4292,13 +4292,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an optional-chain member expression as a computed object-pattern key in the existing module-declaration regression table.
 - [x] Assert the `OptionalChain` and `Optional` AST wrappers and the underlying member receiver/property.
 - [x] Assert the nested array default initializer and rest binding.
-- [ ] Re-run the focused parser regression and full Go suite after correcting the AST nesting assertion.
+- [x] Re-run the focused parser regression and full Go suite after correcting the AST nesting assertion.
 
-**Status:** IN_PROGRESS — AST ASSERTION CORRECTED AFTER USER-REPORTED TEST FAILURE; RE-VALIDATION PENDING.
+**Status:** COMPLETED — OPTIONAL-CHAIN COMPUTED-MEMBER REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]` as a computed destructuring key. The test asserts the computed property, optional-chain wrapper, optional segment, member name and receiver, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
 
-**Validation update (2026-12-26):** The user later reported a full-suite failure in `TestParseModuleDeclarations` at the optional-chain member assertion. The failure shows `OptionalChain.Expression` is a `DotExpression` whose `Left` is `Optional`; the original test incorrectly expected the inverse nesting. The assertion was corrected in commit `4173c8258d51a00a0c8ff21c2ddf3b3fed789b7b`. Re-run the focused parser regression and full suite on the corrected checkout before considering Stage 3861 validated. The earlier user-reported pass predates this failure and does not validate the current checkout. The subsequent user report still shows the removed failure label `optional-chain segment` at line 3694. That exact assertion text is absent from the current `main` file after commit `4173c8258d51a00a0c8ff21c2ddf3b3fed789b7b`; current line 3694 asserts the `DotExpression` member instead. The reported run therefore appears to have used a checkout from before the fix (or a stale build/worktree), and must be repeated after syncing to the fix commit. Do not alter parser production code based on this stale-location report. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
+**Validation (2026-12-26):** The user later reported a full-suite failure in `TestParseModuleDeclarations` at the optional-chain member assertion. The failure shows `OptionalChain.Expression` is a `DotExpression` whose `Left` is `Optional`; the original test incorrectly expected the inverse nesting. The assertion was corrected in commit `4173c8258d51a00a0c8ff21c2ddf3b3fed789b7b`. After syncing the corrected checkout, the user reports `go test ./... -json -timeout=300s` passes (2026-12-26). This validates the corrected AST nesting assertion. The earlier stale failure report was from a checkout that did not yet contain commit `4173c8258d51a00a0c8ff21c2ddf3b3fed789b7b`. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
 
 
 ## Stage 3862 — Cover optional-call computed keys with nested array defaults and rest
@@ -4306,10 +4306,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an optional-call expression as a computed object-pattern key in the existing module-declaration regression table.
 - [x] Assert the optional-chain wrapper, call expression, optional callee, target identifier, and argument.
 - [x] Assert the nested array default initializer and rest binding.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Run the focused parser regression and full Go suite on the exact commit.
 
-**Status:** IN_PROGRESS — OPTIONAL-CALL COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — OPTIONAL-CALL COMPUTED-KEY REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[resolve?.(key)]` as a computed destructuring key. The test asserts the `OptionalChain` wrapper, `CallExpression`, `Optional` callee wrapper, `resolve` target, `key` argument, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
 
-**Validation boundary:** The user's reported full-suite pass covers Stage 3861, but predates Stage 3862. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+**Validation (2026-12-26):** After the optional-call case and corrected optional-chain assertion were both present on `main`, the user reports `go test ./... -json -timeout=300s` passes. This validates Stage 3862. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
+
+
+## Stage 3863 — Cover optional computed-member keys with nested array defaults and rest
+
+- [x] Add `source?.[field]` as a computed object-pattern key in the existing module-declaration regression table.
+- [x] Assert the `OptionalChain`, `BracketExpression`, optional receiver, and computed member identifier.
+- [x] Assert the nested array default initializer, fallback identifier, and rest binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — OPTIONAL COMPUTED-MEMBER REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.[field]]` as a computed destructuring key. The test asserts the optional-chain wrapper, bracket-expression segment, optional receiver `source`, member expression `field`, and nested array default/rest bindings. No production parser change or new test file was needed.
+
+**Validation boundary:** The latest user-reported full-suite pass predates Stage 3863. Re-run `go test ./js/parser -run TestParseModuleDeclarations -count=1` and `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
