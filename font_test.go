@@ -5754,3 +5754,78 @@ func TestCompositeGlyphOutlineExpandedPointBudgetBoundary(t *testing.T) {
   })
  }
 }
+
+func TestCompositeGlyphOutlineNestedComponentBudgetBoundary(t *testing.T) {
+ makeComposite := func(child uint16, count int) []byte {
+  glyph := make([]byte, 10+count*6)
+  binary.BigEndian.PutUint16(glyph, 0xffff)
+  pos := 10
+  for i := 0; i < count; i++ {
+   flags := uint16(0x22) // XY byte arguments and another component follows
+   if i == count-1 {
+    flags = 0x02
+   }
+   binary.BigEndian.PutUint16(glyph[pos:], flags)
+   binary.BigEndian.PutUint16(glyph[pos+2:], child)
+   pos += 6
+  }
+  return glyph
+ }
+
+ makeFont := func(rootComponents int) *FontContainer {
+  // Glyph zero is empty. Glyph one has three references to glyph zero;
+  // glyph two repeats glyph one. The shared budget must count nested
+  // component records, not just the root glyph's direct components.
+  nested := makeComposite(0, 3)
+  root := makeComposite(1, rootComponents)
+  glyf := append(append([]byte(nil), nested...), root...)
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 3)
+  loca := make([]byte, 16)
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(nested)))
+  binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+  tables := []struct {
+   tag string
+   data []byte
+  }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp},
+   {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil {
+   t.Fatalf("parse nested component-budget fixture: %v", err)
+  }
+  return font
+ }
+
+ for _, tc := range []struct {
+  name string
+  rootComponents int
+  wantError bool
+ }{
+  {"nested components exactly reach shared limit", 1024, false},
+  {"nested components exceed shared limit", 1025, true},
+ } {
+  t.Run(tc.name, func(t *testing.T) {
+   _, err := makeFont(tc.rootComponents).GlyphOutline(2)
+   if (err != nil) != tc.wantError {
+    t.Fatalf("GlyphOutline with %d root components error = %v; wantError %v", tc.rootComponents, err, tc.wantError)
+   }
+  })
+ }
+}
