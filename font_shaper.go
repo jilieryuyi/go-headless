@@ -137,14 +137,24 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 			if wasRemoved { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-shift }
 		}
 		nextOrigins := make([]int, 0, len(originPositions)-len(removedSet))
-		removedCandidates := make(map[int]struct{})
 		for i, origin := range originPositions {
-			if _, remove := removedSet[i]; remove { removedCandidates[origin] = struct{}{}; continue }
+			if _, remove := removedSet[i]; remove { continue }
 			nextOrigins = append(nextOrigins, origin)
 		}
 		remainingOrigins := make(map[int]struct{}, len(nextOrigins))
 		for _, origin := range nextOrigins { remainingOrigins[origin] = struct{}{} }
-		for origin := range removedCandidates {
+		// Preserve the order reported by the nested ligature operation. Iterating
+		// a map here made removal coordinates nondeterministic across executions.
+		removedCandidates := make([]int, 0, len(removed))
+		seenCandidates := make(map[int]struct{}, len(removed))
+		for _, position := range removed {
+			if position < 0 || position >= len(originPositions) { continue }
+			origin := originPositions[position]
+			if _, seen := seenCandidates[origin]; seen { continue }
+			seenCandidates[origin] = struct{}{}
+			removedCandidates = append(removedCandidates, origin)
+		}
+		for _, origin := range removedCandidates {
 			if _, remains := remainingOrigins[origin]; remains { continue }
 			if _, reported := removedOriginSet[origin]; !reported {
 				removedOrigins = append(removedOrigins, origin)
