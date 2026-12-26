@@ -126,6 +126,13 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
   t.Fatalf("rejected ordered non-overlapping groups: %v", err)
  }
 
+ languageFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
+ languageOffset := int(languageFont.tables["cmap"].Offset) + 12
+ binary.BigEndian.PutUint32(languageFont.data[languageOffset+8:], 1)
+ if _, err := languageFont.GlyphIndex('A'); err == nil {
+  t.Fatal("accepted nonzero cmap format 12 language")
+ }
+
  reservedFont := makeFont([][3]uint32{{0x100, 0x110, 1}})
  cmapTable := reservedFont.tables["cmap"]
  reservedOffset := int(cmapTable.Offset) + 12
@@ -268,6 +275,7 @@ func TestFontCmap4RejectsMalformedSegments(t *testing.T) {
  }
  cases:=[]struct{name string;mutate func([]byte)}{
   {"nonzero reserved pad",func(b []byte){binary.BigEndian.PutUint16(b[18:],1)}},
+  {"nonzero language",func(b []byte){binary.BigEndian.PutUint16(b[4:],1)}},
   {"inverted segment range",func(b []byte){binary.BigEndian.PutUint16(b[14:],66)}},
   {"surrogate-only segment",func(b []byte){binary.BigEndian.PutUint16(b[14:],0xd800);binary.BigEndian.PutUint16(b[20:],0xd800);binary.BigEndian.PutUint16(b[28:],0)}},
   {"segment crossing surrogate block",func(b []byte){binary.BigEndian.PutUint16(b[14:],0xe000);binary.BigEndian.PutUint16(b[20:],0xd7ff);binary.BigEndian.PutUint16(b[28:],0)}},
