@@ -6100,6 +6100,20 @@ func TestFontCmap10MapsTrimmedUnicodeGlyphArray(t *testing.T) {
 			}
 		})
 	}
+
+	// The final Unicode scalar is a valid one-element trimmed range. The
+	// exclusive end may equal U+110000, but the mapped scalar itself is U+10FFFF.
+	lastScalar := append([]byte(nil), data...)
+	binary.BigEndian.PutUint32(lastScalar[cmapOffset+12+12:], 0x10ffff)
+	binary.BigEndian.PutUint32(lastScalar[cmapOffset+12+16:], 1)
+	binary.BigEndian.PutUint32(lastScalar[cmapOffset+12+4:], 22)
+	lastFont, err := ParseFontContainer(lastScalar)
+	if err != nil {
+		t.Fatalf("parse format-10 maximum-scalar fixture: %v", err)
+	}
+	if got, lookupErr := lastFont.GlyphIndex(0x10ffff); lookupErr != nil || got != 1 {
+		t.Fatalf("format-10 maximum scalar = %d, err=%v; want glyph 1", got, lookupErr)
+	}
 }
 
 func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
