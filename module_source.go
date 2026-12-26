@@ -189,6 +189,8 @@ func decodeModuleStringLiteral(raw string) (string, error) {
 		case '0':
 			if i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { return "", fmt.Errorf("legacy octal escape is not valid in a module") }
 			appendRune(0)
+		case '1', '2', '3', '4', '5', '6', '7', '8', '9':
+			return "", fmt.Errorf("legacy decimal escape is not valid in a module")
 		case 'x':
 			if i+2 > len(raw) { return "", fmt.Errorf("short hexadecimal escape") }
 			value, err := strconv.ParseUint(raw[i:i+2], 16, 8)
