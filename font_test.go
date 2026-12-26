@@ -339,6 +339,20 @@ func TestFontHorizontalMetricsRejectsIncorrectHeaderLength(t *testing.T) {
  }
 }
 
+func TestFontHorizontalMetricsRejectsNonzeroReservedHeaderFields(t *testing.T) {
+ for _,tc:=range []struct{name string;offset int}{{"reserved field",24},{"metric data format",32}} {
+  head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
+  hhea:=make([]byte,36);binary.BigEndian.PutUint16(hhea[34:],1);hhea[tc.offset]=1
+  maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],1)
+  hmtx:=make([]byte,4)
+  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
+  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
+  f,err:=ParseFontContainer(data);if err!=nil{t.Fatalf("%s: build font: %v",tc.name,err)}
+  if _,_,err=f.GlyphHorizontalMetrics(0);err==nil{t.Errorf("%s: accepted nonzero hhea field at byte %d",tc.name,tc.offset)}
+ }
+}
+
 func TestSimpleGlyphOutline(t *testing.T) {
  head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
  hhea:=make([]byte,10);maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],2)

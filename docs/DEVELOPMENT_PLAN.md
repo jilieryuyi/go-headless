@@ -6171,10 +6171,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject truncated hhea data.
 - [x] Reject unexplained trailing hhea bytes.
 - [x] Add malformed-header-length regressions to the existing `font_test.go`.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IN PROGRESS — EXACT HHEA LENGTH VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The hhea table has a fixed 36-byte layout. `GlyphHorizontalMetrics` previously checked only that the table was at least 36 bytes long, so it accepted truncated or extended representations as valid horizontal headers.
 
 **Acceptance:** Horizontal-metrics lookup accepts exactly 36 bytes for hhea and rejects both shorter and longer payloads. CI is excluded.
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+ 
+## Stage 3977 — Validate reserved hhea horizontal-metric fields
+
+- [x] Reject nonzero reserved bytes in hhea (bytes 24 through 31).
+- [x] Reject nonzero hhea metricDataFormat (bytes 32 through 33).
+- [x] Add focused malformed-field regressions to the existing `font_test.go`.
+- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+
+**Status:** IN PROGRESS — RESERVED HHEA FIELD VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+
+**Rationale:** The hhea specification reserves four signed 16-bit fields and requires metricDataFormat to be zero. Horizontal-metrics lookup currently ignores these fields and can accept malformed header metadata.
+
+**Acceptance:** `GlyphHorizontalMetrics` rejects any nonzero byte in hhea[24:34]. CI is excluded.
