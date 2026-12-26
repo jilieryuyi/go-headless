@@ -2432,9 +2432,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Execute each matched PosLookupRecord at its SequenceIndex against the referenced LookupList entry.
 - [ ] Preserve lookup flags, nested contextual lookup order, and recursion/cycle safeguards.
 - [ ] Add end-to-end ShapeText tests demonstrating that contextual positioning changes glyph placement/advance only at matched positions.
-- [ ] Run focused and full local tests for the Format 2 fixture correction and matcher addition; awaiting user execution result.
+- [x] Run focused and full local tests for the Format 2 fixture correction and matcher addition; user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** RULE MATCHER IMPLEMENTED WITH GROUPED REGRESSIONS; LOOKUP-RECORD EXECUTION AND LOCAL VALIDATION PENDING.
+**Status:** RULE MATCHER IMPLEMENTED WITH GROUPED REGRESSIONS; FULL-SUITE VALIDATION REPORTED PASSING; LOOKUP-RECORD EXECUTION PENDING.
 
 **Design note:** The matcher returns the shaped-cluster indices corresponding to the rule's Input sequence. It deliberately does not apply positioning itself. The next step must resolve each record's LookupListIndex to its actual lookup (including lookups not directly selected as features), apply it only to the cluster at the recorded SequenceIndex, and prevent recursive lookup cycles without reordering records. LookupFlag filtering must be respected before this is considered complete.
 
@@ -2519,8 +2519,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression using OpenType ClassDef format 2 range records for backtrack, input, and lookahead classes.
 - [x] Assert exact glyph expansion for adjacent input ranges and preserve the Coverage-selected first input glyph.
 - [x] Reject overlapping ClassDef ranges, ranges extending beyond `maxp.numGlyphs`, and Coverage glyphs mapped outside the available ChainPosClassSet range.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the regression addition; validation pending.
+- [x] Run `go test ./... -json -timeout=300s` locally after the regression addition; user reports all packages pass.
 
-**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING.
+**Status:** REGRESSION ADDED AND FULL-SUITE VALIDATION REPORTED PASSING.
 
-**Progress:** The existing chained Format 2 test exercised only ClassDef format 1. The new case exercises format 2 range expansion across all three ClassDef tables and verifies the parser's existing range-order, glyph-bound, and Coverage-class guards. The regression is in `font_test.go`; commits `f21ebca` and `f4bfbac` introduced it and removed an accidental test-only dependency, with `11e58ef` applying final formatting. The user-reported full-suite pass predates this test addition and is not evidence that the new regression has executed. This editing environment has no repository checkout and cannot resolve GitHub for a local clone, so the Go suite could not be run here. Next validation: `go test ./... -json -timeout=300s`. CI remains excluded.
+**Progress:** The existing chained Format 2 test exercised only ClassDef format 1. The added case exercises format 2 range expansion across all three ClassDef tables and verifies range-order, glyph-bound, and Coverage-class guards. The regression is in `font_test.go`; commits `f21ebca`, `f4bfbac`, and `11e58ef` contain the test and its cleanup. The user reports `go test ./... -json -timeout=300s` passes after this addition. CI remains excluded.
+
+
+## Stage 3723 — Select the standard GPOS MarkToMark feature
+
+- [x] Include the standard `mkmk` feature tag in default GPOS positioning feature selection.
+- [x] Add a grouped selector regression proving `mkmk` is retained in LangSys order alongside `kern` and `mark`, while unsupported feature tags remain excluded.
+- [ ] Run the focused feature-selection test and full Go suite locally; validation pending.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** MarkToMark lookup parsing and application already exist, but the default GPOS feature selector omitted the standard `mkmk` tag. Fonts that expose stacked-mark positioning only through that feature could therefore never reach the implemented MarkToMark path. This change closes the feature-selection gap without changing lookup parsing or attachment math.
