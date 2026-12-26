@@ -1256,6 +1256,27 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted invalid recursive component reference")}
   })
  }
+ // Indirect cycles must be rejected just like direct self-references.
+ t.Run("indirect composite cycle",func(t *testing.T){
+  malformed:=append([]byte(nil),data...)
+  tableCount:=int(binary.BigEndian.Uint16(malformed[4:6]))
+  var glyfOffset uint32
+  for i:=0;i<tableCount;i++ {
+   entry:=malformed[12+i*16:12+(i+1)*16]
+   if string(entry[:4])=="glyf" {glyfOffset=binary.BigEndian.Uint32(entry[8:12]);break}
+  }
+  if glyfOffset==0 {t.Fatal("missing glyf table in fixture")}
+  // Glyph 1 starts after the 17-byte simple glyph; glyph 2 follows
+  // glyph 1's 26-byte composite record. Redirect each first component
+  // to the other glyph to create the cycle 1 -> 2 -> 1.
+  binary.BigEndian.PutUint16(malformed[int(glyfOffset)+17+12:],2)
+  binary.BigEndian.PutUint16(malformed[int(glyfOffset)+17+26+12:],1)
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil {t.Fatalf("parse indirect-cycle fixture: %v",parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {
+   t.Fatal("accepted indirect composite glyph cycle")
+  }
+ })
  // A final component may advertise instructions, but the instruction-length
  // word must still be present within that glyph's loca-bounded record.
  t.Run("truncated composite instruction length",func(t *testing.T){
