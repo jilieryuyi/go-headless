@@ -3704,3 +3704,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Commits:** parser fix `194c995fbff2b350cb11310f556d34b9b89d5ad2`; regression tests `3cc61b252b7f981e23b54ea91b737470b3708a14`.
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing commits `194c995fbff2b350cb11310f556d34b9b89d5ad2` and `3cc61b252b7f981e23b54ea91b737470b3708a14` (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
+
+
+## Stage 3821 — Cover rest-parameter grammar boundaries
+
+- [x] Add negative parser cases for a trailing comma after a rest parameter.
+- [x] Add negative parser cases for parameters following a rest parameter in arrow and ordinary function parameter lists.
+- [x] Add a positive case for a destructuring binding pattern as an arrow rest parameter, including nested array rest.
+- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+
+**Status:** IN PROGRESS — GRAMMAR-BOUNDARY REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Delivered tests:** Extended the existing malformed-module table and positive module parse cases in `js/parser/parser_test.go`. The negative cases cover `(...rest,)`, `(...rest, next)` in an arrow, and `function collect(...rest, next) {}`. The positive case covers `(...[first, ...remaining]) => first`. No test files were added and no production parser behavior changed.
+
+**Commit:** `990b27a64066ee736b756de6d211a6f43af09c3d`.
+
+**Validation boundary:** The user-reported full-suite pass applies to the preceding Stage 3819/3820 checkout, not this newly added Stage 3821 test commit. This environment cannot execute a local Go checkout.
