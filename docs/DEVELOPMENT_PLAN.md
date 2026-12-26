@@ -2573,3 +2573,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stages 3747–3749 establish response observation and diagnostics for direct and redirected passive text-track failures. Passive media has a parallel loading path and needs an explicit redirect-plus-HTTP-failure regression to guard parity rather than relying on text-track coverage.
 
 **Acceptance:** A redirected passive media request ending in HTTP 404 remains non-fatal to document navigation, is observed once at the final response URL, and is committed with the matching status and resource error.
+
+## Stage 3751 — Keep response observers silent for passive media transport failures
+
+- [x] Extend the passive media transport-failure regression with an OnRequest observer.
+- [x] Assert the document response is observed exactly once.
+- [x] Assert the response-less media transport failure produces no OnRequest notification and no fabricated response entry.
+- [ ] Run the focused passive-media transport regression and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit c01d29d6 extends TestNavigateRetainsPassiveMediaTransportFailureAsResourceError in page_test.go. The test now verifies that OnRequest observes the document response but receives no callback for the media request whose connection is dropped before an HTTP response exists. Existing assertions continue to verify that navigation succeeds, the failed media response is not fabricated in Page.Resources(), and Page.ResourceErrors() retains the non-fatal transport diagnostic. The latest user-reported full-suite pass predates this observer assertion. CI results are excluded.
+
+**Rationale:** Stage 3746 established this distinction for passive text tracks and Stage 3747 for HTTP status responses. Passive media transport failures need the same explicit observer contract: callbacks describe actual responses, while response-less failures remain available through resource diagnostics.
+
+**Acceptance:** A passive media transport failure remains non-fatal, appears as a ResourceErrors diagnostic without a fabricated response, and does not trigger OnRequest; the document response is still observed once.
