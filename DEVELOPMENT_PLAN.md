@@ -29,10 +29,10 @@
 - [x] Load optional GDEF metadata alongside selected GPOS lookups; validate reserved LookupFlag bits and UseMarkFilteringSet references against GDEF.
 - [x] Store mark-set Coverage glyph IDs compactly and use binary search for membership, avoiding per-set glyph-count-sized bitmaps.
 - [x] Extend existing font tests in `font_test.go` for class expansion, mark-set membership, malformed class/coverage data, and LookupFlag references; no new test file.
-- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
+- [x] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after the GDEF parser increment; user reported the complete suite passed.
 - [x] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching, ordinary positioning, and supported mark/cursive attachment traversal.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. GDEF metadata is now consumed by ordinary positioning, contextual matching, and supported mark/cursive attachment paths; user-local validation remains pending.
+**Status:** IMPLEMENTED; GDEF parsing and its initial integration are locally validated. The newer contextual and attachment LookupFlag execution changes are tracked in the current increment above and still need a fresh local test run.
 
 ---
 
