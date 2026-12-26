@@ -8,8 +8,9 @@ import (
 )
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
-// metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions and
-// legacy kerning, but not GPOS, bidi, full grapheme shaping or font fallback.
+// metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions,
+// coordinate-driven GSUB FeatureVariations, and legacy kerning. GPOS, bidi,
+// full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
 	// VariationCoordinates supplies design-space fvar axis values for shaping.
