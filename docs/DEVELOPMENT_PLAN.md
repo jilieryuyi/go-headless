@@ -1999,3 +1999,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commit `7197f074` adds the direct-cycle regression; follow-up commit `54a03555` corrects its table iteration. Existing coverage already exercised redirect aliases returning to an ancestor, import cache reuse across top-level sheets, fragment normalization, canonical redirect cache reuse, and cache-aware depth limits. This stage targets the distinct direct URL back-edge path. The user reports the full suite passed with this regression included. No production code was changed. CI results are excluded.
+
+
+## Stage 3712 — Cover direct CSS import cycles in child frames
+
+- [x] Reuse the established child-frame navigation and stylesheet test setup.
+- [x] Add a child-frame A → B → A stylesheet import cycle regression.
+- [x] Assert both stylesheets are fetched once and rules from both remain attached to the child document.
+- [ ] Run `TestChildFrameDirectCSSImportCycleStopsRecursion` and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `dae8aac2` adds `TestChildFrameDirectCSSImportCycleStopsRecursion` to the existing `page_test.go`. Stage 3711's direct-cycle test in the main Page is marked complete based on the user's report that the full Go test suite passed. This follow-up covers the child-frame observer/serial-fetch path separately. No production code was changed. CI results are excluded.
