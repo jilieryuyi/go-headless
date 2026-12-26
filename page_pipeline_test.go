@@ -13718,6 +13718,25 @@ func (f *emptyResponseResourceFetcher) Fetch(context.Context, ResourceRequest, i
 
 func (f *emptyResponseResourceFetcher) SupportsConcurrentFetch() bool { return f.concurrent }
 
+func TestFetchResourceBatchRejectsNilContext(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/one"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/two"}, Kind: ResourceKindImage},
+	}
+	results := fetchResourceBatch(nil, &recordingScriptFetcher{}, requests, 1024, NewResourceBudget(1024))
+	if len(results) != len(requests) {
+		t.Fatalf("result count = %d, want %d", len(results), len(requests))
+	}
+	for i, result := range results {
+		if result.err == nil || result.err.Error() != "goheadless: resource batch context must not be nil" {
+			t.Errorf("result %d error = %v, want nil-context error", i, result.err)
+		}
+		if result.response != nil {
+			t.Errorf("result %d unexpectedly returned response: %#v", i, result.response)
+		}
+	}
+}
+
 func TestFetchResourceBatchRejectsEmptyFetcherResponses(t *testing.T) {
 	base, err := url.Parse("https://example.test")
 	if err != nil { t.Fatal(err) }
