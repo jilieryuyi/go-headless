@@ -3226,6 +3226,27 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	// Keep malformed container-layout cases in the seed corpus as well as
 	// relying on mutations to discover directory and table-boundary failures.
 	malformedBase := buildSeed(false, false, false, false, false, false, false)
+
+	// Composite component flags contain reserved bits that must not be
+	// silently accepted, and WE_HAVE_INSTRUCTIONS is only valid on the
+	// final component. Keep these malformed records structurally in-bounds.
+	for _, flags := range []uint16{
+		0x0013, // Reserved component flag bit 4.
+		0x2013, // Reserved component flag bit 13.
+		0x0123, // MORE_COMPONENTS and WE_HAVE_INSTRUCTIONS together.
+	} {
+		malformedFlags := append([]byte(nil), malformedBase...)
+		var glyfOffset int
+		for i := 0; i < 6; i++ {
+			entry := malformedFlags[12+16*i : 12+16*(i+1)]
+			if string(entry[:4]) == "glyf" {
+				glyfOffset = int(binary.BigEndian.Uint32(entry[8:]))
+				break
+			}
+		}
+		binary.BigEndian.PutUint16(malformedFlags[glyfOffset+17+10:], flags)
+		f.Add(malformedFlags)
+	}
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
