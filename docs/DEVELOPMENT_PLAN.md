@@ -5612,3 +5612,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The parser deliberately consumes a named-import list after a namespace import so it can report useful binding diagnostics instead of stopping at the syntax error. The regression verifies that this recovery path also updates module binding state, not merely the AST node.
 
 **Acceptance:** A later import reusing a local name from the recovered named-import list reports `Duplicate import binding`; the existing namespace-plus-named syntax diagnostic behavior remains unchanged. CI is excluded.
+
+## Stage 3939 — Cover incomplete recovered namespace imports
+
+- [x] Add an EOF-terminated namespace-plus-named import case to the existing missing-module-clause regression test.
+- [x] Keep the test in the existing parser test file and reuse the current invalid-declaration assertion.
+- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` after the new case.
+
+**Status:** IN_PROGRESS — EOF REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Rationale:** The namespace-import recovery branch consumes a named-import list even though the combination is invalid. An EOF-terminated form exercises the branch's termination condition and ensures malformed input remains a reported parse error rather than being accepted.
+
+**Acceptance:** `import * as namespace, { value }` returns a parse error at EOF and terminates cleanly. CI is excluded.
