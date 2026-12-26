@@ -10667,7 +10667,10 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 
 func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	build := func(classDefFormat uint16) []byte {
-		data := make([]byte, 46)
+		data := make([]byte, 38)
+		if classDefFormat == 2 {
+			data = make([]byte, 44)
+		}
 		binary.BigEndian.PutUint16(data[0:], 2)  // ContextPos format 2.
 		binary.BigEndian.PutUint16(data[2:], 40) // Coverage.
 		binary.BigEndian.PutUint16(data[4:], 28) // ClassDef.
