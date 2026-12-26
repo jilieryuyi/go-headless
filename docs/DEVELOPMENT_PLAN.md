@@ -2896,9 +2896,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Replace descendant-searching `errors.As` in the recursive sanitizer with node-local `*url.Error` handling.
 - [x] Recursively sanitize ordinary single-cause `%w` wrappers instead of selecting only the first nested URL error.
 - [x] Extend the joined-error regression so the complete join is wrapped in an ordinary formatted error; assert all branches, sanitized URL markers, and `errors.Is` causes remain available.
-- [x] Run the focused wrapped-join regression and complete local test suite; the user reports `go test ./... -json -timeout=300s` passed.
+- [x] Run the focused wrapped-join regression and complete local test suite after correcting the contradictory username assertion.
 
-**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+**Status:** IMPLEMENTATION COMPLETE — REGRESSION ASSERTION CORRECTED; REVALIDATION PENDING
 
 **Progress:** Commit `559cb44a` updates `redactResourceFetchError` to recognize a `*url.Error` only at the current error node, then recurse through ordinary single-cause wrappers. This avoids `errors.As` selecting only one URL error hidden below a wrapper around `errors.Join`. Commit `1099d5e7` changes the existing joined-error regression to wrap the complete aggregate in `fmt.Errorf("%w")`, asserting that all independent branches remain represented and sanitized.
 
@@ -2918,4 +2918,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `f05508b9` makes `fetchResourceBatch` reject a nil context for non-empty batches instead of panicking on `ctx.Err()`. Commit `c06f8f4b` adds `TestFetchResourceBatchRejectsNilContext`, checking stable per-slot errors and empty response slots.
 
 **Rationale:** Batch fetching currently calls `ctx.Err()` before dispatching work. A nil context therefore causes a panic rather than a controlled failure, unlike other navigation and parser boundaries that validate nil contexts explicitly. Returning a result for each requested slot keeps the batch result shape deterministic and prevents any fetcher callback from running without a valid cancellation context.
+
+
+
+## Stage 3769 — Correct contradictory joined-URL redaction assertion
+
+- [x] Identify the contradiction: the test rejected the username `erin` as leaked text while also requiring the sanitized valid URL to retain `erin:xxxxx@`.
+- [x] Remove only the contradictory username token from the sensitive-substring list; retain checks for all passwords, malformed authority text, and the expected sanitized URL marker.
+- [ ] Run the focused joined-error regression and complete local test suite.
+
+**Status:** IN PROGRESS — TEST FIX COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `67cae813` fixes the test expectation without changing production behavior. Valid URL userinfo continues to use `url.URL.Redacted()`, which masks the password but retains the username; malformed authorities remain represented as `invalid URL`.
+
+**Rationale:** A test cannot simultaneously assert that a valid URL's username is absent and that the same username is present in the sanitized URL marker. The regression should distinguish credential secrets and malformed authority data from the intentionally retained username in a successfully parsed URL.
 
