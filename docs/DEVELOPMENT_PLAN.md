@@ -6293,3 +6293,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+
+## Stage 3984 — Cover unitsPerEm validation boundaries
+
+- [x] Add valid lower and upper boundary cases for `head.unitsPerEm` (16 and 16384).
+- [x] Add invalid adjacent boundary cases (15 and 16385).
+- [x] Keep all cases in the existing `font_test.go` metrics test section.
+- [ ] Run focused font-metrics tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** `Metrics` constrains unitsPerEm to the TrueType/OpenType permitted range, but its exact inclusive boundaries were not independently protected by regression tests.
+
+**Acceptance:** Units-per-em values 16 and 16384 are accepted; 15 and 16385 are rejected. CI results are excluded.
