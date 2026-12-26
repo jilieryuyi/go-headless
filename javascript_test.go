@@ -4932,6 +4932,7 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	deadlineCalled := make(chan struct{})
 	deadlineObservedExecuting := make(chan bool, 1)
+	var panicOnce sync.Once
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -4940,9 +4941,15 @@ func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 
 	owner.setTimerHooks(
 		func() (time.Time, bool) {
-			deadlineObservedExecuting <- owner.executing.Load()
-			close(deadlineCalled)
-			panic("timer deadline failure")
+			panicOnce.Do(func() {
+				deadlineObservedExecuting <- owner.executing.Load()
+				close(deadlineCalled)
+				panic("timer deadline failure")
+			})
+			// Only the first lookup panics. Later loop iterations report no
+			// deadline, so the test observes the restored execution state
+			// rather than racing a second intentionally panicking callback.
+			return time.Time{}, false
 		},
 		func(*js.Runtime) {},
 	)
