@@ -1456,6 +1456,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`import { value, other as value } from "./duplicate-import.js";`,
 		`import value, * as value from "./duplicate-import.js";`,
 		`export { value as publicName, other as publicName };`,
+		`import { default } from "./reserved.js";`,
+		`export { default };`,
 	}
 	for _, source := range tests {
 		t.Run(source, func(t *testing.T) {
@@ -1464,6 +1466,17 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 				t.Fatalf("invalid module declaration parsed without an error: %s", source)
 			}
 		})
+	}
+}
+
+func TestParseModuleSpecifierTrailingCommas(t *testing.T) {
+	for _, source := range []string{
+		`import { value, } from "./trailing-import.js";`,
+		`export { value, };`,
+	} {
+		if _, _, err := testParse(source); err != nil {
+			t.Errorf("parse %q: %v", source, err)
+		}
 	}
 }
 
