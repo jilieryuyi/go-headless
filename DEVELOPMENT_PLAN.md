@@ -25282,3 +25282,20 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `49a9b867` strengthens the existing font-module budget test to exercise both sides of the component-count boundary: exactly 4096 components are accepted, while 4097 are rejected. The fixture builder remains local to `TestGlyphOutlineExpansionBudgets`; no extra test file or production change was needed. The user subsequently reported that `go test ./... -json -timeout=300s` passes after this assertion was committed. CI is excluded.
 
 **Acceptance:** The component budget is inclusive at its documented maximum and rejects only expansions that exceed it.
+
+
+## Stage 3630 — Cover truncated composite glyph component records
+
+- [x] Add table-driven malformed-record cases to the existing `font_test.go` font module tests.
+- [x] Cover truncated component headers and word/byte argument payloads.
+- [x] Cover truncated uniform, independent-axis, and 2×2 transform coefficients.
+- [x] Cover a missing instruction-length field and an instruction payload shorter than its declared length.
+- [x] Keep the fixtures isolated and use a shared minimal font builder; do not add a test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsTruncatedComponentRecords$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after these new cases.
+
+**Status:** REGRESSION TESTS COMMITTED — POST-CHANGE VALIDATION PENDING
+
+**Progress:** Commits `d7fa786b` and `b869fd8d` add eight truncated-record cases in the existing font test module. Source inspection indicates the decoder has explicit bounds checks for these record sections; this change protects those checks against regression and does not alter runtime behavior. The user's latest full-suite pass predates these additions and is not claimed as validation of this commit. CI is excluded.
+
+**Acceptance:** Every truncated composite record is rejected cleanly without panic or partial outline acceptance, while existing valid composite transform and instruction tests continue to pass.
