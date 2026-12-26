@@ -6729,12 +6729,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused fixture for a composite component using `SCALED_COMPONENT_OFFSET`.
 - [x] Add the matching `UNSCALED_COMPONENT_OFFSET` fixture with identical geometry, scale, and XY arguments.
 - [x] Assert that the scaled offset is transformed by the component matrix while the unscaled offset is preserved.
+- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` after the committed regression additions.
+
+**Status:** IN_PROGRESS — regression coverage committed; updated-checkout validation pending.
+
+**Progress:** Commit `39f26e97` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. Two minimal one-component fonts share the same simple glyph, XY arguments, and 1.5× F2Dot14 scale; only the offset-mode flag differs. The scaled case expects the translation (10, 20) to become (15, 30), while the unscaled case expects (10, 20) to remain unchanged. Both cases also assert the transformed contour endpoint. The tests remain in the existing font module test file. The user reported a full-suite pass before the subsequent regression additions; that result does not validate the later commits.
+
+**Rationale:** Existing coverage exercised scaled offsets with a 0.5× transform. The paired 1.5× fixtures extend coverage to magnification and a nonzero Y translation.
+
+**Acceptance:** Both offset modes decode successfully; scaled XY offsets are transformed by the component matrix, unscaled offsets remain unchanged, and component geometry is transformed identically in both cases. Focused and full local Go test suites pass on the updated checkout. CI results are excluded.
+
+
+## Stage 4013 — Verify ROUND_XY_TO_GRID composite offset semantics
+
+- [x] Add a one-point simple glyph fixture whose transformed point has fractional coordinates.
+- [x] Verify positive and negative half-grid XY offsets with `ROUND_XY_TO_GRID`.
+- [x] Compare rounded and unrounded component offsets while keeping the child transform identical.
 - [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
 
 **Status:** IN_PROGRESS — regression coverage committed; local validation pending.
 
-**Progress:** Commit `39f26e97` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. Two minimal one-component fonts share the same simple glyph, XY arguments, and 1.5× F2Dot14 scale; only the offset-mode flag differs. The scaled case expects the translation (10, 20) to become (15, 30), while the unscaled case expects (10, 20) to remain unchanged. Both cases also assert the transformed contour endpoint, ensuring the test distinguishes offset transformation from glyph-point transformation. The tests are kept in the existing font module test file; no new test file or production dependency is introduced. This editing environment did not execute Go tests.
+**Progress:** Commit `7d6299da` extends the existing `TestCompositeGlyphOutline` in `font_test.go`. A one-point child at (1,1) is transformed by 0.5×, while the component's scaled XY translation is ±(0.5,0.5). The paired cases assert the observable difference between rounding the offset before adding transformed child geometry and leaving the offset unrounded. Positive and negative half-grid cases also lock down the rounding direction. No production behavior was changed because the decoder already applies `math.Round` to scaled offsets when the flag is present.
 
-**Rationale:** Existing coverage exercised scaled offsets with a 0.5× transform. The new paired 1.5× fixtures extend that coverage to magnification and a nonzero Y translation, guarding against sign, axis, or scale-direction mistakes while preserving the direct scaled-versus-unscaled comparison.
+**Rationale:** The implementation contains an explicit `ROUND_XY_TO_GRID` branch, but prior tests did not prove its effect independently from final point rounding. Fractional child geometry makes the distinction observable in the integer outline output.
 
-**Acceptance:** Both offset modes decode successfully; scaled XY offsets are transformed by the component matrix, unscaled offsets remain unchanged, and component geometry is transformed identically in both cases. Focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Positive and negative half-grid translations match the expected rounded and unrounded output; focused and full local Go test suites pass on the updated checkout. CI results are excluded.
