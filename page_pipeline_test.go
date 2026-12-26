@@ -21789,3 +21789,41 @@ func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
 		}
 	}
 }
+
+
+func TestNavigateRedactsPasswordFromPassiveMediaResourceError(t *testing.T) {
+	var redirectHits atomic.Int32
+	var mediaURL string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="`+mediaURL+`"></video></body></html>`)
+		case "/loop":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/loop", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	mediaURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/loop"
+	page := newInitializedPipelineTestPage(t, server.Client(), "passive-media-error-redaction-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a passive media redirect loop: %v", err)
+	}
+	if got := redirectHits.Load(); got != 10 {
+		t.Fatalf("redirect endpoint requests = %d, want 10 before net/http redirect limit", got)
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one redirect-loop diagnostic", len(resourceErrors))
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("resource diagnostic = %q, want redacted media URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("resource diagnostic leaked URL password: %q", message)
+	}
+}
