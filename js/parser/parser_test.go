@@ -4395,6 +4395,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "earlier exported lexical declaration conflicts with later import",
+			source: `export const value = 1; import { value } from "./later.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "earlier exported destructured var declaration conflicts with later import",
+			source: `export var { nested: value } = source; import { value } from "./later.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "earlier exported function declaration conflicts with later import",
 			source: `export function value() {} import { value } from "./later.js";`,
 			want: `Duplicate import binding "value"`,
