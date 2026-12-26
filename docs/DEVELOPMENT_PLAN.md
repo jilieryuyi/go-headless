@@ -6000,12 +6000,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3966 — Bound cmap subtables by neighboring encoding-record offsets
 
-- [ ] Limit the selected format 4 or format 12 subtable to the next distinct encoding-record offset.
-- [ ] Preserve legal encoding records that share the exact same subtable offset.
-- [ ] Add a regression where a second encoding record points into the selected subtable.
-- [ ] Run focused cmap tests and the full local Go suite after these changes.
+- [x] Limit the selected format 4 or format 12 subtable to the next distinct encoding-record offset.
+- [x] Preserve encoding records that share the exact same subtable offset.
+- [x] Cover a second encoding record pointing into both format 4 and format 12 selected subtable spans.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — SUBTABLE SPAN VALIDATION AND REGRESSION COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — FORMAT 4/12 SUBTABLE SPAN VALIDATION AND SHARED-OFFSET REGRESSION COVERAGE COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout. It is not represented as a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** The cmap parser previously bounded a selected subtable only by the end of the entire cmap table. A different encoding record could point into the selected subtable's payload, while the selected subtable's declared length extended across that offset. Restricting the selected subtable to the next distinct record offset prevents the parser from consuming bytes that are also declared as another subtable. Identical offsets remain valid aliases.
 
