@@ -24473,6 +24473,8 @@ func TestExtractStaticModuleSpecifiers(t *testing.T) {
 		{name:"multiline declaration", source:"import { value }\n from\n \"./multi.js\"\nexport { value }\nfrom \"./reexport.js\"", want:[]string{"./multi.js","./reexport.js"}},
 		{name:"ignores expression-level keyword lookalikes", source:`const imported = import "not-a-module.js"; const exported = export * from "also-not-a-module.js"; import "./actual.js";`, want:[]string{"./actual.js"}},
 		{name:"cooks escaped module specifiers", source:`import "./dir\x2fdep.js"; import "./\u{64}ep.js"; import "./\u006cive.js";`, want:[]string{"./dir/dep.js","./dep.js","./live.js"}},
+		{name:"combines Unicode surrogate escapes", source:`import "./\uD83D\uDE00.js";`, want:[]string{"./😀.js"}},
+
 
 
 	}
