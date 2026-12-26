@@ -2658,3 +2658,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** MARKFILTERINGSET INDEX PRESERVED AND BOUNDS-VALIDATED; ACTUAL GDEF-BASED GLYPH FILTERING NOT YET IMPLEMENTED.
 
 **Scope note:** This change intentionally records the optional GPOS lookup field without claiming filtering support. Existing execution still returns an explicit error for nonzero LookupFlags until GDEF glyph classes and mark-set coverage are connected to shaped glyph traversal.
+
+
+### Stage 3724 regression fix — Preserve the complete nested GPOS lookup graph
+
+- [x] Investigate the three user-reported regressions in nested contextual SinglePos, recursion depth protection, and nested subtable fallback.
+- [x] Root cause: recursive execution received only the currently referenced lookup's subtable slice. A second-level PosLookupRecord therefore could not resolve its LookupListIndex in the original lookup graph; nested execution silently stopped before reaching the target SinglePos or deeper recursion.
+- [x] Pass the complete parsed lookup graph separately from the selected lookup's subtable slice, preserving exact LookupListIndex resolution at every nesting level.
+- [x] Update the direct helper test call for the expanded execution context.
+- [ ] User rerun focused nested-contextual tests and the full test suite; validation pending.
+
+**Status:** ROOT CAUSE FIX COMMITTED; USER VALIDATION PENDING.
