@@ -25838,9 +25838,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Bound both Coverage tables and both arrays by their next sibling before parsing.
 - [x] Bound each MarkArray and BaseArray Anchor by its next anchor target; reject offsets into record arrays and duplicate anchor targets.
 - [x] Add regressions for Coverage crossing, MarkAnchor crossing, and truncated BaseAnchor in the existing font_test.go.
-- [ ] Run focused MarkToBase tests and the complete local Go test suite.
+- [x] Run focused MarkToBase regressions and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** MarkToBase previously parsed Coverage and Mark/Base arrays using the entire remaining subtable, and Anchor offsets were resolved against the entire containing array. Malformed nested offsets could therefore read into a following sibling table or anchor. The parser now applies sibling-bounded slices at both levels while retaining valid Anchor formats and existing positioning behavior. Tests remain grouped in font_test.go. CI is excluded.
 
@@ -25875,9 +25875,21 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Apply scalar and Device/VariationIndex adjustments to a local ShapedCluster copy.
 - [x] Commit the updated cluster only after every Device evaluation succeeds and the resulting horizontal advance is valid.
 - [x] Add grouped regressions for missing Device context, invalid VariationIndex references, and negative resulting advance; each asserts the original cluster is unchanged.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Rationale:** The previous executor mutated offsets and advances before evaluating all Device references and before validating the final advance. An error could therefore return with partially applied positioning. The executor now stages changes in a shallow local copy (only scalar positioning fields are modified) and assigns it back only on success. Existing valid execution behavior is preserved. Tests remain grouped in font_test.go; CI is excluded.
+
+
+## Stage 3757 — Reject non-finite GPOS ValueRecord results atomically
+
+- [x] Reject NaN and infinite scale values before applying positioning.
+- [x] Reject non-finite accumulated X/Y offsets, horizontal advance, or vertical advance before committing the staged cluster.
+- [x] Extend the grouped atomicity regression with a later Device failure, infinite scale, and finite-scale overflow cases.
 - [ ] Run the focused atomicity regression and complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The previous executor mutated offsets and advances before evaluating all Device references and before validating the final advance. An error could therefore return with partially applied positioning. The executor now stages changes in a shallow local copy (only scalar positioning fields are modified) and assigns it back only on success. Existing valid execution behavior is preserved. Tests remain grouped in font_test.go; CI is excluded.
+**Rationale:** Atomic execution prevents partial writes on errors, but a non-finite scale or floating-point overflow could previously be committed as NaN/Inf positioning. The executor now validates scale and all four staged positioning outputs before writing back. Tests assert that invalid inputs leave the original cluster unchanged. Tests remain grouped in font_test.go; CI is excluded.
