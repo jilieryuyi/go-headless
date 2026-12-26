@@ -654,12 +654,19 @@ func parseOpenTypeCursivePositioning(data []byte, glyphCount uint16) (*gposCursi
 		return nil, errors.New("goheadless: GPOS CursivePos record count differs from Coverage")
 	}
 	recordsEnd := 6 + count*4
+	if coverageOffset < recordsEnd { return nil, errors.New("goheadless: GPOS CursivePos Coverage overlaps EntryExitRecords") }
+	coverageSize := 4
+	coverageFormat := binary.BigEndian.Uint16(data[coverageOffset:])
+	coverageCount := int(binary.BigEndian.Uint16(data[coverageOffset+2:]))
+	if coverageFormat == 1 { coverageSize += coverageCount*2 } else if coverageFormat == 2 { coverageSize += coverageCount*6 } else { return nil, errors.New("goheadless: unsupported GPOS CursivePos Coverage format") }
+	if coverageSize > len(data)-coverageOffset { return nil, errors.New("goheadless: truncated GPOS CursivePos Coverage table") }
+	coverageEnd := coverageOffset+coverageSize
 	offsets := make([]int)
 	for i:=0;i<count;i++ {
 		base:=6+i*4
 		for _, off:=range []int{int(binary.BigEndian.Uint16(data[base:])),int(binary.BigEndian.Uint16(data[base+2:]))} {
 			if off!=0 {
-				if off<recordsEnd || off>len(data)-6 { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records") }
+				if off<coverageEnd || off>len(data)-6 { return nil, errors.New("goheadless: GPOS CursivePos Anchor offset out of bounds or overlaps records/Coverage") }
 				offsets=append(offsets,off)
 			}
 		}
