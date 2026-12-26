@@ -4336,7 +4336,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the nested keyed binding's default initializer, fallback identifier, and object rest binding.
 - [x] Run the focused parser regression and full Go suite on the exact commit.
 
-**Status:** REOPENED — FOLLOW-UP FULL-SUITE RUN REPORTED A NESTED OBJECT KEY ASSERTION FAILURE; CORRECTION COMMITTED, REVALIDATION PENDING.
+**Status:** COMPLETED — NESTED OBJECT KEY ASSERTION CORRECTED AND VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout after the literal-key comparison correction. The test now compares the parser-preserved `StringLiteral.Literal` field directly.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]: {nested: value = fallback, ...remaining}`. The test asserts the outer computed property, nested `ObjectPattern`, keyed property, default assignment, fallback, and rest binding. No production parser change or new test file was needed.
 
@@ -4348,10 +4350,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a nested array binding pattern under a nested object property whose parent key uses optional chaining.
 - [x] Assert the outer computed property and nested object/array pattern structure.
 - [x] Assert array default initializer, fallback, array rest, and enclosing object rest bindings.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Run the focused parser regression and full Go suite on the corrected checkout, based on user-reported full-suite validation.
 
-**Status:** BLOCKED — STAGE 3864 KEY ASSERTION CORRECTION AND STAGE 3865 REGRESSION BOTH REQUIRE VALIDATION.
+**Status:** COMPLETED — NESTED ARRAY PATTERN UNDER OPTIONAL-CHAIN KEYED OBJECT PATTERN VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing the corrected nested literal-key assertions and this nested array/rest regression.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]: {nested: [first = fallback, ...remaining], ...rest}`. The test asserts the computed optional-chain property, nested object and array patterns, default assignment, fallback identifier, array rest, and object rest. No production parser change or new test file was needed.
 
 **Validation boundary:** The latest user-reported full-suite run failed in `TestParseModuleDeclarations`. The first correction in commit `8c1a200` still failed: `StringLiteral.Value.String()` did not match the source spelling in the test. Both assertions now compare the parser-preserved `StringLiteral.Literal` field directly in commit `21df2b5`. Run `go test ./js/parser -run TestParseModuleDeclarations -count=1` and `go test ./... -json -timeout=300s` on the corrected commit before completing either stage. CI results remain excluded.
+
+
+## Stage 3866 — Cover optional-call computed keys with nested object and array binding patterns
+
+- [x] Add an optional-call computed key whose value is a nested object binding pattern.
+- [x] Assert the optional-call chain, callee, target identifier, and argument.
+- [x] Assert the nested keyed array pattern, default initializer, array rest, and object rest bindings.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
+
+**Validation boundary:** The user reports the full Go suite passes on the checkout before this new Stage 3866 regression. The current editing environment cannot execute Go commands, so Stage 3866 remains in progress until the focused and full local test runs are confirmed on this exact commit.
