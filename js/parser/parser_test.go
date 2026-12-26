@@ -3724,6 +3724,71 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[source?.[field]]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default optional-computed-member export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("optional-computed-member declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("optional-computed-member arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("optional-computed-member object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("optional-computed-member property = %#v", pattern.Properties[0])
+				}
+				chain, ok := property.Key.(*ast.OptionalChain)
+				if !ok {
+					t.Fatalf("optional-computed-member chain = %#v", property.Key)
+				}
+				member, ok := chain.Expression.(*ast.BracketExpression)
+				if !ok {
+					t.Fatalf("optional-computed-member segment = %#v", chain.Expression)
+				}
+				optional, ok := member.Left.(*ast.Optional)
+				if !ok {
+					t.Fatalf("optional-computed-member receiver segment = %#v", member.Left)
+				}
+				receiver, ok := optional.Expression.(*ast.Identifier)
+				if !ok || string(receiver.Name) != "source" {
+					t.Fatalf("optional-computed-member receiver = %#v", optional.Expression)
+				}
+				key, ok := member.Member.(*ast.Identifier)
+				if !ok || string(key.Name) != "field" {
+					t.Fatalf("optional-computed-member key = %#v", member.Member)
+				}
+				array, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(array.Elements) != 1 {
+					t.Fatalf("optional-computed-member array pattern = %#v", property.Value)
+				}
+				initializer, ok := array.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("optional-computed-member array default = %#v", array.Elements[0])
+				}
+				binding, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(binding.Name) != "first" {
+					t.Fatalf("optional-computed-member array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("optional-computed-member array fallback = %#v", initializer.Right)
+				}
+				rest, ok := array.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "remaining" {
+					t.Fatalf("optional-computed-member array rest = %#v", array.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[resolve?.(key)]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
