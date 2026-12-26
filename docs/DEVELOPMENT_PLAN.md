@@ -2234,28 +2234,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Allow ExtensionPos type 9 to wrap MarkToBase type 4 and add direct extension-resolution regression coverage.
 - [x] Add parser, malformed-count/class, anchor-format, and mark-attachment regressions in the existing `font_test.go`.
 - [x] Add a complete synthetic GPOS ScriptList/FeatureList/LookupList `mark`-feature fixture and verify selected lookup application, stacked marks, anchor offsets, and unchanged advances.
-- [ ] Run the new focused MarkToBase end-to-end tests and `go test ./... -json -timeout=300s`; record user-reported results.
+- [x] Run focused and full-suite validation; user reports `go test ./... -json -timeout=300s` passes with the selected-feature and stacked-mark fixture present.
 
-**Status:** IN PROGRESS — MARK-TO-BASE FORMAT 1 PARSER, COVERAGE-DRIVEN ATTACHMENT, AND SYNTHETIC `mark` FEATURE END-TO-END FIXTURE COMMITTED; USER VALIDATION OF THE LATEST FIXTURE PENDING.
+**Status:** COMPLETED — MARK-TO-BASE FORMAT 1, SELECTED `mark` FEATURE SHAPING, STACKED MARK ATTACHMENT, AND USER-REPORTED FULL-SUITE PASS.
 
-**Validation note:** The user reported `go test ./... -json -timeout=300s` passing after the initial MarkToBase parser and anchor tests. The selected-feature/stacked-mark end-to-end fixture and coverage-driven attachment refinement were added afterward and still require a fresh local test run.
+**Validation note:** After the selected-feature/stacked-mark fixture and coverage-driven attachment refinement were committed, the user reported `go test ./... -json -timeout=300s` passing. Subsequent MarkToLigature changes belong to Stage 3716 and are not covered by this result.
 
-**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and coverage-driven attachment of mark glyphs to the preceding covered base glyph, including stacked marks. Both glyph advances remain unchanged. A synthetic ScriptList/FeatureList/LookupList fixture exercises the selected `mark` feature and shaping integration. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. A complete selected-feature shaping fixture and user-run tests are still pending. CI is excluded.
+**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The initial implementation supports MarkToBase Format 1, Anchor formats 1–3 scalar coordinates, ExtensionPos wrapping, and coverage-driven attachment of mark glyphs to the preceding covered base glyph, including stacked marks. Both glyph advances remain unchanged. A synthetic ScriptList/FeatureList/LookupList fixture exercises the selected `mark` feature and shaping integration. It does not yet evaluate Anchor format-2 contour point indices or format-3 Device tables, and it does not implement GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, or contextual positioning. The selected-feature shaping fixture and user-run full-suite validation are complete. CI is excluded.
 
 **Acceptance:** Selected `mark` features can apply valid MarkToBase anchors to shaped glyphs; offsets align the mark anchor with the base anchor; advances remain unchanged; unsupported or malformed structures are rejected or skipped according to the parser's established strictness; the complete test suite passes.
 
  
 ## Stage 3716 — Implement GPOS Mark-to-Ligature attachment
 
-- [ ] Parse MarkToLigaturePos lookup type 5 Format 1, including MarkCoverage, LigatureCoverage, ClassCount, MarkArray, LigatureArray, LigatureAttach tables, component counts, and per-component class anchors.
-- [ ] Reuse the validated Anchor formats 1–3 parser and validate every nested relative offset, class index, component count, and anchor matrix bound.
+- [x] Parse MarkToLigaturePos lookup type 5 Format 1, including MarkCoverage, LigatureCoverage, ClassCount, MarkArray, LigatureArray, LigatureAttach tables, component counts, and per-component class anchors.
+- [x] Reuse the validated Anchor formats 1–3 parser and validate nested relative offsets, class indices, component counts, and anchor matrix bounds.
 - [ ] Associate covered marks with the preceding covered ligature glyph and select the correct component anchor using the shaped ligature cluster's component metadata; do not guess a component when metadata is absent.
-- [ ] Extend shaping cluster metadata only as required to preserve ligature component boundaries through GSUB substitutions.
-- [ ] Add parser, malformed-table, selected-feature, and end-to-end regressions in the existing `font_test.go`.
+- [x] Extend shaping cluster metadata to preserve each source component through GSUB ligature substitutions.
+- [x] Add direct parser, malformed component/anchor, component selection, and no-guess-without-metadata regressions in the existing `font_test.go`.
+- [ ] Add selected-feature/ExtensionPos MarkToLigature end-to-end fixture and verify actual GSUB-to-GPOS component metadata propagation.
 - [ ] Run focused MarkToLigature tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** PLANNED — MARK-TO-LIGATURE IS THE NEXT GPOS MARK ATTACHMENT FAMILY.
+**Status:** IN PROGRESS — MARK-TO-LIGATURE FORMAT 1 PARSER, GSUB COMPONENT METADATA, AND DIRECT COMPONENT-ANCHOR APPLICATION COMMITTED; FOCUSED AND FULL-SUITE VALIDATION PENDING.
 
-**Implementation notes:** MarkToLigature cannot safely reuse the simple MarkToBase predecessor rule: a ligature may contain multiple components and each mark can attach to a distinct component. The implementation must preserve component boundaries from GSUB before applying component-specific anchors. MarkToMark, GDEF filtering, full Device/VariationIndex evaluation, and cursive positioning remain separate work. CI is excluded.
+**Implementation notes:** MarkToLigature cannot safely reuse the simple MarkToBase predecessor rule: a ligature may contain multiple components and each mark can attach to a distinct component. The implementation now preserves component source strings during GSUB ligature merging and applies the final component anchor to a following mark when component metadata exactly matches the LigatureAttach component count. It deliberately skips attachment when metadata is absent or inconsistent. Direct parser/application tests are present; selected-feature/ExtensionPos integration and user-run tests remain. MarkToMark, GDEF filtering, full Device/VariationIndex evaluation, and cursive positioning remain separate work. CI is excluded.
 
 **Acceptance:** Selected `mark` features apply valid MarkToLigature component anchors to the correct component; malformed nested arrays are rejected; no component is guessed when shaping metadata is unavailable; all glyph advances remain unchanged; full tests pass.
