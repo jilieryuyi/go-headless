@@ -166,3 +166,131 @@ func (f *FontContainer) Kerning(left, right uint16) (int, error) {
  if pos!=len(b) { return 0,bad }
  return result,nil
 }
+
+
+// GlyphIndexForVariation maps a Unicode variation sequence through cmap format 14.
+// A default UVS uses the ordinary GlyphIndex mapping; a non-default UVS uses
+// its explicit glyph mapping. Unsupported sequences map to glyph zero.
+func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error) {
+	if selector < 0xfe00 || (selector > 0xfe0f && selector < 0xe0100) || selector > 0xe01ef {
+		return 0, errors.New("goheadless: invalid Unicode variation selector")
+	}
+	base, err := f.GlyphIndex(r)
+	if err != nil {
+		return 0, err
+	}
+	b, ok := f.Table("cmap")
+	if !ok || len(b) < 4 {
+		return 0, errors.New("goheadless: invalid cmap")
+	}
+	u16 := func(p []byte) uint16 { return binary.BigEndian.Uint16(p) }
+	u24 := func(p []byte) uint32 { return uint32(p[0])<<16 | uint32(p[1])<<8 | uint32(p[2]) }
+	if u16(b[:2]) != 0 {
+		return 0, errors.New("goheadless: unsupported cmap version")
+	}
+	count := int(u16(b[2:4]))
+	if count > (len(b)-4)/8 {
+		return 0, errors.New("goheadless: invalid cmap directory")
+	}
+	directoryEnd := 4 + count*8
+	var sub []byte
+	for i := 0; i < count; i++ {
+		record := b[4+i*8 : 4+(i+1)*8]
+		platform, encoding := u16(record), u16(record[2:])
+		offset := uint64(binary.BigEndian.Uint32(record[4:]))
+		if offset < uint64(directoryEnd) || offset+2 > uint64(len(b)) {
+			return 0, errors.New("goheadless: invalid cmap offset")
+		}
+		if platform == 0 && encoding == 5 && u16(b[int(offset):]) == 14 {
+			if sub != nil {
+				return 0, errors.New("goheadless: duplicate cmap format 14")
+			}
+			sub = b[int(offset):]
+		}
+	}
+	if sub == nil {
+		return 0, nil
+	}
+	if len(sub) < 10 {
+		return 0, errors.New("goheadless: invalid cmap 14")
+	}
+	length := uint64(binary.BigEndian.Uint32(sub[2:6]))
+	records := uint64(binary.BigEndian.Uint32(sub[6:10]))
+	if length < 10 || length > uint64(len(sub)) || records > (length-10)/11 || length != 10+11*records {
+		return 0, errors.New("goheadless: invalid cmap 14 records")
+	}
+	sub = sub[:int(length)]
+	metrics, err := f.Metrics()
+	if err != nil {
+		return 0, err
+	}
+	var previousSelector uint32
+	var result uint16
+	foundSelector, foundMapping := false, false
+	for i := uint64(0); i < records; i++ {
+		record := sub[10+i*11 : 10+(i+1)*11]
+		currentSelector := u24(record)
+		defaultOffset := uint64(binary.BigEndian.Uint32(record[3:7]))
+		nonDefaultOffset := uint64(binary.BigEndian.Uint32(record[7:11]))
+		validSelector := currentSelector >= 0xfe00 && currentSelector <= 0xfe0f || currentSelector >= 0xe0100 && currentSelector <= 0xe01ef
+		if !validSelector || (i > 0 && currentSelector <= previousSelector) {
+			return 0, errors.New("goheadless: invalid cmap 14 selector order")
+		}
+		previousSelector = currentSelector
+		isRequested := currentSelector == uint32(selector)
+		if isRequested {
+			foundSelector = true
+		}
+		if defaultOffset != 0 {
+			if defaultOffset < 10+11*records || defaultOffset+4 > length {
+				return 0, errors.New("goheadless: invalid cmap 14 default UVS offset")
+			}
+			p := sub[int(defaultOffset):]
+			n := uint64(binary.BigEndian.Uint32(p))
+			if n > (uint64(len(p))-4)/4 {
+				return 0, errors.New("goheadless: invalid cmap 14 default UVS ranges")
+			}
+			var previousEnd uint32
+			for j := uint64(0); j < n; j++ {
+				entry := p[4+j*4 : 8+j*4]
+				start := u24(entry)
+				end := start + uint32(entry[3])
+				if end > 0x10ffff || (start <= 0xdfff && end >= 0xd800) || (j > 0 && start <= previousEnd) {
+					return 0, errors.New("goheadless: invalid cmap 14 default UVS range")
+				}
+				previousEnd = end
+				if isRequested && uint32(r) >= start && uint32(r) <= end {
+					foundMapping = true
+					result = base
+				}
+			}
+		}
+		if nonDefaultOffset != 0 {
+			if nonDefaultOffset < 10+11*records || nonDefaultOffset+4 > length {
+				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS offset")
+			}
+			p := sub[int(nonDefaultOffset):]
+			n := uint64(binary.BigEndian.Uint32(p))
+			if n > (uint64(len(p))-4)/5 {
+				return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mappings")
+			}
+			var previousScalar uint32
+			for j := uint64(0); j < n; j++ {
+				entry := p[4+j*5 : 9+j*5]
+				scalar, glyph := u24(entry), u16(entry[3:])
+				if scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff) || (j > 0 && scalar <= previousScalar) || glyph >= metrics.GlyphCount {
+					return 0, errors.New("goheadless: invalid cmap 14 non-default UVS mapping")
+				}
+				previousScalar = scalar
+				if isRequested && scalar == uint32(r) {
+					foundMapping = true
+					result = glyph
+				}
+			}
+		}
+	}
+	if foundSelector && foundMapping {
+		return result, nil
+	}
+	return 0, nil
+}
