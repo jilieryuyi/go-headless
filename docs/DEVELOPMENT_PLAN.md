@@ -2572,8 +2572,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a grouped regression for reference ordering, duplicate references, and cyclic worklist discovery.
 - [ ] Execute referenced SinglePos and PairPos lookups at the exact SequenceIndex target; no record application is enabled yet.
 - [ ] Implement LookupFlag-aware glyph filtering and execution recursion/cycle protection.
-- [ ] Run focused and full Go tests after this work; validation pending.
+- [ ] Run focused and full Go tests after the worklist-discovery changes; validation pending.
+- [x] Baseline lookup-identity implementation validated by user report: `go test ./... -json -timeout=300s` passed before the current worklist-discovery changes.
 
-**Status:** TRANSITIVE CONTEXT-REFERENCE DISCOVERY IMPLEMENTED; REFERENCED LOOKUP EXECUTION NOT YET IMPLEMENTED.
+**Status:** TRANSITIVE CONTEXT-REFERENCE DISCOVERY IMPLEMENTED; CURRENT-CHANGE VALIDATION PENDING; REFERENCED LOOKUP EXECUTION NOT YET IMPLEMENTED.
 
 **Progress:** Selected contextual lookups now extend the parse worklist using their validated PosLookupRecord LookupList indices. Dependencies discovered this way retain their original LookupList index and LookupFlag, but are tagged as non-feature lookups. The shaping pass skips these dependency-only entries during ordinary global application, preventing the common bug where a contextual lookup is accidentally applied to every matching glyph. Worklist de-duplication bounds reference discovery even when contextual lookups point back to earlier entries; execution-time recursion protection remains outstanding.
