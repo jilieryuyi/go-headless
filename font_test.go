@@ -13601,3 +13601,53 @@ func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *tes
 		}
 	})
 }
+
+
+func TestOpenTypePositioningFeatureTableBoundsAndReservedParams(t *testing.T) {
+	build := func(firstLookupCount uint16) []byte {
+		data := make([]byte, 30)
+		binary.BigEndian.PutUint16(data[0:], 2) // FeatureRecord count.
+		copy(data[2:6], "kern")
+		binary.BigEndian.PutUint16(data[6:], 14)
+		copy(data[8:12], "dist")
+		binary.BigEndian.PutUint16(data[12:], 20)
+		binary.BigEndian.PutUint16(data[14:], 0) // Reserved FeatureParams.
+		binary.BigEndian.PutUint16(data[16:], firstLookupCount)
+		binary.BigEndian.PutUint16(data[18:], 0)
+		binary.BigEndian.PutUint16(data[20:], 0) // Adjacent FeatureParams.
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 1)
+		return data
+	}
+
+	t.Run("selected Feature is bounded by next sibling", func(t *testing.T) {
+		data := build(2) // Claims two indices although only one fits before offset 20.
+		feature, err := openTypeFeatureTable(data, 0, 0)
+		if err != nil {
+			t.Fatalf("resolve bounded Feature table: %v", err)
+		}
+		if len(feature) != 6 {
+			t.Fatalf("bounded Feature length = %d, want 6", len(feature))
+		}
+		if _, err := openTypePositioningFeatureLookupIndices(feature); err == nil {
+			t.Fatal("accepted Feature LookupIndexCount extending into the next Feature table")
+		}
+	})
+
+	t.Run("reserved FeatureParams offset must be zero", func(t *testing.T) {
+		feature := []byte{0, 1, 0, 0}
+		if _, err := openTypePositioningFeatureLookupIndices(feature); err == nil {
+			t.Fatal("accepted nonzero reserved GPOS FeatureParams offset")
+		}
+	})
+
+	t.Run("valid empty Feature table", func(t *testing.T) {
+		indices, err := openTypePositioningFeatureLookupIndices([]byte{0, 0, 0, 0})
+		if err != nil {
+			t.Fatalf("parse empty Feature table: %v", err)
+		}
+		if len(indices) != 0 {
+			t.Fatalf("lookup indices = %v, want none", indices)
+		}
+	})
+}

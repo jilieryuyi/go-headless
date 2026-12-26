@@ -3534,8 +3534,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve required-feature ordering ahead of optional features and deduplicate an index repeated in the optional list.
 - [x] Reject an out-of-range required feature index.
 - [x] Add focused coverage to the existing `font_test.go`; no new test file.
-- [ ] Run the focused `TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature` test and `go test ./... -json -timeout=300s` on this revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after commit `d82de41`.
+- [x] Close the Required Feature ordering, deduplication, and bounds regressions based on the user-reported full-suite pass.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change and is not counted as validation for it.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `d82de41e22c1146dc39c20fbaf30ad030c49b7e7`.

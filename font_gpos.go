@@ -437,15 +437,11 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 		if alternate, ok := alternates[featureIndex]; ok {
 			feature = alternate
 		}
-		if len(feature) < 4 {
-			return nil, errors.New("goheadless: selected GPOS feature is truncated")
+		featureLookups, featureErr := openTypePositioningFeatureLookupIndices(feature)
+		if featureErr != nil {
+			return nil, featureErr
 		}
-		count := int(binary.BigEndian.Uint16(feature[2:4]))
-		if count > (len(feature)-4)/2 {
-			return nil, errors.New("goheadless: selected GPOS feature lookup indices are truncated")
-		}
-		for i := 0; i < count; i++ {
-			index := int(binary.BigEndian.Uint16(feature[4+i*2:]))
+		for _, index := range featureLookups {
 			if index >= len(layout.LookupOffsets) {
 				return nil, errors.New("goheadless: selected GPOS lookup index out of range")
 			}
@@ -625,10 +621,48 @@ func openTypeFeatureTable(data []byte, featureListOffset, featureIndex int) ([]b
 	}
 	record := data[featureListOffset+2+featureIndex*6 : featureListOffset+8+featureIndex*6]
 	relative := int(binary.BigEndian.Uint16(record[4:6]))
-	if relative < recordsEnd || relative > len(data)-featureListOffset-4 {
+	available := len(data) - featureListOffset
+	if relative < recordsEnd || relative > available-4 {
 		return nil, errors.New("goheadless: selected GPOS feature offset is invalid or truncated")
 	}
-	return data[featureListOffset+relative:], nil
+
+	// Feature tables are sibling structures. Bound the selected table at the
+	// next Feature table so a malformed LookupIndexCount cannot consume bytes
+	// from an adjacent Feature table.
+	end := available
+	for i := 0; i < count; i++ {
+		sibling := data[featureListOffset+2+i*6 : featureListOffset+8+i*6]
+		siblingOffset := int(binary.BigEndian.Uint16(sibling[4:6]))
+		if siblingOffset < recordsEnd || siblingOffset > available-4 {
+			return nil, errors.New("goheadless: GPOS FeatureList contains an invalid Feature offset")
+		}
+		if siblingOffset > relative && siblingOffset < end {
+			end = siblingOffset
+		}
+	}
+	return data[featureListOffset+relative : featureListOffset+end], nil
+}
+
+
+// openTypePositioningFeatureLookupIndices validates the GPOS Feature header
+// and returns its LookupList indices. GPOS FeatureParams is reserved and must
+// be zero; the bounded input prevents indices from crossing into a sibling.
+func openTypePositioningFeatureLookupIndices(feature []byte) ([]int, error) {
+	if len(feature) < 4 {
+		return nil, errors.New("goheadless: selected GPOS feature is truncated")
+	}
+	if binary.BigEndian.Uint16(feature[:2]) != 0 {
+		return nil, errors.New("goheadless: GPOS FeatureParams reserved offset is nonzero")
+	}
+	count := int(binary.BigEndian.Uint16(feature[2:4]))
+	if count > (len(feature)-4)/2 {
+		return nil, errors.New("goheadless: selected GPOS feature lookup indices are truncated")
+	}
+	indices := make([]int, count)
+	for i := range indices {
+		indices[i] = int(binary.BigEndian.Uint16(feature[4+i*2:]))
+	}
+	return indices, nil
 }
 
 func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset int) ([]int, error) {
