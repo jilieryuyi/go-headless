@@ -4962,6 +4962,87 @@ func TestFontCmapPrefersFormat12OverFormat4(t *testing.T) {
 }
 
 
+
+func TestFontCmap13MapsConstantGlyphAndYieldsToFormat12(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+
+	format13 := make([]byte, 28)
+	binary.BigEndian.PutUint16(format13, 13)
+	binary.BigEndian.PutUint32(format13[4:], uint32(len(format13)))
+	binary.BigEndian.PutUint32(format13[12:], 1)
+	binary.BigEndian.PutUint32(format13[16:], 0x1f600)
+	binary.BigEndian.PutUint32(format13[20:], 0x1f601)
+	binary.BigEndian.PutUint32(format13[24:], 1)
+
+	makeFont := func(includeFormat12 bool) *FontContainer {
+		records := 1
+		cmap := make([]byte, 12)
+		binary.BigEndian.PutUint16(cmap[2:], uint16(records))
+		binary.BigEndian.PutUint16(cmap[4:], 0)
+		binary.BigEndian.PutUint16(cmap[6:], 6)
+		binary.BigEndian.PutUint32(cmap[8:], 12)
+		cmap = append(cmap, format13...)
+		if includeFormat12 {
+			format12 := make([]byte, 28)
+			binary.BigEndian.PutUint16(format12, 12)
+			binary.BigEndian.PutUint32(format12[4:], uint32(len(format12)))
+			binary.BigEndian.PutUint32(format12[12:], 1)
+			binary.BigEndian.PutUint32(format12[16:], 0x1f600)
+			binary.BigEndian.PutUint32(format12[20:], 0x1f601)
+			binary.BigEndian.PutUint32(format12[24:], 2)
+
+			// Add a second encoding record for the format-12 Unicode cmap.
+			cmap = append([]byte(nil), cmap...)
+			cmap = append(cmap, make([]byte, len(format12))...)
+			binary.BigEndian.PutUint16(cmap[2:], 2)
+			binary.BigEndian.PutUint16(cmap[12:], 3)
+			binary.BigEndian.PutUint16(cmap[14:], 10)
+			binary.BigEndian.PutUint32(cmap[16:], uint32(12+len(format13)))
+			copy(cmap[20+len(format13):], format12)
+		}
+		tables := []struct {
+			tag  string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse cmap fixture: %v", err)
+		}
+		return font
+	}
+
+	font13 := makeFont(false)
+	for _, scalar := range []rune{0x1f600, 0x1f601} {
+		got, err := font13.GlyphIndex(scalar)
+		if err != nil || got != 1 {
+			t.Fatalf("format-13 GlyphIndex(%U) = %d, err=%v; want constant glyph 1", scalar, got, err)
+		}
+	}
+	if got, err := font13.GlyphIndex(0x1f602); err != nil || got != 0 {
+		t.Fatalf("format-13 unmapped scalar = %d, err=%v; want glyph zero", got, err)
+	}
+
+	fontBoth := makeFont(true)
+	if got, err := fontBoth.GlyphIndex(0x1f600); err != nil || got != 2 {
+		t.Fatalf("format-12/13 precedence = %d, err=%v; want format-12 glyph 2", got, err)
+	}
+}
+
 func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	head := make([]byte, 20)
 	binary.BigEndian.PutUint16(head[18:], 1000)
