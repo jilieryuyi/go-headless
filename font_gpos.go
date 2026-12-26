@@ -32,6 +32,10 @@ type gposCursiveRecord struct { Entry, Exit *gposMarkBaseAnchor }
 type gposCursiveLookup struct { records map[uint16]gposCursiveRecord }
 
 type gposPairLookup struct {
+	// lookupListIndex is the source LookupList entry, not the position in the
+	// selected-feature result slice. Contextual PosLookupRecords use this index.
+	lookupListIndex int
+	lookupFlag uint16
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
@@ -252,6 +256,8 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			if parseErr != nil {
 				return nil, parseErr
 			}
+			parsed.lookupListIndex = index
+			parsed.lookupFlag = lookupFlag
 			result = append(result, parsed)
 		}
 	}
