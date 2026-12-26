@@ -13377,11 +13377,15 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 		binary.BigEndian.PutUint16(data[20:], 1)
 		binary.BigEndian.PutUint16(data[22:], 1)
 		binary.BigEndian.PutUint16(data[24:], 3)
-		if size >= 34 {
+		if size >= 32 {
 			binary.BigEndian.PutUint16(data[26:], 12)
 			binary.BigEndian.PutUint16(data[28:], 12)
 			binary.BigEndian.PutUint16(data[30:], 1)
+		}
+		if size >= 34 {
 			binary.BigEndian.PutUint16(data[32:], 0x4000) // +1 at PPEM 12
+		} else if size == 33 {
+			data[32] = 0x40 // only half of the required delta word
 		}
 		if size >= 42 {
 			binary.BigEndian.PutUint16(data[34:], 12)
@@ -13416,7 +13420,7 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 	})
 
 	t.Run("truncated device payload", func(t *testing.T) {
-		if _, err := parseOpenTypePairPositionFormat1(build(26, 34, 33), 8); err == nil {
+		if _, err := parseOpenTypePairPositionFormat1(build(26, 0, 33), 8); err == nil {
 			t.Fatal("accepted truncated first Device payload")
 		}
 	})
