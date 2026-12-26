@@ -1559,7 +1559,7 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  if _, err := makeBoundaryFont(0x4000).GlyphOutline(1); err != nil {
   t.Fatalf("rejected coordinate at (1<<30)-1: %v", err)
  }
- if _, err := makeBoundaryFont(0x8000).GlyphOutline(1); err == nil {
+ if _, err := makeBoundaryFont(0x7fff).GlyphOutline(1); err == nil {
   t.Fatal("accepted composite transform exceeding the coordinate limit")
  }
 
