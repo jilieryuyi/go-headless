@@ -25731,7 +25731,7 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsPreserveValueRecordFields
 		binary.BigEndian.PutUint16(gpos[start+6:], 8)
 		sub := start + 8
 		binary.BigEndian.PutUint16(gpos[sub:], 2)
-		binary.BigEndian.PutUint16(gpos[sub+2:], 24) // Coverage
+		binary.BigEndian.PutUint16(gpos[sub+2:], 32) // Coverage follows the expanded matrix
 		binary.BigEndian.PutUint16(gpos[sub+4:], firstFormat)
 		binary.BigEndian.PutUint16(gpos[sub+6:], secondFormat)
 		binary.BigEndian.PutUint16(gpos[sub+8:], 38) // ClassDef1
