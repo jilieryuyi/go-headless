@@ -547,6 +547,8 @@ var errResourceFetcherEmptyResponse = errors.New("goheadless: resource fetcher r
 // ResourceBudget accounts for bytes within a navigation scope. Child budgets
 // enforce narrower limits while atomically reserving the same bytes from their
 // parent, so concurrent resource classes share the navigation-wide ceiling.
+// ResourceBudget tracks bytes retained by a resource fetch and its ancestors.
+// A positive maximum enforces a byte ceiling; a non-positive maximum is unlimited.
 type ResourceBudget struct {
 	mu sync.Mutex
 	max int64
@@ -554,6 +556,8 @@ type ResourceBudget struct {
 	parent *ResourceBudget
 }
 
+// NewResourceBudget creates a resource budget with the given byte ceiling.
+// A non-positive maximum disables the local ceiling while retaining overflow checks.
 func NewResourceBudget(maxBytes int64) *ResourceBudget {
 	return &ResourceBudget{max: maxBytes}
 }
