@@ -26223,3 +26223,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
 
 **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The old fixture wrote its Coverage glyph at byte 112, overlapping LookupList[2]'s lookup header at the same byte. The parser correctly rejected the now-zero lookup type. The corrected fixture moves LookupList[2] to byte 120, after the wrapped ContextSubst Coverage, and updates the LookupList offset and SFNT table boundaries. No production parser behavior was changed. CI results are excluded.
+
+
+## Stage 3883 — Make relocated nested GSUB lookup fixture self-contained
+
+- [x] Replace byte-range copying of LookupList[2] with explicit reconstruction of its SingleSubst Format 2 lookup header and subtable.
+- [x] Assert the relocated LookupList[2] type is 1 and its LookupList-relative offset resolves to byte 120.
+- [x] Preserve the wrapped ContextSubst Format 3 Coverage and sibling lookup as disjoint regions.
+- [ ] Run the focused interleaved GSUB test locally.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The prior relocation copied the old lookup byte range wholesale. The replacement fixture now constructs every field at the destination explicitly and checks the header and LookupList offset before invoking the shaper. No production code was changed. CI results are excluded.
