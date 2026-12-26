@@ -277,6 +277,27 @@ func TestCompositeGlyphOutline(t *testing.T) {
  badFont,parseErr:=ParseFontContainer(malformed)
  if parseErr!=nil{t.Fatalf("parse premature-instructions fixture: %v",parseErr)}
  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted WE_HAVE_INSTRUCTIONS on a non-final component")}
+ // A final component may carry a length-prefixed instruction payload.
+ instructionFont:=append([]byte(nil),data...)
+ locaOffset:=0
+ for i:=0;i<int(binary.BigEndian.Uint16(instructionFont[4:]));i++{
+  entry:=instructionFont[12+16*i:]
+  if string(entry[:4])=="loca"{locaOffset=int(binary.BigEndian.Uint32(entry[8:]));break}
+ }
+ validInstructions:=append([]byte(nil),instructionFont...)
+ binary.BigEndian.PutUint16(validInstructions[int(boundsGlyfOffset)+17+10:],0x0100|0x000b)
+ validInstructions=append(validInstructions,0,2,0xaa,0xbb)
+ binary.BigEndian.PutUint32(validInstructions[locaOffset+8:],41)
+ binary.BigEndian.PutUint32(validInstructions[locaOffset+12:],57)
+ validFont,parseErr:=ParseFontContainer(validInstructions)
+ if parseErr!=nil{t.Fatalf("parse final-instructions fixture: %v",parseErr)}
+ if _,outlineErr:=validFont.GlyphOutline(1);outlineErr!=nil{t.Fatalf("rejected valid final instruction payload: %v",outlineErr)}
+ // The declared instruction length must fit entirely inside this glyph's loca range.
+ truncatedInstructions:=append([]byte(nil),validInstructions...)
+ binary.BigEndian.PutUint16(truncatedInstructions[int(boundsGlyfOffset)+17+20:],3)
+ truncatedFont,parseErr:=ParseFontContainer(truncatedInstructions)
+ if parseErr!=nil{t.Fatalf("parse truncated-instructions fixture: %v",parseErr)}
+ if _,outlineErr:=truncatedFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted truncated final instruction payload")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
