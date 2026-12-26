@@ -6547,12 +6547,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `TestPointMatchedCompositeGlyph` fixture with an X-reflection matrix and point-to-point attachment.
 - [x] Attach a non-origin child point so the negative matrix coefficient affects the computed translation.
 - [x] Assert both the attached point and the remaining reflected contour coordinates.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` after correcting final-component flags.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` after correcting the matrix payload layout.
 
-**Status:** IN_PROGRESS — malformed fixture corrected; validation pending.
+**Status:** IN_PROGRESS — matrix payload offsets corrected; validation pending.
 
-**Progress:** Commit `aacaf53` added a sixth glyph to the existing `font_test.go` fixture. The reported failure at the two-by-two case was caused by the final matrix component using flag `0xa1`: bit `0x20` (`MORE_COMPONENTS`) incorrectly declared another component after the last one, so the decoder consumed padding as a component and rejected the glyph. Commit `061960e` changes the final matrix-component flags to `0x81` in both the matrix and reflection fixtures, clearing the continuation bit while retaining word arguments and the two-by-two transform. The user-reported full-suite pass preceded these changes; validation of the correction is still pending. CI results are excluded.
+**Progress:** Commit `aacaf53` added the reflected glyph. The first follow-up commit `061960e` cleared an erroneous `MORE_COMPONENTS` flag, but the subsequent test still failed. Inspection found the actual remaining fixture defect: after the two point-number arguments (bytes 22–25), the four F2Dot14 matrix coefficients must occupy bytes 26–33. The fixture had started writing coefficients at byte 24, overwriting the child point index and leaving the final coefficient absent. Commit `7ae480b` moves both matrix payloads to offsets 26, 28, 30, and 32, expands both glyph records from 34 to 36 bytes, and updates the `loca` endpoints to 133 and 169. The user-reported test failure preceded this correction; validation remains pending. CI results are excluded.
 
-**Rationale:** The final component must not set `MORE_COMPONENTS`. This fixture-level correction ensures the decoder terminates the component sequence at the intended boundary rather than interpreting trailing alignment bytes as another component.
+**Rationale:** A two-by-two transform follows both point-number arguments in a point-attached component. Correct offsets and glyph lengths are required for the decoder to read the complete matrix without corrupting the attachment indices or consuming truncated data.
 
 **Acceptance:** The two-by-two and reflected glyphs decode as exactly two contours, preserve their intended transforms and point attachments, and the focused plus full Go test suites pass. CI results are excluded.
