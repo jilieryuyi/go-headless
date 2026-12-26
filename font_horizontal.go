@@ -6,15 +6,90 @@ import (
 )
 
 // GlyphHorizontalMetrics returns advance width and left side bearing in design units.
-func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16,int16,error) {
- m,err:=f.Metrics();if err!=nil{return 0,0,err}
- if glyph>=m.GlyphCount{return 0,0,errors.New("goheadless: invalid glyph index")}
- hhea,ok:=f.Table("hhea");if !ok||len(hhea)!=36{return 0,0,errors.New("goheadless: invalid horizontal header")}
- for _,v:=range hhea[24:34] { if v!=0 { return 0,0,errors.New("goheadless: invalid horizontal header reserved fields") } }
- n:=int(binary.BigEndian.Uint16(hhea[34:36]))
- if n==0||n>int(m.GlyphCount){return 0,0,errors.New("goheadless: invalid horizontal metric count")}
- hmtx,ok:=f.Table("hmtx")
- if !ok||len(hmtx)!=4*n+2*(int(m.GlyphCount)-n){return 0,0,errors.New("goheadless: invalid horizontal metrics")}
- i:=int(glyph);if i<n{return binary.BigEndian.Uint16(hmtx[4*i:]),int16(binary.BigEndian.Uint16(hmtx[4*i+2:])),nil}
- return binary.BigEndian.Uint16(hmtx[4*(n-1):]),int16(binary.BigEndian.Uint16(hmtx[4*n+2*(i-n):])),nil
+func (f *FontContainer) GlyphHorizontalMetrics(glyph uint16) (uint16, int16, error) {
+	m, err := f.Metrics()
+	if err != nil { return 0, 0, err }
+	if glyph >= m.GlyphCount { return 0, 0, errors.New("goheadless: invalid glyph index") }
+	hhea, ok := f.Table("hhea")
+	if !ok || len(hhea) != 36 { return 0, 0, errors.New("goheadless: invalid horizontal header") }
+	for _, v := range hhea[24:34] {
+		if v != 0 { return 0, 0, errors.New("goheadless: invalid horizontal header reserved fields") }
+	}
+	n := int(binary.BigEndian.Uint16(hhea[34:36]))
+	if n == 0 || n > int(m.GlyphCount) { return 0, 0, errors.New("goheadless: invalid horizontal metric count") }
+	hmtx, ok := f.Table("hmtx")
+	if !ok || len(hmtx) != 4*n+2*(int(m.GlyphCount)-n) { return 0, 0, errors.New("goheadless: invalid horizontal metrics") }
+
+	metricGlyph := glyph
+	// CFF fonts have no glyf/loca outline data and always use their own hmtx
+	// entry. TrueType composites may redirect metrics with USE_MY_METRICS.
+	if _, hasGlyf := f.Table("glyf"); hasGlyf {
+		metricGlyph, err = f.compositeMetricGlyph(glyph, make(map[uint16]bool), 0)
+		if err != nil { return 0, 0, err }
+	}
+	i := int(metricGlyph)
+	if i < n {
+		return binary.BigEndian.Uint16(hmtx[4*i:]), int16(binary.BigEndian.Uint16(hmtx[4*i+2:])), nil
+	}
+	return binary.BigEndian.Uint16(hmtx[4*(n-1):]), int16(binary.BigEndian.Uint16(hmtx[4*n+2*(i-n):])), nil
+}
+
+// compositeMetricGlyph follows USE_MY_METRICS through nested composites.
+// When multiple components carry the flag, the last one takes precedence.
+func (f *FontContainer) compositeMetricGlyph(glyph uint16, active map[uint16]bool, depth int) (uint16, error) {
+	if depth > 32 || active[glyph] {
+		return 0, errors.New("goheadless: invalid composite metrics: recursion depth or cycle")
+	}
+	data, err := f.glyphData(glyph)
+	if err != nil { return 0, err }
+	if len(data) == 0 { return glyph, nil }
+	if len(data) < 10 { return 0, errors.New("goheadless: invalid composite metrics: short glyph header") }
+	contours := int16(binary.BigEndian.Uint16(data))
+	if contours >= 0 { return glyph, nil }
+	if contours != -1 { return 0, errors.New("goheadless: invalid composite metrics: invalid contour count") }
+
+	active[glyph] = true
+	defer delete(active, glyph)
+	pos, components := 10, 0
+	selected, hasSelected := glyph, false
+	for {
+		if pos+4 > len(data) { return 0, errors.New("goheadless: invalid composite metrics: truncated component header") }
+		flags := binary.BigEndian.Uint16(data[pos:])
+		child := binary.BigEndian.Uint16(data[pos+2:])
+		pos += 4
+		if flags & ^uint16(0x1fef) != 0 { return 0, errors.New("goheadless: invalid composite metrics: reserved component flags") }
+		components++
+		if components > maxGlyphOutlineComponents { return 0, errors.New("goheadless: invalid composite metrics: component budget exceeded") }
+		if flags&0x0200 != 0 { selected, hasSelected = child, true }
+		argBytes := 2
+		if flags&1 != 0 { argBytes = 4 }
+		if argBytes > len(data)-pos { return 0, errors.New("goheadless: invalid composite metrics: truncated component arguments") }
+		pos += argBytes
+		transformBytes := 0
+		switch flags & 0x00c8 {
+		case 0:
+		case 0x0008: transformBytes = 2
+		case 0x0040: transformBytes = 4
+		case 0x0080: transformBytes = 8
+		default: return 0, errors.New("goheadless: invalid composite metrics: conflicting component transforms")
+		}
+		if transformBytes > len(data)-pos { return 0, errors.New("goheadless: invalid composite metrics: truncated component transform") }
+		pos += transformBytes
+		if flags&0x0020 == 0 {
+			if flags&0x0100 != 0 {
+				if pos+2 > len(data) { return 0, errors.New("goheadless: invalid composite metrics: truncated instruction length") }
+				instructionBytes := int(binary.BigEndian.Uint16(data[pos:]))
+				pos += 2
+				if instructionBytes > len(data)-pos { return 0, errors.New("goheadless: invalid composite metrics: truncated instructions") }
+				pos += instructionBytes
+			}
+			break
+		}
+		if flags&0x0100 != 0 { return 0, errors.New("goheadless: invalid composite metrics: instructions flag before final component") }
+	}
+	if len(data)-pos > 1 || (pos < len(data) && data[pos] != 0) {
+		return 0, errors.New("goheadless: invalid composite metrics: invalid trailing data")
+	}
+	if !hasSelected { return glyph, nil }
+	return f.compositeMetricGlyph(selected, active, depth+1)
 }
