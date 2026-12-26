@@ -320,90 +320,70 @@ func (self *_parser) registerModuleExportName(name string, idx file.Idx) {
 	self.moduleExports[name] = struct{}{}
 }
 
-func (self *_parser) registerModuleBindingTarget(target ast.BindingTarget) {
+// walkModuleBindingTarget visits identifiers that introduce bindings in a
+// destructuring target. It deliberately ignores computed property keys and
+// default-value expressions, which are expressions rather than bindings.
+func (self *_parser) walkModuleBindingTarget(target ast.BindingTarget, visit func(*ast.Identifier)) {
 	switch target := target.(type) {
 	case *ast.Identifier:
-		self.registerModuleExport(target)
+		visit(target)
 	case *ast.ArrayPattern:
 		for _, element := range target.Elements {
-			self.registerModuleBindingExpression(element)
+			self.walkModuleBindingExpression(element, visit)
 		}
-		self.registerModuleBindingExpression(target.Rest)
+		self.walkModuleBindingExpression(target.Rest, visit)
 	case *ast.ObjectPattern:
 		for _, property := range target.Properties {
 			switch property := property.(type) {
 			case *ast.PropertyShort:
-				self.registerModuleExport(&property.Name)
+				visit(&property.Name)
 			case *ast.PropertyKeyed:
-				self.registerModuleBindingExpression(property.Value)
+				self.walkModuleBindingExpression(property.Value, visit)
 			case *ast.SpreadElement:
-				self.registerModuleBindingExpression(property.Expression)
+				self.walkModuleBindingExpression(property.Expression, visit)
 			}
 		}
-		self.registerModuleBindingExpression(target.Rest)
+		self.walkModuleBindingExpression(target.Rest, visit)
 	}
 }
 
-func (self *_parser) registerModuleBindingExpression(expression ast.Expression) {
+func (self *_parser) walkModuleBindingExpression(expression ast.Expression, visit func(*ast.Identifier)) {
 	switch expression := expression.(type) {
 	case ast.BindingTarget:
-		self.registerModuleBindingTarget(expression)
+		self.walkModuleBindingTarget(expression, visit)
 	case *ast.AssignExpression:
-		self.registerModuleBindingExpression(expression.Left)
+		self.walkModuleBindingExpression(expression.Left, visit)
 	case *ast.SpreadElement:
-		self.registerModuleBindingExpression(expression.Expression)
+		self.walkModuleBindingExpression(expression.Expression, visit)
 	}
+}
+
+func (self *_parser) registerModuleBindingTarget(target ast.BindingTarget) {
+	self.walkModuleBindingTarget(target, self.registerModuleExport)
+}
+
+func (self *_parser) registerModuleBindingExpression(expression ast.Expression) {
+	self.walkModuleBindingExpression(expression, self.registerModuleExport)
 }
 
 // registerModuleDeclarationBindings tracks top-level lexical and var names so
 // imports cannot reuse a local binding declared elsewhere in the module.
 func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) {
-	var registerExpression func(ast.Expression)
-	var registerBindingTarget func(ast.BindingTarget)
-	registerBindingTarget = func(target ast.BindingTarget) {
-		switch target := target.(type) {
-		case *ast.Identifier:
-			name := string(target.Name)
+	registerTarget := func(target ast.BindingTarget) {
+		self.walkModuleBindingTarget(target, func(identifier *ast.Identifier) {
+			name := string(identifier.Name)
 			if _, exists := self.moduleBindings[name]; exists {
-				self.error(target.Idx, "Duplicate import binding %q", name)
+				self.error(identifier.Idx, "Duplicate import binding %q", name)
 			} else {
 				self.moduleDeclaredBindings[name] = struct{}{}
 			}
-		case *ast.ArrayPattern:
-			for _, element := range target.Elements { registerExpression(element) }
-			registerExpression(target.Rest)
-		case *ast.ObjectPattern:
-			for _, property := range target.Properties {
-				switch property := property.(type) {
-				case *ast.PropertyShort:
-					name := string(property.Name.Name)
-					if _, exists := self.moduleBindings[name]; exists {
-						self.error(property.Name.Idx, "Duplicate import binding %q", name)
-					} else {
-						self.moduleDeclaredBindings[name] = struct{}{}
-					}
-				case *ast.PropertyKeyed:
-					registerExpression(property.Value)
-				case *ast.SpreadElement:
-					registerExpression(property.Expression)
-				}
-			}
-			registerExpression(target.Rest)
-		}
-	}
-	registerExpression = func(expression ast.Expression) {
-		switch expression := expression.(type) {
-		case ast.BindingTarget:
-			registerBindingTarget(expression)
-		case *ast.AssignExpression:
-			registerExpression(expression.Left)
-		case *ast.SpreadElement:
-			registerExpression(expression.Expression)
-		}
+		})
 	}
 	registerList := func(bindings []*ast.Binding) {
 		for _, binding := range bindings {
-			if binding != nil { registerBindingTarget(binding.Target) }
+			if binding != nil {
+				registerTarget(binding.Target)
+			}
 		}
 	}
 	switch declaration := statement.(type) {
@@ -441,52 +421,14 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 			if binding == nil {
 				continue
 			}
-			var registerTarget func(ast.BindingTarget)
-			var registerExpression func(ast.Expression)
-			registerTarget = func(target ast.BindingTarget) {
-				switch target := target.(type) {
-				case *ast.Identifier:
-					name := string(target.Name)
-					if _, exists := self.moduleBindings[name]; exists {
-						self.error(target.Idx, "Duplicate import binding %q", name)
-					} else {
-						self.moduleDeclaredBindings[name] = struct{}{}
-					}
-				case *ast.ArrayPattern:
-					for _, element := range target.Elements {
-						registerExpression(element)
-					}
-					registerExpression(target.Rest)
-				case *ast.ObjectPattern:
-					for _, property := range target.Properties {
-						switch property := property.(type) {
-						case *ast.PropertyShort:
-							name := string(property.Name.Name)
-							if _, exists := self.moduleBindings[name]; exists {
-								self.error(property.Name.Idx, "Duplicate import binding %q", name)
-							} else {
-								self.moduleDeclaredBindings[name] = struct{}{}
-							}
-						case *ast.PropertyKeyed:
-							registerExpression(property.Value)
-						case *ast.SpreadElement:
-							registerExpression(property.Expression)
-						}
-					}
-					registerExpression(target.Rest)
+			self.walkModuleBindingTarget(binding.Target, func(identifier *ast.Identifier) {
+				name := string(identifier.Name)
+				if _, exists := self.moduleBindings[name]; exists {
+					self.error(identifier.Idx, "Duplicate import binding %q", name)
+				} else {
+					self.moduleDeclaredBindings[name] = struct{}{}
 				}
-			}
-			registerExpression = func(expression ast.Expression) {
-				switch expression := expression.(type) {
-				case ast.BindingTarget:
-					registerTarget(expression)
-				case *ast.AssignExpression:
-					registerExpression(expression.Left)
-				case *ast.SpreadElement:
-					registerExpression(expression.Expression)
-				}
-			}
-			registerTarget(binding.Target)
+			})
 		}
 	}
 	var visit func(ast.Statement)

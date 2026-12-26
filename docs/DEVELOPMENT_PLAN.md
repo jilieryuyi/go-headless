@@ -5506,11 +5506,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Verify a shorthand default binding nested under a computed object-pattern property in a `for-in` var initializer conflicts with a same-named import.
 - [x] Keep the regression case in the existing `TestParseModuleDuplicateBindingsAndExports` table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION CASE ADDED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The binding traversal treats keyed properties and shorthand properties through different AST paths. This case verifies that a shorthand default binding nested under a computed property is still registered, while the computed key itself is not mistaken for a binding.
 
 **Acceptance:** The nested shorthand binding conflicts with a same-named module import; focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3932 — Unify destructuring binding traversal
+
+- [x] Extract a shared AST walker for identifiers introduced by binding patterns.
+- [x] Reuse the walker for module declaration duplicate-import checks.
+- [x] Reuse the walker for nested module-level `var` duplicate-import checks.
+- [x] Reuse the walker for module export-name collection without changing export registration semantics.
+- [ ] Run focused parser tests and the full Go test suite on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REFACTOR APPLIED; LOCAL VALIDATION PENDING.
+
+**Rationale:** Three code paths traversed array/object binding patterns independently. Sharing only the AST traversal keeps the side effects separate: declaration paths still check imported-name conflicts, while export paths still register exported names.
+
+**Acceptance:** All existing parser behavior and error locations remain unchanged; focused and full local Go test suites pass. CI is excluded.
