@@ -1140,3 +1140,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `c76d4fe3` adds the positive cases to `font_test.go`, reusing the existing fixture and test function rather than creating another test file. The fixture length was tightened to the exact component-record size, preventing unrelated trailing bytes from masking acceptance behavior. This is test-only; no production behavior changed. The latest reported Go invocation failed before running tests because Windows Go build-cache temporary artifacts under `E:\\go-build` could not be opened by vet/link. It is not recorded as a regression-test failure. CI is excluded.
 
 **Acceptance:** The defined metadata bits are accepted without changing outline points, while reserved flag bits remain rejected; focused and full local test runs pass.
+
+
+## Stage 3643 — Cover negative half-grid scaled-offset rounding
+
+- [x] Add a negative exact half-unit scaled offset to the existing composite rounding table.
+- [x] Assert the expected negative tie behavior for both the rounded offset and resulting outline points.
+- [x] Reuse `font_test.go`; no new test file or production change.
+- [ ] Run the focused rounding test and full local suite after the commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `1b0fa1cc` adds the exact (-0.5,-0.5) scaled-offset case with `ROUND_XY_TO_GRID`. Its expected points [(-1,-1),(0,0)] make the negative half-tie direction explicit alongside the existing positive case. No runtime code changed. The latest user-reported run did not reach test execution: vet/link could not open temporary Go build-cache files under `E:\\go-build`. This is tracked as an environment issue rather than a code regression. CI is excluded.
+
+**Acceptance:** Negative half-unit scaled offsets round away from zero and the focused and full local Go test runs pass.
