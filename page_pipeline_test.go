@@ -21891,3 +21891,65 @@ func TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError(t *testing.
 		t.Fatalf("Fetch error no longer unwraps to *url.Error: %T", err)
 	}
 }
+
+
+type diagnosticErrorReadCloser struct {
+	err error
+}
+
+func (body diagnosticErrorReadCloser) Read([]byte) (int, error) { return 0, body.err }
+func (diagnosticErrorReadCloser) Close() error { return nil }
+
+func TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause(t *testing.T) {
+	cause := errors.New("custom fetch failed")
+	original := &url.Error{
+		Op: "fetch",
+		URL: "https://alice:super-secret@example.test/custom",
+		Err: fmt.Errorf("wrapped custom cause: %w", cause),
+	}
+	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+		return nil, original
+	}), ResourceRequest{}, 1024, nil)
+	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
+	if strings.Contains(err.Error(), "super-secret") {
+		t.Fatalf("custom fetcher diagnostic leaked URL password: %v", err)
+	}
+	if !strings.Contains(err.Error(), "alice:xxxxx@example.test") {
+		t.Fatalf("custom fetcher diagnostic lost sanitized URL context: %v", err)
+	}
+	if !errors.Is(err, cause) {
+		t.Fatalf("sanitized error no longer unwraps to custom cause: %v", err)
+	}
+}
+
+func TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError(t *testing.T) {
+	requestURL, err := url.Parse("https://example.test/resource")
+	if err != nil { t.Fatal(err) }
+	cause := errors.New("body read failed")
+	bodyErr := &url.Error{
+		Op: "read",
+		URL: "https://bob:body-secret@example.test/private-body",
+		Err: cause,
+	}
+	client := &http.Client{Transport: resourceRoundTripperFunc(func(request *http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header: make(http.Header),
+			Body: diagnosticErrorReadCloser{err: bodyErr},
+			Request: request,
+		}, nil
+	})}
+	_, fetchErr := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL, Kind: ResourceKindDocument,
+	}, 1024, NewResourceBudget(1024))
+	if fetchErr == nil { t.Fatal("Fetch unexpectedly succeeded") }
+	if strings.Contains(fetchErr.Error(), "body-secret") {
+		t.Fatalf("response body diagnostic leaked URL password: %v", fetchErr)
+	}
+	if !strings.Contains(fetchErr.Error(), "bob:xxxxx@example.test") {
+		t.Fatalf("response body diagnostic lost sanitized URL context: %v", fetchErr)
+	}
+	if !errors.Is(fetchErr, cause) {
+		t.Fatalf("response body diagnostic lost its underlying cause: %v", fetchErr)
+	}
+}

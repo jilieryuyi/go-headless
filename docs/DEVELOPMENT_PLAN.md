@@ -1792,19 +1792,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a recursive sanitizer for `*url.Error` chains that redacts parseable URLs and uses a fixed label for malformed URL values.
 - [x] Preserve error unwrapping so callers can still use `errors.As` and `errors.Is` against the underlying transport cause.
 - [x] Add a regression to the existing `page_pipeline_test.go` module test file using a failing custom RoundTripper and a credential-bearing resource URL.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
+- [x] Validate with the user's reported `go test ./... -json -timeout=300s` full-suite pass after the implementation commit.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** `HTTPResourceLoader.Fetch` previously formatted the requested URL safely but wrapped the `http.Client.Do` error unchanged. The standard library's `*url.Error` includes its URL in its own `Error()` string, so the nested error could still reveal credentials. The new sanitizer recursively reconstructs URL errors with redacted URL strings while preserving the underlying cause chain. Regression `TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError` checks both password secrecy and `errors.As` compatibility. The current user-reported full-suite pass predates this change and is not treated as validation. CI results are excluded.
+**Progress:** `HTTPResourceLoader.Fetch` previously formatted the requested URL safely but wrapped the `http.Client.Do` error unchanged. The standard library's `*url.Error` includes its URL in its own `Error()` string, so the nested error could still reveal credentials. The new sanitizer recursively reconstructs URL errors with redacted URL strings while preserving the underlying cause chain. Regression `TestHTTPResourceLoaderRedactsCredentialsInWrappedTransportError` checks both password secrecy and `errors.As` compatibility. The user subsequently reported a full-suite pass on the current `main` containing commit `e683a66e`; this is recorded as user-reported validation. This editing environment did not independently execute Go tests. CI results are excluded.
 
-## Stage 3695 — Audit non-HTTP resource and observer error surfaces
+## Stage 3695 — Sanitize custom fetcher and response-body URL errors
 
-- [ ] Review custom resource fetchers, request observers, response body readers, and parser/decoder error propagation for nested sensitive URL strings.
-- [ ] Keep arbitrary caller-supplied error text intact unless a concrete URL-bearing leak can be identified and safely normalized.
-- [ ] Add focused regressions in existing module test files.
+- [x] Audit custom resource fetcher error propagation and identify raw `*url.Error` causes returned unchanged.
+- [x] Audit HTTP response body read errors and identify the same nested URL disclosure path.
+- [x] Apply the shared URL-error sanitizer at the custom fetcher boundary and response-body read boundary.
+- [x] Add regressions for custom fetcher errors and HTTP response body reader errors, including preservation of `errors.Is` cause matching.
+- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` locally against this exact commit.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; VALIDATION PENDING
+
+**Progress:** `fetchResource` now sanitizes `*url.Error` chains from arbitrary ResourceFetcher implementations before callers add their own redacted resource labels. HTTP response body read failures pass through the same sanitizer, covering custom RoundTripper-provided readers. Regressions `TestRedactResourceFetchErrorSanitizesCustomFetcherURLCause` and `TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError` verify password masking and preservation of underlying error matching. The current user-reported full-suite pass predates this change and is not treated as validation. CI results are excluded.
+
+## Stage 3696 — Audit remaining diagnostic serialization boundaries
+
+- [ ] Review observer callbacks, accumulated resource errors, navigation result snapshots, and exported error accessors for accidental reformatting of nested URL errors.
+- [ ] Confirm sanitization occurs before errors are retained or exposed, without rewriting arbitrary non-URL caller errors.
+- [ ] Add focused regressions for any remaining concrete leak.
 - [ ] Validate focused tests and the full local suite before completion.
 
 **Status:** TODO
 
-**Rationale:** The HTTP client wrapper now masks URL values in its standard error chain. Continue with other extension points and preserve useful underlying error identity. CI results are excluded.
+**Rationale:** Custom fetcher and response-body error paths now share the URL-chain sanitizer. Continue checking public diagnostic retention and observer boundaries for paths that may bypass the common fetch wrapper. CI results are excluded.

@@ -416,7 +416,7 @@ func fetchResource(ctx context.Context, fetcher ResourceFetcher, request Resourc
 		defer closeResourceResponseBody(response)
 	}
 	if err != nil {
-		return nil, err
+		return nil, redactResourceFetchError(err)
 	}
 	return cloneResourceResponse(response), nil
 }
@@ -760,7 +760,7 @@ func (l *HTTPResourceLoader) Fetch(ctx context.Context, resource ResourceRequest
 		// cancellation determine the fetch result.
 		if err := ctx.Err(); err != nil { return nil, err }
 		if readErr == io.EOF { break }
-		if readErr != nil { return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, readErr) }
+		if readErr != nil { return nil, fmt.Errorf("goheadless: read %s response: %w", resource.Kind, redactResourceFetchError(readErr)) }
 		if n == 0 { return nil, io.ErrNoProgress }
 	}
 	// Cancellation can race with the final EOF read; check again before
