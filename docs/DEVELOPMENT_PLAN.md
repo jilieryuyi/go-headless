@@ -2706,10 +2706,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a local-server regression where a credential-bearing passive text-track URL redirects before the final connection is terminated.
 - [x] Assert the redirect and final endpoint are each requested once and navigation remains successful.
 - [x] Assert the committed resource error identifies the text-track and redacted original URL without exposing the URL password.
-- [ ] Run the focused transport-redaction regression and adjacent redirected passive text-track HTTP-status regression.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused transport-redaction regression and adjacent redirected passive text-track HTTP-status regression.
+- [x] Run `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** IN_PROGRESS — TRANSPORT-ERROR SECURITY REGRESSION COMMITTED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Rationale:** Stage 3754 protects redirected text-track HTTP-status diagnostics. Transport failures use a distinct error path, so they need an explicit regression proving that redirect handling and wrapped network errors do not reintroduce URL userinfo into committed resource diagnostics. The test is added to the existing `page_pipeline_test.go`; it does not claim WebVTT parsing or playback support.
 
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing the Stage 3755 regression. The redirected passive text-track transport-error credential-redaction coverage is accepted as passing based on that report. CI results are excluded.
