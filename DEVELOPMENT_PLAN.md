@@ -25442,3 +25442,17 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `53b8bc9b` adds `TestCompositeGlyphOutlineExpandedPointBudgetBoundary`. Each simple leaf contains 65,536 points; each component visit consumes the leaf decode allocation and a transformed composite copy. Eight components therefore exercise the exact 1,048,576-point allocation budget, while nine must be rejected. This isolates expanded-point accounting from the separate component-count limit. Test-only; production behavior is unchanged. CI is excluded.
 
 **Acceptance:** The exact shared expanded-point allocation budget is accepted and the first component beyond it is rejected; focused and full local tests pass.
+
+## Stage 3641 — Verify the shared component budget across nested composites
+
+- [x] Add a nested fixture where each root component expands another composite with three child components.
+- [x] Verify 1024 root components plus their nested records reach exactly the shared 4096-component budget.
+- [x] Verify one additional root component exceeds the shared budget.
+- [x] Keep the regression in the existing `font_test.go` font-module tests.
+- [ ] Run the focused boundary test and full local Go test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `1bf64a19` adds `TestCompositeGlyphOutlineNestedComponentBudgetBoundary`. The fixture uses an empty glyph at the leaves, a three-component intermediate glyph, and a root that repeats that intermediate glyph. The exact case accounts for 1024 root records plus 3072 nested records (4096 total); the adjacent case exceeds the shared budget. This specifically checks that recursive expansions share one component counter instead of resetting it per child. Test-only; production code is unchanged. CI is excluded.
+
+**Acceptance:** Nested component records count toward the same 4096-record limit as root records; the exact boundary succeeds and the first over-limit expansion fails.
