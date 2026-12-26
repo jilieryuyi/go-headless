@@ -6965,7 +6965,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 The reported fixture failure was traced to initialization order in `makeBoundaryFont`: it wrote the `0xffff` composite contour marker into a 20-byte slice, then replaced that slice with a fresh 22-byte allocation for non-uniform transforms. The replacement erased the marker, leaving glyph 1 with a zero contour count. The helper now chooses the final record size before writing the marker. This is a test-fixture correction; production glyph parsing and coordinate limits were not changed. Local Go tests remain unexecuted in the GitHub editing environment.
 
-Additional negative-offset cases exercise independent X/Y scaling with and without `ROUND_XY_TO_GRID`, plus a negative rounded 2×2 matrix offset. These close a directional gap in the previous table. Expected points account for `math.Round` rounding negative half values away from zero. Local Go tests remain pending.
+Additional negative-offset cases exercise independent X/Y scaling with and without `ROUND_XY_TO_GRID`, plus a negative rounded 2×2 matrix offset. These close a directional gap in the previous table. Expected points account for `math.Round` rounding negative half values away from zero. The user subsequently reported that `go test ./... -json -timeout=300s` passes on the updated checkout, including the additional negative-offset cases. This is user-reported local validation; CI results are excluded.
 
 
 ## Stage 4027 — Reject composite offset-mode flags with point attachment
