@@ -29,7 +29,7 @@ func (f *FontContainer) Metrics() (FontMetrics,error) {
 }
 
 // GlyphIndex maps a Unicode scalar to a glyph ID using a Unicode cmap.
-// Missing characters map to glyph zero. Formats 4 and 12 are supported.
+// Missing characters map to glyph zero. Formats 4, 10, 12, and 13 are supported.
 func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  if r<0||r>0x10ffff||(r>=0xd800&&r<=0xdfff){return 0,errors.New("goheadless: invalid Unicode scalar")}
  m,err:=f.Metrics();if err!=nil{return 0,err}
