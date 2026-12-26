@@ -2357,3 +2357,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Latest progress:** Added ContextPos Format 1 glyph-rule parsing and wired it into selected Type 7 dispatch. The parser validates Coverage count against RuleSet count, bounds Coverage/RuleSet/PosRule siblings, validates input glyph IDs, and checks PosLookupRecord sequence and lookup indices. Regression tests cover a two-glyph rule and malformed Coverage/input cases. The user-reported passing full suite predates this latest Format 1 addition; focused and full-suite validation are still required.
+
+
+## Stage 3720 — GPOS ContextPos class-based Format 2 parsing
+
+- [x] Parse ContextPos Format 2 headers, Coverage, ClassDef, PosClassSet and PosClassRule offset regions with sibling-overlap checks.
+- [x] Support bounded ClassDef formats 1 and 2, including sorted/non-overlapping glyph ranges and class-ID validation.
+- [x] Expand first-glyph Coverage membership by ClassDef class and subsequent input class IDs into glyph sets consumed by the existing contextual rule representation.
+- [x] Dispatch selected GPOS lookup type 7 Format 2 to the parser.
+- [x] Add parser regressions to the existing `font_test.go` module test file for both ClassDef formats, lookup records, and malformed class IDs.
+- [ ] Run focused and full local Go test suites against this increment; the current environment does not provide a local repository checkout or Go workspace.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Acceptance:** Valid class-based contextual rules preserve input sequence and PosLookupRecord indices; malformed offsets, class definitions, and class references are rejected before shaping. CI results are excluded.
