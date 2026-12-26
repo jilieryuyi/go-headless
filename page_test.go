@@ -44569,8 +44569,7 @@ func TestChildFrameProtocolRelativeCSSImportsInheritHTTPS(t *testing.T) {
 				t.Error("child root stylesheet was not requested over TLS")
 			}
 			w.Header().Set("Content-Type", "text/css; charset=utf-8")
-			protocolRelativeURL := strings.TrimPrefix(serverURLForTest(r), "https:")
-			_, _ = fmt.Fprintf(w, `@import url("%s/assets/css/main.css");`, protocolRelativeURL)
+			_, _ = fmt.Fprintf(w, `@import url("//%s/assets/css/main.css");`, r.Host)
 		case "/assets/css/main.css":
 			mainHits.Add(1)
 			if r.TLS == nil {
