@@ -9343,6 +9343,49 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		invalidReferenceShaped.Clusters[1].GlyphID != 2 {
 		t.Fatalf("malformed nested lookup changed glyphs before parse failure: %#v", invalidReferenceShaped.Clusters)
 	}
+
+	for _, tc := range []struct {
+		name       string
+		mutate     func([]byte)
+		wantError  string
+	}{
+		{
+			name: "nested lookup header truncated",
+			mutate: func(data []byte) {
+				// LookupList[1] begins with fewer than the six required header bytes.
+				put16(data, 50, 84) // LookupList starts at 46; 46 + 84 = len(GSUB) - 4.
+			},
+			wantError: "invalid GSUB lookup bounds",
+		},
+		{
+			name: "nested subtable offset out of bounds",
+			mutate: func(data []byte) {
+				// Lookup 1 starts at byte 80; its first subtable offset is at 86.
+				put16(data, 86, 0xffff)
+			},
+			wantError: "GSUB lookup subtable offset out of bounds",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			malformedData := append([]byte(nil), graphData...)
+			malformedGSUB := malformedData[:len(gsub)]
+			tc.mutate(malformedGSUB)
+			malformedFont := &FontContainer{data: malformedData, tables: font.tables}
+			malformedShaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 0, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+			}}
+			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed nested lookup error = %v, want %q", err, tc.wantError)
+			}
+			if len(malformedShaped.Clusters) != 2 ||
+				malformedShaped.Clusters[0].GlyphID != 0 ||
+				malformedShaped.Clusters[1].GlyphID != 2 {
+				t.Fatalf("malformed nested lookup changed glyphs before parse failure: %#v", malformedShaped.Clusters)
+			}
+		})
+	}
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
