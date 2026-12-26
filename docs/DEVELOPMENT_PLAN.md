@@ -1511,3 +1511,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
 
 **Progress:** Commit `cad02b9d` adds `TestHTTPResourceLoaderCookieJarPersistsAcrossHTTPSRedirects`. Stage 3671 introduced a per-fetch CookieJar wrapper to prevent cookie reapplication after TLS downgrade; this regression ensures the wrapper remains transparent for ordinary secure redirects and still delegates response cookie storage to the caller's jar. The latest user-reported full-suite pass predates this Stage 3673 test and does not validate it. CI is excluded.
+
+
+## Stage 3674 — Enforce downgrade credential stripping after custom redirect hooks
+
+- [x] Add a regression where a caller-provided `CheckRedirect` callback reintroduces Authorization and Cookie headers.
+- [x] Verify the loader's HTTPS-to-HTTP downgrade guard strips those credentials after the caller callback.
+- [x] Verify non-sensitive redirect metadata added by the caller callback remains intact.
+- [ ] Run the focused redirect-hook regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST IMPLEMENTED — LOCAL VALIDATION PENDING
+
+**Progress:** Commit `d6293626` adds `TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy`. The loader currently invokes the caller's redirect callback before applying its downgrade guard; this test locks in the security-relevant ordering so a custom policy cannot accidentally reintroduce credentials onto an insecure hop while still allowing ordinary metadata changes. The latest user-reported full-suite pass predates this test and does not validate it. CI is excluded.
