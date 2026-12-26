@@ -868,7 +868,7 @@ func orderedOpenTypeLookupIndices(indices []int) []int {
 type openTypeMultipleSubstitutionLookup []map[uint16][]uint16
 
 // openTypeContextSubstitutionLookup contains format-3 context rules and the
-// type-1 lookup actions referenced by those rules.
+// nested lookup actions referenced by those rules.
 type openTypeContextSubstitutionLookup struct {
 	LookupIndex int
 	Rules         []*openTypeContextSubstitutionRule
