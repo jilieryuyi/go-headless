@@ -3644,6 +3644,44 @@ func hasSpaceSeparatedToken(value, token string) bool {
 	return false
 }
 
+// resolveModuleSpecifier resolves a browser URL-like module specifier against
+// its importing module. Bare specifiers require import-map support and are
+// deliberately rejected until that feature is implemented.
+func resolveModuleSpecifier(referrer *url.URL, specifier string) (*url.URL, error) {
+	if referrer == nil {
+		return nil, errors.New("goheadless: module referrer URL must not be nil")
+	}
+	specifier = strings.TrimSpace(specifier)
+	if specifier == "" {
+		return nil, errors.New("goheadless: module specifier must not be empty")
+	}
+	isURLLike := strings.HasPrefix(specifier, "./") ||
+		strings.HasPrefix(specifier, "../") ||
+		strings.HasPrefix(specifier, "/") ||
+		strings.HasPrefix(specifier, "?") ||
+		strings.HasPrefix(specifier, "#")
+	if !isURLLike {
+		parsed, err := url.Parse(specifier)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: parse module specifier: %w", err)
+		}
+		isURLLike = parsed.IsAbs()
+	}
+	if !isURLLike {
+		return nil, fmt.Errorf("goheadless: bare module specifier %q requires import-map support", specifier)
+	}
+	reference, err := url.Parse(specifier)
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: parse module specifier: %w", err)
+	}
+	resolved := referrer.ResolveReference(reference)
+	resolved.Scheme = strings.ToLower(resolved.Scheme)
+	if (resolved.Scheme != "http" && resolved.Scheme != "https") || resolved.Host == "" {
+		return nil, fmt.Errorf("goheadless: unsupported module URL %q", resolved.Redacted())
+	}
+	return resolved, nil
+}
+
 func resolveResourceURL(base *url.URL, raw string) *url.URL {
 	reference, err := url.Parse(raw)
 	if err != nil { return nil }
