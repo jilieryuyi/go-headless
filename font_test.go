@@ -4718,10 +4718,24 @@ func TestFontCmap12AcceptsRangesAdjacentToSurrogates(t *testing.T) {
 		t.Fatalf("parse cmap format-12 surrogate-adjacent ranges: %v", err)
 	}
 	for _, tc := range []struct {
-		scalar rune
-		want   uint16
-	}{{0xd7ff, 1}, {0xd800, 0}, {0xdfff, 0}, {0xe000, 2}, {0xe001, 3}, {0xe002, 0}} {
+		scalar  rune
+		want    uint16
+		wantErr bool
+	}{
+		{0xd7ff, 1, false},
+		{0xd800, 0, true},
+		{0xdfff, 0, true},
+		{0xe000, 2, false},
+		{0xe001, 3, false},
+		{0xe002, 0, false},
+	} {
 		got, lookupErr := font.GlyphIndex(tc.scalar)
+		if tc.wantErr {
+			if lookupErr == nil {
+				t.Fatalf("GlyphIndex(%U) = %d, err=nil; want invalid-scalar error", tc.scalar, got)
+			}
+			continue
+		}
 		if lookupErr != nil || got != tc.want {
 			t.Fatalf("GlyphIndex(%U) = %d, err=%v; want %d", tc.scalar, got, lookupErr, tc.want)
 		}
