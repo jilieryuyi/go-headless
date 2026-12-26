@@ -1853,7 +1853,6 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   // By default use a uniform scale. Optional transform coefficients
   // select the non-uniform (a,d) or 2x2 (a,c,b,d) representation.
   composite := make([]byte, 20)
-  binary.BigEndian.PutUint16(composite, 0xffff)
   flags := uint16(0x000b) // words, XY arguments, uniform scale
   if len(transform) == 2 {
    flags = 0x0043 // words, XY arguments, independent X/Y scales
@@ -1864,6 +1863,9 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   } else if len(transform) != 0 {
    t.Fatalf("unsupported boundary transform with %d coefficients", len(transform))
   }
+  // Set the contour marker only after selecting the final record size:
+  // replacing the slice above would otherwise discard the initialized bytes.
+  binary.BigEndian.PutUint16(composite, 0xffff)
   binary.BigEndian.PutUint16(composite[10:], flags)
   binary.BigEndian.PutUint16(composite[12:], 0)
   if len(transform) == 0 {
