@@ -1092,9 +1092,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a companion fixture with one component beyond the configured maximum.
 - [x] Verify the exact boundary is accepted and the over-limit glyph is rejected.
 - [x] Keep the regression in the existing `font_test.go` font module tests.
-- [ ] Run the focused boundary test and the full local test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Commit `7ad69998` adds exact-limit and limit-plus-one cases for `maxGlyphOutlineComponents`, using empty child glyphs so the test isolates component-count budgeting from expanded-point budgeting. Test-only; no production behavior changed. CI is excluded.
 
@@ -1105,9 +1105,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a composite fixture whose decoded leaf points plus transformed output points consume exactly the 1 Mi-point shared budget.
 - [x] Add the adjacent over-limit case with one additional repeated component.
 - [x] Keep the regression in the existing `font_test.go` font-module tests.
-- [ ] Run the focused boundary test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Commit `53b8bc9b` adds `TestCompositeGlyphOutlineExpandedPointBudgetBoundary`. Each simple leaf contains 65,536 points; each component visit consumes the leaf decode allocation and a transformed composite copy. Eight components therefore exercise the exact 1,048,576-point allocation budget, while nine must be rejected. This isolates expanded-point accounting from the separate component-count limit. Test-only; production behavior is unchanged. CI is excluded.
 
@@ -1133,9 +1133,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Check the TrueType component metadata bits `USE_MY_METRICS` (0x0200) and `OVERLAP_COMPOUND` (0x0400) against the parser's reserved-bit mask.
 - [x] Extend the existing malformed-component-flags test with positive cases for each bit and their combination.
 - [x] Assert the unhinted outline remains unchanged when these metadata bits are present.
-- [ ] Run the focused flag test and full local Go test suite after the commit.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Commit `c76d4fe3` adds the positive cases to `font_test.go`, reusing the existing fixture and test function rather than creating another test file. The fixture length was tightened to the exact component-record size, preventing unrelated trailing bytes from masking acceptance behavior. This is test-only; no production behavior changed. The latest reported Go invocation failed before running tests because Windows Go build-cache temporary artifacts under `E:\\go-build` could not be opened by vet/link. It is not recorded as a regression-test failure. CI is excluded.
 
@@ -1147,10 +1147,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a negative exact half-unit scaled offset to the existing composite rounding table.
 - [x] Assert the expected negative tie behavior for both the rounded offset and resulting outline points.
 - [x] Reuse `font_test.go`; no new test file or production change.
-- [ ] Run the focused rounding test and full local suite after the commit.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Commit `1b0fa1cc` adds the exact (-0.5,-0.5) scaled-offset case with `ROUND_XY_TO_GRID`. Its expected points [(-1,-1),(0,0)] make the negative half-tie direction explicit alongside the existing positive case. No runtime code changed. The latest user-reported run did not reach test execution: vet/link could not open temporary Go build-cache files under `E:\\go-build`. This is tracked as an environment issue rather than a code regression. CI is excluded.
 
 **Acceptance:** Negative half-unit scaled offsets round away from zero and the focused and full local Go test runs pass.
+
+
+## Stage 3644 — Cover mixed-sign scaled offsets with a two-by-two transform
+
+- [x] Extend the existing composite scaled-offset table with a mixed-sign translation.
+- [x] Exercise the cross-axis matrix term while rounding a positive half-grid X offset and a negative fractional Y offset.
+- [x] Assert both expanded glyph points and keep the case in `font_test.go`.
+- [ ] Run the focused composite scaled-offset test and full local Go test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `1dfd8edfe` adds a mixed-sign case to `TestCompositeGlyphOutlineRoundScaledOffset`, reusing the existing SFNT fixture and matrix table. The case uses the matrix (a,c,b,d) = (1/2,1/4,0,1), an XY offset of (+1,-1), and `ROUND_XY_TO_GRID`; it asserts the two transformed points independently. This is test-only; production behavior is unchanged. The user-reported full-suite pass preceding this commit closes the validation of Stages 3639–3643, but does not validate this new Stage 3644 regression. CI is excluded.
+
+**Acceptance:** Mixed-sign scaled offsets under a cross-axis matrix produce the expected rounded points; the focused test and full local Go test suite pass.
