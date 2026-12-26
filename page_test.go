@@ -538,6 +538,97 @@ func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.
 // TestNavigateRetainsPassiveMediaTransportFailureAsResourceError verifies
 // that a media transport failure is non-fatal to document navigation but is
 // still reported without fabricating a response for the failed request.
+func TestNavigateRetainsRedirectedPassiveMediaHTTPStatusFailure(t *testing.T) {
+	var redirectHits, finalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video src="/redirected-video.mp4"></video></body></html>`)
+		case "/redirected-video.mp4":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/missing-video.mp4", http.StatusFound)
+		case "/missing-video.mp4":
+			finalHits.Add(1)
+			http.Error(w, "media unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+
+	observed := make(chan string, 4)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || request.URL == nil || response == nil ||
+			response.Request == nil || response.Request.URL == nil ||
+			response.Request.URL.String() != request.URL.String() {
+			observed <- "<incomplete-or-mismatched>"
+			return
+		}
+		observed <- request.URL.Path
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when redirected passive media returns HTTP 404: %v", err)
+	}
+	paths := make(map[string]int)
+	for range 2 {
+		select {
+		case path := <-observed:
+			paths[path]++
+		default:
+			t.Fatalf("OnRequest paths = %v, want document and final media response", paths)
+		}
+	}
+	if paths["/"] != 1 || paths["/missing-video.mp4"] != 1 || len(paths) != 2 {
+		t.Errorf("OnRequest paths = %v, want one document and one final media response", paths)
+	}
+	select {
+	case path := <-observed:
+		t.Errorf("unexpected extra OnRequest notification for %q", path)
+	default:
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Errorf("media redirect hits = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Errorf("final media hits = %d, want 1", got)
+	}
+
+	var media *ResourceResponse
+	for _, resource := range page.Resources() {
+		if resource != nil && resource.Request.Kind == ResourceKindMedia {
+			media = resource
+			break
+		}
+	}
+	if media == nil {
+		t.Fatal("committed resources do not contain the failed redirected media response")
+	}
+	if media.StatusCode != http.StatusNotFound {
+		t.Errorf("media status = %d, want %d", media.StatusCode, http.StatusNotFound)
+	}
+	if media.FinalURL == nil || media.FinalURL.String() != server.URL+"/missing-video.mp4" {
+		t.Errorf("media final URL = %v, want %s", media.FinalURL, server.URL+"/missing-video.mp4")
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal redirected media status error: %v", len(resourceErrors), resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "missing-video.mp4") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("media resource diagnostic = %q, want final URL and HTTP 404 context", message)
+	}
+}
+
 func TestNavigateRetainsPassiveMediaTransportFailureAsResourceError(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
