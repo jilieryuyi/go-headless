@@ -7546,11 +7546,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add positive and negative cases where the 2x2 matrix's X-to-Y coefficient moves the transformed Y coordinate beyond the supported bounds.
 - [x] Check the source X coordinate and the 23-level intermediate X coordinate before asserting rejection at the final transform.
 - [x] Keep all related regressions in the existing font_test.go module test file.
-- [ ] Run go test ./... -run '^TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow$' -count=1 -v.
-- [ ] Run go test ./... -json -timeout=300s.
+- [x] The full-suite run includes `TestCompositeGlyphOutlineRejectsOtherOffDiagonalCoordinateOverflow`.
+- [x] Run go test ./... -json -timeout=300s; the user reports that all tests passed.
 
 **Status:** IN_PROGRESS — OPPOSITE MATRIX-DIRECTION REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Stages 4060–4061 covered the matrix term that maps source Y into transformed X. This stage covers the other off-diagonal term, mapping source X into transformed Y, for both positive and negative coordinates. The shared fixture uses canonical one-byte short-vector encodings and the same 23-level in-range nested scaling, then places the coefficient in the matrix's X-to-Y slot. The test verifies the intermediate remains within range and requires the final transformed Y to be rejected. Commit: 4d6a2e7953091e228a3b11fdc82ecae05654b585. This new stage has not yet been locally validated. CI is excluded.
+**Progress:** Stages 4060–4061 covered the matrix term that maps source Y into transformed X. This stage covers the other off-diagonal term, mapping source X into transformed Y, for both positive and negative coordinates. The shared fixture uses canonical one-byte short-vector encodings and the same 23-level in-range nested scaling, then places the coefficient in the matrix's X-to-Y slot. The test verifies the intermediate remains within range and requires the final transformed Y to be rejected. Commit: 4d6a2e7953091e228a3b11fdc82ecae05654b585. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression present. This is user-reported local validation; no CI result was consulted.
 
-**Acceptance:** Both positive and negative X-to-Y off-diagonal overflows are rejected after their in-range intermediate outlines are accepted, and the focused plus full local tests pass.
+**Acceptance:** Both positive and negative X-to-Y off-diagonal overflows are rejected after their in-range intermediate outlines are accepted, and the full local test suite passes.
