@@ -1298,6 +1298,17 @@ func scriptErrorSourceLabel(record ScriptRecord) string {
 	return "inline script"
 }
 
+// redactScriptSourceURL returns a safe diagnostic label for an external script URL.
+// Invalid URLs deliberately omit their raw input because malformed userinfo may
+// still contain credentials.
+func redactScriptSourceURL(raw string) string {
+	parsed, err := url.Parse(raw)
+	if err != nil {
+		return "invalid script URL"
+	}
+	return parsed.Redacted()
+}
+
 type headlessJSScriptExecutor struct{}
 
 func scriptExecutionSourceName(record ScriptRecord) string {
@@ -1574,7 +1585,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	fetchAndCommit := func(script pageScript) (string, string, *url.URL, error) {
 		if baseURL == nil { return "", "", nil, fmt.Errorf("goheadless: page URL is unavailable") }
 		reference, err := url.Parse(script.src)
-		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
+		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %s: %w", redactScriptSourceURL(script.src), err) }
 		resolved := baseURL.ResolveReference(reference)
 		fetched, err := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 		if err != nil { return "", "", nil, err }
@@ -1653,11 +1664,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 				// off the Runtime completion queue.
 				_, _, commitErr := p.commitFetchedScriptResource(execCtx, completed.fetched, navigationSeq, candidate)
 				if commitErr != nil && !errors.Is(commitErr, errScriptHTTPStatus) {
-					return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, commitErr)
+					return fmt.Errorf("goheadless: commit async script %s: %w", redactScriptSourceURL(completed.script.src), commitErr)
 				}
 			}
 			if err := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, completed.err); err != nil {
-				return fmt.Errorf("goheadless: load async script %q: %w", completed.script.src, err)
+				return fmt.Errorf("goheadless: load async script %s: %w", redactScriptSourceURL(completed.script.src), err)
 			}
 			return nil
 		}
@@ -1694,12 +1705,12 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			// not prevent sibling async scripts or the load event from settling.
 			if errors.Is(err, errScriptHTTPStatus) {
 				if dispatchErr := parserSession.dispatchScriptError(execCtx, completed.script.node); dispatchErr != nil {
-					return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, dispatchErr)
+					return fmt.Errorf("goheadless: commit async script %s: %w", redactScriptSourceURL(completed.script.src), dispatchErr)
 				}
 				return nil
 			}
 			if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, completed.script, err); reportErr != nil {
-				return fmt.Errorf("goheadless: commit async script %q: %w", completed.script.src, reportErr)
+				return fmt.Errorf("goheadless: commit async script %s: %w", redactScriptSourceURL(completed.script.src), reportErr)
 			}
 			return nil
 		}
@@ -1772,7 +1783,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		}
 		if baseURL == nil { return "", "", nil, fmt.Errorf("goheadless: page URL is unavailable") }
 		reference, err := url.Parse(script.src)
-		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %q: %w", script.src, err) }
+		if err != nil { return "", "", nil, fmt.Errorf("goheadless: invalid script URL %s: %w", redactScriptSourceURL(script.src), err) }
 		resolved := baseURL.ResolveReference(reference)
 		type requiredFetchResult struct { fetched *fetchedScriptResource; err error }
 		required := make(chan requiredFetchResult, 1)
@@ -1837,7 +1848,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
 			if err != nil {
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
-					return nil, fmt.Errorf("goheadless: load script %q: %w", script.src, reportErr)
+					return nil, fmt.Errorf("goheadless: load script %s: %w", redactScriptSourceURL(script.src), reportErr)
 				}
 				scriptReady = false
 			}
@@ -1878,7 +1889,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			source, sourceURL, resolved, err = fetchRequiredAndPump(script)
 			if err != nil {
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
-					return nil, fmt.Errorf("goheadless: load deferred script %q: %w", script.src, reportErr)
+					return nil, fmt.Errorf("goheadless: load deferred script %s: %w", redactScriptSourceURL(script.src), reportErr)
 				}
 				scriptReady = false
 			}
@@ -1933,7 +1944,7 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			source, sourceURL, resolved, err := fetchAndCommit(script)
 			if err != nil {
 				if reportErr := parserSession.reportRecoverableScriptFailure(execCtx, script, err); reportErr != nil {
-					return nil, fmt.Errorf("goheadless: load async script %q: %w", script.src, reportErr)
+					return nil, fmt.Errorf("goheadless: load async script %s: %w", redactScriptSourceURL(script.src), reportErr)
 				}
 				continue
 			}
@@ -2012,7 +2023,7 @@ func (p *Page) startAsyncScriptResourceFetches(ctx context.Context, owner *pageR
 		}
 		reference, err := url.Parse(script.src)
 		if err != nil {
-			jobs <- fetchJob{script: script, err: fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err)}
+			jobs <- fetchJob{script: script, err: fmt.Errorf("goheadless: invalid async script URL %s: %w", redactScriptSourceURL(script.src), err)}
 			continue
 		}
 		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
@@ -2244,7 +2255,7 @@ func (p *Page) fetchAsyncScriptResources(ctx context.Context, scripts []pageScri
 	for _, script := range scripts {
 		if script.src == "" { continue }
 		reference, err := url.Parse(script.src)
-		if err != nil { return nil, fmt.Errorf("goheadless: invalid async script URL %q: %w", script.src, err) }
+		if err != nil { return nil, fmt.Errorf("goheadless: invalid async script URL %s: %w", redactScriptSourceURL(script.src), err) }
 		jobs <- fetchJob{script: script, target: baseURL.ResolveReference(reference)}
 	}
 	close(jobs)

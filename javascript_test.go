@@ -4839,3 +4839,27 @@ func TestTimerErrorHandlerCanClearAnotherTimer(t *testing.T) {
 	if runtime.Get("laterTimerRan").ToBoolean() { t.Fatal("cleared timer callback executed") }
 	loop.close()
 }
+
+
+func TestRedactScriptSourceURL(t *testing.T) {
+	tests := []struct {
+		name string
+		input string
+		want string
+	}{
+		{name: "credentials", input: "https://alice:super-secret@example.test/app.js", want: "https://alice:xxxxx@example.test/app.js"},
+		{name: "without credentials", input: "https://example.test/app.js", want: "https://example.test/app.js"},
+		{name: "malformed URL does not echo input", input: "https://alice:super-secret%zz@example.test/app.js", want: "invalid script URL"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := redactScriptSourceURL(tt.input)
+			if got != tt.want {
+				t.Fatalf("redactScriptSourceURL(%q) = %q, want %q", tt.input, got, tt.want)
+			}
+			if strings.Contains(got, "super-secret") {
+				t.Fatalf("redacted script URL leaked password: %q", got)
+			}
+		})
+	}
+}

@@ -1755,19 +1755,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the child-frame navigation fails as required for a parser-blocking transport failure.
 - [x] Assert the returned navigation error preserves the sanitized username and parser-blocking script context without exposing the URL password.
 - [x] Replace the raw `script.src` interpolation in the child-frame parser-blocking error path with the parsed URL's redacted representation.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` locally; the user reports the full suite passed after the implementation commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Commit `6998e8bf` redacts the parser-blocking child-frame fetch diagnostic with `url.URL.Redacted()`. Regression `TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword` verifies transport failure context and that URL passwords are absent. The user subsequently reported a full-suite pass, which is recorded as user-reported validation; this editing environment did not independently execute Go tests. CI results are excluded.
+
+## Stage 3692 — Redact credentials from deferred and async script diagnostics
+
+- [x] Audit child-frame deferred and async fetch, commit, and observer paths; their recoverable failure path dispatches the script element error event without formatting the raw source URL.
+- [x] Audit shared classic-script scheduling diagnostics and identify raw `script.src` interpolation in async, deferred, and invalid-URL error wrappers.
+- [x] Add a shared diagnostic URL formatter that applies `url.URL.Redacted()` and does not echo malformed URL input.
+- [x] Replace raw script source URL interpolation across shared parser/async/deferred error wrappers.
+- [x] Add focused table-driven coverage to the existing `javascript_test.go` module test file for credential redaction, URLs without credentials, and malformed URLs.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally against the resulting commit.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
 
-**Progress:** Commit `6998e8bf` updates the child-frame parser-blocking fetch error to format the parsed URL through `url.URL.Redacted()`, preserving existing failure and candidate rollback semantics. `TestChildFrameParserBlockingScriptTransportDiagnosticRedactsURLPassword` exercises a real child-frame navigation whose script endpoint resets its connection and checks the masked username, absence of the literal password, and parser-blocking context. The user's full-suite pass report was received before this implementation, so it is not treated as validation of this commit. This editing environment has no local repository checkout and cannot independently execute Go tests. CI results are excluded.
+**Progress:** The shared script diagnostic paths now use `redactScriptSourceURL`. Valid URLs retain their useful host/path and mask passwords through `url.URL.Redacted()`; malformed values are represented by a fixed label rather than echoed. This also hardens the shared async/deferred paths used by child frames. The user-reported full-suite pass preceded this change and is not treated as validation of this stage. CI results are excluded.
 
-## Stage 3692 — Redact credentials from child-frame deferred and async script diagnostics
+## Stage 3693 — Audit remaining resource diagnostics for URL credential disclosure
 
-- [ ] Audit child-frame deferred/async script fetch, commit, and observer error paths for raw source URL interpolation.
-- [ ] Add targeted regressions in the existing `page_test.go` module test file for any path that can expose URL userinfo.
-- [ ] Preserve recoverable script error events and existing navigation commit behavior.
-- [ ] Validate focused regressions and the full local Go test suite before completion.
+- [ ] Search document, stylesheet, image, media, and worker diagnostics for raw URL interpolation.
+- [ ] Prioritize any externally observable error string that can include URL userinfo.
+- [ ] Add regressions to existing module test files and preserve current failure/recovery semantics.
+- [ ] Validate focused tests and the full local suite before completion.
 
 **Status:** TODO
 
-**Rationale:** Parser-blocking script diagnostics are now redacted, but child-frame deferred and async script scheduling has separate fetch and reporting paths. Verify their error formatting independently before considering child-frame script diagnostics uniformly safe. CI results are excluded.
+**Rationale:** Script diagnostics now share a safe URL formatter. Continue the same targeted audit across other resource types without broad API or error-contract changes. CI results are excluded.
