@@ -6261,5 +6261,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Device parsing received the entire remaining Anchor slice; offsets were range-checked but not bounded against the next sibling offset.
 - **Fix:** Derive encoded Device table size from its format and packed delta count; bound each referenced Device by the next greater X/Y Device offset before parsing.
 - **Coverage:** Added valid two-Device, crossing, and reversed-offset regressions in the existing Anchor format 3 test.
+- **Status:** Implementation and tests committed directly to `main`; user reports `go test ./... -json -timeout=300s` passed.
+- **CI:** Ignored completely.
+
+
+## Bugfix 2141 — CursivePos Coverage could consume Entry/Exit Anchor bytes
+
+- **Symptom:** A malformed CursivePos Coverage count could make Coverage parsing read bytes belonging to an Entry or Exit Anchor.
+- **Root cause:** Coverage was expanded from its offset to the end of the subtable before Anchor sibling offsets were collected and applied.
+- **Fix:** Collect Anchor targets first, bound Coverage at the next Anchor target, compute and validate its exact encoded size, then parse only that bounded region.
+- **Coverage:** Added a malformed Coverage extent regression to the existing TestOpenTypeCursivePositioning test.
 - **Status:** Implementation and tests committed directly to `main`; user-local focused and full-suite verification pending.
 - **CI:** Ignored completely.
