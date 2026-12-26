@@ -4817,3 +4817,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation note:** The repository editing environment exposes GitHub file operations but no local checkout or Go execution workspace. This stage is therefore not marked completed until the user runs the focused test and full local suite. CI is intentionally not consulted.
 
 **Next:** Validate Stage 3853. If it passes, continue the GPOS feature-selection audit with malformed LangSys/ScriptList boundary cases while retaining strict reserved-field validation.
+
+## GPOS Stage 3854 — Make selected LangSys validation failures diagnosable
+
+- [x] Re-check the committed Stage 3853 fixture in the current `main` source: its DFLT default LangSys begins at absolute byte 26 and explicitly stores `lookupOrder=0`.
+- [x] Preserve strict rejection of nonzero reserved `lookupOrder` values.
+- [x] Include the actual nonzero value and absolute byte offset in the parser error, so a failing local fixture identifies exactly which LangSys record was selected.
+- [ ] Re-run the focused test and full local suite against the latest `main` commit.
+
+**Status:** DIAGNOSTIC IMPROVEMENT COMMITTED; LOCAL VALIDATION PENDING.
+
+**Important verification detail:** In the current committed fixture, ScriptList offset is 0, DFLT Script offset is 16, and its default LangSys offset is 10 relative to that Script. Therefore the selected LangSys begins at byte 26; bytes 26–27 are explicitly written as zero. If the same failure persists after pulling the latest main, the revised error now reports the actual offending byte offset and value. This distinguishes a stale local checkout from a different selected Script/LangSys or an unexpected fixture mutation without weakening OpenType validation.
+
+**Commit:** `2654106598b6b8df65b035ec9fe6cf7b3adf058c` (`fix(font): report invalid GPOS LangSys offset`).
+
+**Next:** Ask for the exact revised error only if the latest-main focused test still fails; otherwise continue the GPOS malformed-offset and boundary regression audit. CI remains excluded from development decisions.
