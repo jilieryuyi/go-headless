@@ -16443,3 +16443,57 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 		}
 	}
 }
+
+func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(t *testing.T) {
+	// ScriptList contains DFLT and latn. DFLT has a named ENG LangSys
+	// selecting dist, while its default LangSys selects kern. The latn
+	// default selects mark. With no language/script request in this API,
+	// selection must remain deterministic: DFLT default LangSys wins.
+	data := make([]byte, 96)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], 16)
+	copy(data[8:12], "latn")
+	binary.BigEndian.PutUint16(data[12:], 40)
+
+	// DFLT Script: default LangSys at +10, named ENG LangSys at +18.
+	binary.BigEndian.PutUint16(data[16:], 10)
+	binary.BigEndian.PutUint16(data[18:], 1)
+	copy(data[20:24], "ENG ")
+	binary.BigEndian.PutUint16(data[24:], 18)
+	// Default DFLT LangSys selects feature 0 (kern).
+	binary.BigEndian.PutUint16(data[26:], 0xffff)
+	binary.BigEndian.PutUint16(data[28:], 1)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	// Named ENG LangSys selects feature 1 (dist), but is not requested.
+	binary.BigEndian.PutUint16(data[34:], 0xffff)
+	binary.BigEndian.PutUint16(data[36:], 1)
+	binary.BigEndian.PutUint16(data[38:], 1)
+
+	// latn default LangSys selects feature 2 (mark).
+	binary.BigEndian.PutUint16(data[40:], 4)
+	binary.BigEndian.PutUint16(data[44:], 0xffff)
+	binary.BigEndian.PutUint16(data[46:], 1)
+	binary.BigEndian.PutUint16(data[48:], 2)
+
+	const featureOffset = 64
+	binary.BigEndian.PutUint16(data[featureOffset:], 3)
+	for i, tag := range []string{"kern", "dist", "mark"} {
+		record := featureOffset + 2 + i*6
+		copy(data[record:record+4], tag)
+		binary.BigEndian.PutUint16(data[record+4:], uint16(20+i*4))
+	}
+	// Empty, valid Feature tables at absolute offsets 84, 88, and 92.
+	for _, offset := range []int{84, 88, 92} {
+		binary.BigEndian.PutUint16(data[offset:], 0)
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
+	}
+
+	got, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
+	if err != nil {
+		t.Fatalf("select GPOS features: %v", err)
+	}
+	if len(got) != 1 || got[0] != 0 {
+		t.Fatalf("selected GPOS feature indices = %v, want [0] (DFLT default kern only)", got)
+	}
+}
