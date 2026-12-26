@@ -4292,13 +4292,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an optional-chain member expression as a computed object-pattern key in the existing module-declaration regression table.
 - [x] Assert the `OptionalChain` and `Optional` AST wrappers and the underlying member receiver/property.
 - [x] Assert the nested array default initializer and rest binding.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [ ] Re-run the focused parser regression and full Go suite after correcting the AST nesting assertion.
 
-**Status:** IN_PROGRESS — OPTIONAL-CHAIN COMPUTED-KEY AST REGRESSION ADDED; VALIDATION PENDING.
+**Status:** IN_PROGRESS — AST ASSERTION CORRECTED AFTER USER-REPORTED TEST FAILURE; RE-VALIDATION PENDING.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]` as a computed destructuring key. The test asserts the computed property, optional-chain wrapper, optional segment, member name and receiver, nested array default binding/fallback, and rest binding. No new test file or production parser change was needed.
 
-**Validation:** The user subsequently reported a full-suite pass on the checkout containing Stage 3861, so this stage is complete. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
+**Validation update (2026-12-26):** The user later reported a full-suite failure in `TestParseModuleDeclarations` at the optional-chain member assertion. The failure shows `OptionalChain.Expression` is a `DotExpression` whose `Left` is `Optional`; the original test incorrectly expected the inverse nesting. The assertion was corrected in commit `4173c8258d51a00a0c8ff21c2ddf3b3fed789b7b`. Re-run the focused parser regression and full suite on the corrected checkout before considering Stage 3861 validated. The earlier user-reported pass predates this failure and does not validate the current checkout. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
 
 
 ## Stage 3862 — Cover optional-call computed keys with nested array defaults and rest
