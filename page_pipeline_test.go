@@ -13718,6 +13718,61 @@ func (f *emptyResponseResourceFetcher) Fetch(context.Context, ResourceRequest, i
 
 func (f *emptyResponseResourceFetcher) SupportsConcurrentFetch() bool { return f.concurrent }
 
+// These named nil-able types implement ResourceFetcher so the interface boundary
+// is exercised for every reflect.Kind accepted by isNilResourceFetcher.
+type nilChannelResourceFetcher chan struct{}
+type nilFuncResourceFetcher func()
+type nilMapResourceFetcher map[string]struct{}
+type nilSliceResourceFetcher []byte
+
+func (nilChannelResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	panic("nil channel fetcher must not be invoked")
+}
+
+func (nilFuncResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	panic("nil func fetcher must not be invoked")
+}
+
+func (nilMapResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	panic("nil map fetcher must not be invoked")
+}
+
+func (nilSliceResourceFetcher) Fetch(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
+	panic("nil slice fetcher must not be invoked")
+}
+
+func TestFetchResourceBatchRejectsNilAbleFetcherImplementations(t *testing.T) {
+	requests := []ResourceRequest{
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/one"}, Kind: ResourceKindImage},
+		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/two"}, Kind: ResourceKindImage},
+	}
+	fetchers := []struct {
+		name string
+		fetcher ResourceFetcher
+	}{
+		{name: "channel", fetcher: nilChannelResourceFetcher(nil)},
+		{name: "func", fetcher: nilFuncResourceFetcher(nil)},
+		{name: "map", fetcher: nilMapResourceFetcher(nil)},
+		{name: "slice", fetcher: nilSliceResourceFetcher(nil)},
+	}
+	for _, test := range fetchers {
+		t.Run(test.name, func(t *testing.T) {
+			results := fetchResourceBatch(context.Background(), test.fetcher, requests, 1024, NewResourceBudget(1024))
+			if len(results) != len(requests) {
+				t.Fatalf("result count = %d, want %d", len(results), len(requests))
+			}
+			for i, result := range results {
+				if result.err == nil || result.err.Error() != "goheadless: resource batch fetcher must not be nil" {
+					t.Errorf("result %d error = %v, want nil-able-fetcher error", i, result.err)
+				}
+				if result.response != nil {
+					t.Errorf("result %d unexpectedly returned response: %#v", i, result.response)
+				}
+			}
+		})
+	}
+}
+
 func TestFetchResourceBatchRejectsTypedNilFetcher(t *testing.T) {
 	requests := []ResourceRequest{
 		{URL: &url.URL{Scheme: "https", Host: "example.test", Path: "/one"}, Kind: ResourceKindImage},
