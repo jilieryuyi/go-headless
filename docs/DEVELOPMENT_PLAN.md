@@ -1210,10 +1210,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Construct a validly indexed composite glyph whose component ID equals `maxp.numGlyphs`.
 - [x] Assert the public `GlyphOutline` API rejects the invalid component reference.
 - [x] Keep the regression in the existing `font_test.go` file.
-- [ ] Run the focused out-of-range component test and full local Go test suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
+
+**Progress:** Commit `d2fb2514` adds a minimal two-glyph SFNT fixture. Glyph 1 references glyph ID 2, which is outside the valid range [0, 2). The test exercises the recursive component lookup rather than only testing a public root glyph argument. Production code is unchanged; the existing `glyphData` range check rejects the reference. The user subsequently reported that `go test ./... -json -timeout=300s` passed with all tests after commit `d2fb2514`, validating Stage 3647. CI is excluded.
+
+**Acceptance:** Component glyph IDs greater than or equal to `maxp.numGlyphs` are rejected through `GlyphOutline`; focused and full local Go test runs pass.
+
+**Validation:** User reported a full local test-suite pass after commit `d2fb2514`; Stage 3647 is closed as user-validated.
+
+
+## Stage 3648 — Continue composite expansion after an empty component
+
+- [x] Build a font fixture with a zero-length glyph referenced as the first component.
+- [x] Follow the empty component with a drawable simple glyph component.
+- [x] Verify the empty glyph contributes no contour and does not prevent later components from expanding.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run the focused empty-component test and full local Go test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** Commit `d2fb2514` adds a minimal two-glyph SFNT fixture. Glyph 1 references glyph ID 2, which is outside the valid range [0, 2). The test exercises the recursive component lookup rather than only testing a public root glyph argument. Production code is unchanged; the existing `glyphData` range check is expected to reject the reference. CI is excluded.
+**Progress:** Commit `912458e0` adds a three-glyph SFNT fixture: glyph 0 is empty, glyph 1 has a two-point contour, and glyph 2 composes them in that order. The assertion checks that the final outline contains exactly the drawable component's contour with its original coordinates. This documents valid empty-glyph behavior without changing production code. The user's preceding full-suite pass validates Stage 3647, not this newly added Stage 3648 test. CI is excluded.
 
-**Acceptance:** Component glyph IDs greater than or equal to `maxp.numGlyphs` are rejected through `GlyphOutline`; focused and full local Go test runs pass.
+**Acceptance:** Empty components are accepted, contribute no points or contours, and do not disrupt following components; focused and full local Go test runs pass.
