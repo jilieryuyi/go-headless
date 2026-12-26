@@ -6012,3 +6012,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The cmap parser previously bounded a selected subtable only by the end of the entire cmap table. A different encoding record could point into the selected subtable's payload, while the selected subtable's declared length extended across that offset. Restricting the selected subtable to the next distinct record offset prevents the parser from consuming bytes that are also declared as another subtable. Identical offsets remain valid aliases.
 
 **Acceptance:** A selected format 4 or format 12 subtable cannot extend across a later distinct encoding-record offset; multiple records may still share one exact offset. CI is excluded.
+
+
+## Stage 3967 — Validate cmap encoding-record ordering
+
+- [ ] Require encoding records to be strictly ordered by platform ID and then encoding ID.
+- [ ] Reject duplicate platform/encoding pairs.
+- [ ] Preserve valid ascending records that share one subtable offset.
+- [ ] Add ordered, reversed, and duplicate-record regressions to the existing `font_test.go`.
+- [ ] Run focused cmap tests and the full local Go suite.
+
+**Status:** IN PROGRESS — DIRECTORY ORDER VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** The cmap encoding-record directory is specified in ascending platform-ID and encoding-ID order. The parser previously ignored this structural invariant, including duplicate records for the same platform/encoding pair. Strict ordering provides deterministic directory interpretation while retaining multiple distinct encoding records that intentionally reference the same subtable.
+
+**Acceptance:** Records are strictly lexicographically ordered by (platform ID, encoding ID); duplicate pairs and out-of-order entries are rejected. Valid sorted aliases remain supported. CI is excluded.
