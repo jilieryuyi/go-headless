@@ -6806,12 +6806,29 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a nested composite fixture whose child is itself a transformed composite glyph.
 - [x] Attach a transformed point in the nested child to an already-expanded point in the outer parent.
 - [x] Assert all resulting contour coordinates, including the point that must coincide after attachment.
-- [ ] Run `TestNestedPointMatchedCompositeGlyph`, the focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+- [x] Run `TestNestedPointMatchedCompositeGlyph`, the focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — regression test committed; compile-time fixture issue fixed; runtime validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `97be7bc0` adds `TestNestedPointMatchedCompositeGlyph` to the existing `font_test.go` module test file. The child composite first scales and translates a simple glyph. The outer composite then applies a shear before attaching its second component's child point 1 to parent point 1. Expected expanded contours are (0,0)/(20,0) and (-10,-15)/(20,0). Commit `b83ffd5d` fixes a Go constant-conversion compile error in the preceding `TestNestedCompositeGlyphTransforms` fixture by encoding signed -2 as its uint16 two's-complement bit pattern (`0xfffe`). The reported package build error is therefore addressed in source, but no post-fix test execution is available here. The user-reported full-suite pass predates this new regression and does not validate it. This environment has no local repository checkout and cannot resolve GitHub for cloning, so no post-change Go command is claimed.
+**Progress:** Commit `97be7bc0` adds `TestNestedPointMatchedCompositeGlyph` to the existing `font_test.go` module test file. The child composite first scales and translates a simple glyph. The outer composite then applies a shear before attaching its second component's child point 1 to parent point 1. Expected expanded contours are (0,0)/(20,0) and (-10,-15)/(20,0). Commit `b83ffd5d` fixes a Go constant-conversion compile error in the preceding `TestNestedCompositeGlyphTransforms` fixture by encoding signed -2 as its uint16 two's-complement bit pattern (`0xfffe`). After syncing the fixed `main` checkout, the user reports that `go test ./... -json -timeout=300s` passes. This validation is user-reported; no local Go command is claimed in this editing environment.
 
 **Rationale:** Existing point-matched tests cover simple children with uniform scale, reflection, and a 2×2 matrix. Existing nested-transform coverage uses XY arguments. Combining nested expansion with point matching verifies that parent and child point indices are interpreted against the expanded contours and that the outer transform is applied before attachment translation is calculated.
 
-**Acceptance:** The nested point-matched fixture decodes to the expected coordinates, the attachment points coincide exactly, and focused plus full local Go test suites pass. CI results are excluded.
+**Acceptance:** The nested point-matched fixture decodes to the expected coordinates, the attachment points coincide exactly, and focused plus full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4018 — Verify nested composite point indices across contour boundaries
+
+- [x] Add a two-contour simple-glyph fixture with a known flattened point order.
+- [x] Wrap the multi-contour glyph in a composite child, then reference that nested child from an outer composite.
+- [x] Point-match index 2 across the parent's and nested child's first contour boundary.
+- [x] Assert all four resulting contours, including the half-scale transform and computed attachment translation.
+- [ ] Run the focused cross-contour regression, focused composite-outline tests, and `go test ./... -json -timeout=300s` after this change.
+
+**Status:** IN_PROGRESS — regression committed; runtime validation pending.
+
+**Progress:** Commit `514b91fc` adds `TestNestedCompositePointIndicesAcrossContours` to the existing `font_test.go`. Commit `2ca73e3b` corrects the fixture's simple-glyph instruction-length and point-flag offsets after static inspection. The simple glyph contains contours (0,0)/(10,0) and (100,0)/(110,0); index 2 is the first point of the second contour. The inner composite preserves both contours. The outer composite adds that nested glyph once as the parent, then adds it again with X scale 0.5 while matching parent point 2 to child point 2. The expected second copy is translated by +50 on X, yielding (50,0)/(60,0) and (150,0)/(160,0). The point-index traversal in `font_composite.go` walks contours cumulatively, so this fixture directly protects the cross-contour behavior. The new test has not yet been executed; the user's preceding full-suite pass predates Stage 4018 and does not validate it.
+
+**Rationale:** Existing point-match tests use one-contour simple children, while nested point-matching coverage uses one contour per glyph. TrueType point indices address the flattened point sequence across all contours, including contours produced by recursively expanded components. This fixture verifies both parent and child indices at the first point of a later contour.
+
+**Acceptance:** Index 2 resolves to (100,0) in both the parent and expanded nested child before the child transform; the transformed attachment point coincides exactly after a +50 X translation; all four contours match the expected coordinates; focused and full local Go test suites pass. CI results are excluded.
