@@ -15023,8 +15023,8 @@ func TestSelectedGPOSAttachmentSubtablesUseFirstMatch(t *testing.T) {
 		}}
 		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
 		marks := map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}}}
-		first := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 30, Y: 40}}}}}}
-		second := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 100, Y: 200}}}}}}
+		first := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 10, Y: 20}}, {{X: 30, Y: 40}}}}}}
+		second := &gposMarkLigatureLookup{marks: marks, ligatures: map[uint16]gposMarkLigatureAttach{7: {Components: [][]*gposMarkBaseAnchor{{{X: 80, Y: 90}}, {{X: 100, Y: 200}}}}}}
 		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, first, flags, 1); err != nil { t.Fatal(err) }
 		if shaped.Clusters[1].XOffset != 15 || shaped.Clusters[1].YOffset != 36 { t.Fatalf("first MarkToLigature result: %+v", shaped.Clusters[1]) }
 		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, second, flags, 1); err != nil { t.Fatal(err) }
