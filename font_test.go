@@ -2083,6 +2083,73 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted nested composite expansion beyond the shared component budget")
  }
 
+ // Repeated nested children must share the expanded-point budget as well.
+ // Each simple glyph has 20,000 points; the inner composite repeats it 16
+ // times and the outer composite repeats that inner outline twice. Neither
+ // composite record is individually large, but the nested expansion exceeds
+ // the global point cap.
+ makeNestedPointBudgetFont := func() *FontContainer {
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 3)
+
+  const simplePointCount = 20000
+  simple := make([]byte, 14+simplePointCount)
+  binary.BigEndian.PutUint16(simple, 1)
+  binary.BigEndian.PutUint16(simple[10:], simplePointCount-1)
+  // One on-curve point flag per point; both coordinate deltas are zero.
+  for i := 0; i < simplePointCount; i++ {
+   simple[14+i] = 0x31
+  }
+  makeComposite := func(componentCount int, childGlyph uint16) []byte {
+   record := make([]byte, 10+componentCount*6)
+   binary.BigEndian.PutUint16(record, 0xffff)
+   pos := 10
+   for i := 0; i < componentCount; i++ {
+    flags := uint16(0x22)
+    if i == componentCount-1 {
+     flags = 0x02
+    }
+    binary.BigEndian.PutUint16(record[pos:], flags)
+    binary.BigEndian.PutUint16(record[pos+2:], childGlyph)
+    pos += 6
+   }
+   return record
+  }
+  inner := makeComposite(16, 0)
+  outer := makeComposite(2, 1)
+  glyf := append(append(append([]byte(nil), simple...), inner...), outer...)
+  loca := make([]byte, 16)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(simple)+len(inner)))
+  binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+  tables := []struct { tag string; data []byte }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i : 12+16*(i+1)]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, parseErr := ParseFontContainer(data)
+  if parseErr != nil {
+   t.Fatalf("parse nested point-budget fixture: %v", parseErr)
+  }
+  return font
+ }
+ if _, err := makeNestedPointBudgetFont().GlyphOutline(2); err == nil {
+  t.Fatal("accepted nested composite expansion beyond the shared point budget")
+ }
+
 }
 
 func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
