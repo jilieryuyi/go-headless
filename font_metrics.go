@@ -264,23 +264,32 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	// neighboring table as if it were part of the current one.
 	recordsEnd := uint64(10) + 11*records
 	dataOffsets := make([]uint64, 0, 2*records)
-	seenDataOffsets := make(map[uint64]struct{}, 2*records)
+	// Format 14 offsets identify payloads, not unique ownership slots. Multiple
+	// selector records may share an identical default or non-default table.
+	// Sharing an offset across the two different payload formats is ambiguous
+	// and remains invalid.
+	seenDataOffsets := make(map[uint64]bool, 2*records)
 	for i := uint64(0); i < records; i++ {
 		record := sub[10+i*11 : 10+(i+1)*11]
-		for _, offset := range []uint64{
-			uint64(binary.BigEndian.Uint32(record[3:7])),
-			uint64(binary.BigEndian.Uint32(record[7:11])),
+		for kind, rawOffset := range []uint32{
+			binary.BigEndian.Uint32(record[3:7]),
+			binary.BigEndian.Uint32(record[7:11]),
 		} {
+			offset := uint64(rawOffset)
 			if offset == 0 {
 				continue
 			}
 			if offset < recordsEnd || offset+4 > length {
 				return 0, errors.New("goheadless: invalid cmap 14 UVS data offset")
 			}
-			if _, exists := seenDataOffsets[offset]; exists {
-				return 0, errors.New("goheadless: duplicate cmap 14 UVS data offset")
+			isNonDefault := kind == 1
+			if previousKind, exists := seenDataOffsets[offset]; exists {
+				if previousKind != isNonDefault {
+					return 0, errors.New("goheadless: conflicting cmap 14 UVS payload types at shared offset")
+				}
+				continue
 			}
-			seenDataOffsets[offset] = struct{}{}
+			seenDataOffsets[offset] = isNonDefault
 			dataOffsets = append(dataOffsets, offset)
 		}
 	}
