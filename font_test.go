@@ -9280,6 +9280,111 @@ func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
 }
 
 
+// TestOpenTypeSinglePositioningFormats verifies SinglePos formats 1 and 2.
+func TestOpenTypeSinglePositioningFormats(t *testing.T) {
+	format1 := []byte{
+		0, 1, 0, 8, 0, 4, 0xff, 0xf4,
+		0, 1, 0, 2, 0, 3, 0, 4,
+	}
+	values, err := parseOpenTypeSinglePositioning(format1, 8)
+	if err != nil {
+		t.Fatalf("parse SinglePos format 1: %v", err)
+	}
+	if len(values) != 2 || values[3].XAdvance != -12 || values[4].XAdvance != -12 {
+		t.Fatalf("unexpected SinglePos format 1 values: %+v", values)
+	}
+
+	format2 := []byte{
+		0, 2, 0, 12, 0, 4, 0, 2,
+		0xff, 0xfb, 0xff, 0xf7,
+		0, 1, 0, 2, 0, 3, 0, 4,
+	}
+	values, err = parseOpenTypeSinglePositioning(format2, 8)
+	if err != nil {
+		t.Fatalf("parse SinglePos format 2: %v", err)
+	}
+	if len(values) != 2 || values[3].XAdvance != -5 || values[4].XAdvance != -9 {
+		t.Fatalf("unexpected SinglePos format 2 values: %+v", values)
+	}
+
+	badCount := append([]byte(nil), format2...)
+	binary.BigEndian.PutUint16(badCount[6:], 1)
+	if _, err := parseOpenTypeSinglePositioning(badCount, 8); err == nil {
+		t.Fatal("accepted SinglePos ValueRecord count inconsistent with Coverage")
+	}
+	if _, err := parseOpenTypeSinglePositioning(format2[:10], 8); err == nil {
+		t.Fatal("accepted truncated SinglePos format 2 ValueRecords")
+	}
+}
+
+// TestSelectedGPOSSinglePositioning verifies selected SinglePos lookup parsing
+// and application to the matching shaped glyph only.
+func TestSelectedGPOSSinglePositioning(t *testing.T) {
+	gpos := make([]byte, 78)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "kern")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 1) // SinglePos lookup.
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	binary.BigEndian.PutUint16(gpos[56:], 1) // SinglePos format 1.
+	binary.BigEndian.PutUint16(gpos[58:], 8)
+	binary.BigEndian.PutUint16(gpos[60:], 4) // XAdvance.
+	binary.BigEndian.PutUint16(gpos[62:], 0xfff1) // -15.
+	binary.BigEndian.PutUint16(gpos[64:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(gpos[66:], 1)
+	binary.BigEndian.PutUint16(gpos[68:], 3)
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("select GPOS SinglePos lookup: %v", err)
+	}
+	if len(lookups) != 1 || lookups[0].single[3].XAdvance != -15 {
+		t.Fatalf("unexpected selected SinglePos lookups: %+v", lookups)
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply GPOS SinglePos: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 85 || shaped.Clusters[1].Advance != 100 {
+		t.Fatalf("SinglePos advances = (%v, %v), want (85, 100)", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
+	}
+}
+
 // TestOpenTypeClassDefinitionFormat2 verifies ordered class ranges and
 // implicit class-zero assignments for glyphs outside explicit ranges.
 func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
