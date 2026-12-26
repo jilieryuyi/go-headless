@@ -9512,8 +9512,16 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 
 	// The same ExtensionSubst path must dispatch to the existing LigatureSubst
 	// parser and preserve its component matching semantics.
-	ligatureData := append([]byte(nil), extensionData...)
-	ligatureGSUB := ligatureData[:len(gsub)]
+	// The LigatureSubst payload occupies bytes 96..122. Relocate Lookup 2
+	// (originally at byte 112) after that payload instead of overwriting its
+	// header and subtable offset in this synthetic GSUB table.
+	const ligatureGSUBGrowth = 16
+	ligatureData := make([]byte, len(extensionData)+ligatureGSUBGrowth)
+	copy(ligatureData[:len(gsub)], extensionData[:len(gsub)])
+	copy(ligatureData[len(gsub)+ligatureGSUBGrowth:], extensionData[len(gsub):])
+	ligatureGSUB := ligatureData[:len(gsub)+ligatureGSUBGrowth]
+	copy(ligatureGSUB[128:150], extensionData[112:134]) // Move Lookup 2.
+	put16(ligatureGSUB, 52, 82) // LookupList[2] now starts at byte 128.
 	put16(ligatureGSUB, 90, 4) // Wrapped LigatureSubst.
 	put16(ligatureGSUB, 96, 1) // LigatureSubst Format 1.
 	put16(ligatureGSUB, 98, 8) // Coverage offset.
@@ -9527,7 +9535,16 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(ligatureGSUB, 116, 3) // Result glyph.
 	put16(ligatureGSUB, 118, 2) // Two components.
 	put16(ligatureGSUB, 120, 2) // Second component glyph.
-	ligatureFont := &FontContainer{data: ligatureData, tables: font.tables}
+	ligatureTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(ligatureGSUB))
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += ligatureGSUBGrowth
+		}
+		ligatureTables[tag] = table
+	}
+	ligatureFont := &FontContainer{data: ligatureData, tables: ligatureTables}
 	ligatureShaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 0, Text: "a", HasGlyph: true},
 		{GlyphID: 2, Text: "b", HasGlyph: true},
