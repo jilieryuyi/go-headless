@@ -37,23 +37,26 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  if u16(b[:2])!=0{return 0,errors.New("goheadless: unsupported cmap version")}
  n:=int(u16(b[2:4]));if n>(len(b)-4)/8{return 0,errors.New("goheadless: invalid cmap directory")}
  directoryEnd:=uint64(4+8*n)
- var sub []byte; best:=0
+ var sub []byte; var subOffset uint64; offsets:=make([]uint64,0,n); best:=0
  for i:=0;i<n;i++ {
   e:=b[4+i*8:];platform,enc:=u16(e),u16(e[2:])
   off:=uint64(binary.BigEndian.Uint32(e[4:]))
+  offsets=append(offsets,off)
   if off<directoryEnd||off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
   if platform!=0&&(platform!=3||(enc!=1&&enc!=10)){continue}
   s:=b[int(off):];format:=u16(s);score:=0
   if format==4{score=1};if format==12{score=2}
-  if score>best{best=score;sub=s}
+  if score>best{best=score;sub=s;subOffset=off}
  }
  if best==0{return 0,errors.New("goheadless: no supported Unicode cmap")}
+ subLimit:=uint64(len(b))-subOffset
+ for _,off:=range offsets { if off>subOffset && off-subOffset<subLimit { subLimit=off-subOffset } }
  var glyph uint32
  if best==2 {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 12")}
   if u16(sub[2:])!=0{return 0,errors.New("goheadless: invalid cmap 12 reserved field")}
   size:=uint64(binary.BigEndian.Uint32(sub[4:]));groups:=uint64(binary.BigEndian.Uint32(sub[12:]))
-  if size<16||size>uint64(len(sub))||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap 12 groups")}
+  if size<16||size>uint64(len(sub))||size>subLimit||groups>(size-16)/12||size!=16+12*groups{return 0,errors.New("goheadless: invalid cmap 12 groups")}
   var previousEnd uint32
   for i:=uint64(0);i<groups;i++{
    p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
@@ -66,7 +69,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  } else {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
-  if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size||(size-(16+8*n))%2!=0{return 0,errors.New("goheadless: invalid cmap 4 segments")}
+  if size>len(sub)||uint64(size)>subLimit||size<16||seg2%2!=0||n==0||16+8*n>size||(size-(16+8*n))%2!=0{return 0,errors.New("goheadless: invalid cmap 4 segments")}
   searchRange:=int(u16(sub[8:]))
   entrySelector:=int(u16(sub[10:]))
   rangeShift:=int(u16(sub[12:]))
