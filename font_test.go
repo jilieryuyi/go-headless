@@ -154,6 +154,35 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  if _, err := extraGroupFont.GlyphIndex('A'); err == nil {
   t.Fatal("accepted cmap format 12 length with unaccounted group data")
  }
+
+ // Encoding records may legally share an identical subtable offset.
+ makeDirectoryVariant := func(shared bool) *FontContainer {
+  font := makeFont([][3]uint32{{0x100, 0x110, 1}})
+  table := font.tables["cmap"]
+  oldStart := int(table.Offset)
+  oldEnd := oldStart + int(table.Length)
+  oldCmap := font.data[oldStart:oldEnd]
+  next := make([]byte, len(oldCmap)+8)
+  binary.BigEndian.PutUint16(next[2:], 2)
+  binary.BigEndian.PutUint16(next[4:], 3)
+  binary.BigEndian.PutUint16(next[6:], 10)
+  binary.BigEndian.PutUint32(next[8:], 20)
+  binary.BigEndian.PutUint16(next[12:], 3)
+  binary.BigEndian.PutUint16(next[14:], 1)
+  secondOffset := uint32(20)
+  if !shared { secondOffset = 21 }
+  binary.BigEndian.PutUint32(next[16:], secondOffset)
+  copy(next[20:], oldCmap[12:])
+  font.data = append(append([]byte(nil), font.data[:oldStart]...), next...)
+  font.tables["cmap"] = FontTable{Offset: table.Offset, Length: uint32(len(next))}
+  return font
+ }
+ if glyph, err := makeDirectoryVariant(true).GlyphIndex(0x100); err != nil || glyph != 1 {
+  t.Fatalf("rejected shared cmap subtable offset: glyph=%d err=%v", glyph, err)
+ }
+ if _, err := makeDirectoryVariant(false).GlyphIndex(0x100); err == nil {
+  t.Fatal("accepted cmap format 12 subtable crossing a distinct encoding-record offset")
+ }
 }
 
 func TestFontCmap4(t *testing.T) {
