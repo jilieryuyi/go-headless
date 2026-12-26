@@ -5435,3 +5435,76 @@ func TestFontCmap14RejectsOutOfRangeVariationGlyph(t *testing.T) {
 		t.Fatal("accepted a truncated cmap format-14 non-default mapping table")
 	}
 }
+
+
+// TestCompositeGlyphOutlineByteXYArgumentsAreSigned verifies that byte-sized
+// component XY arguments are decoded as signed int8 offsets, including both
+// representable extremes.
+func TestCompositeGlyphOutlineByteXYArgumentsAreSigned(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	// Two on-curve points at (0,0) and (10,0).
+	simple := make([]byte, 17)
+	binary.BigEndian.PutUint16(simple, 1)
+	binary.BigEndian.PutUint16(simple[10:], 1)
+	simple[14], simple[15], simple[16] = 0x31, 0x33, 10
+
+	for _, tc := range []struct {
+		name string
+		dx   byte
+		dy   byte
+		want [2]GlyphPoint
+	}{
+		{name: "minimum signed offsets", dx: 0x80, dy: 0x80, want: [2]GlyphPoint{{-128, -128, true}, {-118, -128, true}}},
+		{name: "maximum signed offsets", dx: 0x7f, dy: 0x7f, want: [2]GlyphPoint{{127, 127, true}, {137, 127, true}}},
+		{name: "mixed signed offsets", dx: 0x80, dy: 0x7f, want: [2]GlyphPoint{{-128, 127, true}, {-118, 127, true}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			composite := make([]byte, 16)
+			binary.BigEndian.PutUint16(composite, 0xffff)
+			binary.BigEndian.PutUint16(composite[10:], 0x0002) // byte-sized XY arguments
+			binary.BigEndian.PutUint16(composite[12:], 0)
+			composite[14], composite[15] = tc.dx, tc.dy
+			glyf := append(append([]byte(nil), simple...), composite...)
+			loca := make([]byte, 12)
+			binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+			binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+			tables := []struct {
+				tag  string
+				data []byte
+			}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+			data := make([]byte, 12+16*len(tables))
+			copy(data, "OTTO")
+			binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+			for i, table := range tables {
+				offset := len(data)
+				data = append(data, table.data...)
+				entry := data[12+16*i : 12+16*(i+1)]
+				copy(entry, table.tag)
+				binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+				binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+			}
+			font, err := ParseFontContainer(data)
+			if err != nil {
+				t.Fatalf("parse byte-argument fixture: %v", err)
+			}
+			outline, err := font.GlyphOutline(1)
+			if err != nil {
+				t.Fatalf("decode byte-argument composite: %v", err)
+			}
+			if len(outline.Contours) != 1 || len(outline.Contours[0]) != len(tc.want) {
+				t.Fatalf("outline=%+v; want one two-point contour", outline.Contours)
+			}
+			for i, want := range tc.want {
+				if got := outline.Contours[0][i]; got != want {
+					t.Errorf("point %d=%+v; want %+v", i, got, want)
+				}
+			}
+		})
+	}
+}
