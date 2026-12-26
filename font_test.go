@@ -1125,6 +1125,54 @@ func TestSFNTRasterizer(t *testing.T) {
 }
 
 
+func TestCompositeGlyphOutlineDepthBoundary(t *testing.T) {
+ head := make([]byte, 54)
+ binary.BigEndian.PutUint16(head[18:], 1000)
+ binary.BigEndian.PutUint16(head[50:], 1)
+ hhea := make([]byte, 10)
+ maxp := make([]byte, 6)
+ const glyphCount = 34
+ binary.BigEndian.PutUint16(maxp[4:], glyphCount)
+
+ // Glyph zero is empty. Every subsequent glyph references its predecessor,
+ // producing a predictable chain whose recursion depth equals its glyph ID.
+ glyf := make([]byte, 0, (glyphCount-1)*16)
+ loca := make([]byte, 4*(glyphCount+1))
+ for glyph := 1; glyph < glyphCount; glyph++ {
+  binary.BigEndian.PutUint32(loca[4*glyph:], uint32(len(glyf)))
+  component := make([]byte, 16)
+  binary.BigEndian.PutUint16(component, 0xffff) // composite contour count
+  binary.BigEndian.PutUint16(component[10:], 0x0002) // XY arguments
+  binary.BigEndian.PutUint16(component[12:], uint16(glyph-1))
+  glyf = append(glyf, component...)
+ }
+ binary.BigEndian.PutUint32(loca[4*glyphCount:], uint32(len(glyf)))
+
+ tables := []struct { tag string; data []byte }{
+  {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+ }
+ data := make([]byte, 12+16*len(tables))
+ copy(data, "OTTO")
+ binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+ for i, table := range tables {
+  offset := len(data)
+  data = append(data, table.data...)
+  entry := data[12+16*i:]
+  copy(entry, table.tag)
+  binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+  binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+ }
+ font, err := ParseFontContainer(data)
+ if err != nil { t.Fatal(err) }
+
+ if _, err := font.GlyphOutline(32); err != nil {
+  t.Fatalf("rejected composite chain at maximum supported depth: %v", err)
+ }
+ if _, err := font.GlyphOutline(33); err == nil {
+  t.Fatal("accepted composite chain beyond maximum supported depth")
+ }
+}
+
 func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	// A simple glyph with 65,536 points is referenced repeatedly by one
 	// composite. The shared expansion budget must count both component decoding and
