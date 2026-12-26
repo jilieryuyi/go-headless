@@ -4360,6 +4360,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in labelled for initializer",
+			source: `import { value } from "./first.js"; outer: for (var value = 0; value < 1; value++) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in nested labelled for-in initializer",
+			source: `import { value } from "./first.js"; outer: inner: for (var value in source) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with destructured var in labelled for-of initializer",
+			source: `import { value } from "./first.js"; outer: for (var { nested: value } of source) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "import conflicts with array destructured var in unbraced if body",
 			source: `import { value } from "./first.js"; if (condition) var [value] = source;`,
 			want: `Duplicate import binding "value"`,

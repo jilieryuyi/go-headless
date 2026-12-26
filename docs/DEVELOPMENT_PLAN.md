@@ -5460,11 +5460,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a class static-block `var` nested under a module-level conditional is not treated as a module binding.
 - [x] Verify a class-method `var` nested under a module-level switch is not treated as a module binding.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` (user-reported full-suite pass on 2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` (user-reported pass on 2026-12-26).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Rationale:** Scope-boundary checks should also hold when function and class declarations occur inside module-level control-flow statements, because the module var visitor recursively walks those control-flow nodes. These cases ensure that recursion does not accidentally cross into nested function or class scopes.
+
+**Acceptance:** Nested function/class-local `var` declarations do not conflict with same-named module imports, while module-level `var` declarations inside the same control-flow constructs continue to be detected. Focused and full local Go test suites pass. CI is excluded.
+
+
+## Stage 3929 — Cover var declarations in labelled loop initializers
+
+- [x] Verify a `var` declaration in a labelled classic `for` initializer conflicts with a same-named module import.
+- [x] Verify a `var` declaration in a multiply labelled `for-in` initializer conflicts with a same-named module import.
+- [x] Verify a destructured `var` declaration in a labelled `for-of` initializer conflicts with a same-named module import.
+- [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
 - [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
 **Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
 
-**Rationale:** Scope-boundary checks should also hold when function and class declarations occur inside module-level control-flow statements, because the module var visitor recursively walks those control-flow nodes. These cases ensure that recursion does not accidentally cross into nested function or class scopes.
+**Rationale:** The visitor composes labelled-statement recursion with separate handling for classic, `for-in`, and `for-of` variable initializers. Explicit combinations protect these traversal paths, including nested labels and destructuring, rather than testing each node only in isolation.
 
-**Acceptance:** Nested function/class-local `var` declarations do not conflict with same-named module imports, while module-level `var` declarations inside the same control-flow constructs continue to be detected. Focused and full local Go test suites pass. CI is excluded.
+**Acceptance:** Each module-level loop initializer is registered as a module binding and conflicts with an imported name; focused and full local Go test suites pass. CI is excluded.
