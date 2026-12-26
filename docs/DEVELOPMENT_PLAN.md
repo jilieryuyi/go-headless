@@ -1137,7 +1137,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Commit `c76d4fe3` adds the positive cases to `font_test.go`, reusing the existing fixture and test function rather than creating another test file. The fixture length was tightened to the exact component-record size, preventing unrelated trailing bytes from masking acceptance behavior. This is test-only; no production behavior changed. The latest reported Go invocation failed before running tests because Windows Go build-cache temporary artifacts under `E:\\go-build` could not be opened by vet/link. It is not recorded as a regression-test failure. CI is excluded.
+**Progress:** Commit `c76d4fe3` adds the positive cases to `font_test.go`, reusing the existing fixture and test function rather than creating another test file. The fixture length was tightened to the exact component-record size, preventing unrelated trailing bytes from masking acceptance behavior. This is test-only; no production behavior changed. The latest reported Go invocation failed before running tests because Windows Go build-cache temporary artifacts under `E:\\go-build` could not be opened by vet/link. It is not recorded as a regression-test failure. A subsequent user-reported `go test ./... -json -timeout=300s` full-suite pass supersedes that environment-limited attempt and validates this stage. CI is excluded.
 
 **Acceptance:** The defined metadata bits are accepted without changing outline points, while reserved flag bits remain rejected; focused and full local test runs pass.
 
@@ -1151,7 +1151,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Commit `1b0fa1cc` adds the exact (-0.5,-0.5) scaled-offset case with `ROUND_XY_TO_GRID`. Its expected points [(-1,-1),(0,0)] make the negative half-tie direction explicit alongside the existing positive case. No runtime code changed. The latest user-reported run did not reach test execution: vet/link could not open temporary Go build-cache files under `E:\\go-build`. This is tracked as an environment issue rather than a code regression. CI is excluded.
+**Progress:** Commit `1b0fa1cc` adds the exact (-0.5,-0.5) scaled-offset case with `ROUND_XY_TO_GRID`. Its expected points [(-1,-1),(0,0)] make the negative half-tie direction explicit alongside the existing positive case. No runtime code changed. An earlier user-reported run did not reach test execution because vet/link could not open temporary Go build-cache files under `E:\\go-build`; a subsequent user-reported full-suite pass supersedes that attempt and validates this stage. CI is excluded.
 
 **Acceptance:** Negative half-unit scaled offsets round away from zero and the focused and full local Go test runs pass.
 
