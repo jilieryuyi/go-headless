@@ -10980,31 +10980,44 @@ func TestOpenTypeChainContextPositioningFormat2RangeClassExpansion(t *testing.T)
 
 
 func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
-	// Keep ScriptList/LangSys and FeatureList in disjoint regions. The six
-	// LangSys feature indices occupy bytes 18-29, so FeatureList starts at 30.
-	data := make([]byte, 68)
+	// Keep every OpenType layout list in a separate, non-overlapping region.
+	// ScriptList: [0, 8), Script: [16, 20), LangSys: [20, 38),
+	// FeatureList: [64, 102).
+	data := make([]byte, 102)
 
-	// DFLT default LangSys selects common horizontal/vertical positioning,
-	// mark attachment, and above/below-base mark features. Unknown features
-	// remain excluded and the selected feature order is preserved.
 	binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
 	copy(data[2:6], "DFLT")
-	binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
-	binary.BigEndian.PutUint16(data[8:], 4) // DefaultLangSys offset.
-	binary.BigEndian.PutUint16(data[10:], 0) // No named LangSys records.
-	binary.BigEndian.PutUint16(data[12:], 0) // LookupOrder.
-	binary.BigEndian.PutUint16(data[14:], 0xffff)
-	binary.BigEndian.PutUint16(data[16:], 6) // Feature index count.
+	binary.BigEndian.PutUint16(data[6:], 16) // Script offset.
+
+	binary.BigEndian.PutUint16(data[16:], 4) // DefaultLangSys offset.
+	binary.BigEndian.PutUint16(data[18:], 0) // No named LangSys records.
+	binary.BigEndian.PutUint16(data[20:], 0) // LookupOrder.
+	binary.BigEndian.PutUint16(data[22:], 0xffff)
+	binary.BigEndian.PutUint16(data[24:], 6) // Feature index count.
 	for i := 0; i < 6; i++ {
-		binary.BigEndian.PutUint16(data[18+i*2:], uint16(i))
+		binary.BigEndian.PutUint16(data[26+i*2:], uint16(i))
 	}
 
-	const featureOffset = 30
+	const featureOffset = 64
 	binary.BigEndian.PutUint16(data[featureOffset:], 6)
 	for i, tag := range []string{"kern", "mark", "mkmk", "abvm", "blwm", "xxxx"} {
 		record := featureOffset + 2 + i*6
 		copy(data[record:record+4], tag)
-		binary.BigEndian.PutUint16(data[record+4:], uint16(38+i*2))
+		binary.BigEndian.PutUint16(data[record+4:], uint16(72+i*2))
+	}
+
+	// Assert the fixture's absolute offsets before exercising the parser. This
+	// prevents an accidental overlap from masquerading as a selector failure.
+	if got := binary.BigEndian.Uint16(data[24:26]); got != 6 {
+		t.Fatalf("LangSys feature count = %d, want 6", got)
+	}
+	if got := binary.BigEndian.Uint16(data[featureOffset:]); got != 6 {
+		t.Fatalf("FeatureList count = %d, want 6", got)
+	}
+	for i := 0; i < 6; i++ {
+		if got := binary.BigEndian.Uint16(data[26+i*2:]); got != uint16(i) {
+			t.Fatalf("LangSys feature index %d = %d, want %d", i, got, i)
+		}
 	}
 
 	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
@@ -11021,7 +11034,6 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		}
 	}
 }
-
 
 func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
 	lookups := []gposPairLookup{

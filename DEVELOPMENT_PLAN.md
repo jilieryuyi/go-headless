@@ -1,10 +1,10 @@
-## Regression fix — Separate GPOS feature-selection fixture regions (2026-12-27)
+## Regression follow-up — Isolate GPOS ScriptList and FeatureList fixture (2026-12-27)
 
-- [x] Move the synthetic FeatureList from byte 26 to byte 30, after the six LangSys feature indices (bytes 18–29).
-- [x] Resize the fixture to 68 bytes so all six FeatureRecords are present without overlapping LangSys data.
-- [ ] User-local `go test ./... -json -timeout=300s` after this fix.
+- [x] Move ScriptList, Script, LangSys, and FeatureList into explicitly disjoint regions; FeatureList now starts at byte 64.
+- [x] Add direct assertions for LangSys feature count, each selected feature index, and FeatureList count before invoking the selector.
+- [ ] User-local focused test and `go test ./... -json -timeout=300s`.
 
-**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The failure was caused by overlapping test fixture regions, not by the feature-tag selector; parser bounds checks remain strict.
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The prior byte-30 adjustment did not clear the reported failure. This revision makes fixture offsets independently inspectable and leaves production bounds validation unchanged.
 
 ---
 
