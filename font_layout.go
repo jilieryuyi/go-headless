@@ -95,12 +95,6 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
 		}
-		if extra != 0 {
-			markSet := binary.BigEndian.Uint16(lookup[6+2*subtableCount:])
-			if int(markSet) > len(lookup)-2 {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d mark filtering set out of bounds", tag, i)
-			}
-		}
 		offsets[i] = offset
 	}
 	return &openTypeLayoutTable{
