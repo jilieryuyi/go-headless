@@ -4142,8 +4142,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Sort the FeatureRecords in the two multi-Lookup PairPos accumulation fixtures by tag (dist before kern), preserving their original Feature indices and LookupList mappings.
 - [x] Initialize both LangSysRecord targets in the tag-ordering fixture with the required-feature sentinel 0xFFFF, so the test isolates LangSysRecord tag ordering rather than failing earlier on an invalid required feature index.
-- [ ] Run the LangSys ordering and two PairPos multi-Lookup tests locally.
-- [ ] Run the complete go test ./... -json -timeout=300s suite and triage all remaining failures, including the fourth failure omitted from the report.
+- [x] Run the LangSys ordering and two PairPos multi-Lookup tests as part of the reported passing full test suite.
+- [x] Run the complete go test ./... -json -timeout=300s suite; the user reported all tests passing on 2026-12-27.
 
 **Status:** COMPLETE — the user reported `go test ./... -json -timeout=300s` passing after the fixture corrections (2026-12-27).
 
