@@ -4085,6 +4085,34 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "duplicate default and named import",
+			source: `import value, { other as value } from "./duplicate-import.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "duplicate namespace and named import",
+			source: `import * as value, { other as value } from "./duplicate-import.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "duplicate exported name in one specifier list",
+			source: `export { first as shared, second as shared };`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate namespace re-export name",
+			source: `export * as api from "./first.js"; export * as api from "./second.js";`,
+			want: `Duplicate export name "api"`,
+		},
+		{
+			name: "same imported name with distinct local aliases is valid",
+			source: `import { item as first, item as second } from "./aliases.js";`,
+		},
+		{
+			name: "same local export under distinct names is valid",
+			source: `export { local as first, local as second };`,
+		},
+		{
 			name: "duplicate exported name across declarations",
 			source: `export const value = 1; export { value as value };`,
 			want: `Duplicate export name "value"`,
@@ -4099,6 +4127,12 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			_, _, err := testParse(test.source)
+			if test.want == "" {
+				if err != nil {
+					t.Fatalf("parse %q: unexpected error: %v", test.source, err)
+				}
+				return
+			}
 			if err == nil {
 				t.Fatalf("parse %q: expected duplicate-name error", test.source)
 			}
