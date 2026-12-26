@@ -9097,36 +9097,38 @@ func TestOpenTypeFeatureVariationsRejectsOffsetsIntoHeaderAndRecords(t *testing.
 		t.Run(tag, func(t *testing.T) {
 			for _, target := range []uint32{4, 8, 12} {
 				t.Run(fmt.Sprintf("ConditionSet offset %d", target), func(t *testing.T) {
-					data := make([]byte, 64)
-					binary.BigEndian.PutUint16(data[0:], 1)
-					binary.BigEndian.PutUint32(data[4:], 1)
-					binary.BigEndian.PutUint32(data[8:], target)
-					binary.BigEndian.PutUint32(data[12:], 48)
-					binary.BigEndian.PutUint16(data[32:], 0) // valid empty ConditionSet
-					binary.BigEndian.PutUint16(data[48:], 1) // FeatureTableSubstitution 1.0
-					binary.BigEndian.PutUint16(data[50:], 0)
-					binary.BigEndian.PutUint16(data[52:], 0)
-					if err := validateOpenTypeFeatureVariations(data, 0, 1, 1<<16, tag); err == nil {
+					data := make([]byte, 68)
+					const variationsOffset = 4 // zero is the absent-table sentinel to the selector
+					binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+					binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+					binary.BigEndian.PutUint32(data[variationsOffset+8:], target)
+					binary.BigEndian.PutUint32(data[variationsOffset+12:], 48)
+					binary.BigEndian.PutUint16(data[variationsOffset+32:], 0) // valid empty ConditionSet
+					binary.BigEndian.PutUint16(data[variationsOffset+48:], 1) // FeatureTableSubstitution 1.0
+					binary.BigEndian.PutUint16(data[variationsOffset+50:], 0)
+					binary.BigEndian.PutUint16(data[variationsOffset+52:], 0)
+					if err := validateOpenTypeFeatureVariations(data, variationsOffset, 1, 1<<16, tag); err == nil {
 						t.Fatalf("validator accepted ConditionSet offset %d into header/records", target)
 					}
-					if _, err := selectOpenTypeFeatureVariations(data, 0, nil, nil, 1, tag); err == nil {
+					if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
 						t.Fatalf("selector accepted ConditionSet offset %d into header/records", target)
 					}
 				})
 				t.Run(fmt.Sprintf("FeatureTableSubstitution offset %d", target), func(t *testing.T) {
-					data := make([]byte, 64)
-					binary.BigEndian.PutUint16(data[0:], 1)
-					binary.BigEndian.PutUint32(data[4:], 1)
-					binary.BigEndian.PutUint32(data[8:], 32)
-					binary.BigEndian.PutUint32(data[12:], target)
-					binary.BigEndian.PutUint16(data[32:], 0) // valid empty ConditionSet
-					binary.BigEndian.PutUint16(data[48:], 1) // valid substitution sibling
-					binary.BigEndian.PutUint16(data[50:], 0)
-					binary.BigEndian.PutUint16(data[52:], 0)
-					if err := validateOpenTypeFeatureVariations(data, 0, 1, 1<<16, tag); err == nil {
+					data := make([]byte, 68)
+					const variationsOffset = 4
+					binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+					binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+					binary.BigEndian.PutUint32(data[variationsOffset+8:], 48)
+					binary.BigEndian.PutUint32(data[variationsOffset+12:], target)
+					binary.BigEndian.PutUint16(data[variationsOffset+32:], 0) // valid empty ConditionSet
+					binary.BigEndian.PutUint16(data[variationsOffset+48:], 1) // valid substitution sibling
+					binary.BigEndian.PutUint16(data[variationsOffset+50:], 0)
+					binary.BigEndian.PutUint16(data[variationsOffset+52:], 0)
+					if err := validateOpenTypeFeatureVariations(data, variationsOffset, 1, 1<<16, tag); err == nil {
 						t.Fatalf("validator accepted FeatureTableSubstitution offset %d into header/records", target)
 					}
-					if _, err := selectOpenTypeFeatureVariations(data, 0, nil, nil, 1, tag); err == nil {
+					if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
 						t.Fatalf("selector accepted FeatureTableSubstitution offset %d into header/records", target)
 					}
 				})
@@ -9233,23 +9235,18 @@ func TestOpenTypeFeatureVariationsRejectsMalformedLaterRecordAfterMatch(t *testi
 	for _, tag := range []string{"GSUB", "GPOS"} {
 		t.Run(tag, func(t *testing.T) {
 			data := make([]byte, 40)
-			const variationsOffset = 0
+			const variationsOffset = 4
 			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
 			binary.BigEndian.PutUint16(data[variationsOffset+2:], 0)
 			binary.BigEndian.PutUint32(data[variationsOffset+4:], 2)
-			// The first record is unconditional and otherwise valid. Its
-			// empty ConditionSet and empty FeatureTableSubstitution follow
-			// the complete two-record array.
-			binary.BigEndian.PutUint32(data[8:], 24)
-			binary.BigEndian.PutUint32(data[12:], 26)
+			// The first record is unconditional and has an empty, valid
+			// FeatureTableSubstitution after the complete record array.
+			binary.BigEndian.PutUint32(data[variationsOffset+12:], 26)
 			// The second record is malformed: its ConditionSet offset
-			// aliases the FeatureVariations header/record array.
-			binary.BigEndian.PutUint32(data[16:], 8)
-			binary.BigEndian.PutUint32(data[20:], 0)
-			binary.BigEndian.PutUint16(data[24:], 0) // empty ConditionSet
-			binary.BigEndian.PutUint16(data[26:], 1)  // FeatureTableSubstitution 1.0
-			binary.BigEndian.PutUint16(data[28:], 0)
-			binary.BigEndian.PutUint16(data[30:], 0)
+			// aliases the FeatureVariations record array.
+			binary.BigEndian.PutUint32(data[variationsOffset+16:], 8)
+			binary.BigEndian.PutUint16(data[variationsOffset+26:], 1) // FeatureTableSubstitution 1.0
+			binary.BigEndian.PutUint16(data[variationsOffset+30:], 0)
 
 			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, nil, nil, 1, tag); err == nil {
 				t.Fatal("selector accepted malformed later record after an earlier unconditional match")
