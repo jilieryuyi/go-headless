@@ -4529,9 +4529,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3876 — Assert namespace imports cannot be combined with named imports
 
 - [x] Add a focused regression for a namespace import followed by a distinct named import.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Delivered test:** Extended the existing `TestParseModuleDuplicateBindingsAndExports` table with `import * as namespace, { value } from "./invalid-mixed-import.js";`, requiring the specific `Namespace import cannot be combined with named imports` diagnostic. This complements the duplicate-name case: malformed syntax is rejected even when the recovery parse finds no binding collision. Test commit: `e38a946b28e0caa822b21c14583ef00d2dea527a`. No additional test file was created.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the checkout at `62153ff28c964f56a0d0edf1d84a78fb87128c96`, which includes this regression. Stage 3876 is accepted as complete; CI results are excluded.
+
+
+## Stage 3877 — Detect duplicate local bindings across separate import declarations
+
+- [x] Add parser state for module-wide imported local binding names.
+- [x] Reuse the import binding validator across separate import declarations.
+- [x] Add a regression for two import declarations that bind the same local name.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** IN_PROGRESS — MODULE-WIDE IMPORT BINDING CHECK AND REGRESSION COMMITTED; VALIDATION PENDING.
 
-**Delivered test:** Extended the existing `TestParseModuleDuplicateBindingsAndExports` table with `import * as namespace, { value } from "./invalid-mixed-import.js";`, requiring the specific `Namespace import cannot be combined with named imports` diagnostic. This complements the duplicate-name case: malformed syntax is rejected even when the recovery parse finds no binding collision. Test commit: `e38a946b28e0caa822b21c14583ef00d2dea527a`. No additional test file was created.
+**Delivered change:** Parser state now tracks imported local names for the duration of one ParseFile operation. `parseImportDeclaration` continues to catch duplicates within one clause and additionally rejects a local name already introduced by an earlier import declaration. The existing parser test table now covers `import { value } from "./first.js"; import { other as value } from "./second.js";` and expects `Duplicate import binding "value"`. Changes are in commits `f58c7960ebed1056cb4eb592e56276e23b2a6fd9`, `7f93e761806da2920350a18b4dab0f9320a7c1fd`, `49001fc3916128847e6bb97d50c968c3756400c1`, and initialization cleanup `29be8e08f561e6dec4e7e2b2b6f3e5740f773e73`. No new test file was created.
