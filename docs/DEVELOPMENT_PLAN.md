@@ -4664,3 +4664,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation update — 2026-12-26:** The user reports the full Go test suite passes on `main` HEAD `bba008db8ed6850b46d9d0547355823a539c0937`, covering the object-pattern rest traversal regression. CI results are excluded.
+
+
+
+## Stage 3885 — Cover remaining nested var control-flow visitor branches
+
+- [x] Add a while-body import/var collision regression.
+- [x] Add a do-while-body import/var collision regression.
+- [x] Add a with-body import/var collision regression.
+- [x] Add an if-alternate import/var collision regression.
+- [x] Reuse the existing `TestParseModuleDuplicateBindingsAndExports` table and statement visitor.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
+
+**Delivered change:** Added focused collision cases for the `WhileStatement`, `DoWhileStatement`, `WithStatement`, and `IfStatement.Alternate` traversal branches. The production visitor already handled these nodes; this stage closes test-coverage gaps without introducing duplicate traversal code. All cases remain in `js/parser/parser_test.go`.
+
+**Commit:** `85b3e1513f02e29c9a1dbd005d10d72ee5450f4d`.
+
+**Validation:** Tests have not yet been run against this new commit. CI is excluded.
