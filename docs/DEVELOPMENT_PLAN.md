@@ -3591,10 +3591,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Parse default-exported function and class forms as declaration AST nodes while allowing anonymous default declarations.
 - [x] Add named, anonymous, and async default-function regressions alongside subsequent declarations.
 - [x] Assert default function/class declarations and default expressions retain their distinct AST statement forms.
-- [ ] Run focused parser tests and the full Go suite on this exact revision.
+- [x] Run focused parser tests and the full Go suite on this exact revision (user-reported full-suite pass on 2026-12-26).
 
-**Status:** IN PROGRESS — DEFAULT-EXPORT DECLARATION PARSING FIX AND REGRESSION CASES COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — DEFAULT-EXPORT DECLARATION AST FIX AND REGRESSION COVERAGE VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
-**Delivered source:** `js/parser/statement.go` now distinguishes default-exported function, async-function, and class declarations from default-export expressions. Declaration forms are stored in their corresponding AST declaration wrappers, and their optional internal names are not registered as separate exported names. `js/parser/parser_test.go` covers named and anonymous declarations followed by additional exports.
+**Delivered source:** `js/parser/statement.go` distinguishes default-exported function, async-function, and class declarations from default-export expressions. Declaration forms are stored in their corresponding AST declaration wrappers, and their optional internal names are not registered as separate exported names. `js/parser/parser_test.go` covers named and anonymous declarations followed by subsequent exports, plus AST-kind distinctions.
 
-**Validation boundary:** The user-reported failures identify the previous parser behavior. This environment has no local Go workspace, so the focused parser tests and full Go suite have not been executed on the new commits. Do not mark this stage complete until those tests pass on the exact revision.
+**Validation boundary:** The user reports that `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3812 changes. This is user-reported validation, not a command executed in this editing environment. No CI result is used.
+
+## Stage 3813 — Cover generator and heritage forms in default exports
+
+- [ ] Add parser regressions for default-exported generator functions, async generators, and classes with `extends` expressions.
+- [ ] Assert declaration AST kinds and generator/async/heritage fields where exposed by the existing AST.
+- [ ] Verify following module declarations remain parseable and export-name accounting remains limited to `default`.
+- [ ] Run focused default-export parser tests and the full Go suite on the exact revision.
+
+**Status:** IN PROGRESS — NEXT PARSER EDGE-CASE SLICE SCOPED; IMPLEMENTATION AND VALIDATION PENDING.
+
+**Scope:** Extend the existing `js/parser/parser_test.go` module parser tests; do not create another parser test file. Preserve the current distinction between declaration forms and default-export expressions. Only change production parsing if the new regressions expose a concrete grammar or AST defect.
