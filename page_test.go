@@ -35839,7 +35839,8 @@ func TestPageAndChildFrameResourceHTTPStatusErrorsAreCommitted(t *testing.T) {
 		if len(resourceErrors) != 1 || resourceErrors[0] == nil {
 			t.Fatalf("%s resource errors = %v, want one HTTP status error", name, resourceErrors)
 		}
-		if !strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 503") ||
+		if !strings.Contains(resourceErrors[0].Error(), "fetch image") ||
+			!strings.Contains(resourceErrors[0].Error(), "unexpected HTTP status 503") ||
 			!strings.Contains(resourceErrors[0].Error(), "/unavailable-image.png") {
 			t.Fatalf("%s resource error = %v, want HTTP 503 for /unavailable-image.png", name, resourceErrors[0])
 		}
