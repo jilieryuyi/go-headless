@@ -3058,7 +3058,7 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 			}
 			imageURL := imageURLs[i]
 			if result.err != nil {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load image %s: %w", imageURL.Redacted(), result.err))
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: fetch image %s: %w", imageURL.Redacted(), result.err))
 				continue
 			}
 			loaded := result.response

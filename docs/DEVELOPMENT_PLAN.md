@@ -1816,20 +1816,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Identify that `errors.As` sanitizes only the first `*url.Error` in an `errors.Join` tree.
 - [x] Recursively sanitize every multi-error unwrap branch while retaining `errors.Is` matching for all causes.
 - [x] Add a regression with two credential-bearing URL errors in separate joined branches.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` locally against this exact commit.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` after correcting the newly reported test failures.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** IN PROGRESS — IMPLEMENTATION COMMITTED; USER REPORTED TWO DIAGNOSTIC ASSERTION FAILURES
 
-**Progress:** The shared sanitizer now detects the multi-error `Unwrap() []error` contract and rebuilds the joined error after sanitizing every branch. Regression `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` checks both passwords are hidden, both redacted URLs remain diagnosable, and both underlying causes remain discoverable through `errors.Is`. The user's latest full-suite report validates the preceding commit `4956f55b`, not this new change. CI results are excluded.
+**Progress:** The shared sanitizer now detects the multi-error `Unwrap() []error` contract and rebuilds the joined error after sanitizing every branch. Regression `TestRedactResourceFetchErrorSanitizesJoinedURLCauses` checks both passwords are hidden, both redacted URLs remain diagnosable, and both underlying causes remain discoverable through `errors.Is`. The user reported two failures in `TestPageAndChildFrameImageTransportErrorsAreCommitted` and `TestPageAndChildFrameCSSBackgroundTransportErrorsAreCommitted`: the transport error was recorded, but its diagnostic used `load image` while both tests require `fetch image`. The URL remained redacted. This correction changes only that diagnostic wording. CI results are excluded.
 
-## Stage 3697 — Audit observer and public diagnostic boundaries
+## Stage 3697 — Align image transport diagnostic wording
 
-- [ ] Review request observers, script error reporting, navigation error wrapping, and resource-error accessors for any path that can format unsanitized URL-bearing errors.
-- [ ] Add focused regressions only for concrete leaks that bypass the shared fetch boundary.
-- [ ] Preserve caller-provided error identity and avoid rewriting unrelated error types.
-- [ ] Validate focused tests and the full local suite before completion.
+- [x] Reproduce the reported assertion mismatch by comparing the image transport error producer with both Page/child-Frame regression expectations.
+- [x] Change the transport-failure diagnostic prefix from `load image` to `fetch image`, retaining the redacted URL and wrapped cause.
+- [ ] Re-run both reported regressions and the full local Go test suite.
+
+**Status:** IN_PROGRESS — FIX COMMITTED; VALIDATION PENDING
+
+**Progress:** Both reported tests require the committed transport diagnostic to contain `fetch image`. The actual image fetch error branch used `load image`, although the resource error was correctly committed and its URL was redacted. The wording is now aligned without changing the fetch behavior or error chain. CI results are excluded.
+## Stage 3698 — Continue audit of observer and public diagnostic boundaries
+
+- [ ] Review request observers, script error reporting, navigation error wrapping, and resource-error accessors for URL-bearing errors that bypass the shared fetch sanitizer.
+- [ ] Add focused regressions only for concrete leaks.
+- [ ] Validate focused tests and the full local suite.
 
 **Status:** TODO
 
-**Rationale:** Joined error trees now receive complete URL-chain sanitization. Continue reviewing callback and exported diagnostic boundaries, particularly where error text is materialized into script event messages. CI results are excluded.
-
+**Rationale:** Finish the reported test correction first, then continue the diagnostic-boundary audit. CI results are excluded.
