@@ -2754,17 +2754,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain the parsed ItemVariationStore on the GDEF glyph-definition state for GDEF 1.3 fonts.
 - [x] Reject malformed GDEF ItemVariationStore payloads instead of silently retaining an opaque bounded slice.
 - [x] Add grouped interpolation and GDEF integration regressions in the existing `font_test.go`.
-- [ ] Re-run focused variation/GDEF tests and `go test ./... -json -timeout=300s` after correcting invalid interpolation fixtures.
+- [x] Re-run focused variation/GDEF tests and `go test ./... -json -timeout=300s`; user reports the complete suite passes.
 
-**Status:** VARIATION DELTA EVALUATION AND GDEF STORE INTEGRATION IMPLEMENTED; REVALIDATION PENDING.
+**Status:** VARIATION DELTA EVALUATION, GDEF STORE INTEGRATION, AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** Added support-region scalar evaluation and ItemVariationData delta accumulation to `font_variations.go`. GDEF 1.3 parsing now stores the decoded ItemVariationStore in `gposGlyphDefinition`, making the variation data available to subsequent GPOS ValueRecord and Anchor wiring. Tests cover peak/interpolated/boundary scalars, zero-peak axes, index errors, and GDEF loading/rejection. Commits: `f6e6747b0ff19da77bbef35d8df34732da2bcdc2`, `30b7c26fbc5a9f20dcd60c3c586417a589c58303`, `346f00a0c6a193e1e9b6e01810e96f2f402a6aec`, and `359a712edf8b1c57c396ee84bf7c78384766a0e7`. VariationIndex parsing now also exposes the encoded OuterIndex/InnerIndex explicitly (`7b58635c01c6da9b6925b1f7f718e38d57731723`), with a regression assertion (`b18049cb90b8372893ef1fd984aed73e47e02f7c`). The explicit fields were added to the Device record in `be6884bb8a5d1cafd1a34edace9eeb6c8654cc0a`. Additional ItemVariationData fixtures cover compact int8 and long-word int32 encodings (`65baaa411e5f54a71db6a2c48499f535995e3096`).
 
-**Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 parser tests have not yet been confirmed by a user-run full test suite. No test result is claimed for Stage 3730. CI remains excluded.
+**Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 and 3729 validation are confirmed by the user's full-suite pass report. Stage 3730 validation is tracked separately below. CI remains excluded.
 
-**Validation correction:** The latest user run exposed three failing interpolation subtests. The implementation intentionally treats a zero-peak axis as non-participating per OpenType VariationRegion semantics; the interpolation test had incorrectly used `Peak: 0` while expecting triangular interpolation. Updated the fixtures to use valid non-zero peaks and independent positive/negative support regions (`font_test.go`, commit `3c99a2b1f13e5e0dc557b77233888550ec0f1958`). Keep this stage pending until the user reruns the full suite.
+**Validation correction:** The latest user run exposed three failing interpolation subtests. The implementation intentionally treats a zero-peak axis as non-participating per OpenType VariationRegion semantics; the interpolation test had incorrectly used `Peak: 0` while expecting triangular interpolation. Updated the fixtures to use valid non-zero peaks and independent positive/negative support regions (`font_test.go`, commit `3c99a2b1f13e5e0dc557b77233888550ec0f1958`). The user subsequently reported a complete full-suite pass; the invalid fixtures and their dependent VariationIndex assertion are now validated.
 
-
+**Validation:** User confirmed `go test ./... -json -timeout=300s` passes after the interpolation and VariationIndex fixture corrections. Stage 3729 is complete.
 
 ## Stage 3730 — Retain and evaluate GPOS Anchor Device references
 
@@ -2784,3 +2784,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Latest failure follow-up:** User's next full-suite run still reported negative interpolation and region-boundary scalars as 1, and exposed a VariationIndex fixture that still used a zero-peak region while expecting a half delta. Updated the VariationIndex fixture to a non-zero positive support region, expanded scalar failure diagnostics to include the exact axis triple and coordinate, and made scalar cases execute sequentially rather than through subtests to remove any test-loop capture ambiguity. Changes: `font_test.go`, commits `17257000eb293f3b1a0e0c8fc146f55f84c8d0f3` and `161c9ab59fe1f7522c4d2a62c7f534c2039df414`. Validation remains pending; if scalar cases still fail, diagnostics will now identify the actual input triple received by the assertion.
 
 **VariationIndex regression isolation:** The user reports that the VariationIndex adjustment still evaluates to 8 despite the test fixture using a non-zero peak. Reworked the fixture to a non-degenerate triangular support region (`Start=0, Peak=0.5, End=1`) and coordinate 0.25. The test now independently asserts the region scalar is 0.5 and the ItemVariationStore delta is 4 before calling the GPOS Device evaluator, so the next run distinguishes a scalar/store failure from a Device evaluator failure. Commit: `04267ed2a57d09c33a6ab20af7451e3ff3e9d0c4`. Stage 3730 remains pending user validation; no test success is claimed.
+
+## Stage 3731 — Apply Anchor Device and VariationIndex adjustments during GPOS positioning
+
+- [x] Add a shared Anchor-position evaluator that combines design-unit anchor coordinates with classic PPEM Device deltas and GDEF VariationIndex deltas.
+- [x] Expose an explicit `SFNTShaper.DevicePPEM` setting; zero disables classic PPEM Device adjustments.
+- [x] Pass normalized fvar coordinates and the parsed GDEF ItemVariationStore into GPOS attachment execution.
+- [x] Apply adjusted anchor positions to MarkToBase, MarkToLigature, MarkToMark, and Cursive positioning.
+- [x] Add grouped regressions covering pixel Device and design-unit VariationIndex adjustments across all four attachment paths.
+- [ ] Run focused Anchor Device attachment tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** ANCHOR DEVICE ADJUSTMENTS WIRED INTO GPOS ATTACHMENT EXECUTION; LOCAL VALIDATION PENDING.
+
+**Progress:** The previous stage retained Anchor format 3 Device references and exposed a standalone evaluator, but attachment positioning still used only the raw X/Y anchor coordinates. Added `effectiveGPOSAnchorPosition`, which scales base design-unit coordinates, adds classic Device deltas in output pixel units, and scales VariationIndex deltas as design units. Added `SFNTShaper.DevicePPEM` for selecting the active PPEM. The shaping execution now builds one GPOS device context from the selected font's GDEF ItemVariationStore and normalized fvar coordinates, then passes it through MarkToBase, MarkToLigature, MarkToMark, and Cursive attachment positioning. Grouped tests verify both delta types affect the final offsets. Commits: `0914ef2314c90349022f739683e2b2a7ec5fb307`, `01df79e06887fd40a5c82bb0496a2b05ef199380`, `fdd279c1f6618a32d48ece8b045e3ff644a16f47`, `4e851a6da4494a63fd58199398b4bff5ab3997cb`, and `e1a60189356fa2f784501ebb51f000d8ab4fec03`.
+
+**Acceptance:** With a known active PPEM and normalized variation coordinates, format 3 anchor offsets include their respective Device/VariationIndex deltas for all four supported attachment lookup types; existing no-device behavior remains unchanged. User validation is pending. CI remains excluded.
+
