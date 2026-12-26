@@ -3410,9 +3410,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain successful module responses through the existing committed resource pipeline and report failures as non-fatal resource errors.
 - [x] Add an integration regression in the existing `page_test.go` module proving the entry point is fetched exactly once with the expected content negotiation.
 - [ ] Implement static import/export dependency discovery, recursive module graph loading, cycle handling, and module execution in subsequent stages.
-- [ ] Run the focused module navigation regression and `go test ./... -json -timeout=300s` on the exact updated main revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed after the Stage 3800 implementation; the focused module regression is included in that reported full-suite run.
 
-**Status:** IN PROGRESS — ENTRY-POINT FETCH IMPLEMENTED; NEW CHANGE NOT YET VALIDATED
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26)
 
 **Scope:** This stage fetches only top-level external module entry points. It does not parse imports, recursively fetch dependencies, evaluate modules, or claim ECMAScript module semantics. Module source remains an opaque resource response. Existing test files are extended; no new test file is created.
 
