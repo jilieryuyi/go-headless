@@ -443,7 +443,11 @@ func (self *_parser) parseFunctionParameterList() *ast.ParameterList {
 	for self.token != token.RIGHT_PARENTHESIS && self.token != token.EOF {
 		if self.token == token.ELLIPSIS {
 			self.next()
-			rest = self.reinterpretAsDestructBindingTarget(self.parseAssignmentExpression())
+			rest = self.parseAssignmentExpression()
+			if _, hasInitializer := rest.(*ast.AssignExpression); hasInitializer {
+				self.error(rest.Idx0(), "Rest parameter may not have a default initializer")
+			}
+			rest = self.reinterpretAsDestructBindingTarget(rest)
 			break
 		}
 		self.parseVariableDeclaration(&list)
