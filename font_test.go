@@ -2153,6 +2153,66 @@ func TestCompositeGlyphOutlineRejectsTruncatedMaxpVersionOne(t *testing.T) {
 	if _,err:=font.GlyphOutline(0);err==nil{t.Fatal("accepted truncated maxp version 1.0")}
 }
 
+
+func TestCompositeGlyphOutlineHonorsMaxpCompositePointAndContourLimits(t *testing.T) {
+	makeFont := func(maxPoints, maxContours uint16) *FontContainer {
+		// One simple contour containing a single on-curve point.
+		simple := make([]byte, 15)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 0)
+		binary.BigEndian.PutUint16(simple[12:], 0)
+		simple[14] = 0x31 // on-curve, x same, y same
+		composite := make([]byte, 18)
+		binary.BigEndian.PutUint16(composite, 0xffff)
+		binary.BigEndian.PutUint16(composite[10:], 0x0003) // words + XY arguments
+		binary.BigEndian.PutUint16(composite[12:], 0) // glyph 0
+		// Remaining four argument bytes are zero XY offsets.
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 32)
+		binary.BigEndian.PutUint32(maxp, 0x00010000)
+		binary.BigEndian.PutUint16(maxp[4:], 2)
+		binary.BigEndian.PutUint16(maxp[10:], maxPoints)
+		binary.BigEndian.PutUint16(maxp[12:], maxContours)
+		binary.BigEndian.PutUint16(maxp[28:], 1)
+		binary.BigEndian.PutUint16(maxp[30:], 1)
+		loca := make([]byte, 12)
+		glyf := append(append([]byte{}, simple...), composite...)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+		binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+		tables := []struct{ tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data,"OTTO")
+		binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+		for i,table:=range tables {
+			offset:=len(data);data=append(data,table.data...)
+			entry:=data[12+16*i:12+16*(i+1)]
+			copy(entry,table.tag)
+			binary.BigEndian.PutUint32(entry[8:],uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+		}
+		font,err:=ParseFontContainer(data)
+		if err!=nil { t.Fatalf("parse maxp composite point/contour fixture: %v",err) }
+		return font
+	}
+	t.Run("points at declared maximum",func(t *testing.T) {
+		outline,err:=makeFont(1,1).GlyphOutline(1)
+		if err!=nil { t.Fatalf("rejected composite at declared point maximum: %v",err) }
+		if len(outline.Contours)!=1 || len(outline.Contours[0])!=1 { t.Fatalf("outline=%+v; want one contour and one point",outline) }
+	})
+	t.Run("points exceed declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(0,1).GlyphOutline(1);err==nil { t.Fatal("accepted composite exceeding maxp.maxCompositePoints") }
+	})
+	t.Run("contours at declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(1,1).GlyphOutline(1);err!=nil { t.Fatalf("rejected composite at declared contour maximum: %v",err) }
+	})
+	t.Run("contours exceed declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(1,0).GlyphOutline(1);err==nil { t.Fatal("accepted composite exceeding maxp.maxCompositeContours") }
+	})
+}
+
 func TestCompositeGlyphOutlineDepthBoundary(t *testing.T) {
  head := make([]byte, 54)
  binary.BigEndian.PutUint16(head[18:], 1000)
