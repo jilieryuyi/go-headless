@@ -7073,3 +7073,17 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26)
 
 **Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The first placement change did not resolve the user's repeated compiler report. A follow-up commit moves the declaration and table scan directly after the base fixture parse, before any nested fixture builders or variant assertions. The test remains grouped in `font_test.go`. No production behavior or test coverage was removed. The user subsequently reports that the full local test suite passes on the updated `main` head. This confirms the declaration-order compilation failure is resolved. Validation is user-reported; CI is excluded.
+
+
+## Stage 4034 — Add fuzz coverage for SFNT parsing and glyph outline extraction
+
+- [x] Add a fuzz target to the existing `font_test.go` module test file; do not create a separate test file.
+- [x] Seed the target with a minimally valid SFNT containing head, hhea, maxp, loca, and glyf tables, plus truncated/empty inputs.
+- [x] Exercise both simple and composite public outline entry points and an out-of-range glyph request after successful container parsing.
+- [ ] Run `go test ./... -json -timeout=300s` and a bounded fuzz session; resolve any discovered panic or regression.
+
+**Status:** IN_PROGRESS — FUZZ TARGET COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `f5ce8be4` adds `FuzzFontContainerGlyphOutline` to the existing font module test file. Inputs are capped at 1 MiB to keep fuzzing bounded. Parse and outline errors are treated as expected outcomes for malformed inputs; the invariant under test is that parsing and outline entry points do not panic. The target uses the existing public parser and outline APIs and introduces no dependency or production-code change. Local execution is pending; CI is excluded.
+
+**Acceptance:** Seed corpus runs under the normal test suite; a bounded fuzz run completes without panic; malformed SFNT/glyf inputs return errors or valid outlines without process crashes; full local Go tests pass. CI results are excluded.
