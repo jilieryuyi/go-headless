@@ -3501,7 +3501,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3805 — Reject dynamic import as a constructor target
 
-- [x] Reproduce the reported `TestParserErr` failure for `new import('')` in the existing parser error suite.
+- [x] Identify the existing failing assertion for `new import('')` at `js/parser/parser_test.go:457`.
 - [x] Reject the bare `import` keyword in `parseNewExpression` without changing primary-expression handling for dynamic `import()` or `import.meta`.
 - [ ] Run `go test ./js/parser -run TestParserErr -count=1` and the full `go test ./... -json -timeout=300s` suite on this exact revision.
 

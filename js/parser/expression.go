@@ -716,7 +716,7 @@ func (self *_parser) parseNewExpression() ast.Expression {
 	}
 	// import() and import.meta are valid primary expressions, but the
 	// import keyword itself is not a constructor target.
-	if self.token == token.KEYWORD && self.parsedLiteral == "import" {
+	if self.token == token.KEYWORD && string(self.parsedLiteral) == "import" {
 		self.errorUnexpectedToken(self.token)
 		self.nextStatement()
 		return &ast.BadExpression{From: idx, To: self.idx}
