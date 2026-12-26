@@ -101,6 +101,67 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 // TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError verifies
 // that an unavailable WebVTT resource remains a non-fatal, typed resource
 // failure and is retained in the committed response snapshot.
+// TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError verifies
+// that a failed WebVTT transport remains a non-fatal typed resource diagnostic
+// and does not fabricate a response in the committed resource snapshot.
+func TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError(t *testing.T) {
+	var trackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			// Isolate the track request from the document connection so the
+			// transport cannot transparently retry a replayable GET.
+			w.Header().Set("Connection", "close")
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video><track kind="captions" src="/disconnected-captions.vtt"></video></body></html>`)
+		case "/disconnected-captions.vtt":
+			trackHits.Add(1)
+			hijacker, ok := w.(http.Hijacker)
+			if !ok {
+				return
+			}
+			conn, _, err := hijacker.Hijack()
+			if err != nil {
+				return
+			}
+			_ = conn.Close()
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when a passive text track disconnects: %v", err)
+	}
+	if got := trackHits.Load(); got != 1 {
+		t.Fatalf("text-track request count = %d, want 1", got)
+	}
+
+	resources := page.Resources()
+	if len(resources) != 1 || resources[0] == nil || resources[0].Request.URL == nil ||
+		resources[0].Request.URL.Path != "/" {
+		t.Fatalf("committed resources = %#v, want only the document response and no fabricated text-track response", resources)
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 || resourceErrors[0] == nil {
+		t.Fatalf("resource errors = %v, want one non-fatal text-track transport error", resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "load text-track resource") ||
+		!strings.Contains(message, "/disconnected-captions.vtt") {
+		t.Errorf("text-track diagnostic = %q, want typed text-track transport context and original URL", message)
+	}
+}
+
 func TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError(t *testing.T) {
 	var trackHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
