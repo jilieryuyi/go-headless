@@ -2190,6 +2190,22 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatalf("simple glyph exact positive X boundary=%d, want %d", got, 1<<30)
  }
 
+ // Verify the exact bytes selected by loca before composite dispatch. The
+ // simple-glyph isolation above proves glyph 0 is valid; this assertion
+ // makes a stale or misdirected glyph-1 slice fail at the fixture boundary.
+ compositeData, err := nonUniformPositiveXBoundary.glyphData(1)
+ if err != nil {
+  t.Fatalf("read composite glyph 1 fixture: %v", err)
+ }
+ if len(compositeData) < 10 {
+  t.Fatalf("composite glyph 1 fixture has only %d bytes", len(compositeData))
+ }
+ if got := int16(binary.BigEndian.Uint16(compositeData)); got != -1 {
+  loca, _ := nonUniformPositiveXBoundary.Table("loca")
+  glyf, _ := nonUniformPositiveXBoundary.Table("glyf")
+  t.Fatalf("glyph 1 fixture dispatch contour count=%d, want -1 (loca[1]=%d loca[2]=%d glyf_len=%d header=% x)", got, binary.BigEndian.Uint32(loca[4:]), binary.BigEndian.Uint32(loca[8:]), len(glyf), compositeData[:10])
+ }
+
  // Independent X/Y scales must preserve inclusive endpoints and reject
  // overflow on either axis, including negative coordinates.
  if outline, err := nonUniformPositiveXBoundary.GlyphOutline(1); err != nil {
