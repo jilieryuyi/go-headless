@@ -2219,12 +2219,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a child-frame regression where a CSS import uses a protocol-relative URL.
 - [x] Add a nested relative import from the protocol-relative stylesheet and verify it remains on that stylesheet's origin.
 - [x] Assert each stylesheet is requested exactly once and the child document commits.
-- [ ] Run `TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameResolvesProtocolRelativeCSSImportsAndNestedURLs` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `461eb5b7` adds the regression to the existing `page_test.go`. The test serves the child document and its root stylesheet from one origin, imports a stylesheet through a protocol-relative URL on a second origin, and resolves a nested relative import there. It checks exact request counts, rejects accidental requests to the child origin for either imported resource, and verifies child-document commit. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Commit `461eb5b7` adds the regression to the existing `page_test.go`. The test serves the child document and its root stylesheet from one origin, imports a stylesheet through a protocol-relative URL on a second origin, and resolves a nested relative import there. It checks exact request counts, rejects accidental requests to the child origin for either imported resource, and verifies child-document commit. The user reports the full suite passes with this regression included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Main-frame coverage verifies protocol-relative CSS imports and nested URL bases, while recent child-frame stages cover absolute, redirected, query-bearing, dot-segment, and encoded paths. The protocol-relative scheme-inheritance case remains a distinct URL-resolution behavior without an equivalent child-frame regression. Reuse the existing `page_test.go` module test file.
 
 **Acceptance:** A child-frame protocol-relative CSS import inherits the document's scheme, loads successfully from the intended origin, resolves its nested relative import against that stylesheet URL, and commits the child document without duplicate or misdirected requests.
+
+
+## Stage 3729 — Verify HTTPS inheritance for child-frame protocol-relative CSS imports
+
+- [ ] Add an HTTPS child-frame regression whose root stylesheet imports another stylesheet using a protocol-relative URL.
+- [ ] Add a nested relative import and verify both imported resources are fetched over TLS.
+- [ ] Assert each resource is requested exactly once and the child document commits.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO
+
+**Rationale:** Stage 3728 verifies protocol-relative URL resolution over HTTP. Scheme inheritance must also preserve HTTPS; an HTTP-only test would not detect an accidental downgrade or failure to use the document's secure scheme. Keep the regression in the existing `page_test.go` module test file.
+
+**Acceptance:** Protocol-relative imports in an HTTPS child document resolve using HTTPS, nested relative imports remain on the secure origin, every stylesheet is requested exactly once over TLS, and the child document commits.
