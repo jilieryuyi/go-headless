@@ -3357,7 +3357,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Wait until both initial async fetch workers have started before releasing the first completion.
 - [x] Wait for the first async script's Promise microtask checkpoint before releasing the second async fetch.
 - [x] Preserve the existing first-defer barrier and later-defer/third-async pumping scenario.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
 - [ ] Run the focused regression repeatedly (`-count=30`) and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — FULL-SUITE VALIDATION NEEDS EXACT-CHECKOUT CONFIRMATION; REPEATED AND RACE VALIDATION PENDING
