@@ -1319,3 +1319,59 @@ func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
  }
 }
 
+
+func TestFontCmap4MapsLastNonSentinelBMPScalar(t *testing.T) {
+ head := make([]byte, 20)
+ binary.BigEndian.PutUint16(head[18:], 1000)
+ hhea := make([]byte, 10)
+ maxp := make([]byte, 6)
+ binary.BigEndian.PutUint16(maxp[4:], 100)
+
+ // Two format-4 segments: U+FFFE maps to glyph 99 and the required
+ // U+FFFF sentinel maps to glyph zero. This pins the final non-sentinel
+ // BMP code point without treating the sentinel as ordinary text.
+ cmap := make([]byte, 12+32)
+ binary.BigEndian.PutUint16(cmap[2:], 1)
+ binary.BigEndian.PutUint16(cmap[4:], 3)
+ binary.BigEndian.PutUint16(cmap[6:], 1)
+ binary.BigEndian.PutUint32(cmap[8:], 12)
+ sub := cmap[12:]
+ binary.BigEndian.PutUint16(sub, 4)
+ binary.BigEndian.PutUint16(sub[2:], 32)
+ binary.BigEndian.PutUint16(sub[6:], 4)
+ binary.BigEndian.PutUint16(sub[8:], 4)
+ binary.BigEndian.PutUint16(sub[10:], 1)
+ binary.BigEndian.PutUint16(sub[14:], 0xfffe)
+ binary.BigEndian.PutUint16(sub[16:], 0xffff)
+ binary.BigEndian.PutUint16(sub[20:], 0xfffe)
+ binary.BigEndian.PutUint16(sub[22:], 0xffff)
+ binary.BigEndian.PutUint16(sub[24:], 0x0065)
+ binary.BigEndian.PutUint16(sub[26:], 1)
+
+ tables := []struct { tag string; data []byte }{
+  {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap},
+ }
+ data := make([]byte, 12+16*len(tables))
+ copy(data, "OTTO")
+ binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+ for i, table := range tables {
+  offset := len(data)
+  data = append(data, table.data...)
+  entry := data[12+16*i:]
+  copy(entry, table.tag)
+  binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+  binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+ }
+ font, err := ParseFontContainer(data)
+ if err != nil { t.Fatal(err) }
+
+ glyph, err := font.GlyphIndex(0xfffe)
+ if err != nil || glyph != 99 {
+  t.Fatalf("U+FFFE mapped to glyph %d, err=%v; want glyph 99", glyph, err)
+ }
+ glyph, err = font.GlyphIndex(0xffff)
+ if err != nil || glyph != 0 {
+  t.Fatalf("U+FFFF sentinel mapped to glyph %d, err=%v; want glyph 0", glyph, err)
+ }
+}
+
