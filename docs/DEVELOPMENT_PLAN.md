@@ -2731,3 +2731,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passing after commit `8eb04192`, including the two redirected passive-resource transport-error regressions. Stage 3756 is therefore accepted as complete based on the reported local result. CI results are excluded.
+
+## Stage 3757 — Normalize case-insensitive HTTP resource URL schemes
+
+- [x] Accept absolute HTTP(S) resource URLs with RFC case-insensitive scheme spelling.
+- [x] Normalize the scheme on a private URL copy before constructing the net/http request, preserving the caller's URL value.
+- [x] Add a regression to the existing page-pipeline test module for uppercase HTTP and caller-URL immutability.
+- [ ] Run the focused regression and complete local test suite.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Rationale:** URI schemes are case-insensitive, while net/http transport selection expects canonical lowercase http/https. The resource loader now validates case-insensitively and canonicalizes only its private request URL, avoiding an unnecessary rejection or caller-visible mutation.
