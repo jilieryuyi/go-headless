@@ -2167,7 +2167,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Apply matching FeatureTableSubstitution replacements to copied alternate Feature table data without mutating shared font bytes.
 - [x] Expose design-space axis overrides on `SFNTShaper.VariationCoordinates` and use them when selecting GSUB ligature lookups.
 - [x] Add focused tests in `font_test.go` for matching and non-matching conditions, inclusive interval boundaries, alternate lookup extraction, invalid axis references, and invalid FeatureIndex references.
-- [ ] Add first-match precedence and multi-axis regression fixtures.
+- [x] Add a first-match precedence regression fixture.
+- [ ] Add a multi-axis condition-set regression fixture.
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; record user-reported results.
 - [ ] GPOS currently has no implemented positioning/shaping consumer. Preserve the generic GSUB/GPOS selector foundation, but do not claim GPOS application until a GPOS execution path exists.
 
