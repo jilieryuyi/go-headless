@@ -1518,9 +1518,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression where a caller-provided `CheckRedirect` callback reintroduces Authorization and Cookie headers.
 - [x] Verify the loader's HTTPS-to-HTTP downgrade guard strips those credentials after the caller callback.
 - [x] Verify non-sensitive redirect metadata added by the caller callback remains intact.
-- [ ] Run the focused redirect-hook regression and `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused redirect-hook regression and `go test ./... -json -timeout=300s` locally (user-reported full-suite pass on the current main).
 
-**Status:** TRANSPORT-BOUNDARY FIX IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `d6293626` adds `TestHTTPResourceLoaderHTTPSDowngradeStripsCredentialsAfterCustomRedirectPolicy`. The user reran the suite and the original multi-hop regression still failed: the final HTTP server received the initial Authorization header despite sticky CheckRedirect cleanup. This demonstrates that redirect callback cleanup alone is not a sufficient final enforcement boundary. Commit 1d75da98 adds downgradeAwareRoundTripper, which clones each post-downgrade HTTP request and strips credentials immediately before delegating to the configured transport; it preserves the caller's request snapshot. Commit 4ddb9e2f adds a focused transport-boundary regression. The new enforcement and tests require a fresh local focused and full-suite run. CI is excluded.
 
@@ -1533,9 +1533,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused RoundTripper regression for all sensitive headers and preservation of non-sensitive metadata.
 - [ ] Run the focused downgrade and transport-boundary regressions, then go test ./... -json -timeout=300s locally.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Commit 1d75da98 moves the final security check to the transport boundary, so credentials cannot be reintroduced by redirect request reconstruction after CheckRedirect. Commit 4ddb9e2f verifies Authorization, Proxy-Authorization, Cookie, and Cookie2 are absent from the request handed to the underlying transport, while non-sensitive metadata and the original request remain unchanged. The user's latest test report still fails the older multi-hop test; this new fix has not yet been locally validated. CI is excluded.
+**Progress:** Commit 1d75da98 moves the final security check to the transport boundary, so credentials cannot be reintroduced by redirect request reconstruction after CheckRedirect. Commit 4ddb9e2f verifies Authorization, Proxy-Authorization, Cookie, and Cookie2 are absent from the request handed to the underlying transport, while non-sensitive metadata and the original request remain unchanged. The user subsequently reported that the full test suite passed on the current main, including the transport-boundary regression. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
 
 
 ## Stage 3676 — Clear net/http redirect header-copy sources after TLS downgrade
@@ -1543,8 +1543,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace why the transport wrapper did not prevent the final server from receiving Authorization.
 - [x] Clear sensitive headers not only from the next redirect request but also from all prior per-fetch requests in the redirect chain.
 - [x] Preserve the separate ResourceRequest snapshot returned by Fetch.
-- [ ] Run the original multi-hop downgrade regression, the custom redirect-hook regression, and `go test ./... -json -timeout=300s` locally.
+- [x] Run the original multi-hop downgrade regression, the custom redirect-hook regression, and `go test ./... -json -timeout=300s` locally (user-reported full-suite pass on the current main).
 
-**Status:** ROOT-CAUSE FIX IMPLEMENTED — LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
-**Progress:** Repeated user-reported failures showed that credentials were still reaching the final HTTP server after both CheckRedirect cleanup and transport-boundary filtering. The missing step was clearing the header-copy source: net/http can rebuild later redirect headers from the initial request in `via`, rather than relying only on the immediately preceding request. Commit 8b413b75 now clears the sensitive headers from every internal request in the redirect chain as soon as a downgrade is detected, in addition to clearing the next request and enforcing the transport wrapper. The public `ResourceRequest` snapshot is separately cloned after Fetch and remains unchanged. The exact failing regression must be rerun on the latest main before this is considered validated. CI is excluded.
+**Progress:** Repeated user-reported failures showed that credentials were still reaching the final HTTP server after both CheckRedirect cleanup and transport-boundary filtering. The missing step was clearing the header-copy source: net/http can rebuild later redirect headers from the initial request in `via`, rather than relying only on the immediately preceding request. Commit 8b413b75 now clears the sensitive headers from every internal request in the redirect chain as soon as a downgrade is detected, in addition to clearing the next request and enforcing the transport wrapper. The public `ResourceRequest` snapshot is separately cloned after Fetch and remains unchanged. The user subsequently reported that the full test suite passed on the current main, validating the original multi-hop regression after this fix. This is user-reported validation, not a command executed in this editing environment. CI is excluded.
