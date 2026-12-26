@@ -9397,6 +9397,46 @@ func TestOpenTypePairPositionFormat1RejectsMalformedCoverage(t *testing.T) {
 
 
 // TestOpenTypePairPositionFormat2 covers compact class-pair matrix lookup.
+func TestOpenTypePairPositionFormat1RejectsSiblingOverlap(t *testing.T) {
+	t.Run("coverage crosses into PairSet", func(t *testing.T) {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 12)
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 16)
+		binary.BigEndian.PutUint16(data[12:], 1) // Coverage format 1
+		binary.BigEndian.PutUint16(data[14:], 1) // one glyph, but glyph entry crosses sibling
+		binary.BigEndian.PutUint16(data[16:], 0) // empty PairSet
+		if _, err := parseOpenTypePairPositionFormat1(data, 8); err == nil {
+			t.Fatal("accepted Coverage crossing into PairSet")
+		}
+	})
+	t.Run("PairSet crosses into Coverage", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 14)
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 12)
+		binary.BigEndian.PutUint16(data[12:], 1) // one PairValueRecord
+		binary.BigEndian.PutUint16(data[14:], 1) // Coverage format 1 begins here
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 3)
+		if _, err := parseOpenTypePairPositionFormat1(data, 8); err == nil {
+			t.Fatal("accepted PairSet crossing into Coverage")
+		}
+	})
+	t.Run("duplicate offsets", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 12)
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 12)
+		if _, err := parseOpenTypePairPositionFormat1(data, 8); err == nil {
+			t.Fatal("accepted identical Coverage and PairSet offsets")
+		}
+	})
+}
+
 func TestOpenTypePairPositionFormat2(t *testing.T) {
 	data := make([]byte, 166)
 	binary.BigEndian.PutUint16(data[0:], 2)
