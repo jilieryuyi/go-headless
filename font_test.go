@@ -427,6 +427,14 @@ func TestFontCmap4(t *testing.T) {
    t.Fatalf("Format-4-only GlyphIndex(%U) = %d, err=%v; want unmapped glyph 0", scalar, glyph, err)
   }
  }
+
+ // Reject values that are not Unicode scalar values even when the selected
+ // cmap format would otherwise treat an unmapped value as glyph zero.
+ for _, scalar := range []rune{-1, 0xd800, 0xdfff, 0x110000} {
+  if glyph, err := f.GlyphIndex(scalar); err == nil {
+   t.Fatalf("Format-4-only GlyphIndex(%#x) = %d, nil error; want invalid-scalar error", scalar, glyph)
+  }
+ }
  // A distinct encoding-record offset inside this subtable must bound its span.
  cmapOffset:=int(f.tables["cmap"].Offset)
  cmapLength:=int(f.tables["cmap"].Length)
