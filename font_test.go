@@ -9119,6 +9119,32 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 	if clusters[0].Text != "a" || clusters[1].Text != "" || clusters[2].Text != "b" {
 		t.Fatalf("MultipleSubst SequenceIndex remapping text = %#v, want [a empty b]", clusters)
 	}
+
+	// If a later ligature consumes only one descendant of an expanded source,
+	// the original SequenceIndex is not reported as fully removed while its
+	// other descendant remains in the run.
+	clusters = []ShapedCluster{{GlyphID: 3, Text: "a", HasGlyph: true}, {GlyphID: 5, Text: "b", HasGlyph: true}}
+	partialRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{3}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 4},
+			{SequenceIndex: 0, LookupListIndex: 6},
+		},
+	}
+	partialMultiples := map[uint16]openTypeMultipleSubstitutionLookup{4: {{3: {7, 8}}}}
+	partialLigatures := map[uint16]map[uint16][]openTypeLigatureRule{
+		6: {7: {{OutputGlyph: 9, Components: []uint16{8}}}},
+	}
+	matched, removed, err = applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, partialRule, nil, partialMultiples, partialLigatures, nil,
+		0, 0, nil, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute ligature over one MultipleSubst descendant: %v", err)
+	}
+	if !matched || len(removed) != 0 || len(clusters) != 1 || clusters[0].GlyphID != 9 {
+		t.Fatalf("partial MultipleSubst origin removal = matched %v, removed %v, clusters %#v; want true/[]/[9]", matched, removed, clusters)
+	}
 }
 
 func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T) {
