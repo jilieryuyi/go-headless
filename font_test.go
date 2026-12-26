@@ -16315,7 +16315,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 }
 
 func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *testing.T) {
-	gpos := make([]byte, 192)
+	gpos := make([]byte, 256)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
@@ -16330,22 +16330,29 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	binary.BigEndian.PutUint16(gpos[26:], 1)
 	binary.BigEndian.PutUint16(gpos[28:], 0)
 
-	// Feature 0 selects Lookup 0.
+	// Feature 0 selects both Lookup 0 and Lookup 1.
 	binary.BigEndian.PutUint16(gpos[32:], 1)
 	copy(gpos[34:38], "kern")
 	binary.BigEndian.PutUint16(gpos[38:], 8)
-	binary.BigEndian.PutUint16(gpos[42:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 2)
 	binary.BigEndian.PutUint16(gpos[44:], 0)
+	binary.BigEndian.PutUint16(gpos[46:], 1)
 
-	// LookupList contains one Lookup at offset 6. Lookup 0 ignores marks and
-	// ligatures and contains two ordered PairPos format 2 subtables.
-	binary.BigEndian.PutUint16(gpos[64:], 1) // LookupCount
+	// LookupList contains two entries. Lookup 0 ignores marks and ligatures and
+	// contains two ordered PairPos format 2 subtables. Lookup 1 is independent
+	// and must be allowed to start a new B/C pair after Lookup 0 consumed B.
+	binary.BigEndian.PutUint16(gpos[64:], 2) // LookupCount
 	binary.BigEndian.PutUint16(gpos[66:], 6) // Lookup 0 offset
-	binary.BigEndian.PutUint16(gpos[70:], 2) // Pair Adjustment
+	binary.BigEndian.PutUint16(gpos[68:], 128) // Lookup 1 offset
+	binary.BigEndian.PutUint16(gpos[70:], 2) // Lookup 0: Pair Adjustment
 	binary.BigEndian.PutUint16(gpos[72:], 0x000c) // IgnoreMarks | IgnoreLigatures
 	binary.BigEndian.PutUint16(gpos[74:], 2) // SubTableCount
-	binary.BigEndian.PutUint16(gpos[76:], 10) // Subtable 1 offset from Lookup
-	binary.BigEndian.PutUint16(gpos[78:], 66) // Subtable 2 offset from Lookup
+	binary.BigEndian.PutUint16(gpos[76:], 10) // Subtable 1 offset from Lookup 0
+	binary.BigEndian.PutUint16(gpos[78:], 66) // Subtable 2 offset from Lookup 0
+	binary.BigEndian.PutUint16(gpos[192:], 2) // Lookup 1: Pair Adjustment
+	binary.BigEndian.PutUint16(gpos[194:], 0) // No filtering flags
+	binary.BigEndian.PutUint16(gpos[196:], 1) // One subtable
+	binary.BigEndian.PutUint16(gpos[198:], 8) // Subtable offset from Lookup 1
 
 	writePairSubtable := func(start int, leftGlyph, rightGlyph uint16, firstAdvance int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
@@ -16377,7 +16384,8 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	// First subtable matches A/B across an ignored mark and ligature. The
 	// second would match B/C if consumed B were reused as a first glyph.
 	writePairSubtable(80, 3, 5, -10)
-	writePairSubtable(136, 5, 6, -20)
+	writePairSubtable(136, 5, 6, -20) // Must not restart at B within Lookup 0
+	writePairSubtable(200, 5, 6, -20) // Lookup 1 may independently match B/C
 
 	fontData := make([]byte, len(gpos)+20+10+6+26)
 	copy(fontData, gpos)
@@ -16412,8 +16420,8 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	if err != nil {
 		t.Fatalf("parse selected PairPos format 2 lookups: %v", err)
 	}
-	if len(lookups) != 2 || lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 0 {
-		t.Fatalf("parsed PairPos format 2 subtables = %+v, want two subtables in Lookup 0", lookups)
+	if len(lookups) != 3 || lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 0 || lookups[2].lookupListIndex != 1 {
+		t.Fatalf("parsed PairPos format 2 subtables = %+v, want two subtables in Lookup 0 and one in Lookup 1", lookups)
 	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 4, HasGlyph: true, Advance: 100}, // Leading ignored Mark
@@ -16427,7 +16435,7 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply selected PairPos format 2 lookup: %v", err)
 	}
-	want := []float64{100, 100, 90, 100, 100, 100, 100}
+	want := []float64{100, 100, 90, 100, 100, 80, 100}
 	for i, advance := range want {
 		if shaped.Clusters[i].Advance != advance {
 			t.Fatalf("cluster %d advance = %v, want %v; clusters=%+v", i, shaped.Clusters[i].Advance, advance, shaped.Clusters)
