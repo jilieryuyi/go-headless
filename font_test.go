@@ -4914,7 +4914,7 @@ func TestFontCmapPrefersFormat12OverFormat4(t *testing.T) {
 	binary.BigEndian.PutUint16(format4[16:], 0xffff)
 	binary.BigEndian.PutUint16(format4[20:], 'A')
 	binary.BigEndian.PutUint16(format4[22:], 0xffff)
-	binary.BigEndian.PutUint16(format4[24:], uint16(1-'A'))
+	binary.BigEndian.PutUint16(format4[24:], uint16(1)-uint16('A'))
 	binary.BigEndian.PutUint16(format4[26:], 1)
 
 	format12 := make([]byte, 28)
