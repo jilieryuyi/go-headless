@@ -2512,3 +2512,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE WRITES BOUNDED; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** The panic occurred while writing the final class value of the Lookahead ClassDef at the reported source line. The fixture now verifies the complete 12-byte record fits and uses exact start/end slices for each uint16 write, so a short destination is reported as a descriptive test failure rather than a binary.PutUint16 panic.
+
+
+## Regression follow-up — Cover chained GPOS ClassDef format 2 expansion
+
+- [x] Add a regression using OpenType ClassDef format 2 range records for backtrack, input, and lookahead classes.
+- [x] Assert exact glyph expansion for adjacent input ranges and preserve the Coverage-selected first input glyph.
+- [x] Reject overlapping ClassDef ranges, ranges extending beyond `maxp.numGlyphs`, and Coverage glyphs mapped outside the available ChainPosClassSet range.
+- [ ] Run `go test ./... -json -timeout=300s` locally after the regression addition; validation pending.
+
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** The existing chained Format 2 test exercised only ClassDef format 1. The new case exercises format 2 range expansion across all three ClassDef tables and verifies the parser's existing range-order, glyph-bound, and Coverage-class guards. The user-reported full-suite pass predates this test addition and is not evidence that the new regression has executed. This editing environment has no repository checkout and cannot resolve GitHub for a local clone, so the Go suite could not be run here. CI remains excluded.
