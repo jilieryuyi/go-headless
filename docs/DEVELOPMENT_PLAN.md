@@ -2211,3 +2211,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `67e28c62` adds the child-frame counterpart to the existing main-frame escaped-reserved-character regression in the existing `page_test.go`. The test checks that encoded fragment/query delimiters remain path data in the initial import, that an encoded semicolon remains escaped in a nested relative import, and that the child document commits. Production code is unchanged. Local validation is pending. CI results are excluded.
 
 **Acceptance:** Child-frame recursive CSS imports preserve escaped reserved characters as path data at each resolution level, request the expected decoded resources with their exact escaped paths, and commit the child document.
+
+
+## Stage 3728 — Cover protocol-relative CSS imports in child frames
+
+- [ ] Add a child-frame regression where a CSS import uses a protocol-relative URL.
+- [ ] Add a nested relative import from the protocol-relative stylesheet and verify it remains on that stylesheet's origin.
+- [ ] Assert each stylesheet is requested exactly once and the child document commits.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO
+
+**Rationale:** Main-frame coverage verifies protocol-relative CSS imports and nested URL bases, while recent child-frame stages cover absolute, redirected, query-bearing, dot-segment, and encoded paths. The protocol-relative scheme-inheritance case remains a distinct URL-resolution behavior without an equivalent child-frame regression. Reuse the existing `page_test.go` module test file.
+
+**Acceptance:** A child-frame protocol-relative CSS import inherits the document's scheme, loads successfully from the intended origin, resolves its nested relative import against that stylesheet URL, and commits the child document without duplicate or misdirected requests.
