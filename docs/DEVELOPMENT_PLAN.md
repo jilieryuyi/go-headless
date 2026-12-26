@@ -2669,3 +2669,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] User rerun focused nested-contextual tests and the full test suite; validation pending.
 
 **Status:** ROOT CAUSE FIX COMMITTED; USER VALIDATION PENDING.
+
+
+### Follow-up regression correction — Direct LookupList-index dispatch
+
+- [x] The previous full-slice parameter change did not resolve the reported failures; the user's repeated test output confirms the earlier diagnosis was insufficient.
+- [x] Remove the split between a caller-supplied subtable slice and a separate lookup graph. Referenced execution now receives the complete parsed lookup slice plus the original LookupListIndex, then selects matching entries directly.
+- [x] Check recursion depth before the target-glyph early return so an invalid deep reference cannot evade the recursion guard merely because its target is absent.
+- [x] Return an explicit error if a contextual record references a LookupList entry that was not parsed, instead of silently treating it as a no-op.
+- [x] Update the direct helper test to use the new index-based signature.
+- [ ] User rerun the three previously failing nested-context tests and the full test suite; validation pending.
+
+**Status:** DISPATCH SIMPLIFIED TO ORIGINAL LOOKUP INDEX; VALIDATION PENDING. The earlier claimed root cause is superseded by this correction.
