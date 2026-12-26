@@ -6707,3 +6707,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 4007 covered the positive coordinate just inside the cap, while Stage 4009 covers the exact negative lower bound. This stage closes the symmetric positive upper-boundary gap and checks that composite decoding preserves the inclusive endpoint.
 
 **Acceptance:** Exact positive X/Y coordinates equal to `1<<30` are accepted by simple and composite outline decoding; the next positive coordinate is rejected; negative-boundary and composite-transform regressions remain intact; focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4011 — Reject conflicting composite component transform flags
+
+- [x] Add malformed-font cases for simultaneous scaled and unscaled component-offset flags.
+- [x] Add malformed-font cases combining multiple mutually exclusive transform encodings.
+- [ ] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — malformed-flag regressions committed; local validation pending.
+
+**Progress:** Commit `18ec2eb4` extends the existing composite glyph outline test in `font_test.go`. It verifies that a component cannot request both `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET`, and cannot combine uniform scale, independent X/Y scale, or 2×2 matrix encodings. Each case mutates only the flags of an otherwise valid composite fixture, ensuring rejection is attributable to the contradictory flags. Existing production checks in `font_composite.go` are exercised without changing decoding behavior. This editing environment cannot execute Go tests; CI results are excluded.
+
+**Rationale:** The composite decoder already rejects conflicting offset modes and unsupported combinations of transform-encoding bits. Explicit regression coverage protects those format invariants against future changes to flag parsing.
+
+**Acceptance:** Every contradictory flag combination is rejected while existing valid offset and transform variants remain accepted; focused composite tests and the full local Go test suite pass. CI results are excluded.
