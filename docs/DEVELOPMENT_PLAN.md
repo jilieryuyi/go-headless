@@ -3415,3 +3415,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — ENTRY-POINT FETCH IMPLEMENTED; NEW CHANGE NOT YET VALIDATED
 
 **Scope:** This stage fetches only top-level external module entry points. It does not parse imports, recursively fetch dependencies, evaluate modules, or claim ECMAScript module semantics. Module source remains an opaque resource response. Existing test files are extended; no new test file is created.
+
+## Stage 3801 — Resolve URL-like module specifiers
+
+- [x] Resolve relative, root-relative, query, and absolute HTTP(S) module specifiers against the importing module URL.
+- [x] Reject nil referrers, empty specifiers, unsupported schemes, and bare specifiers that require import maps.
+- [x] Add focused table-driven resolver coverage to the existing `page_pipeline_test.go`.
+- [ ] Integrate source-level static import/export extraction and recursively load the resulting dependency graph.
+- [ ] Run the focused resolver test and `go test ./... -json -timeout=300s` on this exact revision.
+
+**Status:** IN PROGRESS — URL RESOLUTION PRIMITIVE IMPLEMENTED; SOURCE EXTRACTION AND LOCAL VALIDATION PENDING
+
+**Scope:** This is a URL-resolution primitive only. It does not parse JavaScript module syntax, implement import maps, fetch dependencies, or execute modules. Bare specifiers fail explicitly instead of being misinterpreted as relative paths.
