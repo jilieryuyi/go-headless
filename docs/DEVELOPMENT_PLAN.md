@@ -2437,3 +2437,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** RULE MATCHER IMPLEMENTED WITH GROUPED REGRESSIONS; LOOKUP-RECORD EXECUTION AND LOCAL VALIDATION PENDING.
 
 **Design note:** The matcher returns the shaped-cluster indices corresponding to the rule's Input sequence. It deliberately does not apply positioning itself. The next step must resolve each record's LookupListIndex to its actual lookup (including lookups not directly selected as features), apply it only to the cluster at the recorded SequenceIndex, and prevent recursive lookup cycles without reordering records. LookupFlag filtering must be respected before this is considered complete.
+
+
+## Regression follow-up — Repair three contextual GPOS fixture boundary/class mapping failures
+
+- [x] Correct ChainContextPos Format 1 Coverage offset from 32 to 30. The encoded rule ends at byte 30, so offset 32 skipped the first two Coverage bytes and produced a truncated glyph array.
+- [x] Rebuild ContextPos Format 2 fixture from an explicit Coverage offset. Format 2 ClassDef uses two six-byte range records; leave a two-byte alignment gap after the ClassDef and place Coverage at byte 46, with an assertion that the encoded Coverage format is present at that exact offset.
+- [x] Simplify ChainContextPos Format 2 input ClassDef to start at glyph 4 with class values `[0,1,1,1]`. This explicitly maps the Coverage glyph to class 0 and the following input glyph set to class 1; the malformed-class regression now mutates the Coverage glyph's actual class entry.
+- [ ] Re-run focused contextual GPOS tests and the full `go test ./... -json -timeout=300s` suite after these fixture corrections.
+- [ ] Inspect the fourth failure omitted from the report once the next test output is available.
+
+**Status:** THREE REPORTED FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** ChainContextPos Format 1's rule bytes occupy offsets 12–29, making byte 30 the Coverage start. For ChainContextPos Format 2, the input ClassDef is now deliberately compact and directly maps glyph 4 (the Coverage glyph) to class 0. The ContextPos Format 2 fixture uses an explicit non-overlapping Coverage start after its two-record ClassDef, and checks the Coverage format word before invoking the parser. No production parser checks were relaxed.
