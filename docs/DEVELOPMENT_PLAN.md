@@ -2208,7 +2208,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Progress:** The shaping contract carries signed `XOffset`, `YOffset`, and `YAdvance` values per glyph cluster. `ValidateShapedText` rejects NaN and infinite positioning values while keeping horizontal `Advance` finite and non-negative. PairPos Formats 1 and 2 are parsed and applied after GSUB; DFLT/latn default LangSys selection recognizes `kern`, `dist`, and `vkrn`, including FeatureVariations substitutions. ExtensionPos lookup type 9 unwraps PairPos type 2 with 32-bit target bounds checks. The end-to-end ExtensionPos fixture verifies selection and a signed XAdvance. A follow-up diagnostic assertion isolated DFLT/kern feature selection, and the user subsequently reported `go test ./... -json -timeout=300s` passing. Device/VariationIndex evaluation, mark positioning, language-system selection beyond the default LangSys, and additional lookup families remain follow-up work. CI is excluded.
 
-**Acceptance:** Shaped clusters can represent finite signed GPOS adjustments, and PairPos Format 1 can apply scalar pair values to final GSUB glyphs without weakening horizontal line-layout invariants. PairPos Format 2 class-pair matrix lookup is supported by the parser and shaper, with ClassDef formats 1 and 2, default class-zero handling, and bounded matrix parsing. The user reported `go test ./... -json -timeout=300s` passing after the PairPos Format 2 diagnostic assertions were added. A subsequent code audit found and fixed an independent ExtensionPos dispatch guard that had skipped lookup type 9 before reaching its resolver. That dispatch fix is committed, but has not yet been run by the user. CI is excluded.
+**Acceptance:** Shaped clusters can represent finite signed GPOS adjustments, and PairPos Format 1 can apply scalar pair values to final GSUB glyphs without weakening horizontal line-layout invariants. PairPos Format 2 class-pair matrix lookup is supported by the parser and shaper, with ClassDef formats 1 and 2, default class-zero handling, and bounded matrix parsing. The user reported `go test ./... -json -timeout=300s` passing after the PairPos Format 2 diagnostic assertions were added. A subsequent code audit found and fixed an independent ExtensionPos dispatch guard that had skipped lookup type 9 before reaching its resolver. The user later reported the full suite passing after the subsequent SinglePos increment, validating the accumulated GPOS changes. CI is excluded.
 
 ## Stage 3714 — Implement GPOS Single Adjustment positioning
 
@@ -2217,10 +2217,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Apply scalar x/y placement and x/y advance adjustments to matching shaped clusters, including runs containing only one glyph.
 - [x] Allow ExtensionPos type 9 to wrap SinglePos type 1 as well as PairPos type 2, with extension format/type/target validation.
 - [x] Add grouped parser, malformed-count, end-to-end selection, extension-resolution, and single-glyph shaping regressions in the existing `font_test.go`.
-- [ ] Run focused SinglePos tests and `go test ./... -json -timeout=300s`; record user-reported results.
+- [x] Run focused SinglePos tests and `go test ./... -json -timeout=300s`; user reports the full suite passes.
 
-**Status:** IN PROGRESS — SINGLEPOS FORMATS 1/2 AND SHAPING INTEGRATION COMMITTED; USER VALIDATION PENDING.
+**Status:** COMPLETED — SINGLEPOS FORMATS 1/2, EXTENSIONPOS WRAPPING, AND SHAPING INTEGRATION; USER-REPORTED FULL-SUITE PASS.
 
-**Implementation notes:** SinglePos values are stored per covered glyph in the existing selected GPOS lookup result. The shaper applies the scalar fields in lookup order. Device/VariationIndex deltas remain unevaluated, consistent with the current ValueRecord path; mark attachment, cursive positioning, language-specific LangSys selection, and contextual positioning remain unsupported. The user has not yet run the new SinglePos tests. CI is excluded.
+**Implementation notes:** SinglePos values are stored per covered glyph in the existing selected GPOS lookup result. The shaper applies the scalar fields in lookup order. Device/VariationIndex deltas remain unevaluated, consistent with the current ValueRecord path; mark attachment, cursive positioning, language-specific LangSys selection, and contextual positioning remain unsupported. The user subsequently reported `go test ./... -json -timeout=300s` passing with these changes present. CI is excluded.
 
 **Acceptance:** Format 1 applies one ValueRecord to every covered glyph; Format 2 maps each ValueRecord to the corresponding Coverage glyph; malformed/truncated records and count mismatches are rejected; ExtensionPos can wrap supported SinglePos; scalar adjustments are applied only to matching glyphs and work for a one-glyph run; full tests pass.
+
+## Stage 3715 — Implement GPOS Mark-to-Base attachment
+
+- [ ] Extend selected GPOS feature-tag handling to include mark-attachment features without changing existing `kern`/`dist`/`vkrn` behavior.
+- [ ] Parse MarkToBasePos lookup type 4 Format 1: mark/base Coverage, class count, MarkArray, BaseArray, MarkRecords, and per-class BaseAnchors.
+- [ ] Parse Anchor formats 1, 2, and 3 with strict relative-offset and coordinate bounds checks; retain scalar anchor coordinates and validate format-specific payload lengths.
+- [ ] Associate covered mark glyphs with the preceding eligible covered base glyph in shaping order; calculate mark offsets from base and mark anchor coordinates without modifying advances.
+- [ ] Preserve lookup ordering and ensure malformed arrays, invalid classes, missing anchors, and out-of-range glyph IDs are rejected safely.
+- [ ] Add parser, malformed-table, feature-selection, and end-to-end mark attachment regressions in the existing `font_test.go`.
+- [ ] Run focused MarkToBase tests and `go test ./... -json -timeout=300s`; record user-reported results.
+
+**Status:** PLANNED — MARK-TO-BASE IS THE NEXT GPOS POSITIONING FAMILY; IMPLEMENTATION NOT YET STARTED.
+
+**Implementation notes:** Mark attachment must be modeled separately from pair/single ValueRecords: anchors affect relative glyph origins, not advances. The first increment will target MarkToBase Format 1 and Anchor formats 1–3. GDEF mark filtering sets, MarkToLigature, MarkToMark, cursive attachment, and Device/VariationIndex evaluation remain separate follow-up work. CI is excluded.
+
+**Acceptance:** Selected `mark` features can apply valid MarkToBase anchors to shaped glyphs; offsets align the mark anchor with the base anchor; advances remain unchanged; unsupported or malformed structures are rejected or skipped according to the parser's established strictness; the complete test suite passes.
