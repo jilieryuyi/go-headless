@@ -5140,7 +5140,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 - [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
 
-**Status:** NESTED LIGATURE PARSING AND EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING. Fixed caller slice-header propagation and corrected the SingleSubst Format 1 fixture; awaiting rerun. (one malformed pre-existing SingleSubst fixture corrected in the latest fix).
+**Status:** NESTED LIGATURE PARSING AND EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING. Reworked nested ligature helper to return the updated slice explicitly; added a timer-dispatch execution-state reset after panic containment.. Fixed caller slice-header propagation and corrected the SingleSubst Format 1 fixture; awaiting rerun. (one malformed pre-existing SingleSubst fixture corrected in the latest fix).
 
 **Limitations:** Nested lookup execution currently supports type-1 SingleSubst and type-4 LigatureSubst only. Context matching still assumes adjacent glyph clusters; lookup flags/GDEF filtering and general nested contextual recursion are not implemented. CI remains excluded.
 

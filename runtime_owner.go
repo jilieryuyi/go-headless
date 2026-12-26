@@ -320,6 +320,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				// handler panics. This also preserves an already-active marker
 				// if timer dispatch is ever entered from nested owner work.
 				_ = o.invokeCallbackWhileExecuting(func() { handler(runtime) })
+				// Timer dispatch is a top-level owner-loop task. Regardless of a
+				// recovered host panic, it must leave the owner execution marker
+				// clear before the loop accepts another request.
+				o.executing.Store(false)
 				close(timerFinished)
 				<-timerWatcherFinished
 				cancelTimer()
