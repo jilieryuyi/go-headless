@@ -11111,6 +11111,103 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 }
 
 
+func TestSelectedGPOSCursivePositioningCoverageFormat2(t *testing.T) {
+	for _, extension := range []bool{false, true} {
+		name, lookupType, subtableStart := "direct", uint16(3), 56
+		if extension {
+			name, lookupType, subtableStart = "ExtensionPos", 9, 64
+		}
+		t.Run(name, func(t *testing.T) {
+			gpos := make([]byte, subtableStart+36)
+			binary.BigEndian.PutUint16(gpos[0:], 1)
+			binary.BigEndian.PutUint16(gpos[4:], 10)
+			binary.BigEndian.PutUint16(gpos[6:], 30)
+			binary.BigEndian.PutUint16(gpos[8:], 44)
+			binary.BigEndian.PutUint16(gpos[10:], 1)
+			copy(gpos[12:16], "DFLT")
+			binary.BigEndian.PutUint16(gpos[16:], 8)
+			binary.BigEndian.PutUint16(gpos[18:], 4)
+			binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+			binary.BigEndian.PutUint16(gpos[26:], 1)
+			binary.BigEndian.PutUint16(gpos[28:], 0)
+			binary.BigEndian.PutUint16(gpos[30:], 1)
+			copy(gpos[32:36], "curs")
+			binary.BigEndian.PutUint16(gpos[36:], 8)
+			binary.BigEndian.PutUint16(gpos[40:], 1)
+			binary.BigEndian.PutUint16(gpos[42:], 0)
+			binary.BigEndian.PutUint16(gpos[44:], 1)
+			binary.BigEndian.PutUint16(gpos[46:], 4)
+			binary.BigEndian.PutUint16(gpos[48:], lookupType)
+			binary.BigEndian.PutUint16(gpos[50:], 0)
+			binary.BigEndian.PutUint16(gpos[52:], 1)
+			binary.BigEndian.PutUint16(gpos[54:], 8)
+			if extension {
+				binary.BigEndian.PutUint16(gpos[56:], 1)
+				binary.BigEndian.PutUint16(gpos[58:], 3)
+				binary.BigEndian.PutUint32(gpos[60:], 8)
+			}
+
+			sub := gpos[subtableStart:]
+			binary.BigEndian.PutUint16(sub[0:], 1)
+			binary.BigEndian.PutUint16(sub[2:], 14)
+			binary.BigEndian.PutUint16(sub[4:], 2)
+			binary.BigEndian.PutUint16(sub[8:], 24)
+			binary.BigEndian.PutUint16(sub[10:], 30)
+			// Coverage format 2: glyphs 1–2 map to contiguous indices 0–1.
+			binary.BigEndian.PutUint16(sub[14:], 2)
+			binary.BigEndian.PutUint16(sub[16:], 1)
+			binary.BigEndian.PutUint16(sub[18:], 1)
+			binary.BigEndian.PutUint16(sub[20:], 2)
+			binary.BigEndian.PutUint16(sub[22:], 0)
+			binary.BigEndian.PutUint16(sub[24:], 1)
+			binary.BigEndian.PutUint16(sub[26:], 10)
+			binary.BigEndian.PutUint16(sub[28:], 20)
+			binary.BigEndian.PutUint16(sub[30:], 1)
+			binary.BigEndian.PutUint16(sub[32:], 3)
+			binary.BigEndian.PutUint16(sub[34:], 4)
+
+			fontData := make([]byte, len(gpos)+20+10+6)
+			copy(fontData, gpos)
+			headOffset := uint32(len(gpos))
+			hheaOffset := headOffset + 20
+			maxpOffset := hheaOffset + 10
+			binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+			binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+			font := &FontContainer{data: fontData, tables: map[string]FontTable{
+				"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+				"head": {Offset: headOffset, Length: 20},
+				"hhea": {Offset: hheaOffset, Length: 10},
+				"maxp": {Offset: maxpOffset, Length: 6},
+			}}
+			lookups, err := font.parseSelectedGPOSPairLookups(nil)
+			if err != nil {
+				t.Fatalf("select CursivePos Coverage format 2 lookup: %v", err)
+			}
+			if len(lookups) != 1 || lookups[0].cursive == nil {
+				t.Fatalf("selected lookups = %+v, want CursivePos", lookups)
+			}
+			if got := lookups[0].cursive.records[1].Exit; got == nil || got.X != 10 || got.Y != 20 {
+				t.Fatalf("glyph 1 ExitAnchor = %+v, want (10,20)", got)
+			}
+			if got := lookups[0].cursive.records[2].Entry; got == nil || got.X != 3 || got.Y != 4 {
+				t.Fatalf("glyph 2 EntryAnchor = %+v, want (3,4)", got)
+			}
+
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{Text: "left", GlyphID: 1, HasGlyph: true, Advance: 5},
+				{Text: "right", GlyphID: 2, HasGlyph: true, Advance: 7},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply selected CursivePos Coverage format 2: %v", err)
+			}
+			if got := shaped.Clusters[1]; got.XOffset != 12 || got.YOffset != 16 {
+				t.Fatalf("Coverage format 2 positioning = %+v, want offsets (12,16)", got)
+			}
+		})
+	}
+}
+
+
 func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	coverage := func(glyph uint16) []byte {
 		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
