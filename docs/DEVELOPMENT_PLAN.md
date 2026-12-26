@@ -2096,13 +2096,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3708 — Select supported GSUB script, language, and features
 
-- [ ] Parse ScriptList records and select an explicitly supported script fallback (`DFLT`, then `latn`).
-- [ ] Resolve the selected Script's default LangSys and validate/collect required and optional Feature indices.
-- [ ] Select `rlig` and `liga` feature records in LangSys order and collect their lookup indices without duplicates.
-- [ ] Resolve selected GSUB Lookup records and expose supported type-4 LigatureSubst rules in lookup order; leave unsupported lookup types unapplied.
-- [ ] Add grouped tests in `font_test.go` for script fallback, required features, feature order, and lookup ordering.
+- [x] Parse ScriptList records and select an explicitly supported script fallback (`DFLT`, then `latn`).
+- [x] Resolve the selected Script's default LangSys and validate/collect required and optional Feature indices.
+- [x] Select `rlig` and `liga` feature records in LangSys order and collect their lookup indices without duplicates.
+- [x] Resolve selected GSUB Lookup records and expose supported type-4 LigatureSubst rules in lookup order; leave unsupported lookup types unapplied.
+- [x] Add grouped tests in `font_test.go` for DFLT/latn selection, required/optional feature ordering, DFLT precedence, and unsupported-feature filtering.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record the result.
 
-**Status:** IN PROGRESS — DESIGN/IMPLEMENTATION.
+**Status:** IN PROGRESS — FEATURE SELECTION AND LOOKUP COLLECTION IMPLEMENTED; SHAPING APPLICATION PENDING.
 
-**Scope:** This stage selects only `DFLT` and `latn` scripts and their default LangSys. It recognizes `rlig` and `liga`; language-specific LangSys, FeatureVariations, contextual substitutions, extension lookups, and GPOS remain out of scope. It gathers rules but does not yet mutate shaped clusters; that is a separate integration stage so source text, kerning, advances, and rasterizer glyph identity can be tested together.
+**Scope:** This stage selects only `DFLT` and `latn` scripts and their default LangSys. It recognizes `rlig` and `liga`; language-specific LangSys, FeatureVariations, contextual substitutions, extension lookups, and GPOS remain out of scope. The new selector gathers supported type-4 rules in selected feature/lookup order, skipping unsupported lookup types. It does not yet mutate shaped clusters; that is a separate integration stage so source text, kerning, advances, and rasterizer glyph identity can be tested together. The current editing environment cannot run Go tests locally; validation is pending user execution.
