@@ -153,3 +153,27 @@ func TestFormatTextRunsBreakSpacesPreservesWhitespaceAndSegmentBreaks(t *testing
 		t.Fatalf("break-spaces should preserve spaces, tabs, and line-edge whitespace: got %#v, want %#v", got, want)
 	}
 }
+
+func TestFormatTextRunsCoalescesAdjacentCompatibleDOMRuns(t *testing.T) {
+	style := textStyle("normal", "black")
+	got := FormatTextRuns([]TextRun{
+		{Text: "A", Style: style},
+		{Text: "V", Style: style},
+	})
+	want := []InlineTextItem{{
+		Kind: InlineTextContent, Text: "AV", Style: style, AllowSoftWrap: true,
+	}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("compatible adjacent DOM runs = %#v, want one shaping item %#v", got, want)
+	}
+}
+
+func TestFormatTextRunsKeepsDifferentStylesAsSeparateItems(t *testing.T) {
+	got := FormatTextRuns([]TextRun{
+		{Text: "A", Style: textStyle("normal", "black")},
+		{Text: "V", Style: textStyle("normal", "red")},
+	})
+	if len(got) != 2 || got[0].Text != "A" || got[1].Text != "V" {
+		t.Fatalf("style-separated DOM runs = %#v, want two independent shaping items", got)
+	}
+}
