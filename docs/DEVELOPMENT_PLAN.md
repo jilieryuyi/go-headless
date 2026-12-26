@@ -2727,5 +2727,5 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN_PROGRESS — MEDIA TRANSPORT-ERROR SECURITY REGRESSION COMMITTED, VALIDATION PENDING
 
-**Rationale:** Stage 3755 closes the redirected passive text-track transport-error credential-redaction gap. Passive media follows the same fetch batch but has distinct resource-kind and source-element paths, so it receives an explicit matching regression in the existing `page_pipeline_test.go`. This remains opaque resource loading, not media decoding or playback.
+**Rationale:** Stage 3755 closes the redirected passive text-track transport-error credential-redaction gap. Passive media follows the same fetch batch but has distinct resource-kind and source-element paths, so it receives an explicit matching regression in the existing `page_pipeline_test.go`. The first local run exposed a fixture-level duplicate final request: Go's HTTP transport could retry after the hijacked connection was closed on a reused keep-alive connection. Both redirect fixtures now return `Connection: close` so the regression deterministically measures one redirected fetch rather than transport retry behavior. This remains opaque resource loading, not media decoding or playback.
 
