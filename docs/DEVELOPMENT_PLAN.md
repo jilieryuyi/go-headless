@@ -2075,3 +2075,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Stage 3705 completed the glyph-identity handoff from shaping to rasterization. The next prerequisite for real OpenType substitutions and positioning is safe discovery of ScriptList, FeatureList, and LookupList structures. A shared internal parser now validates the common GSUB/GPOS 1.0 and 1.1 headers, list record envelopes, lookup headers, subtable offset arrays, and the optional mark-filtering-set field. It now also validates nested Script and LangSys records, required and optional feature indices, Feature table lookup indices, and FeatureParams offset bounds. Subtable payloads remain opaque and no GSUB/GPOS feature is applied yet. Tests are grouped in `font_test.go`. The user reports `go test ./... -json -timeout=300s` passes after these changes. The local environment used for this work cannot independently run the Go suite. No CI result was consulted.
 
 **Acceptance:** Both GSUB and GPOS directories are safely bounded before any lookup processing; malformed/truncated offsets are rejected without panics; version 1.0 and 1.1 headers are recognized; no unsupported lookup behavior is implied; focused and full tests pass.
+
+
+## Stage 3707 — Parse GSUB ligature substitution lookup payloads
+
+- [x] Add bounded parsing for GSUB LigatureSubst Format 1 and its LigatureSet/Ligature records.
+- [x] Parse Coverage formats 1 and 2 into coverage-index order, validating sorted glyph ranges and glyph-count bounds.
+- [x] Validate output glyph IDs, component glyph IDs, component counts, and relative offsets before exposing rules.
+- [x] Add grouped parser tests in the existing `font_test.go` for valid ligatures, both coverage formats, invalid glyph references, invalid offsets, and truncated components.
+- [ ] Connect parsed type-4 lookup rules to Script/LangSys/Feature selection and the SFNT shaping pipeline.
+- [ ] Add shaping regressions for `liga` substitution, source-text preservation, advances, and rasterizer glyph identity.
+- [ ] Run focused ligature parser/shaping tests and `go test ./... -json -timeout=300s`; record the post-change result.
+
+**Status:** IN PROGRESS — PARSER IMPLEMENTED, SHAPING INTEGRATION PENDING.
+
+**Progress:** Stage 3706 is closed after the user reported the full test suite passing. This stage begins GSUB standard ligature support with a deliberately narrow first step: parse LigatureSubst Format 1, LigatureSet/Ligature records, and Coverage formats 1/2. The parser validates every referenced glyph against the font's glyph count and rejects malformed relative offsets and truncated component arrays. It currently returns structured rules only; it does not yet select script/language/features or alter shaped output. This keeps the parser independently testable before integrating substitutions into cluster construction and rasterization. Tests remain grouped in `font_test.go`. The current editing environment cannot run Go tests locally; validation is pending user execution. No CI result was consulted.
+
+**Acceptance:** Valid GSUB type-4 Format-1 subtables produce deterministic rules keyed by first component glyph; Coverage order is preserved; malformed offsets, component counts, and glyph references fail safely; shaping only applies explicitly selected supported features; source text remains unchanged and rendered glyph identity matches the substituted glyph.
