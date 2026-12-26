@@ -10645,7 +10645,15 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 		t.Fatal("accepted MarkAnchor crossing into BaseArray")
 	}
 	badBaseAnchorEnd := append([]byte(nil), data...)
-	binary.BigEndian.PutUint16(badBaseAnchorEnd[46:], 16) // BaseArray-relative offset leaves only four bytes.
+	// BaseArray starts at byte 44. Its sole BaseRecord offset is at byte 46
+	// and is relative to BaseArray, so 16 points to byte 60. Truncate the
+	// containing table at byte 62 to leave only two bytes for the Anchor
+	// header, making this boundary regression independent of trailing padding.
+	binary.BigEndian.PutUint16(badBaseAnchorEnd[46:], 16)
+	badBaseAnchorEnd = badBaseAnchorEnd[:62]
+	if got := int(binary.BigEndian.Uint16(badBaseAnchorEnd[46:48])); got != 16 {
+		t.Fatalf("BaseArray anchor offset fixture = %d, want 16", got)
+	}
 	if _, err := parseOpenTypeMarkToBasePositioning(badBaseAnchorEnd, 8); err == nil {
 		t.Fatal("accepted truncated BaseAnchor at BaseArray boundary")
 	}
