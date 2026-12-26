@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"fmt"
  "errors"
  "math"
  "strings"
