@@ -3050,10 +3050,23 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
 		binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
 
+		// One format-12 Unicode group maps U+0041 to glyph zero.
+		cmap := make([]byte, 4+8+28)
+		binary.BigEndian.PutUint16(cmap[2:], 1)
+		binary.BigEndian.PutUint16(cmap[4:], 3)
+		binary.BigEndian.PutUint16(cmap[6:], 10)
+		binary.BigEndian.PutUint32(cmap[8:], 12)
+		binary.BigEndian.PutUint16(cmap[12:], 12)
+		binary.BigEndian.PutUint32(cmap[16:], 28)
+		binary.BigEndian.PutUint32(cmap[24:], 1)
+		binary.BigEndian.PutUint32(cmap[28:], 'A')
+		binary.BigEndian.PutUint32(cmap[32:], 'A')
+		binary.BigEndian.PutUint32(cmap[36:], 0)
+
 		tables := []struct {
 			tag  string
 			data []byte
-		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}, {"cmap", cmap}}
 		data := make([]byte, 12+16*len(tables))
 		copy(data, "OTTO")
 		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
@@ -3082,6 +3095,10 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		}
 		// The valid seed contains both a simple and a composite glyph. Glyph
 		// two is deliberately outside its two-glyph maxp range.
+		_, _ = font.Metrics()
+		_, _ = font.GlyphIndex('A')
+		_, _ = font.GlyphIndex(0x1f600)
+		_, _ = font.Kerning(0, 1)
 		_, _ = font.SimpleGlyphOutline(0)
 		_, _ = font.GlyphOutline(0)
 		_, _ = font.GlyphOutline(1)
