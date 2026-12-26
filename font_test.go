@@ -8951,6 +8951,130 @@ func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 }
 
 
+func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// GSUB 1.0: Lookup 0 ContextSubst changes glyph 0 -> 1 through
+	// nested lookup 2; Lookup 1 then ligates glyphs 1+2 -> 3.
+	// The previous grouped ligature-then-context pipeline could not produce
+	// glyph 3 because the ligature lookup ran before glyph 0 became glyph 1.
+	gsub := make([]byte, 134)
+	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
+	put16(gsub, 4, 10) // ScriptList
+	put16(gsub, 6, 30) // FeatureList
+	put16(gsub, 8, 46) // LookupList
+
+	// DFLT script with one default LangSys selecting feature 0.
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4) // Script default LangSys offset
+	put16(gsub, 20, 0) // No language-specific records
+	put16(gsub, 22, 0) // lookupOrder
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+
+	// Feature 0 selects contextual lookup 0 followed by ligature lookup 1.
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 38, 0) // FeatureParams
+	put16(gsub, 40, 2)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 1)
+
+	// LookupList: type-5 at index 0, type-4 at index 1, nested type-1 at 2.
+	put16(gsub, 46, 3)
+	put16(gsub, 48, 8)
+	put16(gsub, 50, 34)
+	put16(gsub, 52, 66)
+
+	// Lookup 0: ContextSubst Format 3, glyph 0 invokes nested lookup 2.
+	put16(gsub, 54, 5)
+	put16(gsub, 56, 0)
+	put16(gsub, 58, 1)
+	put16(gsub, 60, 8)
+	put16(gsub, 62, 3)
+	put16(gsub, 64, 1)  // glyphCount
+	put16(gsub, 66, 1)  // substCount
+	put16(gsub, 68, 12) // Coverage offset
+	put16(gsub, 70, 0)  // SequenceIndex
+	put16(gsub, 72, 2)  // LookupListIndex: nested SingleSubst
+	put16(gsub, 74, 1)  // Coverage format 1
+	put16(gsub, 76, 1)
+	put16(gsub, 78, 0)
+
+	// Lookup 1: LigatureSubst Format 1, glyphs 1+2 -> glyph 3.
+	put16(gsub, 80, 4)
+	put16(gsub, 82, 0)
+	put16(gsub, 84, 1)
+	put16(gsub, 86, 8)
+	put16(gsub, 88, 1)
+	put16(gsub, 90, 18) // Coverage follows the LigatureSet.
+	put16(gsub, 92, 1)  // LigatureSet count
+	put16(gsub, 94, 4)  // Ligature table offset within set
+	put16(gsub, 96, 3)  // Ligature output glyph
+	put16(gsub, 98, 2)  // Component count
+	put16(gsub, 100, 2) // Second component glyph
+	put16(gsub, 102, 1) // Coverage format 1
+	put16(gsub, 104, 1)
+	put16(gsub, 106, 1) // First component glyph
+
+	// Lookup 2: nested SingleSubst Format 2, glyph 0 -> glyph 1.
+	put16(gsub, 112, 1)
+	put16(gsub, 114, 0)
+	put16(gsub, 116, 1)
+	put16(gsub, 118, 8)
+	put16(gsub, 120, 2)
+	put16(gsub, 122, 8) // Coverage offset
+	put16(gsub, 124, 1)
+	put16(gsub, 126, 1)
+	put16(gsub, 128, 1) // Coverage format 1
+	put16(gsub, 130, 1)
+	put16(gsub, 132, 0)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 4)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 4)
+	hmtx := make([]byte, 16)
+	for i, advance := range []uint16{500, 400, 450, 700} {
+		put16(hmtx, i*4, advance)
+	}
+	fontData := make([]byte, 0, len(gsub)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply interleaved GSUB lookups: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 3 {
+		t.Fatalf("interleaved GSUB result = %#v, want one ligature glyph 3", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance != 700 {
+		t.Fatalf("ligature advance = %v, want 700 after one final metric recomputation", shaped.Clusters[0].Advance)
+	}
+}
+
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
 	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3, LookupFlag: 0x0008}, {LookupIndex: 1}}
 	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2, LookupFlag: 0x0002}, {LookupIndex: 0}}
