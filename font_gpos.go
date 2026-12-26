@@ -614,7 +614,6 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 		// The mark's cluster origin follows the base advance in this simple
 		// one-glyph-per-scalar shaper; compensate so the anchors coincide.
 		mark.XOffset -= base.Advance
-		mark.Advance = 0
 	}
 	return nil
 }
