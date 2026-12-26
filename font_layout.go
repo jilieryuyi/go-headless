@@ -18,6 +18,7 @@ type openTypeLayoutTable struct {
 	FeatureListOffset uint16
 	LookupListOffset uint16
 	LookupOffsets []uint16
+	FeatureVariationsOffset uint32
 }
 
 func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTable, error) {
@@ -152,10 +153,15 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			}
 		}
 	}
+	featureVariationsOffset := uint32(0)
+	if minor == 1 {
+		featureVariationsOffset = binary.BigEndian.Uint32(data[10:14])
+	}
 	return &openTypeLayoutTable{
 		Tag: tag, Major: major, Minor: minor,
 		ScriptListOffset: scriptOffset, FeatureListOffset: featureOffset,
 		LookupListOffset: lookupOffset, LookupOffsets: offsets,
+		FeatureVariationsOffset: featureVariationsOffset,
 	}, nil
 }
 
@@ -609,6 +615,12 @@ func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
 // latn, and returns supported rlig/liga type-4 lookups in feature/lookup order.
 // Unsupported lookup types are deliberately skipped rather than misapplied.
 func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openTypeLigatureRule, error) {
+	return f.parseSelectedGSUBLigatureLookupsWithCoordinates(nil)
+}
+
+// parseSelectedGSUBLigatureLookupsWithCoordinates applies fvar coordinates
+// when selecting GSUB FeatureVariations. The base FontContainer remains immutable.
+func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(overrides map[string]float64) ([]map[uint16][]openTypeLigatureRule, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok {
@@ -625,6 +637,18 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openT
 	if err != nil {
 		return nil, err
 	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return nil, err
+	}
+	normalizedCoordinates, err := f.NormalizeVariationCoordinates(overrides)
+	if err != nil {
+		return nil, err
+	}
+	alternateFeatures, err := selectOpenTypeFeatureVariations(data, int(layout.FeatureVariationsOffset), axes, normalizedCoordinates, int(binary.BigEndian.Uint16(data[int(layout.FeatureListOffset):])), "GSUB")
+	if err != nil {
+		return nil, err
+	}
 	lookupIndices := make([]int, 0)
 	seenLookups := make(map[int]bool)
 	for _, featureIndex := range featureIndices {
@@ -635,9 +659,19 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openT
 		}
 		record := data[featureOffset+2+featureIndex*6 : featureOffset+8+featureIndex*6]
 		feature := featureOffset + int(binary.BigEndian.Uint16(record[4:6]))
-		count := int(binary.BigEndian.Uint16(data[feature+2:]))
+		featureData := data[feature:]
+		if alternate, ok := alternateFeatures[featureIndex]; ok {
+			featureData = alternate
+		}
+		if len(featureData) < 4 {
+			return nil, errors.New("goheadless: selected GSUB feature is truncated")
+		}
+		count := int(binary.BigEndian.Uint16(featureData[2:]))
+		if count > (len(featureData)-4)/2 {
+			return nil, errors.New("goheadless: selected GSUB feature lookup indices are truncated")
+		}
 		for i := 0; i < count; i++ {
-			index := int(binary.BigEndian.Uint16(data[feature+4+i*2:]))
+			index := int(binary.BigEndian.Uint16(featureData[4+i*2:]))
 			if !seenLookups[index] {
 				seenLookups[index] = true
 				lookupIndices = append(lookupIndices, index)
@@ -719,6 +753,108 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookups() ([]map[uint16][]openT
 		}
 	}
 	return result, nil
+}
+
+
+
+// selectOpenTypeFeatureVariations returns alternate Feature tables for the
+// first FeatureVariationRecord whose complete ConditionSet matches coords.
+// Condition bounds are inclusive F2DOT14 values. A zero ConditionSet offset
+// represents an unconditional record; a zero substitution offset has no
+// replacements. Returned feature slices are independent copies.
+func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariationAxis, coords map[string]float64, featureCount int, tag string) (map[int][]byte, error) {
+	alternates := make(map[int][]byte)
+	if offset == 0 {
+		return alternates, nil
+	}
+	if offset < 0 || offset > len(data)-8 {
+		return nil, fmt.Errorf("goheadless: invalid %s FeatureVariations offset", tag)
+	}
+	if binary.BigEndian.Uint16(data[offset:]) != 1 || binary.BigEndian.Uint16(data[offset+2:]) != 0 {
+		return nil, fmt.Errorf("goheadless: unsupported %s FeatureVariations version", tag)
+	}
+	recordCount := uint64(binary.BigEndian.Uint32(data[offset+4:]))
+	if recordCount > uint64((len(data)-offset-8)/8) {
+		return nil, fmt.Errorf("goheadless: truncated %s FeatureVariationRecords", tag)
+	}
+	for recordIndex := uint64(0); recordIndex < recordCount; recordIndex++ {
+		record := offset + 8 + int(recordIndex*8)
+		conditionOffset := uint64(binary.BigEndian.Uint32(data[record:]))
+		substitutionOffset := uint64(binary.BigEndian.Uint32(data[record+4:]))
+		matches := true
+		if conditionOffset != 0 {
+			if conditionOffset > uint64(len(data)-offset-2) {
+				return nil, fmt.Errorf("goheadless: %s FeatureVariationRecord %d ConditionSet out of bounds", tag, recordIndex)
+			}
+			condition := offset + int(conditionOffset)
+			conditionCount := int(binary.BigEndian.Uint16(data[condition:]))
+			if conditionCount > (len(data)-condition-2)/4 {
+				return nil, fmt.Errorf("goheadless: truncated %s ConditionSet", tag)
+			}
+			for conditionIndex := 0; conditionIndex < conditionCount; conditionIndex++ {
+				relative := uint64(binary.BigEndian.Uint32(data[condition+2+conditionIndex*4:]))
+				if relative > uint64(len(data)-condition-2) {
+					return nil, fmt.Errorf("goheadless: %s condition offset out of bounds", tag)
+				}
+				conditionTable := condition + int(relative)
+				if conditionTable > len(data)-8 || binary.BigEndian.Uint16(data[conditionTable:]) != 1 {
+					return nil, fmt.Errorf("goheadless: unsupported or truncated %s condition format", tag)
+				}
+				axisIndex := int(binary.BigEndian.Uint16(data[conditionTable+2:]))
+				if axisIndex >= len(axes) {
+					return nil, fmt.Errorf("goheadless: %s condition axis index %d out of range", tag, axisIndex)
+				}
+				axis := axes[axisIndex]
+				coordinate, ok := coords[axis.Tag]
+				if !ok {
+					coordinate = 0
+				}
+				minimum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+4:]))) / 16384
+				maximum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+6:]))) / 16384
+				if coordinate < minimum || coordinate > maximum {
+					matches = false
+					break
+				}
+			}
+		}
+		if !matches {
+			continue
+		}
+		if substitutionOffset == 0 {
+			return alternates, nil
+		}
+		if substitutionOffset > uint64(len(data)-offset-6) {
+			return nil, fmt.Errorf("goheadless: %s FeatureTableSubstitution out of bounds", tag)
+		}
+		substitution := offset + int(substitutionOffset)
+		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
+			return nil, fmt.Errorf("goheadless: unsupported %s FeatureTableSubstitution version", tag)
+		}
+		count := int(binary.BigEndian.Uint16(data[substitution+4:]))
+		if count > (len(data)-substitution-6)/6 {
+			return nil, fmt.Errorf("goheadless: truncated %s FeatureTableSubstitution records", tag)
+		}
+		for i := 0; i < count; i++ {
+			entry := substitution + 6 + i*6
+			featureIndex := int(binary.BigEndian.Uint16(data[entry:]))
+			relative := uint64(binary.BigEndian.Uint32(data[entry+2:]))
+			if featureIndex >= featureCount || relative > uint64(len(data)-substitution-4) {
+				return nil, fmt.Errorf("goheadless: %s alternate feature record out of bounds", tag)
+			}
+			feature := substitution + int(relative)
+			if feature > len(data)-4 {
+				return nil, fmt.Errorf("goheadless: %s alternate feature table truncated", tag)
+			}
+			lookupCount := int(binary.BigEndian.Uint16(data[feature+2:]))
+			if lookupCount > (len(data)-feature-4)/2 {
+				return nil, fmt.Errorf("goheadless: %s alternate feature lookup indices truncated", tag)
+			}
+			featureEnd := feature + 4 + lookupCount*2
+			alternates[featureIndex] = append([]byte(nil), data[feature:featureEnd]...)
+		}
+		return alternates, nil
+	}
+	return alternates, nil
 }
 
 // selectOpenTypeDefaultFeatures selects required and optional feature indices
