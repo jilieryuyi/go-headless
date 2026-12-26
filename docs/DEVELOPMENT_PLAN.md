@@ -2971,3 +2971,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** An interface comparison with nil is false when the interface contains a nil pointer. Such a value can pass a plain `fetcher == nil` check and panic when its method is invoked. Detecting nil dynamic values prevents this failure before any user-supplied method runs.
 
+## Stage 3773 — Cover nil-able ResourceFetcher dynamic kinds
+
+- [x] Extend the existing `page_pipeline_test.go` module test file with named nil channel, function, map, and slice types implementing `ResourceFetcher`.
+- [x] Verify batch dispatch rejects each nil-able dynamic value before invoking its `Fetch` method.
+- [x] Assert deterministic per-request errors, preserved result cardinality, and empty response slots.
+- [ ] Run focused regressions and the complete local Go test suite on the updated commit.
+
+**Status:** IN_PROGRESS — REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `d9b8e898` adds `TestFetchResourceBatchRejectsNilAbleFetcherImplementations` and four nil-able test implementations to the existing `page_pipeline_test.go`. Their `Fetch` methods panic deliberately, so a failure to reject a nil dynamic value is immediately visible. No production behavior was changed because `isNilResourceFetcher` already handles all four reflect kinds.
+
+**Validation note:** The user reported that `go test ./... -json -timeout=300s` passed before this stage's regression additions. The updated test code has not been run locally in this environment, so this stage remains open until focused and full-suite validation is performed. CI results are excluded.
