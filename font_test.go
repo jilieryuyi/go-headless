@@ -9403,6 +9403,15 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatal("accepted a Feature lookup array extending past the table")
 		}
 	})
+	t.Run("Feature lookup array cannot cross next sibling", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		// Feature 0 starts at byte 38 and Feature 1 starts at byte 42.
+		// Claim two lookup indices so Feature 0 would consume Feature 1's header.
+		binary.BigEndian.PutUint16(data[40:], 2)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted a Feature lookup array extending into its next sibling")
+		}
+	})
 	t.Run("invalid FeatureParams offset rejected", func(t *testing.T) {
 		data := makeLayout("DFLT", 0xffff, []uint16{0})
 		binary.BigEndian.PutUint16(data[38:], 1)
