@@ -3668,8 +3668,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a following named export remains parseable.
 - [ ] Run focused parser tests and the full Go suite on the exact revision.
 
-**Status:** IN PROGRESS — ASYNC REST-PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — ASYNC REST-PARAMETER AST REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered tests:** Added `export default async (first, ...rest) => await first` to the existing `js/parser/parser_test.go` coverage. Assertions inspect the `ParameterList`, its ordinary parameter count and non-nil `Rest`, plus the await concise body. No production parser code changed.
 
 **Validation boundary:** The rest-parameter regression was added in commit `e90108057dd04e452c581885bfe325c99eca475c`. A subsequent user-reported test run exposed an invalid adjacent-statement fixture in the Stage 3817 block-bodied arrow case: its expression statement lacked a semicolon before the following export on the same line. The fixture now includes the required semicolon in commit `ab586d7b846de05b7fd7404abb453994564176d8`. Stage 3818 remains unverified on the corrected revision; the reported failure did not establish a production parser defect.
+
+
+## Stage 3819 — Cover default and rest parameters in default-exported async arrows
+
+- [x] Add a regression for a default-exported async arrow combining a default-initialized parameter and a rest parameter.
+- [x] Assert the export remains an expression-backed default export and the expression is an async arrow.
+- [x] Assert the parameter list retains its ordinary parameter and rest binding, and the concise body retains its await expression.
+- [ ] Run the focused parser tests and full Go suite on the exact commit.
+
+**Status:** IN PROGRESS — PARAMETER-SHAPE REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `js/parser/parser_test.go` default-export AST table with `export default async (value = fallback, ...rest) => await value`. The regression checks the async arrow node, parameter-list shape, rest binding, and await expression body. No production parser behavior changed. Commit: `7b8ab65919d6fd800d243b3b383f895ad06661b0`.
+
+**Validation boundary:** The user-reported full-suite pass preceded this Stage 3819 test addition and is not treated as validation of the new regression. The current environment cannot reach GitHub to create a local checkout, so the focused and full local test commands remain outstanding.
