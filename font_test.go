@@ -1593,9 +1593,8 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted composite transform exceeding the coordinate limit")
  }
 
- // Mirror the positive boundary with negative signed deltas. The first
- // point uses -32767 and each following point uses -32768, placing the
- // final point exactly at -(1<<30)+1.
+ // Mirror the positive boundary with negative signed deltas. Every point
+ // advances by -32768, placing the final point exactly at -(1<<30).
  negativeBoundary := makeBoundaryFont(0x4000, 32768, true, false)
  negativeOutline, err := negativeBoundary.SimpleGlyphOutline(0)
  if err != nil {
@@ -1617,14 +1616,14 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  negativeYBoundary := makeBoundaryFont(0x4000, 32768, true, true)
  negativeYOutline, err := negativeYBoundary.SimpleGlyphOutline(0)
  if err != nil {
-  t.Fatalf("rejected simple-glyph Y coordinate at -(1<<30)+1: %v", err)
+  t.Fatalf("rejected simple-glyph Y coordinate at -(1<<30): %v", err)
  }
  negativeYLast := negativeYOutline.Contours[0][len(negativeYOutline.Contours[0])-1]
  if negativeYLast.Y != -(1<<30) {
   t.Fatalf("negative simple-glyph boundary point Y=%d, want %d", negativeYLast.Y, -(1<<30))
  }
  if _, err := negativeYBoundary.GlyphOutline(1); err != nil {
-  t.Fatalf("rejected negative composite Y coordinate at -(1<<30)+1: %v", err)
+  t.Fatalf("rejected negative composite Y coordinate at -(1<<30): %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32769, true, true).SimpleGlyphOutline(0); err == nil {
   t.Fatal("accepted negative simple-glyph Y coordinate exceeding the coordinate limit")
