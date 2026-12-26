@@ -2064,6 +2064,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add a shared parser for GSUB and GPOS version 1.0/1.1 headers.
 - [x] Validate ScriptList and FeatureList record-array boundaries and relative offsets before exposing layout metadata.
+- [x] Validate nested Script/LangSys and Feature tables, including required/optional feature indices and feature-to-lookup references.
 - [x] Validate LookupList arrays, lookup headers, subtable-offset arrays, and optional mark-filtering-set field presence.
 - [x] Keep lookup subtable payloads opaque; do not claim shaping or positioning support until lookup semantics are implemented.
 - [x] Add grouped tests in the existing `font_test.go` for valid GSUB/GPOS directories, malformed offsets, truncated arrays, and version 1.1.
@@ -2071,6 +2072,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — IMPLEMENTED, VALIDATION PENDING.
 
-**Progress:** Stage 3705 completed the glyph-identity handoff from shaping to rasterization. The next prerequisite for real OpenType substitutions and positioning is safe discovery of ScriptList, FeatureList, and LookupList structures. A shared internal parser now validates the common GSUB/GPOS 1.0 and 1.1 headers, list record envelopes, lookup headers, subtable offset arrays, and the optional mark-filtering-set field. Subtable payloads remain opaque and no GSUB/GPOS feature is applied yet. Tests are grouped in `font_test.go`. The local environment used for this work cannot run the Go suite, so validation remains pending user execution. No CI result was consulted.
+**Progress:** Stage 3705 completed the glyph-identity handoff from shaping to rasterization. The next prerequisite for real OpenType substitutions and positioning is safe discovery of ScriptList, FeatureList, and LookupList structures. A shared internal parser now validates the common GSUB/GPOS 1.0 and 1.1 headers, list record envelopes, lookup headers, subtable offset arrays, and the optional mark-filtering-set field. It now also validates nested Script and LangSys records, required and optional feature indices, Feature table lookup indices, and FeatureParams offset bounds. Subtable payloads remain opaque and no GSUB/GPOS feature is applied yet. Tests are grouped in `font_test.go`. The local environment used for this work cannot run the Go suite, so validation remains pending user execution. No CI result was consulted.
 
 **Acceptance:** Both GSUB and GPOS directories are safely bounded before any lookup processing; malformed/truncated offsets are rejected without panics; version 1.0 and 1.1 headers are recognized; no unsupported lookup behavior is implied; focused and full tests pass.
