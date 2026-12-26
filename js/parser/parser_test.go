@@ -4395,6 +4395,29 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with named default-exported function",
+			source: `import { value } from "./first.js"; export default function value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with named default-exported async function",
+			source: `import { value } from "./first.js"; export default async function value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with named default-exported class",
+			source: `import { value } from "./first.js"; export default class value {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "anonymous default-exported function does not declare local binding",
+			source: `import { value } from "./first.js"; export default function() {}`,
+		},
+		{
+			name: "anonymous default-exported class does not declare local binding",
+			source: `import { value } from "./first.js"; export default class {}`,
+		},
+		{
 			name: "function-local var does not conflict with import",
 			source: `import { value } from "./first.js"; function nested() { var value = 1; }`,
 		},
