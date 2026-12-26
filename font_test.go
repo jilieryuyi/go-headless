@@ -1269,3 +1269,53 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 	wideFont,err:=ParseFontContainer(wideData);if err!=nil{t.Fatal(err)}
 	if _,err:=wideFont.GlyphOutline(1);err==nil{t.Fatal("accepted composite expansion beyond the component budget")}
 }
+
+func TestFontCmap12AcceptsMaximumUnicodeAndGlyphIDs(t *testing.T) {
+ head := make([]byte, 20)
+ binary.BigEndian.PutUint16(head[18:], 1000)
+ hhea := make([]byte, 10)
+ maxp := make([]byte, 6)
+ binary.BigEndian.PutUint16(maxp[4:], 100)
+
+ // U+10FFFF is the largest Unicode scalar value. Mapping it to the
+ // final valid glyph ID exercises both inclusive upper boundaries.
+ cmap := make([]byte, 40)
+ binary.BigEndian.PutUint16(cmap[2:], 1)
+ binary.BigEndian.PutUint16(cmap[4:], 3)
+ binary.BigEndian.PutUint16(cmap[6:], 10)
+ binary.BigEndian.PutUint32(cmap[8:], 12)
+ sub := cmap[12:]
+ binary.BigEndian.PutUint16(sub, 12)
+ binary.BigEndian.PutUint32(sub[4:], 28)
+ binary.BigEndian.PutUint32(sub[12:], 1)
+ binary.BigEndian.PutUint32(sub[16:], 0x10ffff)
+ binary.BigEndian.PutUint32(sub[20:], 0x10ffff)
+ binary.BigEndian.PutUint32(sub[24:], 99)
+
+ tables := []struct { tag string; data []byte }{
+  {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap},
+ }
+ data := make([]byte, 12+16*len(tables))
+ copy(data, "OTTO")
+ binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+ for i, table := range tables {
+  offset := len(data)
+  data = append(data, table.data...)
+  entry := data[12+16*i:]
+  copy(entry, table.tag)
+  binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+  binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+ }
+ font, err := ParseFontContainer(data)
+ if err != nil { t.Fatal(err) }
+
+ glyph, err := font.GlyphIndex(0x10ffff)
+ if err != nil || glyph != 99 {
+  t.Fatalf("maximum Unicode scalar mapped to glyph %d, err=%v; want glyph 99", glyph, err)
+ }
+ glyph, err = font.GlyphIndex(0x10fffe)
+ if err != nil || glyph != 0 {
+  t.Fatalf("unmapped adjacent scalar returned glyph %d, err=%v; want glyph 0", glyph, err)
+ }
+}
+
