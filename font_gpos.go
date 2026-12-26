@@ -1362,6 +1362,11 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// adjustment. Different LookupList entries still accumulate in order.
 	matchedPairsByLookup := make(map[int]map[uint64]bool)
 	matchedPairConsumesSecondByLookup := make(map[int]map[uint64]bool)
+	// A non-null ValueRecord2 consumes the second glyph for the remainder
+	// of this Lookup, including later subtables that do not match the same
+	// pair. Such a glyph must not become a new first glyph (for example B
+	// in a later B/C pair after an earlier A/B match).
+	consumedPairSecondGlyphsByLookup := make(map[int]map[int]bool)
 	matchedGlyphsByLookup := make(map[int]map[int]bool)
 	matchedAttachmentGlyphsByLookup := make(map[int]map[int]bool)
 	matchedCursivePairsByLookup := make(map[int]map[uint64]bool)
@@ -1432,6 +1437,13 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			if rightIndex < 0 {
 				break
 			}
+			consumedPairSecondGlyphs := consumedPairSecondGlyphsByLookup[pairs.lookupListIndex]
+			if consumedPairSecondGlyphs[leftIndex] {
+				// This glyph was consumed as the second member of a prior
+				// matched pair in this Lookup; later subtables cannot restart here.
+				i = leftIndex
+				continue
+			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			// Match state is per glyph-pair occurrence, not per glyph-ID
 			// combination: repeated pairs at different run positions each
@@ -1467,6 +1479,11 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			}
 			matchedPairConsumesSecond[pairKey] = value.SecondValueRecordPresent
 			if value.SecondValueRecordPresent {
+				if consumedPairSecondGlyphs == nil {
+					consumedPairSecondGlyphs = make(map[int]bool)
+					consumedPairSecondGlyphsByLookup[pairs.lookupListIndex] = consumedPairSecondGlyphs
+				}
+				consumedPairSecondGlyphs[rightIndex] = true
 				i = rightIndex
 			} else {
 				i = rightIndex - 1
