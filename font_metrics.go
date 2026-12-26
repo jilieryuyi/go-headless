@@ -194,10 +194,13 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	}
 	directoryEnd := 4 + count*8
 	var sub []byte
+	var subOffset uint64
+	offsets := make([]uint64, 0, count)
 	for i := 0; i < count; i++ {
 		record := b[4+i*8 : 4+(i+1)*8]
 		platform, encoding := u16(record), u16(record[2:])
 		offset := uint64(binary.BigEndian.Uint32(record[4:]))
+		offsets = append(offsets, offset)
 		if offset < uint64(directoryEnd) || offset+2 > uint64(len(b)) {
 			return 0, errors.New("goheadless: invalid cmap offset")
 		}
@@ -206,6 +209,7 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 				return 0, errors.New("goheadless: duplicate cmap format 14")
 			}
 			sub = b[int(offset):]
+			subOffset = offset
 		}
 	}
 	if sub == nil {
@@ -214,9 +218,15 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 	if len(sub) < 10 {
 		return 0, errors.New("goheadless: invalid cmap 14")
 	}
+	subLimit := uint64(len(b)) - subOffset
+	for _, offset := range offsets {
+		if offset > subOffset && offset-subOffset < subLimit {
+			subLimit = offset - subOffset
+		}
+	}
 	length := uint64(binary.BigEndian.Uint32(sub[2:6]))
 	records := uint64(binary.BigEndian.Uint32(sub[6:10]))
-	if length < 10 || length > uint64(len(sub)) || records > (length-10)/11 || length < 10+11*records {
+	if length < 10 || length > uint64(len(sub)) || length > subLimit || records > (length-10)/11 || length < 10+11*records {
 		return 0, errors.New("goheadless: invalid cmap 14 records")
 	}
 	sub = sub[:int(length)]
