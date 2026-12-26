@@ -26096,6 +26096,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add a MarkToLigature regression that truncates the final component Anchor at the LigatureArray boundary.
 - [x] Add a MarkToMark regression that truncates the final Mark2Anchor at the Mark2Array boundary.
 - [x] Keep both regressions in the existing `font_test.go` module test file; no new test files.
-- [ ] User-local focused MarkToLigature and MarkToMark tests, followed by the full suite.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new fixtures truncate the actual enclosing input slices so the last nested Anchor has fewer than the six bytes required for an Anchor header. This specifically exercises the terminal-child boundary, which is distinct from the already-covered case where an Anchor crosses into a following sibling. Parser behavior is unchanged. Test commit: `5e7e0eec17e4ca28a7788337245cfab1ea3ba682`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Regression test commit: `5e7e0eec17e4ca28a7788337245cfab1ea3ba682`. The new fixtures truncate the actual enclosing input slices so the last nested Anchor has fewer than the six bytes required for an Anchor header. This specifically exercises the terminal-child boundary, which is distinct from the already-covered case where an Anchor crosses into a following sibling. Parser behavior is unchanged. Test commit: `5e7e0eec17e4ca28a7788337245cfab1ea3ba682`. CI is excluded.
+
+
+## GPOS Anchor format 3 terminal Device table boundaries (2026-12-27)
+
+- [x] Audit Anchor format 3 X/Y Device offsets, sibling ordering, Device header sizing, and packed delta payload sizing.
+- [x] Add a terminal Device table fixture truncated by the enclosing Anchor boundary.
+- [x] Add a terminal Device table fixture whose declared packed delta payload exceeds the available bytes.
+- [x] Keep the regression cases in the existing `TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables` test in `font_test.go`.
+- [ ] User-local focused Anchor format 3 validation and full-suite validation.
+
+**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The parser already computes the exact Device table size and rejects a terminal Device table whose header or packed payload is incomplete. These cases lock down the final-child boundary, which is not covered by the existing sibling-overlap checks. Parser behavior is unchanged. Test commit: `efdd895a41fbbb3a0a74e02643d40840acd9bac8`. CI is excluded.
