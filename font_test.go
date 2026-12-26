@@ -9018,6 +9018,69 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	}
 }
 
+
+func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 90, Text: "prefix", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+		{GlyphID: 5, Text: "e", HasGlyph: true},
+		{GlyphID: 6, Text: "f", HasGlyph: true},
+		{GlyphID: 99, Text: "suffix", HasGlyph: true},
+	}
+	innerRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 10},
+			{SequenceIndex: 2, LookupListIndex: 11},
+		},
+	}
+	outerRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}, {5}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 8},
+			{SequenceIndex: 5, LookupListIndex: 9},
+		},
+	}
+	ligatures := map[uint16]map[uint16][]openTypeLigatureRule{
+		10: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		11: {3: {{OutputGlyph: 14, Components: []uint16{4}}}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		9: {{6: 16}},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 1, outerRule, substitutions, ligatures,
+		map[uint16][]*openTypeContextSubstitutionRule{8: {innerRule}},
+		0, 0, nil, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ContextSubst with multiple inner ligatures: %v", err)
+	}
+	if !matched {
+		t.Fatal("outer ContextSubst did not match")
+	}
+	if len(removed) != 2 || removed[0] != 2 || removed[1] != 4 {
+		t.Fatalf("nested ContextSubst removals = %v, want [2 4] in outer entry coordinates", removed)
+	}
+	if len(clusters) != 6 ||
+		clusters[0].GlyphID != 90 || clusters[0].Text != "prefix" ||
+		clusters[1].GlyphID != 11 || clusters[1].Text != "ab" ||
+		clusters[2].GlyphID != 3 || clusters[3].GlyphID != 14 || clusters[3].Text != "cd" ||
+		clusters[4].GlyphID != 16 || clusters[4].Text != "f" ||
+		clusters[5].GlyphID != 99 || clusters[5].Text != "suffix" {
+		t.Fatalf("nested ContextSubst remapping result = %#v, want [90 11 3 14 16 99]", clusters)
+	}
+	if len(clusters[1].LigatureComponents) != 2 ||
+		clusters[1].LigatureComponents[0] != "a" || clusters[1].LigatureComponents[1] != "b" ||
+		len(clusters[3].LigatureComponents) != 2 ||
+		clusters[3].LigatureComponents[0] != "c" || clusters[3].LigatureComponents[1] != "d" {
+		t.Fatalf("nested ligature component text was not preserved: %#v", clusters)
+	}
+}
+
 func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
 	rule := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{3}, {5}},
