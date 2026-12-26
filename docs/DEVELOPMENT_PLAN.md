@@ -3196,3 +3196,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE BOUNDS CORRECTED; VALIDATION PENDING.
 
 The previous Coverage correction was present in the reported checkout. This new failure exposed a separate fixture truncation: the final empty ClassDef header was only four bytes long. No production parser behavior was changed.
+
+
+## Empty PairPos matrix follow-up — local checkout verification required (2026-12-27)
+
+- [x] Rechecked the reported `truncated GPOS ClassDef format 1` failure against current `main`.
+- [x] Confirmed commit `21d1282d1f639aaa487ec77b240fcc65f2334192` changes the fixture allocation from 32 to 34 bytes.
+- [x] Confirmed the ClassDef2 header starts at offset 28 and needs bytes `[28,34)`; with the old 32-byte fixture, the parser receives only four bytes and emits the reported error.
+- [ ] User must update local `main` to include `21d1282d1f639aaa487ec77b240fcc65f2334192` and rerun the focused test.
+
+**Status:** REMOTE FIX COMMITTED; LOCAL REVISION NOT YET CONFIRMED. No parser change is warranted until the exact local revision is verified.
