@@ -8,11 +8,13 @@ import (
 
 // GlyphOutline reads unhinted TrueType outlines, including composite glyphs
 // with XY offsets or point-to-point attachment.
+const maxGlyphOutlineComponents = 4096
+
 func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
- return f.glyphOutline(glyph,make(map[uint16]bool),0)
+ return f.glyphOutline(glyph,make(map[uint16]bool),0,&glyphOutlineBudget{})
 }
 
-func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int) (GlyphOutline,error) {
+func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
  var out GlyphOutline
  bad:=errors.New("goheadless: invalid composite glyph")
  if depth>32||active[glyph]{return out,bad}
@@ -34,12 +36,14 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  if start>end||uint64(end)>uint64(len(glyf)){return out,bad}
  if start==end{return out,nil}
  b:=glyf[int(start):int(end)];if len(b)<10{return out,bad}
- if int16(u16(b))>=0{return f.SimpleGlyphOutline(glyph)}
+ if int16(u16(b))>=0{return f.simpleGlyphOutline(glyph,budget)}
  active[glyph]=true;defer delete(active,glyph)
  pos:=10;total:=0
  for {
   if pos+4>len(b){return GlyphOutline{},bad}
   flags,id:=u16(b[pos:]),u16(b[pos+2:]);pos+=4
+  budget.components++
+  if budget.components > maxGlyphOutlineComponents { return GlyphOutline{},bad }
   var dx,dy float64
   var parentPoint,childPoint int
   if flags&1!=0{
@@ -64,7 +68,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   if flags&0x1800==0x1800{return GlyphOutline{},bad}
   if flags&0x800!=0{dx,dy=a*dx+e*dy,c*dx+d*dy}
   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
-  child,err:=f.glyphOutline(id,active,depth+1);if err!=nil{return GlyphOutline{},err}
+  child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},err}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
    p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},bad}
@@ -72,7 +76,9 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
    dx=float64(p.X)-(a*float64(q.X)+e*float64(q.Y));dy=float64(p.Y)-(c*float64(q.X)+d*float64(q.Y))
   }
   for _,contour:=range child.Contours{
-   total+=len(contour);if total>1<<20{return GlyphOutline{},bad}
+   total+=len(contour)
+   if total>maxGlyphOutlinePoints || len(contour)>maxGlyphOutlinePoints-budget.points { return GlyphOutline{},bad }
+   budget.points += len(contour)
    dst:=make([]GlyphPoint,len(contour))
    for i,p:=range contour{x,y:=a*float64(p.X)+e*float64(p.Y)+dx,c*float64(p.X)+d*float64(p.Y)+dy
     if math.Abs(x)>1<<30||math.Abs(y)>1<<30{return GlyphOutline{},bad}

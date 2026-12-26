@@ -5688,7 +5688,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add malformed format 4 regression cases to the existing `font_test.go`.
 - [ ] Run focused cmap tests and `go test ./... -json -timeout=300s` against the Stage 3944 changes. The earlier reported pass predates this stage.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETE — user reported the full `go test ./... -json -timeout=300s` suite passing on the current `main` checkout (2026-12-26).
 
 **Rationale:** The previous format 4 parser checked only coarse subtable sizing and the mapping for the requested code point. That allowed malformed segment ordering, reserved data, and offsets into non-glyph arrays to survive unrelated lookups.
 
@@ -5703,10 +5703,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Preserve the existing regression test `TestChildFrameReplacementDiscardsFetchedAsyncScriptBeforeExecution` as coverage for replacement cancellation.
 
 - [x] Handle async result channel closure while queued completions remain pending, so completed work drains without a closed-channel receive loop.
-- [ ] Run the focused child-frame replacement test and `go test ./... -json -timeout=300s` against this commit.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26).
 
 **Status:** IN_PROGRESS — SCHEDULER FIX COMMITTED; VALIDATION PENDING.
 
 **Root cause:** The child-frame scheduler collected async fetch completions for post-`DOMContentLoaded` execution, but also called `processReadyAsync(false)` after parser-blocking scripts and while settling deferred scripts. That allowed a ready async script to execute before `DOMContentLoaded`, violating the intended queue boundary and making replacement unable to discard it.
 
 **Acceptance:** Completed async fetches remain queued through parser-blocking and deferred execution; they execute only after the `DOMContentLoaded` dispatch and microtask checkpoint finish. A replacement that supersedes the old navigation must cancel the old scheduler before any queued async source executes. CI is excluded.
+
+
+## Stage 3946 — Bound TrueType outline expansion resources
+
+- [x] Add a shared point budget for simple glyph decoding and composite expansion.
+- [x] Reject simple glyph point counts that would exceed the remaining budget before allocating point and flag arrays.
+- [x] Add a global composite-component expansion limit across nested glyphs.
+- [x] Keep the existing recursion-depth and cycle guards.
+- [ ] Add grouped regression cases for point-budget and component-budget exhaustion.
+- [ ] Run focused outline tests and `go test ./... -json -timeout=300s` after implementation.
+
+**Status:** IN PROGRESS — RESOURCE BOUNDS IMPLEMENTED; REGRESSION COVERAGE AND VALIDATION PENDING.
+
+**Rationale:** The existing recursion-depth guard did not bound the total number of expanded components across a tree, and the simple-glyph decoder allocated point arrays based on untrusted contour endpoints before applying a global expansion budget. A bounded depth alone does not prevent a wide composite tree from consuming excessive memory.
+
+**Acceptance:** Point allocations are rejected before allocation when the shared budget would be exceeded; nested composite expansion is bounded globally; existing valid simple, transformed composite, and point-attached composite outlines continue to work. CI is excluded.

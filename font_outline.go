@@ -12,7 +12,19 @@ type GlyphOutline struct { Contours [][]GlyphPoint }
 
 // SimpleGlyphOutline reads an unhinted simple glyf outline. Composite glyphs
 // are deliberately rejected until component transforms are implemented.
+const maxGlyphOutlinePoints = 1 << 20
+
+// glyphOutlineBudget bounds allocations across a complete composite expansion.
+type glyphOutlineBudget struct {
+ points int
+ components int
+}
+
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
+ return f.simpleGlyphOutline(glyph, &glyphOutlineBudget{})
+}
+
+func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBudget) (GlyphOutline,error) {
  var out GlyphOutline
  bad:=errors.New("goheadless: invalid glyph outline")
  m,err:=f.Metrics();if err!=nil{return out,err}
@@ -39,6 +51,8 @@ func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
  if count>(len(b)-10)/2{return out,bad}
  pos:=10;ends:=make([]int,count);points:=0
  for j:=range ends{v:=int(u16(b[pos:]));pos+=2;if v<points{return out,bad};ends[j]=v;points=v+1}
+ if points > maxGlyphOutlinePoints-budget.points { return out,bad }
+ budget.points += points
  if pos+2>len(b){return out,bad}
  ins:=int(u16(b[pos:]));pos+=2;if ins>len(b)-pos{return out,bad};pos+=ins
  flags:=make([]byte,0,points)
