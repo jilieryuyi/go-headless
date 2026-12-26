@@ -2745,3 +2745,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing commits `00e4185e`, `853ff509`, and `cd966fb8`. Stage 3757 is accepted as complete based on that local test report. CI results are excluded.
+
+
+## Stage 3758 — Verify uppercase HTTPS resource URL handling
+
+- [x] Add an HTTPS regression using the existing TLS test-server client.
+- [x] Verify an uppercase `HTTPS` scheme is normalized for transport without mutating the caller's URL.
+- [ ] Run the focused HTTPS regression and complete local test suite.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; VALIDATION PENDING
+
+**Rationale:** Stage 3757 exercises uppercase HTTP. HTTPS uses the same normalization path but selects a different transport security path, so an explicit TLS-backed regression guards against accidentally fixing only cleartext requests.
