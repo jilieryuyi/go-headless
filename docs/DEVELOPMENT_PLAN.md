@@ -3497,3 +3497,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
 **Validation boundary:** The user reran the suite and `TestParserErr` still failed for bare `export`, showing that the prior token-lookahead guard was insufficient in this parser state. The dispatcher now additionally checks that the lexer offset is before the physical end of the input before entering static module parsing, so a keyword at the exact end cannot be consumed as an incomplete declaration. This correction has not yet been rerun locally.
+
+
+## Stage 3805 — Reject dynamic import as a constructor target
+
+- [x] Reproduce the reported `TestParserErr` failure for `new import('')` in the existing parser error suite.
+- [x] Reject the bare `import` keyword in `parseNewExpression` without changing primary-expression handling for dynamic `import()` or `import.meta`.
+- [ ] Run `go test ./js/parser -run TestParserErr -count=1` and the full `go test ./... -json -timeout=300s` suite on this exact revision.
+
+**Status:** IN PROGRESS — TARGETED PARSER FIX COMMITTED; LOCAL TEST EXECUTION IS STILL REQUIRED BEFORE COMPLETION.
+
+**Validation boundary:** The regression is reproduced by the existing assertion at `js/parser/parser_test.go:457`. This commit has not been locally compiled or tested in the current execution environment; no test-pass claim is made.
