@@ -114,6 +114,8 @@ func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
   {"unsorted", [][3]uint32{{0x100, 0x110, 1}, {0x50, 0x60, 20}}},
   {"overlapping", [][3]uint32{{0x100, 0x110, 1}, {0x108, 0x120, 20}}},
   {"glyph range overflow", [][3]uint32{{0x100, 0x110, 95}}},
+  {"surrogate-only range", [][3]uint32{{0xd800, 0xdfff, 1}}},
+  {"range crossing surrogate block", [][3]uint32{{0xd7ff, 0xe000, 1}}},
  }
  for _, tc := range cases {
   t.Run(tc.name, func(t *testing.T) {
