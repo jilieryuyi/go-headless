@@ -7457,10 +7457,25 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Cover negative rune values, both surrogate boundaries, and the first value above U+10FFFF.
 - [x] Keep valid supplementary-plane values distinct from invalid scalar values.
 - [ ] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reports that all tests passed.
 
-**Status:** IN_PROGRESS — INVALID-SCALAR REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** Stage 4056 established that valid supplementary Unicode scalars are accepted by a Format-4-only font and return glyph zero because Format 4 has no supplementary-plane mappings. This follow-up closes the opposite boundary: negative values, U+D800/U+DFFF, and U+110000 must be rejected rather than silently treated as unmapped glyph zero. The regression is grouped into the existing `font_test.go`; production code and dependencies are unchanged. Commit: `e40db36ac58bca6da749be51a892e2d9190e9b0a`. The user's full-suite pass predates this new regression, so this stage remains unvalidated until the updated checkout is tested. CI is excluded.
+**Progress:** Stage 4056 established that valid supplementary Unicode scalars are accepted by a Format-4-only font and return glyph zero because Format 4 has no supplementary-plane mappings. This follow-up closes the opposite boundary: negative values, U+D800/U+DFFF, and U+110000 must be rejected rather than silently treated as unmapped glyph zero. The regression is grouped into the existing `font_test.go`; production code and dependencies are unchanged. Commit: `e40db36ac58bca6da749be51a892e2d9190e9b0a`. The user subsequently reported `go test ./... -json -timeout=300s` passing, validating this regression. CI is excluded.
 
 **Acceptance:** Valid Unicode scalar values outside the Format-4 BMP range return glyph zero; invalid scalar values return an error; focused and full local tests pass.
+
+## Stage 4058 — Reject composite glyph coordinate overflow after transforms
+
+- [x] Add a near-limit simple glyph whose final X coordinate remains below the decoder limit.
+- [x] Add a composite component with a near-2x F2Dot14 scale that pushes the transformed coordinate beyond the supported bound.
+- [x] Verify the source simple glyph is accepted and the transformed composite is rejected.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsTransformedCoordinateOverflow$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Composite outline decoding already bounds source simple-glyph coordinates and transformed output coordinates. The new fixture specifically crosses that boundary only after applying a composite transform: 32,769 legal X deltas of 32,767 produce a source coordinate of 2^30−1, while the component's near-2x F2Dot14 scale exceeds 2^30. The test first confirms the source glyph is valid, then requires `GlyphOutline` to reject the transformed composite. This protects the float-to-int conversion and keeps the existing module test organization. Production code and dependencies are unchanged. Commit: `517c60b84710340d22c312dd22cd5fb313adaa46`. The user's full-suite pass was reported before this new test was added, so Stage 4058 remains pending validation. CI is excluded.
+
+**Acceptance:** The source outline remains valid, the transformed composite returns an error instead of producing an out-of-range coordinate, and the focused plus full local tests pass.
