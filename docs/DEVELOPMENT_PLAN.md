@@ -6573,3 +6573,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Composite component flags determine the byte layout and interpretation of arguments, transforms, offsets, and trailing instructions. Reserved bits and mutually exclusive encodings must fail closed; accepting them can desynchronize parsing or silently reinterpret malformed font data.
 
 **Acceptance:** All four malformed flag combinations return an error without panic, existing valid composite transforms and point attachment remain accepted, and the updated focused plus full local test suites pass. CI results are excluded.
+
+
+## Stage 4002 — Reject cyclic and out-of-range composite glyph references
+
+- [x] Extend the existing composite glyph module test with a self-referential component.
+- [x] Add an out-of-range component glyph ID case.
+- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+
+**Status:** IN_PROGRESS — regression cases committed; post-change local validation pending.
+
+**Progress:** Commit `72ff6b2` adds both malformed-reference cases to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. The self-reference exercises cycle detection; the out-of-range ID exercises the glyph-count/location boundary. Both reuse the existing SFNT fixture and assert a returned error. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4002. CI results are excluded.
+
+**Rationale:** Composite glyph expansion is recursive and consumes untrusted font data. Cycles must terminate with a controlled error, and component IDs must be checked against the font's glyph count before any dependent table access.
+
+**Acceptance:** Cyclic and out-of-range component references return errors without panic or unbounded recursion; existing valid nested and transformed composites remain accepted; focused and full local Go test suites pass. CI results are excluded.
