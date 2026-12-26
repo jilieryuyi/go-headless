@@ -43318,8 +43318,12 @@ func TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword(t *testing.T
 				if strings.Contains(message, "super-secret") {
 					t.Errorf("%s resource diagnostic leaked URL password: %q", context.name, message)
 				}
-				if !strings.Contains(message, failure.want) {
-					t.Errorf("%s resource diagnostic = %q, want %q context", context.name, message, failure.want)
+				wantContext := failure.want
+				if context.child && failure.name == "decode" {
+					wantContext = "decode child frame image"
+				}
+				if !strings.Contains(message, wantContext) {
+					t.Errorf("%s resource diagnostic = %q, want %q context", context.name, message, wantContext)
 				}
 			})
 		}
