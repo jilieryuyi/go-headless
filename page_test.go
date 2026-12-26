@@ -278,6 +278,91 @@ func TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError(t *test
 	}
 }
 
+func TestNavigateObservesPassiveTextTrackRedirectFinalResponse(t *testing.T) {
+	var redirectHits, finalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video><track kind="captions" src="/redirected-captions.vtt"></video></body></html>`)
+		case "/redirected-captions.vtt":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/final-captions.vtt", http.StatusFound)
+		case "/final-captions.vtt":
+			finalHits.Add(1)
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = io.WriteString(w, "WEBVTT\n\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+
+	observed := make(chan string, 4)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || request.URL == nil || response == nil {
+			observed <- "<incomplete>"
+			return
+		}
+		if response.Request == nil || response.Request.URL == nil ||
+			response.Request.URL.String() != request.URL.String() {
+			observed <- "<mismatched-response-request>"
+			return
+		}
+		observed <- request.URL.Path
+	})
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate with redirected passive text track: %v", err)
+	}
+	paths := make(map[string]int)
+	for range 2 {
+		select {
+		case path := <-observed:
+			paths[path]++
+		default:
+			t.Fatalf("OnRequest paths = %v, want document and final text-track response", paths)
+		}
+	}
+	if paths["/"] != 1 || paths["/final-captions.vtt"] != 1 || len(paths) != 2 {
+		t.Errorf("OnRequest paths = %v, want one document and one final text-track response", paths)
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Errorf("text-track redirect hits = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Errorf("final text-track hits = %d, want 1", got)
+	}
+
+	var track *ResourceResponse
+	for _, resource := range page.Resources() {
+		if resource != nil && resource.Request.Kind == ResourceKindTextTrack {
+			track = resource
+			break
+		}
+	}
+	if track == nil {
+		t.Fatal("committed resources do not contain the redirected text-track response")
+	}
+	if track.StatusCode != http.StatusOK {
+		t.Errorf("text-track status = %d, want %d", track.StatusCode, http.StatusOK)
+	}
+	if track.FinalURL == nil || track.FinalURL.String() != server.URL+"/final-captions.vtt" {
+		t.Errorf("text-track final URL = %v, want %s", track.FinalURL, server.URL+"/final-captions.vtt")
+	}
+	if got := page.ResourceErrors(); len(got) != 0 {
+		t.Errorf("resource errors = %v, want none for successful redirected text track", got)
+	}
+}
+
 func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
