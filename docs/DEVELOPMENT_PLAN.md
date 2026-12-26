@@ -4868,15 +4868,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate every named LangSys offset, including records not selected by the current default-LangSys path.
 - [x] Reject named LangSysRecords that alias the default or another named LangSys table.
 - [x] Validate each LangSys feature-index array length before using the selected default LangSys.
+- [x] Reject nonzero reserved `lookupOrder` values in every LangSys table, including unselected named-language entries.
 - [x] Reject overlapping default and named LangSys table bodies.
 - [x] Add regression cases for duplicate tags, unsorted tags, invalid unselected offsets, default-offset aliasing, and overlapping LangSys bodies.
 - [ ] Run the focused malformed-Script test and full local suite against these commits.
 
 **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Implementation commit:** `e614b10e01ec1b5b0fc3120ca1940a53dc104f3a` (`fix(font): validate GPOS LangSys directory`).
+**Implementation commits:** `e614b10e01ec1b5b0fc3120ca1940a53dc104f3a` (`fix(font): validate GPOS LangSys directory`) and `6edbd6f80cdf34d8f4cc81a954d1ab6c96ebf849` (`fix(font): validate reserved fields in all GPOS LangSys tables`).
 
-**Test commit:** `f3119b3a9b70676911e99e1025cd0341423081c2` (`test(font): cover GPOS LangSys directory invariants`).
+**Test commits:** `f3119b3a9b70676911e99e1025cd0341423081c2` (`test(font): cover GPOS LangSys directory invariants`) and `dd0178c9917e95101939a996152df5f9220673c8` (`test(font): reject reserved fields in unselected GPOS LangSys`).
 
 **Rationale:** LangSysRecords form a sorted directory within each Script table. The parser now validates the complete named-language directory before returning from the default-LangSys selection path, so malformed unselected entries are not silently accepted. It also checks actual LangSys table extents (header plus feature-index array) to detect aliases and overlaps, while preserving the existing default-LangSys selection behavior.
 
