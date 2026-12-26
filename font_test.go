@@ -917,17 +917,17 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
  binary.BigEndian.PutUint16(transformed[10:],0x23);binary.BigEndian.PutUint16(transformed[12:],0);binary.BigEndian.PutUint16(transformed[14:],10)
  binary.BigEndian.PutUint16(transformed[18:],0x09);binary.BigEndian.PutUint16(transformed[20:],0);binary.BigEndian.PutUint16(transformed[22:],1);binary.BigEndian.PutUint16(transformed[24:],0);binary.BigEndian.PutUint16(transformed[26:],24576)
  // A 2x2 matrix (x'=x, y'=x+y) must be applied before point matching.
- matrix:=make([]byte,34);binary.BigEndian.PutUint16(matrix,0xffff)
+ matrix:=make([]byte,36);binary.BigEndian.PutUint16(matrix,0xffff)
  binary.BigEndian.PutUint16(matrix[10:],0x23);binary.BigEndian.PutUint16(matrix[12:],0);binary.BigEndian.PutUint16(matrix[14:],10)
  binary.BigEndian.PutUint16(matrix[18:],0x81);binary.BigEndian.PutUint16(matrix[20:],0);binary.BigEndian.PutUint16(matrix[22:],1)
- binary.BigEndian.PutUint16(matrix[24:],16384);binary.BigEndian.PutUint16(matrix[26:],16384);binary.BigEndian.PutUint16(matrix[28:],0);binary.BigEndian.PutUint16(matrix[30:],16384)
+ binary.BigEndian.PutUint16(matrix[26:],16384);binary.BigEndian.PutUint16(matrix[28:],16384);binary.BigEndian.PutUint16(matrix[30:],0);binary.BigEndian.PutUint16(matrix[32:],16384)
  // Reflect X before attaching child point 1 to parent point 1.
- reflected:=make([]byte,34);binary.BigEndian.PutUint16(reflected,0xffff)
+ reflected:=make([]byte,36);binary.BigEndian.PutUint16(reflected,0xffff)
  binary.BigEndian.PutUint16(reflected[10:],0x23);binary.BigEndian.PutUint16(reflected[12:],0);binary.BigEndian.PutUint16(reflected[14:],10)
  binary.BigEndian.PutUint16(reflected[18:],0x81);binary.BigEndian.PutUint16(reflected[20:],0);binary.BigEndian.PutUint16(reflected[22:],1)
- binary.BigEndian.PutUint16(reflected[24:],0xc000);binary.BigEndian.PutUint16(reflected[26:],0);binary.BigEndian.PutUint16(reflected[28:],0);binary.BigEndian.PutUint16(reflected[30:],16384)
+ binary.BigEndian.PutUint16(reflected[26:],0xc000);binary.BigEndian.PutUint16(reflected[28:],0);binary.BigEndian.PutUint16(reflected[30:],0);binary.BigEndian.PutUint16(reflected[32:],16384)
  glyf:=append(append(append(append(append(append([]byte{},simple...),comp...),bad...),transformed...),matrix...),reflected...)
- loca:=make([]byte,28);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],131);binary.BigEndian.PutUint32(loca[24:],165)
+ loca:=make([]byte,28);binary.BigEndian.PutUint32(loca[4:],17);binary.BigEndian.PutUint32(loca[8:],43);binary.BigEndian.PutUint32(loca[12:],69);binary.BigEndian.PutUint32(loca[16:],97);binary.BigEndian.PutUint32(loca[20:],133);binary.BigEndian.PutUint32(loca[24:],169)
  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
