@@ -751,6 +751,24 @@ func TestFontVerticalMetrics(t *testing.T) {
 	if _, _, err := font.GlyphVerticalMetrics(3); err == nil {
 		t.Fatal("accepted out-of-range vertical metric glyph")
 	}
+
+	// Horizontal and vertical metric APIs must share the same core head/maxp
+	// validation. A malformed unitsPerEm value must not pass only the vertical path.
+	badFont := &FontContainer{
+		data: append([]byte(nil), font.data...),
+		tables: font.tables,
+	}
+	headTable := badFont.tables["head"]
+	binary.BigEndian.PutUint16(badFont.data[int(headTable.Offset)+18:], 15)
+	if _, err := badFont.Metrics(); err == nil {
+		t.Fatal("Metrics accepted unitsPerEm below the supported range")
+	}
+	if _, err := badFont.VerticalMetrics(); err == nil {
+		t.Fatal("VerticalMetrics accepted unitsPerEm below the supported range")
+	}
+	if _, _, err := badFont.GlyphVerticalMetrics(0); err == nil {
+		t.Fatal("GlyphVerticalMetrics accepted unitsPerEm below the supported range")
+	}
 }
 
 func TestFontVerticalMetricsRejectsMalformedTables(t *testing.T) {
