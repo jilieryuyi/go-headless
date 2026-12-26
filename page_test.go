@@ -43380,3 +43380,59 @@ func TestChildFrameStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 	}
 }
 
+
+
+// TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword
+// verifies credential redaction for redirect failures in recursive child-frame
+// stylesheet import expansion.
+func TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword(t *testing.T) {
+	nestedImportURL := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/child.css"></head><body><p>candidate</p></body></html>`)
+		case "/child.css":
+			_, _ = io.WriteString(w, `@import url("`+nestedImportURL+`"); p { color: red; }`)
+		case "/nested-loop.css":
+			http.Redirect(w, r, "/nested-loop.css", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	nestedImportURL = strings.Replace(server.URL, "http://", "http://carol:child-secret@", 1) + "/nested-loop.css"
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	err = child.Navigate(context.Background(), server.URL+"/child")
+	if err == nil {
+		t.Fatal("child navigation unexpectedly succeeded despite nested stylesheet import redirect loop")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "carol:xxxxx@") {
+		t.Errorf("child navigation error = %q, want redacted nested import URL userinfo", message)
+	}
+	if strings.Contains(message, "child-secret") {
+		t.Errorf("child navigation error leaked nested import URL password: %q", message)
+	}
+	if !strings.Contains(message, "/nested-loop.css") || !strings.Contains(strings.ToLower(message), "redirect") {
+		t.Errorf("child navigation error = %q, want nested import redirect context", message)
+	}
+}
