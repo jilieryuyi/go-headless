@@ -7554,3 +7554,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Stages 4060–4061 covered the matrix term that maps source Y into transformed X. This stage covers the other off-diagonal term, mapping source X into transformed Y, for both positive and negative coordinates. The shared fixture uses canonical one-byte short-vector encodings and the same 23-level in-range nested scaling, then places the coefficient in the matrix's X-to-Y slot. The test verifies the intermediate remains within range and requires the final transformed Y to be rejected. Commit: 4d6a2e7953091e228a3b11fdc82ecae05654b585. The user subsequently reported that `go test ./... -json -timeout=300s` passes with this regression present. This is user-reported local validation; no CI result was consulted.
 
 **Acceptance:** Both positive and negative X-to-Y off-diagonal overflows are rejected after their in-range intermediate outlines are accepted, and the full local test suite passes.
+
+
+## Stage 4064 — Reject composite XY offsets that overflow glyph coordinates
+
+- [x] Build a simple source glyph whose final X coordinate is exactly one unit inside the positive coordinate limit.
+- [x] Build the negative-boundary counterpart whose final X coordinate is exactly at the negative limit.
+- [x] Add composite components with small positive/negative XY translations that cross the respective coordinate bounds.
+- [x] Keep both cases together in the existing `font_test.go` module test file.
+- [ ] Run `go test ./... -run '^TestCompositeGlyphOutlineRejectsCoordinateOverflowAfterXYOffset$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s` after this regression is committed.
+
+**Status:** IN PROGRESS — BOUNDARY REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The prior composite overflow stages exercised scale and off-diagonal matrix terms. This stage isolates the translation term: the source outline itself is valid, but the component's signed XY offset moves its final point beyond the supported coordinate range. Positive and negative cases share one table-driven regression. Commits: `fa2f9625` (regression) and `923650e9` (correct the composite record's argument layout). The user-reported full-suite pass predates this new test; no validation is claimed yet. CI is excluded.
+
+**Acceptance:** Valid source outlines at both coordinate boundaries are accepted, while a composite translation that moves a point beyond either boundary is rejected without panic or integer overflow.
