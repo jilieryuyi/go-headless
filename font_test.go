@@ -8301,9 +8301,10 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	copy(gsub[12:16], "DFLT")
 	binary.BigEndian.PutUint16(gsub[16:], 8)
 	binary.BigEndian.PutUint16(gsub[18:], 4) // Script default LangSys
-	binary.BigEndian.PutUint16(gsub[22:], 0xffff)
-	binary.BigEndian.PutUint16(gsub[24:], 1)
-	binary.BigEndian.PutUint16(gsub[26:], 0)
+	binary.BigEndian.PutUint16(gsub[22:], 0) // lookupOrder
+	binary.BigEndian.PutUint16(gsub[24:], 0xffff) // no required feature
+	binary.BigEndian.PutUint16(gsub[26:], 1) // one optional feature
+	binary.BigEndian.PutUint16(gsub[28:], 0) // feature index 0
 	binary.BigEndian.PutUint16(gsub[30:], 1)
 	copy(gsub[32:36], "liga")
 	binary.BigEndian.PutUint16(gsub[36:], 8)
