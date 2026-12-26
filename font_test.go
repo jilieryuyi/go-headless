@@ -2821,6 +2821,8 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
    [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
   {"uniform rounded scaled offset", 0x080f, []uint16{8192}, 1, 1,
    [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
+  {"negative half-grid rounded scaled offset", 0x080f, []uint16{8192}, -1, -1,
+   [2]GlyphPoint{{-1, -1, true}, {0, 0, true}}},
   {"negative fractional scaled offset", 0x080b, []uint16{8192}, -1, -1,
    [2]GlyphPoint{{0, 0, true}, {1, 1, true}}},
   {"non-uniform unscaled offset", 0x0043, []uint16{8192, 16384}, 1, 1,
