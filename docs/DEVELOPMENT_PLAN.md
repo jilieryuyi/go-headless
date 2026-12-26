@@ -1602,3 +1602,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `GlyphHorizontalMetrics` now resolves the effective metric glyph for TrueType composites before reading `hmtx`. The resolver parses component argument and transform lengths, follows nested `USE_MY_METRICS` references, and applies the OpenType rule that the last flagged component takes precedence. Fonts without a `glyf` table retain the existing direct-`hmtx` behavior; composites without the flag also retain their own metric entry. Regressions cover last-flag-wins, nested inheritance, and fallback. Source: Microsoft OpenType `glyf` specification and `gvar` specification. CI is excluded.
 
 **Acceptance:** Composite advance width and left side bearing come from the last `USE_MY_METRICS` component (recursively resolved when nested); without the flag, the composite's own `hmtx` entry is returned; malformed component records fail safely; focused and full local tests pass.
+
+## Stage 3674 — Add vertical font and glyph metrics
+
+- [x] Expose vertical font-wide ascent, descent, line gap, and glyph count from `vhea` and `maxp`.
+- [x] Expose per-glyph advance height and top side bearing from `vmtx`.
+- [x] Support the compact `vmtx` layout where the final long metric's advance height is reused for remaining glyphs.
+- [x] Validate exact `vhea` size, reserved header fields, long-metric count, and exact `vmtx` byte length.
+- [x] Add grouped valid and malformed-table regressions in the existing `font_test.go`.
+- [ ] Run focused vertical metric tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** Added `FontVerticalMetrics`, `VerticalMetrics()`, and `GlyphVerticalMetrics()` in `font_vertical.go`. The per-glyph accessor mirrors the TrueType `hmtx` compact layout: glyphs beyond `numberOfLongVerMetrics` reuse the last advance height and read their own top side bearing from the trailing array. Validation rejects missing or malformed headers, nonzero reserved fields, invalid metric counts, malformed `maxp`, and truncated or trailing `vmtx` data. Tests are grouped in `font_test.go`. CI is excluded.
+
+**Acceptance:** Valid vertical font metrics and all glyph metric entries decode correctly, including glyphs using the final shared advance height; malformed headers and metric arrays are rejected; the full local Go test suite passes.
