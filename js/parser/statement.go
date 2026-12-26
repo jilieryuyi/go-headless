@@ -215,13 +215,14 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 	} else if self.token == token.LEFT_BRACE {
 		self.next()
 		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
+			importedIsBinding := self.token == token.IDENTIFIER
 			imported := self.parseModuleIdentifier()
 			local := imported
 			if self.token == token.IDENTIFIER && self.literal == "as" {
 				self.next()
 				local = self.parseModuleBindingIdentifier()
-			} else if self.token != token.IDENTIFIER {
-				self.errorUnexpectedToken(self.token)
+			} else if !importedIsBinding {
+				self.errorUnexpectedToken(token.KEYWORD)
 			}
 			checkBinding(local)
 			node.Named = append(node.Named, ast.ImportSpecifier{Imported: imported, Local: local})
