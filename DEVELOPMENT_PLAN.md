@@ -26107,6 +26107,19 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add a terminal Device table fixture truncated by the enclosing Anchor boundary.
 - [x] Add a terminal Device table fixture whose declared packed delta payload exceeds the available bytes.
 - [x] Keep the regression cases in the existing `TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables` test in `font_test.go`.
-- [ ] User-local focused Anchor format 3 validation and full-suite validation.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The parser already computes the exact Device table size and rejects a terminal Device table whose header or packed payload is incomplete. These cases lock down the final-child boundary, which is not covered by the existing sibling-overlap checks. Parser behavior is unchanged. Test commit: `efdd895a41fbbb3a0a74e02643d40840acd9bac8`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Regression test commit: `efdd895a41fbbb3a0a74e02643d40840acd9bac8`. The parser already computes the exact Device table size and rejects a terminal Device table whose header or packed payload is incomplete. These cases lock down the final-child boundary, which is not covered by the existing sibling-overlap checks. Parser behavior is unchanged. Test commit: `efdd895a41fbbb3a0a74e02643d40840acd9bac8`. CI is excluded.
+
+
+## GPOS ContextPos / ChainContextPos terminal Rule boundaries (2026-12-27)
+
+- [x] Audit format 1 glyph-based and format 2 class-based contextual positioning rule bounds.
+- [x] Add ContextPos format 1 regression for PosLookupRecords extending into the following Coverage sibling.
+- [x] Add ContextPos format 2 regression for PosLookupRecords extending into the following ClassDef sibling.
+- [x] Add ChainContextPos format 1 regression for PosLookupRecords extending into Coverage.
+- [x] Add ChainContextPos format 2 regression for PosLookupRecords extending into Coverage.
+- [x] Keep all cases in the existing contextual parser tests in `font_test.go`.
+- [ ] User-local focused contextual parser tests and full-suite validation.
+
+**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. These mutations increase the declared PosLookupRecord count while preserving the following sibling table, forcing each parser to reject a rule whose record payload would cross its computed sibling boundary. Parser code is unchanged. Test commit: `03c0a0db9b5058d4715ee4a9c28a7fb9b59537aa`. CI is excluded.
