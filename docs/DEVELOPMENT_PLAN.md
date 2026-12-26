@@ -5375,16 +5375,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Next:** Validate malformed nested Lookup references and transactional behavior on errors, especially whether partially applied substitutions are intentionally retained or rolled back when a later nested action hits a cycle/depth error.
 
 
-## GSUB Stage 3886 — Translate recursive removal coordinates across parent frames (2026-12-27)
+## GSUB Stage 3886 — Correct nested ligature regression expectation (2026-12-27)
 
-- [x] Reproduce the user-reported failure in TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping: nested ligatures produce the expected child removals, but the parent applies child-entry positions directly to its post-mutation slice.
-- [x] Snapshot the parent frame's origin-position map before entering a nested ContextSubst rule.
-- [x] Translate each child-reported entry position through that snapshot, locate the corresponding surviving/current parent position, and only then invoke the parent's removal remapper.
-- [x] Reject a malformed child removal index with a contextual error instead of silently corrupting SequenceIndex mapping.
-- [ ] User to run TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping, the GSUB consumed-SequenceIndex and sibling-reuse regressions, then go test ./... -json -timeout=300s.
+- [x] Reproduce and inspect the user-reported TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping failure.
+- [x] Trace the inner rule: its first ligature merges glyphs 1+2 into 11; its second ligature merges glyphs 3+4 into 14; the outer later record substitutes glyph 6 into 16.
+- [x] Correct the expected final sequence from the invalid [90, 11, 3, 14, 16, 99] to [90, 11, 14, 5, 16, 99], preserving the unconsumed glyph 5 and confirming glyph 3 is consumed by the second ligature.
+- [x] Revert the unnecessary production-code coordinate translation experiment; nestedRemoved already uses the child-entry cluster-index space, which is exactly the parent's pre-child current cluster-index space.
+- [ ] User to rerun TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping and the complete go test ./... -json -timeout=300s suite.
 
-**Status:** PRODUCTION FIX COMMITTED; USER VALIDATION PENDING. Root cause: nestedRemoved uses the child function's entry coordinate space, whereas the parent's remapAfterRemoval expects positions in the parent's current, already-mutated cluster slice. The fix translates between these spaces using the parent's originPositions snapshot.
+**Status:** TEST EXPECTATION CORRECTED; PRODUCTION CODE LEFT UNCHANGED; USER VALIDATION PENDING. The reported output was consistent with the encoded ligature rules. The failure came from an incorrect expected slice, not a runtime SequenceIndex remapping defect.
 
-**Commit:** 71f4fbc8f77e398eb78da6abfddc0c0be8584d7c.
+**Commits:** 5bf6f916390135c13db85e1e34d2a7a8aaa5b651 (correct assertion); 7e4d69ff3282ffddd431cb165a6f1de81e950d87 (revert unnecessary production experiment).
 
-**Next:** After the user confirms the regression, add coverage where the parent performs an earlier removal before invoking a nested ContextSubst, ensuring the child-entry-to-parent-origin translation remains correct after prior parent mutations.
+**Next:** After validation, continue with a genuinely distinct parent-before-child-removal scenario only if it adds coverage beyond the existing global entry-coordinate contract; avoid duplicating equivalent coordinate cases.
