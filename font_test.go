@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"fmt"
  "encoding/binary"
  "bytes"
  "image/png"
@@ -94,6 +95,38 @@ func TestFontMetricsRejectsZeroGlyphCount(t *testing.T) {
  if err!=nil {t.Fatalf("build font: %v",err)}
  if _,err=font.Metrics();err==nil {t.Fatal("Metrics accepted zero maxp.numGlyphs")}
  if _,err=font.GlyphIndex('A');err==nil {t.Fatal("GlyphIndex accepted zero maxp.numGlyphs")}
+}
+
+
+func TestFontMetricsValidatesUnitsPerEmBoundaries(t *testing.T) {
+ makeFont:=func(units uint16)*FontContainer {
+  head:=make([]byte,20)
+  binary.BigEndian.PutUint16(head[18:],units)
+  hhea:=make([]byte,10)
+  maxp:=make([]byte,6)
+  binary.BigEndian.PutUint16(maxp[4:],1)
+  tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp}}
+  data:=make([]byte,12+16*len(tables))
+  copy(data,"OTTO")
+  binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+  for i,table:=range tables {
+   entry:=data[12+16*i:]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(len(data)))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+   data=append(data,table.data...)
+  }
+  font,err:=ParseFontContainer(data)
+  if err!=nil {t.Fatalf("build font for unitsPerEm %d: %v",units,err)}
+  return font
+ }
+ for _,tc:=range []struct{units uint16;valid bool}{{15,false},{16,true},{16384,true},{16385,false}} {
+  t.Run(fmt.Sprintf("unitsPerEm_%d",tc.units),func(t *testing.T) {
+   _,err:=makeFont(tc.units).Metrics()
+   if tc.valid&&err!=nil {t.Fatalf("rejected valid unitsPerEm %d: %v",tc.units,err)}
+   if !tc.valid&&err==nil {t.Fatalf("accepted invalid unitsPerEm %d",tc.units)}
+  })
+ }
 }
 
 func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
