@@ -7286,3 +7286,16 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commits `da1251ca` and `4fc7a050` extend `TestGlyphIndexPrefersFormat12OverFormat4` with a valid Format-4 glyph-array fixture. The first segment's `idRangeOffset` points four bytes forward from its own word to the first glyph-array entry (immediately after the Format-4 segment arrays); raw glyph ID 2 plus `idDelta` -1 must resolve to glyph 1. Commit `49c2b9c0` corrects the offset so the target lies inside the declared Format-4 subtable rather than beyond its end. The fixture also adjusts the Format-4 subtable length, shifts the Format-12 subtable, updates its record offset, and updates the enclosing cmap table length. This exercises the valid nonzero-offset path and the glyph-array delta rule without changing production code. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** The legal glyph-array reference parses and maps 'A' to glyph 1; malformed offsets remain rejected; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
+
+## Stage 4046 — Preserve the zero glyph-array sentinel rule
+
+- [x] Reuse the valid nonzero Format-4 `idRangeOffset` fixture and change its referenced glyph-array entry to zero.
+- [x] Assert that a zero glyph-array entry maps directly to glyph zero even when the segment's `idDelta` is nonzero.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
+
+**Status:** IN PROGRESS — ZERO-ENTRY REGRESSION ASSERTION COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `4ab2c88f` adds a second variant of the valid Format-4 glyph-array fixture. It changes the referenced raw glyph ID from 2 to 0 while retaining `idDelta = -1`, and requires `GlyphIndex('A')` to return glyph zero. This guards the Format-4 rule that a zero glyph-array entry is a missing-glyph sentinel and must not have `idDelta` applied. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+
+**Acceptance:** Nonzero glyph-array entries receive `idDelta`; zero entries remain glyph zero; malformed offsets remain rejected; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
