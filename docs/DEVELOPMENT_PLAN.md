@@ -1801,7 +1801,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Compare the composite component flag and record-tail validation rules in GlyphOutline and horizontal-metrics resolution.
 - [x] Add a grouped regression proving maxComponentDepth is enforced in an acyclic, non-USE_MY_METRICS branch.
-- [ ] Keep metric inheritance behavior unchanged for valid composites.
+- [x] Retain existing valid nested and last-component USE_MY_METRICS inheritance assertions in the grouped fixture.
 - [ ] Run focused font tests and the full local Go test suite.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
