@@ -6713,16 +6713,28 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Add malformed-font cases for simultaneous scaled and unscaled component-offset flags.
 - [x] Add malformed-font cases combining multiple mutually exclusive transform encodings.
-- [ ] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused composite-outline tests and `go test ./... -json -timeout=300s` on the updated checkout (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — malformed-flag regressions committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Latest test correction:** The user reported a failure in the earlier positive simple-glyph overflow assertion. The fixture helper intentionally changes the last delta to `+1` when the point count is 32,770, making that input the exact inclusive `1<<30` boundary rather than an overflow. Commit `920408b8` changes the earlier overflow case from 32,770 to 32,771 points and documents the special final-delta behavior. The failure was in the test fixture's point-count expectation, not evidence of a production decoder regression. Re-run the focused and full suites on the latest `main`; neither Stage 4010 nor Stage 4011 is newly revalidated by this correction.
+**Progress:** Commit `18ec2eb4` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. It verifies that a component cannot request both `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET`, and cannot combine uniform scale, independent X/Y scale, or 2×2 matrix encodings. Commit `11f393a7` also makes the exact-positive-boundary fixture mode explicit, removing the point-count inference that caused the earlier false overflow expectation. The user reports that `go test ./... -json -timeout=300s` now passes in full, closing the outstanding validation for the glyph boundary and composite flag regressions. Validation is user-reported; this editing environment did not execute Go tests. CI results are excluded.
 
-**Follow-up fixture hardening:** The subsequent failure still referenced line 1604, which is the closing brace of `makeBoundaryFont` in the current `main` version; the failing assertion is at line 1619 there. This line mismatch indicates the reported test was not built from the exact current file revision, so verify the checked-out commit before interpreting the result. To remove the original ambiguity entirely, commit `11f393a7` makes the exact-positive-boundary mode an explicit optional fixture argument instead of inferring it from `pointCount`. The overflow case can now use 32,770 ordinary `+32767` deltas, while only the exact-boundary X/Y cases request the final `+1` delta. Re-run from the commit containing this change.
+**Rationale:** The composite decoder must reject contradictory transform encodings rather than silently choosing one interpretation. Regression coverage protects these TrueType component-flag invariants.
 
-**Progress:** Commit `18ec2eb4` extends the existing composite glyph outline test in `font_test.go`. It verifies that a component cannot request both `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET`, and cannot combine uniform scale, independent X/Y scale, or 2×2 matrix encodings. Each case mutates only the flags of an otherwise valid composite fixture, ensuring rejection is attributable to the contradictory flags. Existing production checks in `font_composite.go` are exercised without changing decoding behavior. This editing environment cannot execute Go tests; CI results are excluded.
+**Acceptance:** Every contradictory flag combination is rejected while valid offset and transform variants remain accepted; focused composite tests and the full local Go test suite pass (user-reported). CI results are excluded.
 
-**Rationale:** The composite decoder already rejects conflicting offset modes and unsupported combinations of transform-encoding bits. Explicit regression coverage protects those format invariants against future changes to flag parsing.
 
-**Acceptance:** Every contradictory flag combination is rejected while existing valid offset and transform variants remain accepted; focused composite tests and the full local Go test suite pass. CI results are excluded.
+## Stage 4012 — Verify scaled and unscaled composite XY offsets
+
+- [x] Add a focused fixture for a composite component using `SCALED_COMPONENT_OFFSET`.
+- [x] Add the matching `UNSCALED_COMPONENT_OFFSET` fixture with identical geometry, scale, and XY arguments.
+- [x] Assert that the scaled offset is transformed by the component matrix while the unscaled offset is preserved.
+- [ ] Run the focused composite-outline test and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+
+**Progress:** Commit `39f26e97` extends the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. Two minimal one-component fonts share the same simple glyph, XY arguments, and 1.5× F2Dot14 scale; only the offset-mode flag differs. The scaled case expects the translation (10, 20) to become (15, 30), while the unscaled case expects (10, 20) to remain unchanged. Both cases also assert the transformed contour endpoint, ensuring the test distinguishes offset transformation from glyph-point transformation. The tests are kept in the existing font module test file; no new test file or production dependency is introduced. This editing environment did not execute Go tests.
+
+**Rationale:** The decoder already implements the two offset modes separately, but the existing composite tests did not directly prove their observable difference. A paired fixture prevents regressions where the component matrix is incorrectly applied to an unscaled offset, or omitted from a scaled offset.
+
+**Acceptance:** Both offset modes decode successfully; scaled XY offsets are transformed by the component matrix, unscaled offsets remain unchanged, and component geometry is transformed identically in both cases. Focused and full local Go test suites pass. CI results are excluded.
