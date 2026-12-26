@@ -130,12 +130,37 @@ func invokePageRuntimeOwnerCallback(callback func()) (err error) {
 // dispatch the resulting timer task on the owner goroutine. Hooks are snapshotted
 // under a mutex; the callbacks themselves are always invoked by run.
 func (o *pageRuntimeOwner) setTimerHooks(deadline func() (time.Time, bool), handler func(*headlessjs.Runtime)) {
-	if o == nil { return }
+	if o == nil {
+		return
+	}
+	// Do not let a late Page update repopulate callback references after the
+	// owner has begun shutting down. The second check is serialized with the
+	// hook update; run clears the hooks under this same mutex on exit.
+	select {
+	case <-o.stop:
+		return
+	case <-o.done:
+		return
+	case <-o.ctx.Done():
+		return
+	default:
+	}
 	o.timerHooksMu.Lock()
-	o.timerDeadline = deadline
-	o.timerHandler = handler
+	active := !isClosed(o.stop) && !isClosed(o.done) && (o.ctx == nil || o.ctx.Err() == nil)
+	if active {
+		o.timerDeadline = deadline
+		o.timerHandler = handler
+	} else {
+		o.timerDeadline = nil
+		o.timerHandler = nil
+	}
 	o.timerHooksMu.Unlock()
-	select { case o.wake <- struct{}{}: default: }
+	if active {
+		select {
+		case o.wake <- struct{}{}:
+		default:
+		}
+	}
 }
 
 func (o *pageRuntimeOwner) timerHooks() (func() (time.Time, bool), func(*headlessjs.Runtime)) {
@@ -157,6 +182,12 @@ func (o *pageRuntimeOwner) invokeCallbackWhileExecuting(callback func()) error {
 func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.Runtime) error, initialized chan<- error) {
 	defer func() {
 		o.closePendingHostCompletions()
+		// Timer hooks may close over Page state. Release both callbacks before
+		// publishing owner completion so teardown does not retain that graph.
+		o.timerHooksMu.Lock()
+		o.timerDeadline = nil
+		o.timerHandler = nil
+		o.timerHooksMu.Unlock()
 		close(o.done)
 	}()
 	runtime := headlessjs.New()
