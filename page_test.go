@@ -205,8 +205,33 @@ func TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError(t *test
 	if err != nil {
 		t.Fatalf("create page: %v", err)
 	}
+	observedResponses := make(chan string, 4)
+	page.OnRequest(func(request *http.Request, response *http.Response) {
+		if request == nil || response == nil || request.URL == nil {
+			observedResponses <- "<incomplete>"
+			return
+		}
+		observedResponses <- request.URL.Path
+	})
 	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
 		t.Fatalf("Navigate should succeed when a passive text track returns HTTP 404: %v", err)
+	}
+	observed := make(map[string]int)
+	for len(observed) < 3 {
+		select {
+		case path := <-observedResponses:
+			observed[path]++
+		default:
+			t.Fatalf("OnRequest response paths = %v, want document, media, and HTTP 404 text-track responses", observed)
+		}
+		if observed["/"] > 0 && observed["/movie.mp4"] > 0 && observed["/captions.vtt"] > 0 {
+			break
+		}
+	}
+	for _, path := range []string{"/", "/movie.mp4", "/captions.vtt"} {
+		if observed[path] != 1 {
+			t.Errorf("OnRequest notifications for %q = %d, want 1 (all observed: %v)", path, observed[path], observed)
+		}
 	}
 	if got := trackHits.Load(); got != 1 {
 		t.Fatalf("text-track request count = %d, want 1", got)
