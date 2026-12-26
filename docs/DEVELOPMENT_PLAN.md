@@ -1533,10 +1533,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject nested composites whose recursion level exceeds `maxComponentDepth`.
 - [x] Reject a truncated `maxp` version 1.0 table before outline expansion.
 - [x] Add exact-boundary, over-boundary, nesting, and truncated-table regressions in the existing `font_test.go`.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — MAXP LIMIT ENFORCEMENT COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
-**Progress:** The outline decoder previously used only fixed defensive budgets and did not compare actual composite structure with the font's declared version 1.0 `maxp` maxima. It now applies the per-glyph direct-component and recursion-depth maxima when a version 1.0 table is present, and rejects a truncated version 1.0 table. Legacy/minimal test fixtures and version 0.5 tables do not expose these fields and therefore continue using the existing hard safety limits. Sources: Microsoft OpenType `maxp` specification and Apple TrueType Reference Manual. CI is excluded.
+**Progress:** The outline decoder previously used only fixed defensive budgets and did not compare actual composite structure with the font's declared version 1.0 `maxp` maxima. It now applies the per-glyph direct-component and recursion-depth maxima when a version 1.0 table is present, and rejects a truncated version 1.0 table. Legacy/minimal test fixtures and version 0.5 tables do not expose these fields and therefore continue using the existing hard safety limits. Sources: Microsoft OpenType `maxp` specification and Apple TrueType Reference Manual. The user subsequently reported the full local test suite passing. CI is excluded.
 
 **Acceptance:** A composite exactly at each declared maximum is accepted; exceeding either declared maximum is rejected; truncated version 1.0 `maxp` is rejected; the full local test suite passes.
+
+## Stage 3670 — Enforce maxp composite point and contour limits
+
+- [x] Read `maxCompositePoints` and `maxCompositeContours` from `maxp` version 1.0.
+- [x] Count points and contours after each component is expanded into the composite outline.
+- [x] Reject a composite as soon as its expanded point or contour count exceeds the declared maximum.
+- [x] Add exact-boundary and over-boundary regressions in the existing `font_test.go`.
+- [ ] Run focused composite glyph tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — MAXP EXPANDED-OUTLINE LIMITS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The decoder now applies the version 1.0 `maxp` maxima for expanded composite point and contour counts, in addition to its independent global allocation budgets and the component/depth checks from Stage 3669. Checks happen during expansion so oversized output is rejected before allocating the next contour. Tests remain grouped in `font_test.go`. Source: Microsoft OpenType `maxp` specification. CI is excluded.
+
+**Acceptance:** Composite outlines at the declared point and contour maxima are accepted; exceeding either maximum is rejected; the full local Go test suite passes.
