@@ -3518,11 +3518,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an out-of-range InnerIndex case against a valid ItemVariationStore.
 - [x] Add a coordinate-axis-count mismatch case.
 - [x] Keep all cases in the existing `font_test.go` module test file.
-- [ ] Run the focused `TestOpenTypeGPOSDeviceAdjustmentEvaluation` test.
-- [ ] Run `go test ./... -json -timeout=300s` and record the user-reported result.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression was committed.
+- [x] Close the invalid VariationIndex execution-reference regression based on the user-reported full-suite pass.
 
-**Status:** INVALID VARIATIONINDEX EXECUTION REGRESSIONS ADDED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `a44b13f9e397277e210a1b2c988e8068bb72345e`.
 
-**Validation boundary:** The user's latest full-suite pass validates Stage 3774 and earlier changes. It predates Stage 3775.
+**Validation boundary:** The user reported the full-suite pass after Stage 3775 was committed; it validates the invalid OuterIndex, InnerIndex, and coordinate-axis-count regressions. No CI result was consulted.
+
+
+## GPOS Stage 3776 — Preserve required LangSys features
+
+- [x] Retain a LangSys required feature even when its tag is outside the engine's optional-feature allow-list.
+- [x] Preserve required-feature ordering ahead of optional features and deduplicate an index repeated in the optional list.
+- [x] Reject an out-of-range required feature index.
+- [x] Add focused coverage to the existing `font_test.go`; no new test file.
+- [ ] Run the focused `TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature` test and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change and is not counted as validation for it.
+
+**Commit:** `d82de41e22c1146dc39c20fbaf30ad030c49b7e7`.

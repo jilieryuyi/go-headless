@@ -1,25 +1,11 @@
-## GPOS — Preserve required LangSys features (2026-12-27)
-
-- [x] Retain a LangSys required feature even when its tag is outside the engine's optional-feature allow-list.
-- [x] Preserve required-feature ordering ahead of optional features and deduplicate an index repeated in the optional list.
-- [x] Reject an out-of-range required feature index.
-- [x] Add focused coverage to the existing `font_test.go`; no new test file.
-- [ ] Run the focused `TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature` test and `go test ./... -json -timeout=300s` on this revision.
-
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING. The user's latest full-suite pass predates this change and is not counted as validation for it.
-
-**Commit:** `d82de41e22c1146dc39c20fbaf30ad030c49b7e7`.
-
----
-
 ## Regression fix — Make contextual mark-filter fixture flags consistent (2026-12-27)
 
 - [x] Correct the visible-glyph matcher fixture to combine IgnoreBaseGlyphs, IgnoreLigatures, and UseMarkFilteringSet without IgnoreMarks.
 - [x] Preserve the intended assertion that marks included in the selected GDEF filtering set remain visible, while excluded glyph classes are skipped.
 - [x] Keep the independent MarkAttachmentType checks unchanged.
-- [x] User reported `go test ./... -json -timeout=300s` passing after this correction.
+- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The previous fixture combined IgnoreMarks with UseMarkFilteringSet, so its expected visible marks contradicted the LookupFlag semantics; the fixture now matches LookupFlag behavior.
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The previous fixture combined IgnoreMarks with UseMarkFilteringSet, so its expected visible marks contradicted the LookupFlag semantics.
 
 ---
 
@@ -28,9 +14,9 @@
 - [x] Replace the stale test that classified LookupFlag bit 0 (RightToLeft) as unsupported.
 - [x] Assert a contextual PosLookupRecord can execute a referenced SinglePos lookup carrying RightToLeft; this flag does not invalidate SinglePos.
 - [x] Keep reserved-bit and invalid MarkFilteringSet rejection covered by dedicated LookupFlag validation tests.
-- [x] User reported `go test ./... -json -timeout=300s` passing after this correction.
+- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The failure was a stale test expectation, not a production execution regression.
+**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The failure was a stale test expectation, not a production execution regression.
 
 ---
 
@@ -42,9 +28,9 @@
 - [x] Remove the temporary nonzero LookupFlag rejection from contextual lookups now that the matcher honors the flags.
 - [x] Add focused tests to the existing `font_test.go` for filtered input/backtrack/lookahead and ignored starting glyphs.
 - [x] Apply LookupFlag filtering to MarkToBase/MarkToLigature mark and base candidates, MarkToMark attachment marks, and CursivePos visible-neighbor traversal.
-- [x] User reports the focused font/GPOS work and `go test ./... -json -timeout=300s` passing after the contextual LookupFlag changes.
+- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Contextual matching and all currently implemented mark/cursive attachment traversals apply the parent lookup's GDEF LookupFlag rules. The user reports the complete local suite passed after these changes; no CI result was used.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Contextual matching and all currently implemented mark/cursive attachment traversals now apply the parent lookup's GDEF LookupFlag rules.
 
 ---
 
