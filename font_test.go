@@ -9257,9 +9257,9 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		}
 		// FeatureList starts at 24. Two records point to empty Feature tables.
 		binary.BigEndian.PutUint16(data[24:], 2)
-		copy(data[26:30], "rlig")
+		copy(data[26:30], "liga")
 		binary.BigEndian.PutUint16(data[30:], 14)
-		copy(data[32:36], "liga")
+		copy(data[32:36], "rlig")
 		binary.BigEndian.PutUint16(data[36:], 18)
 		binary.BigEndian.PutUint16(data[38:], 0)
 		binary.BigEndian.PutUint16(data[40:], 0)
@@ -9376,7 +9376,7 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 		binary.BigEndian.PutUint16(data[8:], 0) // No default LangSys.
 		binary.BigEndian.PutUint16(data[10:], 1)
 		copy(data[12:16], "ENG ")
-		binary.BigEndian.PutUint16(data[16:], 10) // Overlaps Script header.
+		binary.BigEndian.PutUint16(data[16:], 8) // Overlaps Script header.
 		binary.BigEndian.PutUint16(data[24:], 0) // Empty FeatureList.
 		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
 			t.Fatal("accepted malformed named LangSys offset")
@@ -9384,8 +9384,8 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	})
 	t.Run("unsorted FeatureRecords rejected", func(t *testing.T) {
 		data := makeLayout("DFLT", 0xffff, []uint16{0})
-		copy(data[26:30], "liga")
-		copy(data[32:36], "rlig")
+		copy(data[26:30], "rlig")
+		copy(data[32:36], "liga")
 		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
 			t.Fatal("accepted unsorted FeatureRecords")
 		}
