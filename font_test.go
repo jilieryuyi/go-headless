@@ -4156,45 +4156,61 @@ func TestCompositeGlyphOutlineRejectsNegativeCoordinateOverflow(t *testing.T) {
 	}
 }
 
-func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T) {
-	// Build a simple glyph whose Y coordinate is within the source limit.
-	// A 2x2 matrix with a large Y-to-X coefficient then moves that value
-	// beyond the X coordinate limit, exercising the off-diagonal path.
-	const points = 32769
+// buildOffDiagonalCompositeOverflowFont creates a one-point source glyph,
+// expands its Y coordinate through 15 valid nested uniform transforms, then
+// applies a 2x2 off-diagonal transform that must exceed the coordinate limit.
+func buildOffDiagonalCompositeOverflowFont(t *testing.T, delta int16) *FontContainer {
+	t.Helper()
+
+	const nestedTransforms = 15
+	glyphs := make([][]byte, 0, nestedTransforms+2)
+
+	// One on-curve point: X delta is zero, and Y is one signed word delta.
+	simple := make([]byte, 17)
+	binary.BigEndian.PutUint16(simple, 1) // one contour
+	binary.BigEndian.PutUint16(simple[10:], 0)
+	binary.BigEndian.PutUint16(simple[12:], 0) // no instructions
+	simple[14] = 0x11 // on-curve; X unchanged; signed Y word follows
+	binary.BigEndian.PutUint16(simple[15:], uint16(delta))
+	simple = append(simple, 0) // two-byte glyf record alignment
+	glyphs = append(glyphs, simple)
+
+	// Each 1.9999x transform keeps the intermediate coordinate in range.
+	for i := 0; i < nestedTransforms; i++ {
+		child := uint16(i)
+		glyph := make([]byte, 20)
+		binary.BigEndian.PutUint16(glyph, 0xffff)
+		binary.BigEndian.PutUint16(glyph[10:], 0x000b) // words, XY args, uniform scale
+		binary.BigEndian.PutUint16(glyph[12:], child)
+		binary.BigEndian.PutUint16(glyph[18:], 32767)
+		glyphs = append(glyphs, glyph)
+	}
+
+	// Map the accumulated Y coordinate into X using the off-diagonal term.
+	final := make([]byte, 26)
+	binary.BigEndian.PutUint16(final, 0xffff)
+	binary.BigEndian.PutUint16(final[10:], 0x0083) // words, XY args, 2x2 matrix
+	binary.BigEndian.PutUint16(final[12:], nestedTransforms)
+	binary.BigEndian.PutUint16(final[22:], 32767) // x' = y * (32767/16384)
+	glyphs = append(glyphs, final)
+
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
 	binary.BigEndian.PutUint16(head[50:], 1) // long loca
 	hhea := make([]byte, 10)
 	maxp := make([]byte, 6)
-	binary.BigEndian.PutUint16(maxp[4:], 2)
+	binary.BigEndian.PutUint16(maxp[4:], uint16(len(glyphs)))
 
-	glyph := make([]byte, 14+3*points)
-	binary.BigEndian.PutUint16(glyph, 1) // one contour
-	binary.BigEndian.PutUint16(glyph[10:], points-1)
-	for i := 0; i < points; i++ {
-		glyph[14+i] = 0x11 // on-curve; X unchanged, signed Y delta follows
-		binary.BigEndian.PutUint16(glyph[14+points+2*i:], 32767)
+	var glyf []byte
+	loca := make([]byte, 4*(len(glyphs)+1))
+	for i, glyph := range glyphs {
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyph...)
 	}
-	glyph = append(glyph, 0) // two-byte glyf record alignment
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
 
-	composite := make([]byte, 26)
-	binary.BigEndian.PutUint16(composite, 0xffff)
-	binary.BigEndian.PutUint16(composite[10:], 0x0083) // words, XY args, 2x2 matrix
-	binary.BigEndian.PutUint16(composite[12:], 0) // component glyph zero
-	binary.BigEndian.PutUint16(composite[14:], 0)
-	binary.BigEndian.PutUint16(composite[16:], 0)
-	// F2Dot14 matrix [a c; e d]: x' = y * (32767/16384), y' = 0.
-	binary.BigEndian.PutUint16(composite[18:], 0) // a
-	binary.BigEndian.PutUint16(composite[20:], 0) // c
-	binary.BigEndian.PutUint16(composite[22:], 32767) // e
-	binary.BigEndian.PutUint16(composite[24:], 0) // d
-
-	glyf := append(append([]byte(nil), glyph...), composite...)
-	loca := make([]byte, 12)
-	binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
-	binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
 	tables := []struct {
-		tag string
+		tag  string
 		data []byte
 	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
 	data := make([]byte, 12+16*len(tables))
@@ -4212,81 +4228,47 @@ func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T)
 	if err != nil {
 		t.Fatalf("parse off-diagonal coordinate-overflow font: %v", err)
 	}
+	return font
+}
+
+func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T) {
+	font := buildOffDiagonalCompositeOverflowFont(t, 32767)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
 		t.Fatalf("decode source simple glyph: %v", err)
 	}
-	if got, want := source.Contours[0][points-1].Y, points*32767; got != want {
-		t.Fatalf("source final Y = %d; want %d", got, want)
+	if got := source.Contours[0][0].Y; got != 32767 {
+		t.Fatalf("source Y = %d; want 32767", got)
 	}
-	if _, err := font.GlyphOutline(1); err == nil {
+	intermediate, err := font.GlyphOutline(15)
+	if err != nil {
+		t.Fatalf("decode in-range nested composite: %v", err)
+	}
+	if got := intermediate.Contours[0][0].Y; got <= 0 || got > 1<<30 {
+		t.Fatalf("intermediate Y = %d; want a positive value within 2^30", got)
+	}
+	if _, err := font.GlyphOutline(16); err == nil {
 		t.Fatal("accepted an off-diagonal transform whose X coordinate exceeds the supported limit")
 	}
 }
 
 func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *testing.T) {
-	// Accumulate a legal Y coordinate at the negative boundary, then map
-	// it through the off-diagonal matrix coefficient into an overflowing X.
-	const points = 32768
-	head := make([]byte, 54)
-	binary.BigEndian.PutUint16(head[18:], 1000)
-	binary.BigEndian.PutUint16(head[50:], 1) // long loca
-	hhea := make([]byte, 10)
-	maxp := make([]byte, 6)
-	binary.BigEndian.PutUint16(maxp[4:], 2)
-
-	glyph := make([]byte, 14+3*points)
-	binary.BigEndian.PutUint16(glyph, 1) // one contour
-	binary.BigEndian.PutUint16(glyph[10:], points-1)
-	for i := 0; i < points; i++ {
-		glyph[14+i] = 0x11 // on-curve; X unchanged; signed Y delta follows
-		binary.BigEndian.PutUint16(glyph[14+points+2*i:], 0x8000)
-	}
-	glyph = append(glyph, 0) // two-byte glyf record alignment
-
-	composite := make([]byte, 26)
-	binary.BigEndian.PutUint16(composite, 0xffff)
-	binary.BigEndian.PutUint16(composite[10:], 0x0083) // words, XY args, 2x2 matrix
-	binary.BigEndian.PutUint16(composite[12:], 0) // component glyph zero
-	binary.BigEndian.PutUint16(composite[14:], 0)
-	binary.BigEndian.PutUint16(composite[16:], 0)
-	// F2Dot14 matrix [a c; e d]: x' = y * (32767/16384), y' = 0.
-	binary.BigEndian.PutUint16(composite[18:], 0) // a
-	binary.BigEndian.PutUint16(composite[20:], 0) // c
-	binary.BigEndian.PutUint16(composite[22:], 32767) // e
-	binary.BigEndian.PutUint16(composite[24:], 0) // d
-
-	glyf := append(append([]byte(nil), glyph...), composite...)
-	loca := make([]byte, 12)
-	binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
-	binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
-	tables := []struct {
-		tag string
-		data []byte
-	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf}}
-	data := make([]byte, 12+16*len(tables))
-	copy(data, "OTTO")
-	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
-	for i, table := range tables {
-		offset := len(data)
-		data = append(data, table.data...)
-		entry := data[12+16*i : 12+16*(i+1)]
-		copy(entry, table.tag)
-		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
-		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
-	}
-	font, err := ParseFontContainer(data)
-	if err != nil {
-		t.Fatalf("parse negative off-diagonal coordinate-overflow font: %v", err)
-	}
+	font := buildOffDiagonalCompositeOverflowFont(t, -32768)
 	source, err := font.SimpleGlyphOutline(0)
 	if err != nil {
-		t.Fatalf("decode source simple glyph: %v", err)
+		t.Fatalf("decode negative source simple glyph: %v", err)
 	}
-	if got, want := source.Contours[0][points-1].Y, -1<<30; got != want {
-		t.Fatalf("source final Y = %d; want %d", got, want)
+	if got := source.Contours[0][0].Y; got != -32768 {
+		t.Fatalf("source Y = %d; want -32768", got)
 	}
-	if _, err := font.GlyphOutline(1); err == nil {
+	intermediate, err := font.GlyphOutline(15)
+	if err != nil {
+		t.Fatalf("decode in-range negative nested composite: %v", err)
+	}
+	if got := intermediate.Contours[0][0].Y; got >= 0 || got < -(1<<30) {
+		t.Fatalf("intermediate Y = %d; want a negative value within -2^30", got)
+	}
+	if _, err := font.GlyphOutline(16); err == nil {
 		t.Fatal("accepted an off-diagonal transform whose X coordinate falls below the negative limit")
 	}
 }
