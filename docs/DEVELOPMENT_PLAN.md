@@ -3282,10 +3282,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert each reader observes nondecreasing usage snapshots.
 - [x] Assert no snapshot exceeds the configured ceiling.
 - [x] Assert all in-capacity reservations succeed and final usage equals the exact accepted total.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing the snapshot regression.
+
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Progress:** Adds `TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic` to the existing `page_pipeline_test.go`. Four readers repeatedly call the synchronized `Used` accessor while eight writers reserve a total of 512 bytes. Each reader checks that observations never decrease or exceed the ceiling; the final counter must equal the exact accepted total. The user reports the full suite passes on this revision; this is user-reported validation, not an independent execution in this editing session.
+
+**Acceptance criteria:** Concurrent readers must observe valid, monotonic budget usage snapshots while reservations proceed; final usage must match successful reservations exactly. Keep coverage in `page_pipeline_test.go`.
+
+
+## Stage 3793 — Verify monotonic usage snapshots at every budget hierarchy level
+
+- [x] Add concurrent readers for root, intermediate child, and leaf usage counters.
+- [x] Assert each hierarchy level independently exposes nondecreasing snapshots within the shared ceiling.
+- [x] Contend with concurrent leaf reservations while all hierarchy readers are active.
+- [x] Assert final root, branch, and leaf usage agree exactly.
 - [ ] Run the focused regression, full `go test ./... -json -timeout=300s`, and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION VALIDATION PENDING
 
-**Progress:** Adds `TestResourceBudgetConcurrentUsageSnapshotsAreMonotonic` to the existing `page_pipeline_test.go`. Four readers repeatedly call the synchronized `Used` accessor while eight writers reserve a total of 512 bytes. Each reader checks that observations never decrease or exceed the ceiling; the final counter must equal the exact accepted total. No production change is made because the accessor already serializes reads with the same mutex used by reservations.
+**Progress:** Adds `TestResourceBudgetConcurrentHierarchySnapshotsAreMonotonic` to `page_pipeline_test.go`. Three readers per hierarchy level repeatedly observe root, intermediate, and leaf counters while six writers reserve 384 bytes through the leaf. Each individual counter must remain monotonic and bounded; all three final counters must equal the shared capacity. The test intentionally checks each node's observations independently rather than claiming a cross-node atomic snapshot, which the API does not provide.
 
-**Acceptance criteria:** Concurrent readers must observe valid, monotonic budget usage snapshots while reservations proceed; final usage must match successful reservations exactly. Keep coverage in `page_pipeline_test.go`.
+**Acceptance criteria:** Concurrent reads at every hierarchy level must remain individually monotonic and bounded while nested reservations proceed; final accounting must agree across all ancestors and descendants. Keep coverage in `page_pipeline_test.go`.
