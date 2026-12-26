@@ -12196,11 +12196,23 @@ func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	if cluster.XOffset != 8 || cluster.YOffset != 4 || cluster.Advance != 14 {
 		t.Fatalf("single ValueRecord result = offsets (%v,%v) advance %v, want (8,4) and 14", cluster.XOffset, cluster.YOffset, cluster.Advance)
 	}
-	second := &ShapedCluster{}
-	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(gposPairAdjustment{
+	secondPairValue := gposPairAdjustment{
 		SecondYPlacement: 3, SecondXAdvance: 2,
 		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, variation, pixel},
-	}), 2, context); err != nil { t.Fatal(err) }
+	}
+	secondValue := secondOpenTypeGPOSValueRecord(secondPairValue)
+	if secondValue.Devices[0] != variation || secondValue.Devices[1] != pixel {
+		t.Fatalf("second ValueRecord Device mapping = (%p,%p), want (%p,%p)", secondValue.Devices[0], secondValue.Devices[1], variation, pixel)
+	}
+	variationAdjustment, err := evaluateOpenTypeDeviceAdjustment(secondValue.Devices[0], context.PPEM, context.Store, context.Coordinates)
+	if err != nil { t.Fatalf("evaluate second XPlacement VariationIndex: %v", err) }
+	pixelAdjustment, err := evaluateOpenTypeDeviceAdjustment(secondValue.Devices[1], context.PPEM, context.Store, context.Coordinates)
+	if err != nil { t.Fatalf("evaluate second YPlacement Device: %v", err) }
+	if !variationAdjustment.Variation || variationAdjustment.Delta != 2 || pixelAdjustment.Variation || pixelAdjustment.Delta != 2 {
+		t.Fatalf("second ValueRecord device adjustments = (%+v,%+v), want variation 2 and pixel 2", variationAdjustment, pixelAdjustment)
+	}
+	second := &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(second, secondValue, 2, context); err != nil { t.Fatal(err) }
 	if second.XOffset != 4 || second.YOffset != 8 || second.Advance != 4 {
 		t.Fatalf("second ValueRecord result = offsets (%v,%v) advance %v, want (4,8) and 4", second.XOffset, second.YOffset, second.Advance)
 	}
