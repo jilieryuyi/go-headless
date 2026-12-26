@@ -770,6 +770,53 @@ func TestCompositeGlyphOutline(t *testing.T) {
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{offset:=len(data);data=append(data,tab.data...);e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(offset));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)))}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+
+ // XY component offsets have distinct scaled and unscaled interpretations.
+ // Keep this fixture minimal so only the offset-mode flag differs.
+ makeOffsetFont:=func(offsetFlag uint16)*FontContainer{
+  component:=make([]byte,20)
+  binary.BigEndian.PutUint16(component,0xffff)
+  binary.BigEndian.PutUint16(component[10:],0x000b|offsetFlag) // words, XY args, uniform scale
+  binary.BigEndian.PutUint16(component[12:],0)
+  binary.BigEndian.PutUint16(component[14:],10)
+  binary.BigEndian.PutUint16(component[16:],20)
+  binary.BigEndian.PutUint16(component[18:],24576) // 1.5 in F2Dot14
+  glyphData:=append(append([]byte(nil),simple...),component...)
+  offsetHead:=append([]byte(nil),head...)
+  offsetMaxp:=append([]byte(nil),maxp...)
+  binary.BigEndian.PutUint16(offsetMaxp[4:],2)
+  offsetLoca:=make([]byte,12)
+  binary.BigEndian.PutUint32(offsetLoca[4:],uint32(len(simple)))
+  binary.BigEndian.PutUint32(offsetLoca[8:],uint32(len(glyphData)))
+  offsetTables:=[]struct{tag string;data []byte}{{"head",offsetHead},{"hhea",hhea},{"maxp",offsetMaxp},{"loca",offsetLoca},{"glyf",glyphData}}
+  offsetFontData:=make([]byte,12+16*len(offsetTables))
+  copy(offsetFontData,"OTTO")
+  binary.BigEndian.PutUint16(offsetFontData[4:],uint16(len(offsetTables)))
+  for i,table:=range offsetTables{
+   tableOffset:=len(offsetFontData)
+   offsetFontData=append(offsetFontData,table.data...)
+   entry:=offsetFontData[12+16*i:12+16*(i+1)]
+   copy(entry,table.tag)
+   binary.BigEndian.PutUint32(entry[8:],uint32(tableOffset))
+   binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  }
+  offsetFont,parseErr:=ParseFontContainer(offsetFontData)
+  if parseErr!=nil{t.Fatalf("parse component offset fixture %#x: %v",offsetFlag,parseErr)}
+  return offsetFont
+ }
+ for _,tc:=range []struct{name string;flag uint16;want GlyphPoint}{
+  {name:"scaled offset",flag:0x0800,want:GlyphPoint{15,30,true}},
+  {name:"unscaled offset",flag:0x1000,want:GlyphPoint{10,20,true}},
+ }{
+  t.Run(tc.name,func(t *testing.T){
+   outline,outlineErr:=makeOffsetFont(tc.flag).GlyphOutline(1)
+   if outlineErr!=nil{t.Fatalf("decode %s: %v",tc.name,outlineErr)}
+   if len(outline.Contours)!=1||len(outline.Contours[0])!=2{t.Fatalf("%s outline=%+v; want one two-point contour",tc.name,outline)}
+   if got:=outline.Contours[0][0];got!=tc.want{t.Fatalf("%s origin=%+v; want %+v",tc.name,got,tc.want)}
+   wantEnd:=GlyphPoint{tc.want.X+30,tc.want.Y,true}
+   if got:=outline.Contours[0][1];got!=wantEnd{t.Fatalf("%s endpoint=%+v; want %+v",tc.name,got,wantEnd)}
+  })
+ }
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
  var boundsGlyfOffset uint32
