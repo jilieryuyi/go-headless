@@ -3604,10 +3604,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add parser regressions for default-exported generator functions, async generators, and classes with `extends` expressions.
 - [x] Assert declaration AST kinds and generator/async/heritage fields where exposed by the existing AST.
 - [x] Verify following module declarations remain parseable and export-name accounting remains limited to `default`.
-- [ ] Run focused default-export parser tests and the full Go suite on the exact revision.
+- [x] Run focused default-export parser tests and the full Go suite on the exact revision (user-reported full-suite pass on 2026-12-26).
 
-**Status:** IN PROGRESS — GENERATOR, ASYNC-GENERATOR, AND DERIVED-CLASS REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — GENERATOR, ASYNC-GENERATOR, AND DERIVED-CLASS DEFAULT-EXPORT REGRESSIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
-**Delivered tests:** The existing `js/parser/parser_test.go` now asserts that default-exported generator and async-generator forms produce `*ast.FunctionDeclaration` nodes with the expected `Generator`/`Async` flags, and that a default-exported derived class produces `*ast.ClassDeclaration` with a non-nil superclass. Positive cases also append a subsequent named export to ensure declaration parsing does not consume the following module item.
+**Delivered tests:** The existing `js/parser/parser_test.go` asserts that default-exported generator and async-generator forms produce `*ast.FunctionDeclaration` nodes with the expected `Generator`/`Async` flags, and that a default-exported derived class produces `*ast.ClassDeclaration` with a non-nil superclass. Positive cases append a subsequent named export to ensure declaration parsing does not consume the following module item.
 
-**Validation boundary:** These new regressions have not been run in this editing environment. Keep Stage 3813 IN PROGRESS until the user reports focused and full-suite results for the exact revision.
+**Validation boundary:** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing commit `80e9a9642254b4552dbc8daecb512690b1502ccd`. This is user-reported validation, not a command executed in this editing environment. No CI result is used.
