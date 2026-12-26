@@ -1104,6 +1104,8 @@ type gposDeviceTable struct {
 	DeltaFormat     uint16
 	Deltas          []int16
 	VariationIndex  bool
+	OuterIndex      uint16
+	InnerIndex      uint16
 }
 
 // parseOpenTypeDeviceTable parses a Device table (or preserves the two indices
