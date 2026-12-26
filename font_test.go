@@ -13720,3 +13720,61 @@ func TestOpenTypeFeatureVariationsSelectionPreservesFeatureParams(t *testing.T) 
 		})
 	}
 }
+
+
+func TestOpenTypeFeatureVariationsZeroSubstitutionStopsSelection(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		zeroSubstitution bool
+	}{
+		{name: "zero substitution offset", zeroSubstitution: true},
+		{name: "empty substitution table"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 44)
+			const offset = 4
+			binary.BigEndian.PutUint16(data[offset:], 1)
+			binary.BigEndian.PutUint32(data[offset+4:], 2)
+			// Both records are unconditional. The first record matches but
+			// deliberately provides no replacement for any feature.
+			if !tc.zeroSubstitution {
+				binary.BigEndian.PutUint32(data[offset+12:], 24)
+				binary.BigEndian.PutUint16(data[offset+24+4:], 0) // zero records
+			}
+			// The second record contains a replacement for feature zero.
+			binary.BigEndian.PutUint32(data[offset+16+4:], 24)
+			substitution := offset + 24
+			if tc.zeroSubstitution {
+				binary.BigEndian.PutUint16(data[substitution:], 1)
+				binary.BigEndian.PutUint16(data[substitution+4:], 1)
+				binary.BigEndian.PutUint16(data[substitution+6:], 0)
+				binary.BigEndian.PutUint32(data[substitution+8:], 12)
+				binary.BigEndian.PutUint16(data[substitution+12+2:], 1)
+				binary.BigEndian.PutUint16(data[substitution+12+4:], 7)
+			} else {
+				// First record points at a valid empty substitution table.
+				binary.BigEndian.PutUint16(data[substitution:], 1)
+				binary.BigEndian.PutUint16(data[substitution+2:], 0)
+				binary.BigEndian.PutUint16(data[substitution+4:], 0)
+				// Second record's substitution table follows the first one.
+				second := substitution + 6
+				binary.BigEndian.PutUint16(data[second:], 1)
+				binary.BigEndian.PutUint16(data[second+2:], 0)
+				binary.BigEndian.PutUint16(data[second+4:], 1)
+				binary.BigEndian.PutUint16(data[second+6:], 0)
+				binary.BigEndian.PutUint32(data[second+8:], 12)
+				binary.BigEndian.PutUint16(data[second+12+2:], 1)
+				binary.BigEndian.PutUint16(data[second+12+4:], 7)
+				// Point record 1 to the second substitution table.
+				binary.BigEndian.PutUint32(data[offset+16+4:], 30)
+			}
+			selected, err := selectOpenTypeFeatureVariations(data, offset, nil, nil, 1, "GSUB")
+			if err != nil {
+				t.Fatalf("select first matching FeatureVariationRecord: %v", err)
+			}
+			if len(selected) != 0 {
+				t.Fatalf("later matching record was applied after an empty first match: %v", selected)
+			}
+		})
+	}
+}

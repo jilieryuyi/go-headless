@@ -3591,3 +3591,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
 **Status:** REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
+
+## GPOS Stage 3781 — Preserve first-matching FeatureVariationRecord semantics
+
+- [x] Add coverage proving a matching record with a zero FeatureTableSubstitution offset prevents later records from being considered.
+- [x] Add coverage proving a matching record with an empty FeatureTableSubstitution also prevents later records from being considered.
+- [x] Keep the regressions in the existing `font_test.go`.
+- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.
