@@ -8104,6 +8104,27 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a LangSys feature index array crossing into its sibling")
 			}
 		})
+		t.Run(tag+" rejects overlapping top-level list offsets", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[6:], 10)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted duplicate ScriptList and FeatureList offsets")
+			}
+		})
+		t.Run(tag+" rejects FeatureList crossing into LookupList", func(t *testing.T) {
+			data := make([]byte, 30)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 20)
+			binary.BigEndian.PutUint16(data[10:], 0)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 6)
+			binary.BigEndian.PutUint16(data[20:], 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a FeatureList record crossing into LookupList")
+			}
+		})
 		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[4:], 9)
