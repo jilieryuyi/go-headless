@@ -72,7 +72,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	for i := 0; i < lookupCount; i++ {
 		offset := binary.BigEndian.Uint16(data[int(lookupOffset)+2+i*2:])
 		absolute := int(lookupOffset) + int(offset)
-		if offset < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(data)-6 {
+		if int(offset) < 2+2*lookupCount || absolute < int(lookupOffset) || absolute > len(data)-6 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d offset out of bounds", tag, i)
 		}
 		lookup := data[absolute:]
@@ -91,7 +91,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		}
 		for j := 0; j < subtableCount; j++ {
 			subOffset := binary.BigEndian.Uint16(lookup[6+j*2:])
-			if subOffset < uint16(6+2*subtableCount+extra) || int(subOffset) > len(lookup)-2 {
+			if int(subOffset) < 6+2*subtableCount+extra || int(subOffset) > len(lookup)-2 {
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
 		}
@@ -119,7 +119,7 @@ func validateOpenTypeLayoutRecordList(data []byte, offset int, name, tag string)
 		record := data[offset+2+i*6 : offset+8+i*6]
 		relative := binary.BigEndian.Uint16(record[4:6])
 		absolute := offset + int(relative)
-		if relative < uint16(2+6*count) || absolute < offset || absolute > len(data)-2 {
+		if int(relative) < 2+6*count || absolute < offset || absolute > len(data)-2 {
 			return fmt.Errorf("goheadless: invalid %s table: %s record %d offset out of bounds", tag, name, i)
 		}
 	}
