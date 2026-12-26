@@ -961,6 +961,27 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted malformed composite component flags")}
   })
  }
+
+ // Recursive component references must fail safely instead of recursing
+ // indefinitely or reading a glyph outside maxp.numGlyphs.
+ for _,tc:=range []struct{name string;componentGlyph uint16}{
+  {name:"self-referential component",componentGlyph:1},
+  {name:"component glyph out of range",componentGlyph:6},
+ } {
+  t.Run(tc.name,func(t *testing.T){
+   malformed:=append([]byte(nil),data...)
+   tableCount:=int(binary.BigEndian.Uint16(malformed[4:6]))
+   var glyfOffset uint32
+   for i:=0;i<tableCount;i++ {entry:=malformed[12+i*16:12+(i+1)*16];if string(entry[:4])=="glyf"{glyfOffset=binary.BigEndian.Uint32(entry[8:12]);break}}
+   if glyfOffset==0 {t.Fatal("missing glyf table in fixture")}
+   // Glyph 1 begins immediately after the 17-byte simple glyph. Its first
+   // component glyph ID follows the 10-byte glyph header and 2-byte flags.
+   binary.BigEndian.PutUint16(malformed[int(glyfOffset)+17+12:],tc.componentGlyph)
+   badFont,parseErr:=ParseFontContainer(malformed)
+   if parseErr!=nil {t.Fatalf("parse malformed-component fixture: %v",parseErr)}
+   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil {t.Fatal("accepted invalid recursive component reference")}
+  })
+ }
 }
 
 func TestFontLegacyKerning(t *testing.T) {
