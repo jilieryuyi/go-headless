@@ -9315,6 +9315,39 @@ func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
 	}
 }
 
+func TestOpenTypeFeatureVariationsRejectsOutOfRangeConditionBounds(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		minimum  uint16
+		maximum  uint16
+	}{
+		{name: "minimum below minus one", minimum: 0xBFFF, maximum: 0x4000},
+		{name: "maximum above plus one", minimum: 0xC000, maximum: 0x4001},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 42)
+			const variationsOffset = 4
+			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+			conditionSet := variationsOffset + 16
+			binary.BigEndian.PutUint16(data[conditionSet:], 1)
+			binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+			condition := conditionSet + 6
+			binary.BigEndian.PutUint16(data[condition:], 1)
+			binary.BigEndian.PutUint16(data[condition+2:], 0)
+			binary.BigEndian.PutUint16(data[condition+4:], tc.minimum)
+			binary.BigEndian.PutUint16(data[condition+6:], tc.maximum)
+
+			_, err := selectOpenTypeFeatureVariations(data, variationsOffset,
+				[]FontVariationAxis{{Tag: "wght"}}, map[string]float64{"wght": 0}, 1, "GPOS")
+			if err == nil {
+				t.Fatalf("accepted condition bounds outside normalized [-1, +1]: min=%#04x max=%#04x", tc.minimum, tc.maximum)
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectsNonFiniteCoordinates(t *testing.T) {
 	data := make([]byte, 42)
 	const variationsOffset = 4
