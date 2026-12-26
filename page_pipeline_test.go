@@ -22027,3 +22027,47 @@ func TestPageStylesheetImportFailureRedactsURLPassword(t *testing.T) {
 		t.Errorf("main-page navigation error = %q, want imported stylesheet URL and HTTP 404 context", message)
 	}
 }
+
+
+// TestPageInlineStylesheetImportFailureRedactsURLPassword verifies that
+// credential-bearing @import URLs in embedded style elements are redacted
+// when their fetch fails during main-page navigation.
+func TestPageInlineStylesheetImportFailureRedactsURLPassword(t *testing.T) {
+	importURL := ""
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/page":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><style>@import url("`+importURL+`"); p { color: red; }</style></head><body>candidate</body></html>`)
+		case "/missing.css":
+			http.Error(w, "missing imported stylesheet", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	importURL = strings.Replace(server.URL, "http://", "http://alice:super-secret@", 1) + "/missing.css"
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	err = page.Navigate(context.Background(), server.URL+"/page")
+	if err == nil {
+		t.Fatal("main-page navigation unexpectedly succeeded despite embedded stylesheet import HTTP 404")
+	}
+	message := err.Error()
+	if !strings.Contains(message, "alice:xxxxx@") {
+		t.Errorf("main-page navigation error = %q, want redacted embedded import URL userinfo", message)
+	}
+	if strings.Contains(message, "super-secret") {
+		t.Errorf("main-page navigation error leaked embedded import URL password: %q", message)
+	}
+	if !strings.Contains(message, "missing.css") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("main-page navigation error = %q, want embedded import URL and HTTP 404 context", message)
+	}
+}
