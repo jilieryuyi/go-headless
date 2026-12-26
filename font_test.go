@@ -820,8 +820,11 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 	binary.BigEndian.PutUint16(head[50:], 1)
 	hhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(hhea[34:], 5)
-	maxp := make([]byte, 6)
+	maxp := make([]byte, 32)
+	binary.BigEndian.PutUint32(maxp, 0x00010000)
 	binary.BigEndian.PutUint16(maxp[4:], 5)
+	binary.BigEndian.PutUint16(maxp[28:], 8)
+	binary.BigEndian.PutUint16(maxp[30:], 8)
 	hmtx := make([]byte, 20)
 	for i, metric := range []struct{ advance uint16; bearing int16 }{
 		{400, -10}, {500, 20}, {600, 30}, {700, 40}, {800, 50},
@@ -884,6 +887,35 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 			t.Errorf("glyph %d metrics = (%d, %d), err=%v; want (%d, %d)",
 				tc.glyph, advance, bearing, err, tc.advance, tc.bearing)
 		}
+	}
+
+	// The metrics resolver must enforce the same maxp v1.0 component
+	// limits as GlyphOutline, including the exact accepted depth boundary.
+	fontWithMaxpLimits := func(maxElements, maxDepth uint16) *FontContainer {
+		malformed := append([]byte(nil), data...)
+		var maxpOffset uint32
+		numTables := int(binary.BigEndian.Uint16(malformed[4:]))
+		for i := 0; i < numTables; i++ {
+			entry := malformed[12+16*i : 12+16*(i+1)]
+			if string(entry[:4]) == "maxp" {
+				maxpOffset = binary.BigEndian.Uint32(entry[8:])
+				break
+			}
+		}
+		binary.BigEndian.PutUint16(malformed[int(maxpOffset)+28:], maxElements)
+		binary.BigEndian.PutUint16(malformed[int(maxpOffset)+30:], maxDepth)
+		parsed, parseErr := ParseFontContainer(malformed)
+		if parseErr != nil { t.Fatalf("parse maxp-limited font: %v", parseErr) }
+		return parsed
+	}
+	if _, _, err := fontWithMaxpLimits(1, 8).GlyphHorizontalMetrics(2); err == nil {
+		t.Error("accepted more components than maxp.maxComponentElements")
+	}
+	if _, _, err := fontWithMaxpLimits(8, 1).GlyphHorizontalMetrics(3); err == nil {
+		t.Error("accepted nested composite deeper than maxp.maxComponentDepth")
+	}
+	if _, _, err := fontWithMaxpLimits(8, 2).GlyphHorizontalMetrics(3); err != nil {
+		t.Errorf("rejected nested composite at maxp.maxComponentDepth boundary: %v", err)
 	}
 
 	// Build each malformed font by mutating the backing SFNT bytes before
