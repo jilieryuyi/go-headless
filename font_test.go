@@ -418,6 +418,55 @@ func TestFontCmap4(t *testing.T) {
  binary.BigEndian.PutUint16(cmapData[12:],3);binary.BigEndian.PutUint16(cmapData[14:],10);binary.BigEndian.PutUint32(cmapData[16:],21)
  if _,err:=f.GlyphIndex('A');err==nil{t.Fatal("accepted cmap subtable overlapping a distinct encoding-record offset")}
 
+	// Each idRangeOffset is relative to its own word. Exercise two mapped
+	// segments whose glyph arrays are adjacent but independently addressed.
+	multiCmap := make([]byte, 12+44)
+	binary.BigEndian.PutUint16(multiCmap[2:], 1)
+	binary.BigEndian.PutUint16(multiCmap[4:], 3)
+	binary.BigEndian.PutUint16(multiCmap[6:], 1)
+	binary.BigEndian.PutUint32(multiCmap[8:], 12)
+	multi := multiCmap[12:]
+	binary.BigEndian.PutUint16(multi, 4)
+	binary.BigEndian.PutUint16(multi[2:], 44)
+	binary.BigEndian.PutUint16(multi[6:], 6)
+	binary.BigEndian.PutUint16(multi[8:], 4)
+	binary.BigEndian.PutUint16(multi[10:], 1)
+	binary.BigEndian.PutUint16(multi[12:], 2)
+	for i, code := range []uint16{'A', 'C', 0xffff} {
+		binary.BigEndian.PutUint16(multi[14+2*i:], code)
+		binary.BigEndian.PutUint16(multi[22+2*i:], code)
+	}
+	binary.BigEndian.PutUint16(multi[28:], 0xffff)
+	binary.BigEndian.PutUint16(multi[30:], 0xfffe)
+	binary.BigEndian.PutUint16(multi[32:], 1)
+	binary.BigEndian.PutUint16(multi[34:], 6)
+	binary.BigEndian.PutUint16(multi[36:], 6)
+	binary.BigEndian.PutUint16(multi[40:], 2)
+	binary.BigEndian.PutUint16(multi[42:], 4)
+	multiMaxp := append([]byte(nil), maxp...)
+	binary.BigEndian.PutUint16(multiMaxp[4:], 3)
+	multiTables := []struct{ tag string; data []byte }{{"head", head}, {"hhea", hhea}, {"maxp", multiMaxp}, {"cmap", multiCmap}}
+	multiData := make([]byte, 12+16*len(multiTables))
+	copy(multiData, "OTTO")
+	binary.BigEndian.PutUint16(multiData[4:], uint16(len(multiTables)))
+	for i, table := range multiTables {
+		entry := multiData[12+16*i:]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(len(multiData)))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		multiData = append(multiData, table.data...)
+	}
+	multiFont, err := ParseFontContainer(multiData)
+	if err != nil {
+		t.Fatalf("parse Format-4 cmap with multiple idRangeOffset segments: %v", err)
+	}
+	for _, tc := range []struct { r rune; want uint16 }{{'A', 1}, {'C', 2}} {
+		got, err := multiFont.GlyphIndex(tc.r)
+		if err != nil || got != tc.want {
+			t.Fatalf("GlyphIndex(%q) with independent idRangeOffset = %d, err=%v; want %d", tc.r, got, err, tc.want)
+		}
+	}
+
 }
 
 func TestFontCmap4RejectsMalformedSegments(t *testing.T) {

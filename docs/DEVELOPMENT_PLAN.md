@@ -7397,11 +7397,26 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Rebuild a separate one-record cmap and replace the original cmap table using its original table boundary.
 - [x] Update the cmap table length in the SFNT directory for the zero-sentinel variant.
 - [x] Keep all related assertions in `font_test.go`.
-- [ ] Run `go test ./... -run '^TestGlyphIndexPrefersFormat12OverFormat4$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; the user reported that all tests passed.
 
-**Status:** IN PROGRESS — PANIC PATH REMOVED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — PANIC FIX VERIFIED BY THE USER'S FULL-SUITE PASS.
 
 **Progress:** Stage 4052 attempted to mutate the rebuilt font using `rangeCmapOffset+44`. The user's run panicked with a slice start beyond the resized data length, showing that this absolute-offset mutation was not safe in the rebuilt fixture. The zero-sentinel case now changes `zeroArrayCmap[52:]` while the Format-4 subtable is still in the known local cmap-relative layout, copies that subtable into a fresh one-record cmap, and independently replaces the original cmap table in a fresh copy of the original SFNT data. The cmap directory length is updated to the rebuilt table's length. This avoids slicing at an absolute offset derived from a resized buffer. Production code remains unchanged; no new test file is created. CI is excluded.
 
 **Acceptance:** The focused test no longer panics; the zero glyph-array sentinel returns glyph 0 without idDelta, the nonzero entry still returns glyph 1, and the full Go suite passes.
+
+
+## Stage 4054 — Cover independent Format-4 idRangeOffset bases
+
+- [x] Extend the existing `TestFontCmap4` module test with a three-segment Format-4 cmap.
+- [x] Verify two nonzero `idRangeOffset` entries resolve glyph-array data relative to their own offset words.
+- [x] Verify distinct raw glyph IDs and distinct negative deltas map to the expected glyph IDs.
+- [x] Keep the regression coverage in the existing `font_test.go` file.
+- [ ] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — MULTI-SEGMENT REGRESSION ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** The existing Format-4 tests exercised a single nonzero `idRangeOffset` segment. The decoder calculates each glyph-array address from the current segment's `idRangeOffset` word, so this stage adds a compact three-segment fixture with two mapped segments and the required sentinel. The two offsets independently address adjacent glyph-array entries: 'A' maps raw glyph 2 with delta -1 to glyph 1, and 'C' maps raw glyph 4 with delta -2 to glyph 2. This catches implementations that accidentally calculate both offsets from the first segment's word. Only the existing `font_test.go` is extended; production code is unchanged. CI is excluded.
+
+**Acceptance:** The focused Format-4 test passes for both independently addressed segments and the full Go suite passes.
