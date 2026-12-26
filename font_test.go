@@ -8309,6 +8309,24 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a reserved lookup flag bit")
 			}
 		})
+		t.Run(tag+" rejects duplicate subtable offsets", func(t *testing.T) {
+			data := make([]byte, 30)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 14)
+			binary.BigEndian.PutUint16(data[14:], 1)
+			binary.BigEndian.PutUint16(data[16:], 6)
+			binary.BigEndian.PutUint16(data[18:], 1)
+			binary.BigEndian.PutUint16(data[20:], 0)
+			binary.BigEndian.PutUint16(data[22:], 2)
+			binary.BigEndian.PutUint16(data[24:], 10)
+			binary.BigEndian.PutUint16(data[26:], 10)
+			binary.BigEndian.PutUint16(data[28:], 1)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted duplicate lookup subtable offsets")
+			}
+		})
 		t.Run(tag+" accepts lookup offsets in non-address order", func(t *testing.T) {
 			data := make([]byte, 36)
 			binary.BigEndian.PutUint16(data[0:], 1)

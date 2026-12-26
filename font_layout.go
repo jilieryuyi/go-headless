@@ -155,10 +155,19 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		if subtableCount > (len(lookup)-6-extra)/2 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has truncated subtable offsets", tag, i)
 		}
+		subtableStarts := make([]int, subtableCount)
 		for j := 0; j < subtableCount; j++ {
-			subOffset := binary.BigEndian.Uint16(lookup[6+j*2:])
-			if int(subOffset) < 6+2*subtableCount+extra || int(subOffset) > len(lookup)-2 {
+			subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
+			if subOffset < 6+2*subtableCount+extra || subOffset > len(lookup)-2 {
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
+			}
+			subtableStarts[j] = subOffset
+		}
+		orderedSubtableStarts := append([]int(nil), subtableStarts...)
+		sort.Ints(orderedSubtableStarts)
+		for j := 1; j < len(orderedSubtableStarts); j++ {
+			if orderedSubtableStarts[j] == orderedSubtableStarts[j-1] {
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has duplicate subtable offsets", tag, i)
 			}
 		}
 	}

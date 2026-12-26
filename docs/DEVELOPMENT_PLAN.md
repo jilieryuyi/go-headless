@@ -4030,10 +4030,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Change the ExtensionPos resolver to accept the already-bounded current subtable slice rather than the entire LookupList entry.
 - [x] Resolve the 32-bit ExtensionOffset only within that subtable, preventing it from reaching a following sibling subtable.
 - [x] Add a regression where an ExtensionOffset lands exactly at the next sibling boundary and require rejection.
-- [ ] Run focused ExtensionPos tests and `go test ./... -json -timeout=300s` locally.
+- [x] Run focused ExtensionPos tests and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — resolver now receives the bounded subtable slice; sibling-boundary regression added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** Selected lookup parsing already determines each subtable's end from the next sibling offset. Passing the full LookupList-entry slice to the ExtensionPos resolver discarded that tighter boundary, allowing a malformed 32-bit offset to cross into a sibling subtable. The resolver now operates only on the current subtable bytes.
 
-**Validation boundary:** The user reported the full suite passes after Stage 3806. Stage 3807's production change and regression have not yet been run locally; CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3807 (2026-12-27). CI is excluded.
+
+
+## GPOS Stage 3808 — Reject duplicate positioning subtable offsets
+
+- [x] Validate all subtable offsets within each GSUB/GPOS Lookup for uniqueness during layout-table validation.
+- [x] Reject duplicate offsets even when the affected lookup is not selected for shaping.
+- [x] Add shared GSUB/GPOS directory-validation regressions for duplicate subtable offsets.
+- [ ] Run focused layout-directory tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — duplicate-offset validation and regression coverage added; user validation pending.
+
+**Rationale:** The selected GPOS execution path rejects duplicate subtable offsets, but the shared layout-directory validator previously accepted them. That left malformed, unselected lookups unchecked and made validation depend on feature selection. Rejecting duplicate offsets at directory-parse time gives GSUB and GPOS a consistent structural invariant.
+
+**Validation boundary:** The user reported the full suite passes after Stage 3807. Stage 3808's parser change and regression have not yet been run locally; CI is excluded.
