@@ -2501,3 +2501,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FORMAT 2 CLASS-RULE OFFSET RESTORED; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** The parser returned an empty rule slice without an error because the class-set offset was present, but its rule-offset array entry at byte 18 had been omitted. The zero value was interpreted as no usable rule offset, so no rules were emitted. The fixture now explicitly points to the rule body at byte 20.
+
+
+## Regression follow-up — Guard chained ClassDef fixture writes
+
+- [x] Replace open-ended slices in the Format 2 Backtrack/Lookahead ClassDef fixture with exact two-byte ranges.
+- [x] Add an explicit fixture-buffer bound check before writing each 12-byte Format 1 ClassDef record.
+- [ ] Re-run the focused Format 2 test, chained Format 1/2 tests, and full Go test suite locally; validation pending.
+
+**Status:** FIXTURE WRITES BOUNDED; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** The panic occurred while writing the final class value of the Lookahead ClassDef at the reported source line. The fixture now verifies the complete 12-byte record fits and uses exact start/end slices for each uint16 write, so a short destination is reported as a descriptive test failure rather than a binary.PutUint16 panic.
