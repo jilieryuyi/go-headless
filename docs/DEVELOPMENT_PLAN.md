@@ -7696,13 +7696,15 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
 - [ ] Re-run the focused regression and full local suite after correcting its compile-time constant expression.
 
-**Status:** IN PROGRESS — TEST FIX REFINED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** The prior attempted correction still failed because converting constant operands to `uint16` did not prevent compile-time constant folding: the subtraction remained the unrepresentable constant -64. Replaced it with the equivalent positive modulo-65536 expression `uint16(0x10000-int('A')+1)`, which is representable as a uint16 constant and preserves the intended idDelta. Fix commit: `7ed29089`. The user reproduced the compile error after the earlier attempted fix; that earlier fix is superseded. Do not mark this stage complete until the user reports a fresh focused and full-suite pass. CI is excluded.
 
 **Acceptance:** The regression compiles, confirms that format 12 wins over format 4, and the full local suite passes.
 
 
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
 
 ## Stage 4073 — Support cmap format-14 Unicode variation sequences
 
@@ -7713,7 +7715,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Return glyph zero for unsupported sequences and reject invalid variation-selector arguments.
 - [x] Validate format-14 subtable length, selector ordering, default ranges, non-default mapping order, and glyph bounds.
 - [x] Add valid/default/non-default/unsupported and malformed-table regressions to the existing `font_test.go`.
-- [ ] Run the focused format-14 regressions and the full local test suite.
+- [x] Run the full local test suite after the format-14 parser hardening.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
@@ -7722,6 +7724,8 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Acceptance:** Default and non-default variation sequences resolve according to cmap format 14; unsupported sequences return glyph zero; malformed format-14 data is rejected without panic; scalar-only glyph lookup remains backward compatible.
 
 
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
+
 ## Stage 4074 — Bound cmap format-14 UVS payload tables
 
 - [x] Collect nonzero default and non-default UVS payload offsets before parsing payload contents.
@@ -7729,10 +7733,12 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Reject payload counts that would consume bytes from an adjacent UVS table.
 - [x] Preserve valid shared offsets rather than imposing an unsupported uniqueness constraint.
 - [x] Add an adjacent-payload overrun regression to the existing `font_test.go` variation-sequence test.
-- [ ] Run focused format-14 regressions and the full local test suite.
+- [x] Run the full local test suite after UVS payload-boundary validation.
 
-**Status:** IN PROGRESS — PARSER HARDENING AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
 **Progress:** Review found that format-14 payload counts were bounded by the end of the whole subtable, allowing a malformed default/non-default UVS payload to consume bytes belonging to the next offset-addressed payload. The parser now determines each payload's local boundary from the next greater referenced offset and validates its count against that boundary. Equal offsets remain permitted; the parser does not assume payload offsets must be unique. Implementation commit: `f17b7a42`; compatibility refinement: `221f6f4c`; regression commit: `77ff94e6`. Local Go tests have not been run in this environment. CI is excluded.
 
 **Acceptance:** Valid default and non-default UVS payloads continue to resolve; a payload whose declared count crosses into the next UVS payload is rejected without panic; the full local test suite passes.
+
+**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
