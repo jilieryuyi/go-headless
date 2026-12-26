@@ -764,7 +764,7 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 	format := binary.BigEndian.Uint16(data[0:2])
 	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
 	minimumCoverageOffset := 6
-	if format == 2 { minimumCoverageOffset = 8 }
+	if format == 2 { minimumCoverageOffset = 6 + int(binary.BigEndian.Uint16(data[4:6]))*2 }
 	if coverageOffset < minimumCoverageOffset || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: GSUB single substitution Coverage offset out of bounds")
 	}
