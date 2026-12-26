@@ -187,41 +187,79 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 		return fmt.Errorf("goheadless: invalid %s table: truncated FeatureVariationRecords", tag)
 	}
 	recordsEnd := uint64(offset) + 8 + count*8
+	conditionStarts := make([]int, int(count))
+	substitutionStarts := make([]int, int(count))
+	allStarts := make([]int, 0, int(count)*2)
 	for i := uint64(0); i < count; i++ {
 		record := offset + 8 + int(i*8)
-		conditionOffset := uint64(binary.BigEndian.Uint32(data[record:]))
-		substitutionOffset := uint64(binary.BigEndian.Uint32(data[record+4:]))
-		if conditionOffset != 0 {
-			if conditionOffset < recordsEnd-uint64(offset) || conditionOffset > uint64(len(data)-offset-2) {
-				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offset out of bounds", tag, i)
+		for j, raw := range []uint32{binary.BigEndian.Uint32(data[record:]), binary.BigEndian.Uint32(data[record+4:])} {
+			if raw == 0 {
+				continue
 			}
-			condition := offset + int(conditionOffset)
+			relative := uint64(raw)
+			if relative < recordsEnd-uint64(offset) || relative > uint64(len(data)-offset-2) {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d nested table offset out of bounds", tag, i)
+			}
+			absolute := offset + int(relative)
+			if j == 0 {
+				conditionStarts[int(i)] = absolute
+			} else {
+				substitutionStarts[int(i)] = absolute
+			}
+			allStarts = append(allStarts, absolute)
+		}
+	}
+	orderedStarts := append([]int(nil), allStarts...)
+	sort.Ints(orderedStarts)
+	for i := 1; i < len(orderedStarts); i++ {
+		if orderedStarts[i] == orderedStarts[i-1] {
+			return fmt.Errorf("goheadless: invalid %s table: duplicate FeatureVariations nested table offset", tag)
+		}
+	}
+	siblingEnd := func(start int) int {
+		for _, next := range orderedStarts {
+			if next > start {
+				return next
+			}
+		}
+		return len(data)
+	}
+	for i := uint64(0); i < count; i++ {
+		condition := conditionStarts[int(i)]
+		if condition != 0 {
+			conditionEnd := siblingEnd(condition)
+			if conditionEnd-condition < 2 {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet header out of bounds", tag, i)
+			}
 			conditionCount := int(binary.BigEndian.Uint16(data[condition:]))
 			conditionHeaderEnd := 2 + conditionCount*4
-			if conditionHeaderEnd > len(data)-condition {
+			if conditionHeaderEnd > conditionEnd-condition {
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
 			}
-			conditionStarts := make([]int, conditionCount)
+			conditionTableStarts := make([]int, conditionCount)
 			for j := 0; j < conditionCount; j++ {
 				relative := uint64(binary.BigEndian.Uint32(data[condition+2+j*4:]))
-				if relative < uint64(conditionHeaderEnd) || relative > uint64(len(data)-condition-2) {
+				if relative < uint64(conditionHeaderEnd) || relative > uint64(conditionEnd-condition-8) {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d offset out of bounds", tag, i, j)
 				}
-				conditionStarts[j] = condition + int(relative)
+				conditionTableStarts[j] = condition + int(relative)
 			}
-			orderedConditionStarts := append([]int(nil), conditionStarts...)
-			sort.Ints(orderedConditionStarts)
-			for j := 1; j < len(orderedConditionStarts); j++ {
-				if orderedConditionStarts[j] == orderedConditionStarts[j-1] {
+			orderedConditions := append([]int(nil), conditionTableStarts...)
+			sort.Ints(orderedConditions)
+			for j := 1; j < len(orderedConditions); j++ {
+				if orderedConditions[j] == orderedConditions[j-1] {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d has duplicate condition offsets", tag, i)
 				}
 			}
-			for j, conditionTable := range conditionStarts {
-				conditionEnd := len(data)
-				for _, next := range orderedConditionStarts {
-					if next > conditionTable { conditionEnd = next; break }
+			for j, conditionTable := range conditionTableStarts {
+				conditionTableEnd := conditionEnd
+				for _, next := range orderedConditions {
+					if next > conditionTable {
+						conditionTableEnd = next
+						break
+					}
 				}
-				if conditionEnd-conditionTable < 8 {
+				if conditionTableEnd-conditionTable < 8 {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d is truncated", tag, i, j)
 				}
 				if binary.BigEndian.Uint16(data[conditionTable:]) != 1 {
@@ -234,18 +272,19 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 				}
 			}
 		}
-		if substitutionOffset == 0 {
+		substitution := substitutionStarts[int(i)]
+		if substitution == 0 {
 			continue
 		}
-		if substitutionOffset < recordsEnd-uint64(offset) || substitutionOffset > uint64(len(data)-offset-6) {
-			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d FeatureTableSubstitution offset out of bounds", tag, i)
+		substitutionEnd := siblingEnd(substitution)
+		if substitutionEnd-substitution < 6 {
+			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d FeatureTableSubstitution header out of bounds", tag, i)
 		}
-		substitution := offset + int(substitutionOffset)
 		if binary.BigEndian.Uint16(data[substitution:]) != 1 || binary.BigEndian.Uint16(data[substitution+2:]) != 0 {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d unsupported FeatureTableSubstitution version", tag, i)
 		}
 		subCount := int(binary.BigEndian.Uint16(data[substitution+4:]))
-		if subCount > (len(data)-substitution-6)/6 {
+		if subCount > (substitutionEnd-substitution-6)/6 {
 			return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d substitution records are truncated", tag, i)
 		}
 		tableStarts := make([]int, subCount)
@@ -258,17 +297,25 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 			}
 			lastFeatureIndex = featureIndex
 			relative := uint64(binary.BigEndian.Uint32(data[record+2:]))
-			if relative < uint64(6+subCount*6) || relative > uint64(len(data)-substitution-4) {
+			if relative < uint64(6+subCount*6) || relative > uint64(substitutionEnd-substitution-4) {
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d offset out of bounds", tag, i, j)
 			}
 			tableStarts[j] = substitution + int(relative)
 		}
-		ordered := append([]int(nil), tableStarts...)
-		sort.Ints(ordered)
+		orderedTables := append([]int(nil), tableStarts...)
+		sort.Ints(orderedTables)
+		for j := 1; j < len(orderedTables); j++ {
+			if orderedTables[j] == orderedTables[j-1] {
+				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d has duplicate alternate Feature offsets", tag, i)
+			}
+		}
 		for j, tableStart := range tableStarts {
-			tableEnd := len(data)
-			for _, next := range ordered {
-				if next > tableStart { tableEnd = next; break }
+			tableEnd := substitutionEnd
+			for _, next := range orderedTables {
+				if next > tableStart {
+					tableEnd = next
+					break
+				}
 			}
 			feature := data[tableStart:tableEnd]
 			if len(feature) < 4 {
@@ -285,13 +332,14 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 			for k := 0; k < lookupEntries; k++ {
 				index := int(binary.BigEndian.Uint16(feature[4+k*2:]))
 				if index >= lookupCount {
-					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d lookup index out of range", tag, i, j)
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d lookup index out of range", tag, i, index)
 				}
 			}
 		}
 	}
 	return nil
 }
+
 func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag string) (int, error) {
 	if offset < 0 || offset > len(data)-2 {
 		return 0, fmt.Errorf("goheadless: invalid %s table: FeatureList offset out of bounds", tag)
