@@ -10622,4 +10622,9 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat3(badOffset, 16, 4); err == nil {
 		t.Fatal("expected Coverage offset overlapping ChainContextPos header to fail")
 	}
+	duplicateCoverage := append([]byte(nil), chain...)
+	duplicateCoverage[8], duplicateCoverage[9] = duplicateCoverage[4], duplicateCoverage[5]
+	if _, err := parseOpenTypeChainContextPositionFormat3(duplicateCoverage, 16, 4); err == nil {
+		t.Fatal("expected duplicate Coverage offsets across chained rule sections to fail")
+	}
 }
