@@ -1704,3 +1704,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
 **Rationale:** Passive-resource diagnostics deliberately format the discovered URL with `URL.Redacted()`. The redirect-loop regression now verifies attribution and the underlying net/http cause, but does not protect the credential-redaction contract. A regression should ensure a URL password never appears in the user-facing resource error while the sanitized URL remains useful for identifying the resource.
+
+## Stage 3687 — Redact credentials from passive media HTTP-status diagnostics
+
+- [x] Add a regression in the existing `page_pipeline_test.go` module test file for a passive media URL containing HTTP userinfo that receives an HTTP 404 response.
+- [x] Assert the failed response remains a non-fatal navigation error and produces one resource diagnostic.
+- [x] Assert the diagnostic retains the sanitized username and HTTP status context without exposing the URL password.
+- [ ] Run the focused Stage 3686 and Stage 3687 regressions, then `go test ./... -json -timeout=300s` against the updated `main` head.
+
+**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** Commit `3d0a9bee` adds `TestNavigateRedactsPasswordFromPassiveMediaHTTPStatusError`. This covers the separate non-2xx response path, complementing Stage 3686's redirect/fetch-error path. Both paths format the discovered passive-resource URL for user-facing diagnostics; this regression protects the HTTP-status branch specifically. No test execution is claimed in this editing environment. CI results are excluded.
