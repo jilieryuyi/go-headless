@@ -25716,10 +25716,12 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 - [x] Make the FeatureVariations selection path run the full structural validator before reading any ConditionSet or substitution record.
 - [x] Preserve standalone selector behavior while allowing all uint16 lookup indices at this layer; actual LookupList bounds remain enforced by the enclosing layout validator.
 - [x] Add GSUB and GPOS regressions proving direct selection rejects ConditionTable offsets that cross into a sibling FeatureTableSubstitution.
-- [ ] Run focused FeatureVariations tests and the complete local Go test suite.
+- [x] Run focused FeatureVariations tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** parseOpenTypeLayoutTable validates FeatureVariations before shaping, but selectOpenTypeFeatureVariations is also a separately callable parsing boundary and previously repeated a less strict subset of the offset checks. Calling the shared structural validator at the start of selection prevents direct callers from bypassing sibling-boundary, duplicate-target, record-order, and nested-table checks. The selector uses the maximum uint16 lookup count because it does not receive the enclosing LookupList size; normal layout parsing continues to validate lookup indices against the actual count. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Direct selection rejects malformed nested references and sibling-crossing ConditionTables for both GSUB and GPOS; valid selection behavior and the full local Go test suite pass.
+
+The user confirmed `go test ./... -json -timeout=300s` passes after the standalone selector validation change. CI remains excluded.
