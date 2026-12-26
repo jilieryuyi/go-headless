@@ -13413,6 +13413,18 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 		}
 	})
 
+	t.Run("shared device reference", func(t *testing.T) {
+		pairs, err := parseOpenTypePairPositionFormat1(build(26, 26, 42), 8)
+		if err != nil {
+			t.Fatalf("parse shared PairPos format 1 Device reference: %v", err)
+		}
+		value := pairs[uint32(3)<<16|4]
+		if value.Devices[2] == nil || value.Devices[5] == nil ||
+			value.Devices[2].Deltas[0] != 1 || value.Devices[5].Deltas[0] != 1 {
+			t.Fatalf("shared ValueRecord Device references = (%+v, %+v), want both +1", value.Devices[2], value.Devices[5])
+		}
+	})
+
 	t.Run("device overlaps PairSet", func(t *testing.T) {
 		if _, err := parseOpenTypePairPositionFormat1(build(14, 34, 42), 8); err == nil {
 			t.Fatal("accepted Device table starting inside PairSet records")
