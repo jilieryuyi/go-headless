@@ -366,18 +366,25 @@ func (self *_parser) registerModuleBindingExpression(expression ast.Expression) 
 	self.walkModuleBindingExpression(expression, self.registerModuleExport)
 }
 
+// registerModuleDeclaredBinding records a module-scope declaration and reports
+// collisions with imports at the declaration's identifier position.
+func (self *_parser) registerModuleDeclaredBinding(identifier *ast.Identifier) {
+	if identifier == nil {
+		return
+	}
+	name := string(identifier.Name)
+	if _, exists := self.moduleBindings[name]; exists {
+		self.error(identifier.Idx, "Duplicate import binding %q", name)
+		return
+	}
+	self.moduleDeclaredBindings[name] = struct{}{}
+}
+
 // registerModuleDeclarationBindings tracks top-level lexical and var names so
 // imports cannot reuse a local binding declared elsewhere in the module.
 func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) {
 	registerTarget := func(target ast.BindingTarget) {
-		self.walkModuleBindingTarget(target, func(identifier *ast.Identifier) {
-			name := string(identifier.Name)
-			if _, exists := self.moduleBindings[name]; exists {
-				self.error(identifier.Idx, "Duplicate import binding %q", name)
-			} else {
-				self.moduleDeclaredBindings[name] = struct{}{}
-			}
-		})
+		self.walkModuleBindingTarget(target, self.registerModuleDeclaredBinding)
 	}
 	registerList := func(bindings []*ast.Binding) {
 		for _, binding := range bindings {
@@ -392,18 +399,12 @@ func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) 
 	case *ast.LexicalDeclaration:
 		registerList(declaration.List)
 	case *ast.FunctionDeclaration:
-		if declaration.Function != nil && declaration.Function.Name != nil {
-			name := string(declaration.Function.Name.Name)
-			if _, exists := self.moduleBindings[name]; exists {
-				self.error(declaration.Function.Name.Idx, "Duplicate import binding %q", name)
-			} else { self.moduleDeclaredBindings[name] = struct{}{} }
+		if declaration.Function != nil {
+			self.registerModuleDeclaredBinding(declaration.Function.Name)
 		}
 	case *ast.ClassDeclaration:
-		if declaration.Class != nil && declaration.Class.Name != nil {
-			name := string(declaration.Class.Name.Name)
-			if _, exists := self.moduleBindings[name]; exists {
-				self.error(declaration.Class.Name.Idx, "Duplicate import binding %q", name)
-			} else { self.moduleDeclaredBindings[name] = struct{}{} }
+		if declaration.Class != nil {
+			self.registerModuleDeclaredBinding(declaration.Class.Name)
 		}
 	case *ast.ExportDeclaration:
 		if declaration.Declaration != nil {
@@ -421,14 +422,7 @@ func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
 			if binding == nil {
 				continue
 			}
-			self.walkModuleBindingTarget(binding.Target, func(identifier *ast.Identifier) {
-				name := string(identifier.Name)
-				if _, exists := self.moduleBindings[name]; exists {
-					self.error(identifier.Idx, "Duplicate import binding %q", name)
-				} else {
-					self.moduleDeclaredBindings[name] = struct{}{}
-				}
-			})
+			self.walkModuleBindingTarget(binding.Target, self.registerModuleDeclaredBinding)
 		}
 	}
 	var visit func(ast.Statement)
