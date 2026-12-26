@@ -5891,10 +5891,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add short-format descending-offset and out-of-glyf regressions.
 - [x] Add truncated and oversized short-format loca regressions.
 - [x] Verify an empty glyph in short-format loca and exercise global descending/out-of-bounds failures through both outline APIs.
-- [ ] Run focused font-outline tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3958 short-format regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — SHORT-FORMAT REGRESSION COVERAGE COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — SHORT-FORMAT REGRESSION COVERAGE COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Existing outline fixtures primarily exercised long-format loca entries. Short-format offsets use a distinct representation (stored in units of two bytes), so they need direct positive and malformed-input coverage to prevent format-specific regressions.
 
 **Acceptance:** Valid short-format loca data decodes through both outline APIs, including an empty glyph; truncated, oversized, descending, and out-of-glyf short-format indexes are rejected. Global malformed offsets are rejected by both public outline APIs. CI is excluded.
+
+
+## Stage 3959 — Validate the cmap format 12 reserved header field
+
+- [x] Reject a nonzero reserved field in a Unicode cmap format 12 subtable.
+- [x] Add a regression that mutates the reserved header field while keeping the directory, subtable length, and groups otherwise valid.
+- [ ] Run focused cmap tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — VALIDATION AND REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** Format 12 begins with a 16-bit format followed by a 16-bit reserved field that must be zero. The parser previously skipped this field, accepting malformed subtables despite validating their lengths and group records.
+
+**Acceptance:** A format 12 subtable with a nonzero reserved field is rejected, while valid format 12 mappings and the existing format 4 path remain unaffected. CI is excluded.
