@@ -73,6 +73,29 @@ func TestFontMetricsAndCmap(t *testing.T) {
  if _,err:=f.GlyphIndex(0xd800);err==nil{t.Fatal("accepted surrogate")}
 }
 
+
+func TestFontMetricsRejectsZeroGlyphCount(t *testing.T) {
+ head:=make([]byte,20)
+ binary.BigEndian.PutUint16(head[18:],1000)
+ hhea:=make([]byte,10)
+ maxp:=make([]byte,6) // numGlyphs is zero
+ tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp}}
+ data:=make([]byte,12+16*len(tables))
+ copy(data,"OTTO")
+ binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+ for i,table:=range tables {
+  entry:=data[12+16*i:]
+  copy(entry,table.tag)
+  binary.BigEndian.PutUint32(entry[8:],uint32(len(data)))
+  binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+  data=append(data,table.data...)
+ }
+ font,err:=ParseFontContainer(data)
+ if err!=nil {t.Fatalf("build font: %v",err)}
+ if _,err=font.Metrics();err==nil {t.Fatal("Metrics accepted zero maxp.numGlyphs")}
+ if _,err=font.GlyphIndex('A');err==nil {t.Fatal("GlyphIndex accepted zero maxp.numGlyphs")}
+}
+
 func TestFontCmap12RejectsInvalidGroups(t *testing.T) {
  makeFont := func(groups [][3]uint32) *FontContainer {
   head := make([]byte, 20)
