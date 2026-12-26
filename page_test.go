@@ -1,5 +1,70 @@
 package goheadless
 
+// TestNavigateFetchesAudioVideoAndTextTrackResources verifies that media
+// elements enter the typed resource pipeline without requiring playback or
+// WebVTT decoding support.
+func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
+	var audioHits, videoHits, trackHits atomic.Int32
+	var audioAccept, videoAccept, trackAccept atomic.Value
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = io.WriteString(w, `<!doctype html><html><body>
+<audio src="/audio"></audio>
+<video src="/video"><track kind="captions" src="/captions.vtt"></video>
+</body></html>`)
+		case "/audio":
+			audioHits.Add(1)
+			audioAccept.Store(r.Header.Get("Accept"))
+			w.Header().Set("Content-Type", "audio/mpeg")
+			_, _ = io.WriteString(w, "audio-payload")
+		case "/video":
+			videoHits.Add(1)
+			videoAccept.Store(r.Header.Get("Accept"))
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = io.WriteString(w, "video-payload")
+		case "/captions.vtt":
+			trackHits.Add(1)
+			trackAccept.Store(r.Header.Get("Accept"))
+			w.Header().Set("Content-Type", "text/vtt")
+			_, _ = io.WriteString(w, "WEBVTT\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil { t.Fatal(err) }
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil { t.Fatal(err) }
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate: %v", err)
+	}
+
+	for name, got := range map[string]int32{
+		"audio": audioHits.Load(),
+		"video": videoHits.Load(),
+		"text track": trackHits.Load(),
+	} {
+		if got != 1 {
+			t.Errorf("%s request count = %d, want 1", name, got)
+		}
+	}
+	if got, _ := audioAccept.Load().(string); !strings.Contains(got, "audio/*") || !strings.Contains(got, "video/*") {
+		t.Errorf("audio Accept = %q, want audio/video media preferences", got)
+	}
+	if got, _ := videoAccept.Load().(string); !strings.Contains(got, "audio/*") || !strings.Contains(got, "video/*") {
+		t.Errorf("video Accept = %q, want audio/video media preferences", got)
+	}
+	if got, _ := trackAccept.Load().(string); !strings.Contains(got, "text/vtt") {
+		t.Errorf("text-track Accept = %q, want text/vtt preference", got)
+	}
+}
+
+
 import (
 	"math"
 	"bytes"
