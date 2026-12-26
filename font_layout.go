@@ -824,6 +824,11 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 	data, _ := f.Table("GSUB")
 	metrics, err := f.Metrics()
 	if err != nil { return nil, err }
+	var glyphDefinition *gposGlyphDefinition
+	if gdefData, ok := f.Table("GDEF"); ok {
+		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
+		if err != nil { return nil, err }
+	}
 	features, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB")
 	if err != nil { return nil, err }
 	axes, err := f.VariationAxes()
@@ -895,7 +900,11 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		lookup, kind, lookupFlag, lookupErr := lookupData(selectedIndex)
 		if lookupErr != nil { return nil, lookupErr }
 		if kind != 5 { continue }
-		if lookupFlag != 0 { return nil, errors.New("goheadless: GSUB contextual lookup with nonzero lookup flags is not supported") }
+		lookupCountForHeader := int(binary.BigEndian.Uint16(lookup[4:]))
+		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, lookupCountForHeader)
+		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB contextual lookup: %w", markSetErr) }
+		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
+		if lookupFlag != 0 { return nil, errors.New("goheadless: GSUB contextual lookup has valid but unsupported nonzero lookup flags; glyph filtering is not implemented") }
 		subtables, subErr := parseSubtables(lookup, kind)
 		if subErr != nil { return nil, subErr }
 		contextLookup := openTypeContextSubstitutionLookup{Substitutions: make(map[uint16]openTypeSingleSubstitutionLookup)}
@@ -909,7 +918,11 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				if _, exists := contextLookup.Substitutions[record.LookupListIndex]; exists { continue }
 				nested, nestedKind, nestedFlag, nestedErr := lookupData(index)
 				if nestedErr != nil { return nil, nestedErr }
-				if nestedFlag != 0 { return nil, fmt.Errorf("goheadless: GSUB nested lookup %d with nonzero lookup flags is not supported", index) }
+				nestedCount := int(binary.BigEndian.Uint16(nested[4:]))
+				nestedMarkFilteringSet, markSetErr := parseGPOSMarkFilteringSet(nested, nestedFlag, nestedCount)
+				if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, markSetErr) }
+				if flagErr := validateOpenTypeLookupFlag("GSUB", nestedFlag, nestedMarkFilteringSet, glyphDefinition); flagErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d: %w", index, flagErr) }
+				if nestedFlag != 0 { return nil, fmt.Errorf("goheadless: GSUB nested lookup %d has valid but unsupported nonzero lookup flags; glyph filtering is not implemented", index) }
 				nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
 				if nestedErr != nil { return nil, nestedErr }
 				switch nestedKind {

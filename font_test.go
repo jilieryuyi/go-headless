@@ -13516,6 +13516,43 @@ func TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets(t *testing.T) {
 }
 
 
+func TestOpenTypeGSUBLookupFlagValidationUsesGDEF(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{1, 3},
+		markAttachClasses: []uint16{0, 2},
+		markGlyphSets: [][]uint16{{1}},
+		hasGlyphClassDef: true,
+		hasMarkAttachClassDef: true,
+	}
+	for _, flag := range []uint16{0, 0x0001, 0x0002, 0x0004, 0x0008, 0x0010, 0x0200} {
+		set := uint16(0)
+		if flag&0x0010 != 0 {
+			if err := validateOpenTypeLookupFlag("GSUB", flag, set, gdef); err != nil {
+				t.Fatalf("valid GSUB LookupFlag 0x%04x rejected: %v", flag, err)
+			}
+			continue
+		}
+		if err := validateOpenTypeLookupFlag("GSUB", flag, set, gdef); err != nil {
+			t.Fatalf("valid GSUB LookupFlag 0x%04x rejected: %v", flag, err)
+		}
+	}
+	if err := validateOpenTypeLookupFlag("GSUB", 0x0020, 0, gdef); err == nil {
+		t.Fatal("accepted reserved GSUB LookupFlag bit")
+	}
+	if err := validateOpenTypeLookupFlag("GSUB", 0x0002, 0, &gposGlyphDefinition{}); err == nil {
+		t.Fatal("accepted IgnoreBaseGlyphs without GDEF GlyphClassDef")
+	}
+	if err := validateOpenTypeLookupFlag("GSUB", 0x0100, 0, &gposGlyphDefinition{}); err == nil {
+		t.Fatal("accepted MarkAttachmentType without GDEF MarkAttachClassDef")
+	}
+	if err := validateOpenTypeLookupFlag("GSUB", 0x0010, 1, gdef); err == nil {
+		t.Fatal("accepted out-of-range GSUB MarkFilteringSet")
+	}
+	if err := validateOpenTypeLookupFlag("GSUB", 0x0010, 0, nil); err == nil {
+		t.Fatal("accepted GSUB UseMarkFilteringSet without GDEF")
+	}
+}
+
 func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
 	gdef := &gposGlyphDefinition{markGlyphSets: [][]uint16{{1, 3, 5}}}
 	if err := validateGPOSLookupFlag(0x0010, 0, gdef); err != nil {

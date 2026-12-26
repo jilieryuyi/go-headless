@@ -5140,8 +5140,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 - [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
 
-**Status:** NESTED LIGATURE PARSING AND EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING. Reworked nested ligature helper to return the updated slice explicitly; added a timer-dispatch execution-state reset after panic containment.. Fixed caller slice-header propagation and corrected the SingleSubst Format 1 fixture; awaiting rerun. (one malformed pre-existing SingleSubst fixture corrected in the latest fix).
+**Status:** VERIFIED — USER CONFIRMED `go test ./... -json -timeout=300s` PASSED AFTER THE NESTED LIGATURE AND TIMER PANIC FIXES.
 
 **Limitations:** Nested lookup execution currently supports type-1 SingleSubst and type-4 LigatureSubst only. Context matching still assumes adjacent glyph clusters; lookup flags/GDEF filtering and general nested contextual recursion are not implemented. CI remains excluded.
 
 **Next:** Validate locally, then add bounded recursion/cycle protection and GDEF-aware lookup filtering.
+
+
+## GSUB Stage 3872 — GDEF-aware LookupFlag validation (2026-12-27)
+
+- [x] Reuse the validated GDEF glyph-class, mark-attachment-class, and MarkGlyphSet parser when inspecting selected GSUB contextual lookups.
+- [x] Extract shared GSUB/GPOS LookupFlag structural validation for reserved bits, required GDEF class definitions, and MarkFilteringSet bounds.
+- [x] Validate both the selected ContextSubst lookup and every referenced nested SingleSubst/LigatureSubst lookup before deciding whether its filtering semantics are supported.
+- [x] Add focused GSUB LookupFlag/GDEF validation regressions to the existing `font_test.go`.
+- [ ] Implement actual GSUB glyph traversal filtering for IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet.
+- [ ] Preserve ignored glyph clusters during contextual matching and nested ligature application; add interleaved-mark regressions.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** GDEF-AWARE GSUB LOOKUPFLAG VALIDATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Scope:** This stage validates GSUB flag structure and GDEF references, but deliberately continues to reject nonzero GSUB lookup flags at execution time. It does not claim to implement glyph filtering. Nested contextual recursion remains unsupported; do not accept contextual lookup types until bounded recursion/cycle detection and ordered execution are implemented.
+
+**Next:** Implement shared lookup-filter semantics for GSUB contextual traversal, then add cycle/depth protection before allowing nested contextual lookup families. CI remains excluded.

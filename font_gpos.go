@@ -251,25 +251,32 @@ func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLoo
 
 // validateGPOSLookupFlag checks the reserved LookupFlag bits and resolves the
 // MarkFilteringSet reference against the GDEF table associated with the font.
-func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
+func validateOpenTypeLookupFlag(tag string, flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
+	if tag != "GSUB" && tag != "GPOS" {
+		return errors.New("goheadless: unsupported OpenType lookup table tag")
+	}
 	if flag&0x00e0 != 0 {
-		return fmt.Errorf("goheadless: GPOS LookupFlag has reserved bits set: 0x%04x", flag)
+		return fmt.Errorf("goheadless: %s LookupFlag has reserved bits set: 0x%04x", tag, flag)
 	}
 	if flag&0x000e != 0 && (gdef == nil || !gdef.hasGlyphClassDef) {
-		return errors.New("goheadless: GPOS IgnoreBaseGlyphs, IgnoreLigatures, and IgnoreMarks require a GDEF GlyphClassDef")
+		return fmt.Errorf("goheadless: %s IgnoreBaseGlyphs, IgnoreLigatures, and IgnoreMarks require a GDEF GlyphClassDef", tag)
 	}
 	if flag&0xff00 != 0 && (gdef == nil || !gdef.hasMarkAttachClassDef) {
-		return errors.New("goheadless: GPOS MarkAttachmentType requires a GDEF MarkAttachClassDef")
+		return fmt.Errorf("goheadless: %s MarkAttachmentType requires a GDEF MarkAttachClassDef", tag)
 	}
 	if flag&0x0010 != 0 {
 		if gdef == nil {
-			return errors.New("goheadless: GPOS UseMarkFilteringSet requires a GDEF table")
+			return fmt.Errorf("goheadless: %s UseMarkFilteringSet requires a GDEF table", tag)
 		}
 		if int(markFilteringSet) >= len(gdef.markGlyphSets) {
-			return fmt.Errorf("goheadless: GPOS MarkFilteringSet index %d out of range", markFilteringSet)
+			return fmt.Errorf("goheadless: %s MarkFilteringSet index %d out of range", tag, markFilteringSet)
 		}
 	}
 	return nil
+}
+
+func validateGPOSLookupFlag(flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
+	return validateOpenTypeLookupFlag("GPOS", flag, markFilteringSet, gdef)
 }
 
 type gposPairLookup struct {
