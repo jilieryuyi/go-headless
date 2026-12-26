@@ -4624,3 +4624,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — EXCEPTION AND LABELLED-BODY REGRESSIONS COMMITTED; VALIDATION PENDING.
 
 **Delivered change:** Added regression cases proving that module-level `var` declarations are discovered in try, catch, finally, and labelled statement bodies. The existing visitor already traverses these statement forms, so this stage strengthens behavioral coverage without adding a second traversal implementation. No additional test file was created.
+
+
+## Stage 3883 — Fix recursive var-binding visitor closure scope
+
+- [x] Move both recursive visitor declarations into the per-binding scope where they are initialized and invoked.
+- [x] Keep array/object/default/rest pattern traversal within that shared scope.
+- [x] Preserve all statement traversal branches and the top-level var double-registration guard.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** FIX COMMITTED — COMPILATION AND TEST VALIDATION PENDING.
+
+**Root cause:** The recursive `registerExpression` initializer had been placed outside the `registerBindings` closure even though it referenced `registerTarget`, which was scoped inside the per-binding loop. This produced the reported undefined-identifier compile errors. Both mutually recursive function variables are now declared, assigned, and used inside the same per-binding lexical scope.
