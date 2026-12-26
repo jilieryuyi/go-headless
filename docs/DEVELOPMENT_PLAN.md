@@ -2161,7 +2161,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3712 — Match FeatureVariations conditions and apply GSUB alternates
 
-- [x] Retain the GSUB/GPOS FeatureVariations table offset in the validated layout-table model.
+- [x] Retain the GSUB/GPOS FeatureVariations table offset in the validated layout-table model and treat it as a top-level boundary when bounding ScriptList, FeatureList, and LookupList data.
 - [x] Match format-1 axis conditions against normalized coordinates, using inclusive F2DOT14 minimum/maximum bounds; reject unsupported formats and out-of-range axis references.
 - [x] Select the first matching FeatureVariationRecord in table order; no match uses base features.
 - [x] Apply matching FeatureTableSubstitution replacements to copied alternate Feature table data without mutating shared font bytes.
