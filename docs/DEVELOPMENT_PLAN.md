@@ -3600,3 +3600,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
 
 **Status:** COMPLETE — user reported the full local test suite passed on commit `efea72db39fb14b0bf2eb322a481a4e9f3b4d46f`.
+
+## GPOS Stage 3782 — Reject non-finite variation coordinates
+
+- [x] Reject NaN and positive/negative infinity in normalized axis coordinates before evaluating FeatureVariations conditions.
+- [x] Add table-driven regressions in the existing `font_test.go`.
+- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s` on this revision.
+
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; LOCAL VALIDATION PENDING.

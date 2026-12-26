@@ -9315,6 +9315,39 @@ func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
 	}
 }
 
+func TestOpenTypeFeatureVariationsRejectsNonFiniteCoordinates(t *testing.T) {
+	data := make([]byte, 42)
+	const variationsOffset = 4
+	binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+	binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+	conditionSet := variationsOffset + 16
+	binary.BigEndian.PutUint16(data[conditionSet:], 1)
+	binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+	condition := conditionSet + 6
+	binary.BigEndian.PutUint16(data[condition:], 1)
+	binary.BigEndian.PutUint16(data[condition+2:], 0)
+	binary.BigEndian.PutUint16(data[condition+4:], uint16(int16(-16384)))
+	binary.BigEndian.PutUint16(data[condition+6:], uint16(int16(16384)))
+	axes := []FontVariationAxis{{Tag: "wght"}}
+
+	for _, tc := range []struct {
+		name string
+		coordinate float64
+	}{
+		{name: "NaN", coordinate: math.NaN()},
+		{name: "positive infinity", coordinate: math.Inf(1)},
+		{name: "negative infinity", coordinate: math.Inf(-1)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := selectOpenTypeFeatureVariations(data, variationsOffset, axes,
+				map[string]float64{"wght": tc.coordinate}, 1, "GSUB"); err == nil {
+				t.Fatalf("accepted non-finite normalized axis coordinate %v", tc.coordinate)
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectInvalidSelectionReferences(t *testing.T) {
 	data := make([]byte, 48)
 	const variationsOffset = 4

@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"sort"
 )
 
@@ -869,6 +870,9 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 				coordinate, ok := coords[axis.Tag]
 				if !ok {
 					coordinate = 0
+				}
+				if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) {
+					return nil, fmt.Errorf("goheadless: %s axis %q has a non-finite normalized coordinate", tag, axis.Tag)
 				}
 				minimum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+4:]))) / 16384
 				maximum := float64(int16(binary.BigEndian.Uint16(data[conditionTable+6:]))) / 16384
