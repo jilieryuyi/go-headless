@@ -2149,26 +2149,45 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Define `FontVariationAxis` and `FontContainer.VariationAxes()`; static fonts without `fvar` return an empty axis list.
 - [x] Add `FontContainer.NormalizeVariationCoordinates`: defaults map to zero, min/max map to -1/+1, intermediate values are normalized piecewise, explicit values are clamped, and unknown tags/non-finite values are rejected.
 - [x] Add concentrated table-driven regression coverage in `font_test.go` for static fonts, multiple axes, defaults, boundaries, intermediate values, clamping, unknown/non-finite inputs, malformed headers/records, duplicate tags, invalid ranges/flags, and invalid named instances.
-- [ ] Run focused variation tests and `go test ./... -json -timeout=300s`; record the user-reported result.
-- [ ] After validation, proceed to FeatureVariations condition matching and GSUB/GPOS alternate Feature substitution as a separate stage.
+- [x] Run focused variation tests and `go test ./... -json -timeout=300s`; user reports the full suite passes.
+- [x] After validation, proceed to FeatureVariations condition matching and GSUB/GPOS alternate Feature substitution as a separate stage.
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION FIXTURES COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; AXIS PARSING AND NORMALIZATION ACCEPTED.
 
 **Implementation notes:** Added `font_variations.go`. Axis metadata is parsed from the copied `fvar` table on demand, so no mutable state is introduced into `FontContainer`. Normalized coordinates are returned in a newly allocated map and are not retained by the font. The accepted out-of-range policy is clamping; unknown axis tags and NaN/Inf are errors. The parser validates named-instance coordinates before returning axes.
 
 **Acceptance:** Valid `fvar` axes parse deterministically; malformed or duplicate axis records and malformed named instances fail safely; absent overrides use axis defaults; explicit coordinates normalize consistently at min/default/max; static-font behavior remains unchanged. CI is excluded.
 
 
-## Stage 3712 — Match FeatureVariations conditions during shaping
+## Stage 3712 — Match FeatureVariations conditions and apply GSUB alternates
 
-- [ ] Retain parsed GSUB and GPOS FeatureVariations records and condition sets after directory validation.
-- [ ] Match format-1 axis conditions against normalized coordinates from Stage 3711, respecting inclusive minimum/maximum bounds and rejecting unsupported condition formats safely.
-- [ ] Select the first matching FeatureVariationRecord in table order, or use the base FeatureList when no record matches.
-- [ ] Apply FeatureTableSubstitution FeatureIndex replacements without mutating shared font tables or base feature data.
-- [ ] Integrate selected features into the existing GSUB and GPOS selection paths while preserving required-feature and LangSys semantics.
-- [ ] Add focused tests in `font_test.go` for no match, first-match precedence, inclusive bounds, multiple axes, GSUB and GPOS substitution, invalid indices, and static-font compatibility.
+- [x] Retain the GSUB/GPOS FeatureVariations table offset in the validated layout-table model.
+- [x] Match format-1 axis conditions against normalized coordinates, using inclusive F2DOT14 minimum/maximum bounds; reject unsupported formats and out-of-range axis references.
+- [x] Select the first matching FeatureVariationRecord in table order; no match uses base features.
+- [x] Apply matching FeatureTableSubstitution replacements to copied alternate Feature table data without mutating shared font bytes.
+- [x] Expose design-space axis overrides on `SFNTShaper.VariationCoordinates` and use them when selecting GSUB ligature lookups.
+- [x] Add focused tests in `font_test.go` for matching and non-matching conditions, inclusive interval boundaries, alternate lookup extraction, invalid axis references, and invalid FeatureIndex references.
+- [ ] Add first-match precedence and multi-axis regression fixtures.
+- [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; record user-reported results.
+- [ ] GPOS currently has no implemented positioning/shaping consumer. Preserve the generic GSUB/GPOS selector foundation, but do not claim GPOS application until a GPOS execution path exists.
+
+**Status:** IN PROGRESS — GSUB COORDINATE-DRIVEN FEATURE SUBSTITUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Implementation notes:** `openTypeLayoutTable.FeatureVariationsOffset` retains the v1.1 offset. `selectOpenTypeFeatureVariations` evaluates format-1 conditions against the normalized `fvar` axes and returns copied alternate Feature tables for the first match. `SFNTShaper.VariationCoordinates` supplies per-shaper design-space values. The existing no-argument ligature lookup method remains as a default-coordinate wrapper. GPOS directory validation is shared, but the repository does not yet have a GPOS positioning consumer, so GPOS alternate features are not yet applied to glyph positioning.
+
+**Acceptance:** GSUB uses the first matching FeatureVariationRecord for the shaper's axis coordinates; no-match uses base FeatureList entries; static fonts retain previous behavior; shared font bytes remain immutable. CI is excluded.
+
+
+## Stage 3713 — Implement GPOS positioning and FeatureVariations integration
+
+- [ ] Define a GPOS shaping/positioning result model that can represent pair positioning and accumulated x/y placement and advance adjustments.
+- [ ] Implement GPOS ScriptList/LangSys feature selection with the same required-feature and default-script semantics used by GSUB.
+- [ ] Reuse the normalized fvar coordinate and FeatureVariations selector to choose alternate GPOS Feature tables.
+- [ ] Implement common GPOS lookup types incrementally, starting with Pair Adjustment positioning (lookup type 2, formats 1 and 2), with strict coverage/class-definition bounds checks.
+- [ ] Integrate GPOS positioning after GSUB substitutions so positioning uses final glyph IDs.
+- [ ] Add focused tests in `font_test.go` for base and alternate GPOS features, pair positioning, class pairs, no-match behavior, and malformed tables.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** NOT STARTED — BLOCKED ON STAGE 3711 LOCAL VALIDATION.
+**Status:** NOT STARTED — REQUIRES A GPOS POSITIONING EXECUTION PATH.
 
-**Acceptance:** A normalized coordinate set deterministically selects the first matching FeatureVariations record; alternate feature tables are used only for the matching shaping operation; no-match and static-font paths preserve existing behavior. CI is excluded.
+**Acceptance:** GPOS feature selection honors FeatureVariations and the selected lookup adjustments are applied to the final glyph run without mutating shared font data. CI is excluded.
