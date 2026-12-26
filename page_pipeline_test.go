@@ -13987,6 +13987,62 @@ func TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetc
 	}
 }
 
+func TestResourceBudgetConcurrentReservationsAcrossDifferentDepthsShareRoot(t *testing.T) {
+	const (
+		rootLimit = int64(113)
+		workersPerPath = 128
+	)
+	root := NewResourceBudget(rootLimit)
+	shallowBranch := newChildResourceBudget(rootLimit, root)
+	shallowLeaf := newChildResourceBudget(rootLimit, shallowBranch)
+	deepBranch := newChildResourceBudget(rootLimit, root)
+	deepIntermediate := newChildResourceBudget(rootLimit, deepBranch)
+	deepLeaf := newChildResourceBudget(rootLimit, deepIntermediate)
+
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	var directAccepted atomic.Int64
+	var shallowAccepted atomic.Int64
+	var deepAccepted atomic.Int64
+	reserveConcurrently := func(budget *ResourceBudget, accepted *atomic.Int64) {
+		defer wg.Done()
+		<-start
+		for i := 0; i < workersPerPath; i++ {
+			if budget.Reserve(1) {
+				accepted.Add(1)
+			}
+		}
+	}
+	wg.Add(3)
+	go reserveConcurrently(root, &directAccepted)
+	go reserveConcurrently(shallowLeaf, &shallowAccepted)
+	go reserveConcurrently(deepLeaf, &deepAccepted)
+	close(start)
+	wg.Wait()
+
+	direct := directAccepted.Load()
+	shallow := shallowAccepted.Load()
+	deep := deepAccepted.Load()
+	if total := direct + shallow + deep; total != rootLimit {
+		t.Fatalf("accepted reservations across paths = %d (direct=%d shallow=%d deep=%d), want shared root limit %d", total, direct, shallow, deep, rootLimit)
+	}
+	if got := shallowLeaf.Used(); got != shallow || shallowBranch.Used() != shallow {
+		t.Errorf("shallow path accounting leaf/branch/accepted = %d/%d/%d", got, shallowBranch.Used(), shallow)
+	}
+	if got := deepLeaf.Used(); got != deep || deepIntermediate.Used() != deep || deepBranch.Used() != deep {
+		t.Errorf("deep path accounting leaf/intermediate/branch/accepted = %d/%d/%d/%d", got, deepLeaf.Used(), deepIntermediate.Used(), deepBranch.Used(), deep)
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage = %d, want %d", got, rootLimit)
+	}
+	if root.Reserve(1) || shallowLeaf.Reserve(1) || deepLeaf.Reserve(1) {
+		t.Fatal("a path accepted a reservation after the shared root budget was exhausted")
+	}
+	if got := root.Used(); got != rootLimit {
+		t.Errorf("root usage changed after rejected reservations = %d, want %d", got, rootLimit)
+	}
+}
+
 func TestResourceBudgetConcurrentSiblingLocalExhaustionPreservesSharedCapacity(t *testing.T) {
 	const (
 		rootLimit = int64(100)
