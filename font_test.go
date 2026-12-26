@@ -9120,9 +9120,9 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 		t.Fatalf("MultipleSubst SequenceIndex remapping text = %#v, want [a empty b]", clusters)
 	}
 
-	// If a later ligature consumes only one descendant of an expanded source,
-	// the original SequenceIndex is not reported as fully removed while its
-	// other descendant remains in the run.
+	// If a later ligature combines all descendants of an expanded source,
+	// the original source remains represented by the ligature and must not be
+	// reported as removed; unrelated following glyphs remain in the run.
 	clusters = []ShapedCluster{{GlyphID: 3, Text: "a", HasGlyph: true}, {GlyphID: 5, Text: "b", HasGlyph: true}}
 	partialRule := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{3}, {5}},
