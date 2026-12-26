@@ -6374,3 +6374,77 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTransformedParentAfterEmptyComp
 		t.Fatalf("attached contour second point = %+v, want (30, 0, on-curve)", got)
 	}
 }
+
+
+func TestCompositeGlyphOutlinePointAttachmentUsesTransformedChildAndParentPoints(t *testing.T) {
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	binary.BigEndian.PutUint16(head[50:], 1)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+
+	leaf := make([]byte, 17)
+	binary.BigEndian.PutUint16(leaf, 1)
+	binary.BigEndian.PutUint16(leaf[10:], 1)
+	leaf[14], leaf[15], leaf[16] = 0x31, 0x33, 10
+
+	// The first component is scaled by 2. The second is scaled by 1/2
+	// before its point 0 is attached to point 1 of the accumulated parent.
+	root := make([]byte, 26)
+	binary.BigEndian.PutUint16(root, 0xffff)
+	binary.BigEndian.PutUint16(root[10:], 0x2b) // more, byte XY args, uniform scale
+	binary.BigEndian.PutUint16(root[12:], 1)
+	binary.BigEndian.PutUint16(root[16:], 32768) // scale = 2
+	binary.BigEndian.PutUint16(root[18:], 0x09)  // word point args, uniform scale
+	binary.BigEndian.PutUint16(root[20:], 2)
+	binary.BigEndian.PutUint16(root[22:], 1) // parent point 1
+	binary.BigEndian.PutUint16(root[24:], 0) // child point 0
+	// The child transform follows its arguments in the component record.
+	root = append(root, 0x20, 0x00) // scale = 1/2
+
+	glyphs := [][]byte{nil, leaf, leaf, root}
+	glyf := make([]byte, 0)
+	loca := make([]byte, 4*(len(glyphs)+1))
+	for i, glyph := range glyphs {
+		binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+		glyf = append(glyf, glyph...)
+	}
+	binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{
+		{"head", head}, {"hhea", hhea}, {"maxp", maxp},
+		{"loca", loca}, {"glyf", glyf},
+	}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse transformed-child attachment fixture: %v", err)
+	}
+	outline, err := font.GlyphOutline(3)
+	if err != nil {
+		t.Fatalf("point attachment with transformed child failed: %v", err)
+	}
+	if len(outline.Contours) != 2 {
+		t.Fatalf("contour count = %d, want 2", len(outline.Contours))
+	}
+	if got := outline.Contours[1][0]; got != (GlyphPoint{40, 0, true}) {
+		t.Fatalf("attached contour first point = %+v, want (40, 0, on-curve)", got)
+	}
+	if got := outline.Contours[1][1]; got != (GlyphPoint{45, 0, true}) {
+		t.Fatalf("attached contour second point = %+v, want (45, 0, on-curve)", got)
+	}
+}
