@@ -83,6 +83,67 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 	}
 }
 
+
+func TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow(t *testing.T) {
+	makeFont := func(pointCount int, delta int16) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 1)
+
+		glyph := make([]byte, 14+pointCount+pointCount*2)
+		binary.BigEndian.PutUint16(glyph, 1)
+		binary.BigEndian.PutUint16(glyph[10:], uint16(pointCount-1))
+		// Every point uses a signed 16-bit X delta; Y_SAME makes Y delta zero.
+		binary.BigEndian.PutUint16(glyph[12:], 0)
+		flagsStart := 14
+		for i := 0; i < pointCount; i++ {
+			glyph[flagsStart+i] = 0x21
+			binary.BigEndian.PutUint16(glyph[flagsStart+pointCount+i*2:], uint16(delta))
+		}
+
+		loca := make([]byte, 8)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
+		tables := []struct {
+			tag string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyph}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse coordinate-overflow fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name string
+		points int
+		delta int16
+	}{
+		{name: "positive accumulation", points: 32770, delta: 32767},
+		{name: "negative accumulation", points: 32769, delta: -32768},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := makeFont(tc.points, tc.delta).SimpleGlyphOutline(0); err == nil {
+				t.Fatalf("accepted %d accumulated X deltas of %d beyond the coordinate safety bound", tc.points, tc.delta)
+			}
+		})
+	}
+}
+
 func TestFontContainer(t *testing.T) {
  data:=make([]byte,32)
  copy(data,"OTTO")
