@@ -5184,7 +5184,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply the ordering to both selected ContextSubst and LigatureSubst parser paths.
 - [x] Add a focused regression for out-of-order feature references, duplicate lookup references, and an empty selection in the existing `font_test.go`.
 - [x] User reports `go test ./... -json -timeout=300s` passing after this increment.
-- [ ] Unify execution across lookup types so type-4 and type-5 lookups are interleaved by LookupList index rather than being executed in separate global passes.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
