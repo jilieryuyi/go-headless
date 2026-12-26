@@ -1288,6 +1288,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// only the first subtable in a Lookup that matches may contribute an
 	// adjustment. Different LookupList entries still accumulate in order.
 	matchedPairsByLookup := make(map[int]map[uint64]bool)
+	matchedGlyphsByLookup := make(map[int]map[int]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
@@ -1319,10 +1320,21 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				if !cluster.HasGlyph || gposLookupIgnoresGlyph(pairs, cluster.GlyphID) {
 					continue
 				}
+				matchedGlyphs := matchedGlyphsByLookup[pairs.lookupListIndex]
+				if matchedGlyphs != nil && matchedGlyphs[i] {
+					continue
+				}
 				value, ok := pairs.single[cluster.GlyphID]
 				if !ok {
 					continue
 				}
+				if matchedGlyphs == nil {
+					matchedGlyphs = make(map[int]bool)
+					matchedGlyphsByLookup[pairs.lookupListIndex] = matchedGlyphs
+				}
+				// The first SinglePos subtable matching this glyph occurrence
+				// wins, including when its ValueRecord contains only zeroes.
+				matchedGlyphs[i] = true
 				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, deviceContext); err != nil { return err }
 			}
 		}
