@@ -228,6 +228,30 @@ func TestSimpleGlyphOutline(t *testing.T) {
   if parseErr!=nil { t.Fatalf("parse %s fixture: %v",tc.name,parseErr) }
   if _,outlineErr:=badFont.SimpleGlyphOutline(0);outlineErr==nil { t.Errorf("accepted glyph with %s",tc.name) }
  }
+ var locaTableOffset,glyfLengthField int
+ for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++ {
+  entry:=data[12+16*i:]
+  switch string(entry[:4]) {
+  case "loca":locaTableOffset=int(binary.BigEndian.Uint32(entry[8:]))
+  case "glyf":glyfLengthField=12+16*i+12
+  }
+ }
+ for _,tc:=range []struct{name string;tail byte;wantError bool}{
+  {"zero alignment padding",0,false},
+  {"non-zero trailing byte",0x7f,true},
+ } {
+  malformed:=append([]byte(nil),data...)
+  insertAt:=int(boundsGlyfOffset)+17
+  malformed=append(malformed[:insertAt],append([]byte{tc.tail},malformed[insertAt:]...)...)
+  binary.BigEndian.PutUint32(malformed[locaTableOffset+4:],18)
+  binary.BigEndian.PutUint32(malformed[locaTableOffset+8:],18)
+  binary.BigEndian.PutUint32(malformed[glyfLengthField:],18)
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil { t.Fatalf("parse %s fixture: %v",tc.name,parseErr) }
+  _,outlineErr:=badFont.SimpleGlyphOutline(0)
+  if tc.wantError && outlineErr==nil { t.Errorf("accepted %s",tc.name) }
+  if !tc.wantError && outlineErr!=nil { t.Errorf("rejected %s: %v",tc.name,outlineErr) }
+ }
 }
 
 func TestCompositeGlyphOutline(t *testing.T) {
