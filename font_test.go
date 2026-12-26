@@ -10586,6 +10586,10 @@ func TestOpenTypeCursivePositioning(t *testing.T) {
 	badCount:=append([]byte(nil),data...)
 	binary.BigEndian.PutUint16(badCount[4:],1)
 	if _,err:=parseOpenTypeCursivePositioning(badCount,8);err==nil { t.Fatal("accepted CursivePos record count differing from Coverage") }
+
+	badCoverageExtent:=append([]byte(nil),data...)
+	binary.BigEndian.PutUint16(badCoverageExtent[16:],5) // Coverage would run through the first Anchor.
+	if _,err:=parseOpenTypeCursivePositioning(badCoverageExtent,8);err==nil { t.Fatal("accepted CursivePos Coverage crossing into an Anchor sibling") }
 }
 
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
