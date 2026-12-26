@@ -259,6 +259,17 @@ func TestCompositeGlyphOutline(t *testing.T) {
   if parseErr!=nil{t.Fatalf("parse reserved-flag fixture %04x: %v",reserved,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted reserved component flag bits %04x",reserved)}
  }
+ // Composite glyph headers must reject reversed signed bounds as well.
+ for _,tc:=range []struct{name string;offset int;value int16}{
+  {"xMin greater than xMax",2,10},
+  {"yMin greater than yMax",4,10},
+ }{
+  malformed:=append([]byte(nil),data...)
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17+tc.offset:],uint16(tc.value))
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted composite glyph with %s",tc.name)}
+ }
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
