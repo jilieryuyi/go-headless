@@ -25985,6 +25985,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Invoke timer deadline providers through the Runtime Owner's panic-isolation boundary.
 - [x] Treat a failed deadline lookup as no scheduled timer for that owner-loop iteration, without terminating the owner goroutine.
 - [x] Add `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` to the existing `javascript_test.go` module test file.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this change.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Timer handlers were already panic-isolated, but the deadline provider was invoked directly on the owner goroutine before entering the event select. A panic there could escape the goroutine and crash the process. The provider now runs behind the same recovery boundary as other host callbacks; a failed lookup is treated as no timer for that loop iteration, leaving the owner available for requests and other events. CI is excluded.
+
+## Runtime Owner follow-up — Release timer hook references on shutdown (2026-12-27)
+
+- [x] Clear timer deadline and handler callbacks under the hook mutex before publishing owner completion.
+- [x] Reject timer hook updates after stop, context cancellation, or owner completion, including updates racing with shutdown.
+- [x] Add `TestPageRuntimeOwnerReleasesTimerHooksOnClose` to the existing `javascript_test.go` module test file; verify late updates cannot reattach callbacks.
 - [ ] User-local focused Runtime Owner timer tests and `go test ./... -json -timeout=300s` after this change.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer handlers were already panic-isolated, but the deadline provider was invoked directly on the owner goroutine before entering the event select. A panic there could escape the goroutine and crash the process. The provider now runs behind the same recovery boundary as other host callbacks; a failed lookup is treated as no timer for that loop iteration, leaving the owner available for requests and other events. CI is excluded.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Timer hooks can close over Page state and other host objects. Previously, the owner exited without clearing those function references, and a late hook update could repopulate them after shutdown. The owner now clears both hooks before closing its done channel, and hook installation checks the shutdown state under the same mutex. CI is excluded.
