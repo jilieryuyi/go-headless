@@ -25275,11 +25275,10 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a case proving a composite with exactly `maxGlyphOutlineComponents` empty components is accepted.
 - [x] Retain the adjacent `maxGlyphOutlineComponents + 1` rejection case.
 - [x] Keep this test independent of the point-expansion budget by using empty component glyphs.
-- [ ] Run `go test ./... -run '^TestGlyphOutlineExpansionBudgets$' -count=1 -v`.
-- [ ] Run `go test ./... -json -timeout=300s` after this test change.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the exact-boundary assertion was committed.
 
-**Status:** TEST COMMITTED — POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `49a9b867` strengthens the existing font-module budget test to exercise both sides of the component-count boundary: exactly 4096 components must succeed, while 4097 must fail. The fixture builder is local to the existing `TestGlyphOutlineExpansionBudgets` test, so no extra test file or production change is needed. The user's latest full-suite pass predates this new boundary assertion and is not claimed as validation of this commit. CI is excluded.
+**Progress:** Commit `49a9b867` strengthens the existing font-module budget test to exercise both sides of the component-count boundary: exactly 4096 components are accepted, while 4097 are rejected. The fixture builder remains local to `TestGlyphOutlineExpansionBudgets`; no extra test file or production change was needed. The user subsequently reported that `go test ./... -json -timeout=300s` passes after this assertion was committed. CI is excluded.
 
 **Acceptance:** The component budget is inclusive at its documented maximum and rejects only expansions that exceed it.
