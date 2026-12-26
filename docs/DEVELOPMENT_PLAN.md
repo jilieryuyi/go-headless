@@ -6952,10 +6952,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing scaled-offset fixture to cover non-uniform scaling and 2×2 matrices.
 - [x] Verify scaled versus unscaled XY offsets produce distinct translations under non-uniform and matrix transforms.
 - [x] Verify `ROUND_XY_TO_GRID` rounds transformed offsets before adding component points for all transform forms.
-- [x] Cover positive and negative fractional offsets while preserving uniform-scale behavior.
+- [x] Cover positive and negative fractional offsets under uniform, non-uniform, and 2×2 transforms, including negative `ROUND_XY_TO_GRID` cases.
 - [ ] Run focused offset regressions and `go test ./... -json -timeout=300s` against the committed assertions.
 
-**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN_PROGRESS — NEGATIVE NON-UNIFORM ROUNDING COVERAGE ADDED; VALIDATION PENDING.
 
 **Progress:** Commits `3b34712c`, `74cd7c69`, and `7295abef` extend the existing `TestCompositeGlyphOutlineRoundScaledOffset` in `font_test.go`. Its fixture now accepts arbitrary transform coefficients and signed XY offsets. Cases cover uniform, independent X/Y, and 2×2 transforms; scaled and unscaled offsets; positive and negative fractional offsets; and `ROUND_XY_TO_GRID` rounding of the transformed offset before component-point placement. The matrix cases verify that both off-diagonal coefficients participate in scaled offset calculation. No production code or new test file was added. This GitHub editing environment cannot execute Go commands locally; validation must be reported against the checkout containing these assertions. CI results are excluded.
 
@@ -6964,3 +6964,5 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Acceptance:** Uniform, non-uniform, and 2×2 transforms apply scaled/unscaled XY offsets consistently; scaled offsets use the full transform; `ROUND_XY_TO_GRID` rounds the transformed offset before point placement; positive and negative fractional cases are correct; focused and full local Go test suites pass. CI results are excluded.
 
 The reported fixture failure was traced to initialization order in `makeBoundaryFont`: it wrote the `0xffff` composite contour marker into a 20-byte slice, then replaced that slice with a fresh 22-byte allocation for non-uniform transforms. The replacement erased the marker, leaving glyph 1 with a zero contour count. The helper now chooses the final record size before writing the marker. This is a test-fixture correction; production glyph parsing and coordinate limits were not changed. Local Go tests remain unexecuted in the GitHub editing environment.
+
+Additional negative-offset cases exercise independent X/Y scaling with and without `ROUND_XY_TO_GRID`, plus a negative rounded 2×2 matrix offset. These close a directional gap in the previous table. Expected points account for `math.Round` rounding negative half values away from zero. Local Go tests remain pending.
