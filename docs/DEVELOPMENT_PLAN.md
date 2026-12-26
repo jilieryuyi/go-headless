@@ -5959,10 +5959,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate entrySelector against the corresponding base-two exponent.
 - [x] Validate rangeShift against the remaining segment count.
 - [x] Update valid format 4 fixtures and add independent malformed-field regressions.
-- [ ] Run focused cmap tests and the full local Go suite after these changes.
+- [x] Record the user's report that go test ./... -json -timeout=300s passes after the Stage 3963 implementation and regression changes (2026-12-26).
 
-**Status:** IN PROGRESS — SEARCH-PARAMETER VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — SEARCH-PARAMETER VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** Format 4 stores three derived search parameters alongside segCountX2. The parser previously ignored them, allowing internally inconsistent headers. Validating these values checks the header's declared binary-search layout against its actual segment count.
 
 **Acceptance:** Valid format 4 tables with correctly derived search parameters remain accepted; incorrect searchRange, entrySelector, or rangeShift values are rejected. CI is excluded.
+
+
+## Stage 3964 — Cover inverted cmap format 4 segment ranges
+
+- [x] Add a focused regression where a segment's startCode exceeds its endCode.
+- [x] Confirm the existing segment validator rejects inverted ranges before iterating code points.
+- [ ] Run focused cmap tests and the full local Go suite after this regression addition.
+
+**Status:** IN PROGRESS — REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** The format 4 parser already checks startCode <= endCode, but the regression suite did not isolate this invariant. A dedicated malformed-segment case protects the guard against accidental removal or reordering that could otherwise lead to invalid range iteration.
+
+**Acceptance:** A segment with startCode greater than endCode is rejected; existing valid segments and independent overlap/order checks remain covered. CI is excluded.
