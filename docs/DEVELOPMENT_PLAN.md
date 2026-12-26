@@ -3492,8 +3492,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Verify classic-script parsing and all existing parser tests remain unchanged on the updated revision.
 - [ ] Run focused parser tests and the full Go suite on the exact updated revision.
 
-**Status:** IN PROGRESS — BARE IMPORT/EXPORT KEYWORDS RETAIN CLASSIC SCRIPT RESERVED-WORD ERRORS; LATEST LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — BARE IMPORT/EXPORT KEYWORDS GUARDED BY INPUT REMAINDER; LATEST LOCAL VALIDATION PENDING
 
 **Delivered source:** `js/ast/node.go` defines `ImportDeclaration`, `ImportSpecifier`, `ExportDeclaration`, and `ExportSpecifier`. `js/parser/statement.go` parses side-effect/default/namespace/named imports, export lists, star and namespace re-exports, default expressions, and declaration exports. Parser statement nesting is tracked so static declarations are rejected outside the top-level source list; dynamic import calls and `import.meta` continue through expression parsing. `js/parser/parser_test.go` covers these forms and AST source ranges.
 
-**Validation boundary:** The user reported that the module declaration/expression failures were resolved, leaving one classic-parser regression: `TestParserErr` expects bare `export` and `import` to remain `Unexpected reserved word`. The statement dispatcher now enters static module parsing only when a following token exists; bare keywords fall through to the existing reserved-word error path. This compatibility fix has not yet been rerun locally.
+**Validation boundary:** The user reran the suite and `TestParserErr` still failed for bare `export`, showing that the prior token-lookahead guard was insufficient in this parser state. The dispatcher now additionally checks that the lexer offset is before the physical end of the input before entering static module parsing, so a keyword at the exact end cannot be consumed as an incomplete declaration. This correction has not yet been rerun locally.
