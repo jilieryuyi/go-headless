@@ -8051,6 +8051,58 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted duplicate FeatureList offsets")
 			}
 		})
+		t.Run(tag+" rejects Script table crossing next Script", func(t *testing.T) {
+			data := make([]byte, 50)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 40)
+			binary.BigEndian.PutUint16(data[8:], 42)
+			binary.BigEndian.PutUint16(data[10:], 2)
+			binary.BigEndian.PutUint16(data[16:], 14)
+			binary.BigEndian.PutUint16(data[22:], 22)
+			binary.BigEndian.PutUint16(data[24:], 4)
+			binary.BigEndian.PutUint16(data[26:], 0)
+			binary.BigEndian.PutUint16(data[28:], 0)
+			binary.BigEndian.PutUint16(data[30:], 0)
+			binary.BigEndian.PutUint16(data[32:], 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a Script default LangSys crossing into the next Script")
+			}
+		})
+		t.Run(tag+" rejects duplicate Script offsets", func(t *testing.T) {
+			data := make([]byte, 48)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 40)
+			binary.BigEndian.PutUint16(data[8:], 42)
+			binary.BigEndian.PutUint16(data[10:], 2)
+			binary.BigEndian.PutUint16(data[16:], 14)
+			binary.BigEndian.PutUint16(data[22:], 14)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted duplicate ScriptList offsets")
+			}
+		})
+		t.Run(tag+" rejects LangSys crossing next LangSys", func(t *testing.T) {
+			data := make([]byte, 60)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[4:], 10)
+			binary.BigEndian.PutUint16(data[6:], 50)
+			binary.BigEndian.PutUint16(data[8:], 52)
+			binary.BigEndian.PutUint16(data[10:], 1)
+			binary.BigEndian.PutUint16(data[16:], 8)
+			binary.BigEndian.PutUint16(data[24:], 4)
+			binary.BigEndian.PutUint16(data[26:], 1)
+			binary.BigEndian.PutUint16(data[30:], 10)
+			binary.BigEndian.PutUint16(data[36:], 0)
+			binary.BigEndian.PutUint16(data[38:], 0)
+			binary.BigEndian.PutUint16(data[40:], 0)
+			binary.BigEndian.PutUint16(data[42:], 0)
+			binary.BigEndian.PutUint16(data[44:], 0)
+			binary.BigEndian.PutUint16(data[46:], 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a LangSys table crossing into its sibling")
+			}
+		})
 		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[4:], 9)
