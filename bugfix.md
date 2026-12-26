@@ -6223,3 +6223,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Production behavior:** No change; test diagnostic type correction only.
 - **Status:** Committed directly to `main`; user-local full-suite verification pending.
 - **CI:** Ignored completely.
+
+
+## Bugfix 2137 — Failed GPOS ValueRecord execution could leave partial positioning
+
+- **Symptom:** A ValueRecord with a missing Device context, invalid VariationIndex reference, or negative resulting advance returned an error after scalar positioning fields had already been applied to the caller's ShapedCluster.
+- **Root cause:** The shared executor mutated the target cluster incrementally and validated later Device references and the final advance only after earlier mutations.
+- **Fix:** Stage all scalar and Device adjustments in a local ShapedCluster copy, then assign it back only after all evaluation and validation succeeds.
+- **Coverage:** Added grouped atomicity subtests for missing context, invalid VariationIndex, and negative advance; each checks all four positioning scalars remain unchanged after failure.
+- **Status:** Committed directly to `main`; user-local focused and full-suite verification pending.
+- **CI:** Ignored completely.
