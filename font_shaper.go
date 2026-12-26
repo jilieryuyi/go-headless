@@ -86,14 +86,14 @@ func applyOpenTypeContextSubstitutionRule(clusters *[]ShapedCluster, start int, 
 }
 
 func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16) bool {
-	matched, _, _ := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, rule, substitutions, ligatures, nil, lookupFlag, markFilteringSet, gdef, nestedFlags, nestedMarkSets, nil, 0)
+	matched, _, _ := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, rule, substitutions, nil, ligatures, nil, lookupFlag, markFilteringSet, gdef, nestedFlags, nestedMarkSets, nil, 0)
 	return matched
 }
 
 // applyOpenTypeContextSubstitutionRuleGraph executes contextual actions in
 // encoded order, including recursively referenced ContextSubst lookups.
 // removedPositions are expressed in the cluster-index space at function entry.
-func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
+func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, multiples map[uint16]openTypeMultipleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
 	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
 		return false, nil, nil
 	}
@@ -158,6 +158,42 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 		for _, subtable := range substitutions[record.LookupListIndex] {
 			if output, ok := subtable[(*clusters)[target].GlyphID]; ok { (*clusters)[target].GlyphID = output; break }
 		}
+		if subtables, ok := multiples[record.LookupListIndex]; ok {
+			for _, subtable := range subtables {
+				outputs, matched := subtable[(*clusters)[target].GlyphID]
+				if !matched { continue }
+				original := (*clusters)[target]
+				replacements := make([]ShapedCluster, len(outputs))
+				for i, glyph := range outputs {
+					replacement := original
+					replacement.GlyphID = glyph
+					replacement.HasGlyph = true
+					replacement.Advance = 0
+					replacement.LigatureComponents = nil
+					if i > 0 { replacement.Text = ""; replacement.BreakAfter = false }
+					if i < len(outputs)-1 { replacement.BreakAfter = false }
+					replacements[i] = replacement
+				}
+				updated := make([]ShapedCluster, 0, len(*clusters)+len(outputs)-1)
+				updated = append(updated, (*clusters)[:target]...)
+				updated = append(updated, replacements...)
+				updated = append(updated, (*clusters)[target+1:]...)
+				*clusters = updated
+				delta := len(outputs)-1
+				if delta > 0 {
+					for i, oldPosition := range sequencePositions {
+						if oldPosition > target { sequencePositions[i] = oldPosition+delta }
+					}
+					origin := originPositions[target]
+					origins := make([]int, 0, len(originPositions)+delta)
+					origins = append(origins, originPositions[:target+1]...)
+					for i := 0; i < delta; i++ { origins = append(origins, origin) }
+					origins = append(origins, originPositions[target+1:]...)
+					originPositions = origins
+				}
+				break // OpenType applies the first matching subtable in a Lookup.
+			}
+		}
 		if rules, ok := nestedContexts[record.LookupListIndex]; ok {
 			leave := func() {}
 			if path != nil {
@@ -166,7 +202,7 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				if enterErr != nil { return false, nil, enterErr }
 			}
 			for _, nestedRule := range rules {
-				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, ligatures, nestedContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
+				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
 				if nestedErr != nil { leave(); return false, nil, nestedErr }
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
@@ -333,7 +369,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
 					if pathErr != nil { return pathErr }
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
-					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 					leave()
 					if applyErr != nil { shaped.Clusters = before; return applyErr }
 					if matched { break }
