@@ -8238,6 +8238,44 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a substitution FeatureIndex outside the FeatureList")
 			}
 		})
+		makeConditionFixture := func(conditionFormat, minimum, maximum uint16) []byte {
+			data := make([]byte, 84)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 30)
+			binary.BigEndian.PutUint32(data[10:], 32)
+			binary.BigEndian.PutUint16(data[16:], 1)
+			binary.BigEndian.PutUint16(data[22:], 8)
+			binary.BigEndian.PutUint16(data[30:], 0)
+			binary.BigEndian.PutUint16(data[32:], 1)
+			binary.BigEndian.PutUint32(data[36:], 16)
+			binary.BigEndian.PutUint32(data[40:], 30)
+			binary.BigEndian.PutUint16(data[48:], 1)
+			binary.BigEndian.PutUint32(data[50:], 6)
+			binary.BigEndian.PutUint16(data[56:], conditionFormat)
+			binary.BigEndian.PutUint16(data[58:], 0)
+			binary.BigEndian.PutUint16(data[60:], minimum)
+			binary.BigEndian.PutUint16(data[60:], minimum)
+			binary.BigEndian.PutUint16(data[62:], maximum)
+			binary.BigEndian.PutUint16(data[64:], 1)
+			binary.BigEndian.PutUint16(data[66:], 0)
+			binary.BigEndian.PutUint32(data[68:], 12)
+			return data
+		}
+		t.Run(tag+" rejects unsupported ConditionTable format", func(t *testing.T) {
+			data := makeConditionFixture(2, 0, 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted an unsupported ConditionTable format")
+			}
+		})
+		t.Run(tag+" rejects reversed ConditionTable range", func(t *testing.T) {
+			data := makeConditionFixture(1, 0x4000, 0x2000)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted a reversed ConditionTable range")
+			}
+		})
 		t.Run(tag+" rejects invalid header offset", func(t *testing.T) {
 			data := makeValid(tag)
 			binary.BigEndian.PutUint16(data[4:], 9)
