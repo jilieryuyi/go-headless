@@ -1284,6 +1284,10 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if coordinateErr != nil { return coordinateErr }
 	deviceContext.Coordinates = coordinates
 	processedContextLookups := make(map[int]bool)
+	// OpenType Lookup subtables are alternatives: for a given glyph pair,
+	// only the first subtable in a Lookup that matches may contribute an
+	// adjustment. Different LookupList entries still accumulate in order.
+	matchedPairsByLookup := make(map[int]map[uint32]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
@@ -1333,8 +1337,23 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				break
 			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
+			pairKey := uint32(left.GlyphID)<<16 | uint32(right.GlyphID)
+			matchedPairs := matchedPairsByLookup[pairs.lookupListIndex]
+			if matchedPairs == nil {
+				matchedPairs = make(map[uint32]bool)
+				matchedPairsByLookup[pairs.lookupListIndex] = matchedPairs
+			}
+			if matchedPairs[pairKey] {
+				continue
+			}
 			value, ok := pairs.adjustment(left.GlyphID, right.GlyphID)
-			if !ok { continue }
+			if !ok {
+				continue
+			}
+			// Record the match before applying the ValueRecords. Even a zero
+			// adjustment is a successful subtable match and suppresses later
+			// subtables belonging to this same Lookup.
+			matchedPairs[pairKey] = true
 			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
 			if err := applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext); err != nil { return err }
 		}
