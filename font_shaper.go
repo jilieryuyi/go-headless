@@ -8,8 +8,8 @@ import (
 )
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
-// metrics. It applies legacy kerning, but does not implement GSUB, GPOS, bidi,
-// grapheme segmentation or font fallback. Use only for simple horizontal text.
+// metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions and
+// legacy kerning, but not GPOS, bidi, full grapheme shaping or font fallback.
 type SFNTShaper struct { Font *FontContainer }
 
 func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
