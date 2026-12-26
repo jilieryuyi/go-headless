@@ -5300,3 +5300,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `c443ac3327fb109c8db8576c1ab61a39fcc0bb11` (offset type correction), `b9cff8f59018a1f51dd0b002e6f68a34b7b1c437` (remove remaining stale field literal).
 
 **Next:** After compilation is confirmed, continue with nested ContextSubst removal propagation and multiple ligature actions, preserving ignored marks and the original cluster coordinate mapping.
+
+
+## GSUB Stage 3881 — Reconcile repeated stale-checkout compiler report (2026-12-27)
+
+- [x] Re-inspect the complete `TestSelectOpenTypeDefaultGSUBFeatures` function on `main` after the user's repeated compiler report.
+- [x] Confirm the malformed ScriptList fixture declares `scriptOffset int`, matching `selectOpenTypeDefaultFeatures`, and all three struct literals contain no `featureOffset` field.
+- [x] Confirm the current `main` file blob is `16cce71973598830a86e77b1da25f51b18718357`; the repair commits are reachable from `main`, with latest plan/repair commit `d39385b0cccb679d415304cfd3b39f89610f0371`.
+- [ ] User to synchronize the local checkout to the latest `origin/main` before rerunning tests; the reported diagnostics match the pre-repair source, not the current `main` file.
+
+**Status:** CURRENT MAIN SOURCE VERIFIED CORRECT; USER WORKTREE SYNCHRONIZATION AND FULL-SUITE VALIDATION PENDING. No duplicate code patch was made because the exact reported defect is already absent from `main`.
+
+**Required local synchronization:** `git fetch origin` then `git checkout main` and `git pull --ff-only origin main`. Verify `git rev-parse HEAD` is at least `d39385b0cccb679d415304cfd3b39f89610f0371` before testing.
+
+**Next:** Once the synchronized full suite passes, resume the nested GSUB multiple-ligature and ContextSubst removal-position propagation work; do not modify production code to compensate for an outdated local checkout.
