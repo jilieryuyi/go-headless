@@ -6478,3 +6478,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Limitation:** Runtime execution still needs to traverse NestedContexts and apply the nested actions in encoded order. Multi-level/cyclic graph regressions and local test execution are pending.
 - **Commit:** `5bc509f35504c221a4b6fb2fddebae23bd677c33`.
 - **Status:** PARSER GRAPH EXPANSION COMMITTED — TESTING AND EXECUTION PENDING.
+
+
+## Bugfix 2162 follow-up — Add transitive nested ContextSubst parser regression
+
+- Added a multi-level GSUB fixture in the existing `font_test.go` module test file: root ContextSubst lookup 0 references nested ContextSubst lookup 1, which references SingleSubst lookup 2.
+- The regression asserts that lookup 1 is retained in `NestedContexts` and lookup 2 is discovered and parsed into the root lookup's substitution map.
+- **Commit:** `15c6c57907f73f34eb49b7e129831e034d7f38bd`.
+- **Validation:** Not run in this editing session; user-local focused and full-suite validation are required.
+- **Status:** REGRESSION COMMITTED — VALIDATION PENDING.
