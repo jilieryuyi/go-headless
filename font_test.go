@@ -11086,7 +11086,7 @@ func TestOpenTypeGPOSContextualRecordsTargetSequenceIndex(t *testing.T) {
 			lookupListIndex: 0,
 			featureSelected: true,
 			contextual: []gposContextRule{{
-				Input: [][]uint16{{10}, {20}},
+				Input: [][]uint16{{10}, {20}, {30}},
 				Records: []gposLookupRecord{
 					{SequenceIndex: 1, LookupListIndex: 1},
 					{SequenceIndex: 2, LookupListIndex: 2},
