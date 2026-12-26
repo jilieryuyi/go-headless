@@ -25744,3 +25744,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Rationale:** PairPos format 2 stores its class-pair matrix inline after the 16-byte header and references Coverage and two ClassDef tables by offsets. Previously those referenced parsers received the entire remaining PairPos payload, so a malformed Coverage or ClassDef could consume bytes from a following sibling or the matrix. The parser now computes the matrix end, validates the three side-table targets as distinct siblings, and slices each side table at the next target before parsing. Existing valid format 2 coverage remains in place; tests stay grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid PairPos format 2 data continues to parse; duplicate or invalid side-table targets, matrix overlap, and cross-sibling Coverage/ClassDef reads are rejected; the complete local Go suite passes.
+
+
+## Stage 3677 — Bound GPOS PairPos format 1 sibling tables
+
+- [x] Treat Coverage and all PairSet targets as sibling tables relative to the PairPos subtable.
+- [x] Reject offsets into the PairPos header/offset array, duplicate targets, and out-of-range targets.
+- [x] Bound Coverage and each PairSet by the next sibling target before parsing records.
+- [x] Add regressions for Coverage-to-PairSet overlap, PairSet-to-Coverage overlap, and duplicate targets in font_test.go.
+- [ ] Run focused PairPos format 1 tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** PairPos format 1 previously bounded each PairSet by other PairSet offsets but parsed Coverage against the entire remaining subtable. This allowed Coverage to consume bytes from a PairSet, and PairSet records could likewise cross into Coverage. The parser now sorts all referenced Coverage/PairSet offsets, rejects duplicate or header-overlapping targets, and gives each nested table only its sibling-bounded slice. Existing valid format 1 data remains supported; tests stay grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid PairPos format 1 data continues to parse; Coverage and PairSet sibling overlaps and duplicate/invalid offsets are rejected; the complete local Go suite passes.
