@@ -7987,6 +7987,77 @@ func TestSFNTShaperVariationSequences(t *testing.T) {
 }
 
 
+func TestOpenTypeLayoutRecordTagOrdering(t *testing.T) {
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag+" FeatureList tag order", func(t *testing.T) {
+			makeFeatureList := func(first, second string) []byte {
+				data := make([]byte, 22)
+				binary.BigEndian.PutUint16(data[0:], 2)
+				copy(data[2:6], first)
+				binary.BigEndian.PutUint16(data[6:], 14)
+				copy(data[8:12], second)
+				binary.BigEndian.PutUint16(data[12:], 18)
+				return data
+			}
+			if _, err := validateOpenTypeFeatureList(makeFeatureList("kern", "liga"), 0, 0, tag); err != nil {
+				t.Fatalf("rejected ascending FeatureTags: %v", err)
+			}
+			for _, tags := range [][2]string{{"liga", "kern"}, {"kern", "kern"}} {
+				if _, err := validateOpenTypeFeatureList(makeFeatureList(tags[0], tags[1]), 0, 0, tag); err == nil {
+					t.Fatalf("accepted non-increasing FeatureTags %q, %q", tags[0], tags[1])
+				}
+			}
+		})
+		t.Run(tag+" ScriptList tag order", func(t *testing.T) {
+			makeScriptList := func(first, second string) []byte {
+				data := make([]byte, 22)
+				binary.BigEndian.PutUint16(data[0:], 2)
+				copy(data[2:6], first)
+				binary.BigEndian.PutUint16(data[6:], 14)
+				copy(data[8:12], second)
+				binary.BigEndian.PutUint16(data[12:], 18)
+				return data
+			}
+			if err := validateOpenTypeScriptList(makeScriptList("DFLT", "latn"), 0, 0, tag); err != nil {
+				t.Fatalf("rejected ascending ScriptTags: %v", err)
+			}
+			for _, tags := range [][2]string{{"latn", "DFLT"}, {"latn", "latn"}} {
+				if err := validateOpenTypeScriptList(makeScriptList(tags[0], tags[1]), 0, 0, tag); err == nil {
+					t.Fatalf("accepted non-increasing ScriptTags %q, %q", tags[0], tags[1])
+				}
+			}
+		})
+		t.Run(tag+" LangSysRecord tag order", func(t *testing.T) {
+			makeScript := func(first, second string) []byte {
+				data := make([]byte, 32)
+				binary.BigEndian.PutUint16(data[0:], 0)
+				binary.BigEndian.PutUint16(data[2:], 2)
+				copy(data[4:8], first)
+				binary.BigEndian.PutUint16(data[8:], 16)
+				copy(data[10:14], second)
+				binary.BigEndian.PutUint16(data[14:], 24)
+				return data
+			}
+			makeScriptList := func(script []byte) []byte {
+				data := make([]byte, 2+6+len(script))
+				binary.BigEndian.PutUint16(data[0:], 1)
+				copy(data[2:6], "latn")
+				binary.BigEndian.PutUint16(data[6:], 8)
+				copy(data[8:], script)
+				return data
+			}
+			if err := validateOpenTypeScriptList(makeScriptList(makeScript("ENG ", "FRA ")), 0, 0, tag); err != nil {
+				t.Fatalf("rejected ascending LangSysTags: %v", err)
+			}
+			for _, tags := range [][2]string{{"FRA ", "ENG "}, {"ENG ", "ENG "}} {
+				if err := validateOpenTypeScriptList(makeScriptList(makeScript(tags[0], tags[1])), 0, 0, tag); err == nil {
+					t.Fatalf("accepted non-increasing LangSysTags %q, %q", tags[0], tags[1])
+				}
+			}
+		})
+	}
+}
+
 func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 	makeFont := func(tag string, table []byte) *FontContainer {
 		return &FontContainer{

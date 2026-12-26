@@ -373,8 +373,14 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 	}
 	headerEnd := offset + 2 + 6*count
 	starts := make([]int, count)
+	previousFeatureTag := ""
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
+		featureTag := string(record[:4])
+		if i > 0 && featureTag <= previousFeatureTag {
+			return 0, fmt.Errorf("goheadless: invalid %s table: FeatureRecords are not strictly ordered by tag", tag)
+		}
+		previousFeatureTag = featureTag
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
 		absolute := offset + relative
 		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
@@ -430,8 +436,14 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 	}
 	headerEnd := offset + 2 + 6*count
 	starts := make([]int, count)
+	previousScriptTag := ""
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
+		scriptTag := string(record[:4])
+		if i > 0 && scriptTag <= previousScriptTag {
+			return fmt.Errorf("goheadless: invalid %s table: ScriptRecords are not strictly ordered by tag", tag)
+		}
+		previousScriptTag = scriptTag
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
 		absolute := offset + relative
 		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
@@ -471,8 +483,14 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 			}
 			langStarts = append(langStarts, defaultOffset)
 		}
+		previousLanguageTag := ""
 		for j := 0; j < languageCount; j++ {
 			languageRecord := script[4+j*6 : 10+j*6]
+			languageTag := string(languageRecord[:4])
+			if j > 0 && languageTag <= previousLanguageTag {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSysRecords are not strictly ordered by tag", tag, i)
+			}
+			previousLanguageTag = languageTag
 			languageOffset := int(binary.BigEndian.Uint16(languageRecord[4:6]))
 			if languageOffset < scriptHeaderEnd || languageOffset > len(script)-6 {
 				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d offset out of bounds", tag, i, j)
