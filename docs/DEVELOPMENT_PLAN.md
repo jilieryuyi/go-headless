@@ -1563,9 +1563,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify point and contour overflows are rejected after aggregation across components.
 - [x] Repeat exact-boundary and overflow checks when the same outline is reached through a nested composite.
 - [x] Keep all regressions in the existing font_test.go module test file.
-- [ ] Re-run focused composite glyph tests and the full local Go test suite after correcting the composite fixture header.
+- [ ] Re-run focused composite glyph tests and the full local Go test suite after aligning all fixture glyph starts.
 
-**Status:** FIXED — COMPONENT RECORD FIXTURE CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** FIXED — COMPONENT RECORD FORMAT AND GLYF ALIGNMENT CORRECTED; LOCAL REVALIDATION PENDING.
 
 **Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded.
 
@@ -1573,7 +1573,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 
-**Follow-up:** The first correction still modeled each component as a complete 18-byte glyph and concatenated those glyphs. A composite glyph has one 10-byte header followed by 8-byte component records; concatenating a second complete header corrupted the second record. The fixture now builds one composite header and appends independent 8-byte records, with flags at record offset 0, glyph index at 2, and XY arguments at 4–7.
+**Follow-up:** The first correction still modeled each component as a complete 18-byte glyph and concatenated those glyphs. A composite glyph has one 10-byte header followed by 8-byte component records; concatenating a second complete header corrupted the second record. The fixture now builds one composite header and appends independent 8-byte records, with flags at record offset 0, glyph index at 2, and XY arguments at 4–7. A subsequent user run exposed that the preceding 15-byte simple glyph also left the next glyph at an odd glyf offset. The fixture builder now inserts the required zero alignment byte before recording each glyph's loca offset.
 ## Stage 3672 — Exercise maxp component-depth limits across longer chains
 
 - [x] Build a four-level composite-to-composite chain ending in a simple glyph.
@@ -1581,10 +1581,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify a chain one level deeper than the declared maximum is rejected.
 - [x] Verify a zero declared depth rejects a composite glyph.
 - [x] Keep regressions in the existing font_test.go file.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [ ] Run focused composite glyph tests and the full local Go test suite after aligning the simple-glyph predecessor.
 
-**Status:** FIXED — DEPTH FIXTURE LIMITS CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** FIXED — DEPTH FIXTURE LIMITS AND GLYF ALIGNMENT CORRECTED; LOCAL REVALIDATION PENDING.
 
-**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. CI is excluded.
+**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. The same odd-offset issue was present in this chain's initial simple glyph; the fixture now pads it before writing the next glyph's loca entry. CI is excluded.
 
 **Acceptance:** A chain exactly at the maxp depth is accepted, deeper and zero-depth-invalid chains are rejected, and the full local Go test suite passes.
