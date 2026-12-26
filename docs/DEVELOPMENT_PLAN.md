@@ -4793,6 +4793,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — NESTED WRAPPER STATEMENT-LIST COVERAGE.
+- [x] Add an import/var collision regression with a declaration after an expression in a labelled block.
+- [x] Add an import/var collision regression with a declaration after an expression in an if consequent block.
+- [x] Keep both cases in `TestParseModuleDuplicateBindingsAndExports`.
+- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+
+**Status:** REGRESSION TESTS COMMITTED — VALIDATION PENDING.
+
+**Rationale:** The visitor follows labelled and conditional statement edges before descending into blocks. These cases ensure the wrapper traversal does not lose later declarations in the nested statement list.
+
+**Commit:** `40d861420ded3714969ea08bcbc076f4d321942c`.
+
+**Validation:** Stage 3891 cases have not yet been run. The user-reported full-suite pass applies to prior `main` HEAD `158b70c075a786a0efe55f0addfef01254f5d9ae`, before these additions. CI is excluded.
 
 **Rationale:** The visitor follows labelled and conditional statement edges before descending into blocks. These cases ensure the wrapper traversal does not lose later declarations in the nested statement list.
