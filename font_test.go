@@ -9386,6 +9386,43 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			}
 		})
 	}
+
+	for _, tc := range []struct {
+		name      string
+		lookupType uint16
+		wantError string
+	}{
+		{
+			name: "reserved zero lookup type is malformed",
+			lookupType: 0,
+			wantError: "invalid GSUB nested lookup 1 type 0",
+		},
+		{
+			name: "valid but unsupported MultipleSubst lookup type",
+			lookupType: 2,
+			wantError: "unsupported type 2",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			malformedData := append([]byte(nil), graphData...)
+			malformedGSUB := malformedData[:len(gsub)]
+			put16(malformedGSUB, 80, tc.lookupType) // LookupList[1] type.
+			malformedFont := &FontContainer{data: malformedData, tables: font.tables}
+			malformedShaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 0, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+			}}
+			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("nested lookup type %d error = %v, want %q", tc.lookupType, err, tc.wantError)
+			}
+			if len(malformedShaped.Clusters) != 2 ||
+				malformedShaped.Clusters[0].GlyphID != 0 ||
+				malformedShaped.Clusters[1].GlyphID != 2 {
+				t.Fatalf("invalid/unsupported nested lookup changed glyphs: %#v", malformedShaped.Clusters)
+			}
+		})
+	}
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
