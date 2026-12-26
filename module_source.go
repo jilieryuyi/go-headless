@@ -87,8 +87,20 @@ func scanModuleSource(source string) ([]moduleSourceToken, error) {
 			escaped, closed := false, false
 			for i < len(source) {
 				c := source[i]
-				if c == '\n' && !escaped { return nil, fmt.Errorf("goheadless: unterminated string in module source at byte %d", start) }
-				if escaped { escaped = false; if c == '\n' { line++ }; i++; continue }
+				if escaped {
+					escaped = false
+					if c == '\n' {
+						line++
+					} else if c == '\r' {
+						line++
+						if i+1 < len(source) && source[i+1] == '\n' { i++ }
+					}
+					i++
+					continue
+				}
+				if c == '\n' || c == '\r' {
+					return nil, fmt.Errorf("goheadless: unterminated string in module source at byte %d", start)
+				}
 				if c == '\\' { escaped = true; i++; continue }
 				if c == quote { i++; closed = true; break }
 				i++
