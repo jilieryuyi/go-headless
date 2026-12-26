@@ -5249,9 +5249,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing end-to-end GSUB table integration test in `font_test.go`; do not create another test file.
 - [x] Retain the real-table nested ContextSubst success case (Lookup 0 → Lookup 1 → Lookup 2 SingleSubst).
 - [x] Add a malformed real GSUB table cycle (Lookup 0 → Lookup 1 → Lookup 0) and assert shaping returns the explicit cyclic-lookup error.
-- [ ] Run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` regression and `go test ./... -json -timeout=300s` on the current `main` checkout.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main` checkout, including the real-table nested cycle regression.
 
-**Status:** IMPLEMENTATION PRESENT; REAL-TABLE CYCLE REGRESSION COMMITTED; USER VALIDATION PENDING.
+**Status:** IMPLEMENTATION PRESENT; REAL-TABLE CYCLE REGRESSION COMMITTED; USER FULL-SUITE VALIDATION PASSED.
 
 **Test commit:** `f3844d695a31ac3e4afd4c396cdd7cb75a1410d2` (`test(font): reject cyclic nested GSUB table references`).
 
@@ -5265,10 +5265,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reorganized the existing `TestSelectOpenTypeDefaultGSUBFeatures` test into compact table-driven cases and clearly delimited subtests after the user's local compiler reported a parser error in this function.
 - [x] Kept the regression coverage in the existing `font_test.go`; no test file was added.
 - [x] Avoided introducing a new reflection dependency; expected feature indices are compared directly.
-- [ ] User to rerun `go test ./... -json -timeout=300s`; remote GitHub editing cannot execute the Go compiler or local test suite.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes after the test-source repair.
 
-**Status:** TEST SOURCE RESTRUCTURED AND COMMITTED; LOCAL COMPILATION/TEST VALIDATION PENDING.
+**Status:** TEST SOURCE RESTRUCTURED AND COMMITTED; USER FULL-SUITE VALIDATION PASSED.
 
 **Commits:** `b49ce653789db10c3115d44d94adda7cc560f696` (test organization), `c020a165724e7dbae489ee7b93c00c4664a07da7` (remove unnecessary reflect dependency).
 
 **Next:** Once the compile blocker is cleared, continue GSUB nested sequence-position remapping and add integration coverage for nested ligature actions without splitting tests into additional files.
+
+
+## GSUB Stage 3879 — Nested SequenceIndex remapping across ignored marks (2026-12-27)
+
+- [x] Audit the executor's coordinate spaces: each recursive ContextSubst returns removed positions in its own entry-cluster coordinate space, while its caller remaps those positions through the caller's origin map.
+- [x] Add regression coverage in the existing `TestApplyOpenTypeContextNestedLigature` test: the outer ContextSubst matches three visible inputs while skipping an ignored Mark; its first nested action ligates the first and second inputs across that preserved Mark; its later `SequenceIndex=2` action must still substitute the third input after the cluster array contracts.
+- [x] Assert the ignored Mark cluster and source text remain present, the removed component maps to the expected entry position, and the later action reaches the intended glyph.
+- [ ] User to run the focused nested-ligature regression and `go test ./... -json -timeout=300s` on the current `main` checkout.
+
+**Status:** REGRESSION TEST COMMITTED; USER VALIDATION PENDING. The audit found the current remapping logic consistent for this case; this increment strengthens the contract with a combined nested-ligature/ignored-mark/later-SequenceIndex regression rather than changing production behavior without evidence.
+
+**Test commits:** `294dc82bea97a306207400561cde6c158f4495ef` (scenario coverage), followed by the combining-mark literal correction.
+
+**Next:** Expand the same regression family to multiple nested ligature removals and nested ContextSubst return-position propagation, then inspect handling of repeated records targeting a component already merged by an earlier record.
