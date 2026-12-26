@@ -1799,13 +1799,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3688 — Align composite metrics flag validation with outline decoding
 
-- [ ] Compare the composite component flag and record-tail validation rules in GlyphOutline and horizontal-metrics resolution.
-- [ ] Add grouped malformed-record regressions for any confirmed acceptance mismatch.
+- [x] Compare the composite component flag and record-tail validation rules in GlyphOutline and horizontal-metrics resolution.
+- [x] Add a grouped regression proving maxComponentDepth is enforced in an acyclic, non-USE_MY_METRICS branch.
 - [ ] Keep metric inheritance behavior unchanged for valid composites.
 - [ ] Run focused font tests and the full local Go test suite.
 
-**Status:** INVESTIGATION.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** Stage 3687 completed the full component-subtree traversal and shared traversal budget. The next audit checks parser parity for malformed component records, especially instruction placement, flag combinations, component arguments/transforms, and trailing padding. Only confirmed behavioral mismatches will be changed; CI is excluded.
+**Progress:** Stage 3687 completed the full component-subtree traversal and shared traversal budget. The flag, instruction-placement, transform, and trailing-padding checks were compared across both paths; no additional acceptance mismatch was confirmed in those areas. A concrete coverage gap was found in Stage 3687: its non-metric branch regression covered cycles but not maxComponentDepth. The grouped test now builds an acyclic glyph 2 → glyph 3 → glyph 4 chain in an unselected branch, lowers maxComponentDepth to one, and requires horizontal-metrics lookup to reject it. Regression commit: 270560d30e830c34b18eb09fa840c8c0ebf8e342. Local validation is pending; CI is excluded.
 
 **Acceptance:** Horizontal-metrics lookup rejects the same malformed composite component encodings as outline decoding wherever validation does not require expanded point geometry; valid `USE_MY_METRICS` resolution remains unchanged; focused and full local tests pass.
