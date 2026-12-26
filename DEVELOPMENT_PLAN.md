@@ -25393,10 +25393,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add a 2×2 matrix case using the maximum positive and minimum negative signed 16-bit coefficients.
 - [x] Assert the rounded transformed coordinates at the signed representation extremes.
 - [x] Keep the regression in the existing `font_test.go` matrix table.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `f12806cd` adds a matrix with a=32767/16384 and d=-2, exercising the full signed F2Dot14 representation boundary. The fixture's translated second point is expected at (50,-35). This is test-only and does not change runtime behavior. The user reports that the full local test suite passes on `main`. CI is excluded.
+
+**Acceptance:** The largest positive and smallest negative F2Dot14 values decode correctly and produce the expected rounded outline coordinates; focused and full local tests pass.
+
+
+## Stage 3638 — Exercise signed F2Dot14 limits in all matrix positions
+
+- [x] Add one matrix containing the maximum positive coefficient in a and b and the minimum negative coefficient in c and d.
+- [x] Assert both output coordinates after cross-axis contributions and component translation.
+- [x] Keep the case in the existing composite matrix test table in `font_test.go`.
 - [ ] Run the focused matrix test and the full local test suite.
 
 **Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
-**Progress:** Commit `f12806cd` adds a matrix with a=32767/16384 and d=-2, exercising the full signed F2Dot14 representation boundary. The fixture's translated second point is expected at (50,-35). This is test-only and does not change runtime behavior. CI is excluded.
+**Progress:** Commit `85b30be6` adds a matrix with coefficient order (a, c, b, d) equal to (+32767, -32768, +32767, -32768) in raw F2Dot14 representation. The source point (20,20) exercises all four boundary contributions; after translation, the expected point is (10,-75). This is test-only. CI is excluded.
 
-**Acceptance:** The largest positive and smallest negative F2Dot14 values decode correctly and produce the expected rounded outline coordinates; focused and full local tests pass.
+**Acceptance:** Each matrix slot handles both signed representation extremes correctly, and the focused plus full local suites pass.
