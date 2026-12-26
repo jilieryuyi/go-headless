@@ -5559,3 +5559,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Next:** Extend the same SFNT integration coverage to wrapped LigatureSubst and ContextSubst, then cover multiple ExtensionSubst subtables and mixed malformed/valid extension records.
 
+
+## GSUB Stage 3897 — Verify ExtensionSubst wrapped lookup dispatch (2026-12-27)
+
+- [x] Record the user's report that the previous full `go test ./... -json -timeout=300s` run passed.
+- [x] Add an SFNT integration test for ExtensionSubst wrapping LigatureSubst Format 1; verify component matching produces the expected ligature glyph.
+- [x] Add an SFNT integration test for ExtensionSubst wrapping ContextSubst Format 3; verify its nested LookupList action reaches the existing SingleSubst node.
+- [ ] User to run the focused ExtensionSubst regression and full test suite.
+- [ ] Add multi-subtable ExtensionSubst coverage, including inconsistent wrapped types and a mixed valid/malformed set.
+
+**Status:** WRAPPED LOOKUP INTEGRATION TESTS COMMITTED; LOCAL VALIDATION PENDING. The new tests exercise the actual SFNT parsing and shaping path, not only the low-level extension header helper. They intentionally reuse the existing synthetic font fixture and keep all tests in `font_test.go`.
+
+**Next:** Validate both new integration cases, then extend to multiple extension subtables and verify transactional behavior when any extension member is malformed.
