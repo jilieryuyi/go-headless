@@ -316,9 +316,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					case <-timerFinished:
 					}
 				}()
-				o.executing.Store(true)
-				_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
-				o.executing.Store(false)
+				// Keep the execution marker scoped even when the timer
+				// handler panics. This also preserves an already-active marker
+				// if timer dispatch is ever entered from nested owner work.
+				_ = o.invokeCallbackWhileExecuting(func() { handler(runtime) })
 				close(timerFinished)
 				<-timerWatcherFinished
 				cancelTimer()
