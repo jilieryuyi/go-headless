@@ -2337,18 +2337,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3719 — Implement GPOS contextual and chained contextual positioning
 
 - [x] Define bounded representations for ContextPos lookup type 7 and ChainContextPos lookup type 8, including ordered LookupRecords; selected GPOS lookup dispatch now parses Format 3 subtables.
-- [ ] Parse Format 1 glyph-rule sets and Format 2 class-rule sets for ContextPos; reject unsupported formats explicitly.
+- [x] Parse Format 1 glyph-rule sets for ContextPos with Coverage-to-RuleSet correspondence, bounded RuleSet/PosRule siblings, glyph-range checks, and validated PosLookupRecords.
+- [ ] Parse Format 2 class-rule sets for ContextPos; reject unsupported formats explicitly.
 - [x] Implement bounded Format 3 Coverage-based parsing for ContextPos and ChainContextPos, including input/backtrack/lookahead Coverage arrays and PosLookupRecord sequence/lookup index validation.
 - [ ] Parse chained contextual formats 1–2, validating backtrack/input/lookahead counts and class references; Format 3 coverage arrays and records are implemented.
 - [ ] Resolve contextual positioning records against the selected GPOS lookup list and preserve lookup ordering and recursion safeguards.
 - [ ] Apply referenced positioning lookups to the correct input sequence positions without corrupting cluster text, glyph identity, or advances.
 - [x] Allow ExtensionPos to wrap lookup types 7 and 8 after validating extension target bounds and effective lookup type; direct extension helper regression tests cover both.
-- [ ] Add focused parser and shaping tests to existing `font_test.go`; avoid creating another test file.
+- [x] Add focused parser regression tests for ContextPos Format 1 and Format 3 plus chained Format 3 to existing `font_test.go`; avoid creating another test file.
+- [ ] Add end-to-end shaping tests proving contextual PosLookupRecords are executed.
 - [x] User reports `go test ./... -json -timeout=300s` passes with Format 3 contextual parsing, selected lookup dispatch, and ExtensionPos type 7/8 support.
 
-**Status:** IN PROGRESS — FORMAT 3 PARSERS, SELECTED LOOKUP DISPATCH, AND EXTENSION WRAPPING ARE COMMITTED WITH REGRESSION TESTS; ACTUAL LOOKUP-RECORD EXECUTION AND FORMATS 1–2 REMAIN.
+**Status:** IN PROGRESS — CONTEXT FORMAT 1/3 PARSERS, SELECTED LOOKUP DISPATCH, AND EXTENSION WRAPPING ARE COMMITTED WITH REGRESSION TESTS; ACTUAL LOOKUP-RECORD EXECUTION, CONTEXT FORMAT 2, CHAINED FORMAT 1–2, AND VALIDATION OF THE LATEST FORMAT 1 CHANGE REMAIN.
 
 **Scope notes:** Contextual positioning applies other GPOS lookups through LookupRecords, so implementation must avoid recursive cycles and must respect lookup flags and sequence indices. Reuse GSUB/layout parsing primitives only where their binary formats and semantics match exactly. Do not treat a successfully parsed contextual rule as applied unless its referenced positioning lookups are actually executed. CI remains excluded.
 
 
 **Progress:** Added `gposContextRule` and `gposLookupRecord`, plus dedicated Format 3 parsers. Both parsers bound Coverage tables after their rule/record arrays, validate nonempty glyph coverage, reject duplicate sibling offsets, and validate PosLookupRecord sequence and LookupList indices. Chained parsing validates all backtrack/input/lookahead Coverage offsets as one sibling set so cross-section aliases cannot bypass overlap checks. Regression coverage is added to `font_test.go`. Selected type 7/8 lookups now enter the parser path, and ExtensionPos type 9 accepts type 7/8 wrappers. This remains parser/dispatch groundwork: contextual PosLookupRecords are not yet executed by ShapeText, and the user-reported full test suite passes for this parser/dispatch milestone.
+
+
+**Latest progress:** Added ContextPos Format 1 glyph-rule parsing and wired it into selected Type 7 dispatch. The parser validates Coverage count against RuleSet count, bounds Coverage/RuleSet/PosRule siblings, validates input glyph IDs, and checks PosLookupRecord sequence and lookup indices. Regression tests cover a two-glyph rule and malformed Coverage/input cases. The user-reported passing full suite predates this latest Format 1 addition; focused and full-suite validation are still required.
