@@ -5811,3 +5811,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The composite decoder checked that an instruction length fit but did not advance past the payload or validate the remainder of the glyph record. This could leave arbitrary trailing data silently accepted.
 
 **Acceptance:** The instruction length and payload are fully consumed within the glyph's loca range; truncated payloads and non-padding trailing bytes are rejected; a single zero alignment byte is accepted. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
+
+
+## Stage 3953 — Validate glyph contour-count discriminator
+
+- [x] Treat non-negative contour counts as simple glyphs.
+- [x] Accept exactly -1 as the composite-glyph discriminator.
+- [x] Reject all other negative contour counts before parsing component records.
+- [x] Add regression coverage for -2 and the minimum signed 16-bit value to the existing `font_test.go`.
+- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Rationale:** The TrueType glyph header reserves -1 to identify composite glyphs. Treating every negative value as composite silently accepts malformed contour-count encodings and can route arbitrary headers into component parsing.
+
+**Acceptance:** Only -1 enters the composite decoder; all other negative values are rejected while simple and valid composite glyph behavior remains unchanged. The full local Go suite must pass after this change. CI is excluded.
