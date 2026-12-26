@@ -1992,9 +1992,10 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
    binary.BigEndian.PutUint16(record[12:], uint16(i+2))
   }
   loca := make([]byte, (numGlyphs+1)*4)
-  for glyphID := 2; glyphID <= numGlyphs; glyphID++ {
+  for glyphID := 2; glyphID < numGlyphs; glyphID++ {
    binary.BigEndian.PutUint32(loca[glyphID*4:], uint32((glyphID-1)*16))
   }
+  binary.BigEndian.PutUint32(loca[numGlyphs*4:], uint32(len(glyf)))
   tables := []struct { tag string; data []byte }{
    {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
   }
