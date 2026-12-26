@@ -3938,8 +3938,8 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
-			source: `export default ({[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}}) => first;`,
-			check: func(t *testing.T, statement ast.Statement) {
+			`export default ({[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}}) => first;`,
+			func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
 				if !ok || !exportNode.Default {
 					t.Fatalf("optional-call nested-pattern export = %#v", statement)
