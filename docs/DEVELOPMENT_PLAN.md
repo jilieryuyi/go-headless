@@ -4565,15 +4565,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3840 — Audit contextual lookup iteration after a successful input match
 
-- [ ] Compare the outer contextual lookup traversal with the OpenType rule for advancing past glyphs that participated in a successful input sequence match.
-- [ ] Determine precisely whether skipped glyphs excluded by LookupFlag are revisited, and whether chained lookahead glyphs remain eligible as subsequent lookup starts.
-- [ ] Inspect existing contextual overlap, repeated-match, and nested PosLookupRecord regressions before changing traversal.
-- [ ] If a cursor-advance defect is confirmed, add focused cases to the existing `font_test.go` and make the smallest correction while preserving original cluster indices.
-- [ ] Run focused contextual traversal tests and the full `go test ./... -json -timeout=300s` suite; record external user-reported results accurately.
+- [x] Compare the outer contextual lookup traversal with the OpenType rule for advancing past glyphs that participated in a successful input sequence match.
+- [x] Confirm that the matched input indices retain original cluster positions, so advancing through the final input index also consumes intervening non-glyph and LookupFlag-skipped clusters within that matched span; chained lookahead remains beyond the consumed input.
+- [x] Inspect existing contextual overlap, repeated-match, and nested PosLookupRecord regressions before changing traversal.
+- [x] Update `applyGPOSContextualLookupAt` to return the final matched input cluster index and advance the top-level lookup cursor beyond it after a successful match. Nested PosLookupRecord dispatch remains target-specific and does not use the top-level cursor.
+- [x] Add `TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead` to the existing `font_test.go`: an overlapping rule at the second input glyph must not run, while a rule beginning at the chained lookahead glyph remains eligible.
+- [ ] Run the focused contextual traversal regression and full `go test ./... -json -timeout=300s` suite; the user's last full-suite pass predates this change.
 
-**Status:** TODO — SPECIFICATION / BEHAVIOR AUDIT REQUIRED.
+**Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Rationale:** `applyGPOSContextualLookup` currently visits every cluster index even after `applyGPOSContextualLookupAt` reports a successful match. OpenType describes advancing past the glyphs in the matched input sequence, while not skipping chained lookahead glyphs. Audit the exact cursor semantics—including LookupFlag-excluded glyphs—before deciding whether the current loop is incorrect. Keep regressions in `font_test.go`; CI results are excluded.
+**Rationale:** The previous traversal called the contextual matcher at every physical cluster index, even after a successful input-sequence match. The OpenType lookup processing model advances past glyphs in the matched input sequence; chained lookahead glyphs are not consumed. The new cursor uses the final original cluster index returned by the matcher, preserving SequenceIndex mapping and leaving lookahead available for the next iteration. The focused regression checks both non-overlap and lookahead behavior. Keep regressions in `font_test.go`; CI results are excluded. Specification reference: [OpenType Layout Common Table Formats — lookup processing](https://learn.microsoft.com/en-us/typography/opentype/spec/chapter2).
 
 
 ## GPOS Stage 3838 validation correction — PairPos format 2 fixture bounds
