@@ -1869,14 +1869,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3693 — Audit cmap format 14 selector and scalar validation boundaries
 
-- [ ] Verify selector and base scalar inputs reject invalid Unicode values (including surrogate code points and values above U+10FFFF) before any conversion or table lookup can produce misleading results.
-- [ ] Audit default UVS range arithmetic and non-default scalar mapping validation for integer overflow, surrogate intersections, and sorted/non-overlapping invariants.
-- [ ] Add grouped boundary regressions to the existing cmap tests in `font_test.go`; do not create a new test file.
-- [ ] Fix only confirmed inconsistencies while preserving valid variation-sequence lookups.
+- [x] Verify selector and base scalar inputs reject invalid Unicode values (including negative values, surrogate code points, and values above U+10FFFF).
+- [x] Audit default UVS range arithmetic and non-default scalar mapping validation for integer overflow, surrogate intersections, and sorted/non-overlapping invariants; the current bounded arithmetic and range checks reject the reviewed invalid cases.
+- [x] Add grouped invalid base-scalar and selector-boundary regressions to the existing cmap test in `font_test.go`; no new test file.
+- [x] No production change was required: the existing `GlyphIndex` and selector guards already reject these invalid inputs.
 - [ ] Run focused cmap tests and the full local Go test suite; record the user's result.
 
-**Status:** TODO.
+**Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** Stages 3691 and 3692 are complete and have passed the user's full local test suite. The next audit narrows to Unicode scalar and selector boundaries in format 14 lookup, complementing the payload interval work without broadening into unrelated cmap formats.
+**Progress:** Stages 3691 and 3692 are complete and have passed the user's full local test suite. The audit confirmed that `GlyphIndexForVariation` delegates base scalar validation to `GlyphIndex` and independently bounds selectors to the two Unicode variation-selector ranges. The default UVS arithmetic uses bounded 24-bit scalars plus an 8-bit additional-count, and existing checks reject out-of-range, surrogate-intersecting, unordered, and overlapping ranges. Grouped regressions now explicitly cover negative, surrogate, and above-maximum base scalars plus selector gaps and values beyond the supported range; no production-code change was justified.
 
 **Acceptance:** Invalid Unicode scalars and malformed UVS ranges are rejected consistently without overflow or panic; valid variation sequences retain their existing glyph results; grouped tests and full suite pass.
