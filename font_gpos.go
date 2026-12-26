@@ -1173,7 +1173,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			matched, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, deviceContext)
+			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, deviceContext)
 			if err != nil {
 				return err
 			}
@@ -1258,15 +1258,15 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	return nil
 }
 
-func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) (bool, error) {
+func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) (bool, int, error) {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	if depth > maxGPOSContextualLookupDepth {
-		return false, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+		return false, position, fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
 	key := gposContextualExecutionKey{lookupListIndex: lookupListIndex, position: position}
 	if active[key] {
-		return false, fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
+		return false, position, fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
 	}
 	active[key] = true
 	defer delete(active, key)
@@ -1289,28 +1289,35 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)
 					if sequence < 0 || sequence >= len(inputIndices) {
-						return false, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
+						return false, position, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 					target := inputIndices[sequence]
 					if err := applyGPOSReferencedLookupAt(staged, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
-						return false, err
+						return false, position, err
 					}
 				}
 				copy(clusters, staged)
-				return true, nil
+				// The outer lookup cursor advances beyond the final glyph in the
+				// matched input sequence. Chained lookahead is deliberately not
+				// consumed; the caller will visit it as a possible next start.
+				return true, inputIndices[len(inputIndices)-1], nil
 			}
 		}
 	}
-	return false, nil
+	return false, position, nil
 }
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	active := make(map[gposContextualExecutionKey]bool)
-	for position := range clusters {
-		if _, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext); err != nil {
+	for position := 0; position < len(clusters); position++ {
+		matched, lastInput, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext)
+		if err != nil {
 			return err
+		}
+		if matched && lastInput > position {
+			position = lastInput
 		}
 	}
 	return nil
