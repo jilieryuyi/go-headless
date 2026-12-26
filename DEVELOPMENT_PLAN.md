@@ -26186,3 +26186,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB feature-selection tests and go test ./... -json -timeout=300s locally after this change.
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. This follow-up closes a sibling-boundary gap: checking a Feature table against the end of the enclosing GSUB table is insufficient when the next Feature table begins earlier. The current user-reported full-suite pass predates this follow-up. CI results are excluded.
+
+
+## Stage 3880 — Execute top-level GSUB MultipleSubst lookups in LookupList order
+
+- [ ] Parse selected top-level GSUB Lookup Type 2 (MultipleSubst Format 1), including bounded Sequence/Coverage tables and output glyph validation.
+- [ ] Support ExtensionSubst Type 7 wrapping MultipleSubst Type 2 without allowing extension targets to escape their parent subtable bounds.
+- [ ] Preserve LookupFlag, MarkFilteringSet, and GDEF filtering semantics for the direct MultipleSubst lookup.
+- [ ] Add top-level MultipleSubst execution to the shared LookupList-ordered GSUB execution plan; inserted output glyphs must not be reprocessed by the same lookup invocation.
+- [ ] Preserve source text, BreakAfter, and zero-advance intermediate cluster metadata while recomputing final glyph metrics and kerning once after GSUB.
+- [ ] Add direct top-level and ExtensionSubst-wrapped MultipleSubst regressions to the existing `font_test.go`; do not create a new test file.
+- [ ] Add malformed Sequence offset/count/output glyph and LookupFlag regressions, including no-partial-mutation assertions.
+- [ ] Run focused GSUB tests and the user-local `go test ./... -json -timeout=300s` after implementation. CI results remain excluded.
+
+**Progress:** 0%. Source audit confirms that the current top-level execution plan is assembled only from ContextSubst Type 5 and LigatureSubst Type 4 entries. MultipleSubst Type 2 is parsed when reachable as a nested contextual action, but a selected Type 2 lookup is not currently represented as a top-level execution-plan operation. This is a concrete shaping-coverage gap; implementation and local validation remain pending.
