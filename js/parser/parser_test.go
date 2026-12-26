@@ -4160,6 +4160,26 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with var in try body",
+			source: `import { value } from "./first.js"; try { var value = 1; } catch (error) {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in catch body",
+			source: `import { value } from "./first.js"; try {} catch (error) { var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var in finally body",
+			source: `import { value } from "./first.js"; try {} catch (error) {} finally { var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with var under labelled statement",
+			source: `import { value } from "./first.js"; outer: { var value = 1; }`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "namespace and named imports cannot be combined",
 			source: `import * as namespace, { value } from "./invalid-mixed-import.js";`,
 			want: `Namespace import cannot be combined with named imports`,
