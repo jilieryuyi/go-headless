@@ -8942,7 +8942,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	gdef.glyphClasses[2] = 3 // Mark glyph, ignored by both contextual lookups.
 	clusters = []ShapedCluster{
 		{GlyphID: 3, Text: "f", HasGlyph: true},
-		{GlyphID: 2, Text: "\\u0301", HasGlyph: true},
+		{GlyphID: 2, Text: "\u0301", HasGlyph: true},
 		{GlyphID: 5, Text: "i", HasGlyph: true},
 		{GlyphID: 7, Text: "x", HasGlyph: true},
 	}
@@ -8972,7 +8972,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	if len(clusters) != 3 || clusters[0].GlyphID != 9 || clusters[1].GlyphID != 2 || clusters[2].GlyphID != 8 {
 		t.Fatalf("SequenceIndex remap after ignored-mark ligature = %#v, want [ligature mark substituted-third-input]", clusters)
 	}
-	if clusters[1].Text != "\\u0301" || clusters[2].Text != "x" {
+	if clusters[1].Text != "\u0301" || clusters[2].Text != "x" {
 		t.Fatalf("ignored mark or later input text was not preserved: %#v", clusters)
 	}
 }
