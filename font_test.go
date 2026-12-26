@@ -14208,11 +14208,8 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 		if len(selected) != 1 || selected[0].lookupListIndex != tc.wantLookup {
 			t.Fatalf("wght=%v selected lookups=%+v, want lookup %d", tc.coordinate, selected, tc.wantLookup)
 		}
-		if tc.wantAlt && selected[0].unsupported {
-			t.Fatalf("wght=%v selected alternate lookup unexpectedly marked unsupported", tc.coordinate)
-		}
-		if !tc.wantAlt && !selected[0].unsupported {
-			t.Fatalf("wght=%v should retain unsupported base lookup 0, got %+v", tc.coordinate, selected[0])
+		if selected[0].unsupported {
+			t.Fatalf("wght=%v selected lookup unexpectedly marked unsupported: %+v", tc.coordinate, selected[0])
 		}
 	}
 	// The alternate requires both axis conditions. The wdth endpoint 150
@@ -14590,7 +14587,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 		binary.BigEndian.PutUint16(gpos[alternate.offset+4:], alternate.lookup)
 	}
 
-	// Base Feature tables both point at unsupported lookup 0.
+	// Base Feature tables both point at valid but unselected CursivePos lookup 0.
 	binary.BigEndian.PutUint16(gpos[260:], 2)
 	copy(gpos[262:266], "kern")
 	binary.BigEndian.PutUint16(gpos[266:], 14)
