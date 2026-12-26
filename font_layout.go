@@ -145,8 +145,12 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved flag bits set", tag, i)
 		}
 		subtableCount := int(binary.BigEndian.Uint16(lookup[4:6]))
-		if lookupType == 0 {
-			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved type zero", tag, i)
+		maxLookupType := uint16(8)
+		if tag == "GPOS" {
+			maxLookupType = 9
+		}
+		if lookupType == 0 || lookupType > maxLookupType {
+			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d has reserved type %d", tag, i, lookupType)
 		}
 		extra := 0
 		if lookupFlag&0x0010 != 0 {

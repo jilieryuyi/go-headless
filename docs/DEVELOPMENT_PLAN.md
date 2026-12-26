@@ -4044,10 +4044,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate all subtable offsets within each GSUB/GPOS Lookup for uniqueness during layout-table validation.
 - [x] Reject duplicate offsets even when the affected lookup is not selected for shaping.
 - [x] Add shared GSUB/GPOS directory-validation regressions for duplicate subtable offsets.
-- [ ] Run focused layout-directory tests and `go test ./... -json -timeout=300s` locally.
+- [x] Run focused layout-directory tests and `go test ./... -json -timeout=300s` locally.
 
-**Status:** IN PROGRESS — duplicate-offset validation and regression coverage added; user validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Rationale:** The selected GPOS execution path rejects duplicate subtable offsets, but the shared layout-directory validator previously accepted them. That left malformed, unselected lookups unchecked and made validation depend on feature selection. Rejecting duplicate offsets at directory-parse time gives GSUB and GPOS a consistent structural invariant.
 
-**Validation boundary:** The user reported the full suite passes after Stage 3807. Stage 3808's parser change and regression have not yet been run locally; CI is excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3808 (2026-12-27). CI is excluded.
+
+
+## GPOS Stage 3809 — Reject reserved GSUB/GPOS lookup types
+
+- [x] Enforce the GSUB lookup type range 1–8 and GPOS lookup type range 1–9 during shared layout-directory validation.
+- [x] Reject reserved values above each table's defined maximum, including in unselected lookups.
+- [x] Add shared regressions proving each table rejects its first reserved type and accepts its highest defined type.
+- [ ] Run focused layout-directory tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — table-specific lookup type bounds and regression coverage added; user validation pending.
+
+**Rationale:** The directory validator previously rejected only lookup type zero, allowing reserved type values to pass in unselected lookups. GSUB defines lookup types 1–8, while GPOS defines 1–9; enforcing the table-specific ranges at directory validation prevents malformed lookup headers from entering later selection and execution paths.
+
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passes after Stage 3808 (2026-12-27). Stage 3809's parser change and regression have not yet been run locally; CI is excluded.

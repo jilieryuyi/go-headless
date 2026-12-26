@@ -8295,6 +8295,28 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a truncated LookupList offset array")
 			}
 		})
+		t.Run(tag+" rejects reserved lookup types", func(t *testing.T) {
+			data := makeValid(tag)
+			reservedType := uint16(9)
+			if tag == "GPOS" {
+				reservedType = 10
+			}
+			binary.BigEndian.PutUint16(data[18:], reservedType)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatalf("accepted reserved lookup type %d", reservedType)
+			}
+		})
+		t.Run(tag+" accepts highest defined lookup type", func(t *testing.T) {
+			data := makeValid(tag)
+			maxType := uint16(8)
+			if tag == "GPOS" {
+				maxType = 9
+			}
+			binary.BigEndian.PutUint16(data[18:], maxType)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err != nil {
+				t.Fatalf("rejected highest defined lookup type %d: %v", maxType, err)
+			}
+		})
 		t.Run(tag+" accepts defined lookup flag bits", func(t *testing.T) {
 			data := append(makeValid(tag), 0, 7)
 			binary.BigEndian.PutUint16(data[20:], 0x001f)
