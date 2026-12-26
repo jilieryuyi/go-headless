@@ -3872,8 +3872,8 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || property.Computed {
 					t.Fatalf("nested array property = %#v", inner.Properties[0])
 				}
-				key, ok := property.Key.(*ast.Identifier)
-				if !ok || string(key.Name) != "nested" {
+				key, ok := property.Key.(*ast.StringLiteral)
+				if !ok || key.Value != "nested" {
 					t.Fatalf("nested array key = %#v", property.Key)
 				}
 				array, ok := property.Value.(*ast.ArrayPattern)
