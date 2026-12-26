@@ -1566,6 +1566,22 @@ func TestParseDefaultExportDeclarationAST(t *testing.T) {
 			},
 		},
 		{
+			source: `export default function*() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node := statement.(*ast.ExportDeclaration)
+				declaration, ok := node.Declaration.(*ast.FunctionDeclaration)
+				if !ok || declaration.Function.Name != nil || !declaration.Function.Generator { t.Fatalf("anonymous generator declaration = %#v", node.Declaration) }
+			},
+		},
+		{
+			source: `export default async function*() {}`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node := statement.(*ast.ExportDeclaration)
+				declaration, ok := node.Declaration.(*ast.FunctionDeclaration)
+				if !ok || declaration.Function.Name != nil || !declaration.Function.Generator || !declaration.Function.Async { t.Fatalf("anonymous async generator declaration = %#v", node.Declaration) }
+			},
+		},
+		{
 			source: `export default class Derived extends Base {}`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1619,6 +1635,8 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default function* generatorName() {} export const publicName = 1;`,
 		`export default async function* asyncGeneratorName() {} export const publicName = 1;`,
 		`export default class Derived extends Base {} export const publicName = 1;`,
+		`export default function*() {} export const publicName = 1;`,
+		`export default async function*() {} export const publicName = 1;`,
 	} {
 		if _, _, err := testParse(source); err != nil {
 			t.Errorf("parse %q: %v", source, err)
