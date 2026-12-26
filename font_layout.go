@@ -822,6 +822,12 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 	if offset == 0 {
 		return alternates, nil
 	}
+	// Keep the selection path safe when called independently of the layout
+	// parser. The lookup-count ceiling accepts every uint16 lookup index here;
+	// the enclosing layout validator checks the actual LookupList count.
+	if err := validateOpenTypeFeatureVariations(data, offset, featureCount, 1<<16, tag); err != nil {
+		return nil, err
+	}
 	if offset < 0 || offset > len(data)-8 {
 		return nil, fmt.Errorf("goheadless: invalid %s FeatureVariations offset", tag)
 	}
