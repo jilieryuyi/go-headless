@@ -5314,3 +5314,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Required local synchronization:** `git fetch origin` then `git checkout main` and `git pull --ff-only origin main`. Verify `git rev-parse HEAD` is at least `d39385b0cccb679d415304cfd3b39f89610f0371` before testing.
 
 **Next:** Once the synchronized full suite passes, resume the nested GSUB multiple-ligature and ContextSubst removal-position propagation work; do not modify production code to compensate for an outdated local checkout.
+
+
+## GSUB Stage 3882 — Consecutive nested ligature sequence remapping (2026-12-27)
+
+- [x] Extend the existing TestApplyOpenTypeContextNestedLigature in font_test.go; do not add another test file.
+- [x] Cover two ordered nested LigatureSubst actions in one ContextSubst rule: the first merges entry inputs 0+1, and the later action targets entry input 4 after the cluster slice contracts.
+- [x] Assert both ligatures execute at the intended targets, both component-text lists survive, and removed positions are returned in the outer rule's entry coordinate space ([1, 5]).
+- [ ] User to run the focused regression and go test ./... -json -timeout=300s after synchronizing origin/main.
+
+**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No production behavior was changed because the current remapping implementation is intended to support sequential removals; this test now pins that contract.
+
+**Commit:** 38669f0a51bfa79f9d1de181b82526d4870ccb74.
+
+**Next:** Add a nested ContextSubst-inside-ContextSubst case where the inner rule removes multiple components, then verify the parent remaps later sibling records and reports all removals in its own entry coordinate space.
