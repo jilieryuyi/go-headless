@@ -8114,3 +8114,66 @@ func TestOpenTypeLayoutNestedReferenceValidation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
+	makeLigature := func() []byte {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)  // LigatureSubst format
+		binary.BigEndian.PutUint16(data[2:], 18) // Coverage offset
+		binary.BigEndian.PutUint16(data[4:], 1)  // LigatureSet count
+		binary.BigEndian.PutUint16(data[6:], 8)  // LigatureSet offset
+		binary.BigEndian.PutUint16(data[8:], 1)  // Ligature count
+		binary.BigEndian.PutUint16(data[10:], 4) // Ligature offset
+		binary.BigEndian.PutUint16(data[12:], 3) // output glyph
+		binary.BigEndian.PutUint16(data[14:], 2) // component count
+		binary.BigEndian.PutUint16(data[16:], 2) // second component
+		binary.BigEndian.PutUint16(data[18:], 1) // Coverage format 1
+		binary.BigEndian.PutUint16(data[20:], 1) // Coverage glyph count
+		binary.BigEndian.PutUint16(data[22:], 1) // first glyph
+		return data
+	}
+	t.Run("valid format one", func(t *testing.T) {
+		rules, err := parseOpenTypeLigatureSubtable(makeLigature(), 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := rules[1]
+		if len(got) != 1 || got[0].OutputGlyph != 3 || len(got[0].Components) != 1 || got[0].Components[0] != 2 {
+			t.Fatalf("unexpected ligature rules: %#v", rules)
+		}
+	})
+	t.Run("coverage format two", func(t *testing.T) {
+		coverage := []byte{0, 2, 0, 1, 0, 2, 0, 3, 0, 0}
+		glyphs, err := parseOpenTypeCoverage(coverage, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(glyphs) != 2 || glyphs[0] != 2 || glyphs[1] != 3 {
+			t.Fatalf("unexpected coverage expansion: %v", glyphs)
+		}
+	})
+	t.Run("reject invalid references", func(t *testing.T) {
+		data := makeLigature()
+		binary.BigEndian.PutUint16(data[22:], 4)
+		if _, err := parseOpenTypeLigatureSubtable(data, 4); err == nil {
+			t.Fatal("accepted coverage glyph outside font")
+		}
+		data = makeLigature()
+		binary.BigEndian.PutUint16(data[16:], 4)
+		if _, err := parseOpenTypeLigatureSubtable(data, 4); err == nil {
+			t.Fatal("accepted component glyph outside font")
+		}
+		data = makeLigature()
+		binary.BigEndian.PutUint16(data[6:], 0xffff)
+		if _, err := parseOpenTypeLigatureSubtable(data, 4); err == nil {
+			t.Fatal("accepted out-of-bounds LigatureSet offset")
+		}
+	})
+	t.Run("reject truncated component array", func(t *testing.T) {
+		data := makeLigature()[:17]
+		if _, err := parseOpenTypeLigatureSubtable(data, 4); err == nil {
+			t.Fatal("accepted truncated ligature component")
+		}
+	})
+}
