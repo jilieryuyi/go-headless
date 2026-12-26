@@ -6937,12 +6937,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover positive and negative X/Y overflow under non-uniform scaling.
 - [x] Cover both 2×2 cross-axis coefficients with positive and negative source coordinates.
 - [x] Verify exact positive and negative endpoints remain accepted with non-uniform scaling and an identity 2×2 matrix.
-- [ ] Run focused transform-boundary tests and `go test ./... -json -timeout=300s` against the committed assertions.
+- [x] Run focused transform-boundary tests and `go test ./... -json -timeout=300s` against the committed assertions (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` extend the existing `TestGlyphOutlineExpansionBudgets` fixture in `font_test.go`. The fixture now emits uniform, independent X/Y scale, or 2×2 transform records without duplicating the font builder. Added cases verify exact endpoints with non-uniform scaling and an identity matrix; positive and negative overflow on both axes with non-uniform scaling; and positive/negative cross-axis overflow through both 2×2 off-diagonal coefficients. No production code or new test file was added. This GitHub editing environment cannot execute Go commands locally; the user-reported full-suite pass predates these new assertions and does not validate them. CI results are excluded.
+**Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` extend the existing `TestGlyphOutlineExpansionBudgets` fixture in `font_test.go`. The fixture now emits uniform, independent X/Y scale, or 2×2 transform records without duplicating the font builder. Added cases verify exact endpoints with non-uniform scaling and an identity matrix; positive and negative overflow on both axes with non-uniform scaling; and positive/negative cross-axis overflow through both 2×2 off-diagonal coefficients. The user reports that the full Go test suite passes on the checkout containing these committed assertions. This is user-reported local validation; this GitHub editing environment did not independently execute Go tests. CI results are excluded.
 
-**Rationale:** Uniform-scale checks do not prove that each independently scaled axis or either off-diagonal matrix term is subject to the same post-transform coordinate limit. The new fixtures isolate those transform paths while keeping the source coordinates valid at their inclusive boundary.
+**Rationale:** Uniform-scale checks do not prove that each independently scaled axis or either off-diagonal matrix term is subject to the same post-transform coordinate limit. The regression fixtures isolate those transform paths while keeping the source coordinates valid at their inclusive boundary.
 
-**Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass. CI results are excluded.
+**Acceptance:** Positive and negative X/Y boundaries are consistently enforced for uniform, non-uniform, and 2×2 transforms; exact inclusive endpoints remain accepted; out-of-range transformed points return errors without panic or integer overflow; focused and full local Go test suites pass (user-reported). CI results are excluded.
+
+
+## Stage 4026 — Verify scaled and unscaled composite offsets across affine transforms
+
+- [ ] Extend the existing scaled-offset fixture to cover non-uniform scaling and 2×2 matrices.
+- [ ] Verify scaled versus unscaled XY offsets produce the expected distinct translations.
+- [ ] Verify `ROUND_XY_TO_GRID` rounds the transformed offset before adding it to component points for each transform form.
+- [ ] Cover positive and negative fractional offsets and preserve existing uniform-scale behavior.
+- [ ] Run focused offset regressions and `go test ./... -json -timeout=300s`.
+
+**Status:** NOT STARTED.
+
+**Rationale:** The current scaled-offset regression exercises only uniform scaling. Composite components can also use independent X/Y scales and 2×2 matrices, where cross-axis terms affect the transformed offset. Offset scaling and grid rounding must remain consistent with the component's point transform.
+
+**Acceptance:** Uniform, non-uniform, and 2×2 transforms apply scaled/unscaled XY offsets consistently; scaled offsets use the full transform; `ROUND_XY_TO_GRID` rounds the transformed offset before point placement; positive and negative fractional cases are correct; focused and full local Go test suites pass. CI results are excluded.
