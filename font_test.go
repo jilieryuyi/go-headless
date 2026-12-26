@@ -10504,7 +10504,6 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
 		lookupType:=uint16(3)
-		lookupStart:=56
 		subtableStart:=56
 		if extension { name="ExtensionPos"; lookupType=9; subtableStart=64 }
 		t.Run(name,func(t *testing.T) {
@@ -10578,6 +10577,5 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 			if err:=(SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped,1);err!=nil { t.Fatalf("apply selected cursive: %v",err) }
 			if shaped.Clusters[1].XOffset!=12 || shaped.Clusters[1].YOffset!=16 { t.Fatalf("unexpected selected cursive result: %+v",shaped.Clusters) }
 		})
-		_ = lookupStart
 	}
 }
