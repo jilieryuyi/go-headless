@@ -6119,11 +6119,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover a version-0 kern table containing multiple valid format 0 subtables.
 - [x] Verify additive accumulation and the horizontal override coverage bit.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Re-run focused kerning tests and the full local Go suite after correcting the malformed second-subtable fixture.
+- [x] Re-run focused kerning tests and the full local Go suite after rebuilding the second-subtable fixture.
 
-**Status:** IN PROGRESS — REPEATED USER-REPORTED FAILURE; REBUILT BOTH FORMAT 0 SUBTABLES FROM SELF-CONTAINED BUFFERS TO REMOVE OFFSET-BASED FIXTURE AMBIGUITY; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Validation note:** The user reported a failure in `TestFontLegacyKerningMultipleSubtables`. The first fixture correction did not resolve the user's reported failure. The test now builds each 20-byte format 0 subtable independently, writes all fields relative to that subtable, and appends both complete records after the four-byte kern header. This removes manually calculated absolute offsets as a source of fixture corruption. A passing rerun is still required. CI results are excluded.
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes after the two format 0 subtables were rebuilt independently with correct lengths and search metadata (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Strict table-boundary validation must not reject legitimate multi-subtable tables or alter the documented accumulation/override semantics. A valid two-subtable fixture protects both parsing boundaries and the override behavior.
 
@@ -6154,10 +6154,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject truncated hmtx data.
 - [x] Reject unexplained trailing hmtx bytes.
 - [x] Add malformed-length regressions to the existing `font_test.go`.
-- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+- [x] Run focused horizontal-metrics tests and the full local Go suite.
 
-**Status:** IN PROGRESS — EXACT HMTX LENGTH VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** `GlyphHorizontalMetrics` previously checked only that hmtx contained at least the required bytes. This allowed trailing data to be accepted as a valid table despite its declared glyph and long-metric counts already determining the exact expected payload length.
 
 **Acceptance:** The hmtx payload length equals `4*numOfLongHorMetrics + 2*(numGlyphs-numOfLongHorMetrics)`; both truncation and trailing bytes are rejected. CI is excluded.
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+
+## Stage 3976 — Require exact hhea table length for horizontal metrics
+
+- [x] Require the fixed-size OpenType hhea table to contain exactly 36 bytes when reading horizontal metrics.
+- [x] Reject truncated hhea data.
+- [x] Reject unexplained trailing hhea bytes.
+- [x] Add malformed-header-length regressions to the existing `font_test.go`.
+- [ ] Run focused horizontal-metrics tests and the full local Go suite.
+
+**Status:** IN PROGRESS — EXACT HHEA LENGTH VALIDATION AND REGRESSION TESTS ADDED; LOCAL TEST VALIDATION PENDING.
+
+**Rationale:** The hhea table has a fixed 36-byte layout. `GlyphHorizontalMetrics` previously checked only that the table was at least 36 bytes long, so it accepted truncated or extended representations as valid horizontal headers.
+
+**Acceptance:** Horizontal-metrics lookup accepts exactly 36 bytes for hhea and rejects both shorter and longer payloads. CI is excluded.
