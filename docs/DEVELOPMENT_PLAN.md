@@ -6033,12 +6033,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3968 — Reject surrogate code points in cmap format 4 segments
 
-- [ ] Reject format 4 segments wholly inside or crossing U+D800–U+DFFF.
-- [ ] Preserve valid BMP scalar mappings and the required U+FFFF sentinel segment.
-- [ ] Add focused surrogate-range regressions to the existing `font_test.go`.
-- [ ] Run focused cmap tests and the full local Go suite.
+- [x] Reject format 4 segments wholly inside or crossing U+D800–U+DFFF.
+- [x] Preserve valid BMP scalar mappings and the required U+FFFF sentinel segment.
+- [x] Add focused surrogate-range regressions to the existing `font_test.go`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — FORMAT 4 SCALAR-RANGE CHECK AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — FORMAT 4 SURROGATE-RANGE VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout; it was not executed in this editing environment. CI results are excluded.
 
 **Rationale:** Format 4 maps BMP code points, but its segment validation previously allowed ranges that included UTF-16 surrogate code points. Format 12 already rejects these non-scalar values. Applying the same scalar-value invariant to format 4 makes the supported Unicode cmap formats consistent.
 
@@ -6047,14 +6049,31 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3969 — Validate Unicode cmap language fields
 
-- [ ] Require the format 4 language field to be zero for supported Unicode subtables.
-- [ ] Require the format 12 language field to be zero for supported Unicode subtables.
-- [ ] Add malformed-language regressions to the existing `font_test.go`.
-- [ ] Preserve valid zero-language cmap mappings.
-- [ ] Run focused cmap tests and the full local Go suite.
+- [x] Require the format 4 language field to be zero for supported Unicode subtables.
+- [x] Require the format 12 language field to be zero for supported Unicode subtables.
+- [x] Add malformed-language regressions to the existing `font_test.go`.
+- [x] Preserve valid zero-language cmap mappings.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after these changes (2026-12-26).
 
-**Status:** IN PROGRESS — LANGUAGE-FIELD VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+**Status:** COMPLETED — UNICODE CMAP LANGUAGE-FIELD VALIDATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL-SUITE PASS.
+
+**Validation note:** The full-suite pass is user-reported evidence for the current `main` checkout; it was not executed in this editing environment. CI results are excluded.
 
 **Rationale:** The parser selects Unicode cmap subtables (platform 0, or Windows Unicode encodings 1 and 10). Their format 4 and format 12 language fields are required to be zero; accepting a nonzero language value would accept a subtable outside the selected language-independent Unicode mapping contract.
 
 **Acceptance:** Selected format 4 and format 12 subtables with nonzero language fields are rejected, while zero-language mappings continue to work. CI is excluded.
+
+
+## Stage 3970 — Validate cmap format 4 sentinel mapping
+
+- [ ] Require the terminal U+FFFF segment to have startCode=endCode=0xFFFF.
+- [ ] Require the terminal segment's idDelta to be 1 and idRangeOffset to be zero.
+- [ ] Add malformed sentinel delta and glyph-offset regressions to the existing `font_test.go`.
+- [ ] Preserve valid BMP mappings and the zero-glyph U+FFFF sentinel.
+- [ ] Run focused cmap tests and the full local Go suite.
+
+**Status:** IN PROGRESS — SENTINEL MAPPING VALIDATION AND REGRESSION TESTS COMMITTED; POST-CHANGE TEST VALIDATION PENDING.
+
+**Rationale:** Format 4 uses a terminal U+FFFF sentinel segment. Requiring its canonical delta and zero glyph-array offset prevents the sentinel from resolving to a nonzero glyph or referencing unrelated glyph-array data.
+
+**Acceptance:** The final segment is exactly U+FFFF, with idDelta 1 and idRangeOffset 0; malformed sentinel metadata is rejected. CI is excluded.
