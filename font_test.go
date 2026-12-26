@@ -11846,6 +11846,47 @@ func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
 	if _, err := parseOpenTypeAnchorData(anchor); err == nil {
 		t.Fatal("expected overlapping Anchor Device offset to be rejected")
 	}
+
+	deviceWithTwoDeltas := []byte{0, 1, 0, 2, 0, 1, 0x40, 0}
+	t.Run("two sibling Device tables", func(t *testing.T) {
+		valid := make([]byte, 10+len(deviceWithTwoDeltas)*2)
+		binary.BigEndian.PutUint16(valid, 3)
+		binary.BigEndian.PutUint16(valid[6:], 10)
+		binary.BigEndian.PutUint16(valid[8:], uint16(10+len(deviceWithTwoDeltas)))
+		copy(valid[10:], deviceWithTwoDeltas)
+		copy(valid[10+len(deviceWithTwoDeltas):], deviceWithTwoDeltas)
+		got, err := parseOpenTypeAnchorData(valid)
+		if err != nil {
+			t.Fatalf("valid sibling Device tables rejected: %v", err)
+		}
+		if got.XDevice == nil || got.YDevice == nil {
+			t.Fatalf("expected both Anchor Device tables, got X=%v Y=%v", got.XDevice, got.YDevice)
+		}
+	})
+
+	t.Run("first Device crosses into second Device", func(t *testing.T) {
+		malformed := make([]byte, 10+6+8)
+		binary.BigEndian.PutUint16(malformed, 3)
+		binary.BigEndian.PutUint16(malformed[6:], 10)
+		binary.BigEndian.PutUint16(malformed[8:], 16)
+		copy(malformed[10:], deviceWithTwoDeltas)
+		copy(malformed[16:], deviceWithTwoDeltas)
+		if _, err := parseOpenTypeAnchorData(malformed); err == nil {
+			t.Fatal("accepted first Device table crossing into the second Device table")
+		}
+	})
+
+	t.Run("reverse Device offset order", func(t *testing.T) {
+		valid := make([]byte, 10+len(deviceWithTwoDeltas)*2)
+		binary.BigEndian.PutUint16(valid, 3)
+		binary.BigEndian.PutUint16(valid[6:], uint16(10+len(deviceWithTwoDeltas)))
+		binary.BigEndian.PutUint16(valid[8:], 10)
+		copy(valid[10:], deviceWithTwoDeltas)
+		copy(valid[10+len(deviceWithTwoDeltas):], deviceWithTwoDeltas)
+		if _, err := parseOpenTypeAnchorData(valid); err != nil {
+			t.Fatalf("valid reverse-order Device offsets rejected: %v", err)
+		}
+	})
 }
 
 
