@@ -25674,3 +25674,17 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 **Progress:** ConditionSet parsing now gathers and sorts ConditionTable offsets, rejects duplicate targets, and bounds each ConditionFormat 1 table by the next sibling. Unknown formats and reversed signed F2DOT14 ranges are rejected. Tests remain grouped in font_test.go. CI is excluded.
 
 **Acceptance:** Valid ConditionFormat 1 tables pass; unknown formats, truncated/sibling-crossing tables, duplicate offsets, and reversed ranges fail cleanly; full local Go tests pass.
+
+
+## Stage 3673 — Correct GSUB ligature cmap Format 12 fixture
+
+- [x] Trace `TestSFNTShaperAppliesGSUBLigature` failure to the cmap Format 12 fixture's declared subtable length.
+- [x] Correct the two-group Format 12 fixture length from 28 to 40 bytes; retain strict production validation.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused GSUB ligature test and the complete `go test ./... -json -timeout=300s` suite on the synchronized local `main` checkout.
+
+**Status:** IN PROGRESS — TEST FIXTURE CORRECTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The fixture contains two sequential groups (U+0041–U+0042 and U+0043). Format 12 requires a 16-byte header plus 12 bytes per group, so its declared length must be 40 bytes. The previous value 28 caused the existing parser invariant `length == 16 + 12*groups` to reject the fixture before GSUB shaping ran. The production cmap parser and its strict malformed-input checks are intentionally unchanged. The test-only correction is committed as `56f290664e17d31c18a78274e7807dddd90a5fc5`. The user's reported failure is not considered locally validated until the focused and full test commands pass on this commit or a later `main` commit. CI is excluded.
+
+**Acceptance:** The focused ligature regression passes with both cmap groups mapped as intended; GSUB produces the expected AB ligature and the subsequent GPOS mark-to-ligature path remains covered; the complete local Go suite passes.
