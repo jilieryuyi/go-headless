@@ -804,6 +804,24 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 	return result, nil
 }
 
+// orderedOpenTypeLookupIndices returns each selected LookupList index once,
+// in LookupList order. Feature records may refer to lookups in a different
+// order, but GSUB execution follows the lookup sequence rather than feature
+// discovery order.
+func orderedOpenTypeLookupIndices(indices []int) []int {
+	ordered := make([]int, 0, len(indices))
+	seen := make(map[int]struct{}, len(indices))
+	for _, index := range indices {
+		if _, exists := seen[index]; exists {
+			continue
+		}
+		seen[index] = struct{}{}
+		ordered = append(ordered, index)
+	}
+	sort.Ints(ordered)
+	return ordered
+}
+
 // openTypeContextSubstitutionLookup contains format-3 context rules and the
 // type-1 lookup actions referenced by those rules.
 type openTypeContextSubstitutionLookup struct {
@@ -860,6 +878,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			if !seen[index] { seen[index] = true; selected = append(selected, index) }
 		}
 	}
+	selected = orderedOpenTypeLookupIndices(selected)
 	lookupCount := len(layout.LookupOffsets)
 	lookupBase := int(layout.LookupListOffset)
 	starts := make([]int, lookupCount)
@@ -1081,6 +1100,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 			}
 		}
 	}
+	lookupIndices = orderedOpenTypeLookupIndices(lookupIndices)
 	if len(lookupIndices) == 0 {
 		return nil, nil
 	}
