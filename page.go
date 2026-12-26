@@ -3159,7 +3159,11 @@ func (p *Page) navigateHistoryTarget(ctx context.Context, rawURL string, history
 				return p.navigationCancellationError(navigationSeq, parsed.Redacted(), err)
 			}
 			if loaded.StatusCode < http.StatusOK || loaded.StatusCode >= http.StatusMultipleChoices {
-				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, resourceURL.Redacted(), loaded.StatusCode))
+				diagnosticURL := resourceURL
+				if loaded.FinalURL != nil {
+					diagnosticURL = loaded.FinalURL
+				}
+				candidate.resourceErrors = append(candidate.resourceErrors, fmt.Errorf("goheadless: load %s resource %s: unexpected HTTP status %d", passiveRequests[i].Kind, diagnosticURL.Redacted(), loaded.StatusCode))
 			}
 		}
 	}
