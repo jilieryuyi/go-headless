@@ -3312,7 +3312,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert the original transport body is closed exactly once before Fetch returns.
 - [x] Assert the returned byte slice retains the complete payload.
 - [x] Assert the detached response snapshot body remains independently readable after the transport body closes.
-- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the revision containing this regression.
+- [ ] Confirm full-suite success on a checkout matching the exact committed source; the earlier pass report does not validate this revision because subsequent compiler diagnostics exposed errors in this test file.
 - [ ] Run the focused regression and focused `go test -race` on the exact updated revision.
 
 **Status:** IN PROGRESS — USER-REPORTED FULL SUITE PASSED; FOCUSED RACE VALIDATION PENDING
