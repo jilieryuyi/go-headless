@@ -12224,6 +12224,7 @@ func TestOpenTypeGPOSValueRecordExecutionIsAtomicOnError(t *testing.T) {
 	cases := []struct {
 		name string
 		value gposPairAdjustment
+		scale float64
 		context *gposDeviceContext
 	}{
 		{
@@ -12236,6 +12237,23 @@ func TestOpenTypeGPOSValueRecordExecutionIsAtomicOnError(t *testing.T) {
 			context: &gposDeviceContext{PPEM: 12},
 		},
 		{
+			name: "device failure after earlier valid adjustment",
+			value: gposPairAdjustment{XPlacement: 3, YPlacement: 4, XAdvance: 2, YAdvance: 1, Devices: [8]*gposDeviceTable{device, variation}},
+			context: &gposDeviceContext{PPEM: 12},
+		},
+		{
+			name: "non-finite scale",
+			value: gposPairAdjustment{XPlacement: 3, XAdvance: 2},
+			scale: math.Inf(1),
+			context: &gposDeviceContext{PPEM: 12},
+		},
+		{
+			name: "non-finite accumulated positioning",
+			value: gposPairAdjustment{XPlacement: 3},
+			scale: math.MaxFloat64,
+			context: &gposDeviceContext{PPEM: 12},
+		},
+		{
 			name: "negative resulting advance",
 			value: gposPairAdjustment{XPlacement: 3, YPlacement: 4, XAdvance: -5, YAdvance: 1},
 			context: &gposDeviceContext{PPEM: 12},
@@ -12245,7 +12263,9 @@ func TestOpenTypeGPOSValueRecordExecutionIsAtomicOnError(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			cluster := &ShapedCluster{XOffset: 7, YOffset: 8, Advance: 4, YAdvance: 9}
 			before := *cluster
-			if err := applyOpenTypeGPOSValueRecord(cluster, tc.value, 2, tc.context); err == nil {
+			scale := tc.scale
+			if scale == 0 { scale = 2 }
+			if err := applyOpenTypeGPOSValueRecord(cluster, tc.value, scale, tc.context); err == nil {
 				t.Fatal("expected ValueRecord execution to fail")
 			}
 			if cluster.XOffset != before.XOffset || cluster.YOffset != before.YOffset ||
