@@ -4727,3 +4727,50 @@ func TestFontCmap12AcceptsRangesAdjacentToSurrogates(t *testing.T) {
 		}
 	}
 }
+
+
+func TestFontCmap12AcceptsEmptyGroupArray(t *testing.T) {
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 10)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 2)
+
+	// A format-12 subtable with zero groups is a valid empty Unicode
+	// mapping; all valid scalar lookups should use the missing-glyph ID.
+	cmap := make([]byte, 28)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 10)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	sub := cmap[12:]
+	binary.BigEndian.PutUint16(sub, 12)
+	binary.BigEndian.PutUint32(sub[4:], 16)
+	binary.BigEndian.PutUint32(sub[12:], 0)
+
+	tables := []struct {
+		tag  string
+		data []byte
+	}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"cmap", cmap}}
+	data := make([]byte, 12+16*len(tables))
+	copy(data, "OTTO")
+	binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+	for i, table := range tables {
+		offset := len(data)
+		data = append(data, table.data...)
+		entry := data[12+16*i : 12+16*(i+1)]
+		copy(entry, table.tag)
+		binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+	}
+	font, err := ParseFontContainer(data)
+	if err != nil {
+		t.Fatalf("parse empty cmap format-12 subtable: %v", err)
+	}
+	for _, scalar := range []rune{'A', 0x1f600, 0x10ffff} {
+		got, lookupErr := font.GlyphIndex(scalar)
+		if lookupErr != nil || got != 0 {
+			t.Fatalf("GlyphIndex(%U) = %d, err=%v; want missing glyph 0", scalar, got, lookupErr)
+		}
+	}
+}
