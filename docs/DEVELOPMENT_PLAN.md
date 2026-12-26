@@ -4124,14 +4124,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Preserve PairPos subtable order while parsing each subtable into the existing lookup worklist.
 - [x] Track successful PairPos matches by source LookupList index and glyph-pair occurrence (cluster positions), so repeated occurrences of the same glyph IDs are handled independently.
+- [x] Apply the same first-match rule to SinglePos subtables, tracked independently for each glyph occurrence.
 - [x] Mark a pair as matched even when its ValueRecord adjustment is zero, so later subtables in the same Lookup cannot override it.
 - [x] Add a regression with two PairPos format 2 subtables in one selected Lookup, both matching the same pair but carrying different adjustments; assert that only the first adjustment is applied to each repeated pair occurrence.
+- [x] Add a regression with two SinglePos format 1 subtables in one selected Lookup, both matching repeated occurrences of the same glyph; assert that the first subtable applies once per glyph occurrence.
 - [ ] Run the focused first-match regression and existing multi-Lookup accumulation tests locally.
 - [ ] Run go test ./... -json -timeout=300s locally and triage all remaining failures.
-- [ ] Extend first-match execution coverage to SinglePos and attachment lookup subtables.
+- [ ] Extend first-match execution coverage to mark, cursive, and other attachment lookup subtables.
 
 **Status:** IN PROGRESS — PairPos execution fix and regression committed; local validation pending.
 
-**Rationale:** Parsing already retained the LookupList index and source subtable order, but the ordinary shaping loop applied every parsed PairPos subtable independently. OpenType subtables within one Lookup are alternatives, not independent lookups: for each glyph pair, the first matching subtable wins. The new per-Lookup matched-pair set prevents later subtables from applying to a pair already handled by an earlier subtable, while separate LookupList entries continue to accumulate in their original order. Match state is keyed by cluster positions rather than glyph IDs, so repeated occurrences of the same glyph pair are independently evaluated. A successful match is recorded even when the ValueRecord is all zero.
+**Rationale:** Parsing already retained the LookupList index and source subtable order, but the ordinary shaping loop applied every parsed PairPos and SinglePos subtable independently. OpenType subtables within one Lookup are alternatives, not independent lookups: for each glyph pair, the first matching subtable wins. The new per-Lookup matched-pair and matched-glyph sets prevent later subtables from applying to a pair or glyph occurrence already handled by an earlier subtable, while separate LookupList entries continue to accumulate in their original order. Match state is keyed by cluster positions rather than glyph IDs, so repeated occurrences of the same glyph pair are independently evaluated. A successful match is recorded even when the ValueRecord is all zero.
 
-**Validation boundary:** No local Go command was executed in this editing environment. The new regression and existing GPOS tests require a fresh local run. CI remains excluded.
+**Validation boundary:** No local Go command was executed in this editing environment. The new PairPos and SinglePos regressions and existing GPOS tests require a fresh local run. CI remains excluded.
