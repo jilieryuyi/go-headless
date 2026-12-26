@@ -4067,6 +4067,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`function collect(...rest = fallback) {}`,
 		`export default 1; export default 2;`,
 		`import { default } from "./reserved.js";`,
+		`import { class } from "./reserved-keyword.js";`,
+		`export { class };`,
 		`import { value,, other } from "./duplicate-comma.js";`,
 		`export { value,, other };`,
 		`import value, * as namespace, { other } from "./mixed.js";`,
