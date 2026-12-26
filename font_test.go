@@ -6916,3 +6916,88 @@ func TestCompositeGlyphOutlinePointAttachmentUsesTwoByTwoComponentTransforms(t *
 		t.Fatalf("attached contour second point = %+v, want (25, 15, on-curve)", got)
 	}
 }
+
+func TestCompositeGlyphOutlineAggregatesMaxpLimitsAcrossComponents(t *testing.T) {
+	makeFont := func(maxPoints, maxContours uint16, nested bool) *FontContainer {
+		// Glyph zero is a one-point, one-contour simple glyph. Glyph one
+		// references it twice; glyph two optionally wraps glyph one to verify
+		// that limits are applied to the fully expanded nested outline.
+		simple := make([]byte, 15)
+		binary.BigEndian.PutUint16(simple, 1)
+		binary.BigEndian.PutUint16(simple[10:], 0)
+		binary.BigEndian.PutUint16(simple[12:], 0)
+		simple[14] = 0x31 // on-curve, zero x/y delta
+
+		makeComponent := func(glyph uint16, more bool) []byte {
+			component := make([]byte, 18)
+			flags := uint16(0x0003) // words + XY arguments
+			if more { flags |= 0x0020 }
+			binary.BigEndian.PutUint16(component, flags)
+			binary.BigEndian.PutUint16(component[2:], glyph)
+			return component // zero signed XY arguments
+		}
+		composite := append(makeComponent(0, true), makeComponent(0, false)...)
+		glyphs := [][]byte{simple, composite}
+		if nested { glyphs = append(glyphs, makeComponent(1, false)) }
+
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 32)
+		binary.BigEndian.PutUint32(maxp, 0x00010000)
+		binary.BigEndian.PutUint16(maxp[4:], uint16(len(glyphs)))
+		binary.BigEndian.PutUint16(maxp[10:], maxPoints)
+		binary.BigEndian.PutUint16(maxp[12:], maxContours)
+		binary.BigEndian.PutUint16(maxp[28:], 2)
+		binary.BigEndian.PutUint16(maxp[30:], 2)
+
+		loca := make([]byte, 4*(len(glyphs)+1))
+		glyf := make([]byte, 0, len(simple)+len(composite)+18)
+		for i, glyphData := range glyphs {
+			binary.BigEndian.PutUint32(loca[4*i:], uint32(len(glyf)))
+			glyf = append(glyf, glyphData...)
+		}
+		binary.BigEndian.PutUint32(loca[4*len(glyphs):], uint32(len(glyf)))
+
+		tables := []struct { tag string; data []byte }{
+			{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+		}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil { t.Fatalf("parse aggregate maxp fixture: %v", err) }
+		return font
+	}
+
+	for _, nested := range []bool{false, true} {
+		name, glyph := "multiple components", uint16(1)
+		if nested { name, glyph = "nested composite", 2 }
+		t.Run(name+"/exact point and contour limits", func(t *testing.T) {
+			outline, err := makeFont(2, 2, nested).GlyphOutline(glyph)
+			if err != nil { t.Fatalf("rejected outline at aggregate maxp limits: %v", err) }
+			if len(outline.Contours) != 2 || len(outline.Contours[0]) != 1 || len(outline.Contours[1]) != 1 {
+				t.Fatalf("outline has %d contours; want two one-point contours", len(outline.Contours))
+			}
+		})
+		t.Run(name+"/point limit exceeded", func(t *testing.T) {
+			if _, err := makeFont(1, 2, nested).GlyphOutline(glyph); err == nil {
+				t.Fatal("accepted expanded outline exceeding maxp.maxCompositePoints")
+			}
+		})
+		t.Run(name+"/contour limit exceeded", func(t *testing.T) {
+			if _, err := makeFont(2, 1, nested).GlyphOutline(glyph); err == nil {
+				t.Fatal("accepted expanded outline exceeding maxp.maxCompositeContours")
+			}
+		})
+	}
+}
