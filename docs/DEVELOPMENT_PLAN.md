@@ -2604,9 +2604,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run the redirected passive text-track and media HTTP 404 regressions, including TestNavigateRetainsFailedRedirectedPassiveMediaResponse.
 - [ ] Run go test ./... -json -timeout=300s on the updated checkout and confirm all redirect URL assertions pass.
 
-**Status:** IN_PROGRESS — IMPLEMENTED, VALIDATION PENDING
+**Status:** IN_PROGRESS — DECLARED-URL RECOVERY IMPLEMENTED, VALIDATION PENDING
 
 **Progress:** Commits c0786adc, 18807152, and 9c6dce04 update the shared passive-resource HTTP-status diagnostic in page.go. The latest user-reported failure exposed an additional compatibility requirement: one existing integration regression requires the original media URL, while redirected text-track/media regressions require the final response URL. The diagnostic now includes both URLs when they differ, labeling the effective response URL as the final URL. Non-redirected diagnostics retain their prior single-URL format. Existing tests in page_test.go and page_pipeline_test.go cover both contracts; no duplicate tests or new test files were added. Local Go validation remains unavailable in this environment because there is no checked-out Go workspace. CI results are excluded.
+
+**Latest regression follow-up:** Commit ae770340 additionally recovers the source URL from the owning media/text-track element's `src` attribute, resolved against the document URL, rather than assuming the discovered request URL always preserves the original declaration. This specifically addresses the reported case where the diagnostic still contained only `/assets/missing.mp4`. The original and final URL comparison now uses this recovered source URL.
 
 **Rationale:** A redirected resource has two meaningful identities: the URL declared/discovered by the document and the URL that produced the HTTP response. Dropping either loses useful context and breaks callers/tests that depend on either identity. Reporting both is unambiguous and keeps the HTTP status attached to the final response.
 
