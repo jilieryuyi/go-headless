@@ -5135,8 +5135,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## GSUB Stage 3871 — Nested LigatureSubst actions (2026-12-27)
 
 - [x] Parse nested GSUB type-4 LigatureSubst Format 1 lookups referenced by ContextSubst records.
-- [ ] Apply nested ligature actions to the matched SequenceIndex while preserving source text, ligature components, and cluster boundaries.
-- [ ] Add regressions for nested ligature matching, unmatched sequences, and ordered interaction with SingleSubst records.
+- [x] Apply nested ligature actions to the matched SequenceIndex while preserving source text, ligature components, and cluster boundaries.
+- [x] Add regressions for nested ligature matching, unmatched sequences, and ordered interaction with subsequent nested records.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
 - [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
 

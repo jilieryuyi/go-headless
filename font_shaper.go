@@ -85,7 +85,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
 
 // applyOpenTypeContextSubstitutionRule matches one consecutive glyph sequence
 // and applies its nested SingleSubst lookup records in their encoded order.
-func applyOpenTypeContextSubstitutionRule(clusters []ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup) bool {
+func applyOpenTypeContextSubstitutionRule(clusters []ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule) bool {
 	if rule == nil || len(rule.Input) == 0 || start < 0 || start+len(rule.Input) > len(clusters) { return false }
 	for sequenceIndex, coverage := range rule.Input {
 		cluster := clusters[start+sequenceIndex]
@@ -94,9 +94,20 @@ func applyOpenTypeContextSubstitutionRule(clusters []ShapedCluster, start int, r
 		for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
 		if !found { return false }
 	}
+	sequencePositions := make([]int, len(rule.Input))
+	for i := range sequencePositions { sequencePositions[i] = start+i }
 	for _, record := range rule.Records {
-		target := start + int(record.SequenceIndex)
-		if target < start || target >= start+len(rule.Input) { return false }
+		if int(record.SequenceIndex) >= len(sequencePositions) { return false }
+		target := sequencePositions[record.SequenceIndex]
+		if target < 0 || target >= len(clusters) { return false }
+		if rules, ok := ligatures[record.LookupListIndex]; ok {
+			if consumed, matched := applyOpenTypeNestedLigature(&clusters, target, rules); matched {
+				for i, position := range sequencePositions {
+					if position > target+consumed { sequencePositions[i] = position-consumed
+					} else if position > target { sequencePositions[i] = target }
+				}
+			}
+		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
 			if output, ok := subtable[clusters[target].GlyphID]; ok {
 				clusters[target].GlyphID = output
@@ -105,6 +116,49 @@ func applyOpenTypeContextSubstitutionRule(clusters []ShapedCluster, start int, r
 		}
 	}
 	return true
+}
+
+// applyOpenTypeNestedLigature applies the first matching type-4 rule at start.
+// It returns the number of removed clusters, preserving the source text and
+// component mapping used by the normal GSUB ligature pass.
+func applyOpenTypeNestedLigature(clusters *[]ShapedCluster, start int, rules map[uint16][]openTypeLigatureRule) (int, bool) {
+	if clusters == nil || start < 0 || start >= len(*clusters) { return 0, false }
+	current := (*clusters)[start]
+	if !current.HasGlyph { return 0, false }
+	for _, rule := range rules[current.GlyphID] {
+		componentCount := len(rule.Components)
+		if componentCount == 0 || start+componentCount >= len(*clusters) { continue }
+		valid := true
+		for i, glyph := range rule.Components {
+			next := (*clusters)[start+1+i]
+			if !next.HasGlyph || next.GlyphID != glyph { valid = false; break }
+		}
+		if !valid { continue }
+		merged := current
+		merged.GlyphID = rule.OutputGlyph
+		merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
+		if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
+		var source strings.Builder
+		source.WriteString(current.Text)
+		for i := 0; i < componentCount; i++ {
+			next := (*clusters)[start+1+i]
+			if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...)
+			} else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
+			source.WriteString(next.Text)
+		}
+		merged.HasGlyph = true
+		merged.Advance = 0
+		merged.BreakAfter = (*clusters)[start+componentCount].BreakAfter
+		merged.Text = source.String()
+		end := start+componentCount+1
+		updated := make([]ShapedCluster, 0, len(*clusters)-componentCount)
+		updated = append(updated, (*clusters)[:start]...)
+		updated = append(updated, merged)
+		updated = append(updated, (*clusters)[end:]...)
+		*clusters = updated
+		return componentCount, true
+	}
+	return 0, false
 }
 
 // applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
@@ -118,7 +172,7 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	for _, lookup := range lookups {
 		for start := 0; start < len(shaped.Clusters); start++ {
 			for _, rule := range lookup.Rules {
-				if applyOpenTypeContextSubstitutionRule(shaped.Clusters, start, rule, lookup.Substitutions) {
+				if applyOpenTypeContextSubstitutionRule(shaped.Clusters, start, rule, lookup.Substitutions, lookup.Ligatures) {
 					break
 				}
 			}
