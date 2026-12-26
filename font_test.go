@@ -17070,3 +17070,40 @@ func TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT(t *testin
 		}
 	})
 }
+
+func TestOpenTypePositionLookupRecordValidation(t *testing.T) {
+	valid := []byte{0, 1, 0, 2, 0, 0, 0, 3}
+	records, err := parseOpenTypePositionLookupRecords(valid, 2, 2, 4)
+	if err != nil {
+		t.Fatalf("parse valid PosLookupRecords: %v", err)
+	}
+	if len(records) != 2 ||
+		records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) ||
+		records[1] != (gposLookupRecord{SequenceIndex: 0, LookupListIndex: 3}) {
+		t.Fatalf("unexpected PosLookupRecords: %#v", records)
+	}
+
+	tests := []struct {
+		name       string
+		data       []byte
+		count      int
+		inputCount int
+		lookupCount uint16
+	}{
+		{name: "truncated record", data: valid[:7], count: 2, inputCount: 2, lookupCount: 4},
+		{name: "trailing bytes", data: append(append([]byte(nil), valid...), 0, 0), count: 2, inputCount: 2, lookupCount: 4},
+		{name: "negative count", data: valid, count: -1, inputCount: 2, lookupCount: 4},
+		{name: "sequence index equals input count", data: []byte{0, 2, 0, 0}, count: 1, inputCount: 2, lookupCount: 4},
+		{name: "lookup index equals lookup count", data: []byte{0, 0, 0, 4}, count: 1, inputCount: 2, lookupCount: 4},
+		{name: "zero input count", data: []byte{0, 0, 0, 0}, count: 1, inputCount: 0, lookupCount: 4},
+		{name: "zero lookup count", data: []byte{0, 0, 0, 0}, count: 1, inputCount: 1, lookupCount: 0},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := parseOpenTypePositionLookupRecords(tt.data, tt.count, tt.inputCount, tt.lookupCount); err == nil {
+				t.Fatal("accepted invalid PosLookupRecord array or index")
+			}
+		})
+	}
+}
+
