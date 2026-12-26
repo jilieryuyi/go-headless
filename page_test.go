@@ -44168,3 +44168,79 @@ func TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL(t *testing.T) 
 		t.Fatal("child document did not commit after resolving imports from a query-bearing redirected URL")
 	}
 }
+
+
+// TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs verifies that
+// dot segments are normalized at each recursive child-frame import level.
+func TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs(t *testing.T) {
+	var redirectedHits, nestedHits, leafHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/components/main.css":
+			redirectedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("../shared/./theme.css");`)
+		case "/assets/css/shared/theme.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("../../tokens.css");`)
+		case "/assets/tokens.css":
+			leafHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: purple; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			http.Redirect(w, r, finalServer.URL+"/assets/css/components/main.css", http.StatusFound)
+		case "/assets/css/shared/theme.css", "/assets/tokens.css":
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with dot-segment CSS imports after redirect: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"redirected stylesheet": redirectedHits.Load(),
+		"normalized nested stylesheet": nestedHits.Load(),
+		"normalized second-level stylesheet": leafHits.Load(),
+	} {
+		if got != 1 {
+			t.Errorf("%s request count = %d, want 1", name, got)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after normalizing dot-segment CSS imports")
+	}
+}
