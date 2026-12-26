@@ -1492,6 +1492,33 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default async (value = fallback, ...rest) => await value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default {
+					t.Fatalf("default export = %#v", statement)
+				}
+				expression, ok := node.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("default async arrow declaration = %T", node.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || !arrow.Async {
+					t.Fatalf("default async arrow expression = %#v", expression.Expression)
+				}
+				if arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 || arrow.ParameterList.Rest == nil {
+					t.Fatalf("default async arrow parameters = %#v", arrow.ParameterList)
+				}
+				body, ok := arrow.Body.(*ast.ExpressionBody)
+				if !ok {
+					t.Fatalf("default async arrow body = %T", arrow.Body)
+				}
+				if _, ok := body.Expression.(*ast.AwaitExpression); !ok {
+					t.Fatalf("default async arrow body expression = %T", body.Expression)
+				}
+			},
+		},
+		{
 			source: `export default 42;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
