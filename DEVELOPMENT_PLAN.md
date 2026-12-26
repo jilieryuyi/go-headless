@@ -25519,11 +25519,14 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in `font_test.go`, covering positive and negative accumulated X-coordinate overflow at the safety boundary.
 - [x] Confirm valid signed deltas, repeated flag expansion, SAME-flag zero deltas, and positive/negative coordinate overflow regressions pass in the user's complete local test run.
 - [x] Add malformed-stream cases to the existing signed-delta test for missing repeat counts, repeat expansion beyond the point count, and truncated short/long X/Y coordinate data.
-- [ ] Run the focused malformed-stream regression cases and the complete `go test ./... -json -timeout=300s` suite after the latest test-only commit.
+- [x] Run the focused malformed-stream regression cases and the complete `go test ./... -json -timeout=300s` suite after the latest test-only commit (user reports full suite passed).
 
-**Status:** IN PROGRESS — FIXED A REPEATED-FLAG TEST EXPECTATION; NEW TEST SET AWAITS RE-RUN.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** Stages 3661 and 3662 are closed based on the user's confirmation that the complete local test suite passes on the synchronized `main` checkout. Source audit confirms the decoder consumes X deltas before Y deltas, interprets short-vector sign through the corresponding SAME/positive flag, and sign-extends long deltas through `int16`. Added `TestSimpleGlyphOutlineSignedCoordinateDeltas` in commit `6e7ec6fcc530e6e755ed7f20cad6ea504ce4a9b7`, then extended it in commit `03b207f2ad8d4fa143ddf5df0b971ba0d1f5405f` for repeated flag expansion and SAME-flag zero deltas. Added `TestSimpleGlyphOutlineRejectsAccumulatedCoordinateOverflow` in commit `cdbeb46acd1f2a36711247349f477984abba5987`, covering positive and negative cumulative X overflow just beyond ±2^30. The production decoder already enforces the bound using int64 accumulation, so this task adds boundary regression coverage without changing runtime behavior. The user then reported one failure in `repeated_positive_short-vector_flag`: the repeated flag applies to both points, so the first point correctly receives X=12 rather than remaining at the origin. Corrected the fixture expectation to assert first point (12,0) and second point (20,0) in commit `bf7b165ae1e363a57eb0ad883a1a4e4f0ac574ac`. The malformed-stream cases and this correction require a fresh focused and full-suite run. Keep tests in the existing font test file and ignore CI.
+
+
+The user subsequently confirmed `go test ./... -json -timeout=300s` passes after the malformed-stream regressions and repeated-flag expectation correction. This closes the final local validation item for the stage. CI remains excluded.
 
 **Acceptance:** Positive/negative short deltas and signed 16-bit long deltas decode correctly on both axes; accumulated coordinates stay within the established safety bound; malformed streams fail without panic; focused and full local tests pass.
 
@@ -25535,10 +25538,13 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Validate every required and optional Feature index against FeatureList before filtering supported tags (rlig/liga).
 - [x] Preserve required-first ordering, optional order, and duplicate suppression.
 - [x] Add regressions for out-of-range optional indices (including unsupported tags) and out-of-range required indices in the existing font_test.go.
-- [ ] Run go test ./... -json -timeout=300s on the updated local main checkout and report the result.
+- [x] Run go test ./... -json -timeout=300s on the updated local main checkout and report the result (user reports full suite passed).
 
-**Status:** IN PROGRESS — FIX AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** Commits 4802c752, 3550e41c, and the follow-up font-test commit implement the fix. The original required/optional test fixture wrote the required index at the LangSys start, where the reserved lookupOrder field belongs, and placed the optional array two bytes too early. This made a valid fixture appear to contain required feature zero and optional feature indices shifted from their intended positions. The fixture now uses the correct six-byte LangSys header. Production selection now validates all references before filtering unsupported tags, so malformed references cannot be silently ignored or reach lookup selection. Tests remain grouped in font_test.go; no new test file was added. GitHub Actions/CI is intentionally excluded. The current environment can update and inspect GitHub source but cannot execute the repository's local Go test suite; completion remains pending the user's local test result. A subsequent user report reproduced the exact same three assertions and messages. Re-reading the current remote main source confirms the corrected fixture offsets (lookupOrder at LangSys+0, required index at +2, count at +4, optional indices at +6) and pre-filter bounds validation are present. With this fixture, the three cases evaluate to [0,1], [1], and [] respectively. The repeated report therefore does not demonstrate a new defect in the current remote commit; the local checkout identity must be verified before any further code changes. Do not add compensating parsing logic or weaken the assertions. Ask for `git rev-parse HEAD`, `git status --short`, and the focused test result after synchronizing to commit 0d83b186 or a later main commit.
+
+
+The user subsequently confirmed `go test ./... -json -timeout=300s` passes. Marking the local validation item complete; the earlier repeated failure report is superseded by this successful full-suite run. CI remains excluded.
 
 **Acceptance:** Required and optional feature indices follow the OpenType LangSys layout, supported features retain deterministic order, duplicate indices are emitted once, unsupported tags are ignored only after their indices are validated, and the full local Go suite passes.
