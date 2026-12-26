@@ -1412,7 +1412,7 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
   simple := make([]byte, 18)
   binary.BigEndian.PutUint16(simple, 1)
   binary.BigEndian.PutUint16(simple[10:], 1)
-  simple[14], simple[15] = 0x31, 0x27
+  simple[14], simple[15] = 0x31, 0x37
   simple[16], simple[17] = 20, 20
 
   component := make([]byte, 18+2*len(transform))
