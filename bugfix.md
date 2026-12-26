@@ -6431,3 +6431,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Planned fix:** Stage 3876 introduces a bounded lookup graph, execution-time depth checks, active-path cycle detection, and regression fixtures for nested success and malformed cycles.
 - **Validation:** Not implemented in this increment; existing full-suite pass applies to Stage 3875 only.
 - **Status:** OPEN — tracked in Stage 3876.
+
+
+## Bugfix 2159 — Nested GSUB lookup recursion needs explicit bounds
+
+- **Risk:** Supporting nested ContextSubst by recursive parsing or execution without a depth bound and active-path cycle detection could cause stack exhaustion or unbounded work on malformed fonts.
+- **Change:** Added `openTypeGSUBNestedLookupPath` with a maximum depth of 16, active-path cycle rejection, and leave semantics that allow the same lookup to be reused by separate sibling records.
+- **Regression:** Added `TestOpenTypeGSUBNestedLookupPathGuard` covering direct/indirect active-path re-entry, sibling reuse after leaving, and the depth boundary.
+- **Limitation:** The guard primitive is not yet connected to ContextSubst parsing/execution; nested type-5 lookup support remains pending in Stage 3876.
+- **Validation:** The user-reported full-suite pass applies to Stage 3875. The newly added guard test requires a fresh test run.
+- **Status:** IN PROGRESS — GUARD PRIMITIVE IMPLEMENTED; INTEGRATION PENDING.
