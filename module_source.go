@@ -165,7 +165,7 @@ func decodeModuleStringLiteral(raw string) (string, error) {
 	appendRune := func(r rune) { units = append(units, utf16.Encode([]rune{r})...) }
 	for i := 0; i < len(raw); {
 		r, size := utf8.DecodeRuneInString(raw[i:])
-		if r != '\\\\' {
+		if r != '\\' {
 			appendRune(r)
 			i += size
 			continue
@@ -175,17 +175,17 @@ func decodeModuleStringLiteral(raw string) (string, error) {
 		c := raw[i]
 		i++
 		switch c {
-		case '\\n':
+		case '\n':
 			continue
-		case '\\r':
-			if i < len(raw) && raw[i] == '\\n' { i++ }
+		case '\r':
+			if i < len(raw) && raw[i] == '\n' { i++ }
 			continue
-		case 'b': appendRune('\\b')
-		case 'f': appendRune('\\f')
-		case 'n': appendRune('\\n')
-		case 'r': appendRune('\\r')
-		case 't': appendRune('\\t')
-		case 'v': appendRune('\\v')
+		case 'b': appendRune('\b')
+		case 'f': appendRune('\f')
+		case 'n': appendRune('\n')
+		case 'r': appendRune('\r')
+		case 't': appendRune('\t')
+		case 'v': appendRune('\v')
 		case '0':
 			if i < len(raw) && raw[i] >= '0' && raw[i] <= '9' { return "", fmt.Errorf("legacy octal escape is not valid in a module") }
 			appendRune(0)
