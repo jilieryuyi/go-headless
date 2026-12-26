@@ -7260,3 +7260,16 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `0f28e9e0` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a second valid fixture. Its two distinct, ordered encoding records both point to the same Format-4 subtable; the assertion requires the parser to accept the legal alias and return glyph 1. This specifically guards against incorrectly treating an equal subtable offset as a zero-length boundary. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering this stage's changes. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** Format-12 precedence remains correct when both formats are present; distinct encoding records may share a valid subtable offset; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
+
+## Stage 4044 — Preserve supported cmap fallback beside unknown formats
+
+- [x] Extend the mixed-format cmap fixture by changing the Format-12 record's subtable format to an unsupported format number while retaining the valid Format-4 record.
+- [x] Assert that the unsupported record does not displace the supported Format-4 mapping.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
+
+**Status:** IN PROGRESS — FALLBACK REGRESSION ASSERTION COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `4b4a9082` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a fixture whose second Unicode encoding record points to an otherwise in-bounds subtable marked as unsupported format 14. The valid Format-4 record remains available and maps 'A' to glyph 1; the assertion ensures unsupported formats are ignored for selection rather than causing a false "no supported cmap" result or displacing a usable mapping. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+
+**Acceptance:** Format-12 precedence remains intact; shared offsets remain accepted; unsupported formats do not prevent fallback to a supported Unicode cmap; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
