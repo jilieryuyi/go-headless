@@ -1923,19 +1923,36 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused child-frame regression for credential-bearing imported stylesheet URLs.
 - [x] Add a main-page navigation regression for credential-bearing imported stylesheet URLs.
 - [x] Assert redacted userinfo, password non-disclosure, imported URL context, and HTTP 404 context in both navigation paths.
-- [ ] Execute both focused regressions and `go test ./... -json -timeout=300s` locally.
+- [x] Execute both focused regressions and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** IMPLEMENTED — PAGE AND CHILD-FRAME REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** The child-frame regression is `TestChildFrameStylesheetImportFailureRedactsURLPassword` in `page_test.go`; the main-page regression is `TestPageStylesheetImportFailureRedactsURLPassword` in `page_pipeline_test.go`. Both exercise a stylesheet that imports a credential-bearing URL returning HTTP 404, and assert that the navigation error retains redacted userinfo and useful import/status context without exposing the password. The main-page coverage is committed as `b585c9f8`. Local Go tests are not executable from the GitHub editing environment; do not represent these regressions as run. CI results are excluded.
-
+**Progress:** The child-frame regression is `TestChildFrameStylesheetImportFailureRedactsURLPassword` in `page_test.go`; the main-page regression is `TestPageStylesheetImportFailureRedactsURLPassword` in `page_pipeline_test.go`. Both exercise a stylesheet that imports a credential-bearing URL returning HTTP 404, and assert that the navigation error retains redacted userinfo and useful import/status context without exposing the password. The user reports that `go test ./... -json -timeout=300s` passed. CI results are excluded.
 
 ## Stage 3706 — Fix CSS diagnostic test context-package shadowing
 
 - [x] Resolve the reported package compilation failure in `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword`.
+- [x] Rename the table-loop variable from `context` to `browsingContext`, preserving the test cases while allowing calls to `context.Background()`.
+- [x] Re-run `go test ./... -json -timeout=300s`; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged. The user reports that the full Go test suite now passes.- [x] Resolve the reported package compilation failure in `TestPageAndChildFrameCSSBackgroundDiagnosticsRedactURLPassword`.
 - [x] Rename the table-loop variable from `context` to `browsingContext`, preserving the test cases while allowing calls to `context.Background()`.
 - [ ] Re-run `go test ./... -json -timeout=300s` locally and report the result.
 
 **Status:** FIX COMMITTED — LOCAL VALIDATION PENDING
 
 **Progress:** The reported compile error was caused by a test-local variable named `context` shadowing the imported `context` package. Only the test variable references were renamed; production behavior and test coverage are unchanged.
+
+
+## Stage 3707 — Cover embedded stylesheet import credential redaction
+
+- [x] Extend the stylesheet import diagnostic audit from linked stylesheets to `@import` rules inside embedded `<style>` elements on the main Page.
+- [x] Add a regression where the embedded import targets a credential-bearing URL that returns HTTP 404.
+- [x] Assert redacted userinfo, password non-disclosure, and retained import/status context.
+- [ ] Run `TestPageInlineStylesheetImportFailureRedactsURLPassword` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `e2ebb310` adds `TestPageInlineStylesheetImportFailureRedactsURLPassword` to the existing `page_pipeline_test.go` module test file. This closes a distinct coverage gap: inline `<style>` imports are expanded through the navigation's embedded-stylesheet preparation path rather than the linked stylesheet loop. No production code was changed. The user-reported full-suite pass predates this newly added regression; do not mark this stage validated until it is rerun. CI results are excluded.
