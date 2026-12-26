@@ -2829,3 +2829,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST FIXTURE CORRECTED; LOCAL VALIDATION PENDING.
 
 **Progress:** The test created a shaped ligature with two LigatureComponents (`f`, `i`) but supplied only one LigatureAttach.Components record. The production attachment path correctly rejects inconsistent component metadata, so the mark remained at `(0,0)` and the Device evaluator was never reached. Updated the fixture to provide two component slots and place the adjusted anchor on the final component selected by the current attachment rule. The expected `(11,34)` offset remains unchanged. This is a fixture correction, not a production-code workaround. The repository-editing session has no local Go checkout, so no local test execution is claimed. CI is intentionally excluded.
+
+
+## Stage 3734 — Restore compilation in PairPos format 2 parser
+
+- [x] Remove the unused second ValueRecord size local reported by the local Go compiler.
+- [x] Preserve the existing offset calculation: the second ValueRecord begins after the first record, and the loop advances by the combined record size.
+- [ ] Re-run `go test ./... -json -timeout=300s` and address any subsequent compile or test failures.
+
+**Status:** COMPILE-TIME CLEANUP COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** `size2` was declared but never read in `parseOpenTypePairPositionFormat2`. The parser already computes the combined `recordSize`, advances each pair by that total, and uses `size1` to locate the second ValueRecord. Removed only the dead local; no parsing behavior or test expectations were changed. CI is excluded.
