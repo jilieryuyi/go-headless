@@ -7149,3 +7149,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `7dc6436b` adds four valid-container/malformed-loca seeds. Commit `10bf511a` adds valid leading-empty and trailing-empty glyph seeds with equal adjacent long-loca offsets and a matching 17-byte `glyf` range. Together, the corpus exercises valid zero-length glyph records alongside the exact loca length requirement, monotonic offset ordering, glyph-table bounds, and supported short/long loca format selector. Existing unit tests cover related invariants; these additions make them reachable from the parser/outline fuzz harness without adding a test file. The user reports that `go test ./... -json -timeout=300s` passes on the updated `main` checkout (2026-12-26). This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. The bounded 60-second fuzz session remains outstanding. CI results are excluded.
 
 **Acceptance:** Each malformed loca seed is safely rejected by outline extraction without panic; the focused bounded fuzz run completes; the full local Go suite passes. CI results are excluded.
+
+## Stage 4036 — Fuzz malformed composite component flags
+
+- [x] Add an in-bounds composite glyph seed with reserved component flag bit 4 set.
+- [x] Add an in-bounds composite glyph seed with reserved component flag bit 13 set.
+- [x] Add an in-bounds composite glyph seed that combines MORE_COMPONENTS with WE_HAVE_INSTRUCTIONS, which is only valid on the final component.
+- [ ] Run the focused FuzzFontContainerGlyphOutline target with a bounded 60-second session and resolve any discovered panic or regression.
+- [ ] Run go test ./... -json -timeout=300s against the updated main head; record only an actual local result or an explicitly user-reported result.
+
+**Status:** IN_PROGRESS — MALFORMED-FLAG SEEDS COMMITTED; TEST VALIDATION PENDING.
+
+**Progress:** Commit f6843efb adds three structurally in-bounds malformed composite seeds to the existing FuzzFontContainerGlyphOutline target. The cases cover two reserved component-flag bits and an instructions flag incorrectly placed on a component that declares another component follows. The GitHub editing environment cannot execute Go commands, so neither the focused fuzz run nor the full suite is claimed as executed. CI is excluded.
+
+**Acceptance:** All three seeds are safely rejected without panic; the bounded fuzz run completes; the full local Go test suite passes. CI results are excluded.
+
