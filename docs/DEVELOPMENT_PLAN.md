@@ -7694,17 +7694,13 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Give the same scalar different glyph mappings in each subtable so the selected format is observable.
 - [x] Verify format 12 wins over format 4 for the same supported Unicode scalar.
 - [x] Keep the regression in the existing `font_test.go` cmap test section.
-- [ ] Re-run the focused regression and full local suite after correcting its compile-time constant expression.
+- [x] Run the full local test suite after correcting the compile-time constant expression.
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** The prior attempted correction still failed because converting constant operands to `uint16` did not prevent compile-time constant folding: the subtraction remained the unrepresentable constant -64. Replaced it with the equivalent positive modulo-65536 expression `uint16(0x10000-int('A')+1)`, which is representable as a uint16 constant and preserves the intended idDelta. Fix commit: `7ed29089`. The user reproduced the compile error after the earlier attempted fix; that earlier fix is superseded. Do not mark this stage complete until the user reports a fresh focused and full-suite pass. CI is excluded.
+**Progress:** The format-4 idDelta fixture now uses a positive modulo-65536 expression, avoiding Go's compile-time negative-constant overflow. Fix commit: `7ed29089`. The user subsequently synchronized `main` and reported that `go test ./... -json -timeout=300s` passes. CI is excluded.
 
 **Acceptance:** The regression compiles, confirms that format 12 wins over format 4, and the full local suite passes.
-
-
-
-**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
 
 ## Stage 4073 — Support cmap format-14 Unicode variation sequences
 
@@ -7717,14 +7713,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add valid/default/non-default/unsupported and malformed-table regressions to the existing `font_test.go`.
 - [x] Run the full local test suite after the format-14 parser hardening.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Font lookup previously supported cmap formats 4 and 12 only, so text shaping could not resolve standardized Unicode variation sequences. `GlyphIndexForVariation` now reads format-14 selector records, uses the ordinary scalar mapping for default UVS ranges, and uses explicit glyph IDs for non-default mappings. Unsupported sequences return glyph zero; the original `GlyphIndex` API remains unchanged. Implementation commit: `b1912045`; regression commit: `d7b7b22b`. Follow-up review corrected two parser/test details: the format-14 length includes trailing default/non-default UVS data, and the subtable must not extend past the next cmap directory offset. Fix commits: `55e8de1d` and `2a09b5f8`. The malformed-glyph regression now checks an actual out-of-range glyph ID rather than a truncated record. Test correction commit: `5c6a1b7f`. The user-reported full-suite pass preceded these changes and is not evidence for this increment. The current environment has no local repository checkout, so focused and full local commands remain to be run by the user. CI is excluded.
+**Progress:** `GlyphIndexForVariation` now handles default and non-default UVS mappings while preserving the scalar-only API. Follow-up hardening includes complete subtable length accounting, directory-entry bounds, and glyph-ID validation. Implementation, regression, and hardening commits: `b1912045`, `d7b7b22b`, `55e8de1d`, `2a09b5f8`, and `5c6a1b7f`. The user reports the full local suite passes on synchronized `main`. CI is excluded.
 
 **Acceptance:** Default and non-default variation sequences resolve according to cmap format 14; unsupported sequences return glyph zero; malformed format-14 data is rejected without panic; scalar-only glyph lookup remains backward compatible.
-
-
-**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
 
 ## Stage 4074 — Bound cmap format-14 UVS payload tables
 
@@ -7737,12 +7730,9 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Review found that format-14 payload counts were bounded by the end of the whole subtable, allowing a malformed default/non-default UVS payload to consume bytes belonging to the next offset-addressed payload. The parser now determines each payload's local boundary from the next greater referenced offset and validates its count against that boundary. Equal offsets remain permitted; the parser does not assume payload offsets must be unique. Implementation commit: `f17b7a42`; compatibility refinement: `221f6f4c`; regression commit: `77ff94e6`. Local Go tests have not been run in this environment. CI is excluded.
+**Progress:** Each offset-addressed UVS payload is now bounded by the next greater referenced offset. Counts cannot consume adjacent payload bytes, and shared offsets remain supported. Implementation commit: `f17b7a42`; compatibility refinement: `221f6f4c`; regression commit: `77ff94e6`. The user reports the full local suite passes on synchronized `main`. CI is excluded.
 
 **Acceptance:** Valid default and non-default UVS payloads continue to resolve; a payload whose declared count crosses into the next UVS payload is rejected without panic; the full local test suite passes.
-
-**Validation:** The user reports that `go test ./... -json -timeout=300s` passes on the current synchronized `main` checkout. This validates the committed cmap priority, format-14 variation-sequence, and UVS payload-boundary changes. CI remains excluded.
-
 
 ## Stage 4075 — Reject truncated cmap format-14 UVS payload headers
 
