@@ -4407,3 +4407,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Stage 3831 established direct parser coverage for Coverage format 2, while the selected CursivePos integration fixture still exercised only Coverage format 1. This stage closes that gap at the real feature-selection and positioning-application boundary, including ExtensionPos dispatch. No production parser change was required because the selected path already delegates to the shared Coverage format 2 parser.
 
 **Validation boundary:** The user reported the full suite passing before Stage 3832. The new integration test has not been executed in this environment; do not treat the pre-change pass as validation of this increment. CI results are excluded.
+
+
+## Stage 3831 validation update — 2026-12-27
+
+- The user reported `go test ./... -json -timeout=300s` passing on the `main` checkout containing the Stage 3831 CursivePos Coverage format 2 parser regressions.
+- Stage 3831 is accepted as **COMPLETED — USER-REPORTED FULL-SUITE PASS**.
+- The report predates Stage 3832 and does not validate the new selected-lookup integration tests.
+- CI results remain excluded.
