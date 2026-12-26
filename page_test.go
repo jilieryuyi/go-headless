@@ -43626,3 +43626,54 @@ func TestChildFrameCSSImportCountLimitRejectsExcessImports(t *testing.T) {
 		t.Errorf("import requests before rejecting over-budget sibling list = %d, want 0", got)
 	}
 }
+
+
+// TestChildFrameCSSImportCountLimitAllowsExactBudget verifies that child-frame
+// navigation accepts a stylesheet import graph at, but not above, the global
+// CSS @import count limit.
+func TestChildFrameCSSImportCountLimitAllowsExactBudget(t *testing.T) {
+	var importHits atomic.Int32
+	var imports strings.Builder
+	for i := 0; i < maxCSSImportCount; i++ {
+		imports.WriteString(`@import "`)
+		imports.WriteString(fmt.Sprint(i))
+		imports.WriteString(`.css";`)
+	}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/main.css"></head><body><p>count boundary</p></body></html>`)
+		case "/main.css":
+			_, _ = io.WriteString(w, imports.String())
+		default:
+			importHits.Add(1)
+			_, _ = io.WriteString(w, `.within-budget { color: green; }`)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("child navigation at maximum allowed CSS import count: %v", err)
+	}
+	if got, want := importHits.Load(), int32(maxCSSImportCount); got != want {
+		t.Errorf("import requests at maximum allowed count = %d, want %d", got, want)
+	}
+}
