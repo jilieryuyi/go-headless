@@ -6430,10 +6430,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Map that scalar to the final valid glyph ID (numGlyphs - 1).
 - [x] Verify the adjacent unmapped scalar still resolves to glyph zero.
 - [x] Keep the regression in the existing `font_test.go` font/cmap test module.
-- [ ] Run focused cmap format 12 tests and the full local Go suite.
+- [x] Run focused cmap format 12 tests and the full local Go suite; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Existing malformed-group coverage rejects out-of-range Unicode and glyph ranges, but the inclusive upper valid boundary was not pinned. This test protects the distinction between the maximum Unicode scalar and invalid values beyond it, as well as the final legal glyph ID.
 
 **Acceptance:** U+10FFFF maps to glyph 99 in a 100-glyph font, while an unmapped adjacent scalar maps to glyph zero without error. CI results are excluded.
+
+
+## Stage 3993 — Cover cmap format 4 final BMP scalar boundary
+
+- [x] Add a two-segment format 4 fixture mapping U+FFFE to the final valid glyph ID.
+- [x] Verify the required U+FFFF sentinel continues to map to glyph zero.
+- [x] Keep the regression in the existing `font_test.go` font/cmap tests.
+- [ ] Run focused cmap format 4 tests and the full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** Format 4 uses U+FFFF as a required terminal sentinel, so the last preceding BMP code point is a useful boundary for catching accidental sentinel/range handling errors. U+FFFE is a valid Unicode scalar (though a noncharacter) and must remain representable by the format.
+
+**Acceptance:** U+FFFE maps to glyph 99 in a 100-glyph font; U+FFFF maps to glyph zero through the sentinel segment. CI results are excluded.
