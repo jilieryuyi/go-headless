@@ -3159,12 +3159,32 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert direct and nested successes together consume exactly the root capacity, without relying on which goroutines win.
 - [x] Assert each branch's leaf usage matches its intermediate usage and accepted-reservation count.
 - [x] Assert direct and nested reservations are rejected after aggregate root exhaustion without changing root usage.
-- [ ] Run the focused mixed direct/nested regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after the mixed direct/nested regression was committed.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `7918d114` adds `TestResourceBudgetConcurrentDirectAndNestedReservationsShareRootCapacity` to `page_pipeline_test.go`. It races direct root reservations against two independently budgeted child branches, each with its own intermediate and leaf budget. It verifies exact root utilization, branch accounting, and rejection after exhaustion.
 
 **Implementation review:** `ResourceBudget.Reserve` serializes all reservations through the shared root while each child publishes usage only after its parent accepts. The regression checks the combined direct/descendant accounting contract; no production change is justified absent a failing test.
 
 **Acceptance criteria:** Direct root consumers and nested consumers must share the root ceiling atomically; each accepted nested reservation must be charged exactly once at every level, and rejected reservations must leave all counters unchanged. Keep coverage in `page_pipeline_test.go`.
+
+
+**Validation note:** The user reports the full local suite passed after commit `f2f5f1ec`, which contains this stage's direct-root/nested-branch contention regression. This is recorded as user-reported validation, not an independently executed test in this environment. CI results are excluded.
+
+
+## Stage 3786 — Preserve nested accounting under concurrent variable-size reservations
+
+- [x] Add mixed-size positive reservations across two leaves sharing separate intermediate budgets and one root budget.
+- [x] Seed each branch deterministically, then contend with 256 requests per branch using sizes from one through seven bytes.
+- [x] Assert accepted byte totals match leaf, intermediate, and root accounting, and no local or aggregate limit is exceeded.
+- [x] Assert oversized follow-up reservations are rejected without changing any counter.
+- [ ] Run the focused variable-size regression and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commits `daf194a7` and `4b2930d8` add and stabilize `TestResourceBudgetConcurrentVariableSizeReservationsKeepHierarchyAccounting` in `page_pipeline_test.go`. Each of two branches receives an initial one-byte reservation, then 256 concurrent requests with sizes cycling from one to seven bytes. The test checks accepted-byte accounting at every level and verifies rejected oversized follow-ups are atomic.
+
+**Implementation review:** The reservation path recursively acquires each ancestor before publishing usage at the current node. Variable-size contention exercises the interaction between local ceilings and the shared root ceiling without depending on goroutine winner order. No production change is justified without a failing regression.
+
+**Acceptance criteria:** For variable-size concurrent reservations, every accepted byte must be reflected exactly once at every level, no budget may exceed its configured maximum, and rejected requests must not partially charge the hierarchy. Keep coverage in `page_pipeline_test.go`.
