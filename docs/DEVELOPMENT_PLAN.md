@@ -6473,10 +6473,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an independent X/Y scale component fixture and assert both transformed points.
 - [x] Add a full 2×2 component matrix fixture including a cross-axis term.
 - [x] Keep both cases in the existing composite glyph test module.
-- [ ] Run focused composite glyph tests and the full local Go suite.
+- [x] Run focused composite glyph tests and the full local Go suite; user reports the full suite passes.
 
-**Status:** IN_PROGRESS — awaiting local test confirmation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Existing coverage exercises uniform scaling and offset scaling, but independent-axis and cross-axis matrix paths have distinct serialized layouts and coordinate calculations. These cases pin both decoding order and transformed coordinates.
 
 **Acceptance:** With source points (0,0) and (20,20), plus offset (10,5), the independent scale maps them to (10,5) and (20,25); the 2×2 matrix maps them to (10,5) and (25,25). CI results are excluded.
+
+
+## Stage 3996 — Cover ROUND_XY_TO_GRID with scaled composite offsets
+
+- [x] Build a composite glyph with a half-scale transform and fractional transformed XY offset.
+- [x] Verify the unrounded offset preserves fractional placement through final point rounding.
+- [x] Verify ROUND_XY_TO_GRID rounds the transformed component offset before adding child points.
+- [ ] Run focused composite glyph tests and the full local Go suite.
+
+**Status:** IN_PROGRESS — awaiting local test confirmation.
+
+**Rationale:** ROUND_XY_TO_GRID is applied to the component offset after any requested offset scaling. A half-unit offset combined with half-unit transformed point coordinates distinguishes rounding the offset itself from rounding only the final point.
+
+**Acceptance:** Without ROUND_XY_TO_GRID, source points (1,1) and (2,2), half-scale, and offset (1,1) produce (1,1) and (2,2). With the flag, the rounded offset produces (2,2) for both points. CI results are excluded.
