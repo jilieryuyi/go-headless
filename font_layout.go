@@ -819,7 +819,7 @@ type openTypeContextSubstitutionLookup struct {
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
 // type-5 lookups from the active default features. This bounded implementation
-// supports ContextSubst format 3 and nested type-1 SingleSubst lookups only.
+// supports ContextSubst format 3 with nested type-1 SingleSubst and type-4 LigatureSubst lookups.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
