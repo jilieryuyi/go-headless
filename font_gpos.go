@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 	"math/bits"
 	"sort"
 )
@@ -328,6 +329,9 @@ func gposLookupSubtables(lookups []gposPairLookup, lookupListIndex int) []gposPa
 
 func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
 	if cluster == nil { return nil }
+	if math.IsNaN(scale) || math.IsInf(scale, 0) {
+		return errors.New("goheadless: GPOS ValueRecord scale must be finite")
+	}
 	// Apply to a local copy so malformed Device data or an invalid resulting
 	// advance cannot leave the caller's shaped cluster partially modified.
 	updated := *cluster
@@ -344,6 +348,11 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 		if adjustment.Variation { *targets[i] += adjustment.Delta*scale } else { *targets[i] += adjustment.Delta }
 	}
 	if updated.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
+	for _, coordinate := range []float64{updated.XOffset, updated.YOffset, updated.Advance, updated.YAdvance} {
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) {
+			return errors.New("goheadless: GPOS ValueRecord produced a non-finite positioning value")
+		}
+	}
 	*cluster = updated
 	return nil
 }
