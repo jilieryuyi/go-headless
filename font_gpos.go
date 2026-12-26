@@ -861,56 +861,51 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 		return nil, errors.New("goheadless: truncated GPOS PairSet offsets")
 	}
 	headerEnd := 10 + pairSetCount*2
-	type pairPosSibling struct {
-		name   string
-		offset int
-	}
-	siblings := make([]pairPosSibling, 0, pairSetCount+1)
 	if coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: GPOS PairPos Coverage offset out of bounds")
 	}
-	siblings = append(siblings, pairPosSibling{name: "Coverage", offset: coverageOffset})
 	pairSetOffsets := make([]int, pairSetCount)
+	baseOffsets := []int{coverageOffset}
 	for i := range pairSetOffsets {
 		offset := int(binary.BigEndian.Uint16(data[10+i*2:]))
 		if offset < headerEnd || offset > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS PairSet offset out of bounds")
 		}
 		pairSetOffsets[i] = offset
-		siblings = append(siblings, pairPosSibling{name: "PairSet", offset: offset})
+		baseOffsets = append(baseOffsets, offset)
 	}
-	orderedOffsets := make([]int, len(siblings))
-	for i, sibling := range siblings {
-		orderedOffsets[i] = sibling.offset
-	}
-	sort.Ints(orderedOffsets)
-	for i := 1; i < len(orderedOffsets); i++ {
-		if orderedOffsets[i] == orderedOffsets[i-1] {
+	sort.Ints(baseOffsets)
+	for i := 1; i < len(baseOffsets); i++ {
+		if baseOffsets[i] == baseOffsets[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS PairPos Coverage or PairSet offset")
 		}
 	}
-	siblingData := func(offset int) []byte {
+	siblingEnd := func(offset int, offsets []int) int {
 		end := len(data)
-		for _, next := range orderedOffsets {
-			if next > offset {
+		for _, next := range offsets {
+			if next > offset && next < end {
 				end = next
-				break
 			}
 		}
-		return data[offset:end]
+		return end
 	}
-	coverage, err := parseOpenTypeCoverage(siblingData(coverageOffset), glyphCount)
-	if err != nil {
-		return nil, err
+	siblingData := func(offset int, offsets []int) []byte {
+		return data[offset:siblingEnd(offset, offsets)]
 	}
-	if len(coverage) != pairSetCount {
-		return nil, errors.New("goheadless: GPOS PairSet count does not match Coverage")
-	}
+
 	recordSize1 := bits.OnesCount16(valueFormat1) * 2
 	recordSize2 := bits.OnesCount16(valueFormat2) * 2
 	entrySize := 2 + recordSize1 + recordSize2
+	type parsedPair struct {
+		key uint32
+		first gposPairAdjustment
+		second gposPairAdjustment
+	}
+	pairs := make([]parsedPair, 0)
+	pairRanges := make([][2]int, 0, pairSetCount)
+	deviceOffsets := make([]int, 0)
 	for i, offset := range pairSetOffsets {
-		pairSet := siblingData(offset)
+		pairSet := siblingData(offset, baseOffsets)
 		if len(pairSet) < 2 {
 			return nil, errors.New("goheadless: truncated GPOS PairSet header")
 		}
@@ -918,28 +913,90 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 		if count > (len(pairSet)-2)/entrySize {
 			return nil, errors.New("goheadless: truncated GPOS PairValueRecords")
 		}
+		pairEnd := offset + 2 + count*entrySize
+		pairRanges = append(pairRanges, [2]int{offset, pairEnd})
 		var previous uint16
 		for j := 0; j < count; j++ {
 			entry := pairSet[2+j*entrySize : 2+(j+1)*entrySize]
-			second := binary.BigEndian.Uint16(entry[:2])
-			if second >= glyphCount || (j > 0 && second <= previous) {
+			secondGlyph := binary.BigEndian.Uint16(entry[:2])
+			if secondGlyph >= glyphCount || (j > 0 && secondGlyph <= previous) {
 				return nil, errors.New("goheadless: invalid GPOS PairValueRecord second glyph order or range")
 			}
-			entryOffset := offset + 2 + j*entrySize
-			firstValue, parseErr := parseOpenTypeValueRecordAt(data, entryOffset+2, valueFormat1, headerEnd)
-			if parseErr != nil { return nil, parseErr }
-			secondValue, parseErr := parseOpenTypeValueRecordAt(data, entryOffset+2+recordSize1, valueFormat2, headerEnd)
-			if parseErr != nil { return nil, parseErr }
-			copy(firstValue.Devices[4:], secondValue.Devices[:4])
-			copy(firstValue.DeviceOffsets[4:], secondValue.DeviceOffsets[:4])
-			firstValue.SecondXPlacement = secondValue.XPlacement
-			firstValue.SecondYPlacement = secondValue.YPlacement
-			firstValue.SecondXAdvance = secondValue.XAdvance
-			firstValue.SecondYAdvance = secondValue.YAdvance
-			key := uint32(coverage[i])<<16 | uint32(second)
-			result[key] = firstValue
-			previous = second
+			firstValue, parseErr := parseOpenTypeValueRecord(entry[2:2+recordSize1], valueFormat1)
+			if parseErr != nil {
+				return nil, parseErr
+			}
+			secondValue, parseErr := parseOpenTypeValueRecord(entry[2+recordSize1:], valueFormat2)
+			if parseErr != nil {
+				return nil, parseErr
+			}
+			for _, value := range []*gposPairAdjustment{&firstValue, &secondValue} {
+				for _, rawOffset := range value.DeviceOffsets {
+					if rawOffset != 0 {
+						deviceOffsets = append(deviceOffsets, int(rawOffset))
+					}
+				}
+			}
+			pairs = append(pairs, parsedPair{
+				key: uint32(0), first: firstValue, second: secondValue,
+			})
+			pairs[len(pairs)-1].key = uint32(i)<<16 | uint32(secondGlyph)
+			previous = secondGlyph
 		}
+	}
+
+	sort.Ints(deviceOffsets)
+	uniqueDeviceOffsets := deviceOffsets[:0]
+	for _, offset := range deviceOffsets {
+		if offset < headerEnd || offset > len(data)-6 {
+			return nil, errors.New("goheadless: GPOS PairPos Device offset out of bounds or overlaps header")
+		}
+		if len(uniqueDeviceOffsets) == 0 || uniqueDeviceOffsets[len(uniqueDeviceOffsets)-1] != offset {
+			uniqueDeviceOffsets = append(uniqueDeviceOffsets, offset)
+		}
+	}
+	deviceOffsets = uniqueDeviceOffsets
+	allOffsets := append(append([]int(nil), baseOffsets...), deviceOffsets...)
+	sort.Ints(allOffsets)
+	for _, offset := range deviceOffsets {
+		for _, pairRange := range pairRanges {
+			if offset >= pairRange[0] && offset < pairRange[1] {
+				return nil, errors.New("goheadless: GPOS PairPos Device overlaps PairSet records")
+			}
+		}
+	}
+
+	coverageEnd := siblingEnd(coverageOffset, allOffsets)
+	coverageData := data[coverageOffset:coverageEnd]
+	coverageSize, err := openTypeCoverageTableSize(coverageData)
+	if err != nil {
+		return nil, err
+	}
+	if coverageSize > len(coverageData) {
+		return nil, errors.New("goheadless: GPOS PairPos Coverage crosses its next sibling")
+	}
+	coverage, err := parseOpenTypeCoverageAt(coverageData[:coverageSize], 0, glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	if len(coverage) != pairSetCount {
+		return nil, errors.New("goheadless: GPOS PairSet count does not match Coverage")
+	}
+	for i := range pairs {
+		pairs[i].key = uint32(coverage[pairs[i].key>>16])<<16 | uint32(uint16(pairs[i].key))
+		for _, value := range []*gposPairAdjustment{&pairs[i].first, &pairs[i].second} {
+			if err := resolveOpenTypeValueRecordDevicesBounded(data, value, headerEnd, coverageOffset, allOffsets); err != nil {
+				return nil, err
+			}
+		}
+		firstValue, secondValue := pairs[i].first, pairs[i].second
+		copy(firstValue.Devices[4:], secondValue.Devices[:4])
+		copy(firstValue.DeviceOffsets[4:], secondValue.DeviceOffsets[:4])
+		firstValue.SecondXPlacement = secondValue.XPlacement
+		firstValue.SecondYPlacement = secondValue.YPlacement
+		firstValue.SecondXAdvance = secondValue.XAdvance
+		firstValue.SecondYAdvance = secondValue.YAdvance
+		result[pairs[i].key] = firstValue
 	}
 	return result, nil
 }
