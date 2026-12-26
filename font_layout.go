@@ -141,6 +141,7 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 		return 0, fmt.Errorf("goheadless: invalid %s table: truncated FeatureList records", tag)
 	}
 	headerEnd := offset + 2 + 6*count
+	starts := make([]int, count)
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
@@ -148,7 +149,27 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
 			return 0, fmt.Errorf("goheadless: invalid %s table: FeatureRecord %d offset out of bounds", tag, i)
 		}
-		feature := data[absolute:]
+		starts[i] = absolute
+	}
+	orderedStarts := append([]int(nil), starts...)
+	sort.Ints(orderedStarts)
+	for i := 1; i < len(orderedStarts); i++ {
+		if orderedStarts[i] == orderedStarts[i-1] {
+			return 0, fmt.Errorf("goheadless: invalid %s table: duplicate FeatureList offset", tag)
+		}
+	}
+	for i, absolute := range starts {
+		featureEnd := len(data)
+		for _, next := range orderedStarts {
+			if next > absolute {
+				featureEnd = next
+				break
+			}
+		}
+		feature := data[absolute:featureEnd]
+		if len(feature) < 4 {
+			return 0, fmt.Errorf("goheadless: invalid %s table: Feature %d header out of bounds", tag, i)
+		}
 		paramsOffset := int(binary.BigEndian.Uint16(feature[0:2]))
 		featureLookupCount := int(binary.BigEndian.Uint16(feature[2:4]))
 		if featureLookupCount > (len(feature)-4)/2 {
@@ -166,7 +187,6 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 	}
 	return count, nil
 }
-
 // validateOpenTypeScriptList validates ScriptRecords, Script tables, LangSys
 // records, and all required/optional feature references.
 func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag string) error {
