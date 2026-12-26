@@ -25856,3 +25856,28 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Fix the production mapping/execution path if the direct checks pass but the resulting offsets still omit the adjustments; then run the full local suite.
 
 **Status:** IN_PROGRESS. The latest user-provided failure demonstrates that the previous fixture-only change was insufficient. The latest commit adds narrow diagnostics; no local test execution is available from the GitHub editing session, so no pass is claimed.
+
+
+## Stage 3755 — GPOS second ValueRecord Device slot regression (CLOSED)
+
+- [x] Trace the second ValueRecord Device references through the eight-slot PairPos model and shared executor.
+- [x] Add explicit mapping and Device/VariationIndex evaluator assertions for the second ValueRecord.
+- [x] Verify the second record produces XOffset 4, YOffset 8, and Advance 4.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Resolution:** The focused regression now separates source slots 4–7 from normalized second-record slots 0–3, verifies the mapped references and their independent evaluated deltas, and checks the final shaped result. The user subsequently confirmed the complete test suite passes. Production slot mapping remains unchanged; CI is excluded.
+
+
+## Stage 3756 — Make GPOS ValueRecord execution atomic on errors
+
+- [x] Apply scalar and Device/VariationIndex adjustments to a local ShapedCluster copy.
+- [x] Commit the updated cluster only after every Device evaluation succeeds and the resulting horizontal advance is valid.
+- [x] Add grouped regressions for missing Device context, invalid VariationIndex references, and negative resulting advance; each asserts the original cluster is unchanged.
+- [ ] Run the focused atomicity regression and complete local Go test suite.
+- [ ] Record user-reported validation before closing the stage.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Rationale:** The previous executor mutated offsets and advances before evaluating all Device references and before validating the final advance. An error could therefore return with partially applied positioning. The executor now stages changes in a shallow local copy (only scalar positioning fields are modified) and assigns it back only on success. Existing valid execution behavior is preserved. Tests remain grouped in font_test.go; CI is excluded.
