@@ -5686,9 +5686,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate even `idRangeOffset` values and ensure referenced glyph words lie wholly within the glyphIdArray, not earlier segment arrays.
 - [x] Validate every character mapping in every segment against `maxp.numGlyphs`, not only the requested rune.
 - [x] Add malformed format 4 regression cases to the existing `font_test.go`.
-- [ ] Run focused cmap tests and `go test ./... -json -timeout=300s` on updated `main`.
+- [x] Record the user's report that focused cmap tests and `go test ./... -json -timeout=300s` pass on the updated `main` checkout (2026-12-26). This is user-reported validation, not a command executed in this environment.
 
-**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — CMAP FORMAT 4 STRUCTURAL VALIDATION COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** The previous format 4 parser checked only coarse subtable sizing and the mapping for the requested code point. That allowed malformed segment ordering, reserved data, and offsets into non-glyph arrays to survive unrelated lookups.
 
