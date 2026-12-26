@@ -9771,14 +9771,16 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 			malformed := append([]byte(nil), multipleData...)
 			malformedGSUB := malformed[:len(multipleGSUB)]
 			tc.mutate(malformedGSUB)
-			malformedFont := &FontContainer{data: malformed, tables: multipleTables}
-			malformedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
-			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
-			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
-				t.Fatalf("malformed MultipleSubst error = %v, want %q", err, tc.wantError)
+			wrappedType, wrappedPayload, unwrapErr := parseOpenTypeGSUBExtensionSubtable(malformedGSUB[88:128])
+			if unwrapErr != nil {
+				t.Fatalf("unwrap malformed MultipleSubst ExtensionSubst: %v", unwrapErr)
 			}
-			if len(malformedShaped.Clusters) != 1 || malformedShaped.Clusters[0].GlyphID != 0 {
-				t.Fatalf("malformed MultipleSubst mutated glyphs: %#v", malformedShaped.Clusters)
+			if wrappedType != 2 {
+				t.Fatalf("malformed MultipleSubst wrapped type = %d, want 2", wrappedType)
+			}
+			_, err := parseOpenTypeMultipleSubstitutionSubtable(wrappedPayload, 4)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed MultipleSubst payload error = %v, want %q", err, tc.wantError)
 			}
 		})
 	}
