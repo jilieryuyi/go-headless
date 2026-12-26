@@ -5577,10 +5577,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extract one helper for registering module-scope declaration identifiers and reporting import-name collisions.
 - [x] Reuse the helper for ordinary declarations, function/class declarations, and nested module-level `var` declarations.
 - [x] Preserve the existing binding walker, error text, and identifier source locations.
-- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` on this refactor.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the refactored `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — REFACTOR COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — REFACTOR COMMITTED; USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** The ordinary declaration and nested-`var` paths previously duplicated the same import-collision check and map update. A shared helper keeps collision behavior and error positioning consistent as additional declaration forms are handled.
 
-**Acceptance:** All existing module import/export collision regressions pass unchanged, and the full local Go test suite passes. CI is excluded.
+**Acceptance:** Existing module import/export collision regressions remain unchanged, and the user reports the full local Go test suite passes. CI is excluded.
+
+
+## Stage 3937 — Unify import-binding collision registration
+
+- [ ] Extract a parser helper for checking an imported local identifier against earlier imports and module declarations.
+- [ ] Preserve per-declaration duplicate detection, cross-declaration conflicts, and source-positioned diagnostics.
+- [ ] Keep import parsing behavior and AST construction unchanged.
+- [ ] Add or adjust regression coverage in the existing module import/export test table only if an uncovered edge case is found.
+- [ ] Run focused parser tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — REVIEW AND REFACTOR PLANNED.
+
+**Rationale:** Import collision checks currently live in a closure inside `parseImportDeclaration`, while module declarations use a dedicated registration helper. Consolidating the import-side check will make the two directions of module-scope collision detection easier to audit without conflating their separate maps.
+
+**Acceptance:** Repeated local names within one import declaration and conflicts with prior imports or module declarations produce the same diagnostics at the same identifier positions. AST output remains unchanged. CI is excluded.
