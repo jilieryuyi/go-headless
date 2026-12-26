@@ -12077,10 +12077,10 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
-	t.Run("default LangSys header truncated", func(t *testing.T) {
+	t.Run("default LangSys has fewer than six bytes", func(t *testing.T) {
 		data := makeBase()[:17]
 		if _, err := selectOpenTypePositioningFeatures(data, 0, 14); err == nil {
-			t.Fatal("accepted truncated default LangSys header")
+			t.Fatal("accepted default LangSys with fewer than six bytes")
 		}
 	})
 
