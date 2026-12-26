@@ -4485,6 +4485,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "import conflicts with named default-exported generator",
+			source: `import { value } from "./first.js"; export default function* value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "import conflicts with named default-exported async generator",
+			source: `import { value } from "./first.js"; export default async function* value() {}`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "anonymous default-exported function does not declare local binding",
 			source: `import { value } from "./first.js"; export default function() {}`,
 		},
