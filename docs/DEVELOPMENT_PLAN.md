@@ -4653,6 +4653,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Progress:** The previous cursor regression used only consecutive glyph clusters. The new case uses glyphs A / ignored mark / B / C, with GDEF classifying the mark and the Lookup setting `IgnoreMarks`. The first PairPos subtable matches A/B across the filtered mark and has a non-null ValueRecord2; the second subtable would match B/C if the consumed-glyph state were keyed to the wrong physical position or lost across filtered clusters. The assertion expects only A/B to be positioned and the mark/C to remain unchanged. The fixture is added to the existing font module test. Commit: `2af9d5c4ae9da4beef5df2a986e8477830c52a9f`.
 
-**Validation boundary:** This editing environment has no local Go checkout or Go toolchain, so formatting, focused tests, and the full local suite have not been executed here. No test-pass claim is made. CI results remain excluded.
+**Validation boundary:** A Go 1.23.2 toolchain is available in the execution environment, but there is no local repository checkout. An attempt to clone `main` failed because the environment cannot resolve `github.com`; therefore formatting, focused tests, and the full local suite have not been executed here. No test-pass claim is made. CI results remain excluded.
 
 **Next:** After the user confirms this test passes, continue the GPOS cursor audit with PairPos behavior across filtered non-glyph clusters and confirm parity for PairPos Format 1 and Format 2.
