@@ -571,32 +571,43 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 	if coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: GSUB ligature coverage offset out of bounds")
 	}
-	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
+	setOffsets := make([]int, setCount)
+	for i := range setOffsets {
+		setOffsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if setOffsets[i] < headerEnd || setOffsets[i] > len(data)-2 {
+			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offset out of bounds", i)
+		}
+	}
+	// Coverage and LigatureSet tables are siblings. Their relative offsets
+	// are independently based at the LigatureSubst subtable, so valid fonts
+	// may place Coverage before or after the LigatureSet payloads.
+	siblingOffsets := append(append([]int(nil), setOffsets...), coverageOffset)
+	orderedSiblingOffsets := append([]int(nil), siblingOffsets...)
+	sort.Ints(orderedSiblingOffsets)
+	for i := 1; i < len(orderedSiblingOffsets); i++ {
+		if orderedSiblingOffsets[i] == orderedSiblingOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GSUB ligature sibling offset")
+		}
+	}
+	coverageEnd := len(data)
+	for _, nextOffset := range orderedSiblingOffsets {
+		if nextOffset > coverageOffset {
+			coverageEnd = nextOffset
+			break
+		}
+	}
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil {
 		return nil, err
 	}
 	if len(coverage) != setCount {
 		return nil, errors.New("goheadless: GSUB ligature set count does not match coverage")
 	}
-	setOffsets := make([]int, setCount)
-	for i := range setOffsets {
-		setOffsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
-		if setOffsets[i] < headerEnd || setOffsets[i] >= coverageOffset {
-			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offset out of bounds", i)
-		}
-	}
-	orderedSetOffsets := append([]int(nil), setOffsets...)
-	sort.Ints(orderedSetOffsets)
-	for i := 1; i < len(orderedSetOffsets); i++ {
-		if orderedSetOffsets[i] == orderedSetOffsets[i-1] {
-			return nil, errors.New("goheadless: duplicate GSUB ligature set offset")
-		}
-	}
 	result := make(map[uint16][]openTypeLigatureRule, setCount)
 	for i, firstGlyph := range coverage {
 		setAbsolute := setOffsets[i]
-		setEnd := coverageOffset
-		for _, nextOffset := range orderedSetOffsets {
+		setEnd := len(data)
+		for _, nextOffset := range orderedSiblingOffsets {
 			if nextOffset > setAbsolute {
 				setEnd = nextOffset
 				break
