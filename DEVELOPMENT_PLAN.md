@@ -26120,9 +26120,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add ChainContextPos format 1 regression for PosLookupRecords extending into Coverage.
 - [x] Add ChainContextPos format 2 regression for PosLookupRecords extending into Coverage.
 - [x] Keep all cases in the existing contextual parser tests in `font_test.go`.
-- [ ] User-local focused contextual parser tests and full-suite validation.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. These mutations increase the declared PosLookupRecord count while preserving the following sibling table, forcing each parser to reject a rule whose record payload would cross its computed sibling boundary. Parser code is unchanged. Test commit: `03c0a0db9b5058d4715ee4a9c28a7fb9b59537aa`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. These mutations increase the declared PosLookupRecord count while preserving the following sibling table, forcing each parser to reject a rule whose record payload would cross its computed sibling boundary. Parser code is unchanged. Test commit: `03c0a0db9b5058d4715ee4a9c28a7fb9b59537aa`. CI is excluded.
 
 
 ## GPOS contextual ClassDef terminal-child boundaries (2026-12-27)
@@ -26131,6 +26131,21 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add ContextPos format 2 terminal ClassDef format 2 range-record truncation coverage.
 - [x] Add ChainContextPos format 2 terminal backtrack, input, and lookahead ClassDef truncation coverage.
 - [x] Keep all regressions in the existing contextual parser tests in `font_test.go`.
-- [ ] User-local focused contextual parser tests and full-suite validation.
+- [x] User-local full-suite validation reported passing on 2026-12-27.
 
-**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The fixtures enlarge each terminal ClassDef's declared glyph/range count beyond the exact byte slice bounded by the next sibling. This verifies that ClassDef parsing cannot consume bytes from a neighboring subtable. Parser code is unchanged. Test commit: `e85c95246d789102f360db746facfe0718a875f1`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The fixtures enlarge each terminal ClassDef's declared glyph/range count beyond the exact byte slice bounded by the next sibling. This verifies that ClassDef parsing cannot consume bytes from a neighboring subtable. Parser code is unchanged. Test commit: `e85c95246d789102f360db746facfe0718a875f1`. CI is excluded.
+
+
+## GPOS ContextPos / ChainContextPos format 3 Coverage boundaries (2026-12-27)
+
+- [x] Audit format 3 header, Coverage offset arrays, sibling ordering, lookup records, and empty Coverage handling.
+- [x] Add ContextPos format 3 regression for a Coverage extending into its next sibling.
+- [x] Add ContextPos format 3 regression for a truncated terminal Coverage.
+- [x] Add ContextPos format 3 regression for empty Coverage.
+- [x] Add ChainContextPos format 3 regression for a backtrack Coverage extending into its next sibling.
+- [x] Add ChainContextPos format 3 regression for a truncated terminal Coverage.
+- [x] Add ChainContextPos format 3 regression for empty lookahead Coverage.
+- [x] Keep all cases in the existing `TestOpenTypeContextualPositioningFormat3Parsers` test in `font_test.go`.
+- [ ] User-local focused format 3 validation and full-suite validation.
+
+**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new cases mutate Coverage glyph counts so the declared Coverage payload crosses the next sibling boundary or the end of the enclosing subtable, and separately verify empty Coverage rejection. Existing format 3 parser bounds appear correct; parser code is unchanged. Test commit: `d0ab041eed8e5a86a4ace20c37187ee88f81ef6c`. CI is excluded.
