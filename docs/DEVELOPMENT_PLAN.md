@@ -2250,12 +2250,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3730 — Resolve child-frame CSS imports after HTTPS cross-origin redirects
 
-- [ ] Add an HTTPS child-frame regression where a stylesheet redirects to a different HTTPS origin.
-- [ ] Add a nested relative import and verify it resolves against the final redirected stylesheet URL.
-- [ ] Assert both redirect target resources use TLS, are requested exactly once, and are never fetched from the original origin.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+- [x] Add an HTTPS child-frame regression where a stylesheet redirects to a different HTTPS origin.
+- [x] Add a nested relative import and verify it resolves against the final redirected stylesheet URL.
+- [x] Assert both redirect target resources use TLS, are requested exactly once, and are never fetched from the original origin.
+- [ ] Run `TestChildFrameResolvesNestedCSSImportsAfterHTTPSCrossOriginRedirect` and `go test ./... -json -timeout=300s`.
 
-**Status:** TODO
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** Commit `1fd3620d` adds the regression to the existing `page_test.go`. It uses two TLS test origins with a test-only root pool, redirects the child frame's root stylesheet to the second HTTPS origin, and checks that a nested relative import resolves against the redirected stylesheet URL. The test asserts TLS on both origins, exact request counts, no nested requests to the original origin, and child-document commit. Local validation is pending. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Child-frame tests cover cross-origin HTTP redirects and HTTPS protocol-relative imports separately. Their combination exercises final-URL base selection across a secure cross-origin redirect and ensures nested CSS imports do not downgrade or fall back to the original origin. Reuse the existing `page_test.go` module test file.
 
