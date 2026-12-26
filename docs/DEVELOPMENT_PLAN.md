@@ -2754,13 +2754,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Retain the parsed ItemVariationStore on the GDEF glyph-definition state for GDEF 1.3 fonts.
 - [x] Reject malformed GDEF ItemVariationStore payloads instead of silently retaining an opaque bounded slice.
 - [x] Add grouped interpolation and GDEF integration regressions in the existing `font_test.go`.
-- [x] Run focused variation/GDEF tests and `go test ./... -json -timeout=300s` on the synchronized local checkout; user reports the complete suite passes.
+- [ ] Re-run focused variation/GDEF tests and `go test ./... -json -timeout=300s` after correcting invalid interpolation fixtures.
 
-**Status:** VARIATION DELTA EVALUATION, GDEF STORE INTEGRATION, AND FULL-SUITE VALIDATION COMPLETE.
+**Status:** VARIATION DELTA EVALUATION AND GDEF STORE INTEGRATION IMPLEMENTED; REVALIDATION PENDING.
 
 **Progress:** Added support-region scalar evaluation and ItemVariationData delta accumulation to `font_variations.go`. GDEF 1.3 parsing now stores the decoded ItemVariationStore in `gposGlyphDefinition`, making the variation data available to subsequent GPOS ValueRecord and Anchor wiring. Tests cover peak/interpolated/boundary scalars, zero-peak axes, index errors, and GDEF loading/rejection. Commits: `f6e6747b0ff19da77bbef35d8df34732da2bcdc2`, `30b7c26fbc5a9f20dcd60c3c586417a589c58303`, `346f00a0c6a193e1e9b6e01810e96f2f402a6aec`, and `359a712edf8b1c57c396ee84bf7c78384766a0e7`. VariationIndex parsing now also exposes the encoded OuterIndex/InnerIndex explicitly (`7b58635c01c6da9b6925b1f7f718e38d57731723`), with a regression assertion (`b18049cb90b8372893ef1fd984aed73e47e02f7c`). The explicit fields were added to the Device record in `be6884bb8a5d1cafd1a34edace9eeb6c8654cc0a`. Additional ItemVariationData fixtures cover compact int8 and long-word int32 encodings (`65baaa411e5f54a71db6a2c48499f535995e3096`).
 
-**Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 parser tests have not yet been confirmed by a user-run full test suite. No test result is claimed for Stages 3728–3729. CI remains excluded.
+**Scope note:** VariationIndex references are now resolvable through the retained GDEF store, but GPOS ValueRecord and Anchor format 3 still need to retain and apply their individual device references. Stage 3728 parser tests have not yet been confirmed by a user-run full test suite. No test result is claimed for Stage 3730. CI remains excluded.
+
+**Validation correction:** The latest user run exposed three failing interpolation subtests. The implementation intentionally treats a zero-peak axis as non-participating per OpenType VariationRegion semantics; the interpolation test had incorrectly used `Peak: 0` while expecting triangular interpolation. Updated the fixtures to use valid non-zero peaks and independent positive/negative support regions (`font_test.go`, commit `3c99a2b1f13e5e0dc557b77233888550ec0f1958`). Keep this stage pending until the user reruns the full suite.
+
 
 
 ## Stage 3730 — Retain and evaluate GPOS Anchor Device references
