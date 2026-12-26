@@ -3332,6 +3332,21 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	binary.BigEndian.PutUint32(nonEmptyTablePastEOF[24:28], 2)
 	f.Add(nonEmptyTablePastEOF)
 
+	// Two non-empty table ranges that meet exactly at a boundary are
+	// adjacent, not overlapping, and must both be accepted.
+	adjacentTableRanges := make([]byte, 46)
+	copy(adjacentTableRanges, "OTTO")
+	binary.BigEndian.PutUint16(adjacentTableRanges[4:6], 2)
+	copy(adjacentTableRanges[12:16], "AAAA")
+	binary.BigEndian.PutUint32(adjacentTableRanges[20:24], 44)
+	binary.BigEndian.PutUint32(adjacentTableRanges[24:28], 1)
+	copy(adjacentTableRanges[28:32], "BBBB")
+	binary.BigEndian.PutUint32(adjacentTableRanges[36:40], 45)
+	binary.BigEndian.PutUint32(adjacentTableRanges[40:44], 1)
+	adjacentTableRanges[44] = 0x11
+	adjacentTableRanges[45] = 0x22
+	f.Add(adjacentTableRanges)
+
 	// Exercise the parser's maximum accepted directory size with unique,
 	// zero-length custom tables whose offsets all point exactly at EOF.
 	const maxDirectoryTables = 4096
