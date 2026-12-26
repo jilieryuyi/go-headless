@@ -183,20 +183,41 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offset out of bounds", tag, i)
 			}
 			condition := offset + int(conditionOffset)
-			conditionCount := uint64(binary.BigEndian.Uint16(data[condition:]))
-			conditionHeaderEnd := uint64(2) + conditionCount*4
-			if conditionHeaderEnd > uint64(len(data)-condition) {
+			conditionCount := int(binary.BigEndian.Uint16(data[condition:]))
+			conditionHeaderEnd := 2 + conditionCount*4
+			if conditionHeaderEnd > len(data)-condition {
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d ConditionSet offsets are truncated", tag, i)
 			}
-			for j := uint64(0); j < conditionCount; j++ {
-				relative := uint64(binary.BigEndian.Uint32(data[condition+2+int(j*4):]))
-				if relative < conditionHeaderEnd || relative > uint64(len(data)-condition-2) {
+			conditionStarts := make([]int, conditionCount)
+			for j := 0; j < conditionCount; j++ {
+				relative := uint64(binary.BigEndian.Uint32(data[condition+2+j*4:]))
+				if relative < uint64(conditionHeaderEnd) || relative > uint64(len(data)-condition-2) {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d offset out of bounds", tag, i, j)
 				}
-				conditionTable := condition + int(relative)
-				format := binary.BigEndian.Uint16(data[conditionTable:])
-				if format == 1 && len(data)-conditionTable < 8 {
+				conditionStarts[j] = condition + int(relative)
+			}
+			orderedConditionStarts := append([]int(nil), conditionStarts...)
+			sort.Ints(orderedConditionStarts)
+			for j := 1; j < len(orderedConditionStarts); j++ {
+				if orderedConditionStarts[j] == orderedConditionStarts[j-1] {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d has duplicate condition offsets", tag, i)
+				}
+			}
+			for j, conditionTable := range conditionStarts {
+				conditionEnd := len(data)
+				for _, next := range orderedConditionStarts {
+					if next > conditionTable { conditionEnd = next; break }
+				}
+				if conditionEnd-conditionTable < 8 {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d is truncated", tag, i, j)
+				}
+				if binary.BigEndian.Uint16(data[conditionTable:]) != 1 {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d has unsupported format", tag, i, j)
+				}
+				minimum := int16(binary.BigEndian.Uint16(data[conditionTable+4:]))
+				maximum := int16(binary.BigEndian.Uint16(data[conditionTable+6:]))
+				if minimum > maximum {
+					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d has reversed range", tag, i, j)
 				}
 			}
 		}
