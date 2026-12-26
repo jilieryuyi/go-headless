@@ -5607,7 +5607,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a direct contextual-executor regression where a MultipleSubst expands input SequenceIndex 0 and a later SingleSubst record targets the shifted SequenceIndex 1.
 - [x] Assert output glyph order, source text distribution, and contextual action targeting after expansion.
-- [x] Ensure origin tracking does not report an expanded source as removed while another descendant glyph still exists.
+- [x] Add a regression proving origin tracking does not report an expanded source as removed while another descendant glyph still exists after a later ligature consumes only one output.
 - [x] Add malformed truncated Sequence-array coverage with transactional no-mutation assertion.
 - [ ] User to run focused MultipleSubst and ExtensionSubst tests, then full `go test ./... -json -timeout=300s`.
 
