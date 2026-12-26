@@ -7089,13 +7089,14 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Add fuzz seeds for zero-length table offsets that point into the directory or beyond the input (commit `55f533a2`).
 - [x] Add fuzz seeds for exact shared table ranges and same-start/different-end overlaps (commit `ba3951d7`).
 - [x] Run `go test ./... -json -timeout=300s` after the shared-range boundary seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
+- [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head after the shared-range fuzz coverage; the user again reports all tests pass (2026-12-26).
 - [x] Run `go test ./... -json -timeout=300s` after the invalid-directory and empty-table-offset seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a malformed glyph seed with the final byte of a word-argument composite component truncated while the SFNT directory and long-loca bounds remain consistent (commit `5e5df4d0`).
 - [x] Run `go test ./... -json -timeout=300s` after adding the truncated composite-component seed; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Run `go test ./... -json -timeout=300s` after adding the malformed SFNT layout seeds; user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Run `go test ./... -json -timeout=300s` after adding the point-attached composite glyph seed; user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Run `go test ./... -json -timeout=300s` after adding partial-overlap and duplicate-tag fuzz seeds; the user reports all tests pass on the current `main` checkout (2026-12-26).
-- [ ] Run a bounded fuzz session against the latest valid two-glyph, point-attached composite, Format-4 direct/glyph-array/delta/span, Format-12 non-BMP, and U+10FFFF seeds; resolve any discovered panic or regression.
+- [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest valid two-glyph, point-attached composite, Format-4 direct/glyph-array/delta/span, Format-12 non-BMP, U+10FFFF, and malformed SFNT seeds; resolve any discovered panic or regression.
 - [x] Run `go test ./... -json -timeout=300s` after the Format-12 seed and accessor expansion; user reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` after adding the Format-4 and Format-12 seeds; user reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` after adding the Format-12 U+10FFFF maximum-scalar seed; user reports all tests pass (2026-12-26).
