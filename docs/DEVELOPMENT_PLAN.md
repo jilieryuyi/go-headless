@@ -3110,3 +3110,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Implementation expectation:** `Reserve(0)` is a valid no-op even when a budget has reached its byte ceiling. All levels must retain their prior usage. No production change is justified unless the regression demonstrates otherwise.
 
 **Acceptance criteria:** Zero-byte reservations succeed at exhausted local and ancestor limits, and no budget's usage counter changes. Keep coverage in the existing test file.
+
+
+## Stage 3783 — Keep nested budget overflow rejection atomic at every hierarchy level
+
+- [x] Review existing maximum-usage and overflow coverage before adding more tests.
+- [x] Add a leaf-overflow case with root, intermediate, and leaf usage checked after rejection.
+- [x] Add an intermediate-overflow case proving a rejected leaf reservation does not change leaf usage.
+- [x] Add a root-overflow case proving a rejected leaf reservation does not charge intermediate or leaf budgets.
+- [ ] Run the focused nested-overflow regressions and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; EXACT-REVISION LOCAL VALIDATION PENDING
+
+**Progress:** Commit `a230fd27` adds `TestResourceBudgetNestedOverflowRejectionDoesNotPartiallyChargeDescendants` to `page_pipeline_test.go`. The test independently drives overflow at the leaf, intermediate, and root, and verifies every affected usage counter remains unchanged after rejection.
+
+**Implementation review:** `ResourceBudget.Reserve` checks each level's local overflow condition before recursing to its parent and increments the current level only after its parent accepts. The new cases are intended to lock in this no-partial-charge property; no production change is justified without a failing regression.
+
+**Acceptance criteria:** A rejected reservation caused by overflow at any level must leave all descendant counters unchanged and must not alter any already-full ancestor. Keep all tests in the existing `page_pipeline_test.go`.
