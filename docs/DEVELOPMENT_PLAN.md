@@ -2720,10 +2720,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject truncated headers/payloads, reversed PPEM ranges, and reserved delta formats.
 - [x] Validate Anchor format 3 Device offsets relative to the Anchor table and parse the referenced payload.
 - [x] Add grouped parser and Anchor format 3 regressions in the existing `font_test.go`.
-- [ ] Run focused Device/Anchor tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused Device/Anchor tests and `go test ./... -json -timeout=300s` on the synchronized local checkout; user reports the complete suite passes.
 
-**Status:** DEVICE PAYLOAD PARSING AND ANCHOR VALIDATION IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** DEVICE PAYLOAD PARSING, ANCHOR VALIDATION, AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** The previous GPOS path only bounds-checked Anchor format 3 Device offsets and discarded their contents. Added a dedicated parser that decodes signed packed deltas for formats 1–3 and retains VariationIndex identifiers without misinterpreting the special `0x8000` format as a Device delta array. Anchor format 3 now rejects offsets that overlap its own header and validates the referenced table. Regression coverage is grouped in `font_test.go`. Implementation commits: `39f21f917db742158bfb6184d0c885538248f498` and `ddff3e618b9f1033c8139fc876429213ee1d7618`.
 
 **Scope note:** This stage parses and validates payloads; applying PPEM-dependent deltas to rendered positions and resolving VariationIndex through GDEF ItemVariationStore remain separate follow-ups. The prior Stage 3726 full-suite validation was reported passing by the user. No test result is claimed yet for Stage 3727. CI remains excluded.
+
+
+## Stage 3728 — Parse GDEF ItemVariationStore data
+
+- [x] Parse ItemVariationStore format 1 and its VariationRegionList.
+- [x] Decode normalized F2DOT14 support triples in fvar axis order.
+- [x] Parse ItemVariationData region-index arrays and signed delta rows.
+- [x] Support both compact word/int8 rows and long-word/int16 rows as selected by the high bit of wordDeltaCount.
+- [x] Validate offsets, dimensions, region references, support coordinate ordering, row widths, and truncated data.
+- [x] Add grouped valid/malformed parser tests in the existing `font_test.go`.
+- [ ] Run focused ItemVariationStore tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** ITEMVARIATIONSTORE PARSER IMPLEMENTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added a bounded parser in `font_variations.go` for the GDEF ItemVariationStore structure. It retains axis support regions and per-item deltas without yet applying region scalars to a live variation coordinate vector. Both standard and long-word delta encodings are decoded to signed design-unit values. The parser validates all referenced region indices and data ranges. Added focused valid and malformed fixtures to the existing font test file. Commits: `35003656529ac9966769c37ba6570ff268650a66`, `09a744ba08b675764008e325f71225ce4a1249fe`, and `91531f8904fe3d28cde7d5a14bfa36a6025a0fba`.
+
+**Scope note:** This stage provides parsing only. Variation-region scalar evaluation, delta-set index resolution, and wiring VariationIndex into GPOS ValueRecord/Anchor application remain follow-up work. Stage 3727's full-suite validation is recorded as passing per the user's report. No test result is claimed yet for Stage 3728. CI remains excluded.
