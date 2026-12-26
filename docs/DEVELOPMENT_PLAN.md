@@ -4646,13 +4646,30 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Set the selected PairPos Lookup's `IgnoreMarks` flag and place that mark between the first and second glyph of a matched pair.
 - [x] Make a later subtable match the consumed second glyph with the following glyph, proving the skipped physical cluster does not break Lookup-wide consumption tracking.
 - [x] Assert the mark is unchanged, the first pair adjustment applies, and the later overlapping pair adjustment is suppressed.
-- [ ] Run the focused cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
-- [ ] Record the user's post-change full-suite result before closing this stage.
+- [x] Run the focused cursor regression and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Record the user's post-change full-suite result: all tests passed (2026-12-27).
 
-**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION COMMITTED; USER-REPORTED FULL-SUITE PASS (2026-12-27).
 
 **Progress:** The previous cursor regression used only consecutive glyph clusters. The new case uses glyphs A / ignored mark / B / C, with GDEF classifying the mark and the Lookup setting `IgnoreMarks`. The first PairPos subtable matches A/B across the filtered mark and has a non-null ValueRecord2; the second subtable would match B/C if the consumed-glyph state were keyed to the wrong physical position or lost across filtered clusters. The assertion expects only A/B to be positioned and the mark/C to remain unchanged. The fixture is added to the existing font module test. Commit: `2af9d5c4ae9da4beef5df2a986e8477830c52a9f`.
 
 **Validation boundary:** A Go 1.23.2 toolchain is available in the execution environment, but there is no local repository checkout. An attempt to clone `main` failed because the environment cannot resolve `github.com`; therefore formatting, focused tests, and the full local suite have not been executed here. No test-pass claim is made. CI results remain excluded.
 
-**Next:** After the user confirms this test passes, continue the GPOS cursor audit with PairPos behavior across filtered non-glyph clusters and confirm parity for PairPos Format 1 and Format 2.
+**Next:** Extend the same Lookup-wide cursor regression to PairPos Format 2, including an explicit all-zero ValueRecord2 across an IgnoreMarks-filtered glyph.
+
+## GPOS Stage 3844 — Verify PairPos Format 2 cursor parity across ignored marks
+
+- [x] Add an execution-level PairPos Format 2 fixture to the existing `font_test.go`.
+- [x] Exercise two PairPos Format 2 subtables within the same selected Lookup.
+- [x] Classify an intervening glyph as Mark in GDEF and set LookupFlag.IgnoreMarks.
+- [x] Use an explicit all-zero ValueRecord2 in the first class-pair matrix cell to verify that presence, not numeric nonzero-ness, controls second-glyph consumption.
+- [x] Make the second subtable match the consumed second glyph with the following glyph and assert that it does not apply.
+- [ ] Run the focused Format 2 cursor test and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Added `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks` in the existing `font_test.go`. The fixture contains A / ignored Mark / B / C. Format 2 subtable 1 matches A/B using class pair (1,1), with a nonzero ValueRecord1 and an explicitly present but all-zero ValueRecord2. Subtable 2 would match B/C. The expected advances prove that B is consumed even though ValueRecord2 contributes no numeric adjustment, and that the ignored mark is untouched. Commit: `0d8ef542e714fe3528792dd1d72cf3c7a1521d44`.
+
+**Validation boundary:** This environment still has no local repository checkout; GitHub cloning is unavailable due to DNS resolution failure. The previous Stage 3843 full-suite pass was reported by the user and is recorded above. The new Stage 3844 test has not yet been run locally. CI results remain excluded.
+
+**Next:** Validate the Format 2 regression, then audit cursor behavior when a filtered glyph occurs before the left glyph and when multiple filtered glyph classes occur between the pair.
