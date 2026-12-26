@@ -43436,3 +43436,68 @@ func TestChildFrameNestedStylesheetImportRedirectFailureRedactsURLPassword(t *te
 		t.Errorf("child navigation error = %q, want nested import redirect context", message)
 	}
 }
+
+
+// TestChildFrameDirectCSSImportCycleStopsRecursion verifies that child-frame
+// stylesheet discovery uses the same ancestor-cycle protection as main-frame
+// navigation and retains rules from both stylesheets.
+func TestChildFrameDirectCSSImportCycleStopsRecursion(t *testing.T) {
+	var rootHits, nestedHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p class="root nested">child cycle</p></body></html>`)
+		case "/root.css":
+			rootHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("/nested/child.css"); .root { color: green; }`)
+		case "/nested/child.css":
+			nestedHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("/root.css"); .nested { font-size: 17px; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New(WithHTTPClient(server.Client()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	child := children[0]
+	if err := child.Navigate(context.Background(), server.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with direct CSS import cycle: %v", err)
+	}
+	if got := rootHits.Load(); got != 1 {
+		t.Errorf("child root stylesheet requests = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Errorf("child nested stylesheet requests = %d, want 1", got)
+	}
+	sources, rules, _ := child.Document().stylesheetResourcesSnapshot()
+	var rootRule, nestedRule bool
+	for node, source := range sources {
+		if strings.Contains(source, ".root") {
+			rootRule = len(rules[node]) > 0
+		}
+		if strings.Contains(source, ".nested") {
+			nestedRule = len(rules[node]) > 0
+		}
+	}
+	if !rootRule || !nestedRule {
+		t.Errorf("child stylesheet rules retained: root=%v nested=%v", rootRule, nestedRule)
+	}
+}
