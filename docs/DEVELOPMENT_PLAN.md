@@ -7435,3 +7435,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Existing Format-12 coverage checked malformed group ordering and a maximum-Unicode endpoint, but did not explicitly verify ordinary lookup behavior at both ends of multiple disjoint groups. The existing group test now checks the inclusive endpoints, sequential glyph IDs, and glyph-zero fallback for gaps. This directly covers the Format-12 binary group-selection contract without changing production code or adding a test file. CI is excluded.
 
 **Acceptance:** All boundary and gap lookups return their expected glyph IDs, and the full Go suite passes.
+
+
+## Stage 4056 — Verify Format-4 supplementary-plane lookup behavior
+
+- [x] Extend the existing `TestFontCmap4` fixture with valid supplementary Unicode scalar lookups.
+- [x] Verify U+10000, U+1F600, and U+10FFFF return glyph zero when only a Format-4 cmap is present.
+- [x] Keep the regression coverage in the existing `font_test.go` file.
+- [ ] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** IN PROGRESS — SUPPLEMENTARY-PLANE LOOKUP REGRESSION ADDED; LOCAL VALIDATION PENDING.
+
+**Progress:** Format 4 represents BMP character codes only. The existing fixture checked mapped and unmapped BMP values, but not valid Unicode scalars above U+FFFF. This adds deterministic checks for the first supplementary scalar, a common emoji, and the maximum Unicode scalar. They must be accepted as valid input and return glyph zero when no Format-12 mapping exists. The change is limited to the existing font test file; production code is unchanged. CI is excluded.
+
+**Acceptance:** The Format-4-only font returns glyph zero without error for all tested supplementary scalars, and the full Go suite passes.

@@ -420,6 +420,13 @@ func TestFontCmap4(t *testing.T) {
  for i,tab:=range tables{e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(len(data)));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)));data=append(data,tab.data...)}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
  for _,tc:=range []struct{r rune;want uint16}{{'A',9},{'B',0},{0xffff,0}}{got,err:=f.GlyphIndex(tc.r);if err!=nil||got!=tc.want{t.Fatalf("glyph %U=%d err=%v",tc.r,got,err)}}
+ // Format 4 encodes only BMP code points; valid supplementary scalars
+ // are not malformed input and simply have no mapping in this subtable.
+ for _, scalar := range []rune{0x10000, 0x1f600, 0x10ffff} {
+  if glyph, err := f.GlyphIndex(scalar); err != nil || glyph != 0 {
+   t.Fatalf("Format-4-only GlyphIndex(%U) = %d, err=%v; want unmapped glyph 0", scalar, glyph, err)
+  }
+ }
  // A distinct encoding-record offset inside this subtable must bound its span.
  cmapOffset:=int(f.tables["cmap"].Offset)
  cmapLength:=int(f.tables["cmap"].Length)
