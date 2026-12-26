@@ -270,6 +270,14 @@ func TestCompositeGlyphOutline(t *testing.T) {
   if parseErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted composite glyph with %s",tc.name)}
  }
+ // Only -1 denotes a composite glyph; other negative contour counts are invalid.
+ for _,invalidCount:=range []int16{-2,-32768}{
+  malformed:=append([]byte(nil),data...)
+  binary.BigEndian.PutUint16(malformed[int(boundsGlyfOffset)+17:],uint16(invalidCount))
+  badFont,parseErr:=ParseFontContainer(malformed)
+  if parseErr!=nil{t.Fatalf("parse invalid contour-count fixture %d: %v",invalidCount,parseErr)}
+  if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted invalid negative contour count %d",invalidCount)}
+ }
  // WE_HAVE_INSTRUCTIONS is only valid on the final component.
  malformed:=append([]byte(nil),data...)
  componentFlags:=int(boundsGlyfOffset)+17+10
