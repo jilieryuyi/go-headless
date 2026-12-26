@@ -2562,3 +2562,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** LOOKUP IDENTITY METADATA AND RESOLVER IMPLEMENTED; CONTEXT-REFERENCE DISCOVERY AND EXECUTION PENDING.
 
 **Progress:** This is the first safe prerequisite for executing PosLookupRecords. A single LookupList entry may contribute multiple parsed subtables, and selected lookup order is not the LookupList index space. The parser now preserves the source index and flags on every emitted subtable, and the resolver returns all subtables for an exact source index. It does not yet add unselected referenced lookups to the parse worklist or execute records.
+
+
+### Stage 3724 progress — Discover contextual lookup dependencies
+
+- [x] Expand the selected lookup worklist transitively with LookupList indices referenced by ContextPos and ChainContextPos PosLookupRecords.
+- [x] Preserve direct-feature selection separately from dependency discovery using `featureSelected`.
+- [x] Prevent referenced-only lookups from running as ordinary run-wide GPOS features.
+- [x] Add a grouped regression for reference ordering, duplicate references, and cyclic worklist discovery.
+- [ ] Execute referenced SinglePos and PairPos lookups at the exact SequenceIndex target; no record application is enabled yet.
+- [ ] Implement LookupFlag-aware glyph filtering and execution recursion/cycle protection.
+- [ ] Run focused and full Go tests after this work; validation pending.
+
+**Status:** TRANSITIVE CONTEXT-REFERENCE DISCOVERY IMPLEMENTED; REFERENCED LOOKUP EXECUTION NOT YET IMPLEMENTED.
+
+**Progress:** Selected contextual lookups now extend the parse worklist using their validated PosLookupRecord LookupList indices. Dependencies discovered this way retain their original LookupList index and LookupFlag, but are tagged as non-feature lookups. The shaping pass skips these dependency-only entries during ordinary global application, preventing the common bug where a contextual lookup is accidentally applied to every matching glyph. Worklist de-duplication bounds reference discovery even when contextual lookups point back to earlier entries; execution-time recursion protection remains outstanding.
