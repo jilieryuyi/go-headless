@@ -58,13 +58,14 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: FeatureVariations offset out of bounds", tag)
 		}
 	}
-	if err := validateOpenTypeLayoutRecordList(data, int(scriptOffset), "ScriptList", tag); err != nil {
-		return nil, err
-	}
-	if err := validateOpenTypeLayoutRecordList(data, int(featureOffset), "FeatureList", tag); err != nil {
-		return nil, err
-	}
 	lookupCount := int(binary.BigEndian.Uint16(data[int(lookupOffset):]))
+	featureCount, err := validateOpenTypeFeatureList(data, int(featureOffset), lookupCount, tag)
+	if err != nil {
+		return nil, err
+	}
+	if err := validateOpenTypeScriptList(data, int(scriptOffset), featureCount, tag); err != nil {
+		return nil, err
+	}
 	if lookupCount > (len(data)-int(lookupOffset)-2)/2 {
 		return nil, fmt.Errorf("goheadless: invalid %s table: truncated LookupList offsets", tag)
 	}
@@ -104,23 +105,109 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	}, nil
 }
 
-// validateOpenTypeLayoutRecordList validates the count and record-array
-// envelope for ScriptList and FeatureList. Individual script/feature payloads
-// are validated when their respective layout support is implemented.
-func validateOpenTypeLayoutRecordList(data []byte, offset int, name, tag string) error {
+// validateOpenTypeFeatureList validates FeatureRecords, Feature tables, and
+// every lookup index referenced by a feature. FeatureParams remains opaque.
+func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag string) (int, error) {
 	if offset < 0 || offset > len(data)-2 {
-		return fmt.Errorf("goheadless: invalid %s table: %s offset out of bounds", tag, name)
+		return 0, fmt.Errorf("goheadless: invalid %s table: FeatureList offset out of bounds", tag)
 	}
 	count := int(binary.BigEndian.Uint16(data[offset:]))
 	if count > (len(data)-offset-2)/6 {
-		return fmt.Errorf("goheadless: invalid %s table: truncated %s records", tag, name)
+		return 0, fmt.Errorf("goheadless: invalid %s table: truncated FeatureList records", tag)
 	}
+	headerEnd := offset + 2 + 6*count
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
-		relative := binary.BigEndian.Uint16(record[4:6])
-		absolute := offset + int(relative)
-		if int(relative) < 2+6*count || absolute < offset || absolute > len(data)-2 {
-			return fmt.Errorf("goheadless: invalid %s table: %s record %d offset out of bounds", tag, name, i)
+		relative := int(binary.BigEndian.Uint16(record[4:6]))
+		absolute := offset + relative
+		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
+			return 0, fmt.Errorf("goheadless: invalid %s table: FeatureRecord %d offset out of bounds", tag, i)
+		}
+		feature := data[absolute:]
+		paramsOffset := int(binary.BigEndian.Uint16(feature[0:2]))
+		featureLookupCount := int(binary.BigEndian.Uint16(feature[2:4]))
+		if featureLookupCount > (len(feature)-4)/2 {
+			return 0, fmt.Errorf("goheadless: invalid %s table: Feature %d lookup indices are truncated", tag, i)
+		}
+		if paramsOffset != 0 && (paramsOffset < 4+2*featureLookupCount || paramsOffset > len(feature)-2) {
+			return 0, fmt.Errorf("goheadless: invalid %s table: Feature %d parameters offset out of bounds", tag, i)
+		}
+		for j := 0; j < featureLookupCount; j++ {
+			index := int(binary.BigEndian.Uint16(feature[4+j*2:]))
+			if index >= lookupCount {
+				return 0, fmt.Errorf("goheadless: invalid %s table: Feature %d lookup index %d out of range", tag, i, index)
+			}
+		}
+	}
+	return count, nil
+}
+
+// validateOpenTypeScriptList validates ScriptRecords, Script tables, LangSys
+// records, and all required/optional feature references.
+func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag string) error {
+	if offset < 0 || offset > len(data)-2 {
+		return fmt.Errorf("goheadless: invalid %s table: ScriptList offset out of bounds", tag)
+	}
+	count := int(binary.BigEndian.Uint16(data[offset:]))
+	if count > (len(data)-offset-2)/6 {
+		return fmt.Errorf("goheadless: invalid %s table: truncated ScriptList records", tag)
+	}
+	headerEnd := offset + 2 + 6*count
+	for i := 0; i < count; i++ {
+		record := data[offset+2+i*6 : offset+8+i*6]
+		relative := int(binary.BigEndian.Uint16(record[4:6]))
+		absolute := offset + relative
+		if relative < 2+6*count || absolute < headerEnd || absolute > len(data)-4 {
+			return fmt.Errorf("goheadless: invalid %s table: ScriptRecord %d offset out of bounds", tag, i)
+		}
+		script := data[absolute:]
+		defaultOffset := int(binary.BigEndian.Uint16(script[0:2]))
+		languageCount := int(binary.BigEndian.Uint16(script[2:4]))
+		if languageCount > (len(script)-4)/6 {
+			return fmt.Errorf("goheadless: invalid %s table: Script %d language records are truncated", tag, i)
+		}
+		scriptHeaderEnd := 4 + 6*languageCount
+		if defaultOffset != 0 {
+			if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d default LangSys offset out of bounds", tag, i)
+			}
+			if err := validateOpenTypeLangSys(script[defaultOffset:], featureCount); err != nil {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d default LangSys: %w", tag, i, err)
+			}
+		}
+		for j := 0; j < languageCount; j++ {
+			languageRecord := script[4+j*6 : 10+j*6]
+			languageOffset := int(binary.BigEndian.Uint16(languageRecord[4:6]))
+			if languageOffset < scriptHeaderEnd || languageOffset > len(script)-6 {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d offset out of bounds", tag, i, j)
+			}
+			if err := validateOpenTypeLangSys(script[languageOffset:], featureCount); err != nil {
+				return fmt.Errorf("goheadless: invalid %s table: Script %d LangSys %d: %w", tag, i, j, err)
+			}
+		}
+	}
+	return nil
+}
+
+func validateOpenTypeLangSys(data []byte, featureCount int) error {
+	if len(data) < 6 {
+		return errors.New("truncated LangSys table")
+	}
+	if binary.BigEndian.Uint16(data[0:2]) != 0 {
+		return errors.New("reserved lookupOrder field is nonzero")
+	}
+	required := int(binary.BigEndian.Uint16(data[2:4]))
+	count := int(binary.BigEndian.Uint16(data[4:6]))
+	if count > (len(data)-6)/2 {
+		return errors.New("truncated feature index array")
+	}
+	if required != 0xffff && required >= featureCount {
+		return errors.New("required feature index out of range")
+	}
+	for i := 0; i < count; i++ {
+		index := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if index >= featureCount {
+			return errors.New("feature index out of range")
 		}
 	}
 	return nil
