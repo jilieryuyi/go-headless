@@ -2437,3 +2437,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** A passive media request can fail before response headers arrive. The resource snapshot must not invent a response, while the diagnostic channel must still explain which media request failed.
 
 **Acceptance:** A media transport failure remains non-fatal, produces one useful error containing the media URL, and does not add a synthetic response to the committed resources.
+
+
+## Stage 3742 — Correct passive media HTTP-status resource snapshot expectations
+
+- [x] Reconcile the HTTP 404 regression with the committed resource model, which includes both the main document response and the failed media response.
+- [x] Assert exactly one document response and one media response without relying on their slice positions.
+- [x] Preserve checks for the media initiator, HTTP status, final URL, and non-fatal resource diagnostic.
+- [ ] Run `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING
+
+**Progress:** The user reported that `TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError` failed because `Page.Resources()` contained two entries while the test expected one. Inspection confirms this is an incorrect test expectation, not a production regression: committed snapshots retain the main document response as well as the failed passive media response. Commit `ff2df6eb` updates the test to require exactly those two resource kinds, identify them by kind rather than slice position, and continue validating the failed media response metadata and diagnostic. Production code is unchanged. The latest user-reported test run failed, so no validation is claimed. CI results are excluded.
+
+**Rationale:** A resource snapshot represents every response committed by navigation. A failed passive media HTTP response is retained alongside—not instead of—the successful document response.
+
+**Acceptance:** The test passes only when the committed snapshot contains the document response and exactly one failed video response, with the expected initiator, 404 status, final URL, and non-fatal diagnostic.
