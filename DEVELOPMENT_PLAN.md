@@ -25554,10 +25554,26 @@ The user subsequently confirmed `go test ./... -json -timeout=300s` passes. Mark
 - [x] Audit the shared GSUB/GPOS LookupFlag validation path and identify the reserved high-bit gap.
 - [x] Reject reserved LookupFlag bits while preserving the five defined flag bits.
 - [x] Add GSUB and GPOS regressions for accepting all defined bits (including MarkFilteringSet payload) and rejecting a reserved bit in the existing font_test.go.
-- [ ] Run the focused OpenType layout directory tests and complete local Go test suite.
+- [x] Run the focused OpenType layout directory tests and complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** OpenType LookupFlag defines bits 0 through 4; bits 5 through 15 are reserved. The shared GSUB/GPOS directory parser already accounts for the optional MarkFilteringSet word when bit 4 is present, but previously accepted reserved high bits. The parser now rejects any bits outside `0x001f`. Tests remain grouped in the existing font_test.go, with no new test file. CI is excluded.
 
 **Acceptance:** Both GSUB and GPOS accept valid combinations of defined LookupFlag bits, including the optional MarkFilteringSet word, reject reserved bits, and the full local Go suite passes.
+
+The user confirmed `go test ./... -json -timeout=300s` passes after this stage's implementation and GSUB/GPOS regressions. CI remains excluded.
+
+## Stage 3666 — Bound Lookup tables by sibling offsets
+
+- [x] Audit LookupList parsing and identify that subtable offsets were checked against the end of the whole layout table rather than the next Lookup table.
+- [x] Reject duplicate LookupList offsets.
+- [x] Bound each Lookup header and its subtable-offset array by the next Lookup table start, independent of offset ordering.
+- [x] Add GSUB and GPOS regressions for cross-Lookup subtable references and duplicate Lookup offsets in the existing font_test.go.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The parser previously sliced each Lookup from its start to the end of the enclosing GSUB/GPOS table. This could let a malformed subtable offset land inside a later sibling Lookup and still pass directory validation. Lookup starts are now sorted for bounds calculation, duplicates are rejected, and each Lookup is validated only within its own sibling-delimited range. The original LookupList order is preserved in the returned offsets. Tests remain grouped in font_test.go; no new test file was added. CI is excluded.
+
+**Acceptance:** Valid Lookup tables pass regardless of LookupList offset ordering; duplicate Lookup offsets and subtable offsets crossing into a later Lookup are rejected for both GSUB and GPOS; full local Go tests pass.
