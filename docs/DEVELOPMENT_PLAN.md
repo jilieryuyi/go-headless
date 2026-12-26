@@ -2383,7 +2383,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Parse ChainContextPos Format 2 class rules with bounded Coverage and three ClassDef tables, class-set/rule offsets, and class-to-glyph expansion.
 - [x] Dispatch selected GPOS lookup type 8 formats 1, 2, and 3 to their respective parsers.
 - [x] Add a Format 1 parser regression to the existing `font_test.go`, covering all three glyph sequences, lookup records, and malformed glyph/lookup indices.
-- [ ] Add Format 2 positive and malformed ClassDef/class-reference regression cases to the existing `font_test.go`.
+- [x] Add Format 2 class-expansion regression coverage to the existing `font_test.go`, including valid unpopulated classes and invalid Coverage class references.
 - [ ] Run focused and full local Go test suites against this increment; user-reported passing full-suite status predates these changes.
 - [ ] Verify chained matching order and execute its PosLookupRecords in ShapeText.
 
@@ -2405,3 +2405,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TEST FIXTURE CORRECTED AND COMMITTED; FULL-SUITE VALIDATION PENDING.
 
 **Failure details:** The Format 1 ClassDef occupies bytes 28–37 and its Coverage must begin at 38. The Format 2 ClassDef contains a four-byte header plus two six-byte ClassRangeRecords, so its Coverage must begin at 44. Previously, both Coverage tables were appended at byte 46 while their offsets remained 38/44; the parser correctly read zero padding at the declared offsets and rejected the unsupported Coverage format. No production parser behavior was weakened.
+
+
+## Stage 3721 follow-up — Correct chained GPOS Format 2 class-set fixture
+
+- [x] Review the Format 2 regression fixture against the declared `ChainPosClassSetCount` and class-set offset array.
+- [x] Correct the fixture to declare two class sets because Coverage maps its first glyph to input class 1; keep class set 1 absent and class set 0 populated.
+- [x] Move the rule bytes to the correct position after the two-entry class-set offset array.
+- [x] Cover a valid but unpopulated backtrack class and reject a Coverage class that has no corresponding ChainPosClassSet.
+- [ ] Run focused and full local tests after the fixture correction; no new test result has been supplied yet.
+
+**Status:** FORMAT 2 FIXTURE AND EDGE-CASE REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Implementation note:** The earlier fixture declared only one ChainPosClassSet while its Coverage glyph belonged to input class 1. The parser correctly rejects this because Coverage's class selects the ChainPosClassSet. The corrected fixture declares two class sets, leaves class set 1 absent, and points Coverage to class 1 only where intended; the positive rule itself remains in class set 0, so its Coverage class is set to 0 by the input ClassDef. The regression separately checks rejection of a Coverage class outside the declared set range.
