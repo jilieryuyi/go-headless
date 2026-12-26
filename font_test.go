@@ -11761,6 +11761,22 @@ func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	if _, err := parseOpenTypeContextPositionFormat2(badRule, 16, 4); err == nil {
 		t.Fatal("accepted PosClassRule input class outside class range")
 	}
+	for _, format := range []uint16{1, 2} {
+		t.Run(fmt.Sprintf("terminal ClassDef format %d truncation", format), func(t *testing.T) {
+			truncated := build(format)
+			if format == 1 {
+				// The ClassDef is bounded by Coverage at byte 38.
+				binary.BigEndian.PutUint16(truncated[32:], 3)
+			} else {
+				// The format 2 range count claims one more six-byte record
+				// than fits before Coverage at byte 46.
+				binary.BigEndian.PutUint16(truncated[30:], 3)
+			}
+			if _, err := parseOpenTypeContextPositionFormat2(truncated, 16, 4); err == nil {
+				t.Fatal("accepted ClassDef extending beyond its sibling boundary")
+			}
+		})
+	}
 	truncatedTerminalRecords := build(1)
 	binary.BigEndian.PutUint16(truncatedTerminalRecords[20:], 2)
 	if _, err := parseOpenTypeContextPositionFormat2(truncatedTerminalRecords, 16, 4); err == nil {
@@ -11875,6 +11891,23 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	binary.BigEndian.PutUint16(badCoverageClass[62:], 1)
 	if _, err := parseOpenTypeChainContextPositionFormat2(badCoverageClass, 8, 3); err == nil {
 		t.Fatal("accepted Coverage input class outside ChainPosClassSet range")
+	}
+	for _, child := range []struct {
+		name string
+		offset int
+		count int
+	}{
+		{name: "backtrack", offset: 48, count: 4},
+		{name: "input", offset: 60, count: 5},
+		{name: "lookahead", offset: 74, count: 4},
+	} {
+		t.Run("terminal "+child.name+" ClassDef truncation", func(t *testing.T) {
+			truncated := append([]byte(nil), data...)
+			binary.BigEndian.PutUint16(truncated[child.offset:], uint16(child.count))
+			if _, err := parseOpenTypeChainContextPositionFormat2(truncated, 8, 3); err == nil {
+				t.Fatalf("accepted %s ClassDef extending beyond its sibling boundary", child.name)
+			}
+		})
 	}
 	truncatedTerminalRecords := append([]byte(nil), data...)
 	binary.BigEndian.PutUint16(truncatedTerminalRecords[32:], 2)
