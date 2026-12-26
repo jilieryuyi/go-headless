@@ -9315,6 +9315,55 @@ func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
 	}
 }
 
+func TestOpenTypeFeatureVariationsMatchesInclusiveNormalizedEndpoints(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		coordinate int16
+	}{
+		{name: "negative one", coordinate: -16384},
+		{name: "positive one", coordinate: 16384},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 52)
+			const variationsOffset = 4
+			binary.BigEndian.PutUint16(data[variationsOffset:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+4:], 1)
+			binary.BigEndian.PutUint32(data[variationsOffset+8:], 16)
+			binary.BigEndian.PutUint32(data[variationsOffset+12:], 30)
+
+			conditionSet := variationsOffset + 16
+			binary.BigEndian.PutUint16(data[conditionSet:], 1)
+			binary.BigEndian.PutUint32(data[conditionSet+2:], 6)
+			condition := conditionSet + 6
+			binary.BigEndian.PutUint16(data[condition:], 1)
+			binary.BigEndian.PutUint16(data[condition+2:], 0)
+			binary.BigEndian.PutUint16(data[condition+4:], uint16(tc.coordinate))
+			binary.BigEndian.PutUint16(data[condition+6:], uint16(tc.coordinate))
+
+			substitution := variationsOffset + 30
+			binary.BigEndian.PutUint16(data[substitution:], 1)
+			binary.BigEndian.PutUint16(data[substitution+4:], 1)
+			binary.BigEndian.PutUint16(data[substitution+6:], 0)
+			binary.BigEndian.PutUint32(data[substitution+8:], 12)
+			alternate := substitution + 12
+			binary.BigEndian.PutUint16(data[alternate+2:], 1)
+			binary.BigEndian.PutUint16(data[alternate+4:], 0)
+
+			selected, err := selectOpenTypeFeatureVariations(data, variationsOffset,
+				[]FontVariationAxis{{Tag: "wght"}}, map[string]float64{"wght": float64(tc.coordinate) / 16384}, 1, "GPOS")
+			if err != nil {
+				t.Fatalf("select endpoint-matching FeatureVariationRecord: %v", err)
+			}
+			if len(selected) != 1 {
+				t.Fatalf("selected alternate feature count = %d, want 1 at coordinate %v", len(selected), float64(tc.coordinate)/16384)
+			}
+			if got := binary.BigEndian.Uint16(selected[0][4:]); got != 0 {
+				t.Fatalf("selected alternate lookup index = %d, want 0", got)
+			}
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectsOutOfRangeConditionBounds(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
