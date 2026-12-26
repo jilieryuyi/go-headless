@@ -984,7 +984,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
 	active := make(map[gposContextualExecutionKey]bool)
 	for position := range clusters {
-		if _, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0); err != nil {
+		if _, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext); err != nil {
 			return err
 		}
 	}
