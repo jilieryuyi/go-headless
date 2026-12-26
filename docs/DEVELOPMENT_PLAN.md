@@ -3528,8 +3528,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Register names from exported function and class declarations.
 - [x] Add regressions for collisions between named declarations and explicit export lists.
 - [x] Add malformed repeated-comma and mixed-import-clause negative cases to the existing parser test file.
-- [ ] Run focused module parser tests and the full Go suite on this exact revision.
+- [x] Run focused module parser tests and the full Go suite on this exact revision (user-reported full-suite pass on parent revision `cd5f24d1fb91ce45d1eaf870e2299629c6bab689`).
 
-**Status:** IN PROGRESS — DECLARATION-NAME TRACKING AND REGRESSION CASES COMMITTED; LATEST REVISION AWAITS USER/LOCAL TEST VALIDATION.
+**Status:** COMPLETE — THE USER REPORTED THE FULL GO SUITE PASSED ON THIS DECLARATION-NAME REVISION.
 
 **Validation boundary:** The user reported a passing full suite on parent revision `de6a32392db7cdc37e0be797fae07a933654a997`. The declaration-name extension in `33b0e8533530c49de3204a6136a2da49256a16b3` has not yet been tested; no test-pass claim is made for it.
+
+
+## Stage 3808 — Track destructured exported bindings
+
+- [x] Recursively collect exported identifiers from array binding patterns.
+- [x] Recursively collect exported identifiers from object shorthand, keyed, nested, and rest binding patterns.
+- [x] Add duplicate-name regressions for object, array, and nested destructuring declarations.
+- [ ] Run focused parser tests and the full Go suite on this exact revision.
+
+**Status:** IN PROGRESS — DESTRUCTURING-BINDING TRACKING AND REGRESSION CASES COMMITTED; VALIDATION PENDING.
+
+**Validation boundary:** The user reported a passing full suite on parent revision `cd5f24d1fb91ce45d1eaf870e2299629c6bab689`. The destructuring extension in `354cf6c6d4367d97fac200730c19e32f94217852` has not yet been tested; no test-pass claim is made.
