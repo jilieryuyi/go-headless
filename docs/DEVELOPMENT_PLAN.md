@@ -1126,3 +1126,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `1bf64a19` adds `TestCompositeGlyphOutlineNestedComponentBudgetBoundary`. The fixture uses an empty glyph at the leaves, a three-component intermediate glyph, and a root that repeats that intermediate glyph. The exact case accounts for 1024 root records plus 3072 nested records (4096 total); the adjacent case exceeds the shared budget. This specifically checks that recursive expansions share one component counter instead of resetting it per child. Test-only; production code is unchanged. CI is excluded.
 
 **Acceptance:** Nested component records count toward the same 4096-record limit as root records; the exact boundary succeeds and the first over-limit expansion fails.
+
+
+## Stage 3642 — Accept defined composite-glyph metadata flags
+
+- [x] Check the TrueType component metadata bits `USE_MY_METRICS` (0x0200) and `OVERLAP_COMPOUND` (0x0400) against the parser's reserved-bit mask.
+- [x] Extend the existing malformed-component-flags test with positive cases for each bit and their combination.
+- [x] Assert the unhinted outline remains unchanged when these metadata bits are present.
+- [ ] Run the focused flag test and full local Go test suite after the commit.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `c76d4fe3` adds the positive cases to `font_test.go`, reusing the existing fixture and test function rather than creating another test file. The fixture length was tightened to the exact component-record size, preventing unrelated trailing bytes from masking acceptance behavior. This is test-only; no production behavior changed. The latest reported Go invocation failed before running tests because Windows Go build-cache temporary artifacts under `E:\\go-build` could not be opened by vet/link. It is not recorded as a regression-test failure. CI is excluded.
+
+**Acceptance:** The defined metadata bits are accepted without changing outline points, while reserved flag bits remain rejected; focused and full local test runs pass.
