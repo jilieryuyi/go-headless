@@ -328,7 +328,7 @@ func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
 func TestFontHorizontalMetricsRejectsIncorrectHeaderLength(t *testing.T) {
  for _,tc:=range []struct{name string;hheaLength int}{{"truncated",35},{"trailing byte",37}} {
   head:=make([]byte,20);binary.BigEndian.PutUint16(head[18:],1000)
-  hhea:=make([]byte,tc.hheaLength);binary.BigEndian.PutUint16(hhea[34:],1)
+  hhea:=make([]byte,tc.hheaLength);if tc.hheaLength>=36{binary.BigEndian.PutUint16(hhea[34:],1)}
   maxp:=make([]byte,6);binary.BigEndian.PutUint16(maxp[4:],1)
   hmtx:=make([]byte,4)
   tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx}}
