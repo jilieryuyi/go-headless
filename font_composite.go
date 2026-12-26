@@ -94,9 +94,16 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
    out.Contours=append(out.Contours,dst)
   }
   if flags&0x20==0{
-   if flags&0x100!=0{if pos+2>len(b){return GlyphOutline{},bad};n:=int(u16(b[pos:]));pos+=2;if n>len(b)-pos{return GlyphOutline{},bad}}
+   if flags&0x100!=0{
+    if pos+2>len(b){return GlyphOutline{},bad}
+    n:=int(u16(b[pos:]));pos+=2
+    if n>len(b)-pos{return GlyphOutline{},bad}
+    pos+=n
+   }
    break
   }
  }
+ // glyf records are padded to a two-byte boundary; allow only one zero pad byte.
+ if len(b)-pos>1 || (pos<len(b) && b[pos]!=0) { return GlyphOutline{},bad }
  return out,nil
 }
