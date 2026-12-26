@@ -4786,3 +4786,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Design decision required:** If locale-aware shaping is introduced, decide whether script/language belongs to per-run shaping options, a dedicated shaping context, or SFNTShaper defaults. The same context must be consumed consistently by GSUB and GPOS, and should preserve a documented fallback policy. Do not add fields to CSS TextStyle unless the project intentionally defines how non-CSS shaping metadata enters computed inline runs.
 
 **Next:** Continue GPOS coverage audits that can be validated with existing inputs (including optional feature policy and script fallback edge cases). Revisit named LangSys only after the shaping-context API is approved.
+
+## GPOS Stage 3852 — Cover latn fallback and optional-feature filtering
+
+- [x] Add a GPOS-specific regression for latn selection when DFLT is absent.
+- [x] Verify a supported optional kern feature is selected through the latn default LangSys.
+- [x] Verify an unsupported optional feature is ignored rather than selected implicitly.
+- [ ] Run the focused regression and full go test ./... -json -timeout=300s locally.
+
+**Status:** REGRESSION IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+
+**Regression:** Added TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT to the existing font_test.go. The test uses one compact ScriptList/FeatureList fixture and covers both supported kern selection and unsupported optional-feature filtering. Commit: ed97f5f50b1587ca5ddf2fd6e56dfa06d5a91260.
+
+**Next:** Validate Stage 3852. Then continue auditing GPOS feature-tag policy against supported lookup types, without expanding the selector to features whose lookup semantics are not implemented.
