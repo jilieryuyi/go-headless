@@ -4260,10 +4260,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add computed `-=`, `*=`, `**=`, `/=`, and `%=` keys to the existing module-declaration AST regression table.
 - [x] Assert each compound operator is normalized to its binary operator in the AST.
 - [x] Assert each key's left/right operands and nested array default/rest bindings.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Record the user's report that the full Go suite passes on the checkout containing this regression.
 
-**Status:** IN_PROGRESS — REMAINING ARITHMETIC COMPOUND-ASSIGNMENT COMPUTED-KEY REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — REMAINING ARITHMETIC COMPOUND-ASSIGNMENT COMPUTED-KEY REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout containing Stage 3859 (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering subtraction, multiplication, exponentiation, division, and remainder assignment in computed destructuring keys. Each property asserts the computed flag, normalized `AssignExpression.Operator`, key/fallback identifiers, nested `ArrayPattern`, default binding, and rest binding. No production parser change or new test file was required.
 
 **Validation boundary:** The test change is committed, but this environment cannot execute a local Go checkout. The user's reported full-suite pass predates Stage 3859; run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+
+
+## Stage 3860 — Assert unary-expression computed keys with nested array defaults and rest
+
+- [x] Add computed unary plus, logical-not, bitwise-not, delete, void, and typeof keys to the existing module-declaration AST regression table.
+- [x] Assert each unary operator and operand independently.
+- [x] Assert each nested array default initializer and rest binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — UNARY-EXPRESSION COMPUTED-KEY REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering six unary operators. Each property asserts the computed flag, `UnaryExpression.Operator`, identifier operand, nested `ArrayPattern`, default binding, fallback identifier, and rest binding. Existing unary-minus and prefix/postfix increment/decrement cases remain intact. No production parser change or new test file was required.
+
+**Validation boundary:** The user's reported full-suite pass covers Stage 3859, but predates Stage 3860. Run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
