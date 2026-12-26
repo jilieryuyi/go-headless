@@ -979,6 +979,13 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if err != nil {
 		return err
 	}
+	deviceContext := &gposDeviceContext{PPEM: s.DevicePPEM}
+	for _, lookup := range lookups {
+		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil { deviceContext.Store = lookup.glyphDefinition.variationStore; break }
+	}
+	coordinates, coordinateErr := s.Font.normalizedVariationCoordinatesInAxisOrder(s.VariationCoordinates)
+	if coordinateErr != nil { return coordinateErr }
+	deviceContext.Coordinates = coordinates
 	processedContextLookups := make(map[int]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
@@ -994,16 +1001,16 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			processedContextLookups[pairs.lookupListIndex] = true
 		}
 		if pairs.markBase != nil {
-			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.markLigature != nil {
-			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.markMark != nil {
-			if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale); err != nil { return err }
+			if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.cursive != nil {
-			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
@@ -1064,8 +1071,10 @@ func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLoo
 	return applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, scale)
 }
 
-func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64) error {
+func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) { continue }
@@ -1089,8 +1098,10 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 		precedingAdvance := 0.0
 		for j := baseIndex; j < i; j++ { precedingAdvance += shaped.Clusters[j].Advance }
 		anchor := component[markRecord.Class]
-		mark.XOffset += (float64(anchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
-		mark.YOffset += float64(anchor.Y-markRecord.Anchor.Y)*scale
+		baseX, baseY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
+		mark.XOffset += baseX-markX - precedingAdvance
+		mark.YOffset += baseY-markY
 	}
 	return nil
 }
@@ -1312,8 +1323,10 @@ func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLook
 	return applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, scale)
 }
 
-func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64) error {
+func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped==nil || lookup==nil { return nil }
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i:=0;i<len(shaped.Clusters);i++ {
 		leftIndex := i
 		if flags != nil {
@@ -1335,8 +1348,10 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 		left,right:=&shaped.Clusters[leftIndex],&shaped.Clusters[rightIndex]
 		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
 		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
-		right.XOffset=left.XOffset+left.Advance+(float64(exit.Exit.X-entry.Entry.X))*scale
-		right.YOffset=left.YOffset+(float64(exit.Exit.Y-entry.Entry.Y))*scale
+		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale); if err != nil { return err }
+		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale); if err != nil { return err }
+		right.XOffset=left.XOffset+left.Advance+exitX-entryX
+		right.YOffset=left.YOffset+exitY-entryY
 	}
 	return nil
 }
@@ -1447,10 +1462,10 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 	return applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, scale)
 }
 
-func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64) error {
-	if shaped == nil || lookup == nil {
-		return nil
-	}
+func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
+	if shaped == nil || lookup == nil { return nil }
+	var deviceContext *gposDeviceContext
+	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) {
@@ -1494,8 +1509,10 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 			precedingAdvance += shaped.Clusters[j].Advance
 		}
 		baseAnchor := baseAnchors[markRecord.Class]
-		mark.XOffset += (float64(baseAnchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
-		mark.YOffset += float64(baseAnchor.Y-markRecord.Anchor.Y) * scale
+		baseX, baseY, err := effectiveGPOSAnchorPosition(baseAnchor, deviceContext, scale); if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
+		mark.XOffset += baseX-markX - precedingAdvance
+		mark.YOffset += baseY-markY
 	}
 	return nil
 }
@@ -1633,7 +1650,7 @@ func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, sca
 	return applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, scale)
 }
 
-func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64) error {
+func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
@@ -1654,8 +1671,10 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil { continue }
 		precedingAdvance := parent.Advance
 		anchor := anchors[markRecord.Class]
-		mark1.XOffset += parent.XOffset + (float64(anchor.X)-float64(markRecord.Anchor.X))*scale - precedingAdvance
-		mark1.YOffset += parent.YOffset + float64(anchor.Y-markRecord.Anchor.Y)*scale
+		parentX, parentY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
+		mark1.XOffset += parent.XOffset + parentX-markX - precedingAdvance
+		mark1.YOffset += parent.YOffset + parentY-markY
 	}
 	return nil
 }
@@ -2562,6 +2581,26 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 type gposDeviceAdjustment struct {
 	Delta        float64
 	Variation    bool
+}
+
+type gposDeviceContext struct {
+	PPEM uint16
+	Store *itemVariationStore
+	Coordinates []float64
+}
+
+// effectiveGPOSAnchorPosition applies Anchor format 3 Device and VariationIndex
+// deltas after scaling the base design-unit coordinates.
+func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64) (float64, float64, error) {
+	if anchor == nil { return 0, 0, nil }
+	x, y := float64(anchor.X)*scale, float64(anchor.Y)*scale
+	if context == nil { return x, y, nil }
+	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
+		value, err := evaluateOpenTypeDeviceAdjustment(adjustment.device, context.PPEM, context.Store, context.Coordinates)
+		if err != nil { return 0, 0, err }
+		if value.Variation { *adjustment.target += value.Delta * scale } else { *adjustment.target += value.Delta }
+	}
+	return x, y, nil
 }
 
 // evaluateOpenTypeDeviceAdjustment resolves one parsed Device or VariationIndex
