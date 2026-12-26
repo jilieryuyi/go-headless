@@ -2643,3 +2643,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused contextual GPOS tests and the complete Go suite after the nested-dispatch changes; validation pending.
 
 **Status:** NESTED CONTEXTUAL EXECUTION, CYCLE/DEPTH GUARDS, AND SUBTABLE FALLBACK IMPLEMENTED; CURRENT VALIDATION PENDING.
+
+
+### Stage 3724 progress — Preserve GPOS MarkFilteringSet metadata
+
+- [x] Parse the optional trailing MarkFilteringSet index when LookupFlag.UseMarkFilteringSet is set.
+- [x] Retain the parsed MarkFilteringSet index on every parsed subtable and unsupported lookup placeholder, alongside the original LookupFlag.
+- [x] Reject truncated optional MarkFilteringSet fields instead of reading outside the lookup header.
+- [x] Add grouped tests for nonzero index retention, truncated-field rejection, and the flag-absent default.
+- [ ] Parse GDEF GlyphClassDef and MarkGlyphSetsDef so IgnoreBaseGlyphs/IgnoreLigatures/IgnoreMarks and UseMarkFilteringSet can filter actual shaped glyphs.
+- [ ] Add lookup-flag-aware context input/backtrack/lookahead and PairPos second-glyph traversal.
+- [ ] Run focused and full Go tests after the current metadata changes; validation pending.
+
+**Status:** MARKFILTERINGSET INDEX PRESERVED AND BOUNDS-VALIDATED; ACTUAL GDEF-BASED GLYPH FILTERING NOT YET IMPLEMENTED.
+
+**Scope note:** This change intentionally records the optional GPOS lookup field without claiming filtering support. Existing execution still returns an explicit error for nonzero LookupFlags until GDEF glyph classes and mark-set coverage are connected to shaped glyph traversal.
