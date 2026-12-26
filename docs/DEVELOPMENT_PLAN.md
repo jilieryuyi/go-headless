@@ -5870,3 +5870,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Stage 3955 added checks for both preceding and following loca entries, but its regression case exercised only a descending following entry. Explicit preceding-entry fixtures ensure both sides of the local range invariant remain protected for simple and composite glyph decoding.
 
 **Acceptance:** Simple and composite outline APIs reject a requested glyph whose preceding loca offset is greater than its start. The user-reported full-suite result closes this stage; it is not represented as a command executed in this environment. CI is excluded.
+## Stage 3957 — Validate the complete glyph-location index
+
+- [x] Require the loca table length to match exactly numGlyphs + 1 entries for the selected short or long format.
+- [x] Validate every loca offset is within glyf and the complete offset sequence is nondecreasing before outline decoding.
+- [x] Share complete-index validation across simple and composite outline entry points, scanning once before composite expansion.
+- [x] Add regressions for truncated and oversized loca tables, plus unrelated descending and out-of-bounds offsets, in the existing font_test.go.
+- [ ] Run focused font-outline tests and the full local Go suite after these changes.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+
+**Rationale:** The outline decoders previously accepted a loca table with extra entries and checked only the requested glyph's immediate neighbors. That allowed malformed offsets elsewhere in the index to remain undetected, and duplicated range-validation logic between simple and composite paths. Exact table sizing and one complete monotonic/bounds scan establish a consistent index invariant before any outline is expanded.
+
+**Acceptance:** Both outline APIs reject truncated or oversized loca tables and any descending or out-of-glyf offset anywhere in the index. Valid simple and composite glyphs continue to decode. The user's reported full-suite pass preceded these changes and is not treated as post-change validation. CI is excluded.
