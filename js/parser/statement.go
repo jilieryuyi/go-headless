@@ -260,16 +260,52 @@ func (self *_parser) registerModuleExportName(name string, idx file.Idx) {
 	self.moduleExports[name] = struct{}{}
 }
 
+func (self *_parser) registerModuleBindingTarget(target ast.BindingTarget) {
+	switch target := target.(type) {
+	case *ast.Identifier:
+		self.registerModuleExport(target)
+	case *ast.ArrayPattern:
+		for _, element := range target.Elements {
+			self.registerModuleBindingExpression(element)
+		}
+		self.registerModuleBindingExpression(target.Rest)
+	case *ast.ObjectPattern:
+		for _, property := range target.Properties {
+			switch property := property.(type) {
+			case *ast.PropertyShort:
+				self.registerModuleExport(&property.Name)
+			case *ast.PropertyKeyed:
+				self.registerModuleBindingExpression(property.Value)
+			case *ast.SpreadElement:
+				self.registerModuleBindingExpression(property.Expression)
+			}
+		}
+		self.registerModuleBindingExpression(target.Rest)
+	}
+}
+
+func (self *_parser) registerModuleBindingExpression(expression ast.Expression) {
+	switch expression := expression.(type) {
+	case ast.BindingTarget:
+		self.registerModuleBindingTarget(expression)
+	case *ast.AssignExpression:
+		self.registerModuleBindingExpression(expression.Left)
+	case *ast.SpreadElement:
+		self.registerModuleBindingExpression(expression.Expression)
+	}
+}
+
 func (self *_parser) registerModuleDeclarationExports(statement ast.Statement) {
-	registerBinding := func(binding *ast.Binding) {
-		if binding == nil { return }
-		if identifier, ok := binding.Target.(*ast.Identifier); ok { self.registerModuleExport(identifier) }
+	registerBindings := func(bindings []*ast.Binding) {
+		for _, binding := range bindings {
+			if binding != nil { self.registerModuleBindingTarget(binding.Target) }
+		}
 	}
 	switch declaration := statement.(type) {
 	case *ast.VariableStatement:
-		for _, binding := range declaration.List { registerBinding(binding) }
+		registerBindings(declaration.List)
 	case *ast.LexicalDeclaration:
-		for _, binding := range declaration.List { registerBinding(binding) }
+		registerBindings(declaration.List)
 	case *ast.FunctionDeclaration:
 		if declaration.Function != nil { self.registerModuleExport(declaration.Function.Name) }
 	case *ast.ClassDeclaration:
