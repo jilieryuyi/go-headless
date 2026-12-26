@@ -6341,6 +6341,7 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	newFormat12Start := cmapOffset + 20 + 40
 	copy(sharedPayload[newFormat12Start:], data[oldFormat12Start:])
 	binary.BigEndian.PutUint32(sharedPayload[cmapOffset+16:], uint32(60))
+	binary.BigEndian.PutUint32(sharedPayload[12+16*3+12:], uint32(len(sharedPayload)-cmapOffset))
 	sharedFont, err := ParseFontContainer(sharedPayload)
 	if err != nil {
 		t.Fatalf("parse font with shared UVS payload: %v", err)
