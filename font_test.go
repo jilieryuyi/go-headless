@@ -14163,6 +14163,18 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 			"fvar": {Offset: fvarOffset, Length: 56},
 		},
 	}
+	baseFeature, err := openTypeFeatureTable(gpos, 42, 0)
+	if err != nil {
+		t.Fatalf("read base GPOS Feature: %v", err)
+	}
+	baseIndices, err := openTypePositioningFeatureLookupIndices(baseFeature)
+	if err != nil {
+		t.Fatalf("read base GPOS Feature lookup indices: %v", err)
+	}
+	if len(baseIndices) != 1 || baseIndices[0] != 0 {
+		t.Fatalf("base GPOS Feature lookup indices = %v, want [0]", baseIndices)
+	}
+
 	lookups, err := font.parseSelectedGPOSPairLookups(map[string]float64{"wght": 650})
 	if err != nil {
 		t.Fatalf("parse GPOS with FeatureVariations: %v", err)
