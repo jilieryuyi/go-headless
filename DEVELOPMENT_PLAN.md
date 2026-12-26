@@ -25752,9 +25752,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Reject offsets into the PairPos header/offset array, duplicate targets, and out-of-range targets.
 - [x] Bound Coverage and each PairSet by the next sibling target before parsing records.
 - [x] Add regressions for Coverage-to-PairSet overlap, PairSet-to-Coverage overlap, and duplicate targets in font_test.go.
-- [ ] Run focused PairPos format 1 tests and the complete local Go test suite.
+- [x] Run focused PairPos format 1 tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** PairPos format 1 previously bounded each PairSet by other PairSet offsets but parsed Coverage against the entire remaining subtable. This allowed Coverage to consume bytes from a PairSet, and PairSet records could likewise cross into Coverage. The parser now sorts all referenced Coverage/PairSet offsets, rejects duplicate or header-overlapping targets, and gives each nested table only its sibling-bounded slice. Existing valid format 1 data remains supported; tests stay grouped in font_test.go. CI is excluded.
 
