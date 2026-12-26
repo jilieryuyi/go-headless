@@ -5082,10 +5082,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject reserved words as local aliases in named imports while continuing to accept them as imported source names.
 - [x] Reject reserved words as local bindings in namespace imports.
 - [x] Add negative cases to the existing `TestParseModuleDeclarationsRejectMissingClauses` test table.
-- [ ] Run `go test ./js/parser -run TestParseModuleDeclarationsRejectMissingClauses -count=1` on the exact updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDeclarationsRejectMissingClauses -count=1` on the exact updated `main` checkout (covered by reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout (user-reported pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Commits:** `cc59b12a920d37a95901878d56d21fb0d46fd387` (test cases), `821d37d70464cf7427a3b5899610dde6f5e0cb7e` (formatting).
 
