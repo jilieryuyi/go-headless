@@ -182,6 +182,10 @@ func TestNavigateRetainsPassiveMediaTransportFailureAsResourceError(t *testing.T
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/":
+			// Keep the media request off the document connection. A fresh
+			// connection prevents net/http from transparently retrying an
+			// idempotent GET after the test server hijacks and closes it.
+			w.Header().Set("Connection", "close")
 			_, _ = io.WriteString(w, `<!doctype html><html><body><audio src="/disconnected-audio.mp3"></audio></body></html>`)
 		case "/disconnected-audio.mp3":
 			mediaHits.Add(1)
