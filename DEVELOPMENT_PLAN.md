@@ -25570,10 +25570,26 @@ The user confirmed `go test ./... -json -timeout=300s` passes after this stage's
 - [x] Reject duplicate LookupList offsets.
 - [x] Bound each Lookup header and its subtable-offset array by the next Lookup table start, independent of offset ordering.
 - [x] Add GSUB and GPOS regressions for cross-Lookup subtable references, duplicate offsets, and valid out-of-order LookupList entries in the existing font_test.go.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** The parser previously sliced each Lookup from its start to the end of the enclosing GSUB/GPOS table. This could let a malformed subtable offset land inside a later sibling Lookup and still pass directory validation. Lookup starts are now sorted for bounds calculation, duplicates are rejected, and each Lookup is validated only within its own sibling-delimited range. The original LookupList order is preserved in the returned offsets. Tests remain grouped in font_test.go; no new test file was added. CI is excluded.
 
 **Acceptance:** Valid Lookup tables pass regardless of LookupList offset ordering; duplicate Lookup offsets and subtable offsets crossing into a later Lookup are rejected for both GSUB and GPOS; full local Go tests pass.
+
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
+## Stage 3667 — Bound Feature tables by sibling offsets
+
+- [x] Audit FeatureList validation and identify that Feature table fields were bounded by the entire GSUB/GPOS table.
+- [x] Reject duplicate FeatureRecord offsets.
+- [x] Bound Feature headers, lookup-index arrays, and FeatureParams offsets by the next Feature table start.
+- [x] Add GSUB and GPOS regressions for cross-Feature lookup arrays and duplicate Feature offsets in the existing font_test.go.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** FeatureRecord offsets are now collected and sorted only for sibling-bound calculation; the original FeatureList order is preserved. Duplicate targets are rejected. Each Feature table's fixed header, lookup-index array, and nonzero FeatureParams offset are checked against the next Feature start instead of the enclosing table end. Tests remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid Feature records in arbitrary offset order pass; duplicate Feature offsets and Feature lookup arrays or parameter offsets crossing into a later Feature are rejected for GSUB and GPOS; full local Go tests pass.
