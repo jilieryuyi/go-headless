@@ -2236,12 +2236,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an HTTPS child-frame regression whose root stylesheet imports another stylesheet using a protocol-relative URL.
 - [x] Add a nested relative import and verify both imported resources are fetched over TLS.
 - [x] Assert each resource is requested exactly once and the child document commits.
-- [ ] Run `TestChildFrameProtocolRelativeCSSImportsInheritHTTPS` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameProtocolRelativeCSSImportsInheritHTTPS` as part of the reported full-suite run.
+- [x] Confirm `go test ./... -json -timeout=300s` passes (user-reported).
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `a279a1be` and `4d5f6291` add an HTTPS child-frame regression to the existing `page_test.go`. It serves the parent, child, root stylesheet, protocol-relative stylesheet, and nested stylesheet from a TLS test server; checks TLS is present on all stylesheet requests; verifies each resource is requested exactly once; and confirms child-document commit. Local validation is pending. Production code is unchanged. CI results are excluded.
+**Progress:** Commits `a279a1be` and `4d5f6291` add an HTTPS child-frame regression to the existing `page_test.go`. It serves the parent, child, root stylesheet, protocol-relative stylesheet, and nested stylesheet from a TLS test server; checks TLS is present on all stylesheet requests; verifies each resource is requested exactly once; and confirms child-document commit. The user reports the full suite passes with this regression included. This is user-reported validation, not a command executed in this environment. Production code is unchanged. CI results are excluded.
 
 **Rationale:** Stage 3728 verifies protocol-relative URL resolution over HTTP. Scheme inheritance must also preserve HTTPS; an HTTP-only test would not detect an accidental downgrade or failure to use the document's secure scheme. Keep the regression in the existing `page_test.go` module test file.
 
 **Acceptance:** Protocol-relative imports in an HTTPS child document resolve using HTTPS, nested relative imports remain on the secure origin, every stylesheet is requested exactly once over TLS, and the child document commits.
+
+
+## Stage 3730 — Resolve child-frame CSS imports after HTTPS cross-origin redirects
+
+- [ ] Add an HTTPS child-frame regression where a stylesheet redirects to a different HTTPS origin.
+- [ ] Add a nested relative import and verify it resolves against the final redirected stylesheet URL.
+- [ ] Assert both redirect target resources use TLS, are requested exactly once, and are never fetched from the original origin.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s`.
+
+**Status:** TODO
+
+**Rationale:** Child-frame tests cover cross-origin HTTP redirects and HTTPS protocol-relative imports separately. Their combination exercises final-URL base selection across a secure cross-origin redirect and ensures nested CSS imports do not downgrade or fall back to the original origin. Reuse the existing `page_test.go` module test file.
+
+**Acceptance:** An HTTPS child-frame stylesheet may redirect to a distinct HTTPS origin; nested relative imports resolve from the final redirected URL, all target requests remain TLS-protected, no nested request leaks to the original origin, and the child document commits.
