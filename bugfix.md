@@ -6451,3 +6451,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Limitation:** This increment parses direct nested ContextSubst edges only; execution-time traversal, deeper edge population, and cycle/depth enforcement at the actual substitution call site remain pending.
 - **Validation:** No test execution is claimed for this code increment. The preceding recursion-guard primitive was validated by the user's reported full-suite pass.
 - **Status:** IN PROGRESS — PARSER EDGE REPRESENTATION ADDED; EXECUTION PENDING.
+
+
+## Bugfix 2161 — Missing fmt import breaks GSUB recursion guard compilation
+
+- **Symptom:** The package failed to compile because `font_shaper.go` used `fmt.Errorf` in `openTypeGSUBNestedLookupPath.enter` without importing `fmt`.
+- **Fix:** Added the missing standard-library `fmt` import.
+- **Evidence:** User-reported compiler diagnostics identified the two undefined references at the recursion guard's depth and cycle error paths.
+- **Validation:** Fix committed; awaiting the user's rerun of `go test ./... -json -timeout=300s`.
+- **Status:** FIX COMMITTED — USER VALIDATION PENDING.
