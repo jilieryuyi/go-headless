@@ -1,11 +1,11 @@
 package goheadless
 
 import (
+	"errors"
 	"fmt"
- "errors"
- "math"
- "strings"
- "unicode/utf8"
+	"math"
+	"strings"
+	"unicode/utf8"
 )
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
