@@ -157,6 +157,17 @@ func (self *_parser) parseModuleIdentifier() *ast.Identifier {
 	return &ast.Identifier{Name: name, Idx: idx}
 }
 
+func (self *_parser) parseModuleBindingIdentifier() *ast.Identifier {
+	idx := self.idx
+	name := self.parsedLiteral
+	if self.token != token.IDENTIFIER {
+		self.errorUnexpectedToken(self.token)
+		return &ast.Identifier{Name: name, Idx: idx}
+	}
+	self.next()
+	return &ast.Identifier{Name: name, Idx: idx}
+}
+
 func (self *_parser) parseModuleSource() *ast.StringLiteral {
 	if self.token != token.STRING {
 		self.errorUnexpectedToken(self.token)
@@ -188,7 +199,7 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 		return node
 	}
 	if self.token == token.IDENTIFIER && self.literal != "from" {
-		node.Default = self.parseModuleIdentifier()
+		node.Default = self.parseModuleBindingIdentifier()
 		checkBinding(node.Default)
 		if self.token == token.COMMA { self.next() }
 	}
@@ -198,7 +209,7 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 			self.errorUnexpectedToken(self.token)
 		} else {
 			self.next()
-			node.Namespace = self.parseModuleIdentifier()
+			node.Namespace = self.parseModuleBindingIdentifier()
 			checkBinding(node.Namespace)
 		}
 	} else if self.token == token.LEFT_BRACE {
@@ -208,7 +219,9 @@ func (self *_parser) parseImportDeclaration() ast.Statement {
 			local := imported
 			if self.token == token.IDENTIFIER && self.literal == "as" {
 				self.next()
-				local = self.parseModuleIdentifier()
+				local = self.parseModuleBindingIdentifier()
+			} else if self.token != token.IDENTIFIER {
+				self.errorUnexpectedToken(self.token)
 			}
 			checkBinding(local)
 			node.Named = append(node.Named, ast.ImportSpecifier{Imported: imported, Local: local})
@@ -262,7 +275,7 @@ func (self *_parser) parseExportDeclaration() ast.Statement {
 	if self.token == token.LEFT_BRACE {
 		self.next()
 		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
-			local := self.parseModuleIdentifier()
+			local := self.parseModuleBindingIdentifier()
 			exported := local
 			if self.token == token.IDENTIFIER && self.literal == "as" {
 				self.next()
