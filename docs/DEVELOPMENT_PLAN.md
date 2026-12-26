@@ -1749,7 +1749,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject composite glyph headers whose signed x/y minimum bounds exceed their corresponding maximum bounds.
 - [x] Align horizontal metric lookup with the existing composite outline bounds validation.
 - [x] Add a malformed-bounds regression to the existing `TestCompositeGlyphHorizontalMetricsUseMyMetrics` test in `font_test.go`.
-- [ ] Run focused composite horizontal-metrics tests and the full local Go test suite.
+- [x] Run focused composite horizontal-metrics tests and the full local Go test suite.
 
 **Status:** COMPLETE — LOCAL TESTS PASSING.
 
