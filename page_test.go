@@ -43995,3 +43995,94 @@ func TestChildFrameDeduplicatesRedirectedCSSImportByFinalURL(t *testing.T) {
 		t.Fatal("child document did not commit after reusing the canonical redirected stylesheet cache entry")
 	}
 }
+
+
+// TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects
+// verifies that nested imports use the final URL after a multi-origin redirect chain.
+func TestChildFrameResolvesRelativeCSSImportsAgainstFinalURLAfterMultipleRedirects(t *testing.T) {
+	var originalNestedHits, intermediateNestedHits, finalStylesheetHits, finalNestedHits atomic.Int32
+	finalServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/assets/css/main.css":
+			finalStylesheetHits.Add(1)
+			_, _ = io.WriteString(w, `@import url("nested.css"); .main { color: red; }`)
+		case "/assets/css/nested.css":
+			finalNestedHits.Add(1)
+			_, _ = io.WriteString(w, `p { color: rgb(1, 2, 3); }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer finalServer.Close()
+
+	intermediateServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/hop.css" {
+			http.Redirect(w, r, finalServer.URL+"/assets/css/main.css", http.StatusFound)
+			return
+		}
+		if r.URL.Path == "/assets/css/nested.css" {
+			intermediateNestedHits.Add(1)
+		}
+		http.NotFound(w, r)
+	}))
+	defer intermediateServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = io.WriteString(w, `@import url("/redirect.css");`)
+		case "/redirect.css":
+			http.Redirect(w, r, intermediateServer.URL+"/hop.css", http.StatusFound)
+		case "/assets/css/nested.css":
+			originalNestedHits.Add(1)
+			http.NotFound(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with multi-hop redirected stylesheet: %v", err)
+	}
+	for name, got := range map[string]int32{
+		"final stylesheet": finalStylesheetHits.Load(),
+		"nested stylesheet at final origin": finalNestedHits.Load(),
+		"nested stylesheet at intermediate origin": intermediateNestedHits.Load(),
+		"nested stylesheet at original origin": originalNestedHits.Load(),
+	} {
+		want := int32(1)
+		if strings.Contains(name, "intermediate") || strings.Contains(name, "original") {
+			want = 0
+		}
+		if got != want {
+			t.Errorf("%s request count = %d, want %d", name, got, want)
+		}
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving the final redirected stylesheet URL")
+	}
+}
