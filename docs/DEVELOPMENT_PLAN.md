@@ -3052,8 +3052,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify concurrent sibling child budgets share a parent navigation limit.
 - [x] Verify a parent-budget rejection does not publish usage in the rejected child.
 - [x] Verify successful and rejected responses retain their corresponding batch slots.
-- [ ] Run focused regressions and the complete local Go test suite on the updated commit.
+- [x] Record the user's report that the complete local Go test suite passes on the current `main` revision.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `e5ba488b` adds `TestFetchResourceBatchPreservesNestedBudgetAccountingForValueConcurrentFetcher` in `page_pipeline_test.go`. Two sibling child budgets compete against a parent that can admit one response; the test verifies exactly one child records usage and that child usage sums exactly to parent usage.
+
+**Validation note:** The user reports `go test ./... -json -timeout=300s` passes on the current revision, which includes this regression. This is recorded as user-reported local validation; this execution did not independently run the Go command. CI results are excluded.
+
+## Stage 3780 — Verify child-local budget rejection does not consume parent capacity
+
+- [ ] Add a regression beside the existing value-concurrent-fetcher budget tests in `page_pipeline_test.go`: one request exceeds its child-local budget while a sibling request remains admissible under the parent budget.
+- [ ] Assert the rejected child records zero bytes, the admitted child records exactly its response size, and parent usage equals only the admitted response size.
+- [ ] Preserve result-slot ordering and the original `errResourceBudgetExceeded` classification.
+- [ ] Run the focused budget regressions and `go test ./... -json -timeout=300s` locally on the exact updated revision.
+- [ ] Inspect the production child-budget reservation path before changing implementation; add production changes only if the regression exposes a real defect.
+
+**Status:** TODO — NEXT RESOURCE-BUDGET BOUNDARY REGRESSION
+
+**Acceptance criteria:** A child-local rejection must not reserve bytes against the shared parent, while a sibling's valid response remains successful and the aggregate parent accounting remains exact. Keep all coverage in `page_pipeline_test.go`; do not create a new test file.
