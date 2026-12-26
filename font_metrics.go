@@ -34,12 +34,15 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
  m,err:=f.Metrics();if err!=nil{return 0,err}
  b,ok:=f.Table("cmap");if !ok||len(b)<4{return 0,errors.New("goheadless: invalid cmap")}
  u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
+ if u16(b[:2])!=0{return 0,errors.New("goheadless: unsupported cmap version")}
  n:=int(u16(b[2:4]));if n>(len(b)-4)/8{return 0,errors.New("goheadless: invalid cmap directory")}
+ directoryEnd:=uint64(4+8*n)
  var sub []byte; best:=0
  for i:=0;i<n;i++ {
   e:=b[4+i*8:];platform,enc:=u16(e),u16(e[2:])
+  off:=uint64(binary.BigEndian.Uint32(e[4:]))
+  if off<directoryEnd||off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
   if platform!=0&&(platform!=3||(enc!=1&&enc!=10)){continue}
-  off:=uint64(binary.BigEndian.Uint32(e[4:]));if off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
   s:=b[int(off):];format:=u16(s);score:=0
   if format==4{score=1};if format==12{score=2}
   if score>best{best=score;sub=s}
