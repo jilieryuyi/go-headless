@@ -2101,8 +2101,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Select `rlig` and `liga` feature records in LangSys order and collect their lookup indices without duplicates.
 - [x] Resolve selected GSUB Lookup records and expose supported type-4 LigatureSubst rules in lookup order; leave unsupported lookup types unapplied.
 - [x] Add grouped tests in `font_test.go` for DFLT/latn selection, required/optional feature ordering, DFLT precedence, and unsupported-feature filtering.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s`; record the result.
+- [x] Run focused selection tests and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
 
-**Status:** IN PROGRESS — FEATURE SELECTION AND LOOKUP COLLECTION IMPLEMENTED; SHAPING APPLICATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; FEATURE SELECTION READY FOR SHAPING.
 
-**Scope:** This stage selects only `DFLT` and `latn` scripts and their default LangSys. It recognizes `rlig` and `liga`; language-specific LangSys, FeatureVariations, contextual substitutions, extension lookups, and GPOS remain out of scope. The new selector gathers supported type-4 rules in selected feature/lookup order, skipping unsupported lookup types. It does not yet mutate shaped clusters; that is a separate integration stage so source text, kerning, advances, and rasterizer glyph identity can be tested together. The current editing environment cannot run Go tests locally; validation is pending user execution.
+**Scope:** This stage selects only `DFLT` and `latn` scripts and their default LangSys. It recognizes `rlig` and `liga`; language-specific LangSys, FeatureVariations, contextual substitutions, extension lookups, and GPOS remain out of scope. The new selector gathers supported type-4 rules in selected feature/lookup order, skipping unsupported lookup types. It does not yet mutate shaped clusters; that is a separate integration stage so source text, kerning, advances, and rasterizer glyph identity can be tested together. The user reports `go test ./... -json -timeout=300s` passes after feature-selection changes. The current editing environment cannot independently run Go tests. No CI result was consulted.
+
+
+## Stage 3709 — Apply standard GSUB ligatures in SFNT shaping
+
+- [x] Apply selected `rlig`/`liga` Type-4 rules to contiguous shaped glyph clusters in lookup order.
+- [x] Merge the source text of substituted clusters without losing the original Unicode sequence.
+- [x] Preserve the replacement Glyph ID and mark the merged cluster as drawable.
+- [x] Recompute horizontal advances and legacy kerning from the final glyph sequence.
+- [x] Prevent a single GSUB lookup from recursively applying again at the same position.
+- [x] Add an end-to-end synthetic SFNT fixture proving `A` + `B` becomes the ligature glyph while retaining source text and using its own advance.
+- [ ] Extend regression coverage for multiple ligatures, unmatched input, break opportunities, variation-selector clusters, and rasterizer consumption.
+- [ ] Run focused shaping tests and `go test ./... -json -timeout=300s`; record the result.
+
+**Status:** IN PROGRESS — BASIC LIGATURE APPLICATION IMPLEMENTED, REGRESSION EXPANSION PENDING.
+
+**Progress:** The shaper now applies the selected standard GSUB type-4 rules after cmap mapping, merges matched source clusters, preserves the replacement glyph identity, and recalculates advances/legacy kerning for the final glyph run. A synthetic end-to-end SFNT fixture exercises `A` + `B` -> glyph 3 and verifies the source text remains `AB` and the advance comes from glyph 3. The current editing environment cannot run Go tests locally; validation is pending user execution. Feature scope remains DFLT/latn default LangSys with rlig/liga type-4 lookups only; unsupported lookup types, language-specific LangSys, FeatureVariations, GPOS, contextual substitutions, and full grapheme shaping remain unsupported. No CI result was consulted.
+
+**Acceptance:** Substitutions preserve exact input text, produce a single cluster with the selected output Glyph ID, use output glyph metrics and recomputed kerning, retain correct break behavior, and render through the same glyph identity stored by shaping.
