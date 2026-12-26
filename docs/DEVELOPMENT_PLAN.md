@@ -2366,13 +2366,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Expand first-glyph Coverage membership by ClassDef class and subsequent input class IDs into glyph sets consumed by the existing contextual rule representation.
 - [x] Dispatch selected GPOS lookup type 7 Format 2 to the parser.
 - [x] Add parser regressions to the existing `font_test.go` module test file for both ClassDef formats, lookup records, and malformed class IDs.
-- [ ] Run focused and full local Go test suites against this increment; the current environment does not provide a local repository checkout or Go workspace.
+- [x] User reports `go test ./... -json -timeout=300s` passes for the synchronized main branch after the ContextPos Format 2 increment.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTED; USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
 **Commits:** `367fa94` adds the Format 2 parser and selected-lookup dispatch; `0c83c14` adds grouped parser regressions in `font_test.go`; `534f2cb` corrects input-class validation to compare against the declared PosClassSet count rather than the number of populated classes.
 
-**Progress:** ClassDef format 1 and format 2 are both supported. Coverage glyphs are partitioned by their ClassDef value for first-glyph matching; subsequent PosClassRule class IDs are expanded to glyph sets for the existing `gposContextRule` representation. A post-implementation review corrected an edge case where a valid but currently unpopulated class was incorrectly rejected based on map cardinality. The focused and full local Go test suites have not been run in this execution environment; the user's reported passing full-suite result predates this increment.
+**Progress:** ClassDef format 1 and format 2 are both supported. Coverage glyphs are partitioned by their ClassDef value for first-glyph matching; subsequent PosClassRule class IDs are expanded to glyph sets for the existing `gposContextRule` representation. A post-implementation review corrected an edge case where a valid but currently unpopulated class was incorrectly rejected based on map cardinality. The user subsequently reported `go test ./... -json -timeout=300s` passing on the synchronized main branch.
 
 **Acceptance:** Valid class-based contextual rules preserve input sequence and PosLookupRecord indices; malformed offsets, class definitions, and class references are rejected before shaping. CI results are excluded.
 
@@ -2387,6 +2387,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused and full local Go test suites against this increment; user-reported passing full-suite status predates these changes.
 - [ ] Verify chained matching order and execute its PosLookupRecords in ShapeText.
 
-**Status:** IMPLEMENTED PARSERS AND DISPATCH; REGRESSION AND LOCAL VALIDATION IN PROGRESS.
+**Status:** IMPLEMENTED PARSERS, DISPATCH, AND REGRESSION TESTS; LOCAL VALIDATION PENDING.
 
 **Acceptance:** Format 1 preserves nearest-first backtrack ordering and input/lookahead ordering; Format 2 validates all ClassDef and class references; all PosLookupRecords must point to a valid input sequence and lookup index. Parsing alone is not counted as shaping execution. CI results are excluded.
+
+
+**Implementation notes:** Format 1 uses the parent Coverage index for the first input glyph and preserves nearest-first backtrack order. Format 2 parses the three independent ClassDef tables and expands their class IDs to glyph sets. A review corrected the distinction between an invalid Coverage class (which must not index a missing ChainPosClassSet) and a valid class with no glyph members (which must remain an empty match set). All new regression cases remain in the existing `font_test.go`. The current environment cannot run the Go toolchain, so no test-pass claim is made for Stage 3721.
