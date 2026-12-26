@@ -44402,3 +44402,75 @@ func TestChildFramePreservesPercentEncodedImportsAfterStylesheetRedirect(t *test
 		t.Fatal("child document did not commit after resolving encoded imports from the redirected stylesheet URL")
 	}
 }
+
+
+// TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths
+// verifies reserved path characters remain escaped at every child-frame import level.
+func TestChildFrameResolvesEscapedReservedCharactersInRecursiveCSSImportPaths(t *testing.T) {
+	var mainHits, nestedHits atomic.Int32
+	cssServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		switch r.URL.Path {
+		case "/styles/theme#dark?v1.css":
+			mainHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/styles/theme%23dark%3Fv1.css" {
+				t.Errorf("escaped main stylesheet path = %q, want /styles/theme%%23dark%%3Fv1.css", got)
+			}
+			_, _ = io.WriteString(w, `@import url("../tokens/color%3Bpalette.css");`)
+		case "/tokens/color;palette.css":
+			nestedHits.Add(1)
+			if got := r.URL.EscapedPath(); got != "/tokens/color%3Bpalette.css" {
+				t.Errorf("escaped nested stylesheet path = %q, want /tokens/color%%3Bpalette.css", got)
+			}
+			_, _ = io.WriteString(w, `p { color: maroon; }`)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer cssServer.Close()
+
+	originServer := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/parent":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><iframe></iframe></body></html>`)
+		case "/child":
+			_, _ = io.WriteString(w, `<!doctype html><html><head><link rel="stylesheet" href="/root.css"></head><body><p>ready</p></body></html>`)
+		case "/root.css":
+			w.Header().Set("Content-Type", "text/css; charset=utf-8")
+			_, _ = fmt.Fprintf(w, `@import url("%s/styles/theme%%23dark%%3Fv1.css");`, cssServer.URL)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer originServer.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page.pipeline.fetcher = &HTTPResourceLoader{Client: originServer.Client()}
+	if err := page.Navigate(context.Background(), originServer.URL+"/parent"); err != nil {
+		t.Fatalf("navigate parent: %v", err)
+	}
+	children := page.MainFrame().Children()
+	if len(children) != 1 {
+		t.Fatalf("child frame count = %d, want 1", len(children))
+	}
+	if err := children[0].Navigate(context.Background(), originServer.URL+"/child"); err != nil {
+		t.Fatalf("navigate child with escaped reserved characters in recursive CSS import paths: %v", err)
+	}
+	if got := mainHits.Load(); got != 1 {
+		t.Errorf("escaped main stylesheet request count = %d, want 1", got)
+	}
+	if got := nestedHits.Load(); got != 1 {
+		t.Errorf("escaped nested stylesheet request count = %d, want 1", got)
+	}
+	if got := children[0].Document().QuerySelector("p"); got == nil || got.TextContent() != "ready" {
+		t.Fatal("child document did not commit after resolving escaped reserved characters in CSS import paths")
+	}
+}
