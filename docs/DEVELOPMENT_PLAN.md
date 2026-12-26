@@ -4839,21 +4839,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add coverage for a default LangSys offset beyond the table.
 - [x] Add coverage for a truncated default LangSys header.
 - [x] Add coverage for a default LangSys whose declared feature-index array exceeds the remaining bytes.
-- [ ] Run `go test ./... -run '^TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables
+- [x] User confirmed `go test ./... -json -timeout=300s` passed with these regression cases present.
 
-**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — REGRESSION TESTS COMMITTED AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED).
 
-**Validation baseline:** The user confirmed the full suite passed after Stages 3853 and 3854. The additional Stage 3855 cases have not yet been run locally; do not treat the earlier pass as validation of these new tests.
+**Commit:** `0d8dc2bcb7070c3c37146da822df04f14c900f3c` (`test(font): clarify truncated LangSys boundary case`).
 
-**Commit:** `cd764bdd84d15242f176c9fb5c8dc443df995243` (`test(font): cover GPOS LangSys offset boundaries`).
+## GPOS Stage 3856 — Validate ScriptRecord directory invariants
 
-**Next:** Validate Stage 3855. Then review selected ScriptRecord ordering/duplicate tags and whether malformed unselected records should be rejected by the shared OpenType Layout directory parser, without changing currently supported deterministic DFLT/latn selection semantics. CI remains excluded from development decisions.
- -count=1 -v` and `go test ./... -json -timeout=300s` against this commit.
+- [x] Validate that ScriptRecords are sorted by strictly increasing ScriptTag, rejecting duplicate and out-of-order tags.
+- [x] Validate every ScriptRecord offset against the complete ScriptRecord array and table bounds before selecting DFLT/latn.
+- [x] Reject two ScriptRecords that alias the same Script table offset.
+- [x] Add regression tests for duplicate tags, unsorted tags, and shared Script table offsets.
+- [ ] Run the focused malformed-Script test and full local test suite against these commits.
 
-**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Validation baseline:** The user confirmed the full suite passed after Stages 3853 and 3854. The additional Stage 3855 cases have not yet been run locally; do not treat the earlier pass as validation of these new tests.
+**Implementation commit:** `701d8810ac6e00f31ac63cdbe99e7abf0df4ca11` (`fix(font): validate GPOS ScriptRecord directory`).
 
-**Commit:** `cd764bdd84d15242f176c9fb5c8dc443df995243` (`test(font): cover GPOS LangSys offset boundaries`).
+**Test commit:** `d1d9592636a7c12dbd2d4ab1488845b6a562b21d` (`test(font): cover GPOS ScriptRecord directory invariants`).
 
-**Next:** Validate Stage 3855. Then review selected ScriptRecord ordering/duplicate tags and whether malformed unselected records should be rejected by the shared OpenType Layout directory parser, without changing currently supported deterministic DFLT/latn selection semantics. CI remains excluded from development decisions.
+**Rationale:** OpenType ScriptRecords are a sorted directory keyed by unique four-byte ScriptTags. Rejecting duplicate/out-of-order entries avoids making Script selection depend on record order. Distinct ScriptRecords must also not alias one Script table body. The parser validates the complete directory before applying its existing DFLT-first, then latn fallback policy.
+
+**Next:** Validate Stage 3856. Then inspect whether each Script table's LangSysRecord tags and offsets obey the same sorted/unique directory rules, and add malformed-input coverage without weakening the current DFLT/default-LangSys selection policy. CI remains excluded from development decisions.
