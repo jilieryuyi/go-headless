@@ -3894,15 +3894,19 @@ func FuzzFontGlyphIndexCmap(f *testing.F) {
 	binary.BigEndian.PutUint32(sub12[20:], 0x1f600)
 	binary.BigEndian.PutUint32(sub12[24:], 1)
 
-	f.Add(format4)
-	f.Add(format12)
-	f.Add([]byte{})
-	f.Add([]byte{0, 1, 0, 0}) // unsupported cmap version
+	// Pair cmap mutations with arbitrary scalar values so the fuzzer explores
+	// lookup boundaries as well as directory and subtable structure.
+	for _, scalar := range []uint32{0, 'A', 0xd7ff, 0xd800, 0xdfff, 0xe000, 0xffff, 0x10000, 0x1f600, 0x10ffff, 0x110000, ^uint32(0)} {
+		f.Add(format4, scalar)
+		f.Add(format12, scalar)
+	}
+	f.Add([]byte{}, uint32('A'))
+	f.Add([]byte{0, 1, 0, 0}, uint32('A')) // unsupported cmap version
 	badOffset := append([]byte(nil), format12...)
 	binary.BigEndian.PutUint32(badOffset[8:], 4) // inside encoding-record directory
-	f.Add(badOffset)
+	f.Add(badOffset, uint32(0x1f600))
 
-	f.Fuzz(func(t *testing.T, cmap []byte) {
+	f.Fuzz(func(t *testing.T, cmap []byte, scalar uint32) {
 		if len(cmap) > 1<<20 {
 			t.Skip()
 		}
@@ -3910,14 +3914,16 @@ func FuzzFontGlyphIndexCmap(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for _, scalar := range []rune{0, 'A', 0xd7ff, 0xe000, 0xffff, 0x10000, 0x1f600, 0x10ffff} {
-			glyph, err := font.GlyphIndex(scalar)
-			if err != nil {
-				continue
+		glyph, err := font.GlyphIndex(rune(scalar))
+		invalidScalar := scalar > 0x10ffff || (scalar >= 0xd800 && scalar <= 0xdfff)
+		if invalidScalar {
+			if err == nil {
+				t.Fatalf("GlyphIndex(%#x) accepted an invalid Unicode scalar with glyph %d", scalar, glyph)
 			}
-			if glyph >= 4 {
-				t.Fatalf("GlyphIndex(%U) = %d, outside maxp.numGlyphs 4", scalar, glyph)
-			}
+			return
+		}
+		if err == nil && glyph >= 4 {
+			t.Fatalf("GlyphIndex(%U) = %d, outside maxp.numGlyphs 4", rune(scalar), glyph)
 		}
 	})
 }

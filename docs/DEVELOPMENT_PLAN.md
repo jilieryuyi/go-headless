@@ -7314,3 +7314,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** This stage extends the existing `font_test.go` module test file with a dedicated cmap fuzz target. It builds a minimal valid SFNT container around arbitrary cmap bytes, allowing fuzz mutations to reach the cmap directory and Format-4/Format-12 parsing paths without depending on unrelated outline data. Successful mappings are checked against the font's four-glyph domain. The GitHub editing environment cannot execute Go commands, so no local test or fuzz pass is claimed. CI is excluded.
 
 **Acceptance:** The full local Go suite passes, the focused cmap fuzz target completes its bounded run without a panic or invalid glyph result, and all tests remain grouped in `font_test.go`.
+
+
+## Stage 4048 — Fuzz arbitrary Unicode scalar lookups
+
+- [x] Extend the existing `FuzzFontGlyphIndexCmap` target to fuzz both cmap bytes and a Unicode scalar in each iteration.
+- [x] Seed valid BMP and supplementary-plane scalars, both sides of the surrogate block, U+10FFFF, and invalid values above the Unicode maximum.
+- [x] Assert invalid scalars are rejected and every successful mapping remains below `maxp.numGlyphs`.
+- [ ] Run `go test ./... -count=1 -timeout=300s` against this commit.
+- [ ] Run `go test -run=^$ -fuzz=FuzzFontGlyphIndexCmap -fuzztime=60s` and record the result.
+
+**Status:** IN_PROGRESS — SCALAR-AND-CMAP FUZZ INPUTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The cmap fuzz target now mutates the lookup scalar together with the cmap table bytes. Seed values cover ordinary BMP and supplementary-plane lookups, the boundaries immediately around the surrogate range, the maximum Unicode scalar, and invalid values. The target explicitly checks invalid-scalar rejection and bounds every successful glyph ID by the font's declared glyph count. The change remains in the existing `font_test.go`; no test file was added. Go execution is unavailable in the GitHub editing environment, so validation remains pending. CI is excluded.
+
+**Acceptance:** Full local tests and the bounded cmap fuzz run pass; invalid scalar values never succeed and successful glyph IDs remain in range.
