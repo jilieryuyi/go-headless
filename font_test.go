@@ -12021,6 +12021,77 @@ func TestOpenTypeGPOSAnchorFormat3RetainsDeviceReferences(t *testing.T) {
 	}
 }
 
+
+func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
+	// SinglePos format 1: XPlacementDevice points to a one-entry PPEM table.
+	single := make([]byte, 26)
+	binary.BigEndian.PutUint16(single[0:], 1)
+	binary.BigEndian.PutUint16(single[2:], 12)
+	binary.BigEndian.PutUint16(single[4:], 0x0010)
+	binary.BigEndian.PutUint16(single[6:], 18)
+	binary.BigEndian.PutUint16(single[12:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(single[14:], 1)
+	binary.BigEndian.PutUint16(single[16:], 3)
+	binary.BigEndian.PutUint16(single[18:], 12)
+	binary.BigEndian.PutUint16(single[20:], 12)
+	binary.BigEndian.PutUint16(single[22:], 1)
+	binary.BigEndian.PutUint16(single[24:], 0x4000) // +1 at PPEM 12
+	values, err := parseOpenTypeSinglePositioning(single, 8)
+	if err != nil { t.Fatalf("parse SinglePos Device: %v", err) }
+	if values[3].Devices[0] == nil || values[3].Devices[0].Deltas[0] != 1 {
+		t.Fatalf("SinglePos Device = %+v, want +1 PPEM delta", values[3].Devices[0])
+	}
+
+	// PairPos format 1: first-glyph XAdvanceDevice and second-glyph
+	// YPlacementDevice are both relative to the PairPos subtable.
+	pair := make([]byte, 32)
+	binary.BigEndian.PutUint16(pair[0:], 1)
+	binary.BigEndian.PutUint16(pair[2:], 12)
+	binary.BigEndian.PutUint16(pair[4:], 0x0040) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(pair[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(pair[8:], 1)
+	binary.BigEndian.PutUint16(pair[10:], 18)
+	binary.BigEndian.PutUint16(pair[12:], 1)
+	binary.BigEndian.PutUint16(pair[14:], 1)
+	binary.BigEndian.PutUint16(pair[16:], 3)
+	binary.BigEndian.PutUint16(pair[18:], 1)
+	binary.BigEndian.PutUint16(pair[20:], 4)
+	binary.BigEndian.PutUint16(pair[22:], 24) // first XAdvanceDevice offset
+	binary.BigEndian.PutUint16(pair[24:], 28) // second YPlacementDevice offset
+	binary.BigEndian.PutUint16(pair[26:], 12)
+	binary.BigEndian.PutUint16(pair[28:], 12)
+	binary.BigEndian.PutUint16(pair[30:], 1)
+	// The first offset is intentionally out of range for a complete Device;
+	// it must be rejected instead of being silently treated as scalar data.
+	if _, err := parseOpenTypePairPositionFormat1(pair, 8); err == nil {
+		t.Fatal("accepted truncated PairPos ValueRecord Device table")
+	}
+
+	// Exercise the shared executor with both pixel and design-unit adjustments.
+	pixel := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := &gposDeviceContext{PPEM: 12, Store: store, Coordinates: []float64{0.25}}
+	cluster := &ShapedCluster{Advance: 10}
+	value := gposPairAdjustment{XPlacement: 3, XAdvance: 2, Devices: [8]*gposDeviceTable{pixel, variation}}
+	if err := applyOpenTypeGPOSValueRecord(cluster, value, 2, context); err != nil { t.Fatal(err) }
+	if cluster.XOffset != 8 || cluster.Advance != 20 {
+		t.Fatalf("single ValueRecord result = offset %v advance %v, want 8 and 20", cluster.XOffset, cluster.Advance)
+	}
+	second := &ShapedCluster{}
+	if err := applyOpenTypeGPOSValueRecord(second, secondOpenTypeGPOSValueRecord(gposPairAdjustment{
+		SecondYPlacement: 3, SecondXAdvance: 2,
+		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, variation, pixel},
+	}), 2, context); err != nil { t.Fatal(err) }
+	if second.YOffset != 14 || second.Advance != 4 {
+		t.Fatalf("second ValueRecord result = offset %v advance %v, want 14 and 4", second.YOffset, second.Advance)
+	}
+}
+
 func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 	device := &gposDeviceTable{StartSize: 10, EndSize: 12, DeltaFormat: 1, Deltas: []int16{-1, 0, 1}}
 	for _, tc := range []struct {
