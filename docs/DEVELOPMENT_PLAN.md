@@ -2466,3 +2466,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIXTURE LAYOUT AND CLASS MAPPING REBUILT; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** The previous chained Format 1 fixture was difficult to audit as a positional byte literal and encoded the input-tail count inconsistently with the one supplied glyph. It is now built with explicit offsets and independently decodes Coverage before the parser is called. The Format 2 fixture now declares one class set because Coverage selects class 0; class 1 remains valid for subsequent input, backtrack, and lookahead glyph classes and does not require another ChainPosClassSet. Production parser validation remains strict.
+
+
+## Regression follow-up — Make chained GPOS child-table boundaries exact
+
+- [x] Rebuild ChainContextPos Format 1 with explicit, contiguous rule and Coverage boundaries; extend the rule with a second valid PosLookupRecord so the rule ends exactly at the Coverage offset.
+- [x] Rebuild ChainContextPos Format 2 with contiguous ChainPosClassSet, Coverage, and three ClassDef tables; eliminate unused gaps that were incorrectly included in the final rule's bounded slice.
+- [x] Preserve positive class expansion, empty-class, invalid Coverage class, invalid glyph, and invalid lookup-index assertions.
+- [ ] Run the focused ChainContextPos tests and full Go test suite locally; validation pending.
+
+**Status:** FIXTURE BOUNDARIES REBUILT; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** The Format 2 parser bounds the final class rule by the next sibling child-table offset and requires PosLookupRecords to consume that bounded rule exactly. The previous fixture left a large gap between the rule and Coverage, so the parser correctly rejected the extra bytes as an invalid record boundary. The revised fixture places each child table directly after its predecessor. Format 1 is likewise rebuilt with a larger rule ending exactly at its Coverage offset.
