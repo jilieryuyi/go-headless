@@ -6317,10 +6317,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a valid baseline with the minimum readable lengths for head, hhea, and maxp.
 - [x] Verify Metrics rejects head (19 bytes), hhea (9 bytes), and maxp (5 bytes) independently.
 - [x] Keep the table-boundary cases in the existing `font_test.go` metrics section.
-- [ ] Run focused font-metrics tests and the full local Go suite.
+- [x] Run focused font-metrics tests and the full local Go suite.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** `Metrics` reads fixed fields from three independent tables and relies on minimum-length guards before accessing them. Explicit one-byte-short cases protect each guard against accidental removal or off-by-one changes, while the baseline confirms the exact minimum accepted lengths.
 
 **Acceptance:** The minimum lengths (head 20, hhea 10, maxp 6) are accepted with valid metadata; each table one byte shorter is rejected without panic. CI results are excluded.
+
+
+**Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
