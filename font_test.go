@@ -9534,6 +9534,23 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("mixed ExtensionSubst lookup mutated glyphs: %#v", mixedExtensionShaped.Clusters)
 	}
 
+	// A valid first extension followed by a malformed second extension must
+	// fail the whole lookup before the contextual action mutates the run.
+	mixedMalformedData := append([]byte(nil), mixedExtensionData...)
+	mixedMalformedGSUB := mixedMalformedData[:len(gsub)+14]
+	put16(mixedMalformedGSUB, 140, 1) // Same wrapped type as the first record.
+	binary.BigEndian.PutUint32(mixedMalformedGSUB[142:146], 0xffffffff)
+	mixedMalformedFont := &FontContainer{data: mixedMalformedData, tables: mixedTables}
+	mixedMalformedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	mixedMalformedErr := (SFNTShaper{Font: mixedMalformedFont}).applyGSUBSubstitutions(&mixedMalformedShaped, 1)
+	if mixedMalformedErr == nil || !strings.Contains(mixedMalformedErr.Error(), "ExtensionSubst extension offset out of bounds") {
+		t.Fatalf("valid-plus-malformed ExtensionSubst error = %v, want out-of-bounds extension offset", mixedMalformedErr)
+	}
+	if len(mixedMalformedShaped.Clusters) != 1 || mixedMalformedShaped.Clusters[0].GlyphID != 0 {
+		t.Fatalf("valid-plus-malformed ExtensionSubst mutated glyphs: %#v", mixedMalformedShaped.Clusters)
+	}
+
+
 	// Same-type ExtensionSubst subtables are retained in their original
 	// Lookup order and each wrapped target is parsed independently.
 	orderedExtensionData := make([]byte, 0, len(extensionData)+26)
@@ -9575,6 +9592,14 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	orderedSubs := orderedLookups[0].Substitutions[1]
 	if len(orderedSubs) != 2 || orderedSubs[0][0] != 1 || orderedSubs[1][1] != 2 {
 		t.Fatalf("same-type ExtensionSubst targets = %#v, want ordered mappings 0->1 then 1->2", orderedSubs)
+	}
+
+	orderedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: orderedFont}).applyGSUBSubstitutions(&orderedShaped, 1); err != nil {
+		t.Fatalf("execute same-type nested ExtensionSubst subtables: %v", err)
+	}
+	if len(orderedShaped.Clusters) != 1 || orderedShaped.Clusters[0].GlyphID != 2 {
+		t.Fatalf("same-type ExtensionSubst execution result = %#v, want sequential glyph 0 -> 1 -> 2", orderedShaped.Clusters)
 	}
 
 	for _, tc := range []struct {
