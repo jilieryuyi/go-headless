@@ -7798,7 +7798,10 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	var executed []string
 	asyncFirstExecuted, asyncLaterExecuted, asyncFirstMicrotaskCompleted := false, false, false
 	releaseDeferIfReady := func() {
-		if asyncFirstExecuted && asyncLaterExecuted && asyncFirstMicrotaskCompleted {
+		mu.Lock()
+		ready := asyncFirstExecuted && asyncLaterExecuted && asyncFirstMicrotaskCompleted
+		mu.Unlock()
+		if ready {
 			releaseFirstDeferOnce.Do(func() { close(firstDeferRelease) })
 		}
 	}
@@ -7818,7 +7821,9 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 				runtime, ok := execution.Runtime.(*headlessjs.Runtime)
 				if !ok || runtime == nil { return fmt.Errorf("async script Runtime is unavailable") }
 				if err := runtime.Set("notifyInitialAsyncMicrotask", func() {
+					mu.Lock()
 					asyncFirstMicrotaskCompleted = true
+					mu.Unlock()
 					releaseDeferIfReady()
 				}); err != nil { return err }
 				execution.Source = `order.push("async-first"); Promise.resolve().then(function() { order.push("async-first-microtask"); notifyInitialAsyncMicrotask(); })`
@@ -7835,9 +7840,13 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 			if err == nil {
 				switch path {
 				case "/async.js":
+					mu.Lock()
 					asyncFirstExecuted = true
+					mu.Unlock()
 				case "/async-later.js":
+					mu.Lock()
 					asyncLaterExecuted = true
+					mu.Unlock()
 				case "/async-third.js":
 					// The later deferred fetch is held until this async task is
 					// pumped by that fetch's wait loop.
