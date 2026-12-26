@@ -1475,37 +1475,48 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 		return nil, fmt.Errorf("goheadless: invalid %s ScriptList or FeatureList offset", tableTag)
 	}
 	scriptCount := int(binary.BigEndian.Uint16(data[scriptOffset:]))
-	selectedScript := -1
+	if scriptCount > (len(data)-scriptOffset-2)/6 {
+		return nil, fmt.Errorf("goheadless: truncated %s ScriptList records", tableTag)
+	}
+	scriptRecordsEnd := 2 + scriptCount*6
+	type scriptEntry struct { tag string; offset int }
+	scripts := make([]scriptEntry, 0, scriptCount)
+	seenScriptOffsets := make(map[int]bool, scriptCount)
+	previousScriptTag := ""
+	for i := 0; i < scriptCount; i++ {
+		record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousScriptTag { return nil, fmt.Errorf("goheadless: %s ScriptRecords are not sorted by unique ScriptTag", tableTag) }
+		previousScriptTag = tag
+		offset := int(binary.BigEndian.Uint16(record[4:6]))
+		if offset < scriptRecordsEnd || offset > len(data)-scriptOffset-4 { return nil, fmt.Errorf("goheadless: %s ScriptRecord %q offset out of bounds", tableTag, tag) }
+		if seenScriptOffsets[offset] { return nil, fmt.Errorf("goheadless: %s ScriptRecords share a Script table offset", tableTag) }
+		seenScriptOffsets[offset] = true
+		scripts = append(scripts, scriptEntry{tag: tag, offset: offset})
+	}
+	selectedRelative := -1
 	for _, wanted := range []string{"DFLT", "latn"} {
-		for i := 0; i < scriptCount; i++ {
-			record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
-			if string(record[:4]) == wanted {
-				selectedScript = scriptOffset + int(binary.BigEndian.Uint16(record[4:6]))
-				break
-			}
-		}
-		if selectedScript >= 0 {
-			break
-		}
+		for _, entry := range scripts { if entry.tag == wanted { selectedRelative = entry.offset; break } }
+		if selectedRelative >= 0 { break }
 	}
-	if selectedScript < 0 {
-		return nil, nil
-	}
-	script := data[selectedScript:]
+	if selectedRelative < 0 { return nil, nil }
+	scriptEnd := len(data)-scriptOffset
+	for _, entry := range scripts { if entry.offset > selectedRelative && entry.offset < scriptEnd { scriptEnd = entry.offset } }
+	script := data[scriptOffset+selectedRelative : scriptOffset+scriptEnd]
+	if len(script) < 4 { return nil, fmt.Errorf("goheadless: truncated selected %s Script", tableTag) }
 	defaultOffset := int(binary.BigEndian.Uint16(script[0:2]))
-	if defaultOffset == 0 {
-		return nil, nil
-	}
+	langSysCount := int(binary.BigEndian.Uint16(script[2:4]))
+	scriptHeaderEnd := 4 + langSysCount*6
+	if scriptHeaderEnd > len(script) { return nil, fmt.Errorf("goheadless: truncated selected %s Script LangSys records", tableTag) }
+	if defaultOffset == 0 { return nil, nil }
+	if defaultOffset < scriptHeaderEnd || defaultOffset > len(script)-6 { return nil, fmt.Errorf("goheadless: selected %s default LangSys offset out of bounds", tableTag) }
 	langSys := script[defaultOffset:]
-	if len(langSys) < 6 {
-		return nil, errors.New("goheadless: truncated selected GSUB default LangSys")
-	}
+	if lookupOrder := binary.BigEndian.Uint16(langSys[:2]); lookupOrder != 0 { return nil, fmt.Errorf("goheadless: selected %s default LangSys lookupOrder is nonzero", tableTag) }
 	required := int(binary.BigEndian.Uint16(langSys[2:4]))
 	count := int(binary.BigEndian.Uint16(langSys[4:6]))
-	if count > (len(langSys)-6)/2 {
-		return nil, errors.New("goheadless: truncated selected GSUB feature indices")
-	}
+	if count > (len(langSys)-6)/2 { return nil, fmt.Errorf("goheadless: truncated selected %s feature indices", tableTag) }
 	featureCount := int(binary.BigEndian.Uint16(data[featureOffset:]))
+	if featureCount > (len(data)-featureOffset-2)/6 { return nil, fmt.Errorf("goheadless: truncated %s FeatureList records", tableTag) }
 	indices := make([]int, 0, count+1)
 	if required != 0xffff {
 		indices = append(indices, required)
@@ -1513,13 +1524,40 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 	for i := 0; i < count; i++ {
 		indices = append(indices, int(binary.BigEndian.Uint16(langSys[6+i*2:])))
 	}
-	// Validate every LangSys reference before filtering unsupported feature
-	// tags. An unsupported feature is still required to reference a valid
-	// FeatureRecord; otherwise later consumers could observe malformed indices.
-	for _, index := range indices {
-		if index < 0 || index >= featureCount {
-			return nil, errors.New("goheadless: selected GSUB feature index out of range")
+	// Validate the entire FeatureList directory before consuming selected
+	// records. Feature tables must be disjoint and their lookup arrays bounded.
+	featureRecordsEnd := 2 + featureCount*6
+	type featureEntry struct { tag string; start int; end int }
+	featureEntries := make([]featureEntry, 0, featureCount)
+	seenFeatureOffsets := make(map[int]bool, featureCount)
+	previousFeatureTag := ""
+	for i := 0; i < featureCount; i++ {
+		record := data[featureOffset+2+i*6 : featureOffset+8+i*6]
+		tag := string(record[:4])
+		if i > 0 && tag <= previousFeatureTag { return nil, fmt.Errorf("goheadless: %s FeatureRecords are not sorted by unique FeatureTag", tableTag) }
+		previousFeatureTag = tag
+		offset := int(binary.BigEndian.Uint16(record[4:6]))
+		if offset < featureRecordsEnd || offset > len(data)-featureOffset-4 { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q offset out of bounds", tableTag, tag) }
+		if seenFeatureOffsets[offset] { return nil, fmt.Errorf("goheadless: %s FeatureRecords share a Feature table offset", tableTag) }
+		seenFeatureOffsets[offset] = true
+		feature := data[featureOffset+offset:]
+		lookupCount := int(binary.BigEndian.Uint16(feature[2:4]))
+		size := 4 + lookupCount*2
+		if size > len(feature) { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has truncated lookup indices", tableTag, tag) }
+		paramsOffset := int(binary.BigEndian.Uint16(feature[:2]))
+		if paramsOffset != 0 && (paramsOffset < size || paramsOffset >= len(feature)) { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q has invalid FeatureParams offset", tableTag, tag) }
+		featureEntries = append(featureEntries, featureEntry{tag: tag, start: offset, end: offset+size})
+	}
+	for i := range featureEntries {
+		for j := i+1; j < len(featureEntries); j++ {
+			if featureEntries[i].start < featureEntries[j].end && featureEntries[j].start < featureEntries[i].end {
+				return nil, fmt.Errorf("goheadless: %s Feature tables %q and %q overlap", tableTag, featureEntries[i].tag, featureEntries[j].tag)
+			}
 		}
+	}
+	// Validate every LangSys reference before filtering unsupported feature tags.
+	for _, index := range indices {
+		if index < 0 || index >= featureCount { return nil, fmt.Errorf("goheadless: selected %s feature index out of range", tableTag) }
 	}
 	result := make([]int, 0, len(indices))
 	seen := make(map[int]bool)
