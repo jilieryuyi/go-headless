@@ -1098,6 +1098,16 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
   }
   return rebuilt
  }
+ t.Run("single zero composite padding", func(t *testing.T) {
+  padded := withPadding([]byte{0})
+  paddedFont, parseErr := ParseFontContainer(padded)
+  if parseErr != nil {
+   t.Fatalf("parse zero-padded composite fixture: %v", parseErr)
+  }
+  if outline, outlineErr := paddedFont.GlyphOutline(1); outlineErr != nil || len(outline.Contours) != 2 {
+   t.Fatalf("zero-padded composite outline=%+v err=%v", outline, outlineErr)
+  }
+ })
  for _, tc := range []struct {
   name string
   padding []byte
