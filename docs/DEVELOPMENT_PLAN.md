@@ -3403,3 +3403,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The user's full-suite pass validates Stage 3769 before these new tests. No local Go test execution is claimed for Stage 3770.
 
 **Commits:** `1394badc639c38a01dfec306b515257c569f9cf3`, `2393733016f81b12f7fba3721e90a89fff3932c8`, `2be6cf1b11079e03e13c2929eaef0bfe91849466`.
+
+## Regression fixture repair — valid GPOS Feature table offsets (2026-12-27)
+
+- [x] Traced the reported `TestOpenTypeFeatureTableRejectsInvalidOffsets/valid_Feature_table` failure to incorrect test writes, not the Feature table resolver.
+- [x] Corrected the fixture: the Feature table begins at byte 8, so FeatureParams, LookupIndexCount, and LookupListIndex are written at bytes 8, 10, and 12 respectively.
+- [x] Strengthened the assertion to verify the lookup count and actual lookup index instead of relying on the incidental trailing slice length.
+- [ ] Re-run `TestOpenTypeFeatureTableRejectsInvalidOffsets` and `go test ./... -json -timeout=300s`.
+- [ ] Re-run the Stage 3770 PairPos Format 1 Device tests as part of the focused GPOS validation.
+
+**Status:** FIXTURE CORRECTED AND COMMITTED — VALIDATION PENDING.
+
+**Validation boundary:** The failure report showed the parser returned the Feature table beginning at the correct byte; the fixture had placed its fields two bytes too late. No local Go test execution is claimed.
+
+**Commit:** `782cf44b7fb0e00677f62c16b10a2190410d27d0`.
