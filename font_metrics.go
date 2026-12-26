@@ -92,7 +92,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
    delta:=u16(sub[deltaBase+2*i:])
    rangePos:=rangeBase+2*i
    rangeOffset:=int(u16(sub[rangePos:]))
-   if startCode>endCode||(i>0&&startCode<=previousEnd){return 0,errors.New("goheadless: invalid cmap 4 segment range")}
+   if startCode>endCode||(startCode<=0xdfff&&endCode>=0xd800)||(i>0&&startCode<=previousEnd){return 0,errors.New("goheadless: invalid cmap 4 segment range")}
    if i==n-1&&(startCode!=0xffff||endCode!=0xffff){return 0,errors.New("goheadless: invalid cmap 4 sentinel segment")}
    previousEnd=endCode
    if rangeOffset!=0 {
