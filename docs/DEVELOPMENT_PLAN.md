@@ -2043,3 +2043,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The shaper already resolves supported base+selector pairs to cmap format-14 alternate glyphs and emits unpaired selectors as zero-advance clusters. The rasterizer previously decoded only the first scalar of each cluster and looked up its ordinary cmap glyph, so a supported variation sequence was shaped with one glyph's advance but drawn using another glyph's outline. It also attempted to draw a standalone selector as an ordinary glyph. Rasterization now resolves the selector pair with `GlyphIndexForVariation`, uses a non-default mapped glyph when present, and skips standalone selectors. A grouped regression in the existing rasterizer test verifies selector-only input returns no visible mask. The user subsequently confirmed that the full test suite passes after the changes, completing this stage. No CI result was consulted.
 
 **Acceptance:** Rasterization uses the same resolved glyph as shaping for supported UVS sequences; unsupported sequences retain base-glyph fallback; standalone selectors remain zero-advance and invisible; existing ordinary glyph rasterization is unchanged; focused and full local tests pass.
+
+## Stage 3705 — Preserve resolved glyph identity across shaping and rasterization
+
+- [x] Extend `ShapedCluster` with an explicit optional glyph identity (`GlyphID` and `HasGlyph`) so shaping backends can carry Unicode-to-glyph resolution downstream.
+- [x] Make `SFNTShaper` populate the resolved glyph identity for ordinary and variation-sequence clusters.
+- [x] Make `SFNTRasterizer` consume the glyph identity returned by shaping instead of independently re-resolving source Unicode scalars.
+- [x] Keep standalone default-ignorable selectors as source-preserving clusters with no glyph identity.
+- [x] Add grouped assertions in existing `font_test.go` for ordinary glyph IDs, explicit UVS glyph IDs, and selector-only no-glyph clusters.
+- [ ] Run focused shaping/rasterizer tests and `go test ./... -json -timeout=300s`; record the post-change result.
+
+**Status:** IN_PROGRESS — IMPLEMENTED, VALIDATION PENDING.
+
+**Progress:** Rasterization previously duplicated part of the shaper's Unicode-to-glyph lookup. That duplication had already caused variation-selector sequences to be shaped with one glyph but rendered with another. The shaping result now carries the selected glyph ID and an explicit presence flag; the SFNT rasterizer consumes that exact identity. This makes the shaped cluster the authoritative boundary between text shaping and outline rendering, preserves selector-only source clusters without inventing a glyph, and provides the required foundation for future glyph substitutions such as ligatures. The user-reported full-suite pass predates this stage's changes; post-change validation remains pending. No CI result was consulted.
+
+**Acceptance:** Every SFNT glyph-bearing cluster carries its resolved glyph ID; selector-only clusters have no glyph; rasterization uses the exact shaped glyph; generic layout shapers remain source-compatible; focused and full tests pass.
