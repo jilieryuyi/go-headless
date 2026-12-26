@@ -7061,3 +7061,14 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Rationale:** Existing point-attachment regressions used one-contour components. A flattened point index crossing a contour boundary is a distinct indexing invariant and deserves direct coverage.
 
 **Acceptance:** Parent and child point indices resolve across contour boundaries, attachment coordinates match, contour ordering and boundaries are preserved, and focused plus full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4033 — Repair composite glyph metadata test compilation
+
+- [x] Move the `boundsGlyfOffset` lookup before the composite metadata subtests that use it.
+- [x] Preserve the existing `USE_MY_METRICS` and `OVERLAP_COMPOUND` geometry assertions and shared module-level test organization.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally against the updated `main` head and resolve any subsequent failures.
+
+**Status:** IN_PROGRESS — SOURCE-LEVEL COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING
+
+**Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The test now computes the glyf table offset before constructing metadata-flag variants. No production behavior or test coverage was removed. The current report is a compile-stage failure with zero test cases executed; CI is excluded.
