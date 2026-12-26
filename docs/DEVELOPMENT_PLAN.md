@@ -2976,10 +2976,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Extend the existing `page_pipeline_test.go` module test file with named nil channel, function, map, and slice types implementing `ResourceFetcher`.
 - [x] Verify batch dispatch rejects each nil-able dynamic value before invoking its `Fetch` method.
 - [x] Assert deterministic per-request errors, preserved result cardinality, and empty response slots.
-- [ ] Run focused regressions and the complete local Go test suite on the updated commit.
+- [x] Run focused regressions and the complete local Go test suite on the updated commit.
 
-**Status:** IN_PROGRESS — REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commit `d9b8e898` adds `TestFetchResourceBatchRejectsNilAbleFetcherImplementations` and four nil-able test implementations to the existing `page_pipeline_test.go`. Their `Fetch` methods panic deliberately, so a failure to reject a nil dynamic value is immediately visible. No production behavior was changed because `isNilResourceFetcher` already handles all four reflect kinds.
 
-**Validation note:** The added nil-able receiver shapes and rejection assertions passed an isolated Go 1.23.2 harness with `go test -race -count=1`; this checks compilation and the reflect-kind rejection behavior but is not the repository's package test. A fresh repository clone still fails because this environment cannot resolve `github.com`, so the focused package test and `go test ./... -json -timeout=300s` remain pending. The user's earlier full-suite pass predates these additions. CI results are excluded.
+**Validation note:** The user reports that `go test ./... -json -timeout=300s` passes on the current main branch, including the Stage 3773 regression coverage. This is recorded as user-reported validation; CI results are excluded.
+
+## Stage 3774 — Preserve non-pointer value ResourceFetcher compatibility
+
+- [x] Add a concrete `ResourceFetcher` implementation with a non-pointer value receiver.
+- [x] Verify batch dispatch invokes the value implementation for every request and preserves response bodies and result cardinality.
+- [ ] Run the focused regression and complete local Go test suite on the updated commit.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; REPOSITORY VALIDATION PENDING
+
+**Progress:** Commit `2c2b7f94` adds `TestFetchResourceBatchAcceptsNonNilValueFetcher` and a value-receiver test implementation to `page_pipeline_test.go`. An isolated Go 1.23.2 harness passed `go test -race -count=1` for the value-receiver method and interface dispatch. This isolated check is not a substitute for the repository test suite.
+
+**Validation note:** The user's full-suite pass was reported before the Stage 3774 regression was added. The updated repository code has not yet been tested with `go test ./... -json -timeout=300s`. CI results are excluded.
