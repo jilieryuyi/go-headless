@@ -4473,6 +4473,26 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "api"`,
 		},
 		{
+			name: "duplicate exported name from object destructuring binding",
+			source: `export const { nested: shared } = source; export { other as shared };`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate exported name from object shorthand binding",
+			source: `export const { shared } = source; export { other as shared };`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
+			name: "duplicate exported name from array rest binding",
+			source: `export const [first, ...rest] = source; export { other as rest };`,
+			want: `Duplicate export name "rest"`,
+		},
+		{
+			name: "duplicate exported name from nested destructuring binding",
+			source: `export const { nested: [first, { value: shared }] } = source; export { other as shared };`,
+			want: `Duplicate export name "shared"`,
+		},
+		{
 			name: "duplicate default export",
 			source: `export default 1; export default 2;`,
 			want: `Duplicate export name "default"`,
