@@ -10663,3 +10663,74 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 		t.Fatal("expected out-of-range ContextPos input glyph to fail")
 	}
 }
+
+
+func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
+	build := func(classDefFormat uint16) []byte {
+		data := make([]byte, 46)
+		binary.BigEndian.PutUint16(data[0:], 2)  // ContextPos format 2.
+		binary.BigEndian.PutUint16(data[2:], 40) // Coverage.
+		binary.BigEndian.PutUint16(data[4:], 28) // ClassDef.
+		binary.BigEndian.PutUint16(data[6:], 2)  // Two class sets.
+		binary.BigEndian.PutUint16(data[8:], 14) // ClassSet 0.
+		// ClassSet 1 is absent.
+		binary.BigEndian.PutUint16(data[14:], 1) // One PosClassRule.
+		binary.BigEndian.PutUint16(data[16:], 4) // Rule at +4.
+		binary.BigEndian.PutUint16(data[18:], 2) // Two input glyphs.
+		binary.BigEndian.PutUint16(data[20:], 1) // One PosLookupRecord.
+		binary.BigEndian.PutUint16(data[22:], 1) // Second glyph class 1.
+		binary.BigEndian.PutUint16(data[24:], 1) // SequenceIndex 1.
+		binary.BigEndian.PutUint16(data[26:], 2) // LookupListIndex 2.
+		if classDefFormat == 1 {
+			binary.BigEndian.PutUint16(data[28:], 1)
+			binary.BigEndian.PutUint16(data[30:], 4)
+			binary.BigEndian.PutUint16(data[32:], 2)
+			binary.BigEndian.PutUint16(data[34:], 0)
+			binary.BigEndian.PutUint16(data[36:], 1)
+		} else {
+			binary.BigEndian.PutUint16(data[28:], 2)
+			binary.BigEndian.PutUint16(data[30:], 2)
+			binary.BigEndian.PutUint16(data[32:], 4)
+			binary.BigEndian.PutUint16(data[34:], 4)
+			binary.BigEndian.PutUint16(data[36:], 0)
+			binary.BigEndian.PutUint16(data[38:], 5)
+			binary.BigEndian.PutUint16(data[40:], 5)
+			binary.BigEndian.PutUint16(data[42:], 1)
+			// Coverage follows the 12-byte ClassDef format 2 table.
+			binary.BigEndian.PutUint16(data[2:], 44)
+			data = append(data, 0, 1, 0, 1, 0, 4)
+			return data
+		}
+		// Coverage follows the 10-byte ClassDef format 1 table.
+		binary.BigEndian.PutUint16(data[2:], 38)
+		data = append(data, 0, 1, 0, 1, 0, 4)
+		return data
+	}
+	for _, format := range []uint16{1, 2} {
+		t.Run(fmt.Sprintf("ClassDef format %d", format), func(t *testing.T) {
+			data := build(format)
+			rules, err := parseOpenTypeContextPositionFormat2(data, 16, 4)
+			if err != nil {
+				t.Fatalf("parse ContextPos format 2: %v", err)
+			}
+			if len(rules) != 1 || len(rules[0].Input) != 2 ||
+				len(rules[0].Input[0]) != 1 || rules[0].Input[0][0] != 4 ||
+				len(rules[0].Input[1]) != 1 || rules[0].Input[1][0] != 5 {
+				t.Fatalf("unexpected ContextPos format 2 rules: %#v", rules)
+			}
+			if len(rules[0].Records) != 1 || rules[0].Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+				t.Fatalf("unexpected ContextPos format 2 records: %#v", rules[0].Records)
+			}
+		})
+	}
+	badClass := build(1)
+	binary.BigEndian.PutUint16(badClass[36:], 2)
+	if _, err := parseOpenTypeContextPositionFormat2(badClass, 16, 4); err == nil {
+		t.Fatal("accepted ClassDef class outside PosClassSet range")
+	}
+	badRule := build(1)
+	binary.BigEndian.PutUint16(badRule[22:], 2)
+	if _, err := parseOpenTypeContextPositionFormat2(badRule, 16, 4); err == nil {
+		t.Fatal("accepted PosClassRule input class outside class range")
+	}
+}
