@@ -12060,6 +12060,37 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 			t.Fatal("accepted default LangSys overlapping Script header")
 		}
 	})
+
+	t.Run("selected script offset points beyond table", func(t *testing.T) {
+		data := makeBase()
+		binary.BigEndian.PutUint16(data[6:], 0xffff)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted selected Script offset beyond table")
+		}
+	})
+
+	t.Run("default LangSys offset points beyond table", func(t *testing.T) {
+		data := makeBase()
+		binary.BigEndian.PutUint16(data[8:], 0xffff)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
+			t.Fatal("accepted default LangSys offset beyond table")
+		}
+	})
+
+	t.Run("default LangSys header truncated", func(t *testing.T) {
+		data := makeBase()[:17]
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 14); err == nil {
+			t.Fatal("accepted truncated default LangSys header")
+		}
+	})
+
+	t.Run("default LangSys feature indices truncated", func(t *testing.T) {
+		data := makeBase()[:20]
+		binary.BigEndian.PutUint16(data[16:], 2)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 18); err == nil {
+			t.Fatal("accepted truncated default LangSys feature indices")
+		}
+	})
 }
 
 func TestOpenTypeFeatureTableRejectsInvalidOffsets(t *testing.T) {
