@@ -2623,3 +2623,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Acceptance:** Redirected passive-resource HTTP 404 diagnostics contain the original URL, the final response URL, resource kind, and HTTP status. Non-redirected diagnostics remain concise. Navigation, resource retention, and response-observer behavior remain unchanged.
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passed after commits aaa741cb, 0a2d28bb, and d4f2f4b4. The redirected media diagnostic regression and complete Go test suite therefore pass on the updated checkout. CI results are excluded.
+
+
+## Stage 3753 — Redact credentials in redirected passive-resource diagnostics
+
+- [x] Preserve the original and final URLs in redirected passive-resource HTTP-status diagnostics.
+- [x] Stop formatting the literal DOM `src` value into error text; use the resolved URL's credential-redacted representation instead.
+- [x] Add an end-to-end regression for a credential-bearing media URL that redirects to an HTTP 404 endpoint.
+- [ ] Run the focused redirected credential-redaction regression and the existing passive-media URL diagnostic regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — SECURITY HARDENING AND REGRESSION COMMITTED, VALIDATION PENDING
+
+**Progress:** Commit ea943179 removes the raw `src` string from the diagnostic format while continuing to resolve it against the committed document URL and report the redacted original URL plus final response URL. Commit b08dd6f0 adds TestNavigateRedactsPasswordFromRedirectedPassiveMediaHTTPStatusError in page_pipeline_test.go. The fixture uses credential-bearing URL userinfo, redirects to a final HTTP 404 response, and asserts that the diagnostic retains both URL paths, redacts the password, and preserves the status context. The previous full-suite pass validated Stage 3752 before this security follow-up; this new change still requires local validation. CI results are excluded.
+
+**Rationale:** The original-URL recovery introduced a diagnostic field derived from the raw DOM `src` value. Even though URL objects are rendered with `Redacted()`, formatting the raw attribute can disclose embedded credentials on redirected HTTP failures. The diagnostic should preserve useful source/final URL context without exposing URL passwords.
+
+**Acceptance:** Redirected passive-resource HTTP failures retain the redacted original URL, final response URL, resource kind, and HTTP status; no username/password secret from the raw `src` attribute appears in the error string.
