@@ -86,49 +86,93 @@ func applyOpenTypeContextSubstitutionRule(clusters *[]ShapedCluster, start int, 
 }
 
 func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16) bool {
-	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) { return false }
+	matched, _, _ := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, rule, substitutions, ligatures, nil, lookupFlag, markFilteringSet, gdef, nestedFlags, nestedMarkSets, nil, 0)
+	return matched
+}
+
+// applyOpenTypeContextSubstitutionRuleGraph executes contextual actions in
+// encoded order, including recursively referenced ContextSubst lookups.
+// removedPositions are expressed in the cluster-index space at function entry.
+func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (bool, []int, error) {
+	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
+		return false, nil, nil
+	}
 	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
 	sequencePositions := make([]int, len(rule.Input))
+	originPositions := make([]int, len(*clusters))
+	for i := range originPositions { originPositions[i] = i }
 	position := start
 	for sequenceIndex, coverage := range rule.Input {
 		for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) { position++ }
-		if position >= len(*clusters) { return false }
+		if position >= len(*clusters) { return false, nil, nil }
 		cluster := (*clusters)[position]
 		found := false
 		for _, glyph := range coverage { if glyph == cluster.GlyphID { found = true; break } }
-		if !found { return false }
+		if !found { return false, nil, nil }
 		sequencePositions[sequenceIndex] = position
 		position++
 	}
+	removedOrigins := make([]int, 0)
+	remapAfterRemoval := func(removed []int, target int) {
+		if len(removed) == 0 { return }
+		removedSet := make(map[int]struct{}, len(removed))
+		for _, p := range removed { removedSet[p] = struct{}{} }
+		for i, oldPosition := range sequencePositions {
+			if oldPosition <= target { continue }
+			wasRemoved := false
+			shift := 0
+			for _, removedPosition := range removed {
+				if removedPosition == oldPosition { wasRemoved = true }
+				if removedPosition < oldPosition { shift++ }
+			}
+			if wasRemoved { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-shift }
+		}
+		nextOrigins := make([]int, 0, len(originPositions)-len(removedSet))
+		for i, origin := range originPositions {
+			if _, remove := removedSet[i]; remove { removedOrigins = append(removedOrigins, origin); continue }
+			nextOrigins = append(nextOrigins, origin)
+		}
+		originPositions = nextOrigins
+	}
 	for _, record := range rule.Records {
-		if int(record.SequenceIndex) >= len(sequencePositions) { return false }
+		if int(record.SequenceIndex) >= len(sequencePositions) { return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex) }
 		target := sequencePositions[record.SequenceIndex]
-		if target < 0 || target >= len(*clusters) { return false }
+		if target < 0 || target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
 		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
 		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
 			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
 			if matched {
 				*clusters = updated
-				for i, oldPosition := range sequencePositions {
-					if oldPosition <= target { continue }
-					removed := 0
-					wasConsumed := false
-					for _, removedPosition := range consumedPositions {
-						if removedPosition == oldPosition { wasConsumed = true }
-						if removedPosition < oldPosition { removed++ }
-					}
-					if wasConsumed { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-removed }
-				}
+				remapAfterRemoval(consumedPositions, target)
 			}
 		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
 			if output, ok := subtable[(*clusters)[target].GlyphID]; ok { (*clusters)[target].GlyphID = output; break }
 		}
+		if rules, ok := nestedContexts[record.LookupListIndex]; ok {
+			leave := func() {}
+			if path != nil {
+				var enterErr error
+				leave, enterErr = path.enter(record.LookupListIndex, depth+1)
+				if enterErr != nil { return false, nil, enterErr }
+			}
+			var nestedMatched bool
+			for _, nestedRule := range rules {
+				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, ligatures, nestedContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
+				if nestedErr != nil { leave(); return false, nil, nestedErr }
+				if matched {
+					nestedMatched = true
+					remapAfterRemoval(nestedRemoved, target)
+					break
+				}
+			}
+			leave()
+			_ = nestedMatched
+		}
 	}
-	return true
+	return true, removedOrigins, nil
 }
-
 // maxOpenTypeGSUBNestedLookupDepth bounds recursive contextual lookup actions.
 const maxOpenTypeGSUBNestedLookupDepth = 16
 
