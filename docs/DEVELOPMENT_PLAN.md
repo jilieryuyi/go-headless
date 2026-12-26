@@ -2146,10 +2146,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Compare main-frame query-bearing redirect URL coverage with child-frame redirected stylesheet tests.
 - [x] Add a child-frame regression for a final stylesheet URL with a query string and nested relative imports with their own query strings.
 - [x] Assert query parameters are preserved at each import level and the leaf import resolves against the final stylesheet path.
-- [ ] Run `TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL` and `go test ./... -json -timeout=300s` locally.
+- [x] Run `TestChildFrameResolvesNestedCSSImportsFromRedirectedQueryURL` and `go test ./... -json -timeout=300s` locally; user reports all tests passed.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
+
+**Progress:** Commit `d329bc96` adds child-frame coverage for query-bearing redirected stylesheet URLs, nested query parameters, and a query-free relative leaf import. The user reports the full local Go test suite passes with this regression included. Production code is unchanged. CI results are excluded.
+
+**Acceptance:** A child-frame stylesheet redirected to a query-bearing final URL resolves nested relative imports from the final path, preserves explicit nested query parameters, and loads the query-free leaf relative to that same path.
+
+## Stage 3724 — Normalize dot-segment CSS imports in child frames
+
+- [x] Compare main-frame dot-segment normalization coverage with child-frame nested import URL tests.
+- [x] Add a child-frame regression using parent-directory and current-directory segments across multiple import levels.
+- [x] Assert each normalized stylesheet is requested at its canonical path and the child document commits.
+- [ ] Run `TestChildFrameNormalizesDotSegmentsInNestedCSSImportURLs` and `go test ./... -json -timeout=300s` locally.
 
 **Status:** TEST COMMITTED — VALIDATION PENDING
 
-**Progress:** Main-frame coverage verifies nested imports from a redirected stylesheet whose final URL contains a query string, including a nested import with its own query. Child-frame coverage now verifies multi-hop redirect path selection but does not yet cover query-bearing final URLs. This stage adds that counterpart with separate request counters and negative checks at the original origin. Production code is unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Main-frame coverage verifies nested CSS imports containing both `..` and `.` segments, including a second-level traversal. Child-frame tests now cover redirects, final URL bases, and query propagation, but not dot-segment normalization. This stage adds the equivalent child-frame regression with exact request counters for each normalized path. Production code is unchanged. Local validation is pending. CI results are excluded.
 
-**Acceptance:** A child-frame stylesheet redirected to a query-bearing final URL resolves nested relative imports from the final path, preserves explicit nested query parameters, and loads the query-free leaf relative to that same path.
+**Acceptance:** Dot segments in nested child-frame CSS imports normalize against each importing stylesheet URL, fetch only the canonical target paths, and allow child navigation to commit.
