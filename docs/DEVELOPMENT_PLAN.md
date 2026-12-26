@@ -5971,10 +5971,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3964 — Cover inverted cmap format 4 segment ranges
 
 - [x] Add a focused regression where a segment's startCode exceeds its endCode.
-- [x] Confirm the existing segment validator rejects inverted ranges before iterating code points.
-- [ ] Run focused cmap tests and the full local Go suite after this regression addition.
+- [x] Add an independent regression for adjacent segments whose ranges overlap.
+- [x] Add a regression where a glyphIdArray reference begins in bounds but its full referenced range exceeds the subtable.
+- [x] Confirm the parser rejects inverted/overlapping ranges and validates the complete glyphIdArray reference span before reading entries.
+- [ ] Run focused cmap tests and the full local Go suite after these regression additions.
 
-**Status:** IN PROGRESS — REGRESSION TEST COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
+**Status:** IN PROGRESS — INVERTED-RANGE, OVERLAP, AND GLYPH-ARRAY-SPAN REGRESSIONS COMMITTED; POST-CHANGE LOCAL VALIDATION PENDING.
 
 **Rationale:** The format 4 parser already checks startCode <= endCode, but the regression suite did not isolate this invariant. A dedicated malformed-segment case protects the guard against accidental removal or reordering that could otherwise lead to invalid range iteration.
 
