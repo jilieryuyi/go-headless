@@ -3655,10 +3655,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an async arrow with a block body and assert its body is an `*ast.BlockStatement`.
 - [x] Add an async arrow with an `await` concise body and assert the body expression is an `*ast.AwaitExpression`.
 - [x] Verify subsequent named exports remain parseable after both forms.
+- [x] Run focused parser tests and the full Go suite on the exact revision (user-reported full-suite pass on 2026-12-26).
+
+**Status:** COMPLETED — BLOCK-BODY AND AWAIT-BODY ASYNC-ARROW REGRESSIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
+
+**Delivered tests:** Added block-bodied and await-expression async arrows to the existing module parser regression tests. The user reports the full suite passes on the checkout containing commit `e1b08c1aa5f9f31bb035e093e71d898709ba0dfd`. This is user-reported validation, not an independently executed test in this environment.
+
+## Stage 3818 — Cover async default-arrow rest parameters
+
+- [x] Add an async default-export arrow with a named parameter and a rest parameter.
+- [x] Assert the arrow AST retains its async flag, ordinary parameter, rest binding, and await expression body.
+- [x] Verify a following named export remains parseable.
 - [ ] Run focused parser tests and the full Go suite on the exact revision.
 
-**Status:** IN PROGRESS — BLOCK-BODY AND AWAIT-BODY AST REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — ASYNC REST-PARAMETER AST REGRESSION COMMITTED; VALIDATION PENDING.
 
-**Delivered tests:** Added two cases to the existing `js/parser/parser_test.go` covering block-bodied and await-expression async arrows in default exports. No production parser code changed.
+**Delivered tests:** Added `export default async (first, ...rest) => await first` to the existing `js/parser/parser_test.go` coverage. Assertions inspect the `ParameterList`, its ordinary parameter count and non-nil `Rest`, plus the await concise body. No production parser code changed.
 
-**Validation boundary:** These new assertions are in commit `e1b08c1aa5f9f31bb035e093e71d898709ba0dfd` and have not yet been run on that exact revision.
+**Validation boundary:** The new regression is in commit `e90108057dd04e452c581885bfe325c99eca475c` and has not yet been run on that exact revision.
