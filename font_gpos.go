@@ -269,6 +269,9 @@ type gposPairLookup struct {
 	glyphDefinition *gposGlyphDefinition
 	featureSelected bool
 	unsupported bool
+	// Occurrence-keyed match state shared by subtables from the same Lookup.
+	matchedAttachmentGlyphs map[int]bool
+	matchedCursivePairs map[uint64]bool
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
 	markMark *gposMarkMarkLookup
@@ -1289,6 +1292,8 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// adjustment. Different LookupList entries still accumulate in order.
 	matchedPairsByLookup := make(map[int]map[uint64]bool)
 	matchedGlyphsByLookup := make(map[int]map[int]bool)
+	matchedAttachmentGlyphsByLookup := make(map[int]map[int]bool)
+	matchedCursivePairsByLookup := make(map[int]map[uint64]bool)
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
@@ -1302,6 +1307,11 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			}
 			processedContextLookups[pairs.lookupListIndex] = true
 		}
+		if pairs.markBase != nil || pairs.markLigature != nil || pairs.markMark != nil {
+			matched := matchedAttachmentGlyphsByLookup[pairs.lookupListIndex]
+			if matched == nil { matched = make(map[int]bool); matchedAttachmentGlyphsByLookup[pairs.lookupListIndex] = matched }
+			pairs.matchedAttachmentGlyphs = matched
+		}
 		if pairs.markBase != nil {
 			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil { return err }
 		}
@@ -1312,6 +1322,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.cursive != nil {
+			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
+			if matched == nil { matched = make(map[uint64]bool); matchedCursivePairsByLookup[pairs.lookupListIndex] = matched }
+			pairs.matchedCursivePairs = matched
 			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.single != nil {
@@ -1391,6 +1404,7 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
 		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) { continue }
 		markRecord, isMark := lookup.marks[mark.GlyphID]
 		if !isMark { continue }
@@ -1416,6 +1430,7 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
 		mark.XOffset += baseX-markX - precedingAdvance
 		mark.YOffset += baseY-markY
+		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
 	return nil
 }
@@ -1765,10 +1780,13 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 		if rightIndex < 0 { break }
 		i = leftIndex
 		left,right:=&shaped.Clusters[leftIndex],&shaped.Clusters[rightIndex]
+		pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
+		if flags != nil && flags.matchedCursivePairs != nil && flags.matchedCursivePairs[pairKey] { continue }
 		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
 		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
 		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale); if err != nil { return err }
 		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale); if err != nil { return err }
+		if flags != nil && flags.matchedCursivePairs != nil { flags.matchedCursivePairs[pairKey] = true }
 		right.XOffset=left.XOffset+left.Advance+exitX-entryX
 		right.YOffset=left.YOffset+exitY-entryY
 	}
@@ -1887,6 +1905,7 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
 		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) {
 			continue
 		}
@@ -1932,6 +1951,7 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
 		mark.XOffset += baseX-markX - precedingAdvance
 		mark.YOffset += baseY-markY
+		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
 	return nil
 }
@@ -2219,6 +2239,7 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
 		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) { continue }
 		markRecord, ok := lookup.marks[mark1.GlyphID]
 		if !ok { continue }
@@ -2240,6 +2261,7 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
 		mark1.XOffset += parent.XOffset + parentX-markX - precedingAdvance
 		mark1.YOffset += parent.YOffset + parentY-markY
+		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
 	return nil
 }
