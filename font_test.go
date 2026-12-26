@@ -9769,9 +9769,9 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	} {
 		t.Run("nested MultipleSubst "+tc.name, func(t *testing.T) {
 			malformed := append([]byte(nil), multipleData...)
-			malformedGSUB := malformed[:len(gsub)]
+			malformedGSUB := malformed[:len(multipleGSUB)]
 			tc.mutate(malformedGSUB)
-			malformedFont := &FontContainer{data: malformed, tables: font.tables}
+			malformedFont := &FontContainer{data: malformed, tables: multipleTables}
 			malformedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
 			err := (SFNTShaper{Font: malformedFont}).applyGSUBSubstitutions(&malformedShaped, 1)
 			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
