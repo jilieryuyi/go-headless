@@ -5501,3 +5501,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** test `e0377304d9ff8b0035b35198205e6ca1612008c8`.
 
 **Next:** Implement bounded GSUB ExtensionSubst unwrapping for nested LookupRecords, beginning with ExtensionSubst format 1 and supported wrapped types 1, 4, and 5. Reject recursive type-7 wrapping and validate the 32-bit extension offset within each bounded extension subtable.
+
+## GSUB Regression Correction — Align malformed nested-lookup expectations with table-level validation (2026-12-27)
+
+- [x] Investigate both user-reported failures in `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`.
+- [x] Confirm `parseOpenTypeLayoutTable` validates every LookupList entry before contextual graph parsing.
+- [x] Correct the truncated-header assertion to expect the earlier LookupList offset validation error.
+- [x] Correct the invalid-subtable-offset assertion to expect the earlier table-level subtable bounds error.
+- [x] Preserve assertions that malformed fonts return errors before mutating the glyph sequence.
+- [ ] User to rerun the focused nested-lookup regression and full test suite.
+
+**Status:** TEST EXPECTATIONS CORRECTED; LOCAL VALIDATION PENDING. The production parser correctly rejects both malformed fonts. The failures were caused by assertions expecting lower-level parser messages that are unreachable because the general GSUB table validator rejects the same data first. No production behavior was changed.
+
+**Commit:** test `e1b5c1223c39c4c2cb32bd45d0219733cafcc879`.
+
+**Next:** Resume the planned bounded GSUB ExtensionSubst implementation only after the corrected regression and complete suite pass.
