@@ -9440,4 +9440,15 @@ func TestSelectedGPOSExtensionPairPositioning(t *testing.T) {
 	if _, ok := lookups[0].adjustment(3, 5); ok {
 		t.Fatal("selected extension lookup matched an unrelated second glyph")
 	}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply selected GPOS positioning: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 80 || shaped.Clusters[1].Advance != 100 {
+		t.Fatalf("shaped advances = (%v, %v), want (80, 100)", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
+	}
 }
