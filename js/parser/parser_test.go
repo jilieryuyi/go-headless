@@ -4095,6 +4095,11 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "duplicate binding across import declarations",
+			source: `import { value } from "./first.js"; import { other as value } from "./second.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "namespace and named imports cannot be combined",
 			source: `import * as namespace, { value } from "./invalid-mixed-import.js";`,
 			want: `Namespace import cannot be combined with named imports`,
