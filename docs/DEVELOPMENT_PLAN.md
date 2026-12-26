@@ -2273,9 +2273,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Attach a following Mark1 glyph to the immediately preceding covered Mark2 glyph using the corresponding Mark2 anchor; inherit parent offsets for stacked mark chains and preserve advances.
 - [x] Integrate lookup type 6 with selected GPOS `mark` feature parsing and ExtensionPos type 9.
 - [x] Add broader malformed-data boundary cases and a full `ShapeText` stacked-mark integration fixture in the existing `font_test.go`, including ExtensionPos wrapping MarkToMark.
-- [ ] Run focused and full-suite validation; record user-reported results.
+- [x] Run focused and full-suite validation; user reports `go test ./... -json -timeout=300s` passes after the MarkToBase bounded-anchor and nil-guard fixes.
 
-**Status:** IN PROGRESS — MARKTOMARK FORMAT 1 PARSER, SELECTED `mark` FEATURE DISPATCH, EXTENSION TYPE 6 RESOLUTION, AND INITIAL STACKED-MARK APPLICATION COMMITTED; FOCUSED AND FULL-SUITE VALIDATION PENDING.
+**Status:** IMPLEMENTATION COMPLETE; USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
 **Implementation notes:** MarkToMark is distinct from MarkToBase and MarkToLigature: the preceding glyph must itself be covered by Mark2, and the Mark2Array supplies the attachment anchors. The initial application requires the Mark2 glyph to be the immediately preceding shaped cluster; it inherits the parent's X/Y offsets and subtracts the parent's advance before aligning anchors, so stacked chains remain connected without changing advances. Marks separated by intervening clusters, GDEF filtering, full Device/VariationIndex evaluation, and contextual positioning remain unsupported. Do not infer a parent when coverage does not establish a valid relationship. CI is excluded.
 
@@ -2284,13 +2284,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Extend the existing `font_test.go` MarkToMark parser test with malformed class-count, Coverage/array-count mismatch, anchor-overlap, out-of-range-anchor, and header-overlap cases.
 - [x] Keep all cases in the existing font module test file; do not create a new test file.
-- [ ] Run the focused MarkToMark tests and `go test ./... -json -timeout=300s` against commit `7e013eb684f09d3ae473a23acf50402c2cf35157`.
+- [x] User reports the full suite `go test ./... -json -timeout=300s` passes on the current synchronized `main`, validating the accumulated MarkToMark malformed-boundary and ShapeText integration work.
 - [x] Add a complete `ShapeText` fixture that runs cmap mapping, GSUB ligature substitution, MarkToLigature attachment, and a second ExtensionPos-wrapped MarkToMark lookup attaching the next mark to the positioned parent mark; assert source text, glyph IDs, final offsets, and unchanged advances.
-- [ ] Run the focused MarkToMark tests and `go test ./... -json -timeout=300s` after synchronizing the MarkToBase restoration and this integration fixture.
+- [x] User reports `go test ./... -json -timeout=300s` passes after synchronizing the MarkToBase restoration, bounded-anchor parser, and nil-result guards.
 
-**Status:** IMPLEMENTATION AND INTEGRATION FIXTURE COMMITTED; FOCUSED AND FULL-SUITE USER-RUN VALIDATION PENDING.
+**Status:** IMPLEMENTATION AND INTEGRATION FIXTURE COMPLETE; USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
-**Progress:** Added eight malformed-input cases to the existing MarkToMark parser test. The cases exercise zero class count, Mark1/Mark2 record-count mismatch against Coverage, anchor offsets overlapping their record arrays, out-of-bounds Mark2 anchors, and Mark1/Mark2 array offsets pointing into the subtable header. The current editing environment has no local repository checkout or Go toolchain, so the newly added tests have not been executed here. The previously reported full-suite pass predates these eight new cases and is not used as evidence for this increment. Added a full `ShapeText("ABCD")` regression to the existing GSUB ligature test: the first combining mark attaches to the final ligature component through MarkToLigature, and a second distinct mark glyph attaches to that already-positioned mark through a selected ExtensionPos (type 9) wrapping MarkToMark (type 6). Assertions cover the resulting three clusters, glyph/source identities, exact scaled X/Y offsets, unchanged advances, and `ValidateShapedText`. The test is committed, but no local Go toolchain is available here; focused and full-suite execution remain pending user validation. CI remains excluded.
+**Progress:** Added eight malformed-input cases to the existing MarkToMark parser test. The cases exercise zero class count, Mark1/Mark2 record-count mismatch against Coverage, anchor offsets overlapping their record arrays, out-of-bounds Mark2 anchors, and Mark1/Mark2 array offsets pointing into the subtable header. The current editing environment has no local repository checkout or Go toolchain, so tests are not executed here. The user subsequently reported the full suite passing on the synchronized current `main`, including these cases. Added a full `ShapeText("ABCD")` regression to the existing GSUB ligature test: the first combining mark attaches to the final ligature component through MarkToLigature, and a second distinct mark glyph attaches to that already-positioned mark through a selected ExtensionPos (type 9) wrapping MarkToMark (type 6). Assertions cover the resulting three clusters, glyph/source identities, exact scaled X/Y offsets, unchanged advances, and `ValidateShapedText`. The test is committed. The user subsequently reported the full suite passing on the synchronized current `main`. CI remains excluded.
 
 
 ## MarkToBase nil-anchor panic follow-up
@@ -2300,7 +2300,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Route both MarkRecord and BaseRecord bounded Anchor parsing through the new helper, fixing both sides of MarkToBase rather than only the first panic site.
 - [x] Add explicit nil-result guards before dereferencing MarkRecord anchors and before storing non-null BaseRecord anchors, so an impossible/missing parsed anchor becomes a descriptive error rather than a panic.
 - [x] Add a focused regression assertion that parses a valid Anchor beginning at byte zero of a bounded slice; existing MarkToBase positioning and malformed-boundary tests exercise the MarkRecord/BaseRecord paths.
-- [ ] Run `go test ./... -json -timeout=300s` locally and report the result.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the nil-result guards and bounded Anchor parsing fix.
 
 **Status:** BOUNDED-ANCHOR FIX, NIL-RESULT GUARDS, AND REGRESSION TEST COMMITTED; LOCAL TEST VERIFICATION PENDING.
 
@@ -2311,7 +2311,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace the reported undefined symbol to the MarkToBase parser-boundary hardening change: `applyOpenTypeMarkToBase` was unintentionally removed while `parseOpenTypeMarkToBasePositioning` was being rewritten.
 - [x] Restore `applyOpenTypeMarkToBase` in `font_gpos.go`, preserving nearest preceding base selection, intervening recognized-mark traversal, class-anchor matching, advance compensation, and scaled X/Y offsets.
 - [x] Verify by source inspection that MarkToBase, MarkToLigature, and MarkToMark application functions all have definitions and their existing call sites remain present.
-- [ ] Run `go test ./... -json -timeout=300s` locally after synchronizing the fix.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the synchronized current `main`.
 - [ ] Once the full suite compiles, continue with the planned stacked-mark integration work.
 
 **Status:** CODE RESTORED AND COMMITTED; LOCAL COMPILATION/TEST VERIFICATION PENDING.
