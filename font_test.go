@@ -11552,7 +11552,7 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 			{GlyphID: 0, HasGlyph: true, Advance: 5},
 		}}
 		cursive := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
-			0: {Exit: &gposMarkBaseAnchor{X: 10}},
+			0: {Entry: &gposMarkBaseAnchor{}, Exit: &gposMarkBaseAnchor{X: 10}},
 		}}
 		flags := &gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
 		if err := applyOpenTypeCursivePositioningWithLookup(shaped, cursive, flags, 1); err != nil {
