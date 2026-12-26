@@ -21636,7 +21636,7 @@ func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 		case "/assets/captions.vtt":
 			trackFinalHits.Add(1)
 			w.Header().Set("Content-Type", "text/vtt")
-			_, _ = io.WriteString(w, "WEBVTT\\n\\n")
+			_, _ = io.WriteString(w, "WEBVTT\n\n")
 		default:
 			http.NotFound(w, r)
 		}
@@ -21680,7 +21680,7 @@ func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 			if resource.Request.Kind != ResourceKindTextTrack || resource.Request.Initiator != "track" {
 				t.Errorf("redirected text-track request metadata = (%s, %q), want (text-track, track)", resource.Request.Kind, resource.Request.Initiator)
 			}
-			if resource.StatusCode != http.StatusOK || string(resource.Body) != "WEBVTT\\n\\n" {
+			if resource.StatusCode != http.StatusOK || string(resource.Body) != "WEBVTT\n\n" {
 				t.Errorf("redirected text-track response = (status %d, body %q), want (200, WebVTT payload)", resource.StatusCode, resource.Body)
 			}
 		}
