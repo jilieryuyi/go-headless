@@ -3743,12 +3743,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a default-exported arrow parameter using an object binding pattern with a rest property.
 - [x] Assert the parameter target is an `*ast.ObjectPattern`.
 - [x] Assert the shorthand property binding and object rest binding retain their expected identifiers.
-- [ ] Run focused parser tests and the full Go suite on the exact regression commit.
+- [x] Record user-reported full-suite pass on the current `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — OBJECT-DESTRUCTURING PARAMETER AST ASSERTIONS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — OBJECT-DESTRUCTURING PARAMETER AST ASSERTIONS VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended the existing `TestParseDefaultExportDeclarationAST` cases in `js/parser/parser_test.go` for `export default ({first, ...remaining}) => first;`. It verifies the arrow parameter count, object-pattern target, shorthand `first` property, and `remaining` rest binding. No production parser behavior changed.
 
 **Commit:** `57fc178b95b1b0e1e36a9c196253388a8e6cb90a`.
 
-**Validation boundary:** The user-reported full-suite pass validates Stage 3822, not this newly added Stage 3823 assertion. This environment cannot execute a local Go checkout.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the Stage 3823 object-pattern AST assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
