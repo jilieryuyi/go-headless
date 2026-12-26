@@ -1846,7 +1846,6 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	result.classMatrix = make([]gposPairAdjustment, matrixCount)
 	position := 16
 	size1 := bits.OnesCount16(valueFormat1) * 2
-	size2 := bits.OnesCount16(valueFormat2) * 2
 	for i := 0; i < matrixCount; i++ {
 		first, parseErr := parseOpenTypeValueRecordAt(data, position, valueFormat1, matrixEnd)
 		if parseErr != nil { return result, parseErr }
