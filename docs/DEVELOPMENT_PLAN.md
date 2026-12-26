@@ -2996,9 +2996,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Bound Coverage by the next Device sibling and each Device table by the next Device or Coverage sibling.
 - [x] Reject Device references that overlap inline ValueRecords or Coverage, and reject encoded Device payloads crossing a sibling boundary.
 - [x] Add grouped format 1/format 2 regressions for Coverage overlap, shared Device references, and Device sibling crossing.
-- [ ] Run focused SinglePos Device tests and the complete local Go test suite.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+- [x] Record user-reported full-suite validation.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
+
+**Progress:** SinglePos ValueRecord Device offsets were range-checked against the whole positioning subtable, so a Device payload could read through Coverage or another referenced Device table. The parser now collects all ValueRecord Device offsets first, bounds Coverage and Device tables by adjacent targets, and parses only exact encoded Device extents. Tests remain grouped in font_test.go; CI is excluded.
+
+## Stage 3763 — Bound GPOS PairPos Format 1 Device sibling tables
+
+- [x] Parse PairSet ValueRecords before resolving external Device references.
+- [x] Collect and deduplicate Device offsets from both ValueRecords while preserving shared references.
+- [x] Bound Coverage by PairSet and Device siblings and validate its exact encoded extent.
+- [x] Reject Device references overlapping PairSet records or Coverage, and reject Device payloads crossing the next sibling.
+- [x] Add grouped regressions for Coverage overlap, PairSet overlap, shared references, and Device sibling crossing.
+- [ ] Run focused PairPos Device tests and the complete local Go test suite.
 - [ ] Record user-reported validation before closing the stage.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Progress:** SinglePos ValueRecord Device offsets were range-checked against the whole positioning subtable, so a Device payload could read through Coverage or another referenced Device table. The parser now collects all ValueRecord Device offsets first, bounds Coverage and Device tables by adjacent targets, and parses only exact encoded Device extents. Tests remain grouped in font_test.go; CI is excluded.
+**Progress:** PairPos Format 1 previously resolved each ValueRecord Device offset against the remaining subtable bytes, without considering the sibling PairSet and Coverage tables or other Device targets. The parser now first validates and collects PairSet records, then bounds Coverage and unique Device targets against the complete sibling-offset set. Tests remain grouped in font_test.go; CI is excluded.
