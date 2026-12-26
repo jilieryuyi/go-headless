@@ -570,7 +570,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				case 2:
 					parsed, parseErr = parseOpenTypePairPositionFormat2(subtable, metrics.GlyphCount)
 				default:
-					continue
+					parseErr = fmt.Errorf("goheadless: unsupported GPOS PairPos format %d", binary.BigEndian.Uint16(subtable[:2]))
 				}
 			case 3:
 				parsed.cursive, parseErr = parseOpenTypeCursivePositioning(subtable, metrics.GlyphCount)
