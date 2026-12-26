@@ -4205,7 +4205,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Continue applying the parent contextual lookup's flags to subsequent input glyphs and to chained backtrack/lookahead matching.
 - [x] Keep original shaped-cluster indices for PosLookupRecord dispatch after ignored glyphs are skipped.
 - [x] Add focused regressions for a current mark under IgnoreMarks and a current base under IgnoreBaseGlyphs in the existing `font_test.go`.
-- [ ] Add/verify nested-lookup tests proving the nested lookup's own LookupFlag is applied independently of the parent contextual lookup's flags.
+- [x] Add nested-lookup regression proving parent IgnoreMarks does not leak into the nested lookup and the nested lookup's own IgnoreMarks is applied independently.
 - [ ] Run focused contextual LookupFlag tests locally.
 - [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
 
