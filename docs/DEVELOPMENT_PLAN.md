@@ -7273,3 +7273,16 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `4b4a9082` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a fixture whose second Unicode encoding record points to an otherwise in-bounds subtable marked as unsupported format 14. The valid Format-4 record remains available and maps 'A' to glyph 1; the assertion ensures unsupported formats are ignored for selection rather than causing a false "no supported cmap" result or displacing a usable mapping. The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout (2026-12-26), covering this stage's regression assertion. This is user-reported local validation; the GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** Format-12 precedence remains intact; shared offsets remain accepted; unsupported formats do not prevent fallback to a supported Unicode cmap; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
+
+## Stage 4045 — Validate a legal Format-4 glyph-array reference
+
+- [x] Extend the Format-4 cmap fixture with a nonzero, even `idRangeOffset` that points from its own word to the first glyph-array entry.
+- [x] Use a nonzero raw glyph ID and a negative `idDelta` to verify that the delta is applied to glyph-array values.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
+
+**Status:** IN PROGRESS — VALID GLYPH-ARRAY REGRESSION TEST COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commits `da1251ca` and `4fc7a050` extend `TestGlyphIndexPrefersFormat12OverFormat4` with a valid Format-4 glyph-array fixture. The first segment's `idRangeOffset` points six bytes forward from its own word to the glyph array; raw glyph ID 2 plus `idDelta` -1 must resolve to glyph 1. The fixture also adjusts the Format-4 subtable length, shifts the Format-12 subtable, updates its record offset, and updates the enclosing cmap table length. This exercises the valid nonzero-offset path and the glyph-array delta rule without changing production code. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+
+**Acceptance:** The legal glyph-array reference parses and maps 'A' to glyph 1; malformed offsets remain rejected; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
