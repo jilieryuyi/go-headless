@@ -2946,3 +2946,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** A nil interface passed to the batch helper previously reached `fetchResource` and panicked when its `Fetch` method was invoked. Returning one explicit error per requested slot preserves the helper's stable result shape and avoids starting partial work.
 
+## Stage 3771 — Make joined URL username regression unambiguous
+
+- [x] Verify the current main-branch test no longer treats `erin` as a forbidden substring while requiring it in the sanitized URL.
+- [x] Rename the outer URL username to a distinct `outer-user` marker in both fixture and expected sanitized output.
+- [ ] Confirm the test runner is using the updated main revision, run the focused joined-error regression, and complete the local test suite.
+
+**Status:** IN PROGRESS — REGRESSION FIX COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `29d3ff03` changes only the outer URL fixture username and its expected redacted marker. This removes dependence on the previously conflicting `erin` token and makes stale-checkout diagnostics easier to distinguish.
+
+**Rationale:** The reported failure still names `erin` even though the current main-branch test no longer includes it in the forbidden-substring list. Using a new, unique outer username makes the intended distinction explicit and helps identify whether a test run is compiling the updated revision or an older checkout.
+
