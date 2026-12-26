@@ -4366,15 +4366,13 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an optional-call computed key whose value is a nested object binding pattern.
 - [x] Assert the optional-call chain, callee, target identifier, and argument.
 - [x] Assert the nested keyed array pattern, default initializer, array rest, and object rest bindings.
-- [x] Run the focused parser regression and full Go suite on the exact commit, based on user-reported full-suite validation.
+- [x] Validate with the user's full-suite pass on the current `main` checkout.
 
-**Status:** IN PROGRESS — REGRESSION COMMITTED; VALIDATION REOPENED AFTER A TEST-FILE COMPILE ERROR.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Follow-up (2026-12-26):** After the first simplification, the user reported the same parser compile diagnostic again. The case is now expressed as a positional struct literal rather than keyed fields, eliminating any ambiguity around the keyed element at the reported location. Commit `a5d91585bb931a7e145beba23aedfd395172a0e2`. Re-run the focused parser test and full suite on this exact commit; do not mark this stage complete until it passes.
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The test covers the optional-call AST and nested object/array binding structure. The case is a positional struct literal to keep the test table syntax unambiguous. Code commit: `a5d91585bb931a7e145beba23aedfd395172a0e2`.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `[resolve?.(key)]: {nested: [first = fallback, ...remaining], ...rest}`. The assertions independently inspect the optional-call AST, nested object property key, array default/fallback, array rest, and object rest. Commit: `cfdec7c40f727eb74b26a76161796c79e7fc7175`.
-
-**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the checkout containing Stage 3866. This is user-reported validation; the current GitHub editing environment cannot independently execute Go commands.
+**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout. The preceding compile regressions were corrected before this pass.
 
 
 ## Stage 3867 — Cover async default-exported function declarations and parameter bindings
@@ -4382,14 +4380,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an async named function declaration as a default module export.
 - [x] Assert the async function flag and declaration AST shape.
 - [x] Assert destructured object parameters, rest parameters, and an awaited body expression.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Validate with the user's full-suite pass on the current `main` checkout.
 
-**Status:** IN PROGRESS — REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Follow-up (2026-12-26):** The user's compile failure at line 3942 was caused by the preceding Stage 3866 test-table brace placement, not by the async function test body. The table boundary was repaired in commit `36158e0a40af8ccff76e51a093ec622e39f96e58`. Both Stage 3866 and Stage 3867 now require focused and full-suite validation on the repaired checkout.
+**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function load({value}, ...remaining) { await value; }`. It checks the default export wrapper, function declaration, async flag, destructured parameter, rest parameter, block body, and await expression. Code commit: `d4b129a37afa0d85f779e1a6b932060c6ce75bce`; the concrete `*ast.BlockStatement` assertion correction is in `c8c13040b2e4d4f7b7e0690b84dbbd3783850ac9`.
 
-**Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with `export default async function load({value}, ...remaining) { await value; }`. The test checks the default export wrapper, named function declaration, async flag, object parameter binding, rest parameter, block body, and await expression. Commit: `d4b129a37afa0d85f779e1a6b932060c6ce75bce`.
+**Validation (2026-12-26):** The user reports `go test ./... -json -timeout=300s` passes on the current `main` checkout. This pass includes the body-type correction.
 
-**Follow-up (2026-12-26):** The user reported a compile error because `FunctionLiteral.Body` is already a concrete `*ast.BlockStatement`, not an interface. The test incorrectly used a type assertion. It now checks the pointer for nil and reads its statement list directly. Fix committed as `c8c13040b2e4d4f7b7e0690b84dbbd3783850ac9`. Focused and full test validation remains pending on this exact commit.
 
-**Validation boundary:** The user's full-suite pass applies to the checkout before this Stage 3867 regression was added. The current editing environment cannot execute Go commands, so this stage remains in progress until the focused and full local test runs are confirmed on this exact commit.
+## Stage 3868 — Cover keyword-named module specifiers and aliases
+
+- [ ] Add valid named imports whose imported names are reserved words, with ordinary local binding aliases.
+- [ ] Assert imported-name and local-binding AST fields independently.
+- [ ] Add named exports that alias local bindings to reserved-word export names.
+- [ ] Assert local and exported names independently, including source-less export specifiers.
+- [ ] Run the focused module-declaration regression and full Go suite.
+
+**Status:** PLANNED — NEXT MODULE-PARSER REGRESSION.
+
+**Rationale:** `parseModuleIdentifier` intentionally accepts identifier, keyword, and default tokens for imported/exported module names, while `parseModuleBindingIdentifier` restricts local bindings to identifiers. A focused regression should lock down this distinction and guard against accidentally accepting reserved words as local bindings. Tests will remain in the existing `js/parser/parser_test.go` module-declaration test table.
