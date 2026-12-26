@@ -3809,4 +3809,20 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	if rangeOffsetGlyph != 1 {
 		t.Fatalf("GlyphIndex('A') with valid Format-4 idRangeOffset = %d; want glyph 1", rangeOffsetGlyph)
 	}
+
+	// A zero glyphIdArray entry maps to glyph zero directly; idDelta must
+	// not be applied to that sentinel value.
+	zeroArrayData := append([]byte(nil), rangeOffsetData...)
+	binary.BigEndian.PutUint16(zeroArrayData[rangeCmapOffset+52:], 0)
+	zeroArrayFont, err := ParseFontContainer(zeroArrayData)
+	if err != nil {
+		t.Fatalf("parse font with zero Format-4 glyph-array entry: %v", err)
+	}
+	zeroArrayGlyph, err := zeroArrayFont.GlyphIndex('A')
+	if err != nil {
+		t.Fatalf("GlyphIndex('A') with zero Format-4 glyph-array entry: %v", err)
+	}
+	if zeroArrayGlyph != 0 {
+		t.Fatalf("GlyphIndex('A') with zero Format-4 glyph-array entry = %d; want glyph 0", zeroArrayGlyph)
+	}
 }
