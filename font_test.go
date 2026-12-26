@@ -11835,7 +11835,7 @@ func TestOpenTypeGPOSContextualRecordsDoNotPartiallyApplyOnError(t *testing.T) {
 		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{20: {XPlacement: 7}}},
 	}
 	before := append([]ShapedCluster(nil), clusters...)
-	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	_, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
 	if err == nil {
 		t.Fatal("expected missing referenced lookup error")
 	}
@@ -11871,7 +11871,7 @@ func TestOpenTypeGPOSNestedContextualRecordsRollbackWithParent(t *testing.T) {
 		},
 		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{20: {XPlacement: 11}}},
 	}
-	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	_, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
 	if err == nil {
 		t.Fatal("expected parent contextual lookup to fail on missing later reference")
 	}
@@ -11900,7 +11900,7 @@ func TestOpenTypeGPOSContextualRecordsRejectInvalidSequenceWithoutPartialApply(t
 		},
 		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{20: {XPlacement: 7}}},
 	}
-	err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	_, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
 	if err == nil {
 		t.Fatal("expected out-of-range SequenceIndex error")
 	}
