@@ -6027,7 +6027,7 @@ func TestFontCmap14MapsDefaultAndNonDefaultVariationSequences(t *testing.T) {
 	// The default UVS table ends where the non-default table begins. A
 	// count that would read through that boundary must be rejected.
 	malformed := append([]byte(nil), data...)
-	cmapOffset := int(binary.BigEndian.Uint32(malformed[12+16*3+8:]))
+	cmapOffset = int(binary.BigEndian.Uint32(malformed[12+16*3+8:]))
 	binary.BigEndian.PutUint32(malformed[cmapOffset+20+21:], 2)
 	malformedFont, err := ParseFontContainer(malformed)
 	if err != nil {
