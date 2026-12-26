@@ -2172,6 +2172,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [ ] Run focused FeatureVariations tests and `go test ./... -json -timeout=300s`; record user-reported results.
 - [ ] GPOS currently has no implemented positioning/shaping consumer. Preserve the generic GSUB/GPOS selector foundation, but do not claim GPOS application until a GPOS execution path exists.
 
+**Latest validation follow-up:** The user-reported full-suite failure in `TestFontVariationAxesAndCoordinateNormalization` was a test-fixture expectation error: the `wdth` axis range is 50–200 with default 100, so input 125 correctly normalizes to 0.25, not 0.5. Updated the intermediate fixture to 150, which normalizes to 0.5. Commit: `dfc12be`. Focused and full-suite validation must be rerun before this stage is accepted.
+
 **Status:** IN PROGRESS — GSUB COORDINATE-DRIVEN FEATURE SUBSTITUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
 
 **Implementation notes:** `openTypeLayoutTable.FeatureVariationsOffset` retains the v1.1 offset. `selectOpenTypeFeatureVariations` evaluates format-1 conditions against the normalized `fvar` axes and returns copied alternate Feature tables for the first match. `SFNTShaper.VariationCoordinates` supplies per-shaper design-space values. The existing no-argument ligature lookup method remains as a default-coordinate wrapper. GPOS directory validation is shared, but the repository does not yet have a GPOS positioning consumer, so GPOS alternate features are not yet applied to glyph positioning.
