@@ -5841,3 +5841,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** The simple-glyph decoder validated coordinate payload bounds but returned without checking leftover bytes. This allowed arbitrary trailing data to be silently accepted, unlike the stricter composite-glyph path.
 
 **Acceptance:** Simple glyph records accept fully consumed payloads and at most one zero alignment byte; non-zero or excessive trailing data is rejected. The user's full-suite result closes this stage. This is recorded as user-reported validation, not as a command executed in this environment. CI is excluded.
+
+
+## Stage 3955 — Validate neighboring glyph-location offsets
+
+- [x] Validate the preceding loca offset does not exceed the current glyph start.
+- [x] Validate the following loca offset is not smaller than the current glyph end.
+- [x] Apply the same adjacent-offset checks to simple and composite outline entry points.
+- [x] Add a descending-loca regression case covering both outline APIs to the existing `font_test.go`.
+- [ ] Run focused glyph-outline tests and the full local Go suite after changes.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; POST-CHANGE VALIDATION PENDING.
+
+**Rationale:** Checking only the current glyph's start and end permits an individually plausible range even when an adjacent loca entry overlaps or reverses the glyph record sequence. Neighbor checks reject malformed local ranges without rescanning the entire loca table for every glyph lookup.
+
+**Acceptance:** A glyph is decoded only when its preceding, current, and following loca offsets form a nondecreasing sequence and remain within the glyf table. The full local Go suite must pass after this change. CI is excluded.
