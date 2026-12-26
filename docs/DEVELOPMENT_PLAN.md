@@ -6340,3 +6340,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** SFNT table tags identify unique directory entries. A duplicate must be rejected explicitly; otherwise map insertion can silently discard the earlier entry and make the parsed font ambiguous.
 
 **Acceptance:** A directory with duplicate tags is rejected, while existing valid, adjacent, and intentionally shared table-range cases retain their established behavior. CI results are excluded.
+
+
+## Stage 3987 — Validate zero-length SFNT table offsets
+
+- [x] Verify a zero-length table at the exact end of the directory is accepted.
+- [x] Verify a zero-length table offset beyond the font data is rejected.
+- [x] Verify a zero-length table cannot point into the SFNT directory.
+- [ ] Run focused font-container tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** Empty table payloads contribute no byte range to overlap detection, but their offsets must still be bounded and must not alias the header or directory. This isolates the boundary behavior from non-empty range checks.
+
+**Acceptance:** An empty table at the first byte after the directory is accepted; offsets before the directory end or beyond the file are rejected. CI results are excluded.
