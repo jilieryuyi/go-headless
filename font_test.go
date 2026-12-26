@@ -270,6 +270,13 @@ func TestCompositeGlyphOutline(t *testing.T) {
   if parseErr!=nil{t.Fatalf("parse %s fixture: %v",tc.name,parseErr)}
   if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Errorf("accepted composite glyph with %s",tc.name)}
  }
+ // WE_HAVE_INSTRUCTIONS is only valid on the final component.
+ malformed:=append([]byte(nil),data...)
+ componentFlags:=int(boundsGlyfOffset)+17+10
+ binary.BigEndian.PutUint16(malformed[componentFlags:],0x0100|0x0020|0x000b)
+ badFont,parseErr:=ParseFontContainer(malformed)
+ if parseErr!=nil{t.Fatalf("parse premature-instructions fixture: %v",parseErr)}
+ if _,outlineErr:=badFont.GlyphOutline(1);outlineErr==nil{t.Fatal("accepted WE_HAVE_INSTRUCTIONS on a non-final component")}
 }
 
 func TestPointMatchedCompositeGlyph(t *testing.T) {
