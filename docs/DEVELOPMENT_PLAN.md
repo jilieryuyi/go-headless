@@ -2018,8 +2018,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reuse the established cached-import depth-limit scenario from main-frame coverage.
 - [x] Exercise the same cached shared stylesheet through the child-frame serial-fetch navigation path.
 - [x] Assert the cached resource is fetched once and the over-depth edge is rejected before cache reuse.
-- [ ] Run `TestChildFrameCSSImportCacheDoesNotBypassNestingLimit` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameCSSImportCacheDoesNotBypassNestingLimit` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `dae7ac5d` adds the regression to the existing `page_test.go`. Stage 3712's direct child-frame import-cycle regression is marked complete based on the user's report that the full suite passed. This stage checks that cache reuse cannot bypass the CSS nesting safety limit in the child-frame serial-fetch path. No production code was changed. CI results are excluded.
+**Progress:** Commit `dae7ac5d` adds the regression to the existing `page_test.go`. Stage 3712's direct child-frame import-cycle regression is marked complete based on the user's report that the full suite passed. This stage checks that cache reuse cannot bypass the CSS nesting safety limit in the child-frame serial-fetch path. The user reports the full suite passed with the regression included. No production code was changed. CI results are excluded.
