@@ -4560,9 +4560,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Detect collisions when a declaration precedes an import.
 - [x] Detect collisions when an import precedes a declaration.
 - [x] Cover lexical, function, and destructured declarations in the existing parser test table.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
+- [x] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
+
+**Delivered change:** The top-level source-element loop now registers declaration bindings as it parses each module item. Import declarations consult both prior imports and prior top-level declarations; declarations consult prior imports. Imported and ordinary declaration names are stored separately so ordinary duplicate declarations do not get mislabeled by this import-specific diagnostic. The existing `TestParseModuleDuplicateBindingsAndExports` table now covers import conflicts with preceding/following lexical declarations, a function declaration, and a destructured local binding. Changes: `3610f0a7e13ae276244a7ea2f0ad741f7d79f6b5`, `9ebfac0f9b5775a61fc3504362101c2385898125`, `af04777f1bb5036c2c80f6505e15c5323890b37c`, `6e5b75545db49b64e92c800b9b274947c4cac81e`, `75338bb0a343464efd1d571bf52f83c291b8f8f6`, and test correction `a1669fea6492e6caee0e29a44a4c327c12ce1ecd`. No additional test file was created.
+
+
+**Stage 3878 validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` HEAD `ffc2f89da93a4e48ec331870286100c6a37584b3`. Stage 3878 is accepted as complete. CI results are excluded.
+
+## Stage 3879 — Detect import collisions with nested module-scoped var declarations
+
+- [x] Traverse module-level control-flow statements to find nested `var` declarations.
+- [x] Include `var` declarations in blocks, loop headers, and switch clauses.
+- [x] Add regression cases to the existing parser module-binding test table.
 - [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
 - [ ] Run `go test ./... -json -timeout=300s` on the exact updated `main` checkout.
 
-**Status:** IN PROGRESS — MODULE-LEVEL IMPORT/DECLARATION COLLISION CHECKS AND REGRESSIONS COMMITTED; VALIDATION PENDING.
+**Status:** IN PROGRESS — NESTED MODULE-SCOPED VAR COLLISION CHECKS AND REGRESSIONS COMMITTED; VALIDATION PENDING.
 
-**Delivered change:** The top-level source-element loop now registers declaration bindings as it parses each module item. Import declarations consult both prior imports and prior top-level declarations; declarations consult prior imports. Imported and ordinary declaration names are stored separately so ordinary duplicate declarations do not get mislabeled by this import-specific diagnostic. The existing `TestParseModuleDuplicateBindingsAndExports` table now covers import conflicts with preceding/following lexical declarations, a function declaration, and a destructured local binding. Changes: `3610f0a7e13ae276244a7ea2f0ad741f7d79f6b5`, `9ebfac0f9b5775a61fc3504362101c2385898125`, `af04777f1bb5036c2c80f6505e15c5323890b37c`, `6e5b75545db49b64e92c800b9b274947c4cac81e`, `75338bb0a343464efd1d571bf52f83c291b8f8f6`, and test correction `a1669fea6492e6caee0e29a44a4c327c12ce1ecd`. No additional test file was created.
+**Delivered change:** Added a statement-tree traversal for module-level control-flow constructs. It records nested `var` bindings (including destructuring and loop-header bindings) in the same declaration registry used by top-level declarations, so a local import cannot silently shadow a module-scoped `var`. Regression cases cover a nested block, a `for` initializer, and a `switch` clause. No additional test file was created.
