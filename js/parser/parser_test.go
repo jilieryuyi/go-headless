@@ -1721,6 +1721,67 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default ({[outer]: {[inner]: [first = fallback, ...remaining]}}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default nested-computed array binding export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("nested-computed array binding declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("nested-computed array binding arrow = %#v", expression.Expression)
+				}
+				outerPattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(outerPattern.Properties) != 1 {
+					t.Fatalf("outer computed object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				outerProperty, ok := outerPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !outerProperty.Computed {
+					t.Fatalf("outer computed property = %#v", outerPattern.Properties[0])
+				}
+				outerKey, ok := outerProperty.Key.(*ast.Identifier)
+				if !ok || string(outerKey.Name) != "outer" {
+					t.Fatalf("outer computed key = %#v", outerProperty.Key)
+				}
+				innerPattern, ok := outerProperty.Value.(*ast.ObjectPattern)
+				if !ok || len(innerPattern.Properties) != 1 {
+					t.Fatalf("inner object binding pattern = %#v", outerProperty.Value)
+				}
+				innerProperty, ok := innerPattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !innerProperty.Computed {
+					t.Fatalf("inner computed property = %#v", innerPattern.Properties[0])
+				}
+				innerKey, ok := innerProperty.Key.(*ast.Identifier)
+				if !ok || string(innerKey.Name) != "inner" {
+					t.Fatalf("inner computed key = %#v", innerProperty.Key)
+				}
+				arrayPattern, ok := innerProperty.Value.(*ast.ArrayPattern)
+				if !ok || len(arrayPattern.Elements) != 1 {
+					t.Fatalf("nested computed array binding pattern = %#v", innerProperty.Value)
+				}
+				initializer, ok := arrayPattern.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN {
+					t.Fatalf("nested computed array default = %#v", arrayPattern.Elements[0])
+				}
+				first, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" {
+					t.Fatalf("nested computed array binding = %#v", initializer.Left)
+				}
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" {
+					t.Fatalf("nested computed array fallback = %#v", initializer.Right)
+				}
+				remaining, ok := arrayPattern.Rest.(*ast.Identifier)
+				if !ok || string(remaining.Name) != "remaining" {
+					t.Fatalf("nested computed array rest = %#v", arrayPattern.Rest)
+				}
+			},
+		},
+		{
 			source: `export default ({[condition ? left : right]: [first = fallback, ...remaining]}) => first;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
