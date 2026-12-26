@@ -6479,4 +6479,4 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** Existing coverage exercises uniform scaling and offset scaling, but independent-axis and cross-axis matrix paths have distinct serialized layouts and coordinate calculations. These cases pin both decoding order and transformed coordinates.
 
-**Acceptance:** The independent scale maps the two source points to (15,10) and (20,10); the 2×2 matrix maps them to (16,10) and (21,10). CI results are excluded.
+**Acceptance:** With source points (0,0) and (20,20), plus offset (10,5), the independent scale maps them to (10,5) and (20,25); the 2×2 matrix maps them to (10,5) and (25,25). CI results are excluded.
