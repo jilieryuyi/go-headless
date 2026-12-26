@@ -25885,9 +25885,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Reject NaN and infinite scale values before applying positioning.
 - [x] Reject non-finite accumulated X/Y offsets, horizontal advance, or vertical advance before committing the staged cluster.
 - [x] Extend the grouped atomicity regression with a later Device failure, infinite scale, and finite-scale overflow cases.
-- [ ] Run the focused atomicity regression and complete local Go test suite.
-- [ ] Record user-reported validation before closing the stage.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
 
-**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Rationale:** Atomic execution prevents partial writes on errors, but a non-finite scale or floating-point overflow could previously be committed as NaN/Inf positioning. The executor now validates scale and all four staged positioning outputs before writing back. Tests assert that invalid inputs leave the original cluster unchanged. Tests remain grouped in font_test.go; CI is excluded.
+## Stage 3758 — Bound GPOS MarkToLigature and MarkToMark nested tables
+
+- [ ] Validate Coverage, MarkArray, LigatureArray, Mark1Array, and Mark2Array as distinct sibling tables bounded by adjacent targets.
+- [ ] Bound each LigatureAttach by its next sibling and each nested Anchor by the next Anchor target.
+- [ ] Apply equivalent per-array Anchor bounds to MarkToMark Mark1/Mark2 records.
+- [ ] Add malformed-offset, sibling-overlap, duplicate-target, and truncated-anchor regressions in font_test.go.
+- [ ] Run focused MarkToLigature/MarkToMark tests and the complete local Go test suite.
+
+**Status:** INVESTIGATION COMPLETE; IMPLEMENTATION PENDING.
+
+**Rationale:** The current parsers slice Mark/Ligature arrays and LigatureAttach records to the end of the containing subtable, and resolve nested anchors against those unbounded slices. MarkToMark similarly parses Coverage and Anchor offsets without sibling isolation. Malformed offsets can cross into neighboring structures. Reuse the bounded-table discipline established for MarkToBase while preserving valid zero offsets and shared lookup behavior. Tests remain grouped in font_test.go; CI is excluded.
