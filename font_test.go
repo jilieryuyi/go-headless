@@ -2180,9 +2180,19 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatal("accepted nested composite expansion beyond the shared point budget")
  }
 
+ // Isolate the exact simple-glyph endpoint before exercising the
+ // composite transform. This distinguishes malformed coordinate fixtures
+ // from failures introduced while expanding the composite component.
+ nonUniformPositiveXBoundary := makeBoundaryFont(0x4000, 32770, false, false, true, 16384, 8192)
+ if outline, err := nonUniformPositiveXBoundary.SimpleGlyphOutline(0); err != nil {
+  t.Fatalf("rejected exact positive X boundary in simple glyph before non-uniform transform: %v", err)
+ } else if got := outline.Contours[0][len(outline.Contours[0])-1].X; got != 1<<30 {
+  t.Fatalf("simple glyph exact positive X boundary=%d, want %d", got, 1<<30)
+ }
+
  // Independent X/Y scales must preserve inclusive endpoints and reject
  // overflow on either axis, including negative coordinates.
- if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 16384, 8192).GlyphOutline(1); err != nil {
+ if _, err := nonUniformPositiveXBoundary.GlyphOutline(1); err != nil {
   t.Fatalf("rejected exact positive X boundary with non-uniform transform: %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 32767, 16384).GlyphOutline(1); err == nil {
