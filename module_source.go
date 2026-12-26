@@ -156,7 +156,9 @@ func jsKeywordAllowsRegex(value string) bool {
 // are intentionally excluded. It does not resolve or fetch the specifiers.
 func extractStaticModuleSpecifiers(source string) ([]string, error) {
 	tokens, err := scanModuleSource(source)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	var specifiers []string
 	braceDepth, parenDepth, bracketDepth := 0, 0, 0
 	for i, tok := range tokens {
@@ -164,41 +166,65 @@ func extractStaticModuleSpecifiers(source string) ([]string, error) {
 		if topLevel && tok.kind == 'i' && (tok.value == "import" || tok.value == "export") &&
 			(i == 0 || tokens[i-1].value != ".") {
 			if tok.value == "import" {
-			if i+1 >= len(tokens) { continue }
-			next := tokens[i+1]
-			if next.kind == 's' {
-				specifiers = append(specifiers, next.value)
+				if i+1 >= len(tokens) {
+					continue
+				}
+				next := tokens[i+1]
+				if next.kind == 's' {
+					specifiers = append(specifiers, next.value)
+					continue
+				}
+				if next.value == "(" || next.value == "." {
+					continue
+				}
+			} else if i+1 >= len(tokens) || (tokens[i+1].value != "*" && tokens[i+1].value != "{") {
 				continue
 			}
-			if next.value == "(" || next.value == "." { continue }
-		} else {
-			if i+1 >= len(tokens) || (tokens[i+1].value != "*" && tokens[i+1].value != "{") { continue }
+
+			depth := 0
+			for j := i + 1; j+1 < len(tokens); j++ {
+				current := tokens[j]
+				if current.value == "(" || current.value == "[" || current.value == "{" {
+					depth++
+				}
+				if current.value == ")" || current.value == "]" || current.value == "}" {
+					if depth > 0 {
+						depth--
+					}
+				}
+				if depth == 0 && current.value == ";" {
+					break
+				}
+				if depth == 0 && j > i+1 && current.line > tokens[j-1].line &&
+					current.kind == 'i' && (current.value == "import" || current.value == "export") {
+					break
+				}
+				if depth == 0 && current.kind == 'i' && current.value == "from" && tokens[j+1].kind == 's' {
+					specifiers = append(specifiers, tokens[j+1].value)
+					break
+				}
+			}
 		}
-		depth := 0
-		for j := i+1; j+1 < len(tokens); j++ {
-			current := tokens[j]
-			if current.value == "(" || current.value == "[" || current.value == "{" { depth++ }
-			if current.value == ")" || current.value == "]" || current.value == "}" {
-				if depth > 0 { depth-- }
-			}
-			if depth == 0 && current.value == ";" { break }
-			if depth == 0 && j > i+1 && current.line > tokens[j-1].line &&
-				current.kind == 'i' && (current.value == "import" || current.value == "export") {
-				break
-			}
-			if depth == 0 && current.kind == 'i' && current.value == "from" && tokens[j+1].kind == 's' {
-				specifiers = append(specifiers, tokens[j+1].value)
-				break
-			}
-			}
-		}
+
 		switch tok.value {
-		case "{": braceDepth++
-		case "}": if braceDepth > 0 { braceDepth-- }
-		case "(": parenDepth++
-		case ")": if parenDepth > 0 { parenDepth-- }
-		case "[": bracketDepth++
-		case "]": if bracketDepth > 0 { bracketDepth-- }
+		case "{":
+			braceDepth++
+		case "}":
+			if braceDepth > 0 {
+				braceDepth--
+			}
+		case "(":
+			parenDepth++
+		case ")":
+			if parenDepth > 0 {
+				parenDepth--
+			}
+		case "[":
+			bracketDepth++
+		case "]":
+			if bracketDepth > 0 {
+				bracketDepth--
+			}
 		}
 	}
 	return specifiers, nil
