@@ -9317,7 +9317,7 @@ func TestOpenTypeFeatureVariationsMatchAllAxisConditions(t *testing.T) {
 
 func TestOpenTypeFeatureVariationsMatchesInclusiveNormalizedEndpoints(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
+		name       string
 		coordinate int16
 	}{
 		{name: "negative one", coordinate: -16384},
