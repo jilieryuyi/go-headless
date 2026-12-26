@@ -5120,13 +5120,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply matched input Coverage rules and ordered SubstLookupRecord actions to glyph clusters before GPOS.
 - [x] Reject nonzero lookup flags, non-format-3 contextual subtables, and nested lookup types other than type 1 instead of silently approximating them.
 - [x] Add concentrated parser and ordered-action regressions in `font_test.go`, exercising the same rule-application helper used by shaping.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally after Stage 3870 changes.
+- [x] Run focused tests and `go test ./... -json -timeout=300s` locally after Stage 3870 changes (user confirmed all tests passed).
 - [ ] Extend nested lookup support to ligature and contextual lookup types with cycle/depth protection; implement lookup-flag/GDEF filtering and exact GSUB lookup ordering relative to ligatures.
 
-**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** BOUNDED FORMAT-3 EXECUTION IMPLEMENTED; USER CONFIRMED THE COMPLETE LOCAL TEST SUITE PASSED AFTER THIS STAGE.
 
 **Limitations:** Context input matching currently uses adjacent glyph clusters. Lookup flags are rejected. Nested actions are restricted to type-1 SingleSubst. Contextual rules are applied after the existing ligature pass, not interleaved with all selected GSUB lookups.
 
-**Validation note:** The user's latest passing test result predates Stage 3870 and validates the preceding GPOS/GSUB parser work only. Stage 3870 still requires a fresh local test run. CI remains excluded.
+**Validation confirmation:** User reported `go test ./... -json -timeout=300s` passed after Stage 3870. CI remains excluded.
 
 **Next:** Broaden nested lookup execution and preserve full lookup ordering.
+
+
+## GSUB Stage 3871 — Nested LigatureSubst actions (2026-12-27)
+
+- [x] Parse nested GSUB type-4 LigatureSubst Format 1 lookups referenced by ContextSubst records.
+- [ ] Apply nested ligature actions to the matched SequenceIndex while preserving source text, ligature components, and cluster boundaries.
+- [ ] Add regressions for nested ligature matching, unmatched sequences, and ordered interaction with SingleSubst records.
+- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
+- [ ] Add recursion/depth protection and complete lookup-flag/GDEF filtering before accepting additional nested contextual lookup families.
+
+**Status:** NESTED LIGATURE PARSING IMPLEMENTED; EXECUTION AND LOCAL VALIDATION PENDING.
+
+**Limitations:** This stage adds type-4 parsing only. The shaping executor must still apply a nested ligature to the sequence beginning at the record's SequenceIndex and remove consumed clusters safely. CI remains excluded.
+
+**Next:** Implement nested ligature application using the existing cluster merge semantics, then test and validate locally.

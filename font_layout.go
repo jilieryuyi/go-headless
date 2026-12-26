@@ -809,6 +809,7 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 type openTypeContextSubstitutionLookup struct {
 	Rules         []*openTypeContextSubstitutionRule
 	Substitutions map[uint16]openTypeSingleSubstitutionLookup
+	Ligatures     map[uint16]map[uint16][]openTypeLigatureRule
 }
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
@@ -908,17 +909,30 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				if _, exists := contextLookup.Substitutions[record.LookupListIndex]; exists { continue }
 				nested, nestedKind, nestedFlag, nestedErr := lookupData(index)
 				if nestedErr != nil { return nil, nestedErr }
-				if nestedKind != 1 { return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (only SingleSubst type 1 is supported)", index, nestedKind) }
-				if nestedFlag != 0 { return nil, fmt.Errorf("goheadless: GSUB nested SingleSubst lookup %d with nonzero lookup flags is not supported", index) }
+				if nestedFlag != 0 { return nil, fmt.Errorf("goheadless: GSUB nested lookup %d with nonzero lookup flags is not supported", index) }
 				nestedSubtables, nestedErr := parseSubtables(nested, nestedKind)
 				if nestedErr != nil { return nil, nestedErr }
-				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
-				for _, nestedSubtable := range nestedSubtables {
-					substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
-					if parseErr != nil { return nil, parseErr }
-					parsed = append(parsed, substitutions)
+				switch nestedKind {
+				case 1:
+					parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
+					for _, nestedSubtable := range nestedSubtables {
+						substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
+						if parseErr != nil { return nil, parseErr }
+						parsed = append(parsed, substitutions)
+					}
+					contextLookup.Substitutions[record.LookupListIndex] = parsed
+				case 4:
+					if contextLookup.Ligatures == nil { contextLookup.Ligatures = make(map[uint16]map[uint16][]openTypeLigatureRule) }
+					parsed := make(map[uint16][]openTypeLigatureRule)
+					for _, nestedSubtable := range nestedSubtables {
+						rules, parseErr := parseOpenTypeLigatureSubtable(nestedSubtable, metrics.GlyphCount)
+						if parseErr != nil { return nil, parseErr }
+						for first, entries := range rules { parsed[first] = append(parsed[first], entries...) }
+					}
+					contextLookup.Ligatures[record.LookupListIndex] = parsed
+				default:
+					return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1 and LigatureSubst 4)", index, nestedKind)
 				}
-				contextLookup.Substitutions[record.LookupListIndex] = parsed
 			}
 		}
 		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
