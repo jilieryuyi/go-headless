@@ -158,10 +158,12 @@ func extractStaticModuleSpecifiers(source string) ([]string, error) {
 	tokens, err := scanModuleSource(source)
 	if err != nil { return nil, err }
 	var specifiers []string
+	braceDepth, parenDepth, bracketDepth := 0, 0, 0
 	for i, tok := range tokens {
-		if tok.kind != 'i' || (tok.value != "import" && tok.value != "export") { continue }
-		if i > 0 && tokens[i-1].value == "." { continue }
-		if tok.value == "import" {
+		topLevel := braceDepth == 0 && parenDepth == 0 && bracketDepth == 0
+		if topLevel && tok.kind == 'i' && (tok.value == "import" || tok.value == "export") &&
+			(i == 0 || tokens[i-1].value != ".") {
+			if tok.value == "import" {
 			if i+1 >= len(tokens) { continue }
 			next := tokens[i+1]
 			if next.kind == 's' {
@@ -188,6 +190,15 @@ func extractStaticModuleSpecifiers(source string) ([]string, error) {
 				specifiers = append(specifiers, tokens[j+1].value)
 				break
 			}
+			}
+		}
+		switch tok.value {
+		case "{": braceDepth++
+		case "}": if braceDepth > 0 { braceDepth-- }
+		case "(": parenDepth++
+		case ")": if parenDepth > 0 { parenDepth-- }
+		case "[": bracketDepth++
+		case "]": if bracketDepth > 0 { bracketDepth-- }
 		}
 	}
 	return specifiers, nil
