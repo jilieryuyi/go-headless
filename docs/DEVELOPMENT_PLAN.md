@@ -2982,9 +2982,23 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Treat repeated Entry/Exit offsets as references to one shared Anchor target rather than duplicate sibling tables.
 - [x] Keep sibling-boundary calculations based on unique Anchor target offsets.
 - [x] Add a regression where one glyph's EntryAnchor reuses another glyph's ExitAnchor offset.
-- [ ] Run focused CursivePos parser tests and the complete local Go test suite.
-- [ ] Record user-reported validation before closing the stage.
+- [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
+- [x] Record user-reported full-suite validation.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** The previous bounds hardening rejected repeated Anchor offsets. Offset fields are references, and multiple Entry/Exit records may legally share the same Anchor data. The parser now sorts and deduplicates target offsets for boundary calculation while allowing each record to resolve the shared Anchor. Tests remain grouped in font_test.go; CI is excluded.
+
+## Stage 3762 — Bound GPOS SinglePos Coverage and Device sibling tables
+
+- [x] Parse SinglePos ValueRecords before resolving their external Device references.
+- [x] Collect and deduplicate all referenced Device offsets, preserving valid shared references.
+- [x] Bound Coverage by the next Device sibling and each Device table by the next Device or Coverage sibling.
+- [x] Reject Device references that overlap inline ValueRecords or Coverage, and reject encoded Device payloads crossing a sibling boundary.
+- [x] Add grouped format 1/format 2 regressions for Coverage overlap, shared Device references, and Device sibling crossing.
+- [ ] Run focused SinglePos Device tests and the complete local Go test suite.
+- [ ] Record user-reported validation before closing the stage.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** SinglePos ValueRecord Device offsets were range-checked against the whole positioning subtable, so a Device payload could read through Coverage or another referenced Device table. The parser now collects all ValueRecord Device offsets first, bounds Coverage and Device tables by adjacent targets, and parses only exact encoded Device extents. Tests remain grouped in font_test.go; CI is excluded.
