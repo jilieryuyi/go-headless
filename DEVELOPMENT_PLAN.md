@@ -25202,11 +25202,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Return deep-copied rules from `stylesheetResourcesSnapshot`.
 - [x] Preserve nil collection semantics while cloning.
 - [x] Add `TestParsedStylesheetCacheOwnsRuleSnapshots` covering mutation of caller-owned rules and returned snapshots.
-- [ ] Run the focused rule snapshot-isolation regression and full `go test ./... -json -timeout=300s` suite.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the parsed and external rule snapshot changes.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `3b83e88b` preserves nil selector-slice semantics. Commits `e86b1485` and `bca70475` add and strengthen a regression that mutates nested selector slices/maps, namespace pointers, declaration maps, supports conditions, and source URL pointers after insertion and after snapshot retrieval. The user subsequently reported `go test ./... -json -timeout=300s` passed on the updated checkout. This is user-reported local validation; CI is excluded.
+**Progress:** Commits `141552f3` and `a6f14882` introduce `cloneCSSRules` and use it at both cache insertion and snapshot boundaries. Commit `3b83e88b` preserves nil selector-slice semantics. Commits `e86b1485` and `bca70475` add and strengthen a regression that mutates nested selector slices/maps, namespace pointers, declaration maps, supports conditions, and source URL pointers after insertion and after snapshot retrieval. The user subsequently reported `go test ./... -json -timeout=300s` passed on the updated checkout, and later confirmed another full-suite pass after the cmap format-10 regression extension. This is user-reported local validation; CI is excluded.
 
 **Acceptance:** The document's cached parsed stylesheet rules remain unchanged when either the caller's original rule graph or a returned snapshot is mutated.
 
