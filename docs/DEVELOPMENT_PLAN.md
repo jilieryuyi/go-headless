@@ -4472,4 +4472,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
 
-**Rationale:** Stage 3833 validated independent MarkCoverage and BaseCoverage format-2 index mappings. This stage extends the same real selected-lookup path to MarkToLigature, where Coverage indices select MarkArray and LigatureArray records while component anchor selection additionally depends on ligature component metadata. No production code was changed. CI results remain excluded.
+**Rationale:** Stage 3833 validated independent MarkCoverage and BaseCoverage format-2 index mappings. This stage extends the same real selected-lookup path to MarkToLigature, where Coverage indices select MarkArray and LigatureArray records while component anchor selection additionally depends on ligature component metadata. No production code was changed.
+
+**Validation:** The user reported the full test suite passing after Stage 3834 was committed on 2026-12-27. CI results remain excluded.
+
+
+## GPOS Stage 3835 — Selected MarkToMark Coverage format 2 integration
+
+- [x] Add a selected Lookup Type 6 MarkToMark fixture with Mark1Coverage and Mark2Coverage encoded as Coverage format 2.
+- [x] Verify both Coverage tables resolve their glyphs to the corresponding Mark1Array and Mark2Array records.
+- [x] Exercise MarkToMark attachment through `SFNTShaper.applyGPOSPairAdjustments`, checking anchor-derived offsets and unchanged mark advance.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 3835 regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this increment.
+
+**Status:** IN_PROGRESS — integration regression committed; awaiting local validation.
+
+**Rationale:** Stages 3833 and 3834 covered MarkToBase and MarkToLigature format-2 Coverage paths. This stage completes the same Coverage-format integration matrix for MarkToMark, whose two Coverage tables independently index Mark1Array and Mark2Array. No production code was changed. CI results remain excluded.
