@@ -3520,3 +3520,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETE — USER-REPORTED FULL GO SUITE PASSED ON THE CURRENT MAIN REVISION.
 
 **Scope:** This check applies to explicit export names, including named function, class, and simple identifier variable declarations. `export *` does not reserve unknown names because those are resolved from the re-exported module.
+
+
+## Stage 3807 — Include named declaration exports in duplicate-name validation
+
+- [x] Register names from exported simple identifier variable declarations.
+- [x] Register names from exported function and class declarations.
+- [x] Add regressions for collisions between named declarations and explicit export lists.
+- [x] Add malformed repeated-comma and mixed-import-clause negative cases to the existing parser test file.
+- [ ] Run focused module parser tests and the full Go suite on this exact revision.
+
+**Status:** IN PROGRESS — DECLARATION-NAME TRACKING AND REGRESSION CASES COMMITTED; LATEST REVISION AWAITS USER/LOCAL TEST VALIDATION.
+
+**Validation boundary:** The user reported a passing full suite on parent revision `de6a32392db7cdc37e0be797fae07a933654a997`. The declaration-name extension in `33b0e8533530c49de3204a6136a2da49256a16b3` has not yet been tested; no test-pass claim is made for it.
