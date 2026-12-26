@@ -4320,10 +4320,24 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add `source?.[field]` as a computed object-pattern key in the existing module-declaration regression table.
 - [x] Assert the `OptionalChain`, `BracketExpression`, optional receiver, and computed member identifier.
 - [x] Assert the nested array default initializer, fallback identifier, and rest binding.
-- [ ] Run the focused parser regression and full Go suite on the exact commit.
+- [x] Run the focused parser regression and full Go suite on the exact commit.
 
-**Status:** IN_PROGRESS — OPTIONAL COMPUTED-MEMBER REGRESSION ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — OPTIONAL COMPUTED-MEMBER REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.[field]]` as a computed destructuring key. The test asserts the optional-chain wrapper, bracket-expression segment, optional receiver `source`, member expression `field`, and nested array default/rest bindings. No production parser change or new test file was needed.
 
-**Validation boundary:** The latest user-reported full-suite pass predates Stage 3863. Re-run `go test ./js/parser -run TestParseModuleDeclarations -count=1` and `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+**Validation (2026-12-26):** After Stage 3863's `source?.[field]` case was committed, the user reports `go test ./... -json -timeout=300s` passes. This validates the optional computed-member AST and nested array default/rest assertions. The GitHub editing environment cannot independently execute Go tests; CI results remain excluded.
+
+
+## Stage 3864 — Cover nested object patterns under optional-chain computed keys
+
+- [x] Add a nested object binding pattern as the value of an optional-chain computed property.
+- [x] Assert the outer computed property and nested object-pattern structure.
+- [x] Assert the nested keyed binding's default initializer, fallback identifier, and object rest binding.
+- [ ] Run the focused parser regression and full Go suite on the exact commit.
+
+**Status:** IN_PROGRESS — NESTED OBJECT PATTERN REGRESSION ADDED; VALIDATION PENDING.
+
+**Delivered test:** Extended `TestParseModuleDeclarations` in the existing `js/parser/parser_test.go` with `[source?.field]: {nested: value = fallback, ...remaining}`. The test asserts the outer computed property, nested `ObjectPattern`, keyed property, default assignment, fallback, and rest binding. No production parser change or new test file was needed.
+
+**Validation boundary:** The latest user-reported full-suite pass predates Stage 3864. Run `go test ./js/parser -run TestParseModuleDeclarations -count=1` and `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
