@@ -392,3 +392,26 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	}
 	return result, nil
 }
+
+
+// normalizedVariationCoordinatesInAxisOrder returns normalized coordinates in
+// the exact fvar axis order required by ItemVariationStore region vectors.
+func (f *FontContainer) normalizedVariationCoordinatesInAxisOrder(overrides map[string]float64) ([]float64, error) {
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return nil, err
+	}
+	normalized, err := f.NormalizeVariationCoordinates(overrides)
+	if err != nil {
+		return nil, err
+	}
+	coordinates := make([]float64, len(axes))
+	for i, axis := range axes {
+		coordinate, ok := normalized[axis.Tag]
+		if !ok {
+			return nil, fmt.Errorf("goheadless: missing normalized coordinate for fvar axis %q", axis.Tag)
+		}
+		coordinates[i] = coordinate
+	}
+	return coordinates, nil
+}
