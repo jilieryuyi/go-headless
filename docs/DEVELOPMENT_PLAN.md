@@ -6276,3 +6276,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+
+## Stage 3983 — Reject zero-glyph maxp metadata
+
+- [x] Add a regression with otherwise readable head, hhea, and maxp tables but `maxp.numGlyphs == 0`.
+- [x] Verify both `Metrics` and the cmap lookup entry point reject the inconsistent font metadata.
+- [x] Keep the regression in the existing `font_test.go` font-metrics section.
+- [ ] Run focused font-metrics tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** A font with no glyph records cannot provide the mandatory glyph-zero entry, and downstream cmap and outline consumers rely on a nonzero glyph count. This invariant is already enforced by `Metrics`; a direct regression protects that shared gate and its callers.
+
+**Acceptance:** `Metrics` and `GlyphIndex` reject a zero `maxp.numGlyphs` value without panicking. CI results are excluded.
