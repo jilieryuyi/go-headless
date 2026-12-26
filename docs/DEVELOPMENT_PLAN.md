@@ -2006,8 +2006,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reuse the established child-frame navigation and stylesheet test setup.
 - [x] Add a child-frame A → B → A stylesheet import cycle regression.
 - [x] Assert both stylesheets are fetched once and rules from both remain attached to the child document.
-- [ ] Run `TestChildFrameDirectCSSImportCycleStopsRecursion` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestChildFrameDirectCSSImportCycleStopsRecursion` and `go test ./... -json -timeout=300s`; user reports all tests passed.
 
-**Status:** TEST COMMITTED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `dae8aac2` adds `TestChildFrameDirectCSSImportCycleStopsRecursion` to the existing `page_test.go`. Stage 3711's direct-cycle test in the main Page is marked complete based on the user's report that the full Go test suite passed. This follow-up covers the child-frame observer/serial-fetch path separately. No production code was changed. CI results are excluded.
+**Progress:** Commit `dae8aac2` adds `TestChildFrameDirectCSSImportCycleStopsRecursion` to the existing `page_test.go`. Stage 3711's direct-cycle test in the main Page is marked complete based on the user's report that the full Go test suite passed. This follow-up covers the child-frame observer/serial-fetch path separately. The user reports the full suite passed with the regression included. No production code was changed. CI results are excluded.
