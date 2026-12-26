@@ -4689,7 +4689,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3886 — Verify nested function scopes are excluded from module var collision traversal
 
-- [ ] Add a valid function-declaration body case containing a `var) with the same name as an imported binding.
+- [ ] Add a valid function-declaration body case containing a `var` with the same name as an imported binding.
 - [ ] Add a valid function-expression or arrow-function body case containing the same local `var`.
 - [ ] Add a valid class-method body case containing the same local `var`.
 - [ ] Confirm the statement visitor does not descend into nested function or class scopes.
