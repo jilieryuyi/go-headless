@@ -4168,7 +4168,7 @@ func TestCompositeGlyphOutlineRejectsOffDiagonalCoordinateOverflow(t *testing.T)
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
-	glyph := make([]byte, 14+5*points)
+	glyph := make([]byte, 14+3*points)
 	binary.BigEndian.PutUint16(glyph, 1) // one contour
 	binary.BigEndian.PutUint16(glyph[10:], points-1)
 	for i := 0; i < points; i++ {
@@ -4235,7 +4235,7 @@ func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *te
 	maxp := make([]byte, 6)
 	binary.BigEndian.PutUint16(maxp[4:], 2)
 
-	glyph := make([]byte, 14+5*points)
+	glyph := make([]byte, 14+3*points)
 	binary.BigEndian.PutUint16(glyph, 1) // one contour
 	binary.BigEndian.PutUint16(glyph[10:], points-1)
 	for i := 0; i < points; i++ {
