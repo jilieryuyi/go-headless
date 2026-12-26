@@ -6327,3 +6327,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation note:** The user reported `go test ./... -json -timeout=300s` passes on the current main checkout (2026-12-26). This is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
+
+
+## Stage 3986 — Reject duplicate SFNT table directory tags
+
+- [x] Add a two-entry directory fixture whose entries use the same four-byte table tag.
+- [x] Assert ParseFontContainer rejects the duplicate tag rather than silently replacing the first directory entry.
+- [ ] Run focused font-container tests and the full local Go suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Rationale:** SFNT table tags identify unique directory entries. A duplicate must be rejected explicitly; otherwise map insertion can silently discard the earlier entry and make the parsed font ambiguous.
+
+**Acceptance:** A directory with duplicate tags is rejected, while existing valid, adjacent, and intentionally shared table-range cases retain their established behavior. CI results are excluded.
