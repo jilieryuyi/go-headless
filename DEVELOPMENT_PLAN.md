@@ -25548,3 +25548,16 @@ The user subsequently confirmed `go test ./... -json -timeout=300s` passes after
 The user subsequently confirmed `go test ./... -json -timeout=300s` passes. Marking the local validation item complete; the earlier repeated failure report is superseded by this successful full-suite run. CI remains excluded.
 
 **Acceptance:** Required and optional feature indices follow the OpenType LangSys layout, supported features retain deterministic order, duplicate indices are emitted once, unsupported tags are ignored only after their indices are validated, and the full local Go suite passes.
+
+## Stage 3665 — Validate reserved OpenType LookupFlag bits
+
+- [x] Audit the shared GSUB/GPOS LookupFlag validation path and identify the reserved high-bit gap.
+- [x] Reject reserved LookupFlag bits while preserving the five defined flag bits.
+- [x] Add GSUB and GPOS regressions for accepting all defined bits (including MarkFilteringSet payload) and rejecting a reserved bit in the existing font_test.go.
+- [ ] Run the focused OpenType layout directory tests and complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** OpenType LookupFlag defines bits 0 through 4; bits 5 through 15 are reserved. The shared GSUB/GPOS directory parser already accounts for the optional MarkFilteringSet word when bit 4 is present, but previously accepted reserved high bits. The parser now rejects any bits outside `0x001f`. Tests remain grouped in the existing font_test.go, with no new test file. CI is excluded.
+
+**Acceptance:** Both GSUB and GPOS accept valid combinations of defined LookupFlag bits, including the optional MarkFilteringSet word, reject reserved bits, and the full local Go suite passes.
