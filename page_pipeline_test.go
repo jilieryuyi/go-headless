@@ -22486,26 +22486,28 @@ func TestHTTPResourceLoaderRedactsCredentialsInResponseBodyReadError(t *testing.
 func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 	firstCause := errors.New("first transport cause")
 	secondCause := errors.New("second transport cause")
+	thirdCause := errors.New("malformed authority cause")
 	joined := errors.Join(
 		&url.Error{Op: "fetch", URL: "https://alice:first-secret@example.test/one", Err: firstCause},
 		fmt.Errorf("secondary failure: %w", &url.Error{Op: "redirect", URL: "https://bob:second-secret@example.test/two", Err: secondCause}),
+		fmt.Errorf("tertiary failure: %w", &url.Error{Op: "redirect", URL: "http://carol:third-secret@example.test:bad/path", Err: thirdCause}),
 	)
 	_, err := fetchResource(context.Background(), resourceFetcherFunc(func(context.Context, ResourceRequest, int64, *ResourceBudget) (*ResourceResponse, error) {
 		return nil, joined
 	}), ResourceRequest{}, 1024, nil)
 	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
 	message := err.Error()
-	for _, secret := range []string{"first-secret", "second-secret"} {
+	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "carol", "example.test:bad"} {
 		if strings.Contains(message, secret) {
-			t.Fatalf("joined resource diagnostic leaked URL password %q: %v", secret, err)
+			t.Fatalf("joined resource diagnostic leaked sensitive URL text %q: %v", secret, err)
 		}
 	}
-	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test"} {
+	for _, safe := range []string{"alice:xxxxx@example.test", "bob:xxxxx@example.test", "invalid URL"} {
 		if !strings.Contains(message, safe) {
-			t.Fatalf("joined resource diagnostic lost sanitized URL %q: %v", safe, err)
+			t.Fatalf("joined resource diagnostic lost sanitized URL marker %q: %v", safe, err)
 		}
 	}
-	if !errors.Is(err, firstCause) || !errors.Is(err, secondCause) {
+	if !errors.Is(err, firstCause) || !errors.Is(err, secondCause) || !errors.Is(err, thirdCause) {
 		t.Fatalf("sanitized joined error lost a cause: %v", err)
 	}
 }
