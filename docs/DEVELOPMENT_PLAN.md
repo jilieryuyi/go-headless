@@ -1099,3 +1099,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Commit `7ad69998` adds exact-limit and limit-plus-one cases for `maxGlyphOutlineComponents`, using empty child glyphs so the test isolates component-count budgeting from expanded-point budgeting. Test-only; no production behavior changed. CI is excluded.
 
 **Acceptance:** Exactly 4096 components are accepted; 4097 components are rejected with the component budget error; focused and full local tests pass.
+
+## Stage 3640 — Verify the exact composite expanded-point allocation budget
+
+- [x] Add a composite fixture whose decoded leaf points plus transformed output points consume exactly the 1 Mi-point shared budget.
+- [x] Add the adjacent over-limit case with one additional repeated component.
+- [x] Keep the regression in the existing `font_test.go` font-module tests.
+- [ ] Run the focused boundary test and full local Go test suite.
+
+**Status:** IN PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** Commit `53b8bc9b` adds `TestCompositeGlyphOutlineExpandedPointBudgetBoundary`. Each simple leaf contains 65,536 points; each component visit consumes the leaf decode allocation and a transformed composite copy. Eight components therefore exercise the exact 1,048,576-point allocation budget, while nine must be rejected. This isolates expanded-point accounting from the separate component-count limit. Test-only; production behavior is unchanged. CI is excluded.
+
+**Acceptance:** The exact shared expanded-point allocation budget is accepted and the first component beyond it is rejected; focused and full local tests pass.
