@@ -2450,3 +2450,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** THREE REPORTED FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING.
 
 **Failure analysis:** ChainContextPos Format 1's rule bytes occupy offsets 12–29, making byte 30 the Coverage start. For ChainContextPos Format 2, the input ClassDef is now deliberately compact and directly maps glyph 4 (the Coverage glyph) to class 0. The ContextPos Format 2 fixture uses an explicit non-overlapping Coverage start after its two-record ClassDef, and checks the Coverage format word before invoking the parser. No production parser checks were relaxed.
+
+
+## Regression follow-up — Rebuild ChainContextPos Format 1/2 fixtures from explicit offsets
+
+- [x] Replace the ChainContextPos Format 1 byte literal with explicit writes for the header, RuleSet, Rule, PosLookupRecord, and Coverage table.
+- [x] Add a direct Coverage decode assertion at the encoded offset before calling the contextual parser, so fixture layout and parser behavior are independently checked.
+- [x] Correct ChainPosRule InputGlyphCount to count only glyph IDs after the first input glyph supplied by Coverage; encode one tail glyph (5), not a count of two with only one glyph ID.
+- [x] Rebuild ChainContextPos Format 2 with exactly one ChainPosClassSet at index 0, selected by Coverage glyph 4's input class 0.
+- [x] Assert the input ClassDef independently maps glyph 4 to class 0 and glyphs 5-7 to class 1 before invoking the chained parser.
+- [x] Correct backtrack/lookahead ClassDef range counts to include all three class-1 glyphs.
+- [x] Keep malformed Coverage-class and empty-class regression checks.
+- [ ] Run the two focused ChainContextPos tests and the full `go test ./... -json -timeout=300s` suite locally; validation result pending.
+
+**Status:** FIXTURE LAYOUT AND CLASS MAPPING REBUILT; LOCAL VALIDATION PENDING.
+
+**Failure analysis:** The previous chained Format 1 fixture was difficult to audit as a positional byte literal and encoded the input-tail count inconsistently with the one supplied glyph. It is now built with explicit offsets and independently decodes Coverage before the parser is called. The Format 2 fixture now declares one class set because Coverage selects class 0; class 1 remains valid for subsequent input, backtrack, and lookahead glyph classes and does not require another ChainPosClassSet. Production parser validation remains strict.
