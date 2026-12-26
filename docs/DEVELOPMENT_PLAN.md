@@ -1639,8 +1639,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Assert both redirect hops and final endpoints are each requested exactly once.
 - [x] Assert committed resources retain the final URL, original resource kind and initiator, final status, and final response body.
 - [x] Assert successful passive redirects do not create resource errors.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` against this increment.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after this regression was committed.
 
-**Status:** IN_PROGRESS — REDIRECT INTEGRATION REGRESSION ADDED, VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** Commits `61cdf773` and `cc3070c0` add `TestNavigateFollowsPassiveMediaAndTextTrackRedirects` to the existing pipeline test module. It covers distinct redirect status codes for video and text-track requests and verifies final-response metadata and payload retention. The latter commit makes the fixture's WebVTT body use actual line endings. The user's latest full-suite pass covers Stage 3681 but predates this redirect regression. This editing environment did not execute Go tests; CI results are excluded.
+
+
+**Validation update — 2026-12-26:** The user reports the full `go test ./... -json -timeout=300s` suite passes after commits `61cdf773` and `cc3070c0`. Stage 3682 is accepted on that user-reported result. This editing environment did not independently execute Go tests; CI results remain excluded.
