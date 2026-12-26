@@ -7247,3 +7247,16 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** Commit `d06d7c98` adds `TestGlyphIndexPrefersFormat12OverFormat4`. Its valid two-record cmap maps 'A' to glyph 1 in Format 4 and glyph 0 in Format 12, so the assertion detects an accidental change in format-selection precedence without relying on malformed input. The test and the preceding Stage 4040/4041 changes still require a fresh local test run on the updated `main` head. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
 
 **Acceptance:** The mixed-format cmap parses successfully and selects the Format-12 glyph mapping; the full Go suite passes; the focused bounded fuzz run completes without panic. CI results are excluded.
+
+## Stage 4043 — Preserve valid shared cmap subtable offsets
+
+- [x] Extend the mixed-format cmap regression test with distinct encoding records that intentionally reference the same valid Format-4 subtable offset.
+- [x] Assert that GlyphIndex accepts the shared offset and returns the shared subtable's mapping.
+- [ ] Run `go test ./... -json -timeout=300s` against the updated `main` head.
+- [ ] Run the focused `FuzzFontContainerGlyphOutline` target with a bounded 60-second session.
+
+**Status:** IN PROGRESS — SHARED-OFFSET REGRESSION ASSERTION COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `0f28e9e0` extends `TestGlyphIndexPrefersFormat12OverFormat4` with a second valid fixture. Its two distinct, ordered encoding records both point to the same Format-4 subtable; the assertion requires the parser to accept the legal alias and return glyph 1. This specifically guards against incorrectly treating an equal subtable offset as a zero-length boundary. The Stage 4042/4043 test changes require a fresh local run. The GitHub editing environment cannot independently execute Go commands. CI is excluded.
+
+**Acceptance:** Format-12 precedence remains correct when both formats are present; distinct encoding records may share a valid subtable offset; the full Go suite and focused bounded fuzz run pass. CI results are excluded.
