@@ -26123,3 +26123,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-local focused contextual parser tests and full-suite validation.
 
 **Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. These mutations increase the declared PosLookupRecord count while preserving the following sibling table, forcing each parser to reject a rule whose record payload would cross its computed sibling boundary. Parser code is unchanged. Test commit: `03c0a0db9b5058d4715ee4a9c28a7fb9b59537aa`. CI is excluded.
+
+
+## GPOS contextual ClassDef terminal-child boundaries (2026-12-27)
+
+- [x] Add ContextPos format 2 terminal ClassDef format 1 truncation coverage.
+- [x] Add ContextPos format 2 terminal ClassDef format 2 range-record truncation coverage.
+- [x] Add ChainContextPos format 2 terminal backtrack, input, and lookahead ClassDef truncation coverage.
+- [x] Keep all regressions in the existing contextual parser tests in `font_test.go`.
+- [ ] User-local focused contextual parser tests and full-suite validation.
+
+**Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The fixtures enlarge each terminal ClassDef's declared glyph/range count beyond the exact byte slice bounded by the next sibling. This verifies that ClassDef parsing cannot consume bytes from a neighboring subtable. Parser code is unchanged. Test commit: `e85c95246d789102f360db746facfe0718a875f1`. CI is excluded.
