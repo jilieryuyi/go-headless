@@ -5544,3 +5544,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REMOTE FIX COMMITTED; USER'S LOCAL TEST SOURCE IS STILL STALE. The latest report contains only the reserved-type assertion failure, and its expected string is the pre-correction value. The current remote `font_test.go` already expects the table-level validator's `lookup 1 has reserved type 0` diagnostic. Do not change production parsing or reintroduce the obsolete nested-parser expectation. The relevant correction is commit `189e3b2e0074e4f0ea5ed2f3101f16fb4cb8d796`.
 
 **Next:** Synchronize the local checkout to the corrected `main` commit. Then resume ExtensionSubst Format 1 implementation for wrapped GSUB lookup types 1, 4, and 5, with bounded 32-bit offsets and recursive type-7 rejection.
+
+## GSUB Stage 3896 — Execute bounded nested ExtensionSubst Format 1 (2026-12-27)
+
+- [x] Confirm the full test suite passed after synchronizing the prior malformed-lookup assertion fix (user-reported).
+- [x] Add a bounded ExtensionSubst Format 1 unwrapping helper using the 32-bit extension offset relative to the extension subtable.
+- [x] Route nested ExtensionSubst wrappers to the existing SingleSubst, LigatureSubst, and ContextSubst parsers.
+- [x] Reject truncated headers, unsupported formats, invalid wrapped lookup types, recursive type-7 wrappers, unsupported wrapped types, and out-of-bounds offsets.
+- [x] Require all extension subtables within one Lookup to agree on the wrapped lookup type.
+- [x] Add a real synthetic SFNT regression for nested ExtensionSubst wrapping SingleSubst, plus malformed-offset, recursive-wrapper, unsupported-type, and no-mutation checks in the existing `font_test.go`.
+- [ ] User to run the focused nested GSUB test and full `go test ./... -json -timeout=300s` suite.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. The implementation keeps the extension target bounded by the current ExtensionSubst subtable slice and uses a 64-bit comparison for the encoded 32-bit offset before converting it to an index. Only wrapped lookup types 1, 4, and 5 are dispatched to existing parsers. Recursive type-7 wrapping is rejected explicitly. No CI/Actions results are used as a development gate.
+
+**Next:** Extend the same SFNT integration coverage to wrapped LigatureSubst and ContextSubst, then cover multiple ExtensionSubst subtables and mixed malformed/valid extension records.
+
