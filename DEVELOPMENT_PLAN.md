@@ -26051,8 +26051,19 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Give the MarkToBase BaseArray and its BaseAnchor additional trailing space; relocate the BaseArray and anchor consistently while preserving one BaseCoverage/BaseArray record.
 - [x] Move the MarkToMark feature-selection fixture's Feature tables farther from both the FeatureRecord directory and the end of the byte buffer; keep Feature offsets relative to the FeatureList and non-overlapping.
 - [x] Keep both regressions in the existing `font_test.go` module test file.
-- [ ] User-local focused tests for `TestOpenTypeMarkToBasePositioning` and `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark`, followed by `go test ./... -json -timeout=300s`.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the fixture corrections.
 
-**Status:** FIXTURE BOUNDARIES WIDENED AND COMMITTED; LOCAL VALIDATION PENDING. The supplied failures were reproduced against the current test source. The revised MarkToBase fixture moves BaseArray from byte 40 to byte 44 and its Anchor from byte 44 to byte 48 in a 64-byte buffer. The feature-selection fixture now uses a 192-byte buffer and FeatureList-relative offsets 64, 72, 80, 88, 96, and 104, placing the six Feature headers at absolute offsets 128 through 168 with eight-byte spacing. Parser validation remains strict; no production parsing checks were weakened. Commit: `8f44caaf8713acaa625b8f975133076cc2698bca` (`test(font): widen GPOS positioning fixtures`).
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The supplied failures were reproduced against the current test source. The revised MarkToBase fixture moves BaseArray from byte 40 to byte 44 and its Anchor from byte 44 to byte 48 in a 64-byte buffer. The feature-selection fixture now uses a 192-byte buffer and FeatureList-relative offsets 64, 72, 80, 88, 96, and 104, placing the six Feature headers at absolute offsets 128 through 168 with eight-byte spacing. Parser validation remains strict; no production parsing checks were weakened. Commit: `8f44caaf8713acaa625b8f975133076cc2698bca` (`test(font): widen GPOS positioning fixtures`).
 
 **Validation boundary:** The GitHub integration can update repository files, but this execution environment does not provide a synchronized local Go checkout, so neither focused tests nor the full suite were run here. Do not mark this follow-up complete until the user reports the local test result. CI remains excluded.
+
+
+## GSUB LigatureSubst follow-up — Accept Coverage and LigatureSet sibling ordering (2026-12-27)
+
+- [x] Audit GSUB LigatureSubst Format 1 relative offsets and remove the invalid assumption that every LigatureSet must precede Coverage.
+- [x] Bound Coverage and each LigatureSet by the next sibling offset, regardless of physical order.
+- [x] Reject duplicate Coverage/LigatureSet sibling offsets while retaining the existing per-set Ligature record bounds.
+- [x] Add a valid Coverage-before-LigatureSet fixture to the existing `font_test.go` module test file.
+- [ ] User-local focused `TestOpenTypeLigatureSubtableParsing` and full `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. GSUB LigatureSubst child offsets are relative to the subtable, but the parser previously required every LigatureSet offset to be lower than Coverage and used Coverage as the fixed end of every set. The parser now treats Coverage and LigatureSets as siblings, rejects duplicate sibling starts, and bounds each structure at the next physical sibling. The regression fixture places Coverage at byte 8 and the LigatureSet at byte 14, proving the reverse order parses without weakening truncation checks. Code commit: `14bd004343a02890588c47d0f6e87ea10786d532`; test commit: `f6921e1c98548ea2973ea6bb4df15087d1e02448`. CI is excluded.
