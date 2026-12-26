@@ -3462,9 +3462,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Require import/export candidates to occur at a top-level module-item boundary rather than in an expression continuation.
 - [x] Add regression coverage for import/export keyword lookalikes in variable initializers.
-- [ ] Add coverage for escaped module specifier string literals and decode their ECMAScript string values.
+- [x] Decode JavaScript simple, hexadecimal, Unicode, identity, and line-continuation escapes to cooked module specifier values.
+- [x] Reject malformed hexadecimal/Unicode escapes and legacy octal/decimal escapes in strict module source.
+- [x] Add regression coverage for cooked escaped specifiers and malformed escapes.
+- [x] Handle escaped LF and CRLF line continuations while scanning quoted module strings.
 - [ ] Validate the focused scanner regressions and full suite on the exact updated revision.
 
-**Status:** IN PROGRESS — EXPRESSION-LEVEL FALSE POSITIVES ADDRESSED; STRING-LITERAL COOKING AND LOCAL VALIDATION PENDING
+**Status:** IN PROGRESS — MODULE ITEM RECOGNITION AND STRING-LITERAL COOKING IMPLEMENTED; LATEST LOCAL VALIDATION PENDING
 
 **Validation boundary:** The user reported a passing full Go suite on the preceding graph-integration revision. The scanner-hardening source and regression added in this stage have not yet been run locally.
