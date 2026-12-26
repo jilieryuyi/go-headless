@@ -1565,7 +1565,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep all regressions in the existing font_test.go module test file.
 - [ ] Re-run focused composite glyph tests and the full local Go test suite after correcting the composite fixture header.
 
-**Status:** FIXED — TEST FIXTURE HEADER CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** FIXED — COMPONENT RECORD FIXTURE CORRECTED; LOCAL REVALIDATION PENDING.
 
 **Progress:** Added one compact fixture builder covering both a composite with two simple components and a nested composite wrapping that same two-component outline. The cases assert exact two-point/two-contour acceptance and independent point-limit and contour-limit rejection. The existing decoder's per-component accumulation checks are now exercised across sibling components and at the parent level after nested expansion. No production-code change was needed for this test-focused stage. CI is excluded.
 
@@ -1573,7 +1573,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 
-**Follow-up:** The reported failure was caused by the test fixture, not the outline decoder: its helper wrote component flags and glyph index at byte offsets 0 and 2, overwriting the 10-byte glyph header. The helper now writes `numberOfContours = -1`, places component flags at offset 10 and glyph index at offset 12, and leaves the zero XY arguments at offsets 14–17. Re-run local tests before considering this stage complete.
+**Follow-up:** The first correction still modeled each component as a complete 18-byte glyph and concatenated those glyphs. A composite glyph has one 10-byte header followed by 8-byte component records; concatenating a second complete header corrupted the second record. The fixture now builds one composite header and appends independent 8-byte records, with flags at record offset 0, glyph index at 2, and XY arguments at 4–7.
 ## Stage 3672 — Exercise maxp component-depth limits across longer chains
 
 - [x] Build a four-level composite-to-composite chain ending in a simple glyph.
@@ -1583,8 +1583,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Keep regressions in the existing font_test.go file.
 - [ ] Run focused composite glyph tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — LONG-CHAIN DEPTH BOUNDARY REGRESSIONS ADDED; LOCAL VALIDATION PENDING.
+**Status:** FIXED — DEPTH FIXTURE LIMITS CORRECTED; LOCAL REVALIDATION PENDING.
 
-**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The regression exercises the declared depth boundary across four nested composite levels, one-over-limit rejection, and the zero-depth case. This extends the existing two-level coverage without changing production logic or adding files. CI is excluded.
+**Progress:** Added a compact SFNT fixture builder that creates a configurable chain of one-component composites. The fixture now declares `maxCompositePoints = 1` and `maxCompositeContours = 1`, so the depth-boundary assertion reaches `maxComponentDepth` instead of failing earlier on zero-valued point/contour limits. The regression exercises four nested composite levels, one-over-limit rejection, and the zero-depth case. CI is excluded.
 
 **Acceptance:** A chain exactly at the maxp depth is accepted, deeper and zero-depth-invalid chains are rejected, and the full local Go test suite passes.
