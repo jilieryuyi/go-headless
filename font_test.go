@@ -772,6 +772,27 @@ func TestCompositeGlyphOutline(t *testing.T) {
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
  o,err:=f.GlyphOutline(1);if err!=nil||len(o.Contours)!=1||len(o.Contours[0])!=2{t.Fatalf("outline=%+v err=%v",o,err)}
  if o.Contours[0][0]!=(GlyphPoint{10,5,true})||o.Contours[0][1]!=(GlyphPoint{20,5,true}){t.Fatalf("points=%+v",o.Contours)}
+
+ // Component offset scaling is controlled independently from the glyph
+ // transform. The default and explicit unscaled flags preserve (10,5),
+ // while SCALED_COMPONENT_OFFSET transforms it by the component's 1/2 scale.
+ for _,tc:=range []struct{name string;flags uint16;want [2]GlyphPoint}{
+  {"default offset",0x000b,[2]GlyphPoint{{10,5,true},{20,5,true}}},
+  {"explicit unscaled offset",0x100b,[2]GlyphPoint{{10,5,true},{20,5,true}}},
+  {"scaled offset",0x080b,[2]GlyphPoint{{5,3,true},{15,3,true}}},
+ }{
+  t.Run(tc.name,func(t *testing.T){
+   variant:=append([]byte(nil),data...)
+   binary.BigEndian.PutUint16(variant[int(boundsGlyfOffset)+17+10:],tc.flags)
+   variantFont,variantErr:=ParseFontContainer(variant)
+   if variantErr!=nil{t.Fatalf("parse offset variant: %v",variantErr)}
+   outline,outlineErr:=variantFont.GlyphOutline(1)
+   if outlineErr!=nil{t.Fatalf("decode offset variant: %v",outlineErr)}
+   if len(outline.Contours)!=1||len(outline.Contours[0])!=2||outline.Contours[0][0]!=tc.want[0]||outline.Contours[0][1]!=tc.want[1]{
+    t.Fatalf("points=%+v; want %v",outline.Contours,tc.want)
+   }
+  })
+ }
  if _,err=f.GlyphOutline(2);err==nil{t.Fatal("accepted cyclic composite")}
  // Reserved component flags are malformed even when all component data is
  // otherwise valid. Reuse the valid font and alter only the component flags.
