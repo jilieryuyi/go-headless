@@ -4931,6 +4931,7 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 
 func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	deadlineCalled := make(chan struct{})
+	deadlineObservedExecuting := make(chan bool, 1)
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
 		t.Fatalf("create Runtime owner: %v", err)
@@ -4939,6 +4940,7 @@ func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 
 	owner.setTimerHooks(
 		func() (time.Time, bool) {
+			deadlineObservedExecuting <- owner.executing.Load()
 			close(deadlineCalled)
 			panic("timer deadline failure")
 		},
@@ -4950,6 +4952,9 @@ func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatal("Runtime owner did not evaluate the timer deadline")
 	}
+	if executing := <-deadlineObservedExecuting; !executing {
+		t.Fatal("timer deadline callback ran without marking the owner as executing")
+	}
 
 	value, err := owner.do(context.Background(), func(*js.Runtime) (any, error) {
 		return "owner-alive", nil
@@ -4959,6 +4964,9 @@ func TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated(t *testing.T) {
 	}
 	if value != "owner-alive" {
 		t.Fatalf("Runtime owner request result = %v, want owner-alive", value)
+	}
+	if owner.executing.Load() {
+		t.Fatal("Runtime owner remained marked as executing after deadline panic")
 	}
 	select {
 	case <-owner.done:
