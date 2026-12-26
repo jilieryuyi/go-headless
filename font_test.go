@@ -9021,6 +9021,71 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 }
 
 
+
+func TestOpenTypeFeatureVariationsSiblingBoundaries(t *testing.T) {
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		t.Run(tag, func(t *testing.T) {
+			t.Run("accepts out-of-order sibling targets", func(t *testing.T) {
+				data := make([]byte, 64)
+				binary.BigEndian.PutUint16(data[0:], 1)
+				binary.BigEndian.PutUint32(data[4:], 2)
+				// Record targets are intentionally out of order: 40, 32, 24.
+				binary.BigEndian.PutUint32(data[8:], 40)
+				binary.BigEndian.PutUint32(data[12:], 32)
+				binary.BigEndian.PutUint32(data[16:], 24)
+				binary.BigEndian.PutUint16(data[24:], 0) // empty ConditionSet
+				binary.BigEndian.PutUint16(data[32:], 1) // FeatureTableSubstitution 1.0
+				binary.BigEndian.PutUint16(data[34:], 0)
+				binary.BigEndian.PutUint16(data[36:], 0)
+				binary.BigEndian.PutUint16(data[40:], 0) // empty ConditionSet
+				if err := validateOpenTypeFeatureVariations(data, 0, 1, 4, tag); err != nil {
+					t.Fatalf("rejected valid out-of-order sibling targets: %v", err)
+				}
+			})
+
+			t.Run("rejects duplicate nested table targets", func(t *testing.T) {
+				data := make([]byte, 48)
+				binary.BigEndian.PutUint16(data[0:], 1)
+				binary.BigEndian.PutUint32(data[4:], 2)
+				binary.BigEndian.PutUint32(data[8:], 24)
+				binary.BigEndian.PutUint32(data[16:], 24)
+				if err := validateOpenTypeFeatureVariations(data, 0, 1, 4, tag); err == nil {
+					t.Fatal("accepted duplicate ConditionSet and FeatureTableSubstitution targets")
+				}
+			})
+
+			t.Run("rejects ConditionSet crossing into next sibling", func(t *testing.T) {
+				data := make([]byte, 48)
+				binary.BigEndian.PutUint16(data[0:], 1)
+				binary.BigEndian.PutUint32(data[4:], 1)
+				binary.BigEndian.PutUint32(data[8:], 16)
+				binary.BigEndian.PutUint32(data[12:], 32)
+				binary.BigEndian.PutUint16(data[16:], 2)
+				binary.BigEndian.PutUint32(data[18:], 10)
+				binary.BigEndian.PutUint32(data[22:], 16)
+				if err := validateOpenTypeFeatureVariations(data, 0, 1, 4, tag); err == nil {
+					t.Fatal("accepted a ConditionSet condition offset crossing into FeatureTableSubstitution")
+				}
+			})
+
+			t.Run("rejects substitution records crossing into next sibling", func(t *testing.T) {
+				data := make([]byte, 48)
+				binary.BigEndian.PutUint16(data[0:], 1)
+				binary.BigEndian.PutUint32(data[4:], 2)
+				binary.BigEndian.PutUint32(data[12:], 24)
+				binary.BigEndian.PutUint32(data[16:], 32)
+				binary.BigEndian.PutUint16(data[24:], 1)
+				binary.BigEndian.PutUint16(data[26:], 0)
+				binary.BigEndian.PutUint16(data[28:], 1)
+				binary.BigEndian.PutUint16(data[32:], 0)
+				if err := validateOpenTypeFeatureVariations(data, 0, 1, 4, tag); err == nil {
+					t.Fatal("accepted FeatureTableSubstitution records crossing into the next ConditionSet")
+				}
+			})
+		})
+	}
+}
+
 func TestOpenTypeFeatureVariationsSelectFirstMatchingRecord(t *testing.T) {
 	data := make([]byte, 52)
 	const variationsOffset = 4
