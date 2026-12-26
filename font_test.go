@@ -8934,6 +8934,47 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	if len(clusters[0].LigatureComponents) != 2 || clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" {
 		t.Fatalf("ligature components = %#v, want [a b]", clusters[0].LigatureComponents)
 	}
+
+	// A nested ligature consumes the second contextual input while an ignored
+	// mark remains between its components. The following action targets the
+	// third contextual input, whose cluster index must shift after the merge.
+	gdef := &gposGlyphDefinition{glyphClasses: make([]uint16, 8)}
+	gdef.glyphClasses[2] = 3 // Mark glyph, ignored by both contextual lookups.
+	clusters = []ShapedCluster{
+		{GlyphID: 3, Text: "f", HasGlyph: true},
+		{GlyphID: 2, Text: "\\u0301", HasGlyph: true},
+		{GlyphID: 5, Text: "i", HasGlyph: true},
+		{GlyphID: 7, Text: "x", HasGlyph: true},
+	}
+	remapRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{3}, {5}, {7}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 4},
+			{SequenceIndex: 2, LookupListIndex: 5},
+		},
+	}
+	remapLigatures := map[uint16]map[uint16][]openTypeLigatureRule{
+		4: {3: {{OutputGlyph: 9, Components: []uint16{5}}}},
+	}
+	remapSubstitutions := map[uint16]openTypeSingleSubstitutionLookup{
+		5: {{7: 8}},
+	}
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, remapRule, remapSubstitutions, remapLigatures, nil,
+		0x0008, 0, gdef, map[uint16]uint16{4: 0x0008, 5: 0x0008}, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute contextual ligature with later SequenceIndex: %v", err)
+	}
+	if !matched || len(removed) != 1 || removed[0] != 2 {
+		t.Fatalf("contextual match/removals = %v/%v, want true/[2]", matched, removed)
+	}
+	if len(clusters) != 3 || clusters[0].GlyphID != 9 || clusters[1].GlyphID != 2 || clusters[2].GlyphID != 8 {
+		t.Fatalf("SequenceIndex remap after ignored-mark ligature = %#v, want [ligature mark substituted-third-input]", clusters)
+	}
+	if clusters[1].Text != "\\u0301" || clusters[2].Text != "x" {
+		t.Fatalf("ignored mark or later input text was not preserved: %#v", clusters)
+	}
 }
 
 func TestApplyOpenTypeContextNestedLigatureUnmatched(t *testing.T) {
