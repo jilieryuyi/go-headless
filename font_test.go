@@ -8626,7 +8626,7 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	binary.BigEndian.PutUint16(cmap[6:], 10)
 	binary.BigEndian.PutUint32(cmap[8:], 12)
 	binary.BigEndian.PutUint16(cmap[12:], 12)
-	binary.BigEndian.PutUint32(cmap[16:], 28)
+	binary.BigEndian.PutUint32(cmap[16:], 40)
 	binary.BigEndian.PutUint32(cmap[24:], 2)
 	binary.BigEndian.PutUint32(cmap[28:], 65)
 	binary.BigEndian.PutUint32(cmap[32:], 66)
