@@ -2195,7 +2195,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Implement GPOS Pair Adjustment lookup type 2, Format 1 (glyph-pair sets), including sorted second-glyph validation, coverage bounds, scalar placement/advance values, and shaping integration after GSUB.
 - [x] Implement Pair Adjustment Format 2 class-pair positioning and ClassDef format 1/2 bounds checks.
 - [x] Integrate GPOS PairPos Format 1 after GSUB substitutions so positioning uses final glyph IDs.
-- [x] Add focused model-validation tests in the existing `font_test.go`; model validation and PairPos Format 1 scalar/malformed-coverage tests are present; dedicated end-to-end GPOS table-selection tests and Format 2 malformed-matrix integration tests remain pending.
+- [x] Add focused model-validation tests in the existing `font_test.go`; model validation and PairPos Format 1 scalar/malformed-coverage tests are present; dedicated end-to-end GPOS table-selection tests and Format 2 malformed-matrix and ClassDef format 2 tests remain pending.
 - [ ] Run focused tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
 **Status:** IN PROGRESS — GPOS PAIR POSITIONING FORMAT 1 IMPLEMENTED; CLASS PAIRS AND BROADER LOOKUP COVERAGE PENDING.
