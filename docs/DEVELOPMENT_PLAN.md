@@ -4626,13 +4626,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3842 — Add PairPos cursor execution regressions
 
-- [ ] Add an end-to-end selected PairPos lookup fixture with three visible glyphs A/B/C and a matching A/B pair.
-- [ ] Verify that a non-null ValueRecord2 consumes B and prevents B/C from being reconsidered as a pair in the same Lookup.
-- [ ] Verify that ValueFormat2 == 0 leaves B eligible as the next first glyph, allowing B/C to match.
-- [ ] Cover multiple PairPos subtables in one Lookup so later subtables preserve the first matching subtable's cursor decision.
-- [ ] Include a LookupFlag-skipped cluster between visible glyphs if the fixture can cover it without obscuring the core cursor assertions.
-- [ ] Keep the tests in the existing `font_test.go` file and run focused cases plus the full `go test ./... -json -timeout=300s` suite.
+- [x] Add an end-to-end selected PairPos lookup fixture with three visible glyphs A/B/C and an A/B match in the first subtable.
+- [x] Verify that a non-null ValueRecord2 consumes B across later subtables, preventing a later B/C subtable from applying.
+- [x] Verify that ValueFormat2 == 0 leaves B eligible as the next first glyph, allowing a later B/C subtable to apply.
+- [x] Cover two PairPos subtables in one Lookup and preserve the first subtable's cursor decision across the Lookup.
+- [ ] Add a LookupFlag-skipped cluster between visible glyphs in a follow-up fixture if needed; the current test isolates the cursor rule without LookupFlag interactions.
+- [x] Keep the regression in the existing `font_test.go`; user full-suite validation is pending.
 
-**Status:** NOT STARTED.
+**Implementation update (2026-12-27):** The end-to-end fixture exposed a cross-subtable gap: a later subtable that did not match the earlier A/B pair could still restart at B and match B/C. Added per-Lookup consumed-second-glyph state, so a glyph consumed by a non-null ValueRecord2 cannot become the first glyph in any later PairPos subtable of that Lookup. The null-ValueRecord2 case deliberately does not mark the second glyph consumed. Implementation commit: `de55c3e32916a8d0faa0c44acbcf0ef683de7e22`; execution regression commit: `f96769ccb300b0f2ef9c091796a69476ea133cdb`; fixture-offset correction: `885a0846d7f07b5deb9b3386c1c60d99b0f5ad2f`.
 
-**Rationale:** Stage 3841 fixes the production cursor semantics and confirms ValueRecord2 presence is parsed in both PairPos formats. The current new assertions directly verify parser preservation, while the existing selected-lookup suite confirms broad integration. This follow-up isolates the A/B/C cursor behavior in end-to-end shaping tests so the PairPos overlap exception is directly guarded against regression. CI results remain excluded.
+**Status:** IMPLEMENTATION AND REGRESSION FIXTURE COMMITTED; AWAITING USER-REPORTED FULL-SUITE VALIDATION.
+
+**Rationale:** Stage 3841 preserved the first matching subtable's decision when a later subtable encountered the same pair. Stage 3842 additionally enforces the Lookup-wide cursor boundary when later subtables match a different pair beginning at the consumed second glyph. CI results remain excluded.
