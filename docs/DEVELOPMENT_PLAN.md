@@ -7094,7 +7094,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Run `go test ./... -json -timeout=300s` after adding the accepted TrueType SFNT signature unit case and fuzz seed; the user reports all tests pass on the latest `main` checkout (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head after recording the TrueType-signature regression pass; the user again reports all tests pass (2026-12-26).
 - [x] Re-run `go test ./... -json -timeout=300s` on the latest `main` head before adding fuzz ownership invariants; the user reports all tests pass (2026-12-26).
-- [ ] Run `go test ./... -json -timeout=300s` after adding parser input-ownership and table-copy invariants to `FuzzFontContainerGlyphOutline`.
+- [x] Run `go test ./... -json -timeout=300s` after adding parser input-ownership and table-copy invariants to `FuzzFontContainerGlyphOutline`; the user reports all tests pass (2026-12-26).
 - [ ] Run `go test ./... -run=^$ -fuzz=FuzzFontContainerGlyphOutline -fuzztime=60s` against the latest `main` head; bounded fuzz validation remains pending.
 - [x] Run `go test ./... -json -timeout=300s` after the invalid-directory and empty-table-offset seed additions; the user reports all tests pass on the current `main` checkout (2026-12-26).
 - [x] Add a malformed glyph seed with the final byte of a word-argument composite component truncated while the SFNT directory and long-loca bounds remain consistent (commit `5e5df4d0`).
