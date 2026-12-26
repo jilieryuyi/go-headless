@@ -5373,3 +5373,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** 9275a5dcaf543962392fce0686310b6f7ff774e1.
 
 **Next:** Validate malformed nested Lookup references and transactional behavior on errors, especially whether partially applied substitutions are intentionally retained or rolled back when a later nested action hits a cycle/depth error.
+
+
+## GSUB Stage 3886 — Translate recursive removal coordinates across parent frames (2026-12-27)
+
+- [x] Reproduce the user-reported failure in TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping: nested ligatures produce the expected child removals, but the parent applies child-entry positions directly to its post-mutation slice.
+- [x] Snapshot the parent frame's origin-position map before entering a nested ContextSubst rule.
+- [x] Translate each child-reported entry position through that snapshot, locate the corresponding surviving/current parent position, and only then invoke the parent's removal remapper.
+- [x] Reject a malformed child removal index with a contextual error instead of silently corrupting SequenceIndex mapping.
+- [ ] User to run TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping, the GSUB consumed-SequenceIndex and sibling-reuse regressions, then go test ./... -json -timeout=300s.
+
+**Status:** PRODUCTION FIX COMMITTED; USER VALIDATION PENDING. Root cause: nestedRemoved uses the child function's entry coordinate space, whereas the parent's remapAfterRemoval expects positions in the parent's current, already-mutated cluster slice. The fix translates between these spaces using the parent's originPositions snapshot.
+
+**Commit:** 71f4fbc8f77e398eb78da6abfddc0c0be8584d7c.
+
+**Next:** After the user confirms the regression, add coverage where the parent performs an earlier removal before invoking a nested ContextSubst, ensuring the child-entry-to-parent-origin translation remains correct after prior parent mutations.
