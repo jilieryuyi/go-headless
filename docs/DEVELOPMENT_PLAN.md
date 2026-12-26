@@ -3689,11 +3689,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## GPOS Stage 3789 — Execute a GPOS lookup selected by an alternate Feature
 
 - [x] Extend the GPOS FeatureVariations integration fixture with a real SinglePos lookup as the alternate Feature target.
+- [x] Correct the LangSys reserved `lookupOrder` field and separate ScriptList, FeatureList, LookupList, and FeatureVariations fixture regions after the initial test exposed malformed offsets.
 - [x] Assert the original base lookup is not selected and the replacement lookup is parsed.
 - [x] Apply the selected replacement lookup to a shaped glyph and assert its XAdvance adjustment is applied.
 - [x] Keep the regression within the existing `font_test.go`.
 - [ ] Run the focused GPOS FeatureVariations regression and the complete local test suite.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED — LOCAL VALIDATION PENDING.
+**Status:** FIXTURE CORRECTED AFTER USER-REPORTED TEST FAILURE — LOCAL VALIDATION PENDING.
 
 **Rationale:** Stage 3788 verified the selected lookup index and replacement parsing. This stage extends coverage through actual GPOS application, ensuring that the alternate Feature's lookup affects shaping rather than merely appearing in the parsed lookup list.
