@@ -4519,6 +4519,21 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate export name "shared"`,
 		},
 		{
+			name: "duplicate default name between default export and named specifier",
+			source: `export default 1; export { other as default };`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default name when named specifier appears first",
+			source: `export { other as default }; export default 1;`,
+			want: `Duplicate export name "default"`,
+		},
+		{
+			name: "duplicate default name between named function export and default export",
+			source: `export default function named() {} export { other as default };`,
+			want: `Duplicate export name "default"`,
+		},
+		{
 			name: "duplicate default export",
 			source: `export default 1; export default 2;`,
 			want: `Duplicate export name "default"`,
