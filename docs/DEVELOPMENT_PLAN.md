@@ -2337,14 +2337,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3719 — Implement GPOS contextual and chained contextual positioning
 
 - [ ] Define bounded representations for ContextPos lookup type 7 and ChainContextPos lookup type 8, including ordered LookupRecords.
-- [ ] Parse Format 1 glyph-rule sets, Format 2 class-rule sets, and Format 3 coverage-based rules for ContextPos; reject unsupported formats explicitly.
-- [ ] Parse chained contextual formats 1–3, validating backtrack/input/lookahead counts, class/coverage references, sequence indices, and lookup indices.
+- [ ] Parse Format 1 glyph-rule sets and Format 2 class-rule sets for ContextPos; reject unsupported formats explicitly.
+- [x] Implement bounded Format 3 Coverage-based parsing for ContextPos and ChainContextPos, including input/backtrack/lookahead Coverage arrays and PosLookupRecord sequence/lookup index validation.
+- [ ] Parse chained contextual formats 1–2, validating backtrack/input/lookahead counts and class references; Format 3 coverage arrays and records are implemented.
 - [ ] Resolve contextual positioning records against the selected GPOS lookup list and preserve lookup ordering and recursion safeguards.
 - [ ] Apply referenced positioning lookups to the correct input sequence positions without corrupting cluster text, glyph identity, or advances.
 - [ ] Support ExtensionPos wrapping lookup types 7 and 8 after validating extension target bounds and effective lookup type.
 - [ ] Add focused parser and shaping tests to existing `font_test.go`; avoid creating another test file.
 - [ ] Run focused contextual positioning tests and `go test ./... -json -timeout=300s`; record user-reported results.
 
-**Status:** PLANNED — GPOS SINGLE, PAIR, CURSIVE, MARK-TO-BASE, MARK-TO-LIGATURE, AND MARK-TO-MARK PATHS HAVE IMPLEMENTATIONS; CONTEXTUAL POSITIONING IS THE NEXT MAJOR LOOKUP FAMILY.
+**Status:** IN PROGRESS — FORMAT 3 CONTEXTUAL AND CHAINED-CONTEXTUAL PARSERS ARE COMMITTED WITH BOUNDARY TESTS; LOOKUP DISPATCH AND EXECUTION, FORMATS 1–2, AND FULL-SUITE VALIDATION REMAIN.
 
 **Scope notes:** Contextual positioning applies other GPOS lookups through LookupRecords, so implementation must avoid recursive cycles and must respect lookup flags and sequence indices. Reuse GSUB/layout parsing primitives only where their binary formats and semantics match exactly. Do not treat a successfully parsed contextual rule as applied unless its referenced positioning lookups are actually executed. CI remains excluded.
+
+
+**Progress:** Added `gposContextRule` and `gposLookupRecord`, plus dedicated Format 3 parsers. Both parsers bound Coverage tables after their rule/record arrays, validate nonempty glyph coverage, reject duplicate sibling offsets, and validate PosLookupRecord sequence and LookupList indices. Chained parsing validates all backtrack/input/lookahead Coverage offsets as one sibling set so cross-section aliases cannot bypass overlap checks. Regression coverage is added to `font_test.go`. This is parser-only groundwork: contextual PosLookupRecords are not yet dispatched or applied by ShapeText, and no test result has been reported for these commits.
