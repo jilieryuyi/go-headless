@@ -2058,3 +2058,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** Rasterization previously duplicated part of the shaper's Unicode-to-glyph lookup. That duplication had already caused variation-selector sequences to be shaped with one glyph but rendered with another. The shaping result now carries the selected glyph ID and an explicit presence flag; the SFNT rasterizer consumes that exact identity. This makes the shaped cluster the authoritative boundary between text shaping and outline rendering, preserves selector-only source clusters without inventing a glyph, and provides the required foundation for future glyph substitutions such as ligatures. The first local validation attempt exposed a stale/local source mismatch in `font_raster.go` (`size` unused and `rsize` undefined). After syncing the local `main` checkout, the user confirmed `go test ./... -json -timeout=300s` passes. This closes the stage. No CI result was consulted.
 
 **Acceptance:** Every SFNT glyph-bearing cluster carries its resolved glyph ID; selector-only clusters have no glyph; rasterization uses the exact shaped glyph; generic layout shapers remain source-compatible; focused and full tests pass.
+
+
+## Stage 3706 — Validate shared OpenType GSUB/GPOS layout directories
+
+- [x] Add a shared parser for GSUB and GPOS version 1.0/1.1 headers.
+- [x] Validate ScriptList and FeatureList record-array boundaries and relative offsets before exposing layout metadata.
+- [x] Validate LookupList arrays, lookup headers, subtable-offset arrays, and optional mark-filtering-set field presence.
+- [x] Keep lookup subtable payloads opaque; do not claim shaping or positioning support until lookup semantics are implemented.
+- [x] Add grouped tests in the existing `font_test.go` for valid GSUB/GPOS directories, malformed offsets, truncated arrays, and version 1.1.
+- [ ] Run focused layout-directory tests and `go test ./... -json -timeout=300s`; record the post-change result.
+
+**Status:** IN PROGRESS — IMPLEMENTED, VALIDATION PENDING.
+
+**Progress:** Stage 3705 completed the glyph-identity handoff from shaping to rasterization. The next prerequisite for real OpenType substitutions and positioning is safe discovery of ScriptList, FeatureList, and LookupList structures. A shared internal parser now validates the common GSUB/GPOS 1.0 and 1.1 headers, list record envelopes, lookup headers, subtable offset arrays, and the optional mark-filtering-set field. Subtable payloads remain opaque and no GSUB/GPOS feature is applied yet. Tests are grouped in `font_test.go`. The local environment used for this work cannot run the Go suite, so validation remains pending user execution. No CI result was consulted.
+
+**Acceptance:** Both GSUB and GPOS directories are safely bounded before any lookup processing; malformed/truncated offsets are rejected without panics; version 1.0 and 1.1 headers are recognized; no unsupported lookup behavior is implied; focused and full tests pass.
