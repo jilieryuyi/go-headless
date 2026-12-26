@@ -1583,3 +1583,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 
 **Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passes on `main` after commit `9e51348a`, covering the new sentinel redirect-policy regression. The test result is user-reported; this editing environment did not execute Go tests. CI results remain excluded.
+
+
+## Stage 3679 — Verify passive audio, video, and text-track fetches
+
+- [x] Add one end-to-end navigation regression in the existing `page_test.go` module test file for `<audio src>`, `<video src>`, and nested `<track src>` resources.
+- [x] Assert each media resource is requested exactly once.
+- [x] Assert audio/video requests advertise media Accept types and text tracks advertise `text/vtt`.
+- [ ] Run the focused media-resource regression and `go test ./... -json -timeout=300s` against this increment.
+- [ ] Complete the Stage 3650 media-discovery milestone only after the full resource-discovery matrix and local validation are verified.
+
+**Status:** IN_PROGRESS — INTEGRATION REGRESSION ADDED, VALIDATION PENDING
+
+**Progress:** Commit `12bcf35a` adds `TestNavigateFetchesAudioVideoAndTextTrackResources` to the existing page test module. It exercises the navigation-to-fetch vertical slice for audio, video, and text-track elements without implying media decoding, playback, or WebVTT cue support. The test has not been executed in this editing environment. The user reports the full suite passed before this test was added; a fresh run is required. CI results are excluded.
