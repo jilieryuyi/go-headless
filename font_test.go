@@ -2182,19 +2182,19 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 
  // Independent X/Y scales must preserve inclusive endpoints and reject
  // overflow on either axis, including negative coordinates.
- if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 16384, 16384).GlyphOutline(1); err != nil {
+ if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 16384, 8192).GlyphOutline(1); err != nil {
   t.Fatalf("rejected exact positive X boundary with non-uniform transform: %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 32767, 16384).GlyphOutline(1); err == nil {
   t.Fatal("accepted positive X overflow with non-uniform transform")
  }
- if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 16384, 16384).GlyphOutline(1); err != nil {
+ if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 8192, 16384).GlyphOutline(1); err != nil {
   t.Fatalf("rejected exact negative Y boundary with non-uniform transform: %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 16384, 32767).GlyphOutline(1); err == nil {
   t.Fatal("accepted negative Y overflow with non-uniform transform")
  }
- if _, err := makeBoundaryFont(0x4000, 32770, false, true, true, 16384, 16384).GlyphOutline(1); err != nil {
+ if _, err := makeBoundaryFont(0x4000, 32770, false, true, true, 8192, 16384).GlyphOutline(1); err != nil {
   t.Fatalf("rejected exact positive Y boundary with non-uniform transform: %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32770, false, true, true, 16384, 32767).GlyphOutline(1); err == nil {
