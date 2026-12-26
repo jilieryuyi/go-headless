@@ -4932,6 +4932,7 @@ func TestPageRuntimeOwnerTimerCallbackIsInterruptedOnExplicitClose(t *testing.T)
 func TestPageRuntimeOwnerWakeCallbackPanicRestoresExecutionState(t *testing.T) {
 	started := make(chan struct{})
 	var panicOnce sync.Once
+	var owner *pageRuntimeOwner
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil, func(*js.Runtime) {
 		panicOnce.Do(func() {
 			if !owner.executing.Load() {
