@@ -1465,6 +1465,48 @@ func TestDowngradeAwareRoundTripperStripsCredentialsAtSendBoundary(t *testing.T)
 	}
 }
 
+func TestHTTPResourceLoaderRedirectPolicyErrorStopsRedirect(t *testing.T) {
+	var destinationHits atomic.Int32
+	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		destinationHits.Add(1)
+		_, _ = io.WriteString(w, "unexpected destination")
+	}))
+	defer destination.Close()
+
+	redirect := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, destination.URL+"/target", http.StatusFound)
+	}))
+	defer redirect.Close()
+
+	policyErr := errors.New("caller rejected redirect")
+	var policyCalls atomic.Int32
+	client := redirect.Client()
+	client.CheckRedirect = func(next *http.Request, via []*http.Request) error {
+		policyCalls.Add(1)
+		return policyErr
+	}
+	requestURL, err := url.Parse(redirect.URL + "/start")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := (&HTTPResourceLoader{Client: client}).Fetch(context.Background(), ResourceRequest{
+		URL: requestURL,
+		Kind: ResourceKindDocument,
+	}, 128, NewResourceBudget(128))
+	if !errors.Is(err, policyErr) {
+		t.Fatalf("Fetch error = %v, want wrapped caller policy error %v", err, policyErr)
+	}
+	if result != nil {
+		t.Fatalf("Fetch result = %#v, want nil after redirect policy rejection", result)
+	}
+	if got := policyCalls.Load(); got != 1 {
+		t.Fatalf("redirect policy calls = %d, want 1", got)
+	}
+	if got := destinationHits.Load(); got != 0 {
+		t.Fatalf("redirect destination hits = %d, want 0 after policy rejection", got)
+	}
+}
+
 func TestHTTPResourceLoaderRedirectPolicyCanReturnUseLastResponse(t *testing.T) {
 	var destinationHits int
 	destination := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
