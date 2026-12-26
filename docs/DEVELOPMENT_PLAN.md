@@ -1815,10 +1815,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Validate the complete loca/glyf layout before horizontal-metrics lookup for TrueType fonts.
 - [x] Add a grouped regression where an unrelated loca entry is out of range while the requested glyph's local offsets remain valid.
 - [x] Confirm the outline API rejects the same malformed fixture.
-- [ ] Run focused font tests and the full local Go test suite.
+- [x] Run focused font tests and the full local Go test suite.
+
+**Status:** COMPLETE — LOCAL TESTS PASSING.
+
+**Progress:** `GlyphOutline` and `SimpleGlyphOutline` call `validateGlyphLocations`, which checks every loca offset for range and monotonicity. `GlyphHorizontalMetrics` previously used only `glyphData`'s local checks, so corruption in a distant loca entry could go unnoticed. The TrueType horizontal-metrics path now validates the full index first. The grouped regression corrupts loca entry 1 but requests glyph 4, whose adjacent offsets remain valid, and asserts that both horizontal metrics and outline decoding reject the font. Production: 67d245881bdd20573f14cc3c365eae53a4867552; regression: a0983deaaea16aea826be9dce3a9d63f57dcad49. The user reported that `go test ./... -json -timeout=300s` passed after this change. CI is excluded.
+
+**Acceptance:** TrueType horizontal-metrics lookup and outline decoding consistently reject malformed global loca indexes; valid glyph metrics and `USE_MY_METRICS` inheritance remain unchanged; focused and full local tests pass.
+
+## Stage 3690 — Verify global loca validation across outline entry points
+
+- [x] Reuse the malformed global loca fixture from Stage 3689.
+- [x] Assert `SimpleGlyphOutline` rejects an unrelated out-of-range loca offset, matching `GlyphOutline` and horizontal metrics.
+- [ ] Run the focused loca regression and the full local Go test suite.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
 
-**Progress:** `GlyphOutline` and `SimpleGlyphOutline` call `validateGlyphLocations`, which checks every loca offset for range and monotonicity. `GlyphHorizontalMetrics` previously used only `glyphData`'s local checks, so corruption in a distant loca entry could go unnoticed. The TrueType horizontal-metrics path now validates the full index first. The grouped regression corrupts loca entry 1 but requests glyph 4, whose adjacent offsets remain valid, and asserts that both horizontal metrics and outline decoding reject the font. Production: 67d245881bdd20573f14cc3c365eae53a4867552; regression: a0983deaaea16aea826be9dce3a9d63f57dcad49. Local validation is pending; CI is excluded.
+**Progress:** Stage 3689 established that horizontal metrics and `GlyphOutline` reject a malformed loca entry unrelated to the requested glyph. `SimpleGlyphOutline` also calls the shared `validateGlyphLocations` helper, but this public entry point was not explicitly asserted in the regression. The existing grouped fixture now verifies all three public paths without adding a test file or changing production code. Regression commit: b87048f5f1a24e4db7d0d63a083cd2154d325a1b. Local validation is pending; CI is excluded.
 
-**Acceptance:** TrueType horizontal-metrics lookup and outline decoding consistently reject malformed global loca indexes; valid glyph metrics and `USE_MY_METRICS` inheritance remain unchanged; focused and full local tests pass.
+**Acceptance:** `GlyphHorizontalMetrics`, `GlyphOutline`, and `SimpleGlyphOutline` consistently reject malformed global loca indexes; valid fonts remain unaffected; focused and full local tests pass.
