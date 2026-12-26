@@ -1378,6 +1378,21 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `import { class as classAlias, default as defaultAlias } from "./keyword-names.js";`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ImportDeclaration)
+				if !ok || len(node.Named) != 2 {
+					t.Fatalf("keyword named imports = %#v", statement)
+				}
+				if string(node.Named[0].Imported.Name) != "class" || string(node.Named[0].Local.Name) != "classAlias" {
+					t.Fatalf("keyword import alias 0 = %#v", node.Named[0])
+				}
+				if string(node.Named[1].Imported.Name) != "default" || string(node.Named[1].Local.Name) != "defaultAlias" {
+					t.Fatalf("keyword import alias 1 = %#v", node.Named[1])
+				}
+			},
+		},
+		{
 			source: `export * from "./all.js";`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1408,6 +1423,21 @@ func TestParseModuleDeclarations(t *testing.T) {
 				node, ok := statement.(*ast.ExportDeclaration)
 				if !ok || len(node.Specifiers) != 1 || string(node.Specifiers[0].Export.Name) != "default" {
 					t.Fatalf("default export name = %#v", statement)
+				}
+			},
+		},
+		{
+			source: `export { classAlias as class, defaultAlias as default };`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || len(node.Specifiers) != 2 {
+					t.Fatalf("keyword export aliases = %#v", statement)
+				}
+				if string(node.Specifiers[0].Local.Name) != "classAlias" || string(node.Specifiers[0].Export.Name) != "class" {
+					t.Fatalf("keyword export alias 0 = %#v", node.Specifiers[0])
+				}
+				if string(node.Specifiers[1].Local.Name) != "defaultAlias" || string(node.Specifiers[1].Export.Name) != "default" {
+					t.Fatalf("keyword export alias 1 = %#v", node.Specifiers[1])
 				}
 			},
 		},
