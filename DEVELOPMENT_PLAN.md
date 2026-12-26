@@ -1,11 +1,24 @@
+## Current increment — Parse GDEF glyph classes and mark filtering sets (2026-12-27)
+
+- [x] Parse GDEF 1.0–1.3 headers and safely bound child tables, including GlyphClassDef and MarkAttachClassDef.
+- [x] Parse GDEF 1.2 MarkGlyphSetsDef using 32-bit relative Coverage offsets; validate bounds, duplicate offsets, glyph ordering, and glyph ranges.
+- [x] Load optional GDEF metadata alongside selected GPOS lookups so subsequent LookupFlag execution can use the exact font-provided glyph classes and mark sets.
+- [x] Extend existing font tests in `font_test.go` for class expansion, mark-set membership, and malformed class/coverage data; no new test file.
+- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
+- [ ] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching and ordinary positioning.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This increment adds GDEF parsing and attaches metadata to parsed GPOS lookups; LookupFlag filtering execution remains a separate follow-up.
+
+---
+
 ## Current increment — Complete GPOS feature-tag selection coverage (2026-12-27)
 
 - [x] Extend selected GPOS feature tags to include above-base and below-base mark positioning (`abvm`, `blwm`), alongside common horizontal/vertical alternates and side-bearing/optical positioning tags (`halt`, `vhal`, `vpal`, `valt`, `palt`, `lfbd`, `rtbd`, `opbd`).
 - [x] Expand the existing GPOS feature-selection regression in `font_test.go` to verify `abvm`/`blwm` are selected in LangSys order and unknown feature tags remain excluded. Reuse the existing font test module; no new test file.
-- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment.
+- [x] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment; user reports the complete suite passes.
 - [ ] Follow-up: validate feature-specific lookup semantics and script/language selection before claiming broad OpenType shaping compatibility.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The user-reported full-suite pass is the pre-change baseline and does not validate this increment.
+**Status:** COMPLETED. The user reports `go test ./... -json -timeout=300s` passes after this increment.
 
 ---
 

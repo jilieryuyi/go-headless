@@ -31,12 +31,163 @@ type gposMarkMarkLookup struct { marks map[uint16]gposMarkBaseRecord; mark2 map[
 type gposCursiveRecord struct { Entry, Exit *gposMarkBaseAnchor }
 type gposCursiveLookup struct { records map[uint16]gposCursiveRecord }
 
+type gposGlyphDefinition struct {
+	glyphClasses      []uint16
+	markAttachClasses []uint16
+	markGlyphSets     [][]bool
+}
+
+// parseOpenTypeGDEF reads the GDEF data needed to interpret GPOS LookupFlags.
+// Attachment lists, ligature carets, and ItemVariationStore data are retained
+// as bounded sibling regions but are not interpreted by this positioning path.
+func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, error) {
+	if len(data) < 12 {
+		return nil, errors.New("goheadless: truncated GDEF header")
+	}
+	major, minor := binary.BigEndian.Uint16(data[:2]), binary.BigEndian.Uint16(data[2:4])
+	if major != 1 || minor > 3 {
+		return nil, fmt.Errorf("goheadless: unsupported GDEF version %d.%d", major, minor)
+	}
+	headerEnd := 12
+	if minor >= 2 {
+		headerEnd = 14
+	}
+	if minor >= 3 {
+		headerEnd = 18
+	}
+	if len(data) < headerEnd {
+		return nil, errors.New("goheadless: truncated versioned GDEF header")
+	}
+	offsets := []int{
+		int(binary.BigEndian.Uint16(data[4:6])),
+		int(binary.BigEndian.Uint16(data[6:8])),
+		int(binary.BigEndian.Uint16(data[8:10])),
+		int(binary.BigEndian.Uint16(data[10:12])),
+	}
+	markGlyphSetsOffset := 0
+	if minor >= 2 {
+		markGlyphSetsOffset = int(binary.BigEndian.Uint16(data[12:14]))
+		offsets = append(offsets, markGlyphSetsOffset)
+	}
+	if minor >= 3 {
+		itemVariationStoreOffset := int(binary.BigEndian.Uint32(data[14:18]))
+		if itemVariationStoreOffset != 0 {
+			if itemVariationStoreOffset < headerEnd || itemVariationStoreOffset > len(data)-8 {
+				return nil, errors.New("goheadless: GDEF ItemVariationStore offset out of bounds")
+			}
+			offsets = append(offsets, itemVariationStoreOffset)
+		}
+	}
+	ordered := make([]int, 0, len(offsets))
+	for _, offset := range offsets {
+		if offset == 0 {
+			continue
+		}
+		if offset < headerEnd || offset > len(data)-4 {
+			return nil, errors.New("goheadless: GDEF child table offset out of bounds")
+		}
+		ordered = append(ordered, offset)
+	}
+	sort.Ints(ordered)
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i] == ordered[i-1] {
+			return nil, errors.New("goheadless: duplicate GDEF child table offset")
+		}
+	}
+	bounded := func(offset int) []byte {
+		end := len(data)
+		for _, next := range ordered {
+			if next > offset {
+				end = next
+				break
+			}
+		}
+		return data[offset:end]
+	}
+	result := &gposGlyphDefinition{
+		glyphClasses:      make([]uint16, int(glyphCount)),
+		markAttachClasses: make([]uint16, int(glyphCount)),
+	}
+	if offset := int(binary.BigEndian.Uint16(data[4:6])); offset != 0 {
+		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 5)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: invalid GDEF GlyphClassDef: %w", err)
+		}
+		result.glyphClasses = classes
+	}
+	if offset := int(binary.BigEndian.Uint16(data[10:12])); offset != 0 {
+		classes, err := parseOpenTypeContextClassDefinition(bounded(offset), glyphCount, 0)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: invalid GDEF MarkAttachClassDef: %w", err)
+		}
+		result.markAttachClasses = classes
+	}
+	if markGlyphSetsOffset != 0 {
+		sets, err := parseOpenTypeGDEFMarkGlyphSets(bounded(markGlyphSetsOffset), glyphCount)
+		if err != nil {
+			return nil, err
+		}
+		result.markGlyphSets = sets
+	}
+	return result, nil
+}
+
+// parseOpenTypeGDEFMarkGlyphSets expands the version 1 MarkGlyphSetsDef table
+// into glyph membership maps. Coverage offsets are 32-bit and relative to the
+// MarkGlyphSetsDef table, not to the enclosing GDEF table.
+func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]bool, error) {
+	if len(data) < 4 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported or truncated GDEF MarkGlyphSetsDef")
+	}
+	count := int(binary.BigEndian.Uint16(data[2:4]))
+	headerEnd := 4 + count*4
+	if headerEnd > len(data) {
+		return nil, errors.New("goheadless: truncated GDEF MarkGlyphSetsDef offsets")
+	}
+	offsets := make([]int, count)
+	ordered := make([]int, 0, count)
+	for i := range offsets {
+		offsets[i] = int(binary.BigEndian.Uint32(data[4+i*4:]))
+		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
+			return nil, errors.New("goheadless: GDEF MarkGlyphSet Coverage offset out of bounds")
+		}
+		ordered = append(ordered, offsets[i])
+	}
+	sort.Ints(ordered)
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i] == ordered[i-1] {
+			return nil, errors.New("goheadless: duplicate GDEF MarkGlyphSet Coverage offset")
+		}
+	}
+	sets := make([][]bool, count)
+	for i, offset := range offsets {
+		end := len(data)
+		for _, next := range ordered {
+			if next > offset {
+				end = next
+				break
+			}
+		}
+		glyphs, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: %w", i, err)
+		}
+		membership := make([]bool, int(glyphCount))
+		for _, glyph := range glyphs {
+			membership[glyph] = true
+		}
+		sets[i] = membership
+	}
+	return sets, nil
+}
+
 type gposPairLookup struct {
 	// lookupListIndex is the source LookupList entry, not the position in the
 	// selected-feature result slice. Contextual PosLookupRecords use this index.
 	lookupListIndex int
 	lookupFlag uint16
 	markFilteringSet uint16
+	glyphDefinition *gposGlyphDefinition
 	featureSelected bool
 	unsupported bool
 	markBase *gposMarkBaseLookup
@@ -133,6 +284,13 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 	metrics, err := f.Metrics()
 	if err != nil {
 		return nil, err
+	}
+	var glyphDefinition *gposGlyphDefinition
+	if gdefData, ok := f.Table("GDEF"); ok {
+		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
+		if err != nil {
+			return nil, err
+		}
 	}
 	featureIndices, err := selectOpenTypePositioningFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset))
 	if err != nil {
@@ -317,6 +475,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 				return nil, parseErr
 			}
 			parsed.lookupListIndex = index
+			parsed.glyphDefinition = glyphDefinition
 			parsed.lookupFlag = lookupFlag
 			parsed.markFilteringSet = markFilteringSet
 			parsed.featureSelected = featureSelected[index]
@@ -1860,7 +2019,7 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 		}
 		for i := 0; i < count; i++ {
 			classID := binary.BigEndian.Uint16(data[6+i*2:])
-			if int(classID) >= int(classCount) {
+			if classCount != 0 && int(classID) >= int(classCount) {
 				return nil, errors.New("goheadless: GPOS ContextPos ClassDef class out of range")
 			}
 			classes[start+i] = classID
@@ -1876,7 +2035,7 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 			start := int(binary.BigEndian.Uint16(record))
 			end := int(binary.BigEndian.Uint16(record[2:]))
 			classID := binary.BigEndian.Uint16(record[4:])
-			if start > end || start <= previousEnd || end >= int(glyphCount) || int(classID) >= int(classCount) {
+			if start > end || start <= previousEnd || end >= int(glyphCount) || classCount != 0 && int(classID) >= int(classCount) {
 				return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef range or class")
 			}
 			for glyph := start; glyph <= end; glyph++ {

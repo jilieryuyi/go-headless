@@ -11347,3 +11347,77 @@ func TestOpenTypeGPOSMarkFilteringSetMetadata(t *testing.T) {
 		t.Fatalf("lookup without UseMarkFilteringSet returned (%d, %v), want (0, nil)", set, err)
 	}
 }
+
+
+func TestOpenTypeGDEFParsesGlyphAndMarkAttachmentClasses(t *testing.T) {
+	// GDEF 1.2: GlyphClassDef (format 1), MarkAttachClassDef (format 2),
+	// and one MarkGlyphSet Coverage (format 1).
+	data := make([]byte, 50)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 2)
+	binary.BigEndian.PutUint16(data[4:], 14)
+	binary.BigEndian.PutUint16(data[10:], 24)
+	binary.BigEndian.PutUint16(data[12:], 34)
+
+	// GlyphClassDef: glyph 3 -> base, glyph 4 -> mark.
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 3)
+	binary.BigEndian.PutUint16(data[18:], 2)
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 3)
+
+	// MarkAttachClassDef: glyphs 5-6 -> attachment class 7.
+	binary.BigEndian.PutUint16(data[24:], 2)
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 5)
+	binary.BigEndian.PutUint16(data[30:], 6)
+	binary.BigEndian.PutUint16(data[32:], 7)
+
+	// MarkGlyphSetsDef: one Coverage at relative offset 8, containing 4, 5.
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 1)
+	binary.BigEndian.PutUint32(data[38:], 8)
+	binary.BigEndian.PutUint16(data[42:], 1)
+	binary.BigEndian.PutUint16(data[44:], 2)
+	binary.BigEndian.PutUint16(data[46:], 4)
+	binary.BigEndian.PutUint16(data[48:], 5)
+
+	gdef, err := parseOpenTypeGDEF(data, 8)
+	if err != nil {
+		t.Fatalf("parse GDEF: %v", err)
+	}
+	if gdef.glyphClasses[3] != 1 || gdef.glyphClasses[4] != 3 || gdef.glyphClasses[2] != 0 {
+		t.Fatalf("unexpected GDEF glyph classes: %v", gdef.glyphClasses)
+	}
+	if gdef.markAttachClasses[5] != 7 || gdef.markAttachClasses[6] != 7 || gdef.markAttachClasses[4] != 0 {
+		t.Fatalf("unexpected GDEF mark attachment classes: %v", gdef.markAttachClasses)
+	}
+	if len(gdef.markGlyphSets) != 1 || !gdef.markGlyphSets[0][4] || !gdef.markGlyphSets[0][5] || gdef.markGlyphSets[0][6] {
+		t.Fatalf("unexpected GDEF mark glyph sets: %#v", gdef.markGlyphSets)
+	}
+}
+
+func TestOpenTypeGDEFRejectsInvalidGlyphClassesAndMarkSets(t *testing.T) {
+	valid := make([]byte, 22)
+	binary.BigEndian.PutUint16(valid[0:], 1)
+	binary.BigEndian.PutUint16(valid[2:], 0)
+	binary.BigEndian.PutUint16(valid[4:], 12)
+	binary.BigEndian.PutUint16(valid[12:], 1)
+	binary.BigEndian.PutUint16(valid[14:], 0)
+	binary.BigEndian.PutUint16(valid[16:], 1)
+	binary.BigEndian.PutUint16(valid[18:], 1)
+	binary.BigEndian.PutUint16(valid[20:], 5)
+	if _, err := parseOpenTypeGDEF(valid, 8); err == nil {
+		t.Fatal("accepted GDEF GlyphClassDef class value 5")
+	}
+
+	sets := []byte{0, 1, 0, 1, 0, 0, 0, 8, 0, 1, 0, 1, 0, 8}
+	if _, err := parseOpenTypeGDEFMarkGlyphSets(sets, 8); err == nil {
+		t.Fatal("accepted duplicate GDEF MarkGlyphSet Coverage offsets")
+	}
+	outOfRange := []byte{0, 1, 0, 1, 0, 0, 0, 8, 0, 1, 0, 1, 0, 8}
+	binary.BigEndian.PutUint16(outOfRange[12:], 8)
+	if _, err := parseOpenTypeGDEFMarkGlyphSets(outOfRange, 8); err == nil {
+		t.Fatal("accepted GDEF MarkGlyphSet Coverage glyph outside font")
+	}
+}
