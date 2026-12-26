@@ -432,6 +432,79 @@ func (self *_parser) registerModuleDeclarationBindings(statement ast.Statement) 
 	}
 }
 
+// registerModuleVarDeclarations finds var bindings nested in module-level
+// control-flow statements. Such bindings belong to the module scope even when
+// their declaration appears inside a block, loop, or switch.
+func (self *_parser) registerModuleVarDeclarations(statement ast.Statement) {
+	registerBindings := func(bindings []*ast.Binding) {
+		for _, binding := range bindings {
+			if binding == nil { continue }
+			var registerTarget func(ast.BindingTarget)
+			registerTarget = func(target ast.BindingTarget) {
+				switch target := target.(type) {
+				case *ast.Identifier:
+					name := string(target.Name)
+					if _, exists := self.moduleBindings[name]; exists {
+						self.error(target.Idx, "Duplicate import binding %q", name)
+					} else { self.moduleDeclaredBindings[name] = struct{}{} }
+				case *ast.ArrayPattern:
+					for _, element := range target.Elements { if nested, ok := element.(ast.BindingTarget); ok { registerTarget(nested) } }
+					if nested, ok := target.Rest.(ast.BindingTarget); ok { registerTarget(nested) }
+				case *ast.ObjectPattern:
+					for _, property := range target.Properties {
+						switch property := property.(type) {
+						case *ast.PropertyShort:
+							name := string(property.Name.Name)
+							if _, exists := self.moduleBindings[name]; exists { self.error(property.Name.Idx, "Duplicate import binding %q", name) } else { self.moduleDeclaredBindings[name] = struct{}{} }
+						case *ast.PropertyKeyed:
+							if nested, ok := property.Value.(ast.BindingTarget); ok { registerTarget(nested) }
+						case *ast.SpreadElement:
+							if nested, ok := property.Expression.(ast.BindingTarget); ok { registerTarget(nested) }
+						}
+					}
+				}
+			}
+			registerTarget(binding.Target)
+		}
+	}
+	var visit func(ast.Statement)
+	visit = func(node ast.Statement) {
+		switch node := node.(type) {
+		case *ast.VariableStatement:
+			registerBindings(node.List)
+		case *ast.BlockStatement:
+			for _, child := range node.List { visit(child) }
+		case *ast.IfStatement:
+			if node.Consequent != nil { visit(node.Consequent) }
+			if node.Alternate != nil { visit(node.Alternate) }
+		case *ast.DoWhileStatement:
+			if node.Body != nil { visit(node.Body) }
+		case *ast.WhileStatement:
+			if node.Body != nil { visit(node.Body) }
+		case *ast.WithStatement:
+			if node.Body != nil { visit(node.Body) }
+		case *ast.ForStatement:
+			if init, ok := node.Initializer.(*ast.ForLoopInitializerVarDeclList); ok { registerBindings(init.List) }
+			if node.Body != nil { visit(node.Body) }
+		case *ast.ForInStatement:
+			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil { registerBindings([]*ast.Binding{into.Binding}) }
+			if node.Body != nil { visit(node.Body) }
+		case *ast.ForOfStatement:
+			if into, ok := node.Into.(*ast.ForIntoVar); ok && into.Binding != nil { registerBindings([]*ast.Binding{into.Binding}) }
+			if node.Body != nil { visit(node.Body) }
+		case *ast.SwitchStatement:
+			for _, clause := range node.Body { if clause != nil { for _, child := range clause.Consequent { visit(child) } } }
+		case *ast.TryStatement:
+			if node.Body != nil { visit(node.Body) }
+			if node.Catch != nil && node.Catch.Body != nil { visit(node.Catch.Body) }
+			if node.Finally != nil { visit(node.Finally) }
+		case *ast.LabelledStatement:
+			if node.Statement != nil { visit(node.Statement) }
+		}
+	}
+	visit(statement)
+}
+
 func (self *_parser) registerModuleDeclarationExports(statement ast.Statement) {
 	registerBindings := func(bindings []*ast.Binding) {
 		for _, binding := range bindings {
@@ -1287,6 +1360,7 @@ func (self *_parser) parseSourceElements() (body []ast.Statement) {
 		self.scope.allowLet = true
 		statement := self.parseStatement()
 		self.registerModuleDeclarationBindings(statement)
+		self.registerModuleVarDeclarations(statement)
 		body = append(body, statement)
 	}
 
