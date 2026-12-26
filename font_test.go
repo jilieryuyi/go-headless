@@ -1537,7 +1537,6 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
    delta := int16(0x7fff)
    if negative {
     delta = -32768
-    if i == 0 { delta = -32767 }
    }
    binary.BigEndian.PutUint16(simple[pos+2*i:], uint16(delta))
   }
@@ -1600,14 +1599,14 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  negativeBoundary := makeBoundaryFont(0x4000, 32768, true, false)
  negativeOutline, err := negativeBoundary.SimpleGlyphOutline(0)
  if err != nil {
-  t.Fatalf("rejected simple-glyph coordinate at -(1<<30)+1: %v", err)
+  t.Fatalf("rejected simple-glyph coordinate at -(1<<30): %v", err)
  }
  negativeLast := negativeOutline.Contours[0][len(negativeOutline.Contours[0])-1]
- if negativeLast.X != -((1<<30)-1) {
-  t.Fatalf("negative simple-glyph boundary point X=%d, want %d", negativeLast.X, -((1<<30)-1))
+ if negativeLast.X != -(1<<30) {
+  t.Fatalf("negative simple-glyph boundary point X=%d, want %d", negativeLast.X, -(1<<30))
  }
  if _, err := negativeBoundary.GlyphOutline(1); err != nil {
-  t.Fatalf("rejected negative composite coordinate at -(1<<30)+1: %v", err)
+  t.Fatalf("rejected negative composite coordinate at -(1<<30): %v", err)
  }
  if _, err := makeBoundaryFont(0x4000, 32769, true, false).SimpleGlyphOutline(0); err == nil {
   t.Fatal("accepted negative simple-glyph coordinate exceeding the coordinate limit")
@@ -1621,8 +1620,8 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
   t.Fatalf("rejected simple-glyph Y coordinate at -(1<<30)+1: %v", err)
  }
  negativeYLast := negativeYOutline.Contours[0][len(negativeYOutline.Contours[0])-1]
- if negativeYLast.Y != -((1<<30)-1) {
-  t.Fatalf("negative simple-glyph boundary point Y=%d, want %d", negativeYLast.Y, -((1<<30)-1))
+ if negativeYLast.Y != -(1<<30) {
+  t.Fatalf("negative simple-glyph boundary point Y=%d, want %d", negativeYLast.Y, -(1<<30))
  }
  if _, err := negativeYBoundary.GlyphOutline(1); err != nil {
   t.Fatalf("rejected negative composite Y coordinate at -(1<<30)+1: %v", err)
