@@ -8715,6 +8715,91 @@ func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
 }
 
 
+
+func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
+	makeContext := func() []byte {
+		data := make([]byte, 26)
+		binary.BigEndian.PutUint16(data[0:], 3)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint16(data[4:], 1)
+		binary.BigEndian.PutUint16(data[6:], 14)
+		binary.BigEndian.PutUint16(data[8:], 20)
+		binary.BigEndian.PutUint16(data[10:], 1)
+		binary.BigEndian.PutUint16(data[12:], 2)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 5)
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 7)
+		return data
+	}
+	t.Run("valid format three", func(t *testing.T) {
+		rule, err := parseOpenTypeContextSubstitutionFormat3(makeContext(), 10, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(rule.Input) != 2 || len(rule.Input[0]) != 1 || rule.Input[0][0] != 5 || len(rule.Input[1]) != 1 || rule.Input[1][0] != 7 {
+			t.Fatalf("unexpected ContextSubst input coverage: %#v", rule.Input)
+		}
+		if len(rule.Records) != 1 || rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+			t.Fatalf("unexpected SubstLookupRecords: %#v", rule.Records)
+		}
+	})
+	t.Run("shared Coverage offsets", func(t *testing.T) {
+		data := makeContext()
+		binary.BigEndian.PutUint16(data[8:], 14)
+		rule, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4)
+		if err != nil {
+			t.Fatalf("parse aliased Coverage offsets: %v", err)
+		}
+		if len(rule.Input[0]) != 1 || len(rule.Input[1]) != 1 || rule.Input[0][0] != 5 || rule.Input[1][0] != 5 {
+			t.Fatalf("shared Coverage was not applied to both positions: %#v", rule.Input)
+		}
+	})
+	t.Run("reject invalid record indices and Coverage bounds", func(t *testing.T) {
+		data := makeContext()
+		binary.BigEndian.PutUint16(data[10:], 2)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted SequenceIndex equal to input glyph count")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[12:], 4)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted LookupListIndex equal to lookup count")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[6:], 10)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted Coverage offset overlapping SubstLookupRecords")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[8:], 0xffff)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted out-of-bounds Coverage offset")
+		}
+	})
+	t.Run("reject truncated records and invalid Coverage glyph", func(t *testing.T) {
+		data := makeContext()[:12]
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted truncated SubstLookupRecord array")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[18:], 10)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted Coverage glyph outside font")
+		}
+	})
+	t.Run("reject zero input glyph count", func(t *testing.T) {
+		data := makeContext()
+		binary.BigEndian.PutUint16(data[2:], 0)
+		if _, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4); err == nil {
+			t.Fatal("accepted zero input glyph count")
+		}
+	})
+}
+
+
 func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 	makeLayout := func(scriptTag string, required uint16, optional []uint16) []byte {
 		data := make([]byte, 46)

@@ -672,6 +672,84 @@ func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][
 	return result, nil
 }
 
+// openTypeSubstitutionLookupRecord is a GSUB contextual substitution action.
+type openTypeSubstitutionLookupRecord struct {
+	SequenceIndex   uint16
+	LookupListIndex uint16
+}
+
+// openTypeContextSubstitutionRule stores the Coverage glyph sets for each
+// input position and the ordered lookup actions to apply after a match.
+type openTypeContextSubstitutionRule struct {
+	Input   [][]uint16
+	Records []openTypeSubstitutionLookupRecord
+}
+
+// parseOpenTypeContextSubstitutionFormat3 parses GSUB ContextSubst Format 3.
+// Coverage offsets are relative to the subtable and may alias one another.
+// Lookup execution and glyph traversal are intentionally handled separately.
+func parseOpenTypeContextSubstitutionFormat3(data []byte, glyphCount, lookupCount uint16) (*openTypeContextSubstitutionRule, error) {
+	if glyphCount == 0 || len(data) < 6 {
+		return nil, errors.New("goheadless: invalid GSUB ContextSubst format 3 subtable")
+	}
+	if binary.BigEndian.Uint16(data[0:2]) != 3 {
+		return nil, errors.New("goheadless: unsupported GSUB ContextSubst format")
+	}
+	inputCount := int(binary.BigEndian.Uint16(data[2:4]))
+	recordCount := int(binary.BigEndian.Uint16(data[4:6]))
+	if inputCount == 0 || inputCount > (len(data)-6)/2 {
+		return nil, errors.New("goheadless: invalid GSUB ContextSubst input count")
+	}
+	headerEnd := 6 + inputCount*2
+	if recordCount > (len(data)-headerEnd)/4 {
+		return nil, errors.New("goheadless: truncated GSUB SubstLookupRecord array")
+	}
+	recordEnd := headerEnd + recordCount*4
+	offsets := make([]int, inputCount)
+	for i := range offsets {
+		offsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offsets[i] < recordEnd || offsets[i] > len(data)-4 {
+			return nil, fmt.Errorf("goheadless: GSUB ContextSubst Coverage %d offset out of bounds", i)
+		}
+	}
+	ordered := append([]int(nil), offsets...)
+	sort.Ints(ordered)
+	rule := &openTypeContextSubstitutionRule{
+		Input: make([][]uint16, inputCount),
+		Records: make([]openTypeSubstitutionLookupRecord, recordCount),
+	}
+	for i, offset := range offsets {
+		end := len(data)
+		for _, next := range ordered {
+			if next > offset {
+				end = next
+				break
+			}
+		}
+		coverage, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst Coverage %d: %w", i, err)
+		}
+		if len(coverage) == 0 {
+			return nil, fmt.Errorf("goheadless: GSUB ContextSubst Coverage %d is empty", i)
+		}
+		rule.Input[i] = coverage
+	}
+	for i := 0; i < recordCount; i++ {
+		at := headerEnd + i*4
+		sequenceIndex := binary.BigEndian.Uint16(data[at:])
+		lookupIndex := binary.BigEndian.Uint16(data[at+2:])
+		if int(sequenceIndex) >= inputCount {
+			return nil, fmt.Errorf("goheadless: GSUB SubstLookupRecord %d sequence index out of range", i)
+		}
+		if lookupIndex >= lookupCount {
+			return nil, fmt.Errorf("goheadless: GSUB SubstLookupRecord %d lookup index out of range", i)
+		}
+		rule.Records[i] = openTypeSubstitutionLookupRecord{SequenceIndex: sequenceIndex, LookupListIndex: lookupIndex}
+	}
+	return rule, nil
+}
+
 // parseOpenTypeCoverage returns glyph IDs in coverage-index order and checks
 // that the coverage data is sorted, non-overlapping, and within the font.
 func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {

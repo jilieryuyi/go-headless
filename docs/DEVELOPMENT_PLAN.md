@@ -5095,3 +5095,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Audit evidence:** `font_layout.go` contains the GSUB LigatureSubst format-1 parser and selected `rlig`/`liga` lookup selection; `font_shaper.go` applies those ligature rules. The GSUB contextual lookup families are not implemented. The shared `openTypeLayoutTable` validates the common directory only and does not provide contextual substitution semantics.
 
 **Next:** Complete local validation of GPOS Stage 3867 first. Then implement GSUB ContextSubst format 3 as a bounded, independently tested vertical slice, reusing the one-file `font_test.go` organization. CI remains excluded.
+
+
+## GSUB Stage 3869 — ContextSubst Format 3 parser (2026-12-27)
+
+- [x] Add a dedicated ContextSubst Format 3 rule and SubstLookupRecord representation, independent of GPOS structures.
+- [x] Parse one Coverage table per input position, preserving input order and permitting legal offset aliases.
+- [x] Bound each Coverage slice by the next distinct Coverage offset and reject offsets overlapping the fixed header/record array.
+- [x] Validate nonzero input count, availability of the encoded SubstLookupRecord array, SequenceIndex bounds, LookupListIndex bounds, nonempty Coverage, and glyph IDs against maxp glyph count.
+- [x] Add positive, aliasing, truncation, out-of-range index, and malformed Coverage regressions to the existing `font_test.go`.
+- [ ] Run focused ContextSubst Format 3 parser tests and the complete local Go test suite.
+- [ ] Integrate parsed rules into selected GSUB type-5 lookups and implement ordered nested lookup execution with recursion/cycle protection.
+
+**Status:** PARSER AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Next:** Run `go test ./... -json -timeout=300s` locally. After it passes, wire type-5 selected lookup parsing and shape-time contextual application. CI remains excluded.
