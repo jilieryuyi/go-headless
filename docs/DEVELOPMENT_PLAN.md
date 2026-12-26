@@ -1684,11 +1684,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 ## Stage 3685 — Strengthen passive media redirect-loop diagnostics
 
-- [ ] Extend the existing redirect-loop regression in `page_pipeline_test.go` to assert the single `Page.ResourceErrors()` entry identifies the originally discovered media URL.
-- [ ] Assert the diagnostic preserves the underlying net/http redirect-limit cause where the current error contract exposes it.
+- [x] Extend the existing redirect-loop regression in `page_pipeline_test.go` to assert the single `Page.ResourceErrors()` entry identifies the originally discovered media URL.
+- [x] Assert the diagnostic preserves the net/http `stopped after 10 redirects` cause.
 - [ ] Keep the assertions in the existing module test; do not add a test file.
 - [ ] Run the focused regression and `go test ./... -json -timeout=300s` against the exact updated `main` head.
 
-**Status:** TODO — NEXT PRIORITY
+**Status:** IN_PROGRESS — REGRESSION ADDED, VALIDATION PENDING
 
-**Rationale:** Stage 3684 currently verifies navigation remains successful, the ten-request redirect bound, one non-fatal error, and absence of committed intermediate responses. It does not verify that the user-facing diagnostic remains attributable to the original discovered media URL or retains a useful redirect-limit cause. This is the next narrow acceptance gap before returning to the broader media-discovery matrix. No production behavior is presumed missing; inspect the existing error path before changing implementation. CI results are excluded.
+**Rationale:** Stage 3684 currently verifies navigation remains successful, the ten-request redirect bound, one non-fatal error, and absence of committed intermediate responses. It does not verify that the user-facing diagnostic remains attributable to the original discovered media URL or retains a useful redirect-limit cause. This is the next narrow acceptance gap before returning to the broader media-discovery matrix. No production behavior change was needed: the passive-resource pipeline already wraps the fetch error with the originally discovered URL, and the regression now locks down both that attribution and the underlying net/http redirect-limit text. Commit `13ee81e6` adds these assertions to the existing module test. The user-reported full-suite pass preceded this new regression; focused and full local validation are still required. CI results are excluded.
