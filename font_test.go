@@ -4265,14 +4265,14 @@ func TestCompositeGlyphOutlineRejectsNegativeOffDiagonalCoordinateOverflow(t *te
 	if got := source.Contours[0][0].Y; got != -128 {
 		t.Fatalf("source Y = %d; want -128", got)
 	}
-	intermediate, err := font.GlyphOutline(15)
+	intermediate, err := font.GlyphOutline(23)
 	if err != nil {
 		t.Fatalf("decode in-range negative nested composite: %v", err)
 	}
 	if got := intermediate.Contours[0][0].Y; got >= 0 || got < -(1<<30) {
 		t.Fatalf("intermediate Y = %d; want a negative value within -2^30", got)
 	}
-	if _, err := font.GlyphOutline(16); err == nil {
+	if _, err := font.GlyphOutline(24); err == nil {
 		t.Fatal("accepted an off-diagonal transform whose X coordinate falls below the negative limit")
 	}
 }
