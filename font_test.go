@@ -9114,6 +9114,14 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	if nested := root.Substitutions[2]; len(nested) != 1 || nested[0][0] != 1 {
 		t.Fatalf("second-level SingleSubst was not discovered: %#v", nested)
 	}
+	put16(graphGSUB, 104, 0) // Nested ContextSubst Coverage matches glyph 0.
+	graphShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: graphFont}).applyGSUBSubstitutions(&graphShaped, 1); err != nil {
+		t.Fatalf("execute parsed nested ContextSubst graph: %v", err)
+	}
+	if len(graphShaped.Clusters) != 1 || graphShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("parsed nested ContextSubst result = %#v, want glyph 1", graphShaped.Clusters)
+	}
 }
 
 func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testing.T) {
