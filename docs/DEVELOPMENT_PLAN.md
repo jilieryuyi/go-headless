@@ -2302,7 +2302,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a focused regression assertion that parses a valid Anchor beginning at byte zero of a bounded slice; existing MarkToBase positioning and malformed-boundary tests exercise the MarkRecord/BaseRecord paths.
 - [x] User reports `go test ./... -json -timeout=300s` passes after the nil-result guards and bounded Anchor parsing fix.
 
-**Status:** BOUNDED-ANCHOR FIX, NIL-RESULT GUARDS, AND REGRESSION TEST COMMITTED; LOCAL TEST VERIFICATION PENDING.
+**Status:** FIX AND REGRESSION TEST COMMITTED; USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
 **Regression analysis:** The bounded-sibling parser intentionally passes each Anchor as a slice beginning at the Anchor header. The generic offset parser treats offset zero as a null offset and returns `(nil, nil)`, which was then dereferenced by MarkRecord parsing. BaseRecord used the same incorrect call pattern and would have had the same failure once reached. The new byte-slice parser distinguishes an already-resolved Anchor slice from an optional offset, and validates the Anchor and Device offsets within that bounded slice. A follow-up commit also rejects unexpected nil parse results at both MarkRecord and BaseRecord call sites before dereferencing or storing them. CI remains excluded.
 
@@ -2312,9 +2312,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Restore `applyOpenTypeMarkToBase` in `font_gpos.go`, preserving nearest preceding base selection, intervening recognized-mark traversal, class-anchor matching, advance compensation, and scaled X/Y offsets.
 - [x] Verify by source inspection that MarkToBase, MarkToLigature, and MarkToMark application functions all have definitions and their existing call sites remain present.
 - [x] User reports `go test ./... -json -timeout=300s` passes on the synchronized current `main`.
-- [ ] Once the full suite compiles, continue with the planned stacked-mark integration work.
+- [x] Once the full suite compiles, continue with the planned stacked-mark integration work; MarkToMark ShapeText integration is now implemented and covered.
 
-**Status:** CODE RESTORED AND COMMITTED; LOCAL COMPILATION/TEST VERIFICATION PENDING.
+**Status:** CODE RESTORED AND COMMITTED; USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
 **Regression analysis:** Commit `90568c0542eb8364f50c48c8024e345c845ea759` rewrote the MarkToBase parser to bound sibling arrays and anchors, but its patch also removed the adjacent `applyOpenTypeMarkToBase` function. The parser and existing tests continued to reference that function, producing the reported package-level undefined-symbol errors. This follow-up restores the runtime positioning function rather than weakening or deleting its callers/tests. No CI status was inspected or used.
 
