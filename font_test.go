@@ -434,8 +434,4 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
 		t.Fatal("accepted composite expansion beyond the shared point budget")
 	}
 
-	// A wide but shallow composite must also be rejected by the component
-	// budget even when every referenced glyph is empty.
-	emptyFontData := append([]byte(nil), data...)
-	_ = emptyFontData
 }
