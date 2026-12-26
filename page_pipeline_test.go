@@ -58,6 +58,59 @@ func TestNavigationProgressTransitions(t *testing.T) {
 	if err := progress.advance(NavigationPhaseFailed); err == nil { t.Fatal("terminal navigation accepted another transition") }
 }
 
+func TestDiscoverResourcesSelectsOnlyFirstUsableMediaSource(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader(`<!doctype html><html><body>
+<audio id="explicit" src="/explicit.mp3">
+  <source src="/ignored-explicit.mp3">
+</audio>
+<video id="fallback">
+  <source src="data:video/mp4;base64,AAAA">
+  <source src="javascript:alert(1)">
+  <source src="/first.webm" type="video/webm">
+  <source src="/second.mp4" type="video/mp4">
+  <div><source src="/nested.mp4"></div>
+</video>
+<audio id="no-usable-source">
+  <source src="">
+  <source src="mailto:media@example.test">
+</audio>
+</body></html>`))
+	if err != nil {
+		t.Fatalf("parse document: %v", err)
+	}
+	base, err := url.Parse("https://example.test/media/index.html")
+	if err != nil {
+		t.Fatalf("parse base URL: %v", err)
+	}
+
+	got := doc.DiscoverResources(base)
+	if len(got.Resources) != 2 {
+		t.Fatalf("resource count = %d, want 2: %#v", len(got.Resources), got.Resources)
+	}
+	want := []struct {
+		url       string
+		initiator string
+		order     int
+	}{
+		{url: "https://example.test/explicit.mp3", initiator: "audio", order: 0},
+		{url: "https://example.test/media/first.webm", initiator: "source", order: 1},
+	}
+	for i, resource := range got.Resources {
+		if resource.URL.String() != want[i].url {
+			t.Errorf("resource[%d] URL = %q, want %q", i, resource.URL, want[i].url)
+		}
+		if resource.Kind != ResourceKindMedia {
+			t.Errorf("resource[%d] kind = %q, want media", i, resource.Kind)
+		}
+		if resource.Initiator != want[i].initiator {
+			t.Errorf("resource[%d] initiator = %q, want %q", i, resource.Initiator, want[i].initiator)
+		}
+		if resource.Order != want[i].order {
+			t.Errorf("resource[%d] order = %d, want %d", i, resource.Order, want[i].order)
+		}
+	}
+}
+
 func TestNavigationProgressRejectsBackwardAndRepeatedPhases(t *testing.T) {
 	var progress navigationProgress
 	if err := progress.advance(NavigationPhaseParsingDocument); err != nil { t.Fatalf("forward phase skip should remain possible for staged implementations: %v", err) }
