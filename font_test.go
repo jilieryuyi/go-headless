@@ -3244,6 +3244,18 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 	}
 	f.Add(duplicateTableTag)
 
+	// Zero-length tables still need a directory-external, in-bounds offset.
+	makeEmptyTableSeed := func(offset uint32) []byte {
+		data := make([]byte, 28)
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:6], 1)
+		copy(data[12:16], "name")
+		binary.BigEndian.PutUint32(data[20:24], offset)
+		return data
+	}
+	f.Add(makeEmptyTableSeed(27)) // Points into the directory.
+	f.Add(makeEmptyTableSeed(29)) // One byte beyond the input.
+
 	f.Add([]byte("OTTO"))
 	f.Add([]byte{})
 	f.Fuzz(func(t *testing.T, data []byte) {
