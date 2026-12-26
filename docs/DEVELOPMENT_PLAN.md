@@ -7065,10 +7065,11 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 ## Stage 4033 — Repair composite glyph metadata test compilation
 
-- [x] Move the `boundsGlyfOffset` lookup before the composite metadata subtests that use it.
+- [x] Move the `boundsGlyfOffset` lookup before all composite metadata and flag-variant subtests that use it.
+- [x] Move the lookup immediately after the base fixture is parsed, making its function scope and initialization order explicit.
 - [x] Preserve the existing `USE_MY_METRICS` and `OVERLAP_COMPOUND` geometry assertions and shared module-level test organization.
 - [ ] Re-run `go test ./... -json -timeout=300s` locally against the updated `main` head and resolve any subsequent failures.
 
-**Status:** IN_PROGRESS — SOURCE-LEVEL COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING
+**Status:** IN_PROGRESS — DECLARATION MOVED TO FIXTURE INITIALIZATION; LOCAL VALIDATION PENDING
 
-**Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The test now computes the glyf table offset before constructing metadata-flag variants. No production behavior or test coverage was removed. The current report is a compile-stage failure with zero test cases executed; CI is excluded.
+**Progress:** The reported compiler error was caused by a test-local declaration placed after its first use. The first placement change did not resolve the user's repeated compiler report. A follow-up commit moves the declaration and table scan directly after the base fixture parse, before any nested fixture builders or variant assertions. The test remains grouped in `font_test.go`. No production behavior or test coverage was removed. The current report is a compile-stage failure with zero test cases executed; CI is excluded.
