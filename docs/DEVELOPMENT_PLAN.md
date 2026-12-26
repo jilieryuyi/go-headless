@@ -2034,3 +2034,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
 **Progress:** Commit `a9a514a4` adds the regression to the existing `page_test.go`. Stage 3713's child-frame cached-import depth-boundary test is marked complete based on the user's report that the full suite passed. This stage checks that child-frame serial fetching cannot begin an over-budget sibling batch. The user reports the full suite passed with the regression included. No production code was changed. CI results are excluded.
+
+
+## Stage 3715 — Cover the exact child-frame CSS import count boundary
+
+- [x] Exercise child-frame navigation with exactly `maxCSSImportCount` distinct sibling imports.
+- [x] Assert navigation succeeds and every permitted stylesheet is requested exactly once.
+- [ ] Run `TestChildFrameCSSImportCountLimitAllowsExactBudget` and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST COMMITTED — VALIDATION PENDING
+
+**Progress:** Commit `0648e07c` adds the exact-budget boundary regression to the existing `page_test.go`. Stage 3714's over-budget rejection test is marked complete based on the user's report that the full suite passed. Together, the two tests cover both sides of the child-frame import-count boundary. No production code was changed. CI results are excluded.
