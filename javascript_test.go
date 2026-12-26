@@ -5003,3 +5003,42 @@ func TestPageRuntimeOwnerReleasesTimerHooksOnClose(t *testing.T) {
 		t.Fatal("closed Runtime owner accepted timer hooks")
 	}
 }
+
+func TestPageRuntimeOwnerCleanupCallbackIsInterruptedOnExplicitClose(t *testing.T) {
+	started := make(chan struct{})
+	owner, err := newPageRuntimeOwnerForGeneration(
+		context.Background(),
+		1,
+		nil,
+		nil,
+		func(runtime *js.Runtime) {
+			close(started)
+			_, _ = runtime.RunString(`for (;;) {}`)
+		},
+	)
+	if err != nil {
+		t.Fatalf("create Runtime owner: %v", err)
+	}
+
+	closed := make(chan struct{})
+	go func() {
+		owner.close()
+		close(closed)
+	}()
+	select {
+	case <-started:
+	case <-time.After(time.Second):
+		owner.close()
+		t.Fatal("Runtime owner did not start its cleanup callback")
+	}
+	select {
+	case <-closed:
+	case <-time.After(2 * time.Second):
+		t.Fatal("explicit owner close did not interrupt a running cleanup callback")
+	}
+	select {
+	case <-owner.done:
+	default:
+		t.Fatal("owner close returned before the Runtime owner exited")
+	}
+}
