@@ -11199,6 +11199,53 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 	})
 }
 
+func TestOpenTypeFeatureTableRejectsInvalidOffsets(t *testing.T) {
+	makeFeatureList := func(relative uint16) []byte {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		copy(data[2:6], "kern")
+		binary.BigEndian.PutUint16(data[6:], relative)
+		return data
+	}
+
+	t.Run("offset overlaps FeatureRecord array", func(t *testing.T) {
+		data := makeFeatureList(2)
+		if _, err := openTypeFeatureTable(data, 0, 0); err == nil {
+			t.Fatal("accepted Feature offset into FeatureRecord array")
+		}
+	})
+
+	t.Run("offset points beyond table", func(t *testing.T) {
+		data := makeFeatureList(0xffff)
+		if _, err := openTypeFeatureTable(data, 0, 0); err == nil {
+			t.Fatal("accepted out-of-bounds Feature offset")
+		}
+	})
+
+	t.Run("truncated Feature header", func(t *testing.T) {
+		data := makeFeatureList(8)
+		binary.BigEndian.PutUint16(data[6:], 8)
+		data = data[:11]
+		if _, err := openTypeFeatureTable(data, 0, 0); err == nil {
+			t.Fatal("accepted truncated Feature header")
+		}
+	})
+
+	t.Run("valid Feature table", func(t *testing.T) {
+		data := makeFeatureList(8)
+		binary.BigEndian.PutUint16(data[10:], 0) // FeatureParams.
+		binary.BigEndian.PutUint16(data[12:], 1) // LookupIndexCount.
+		binary.BigEndian.PutUint16(data[14:], 3)
+		feature, err := openTypeFeatureTable(data, 0, 0)
+		if err != nil {
+			t.Fatalf("resolve valid Feature table: %v", err)
+		}
+		if len(feature) != 12 || binary.BigEndian.Uint16(feature[2:4]) != 1 {
+			t.Fatalf("resolved Feature table = %v", feature)
+		}
+	})
+}
+
 func TestOpenTypePositioningLookupListIdentity(t *testing.T) {
 	lookups := []gposPairLookup{
 		{lookupListIndex: 4, lookupFlag: 0x0001},
