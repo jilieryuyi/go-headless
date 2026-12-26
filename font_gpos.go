@@ -1118,6 +1118,8 @@ func parseOpenTypeDeviceTable(data []byte) (gposDeviceTable, error) {
 	result.DeltaFormat = binary.BigEndian.Uint16(data[4:6])
 	if result.DeltaFormat == 0x8000 {
 		result.VariationIndex = true
+		result.OuterIndex = result.StartSize
+		result.InnerIndex = result.EndSize
 		return result, nil
 	}
 	if result.StartSize > result.EndSize {
