@@ -5199,11 +5199,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve existing ligature parser wrappers and the dedicated legacy helper methods used by existing tests/callers.
 - [x] Recompute glyph advances and legacy kerning once after the complete ordered GSUB sequence.
 - [x] Extend the existing GDEF/ContextSubst real-table integration test to exercise the unified shaping path; add a focused cross-type plan-order and LookupFlag-retention regression in `font_test.go`.
-- [ ] Add an end-to-end GSUB table fixture with interleaved type-4/type-5 lookups whose observable output differs from the old grouped pass order.
+- [x] Add an end-to-end GSUB table fixture: Lookup 0 performs ContextSubst through nested SingleSubst (glyph 0 to 1), then Lookup 1 ligates glyphs 1+2 to glyph 3; the output differs from the old grouped pass order.
 - [ ] Run focused GSUB regressions and `go test ./... -json -timeout=300s` after this increment.
 
-**Status:** IMPLEMENTED — END-TO-END CROSS-TYPE FIXTURE AND VALIDATION PENDING.
+**Status:** IMPLEMENTED — USER VALIDATION PENDING.
 
-**Implementation detail:** The parser now retains each supported lookup's original LookupList index and filtering metadata. The shaper merges the supported lookup families and dispatches them in index order. Nested lookups invoked by ContextSubst remain executed at their SubstLookupRecord positions. Existing parser wrappers remain available.
+**Implementation detail:** The parser retains each supported lookup's original LookupList index and filtering metadata. The shaper merges supported type-4/type-5 lookups and dispatches them in index order. Nested lookups invoked by ContextSubst remain executed at their SubstLookupRecord positions. The new end-to-end fixture also checks that the final ligature advance is recomputed from the resulting glyph metrics. Existing parser wrappers remain available.
 
-**Next:** Add the interleaved real-table regression, then run focused and full local tests. Only after that, continue nested ContextSubst recursion with explicit depth limits and cycle detection. CI remains excluded.
+**Next:** Obtain focused and full local test results. After this increment is validated, continue nested ContextSubst recursion with explicit depth limits and cycle detection. CI remains excluded.
