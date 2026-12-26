@@ -4516,7 +4516,7 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		binary.BigEndian.PutUint16(simple[10:], 1)
 		simple[14], simple[15], simple[16] = 0x31, 0x33, 10
 
-		composite := make([]byte, 18)
+		composite := make([]byte, 26)
 		binary.BigEndian.PutUint16(composite, 0xffff)
 		if reverseBounds {
 			binary.BigEndian.PutUint16(composite[2:], 1)
@@ -4554,12 +4554,18 @@ func TestCompositeGlyphOutlineRejectsMalformedComponentFlags(t *testing.T) {
 		flags  uint16
 		reverseBounds bool
 	}{
-		{name: "reserved flag bit", flags: 0x0010},
+		{name: "reserved flag bit 4", flags: 0x0010},
+		{name: "reserved flag bit 13", flags: 0x2000},
+		{name: "reserved flag bit 14", flags: 0x4000},
+		{name: "reserved flag bit 15", flags: 0x8000},
 		{name: "instructions before final component", flags: 0x0123},
 		{name: "scaled offset without XY arguments", flags: 0x0801},
 		{name: "unscaled offset without XY arguments", flags: 0x1001},
 		{name: "grid rounding without XY arguments", flags: 0x0005},
 		{name: "conflicting offset modes", flags: 0x1803},
+		{name: "uniform and independent scale flags", flags: 0x004b},
+		{name: "uniform and 2x2 scale flags", flags: 0x008b},
+		{name: "independent and 2x2 scale flags", flags: 0x00c3},
 		{name: "reversed composite bounds", flags: 0x0003, reverseBounds: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
