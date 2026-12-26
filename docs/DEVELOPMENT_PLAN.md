@@ -4352,25 +4352,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Inspect the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` regression.
 - [x] Correct its requested LookupList index to match the fixture's `lookupListIndex`, ensuring the test reaches the unsupported-lookup rejection branch rather than merely testing a missing lookup.
-- [ ] Run the focused contextual unsupported-lookup regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the regression correction.
+- [x] User reported the full-suite run passing after the contextual unsupported-lookup regression correction.
 
-**Status:** IN PROGRESS — test corrected and committed; awaiting local validation.
+
+**Status:** COMPLETE — the corrected test now exercises and verifies the unsupported contextual lookup error; covered by the user's subsequent full-suite pass.
 
 **Rationale:** The fixture created an unsupported lookup with `lookupListIndex: 1` but invoked the executor for index 0. The executor therefore failed because the requested lookup was absent, so the test passed without exercising the intended unsupported-lookup branch. The invocation now requests index 1 and directly covers the explicit unsupported-type error path.
 
-**Validation boundary:** This is a test-only correction. The user's latest full-suite pass validates Stage 3828; Stage 3829 has not yet been locally validated. CI remains excluded.
+**Validation boundary:** This is a test-only correction. The user subsequently reported `go test ./... -json -timeout=300s` passing after the Stage 3829 correction. CI remains excluded.
 
 
 ## GPOS Stage 3830 — Assert the contextual unsupported Lookup error
 
 - [x] Strengthen the existing contextual unsupported-lookup regression to assert the explicit `unsupported lookup type` error, not merely any non-nil error.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused contextual unsupported-lookup regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the test assertion change.
+- [x] User reported the full-suite run passing after the contextual unsupported-lookup regression correction.
 
-**Status:** IN PROGRESS — assertion strengthened and committed; awaiting local validation.
+
+**Status:** COMPLETE — the regression asserts the precise unsupported-lookup error; covered by the user's subsequent full-suite pass.
 
 **Rationale:** Stage 3829 corrected the fixture's LookupList index so the test reaches the intended lookup. This follow-up makes the expected failure mode explicit, preventing a future unrelated error (such as missing lookup, invalid target, or recursion limit) from satisfying the regression.
 
-**Validation boundary:** The user's latest full-suite pass validates Stage 3828. Stages 3829–3830 are test-only corrections and await the user's local test run. CI remains excluded.
+**Validation boundary:** The user subsequently reported `go test ./... -json -timeout=300s` passing after the Stage 3830 assertion correction. CI remains excluded.
