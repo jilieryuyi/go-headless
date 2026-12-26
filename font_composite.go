@@ -69,10 +69,12 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   default:return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: transformed coordinate out of range")
   }
   if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting scaled and unscaled offset flags")}
-  if flags&0x1800!=0 && flags&2==0{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: offset mode requires XY arguments")}
-  if flags&4!=0 && flags&2==0{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: grid rounding requires XY arguments")}
-  if flags&0x800!=0{dx,dy=a*dx+c*dy,matrixB*dx+d*dy}
-  if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
+  // Offset scaling and grid rounding apply only to XY arguments. For point
+  // attachment these flags are ignored, as specified by the glyf table.
+  if flags&2!=0 {
+   if flags&0x800!=0{dx,dy=a*dx+c*dy,matrixB*dx+d*dy}
+   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
+  }
   child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
