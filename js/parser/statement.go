@@ -42,6 +42,13 @@ func (self *_parser) parseStatement() ast.Statement {
 		return &ast.BadStatement{From: self.idx, To: self.idx + 1}
 	}
 
+	if self.token == token.IDENTIFIER && self.literal == "import" {
+		return self.parseImportDeclaration()
+	}
+	if self.token == token.IDENTIFIER && self.literal == "export" {
+		return self.parseExportDeclaration()
+	}
+
 	switch self.token {
 	case token.SEMICOLON:
 		return self.parseEmptyStatement()
@@ -125,6 +132,121 @@ func (self *_parser) parseStatement() ast.Statement {
 	return &ast.ExpressionStatement{
 		Expression: expression,
 	}
+}
+
+func (self *_parser) parseModuleIdentifier() *ast.Identifier {
+	idx := self.idx
+	name := self.parsedLiteral
+	if self.token != token.IDENTIFIER {
+		self.errorUnexpectedToken(self.token)
+		return &ast.Identifier{Name: name, Idx: idx}
+	}
+	self.next()
+	return &ast.Identifier{Name: name, Idx: idx}
+}
+
+func (self *_parser) parseModuleSource() *ast.StringLiteral {
+	if self.token != token.STRING {
+		self.errorUnexpectedToken(self.token)
+		return &ast.StringLiteral{Idx: self.idx, Literal: self.literal, Value: self.parsedLiteral}
+	}
+	node := &ast.StringLiteral{Idx: self.idx, Literal: self.literal, Value: self.parsedLiteral}
+	self.next()
+	return node
+}
+
+func (self *_parser) parseImportDeclaration() ast.Statement {
+	node := &ast.ImportDeclaration{Import: self.idx}
+	self.next()
+	if self.token == token.STRING {
+		node.Source = self.parseModuleSource()
+		self.optionalSemicolon()
+		return node
+	}
+	if self.token == token.IDENTIFIER && self.literal != "from" {
+		node.Default = self.parseModuleIdentifier()
+		if self.token == token.COMMA { self.next() }
+	}
+	if self.token == token.MULTIPLY {
+		self.next()
+		if self.token != token.IDENTIFIER || self.literal != "as" {
+			self.errorUnexpectedToken(self.token)
+		} else {
+			self.next()
+			node.Namespace = self.parseModuleIdentifier()
+		}
+	} else if self.token == token.LEFT_BRACE {
+		self.next()
+		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
+			imported := self.parseModuleIdentifier()
+			local := imported
+			if self.token == token.IDENTIFIER && self.literal == "as" {
+				self.next()
+				local = self.parseModuleIdentifier()
+			}
+			node.Named = append(node.Named, ast.ImportSpecifier{Imported: imported, Local: local})
+			if self.token != token.RIGHT_BRACE {
+				self.expect(token.COMMA)
+			}
+		}
+		self.expect(token.RIGHT_BRACE)
+	}
+	if self.token != token.IDENTIFIER || self.literal != "from" {
+		self.errorUnexpectedToken(self.token)
+	} else {
+		self.next()
+		node.Source = self.parseModuleSource()
+	}
+	self.optionalSemicolon()
+	return node
+}
+
+func (self *_parser) parseExportDeclaration() ast.Statement {
+	node := &ast.ExportDeclaration{Export: self.idx}
+	self.next()
+	if self.token == token.MULTIPLY {
+		node.All = true
+		self.next()
+		if self.token != token.IDENTIFIER || self.literal != "from" {
+			self.errorUnexpectedToken(self.token)
+		} else {
+			self.next()
+			node.Source = self.parseModuleSource()
+		}
+		self.optionalSemicolon()
+		return node
+	}
+	if self.token == token.LEFT_BRACE {
+		self.next()
+		for self.token != token.RIGHT_BRACE && self.token != token.EOF {
+			local := self.parseModuleIdentifier()
+			exported := local
+			if self.token == token.IDENTIFIER && self.literal == "as" {
+				self.next()
+				exported = self.parseModuleIdentifier()
+			}
+			node.Specifiers = append(node.Specifiers, ast.ExportSpecifier{Local: local, Export: exported})
+			if self.token != token.RIGHT_BRACE {
+				self.expect(token.COMMA)
+			}
+		}
+		self.expect(token.RIGHT_BRACE)
+		if self.token == token.IDENTIFIER && self.literal == "from" {
+			self.next()
+			node.Source = self.parseModuleSource()
+		}
+		self.optionalSemicolon()
+		return node
+	}
+	if self.token == token.IDENTIFIER && self.literal == "default" {
+		node.Default = true
+		self.next()
+		node.Declaration = &ast.ExpressionStatement{Expression: self.parseExpression()}
+		self.optionalSemicolon()
+		return node
+	}
+	node.Declaration = self.parseStatement()
+	return node
 }
 
 func (self *_parser) parseTryStatement() ast.Statement {
