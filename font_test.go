@@ -13918,7 +13918,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 42)  // FeatureList
 	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
-	binary.BigEndian.PutUint32(gpos[10:], 96) // FeatureVariations
+	binary.BigEndian.PutUint32(gpos[10:], 286) // FeatureVariations
 
 	// ScriptList at 14; Script table at 22; LangSys at 30.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
@@ -14373,7 +14373,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	// Two LangSys-selected Features are both replaced by one matching
 	// FeatureVariationRecord. Their distinct SinglePos lookups must remain
 	// ordered and both contribute to the final glyph advance.
-	gpos := make([]byte, 286)
+	gpos := make([]byte, 332)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.1
 	binary.BigEndian.PutUint16(gpos[2:], 1)
 	binary.BigEndian.PutUint16(gpos[4:], 14)  // ScriptList
@@ -14422,20 +14422,22 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[250:], 1)
 
 	// One unconditional FeatureVariationRecord replaces both Features.
-	binary.BigEndian.PutUint16(gpos[96:], 1)
-	binary.BigEndian.PutUint32(gpos[100:], 1)
-	binary.BigEndian.PutUint32(gpos[108:], 16) // substitution at 112
-	binary.BigEndian.PutUint16(gpos[112:], 1)
-	binary.BigEndian.PutUint16(gpos[114:], 0)
-	binary.BigEndian.PutUint16(gpos[116:], 2)
-	binary.BigEndian.PutUint16(gpos[118:], 0)
-	binary.BigEndian.PutUint32(gpos[120:], 18) // alternate Feature 0 at 130
-	binary.BigEndian.PutUint16(gpos[124:], 1)
-	binary.BigEndian.PutUint32(gpos[126:], 24) // alternate Feature 1 at 136
+// Keep this peer structure after the LookupList and FeatureList so neither
+// top-level list is truncated by the next structure's boundary.
+	binary.BigEndian.PutUint16(gpos[286:], 1)
+	binary.BigEndian.PutUint32(gpos[290:], 1)
+	binary.BigEndian.PutUint32(gpos[298:], 16) // substitution at 302
+	binary.BigEndian.PutUint16(gpos[302:], 1)
+	binary.BigEndian.PutUint16(gpos[304:], 0)
+	binary.BigEndian.PutUint16(gpos[306:], 2)
+	binary.BigEndian.PutUint16(gpos[308:], 0)
+	binary.BigEndian.PutUint32(gpos[310:], 18) // alternate Feature 0 at 320
+	binary.BigEndian.PutUint16(gpos[314:], 1)
+	binary.BigEndian.PutUint32(gpos[316:], 24) // alternate Feature 1 at 326
 	for _, alternate := range []struct {
 		offset int
 		lookup uint16
-	}{{130, 1}, {136, 2}} {
+	}{{320, 1}, {326, 2}} {
 		binary.BigEndian.PutUint16(gpos[alternate.offset:], 0)
 		binary.BigEndian.PutUint16(gpos[alternate.offset+2:], 1)
 		binary.BigEndian.PutUint16(gpos[alternate.offset+4:], alternate.lookup)
@@ -14498,7 +14500,7 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 
 	// If both alternate Features reference the same lookup, the selected
 	// LookupList index is executed only once.
-	binary.BigEndian.PutUint16(gpos[140:], 1)
+	binary.BigEndian.PutUint16(gpos[330:], 1)
 	lookups, err = font.parseSelectedGPOSPairLookups(nil)
 	if err != nil {
 		t.Fatalf("parse duplicate alternate GPOS lookup references: %v", err)
@@ -14566,10 +14568,11 @@ func TestSelectedGPOSFeatureVariationsExecuteAlternateExtensionLookup(t *testing
 	binary.BigEndian.PutUint16(gpos[100:], 1) // Glyph 1
 
 	// An unconditional FeatureVariationRecord replaces Feature 0.
-	binary.BigEndian.PutUint16(gpos[112:], 1)
-	binary.BigEndian.PutUint16(gpos[116:], 1)
-	binary.BigEndian.PutUint32(gpos[118:], 0)  // unconditional ConditionSet
-	binary.BigEndian.PutUint32(gpos[122:], 16) // substitution at 128
+	binary.BigEndian.PutUint16(gpos[112:], 1) // FeatureVariations major version
+	binary.BigEndian.PutUint16(gpos[114:], 0) // minor version
+	binary.BigEndian.PutUint32(gpos[116:], 1) // one FeatureVariationRecord
+	binary.BigEndian.PutUint32(gpos[120:], 0)  // unconditional ConditionSet
+	binary.BigEndian.PutUint32(gpos[124:], 16) // substitution at 128
 	binary.BigEndian.PutUint16(gpos[128:], 1)
 	binary.BigEndian.PutUint16(gpos[132:], 1)
 	binary.BigEndian.PutUint16(gpos[134:], 0)

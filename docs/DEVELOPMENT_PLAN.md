@@ -3947,3 +3947,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — assertion hardened after the same compile diagnostic was reported again; user validation pending.
 
 **Validation boundary:** The current main source already stores the fixture's expected advance as int16. The reported compiler diagnostic still identifies the same comparison, so this follow-up makes the comparison itself explicit and type-independent. No local test execution is claimed. CI is excluded.
+
+
+## GPOS Stage 3803 follow-up — Correct FeatureVariations fixture boundaries
+
+- [x] Move the multi-Feature FeatureVariations structure after the LookupList and FeatureList, preserving valid top-level structure boundaries and LookupList-relative offsets.
+- [x] Encode the ExtensionPos fixture's FeatureVariations 1.0 header, 32-bit record count, and record offsets at their specification-defined positions.
+- [ ] Re-run both focused FeatureVariations tests and the full local suite.
+
+**Status:** IN PROGRESS — both malformed test fixtures corrected; user validation pending.
+
+**Validation boundary:** The user reported two parser failures: the first fixture placed FeatureVariations before the end of its LookupList, and the second omitted/misplaced the FeatureVariations record count and offsets. Production validation remains unchanged. No local test execution is claimed. CI is excluded.
