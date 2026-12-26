@@ -7864,3 +7864,79 @@ func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 		t.Fatalf("RasterizeText error = %v; want supersampling-aware raster budget rejection", err)
 	}
 }
+
+
+func TestSFNTShaperVariationSequences(t *testing.T) {
+	head:=make([]byte,54)
+	binary.BigEndian.PutUint16(head[18:],1000)
+	hhea:=make([]byte,36)
+	binary.BigEndian.PutUint16(hhea[4:],800)
+	binary.BigEndian.PutUint16(hhea[6:],uint16(65536-200))
+	binary.BigEndian.PutUint16(hhea[34:],3)
+	maxp:=make([]byte,6)
+	binary.BigEndian.PutUint16(maxp[4:],3)
+	hmtx:=make([]byte,12)
+	binary.BigEndian.PutUint16(hmtx[4:],500)
+	binary.BigEndian.PutUint16(hmtx[8:],700)
+
+	// Format 12 maps A and B to glyph 1. Format 14 maps A+FE0F
+	// to glyph 2; B+FE0F is unsupported and falls back to B's base glyph.
+	cmap:=make([]byte,20+28+30)
+	binary.BigEndian.PutUint16(cmap[2:],2)
+	binary.BigEndian.PutUint16(cmap[4:],0)
+	binary.BigEndian.PutUint16(cmap[6:],4)
+	binary.BigEndian.PutUint32(cmap[8:],20)
+	binary.BigEndian.PutUint16(cmap[12:],0)
+	binary.BigEndian.PutUint16(cmap[14:],5)
+	binary.BigEndian.PutUint32(cmap[16:],48)
+	format12:=cmap[20:48]
+	binary.BigEndian.PutUint16(format12,12)
+	binary.BigEndian.PutUint32(format12[4:],28)
+	binary.BigEndian.PutUint32(format12[12:],1)
+	binary.BigEndian.PutUint32(format12[16:]+0,65)
+	binary.BigEndian.PutUint32(format12[20:],66)
+	binary.BigEndian.PutUint32(format12[24:],1)
+	format14:=cmap[48:]
+	binary.BigEndian.PutUint16(format14,14)
+	binary.BigEndian.PutUint32(format14[2:],30)
+	binary.BigEndian.PutUint32(format14[6:],1)
+	format14[10]=0xfe
+	format14[11]=0x0f
+	binary.BigEndian.PutUint32(format14[17:],21)
+	binary.BigEndian.PutUint32(format14[21:],1)
+	format14[25]=0
+	format14[26]='A'
+	binary.BigEndian.PutUint16(format14[28:],2)
+
+	tables:=[]struct{tag string;data []byte}{
+		{"head",head},{"hhea",hhea},{"maxp",maxp},{"hmtx",hmtx},{"cmap",cmap},
+	}
+	data:=make([]byte,12+16*len(tables))
+	copy(data,"OTTO")
+	binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+	for i,table:=range tables {
+		offset:=len(data)
+		data=append(data,table.data...)
+		entry:=data[12+16*i:12+16*(i+1)]
+		copy(entry,table.tag)
+		binary.BigEndian.PutUint32(entry[8:],uint32(offset))
+		binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+	}
+	font,err:=ParseFontContainer(data)
+	if err!=nil {t.Fatalf("parse variation-sequence font: %v",err)}
+
+	shaped,err:=(SFNTShaper{Font:font}).ShapeText("A\ufe0fB\ufe0f",TextStyle{FontSize:"20px"})
+	if err!=nil {t.Fatalf("shape variation sequences: %v",err)}
+	if len(shaped.Clusters)!=2 {
+		t.Fatalf("clusters=%+v; want two base+selector clusters",shaped.Clusters)
+	}
+	if shaped.Clusters[0].Text!="A\ufe0f" || shaped.Clusters[0].Advance!=14 {
+		t.Fatalf("first variation cluster=%+v; want mapped glyph 2 at 14px",shaped.Clusters[0])
+	}
+	if shaped.Clusters[1].Text!="B\ufe0f" || shaped.Clusters[1].Advance!=10 {
+		t.Fatalf("unsupported variation cluster=%+v; want base glyph fallback at 10px",shaped.Clusters[1])
+	}
+	if err:=ValidateShapedText("A\ufe0fB\ufe0f",shaped);err!=nil {
+		t.Fatalf("variation clusters do not preserve source text: %v",err)
+	}
+}

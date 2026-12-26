@@ -1932,10 +1932,26 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Trace the rasterizer's per-pixel, per-edge winding loop and compare its actual work with the existing pixel/edge budget.
 - [x] Include the 4×4 supersampling factor in the work estimate so the guard bounds the operations actually performed.
 - [x] Add a regression in the existing `font_test.go` with a bounded glyph outline whose old pixel×edge estimate passed but whose 16-sample work exceeds the limit.
-- [ ] Run the focused rasterizer regression and `go test ./... -json -timeout=300s`; record the user's result.
+- [x] Run the focused rasterizer regression and `go test ./... -json -timeout=300s`; user confirms the full suite passes.
+
+**Status:** COMPLETED.
+
+**Progress:** The previous guard estimated `width × height × edgeCount`, but each pixel evaluates every edge at 16 sample points. The guard now uses `width × height × 16 × edgeCount` while retaining the existing dimension, pixel, and edge-count limits. A valid 1000-point TrueType fixture verifies that over-budget work is rejected before mask allocation. The user confirms the full local suite passes.
+
+**Acceptance:** The rasterizer rejects inputs whose actual 4×4 supersampled edge-evaluation count exceeds 100 million, accepts existing in-budget glyphs unchanged, and passes focused and full local tests.
+
+
+## Stage 3698 — Shape Unicode variation sequences as single glyph clusters
+
+- [x] Connect the existing cmap format-14 variation lookup to the SFNT shaping path.
+- [x] Consume a following variation selector with its preceding Unicode scalar and keep the complete source sequence in one shaped cluster.
+- [x] Apply the variation glyph's horizontal advance and pair kerning using the resolved glyph ID.
+- [x] Preserve base-glyph fallback when a sequence has no supported variation mapping.
+- [x] Add grouped format-14 shaping regressions to the existing `font_test.go`; no new test file.
+- [ ] Run the focused shaping regression and `go test ./... -json -timeout=300s`; record the user's result.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Progress:** The previous guard estimated `width × height × edgeCount`, but each pixel evaluates every edge at 16 sample points. That undercount allowed up to sixteen times the intended winding-test work. The guard now uses `width × height × 16 × edgeCount` while retaining the existing dimension, pixel, and edge-count limits. The regression constructs a valid 1000-point TrueType glyph and verifies rejection occurs before allocating or rasterizing an over-budget mask. Local execution is pending the user's test run; no CI result is used.
+**Progress:** The font parser already exposed `GlyphIndexForVariation`, but `SFNTShaper` iterated every Unicode scalar independently. This incorrectly emitted a variation selector as its own glyph cluster and advance, and it never selected the format-14 alternate glyph. The shaper now recognizes both BMP and supplementary variation-selector ranges, resolves supported base+selector pairs through cmap format 14, and retains the pair in one source-preserving cluster. If the font does not define that variation sequence, shaping falls back to the base glyph and still consumes the selector. A grouped regression covers a non-default UVS mapping and an unsupported sequence fallback.
 
-**Acceptance:** The rasterizer rejects inputs whose actual 4×4 supersampled edge-evaluation count exceeds 100 million, accepts existing in-budget glyphs unchanged, and passes focused and full local tests.
+**Acceptance:** A supported UVS shapes to its mapped glyph and advance as one cluster; an unsupported UVS does not create an extra glyph or advance; source text is preserved exactly; focused and full local tests pass.

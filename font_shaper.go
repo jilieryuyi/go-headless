@@ -21,9 +21,22 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  out.Ascent=math.Max(0,float64(m.Ascent)*scale)
  out.Descent=math.Max(0,-float64(m.Descent)*scale)
  out.LineGap=math.Max(0,float64(m.LineGap)*scale)
+ runes:=[]rune(text)
  var prev uint16
- for _,r:=range text {
+ for i:=0;i<len(runes);i++ {
+  r:=runes[i]
   glyph,err:=s.Font.GlyphIndex(r); if err!=nil{return ShapedText{},err}
+  clusterText:=string(r)
+  // A variation selector belongs to the preceding scalar. Resolve the
+  // sequence as one glyph cluster so the selector never becomes a separate
+  // visible glyph or consumes its own advance.
+  if i+1<len(runes) && isUnicodeVariationSelector(runes[i+1]) {
+   variationGlyph,variationErr:=s.Font.GlyphIndexForVariation(r,runes[i+1])
+   if variationErr!=nil{return ShapedText{},variationErr}
+   if variationGlyph!=0 { glyph=variationGlyph }
+   clusterText+=string(runes[i+1])
+   i++
+  }
   advance,_,err:=s.Font.GlyphHorizontalMetrics(glyph); if err!=nil{return ShapedText{},err}
   if len(out.Clusters)>0 {
    kern,err:=s.Font.Kerning(prev,glyph); if err!=nil{return ShapedText{},err}
@@ -31,7 +44,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
    last.Advance+=float64(kern)*scale
    if last.Advance<0{return ShapedText{},errors.New("goheadless: negative kerned advance")}
   }
-  out.Clusters=append(out.Clusters,ShapedCluster{Text:string(r),Advance:float64(advance)*scale,BreakAfter:r==' '})
+  out.Clusters=append(out.Clusters,ShapedCluster{Text:clusterText,Advance:float64(advance)*scale,BreakAfter:r==' '})
   prev=glyph
  }
  if err:=ValidateShapedText(text,out);err!=nil{return ShapedText{},err}
@@ -54,4 +67,10 @@ func SelectSFNTFont(text string, fonts []*FontContainer) (*FontContainer,error) 
   if covered{return font,nil}
  }
  return nil,errors.New("goheadless: no font covers text")
+}
+
+
+// isUnicodeVariationSelector reports the two Unicode variation-selector ranges.
+func isUnicodeVariationSelector(r rune) bool {
+ return r >= 0xfe00 && r <= 0xfe0f || r >= 0xe0100 && r <= 0xe01ef
 }
