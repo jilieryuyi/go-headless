@@ -12618,3 +12618,85 @@ func TestOpenTypePairPositionFormat2EmptyMatrixDoesNotAllocate(t *testing.T) {
 		t.Fatal("zero-sized class-pair matrix should match with a zero adjustment")
 	}
 }
+
+
+func TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions(t *testing.T) {
+	base := func() []byte {
+		data := make([]byte, 44)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+		binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		// Coverage contains glyph 3.
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		// ClassDef1 format 1 assigns glyph 3 to class zero.
+		binary.BigEndian.PutUint16(data[26:], 1)
+		binary.BigEndian.PutUint16(data[28:], 3)
+		binary.BigEndian.PutUint16(data[30:], 1)
+		binary.BigEndian.PutUint16(data[32:], 0)
+		// ClassDef2 format 2 assigns glyph 4 to class zero.
+		binary.BigEndian.PutUint16(data[34:], 2)
+		binary.BigEndian.PutUint16(data[36:], 1)
+		binary.BigEndian.PutUint16(data[38:], 4)
+		binary.BigEndian.PutUint16(data[40:], 4)
+		binary.BigEndian.PutUint16(data[42:], 0)
+		return data
+	}
+
+	t.Run("ClassDef format 1 rejects class equal to class count", func(t *testing.T) {
+		data := base()
+		binary.BigEndian.PutUint16(data[32:], 1)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted ClassDef1 class value equal to Class1Count")
+		}
+	})
+
+	t.Run("ClassDef format 2 rejects class equal to class count", func(t *testing.T) {
+		data := base()
+		binary.BigEndian.PutUint16(data[42:], 1)
+		if _, err := parseOpenTypePairPositionFormat2(data, 8); err == nil {
+			t.Fatal("accepted ClassDef2 class value equal to Class2Count")
+		}
+	})
+}
+
+func TestOpenTypePairPositionFormat2UsesImplicitClassZero(t *testing.T) {
+	data := make([]byte, 44)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+	binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 3)
+	// ClassDef1 format 1 assigns only glyph 3 to class 1.
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 3)
+	binary.BigEndian.PutUint16(data[30:], 1)
+	binary.BigEndian.PutUint16(data[32:], 1)
+	// Empty ClassDef2 format 1: every glyph implicitly belongs to class 0.
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 0)
+	binary.BigEndian.PutUint16(data[38:], 0)
+
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil {
+		t.Fatalf("parse PairPos format 2 with implicit class zero: %v", err)
+	}
+	if lookup.class1[2] != 0 || lookup.class1[3] != 1 || lookup.class2[4] != 0 {
+		t.Fatalf("implicit/explicit classes = class1[2]=%d class1[3]=%d class2[4]=%d, want 0/1/0",
+			lookup.class1[2], lookup.class1[3], lookup.class2[4])
+	}
+	if _, ok := lookup.adjustment(3, 4); !ok {
+		t.Fatal("covered glyph pair should resolve through class (1,0)")
+	}
+	if _, ok := lookup.adjustment(2, 4); ok {
+		t.Fatal("first glyph outside Coverage matched PairPos format 2")
+	}
+}
