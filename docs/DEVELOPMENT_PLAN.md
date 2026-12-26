@@ -2584,7 +2584,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Match ContextPos and ChainContextPos rules using the existing glyph-sequence matcher.
 - [x] Resolve each PosLookupRecord through its original LookupList index and dispatch at the matched input cluster selected by SequenceIndex.
-- [x] Preserve PosLookupRecord order and stop after the first matching rule in each parsed contextual subtable.
+- [x] Preserve PosLookupRecord order and execute each selected contextual Lookup at its position in the selected GPOS lookup sequence; stop after the first matching subtable at each input position.
 - [x] Apply referenced SinglePos adjustments to only the target cluster.
 - [x] Apply referenced PairPos adjustments to the target cluster and its following glyph cluster.
 - [x] Preserve unknown LookupList lookup kinds as unsupported metadata and return an explicit error if a contextual record references one.
@@ -2608,3 +2608,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** FIRST-MATCHING-SUBTABLE PRECEDENCE AND MULTI-RECORD ORDER COVERED; CURRENT IMPLEMENTATION VALIDATION PENDING.
 
 **Progress:** A lookup may contain multiple subtables, but they are alternatives rather than independent positioning operations. Context execution now tracks matched LookupListIndex/input-cluster pairs so a later subtable from the same lookup cannot also apply at that position. The regression suite additionally verifies ordered records targeting two different input clusters.
+
+
+### Stage 3724 progress — Preserve selected GPOS lookup order
+
+- [x] Dispatch contextual records when their selected parent LookupList entry is reached in the normal selected-lookup sequence, rather than running all contextual adjustments before all ordinary GPOS lookups.
+- [x] Keep dependency-only target lookups scoped to the record's SequenceIndex target.
+- [ ] Run focused and full Go tests after the ordering correction; validation pending.
+
+**Status:** SELECTED-LOOKUP ORDER PRESERVED IN CONTEXT DISPATCH; CURRENT VALIDATION PENDING.
+
+**Progress:** The contextual dispatcher is invoked when the selected parent Lookup is reached in the ordinary GPOS worklist, preserving its relative order with other selected lookups. Dependency-only lookups remain scoped to the PosLookupRecord target.
