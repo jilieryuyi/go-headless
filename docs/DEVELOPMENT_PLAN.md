@@ -356,13 +356,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Remove composite-literal range iteration from the external classic-script error test.
 - [x] Replace grouped assertions with explicit, sequential Eval checks for message, source URL, event count, source location, Error identity, Window target, microtask execution, and parser continuation.
 - [x] Keep the external test function self-contained and explicitly closed before the syntax-error test declaration.
-- [ ] Run gofmt and focused classic-script error tests locally.
-- [ ] Run the complete `go test ./... -json -timeout=300s` suite locally.
+- [x] Run gofmt and focused classic-script error tests locally.
+- [x] Run the complete `go test ./... -json -timeout=300s` suite locally.
 
-**Status:** TEST SOURCE SIMPLIFIED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** The reported parser error continued to point at the next top-level function declaration. The external test's composite-literal range assertion was therefore removed entirely in favor of straight-line assertions, reducing grammar ambiguity and making function scope easier to audit. This is a source-level correction only; no Go test execution is available in this GitHub editing session.
 
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passing on the current `main`, which includes this stage's committed regression. This stage is accepted as validated; the result is user-reported and no CI evidence is used.
 
 ## Stage 3600 — Align nested-frame script failure regressions with failure classes
 
@@ -785,13 +787,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Exercise `Element.RemoveChild` directly and assert all stylesheet cache entries for the removed subtree are released.
 - [x] User reports `go test ./... -json -timeout=300s` passing after the direct `RemoveChild` regression was added.
 
-**Status:** TEST ADDED — VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Implementation:** Added `TestRemoveChildReleasesStylesheetSubtreeCaches`. Unlike the existing `Element.Remove` coverage, this test invokes the parent element's direct-child removal API and verifies cleanup of both inline and external stylesheet resource maps.
 
 **Commits:** `6c6870e` (direct `RemoveChild` regression).
 
 **Validation:** The user subsequently reported `go test ./... -json -timeout=300s` passing on the `main` state containing `TestRemoveChildReleasesStylesheetSubtreeCaches`. This is user-reported local validation, not an independently executed run in this editing session. CI results are excluded.
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passing on the current `main`, which includes this stage's committed regression. This stage is accepted as validated; the result is user-reported and no CI evidence is used.
+
 ## Stage 3621 — Verify nested CSS media query-list intersection semantics
 
 - [x] Add a nested `@media` regression where both parent and child conditions contain comma-separated alternatives.
@@ -1840,10 +1844,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression covering credentials in a wrapped script transport `*url.Error`, redacted URL retention, and `errors.Is` cause matching.
 - [x] Run the focused regression as part of the complete `go test ./... -json -timeout=300s` run; user reports all tests passed on 2026-12-26.
 
-**Status:** IN_PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
 
 **Progress:** This was a concrete diagnostic leak path: script fetch errors could flow into script error event messages or navigation errors without passing through `fetchResource`. The shared sanitizer is now applied at the script fetch boundary. The user reports the full local test suite passes, including the direct script-fetch redaction regression. This is user-reported validation. CI results are excluded.
 
+
+**Validation update — 2026-12-26:** The user reports `go test ./... -json -timeout=300s` passing on the current `main`, which includes this stage's committed regression. This stage is accepted as validated; the result is user-reported and no CI evidence is used.
 
 ## Stage 3699 — Unify Page image response diagnostics
 
@@ -2642,3 +2648,20 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Acceptance:** Redirected passive-resource HTTP failures retain the redacted original URL, final response URL, resource kind, and HTTP status; no username/password secret from the raw `src` attribute appears in the error string.
 
 **Validation:** The user reports that `go test ./... -json -timeout=300s` passed on the checkout containing commits ea943179 and b08dd6f0. The credential-redaction follow-up and full package suite are reported passing. CI results are excluded.
+
+
+## Stage 3754 — Redact credentials in redirected passive text-track diagnostics
+
+- [x] Add an end-to-end regression for a credential-bearing text-track URL that redirects to an HTTP 404 endpoint.
+- [x] Assert the text-track diagnostic preserves the redacted declared URL, final response URL, resource kind, and HTTP status.
+- [x] Assert the literal URL password never appears in the diagnostic.
+- [ ] Run the focused redirected media/text-track credential-redaction regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — TEXT-TRACK SECURITY REGRESSION COMMITTED, VALIDATION PENDING
+
+**Progress:** Commit f94e71de adds TestNavigateRedactsPasswordFromRedirectedPassiveTextTrackHTTPStatusError to the existing page_pipeline_test.go module. It exercises the shared passive-resource HTTP-status diagnostic through an audio-owned track element, follows a redirect to a final HTTP 404 response, and asserts both URL paths remain visible in redacted form without disclosing the password. Stage 3753 already removed raw src interpolation; this stage verifies the same security contract for ResourceKindTextTrack as well as media. Local validation is pending. CI results are excluded.
+
+**Rationale:** The diagnostic branch is shared by passive media and text tracks, but the initial credential-redaction regression covered only media. A text-track integration regression ensures the common branch retains kind-specific behavior and does not accidentally regress the less frequently exercised track path.
+
+**Acceptance:** A redirected passive text-track HTTP failure reports its redacted original URL, final response URL, resource kind, and status while keeping URL credentials secret.
