@@ -6937,9 +6937,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover positive and negative X/Y overflow under non-uniform scaling.
 - [x] Cover both 2×2 cross-axis coefficients with positive and negative source coordinates.
 - [x] Verify exact positive and negative endpoints remain accepted with genuinely non-uniform scaling and an identity 2×2 matrix.
-- [ ] Re-run focused transform-boundary tests and `go test ./... -json -timeout=300s` after the latest fixture correction.
+- [x] Re-run focused transform-boundary tests and `go test ./... -json -timeout=300s` after the latest fixture correction (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN PROGRESS — USER-REPORTED REGRESSION; FIXTURE CORRECTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
 **Progress:** Commits `706b99d0`, `96b59845`, `2f31d362`, and `674e2db8` added the boundary cases. A subsequent user-reported run failed at the exact positive X boundary case with `goheadless: invalid glyph outline`. Commit `6d569442` changes the endpoint cases to use distinct X/Y scale coefficients while preserving the tested axis at an exact unit scale: X endpoint uses (1, 0.5), and Y endpoint cases use (0.5, 1). This makes the endpoint assertions exercise genuinely non-uniform scaling. The user reran the full suite and reported the same failure at the exact positive X boundary assertion, despite the distinct scale coefficients. Commit `c542aa6f` adds a direct `SimpleGlyphOutline(0)` assertion against the identical fixture before invoking `GlyphOutline(1)`, and checks the final point is exactly `1<<30`. This will distinguish a malformed simple-glyph boundary fixture from a failure during composite expansion on the next run. The user subsequently reported that the simple-glyph isolation assertion passed but the composite call still returned the same generic `goheadless: invalid glyph outline`. Commit `2cd662b` additionally asserts the expanded endpoint remains exactly `1<<30`. Commit `bb605d3f` now annotates errors from the simple-glyph dispatch inside composite expansion with the component glyph ID, so the next test run can distinguish that path from errors raised elsewhere in composite processing. The underlying cause remains unconfirmed. Diagnostic assertions inspect the exact glyph-1 byte slice returned by `glyphData(1)`: the `-1` composite contour marker, 22-byte record length, independent-scale flag `0x0043`, child glyph ID, and both 2.14 scale coefficients. A marker mismatch reports both long-loca offsets, glyf length, and raw glyph header. This tests the dispatch contradiction directly rather than adding another production-code workaround. The GitHub editing environment cannot execute Go commands locally; no claim is made that tests pass. CI results are excluded.
 
@@ -6953,7 +6953,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Verify scaled versus unscaled XY offsets produce distinct translations under non-uniform and matrix transforms.
 - [x] Verify `ROUND_XY_TO_GRID` rounds transformed offsets before adding component points for all transform forms.
 - [x] Cover positive and negative fractional offsets under uniform, non-uniform, and 2×2 transforms, including negative `ROUND_XY_TO_GRID` cases.
-- [ ] Run focused offset regressions and `go test ./... -json -timeout=300s` against the committed assertions.
+- [x] Run focused offset regressions and `go test ./... -json -timeout=300s` against the committed assertions (user-reported full-suite pass, 2026-12-26).
 
 **Status:** IN_PROGRESS — NEGATIVE NON-UNIFORM ROUNDING COVERAGE ADDED; VALIDATION PENDING.
 
@@ -6966,3 +6966,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 The reported fixture failure was traced to initialization order in `makeBoundaryFont`: it wrote the `0xffff` composite contour marker into a 20-byte slice, then replaced that slice with a fresh 22-byte allocation for non-uniform transforms. The replacement erased the marker, leaving glyph 1 with a zero contour count. The helper now chooses the final record size before writing the marker. This is a test-fixture correction; production glyph parsing and coordinate limits were not changed. Local Go tests remain unexecuted in the GitHub editing environment.
 
 Additional negative-offset cases exercise independent X/Y scaling with and without `ROUND_XY_TO_GRID`, plus a negative rounded 2×2 matrix offset. These close a directional gap in the previous table. Expected points account for `math.Round` rounding negative half values away from zero. Local Go tests remain pending.
+
+
+## Stage 4027 — Reject composite offset-mode flags with point attachment
+
+- [x] Audit the relationship between component argument mode and scaled/unscaled component-offset flags.
+- [x] Reject `SCALED_COMPONENT_OFFSET` and `UNSCALED_COMPONENT_OFFSET` when `ARGS_ARE_XY_VALUES` is not set.
+- [x] Add regression cases for both offset-mode flags combined with point-to-point attachment in the existing `TestCompositeGlyphOutline` test.
+- [ ] Run the focused composite-glyph tests and `go test ./... -json -timeout=300s` against the new implementation.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `c4573baf` rejects component offset-mode flags unless component arguments are XY offsets. Commit `3c8eaddb` adds regression cases for both scaled and unscaled offset flags combined with point attachment in the existing `font_test.go` module test. This prevents unsupported flag combinations from being silently accepted or interpreted as point-attachment records. The current GitHub editing environment cannot execute Go tests; the user's latest full-suite pass predates these changes, so validation remains pending. CI results are excluded.
+
+**Rationale:** The two offset-mode flags specify how XY translation arguments are transformed. They have no defined role when component arguments instead identify parent and child attachment points; accepting the combination risks silently ignoring malformed metadata.
+
+**Acceptance:** Both offset-mode flags are rejected with point attachment; valid scaled/unscaled XY offsets and point attachment without offset-mode flags remain supported; focused and full local Go test suites pass. CI results are excluded.
