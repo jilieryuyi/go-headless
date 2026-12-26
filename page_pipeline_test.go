@@ -21736,7 +21736,7 @@ func TestNavigateRetainsFailedRedirectedPassiveMediaResponse(t *testing.T) {
 	if retained.Request.Kind != ResourceKindMedia || retained.Request.Initiator != "video" {
 		t.Errorf("retained request metadata = (%s, %q), want (media, video)", retained.Request.Kind, retained.Request.Initiator)
 	}
-	if retained.StatusCode != http.StatusNotFound || string(retained.Body) != "final media unavailable\\n" {
+	if retained.StatusCode != http.StatusNotFound || string(retained.Body) != "final media unavailable\n" {
 		t.Errorf("retained final response = (status %d, body %q), want (404, final media body)", retained.StatusCode, retained.Body)
 	}
 	resourceErrors := page.ResourceErrors()
