@@ -8367,4 +8367,22 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	if err := ValidateShapedText("AB", shaped); err != nil {
 		t.Fatalf("ligature lost source text: %v", err)
 	}
+
+	// The same lookup can substitute at multiple independent positions.
+	doubled, err := (SFNTShaper{Font: font}).ShapeText("ABAB", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(doubled.Clusters) != 2 || doubled.Clusters[0].GlyphID != 3 || doubled.Clusters[1].GlyphID != 3 || doubled.Clusters[0].Text != "AB" || doubled.Clusters[1].Text != "AB" {
+		t.Fatalf("multiple ligatures were not applied independently: %+v", doubled.Clusters)
+	}
+
+	// Nonmatching glyph sequences must remain separate and keep their cmap IDs.
+	unmatched, err := (SFNTShaper{Font: font}).ShapeText("AA", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(unmatched.Clusters) != 2 || unmatched.Clusters[0].GlyphID != 1 || unmatched.Clusters[1].GlyphID != 1 || unmatched.Clusters[0].Text != "A" || unmatched.Clusters[1].Text != "A" {
+		t.Fatalf("unmatched sequence was changed: %+v", unmatched.Clusters)
+	}
 }
