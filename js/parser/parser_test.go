@@ -3523,6 +3523,76 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if !ok || !node.Default || node.Declaration == nil { t.Fatalf("default export = %#v", statement) }
 			},
 		},
+		{
+			source: `export default ({[(subtract -= fallback)]: [first = fallback, ...remaining], [(multiply *= fallback)]: [second = fallback, ...rest], [(divide /= fallback)]: [third = fallback, ...others], [(remainder %= fallback)]: [fourth = fallback, ...tail]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default arithmetic-assignment computed-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("arithmetic-assignment computed-key declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("arithmetic-assignment computed-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 4 {
+					t.Fatalf("arithmetic-assignment object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				cases := []struct {
+					operator token.Token
+					key      string
+					binding  string
+					rest     string
+				}{
+					{token.MINUS, "subtract", "first", "remaining"},
+					{token.MULTIPLY, "multiply", "second", "rest"},
+					{token.SLASH, "divide", "third", "others"},
+					{token.REMAINDER, "remainder", "fourth", "tail"},
+				}
+				for i, want := range cases {
+					property, ok := pattern.Properties[i].(*ast.PropertyKeyed)
+					if !ok || !property.Computed {
+						t.Fatalf("arithmetic-assignment property %d = %#v", i, pattern.Properties[i])
+					}
+					assignment, ok := property.Key.(*ast.AssignExpression)
+					if !ok || assignment.Operator != want.operator {
+						t.Fatalf("arithmetic-assignment computed key %d = %#v, want operator %s", i, property.Key, want.operator)
+					}
+					key, ok := assignment.Left.(*ast.Identifier)
+					if !ok || string(key.Name) != want.key {
+						t.Fatalf("arithmetic-assignment key operand %d = %#v", i, assignment.Left)
+					}
+					fallback, ok := assignment.Right.(*ast.Identifier)
+					if !ok || string(fallback.Name) != "fallback" {
+						t.Fatalf("arithmetic-assignment fallback %d = %#v", i, assignment.Right)
+					}
+					array, ok := property.Value.(*ast.ArrayPattern)
+					if !ok || len(array.Elements) != 1 {
+						t.Fatalf("arithmetic-assignment array pattern %d = %#v", i, property.Value)
+					}
+					initializer, ok := array.Elements[0].(*ast.AssignExpression)
+					if !ok || initializer.Operator != token.ASSIGN {
+						t.Fatalf("arithmetic-assignment array default %d = %#v", i, array.Elements[0])
+					}
+					binding, ok := initializer.Left.(*ast.Identifier)
+					if !ok || string(binding.Name) != want.binding {
+						t.Fatalf("arithmetic-assignment array binding %d = %#v", i, initializer.Left)
+					}
+					defaultValue, ok := initializer.Right.(*ast.Identifier)
+					if !ok || string(defaultValue.Name) != "fallback" {
+						t.Fatalf("arithmetic-assignment array fallback %d = %#v", i, initializer.Right)
+					}
+					rest, ok := array.Rest.(*ast.Identifier)
+					if !ok || string(rest.Name) != want.rest {
+						t.Fatalf("arithmetic-assignment array rest %d = %#v", i, array.Rest)
+					}
+				}
+			},
+		},
 	}
 	for _, test := range tests {
 		_, program, err := testParse(test.source)
