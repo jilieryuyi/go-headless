@@ -1850,11 +1850,29 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
    binary.BigEndian.PutUint16(simple[pos+2*i:], uint16(delta))
   }
 
+  // By default use a uniform scale. Optional transform coefficients
+  // select the non-uniform (a,d) or 2x2 (a,c,b,d) representation.
   composite := make([]byte, 20)
   binary.BigEndian.PutUint16(composite, 0xffff)
-  binary.BigEndian.PutUint16(composite[10:], 0x000b) // words, XY arguments, uniform scale
+  flags := uint16(0x000b) // words, XY arguments, uniform scale
+  if len(transform) == 2 {
+   flags = 0x0043 // words, XY arguments, independent X/Y scales
+   composite = make([]byte, 22)
+  } else if len(transform) == 4 {
+   flags = 0x0083 // words, XY arguments, 2x2 matrix
+   composite = make([]byte, 26)
+  } else if len(transform) != 0 {
+   t.Fatalf("unsupported boundary transform with %d coefficients", len(transform))
+  }
+  binary.BigEndian.PutUint16(composite[10:], flags)
   binary.BigEndian.PutUint16(composite[12:], 0)
-  binary.BigEndian.PutUint16(composite[18:], scale)
+  if len(transform) == 0 {
+   binary.BigEndian.PutUint16(composite[18:], scale)
+  } else {
+   for i, coefficient := range transform {
+    binary.BigEndian.PutUint16(composite[18+2*i:], coefficient)
+   }
+  }
 
   glyf := append(append([]byte(nil), simple...), composite...)
   loca := make([]byte, 12)
@@ -2160,6 +2178,43 @@ func TestGlyphOutlineExpansionBudgets(t *testing.T) {
  }
  if _, err := makeNestedPointBudgetFont().GlyphOutline(2); err == nil {
   t.Fatal("accepted nested composite expansion beyond the shared point budget")
+ }
+
+ // Independent X/Y scales must preserve inclusive endpoints and reject
+ // overflow on either axis, including negative coordinates.
+ if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 16384, 16384).GlyphOutline(1); err != nil {
+  t.Fatalf("rejected exact positive X boundary with non-uniform transform: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, 32770, false, false, true, 32767, 16384).GlyphOutline(1); err == nil {
+  t.Fatal("accepted positive X overflow with non-uniform transform")
+ }
+ if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 16384, 16384).GlyphOutline(1); err != nil {
+  t.Fatalf("rejected exact negative Y boundary with non-uniform transform: %v", err)
+ }
+ if _, err := makeBoundaryFont(0x4000, 32768, true, true, false, 16384, 32767).GlyphOutline(1); err == nil {
+  t.Fatal("accepted negative Y overflow with non-uniform transform")
+ }
+
+ // In a 2x2 matrix, c maps Y into X and b maps X into Y. Exercise
+ // positive and negative overflow through both cross-axis coefficients.
+ matrixCases := []struct {
+  name string
+  points int
+  negative bool
+  yAxis bool
+  matrix []uint16
+ }{
+  {"positive Y to X", 32770, false, true, []uint16{16384, 32767, 0, 16384}},
+  {"negative Y to X", 32768, true, true, []uint16{16384, 32767, 0, 16384}},
+  {"positive X to Y", 32770, false, false, []uint16{16384, 0, 32767, 16384}},
+  {"negative X to Y", 32768, true, false, []uint16{16384, 0, 32767, 16384}},
+ }
+ for _, tc := range matrixCases {
+  t.Run("matrix cross-axis "+tc.name, func(t *testing.T) {
+   if _, err := makeBoundaryFont(0x4000, tc.points, tc.negative, tc.yAxis, !tc.negative, tc.matrix...).GlyphOutline(1); err == nil {
+    t.Fatalf("accepted transformed coordinate overflow for %s", tc.name)
+   }
+  })
  }
 
 }
