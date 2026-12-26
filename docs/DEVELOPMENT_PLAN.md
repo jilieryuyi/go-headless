@@ -1645,3 +1645,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** The reported failures showed that validation was only performed by `GlyphVerticalMetrics()`; callers using the font-wide `VerticalMetrics()` entry point could receive metrics from a font whose `vmtx` table was malformed. `VerticalMetrics()` now validates the long-metric count and exact `vmtx` length itself, so both entry points reject trailing bytes, zero long-metric count, and counts exceeding the glyph count. Production change committed as `54217556e1ffddd77bccc463ddb00f0e1f027a07`. Existing test cases already cover the three reported regressions and remain grouped in `font_test.go`. No CI results were consulted.
 
 **Acceptance:** `VerticalMetrics()` and `GlyphVerticalMetrics()` both reject every malformed vertical-metrics fixture; valid compact `vmtx` data remains accepted; focused and full local Go tests pass.
+
+## Stage 3677 — Validate the complete VORG record array before lookup
+
+- [x] Remove early exits that allowed records after the requested glyph to bypass validation.
+- [x] Validate every VORG record for strictly increasing glyph indices and glyph-count bounds before returning the requested origin.
+- [x] Correct the truncated-record regression fixture so its declared record is genuinely incomplete.
+- [x] Keep malformed VORG cases grouped in the existing `font_test.go`.
+- [ ] Run focused VORG tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The VORG lookup loop previously stopped as soon as it found the requested glyph or encountered a greater glyph index. That made malformed later records invisible to validation, including duplicate and descending indices. The lookup now scans the complete record array, validates ordering and range for every entry, and remembers the matching origin without early return. The prior truncated-record fixture contained a full 4-byte record despite its name; it now ends two bytes into the declared record so the exact-length check is meaningfully exercised. Production fix: `9b3eaa40de8ae9b985747834f47ecb6881008cee`; fixture correction: `2ead80e49cc2aa6a0c4e44cf6ffdac44e4d5321e`. No CI results were consulted.
+
+**Acceptance:** A requested glyph's origin is returned only after the entire VORG record array has passed length, ordering, uniqueness, and glyph-range validation; malformed records anywhere in the array are rejected; focused and full local tests pass.
