@@ -212,3 +212,129 @@ func validateOpenTypeLangSys(data []byte, featureCount int) error {
 	}
 	return nil
 }
+
+
+// openTypeLigatureRule is one GSUB type-4 ligature substitution. Components
+// contains the glyph IDs after the first input glyph; the output glyph is
+// substituted for the complete sequence.
+type openTypeLigatureRule struct {
+	OutputGlyph uint16
+	Components  []uint16
+}
+
+// parseOpenTypeLigatureSubtable parses GSUB LigatureSubst Format 1. It does
+// not apply rules or select script/language/features; those are shaping-stage
+// responsibilities. glyphCount bounds every referenced glyph ID.
+func parseOpenTypeLigatureSubtable(data []byte, glyphCount uint16) (map[uint16][]openTypeLigatureRule, error) {
+	if glyphCount == 0 || len(data) < 6 {
+		return nil, errors.New("goheadless: invalid GSUB ligature subtable")
+	}
+	if binary.BigEndian.Uint16(data[0:2]) != 1 {
+		return nil, errors.New("goheadless: unsupported GSUB ligature substitution format")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	setCount := int(binary.BigEndian.Uint16(data[4:6]))
+	if setCount > (len(data)-6)/2 {
+		return nil, errors.New("goheadless: truncated GSUB ligature set offsets")
+	}
+	headerEnd := 6 + 2*setCount
+	if coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB ligature coverage offset out of bounds")
+	}
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
+	if err != nil {
+		return nil, err
+	}
+	if len(coverage) != setCount {
+		return nil, errors.New("goheadless: GSUB ligature set count does not match coverage")
+	}
+	result := make(map[uint16][]openTypeLigatureRule, setCount)
+	for i, firstGlyph := range coverage {
+		setOffset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		setAbsolute := 6 + setOffset
+		if setOffset < headerEnd || setAbsolute < headerEnd || setAbsolute > len(data)-2 || setAbsolute >= coverageOffset {
+			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offset out of bounds", i)
+		}
+		set := data[setAbsolute:coverageOffset]
+		ligatureCount := int(binary.BigEndian.Uint16(set))
+		if ligatureCount > (len(set)-2)/2 {
+			return nil, fmt.Errorf("goheadless: GSUB ligature set %d offsets are truncated", i)
+		}
+		setHeaderEnd := 2 + 2*ligatureCount
+		rules := make([]openTypeLigatureRule, 0, ligatureCount)
+		for j := 0; j < ligatureCount; j++ {
+			relative := int(binary.BigEndian.Uint16(set[2+j*2:]))
+			absolute := relative
+			if relative < setHeaderEnd || absolute > len(set)-4 {
+				return nil, fmt.Errorf("goheadless: GSUB ligature set %d rule %d offset out of bounds", i, j)
+			}
+			ligature := set[absolute:]
+			output := binary.BigEndian.Uint16(ligature[0:2])
+			componentCount := int(binary.BigEndian.Uint16(ligature[2:4]))
+			if output >= glyphCount || componentCount < 2 || componentCount > (len(ligature)-4)/2+1 {
+				return nil, fmt.Errorf("goheadless: invalid GSUB ligature set %d rule %d", i, j)
+			}
+			components := make([]uint16, componentCount-1)
+			for k := 0; k < componentCount-1; k++ {
+				glyph := binary.BigEndian.Uint16(ligature[4+k*2:])
+				if glyph >= glyphCount {
+					return nil, fmt.Errorf("goheadless: GSUB ligature component glyph %d out of range", glyph)
+				}
+				components[k] = glyph
+			}
+			rules = append(rules, openTypeLigatureRule{OutputGlyph: output, Components: components})
+		}
+		result[firstGlyph] = rules
+	}
+	return result, nil
+}
+
+// parseOpenTypeCoverage returns glyph IDs in coverage-index order and checks
+// that the coverage data is sorted, non-overlapping, and within the font.
+func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
+	if len(data) < 4 {
+		return nil, errors.New("goheadless: truncated OpenType Coverage table")
+	}
+	format := binary.BigEndian.Uint16(data[0:2])
+	count := int(binary.BigEndian.Uint16(data[2:4]))
+	switch format {
+	case 1:
+		if count > (len(data)-4)/2 {
+			return nil, errors.New("goheadless: truncated OpenType Coverage glyph array")
+		}
+		glyphs := make([]uint16, count)
+		for i := range glyphs {
+			glyph := binary.BigEndian.Uint16(data[4+i*2:])
+			if glyph >= glyphCount || (i > 0 && glyph <= glyphs[i-1]) {
+				return nil, errors.New("goheadless: invalid OpenType Coverage glyph order or range")
+			}
+			glyphs[i] = glyph
+		}
+		return glyphs, nil
+	case 2:
+		if count > (len(data)-4)/6 {
+			return nil, errors.New("goheadless: truncated OpenType Coverage range records")
+		}
+		glyphs := make([]uint16, 0)
+		var previousEnd uint16
+		for i := 0; i < count; i++ {
+			record := data[4+i*6:]
+			start := binary.BigEndian.Uint16(record[0:2])
+			end := binary.BigEndian.Uint16(record[2:4])
+			startIndex := int(binary.BigEndian.Uint16(record[4:6]))
+			if start > end || end >= glyphCount || (i > 0 && start <= previousEnd) || startIndex != len(glyphs) {
+				return nil, errors.New("goheadless: invalid OpenType Coverage range record")
+			}
+			if len(glyphs)+int(end-start)+1 > int(glyphCount) {
+				return nil, errors.New("goheadless: OpenType Coverage expansion exceeds glyph count")
+			}
+			for glyph := uint32(start); glyph <= uint32(end); glyph++ {
+				glyphs = append(glyphs, uint16(glyph))
+			}
+			previousEnd = end
+		}
+		return glyphs, nil
+	default:
+		return nil, errors.New("goheadless: unsupported OpenType Coverage format")
+	}
+}
