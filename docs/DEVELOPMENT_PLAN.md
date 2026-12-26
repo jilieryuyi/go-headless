@@ -2484,3 +2484,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Rationale:** Media and text tracks share passive loading orchestration but have distinct resource kinds and Accept preferences. A focused failure-path regression prevents text-track errors from being mislabeled, silently dropped, or promoted to fatal navigation errors.
 
 **Acceptance:** A text-track HTTP 404 remains visible as a ResourceKindTextTrack response and one non-fatal diagnostic, while the document commits successfully.
+
+## Stage 3745 — Preserve passive text-track transport failures in committed diagnostics
+
+- [x] Add an end-to-end navigation regression for a text-track request whose connection is closed before a response is returned.
+- [x] Assert the failed request is attempted once and does not create a fabricated response in Page.Resources().
+- [x] Assert document navigation succeeds and Page.ResourceErrors() retains the text-track kind and original URL.
+- [ ] Run both text-track failure regressions and go test ./... -json -timeout=300s on the updated checkout.
+
+**Status:** IN_PROGRESS — VALIDATION PENDING
+
+**Progress:** Commit c1fc6690 adds TestNavigateRetainsPassiveTextTrackTransportFailureAsResourceError beside the HTTP-status regression in page_test.go. The fixture closes the text-track connection without producing an HTTP response, isolates the request from the document connection to avoid transparent retry ambiguity, and checks that the main document remains committed without a synthetic text-track response. The error assertion checks the text-track-specific diagnostic prefix and original URL. No production behavior changed. The last user-reported full-suite pass predates this regression and the Stage 3744 regression, so neither is yet validated by that run. CI results are excluded.
+
+**Rationale:** Stage 3744 covers an HTTP response with a failing status; this stage covers a transport failure where no response exists. Keeping the cases separate verifies both branches of the passive-resource fetch result handling.
+
+**Acceptance:** A disconnected passive text track produces one non-fatal text-track transport error, no fabricated response, and no navigation failure.
