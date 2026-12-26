@@ -5241,3 +5241,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Validate the latest `main` revision with focused GSUB tests and the full user test command.
 
 **Status:** DOCUMENTATION/CONTRACT CLARIFIED — EXECUTION NOT YET IMPLEMENTED OR VALIDATED.
+
+
+## GSUB Stage 3877 — Real-table nested ContextSubst cycle regression (2026-12-27)
+
+- [x] Reconcile the Stage 3876 ledger against the current implementation: the iterative parser already discovers reachable nested type-5 lookup edges, and the shape-time rule-graph executor already invokes nested ContextSubst records through the active-path/depth guard.
+- [x] Extend the existing end-to-end GSUB table integration test in `font_test.go`; do not create another test file.
+- [x] Retain the real-table nested ContextSubst success case (Lookup 0 → Lookup 1 → Lookup 2 SingleSubst).
+- [x] Add a malformed real GSUB table cycle (Lookup 0 → Lookup 1 → Lookup 0) and assert shaping returns the explicit cyclic-lookup error.
+- [ ] Run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` regression and `go test ./... -json -timeout=300s` on the current `main` checkout.
+
+**Status:** IMPLEMENTATION PRESENT; REAL-TABLE CYCLE REGRESSION COMMITTED; USER VALIDATION PENDING.
+
+**Test commit:** `f3844d695a31ac3e4afd4c396cdd7cb75a1410d2` (`test(font): reject cyclic nested GSUB table references`).
+
+**Implementation reconciliation:** Stage 3876's historical checklist described nested ContextSubst execution as pending, but current `font_shaper.go` already routes nested type-5 actions through `applyOpenTypeContextSubstitutionRuleGraph`, and `font_layout.go` iteratively builds the reachable type-5 graph. Existing tests covered synthetic graph cycles and successful real-table nested execution. This increment closes the remaining integration gap by exercising cycle detection from parsed GSUB bytes through the public shaping pipeline. It does not claim support for GSUB lookup families or contextual formats outside the currently documented bounded subset.
+
+**Next:** After the user confirms local validation, audit nested ContextSubst sequence-position remapping when an earlier nested LigatureSubst removes clusters, including ignored-mark preservation and subsequent SubstLookupRecord targets. Keep tests in `font_test.go`; CI remains excluded.
