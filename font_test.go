@@ -11996,12 +11996,12 @@ func TestOpenTypeItemVariationStoreParsesCompactAndLongWordDeltas(t *testing.T) 
 
 
 func TestOpenTypeGPOSAnchorFormat3RetainsDeviceReferences(t *testing.T) {
-	anchor := make([]byte, 22)
+	anchor := make([]byte, 24)
 	binary.BigEndian.PutUint16(anchor[0:], 3)
 	binary.BigEndian.PutUint16(anchor[6:], 10)
-	binary.BigEndian.PutUint16(anchor[8:], 16)
-	copy(anchor[10:], []byte{0, 9, 0, 11, 0, 1}) // Device: PPEM 9..11, 2-bit deltas.
-	copy(anchor[16:], []byte{0, 2, 0, 4, 0x80, 0}) // VariationIndex: outer=2, inner=4.
+	binary.BigEndian.PutUint16(anchor[8:], 18)
+	copy(anchor[10:], []byte{0, 9, 0, 11, 0, 1, 0xc4, 0}) // Device: PPEM 9..11, 2-bit deltas.
+	copy(anchor[18:], []byte{0, 2, 0, 4, 0x80, 0}) // VariationIndex: outer=2, inner=4.
 
 	parsed, err := parseOpenTypeAnchorData(anchor)
 	if err != nil {
