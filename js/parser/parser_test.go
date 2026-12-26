@@ -3729,6 +3729,41 @@ func TestParseModuleDeclarations(t *testing.T) {
 		if err != nil { t.Fatalf("parse %q: %v", test.source, err) }
 		if len(program.Body) != 1 { t.Fatalf("parse %q produced %d statements", test.source, len(program.Body)) }
 		test.check(t, program.Body[0])
+		{
+			source: `export default ({[resolve?.(key)]: [first = fallback, ...remaining]}) => first;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default { t.Fatalf("default optional-call computed-key export = %#v", statement) }
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok { t.Fatalf("optional-call computed-key declaration = %T", exportNode.Declaration) }
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || arrow.ParameterList == nil || len(arrow.ParameterList.List) != 1 { t.Fatalf("optional-call computed-key arrow = %#v", expression.Expression) }
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 { t.Fatalf("optional-call object pattern = %#v", arrow.ParameterList.List[0].Target) }
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed { t.Fatalf("optional-call computed property = %#v", pattern.Properties[0]) }
+				chain, ok := property.Key.(*ast.OptionalChain)
+				if !ok { t.Fatalf("optional-call chain = %#v", property.Key) }
+				call, ok := chain.Expression.(*ast.CallExpression)
+				if !ok || len(call.ArgumentList) != 1 { t.Fatalf("optional-chain call expression = %#v", chain.Expression) }
+				optionalCallee, ok := call.Callee.(*ast.Optional)
+				if !ok { t.Fatalf("optional call callee = %#v", call.Callee) }
+				callee, ok := optionalCallee.Expression.(*ast.Identifier)
+				if !ok || string(callee.Name) != "resolve" { t.Fatalf("optional call target = %#v", optionalCallee.Expression) }
+				argument, ok := call.ArgumentList[0].(*ast.Identifier)
+				if !ok || string(argument.Name) != "key" { t.Fatalf("optional call argument = %#v", call.ArgumentList[0]) }
+				array, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(array.Elements) != 1 { t.Fatalf("optional-call array pattern = %#v", property.Value) }
+				initializer, ok := array.Elements[0].(*ast.AssignExpression)
+				if !ok || initializer.Operator != token.ASSIGN { t.Fatalf("optional-call array default = %#v", array.Elements[0]) }
+				binding, ok := initializer.Left.(*ast.Identifier)
+				if !ok || string(binding.Name) != "first" { t.Fatalf("optional-call array binding = %#v", initializer.Left) }
+				fallback, ok := initializer.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" { t.Fatalf("optional-call array fallback = %#v", initializer.Right) }
+				rest, ok := array.Rest.(*ast.Identifier)
+				if !ok || string(rest.Name) != "remaining" { t.Fatalf("optional-call array rest = %#v", array.Rest) }
+			},
+		},
 	}
 }
 
