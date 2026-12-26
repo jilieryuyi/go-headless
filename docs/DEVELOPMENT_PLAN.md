@@ -2290,3 +2290,18 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — MALFORMED-BOUNDARY REGRESSIONS COMMITTED; NEW TESTS AWAIT USER-RUN VALIDATION.
 
 **Progress:** Added eight malformed-input cases to the existing MarkToMark parser test. The cases exercise zero class count, Mark1/Mark2 record-count mismatch against Coverage, anchor offsets overlapping their record arrays, out-of-bounds Mark2 anchors, and Mark1/Mark2 array offsets pointing into the subtable header. The current editing environment has no local repository checkout or Go toolchain, so the newly added tests have not been executed here. The previously reported full-suite pass predates these eight new cases and is not used as evidence for this increment. The next implementation slice is a complete `ShapeText` fixture proving selected MarkToMark lookup application across a stacked mark chain. CI remains excluded.
+
+
+## Build regression follow-up — Restore MarkToBase application path
+
+- [x] Trace the reported undefined symbol to the MarkToBase parser-boundary hardening change: `applyOpenTypeMarkToBase` was unintentionally removed while `parseOpenTypeMarkToBasePositioning` was being rewritten.
+- [x] Restore `applyOpenTypeMarkToBase` in `font_gpos.go`, preserving nearest preceding base selection, intervening recognized-mark traversal, class-anchor matching, advance compensation, and scaled X/Y offsets.
+- [x] Verify by source inspection that MarkToBase, MarkToLigature, and MarkToMark application functions all have definitions and their existing call sites remain present.
+- [ ] Run `go test ./... -json -timeout=300s` locally after synchronizing the fix.
+- [ ] Once the full suite compiles, continue with the planned stacked-mark integration work.
+
+**Status:** CODE RESTORED AND COMMITTED; LOCAL COMPILATION/TEST VERIFICATION PENDING.
+
+**Regression analysis:** Commit `90568c0542eb8364f50c48c8024e345c845ea759` rewrote the MarkToBase parser to bound sibling arrays and anchors, but its patch also removed the adjacent `applyOpenTypeMarkToBase` function. The parser and existing tests continued to reference that function, producing the reported package-level undefined-symbol errors. This follow-up restores the runtime positioning function rather than weakening or deleting its callers/tests. No CI status was inspected or used.
+
+**Commit:** `284fdaa6542915a0794934529244bb27b512a971` (`fix(font): restore MarkToBase positioning application`). The current environment does not provide a local repository checkout or Go toolchain; source-level symbol checks are not a substitute for the user's full local test command.
