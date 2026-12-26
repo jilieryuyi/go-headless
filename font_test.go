@@ -12044,16 +12044,31 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 
 	store := &itemVariationStore{
 		AxisCount: 1,
-		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}},
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
 	}
 	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
-	got, err := evaluateOpenTypeDeviceAdjustment(variation, 12, store, []float64{0.5})
+	coordinates := []float64{0.25}
+	scalar, err := variationRegionScalar(store.Regions[0], coordinates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(scalar-0.5) > 1e-9 {
+		t.Fatalf("VariationIndex fixture scalar = %v, want 0.5 (region=%+v coordinates=%v)", scalar, store.Regions[0], coordinates)
+	}
+	directDelta, err := store.evaluateDelta(0, 0, coordinates)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(directDelta-4) > 1e-9 {
+		t.Fatalf("direct ItemVariationStore delta = %v, want 4", directDelta)
+	}
+	got, err := evaluateOpenTypeDeviceAdjustment(variation, 12, store, coordinates)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !got.Variation || math.Abs(got.Delta-4) > 1e-9 {
-		t.Fatalf("VariationIndex adjustment = %+v, want design-unit delta 4", got)
+		t.Fatalf("VariationIndex adjustment = %+v, want design-unit delta 4 (region=%+v coordinates=%v directDelta=%v)", got, store.Regions[0], coordinates, directDelta)
 	}
 	if _, err := evaluateOpenTypeDeviceAdjustment(variation, 12, nil, []float64{0}); err == nil {
 		t.Fatal("expected missing ItemVariationStore to fail")
