@@ -6341,3 +6341,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Changed the fixtures to use a nonzero base offset, shifted the FeatureVariations header and records accordingly, and kept the nested relative offsets targeting header/record-array bytes.
 - **Production code:** No production change was appropriate; the early return for an absent optional table is intentional.
 - **Status:** Corrected regression fixtures committed as `ca73d19`; user must rerun focused and full tests to validate.
+
+
+## Bugfix 2149 — Selector must preflight every nested record offset
+
+- **Symptom:** User-reported tests still showed malformed FeatureVariations nested offsets being accepted by the selector, including malformed records after an unconditional first match.
+- **Change:** Added an independent selector-side pass over the entire FeatureVariationRecord array. Any nonzero nested offset below `8 + recordCount*8` is rejected before condition evaluation or first-match return.
+- **Scope:** Both ConditionSet and FeatureTableSubstitution offsets; GSUB and GPOS share the selector.
+- **Validation:** Pending user rerun of focused and full test suites. No Go test execution is claimed here.
+- **Commit:** `036b257`.
