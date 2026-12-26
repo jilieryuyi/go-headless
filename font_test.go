@@ -11504,6 +11504,66 @@ func TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{1, 2, 3},
+		markAttachClasses: []uint16{0, 0, 1},
+	}
+	baseAnchor := &gposMarkBaseAnchor{X: 10, Y: 20}
+	markAnchor := gposMarkBaseAnchor{X: 1, Y: 2}
+	markBase := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: markAnchor}},
+		bases: map[uint16][]*gposMarkBaseAnchor{0: {baseAnchor}},
+		classCount: 1,
+	}
+
+	t.Run("MarkToBase ignores mark", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 0, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true},
+		}}
+		flags := &gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, markBase, flags, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+			t.Fatalf("ignored mark was positioned at (%v,%v)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset)
+		}
+	})
+
+	t.Run("MarkToBase ignores base", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 0, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true},
+		}}
+		flags := &gposPairLookup{lookupFlag: 0x0002, glyphDefinition: gdef}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, markBase, flags, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+			t.Fatalf("mark attached to an ignored base at (%v,%v)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset)
+		}
+	})
+
+	t.Run("Cursive skips ignored mark between visible glyphs", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 0, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 0, HasGlyph: true, Advance: 5},
+		}}
+		cursive := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			0: {Exit: &gposMarkBaseAnchor{X: 10}},
+		}}
+		flags := &gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
+		if err := applyOpenTypeCursivePositioningWithLookup(shaped, cursive, flags, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[2].XOffset != 15 {
+			t.Fatalf("visible cursive successor XOffset = %v, want 15", shaped.Clusters[2].XOffset)
+		}
+	})
+}
+
 func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{1, 3, 2, 1, 3, 1},

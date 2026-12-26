@@ -1557,9 +1557,15 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 		markRecord, ok := lookup.marks[mark1.GlyphID]
 		if !ok { continue }
 		parentIndex := i-1
-		if parentIndex < 0 || !shaped.Clusters[parentIndex].HasGlyph { continue }
+		for parentIndex >= 0 {
+			candidate := &shaped.Clusters[parentIndex]
+			if candidate.HasGlyph && (flags == nil || !gposLookupIgnoresGlyph(*flags, candidate.GlyphID)) {
+				break
+			}
+			parentIndex--
+		}
+		if parentIndex < 0 { continue }
 		parent := &shaped.Clusters[parentIndex]
-		if flags != nil && gposLookupIgnoresGlyph(*flags, parent.GlyphID) { continue }
 		anchors, ok := lookup.mark2[parent.GlyphID]
 		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil { continue }
 		precedingAdvance := parent.Advance
