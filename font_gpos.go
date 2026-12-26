@@ -328,11 +328,14 @@ func gposLookupSubtables(lookups []gposPairLookup, lookupListIndex int) []gposPa
 
 func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
 	if cluster == nil { return nil }
-	cluster.XOffset += float64(value.XPlacement)*scale
-	cluster.YOffset += float64(value.YPlacement)*scale
-	cluster.Advance += float64(value.XAdvance)*scale
-	cluster.YAdvance += float64(value.YAdvance)*scale
-	targets := []*float64{&cluster.XOffset, &cluster.YOffset, &cluster.Advance, &cluster.YAdvance}
+	// Apply to a local copy so malformed Device data or an invalid resulting
+	// advance cannot leave the caller's shaped cluster partially modified.
+	updated := *cluster
+	updated.XOffset += float64(value.XPlacement)*scale
+	updated.YOffset += float64(value.YPlacement)*scale
+	updated.Advance += float64(value.XAdvance)*scale
+	updated.YAdvance += float64(value.YAdvance)*scale
+	targets := []*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
 	for i, device := range value.Devices[:4] {
 		if device == nil { continue }
 		if context == nil { return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context") }
@@ -340,7 +343,8 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 		if err != nil { return err }
 		if adjustment.Variation { *targets[i] += adjustment.Delta*scale } else { *targets[i] += adjustment.Delta }
 	}
-	if cluster.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
+	if updated.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
+	*cluster = updated
 	return nil
 }
 
