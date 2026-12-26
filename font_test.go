@@ -13731,7 +13731,7 @@ func TestOpenTypeFeatureVariationsZeroSubstitutionStopsSelection(t *testing.T) {
 		{name: "empty substitution table"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			data := make([]byte, 44)
+			data := make([]byte, 50)
 			const offset = 4
 			binary.BigEndian.PutUint16(data[offset:], 1)
 			binary.BigEndian.PutUint32(data[offset+4:], 2)
