@@ -1396,3 +1396,82 @@ func TestFontCmap4MapsLastNonSentinelBMPScalar(t *testing.T) {
  }
 }
 
+
+
+func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
+ makeFont := func(flags uint16, transform []uint16) *FontContainer {
+  head := make([]byte, 54)
+  binary.BigEndian.PutUint16(head[18:], 1000)
+  binary.BigEndian.PutUint16(head[50:], 1)
+  hhea := make([]byte, 10)
+  maxp := make([]byte, 6)
+  binary.BigEndian.PutUint16(maxp[4:], 2)
+
+  simple := make([]byte, 17)
+  binary.BigEndian.PutUint16(simple, 1)
+  binary.BigEndian.PutUint16(simple[10:], 1)
+  simple[14], simple[15], simple[16] = 0x31, 0x33, 20
+
+  component := make([]byte, 14+2*len(transform))
+  binary.BigEndian.PutUint16(component, 0xffff)
+  binary.BigEndian.PutUint16(component[10:], flags)
+  binary.BigEndian.PutUint16(component[12:], 0) // child glyph
+  for i, value := range transform {
+   binary.BigEndian.PutUint16(component[14+2*i:], value)
+  }
+  glyf := append(append([]byte(nil), simple...), component...)
+  loca := make([]byte, 12)
+  binary.BigEndian.PutUint32(loca[4:], uint32(len(simple)))
+  binary.BigEndian.PutUint32(loca[8:], uint32(len(glyf)))
+
+  tables := []struct { tag string; data []byte }{
+   {"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyf},
+  }
+  data := make([]byte, 12+16*len(tables))
+  copy(data, "OTTO")
+  binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+  for i, table := range tables {
+   offset := len(data)
+   data = append(data, table.data...)
+   entry := data[12+16*i:]
+   copy(entry, table.tag)
+   binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+   binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+  }
+  font, err := ParseFontContainer(data)
+  if err != nil { t.Fatalf("build font: %v", err) }
+  return font
+ }
+
+ cases := []struct {
+  name string
+  flags uint16
+  transform []uint16
+  want [2]GlyphPoint
+ }{
+  {
+   name: "independent x and y scale",
+   flags: 0x0043, // words, XY values, WE_HAVE_AN_X_AND_Y_SCALE
+   transform: []uint16{8192, 16384}, // x=1/2, y=1
+   want: [2]GlyphPoint{{15, 10, true}, {20, 10, true}},
+  },
+  {
+   name: "two by two matrix",
+   flags: 0x0083, // words, XY values, WE_HAVE_A_TWO_BY_TWO
+   transform: []uint16{8192, 0, 4096, 16384}, // a=1/2, c=0, b=1/4, d=1
+   want: [2]GlyphPoint{{16, 10, true}, {21, 10, true}},
+  },
+ }
+
+ for _, tc := range cases {
+  t.Run(tc.name, func(t *testing.T) {
+   font := makeFont(tc.flags, tc.transform)
+   outline, err := font.GlyphOutline(1)
+   if err != nil { t.Fatalf("decode transformed composite: %v", err) }
+   if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 ||
+    outline.Contours[0][0] != tc.want[0] || outline.Contours[0][1] != tc.want[1] {
+    t.Fatalf("points=%+v; want %v", outline.Contours, tc.want)
+   }
+  })
+ }
+}
