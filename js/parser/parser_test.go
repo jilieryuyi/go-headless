@@ -1598,6 +1598,39 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 			},
 		{
+			source: `export default ({["field"]: value}) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default {
+					t.Fatalf("default computed-string-key export = %#v", statement)
+				}
+				expression, ok := exportNode.Declaration.(*ast.ExpressionStatement)
+				if !ok {
+					t.Fatalf("computed-string-key arrow declaration = %T", exportNode.Declaration)
+				}
+				arrow, ok := expression.Expression.(*ast.ArrowFunctionLiteral)
+				if !ok || len(arrow.ParameterList.List) != 1 {
+					t.Fatalf("computed-string-key arrow = %#v", expression.Expression)
+				}
+				pattern, ok := arrow.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(pattern.Properties) != 1 {
+					t.Fatalf("computed-string-key object pattern = %#v", arrow.ParameterList.List[0].Target)
+				}
+				property, ok := pattern.Properties[0].(*ast.PropertyKeyed)
+				if !ok || !property.Computed {
+					t.Fatalf("computed string property = %#v", pattern.Properties[0])
+				}
+				key, ok := property.Key.(*ast.StringLiteral)
+				if !ok || key.Value.String() != "field" {
+					t.Fatalf("computed string property key = %#v", property.Key)
+				}
+				value, ok := property.Value.(*ast.Identifier)
+				if !ok || string(value.Name) != "value" {
+					t.Fatalf("computed string property binding = %#v", property.Value)
+				}
+			},
+		},
+		{
 			source: `export default ({[key]: value}) => value;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				exportNode, ok := statement.(*ast.ExportDeclaration)
