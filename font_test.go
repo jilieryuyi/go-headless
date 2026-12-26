@@ -2072,6 +2072,87 @@ func TestSFNTRasterizer(t *testing.T) {
 }
 
 
+
+func TestCompositeGlyphOutlineHonorsMaxpComponentLimits(t *testing.T) {
+	makeFont := func(maxElements, maxDepth uint16, nested bool, componentCount int) *FontContainer {
+		glyphs := make([][]byte, 3)
+		makeComposite := func(child uint16, count int) []byte {
+			b := make([]byte, 10, 10+8*count)
+			binary.BigEndian.PutUint16(b, 0xffff)
+			for i := 0; i < count; i++ {
+				flags := uint16(0x0003)
+				if i+1 < count { flags |= 0x0020 }
+				record := make([]byte, 8)
+				binary.BigEndian.PutUint16(record, flags)
+				binary.BigEndian.PutUint16(record[2:], child)
+				b = append(b, record...)
+			}
+			return b
+		}
+		if nested {
+			glyphs[1] = makeComposite(2, 1)
+			glyphs[2] = makeComposite(0, 1)
+		} else {
+			glyphs[1] = makeComposite(0, componentCount)
+		}
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1)
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 32)
+		binary.BigEndian.PutUint32(maxp, 0x00010000)
+		binary.BigEndian.PutUint16(maxp[4:], 3)
+		binary.BigEndian.PutUint16(maxp[28:], maxElements)
+		binary.BigEndian.PutUint16(maxp[30:], maxDepth)
+		loca := make([]byte, 16)
+		glyf := make([]byte, 0)
+		for i := 0; i < len(glyphs); i++ {
+			binary.BigEndian.PutUint32(loca[i*4:], uint32(len(glyf)))
+			glyf = append(glyf, glyphs[i]...)
+		}
+		binary.BigEndian.PutUint32(loca[12:], uint32(len(glyf)))
+		tables := []struct{ tag string; data []byte }{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyf}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data,"OTTO")
+		binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+		for i, table := range tables {
+			offset:=len(data);data=append(data,table.data...)
+			entry:=data[12+16*i:12+16*(i+1)]
+			copy(entry,table.tag)
+			binary.BigEndian.PutUint32(entry[8:],uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data)))
+		}
+		font,err:=ParseFontContainer(data)
+		if err!=nil { t.Fatalf("parse maxp composite fixture: %v",err) }
+		return font
+	}
+	t.Run("component count at declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(2,1,false,2).GlyphOutline(1);err!=nil { t.Fatalf("rejected declared component maximum: %v",err) }
+	})
+	t.Run("component count exceeds declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(1,1,false,2).GlyphOutline(1);err==nil { t.Fatal("accepted more components than maxp.maxComponentElements") }
+	})
+	t.Run("nested depth at declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(1,2,true,1).GlyphOutline(1);err!=nil { t.Fatalf("rejected declared composite depth: %v",err) }
+	})
+	t.Run("nested depth exceeds declared maximum",func(t *testing.T) {
+		if _,err:=makeFont(1,1,true,1).GlyphOutline(1);err==nil { t.Fatal("accepted nesting deeper than maxp.maxComponentDepth") }
+	})
+}
+
+func TestCompositeGlyphOutlineRejectsTruncatedMaxpVersionOne(t *testing.T) {
+	head:=make([]byte,54);binary.BigEndian.PutUint16(head[18:],1000);binary.BigEndian.PutUint16(head[50:],1)
+	hhea:=make([]byte,10)
+	maxp:=make([]byte,6);binary.BigEndian.PutUint32(maxp,0x00010000);binary.BigEndian.PutUint16(maxp[4:],1)
+	glyph:=make([]byte,10)
+	loca:=make([]byte,8)
+	tables:=[]struct{tag string;data []byte}{{"head",head},{"hhea",hhea},{"maxp",maxp},{"loca",loca},{"glyf",glyph}}
+	data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
+	for i,table:=range tables { offset:=len(data);data=append(data,table.data...);entry:=data[12+16*i:12+16*(i+1)];copy(entry,table.tag);binary.BigEndian.PutUint32(entry[8:],uint32(offset));binary.BigEndian.PutUint32(entry[12:],uint32(len(table.data))) }
+	font,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+	if _,err:=font.GlyphOutline(0);err==nil{t.Fatal("accepted truncated maxp version 1.0")}
+}
+
 func TestCompositeGlyphOutlineDepthBoundary(t *testing.T) {
  head := make([]byte, 54)
  binary.BigEndian.PutUint16(head[18:], 1000)
