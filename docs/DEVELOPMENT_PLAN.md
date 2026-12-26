@@ -1518,10 +1518,25 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Reject a composite whose first component uses point-number attachment.
 - [x] Preserve point-number attachment for subsequent components.
 - [x] Add a malformed first-component regression to the existing composite flag test table.
-- [ ] Run focused composite glyph tests and the full local Go test suite.
+- [x] Run focused composite glyph tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — SPEC-CONFORMANCE FIX COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
-**Progress:** The current decoder supported point attachment for components but did not enforce the specification's special rule for the first component. The first component establishes the composite's initial coordinate system and must use XY arguments; later components may attach by point numbers. The decoder now rejects point-number arguments on component one while preserving later point attachment. The regression is kept in `font_test.go`. Source: Microsoft OpenType `glyf` specification. CI is excluded.
+**Progress:** The current decoder supported point attachment for components but did not enforce the specification's special rule for the first component. The first component establishes the composite's initial coordinate system and must use XY arguments; later components may attach by point numbers. The decoder now rejects point-number arguments on component one while preserving later point attachment. The regression is kept in `font_test.go`. Source: Microsoft OpenType `glyf` specification. The user subsequently reported the full local test suite passing. CI is excluded.
 
 **Acceptance:** The first component must use XY arguments; later components may use XY offsets or point attachment; focused and full local tests pass.
+
+## Stage 3669 — Enforce maxp composite component and nesting limits
+
+- [x] Read `maxComponentElements` and `maxComponentDepth` from a complete `maxp` version 1.0 table.
+- [x] Reject a composite whose direct component count exceeds its declared `maxComponentElements`.
+- [x] Reject nested composites whose recursion level exceeds `maxComponentDepth`.
+- [x] Reject a truncated `maxp` version 1.0 table before outline expansion.
+- [x] Add exact-boundary, over-boundary, nesting, and truncated-table regressions in the existing `font_test.go`.
+- [ ] Run focused composite glyph tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — MAXP LIMIT ENFORCEMENT COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The outline decoder previously used only fixed defensive budgets and did not compare actual composite structure with the font's declared version 1.0 `maxp` maxima. It now applies the per-glyph direct-component and recursion-depth maxima when a version 1.0 table is present, and rejects a truncated version 1.0 table. Legacy/minimal test fixtures and version 0.5 tables do not expose these fields and therefore continue using the existing hard safety limits. Sources: Microsoft OpenType `maxp` specification and Apple TrueType Reference Manual. CI is excluded.
+
+**Acceptance:** A composite exactly at each declared maximum is accepted; exceeding either declared maximum is rejected; truncated version 1.0 `maxp` is rejected; the full local test suite passes.
