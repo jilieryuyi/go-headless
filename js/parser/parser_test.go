@@ -1598,6 +1598,8 @@ func TestParseModuleDeclarationsRejectMissingClauses(t *testing.T) {
 		`export const [publicName = fallback] = source; export { other as publicName };`,
 		`export const { key: localName, [computed]: computedName, ...restName } = source; export { localName, computedName, restName };`,
 		`export const [firstName, ...remainingNames] = source; export { firstName, remainingNames };`,
+		`export default (...rest = fallback) => rest;`,
+		`function collect(...rest = fallback) {}`,
 		`export default 1; export default 2;`,
 		`import { default } from "./reserved.js";`,
 		`import { value,, other } from "./duplicate-comma.js";`,
