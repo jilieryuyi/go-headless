@@ -7359,3 +7359,18 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Progress:** The prior fix disabled Format 12 by changing the subtable format field. This revision makes eligibility explicit at the encoding-record level instead: the second record remains lexicographically ordered after platform 3 / encoding 1, but its encoding ID becomes 2, which `GlyphIndex` intentionally skips. This removes ambiguity about which subtable the Format-4 regression exercises while retaining the original independent Format-12 precedence assertion. The latest reported failure still cites line 3810, whereas the previous commit inserted three lines immediately before that assertion; this is consistent with testing a checkout that does not include commit `21f4e513`. The user should verify the local HEAD before interpreting another identical failure. No production code or new test files are changed. CI is excluded.
 
 **Acceptance:** The local checkout contains this commit, the focused test passes, and the full local Go suite passes.
+
+
+## Stage 4051 — Isolate the Format-4 glyph-array fixture structurally
+
+- [x] Replace multi-record fixture mutation with a minimal cmap containing exactly one supported Format-4 encoding record.
+- [x] Preserve the original Format-12 precedence, shared-offset, and unsupported-format assertions as separate cases.
+- [x] Keep the valid nonzero `idRangeOffset` and raw glyph/delta values unchanged in the isolated subtable.
+- [ ] Run the focused `TestGlyphIndexPrefersFormat12OverFormat4` test against this commit.
+- [ ] Run `go test ./... -json -timeout=300s` and record the result.
+
+**Status:** IN PROGRESS — FORMAT-4 FIXTURE STRUCTURALLY ISOLATED; LOCAL VALIDATION PENDING.
+
+**Progress:** The reported zero glyph persisted after making the second encoding record ineligible. This revision removes all secondary cmap records from the glyph-array case instead of mutating their encoding or subtable format. It constructs a minimal cmap directory with one platform-3 / encoding-1 record pointing at the exact 34-byte Format-4 subtable under test. This makes Format-12 selection impossible in this assertion by construction. The preceding assertions continue to cover Format-12 precedence and fallback behavior independently. Production code is unchanged; tests remain grouped in `font_test.go`. Go tests cannot be run in the GitHub editing environment. CI is excluded.
+
+**Acceptance:** The focused test returns glyph 1 for raw glyph 2 plus delta -1, the zero-entry variant returns glyph 0, and the complete local Go suite passes.

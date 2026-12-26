@@ -3796,12 +3796,18 @@ func TestGlyphIndexPrefersFormat12OverFormat4(t *testing.T) {
 	binary.BigEndian.PutUint16(expandedCmap[46:], 1) // Sentinel idDelta.
 	binary.BigEndian.PutUint16(expandedCmap[48:], 4) // Offset from this idRangeOffset word to glyphIdArray.
 	binary.BigEndian.PutUint16(expandedCmap[52:], 2) // Raw glyph ID in glyphIdArray.
-	// Keep the second record ordered after (3, 1), but make it an
-	// unsupported encoding so only the Format-4 record is eligible.
-	// The separate precedence assertion above continues to cover Format 12.
-	binary.BigEndian.PutUint16(expandedCmap[14:], 2)
-	rangeOffsetData = append(rangeOffsetData[:rangeCmapOffset], append(expandedCmap, rangeOffsetData[rangeCmapOffset+len(cmap):]...)...)
-	binary.BigEndian.PutUint32(rangeOffsetData[rangeCmapLengthField:], uint32(len(expandedCmap)))
+	// Isolate this lookup to a one-record cmap. The earlier assertions
+	// already cover Format-12 precedence and fallback selection; keeping
+	// this fixture to a single Format-4 record prevents unrelated records
+	// from masking the idRangeOffset path under test.
+	isolatedCmap := make([]byte, 4+8+34)
+	binary.BigEndian.PutUint16(isolatedCmap[2:], 1)
+	binary.BigEndian.PutUint16(isolatedCmap[4:], 3)
+	binary.BigEndian.PutUint16(isolatedCmap[6:], 1)
+	binary.BigEndian.PutUint32(isolatedCmap[8:], 12)
+	copy(isolatedCmap[12:], expandedCmap[20:54])
+	rangeOffsetData = append(rangeOffsetData[:rangeCmapOffset], append(isolatedCmap, rangeOffsetData[rangeCmapOffset+len(cmap):]...)...)
+	binary.BigEndian.PutUint32(rangeOffsetData[rangeCmapLengthField:], uint32(len(isolatedCmap)))
 	rangeOffsetFont, err := ParseFontContainer(rangeOffsetData)
 	if err != nil {
 		t.Fatalf("parse font with valid Format-4 idRangeOffset: %v", err)
