@@ -11897,7 +11897,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 			},
 		}
 	}
-	clusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 0, HasGlyph: true}}
+	clusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}}
 	if err := applyGPOSContextualLookup(clusters, newLookups(0), 0, 1); err != nil {
 		t.Fatal(err)
 	}
@@ -11905,7 +11905,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 		t.Fatalf("parent IgnoreMarks leaked into nested lookup: offset=%v, want 7", clusters[0].XOffset)
 	}
 
-	clusters = []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 0, HasGlyph: true}}
+	clusters = []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}}
 	if err := applyGPOSContextualLookup(clusters, newLookups(0x0008), 0, 1); err != nil {
 		t.Fatal(err)
 	}
