@@ -47,8 +47,30 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   off:=uint64(binary.BigEndian.Uint32(e[4:]))
   offsets=append(offsets,off)
   if off<directoryEnd||off+2>uint64(len(b)){return 0,errors.New("goheadless: invalid cmap offset")}
-  if platform!=0&&(platform!=3||(enc!=1&&enc!=10)){continue}
-  s:=b[int(off):];format:=u16(s);score:=0
+  s:=b[int(off):];format:=u16(s)
+  // Only consider subtable formats permitted for this platform/encoding
+  // pair. An incompatible higher-priority format must not mask a valid map.
+  supported:=false
+  switch platform {
+  case 0:
+   switch enc {
+   case 3:
+    supported=format==4
+   case 4:
+    supported=format==10||format==12
+   case 6:
+    supported=format==13
+   }
+  case 3:
+   switch enc {
+   case 1:
+    supported=format==4
+   case 10:
+    supported=format==12
+   }
+  }
+  if !supported {continue}
+  score:=0
   if format==4{score=1};if format==10{score=2};if format==13{score=3};if format==12{score=4}
   if score>best{best=score;sub=s;subOffset=off}
  }
