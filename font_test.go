@@ -3255,6 +3255,31 @@ func FuzzFontContainerGlyphOutline(f *testing.F) {
 		binary.BigEndian.PutUint16(malformedFlags[glyfOffset+17+10:], flags)
 		f.Add(malformedFlags)
 	}
+	// Format-4 glyph-array offsets are relative to their own idRangeOffset
+	// word. Keep the subtable and table directory valid while corrupting the
+	// offset alignment, its reachable range, and the mapped glyph ID.
+	format4GlyphArray := buildSeed(true, true, false, false, false, false, false)
+	var format4CmapOffset int
+	for i := 0; i < 6; i++ {
+		entry := format4GlyphArray[12+16*i : 12+16*(i+1)]
+		if string(entry[:4]) == "cmap" {
+			format4CmapOffset = int(binary.BigEndian.Uint32(entry[8:]))
+			break
+		}
+	}
+	format4SubtableOffset := format4CmapOffset + int(binary.BigEndian.Uint32(format4GlyphArray[format4CmapOffset+8:]))
+	for _, rangeOffset := range []uint16{
+		3,     // Odd idRangeOffset is invalid.
+		0xfffe, // Even offset points outside the glyph array.
+	} {
+		malformedRange := append([]byte(nil), format4GlyphArray...)
+		binary.BigEndian.PutUint16(malformedRange[format4SubtableOffset+28:], rangeOffset)
+		f.Add(malformedRange)
+	}
+	invalidFormat4Glyph := append([]byte(nil), format4GlyphArray...)
+	binary.BigEndian.PutUint16(invalidFormat4Glyph[format4SubtableOffset+32:], 0xffff)
+	f.Add(invalidFormat4Glyph)
+
 	truncatedDirectory := append([]byte(nil), malformedBase[:12+16*5-1]...)
 	f.Add(truncatedDirectory)
 
