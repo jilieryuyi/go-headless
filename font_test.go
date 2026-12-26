@@ -1482,7 +1482,7 @@ func TestCompositeGlyphOutlineTransformMatrixVariants(t *testing.T) {
 }
 
 func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
- makeFont := func(round bool) *FontContainer {
+ makeFont := func(round bool, offset int16) *FontContainer {
   head := make([]byte, 54)
   binary.BigEndian.PutUint16(head[18:], 1000)
   binary.BigEndian.PutUint16(head[50:], 1)
@@ -1503,8 +1503,8 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
   if round { flags |= 0x0004 } // ROUND_XY_TO_GRID
   binary.BigEndian.PutUint16(component[10:], flags)
   binary.BigEndian.PutUint16(component[12:], 0)
-  binary.BigEndian.PutUint16(component[14:], 1)
-  binary.BigEndian.PutUint16(component[16:], 1)
+  binary.BigEndian.PutUint16(component[14:], uint16(offset))
+  binary.BigEndian.PutUint16(component[16:], uint16(offset))
   binary.BigEndian.PutUint16(component[18:], 8192) // 1/2 scale
 
   glyf := append(append([]byte(nil), simple...), component...)
@@ -1533,14 +1533,17 @@ func TestCompositeGlyphOutlineRoundScaledOffset(t *testing.T) {
  cases := []struct {
   name string
   round bool
+  offset int16
   want [2]GlyphPoint
  }{
-  {"fractional scaled offset", false, [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
-  {"rounded scaled offset", true, [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
+  {"fractional scaled offset", false, 1, [2]GlyphPoint{{1, 1, true}, {2, 2, true}}},
+  {"rounded scaled offset", true, 1, [2]GlyphPoint{{2, 2, true}, {2, 2, true}}},
+  {"negative fractional scaled offset", false, -1, [2]GlyphPoint{{0, 0, true}, {1, 1, true}}},
+  {"negative rounded scaled offset", true, -1, [2]GlyphPoint{{-1, -1, true}, {0, 0, true}}},
  }
  for _, tc := range cases {
   t.Run(tc.name, func(t *testing.T) {
-   outline, err := makeFont(tc.round).GlyphOutline(1)
+   outline, err := makeFont(tc.round, tc.offset).GlyphOutline(1)
    if err != nil { t.Fatalf("decode composite: %v", err) }
    if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 ||
     outline.Contours[0][0] != tc.want[0] || outline.Contours[0][1] != tc.want[1] {
