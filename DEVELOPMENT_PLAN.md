@@ -25216,11 +25216,11 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Audit `setExternalStylesheet` against the parsed stylesheet cache ownership contract.
 - [x] Replace the shallow `[]cssRule` copy with `cloneCSSRules` so nested selectors, namespace maps/pointers, declaration maps, supports slices, and source URLs are isolated.
 - [x] Add `TestExternalStylesheetCacheOwnsRuleSnapshots` beside the existing CSS cache ownership regression in `css_test.go`.
-- [ ] Run the focused parsed/external stylesheet snapshot-isolation tests and `go test ./... -json -timeout=300s` locally after these changes; record only the actual local result.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the cache snapshot changes.
 
-**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Static inspection found that `setParsedStylesheet` used `cloneCSSRules`, but `setExternalStylesheet` still used a shallow slice copy. The external path therefore retained caller-owned nested maps, slices, pointers, and URL values despite the snapshot cloning performed on read. Commit `6370be84` applies the same deep-copy boundary to external stylesheet insertion. Commit `14955480` adds a module-local regression that mutates both the caller-owned rule graph and a returned snapshot. No local Go test execution is available in this GitHub editing session; the user's earlier passing run predates these two commits.
+**Progress:** Static inspection found that `setParsedStylesheet` used `cloneCSSRules`, but `setExternalStylesheet` still used a shallow slice copy. The external path therefore retained caller-owned nested maps, slices, pointers, and URL values despite the snapshot cloning performed on read. Commit `6370be84` applies the same deep-copy boundary to external stylesheet insertion. Commit `14955480` adds a module-local regression that mutates both the caller-owned rule graph and a returned snapshot. The user subsequently reported that `go test ./... -json -timeout=300s` passes after these changes. This GitHub editing session did not independently execute Go tests; CI is excluded.
 
 **Acceptance:** External stylesheet cache entries are isolated from mutation of the original rules and all returned snapshots, with nil collection semantics preserved.
 
@@ -25231,10 +25231,24 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 - [x] Add malformed fixtures for nonzero reserved/language fields, surrogate-intersecting and out-of-Unicode scalar ranges, and an invalid glyph ID in an array slot unrelated to the requested scalar.
 - [x] Keep each mutation isolated by cloning the valid font fixture for each subtest.
 - [x] Confirm by source inspection that the current format-10 decoder already rejects these cases; this task strengthens regression protection without changing production behavior.
-- [ ] Run the focused format-10 test and `go test ./... -json -timeout=300s` against the commit containing the expanded regression matrix. The user's reported passing run predates this test-only change; do not mark validation complete until a post-change result is available.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` after the expanded regression matrix was committed.
 
-**Status:** IN PROGRESS — REGRESSION MATRIX COMMITTED; POST-CHANGE VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS
 
-**Progress:** Commit `a3d2cd3` expands the existing font-module test with five isolated malformed-subtable cases. The cases verify reserved and language fields, Unicode scalar-range boundaries, and full-array glyph-ID validation even when the malformed entry is not the requested code point. Inspection of `font_metrics.go` confirms the implementation already validates these invariants while decoding format 10, so no speculative production change was made. The user reported that `go test ./... -json -timeout=300s` passed before this test extension; that result is retained as the prior baseline, not claimed as validation of this commit. CI results are excluded.
+**Progress:** Commit `a3d2cd3` expands the existing font-module test with five isolated malformed-subtable cases. The cases verify reserved and language fields, Unicode scalar-range boundaries, and full-array glyph-ID validation even when the malformed entry is not the requested code point. Inspection of `font_metrics.go` confirms the implementation already validates these invariants while decoding format 10, so no speculative production change was made. The user subsequently reported that `go test ./... -json -timeout=300s` passes after this regression matrix was committed. This GitHub editing session did not independently execute Go tests; CI is excluded. CI results are excluded.
 
 **Acceptance:** Each malformed format-10 fixture is rejected by `GlyphIndex`, valid trimmed-array mapping behavior remains covered, and the focused plus full local test suites pass on the updated commit.
+
+
+## Stage 3627 — Keep cmap API documentation aligned with implemented formats
+
+- [x] Audit the `GlyphIndex` GoDoc against the supported format-selection and decoding branches.
+- [x] Correct the documented supported formats from the stale pair to formats 4, 10, 12, and 13.
+- [x] Keep format-14 variation-sequence support documented separately on `GlyphIndexForVariation`.
+- [x] Receive user-reported passing result for `go test ./... -json -timeout=300s` on the current implementation/test baseline; the final change in this stage is documentation-only.
+
+**Status:** COMPLETED — DOCUMENTATION ALIGNED
+
+**Progress:** Commit `f7245210` corrects the public `GlyphIndex` comment, which still claimed only formats 4 and 12 despite the already-implemented format-10 and format-13 decoders. No runtime behavior changed. The user reports the full local test suite passes. CI is excluded.
+
+**Acceptance:** Public GoDoc accurately describes the formats handled by `GlyphIndex`, without conflating format-14 variation-sequence lookup with ordinary scalar lookup.
