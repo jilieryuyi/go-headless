@@ -9543,7 +9543,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		{
 			name: "coverage sequence count mismatch",
 			mutate: func(data []byte) { put16(data, 100, 2) },
-			wantError: "Coverage offset out of bounds",
+			wantError: "sequence count does not match Coverage",
 		},
 	} {
 		t.Run("nested MultipleSubst "+tc.name, func(t *testing.T) {
