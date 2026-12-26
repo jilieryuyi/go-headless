@@ -1672,3 +1672,17 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** `GlyphIndexForVariation()` previously validated format-14 selector and payload ordering but did not validate the containing cmap encoding-record directory, unlike `GlyphIndex()`. A malformed, unsorted directory could therefore be accepted by variation-sequence lookup while ordinary character lookup rejected it. The format-14 path now checks that platform IDs are nondecreasing and encoding IDs are strictly increasing within a platform, rejecting duplicate keys. A regression reuses the existing format-14 fixture and changes only the directory keys to create an unsorted pair. Production fix: `676df4f802da763fcd57b0b219218a71e51f1df0`; regression: `72716a84bd3c2aa1a982d36105333746a91b0ba3`; fixture variable-scope correction: `b2a48183d75f3fb6cc6064778d995d5eacedf52c`. The VORG loop cleanup that removes a stale temporary identifier was committed as `3e8b6f4843f2fabb196fc6f55eb7bb575796862a`. No CI results were consulted.
 
 **Acceptance:** Ordinary cmap and format-14 variation lookup enforce the same canonical encoding-record ordering; malformed directory ordering and duplicate keys are rejected; valid variation sequences continue to resolve; focused and full local tests pass.
+
+## Stage 3679 — Decouple VORG origin lookup from vertical metric storage
+
+- [x] Separate shared `maxp.numGlyphs` validation from `vhea`/`vmtx` metric-array validation.
+- [x] Keep `VerticalMetrics()` strict: validate `head`, `vhea`, `maxp`, `numberOfLongVerMetrics`, and exact `vmtx` length.
+- [x] Make `GlyphVerticalOriginY()` depend on the glyph count and VORG records, not on the presence of `vmtx`.
+- [x] Preserve the existing valid VORG regression fixture, which intentionally has no `vmtx` table.
+- [ ] Run focused VORG tests and the full local Go test suite.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING.
+
+**Progress:** The reported regression was caused by calling `VerticalMetrics()` from `GlyphVerticalOriginY()`. That coupled VORG lookup to a valid `vmtx` table even though VORG stores per-glyph vertical origins independently and is used with CFF fonts. The implementation now shares only the `maxp` glyph-count reader: `VerticalMetrics()` separately validates `head`, `vhea`, the long-metric count and exact `vmtx` length, while VORG lookup validates its own table and glyph indices. The existing `TestFontGlyphVerticalOriginY` fixture already omits `vmtx`, so it directly guards the reported compatibility requirement. Production changes: `1c4b4fad70e40fef5d4c58cfaf6f3e7e984978f4`, `270915c14f3608d8fa11dae44ca34fc5ce753cac`, and `8f67696167dd33c6f3bdbfb7bf843866a86c0909`. No CI results were consulted.
+
+**Acceptance:** Valid VORG lookups succeed without `vmtx`; malformed VORG records remain rejected; `VerticalMetrics()` and `GlyphVerticalMetrics()` continue to reject malformed or missing `vmtx`; focused and full local tests pass.
