@@ -9338,7 +9338,6 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatal("accepted an out-of-range required feature index")
 		}
 	})
-}
 	t.Run("truncated ScriptList directory rejected", func(t *testing.T) {
 		data := make([]byte, 13)
 		binary.BigEndian.PutUint16(data[0:], 2)
@@ -9432,7 +9431,7 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatal("accepted a default LangSys extending into the next Script")
 		}
 	})
-
+}
 
 func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	head := make([]byte, 54)
