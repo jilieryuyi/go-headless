@@ -2304,9 +2304,8 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Start a child candidate whose nested CSS import redirects to an endpoint that waits for request cancellation.
 - [x] Supersede the candidate, commit a replacement child Document, then release a late HTTP error response from the canceled endpoint.
 - [x] Assert the late response does not alter the replacement Document, URL, resource snapshot, or resource-error list.
-- [ ] Run `TestChildFrameLateRedirectedCSSImportErrorDoesNotPolluteReplacementResources` and `go test ./... -json -timeout=300s`.
-
-- [x] Complete local `go test ./... -json -timeout=300s` — user-reported pass on 2026-12-26.
+- [ ] Run the focused regression directly.
+- [x] Run the complete local `go test ./... -json -timeout=300s` — user-reported pass on 2026-12-26.
 
 **Status:** IMPLEMENTED — FULL-SUITE VALIDATION PASSED; FOCUSED VALIDATION PENDING
 
@@ -2336,11 +2335,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Audit page_test.go for handlers intentionally blocked on release channels after request startup.
 - [x] Ensure cancellation regression tests release paused handlers before Browser and HTTP server teardown.
-- [ ] Run the affected focused tests repeatedly and the full Go test suite.
+- [ ] Repeat the affected focused tests.
+- [x] Run the complete local Go test suite — user-reported pass on 2026-12-26.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL-SUITE VALIDATION PASSED; FOCUSED REPEATS PENDING
 
-**Progress:** Commit 21dc278d removes redundant early cleanup defers from TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation and TestPageRedirectFinalResponseCancellationPreservesCommittedState. Each test registers its sync.Once-guarded release after defer browser.Close(), so the release executes first during teardown. Commit 4fcf781b applies the same ordering to TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder and TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure: their blocked fetch handlers are released before Browser.Close waits for fetch cleanup. The broader scan reviewed the other context-cancelled handlers in page_test.go; handlers that return directly on request cancellation or already select between cancellation and explicit release were left unchanged. Local validation is pending. CI results are excluded.
+**Progress:** Commit 21dc278d removes redundant early cleanup defers from TestPageRejectedNavigationIntentsDoNotSupersedeActiveNavigation and TestPageRedirectFinalResponseCancellationPreservesCommittedState. Each test registers its sync.Once-guarded release after defer browser.Close(), so the release executes first during teardown. Commit 4fcf781b applies the same ordering to TestPageFetchesIndependentStylesheetsConcurrentlyInDiscoveryOrder and TestNavigateReportsCompletedSiblingCSSImportsBeforeFailure: their blocked fetch handlers are released before Browser.Close waits for fetch cleanup. The broader scan reviewed the other context-cancelled handlers in page_test.go; handlers that return directly on request cancellation or already select between cancellation and explicit release were left unchanged. The user reports that the complete local Go test suite passes on 2026-12-26; focused repeated validation remains pending. CI results are excluded.
 
 **Rationale:** Test-server handlers blocked on explicit release channels must be unblocked before browser shutdown can wait for navigation cleanup, and before server shutdown waits for active connections. Redundant defers obscure the required LIFO ordering and can make cleanup reasoning harder.
 
@@ -2349,11 +2349,12 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 - [x] Trace the unconditional HTTP handler wait in TestPageEvalOverlapsNavigationAndUsesCommittedDocument.
 - [x] Register the response-release cleanup after Browser.Close so LIFO teardown releases the handler first.
-- [ ] Repeat the focused regression and run the complete Go test suite.
+- [ ] Repeat the focused regression.
+- [x] Run the complete local Go test suite — user-reported pass on 2026-12-26.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING
+**Status:** IMPLEMENTED — FULL-SUITE VALIDATION PASSED; FOCUSED REPEAT PENDING
 
-**Progress:** Commit 73561eba moves the releaseResponse defer in TestPageEvalOverlapsNavigationAndUsesCommittedDocument to immediately after defer browser.Close(). The server handler waits unconditionally on allowResponse and does not observe request-context cancellation; previously Browser.Close could therefore wait on the blocked navigation before the earlier-registered release defer ran. Commit dda848f1 applies the same protection to TestChildFrameNavigationOwnsAndRetiresParserRuntime, wrapping releaseSlowRequest in sync.Once and registering its cleanup after defer browser.Close(); the normal release path uses the same idempotent helper. These are confirmed cleanup-order hazards in the tests, but neither is yet established as the sole cause of the reported full-suite timeout. Local validation is pending. CI results are excluded.
+**Progress:** Commit 73561eba moves the releaseResponse defer in TestPageEvalOverlapsNavigationAndUsesCommittedDocument to immediately after defer browser.Close(). The server handler waits unconditionally on allowResponse and does not observe request-context cancellation; previously Browser.Close could therefore wait on the blocked navigation before the earlier-registered release defer ran. Commit dda848f1 applies the same protection to TestChildFrameNavigationOwnsAndRetiresParserRuntime, wrapping releaseSlowRequest in sync.Once and registering its cleanup after defer browser.Close(); the normal release path uses the same idempotent helper. These are confirmed cleanup-order hazards in the tests, but neither is yet established as the sole cause of the reported full-suite timeout. The user reports that the complete local Go test suite passes on 2026-12-26; focused repeated validation remains pending. CI results are excluded.
 
 **Rationale:** An HTTP test handler that ignores request cancellation must be explicitly released before any teardown step that can wait for the in-flight navigation.
 
