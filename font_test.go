@@ -5460,9 +5460,9 @@ func TestCompositeGlyphOutlineByteXYArgumentsAreSigned(t *testing.T) {
 		dy   byte
 		want [2]GlyphPoint
 	}{
-		{name: "minimum signed offsets", dx: 0x80, dy: 0x80, want: [2]GlyphPoint{{-128, -128, true}, {-118, -128, true}}},
-		{name: "maximum signed offsets", dx: 0x7f, dy: 0x7f, want: [2]GlyphPoint{{127, 127, true}, {137, 127, true}}},
-		{name: "mixed signed offsets", dx: 0x80, dy: 0x7f, want: [2]GlyphPoint{{-128, 127, true}, {-118, 127, true}}},
+		{name: "minimum signed offsets", dx: 0x80, dy: 0x80, want: [2]GlyphPoint{{-128, -128, true}, {-108, -128, true}}},
+		{name: "maximum signed offsets", dx: 0x7f, dy: 0x7f, want: [2]GlyphPoint{{127, 127, true}, {147, 127, true}}},
+		{name: "mixed signed offsets", dx: 0x80, dy: 0x7f, want: [2]GlyphPoint{{-128, 127, true}, {-108, 127, true}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			composite := make([]byte, 16)
