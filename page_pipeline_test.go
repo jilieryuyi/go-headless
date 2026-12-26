@@ -7864,6 +7864,11 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 	}
 	defer candidate.close()
 
+	// Cancel outstanding fetches before closing the Runtime owner if an
+	// assertion fails; otherwise a blocked test fetch can strand teardown.
+	runCtx, cancelRun := context.WithCancel(context.Background())
+	defer cancelRun()
+
 	listener := newScriptTextNode(`globalThis.order = []; document.addEventListener("DOMContentLoaded", function() { order.push("DOMContentLoaded"); });`)
 	async := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async.js"}, {Key: "async", Val: ""}}}
 	asyncLater := &xhtml.Node{Type: xhtml.ElementNode, Data: "script", Attr: []xhtml.Attribute{{Key: "src", Val: "/async-later.js"}, {Key: "async", Val: ""}}}
@@ -7888,7 +7893,7 @@ func TestExecuteDocumentScriptsPumpsAsyncCompletionDuringLaterDeferredFetch(t *t
 
 	finished := make(chan error, 1)
 	go func() {
-		_, runErr := page.executeDocumentScripts(context.Background(), doc, baseURL, 1017, candidate)
+		_, runErr := page.executeDocumentScripts(runCtx, doc, baseURL, 1017, candidate)
 		finished <- runErr
 	}()
 
