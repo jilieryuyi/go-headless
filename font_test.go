@@ -935,6 +935,29 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 	if _, _, err := secondComponentFont.GlyphHorizontalMetrics(2); err == nil {
 		t.Fatal("accepted OVERLAP_COMPOUND on a non-first component")
 	}
+
+	// Every component glyph index must be valid, even when that component
+	// does not carry USE_MY_METRICS and is not recursively selected.
+	invalidChildData := append([]byte(nil), data...)
+	var locaOffset, glyfOffset uint32
+	for i := 0; i < int(binary.BigEndian.Uint16(invalidChildData[4:])); i++ {
+		entry := invalidChildData[12+16*i : 12+16*(i+1)]
+		switch string(entry[:4]) {
+		case "loca":
+			locaOffset = binary.BigEndian.Uint32(entry[8:])
+		case "glyf":
+			glyfOffset = binary.BigEndian.Uint32(entry[8:])
+		}
+	}
+	glyphStart := binary.BigEndian.Uint32(invalidChildData[int(locaOffset)+4*4:])
+	binary.BigEndian.PutUint16(invalidChildData[int(glyfOffset+glyphStart)+12:], 5)
+	invalidChildFont, err := ParseFontContainer(invalidChildData)
+	if err != nil {
+		t.Fatalf("parse invalid component glyph fixture: %v", err)
+	}
+	if _, _, err := invalidChildFont.GlyphHorizontalMetrics(4); err == nil {
+		t.Fatal("accepted out-of-range non-metric composite component glyph")
+	}
 }
 
 func TestFontHorizontalMetricsRejectsIncorrectTableLength(t *testing.T) {
