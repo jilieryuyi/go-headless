@@ -4841,16 +4841,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add an import/var collision regression for an unbraced if alternate.
 - [x] Add regressions for unbraced while, do-while, for, for-in, and for-of bodies.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table in `js/parser/parser_test.go`.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`.
-- [ ] Run `go test ./... -json -timeout=300s` against the exact updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`; the user reports the full suite passes on the current `main` checkout (2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` against the current `main` checkout; user reports all tests pass (2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED CURRENT-MAIN FULL-SUITE PASS (2026-12-26).
 
 **Commit:** `17fe0956389788fae115259e43502f235f148efb`.
 
 **Rationale:** The recursive module-var visitor follows statement bodies independent of whether they are blocks. Existing regressions primarily use braced bodies; these cases verify that direct VariableStatement bodies are also visited and that parser binding checks do not accidentally depend on block wrappers. No production change or additional test file was required.
 
-**Validation:** The user's preceding full-suite pass predates this stage and does not validate these new cases. Local execution is not available in this editing session; do not mark the stage complete until the user reports validation against this exact `main` update. CI is excluded.
+**Validation:** The user now reports `go test ./... -json -timeout=300s` passing on the current `main` checkout (2026-12-26), which includes the committed regression cases. The focused parser command was not separately reported. CI is excluded.
 
 
 ## Stage 3893 validation update
@@ -5410,10 +5410,10 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add both source orders for an anonymous generator default export colliding with a namespace re-export named `default`.
 - [x] Add both source orders for an anonymous async-generator default export colliding with a namespace re-export named `default`.
 - [x] Keep all cases in the existing `TestParseModuleDuplicateBindingsAndExports` table; do not create a new test file.
-- [ ] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1` on the updated `main` checkout.
-- [ ] Run `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Run `go test ./js/parser -run TestParseModuleDuplicateBindingsAndExports -count=1`; the user reports the full suite passes on the current `main` checkout (2026-12-26).
+- [x] Run `go test ./... -json -timeout=300s` on the current `main` checkout; user reports all tests pass (2026-12-26).
 
-**Status:** IN_PROGRESS — REGRESSION CASES ADDED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED CURRENT-MAIN FULL-SUITE PASS (2026-12-26).
 
 **Rationale:** Stage 3924 covered anonymous ordinary functions and classes. Async functions, generators, and async generators are separate parser declaration paths and must occupy the same module-level `default` export namespace regardless of whether the namespace re-export appears before or after them.
 
