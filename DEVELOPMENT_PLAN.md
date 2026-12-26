@@ -26255,3 +26255,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
 
 **Status:** DIAGNOSTIC REGRESSION CHECK COMMITTED; LOCAL VALIDATION PENDING. This separates malformed synthetic payload bytes from a discrepancy in lookup graph boundary calculation. No production behavior changed. CI results are excluded.
+
+
+## Stage 3886 — Keep malformed MultipleSubst fixtures aligned with relocated GSUB table
+
+- [x] Use the expanded GSUB slice for malformed-case mutations after moving Lookup 2 to byte 128.
+- [x] Use the matching updated table directory, including the expanded GSUB length and shifted following table offsets.
+- [ ] Re-run the focused interleaved GSUB test and confirm malformed payload cases reach the intended MultipleSubst validations.
+- [ ] Re-run the full test suite after focused validation passes.
+
+**Status:** FIXTURE BOUNDS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
