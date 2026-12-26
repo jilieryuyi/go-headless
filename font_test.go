@@ -11993,3 +11993,66 @@ func TestOpenTypeItemVariationStoreParsesCompactAndLongWordDeltas(t *testing.T) 
 		t.Fatalf("long-word int32 delta = %d, want -70000", got)
 	}
 }
+
+
+func TestOpenTypeGPOSAnchorFormat3RetainsDeviceReferences(t *testing.T) {
+	anchor := make([]byte, 22)
+	binary.BigEndian.PutUint16(anchor[0:], 3)
+	binary.BigEndian.PutUint16(anchor[6:], 10)
+	binary.BigEndian.PutUint16(anchor[8:], 16)
+	copy(anchor[10:], []byte{0, 9, 0, 11, 0, 1}) // Device: PPEM 9..11, 2-bit deltas.
+	copy(anchor[16:], []byte{0, 2, 0, 4, 0x80, 0}) // VariationIndex: outer=2, inner=4.
+
+	parsed, err := parseOpenTypeAnchorData(anchor)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if parsed.XDevice == nil || parsed.YDevice == nil {
+		t.Fatalf("Anchor format 3 device references were not retained: %+v", parsed)
+	}
+	if parsed.XDevice.VariationIndex || parsed.XDevice.StartSize != 9 || parsed.XDevice.EndSize != 11 {
+		t.Fatalf("X Device reference = %+v", parsed.XDevice)
+	}
+	if !parsed.YDevice.VariationIndex || parsed.YDevice.OuterIndex != 2 || parsed.YDevice.InnerIndex != 4 {
+		t.Fatalf("Y VariationIndex reference = %+v", parsed.YDevice)
+	}
+}
+
+func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
+	device := &gposDeviceTable{StartSize: 10, EndSize: 12, DeltaFormat: 1, Deltas: []int16{-1, 0, 1}}
+	for _, tc := range []struct {
+		ppem uint16
+		want float64
+	}{
+		{ppem: 9, want: 0},
+		{ppem: 10, want: -1},
+		{ppem: 11, want: 0},
+		{ppem: 12, want: 1},
+		{ppem: 13, want: 0},
+	} {
+		got, err := evaluateOpenTypeDeviceAdjustment(device, tc.ppem, nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Variation || got.Delta != tc.want {
+			t.Fatalf("ppem %d adjustment = %+v, want delta %v", tc.ppem, got, tc.want)
+		}
+	}
+
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	got, err := evaluateOpenTypeDeviceAdjustment(variation, 12, store, []float64{0.5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !got.Variation || math.Abs(got.Delta-4) > 1e-9 {
+		t.Fatalf("VariationIndex adjustment = %+v, want design-unit delta 4", got)
+	}
+	if _, err := evaluateOpenTypeDeviceAdjustment(variation, 12, nil, []float64{0}); err == nil {
+		t.Fatal("expected missing ItemVariationStore to fail")
+	}
+}
