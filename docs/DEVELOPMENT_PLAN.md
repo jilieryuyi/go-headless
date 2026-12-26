@@ -7427,7 +7427,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Check inclusive first/last code points and linear glyph progression within each group.
 - [x] Check unmapped code points before, between, and after the groups return glyph zero.
 - [x] Keep the coverage in the existing `font_test.go` file.
-- [x] Run `go test ./... -run '^TestFontCmap12RejectsInvalidGroups$' -count=1 -v`.
+- [ ] Run `go test ./... -run '^TestFontCmap12RejectsInvalidGroups$' -count=1 -v`.
 - [x] Run `go test ./... -json -timeout=300s`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
@@ -7442,7 +7442,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 - [x] Extend the existing `TestFontCmap4` fixture with valid supplementary Unicode scalar lookups.
 - [x] Verify U+10000, U+1F600, and U+10FFFF return glyph zero when only a Format-4 cmap is present.
 - [x] Keep the regression coverage in the existing `font_test.go` file.
-- [x] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
+- [ ] Run `go test ./... -run '^TestFontCmap4$' -count=1 -v`.
 - [x] Run `go test ./... -json -timeout=300s`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
