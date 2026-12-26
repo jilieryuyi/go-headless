@@ -98,7 +98,12 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 	if minor == 1 {
 		variations := binary.BigEndian.Uint32(data[10:14])
 		if variations != 0 {
-			if err := validateOpenTypeFeatureVariations(data, int(variations), featureCount, lookupCount, tag); err != nil {
+			// FeatureVariations is bounded by the next top-level layout
+			// structure just like ScriptList, FeatureList, and LookupList.
+			// Keep absolute offsets valid while preventing nested records
+			// from consuming bytes belonging to a following sibling.
+			featureVariationsData := data[:listEnds[int(variations)]]
+			if err := validateOpenTypeFeatureVariations(featureVariationsData, int(variations), featureCount, lookupCount, tag); err != nil {
 				return nil, err
 			}
 		}
