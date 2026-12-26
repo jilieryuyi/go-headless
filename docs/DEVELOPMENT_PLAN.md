@@ -5154,11 +5154,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet when matching ContextSubst input sequences and nested LigatureSubst components.
 - [x] Preserve filtered-out glyph clusters while matching contextual sequences and forming ligatures.
 - [x] Add focused GDEF-aware GSUB filtering regressions to the existing `font_test.go`, covering glyph classes, mark attachment classes, MarkGlyphSets, and filter precedence.
-- [ ] Add full font-table integration fixtures covering LookupFlag fields and real GDEF tables.
-- [ ] Run focused tests and `go test ./... -json -timeout=300s` locally.
+- [x] User reports `go test ./... -json -timeout=300s` passing on the Stage 3872 implementation at the start of this increment.
 
-**Status:** GDEF-AWARE CONTEXT AND NESTED LIGATURE FILTERING IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Scope:** Filtering is applied to the currently implemented ContextSubst Format 3 and nested SingleSubst/LigatureSubst execution path. Other GSUB lookup families and nested contextual recursion remain unsupported. Filtered clusters remain in the output; ligature matching can cross them without consuming them.
 
-**Next:** Add bounded recursion/cycle protection and ordered nested contextual execution only after the current filtering changes pass local validation. CI remains excluded.
+**Validation note:** The full-suite result is user-reported and applies to the Stage 3872 code before the Stage 3873 integration regression added below. No local Go command or CI result is claimed in this environment.
+
+## GSUB Stage 3873 — Font-table integration for GDEF LookupFlags (2026-12-27)
+
+- [x] Build a real minimal GSUB 1.0 LookupList with ContextSubst Format 3 and an encoded IgnoreMarks LookupFlag.
+- [x] Build a real GDEF 1.0 GlyphClassDef table marking an intervening glyph as a mark.
+- [x] Exercise selected-feature parsing and shape-time contextual substitution using the real GSUB/GDEF tables.
+- [x] Assert the nested SingleSubst targets the second visible input glyph and preserves the ignored mark cluster.
+- [x] Keep the integration fixture in the existing `font_test.go` module test file.
+- [ ] Run the focused integration regression and `go test ./... -json -timeout=300s` after this commit.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Acceptance:** A ContextSubst rule matches across a GDEF-classified mark under IgnoreMarks, applies its nested substitution to the correct visible glyph, and leaves the filtered mark cluster unchanged. The fixture covers the complete GSUB/GDEF table parsing path rather than only testing the filtering helper with an in-memory GDEF object.
+
+**Next:** Execute the focused and full local test commands. After validation, continue with explicit GSUB lookup-order semantics and bounded nested contextual lookup execution; do not claim recursive lookup support until cycle/depth protection and end-to-end tests exist. CI remains excluded.
