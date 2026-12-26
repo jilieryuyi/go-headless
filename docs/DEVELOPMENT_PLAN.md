@@ -4105,3 +4105,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** The three reported failures were caused by test fixtures that encoded reserved lookup type 32767 in LookupList entry 0. Stage 3809 correctly validates every directory entry before Feature selection, so replacing a Feature cannot make a malformed LookupList entry acceptable. The fixtures now use a valid but unselected type-3 CursivePos lookup with no subtables. The coordinate-boundary assertions continue to verify which LookupList index is selected; they no longer rely on the invalid assumption that an unselected base lookup must have a reserved/unsupported type. This retains the intended Feature replacement coverage without weakening production validation.
 
 **Validation boundary:** No local Go command was executed in this editing environment. The user-provided failing run predates this fixture correction; request a fresh focused/full-suite run before marking the stage complete. CI remains excluded.
+
+## GPOS Stage 3813 — Correct FeatureList ordering and empty-base lookup expectations
+
+- [x] Sort the two PairPos regression fixtures' FeatureRecords by tag (dist before kern) while retaining their intended lookup mappings and multi-feature selection coverage.
+- [x] Correct FeatureVariations boundary assertions: the valid base CursivePos lookup has zero subtables, so it contributes no parsed positioning lookup; matching alternate SinglePos selections still resolve to LookupList index 1.
+- [ ] Re-run the affected PairPos and FeatureVariations focused tests locally.
+- [ ] Run go test ./... -json -timeout=300s locally and triage all remaining failures.
+
+**Status:** IN PROGRESS — fixture and assertion corrections committed; local validation pending.
+
+**Rationale:** The latest failures expose two independent test-fixture/expectation issues, not evidence that production parsing should relax its checks. FeatureRecords must be strictly sorted by their four-byte tags, so the PairPos fixtures now encode dist before kern. Separately, the base FeatureVariations lookup is a valid empty CursivePos lookup. Feature selection can reference it, but the pair-positioning parser emits no parsed lookup object when the lookup has zero subtables. The boundary tests now expect no parsed subtable for coordinates that retain the base Feature and continue to expect alternate SinglePos lookup 1 when the conditions match.
+
+**Validation boundary:** No local Go command was executed in this editing environment. Only the user-provided failures are available; the corrected fixtures still require a fresh focused and full-suite run. CI remains excluded.
