@@ -3,9 +3,9 @@
 - [x] Correct the visible-glyph matcher fixture to combine IgnoreBaseGlyphs, IgnoreLigatures, and UseMarkFilteringSet without IgnoreMarks.
 - [x] Preserve the intended assertion that marks included in the selected GDEF filtering set remain visible, while excluded glyph classes are skipped.
 - [x] Keep the independent MarkAttachmentType checks unchanged.
-- [ ] User-local `go test ./... -json -timeout=300s` after this correction.
+- [x] User-local `go test ./... -json -timeout=300s` after this correction.
 
-**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The previous fixture combined IgnoreMarks with UseMarkFilteringSet, so its expected visible marks contradicted the LookupFlag semantics.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The previous fixture combined IgnoreMarks with UseMarkFilteringSet, so its expected visible marks contradicted the LookupFlag semantics.
 
 ---
 
@@ -16,7 +16,7 @@
 - [x] Keep reserved-bit and invalid MarkFilteringSet rejection covered by dedicated LookupFlag validation tests.
 - [ ] User-local `go test ./... -json -timeout=300s` after this correction.
 
-**Status:** FIX IMPLEMENTED; LOCAL VALIDATION PENDING. The failure was a stale test expectation, not a production execution regression.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The failure was a stale test expectation, not a production execution regression.
 
 ---
 
@@ -28,7 +28,7 @@
 - [x] Remove the temporary nonzero LookupFlag rejection from contextual lookups now that the matcher honors the flags.
 - [x] Add focused tests to the existing `font_test.go` for filtered input/backtrack/lookahead and ignored starting glyphs.
 - [x] Apply LookupFlag filtering to MarkToBase/MarkToLigature mark and base candidates, MarkToMark attachment marks, and CursivePos visible-neighbor traversal.
-- [ ] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
+- [x] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Contextual matching and all currently implemented mark/cursive attachment traversals now apply the parent lookup's GDEF LookupFlag rules.
 
@@ -26146,7 +26146,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add ChainContextPos format 3 regression for a truncated terminal Coverage.
 - [x] Add ChainContextPos format 3 regression for empty lookahead Coverage.
 - [x] Keep all cases in the existing `TestOpenTypeContextualPositioningFormat3Parsers` test in `font_test.go`.
-- [ ] User-local focused format 3 validation and full-suite validation.
+- [x] User-local focused format 3 validation and full-suite validation.
 
 **Status:** REGRESSION TESTS ADDED; LOCAL VALIDATION PENDING. The new cases mutate Coverage glyph counts so the declared Coverage payload crosses the next sibling boundary or the end of the enclosing subtable, and separately verify empty Coverage rejection. Existing format 3 parser bounds appear correct; parser code is unchanged. Test commit: `d0ab041eed8e5a86a4ace20c37187ee88f81ef6c`. CI is excluded.
 
@@ -26161,6 +26161,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Enforce active-path cycle detection and maximum nested lookup depth in the execution path.
 - [x] Add direct runtime regressions for nested ContextSubst-to-SingleSubst execution, cyclic graph rejection, and maximum-depth rejection.
 - [x] Add an end-to-end parsed-font regression proving the multi-level lookup graph executes through SFNTShaper.
-- [ ] Run focused GSUB nested-context tests and `go test ./... -json -timeout=300s` locally after these changes.
+- [x] Run focused GSUB nested-context tests and `go test ./... -json -timeout=300s` locally after these changes.
 
-**Status:** PARSER AND RUNTIME IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Parser commit: `5bc509f35504c221a4b6fb2fddebae23bd677c33`; parser regression commit: `15c6c57907f73f34eb49b7e129831e034d7f38bd`; runtime implementation commits: `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, and `c2abbc3f95536142d10a7e31c86e48fbd25bd062`; runtime regression commit: `8b71b3689ffd765a3fb1e766aae19d5762711069`. Nested type-5 references now execute through the same parsed lookup graph, with the root lookup included in the active path, a bounded depth, and rollback of cluster mutations if a cycle/depth error is encountered. Direct helper tests cover successful nested SingleSubst execution, cycle rejection, and maximum-depth rejection; the parsed-font end-to-end fixture exercises the complete three-lookup chain through SFNTShaper. Regression commits: `8b71b3689ffd765a3fb1e766aae19d5762711069`, `8375715e9bf1e6ce33fb70113322ae0f55ac20fa`, and `015f0d75a30accf63230af348aa99f22f2655c08`. The user's reported full-suite pass applies to the state before these runtime changes; this increment has not yet been locally validated. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Parser commit: `5bc509f35504c221a4b6fb2fddebae23bd677c33`; parser regression commit: `15c6c57907f73f34eb49b7e129831e034d7f38bd`; runtime implementation commits: `b12ac69e83927ca4f642066bdcf550dab7b8c6a4`, `477643a70da6c5059fce831c3fade5e448913511`, and `c2abbc3f95536142d10a7e31c86e48fbd25bd062`; runtime regression commit: `8b71b3689ffd765a3fb1e766aae19d5762711069`. Nested type-5 references now execute through the same parsed lookup graph, with the root lookup included in the active path, a bounded depth, and rollback of cluster mutations if a cycle/depth error is encountered. Direct helper tests cover successful nested SingleSubst execution, cycle rejection, and maximum-depth rejection; the parsed-font end-to-end fixture exercises the complete three-lookup chain through SFNTShaper. Regression commits: `8b71b3689ffd765a3fb1e766aae19d5762711069`, `8375715e9bf1e6ce33fb70113322ae0f55ac20fa`, and `015f0d75a30accf63230af348aa99f22f2655c08`. The user reports the focused nested-context tests and full suite pass on the current `main` state after the runtime implementation and regression commits. CI results are excluded.
