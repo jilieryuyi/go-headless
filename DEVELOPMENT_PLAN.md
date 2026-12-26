@@ -25484,3 +25484,16 @@ The user confirms `go test ./... -json -timeout=300s` passes after the regressio
 **Progress:** Commit `1b0fa1cc` adds a uniform 1/2 scale with XY offset (-1,-1) and `ROUND_XY_TO_GRID`. The scaled offset is exactly (-0.5,-0.5); the expected rounded contour is [(-1,-1),(0,0)], covering the negative tie direction as a counterpart to the existing positive half-grid case. Test-only; no production behavior changed. The latest user-reported run again failed before test execution because Go vet/link could not open temporary build-cache artifacts under `E:\\go-build`; it is an environment/build-cache failure, not a failed test assertion. CI is excluded.
 
 **Acceptance:** Exact negative half-grid scaled offsets round away from zero consistently, and focused plus full local tests pass.
+
+## Stage 3661 — Restore the TrueType identity matrix for untransformed components
+
+- [x] Trace the shared composite-component transform defaults used by XY offsets and point-to-point attachment.
+- [x] Correct the default matrix from (a=1, b=1, c=0, d=0) to the identity matrix (a=1, b=0, c=0, d=1).
+- [x] Preserve explicit uniform, anisotropic, and 2×2 transform decoding and equations.
+- [ ] Run the focused empty-component and transformed-point attachment regressions, then the complete `go test ./... -json -timeout=300s` suite on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — ROOT-CAUSE FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** The reported attached-point coordinates retained an unexpected Y offset across the empty-component and transformed-parent regressions. The parser initialized the matrix as `a=1, b=1, c=0, d=0`, which is not the identity matrix: even a component without an explicit transform acquired an unintended cross-axis contribution and lost the identity Y coefficient. The defaults now correctly initialize `a=1, b=0, c=0, d=1`; explicit transform records continue to overwrite the relevant coefficients as before. Production fix: commit `8d43e578a40fbf7ff9fb43da461bb4b328f1d2e3`. No new test file was created; the existing font regression tests already cover empty components, transformed parent/child attachment, and 2×2 matrices. The 40-failure local run was supplied by the user and was not rerun here. CI is excluded.
+
+**Acceptance:** Identity/untransformed components preserve both axes, point attachment lands on the transformed parent point, existing explicit transform cases remain correct, and the user confirms the full local suite passes.
