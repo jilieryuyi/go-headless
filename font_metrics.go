@@ -57,7 +57,7 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   var previousEnd uint32
   for i:=uint64(0);i<groups;i++{
    p:=sub[16+i*12:];start,end,base:=binary.BigEndian.Uint32(p),binary.BigEndian.Uint32(p[4:]),binary.BigEndian.Uint32(p[8:])
-   if start>end||end>0x10ffff||(i>0&&start<=previousEnd){return 0,errors.New("goheadless: invalid cmap 12 range")}
+   if start>end||end>0x10ffff||(start<=0xdfff&&end>=0xd800)||(i>0&&start<=previousEnd){return 0,errors.New("goheadless: invalid cmap 12 range")}
    lastGlyph:=uint64(base)+uint64(end-start)
    if lastGlyph>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap 12 glyph range")}
    previousEnd=end
