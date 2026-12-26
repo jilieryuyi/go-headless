@@ -1516,6 +1516,10 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default class Value {}`,
 		`export default function internalName() {} export { other as publicName };`,
 		`export default class InternalClass {} export const publicName = 1;`,
+		`export default function() {} export const publicName = 1;`,
+		`export default class {} export const publicName = 1;`,
+		`export default async function internalAsyncName() {} export const publicName = 1;`,
+		`export default async function() {} export const publicName = 1;`,
 	} {
 		if _, _, err := testParse(source); err != nil {
 			t.Errorf("parse %q: %v", source, err)
