@@ -8806,7 +8806,7 @@ func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
 	if err != nil { t.Fatal(err) }
 	if got[5] != 7 { t.Fatalf("format 1 substitution = %d, want 7", got[5]) }
-	format2 := []byte{0, 2, 0, 10, 0, 1, 0, 9, 0, 0, 0, 1, 0, 1, 0, 5}
+	format2 := []byte{0, 2, 0, 8, 0, 1, 0, 9, 0, 1, 0, 1, 0, 5}
 	got, err = parseOpenTypeSingleSubstitutionSubtable(format2, 16)
 	if err != nil { t.Fatal(err) }
 	if got[5] != 9 { t.Fatalf("format 2 substitution = %d, want 9", got[5]) }
