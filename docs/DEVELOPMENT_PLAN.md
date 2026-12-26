@@ -4450,7 +4450,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** IN PROGRESS — ASSERTION FIXED; VALIDATION PENDING.
 
-**Validation correction:** A subsequent user-reported full-suite run exposed a compile error in the new body assertion: `FunctionLiteral.Body` is already `*ast.BlockStatement`, not an interface. The test incorrectly used a type assertion. Fixed by assigning the concrete pointer directly and retaining nil/statement-count checks. Fix commit: `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run focused and full tests on the corrected commit before completing this stage.
+**Validation correction:** User-reported compilation exposed that `FunctionLiteral.Body` is already `*ast.BlockStatement`; the initial assertion incorrectly type-asserted it. The ordinary-yield case was corrected in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. A later run exposed the same mistake in the delegated-yield case, plus a local variable redeclaration caused by reusing the callback parameter name `statement`. Both are now corrected: use the concrete body pointer and name the child node `expressionStatement`. Fix commit: `ec13d2f356a4996d3f118bc709ff84b62f1ff05d`. Re-run focused and full tests on this exact commit before completing this stage.
 
 **Delivered test refinement:** Extended the existing async-generator default-export case in `TestParseModuleDeclarations` to inspect the function body and assert `yield first` is represented by a non-delegating `*ast.YieldExpression` whose argument is the identifier `first`. Test commit: `f8b6c95d181115dc388619314a6e04e799b1eee1`.
 
@@ -4468,4 +4468,4 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Added a separate `export default function* delegated() { yield* source; }` case to `TestParseModuleDeclarations`. The assertions distinguish delegated yield (`Delegate == true`) from ordinary yield and verify the argument AST. Test commit: `8dcbb4044aadffd1387fcbd25c66658a50f84228`.
 
-**Validation boundary:** The latest user-reported test run found a compile error in the preceding Stage 3871 assertion, now corrected in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
+**Validation boundary:** The latest user-reported test run exposed compile errors in the delegated-yield case itself; these were corrected in `ec13d2f356a4996d3f118bc709ff84b62f1ff05d`. The preceding ordinary-yield body correction is in `a4ee7c18e9a0581543e5766adb730534f2a0b4c6`. Re-run the focused parser regression and full suite on the exact updated `main` checkout before completing Stage 3872. CI results are excluded.
