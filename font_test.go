@@ -11178,3 +11178,34 @@ func TestOpenTypeGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
 		t.Fatalf("unsupported LookupFlag changed glyph positioning: %v", clusters[0].XOffset)
 	}
 }
+
+
+func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 2}}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 9}}},
+	}
+	if err := applyGPOSContextualRecords(clusters, lookups, 1); err != nil {
+		t.Fatal(err)
+	}
+	if clusters[0].XOffset != 2 {
+		t.Fatalf("later contextual subtable also applied: offset = %v, want 2", clusters[0].XOffset)
+	}
+}
