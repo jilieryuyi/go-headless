@@ -621,6 +621,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, lookupList []gposPair
 }
 
 func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLookup, scale float64) error {
+	matchedLookupPositions := make(map[[2]int]bool)
 	for _, parent := range lookups {
 		if !parent.featureSelected {
 			continue
@@ -631,12 +632,20 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {
 			for position := range clusters {
+				key := [2]int{parent.lookupListIndex, position}
+				if matchedLookupPositions[key] {
+					continue
+				}
 				for _, rule := range rules {
 					inputIndices, matched := matchOpenTypeContextRule(clusters, position, rule)
 					if !matched {
 						continue
 					}
-				for _, record := range rule.Records {
+					// Lookup subtables are alternatives: once one subtable
+					// matches at this position, later subtables of the same
+					// LookupList entry must not also apply.
+					matchedLookupPositions[key] = true
+					for _, record := range rule.Records {
 						sequence := int(record.SequenceIndex)
 						if sequence < 0 || sequence >= len(inputIndices) {
 							return fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
