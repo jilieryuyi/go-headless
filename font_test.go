@@ -11,6 +11,76 @@ import (
  "testing"
 )
 
+
+func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
+	makeFont := func(flags, coordinateBytes []byte) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		binary.BigEndian.PutUint16(head[50:], 1) // long loca
+		hhea := make([]byte, 10)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 1)
+
+		glyph := make([]byte, 14+len(flags)+len(coordinateBytes))
+		binary.BigEndian.PutUint16(glyph, 1) // one contour
+		binary.BigEndian.PutUint16(glyph[10:], 1) // final point index
+		binary.BigEndian.PutUint16(glyph[12:], 0) // no instructions
+		copy(glyph[14:], flags)
+		copy(glyph[14+len(flags):], coordinateBytes)
+
+		loca := make([]byte, 8)
+		binary.BigEndian.PutUint32(loca[4:], uint32(len(glyph)))
+		tables := []struct {
+			tag string
+			data []byte
+		}{{"head", head}, {"hhea", hhea}, {"maxp", maxp}, {"loca", loca}, {"glyf", glyph}}
+		data := make([]byte, 12+16*len(tables))
+		copy(data, "OTTO")
+		binary.BigEndian.PutUint16(data[4:], uint16(len(tables)))
+		for i, table := range tables {
+			offset := len(data)
+			data = append(data, table.data...)
+			entry := data[12+16*i : 12+16*(i+1)]
+			copy(entry, table.tag)
+			binary.BigEndian.PutUint32(entry[8:], uint32(offset))
+			binary.BigEndian.PutUint32(entry[12:], uint32(len(table.data)))
+		}
+		font, err := ParseFontContainer(data)
+		if err != nil {
+			t.Fatalf("parse signed-delta fixture: %v", err)
+		}
+		return font
+	}
+
+	for _, tc := range []struct {
+		name string
+		flags []byte
+		coordinates []byte
+		want GlyphPoint
+	}{
+		{name: "negative x and y short deltas", flags: []byte{0x31, 0x07}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, -30, true}},
+		{name: "positive x and negative y short deltas", flags: []byte{0x31, 0x17}, coordinates: []byte{20, 30}, want: GlyphPoint{20, -30, true}},
+		{name: "negative x and positive y short deltas", flags: []byte{0x31, 0x27}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, 30, true}},
+		{name: "signed 16-bit long delta boundaries", flags: []byte{0x31, 0x01}, coordinates: []byte{0x80, 0x00, 0x7f, 0xff}, want: GlyphPoint{-32768, 32767, true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			outline, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0)
+			if err != nil {
+				t.Fatalf("decode signed coordinate deltas: %v", err)
+			}
+			if len(outline.Contours) != 1 || len(outline.Contours[0]) != 2 {
+				t.Fatalf("outline = %+v; want one two-point contour", outline.Contours)
+			}
+			if got := outline.Contours[0][0]; got != (GlyphPoint{0, 0, true}) {
+				t.Fatalf("first point = %+v; want origin", got)
+			}
+			if got := outline.Contours[0][1]; got != tc.want {
+				t.Fatalf("second point = %+v; want %+v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestFontContainer(t *testing.T) {
  data:=make([]byte,32)
  copy(data,"OTTO")
