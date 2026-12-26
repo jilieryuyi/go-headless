@@ -67,6 +67,13 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
   if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size||(size-(16+8*n))%2!=0{return 0,errors.New("goheadless: invalid cmap 4 segments")}
+  searchRange:=int(u16(sub[8:]))
+  entrySelector:=int(u16(sub[10:]))
+  rangeShift:=int(u16(sub[12:]))
+  searchPower:=1
+  searchSelector:=0
+  for searchPower*2<=n { searchPower*=2; searchSelector++ }
+  if searchRange!=2*searchPower||entrySelector!=searchSelector||rangeShift!=2*n-searchRange{return 0,errors.New("goheadless: invalid cmap 4 search parameters")}
   sub=sub[:size]
   // The reservedPad separates endCode and startCode and must be zero.
   if u16(sub[14+2*n:])!=0{return 0,errors.New("goheadless: invalid cmap 4 reserved pad")}
