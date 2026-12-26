@@ -2773,17 +2773,19 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Resolve VariationIndex references through the GDEF ItemVariationStore and normalized coordinate vector.
 - [x] Keep pixel Device adjustments distinguishable from design-unit VariationIndex adjustments.
 - [x] Add grouped Anchor format 3 and adjustment-evaluation tests in `font_test.go`.
-- [ ] Run focused Anchor/Device tests and `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused Anchor/Device tests and `go test ./... -json -timeout=300s`; user reports the complete suite passes.
 
-**Status:** ANCHOR DEVICE REFERENCES RETAINED AND EVALUATION HELPERS IMPLEMENTED; LOCAL VALIDATION PENDING.
+**Status:** ANCHOR DEVICE REFERENCES RETAINED, EVALUATION HELPERS IMPLEMENTED, AND FULL-SUITE VALIDATION COMPLETE.
 
 **Progress:** Anchor format 3 now stores X/Y Device references in its parsed anchor record. Added a shared evaluator that resolves packed Device deltas by ppem and VariationIndex deltas through the ItemVariationStore, while explicitly identifying their different units so callers cannot accidentally mix pixel and design-unit adjustments. Added a helper that produces normalized variation coordinates in fvar axis order. Tests cover retained X/Y references, ppem range behavior, and variation delta evaluation. Commits: `193e50b3a1974268900908a1cd9fc42ccf78225d`, `aa7a078c0daf63ac89b51a518aaf17517232e9d5`, `cf7e73c279df6de636f27e1fd01748d08befac0d`, and `891af76779b7632554d7670ab4484c8573469360`.
 
-**Scope note:** This stage provides parsed-reference retention and calculation helpers. The next stage will pass the active ppem/normalized coordinates through the shaping execution path and apply these values to actual glyph offsets/advances and attachment anchors. Stages 3728 and 3729 full-suite validation are recorded as passing based on the user's report. No test result is claimed yet for Stage 3730. CI remains excluded.
+**Scope note:** This stage provides parsed-reference retention and calculation helpers. The next stage will pass the active ppem/normalized coordinates through the shaping execution path and apply these values to actual glyph offsets/advances and attachment anchors. Stages 3728 and 3729 full-suite validation are recorded as passing based on the user's report. The user subsequently confirmed `go test ./... -json -timeout=300s` passes; Stage 3730 validation is complete. CI remains excluded.
 
 **Latest failure follow-up:** User's next full-suite run still reported negative interpolation and region-boundary scalars as 1, and exposed a VariationIndex fixture that still used a zero-peak region while expecting a half delta. Updated the VariationIndex fixture to a non-zero positive support region, expanded scalar failure diagnostics to include the exact axis triple and coordinate, and made scalar cases execute sequentially rather than through subtests to remove any test-loop capture ambiguity. Changes: `font_test.go`, commits `17257000eb293f3b1a0e0c8fc146f55f84c8d0f3` and `161c9ab59fe1f7522c4d2a62c7f534c2039df414`. Validation remains pending; if scalar cases still fail, diagnostics will now identify the actual input triple received by the assertion.
 
 **VariationIndex regression isolation:** The user reports that the VariationIndex adjustment still evaluates to 8 despite the test fixture using a non-zero peak. Reworked the fixture to a non-degenerate triangular support region (`Start=0, Peak=0.5, End=1`) and coordinate 0.25. The test now independently asserts the region scalar is 0.5 and the ItemVariationStore delta is 4 before calling the GPOS Device evaluator, so the next run distinguishes a scalar/store failure from a Device evaluator failure. Commit: `04267ed2a57d09c33a6ab20af7451e3ff3e9d0c4`. Stage 3730 remains pending user validation; no test success is claimed.
+
+**Validation:** User confirmed the complete Go test suite passes after the VariationIndex fixture isolation correction. Stage 3730 is complete; application of these adjustments in live attachment positioning is tracked in Stage 3731.
 
 ## Stage 3731 — Apply Anchor Device and VariationIndex adjustments during GPOS positioning
 
