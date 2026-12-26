@@ -2765,10 +2765,27 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Ensure HTTP(S) scheme validation follows the URI scheme's ASCII case-insensitive rules rather than Unicode case folding.
 - [x] Add a regression proving Unicode case-fold lookalikes are rejected before transport.
 - [x] Preserve acceptance and normalization of ordinary uppercase ASCII HTTP and HTTPS schemes.
-- [ ] Run focused scheme-validation regressions and the complete local test suite.
+- [x] Run focused scheme-validation regressions and the complete local test suite; the user reports the full suite passed.
 
-**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED
+
+**Validation:** The user reports `go test ./... -json -timeout=300s` passing on the checkout containing commits `1b0ab533` and `3fab310c`. The ASCII-only scheme validation and Unicode lookalike rejection regression are accepted as passing based on that local report. CI results are excluded.
+
+
 
 **Progress:** Commit `1b0ab533` replaces Unicode-aware scheme matching with a small ASCII-only case-fold comparator. Commit `3fab310c` adds `TestHTTPResourceLoaderRejectsUnicodeCaseFoldLookalikeScheme`, using the Unicode long-s lookalike in a manually constructed URL and asserting rejection occurs before the RoundTripper is called. The existing uppercase HTTP and TLS-backed HTTPS regressions continue to cover valid ASCII case variants.
 
 **Rationale:** `strings.EqualFold` applies Unicode case folding, while URI scheme syntax is ASCII. A manually constructed URL can therefore pass a Unicode-fold comparison even though its scheme is not a valid HTTP or HTTPS scheme. The loader should recognize only ASCII case variants and reject lookalikes consistently at its validation boundary.
+
+
+## Stage 3760 — Reject opaque URLs at the HTTP resource boundary
+
+- [x] Reject opaque URL values even when their Host field is populated.
+- [x] Add a regression proving an opaque URL with a conflicting authority is rejected before invoking the transport.
+- [ ] Run the focused opaque-URL regression and complete local test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTED; LOCAL VALIDATION PENDING
+
+**Progress:** Commit `65bcd32c` adds the hierarchical-URL requirement to HTTP resource validation. Commit `da16f1d3` adds `TestHTTPResourceLoaderRejectsOpaqueURLWithConflictingHost`, constructing a URL whose Host names one authority while Opaque encodes another, and asserting the transport is never called.
+
+**Rationale:** For a Go `url.URL`, a non-empty `Opaque` field controls its serialized form and can override the hierarchical Host/Path representation. Checking only that Host is non-empty therefore does not guarantee that the request target uses the authority that passed validation. HTTP resource fetching should accept hierarchical absolute URLs only, so reject opaque values before request construction or network I/O.
