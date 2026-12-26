@@ -9815,6 +9815,19 @@ func TestOpenTypePairPositionFormat1(t *testing.T) {
 	if got.XPlacement != -20 || got.YPlacement != 30 || got.XAdvance != -40 || got.YAdvance != 50 || got.SecondXPlacement != 2 || got.SecondYPlacement != 3 || got.SecondXAdvance != 4 || got.SecondYAdvance != 5 {
 		t.Fatalf("pair adjustment = %+v", got)
 	}
+	if !got.SecondValueRecordPresent {
+		t.Fatal("non-null ValueFormat2 was not retained")
+	}
+
+	nullSecond := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(nullSecond[6:], 0)
+	nullPairs, err := parseOpenTypePairPositionFormat1(nullSecond, 10)
+	if err != nil {
+		t.Fatalf("parse PairPos format 1 with null ValueRecord2: %v", err)
+	}
+	if nullPairs[uint32(3)<<16|4].SecondValueRecordPresent {
+		t.Fatal("null ValueRecord2 was marked present")
+	}
 }
 
 func TestOpenTypePairPositionFormat1RejectsMalformedCoverage(t *testing.T) {
@@ -9976,6 +9989,18 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	}
 	if got := lookup.classMatrix[3]; got.XPlacement != 4 || got.XAdvance != 5 || got.SecondXPlacement != 6 {
 		t.Fatalf("class matrix entry 3 = %+v, want XPlacement=4 XAdvance=5 SecondXPlacement=6", got)
+	} else if !got.SecondValueRecordPresent {
+		t.Fatal("non-null class-matrix ValueFormat2 was not retained")
+	}
+
+	nullSecond := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(nullSecond[6:], 0)
+	nullLookup, err := parseOpenTypePairPositionFormat2(nullSecond, 8)
+	if err != nil {
+		t.Fatalf("parse PairPos format 2 with null ValueRecord2: %v", err)
+	}
+	if len(nullLookup.classMatrix) != 4 || nullLookup.classMatrix[3].SecondValueRecordPresent {
+		t.Fatalf("null class-matrix ValueRecord2 state = %+v", nullLookup.classMatrix)
 	}
 	got, ok := lookup.adjustment(3, 4)
 	if !ok {
