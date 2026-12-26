@@ -21747,3 +21747,39 @@ func TestNavigateRetainsFailedRedirectedPassiveMediaResponse(t *testing.T) {
 		t.Errorf("resource error = %q, want original media URL and final HTTP status", message)
 	}
 }
+
+
+func TestNavigateStopsPassiveMediaRedirectLoopAsResourceError(t *testing.T) {
+	var redirectHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/loop/a"></video></body></html>`)
+		case "/loop/a":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/loop/b", http.StatusFound)
+		case "/loop/b":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/loop/a", http.StatusFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "passive-media-redirect-loop-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a passive media redirect loop: %v", err)
+	}
+	if got := redirectHits.Load(); got != 2 {
+		t.Fatalf("redirect endpoint requests = %d, want 2 before loop detection", got)
+	}
+	if got := len(page.ResourceErrors()); got != 1 {
+		t.Fatalf("resource errors = %d, want one redirect-loop diagnostic", got)
+	}
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && (resource.FinalURL.Path == "/loop/a" || resource.FinalURL.Path == "/loop/b") {
+			t.Errorf("redirect-loop response unexpectedly committed as a resource: %s", resource.FinalURL)
+		}
+	}
+}
