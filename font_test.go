@@ -10772,12 +10772,12 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	// Header: Coverage at 44, three ClassDefs at 50/56/62, one class set at 12.
-	data := make([]byte, 68)
+	data := make([]byte, 124)
 	binary.BigEndian.PutUint16(data[0:], 2)
-	binary.BigEndian.PutUint16(data[2:], 44)
-	binary.BigEndian.PutUint16(data[4:], 50)
-	binary.BigEndian.PutUint16(data[6:], 56)
-	binary.BigEndian.PutUint16(data[8:], 62)
+	binary.BigEndian.PutUint16(data[2:], 76)
+	binary.BigEndian.PutUint16(data[4:], 82)
+	binary.BigEndian.PutUint16(data[6:], 96)
+	binary.BigEndian.PutUint16(data[8:], 110)
 	binary.BigEndian.PutUint16(data[10:], 1)
 	binary.BigEndian.PutUint16(data[12:], 14)
 	binary.BigEndian.PutUint16(data[14:], 1)
@@ -10793,7 +10793,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	binary.BigEndian.PutUint16(data[30:], 1)
 	binary.BigEndian.PutUint16(data[32:], 2)
 	// ClassDef format 1: start glyph 2, count 4, classes 1,0,1,1.
-	for _, off := range []int{50, 56, 62} {
+	for _, off := range []int{82, 96, 110} {
 		binary.BigEndian.PutUint16(data[off:], 1)
 		binary.BigEndian.PutUint16(data[off+2:], 2)
 		binary.BigEndian.PutUint16(data[off+4:], 4)
@@ -10803,9 +10803,9 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 		binary.BigEndian.PutUint16(data[off+12:], 1)
 	}
 	// Coverage contains glyph 4 (class 1 in input ClassDef).
-	binary.BigEndian.PutUint16(data[44:], 1)
-	binary.BigEndian.PutUint16(data[46:], 1)
-	binary.BigEndian.PutUint16(data[48:], 4)
+	binary.BigEndian.PutUint16(data[76:], 1)
+	binary.BigEndian.PutUint16(data[78:], 1)
+	binary.BigEndian.PutUint16(data[80:], 4)
 	rules, err := parseOpenTypeChainContextPositionFormat2(data, 8, 3)
 	if err != nil { t.Fatalf("parse ChainContextPos format 2: %v", err) }
 	if len(rules) != 1 || len(rules[0].Backtrack) != 1 || len(rules[0].Backtrack[0]) != 3 ||
@@ -10819,9 +10819,7 @@ func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
 	// A valid class ID can have no glyph members and must expand to an empty set.
 	emptyClassRule := append([]byte(nil), data...)
 	binary.BigEndian.PutUint16(emptyClassRule[22:], 7)
-	if _, err := parseOpenTypeChainContextPositionFormat2(emptyClassRule, 8, 3); err == nil {
-		// The record remains structurally valid; class 7 is a valid uint16 class
-		// with no glyph members, so parser must not reject it.
-		t.Fatal("unexpected parser error for unpopulated class")
+	if _, err := parseOpenTypeChainContextPositionFormat2(emptyClassRule, 8, 3); err != nil {
+		t.Fatalf("valid but unpopulated class should expand to an empty glyph set: %v", err)
 	}
 }
