@@ -1412,6 +1412,33 @@ func TestParseModuleDeclarations(t *testing.T) {
 			},
 		},
 		{
+			source: `export default async (value) => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default async arrow export = %#v", statement) }
+				expression, ok := node.Declaration.(*ast.ExpressionStatement)
+				if !ok || expression.Expression == nil { t.Fatalf("async arrow declaration = %#v", node.Declaration) }
+			},
+		},
+		{
+			source: `export default async value => value;`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default async concise arrow export = %#v", statement) }
+				expression, ok := node.Declaration.(*ast.ExpressionStatement)
+				if !ok || expression.Expression == nil { t.Fatalf("async concise arrow declaration = %#v", node.Declaration) }
+			},
+		},
+		{
+			source: `export default async (value);`,
+			check: func(t *testing.T, statement ast.Statement) {
+				node, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !node.Default { t.Fatalf("default async call export = %#v", statement) }
+				expression, ok := node.Declaration.(*ast.ExpressionStatement)
+				if !ok || expression.Expression == nil { t.Fatalf("async call declaration = %#v", node.Declaration) }
+			},
+		},
+		{
 			source: `export default 42;`,
 			check: func(t *testing.T, statement ast.Statement) {
 				node, ok := statement.(*ast.ExportDeclaration)
@@ -1637,6 +1664,9 @@ func TestParseExportDeclarationAndDefaultFunction(t *testing.T) {
 		`export default class Derived extends Base {} export const publicName = 1;`,
 		`export default function*() {} export const publicName = 1;`,
 		`export default async function*() {} export const publicName = 1;`,
+		`export default async (value) => value; export const publicName = 1;`,
+		`export default async value => value; export const publicName = 1;`,
+		`export default async (value); export const publicName = 1;`,
 	} {
 		if _, _, err := testParse(source); err != nil {
 			t.Errorf("parse %q: %v", source, err)
