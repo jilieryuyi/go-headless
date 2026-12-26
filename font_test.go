@@ -16497,3 +16497,46 @@ func TestOpenTypePositioningFeatureSelectionUsesDefaultLangSysAndDFLTPrecedence(
 		t.Fatalf("selected GPOS feature indices = %v, want [0] (DFLT default kern only)", got)
 	}
 }
+// TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT verifies
+// the documented GPOS script fallback and that unsupported optional features
+// are not selected merely because they appear in the default LangSys.
+func TestOpenTypePositioningFeatureSelectionFallsBackToLatnWithoutDFLT(t *testing.T) {
+	build := func(featureTag string) []byte {
+		data := make([]byte, 48)
+		binary.BigEndian.PutUint16(data[0:], 1) // One ScriptRecord.
+		copy(data[2:6], "latn")
+		binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
+		binary.BigEndian.PutUint16(data[8:], 4) // Default LangSys offset.
+		binary.BigEndian.PutUint16(data[12:], 0) // LookupOrder.
+		binary.BigEndian.PutUint16(data[14:], 0xffff) // No required feature.
+		binary.BigEndian.PutUint16(data[16:], 1) // One optional feature.
+		binary.BigEndian.PutUint16(data[18:], 0) // Feature index zero.
+		const featureOffset = 32
+		binary.BigEndian.PutUint16(data[featureOffset:], 1)
+		copy(data[featureOffset+2:featureOffset+6], featureTag)
+		binary.BigEndian.PutUint16(data[featureOffset+6:], 8) // Feature table at byte 40.
+		binary.BigEndian.PutUint16(data[40:], 0) // FeatureParams offset.
+		binary.BigEndian.PutUint16(data[42:], 0) // No lookup indices.
+		return data
+	}
+
+	t.Run("latn fallback selects supported kern", func(t *testing.T) {
+		got, err := selectOpenTypePositioningFeatures(build("kern"), 0, 32)
+		if err != nil {
+			t.Fatalf("select GPOS latn fallback: %v", err)
+		}
+		if len(got) != 1 || got[0] != 0 {
+			t.Fatalf("selected GPOS features = %v, want [0]", got)
+		}
+	})
+
+	t.Run("latn fallback ignores unsupported optional feature", func(t *testing.T) {
+		got, err := selectOpenTypePositioningFeatures(build("xxxx"), 0, 32)
+		if err != nil {
+			t.Fatalf("select GPOS unsupported optional feature: %v", err)
+		}
+		if len(got) != 0 {
+			t.Fatalf("selected unsupported optional GPOS features = %v, want []", got)
+		}
+	})
+}
