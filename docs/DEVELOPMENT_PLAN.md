@@ -6955,9 +6955,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Cover positive and negative fractional offsets under uniform, non-uniform, and 2×2 transforms, including negative `ROUND_XY_TO_GRID` cases.
 - [x] Run focused offset regressions and `go test ./... -json -timeout=300s` against the committed assertions (user-reported full-suite pass, 2026-12-26).
 
-**Status:** IN_PROGRESS — NEGATIVE NON-UNIFORM ROUNDING COVERAGE ADDED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commits `3b34712c`, `74cd7c69`, and `7295abef` extend the existing `TestCompositeGlyphOutlineRoundScaledOffset` in `font_test.go`. Its fixture now accepts arbitrary transform coefficients and signed XY offsets. Cases cover uniform, independent X/Y, and 2×2 transforms; scaled and unscaled offsets; positive and negative fractional offsets; and `ROUND_XY_TO_GRID` rounding of the transformed offset before component-point placement. The matrix cases verify that both off-diagonal coefficients participate in scaled offset calculation. No production code or new test file was added. This GitHub editing environment cannot execute Go commands locally; validation must be reported against the checkout containing these assertions. CI results are excluded.
+**Progress:** Commits `3b34712c`, `74cd7c69`, and `7295abef` extend the existing `TestCompositeGlyphOutlineRoundScaledOffset` in `font_test.go`. Its fixture now accepts arbitrary transform coefficients and signed XY offsets. Cases cover uniform, independent X/Y, and 2×2 transforms; scaled and unscaled offsets; positive and negative fractional offsets; and `ROUND_XY_TO_GRID` rounding of the transformed offset before component-point placement. The matrix cases verify that both off-diagonal coefficients participate in scaled offset calculation. No production code or new test file was added. The user reported a full `go test ./... -json -timeout=300s` pass after these assertions were added. This is user-reported local validation; CI results are excluded.
 
 **Rationale:** The previous scaled-offset regression exercised only uniform scaling. Independent scales and 2×2 matrices also transform offsets, and matrix cross-axis terms must participate. Rounding must apply to the transformed offset itself, not to the source offset or only to final points.
 
@@ -6982,3 +6982,19 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 **Rationale:** The two offset-mode flags specify how XY translation arguments are transformed. They have no defined role when component arguments instead identify parent and child attachment points; accepting the combination risks silently ignoring malformed metadata.
 
 **Acceptance:** Both offset-mode flags are rejected with point attachment; valid scaled/unscaled XY offsets and point attachment without offset-mode flags remain supported; focused and full local Go test suites pass. CI results are excluded.
+
+
+## Stage 4028 — Reject XY-only rounding flag with point attachment
+
+- [x] Audit whether `ROUND_XY_TO_GRID` is meaningful when component arguments identify attachment points.
+- [x] Reject `ROUND_XY_TO_GRID` when `ARGS_ARE_XY_VALUES` is not set.
+- [x] Add the malformed flag combination to the existing `TestCompositeGlyphOutline` regression table.
+- [ ] Run focused composite-glyph tests and `go test ./... -json -timeout=300s` against the updated implementation.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING.
+
+**Progress:** Commit `bc3d3773` rejects `ROUND_XY_TO_GRID` when component arguments are point indices rather than XY offsets. Commit `5e7eeee6` adds the `ROUND_XY_TO_GRID | ARG_1_AND_2_ARE_WORDS` point-attachment regression to the existing `TestCompositeGlyphOutline` test. This extends the same argument-mode validation applied to scaled/unscaled component-offset flags. The GitHub editing environment cannot execute Go tests; the user's last full-suite pass predates this change. CI results are excluded.
+
+**Rationale:** Grid rounding is defined for XY translation arguments. With point-to-point attachment, the component translation is derived from matching outline points, so the rounding flag has no valid XY values to act on and should not be silently ignored.
+
+**Acceptance:** The grid-rounding flag is rejected with point attachment; valid XY rounding and valid point attachment remain supported; focused and full local Go test suites pass. CI results are excluded.
