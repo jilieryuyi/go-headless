@@ -1165,7 +1165,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASS.
 
-**Progress:** Commit `1dfd8edfe` adds a mixed-sign case to `TestCompositeGlyphOutlineRoundScaledOffset`, reusing the existing SFNT fixture and matrix table. The case uses the matrix (a,c,b,d) = (1/2,1/4,0,1), an XY offset of (+1,-1), and `ROUND_XY_TO_GRID`; it asserts the two transformed points independently. This is test-only; production behavior is unchanged. The user-reported full-suite pass preceding this commit closes the validation of Stages 3639–3643, but does not validate this new Stage 3644 regression. CI is excluded.
+**Progress:** Commit `1dfd8edfe` adds a mixed-sign case to `TestCompositeGlyphOutlineRoundScaledOffset`, reusing the existing SFNT fixture and matrix table. The case uses the matrix (a,c,b,d) = (1/2,1/4,0,1), an XY offset of (+1,-1), and `ROUND_XY_TO_GRID`; it asserts the two transformed points independently. This is test-only; production behavior is unchanged. The user subsequently reported that the full local test suite passed after this commit, validating Stage 3644. CI is excluded.
 
 **Acceptance:** Mixed-sign scaled offsets under a cross-axis matrix produce the expected rounded points; the focused test and full local Go test suite pass.
 
