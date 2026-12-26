@@ -4491,6 +4491,16 @@ func TestParseModuleDuplicateBindingsAndExports(t *testing.T) {
 			want: `Duplicate import binding "value"`,
 		},
 		{
+			name: "named import binding conflicts with default import in later declaration",
+			source: `import { value } from "./first.js"; import value from "./second.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
+			name: "namespace import binding conflicts with default import in later declaration",
+			source: `import * as value from "./first.js"; import value from "./second.js";`,
+			want: `Duplicate import binding "value"`,
+		},
+		{
 			name: "same imported name with distinct local aliases is valid",
 			source: `import { item as first, item as second } from "./aliases.js";`,
 		},
