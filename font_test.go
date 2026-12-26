@@ -13594,8 +13594,8 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 
 func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) {
 	// One selected Lookup contains two PairPos subtables that both match
-	// glyph pair (3,4). The first subtable must win; the second is a fallback,
-	// not another adjustment to accumulate.
+	// glyph pair (3,4). The first subtable must win; the second must not
+	// contribute another adjustment to the same pair occurrence.
 	gpos := make([]byte, 166)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
