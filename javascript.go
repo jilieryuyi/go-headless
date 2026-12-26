@@ -1413,6 +1413,10 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			// implemented. Keep them out of the classic-script execution queue
 			// without making an otherwise valid document navigation fail.
 		}
+	})
+	if extractionErr != nil {
+		return nil, extractionErr
+	}
 
 	plan := planPageScriptExecution(scripts)
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
