@@ -251,11 +251,6 @@ func (f *FontContainer) GlyphIndexForVariation(r, selector rune) (uint16, error)
 			if offset < recordsEnd || offset+4 > length {
 				return 0, errors.New("goheadless: invalid cmap 14 UVS data offset")
 			}
-			for _, previous := range dataOffsets {
-				if previous == offset {
-					return 0, errors.New("goheadless: overlapping cmap 14 UVS data")
-				}
-			}
 			dataOffsets = append(dataOffsets, offset)
 		}
 	}
