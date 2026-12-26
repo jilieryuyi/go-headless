@@ -25718,7 +25718,7 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 - [x] Add GSUB and GPOS regressions proving direct selection rejects ConditionTable offsets that cross into a sibling FeatureTableSubstitution.
 - [x] Run focused FeatureVariations tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** REOPENED — REGRESSION FIXTURE CORRECTED; LOCAL REVALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** parseOpenTypeLayoutTable validates FeatureVariations before shaping, but selectOpenTypeFeatureVariations is also a separately callable parsing boundary and previously repeated a less strict subset of the offset checks. Calling the shared structural validator at the start of selection prevents direct callers from bypassing sibling-boundary, duplicate-target, record-order, and nested-table checks. The selector uses the maximum uint16 lookup count because it does not receive the enclosing LookupList size; normal layout parsing continues to validate lookup indices against the actual count. Tests remain grouped in font_test.go. CI is excluded.
 
@@ -25727,9 +25727,9 @@ The user confirmed `go test ./... -json -timeout=300s` passes after the sibling-
 The user confirmed `go test ./... -json -timeout=300s` passes after the standalone selector validation change. CI remains excluded.
 
 
-A later full-suite run exposed that the standalone-selection regression fixture passed offset 0, which intentionally means “FeatureVariations absent” and returns before validation. This was a test-fixture defect, not a production validator bypass for a present table. The fixture now places FeatureVariations at a nonzero offset and calls the selector with that offset, so it exercises the intended malformed ConditionSet crossing. Re-run focused and full local tests before closing this stage again.
+A later full-suite run exposed that the standalone-selection regression fixture passed offset 0, which intentionally means “FeatureVariations absent” and returns before validation. This was a test-fixture defect, not a production validator bypass for a present table. The fixture now places FeatureVariations at a nonzero offset and calls the selector with that offset, so it exercises the intended malformed ConditionSet crossing. The simplified regression now directly asserts validator rejection and selector rejection. The user subsequently reported the complete local Go test suite passed; Stage 3675 is closed.
 
-A repeated run still failed the original regression, so the fixture was simplified further to a single ConditionTable whose 8-byte body starts four bytes before the next sibling. The test now asserts the shared validator rejects the payload directly as well as through the selector, distinguishing validator behavior from selector behavior. Local focused and full-suite revalidation remain required.
+A repeated run still failed the original regression, so the fixture was simplified further to a single ConditionTable whose 8-byte body starts four bytes before the next sibling. The test now asserts the shared validator rejects the payload directly as well as through the selector, distinguishing validator behavior from selector behavior. The user subsequently reported `go test ./... -json -timeout=300s` passed, including this regression; Stage 3675 is closed.
 
 ## Stage 3676 — Bound GPOS PairPos format 2 side tables
 
@@ -25737,9 +25737,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Collect Coverage, ClassDef1, and ClassDef2 offsets; reject missing, out-of-range, and duplicate targets.
 - [x] Reject matrix overlap with the first side table and pass each Coverage/ClassDef parser only its next-sibling-bounded slice.
 - [x] Add regressions for duplicate ClassDef offsets, matrix-to-Coverage overlap, and Coverage crossing into ClassDef1 in font_test.go.
-- [ ] Run focused PairPos format 2 tests and the complete local Go test suite.
+- [x] Run focused PairPos format 2 tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Rationale:** PairPos format 2 stores its class-pair matrix inline after the 16-byte header and references Coverage and two ClassDef tables by offsets. Previously those referenced parsers received the entire remaining PairPos payload, so a malformed Coverage or ClassDef could consume bytes from a following sibling or the matrix. The parser now computes the matrix end, validates the three side-table targets as distinct siblings, and slices each side table at the next target before parsing. Existing valid format 2 coverage remains in place; tests stay grouped in font_test.go. CI is excluded.
 
