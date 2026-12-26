@@ -6593,11 +6593,11 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 4003 — Validate composite instruction-length boundaries
 
 - [x] Extend the existing composite glyph test with a final component that sets the instructions flag but omits the required instruction-length word.
-- [ ] Run focused composite glyph tests and `go test ./... -json -timeout=300s` on this updated `main` checkout.
+- [x] Run focused composite glyph tests and `go test ./... -json -timeout=300s`; user reports the full suite passes on this updated `main` checkout (2026-12-26).
 
-**Status:** IN_PROGRESS — truncated-instruction regression case committed; post-change local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-26).
 
-**Progress:** Commit `f6fefc6` adds the malformed case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. It sets `WE_HAVE_INSTRUCTIONS` on the final component while keeping the glyph record bounded at its existing `loca` endpoint, so the decoder must reject the missing instruction-length word. No new test file or production file was added. The user's full-suite pass predates this commit and is not counted as validation of Stage 4003. CI results are excluded.
+**Progress:** Commit `f6fefc6` adds the malformed case to the existing `TestPointMatchedCompositeGlyph` in `font_test.go`. It sets `WE_HAVE_INSTRUCTIONS` on the final component while keeping the glyph record bounded at its existing `loca` endpoint, so the decoder must reject the missing instruction-length word. No new test file or production file was added. The user subsequently reports the full-suite pass after this commit; this is user-reported local validation, not a command executed in this editing environment. CI results are excluded.
 
 **Rationale:** Composite instruction data follows the final component and is length-prefixed. Reading this length must remain bounded by the current glyph record, not merely by the enclosing `glyf` table.
 
