@@ -11656,3 +11656,39 @@ func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 		t.Fatal("mark with a different attachment class should be skipped")
 	}
 }
+
+func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:  []uint16{0, 3, 3, 3},
+		markGlyphSets: [][]uint16{{1, 3}},
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 4}, // Eligible Mark2 parent.
+		{GlyphID: 2, HasGlyph: true},             // Excluded by MarkFilteringSet.
+		{GlyphID: 3, HasGlyph: true},             // Eligible Mark1 child.
+	}}
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1, Y: 2}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			1: {{X: 10, Y: 20}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{
+		lookupFlag:       0x0010,
+		markFilteringSet: 0,
+		glyphDefinition:  gdef,
+	}
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, flags, 1); err != nil {
+		t.Fatal(err)
+	}
+	child := shaped.Clusters[2]
+	if child.XOffset != 5 || child.YOffset != 18 {
+		t.Fatalf("Mark1 offset = (%v,%v), want (5,18)", child.XOffset, child.YOffset)
+	}
+	if shaped.Clusters[0].Advance != 4 || child.Advance != 0 {
+		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
+	}
+}
