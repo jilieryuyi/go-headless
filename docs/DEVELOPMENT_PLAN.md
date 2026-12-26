@@ -3680,22 +3680,22 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Add a regression for a default-exported async arrow combining a default-initialized parameter and a rest parameter.
 - [x] Assert the export remains an expression-backed default export and the expression is an async arrow.
 - [x] Assert the parameter list retains its ordinary parameter and rest binding, and the concise body retains its await expression.
-- [ ] Run the focused parser tests and full Go suite on the exact commit.
+- [x] Record user-reported full-suite pass on the current `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — PARAMETER-SHAPE REGRESSION COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — PARAMETER-SHAPE REGRESSION VALIDATED BY USER-REPORTED FULL-SUITE PASS.
 
 **Delivered test:** Extended the existing `js/parser/parser_test.go` default-export AST table with `export default async (value = fallback, ...rest) => await value`. The regression asserts the async arrow node, parameter-list shape, identifier binding target, exact default initializer identifier, exact rest binding identifier, and await expression body. The assertion strengthening is committed as `a49e86aceb153c21ea3ea22b86eb3d1e45cedbd5`; the initial regression was committed as `7b8ab65919d6fd800d243b3b383f895ad06661b0`. No production parser behavior changed.
 
-**Validation boundary:** The user-reported full-suite pass preceded this Stage 3819 test addition and is not treated as validation of the new regression. The current environment cannot execute a local Go checkout, so the focused and full local test commands remain outstanding.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing the strengthened assertions (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
 
 
 ## Stage 3820 — Reject default initializers on rest parameters
 
 - [x] Reject assignment/default-initializer expressions on rest parameters in the shared function-parameter parser.
 - [x] Add negative regressions for default-exported arrow functions and ordinary function declarations.
-- [ ] Run focused parser tests and the full Go suite on the exact commits.
+- [x] Record user-reported full-suite pass on the current `main` checkout (2026-12-26).
 
-**Status:** IN PROGRESS — PARSER VALIDATION AND REGRESSIONS COMMITTED; LOCAL TEST EXECUTION PENDING.
+**Status:** COMPLETED — REST-PARAMETER DEFAULT-INITIALIZER VALIDATION AND REGRESSIONS PASSED USER-REPORTED FULL SUITE.
 
 **Delivered source:** `js/parser/statement.go` now detects an `*ast.AssignExpression` parsed after an ellipsis and reports `Rest parameter may not have a default initializer` before converting the expression into a binding target. This shared parser path applies to arrow functions and ordinary functions.
 
@@ -3703,4 +3703,4 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Commits:** parser fix `194c995fbff2b350cb11310f556d34b9b89d5ad2`; regression tests `3cc61b252b7f981e23b54ea91b737470b3708a14`.
 
-**Validation boundary:** These commits have not been run locally in this environment. Do not treat earlier user-reported suite passes as validation of Stage 3819 or Stage 3820.
+**Validation:** The user reports `go test ./... -json -timeout=300s` passes on the current checkout containing commits `194c995fbff2b350cb11310f556d34b9b89d5ad2` and `3cc61b252b7f981e23b54ea91b737470b3708a14` (2026-12-26). This is user-reported validation, not a command executed in this editing environment.
