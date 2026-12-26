@@ -96,8 +96,9 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  flags:=make([]byte,0,points)
  for len(flags)<points {
   if pos>=len(b){return out,bad};flag:=b[pos];pos++
-  // Bits 6 and 7 are reserved in TrueType simple-glyph point flags.
-  if flag&0xc0!=0{return out,bad}
+  // Bit 6 is OVERLAP_SIMPLE metadata (it does not alter the outline);
+  // only bit 7 is reserved in a TrueType simple-glyph point flag.
+  if flag&0x80!=0{return out,bad}
   repeat:=1
   if flag&8!=0{if pos>=len(b){return out,bad};repeat+=int(b[pos]);pos++}
   if repeat>points-len(flags){return out,bad}
