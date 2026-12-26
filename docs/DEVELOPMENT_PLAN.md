@@ -7079,7 +7079,7 @@ Additional negative-offset cases exercise independent X/Y scaling with and witho
 
 - [x] Add a fuzz target to the existing `font_test.go` module test file; do not create a separate test file.
 - [x] Seed the target with a minimally valid SFNT containing head, hhea, maxp, loca, and glyf tables, plus truncated/empty inputs.
-- [x] Exercise both simple and composite public outline entry points and an out-of-range glyph request after successful container parsing.
+- [x] Exercise simple and composite outline entry points, valid and out-of-range glyph IDs, font metrics, cmap lookup, and kerning after successful container parsing.
 - [x] Run `go test ./... -json -timeout=300s`; user reports all tests pass (2026-12-26).
 - [ ] Run a bounded fuzz session; resolve any discovered panic or regression.
 
