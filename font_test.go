@@ -8702,6 +8702,9 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	if cluster.Text != "AB" || !cluster.HasGlyph || cluster.GlyphID != 3 {
 		t.Fatalf("unexpected ligature cluster: %+v", cluster)
 	}
+	if len(cluster.LigatureComponents) != 2 || cluster.LigatureComponents[0] != "A" || cluster.LigatureComponents[1] != "B" {
+		t.Fatalf("GSUB did not preserve ligature source components: %+v", cluster.LigatureComponents)
+	}
 	if cluster.Advance != 7 {
 		t.Fatalf("ligature advance = %v, want 7px", cluster.Advance)
 	}
