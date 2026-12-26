@@ -5067,7 +5067,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a positive ContextPos format 3 regression for two input positions sharing one Coverage table.
 - [x] Convert the ChainContextPos format 3 duplicate-offset rejection case into a positive cross-group backtrack/input alias regression.
 - [ ] Run the focused contextual format 3 parser test and the full local suite after these changes.
-- [ ] Review GSUB contextual parsing parity and record the actual implementation status; do not assume a GSUB counterpart exists without locating it.
+- [x] Review GSUB contextual parsing parity and record the actual implementation status in Stage 3868; no GSUB contextual parser/executor exists.
 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING.
 
@@ -5077,4 +5077,4 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Rationale:** Offset aliasing is valid when multiple contextual positions share the same Coverage table. The sibling-boundary calculation still uses the next strictly greater offset, so a shared table receives one consistent bounded slice; malformed/truncated Coverage tables remain rejected.
 
-**Next:** Validate locally, then inspect the GSUB contextual parser surface before deciding whether parity work is applicable. Keep regressions consolidated in `font_test.go`; CI remains excluded.
+**Next:** Validate locally. The GSUB contextual parity audit is recorded in Stage 3868; after validation, proceed with the bounded GSUB ContextSubst format 3 vertical slice. Keep regressions consolidated in `font_test.go`; CI remains excluded.
