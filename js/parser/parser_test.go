@@ -4001,6 +4001,32 @@ func TestParseModuleDeclarations(t *testing.T) {
 				if _, ok := expression.Expression.(*ast.AwaitExpression); !ok { t.Fatalf("async function body expression = %T", expression.Expression) }
 			},
 		},
+		{
+			source: `export default async function* stream({items: [first = fallback, ...remaining]}, ...rest) { yield first; }`,
+			check: func(t *testing.T, statement ast.Statement) {
+				exportNode, ok := statement.(*ast.ExportDeclaration)
+				if !ok || !exportNode.Default { t.Fatalf("default async generator export = %#v", statement) }
+				declaration, ok := exportNode.Declaration.(*ast.FunctionDeclaration)
+				if !ok || declaration.Function == nil { t.Fatalf("default async generator declaration = %#v", exportNode.Declaration) }
+				function := declaration.Function
+				if !function.Async || !function.Generator { t.Fatalf("async generator flags = async:%v generator:%v", function.Async, function.Generator) }
+				if function.Name == nil || string(function.Name.Name) != "stream" { t.Fatalf("async generator name = %#v", function.Name) }
+				if function.ParameterList == nil || len(function.ParameterList.List) != 1 { t.Fatalf("async generator parameters = %#v", function.ParameterList) }
+				object, ok := function.ParameterList.List[0].Target.(*ast.ObjectPattern)
+				if !ok || len(object.Properties) != 1 { t.Fatalf("async generator object parameter = %#v", function.ParameterList.List[0].Target) }
+				property, ok := object.Properties[0].(*ast.PropertyKeyed)
+				if !ok { t.Fatalf("async generator keyed parameter = %T", object.Properties[0]) }
+				array, ok := property.Value.(*ast.ArrayPattern)
+				if !ok || len(array.Elements) != 1 || array.Rest == nil { t.Fatalf("async generator nested array parameter = %#v", property.Value) }
+				assignment, ok := array.Elements[0].(*ast.AssignExpression)
+				if !ok { t.Fatalf("async generator default parameter = %T", array.Elements[0]) }
+				first, ok := assignment.Left.(*ast.Identifier)
+				if !ok || string(first.Name) != "first" { t.Fatalf("async generator first binding = %#v", assignment.Left) }
+				fallback, ok := assignment.Right.(*ast.Identifier)
+				if !ok || string(fallback.Name) != "fallback" { t.Fatalf("async generator fallback = %#v", assignment.Right) }
+				if _, ok := function.ParameterList.Rest.(*ast.Identifier); !ok { t.Fatalf("async generator rest parameter = %#v", function.ParameterList.Rest) }
+			},
+		},
 	}
 
 	for _, test := range tests {
