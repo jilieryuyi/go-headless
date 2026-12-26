@@ -4224,14 +4224,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve anchor/device adjustment evaluation and LookupFlag traversal in nested attachment execution.
 - [x] Add a table-driven regression for all four attachment lookup types in the existing `font_test.go`.
 - [x] Correct the MarkToLigature regression's expected X offset using the selected component anchor and preceding advance.
-- [ ] Re-run the focused attachment lookup regression locally.
-- [ ] Re-run `go test ./... -json -timeout=300s` locally and fix any failures.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27 after the corrected expectation was committed.
+- [x] User reported the full test suite passing on 2026-12-27.
 
-**Status:** IN_PROGRESS — the user's subsequent full-suite run exposed an incorrect MarkToLigature test expectation (not an implementation mismatch); the expected value is corrected and awaits rerun.
+**Status:** COMPLETE — the corrected attachment regression and full suite are covered by the user's 2026-12-27 full-suite pass.
 
 **Rationale:** Contextual PosLookupRecords can reference any supported GPOS LookupList entry. The executor previously handled SinglePos, PairPos, and nested contextual lookups but returned an explicit unsupported error for MarkToBase, MarkToLigature, MarkToMark, and CursivePos. The new path reuses the existing attachment implementations with per-invocation match maps that limit changes to the record's target glyph (or target cursive pair), while retaining neighboring glyphs needed for anchor lookup. Reference: https://learn.microsoft.com/en-us/typography/opentype/spec/gpos.
 
-**Validation boundary:** The earlier full-suite pass was superseded by the user's later report of one failing attachment regression. The fixture expected X=-1, but the selected final component anchor (7) minus mark anchor (1) minus preceding ligature advance (5) yields X=1. The regression expectation is corrected in commit `ce0b784`; implementation remains unchanged pending rerun. CI remains excluded.
+**Validation boundary:** The user reported `go test ./... -json -timeout=300s` passing on 2026-12-27 after commit `ce0b784` corrected the MarkToLigature expectation to X=1. CI remains excluded.
 
 
 ## GPOS Stage 3821 — Preserve repeated contextual PosLookupRecord invocations
@@ -4239,14 +4239,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Audit contextual record dispatch to ensure each record is executed in source order without deduplication by target glyph or referenced LookupList index.
 - [x] Add a regression with multiple records targeting the same SequenceIndex and a repeated reference to the same SinglePos lookup.
 - [x] Verify positioning adjustments accumulate on the intended target and do not leak to other input glyphs.
-- [ ] Run the focused repeated-record regression locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27.
+- [x] User reported the full test suite passing on 2026-12-27.
 
-**Status:** IN_PROGRESS — dispatch audit and accumulation regression committed; local validation pending.
+**Status:** COMPLETE — repeated-record dispatch and accumulation regression included in the user's 2026-12-27 full-suite pass.
 
 **Rationale:** Contextual PosLookupRecords are an ordered sequence of lookup invocations. Two records may address the same input glyph, and the same LookupList entry may be referenced more than once; those invocations must not be collapsed into a set. The current executor iterates records in serialized order and dispatches each independently. A regression now protects additive ValueRecord behavior for repeated target/lookup references.
 
-**Validation boundary:** The user's full-suite pass on 2026-12-27 validates Stage 3820. Stage 3821's new regression was committed after that report and still requires local focused and full-suite testing. CI remains excluded.
+**Validation boundary:** The user reported the full suite passing on 2026-12-27 after Stage 3821's regression was committed. CI remains excluded.
 
 
 ## GPOS Stage 3822 — Make contextual PosLookupRecord execution atomic
@@ -4256,12 +4256,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve nested contextual lookup behavior by allowing nested invocations to stage and commit within the parent staging area.
 - [x] Add a regression where an early SinglePos record succeeds but a later referenced LookupList index is missing; verify the original clusters remain unchanged.
 - [x] Add a regression where a later PosLookupRecord has an out-of-range SequenceIndex; verify earlier staged changes are discarded.
-- [ ] Run the focused atomicity regression locally.
-- [ ] Run the focused attachment and repeated-record regressions locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally and fix any failures.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passing on 2026-12-27.
+- [x] The full suite also covers the attachment and repeated-record regressions.
+- [x] User reported the full test suite passing on 2026-12-27.
 
-**Status:** IN_PROGRESS — implementation and regression committed; local validation pending.
+**Status:** COMPLETE — atomic contextual execution and rollback regressions included in the user's 2026-12-27 full-suite pass.
 
 **Rationale:** Contextual PosLookupRecords execute in order. If a later record fails because its referenced lookup is unavailable or unsupported, retaining earlier records' mutations would expose a partially applied contextual rule even though the operation returned an error. Staging makes the rule's observable mutation all-or-nothing without changing successful lookup ordering or accumulation.
 
-**Validation boundary:** The user's latest report still shows `want (-1, 10)`, while the current `main` version of `font_test.go` has expected `wantX: 1` (commit `ce0b784`). This indicates the reported test ran against a checkout that does not yet include that correction. The new invalid-SequenceIndex regression is also unverified locally. Stage 3821 also remains pending local validation. CI remains excluded.
+**Validation boundary:** The user confirmed that `go test ./... -json -timeout=300s` passes on 2026-12-27 after syncing the corrected MarkToLigature expectation and the atomicity regressions. CI remains excluded.
