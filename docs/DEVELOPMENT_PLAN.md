@@ -2278,3 +2278,15 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** IN PROGRESS — MARKTOMARK FORMAT 1 PARSER, SELECTED `mark` FEATURE DISPATCH, EXTENSION TYPE 6 RESOLUTION, AND INITIAL STACKED-MARK APPLICATION COMMITTED; FOCUSED AND FULL-SUITE VALIDATION PENDING.
 
 **Implementation notes:** MarkToMark is distinct from MarkToBase and MarkToLigature: the preceding glyph must itself be covered by Mark2, and the Mark2Array supplies the attachment anchors. The initial application requires the Mark2 glyph to be the immediately preceding shaped cluster; it inherits the parent's X/Y offsets and subtracts the parent's advance before aligning anchors, so stacked chains remain connected without changing advances. Marks separated by intervening clusters, GDEF filtering, full Device/VariationIndex evaluation, and contextual positioning remain unsupported. Do not infer a parent when coverage does not establish a valid relationship. CI is excluded.
+
+
+## Stage 3717 follow-up — Expand MarkToMark malformed-boundary coverage
+
+- [x] Extend the existing `font_test.go` MarkToMark parser test with malformed class-count, Coverage/array-count mismatch, anchor-overlap, out-of-range-anchor, and header-overlap cases.
+- [x] Keep all cases in the existing font module test file; do not create a new test file.
+- [ ] Run the focused MarkToMark tests and `go test ./... -json -timeout=300s` against commit `7e013eb684f09d3ae473a23acf50402c2cf35157`.
+- [ ] Add the complete `ShapeText` stacked MarkToMark integration fixture, then rerun focused and full local tests.
+
+**Status:** IN PROGRESS — MALFORMED-BOUNDARY REGRESSIONS COMMITTED; NEW TESTS AWAIT USER-RUN VALIDATION.
+
+**Progress:** Added eight malformed-input cases to the existing MarkToMark parser test. The cases exercise zero class count, Mark1/Mark2 record-count mismatch against Coverage, anchor offsets overlapping their record arrays, out-of-bounds Mark2 anchors, and Mark1/Mark2 array offsets pointing into the subtable header. The current editing environment has no local repository checkout or Go toolchain, so the newly added tests have not been executed here. The previously reported full-suite pass predates these eight new cases and is not used as evidence for this increment. The next implementation slice is a complete `ShapeText` fixture proving selected MarkToMark lookup application across a stacked mark chain. CI remains excluded.
