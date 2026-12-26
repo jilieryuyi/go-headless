@@ -21692,3 +21692,58 @@ func TestNavigateFollowsPassiveMediaAndTextTrackRedirects(t *testing.T) {
 		t.Errorf("resource errors = %v, want none", got)
 	}
 }
+
+
+func TestNavigateRetainsFailedRedirectedPassiveMediaResponse(t *testing.T) {
+	var redirectHits, finalHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/index.html":
+			_, _ = io.WriteString(w, `<html><body><video src="/redirect/missing.mp4"></video></body></html>`)
+		case "/redirect/missing.mp4":
+			redirectHits.Add(1)
+			http.Redirect(w, r, "/assets/missing.mp4", http.StatusFound)
+		case "/assets/missing.mp4":
+			finalHits.Add(1)
+			http.Error(w, "final media unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	page := newInitializedPipelineTestPage(t, server.Client(), "redirected-failed-media-retention-test")
+	if err := page.Navigate(context.Background(), server.URL+"/index.html"); err != nil {
+		t.Fatalf("Navigate should remain successful after a non-fatal redirected media HTTP failure: %v", err)
+	}
+	if got := redirectHits.Load(); got != 1 {
+		t.Fatalf("media redirect requests = %d, want 1", got)
+	}
+	if got := finalHits.Load(); got != 1 {
+		t.Fatalf("final media requests = %d, want 1", got)
+	}
+
+	var retained *ResourceResponse
+	for _, resource := range page.resources {
+		if resource.FinalURL != nil && resource.FinalURL.Path == "/assets/missing.mp4" {
+			retained = resource
+			break
+		}
+	}
+	if retained == nil {
+		t.Fatal("redirected failed media response was not retained at its final URL")
+	}
+	if retained.Request.Kind != ResourceKindMedia || retained.Request.Initiator != "video" {
+		t.Errorf("retained request metadata = (%s, %q), want (media, video)", retained.Request.Kind, retained.Request.Initiator)
+	}
+	if retained.StatusCode != http.StatusNotFound || string(retained.Body) != "final media unavailable\\n" {
+		t.Errorf("retained final response = (status %d, body %q), want (404, final media body)", retained.StatusCode, retained.Body)
+	}
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %v, want one redirected media HTTP failure", resourceErrors)
+	}
+	if message := resourceErrors[0].Error(); !strings.Contains(message, "/redirect/missing.mp4") || !strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("resource error = %q, want original media URL and final HTTP status", message)
+	}
+}
