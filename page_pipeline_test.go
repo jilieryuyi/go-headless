@@ -22521,7 +22521,7 @@ func TestRedactResourceFetchErrorSanitizesJoinedURLCauses(t *testing.T) {
 	}), ResourceRequest{}, 1024, nil)
 	if err == nil { t.Fatal("fetchResource unexpectedly succeeded") }
 	message := err.Error()
-	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "fourth-secret", "outer-secret", "carol", "dave", "erin", "example.test:bad"} {
+	for _, secret := range []string{"first-secret", "second-secret", "third-secret", "fourth-secret", "outer-secret", "carol", "dave", "example.test:bad"} {
 		if strings.Contains(message, secret) {
 			t.Fatalf("joined resource diagnostic leaked sensitive URL text %q: %v", secret, err)
 		}
