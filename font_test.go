@@ -9390,6 +9390,48 @@ func TestSelectOpenTypeDefaultGSUBFeatures(t *testing.T) {
 			t.Fatal("accepted unsorted FeatureRecords")
 		}
 	})
+	t.Run("duplicate Feature table offsets rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		binary.BigEndian.PutUint16(data[36:], 14)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted FeatureRecords sharing one Feature table offset")
+		}
+	})
+	t.Run("truncated Feature lookup array rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		binary.BigEndian.PutUint16(data[44:], 2)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted a Feature lookup array extending past the table")
+		}
+	})
+	t.Run("invalid FeatureParams offset rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		binary.BigEndian.PutUint16(data[38:], 1)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted a FeatureParams offset inside the Feature header")
+		}
+	})
+	t.Run("overlapping Feature tables rejected", func(t *testing.T) {
+		data := makeLayout("DFLT", 0xffff, []uint16{0})
+		binary.BigEndian.PutUint16(data[36:], 16)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted overlapping Feature table ranges")
+		}
+	})
+	t.Run("default LangSys bounded by next Script sibling", func(t *testing.T) {
+		data := make([]byte, 80)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 14)
+		copy(data[8:12], "latn")
+		binary.BigEndian.PutUint16(data[12:], 24)
+		binary.BigEndian.PutUint16(data[14:], 8) // LangSys starts too near sibling boundary.
+		binary.BigEndian.PutUint16(data[16:], 0)
+		binary.BigEndian.PutUint16(data[24:], 0)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 24, "GSUB"); err == nil {
+			t.Fatal("accepted a default LangSys extending into the next Script")
+		}
+	})
 
 
 func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
