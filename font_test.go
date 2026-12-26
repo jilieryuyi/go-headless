@@ -11842,7 +11842,7 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 
 
 func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
-	for _, tc := range []struct {
+	cases := []struct {
 		name string
 		region variationRegion
 		coordinate float64
@@ -11852,18 +11852,22 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		{name: "positive interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}, coordinate: 0.5, want: 0.5},
 		{name: "negative interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: -0.5, End: 0}}}, coordinate: -0.625, want: 0.75},
 		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
-	} {
+	}
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			axis := tc.region.Axes[0]
 			got, err := variationRegionScalar(tc.region, []float64{tc.coordinate})
 			if err != nil {
 				t.Fatal(err)
 			}
 			if math.Abs(got-tc.want) > 1e-9 {
-				t.Fatalf("region scalar = %v, want %v", got, tc.want)
+				t.Fatalf("region scalar = %v, want %v (start=%v peak=%v end=%v coordinate=%v)", got, tc.want, axis.Start, axis.Peak, axis.End, tc.coordinate)
 			}
 		})
 	}
 
+	// Use a non-zero peak: a zero-peak axis is intentionally ignored by
+	// OpenType VariationRegion scalar evaluation.
 	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
 	store := &itemVariationStore{
 		AxisCount: 1,
@@ -12042,7 +12046,7 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 
 	store := &itemVariationStore{
 		AxisCount: 1,
-		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: -1, Peak: 0, End: 1}}}},
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
 	}
 	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
