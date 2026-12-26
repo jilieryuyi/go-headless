@@ -15,6 +15,12 @@ type ShapedCluster struct {
 	Text       string
 	Advance    float64
 	BreakAfter bool
+	// GlyphID and HasGlyph preserve the resolved font glyph selected by the
+	// shaping backend. Renderers must use this identity instead of resolving
+	// the source Unicode text again; multiple Unicode sequences may map to a
+	// different glyph while retaining the same source cluster.
+	GlyphID  uint16
+	HasGlyph bool
 }
 
 // ShapedText is the output contract for a font shaping backend. Ascent,
