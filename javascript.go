@@ -1380,7 +1380,6 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 	if candidate == nil { return nil, fmt.Errorf("navigation candidate is not initialized") }
 
 	var scripts []pageScript
-	unsupportedType := ""
 	var extractionErr error
 	scriptOrder, totalInlineBytes := 0, 0
 	priorScriptBytes := 0
@@ -1409,11 +1408,11 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 			}
 			scripts = append(scripts, pageScript{node: node, src: src, code: code, order: currentOrder, scheduling: scheduling})
 		case "module":
-			unsupportedType = "JavaScript module scripts are not supported yet"
+			// Module entry points are fetched by the navigation resource pipeline,
+			// but module parsing, dependency loading, and evaluation are not yet
+			// implemented. Keep them out of the classic-script execution queue
+			// without making an otherwise valid document navigation fail.
 		}
-	})
-	if extractionErr != nil { return nil, extractionErr }
-	if unsupportedType != "" { return nil, fmt.Errorf("goheadless: %s", unsupportedType) }
 
 	plan := planPageScriptExecution(scripts)
 	execCtx, cancel := context.WithTimeout(ctx, scriptExecutionLimit)
