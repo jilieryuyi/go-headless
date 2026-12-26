@@ -1891,3 +1891,54 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	}
 	return rules, nil
 }
+
+
+// matchOpenTypeContextRule checks one contextual rule against glyph-bearing
+// shaped clusters. Backtrack entries are matched nearest-first; non-glyph
+// clusters are skipped without changing the glyph sequence.
+func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposContextRule) ([]int, bool) {
+	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || len(rule.Input) == 0 {
+		return nil, false
+	}
+	containsGlyph := func(allowed []uint16, glyph uint16) bool {
+		for _, candidate := range allowed {
+			if candidate == glyph {
+				return true
+			}
+		}
+		return false
+	}
+	inputIndices := make([]int, len(rule.Input))
+	current := position
+	for i, allowed := range rule.Input {
+		for current < len(clusters) && !clusters[current].HasGlyph {
+			current++
+		}
+		if current >= len(clusters) || !containsGlyph(allowed, clusters[current].GlyphID) {
+			return nil, false
+		}
+		inputIndices[i] = current
+		current++
+	}
+	current = position - 1
+	for _, allowed := range rule.Backtrack {
+		for current >= 0 && !clusters[current].HasGlyph {
+			current--
+		}
+		if current < 0 || !containsGlyph(allowed, clusters[current].GlyphID) {
+			return nil, false
+		}
+		current--
+	}
+	current = inputIndices[len(inputIndices)-1] + 1
+	for _, allowed := range rule.Lookahead {
+		for current < len(clusters) && !clusters[current].HasGlyph {
+			current++
+		}
+		if current >= len(clusters) || !containsGlyph(allowed, clusters[current].GlyphID) {
+			return nil, false
+		}
+		current++
+	}
+	return inputIndices, true
+}
