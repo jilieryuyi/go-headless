@@ -8846,7 +8846,7 @@ func TestApplyOpenTypeContextSubstitutionRule(t *testing.T) {
 
 func TestApplyOpenTypeContextSubstitutionSkipsIgnoredMark(t *testing.T) {
 	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3}, hasGlyphClassDef: true}
-	rule := &openTypeContextSubstitutionRule{Input: [][]uint16{{1}, {2}}}
+	rule := &openTypeContextSubstitutionRule{Input: [][]uint16{{0}, {1}}}
 	clusters := []ShapedCluster{
 		{GlyphID: 0, Text: "a", HasGlyph: true},
 		{GlyphID: 2, Text: "\u0301", HasGlyph: true},

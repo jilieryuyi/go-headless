@@ -884,6 +884,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 	parseSubtables := func(lookup []byte, kind uint16) ([][]byte, error) {
 		count := int(binary.BigEndian.Uint16(lookup[4:]))
 		headerEnd := 6 + count*2
+		if binary.BigEndian.Uint16(lookup[2:])&0x0010 != 0 { headerEnd += 2 }
 		offsets := make([]int, count)
 		for i := range offsets {
 			offsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))

@@ -115,11 +115,14 @@ func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, st
 			if matched {
 				*clusters = updated
 				for i, oldPosition := range sequencePositions {
-					if oldPosition > target {
-						removed := 0
-						for _, removedPosition := range consumedPositions { if removedPosition < oldPosition { removed++ } }
-						sequencePositions[i] = oldPosition-removed
+					if oldPosition <= target { continue }
+					removed := 0
+					wasConsumed := false
+					for _, removedPosition := range consumedPositions {
+						if removedPosition == oldPosition { wasConsumed = true }
+						if removedPosition < oldPosition { removed++ }
 					}
+					if wasConsumed { sequencePositions[i] = target } else { sequencePositions[i] = oldPosition-removed }
 				}
 			}
 		}
