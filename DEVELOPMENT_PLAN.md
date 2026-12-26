@@ -26245,3 +26245,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
 
 **Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The MultipleSubst Coverage occupies bytes 110..115, but the old Lookup 2 began at byte 112. The fixture now moves Lookup 2 to byte 128, giving the MultipleSubst subtable a complete bounded region. No production code was changed. CI results are excluded.
+
+
+## Stage 3885 — Isolate MultipleSubst payload parsing from lookup-graph bounds
+
+- [x] Add an independent regression-fixture check that unwraps the exact ExtensionSubst slice and parses the bounded MultipleSubst payload before invoking the full shaper pipeline.
+- [x] Assert the wrapper resolves to lookup type 2.
+- [ ] Run the focused interleaved GSUB test locally and inspect whether the direct payload check or graph execution fails.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
+
+**Status:** DIAGNOSTIC REGRESSION CHECK COMMITTED; LOCAL VALIDATION PENDING. This separates malformed synthetic payload bytes from a discrepancy in lookup graph boundary calculation. No production behavior changed. CI results are excluded.
