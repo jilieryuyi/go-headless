@@ -25650,10 +25650,25 @@ The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI
 - [x] Validate FeatureTableSubstitution feature indices are strictly increasing and within FeatureList.
 - [x] Validate alternate Feature table offsets, sibling boundaries, lookup arrays, parameter offsets, and lookup indices.
 - [x] Add GSUB/GPOS coverage for nested FeatureVariations structures and malformed offsets.
-- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+- [x] Run focused OpenType layout directory tests and the complete local Go test suite (user reports full suite passed).
 
-**Status:** IN PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Progress:** Tightened FeatureVariations parsing beyond its outer record array. The OpenType specification permits zero ConditionSet and substitution offsets; nonzero references are now checked recursively. Alternate Feature tables are bounded by sibling offsets and validated against the base FeatureList and LookupList. Tests remain in font_test.go. CI is excluded.
 
 **Acceptance:** Zero optional offsets are accepted; malformed nested offsets, truncated arrays, unordered/duplicate/out-of-range feature indices, invalid alternate feature lookup references, and invalid parameter offsets are rejected; full local Go tests pass.
+The user confirmed `go test ./... -json -timeout=300s` passes for this stage. CI remains excluded.
+
+## Stage 3672 — Validate OpenType FeatureVariations ConditionTables
+
+- [x] Reject unsupported ConditionTable formats.
+- [x] Validate the complete ConditionFormat 1 record within its sibling boundary.
+- [x] Reject reversed F2DOT14 minimum/maximum ranges.
+- [x] Reject duplicate ConditionTable offsets and bound each condition by its next sibling.
+- [ ] Run focused OpenType layout directory tests and the complete local Go test suite.
+
+**Status:** IN PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Progress:** ConditionSet parsing now gathers and sorts ConditionTable offsets, rejects duplicate targets, and bounds each ConditionFormat 1 table by the next sibling. Unknown formats and reversed signed F2DOT14 ranges are rejected. Tests remain grouped in font_test.go. CI is excluded.
+
+**Acceptance:** Valid ConditionFormat 1 tables pass; unknown formats, truncated/sibling-crossing tables, duplicate offsets, and reversed ranges fail cleanly; full local Go tests pass.
