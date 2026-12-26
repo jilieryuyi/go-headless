@@ -2540,14 +2540,14 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 ## Stage 3724 — Execute GPOS contextual PosLookupRecords
 
 - [x] Retain the original LookupList index and LookupFlag on each parsed positioning subtable; add an index-based resolver that returns all subtables belonging to the requested LookupList entry.
-- [ ] Expand the selected lookup worklist to include referenced LookupList entries, without applying unreferenced lookups as ordinary features.
-- [ ] Apply each matched PosLookupRecord to the shaped cluster identified by its SequenceIndex, preserving record order.
-- [ ] Initially support referenced SinglePos and PairPos lookups with precise target-position scoping; explicitly track unsupported lookup kinds for subsequent stages rather than silently applying them globally.
-- [ ] Add grouped tests for SequenceIndex targeting, multiple records, lookup-list index resolution, and nonmatching context.
+- [x] Expand the selected lookup worklist to include referenced LookupList entries, without applying unreferenced lookups as ordinary features.
+- [x] Apply matched PosLookupRecords to the shaped cluster identified by SequenceIndex, preserving record order.
+- [x] Support referenced SinglePos and PairPos lookups with target-position scoping; explicitly reject unsupported lookup kinds and nonzero LookupFlags rather than silently misapplying them.
+- [x] Add grouped tests for SequenceIndex targeting, PairPos target scoping, nonmatching context, and explicit unsupported-lookup/LookupFlag failures.
 - [ ] Add recursion/cycle protection before enabling nested contextual lookup execution.
-- [ ] Run focused and full Go tests; local validation pending.
+- [ ] Run focused and full Go tests after the current execution changes; validation pending.
 
-**Status:** DESIGN/IMPLEMENTATION QUEUED; NO LOOKUP-RECORD EXECUTION CLAIMED.
+**Status:** BASIC CONTEXTUAL SINGLEPOS/PAIRPOS EXECUTION IMPLEMENTED; RECURSIVE CONTEXT LOOKUPS AND LOOKUPFLAG SEMANTICS DEFERRED; CURRENT-CHANGE VALIDATION PENDING.
 
 **Implementation constraints:** Contextual lookups may be referenced even when they are not directly selected by a LangSys feature. LookupList indices are not interchangeable with the compact slice position of selected lookups. LookupFlags must eventually be honored by the target lookup, and contextual records must not cause the referenced lookup to run over the entire glyph run. Preserve the existing rule matcher and its nearest-first backtrack semantics.
 
@@ -2578,3 +2578,21 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Status:** TRANSITIVE CONTEXT-REFERENCE DISCOVERY IMPLEMENTED; CURRENT-CHANGE VALIDATION PENDING; REFERENCED LOOKUP EXECUTION NOT YET IMPLEMENTED.
 
 **Progress:** Selected contextual lookups now extend the parse worklist using their validated PosLookupRecord LookupList indices. Dependencies discovered this way retain their original LookupList index and LookupFlag, but are tagged as non-feature lookups. The shaping pass skips these dependency-only entries during ordinary global application, preventing the common bug where a contextual lookup is accidentally applied to every matching glyph. Worklist de-duplication bounds reference discovery even when contextual lookups point back to earlier entries; execution-time recursion protection remains outstanding.
+
+
+### Stage 3724 progress — Execute scoped contextual SinglePos and PairPos
+
+- [x] Match ContextPos and ChainContextPos rules using the existing glyph-sequence matcher.
+- [x] Resolve each PosLookupRecord through its original LookupList index and dispatch at the matched input cluster selected by SequenceIndex.
+- [x] Preserve PosLookupRecord order and stop after the first matching rule in each parsed contextual subtable.
+- [x] Apply referenced SinglePos adjustments to only the target cluster.
+- [x] Apply referenced PairPos adjustments to the target cluster and its following glyph cluster.
+- [x] Preserve unknown LookupList lookup kinds as unsupported metadata and return an explicit error if a contextual record references one.
+- [x] Reject nonzero LookupFlags explicitly until IgnoreBaseGlyphs/IgnoreLigatures/IgnoreMarks/MarkFilteringSet semantics are implemented.
+- [x] Add grouped regressions for SequenceIndex=1 targeting, contextual PairPos, nonmatching context, unsupported lookup kinds, and LookupFlag rejection.
+- [ ] Add recursion/cycle protection and nested contextual lookup execution.
+- [ ] Run focused and full Go tests after this implementation; validation pending.
+
+**Status:** FIRST-LEVEL CONTEXTUAL SINGLEPOS/PAIRPOS EXECUTION IMPLEMENTED; RECURSIVE LOOKUP EXECUTION AND LOOKUPFLAG FILTERING NOT IMPLEMENTED.
+
+**Implementation note:** Referenced lookups are applied only at the matched input cluster. PairPos affects that cluster and the immediately following shaped cluster, consistent with the current non-contextual PairPos path. Nested contextual and attachment lookup kinds are rejected explicitly; nonzero flags are rejected rather than ignored. This is an intentionally bounded first execution stage, not full OpenType contextual positioning coverage.
