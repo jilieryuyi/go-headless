@@ -10774,27 +10774,29 @@ func TestOpenTypeChainContextPositioningFormat1Parser(t *testing.T) {
 
 
 func TestOpenTypeChainContextPositioningFormat2ClassExpansion(t *testing.T) {
-	// Header: Coverage at 44, three ClassDefs at 50/56/62, one class set at 12.
+	// Header: Coverage at 76, three ClassDefs at 82/96/110, two class sets.
 	data := make([]byte, 124)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 76)
 	binary.BigEndian.PutUint16(data[4:], 82)
 	binary.BigEndian.PutUint16(data[6:], 96)
 	binary.BigEndian.PutUint16(data[8:], 110)
-	binary.BigEndian.PutUint16(data[10:], 1)
-	binary.BigEndian.PutUint16(data[12:], 14)
-	binary.BigEndian.PutUint16(data[14:], 1)
-	binary.BigEndian.PutUint16(data[16:], 4)
-	// ChainPosClassRule: backtrack class 1, input-tail class 1,
+	binary.BigEndian.PutUint16(data[10:], 2)
+	binary.BigEndian.PutUint16(data[12:], 16)
+	// Class set 1 is absent; Class set 0 starts at 16.
+	binary.BigEndian.PutUint16(data[16:], 1)
+	binary.BigEndian.PutUint16(data[18:], 4)
+	// ChainPosClassRule starts at 20: backtrack class 1, input-tail class 1,
 	// lookahead class 1, one lookup record targeting input sequence 1.
-	binary.BigEndian.PutUint16(data[18:], 1)
 	binary.BigEndian.PutUint16(data[20:], 1)
 	binary.BigEndian.PutUint16(data[22:], 1)
 	binary.BigEndian.PutUint16(data[24:], 1)
 	binary.BigEndian.PutUint16(data[26:], 1)
 	binary.BigEndian.PutUint16(data[28:], 1)
 	binary.BigEndian.PutUint16(data[30:], 1)
-	binary.BigEndian.PutUint16(data[32:], 2)
+	binary.BigEndian.PutUint16(data[32:], 1)
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 2)
 	// ClassDef format 1: start glyph 2, count 4, classes 1,0,1,1.
 	for _, off := range []int{82, 96, 110} {
 		binary.BigEndian.PutUint16(data[off:], 1)
