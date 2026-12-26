@@ -4325,11 +4325,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Trace the reported failure to mutation of the original `gpos` builder slice after `FontContainer.data` had received a copy.
 - [x] Construct a fresh malformed `FontContainer` snapshot with the selected PairPos format changed before parsing.
-- [ ] Run the focused `TestSelectedGPOSPairPositionFormat1MultipleLookupsAccumulateValueRecordFields` test locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the fixture correction.
+- [x] User reported `go test ./... -json -timeout=300s` passing after the isolated malformed-font snapshot correction.
 
 **Status:** IN_PROGRESS — test fixture corrected and committed; awaiting local validation.
 
 **Rationale:** The implementation already returns an explicit error for unsupported PairPos formats. The first correction still reused the already-parsed fixture object. The regression now constructs a fresh `FontContainer` from a copied data snapshot with the malformed field set before parsing, ensuring layout validation and selected-lookup parsing consume the same malformed table bytes. No production behavior change is intended.
 
-**Validation boundary:** The user reported one failure in the PairPos rejection assertion. The fresh-snapshot fixture correction is based on inspection of table ownership and parser input. No local Go test or CI result is claimed.
+**Validation boundary:** The user subsequently reported the full `go test ./... -json -timeout=300s` suite passing. CI remains excluded.
+
+
+## GPOS Stage 3828 — Reject unsupported directly selected Lookup types
+
+- [x] Distinguish unknown Lookup types selected directly by a Feature from unknown Lookup types retained only as contextual dependencies.
+- [x] Return an explicit parse error for an unsupported directly selected GPOS Lookup type.
+- [x] Preserve unknown contextual dependency lookups so referenced execution continues to fail explicitly at the point of use.
+- [x] Add a regression to the existing selected PairPos integration test by mutating the first selected Lookup type to an unsupported value.
+- [ ] Run the focused selected PairPos regression locally.
+- [ ] Run `go test ./... -json -timeout=300s` locally after this parser change.
+
+**Status:** IN PROGRESS — parser validation and regression committed; awaiting local validation.
+
+**Rationale:** The parser previously preserved unknown lookup kinds as `unsupported` entries so contextual references could report an explicit error. However, the same preservation path also accepted an unknown lookup when it was directly selected by a Feature. The ordinary positioning execution loop did not reject that entry, allowing a selected feature to become a silent no-op. Directly selected unsupported lookups now fail during parsing; contextual-only dependencies retain the existing deferred-error behavior.
+
+**Validation boundary:** The code and regression are committed to `main`. The user's prior full-suite pass validates Stage 3827 only; Stage 3828 has not yet been locally validated. CI remains excluded.
