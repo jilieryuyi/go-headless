@@ -5686,3 +5686,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** `parseSubtables` now receives the absolute Lookup start. For nested GSUB Lookup type 7, it inspects readable ExtensionSubst headers against the full GSUB table bounds before enforcing the nested Lookup slice boundary. Mixed wrapped types are reported first; same-type malformed offsets still fail the original strict boundary check. Top-level preflight remains in place for top-level GSUB ExtensionSubst lookups.
 - **Commit:** 4ee40d9488c909b97ec092458c678e52cdbea1eb.
 - **Acceptance:** Re-run TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete until local tests pass.
+
+
+## GSUB ExtensionSubst preflight boundary correction — 2026-12-27
+
+- **Status:** IN_PROGRESS; code committed, local verification pending.
+- **Root cause:** The top-level preflight compared an absolute subtable target against `len(lookupData)`, but `lookupData` is intentionally truncated at the next top-level structure boundary. The malformed fixture places the second readable ExtensionSubst header beyond the current Lookup slice while still inside the enclosing GSUB table, so the preflight skipped it and the strict Lookup-local offset check won.
+- **Change:** Bound the diagnostic header read against the full GSUB `data` slice and read `data[target:]`. The actual subtable boundary validation remains unchanged and still rejects the invalid offset after diagnostic precedence is resolved.
+- **Commit:** d3acac093a85adb789b1a7f4bea9cab9da9b2fb2.
+- **Acceptance:** Re-run the focused interleaved GSUB lookup-order test, then `go test ./... -json -timeout=300s`; keep this item in progress until the local result is confirmed.
