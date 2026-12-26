@@ -58,7 +58,8 @@ func (f *FontContainer) GlyphIndex(r rune) (uint16,error) {
    if lastGlyph>=uint64(m.GlyphCount){return 0,errors.New("goheadless: invalid cmap 12 glyph range")}
    previousEnd=end
    if uint32(r)>=start&&uint32(r)<=end{glyph=base+(uint32(r)-start)}
-  } } else {
+  }
+ } else {
   if len(sub)<16{return 0,errors.New("goheadless: invalid cmap 4")}
   size:=int(u16(sub[2:]));seg2:=int(u16(sub[6:]));n:=seg2/2
   if size>len(sub)||size<16||seg2%2!=0||n==0||16+8*n>size{return 0,errors.New("goheadless: invalid cmap 4 segments")}
