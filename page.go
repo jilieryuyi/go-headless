@@ -1871,6 +1871,10 @@ func executeChildFrameParserScripts(
 	// Deferred scripts retain document order. Async fetches may complete while
 	// a deferred resource is loading, but their results stay queued until after
 	// DOMContentLoaded so a blocking lifecycle handler cannot be bypassed.
+	page.jsMu.Lock()
+	waitForAsyncObservers := len(page.onRequest) > 0
+	page.jsMu.Unlock()
+
 	for _, script := range deferredScripts {
 		if err := execCtx.Err(); err != nil {
 			return resources, err
@@ -1930,7 +1934,18 @@ func executeChildFrameParserScripts(
 					asyncResults = nil
 					continue
 				}
-				pendingAsync = append(pendingAsync, completed)
+				if waitForAsyncObservers {
+					pendingAsync = append(pendingAsync, completed)
+				} else if err := processAsync(completed); err != nil {
+					return resources, err
+				}
+			}
+		}
+		if !waitForAsyncObservers {
+			for {
+				processed, err := processReadyAsync(false)
+				if err != nil { return resources, err }
+				if !processed { break }
 			}
 		}
 		{
@@ -1970,9 +1985,6 @@ func executeChildFrameParserScripts(
 	// an observer may cancel synchronously and must still be able to preserve the
 	// previously committed Document. This waits for fetches, never for async
 	// script execution; execution remains deferred until after DOMContentLoaded.
-	page.jsMu.Lock()
-	waitForAsyncObservers := len(page.onRequest) > 0
-	page.jsMu.Unlock()
 	collectAsyncObserver := func(completed completedScriptFetch) error {
 		if completed.fetched != nil {
 			page.notifyFrameRequest(completed.fetched.request, completed.fetched.response, completed.fetched.resource.Body, frame, sequence)

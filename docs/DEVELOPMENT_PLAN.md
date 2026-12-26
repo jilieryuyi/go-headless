@@ -5711,6 +5711,9 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Acceptance:** Completed async fetches remain queued through parser-blocking and deferred execution; they execute only after the `DOMContentLoaded` dispatch and microtask checkpoint finish. A replacement that supersedes the old navigation must cancel the old scheduler before any queued async source executes. CI is excluded.
 
 
+
+
+**Follow-up:** Preserve HTML async/defer overlap when there are no request observers: an async completion may execute while a deferred resource is loading. When request observers are registered, collect and publish async request notifications before candidate commit, but defer execution until after DOMContentLoaded so a replacement can retire the old Runtime safely.
 ## Stage 3946 — Bound TrueType outline expansion resources
 
 - [x] Add a shared point budget for simple glyph decoding and composite expansion.
