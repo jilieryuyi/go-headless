@@ -98,6 +98,79 @@ func TestNavigateFetchesAudioVideoAndTextTrackResources(t *testing.T) {
 // TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError verifies
 // that a failed audio/video fetch is observable without failing document
 // navigation, and that its response remains in the committed resource snapshot.
+// TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError verifies
+// that an unavailable WebVTT resource remains a non-fatal, typed resource
+// failure and is retained in the committed response snapshot.
+func TestNavigateRetainsPassiveTextTrackHTTPStatusFailureAsResourceError(t *testing.T) {
+	var trackHits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/":
+			_, _ = io.WriteString(w, `<!doctype html><html><body><video src="/movie.mp4"><track kind="captions" src="/captions.vtt"></video></body></html>`)
+		case "/movie.mp4":
+			w.Header().Set("Content-Type", "video/mp4")
+			_, _ = io.WriteString(w, "video-payload")
+		case "/captions.vtt":
+			trackHits.Add(1)
+			http.Error(w, "captions unavailable", http.StatusNotFound)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+
+	browser, err := New()
+	if err != nil {
+		t.Fatalf("create browser: %v", err)
+	}
+	defer browser.Close()
+	page, err := browser.NewPage()
+	if err != nil {
+		t.Fatalf("create page: %v", err)
+	}
+	if err := page.Navigate(context.Background(), server.URL+"/"); err != nil {
+		t.Fatalf("Navigate should succeed when a passive text track returns HTTP 404: %v", err)
+	}
+	if got := trackHits.Load(); got != 1 {
+		t.Fatalf("text-track request count = %d, want 1", got)
+	}
+
+	resources := page.Resources()
+	var trackResponse *ResourceResponse
+	for _, resource := range resources {
+		if resource != nil && resource.Request.Kind == ResourceKindTextTrack {
+			trackResponse = resource
+			break
+		}
+	}
+	if trackResponse == nil {
+		t.Fatalf("committed resources = %#v, want failed text-track response", resources)
+	}
+	if trackResponse.Request.Initiator != "track" {
+		t.Errorf("text-track initiator = %q, want track", trackResponse.Request.Initiator)
+	}
+	if trackResponse.StatusCode != http.StatusNotFound {
+		t.Errorf("text-track status = %d, want %d", trackResponse.StatusCode, http.StatusNotFound)
+	}
+	if trackResponse.FinalURL == nil || trackResponse.FinalURL.String() != server.URL+"/captions.vtt" {
+		t.Errorf("text-track final URL = %v, want %s", trackResponse.FinalURL, server.URL+"/captions.vtt")
+	}
+	if accept := trackResponse.Request.Header.Get("Accept"); !strings.Contains(accept, "text/vtt") {
+		t.Errorf("text-track Accept = %q, want text/vtt preference", accept)
+	}
+
+	resourceErrors := page.ResourceErrors()
+	if len(resourceErrors) != 1 {
+		t.Fatalf("resource errors = %d, want one non-fatal text-track status error: %v", len(resourceErrors), resourceErrors)
+	}
+	message := resourceErrors[0].Error()
+	if !strings.Contains(message, "text-track") ||
+		!strings.Contains(message, "/captions.vtt") ||
+		!strings.Contains(message, "unexpected HTTP status 404") {
+		t.Errorf("text-track diagnostic = %q, want typed resource, original URL and HTTP 404 context", message)
+	}
+}
+
 func TestNavigateRetainsPassiveMediaHTTPStatusFailureAsResourceError(t *testing.T) {
 	var mediaHits atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
