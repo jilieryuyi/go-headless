@@ -4268,7 +4268,7 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Delivered test:** Extended the existing `TestParseModuleDeclarations` table in `js/parser/parser_test.go` with one compact multi-property case covering subtraction, multiplication, exponentiation, division, and remainder assignment in computed destructuring keys. Each property asserts the computed flag, normalized `AssignExpression.Operator`, key/fallback identifiers, nested `ArrayPattern`, default binding, and rest binding. No production parser change or new test file was required.
 
-**Validation boundary:** The test change is committed, but this environment cannot execute a local Go checkout. The user's reported full-suite pass predates Stage 3859; run `go test ./... -json -timeout=300s` on the new commit before marking this stage complete. CI results remain excluded.
+**Validation boundary:** The user subsequently reported a full-suite pass on the checkout containing Stage 3859, so this stage is complete. The environment used for GitHub edits cannot independently execute Go tests; CI results remain excluded.
 
 
 ## Stage 3860 — Assert unary-expression computed keys with nested array defaults and rest
