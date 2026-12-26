@@ -2958,3 +2958,16 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 
 **Rationale:** The reported failure still names `erin` even though the current main-branch test no longer includes it in the forbidden-substring list. Using a new, unique outer username makes the intended distinction explicit and helps identify whether a test run is compiling the updated revision or an older checkout.
 
+## Stage 3772 — Reject typed-nil resource fetcher implementations
+
+- [x] Detect nil dynamic values stored in the `ResourceFetcher` interface before capability negotiation or fetch dispatch.
+- [x] Preserve support for non-nil pointer and value implementations, and safely handle all nil-able dynamic kinds.
+- [x] Add a regression test using a typed-nil `*recordingScriptFetcher`.
+- [ ] Run the focused typed-nil regression and complete the local test suite.
+
+**Status:** IN PROGRESS — FIX AND REGRESSION COMMITTED; VALIDATION PENDING
+
+**Progress:** Commit `7e828b09` adds nil-able dynamic-value detection to the batch boundary. Commit `944d96ea` adds `TestFetchResourceBatchRejectsTypedNilFetcher`.
+
+**Rationale:** An interface comparison with nil is false when the interface contains a nil pointer. Such a value can pass a plain `fetcher == nil` check and panic when its method is invoked. Detecting nil dynamic values prevents this failure before any user-supplied method runs.
+
