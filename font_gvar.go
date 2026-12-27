@@ -430,13 +430,14 @@ func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed in
 // coordinate deltas. allPoints means the tuple applies to every outline and
 // phantom point in the caller-provided point domain.
 type decodedGvarTupleVariation struct {
-	peak       []float64
-	start      []float64
-	end        []float64
-	points     []uint16
-	allPoints  bool
-	xDeltas    []int16
-	yDeltas    []int16
+	peak              []float64
+	start             []float64
+	end               []float64
+	intermediateRegion bool
+	points            []uint16
+	allPoints         bool
+	xDeltas           []int16
+	yDeltas            []int16
 }
 
 // decodeTupleVariations decodes the serialized point-number and X/Y delta
@@ -476,9 +477,10 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		dataPos += dataSize
 
 		entry := decodedGvarTupleVariation{
-			peak:  header.peak,
-			start: header.start,
-			end:   header.end,
+			peak:               header.peak,
+			start:              header.start,
+			end:                header.end,
+			intermediateRegion: header.intermediateRegion,
 		}
 		var pointCountForTuple int
 		switch {
@@ -620,5 +622,5 @@ func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64
 	if tuple == nil {
 		return 0, errors.New("goheadless: nil decoded gvar tuple")
 	}
-	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, len(tuple.start) != 0 || len(tuple.end) != 0)
+	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, tuple.intermediateRegion)
 }
