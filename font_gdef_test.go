@@ -4324,3 +4324,39 @@ func TestApplyOpenTypeMarkToMarkRejectsNonFiniteAdvanceWithoutMutation(t *testin
 		t.Fatalf("failed MarkToMark partially mutated mark offsets to (%v,%v)", mark.XOffset, mark.YOffset)
 	}
 }
+
+
+// TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs verifies
+// that LookupFlag filtering lets CursivePos connect the neighboring eligible
+// glyphs without modifying the skipped mark cluster.
+func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 11, XOffset: 7, YOffset: 9},
+		{GlyphID: 3, HasGlyph: true, Advance: 7, XOffset: 1, YOffset: 2},
+	}}
+	beforeIgnored := shaped.Clusters[1]
+	flags := &gposPairLookup{
+		lookupFlag: 0x0008, // IgnoreMarks.
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 0, 3, 0},
+		},
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+		3: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+	}}
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply CursivePos across ignored mark: %v", err)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 21 {
+		t.Fatalf("CursivePos did not connect eligible glyphs across ignored mark: %+v", got)
+	}
+	if got := shaped.Clusters[1]; got != beforeIgnored {
+		t.Fatalf("CursivePos changed ignored mark cluster: got %+v, want %+v", got, beforeIgnored)
+	}
+	if !flags.matchedCursivePairs[uint64(2)] {
+		t.Fatal("CursivePos did not record the matched eligible glyph pair")
+	}
+}
