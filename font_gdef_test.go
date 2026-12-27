@@ -4730,6 +4730,7 @@ func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
 			glyphClasses:      []uint16{0, 1, 3, 3},
 			markAttachClasses: []uint16{0, 0, 2, 1},
 		hasMarkAttachClassDef: true,
+		hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
 			{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
