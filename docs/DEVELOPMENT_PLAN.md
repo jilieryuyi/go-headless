@@ -8072,3 +8072,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `46d3072a292d9c7d56f39c7b9c1bbcb1ba09a4d3`. The user's latest full-suite pass predates this test commit and is not treated as its validation.
 
 **Next:** Validate Stage 4058, then audit GPOS Device/VariationIndex error propagation and overflow rollback across SinglePos, PairPos, cursive positioning, and mark attachment lookups. Add focused regressions for any missing failure-atomic paths. CI results are excluded.
+
+## Font shaping Stage 4059 — PairPos two-record failure atomicity — 2026-12-27
+
+- [x] Add a regression where the first PairPos ValueRecord succeeds but the second ValueRecord fails while resolving a VariationIndex.
+- [x] Verify neither glyph cluster is modified when either ValueRecord fails.
+- [x] Verify PairPos lookup match state and second-glyph consumption state are not committed on failure.
+- [x] Keep the regression in the existing `font_test.go`.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `ad10049014b6ea099ad1bade86e4f39514c0f6d2`. The user's latest full-suite pass predates this test commit and is not treated as its validation.
+
+**Audit finding:** Single ValueRecord execution stages changes in a local cluster copy; PairPos stages both glyphs before committing either; attachment and cursive entry points stage the complete cluster slice. The new regression specifically locks down the two-record PairPos boundary and its lookup-consumption bookkeeping.
+
+**Next:** Validate Stages 4058 and 4059 together. Then inspect contextual lookup rollback across nested PairPos/SinglePos/attachment execution and add a regression for any state or glyph mutation that escapes the existing parent-level staging. CI results are excluded.
