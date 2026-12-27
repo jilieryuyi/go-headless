@@ -12508,6 +12508,141 @@ func TestOpenTypePairPositionFormat1VariationIndexReferenceBounds(t *testing.T) 
 	})
 }
 
+func TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute(t *testing.T) {
+	data := make([]byte, 54)
+	binary.BigEndian.PutUint16(data[0:], 2) // PairPos format 2
+	binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+	binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+	binary.BigEndian.PutUint16(data[12:], 1) // one class in ClassDef1
+	binary.BigEndian.PutUint16(data[14:], 1) // one class in ClassDef2
+	binary.BigEndian.PutUint16(data[16:], 42) // first VariationIndex
+	binary.BigEndian.PutUint16(data[18:], 48) // second VariationIndex
+	// Coverage format 1: glyph 3.
+	binary.BigEndian.PutUint16(data[20:], 1)
+	binary.BigEndian.PutUint16(data[22:], 1)
+	binary.BigEndian.PutUint16(data[24:], 3)
+	// ClassDef1 format 1: glyph 3 maps to class 0.
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 3)
+	binary.BigEndian.PutUint16(data[30:], 1)
+	binary.BigEndian.PutUint16(data[32:], 0)
+	// ClassDef2 format 1: glyph 4 maps to class 0.
+	binary.BigEndian.PutUint16(data[34:], 1)
+	binary.BigEndian.PutUint16(data[36:], 4)
+	binary.BigEndian.PutUint16(data[38:], 1)
+	binary.BigEndian.PutUint16(data[40:], 0)
+	// Both VariationIndex records refer to outer 0, inner 0.
+	for _, offset := range []int{42, 48} {
+		binary.BigEndian.PutUint16(data[offset:], 0)
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
+		binary.BigEndian.PutUint16(data[offset+4:], 0x8000)
+	}
+
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil {
+		t.Fatalf("parse PairPos format 2 VariationIndex references: %v", err)
+	}
+	if len(lookup.classMatrix) != 1 {
+		t.Fatalf("class matrix length = %d, want 1", len(lookup.classMatrix))
+	}
+	value := lookup.classMatrix[0]
+	for slot, device := range map[int]*gposDeviceTable{2: value.Devices[2], 5: value.Devices[5]} {
+		if device == nil || !device.VariationIndex || device.OuterIndex != 0 || device.InnerIndex != 0 {
+			t.Fatalf("class-matrix ValueRecord Device slot %d = %+v, want VariationIndex (0,0)", slot, device)
+		}
+	}
+	adjustment, ok := lookup.adjustment(3, 4)
+	if !ok {
+		t.Fatal("PairPos format 2 class pair (3,4) was not found")
+	}
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{6}},
+		}},
+	}
+	left := &ShapedCluster{GlyphID: 3, HasGlyph: true}
+	right := &ShapedCluster{GlyphID: 4, HasGlyph: true}
+	if err := applyOpenTypeGPOSPairValueRecords(
+		left, right, adjustment, 2,
+		&gposDeviceContext{Store: store, Coordinates: []float64{0.25}},
+	); err != nil {
+		t.Fatalf("execute parsed PairPos format 2 VariationIndex references: %v", err)
+	}
+	if left.Advance != 12 || right.YOffset != 12 {
+		t.Fatalf("PairPos format 2 VariationIndex effects = first advance %v, second y offset %v; want 12 and 12", left.Advance, right.YOffset)
+	}
+}
+
+func TestOpenTypePairPositionFormat2VariationIndexReferenceBounds(t *testing.T) {
+	build := func(firstOffset, secondOffset, size int) []byte {
+		data := make([]byte, size)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 0x0040)
+		binary.BigEndian.PutUint16(data[6:], 0x0020)
+		binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+		binary.BigEndian.PutUint16(data[10:], 34) // ClassDef2
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], uint16(firstOffset))
+		binary.BigEndian.PutUint16(data[18:], uint16(secondOffset))
+		// Coverage format 1: glyph 3.
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		// ClassDef1 format 1: glyph 3 maps to class 0.
+		binary.BigEndian.PutUint16(data[26:], 1)
+		binary.BigEndian.PutUint16(data[28:], 3)
+		binary.BigEndian.PutUint16(data[30:], 1)
+		binary.BigEndian.PutUint16(data[32:], 0)
+		// ClassDef2 format 1: glyph 4 maps to class 0.
+		binary.BigEndian.PutUint16(data[34:], 1)
+		binary.BigEndian.PutUint16(data[36:], 4)
+		binary.BigEndian.PutUint16(data[38:], 1)
+		binary.BigEndian.PutUint16(data[40:], 0)
+		for _, offset := range []int{firstOffset, secondOffset} {
+			if offset >= 0 && offset <= len(data)-6 {
+				binary.BigEndian.PutUint16(data[offset:], 0)
+				binary.BigEndian.PutUint16(data[offset+2:], 0)
+				binary.BigEndian.PutUint16(data[offset+4:], 0x8000)
+			}
+		}
+		return data
+	}
+
+	t.Run("shared class-matrix VariationIndex reference", func(t *testing.T) {
+		lookup, err := parseOpenTypePairPositionFormat2(build(42, 42, 48), 8)
+		if err != nil {
+			t.Fatalf("parse shared class-matrix VariationIndex reference: %v", err)
+		}
+		value := lookup.classMatrix[0]
+		if value.Devices[2] == nil || value.Devices[5] == nil ||
+			!value.Devices[2].VariationIndex || !value.Devices[5].VariationIndex {
+			t.Fatalf("shared class-matrix references were not retained: %+v", value.Devices)
+		}
+	})
+
+	t.Run("truncated six-byte VariationIndex record", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat2(build(42, 48, 53), 8); err == nil {
+			t.Fatal("accepted a VariationIndex reference with only five bytes remaining")
+		}
+	})
+
+	t.Run("VariationIndex record crosses next sibling boundary", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat2(build(42, 46, 54), 8); err == nil {
+			t.Fatal("accepted a VariationIndex record truncated by the next Device sibling")
+		}
+	})
+}
+
 func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	data := make([]byte, 58)
 	binary.BigEndian.PutUint16(data[0:], 2)
