@@ -6795,3 +6795,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** FIXTURE CORRECTION COMMITTED TO MAIN; validation pending. Commit: `94927eb04060f3d62d47c12839bf5cddb9baf7c1`.
 
 **Next:** Run `go test ./... -json -timeout=300s`. If green, expand GSUB contextual lookup tests around sequence-index remapping and nested lookup ordering; if red, fix the first failing case before broadening scope.
+
+
+## GSUB Stage 3948 follow-up — fix sparse ClassDef test compile error — 2026-12-27
+
+- [x] Resolve the reported package-level compile failure: `font_test.go` referenced `reflect.DeepEqual` without importing `reflect`.
+- [x] Replace the dependency with an explicit length and element-by-element slice comparison, keeping the test file's existing imports unchanged.
+- [ ] Re-run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPILE FIX COMMITTED TO MAIN; validation pending. Commit: `639b1f5a10e214d21b574526e0bc62698d2d9983`.
+
+**Next:** Verify the complete suite. Fix the next reported parser/test failure before adding more GSUB coverage.
