@@ -27330,3 +27330,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused nested MarkToLigature tests and full local `go test ./... -json -timeout=300s` after synchronizing `main`.
 
 **Status:** IMPLEMENTED — production change committed as `95b2a5e`; regression committed as `8378e48`. Local validation pending.
+
+## GPOS Stage 4043 — Preserve covered-mark stacking while blocking uncovered visible marks — 2026-12-27
+
+- [x] Diagnose the three regressions: the previous traversal change incorrectly treated marks covered by the active MarkToBase/MarkToLigature subtable as blockers, preventing ordinary attachment stacking.
+- [x] Restore traversal across marks covered by the current attachment subtable, while continuing to stop at visible GDEF Mark-class glyphs outside that subtable's Mark Coverage.
+- [x] Keep LookupFlag-filtered glyphs skippable under the active attachment lookup's own flags.
+- [x] Tighten the nested MarkToLigature regression fixture so the intervening glyph is GDEF Mark-class but outside the nested subtable's Mark Coverage.
+- [ ] Re-run the three reported regressions, the focused nested-mark matrix, and full local `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — production fix `08ac6e2`; regression fixture `b442c54`. Local validation pending.
