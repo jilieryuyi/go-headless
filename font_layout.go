@@ -1691,7 +1691,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				// boundary, preserving the diagnostic that identifies the
 				// unsupported ExtensionSubst payload rather than reporting a
 				// generic unsupported nested lookup later.
-				if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
+				if wrappedType != 1 && wrappedType != 2 && wrappedType != 3 && wrappedType != 4 && wrappedType != 5 {
 					return nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d in contextual nested lookup %d", wrappedType, index)
 				}
 				wrappedSubtables := make([][]byte, 0, len(nestedSubtables))
@@ -1706,6 +1706,23 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				nestedSubtables = wrappedSubtables
 			}
 			switch nestedKind {
+			case 3:
+				// Contextual nested AlternateSubst follows the same deterministic
+				// policy as a selected top-level alternate lookup: use the first
+				// encoded glyph from the matching AlternateSet.
+				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
+				for subtableIndex, nestedSubtable := range nestedSubtables {
+					alternates, parseErr := parseOpenTypeAlternateSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
+					if parseErr != nil {
+						return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d AlternateSubst subtable %d: %w", index, subtableIndex, parseErr)
+					}
+					single := make(map[uint16]uint16, len(alternates))
+					for input, choices := range alternates {
+						if len(choices) > 0 { single[input] = choices[0] }
+					}
+					parsed = append(parsed, single)
+				}
+				contextLookup.Substitutions[lookupIndex] = parsed
 			case 2:
 				parsed := make(openTypeMultipleSubstitutionLookup, 0, len(nestedSubtables))
 				for _, nestedSubtable := range nestedSubtables {
