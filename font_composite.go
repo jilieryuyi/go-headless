@@ -187,13 +187,30 @@ func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
   budget.maxComponentDepth=int(binary.BigEndian.Uint16(maxp[30:]))
   budget.hasMaxpCompositeLimits=true
  }
- return f.glyphOutline(glyph,make(map[uint16]bool),0,budget)
+ return f.glyphOutline(glyph,make(map[uint16]bool),0,budget,nil,false)
 }
 
  
 // GlyphOutlinePoint returns one point from the glyph's fully expanded outline.
 // Point indices follow TrueType contour order; for composite glyphs this is
 // the flattened component order after each component transform and attachment.
+
+ // GlyphOutlineAtVariation expands simple and composite outlines after applying
+ // gvar deltas at the requested user-space axis coordinates.
+ func (f *FontContainer) GlyphOutlineAtVariation(glyph uint16, overrides map[string]float64) (GlyphOutline, error) {
+  if err := f.validateGlyphLocations(); err != nil { return GlyphOutline{}, err }
+  budget := &glyphOutlineBudget{}
+  if maxp, ok := f.Table("maxp"); ok && len(maxp) >= 4 && binary.BigEndian.Uint32(maxp[:4]) == 0x00010000 {
+   if len(maxp) < 32 { return GlyphOutline{}, fmt.Errorf("goheadless: invalid maxp table: truncated version 1.0") }
+   budget.maxCompositePoints = int(binary.BigEndian.Uint16(maxp[10:]))
+   budget.maxCompositeContours = int(binary.BigEndian.Uint16(maxp[12:]))
+   budget.maxComponentElements = int(binary.BigEndian.Uint16(maxp[28:]))
+   budget.maxComponentDepth = int(binary.BigEndian.Uint16(maxp[30:]))
+   budget.hasMaxpCompositeLimits = true
+  }
+  return f.glyphOutline(glyph, make(map[uint16]bool), 0, budget, overrides, true)
+ }
+
 func (f *FontContainer) GlyphOutlinePoint(glyph, pointIndex uint16) (GlyphPoint, error) {
 	outline, err := f.GlyphOutline(glyph)
 	if err != nil {
@@ -209,7 +226,7 @@ func (f *FontContainer) GlyphOutlinePoint(glyph, pointIndex uint16) (GlyphPoint,
 	return GlyphPoint{}, fmt.Errorf("goheadless: glyph %d outline point index %d out of range", glyph, pointIndex)
 }
 
-func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
+func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget, overrides map[string]float64, vary bool) (GlyphOutline,error) {
  var out GlyphOutline
  if depth>32||active[glyph]{return out,fmt.Errorf("goheadless: invalid composite glyph: recursion depth or cycle")}
  glyphBytes,err:=f.glyphData(glyph);if err!=nil{return out,err}
@@ -218,6 +235,11 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
  contours:=int16(u16(glyphBytes))
  if contours>=0{
+  if vary {
+   outline, _, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+   if variationErr != nil { return out, fmt.Errorf("goheadless: simple glyph %d outline: %w", glyph, variationErr) }
+   return outline, nil
+  }
   outline,err:=f.simpleGlyphOutline(glyph,budget)
   if err!=nil{return out,fmt.Errorf("goheadless: simple glyph %d outline: %w",glyph,err)}
   return outline,nil
@@ -227,6 +249,13 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  // Composite glyphs use the same signed bounding-box header as simple glyphs.
  if int16(u16(glyphBytes[2:]))>int16(u16(glyphBytes[6:])) || int16(u16(glyphBytes[4:]))>int16(u16(glyphBytes[8:])) { return out,fmt.Errorf("goheadless: invalid composite glyph: invalid composite bounding box") }
  active[glyph]=true;defer delete(active,glyph)
+ componentDeltas := []GlyphPoint(nil)
+ if vary {
+  parsed, parseErr := parseCompositeGlyphComponents(glyphBytes)
+  if parseErr != nil { return out, parseErr }
+  componentDeltas, err = f.compositeGlyphVariationDeltas(glyph, len(parsed.components), overrides)
+  if err != nil { return out, fmt.Errorf("goheadless: composite glyph %d variation: %w", glyph, err) }
+ }
  pos:=10;total:=0;componentIndex:=0
  for {
   if pos+4>len(glyphBytes){return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: truncated component header")}
@@ -271,14 +300,19 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   componentRecord := compositeGlyphComponent{flags: flags, glyph: id, argsAreXY: flags&2 != 0, a: a, b: matrixB, c: c, d: d}
   // Keep base and variable component placement on one code path. A zero
   // pseudo-point delta preserves the existing non-variation outline result.
-  dx, dy = componentRecord.variedOffset(dx, dy, GlyphPoint{})
-  child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
+  child,err:=f.glyphOutline(id,active,depth+1,budget,overrides,vary);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
    p,ok:=pointAt(out,parentPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: parent point index %d out of range",parentPoint)}
    q,ok:=pointAt(child,childPoint);if !ok{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: child point index %d out of range",childPoint)}
    dx=float64(p.X)-(a*float64(q.X)+c*float64(q.Y));dy=float64(p.Y)-(matrixB*float64(q.X)+d*float64(q.Y))
   }
+  var componentDelta GlyphPoint
+  if vary {
+   if componentIndex-1 >= len(componentDeltas)-4 { return GlyphOutline{}, fmt.Errorf("goheadless: invalid composite gvar component delta index") }
+   componentDelta = componentDeltas[componentIndex-1]
+  }
+  dx, dy = componentRecord.variedOffset(dx, dy, componentDelta)
   for _,contour:=range child.Contours{
    total+=len(contour)
    if budget.hasMaxpCompositeLimits && (total>budget.maxCompositePoints || len(out.Contours)+1>budget.maxCompositeContours) {
