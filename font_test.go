@@ -31017,7 +31017,7 @@ func TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas(t *testing
 	// Share a sparse point list selecting component zero, then serialize one
 	// X and one Y delta for that point.
 	const dataOffset = 10
-	sharedPointStream := []byte{1, 0} // one shared point, index zero
+	sharedPointStream := []byte{1, 0, 0} // one point, one run of length one, point-index delta zero
 	tuplePayload := []byte{0, 5, 0, 2} // one X delta (+5), one Y delta (+2)
 	glyphVariation := make([]byte, dataOffset+len(sharedPointStream)+len(tuplePayload))
 	binary.BigEndian.PutUint16(glyphVariation[0:2], 0x8001) // shared point numbers, one tuple
