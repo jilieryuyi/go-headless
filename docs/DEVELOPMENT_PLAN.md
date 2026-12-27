@@ -6,7 +6,7 @@
 - [x] Commit implementation and tests directly to `main` (`e665e65d`, `ff21d398`, `e8d86c8a`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parser tags storage ranges and permits exact aliases only for map-to-map sharing; pairwise overlap validation checks every range pair. The user's local run still reported the shared-map assertion failure after `6f146fc2`; the assertion now compares each slot against an explicit expected entry slice using `reflect.DeepEqual` (`c0e99866`), eliminating self-referential comparison. Pairwise overlap validation remains in `44b32d04`. Awaiting a fresh user-local full-suite run. CI is ignored. CI is ignored.
+**Status:** IN PROGRESS — parser tags storage ranges and permits exact aliases only for map-to-map sharing; pairwise overlap validation checks every range pair. The user's latest failure output still contains the pre-`c0e99866` diagnostic text `want shared map entries`; the current `main` test emits `want %#v` and compares against an explicit expected entry slice with `reflect.DeepEqual`. This indicates the reported run did not execute the latest test source (likely a stale local checkout), so it cannot validate the latest correction. Pairwise overlap validation remains in `44b32d04`. Awaiting a run from commit `7e36885f` or later. CI is ignored.
 
 **Acceptance:** Only identical map-to-map storage ranges are shareable; all cross-structure overlap is rejected; the user's full local suite passes. CI is ignored.
 
