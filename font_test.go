@@ -29696,6 +29696,46 @@ func TestGlyphVerticalTopSideBearingWithVariations(t *testing.T) {
 	}
 }
 
+func TestGlyphVerticalTopSideBearingWithVariationsEnforcesInt16Bounds(t *testing.T) {
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	tests := []struct {
+		name        string
+		baseBearing int16
+		delta       int16
+		want        float64
+		wantErr     bool
+	}{
+		{name: "upper boundary", baseBearing: 40, delta: 32727, want: 32767},
+		{name: "above upper boundary", baseBearing: 40, delta: 32728, wantErr: true},
+		{name: "lower boundary", baseBearing: -40, delta: -32728, want: -32768},
+		{name: "below lower boundary", baseBearing: -40, delta: -32729, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildVVARMetricsTestFont(makeVVARTable(
+				makeHVARItemVariationStore(tc.delta),
+				[4][]byte{nil, mapping, nil, nil},
+			))
+			vmtx := font.tables["vmtx"]
+			binary.BigEndian.PutUint16(font.data[vmtx.Offset+6:vmtx.Offset+8], uint16(tc.baseBearing))
+
+			got, err := font.GlyphVerticalTopSideBearingWithVariations(1, map[string]float64{"wght": 200})
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("top side bearing = %v, want int16 range error", got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("top side bearing: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("top side bearing = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	font := buildVVARMetricsTestFont(makeVVARTable(
 		makeHVARItemVariationStore(100, 200),
