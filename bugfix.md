@@ -6725,3 +6725,17 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The skipped mark cluster is asserted unchanged.
 - Commits: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739` (initial handoff fixture) and `9ac8ea977ec377db17d0fdf401b71391d05c0e14` (correct MarkAttachmentType mark-text assertion).
 - **Validation:** Pending focused and full local test runs. No production code changed.
+
+## 2026-12-27 — GSUB→GPOS after GDEF MarkAttachmentType accepted
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing, including `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF`.
+- Stage 4109 is accepted based on that full-suite result. Parsed GDEF MarkAttachClassDef filtering preserves the intervening mark while the GPOS SinglePos lookup positions the substituted glyph 4.
+- No production code changed.
+
+## New regression — GPOS IgnoreMarks after GSUB contextual substitution
+
+- Added `TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF` in `font_gdef_test.go`.
+- The test uses the parsed GDEF GlyphClassDef to classify the intervening glyph 2 as Mark. GPOS SinglePos Coverage deliberately includes both glyph 2 and substituted glyph 4, while the GPOS LookupFlag sets IgnoreMarks.
+- Assertions require glyph 2 to retain its glyph ID, source text, and advance, while glyph 4 receives XAdvance +25.
+- Commit: `100d3c9129659423b1f3bb28271804d85bfff870`.
+- **Validation:** Pending focused and full local test runs. No production code changed.
