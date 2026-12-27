@@ -1601,15 +1601,20 @@ func TestCompositeGlyphOutline(t *testing.T) {
   {GlyphID: 0, HasGlyph: true, Advance: 10},
  }}
  cursiveAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), cursiveAtomic.Clusters...)}
+ cursiveFlags := &gposPairLookup{matchedCursivePairs: map[uint64]bool{uint64(99)<<32 | 100: true}}
+ cursiveFlagsBefore := map[uint64]bool{uint64(99)<<32 | 100: true}
  cursiveAtomicLookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
   1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 20, Y: 10}},
   2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 4}, Exit: pointAnchor},
   0: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 2}},
  }}
- if err := applyOpenTypeCursivePositioningWithLookup(&cursiveAtomic, cursiveAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+ if err := applyOpenTypeCursivePositioningWithLookup(&cursiveAtomic, cursiveAtomicLookup, cursiveFlags, 1, &gposDeviceContext{Font: f}); err == nil {
   t.Fatal("CursivePos accepted a later pair's invalid Anchor format-2 point")
  }
  assertUnchangedAfterAnchorError("CursivePos", cursiveAtomicBefore, cursiveAtomic)
+ if !reflect.DeepEqual(cursiveFlags.matchedCursivePairs, cursiveFlagsBefore) {
+  t.Fatalf("CursivePos committed partial pair-match state: got %v want %v", cursiveFlags.matchedCursivePairs, cursiveFlagsBefore)
+ }
 
  // MarkToLigature format-2 component anchors belong to the matched
  // ligature glyph, not to the attached mark glyph.
