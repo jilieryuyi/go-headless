@@ -1442,7 +1442,7 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 // formats 1, 2, and 3 and iteratively parses the reachable nested type-1 SingleSubst,
 // type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
 // traverses nested type-5 edges with cycle and depth guards.
-func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64) ([]openTypeContextSubstitutionLookup, error) {
+func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok { return nil, nil }
@@ -1456,7 +1456,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
 		if err != nil { return nil, err }
 	}
-	features, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB")
+	features, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", alternateFeatureTags...)
 	if err != nil { return nil, err }
 	axes, err := f.VariationAxes()
 	if err != nil { return nil, err }
@@ -1884,7 +1884,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 	return result, nil
 }
 
-func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(overrides map[string]float64) ([]openTypeGSUBLigatureLookup, error) {
+func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeGSUBLigatureLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok {
@@ -1897,7 +1897,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 	if err != nil {
 		return nil, err
 	}
-	featureIndices, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB")
+	featureIndices, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", alternateFeatureTags...)
 	if err != nil {
 		return nil, err
 	}
@@ -2283,7 +2283,21 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 // selectOpenTypeDefaultFeatures selects required and optional feature indices
 // from DFLT, falling back to latn. It preserves LangSys feature order and only
 // returns records tagged rlig or liga.
-func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int, tableTag string) ([]int, error) {
+func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int, tableTag string, alternateFeatureTags ...string) ([]int, error) {
+	alternateTags := make(map[string]bool, len(alternateFeatureTags))
+	for _, tag := range alternateFeatureTags {
+		valid := tag == "aalt" || tag == "salt"
+		if len(tag) == 4 && tag[:2] == "ss" {
+			valid = tag[2] >= '0' && tag[2] <= '2' && tag[3] >= '0' && tag[3] <= '9' && tag != "ss00" && tag <= "ss20"
+		}
+		if len(tag) == 4 && tag[:2] == "cv" {
+			valid = tag[2] >= '0' && tag[2] <= '9' && tag[3] >= '0' && tag[3] <= '9' && tag != "cv00"
+		}
+		if !valid {
+			return nil, fmt.Errorf("goheadless: unsupported %s alternate feature tag %q", tableTag, tag)
+		}
+		alternateTags[tag] = true
+	}
 	if scriptOffset < 0 || scriptOffset > len(data)-2 || featureOffset < 0 || featureOffset > len(data)-2 {
 		return nil, fmt.Errorf("goheadless: invalid %s ScriptList or FeatureList offset", tableTag)
 	}
@@ -2430,7 +2444,7 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 		seen[index] = true
 		record := data[featureOffset+2+index*6 : featureOffset+8+index*6]
 		tag := string(record[:4])
-		if tag == "rlig" || tag == "liga" {
+		if tag == "rlig" || tag == "liga" || alternateTags[tag] {
 			result = append(result, index)
 		}
 	}
