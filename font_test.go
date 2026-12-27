@@ -17491,13 +17491,16 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		// A standalone default-ignorable scalar is retained as a glyphless
+		// cluster and must not interrupt PairPos visible-glyph traversal.
+		{Text: "\uFE0F", HasGlyph: false},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
-		t.Fatalf("apply selected GPOS PairPos format 2: %v", err)
+		t.Fatalf("apply selected GPOS PairPos format 2 across glyphless cluster: %v", err)
 	}
-	if shaped.Clusters[0].Advance != 169 || shaped.Clusters[1].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v), want (169, 100); both selected lookups must accumulate exactly once", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
+	if shaped.Clusters[0].Advance != 169 || shaped.Clusters[1].Advance != 0 || shaped.Clusters[2].Advance != 100 {
+		t.Fatalf("shaped advances = (%v, %v, %v), want (169, 0, 100); PairPos must match visible glyphs across a glyphless cluster and both selected lookups must accumulate exactly once", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance)
 	}
 }
 
