@@ -1,3 +1,19 @@
+## Stage 95 — Apply parsed intermediate-region GVAR tuples to composite outlines (2026-12-28)
+
+- [x] Add end-to-end coverage through the public `GlyphOutlineAtVariation` API using a parsed composite glyph tuple with explicit start, peak, and end coordinates.
+- [x] Verify the lower intermediate-region boundary contributes zero component movement.
+- [x] Verify an interior normalized coordinate applies a half scalar to both component pseudo-points, including signed rounding for positive and negative deltas.
+- [x] Compare the varied composite against independently varied child outlines with the expected component translations.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed intermediate-region composite-outline coverage is committed; user-local full-suite validation is pending.
+
+**Acceptance:** The parsed intermediate tuple is inactive at its lower boundary and contributes the expected rounded half-deltas to the two component pseudo-points at an interior coordinate. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 94 — Align IgnoreMarks non-contiguous ligature assertion with source-order preservation (2026-12-28)
 
 - [x] Trace the reported failure to the expected `Text` value in the IgnoreMarks extension-wrapped ligature regression.
