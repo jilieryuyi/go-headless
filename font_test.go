@@ -39034,3 +39034,65 @@ func FuzzOpenTypeChainContextPositionFormat1(f *testing.F) {
 		}
 	})
 }
+
+
+// TestOpenTypeNestedChainContextUsesItsOwnLookupFlag verifies that a nested
+// ChainContextSubst filters marks according to its own LookupFlag, rather than
+// inheriting the parent ContextSubst lookup's filtering behavior.
+func TestOpenTypeNestedChainContextUsesItsOwnLookupFlag(t *testing.T) {
+	contextRule := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	chainRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 1, LookupListIndex: 8},
+		},
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 1, 3, 1},
+	}
+	run := func(nestedLookupFlag uint16) ([]ShapedCluster, bool, error) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, Text: "a", HasGlyph: true},
+			{GlyphID: 2, Text: "\u0301", HasGlyph: true},
+			{GlyphID: 3, Text: "b", HasGlyph: true},
+		}
+		nestedChainContexts := map[uint16][]*openTypeChainContextSubstitutionRule{
+			7: {chainRule},
+		}
+		substitutions := map[uint16]openTypeSingleSubstitutionLookup{
+			8: {{3: 9}},
+		}
+		nestedFlags := map[uint16]uint16{7: nestedLookupFlag}
+		path := openTypeGSUBNestedLookupPath{}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, contextRule, substitutions, nil, nil, nil, nil,
+			nestedChainContexts, 0, 0, gdef, nestedFlags, nil, &path, 0,
+		)
+		return clusters, matched, err
+	}
+
+	t.Run("IgnoreMarks matches across an interstitial mark", func(t *testing.T) {
+		clusters, matched, err := run(0x0008)
+		if err != nil || !matched {
+			t.Fatalf("nested ChainContext with IgnoreMarks: matched=%v err=%v", matched, err)
+		}
+		if len(clusters) != 3 || clusters[0].GlyphID != 1 ||
+			clusters[1].GlyphID != 2 || !clusters[1].HasGlyph ||
+			clusters[2].GlyphID != 9 {
+			t.Fatalf("nested ChainContext IgnoreMarks result = %#v; want [1, preserved mark 2, substituted 9]", clusters)
+		}
+	})
+
+	t.Run("without IgnoreMarks the context does not match", func(t *testing.T) {
+		clusters, matched, err := run(0)
+		if err != nil || !matched {
+			t.Fatalf("nested ChainContext without IgnoreMarks: matched=%v err=%v", matched, err)
+		}
+		if len(clusters) != 3 || clusters[1].GlyphID != 2 || clusters[2].GlyphID != 3 {
+			t.Fatalf("nested ChainContext unexpectedly skipped mark: %#v", clusters)
+		}
+	})
+}
