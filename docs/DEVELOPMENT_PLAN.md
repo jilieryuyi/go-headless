@@ -1,3 +1,17 @@
+## Stage 61 — Correct composite-glyph point-attachment fixture encoding (2026-12-28)
+
+- [x] Read the current plan and trace the reported failure to `TestParseCompositeGlyphComponentsPreservesVariationPointOrder`.
+- [x] Align the second component's flags with the fixture's documented unsigned-byte point-attachment arguments: clear `ARG_1_AND_2_ARE_WORDS`, encode the two point indices as bytes, and retain the final instruction-length/payload bytes.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production parser relaxation.
+- [x] Commit the focused fixture correction directly to `main` (`ac2a11e6`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing this commit. CI is ignored.
+
+**Status:** IN_PROGRESS — fixture encoding corrected to match its intended byte-argument form; full local validation is pending.
+
+**Acceptance:** The composite fixture's serialized flags and argument widths agree; component order, transforms, point attachment indices, and final instructions remain covered; malformed/truncated component records continue to be rejected; the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 60 — Expand VariationRegion scalar boundary coverage (2026-12-27)
 
 - [x] Preserve the corrected one-sided boundary case from Stage 59 and the independent zero-straddling-axis ignore case.
