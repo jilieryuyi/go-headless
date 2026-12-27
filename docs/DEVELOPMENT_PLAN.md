@@ -364,6 +364,16 @@
 - [x] Add a three-level dispatch regression: outer ContextPos → nested ContextPos → SinglePos.
 - [x] Verify the inner LookupFlag filters an intermediate mark while backtrack matching and SequenceIndex dispatch retain original cluster indices.
 - [x] Verify the inner LookupFlag is independently applied to the referenced start glyph; a filtered start becomes a clean non-match.
+- [x] User reported `go test ./... -json -timeout=300s` passed after nested LookupFlag/source-index regressions were added. CI results remain ignored.
+
+**Status:** IN_PROGRESS — nested flag/index regressions validated by the user's full-suite pass; ChainContextPos execution edge cases are next.
+
+
+### Stage 4v follow-up — execute ChainContextPos backtrack/lookahead with LookupFlag filtering
+
+- [x] Add executable ChainContextPos coverage for nearest-first backtrack order and ordered lookahead after the input sequence.
+- [x] Exercise filtered marks inside backtrack and input while asserting PosLookupRecord SequenceIndex still updates the original target cluster.
+- [x] Add negative regressions for reversed backtrack order and mismatched lookahead; neither may dispatch PosLookupRecords.
 - [ ] Await user-local focused and full-suite validation. CI results remain ignored.
 
-**Status:** IN_PROGRESS — nested flag/index regressions committed; local validation pending.
+**Status:** IN_PROGRESS — ChainContextPos execution regressions committed; local validation pending.
