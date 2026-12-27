@@ -27836,6 +27836,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert parsing retains the original LigatureSet record order even though physical offsets are independently sorted for payload-boundary validation.
 - [x] Execute the parsed rules and assert the first encoded matching record wins.
 - [x] Keep the regression in the existing `font_test.go`; no production change, new test file, or dependency.
-- [ ] Obtain user-local focused and full-suite validation for commit `2854c84`. The preceding full-suite pass validated Stage 4072, not this newly added case. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `2854c84`.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING. The parser builds rules by iterating the original LigatureSet offset array, while using a sorted copy only to calculate bounded sibling payload ranges. The runtime tries rules in stored order. This regression locks down that distinction. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The parser builds rules by iterating the original LigatureSet offset array, while using a sorted copy only to calculate bounded sibling payload ranges. The runtime tries rules in stored order. This regression locks down that distinction. CI is ignored.
