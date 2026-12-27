@@ -8014,3 +8014,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `261badbbc57127ae9d50050cae531edc97f09a1f`. The user's successful full-suite result predates these new tests and is not treated as their validation.
 
 **Next:** Extend LookupFlag coverage to MarkToLigature, MarkToMark, and MarkAttachmentType/UseMarkFilteringSet precedence. Then audit Device/VariationIndex error propagation and overflow atomicity across all GPOS value-record and attachment paths.
+
+## Runtime owner regression — timer callback panic execution-state recovery — 2026-12-27
+
+- [x] Record the reported full-suite failure: `TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState` found the Runtime owner still marked as executing after a timer callback panic.
+- [x] Normalize `executing` to false at the beginning of each owner-loop idle/task-selection cycle, preventing stale state from being inherited by the next top-level task.
+- [x] Move timer watcher shutdown, timeout cancellation, Runtime interrupt clearing, and execution-state reset into one deferred cleanup path so the marker is cleared only after interrupt cleanup.
+- [ ] Run focused `TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState` and related timer panic tests.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `c192bf6d358f456eca788df957977dece357d9bd`. The reported failure is addressed in the owner-loop cleanup path; user confirmation is still required. CI results are excluded.
+
+## Font shaping Stage 4056 — GPOS LookupFlag consistency — validation still pending
+
+- [ ] Run focused `TestGPOSReferencedLookupsApplyLookupFlagAcrossGlyphTypes`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [ ] After green validation, extend coverage to MarkToLigature, MarkToMark, MarkAttachmentType, and UseMarkFilteringSet precedence.
+
+**Status:** TEST COMMIT `261badbbc57127ae9d50050cae531edc97f09a1f` remains unvalidated; the latest reported full-suite run failed in the Runtime owner timer-panic regression. CI results are excluded.
