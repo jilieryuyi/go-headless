@@ -1628,9 +1628,14 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			if !ok {
 				continue
 			}
-			// Record the match before applying the ValueRecords. Even a zero
-			// adjustment is a successful subtable match and suppresses later
-			// subtables belonging to this same Lookup.
+			// Stage both ValueRecords first. A failed adjustment must not
+			// leave this Lookup's subtable-match or glyph-consumption state
+			// committed, even though the caller will propagate the error.
+			if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext); err != nil {
+				return err
+			}
+			// Even a zero adjustment is a successful subtable match and
+			// suppresses later subtables belonging to this same Lookup.
 			matchedPairs[pairKey] = true
 			if matchedPairConsumesSecond == nil {
 				matchedPairConsumesSecond = make(map[uint64]bool)
@@ -1647,7 +1652,6 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			} else {
 				i = rightIndex - 1
 			}
-			if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext); err != nil { return err }
 		}
 	}
 	return nil
