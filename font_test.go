@@ -29517,58 +29517,49 @@ func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	}
 }
 
-func TestValidateHVARStorageRangesAllowsOnlyMapAliases(t *testing.T) {
+func TestValidateVariationStorageRangesAllowsOnlyExactMapAliases(t *testing.T) {
 	tests := []struct {
 		name string
-		ranges []hvarStorageRange
+		ranges []variationStorageRange
 		wantErr bool
 	}{
-		{
-			name: "identical map ranges",
-			ranges: []hvarStorageRange{
-				{start: 24, end: 30, kind: hvarRangeMap},
-				{start: 24, end: 30, kind: hvarRangeMap},
-			},
-		},
-		{
-			name: "identical map and store ranges",
-			ranges: []hvarStorageRange{
-				{start: 20, end: 32, kind: hvarRangeMap},
-				{start: 20, end: 32, kind: hvarRangeStore},
-			},
-			wantErr: true,
-		},
-		{
-			name: "identical map and header ranges",
-			ranges: []hvarStorageRange{
-				{start: 0, end: 20, kind: hvarRangeMap},
-				{start: 0, end: 20, kind: hvarRangeHeader},
-			},
-			wantErr: true,
-		},
-		{
-			name: "partial map overlap",
-			ranges: []hvarStorageRange{
-				{start: 24, end: 34, kind: hvarRangeMap},
-				{start: 30, end: 36, kind: hvarRangeMap},
-			},
-			wantErr: true,
-		},
-		{
-			name: "nested range after identical aliases",
-			ranges: []hvarStorageRange{
-				{start: 24, end: 40, kind: hvarRangeMap},
-				{start: 24, end: 40, kind: hvarRangeMap},
-				{start: 30, end: 35, kind: hvarRangeMap},
-			},
-			wantErr: true,
-		},
+		{name: "identical map ranges", ranges: []variationStorageRange{
+			{start: 24, end: 30, kind: variationRangeMap},
+			{start: 24, end: 30, kind: variationRangeMap},
+		}},
+		{name: "identical map and store ranges", ranges: []variationStorageRange{
+			{start: 20, end: 32, kind: variationRangeMap},
+			{start: 20, end: 32, kind: variationRangeStore},
+		}, wantErr: true},
+		{name: "identical map and header ranges", ranges: []variationStorageRange{
+			{start: 0, end: 24, kind: variationRangeMap},
+			{start: 0, end: 24, kind: variationRangeHeader},
+		}, wantErr: true},
+		{name: "partial map overlap", ranges: []variationStorageRange{
+			{start: 24, end: 34, kind: variationRangeMap},
+			{start: 30, end: 36, kind: variationRangeMap},
+		}, wantErr: true},
+		{name: "nested map overlap", ranges: []variationStorageRange{
+			{start: 24, end: 40, kind: variationRangeMap},
+			{start: 24, end: 40, kind: variationRangeMap},
+			{start: 30, end: 35, kind: variationRangeMap},
+		}, wantErr: true},
+		{name: "disjoint structures", ranges: []variationStorageRange{
+			{start: 0, end: 24, kind: variationRangeHeader},
+			{start: 24, end: 48, kind: variationRangeStore},
+			{start: 48, end: 54, kind: variationRangeMap},
+		}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			err := validateHVARStorageRanges(tc.ranges)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("validateHVARStorageRanges() error = %v, wantErr %v", err, tc.wantErr)
+			for _, tag := range []string{"HVAR", "VVAR"} {
+				err := validateVariationStorageRanges(tag, tc.ranges)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("%s validation error = %v, wantErr %v", tag, err, tc.wantErr)
+				}
+				if err != nil && !strings.Contains(err.Error(), tag) {
+					t.Fatalf("%s validation error %q does not identify the table", tag, err)
+				}
 			}
 		})
 	}
@@ -29873,55 +29864,6 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 		if !reflect.DeepEqual(mapping.entries, wantEntries) {
 			t.Fatalf("VVAR map slot %d entries = %#v, want %#v", slot, mapping.entries, wantEntries)
 		}
-	}
-}
-
-func TestValidateVVARStorageRangesAllowsOnlyMapAliases(t *testing.T) {
-	tests := []struct {
-		name    string
-		ranges  []vvarStorageRange
-		wantErr bool
-	}{
-		{
-			name: "identical map ranges",
-			ranges: []vvarStorageRange{
-				{start: 24, end: 30, kind: vvarRangeMap},
-				{start: 24, end: 30, kind: vvarRangeMap},
-			},
-		},
-		{
-			name: "identical map and store ranges",
-			ranges: []vvarStorageRange{
-				{start: 24, end: 32, kind: vvarRangeMap},
-				{start: 24, end: 32, kind: vvarRangeStore},
-			},
-			wantErr: true,
-		},
-		{
-			name: "identical map and header ranges",
-			ranges: []vvarStorageRange{
-				{start: 0, end: 24, kind: vvarRangeMap},
-				{start: 0, end: 24, kind: vvarRangeHeader},
-			},
-			wantErr: true,
-		},
-		{
-			name: "nested map range behind identical aliases",
-			ranges: []vvarStorageRange{
-				{start: 24, end: 40, kind: vvarRangeMap},
-				{start: 24, end: 40, kind: vvarRangeMap},
-				{start: 30, end: 35, kind: vvarRangeMap},
-			},
-			wantErr: true,
-		},
-	}
-	for _, tc := range tests {
-		t.Run(tc.name, func(t *testing.T) {
-			err := validateVVARStorageRanges(tc.ranges)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("validateVVARStorageRanges() error = %v, wantErr %v", err, tc.wantErr)
-			}
-		})
 	}
 }
 
