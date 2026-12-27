@@ -14536,6 +14536,48 @@ func TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward(t *tes
 	}
 }
 
+func TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5, YOffset: 100}, // GDEF mark, ignored by this lookup.
+		{GlyphID: 3, HasGlyph: true, Advance: 10, YOffset: 20},
+		{GlyphID: 4, HasGlyph: true, Advance: 10, YOffset: 40},
+	}}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		4: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+	}}
+	flags := &gposPairLookup{
+		lookupFlag:          0x0001 | 0x0008, // RIGHT_TO_LEFT | IgnoreMarks
+		glyphDefinition:     &gposGlyphDefinition{glyphClasses: []uint16{0, 0, 3, 0, 0}},
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos chain across ignored mark: %v", err)
+	}
+	wantY := []float64{48, 100, 44, 40}
+	for i, want := range wantY {
+		if got := shaped.Clusters[i].YOffset; got != want {
+			t.Errorf("cluster %d YOffset = %v, want %v; clusters=%+v", i, got, want, shaped.Clusters)
+		}
+	}
+	if got := shaped.Clusters[2].XOffset; got != 16 {
+		t.Errorf("glyph 3 XOffset = %v, want 16 including ignored-mark advance", got)
+	}
+	if got := shaped.Clusters[3].XOffset; got != 11 {
+		t.Errorf("glyph 4 XOffset = %v, want 11", got)
+	}
+	for _, key := range []uint64{uint64(1)<<32 | 2, uint64(2)<<32 | 3} {
+		// Pair keys use actual cluster indexes: glyphs 1->3 and 3->4.
+		_ = key
+	}
+	if !flags.matchedCursivePairs[uint64(0)<<32|2] || !flags.matchedCursivePairs[uint64(2)<<32|3] {
+		t.Fatalf("RTL CursivePos pairs across ignored mark were not both matched: %+v", flags.matchedCursivePairs)
+	}
+}
+
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
