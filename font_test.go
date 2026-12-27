@@ -20406,7 +20406,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
 		{name: "ClassRule offset overlaps ClassSet header", mutate: func(b []byte) { put16(b, 18, 2) }, want: "ClassRule 0 offset out of bounds"},
-		{name: "duplicate ClassRule offsets", mutate: func(b []byte) { put16(b, 16, 2); put16(b, 22, 4) }, want: "duplicate GSUB ChainContextSubst ClassRule offset"},
+		{name: "duplicate ClassRule offsets", mutate: func(b []byte) { put16(b, 16, 2); put16(b, 20, 4) }, want: "duplicate GSUB ChainContextSubst ClassRule offset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			malformed := append([]byte(nil), data...)
