@@ -4806,6 +4806,7 @@ func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t 
 			glyphClasses:      []uint16{0, 1, 3, 1, 1, 1, 1},
 			markAttachClasses: []uint16{0, 0, 2, 0, 0, 0, 0},
 		hasMarkAttachClassDef: true,
+		hasMarkAttachClassDef: true,
 		}
 		clusters := []ShapedCluster{
 			{GlyphID: 4, Text: "far-backtrack", HasGlyph: true},
