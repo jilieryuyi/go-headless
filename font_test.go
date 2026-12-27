@@ -23477,7 +23477,7 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 		featureListOffset = 76
 		lookupListOffset  = 102
 	)
-	gsub := make([]byte, lookupListOffset+42)
+	gsub := make([]byte, lookupListOffset+46)
 	put32(gsub, 0, 0x00010000)
 	put16(gsub, 4, scriptListOffset)
 	put16(gsub, 6, featureListOffset)
@@ -23535,7 +23535,7 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 	// Two SingleSubst Format 1 lookups: glyph 1 -> 2 and glyph 1 -> 3.
 	put16(gsub, lookupListOffset, 2)
 	put16(gsub, lookupListOffset+2, 6)
-	put16(gsub, lookupListOffset+4, 24)
+	put16(gsub, lookupListOffset+4, 26)
 	for i, delta := range []int16{1, 2} {
 		lookup := lookupListOffset + 6 + i*18
 		put16(gsub, lookup, 1)
