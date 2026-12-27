@@ -1657,6 +1657,9 @@
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 85. CI is ignored.
 
-**Status:** IN PROGRESS — parser change and four-slot regression coverage are committed to `main` (`4a1cbb82789188d3774d0b1632bfb65946448dba`, `68ffaa44b50bde91f680fedcb4cb294ae1acc070`). The full-suite pass reported at the start of this turn validates Stage 84 only; Stage 85 validation is pending. CI is ignored.
+- [x] Correct the pre-existing negative-delta fixture: only advance-height has implicit mapping, so the absent top-side-bearing and vertical-origin maps leave their base values unchanged.
+- [x] Complete the absent-map bottom-side-bearing test fixture with valid empty-outline `head`, `loca`, and `glyf` tables; the API legitimately requires glyph bounds to calculate the base bottom side bearing.
+
+**Status:** IN PROGRESS — parser change and four-slot regression coverage are committed to `main` (`4a1cbb82789188d3774d0b1632bfb65946448dba`, `68ffaa44b50bde91f680fedcb4cb294ae1acc070`). The user-reported test run exposed two fixture expectation/setup issues in the preceding VVAR change; both are corrected in `683f7586beafbfd7e7c0832870141e47bf6a7c1c`. Stage 85 still awaits a fresh full-suite run. CI is ignored.
 
 **Acceptance:** VVAR accepts valid format-0 mappings and rejects format-1 mappings in every slot; HVAR's shared format-1 support remains unaffected; full local suite passes. CI is ignored.
