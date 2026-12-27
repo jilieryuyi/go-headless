@@ -1427,6 +1427,19 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	children := page.MainFrame().Children()
 	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
 	child := children[0]
+	// The initial about:blank Document is valid but has no parsed root/body nodes.
+	value, err := page.Eval(context.Background(), `(() => {
+		const initial = document.getElementById("child").contentDocument;
+		return JSON.stringify([
+			initial !== null,
+			initial.documentElement === null,
+			initial.body === null
+		]);
+	})()`)
+	if err != nil { t.Fatalf("read initial about:blank Document facade: %v", err) }
+	if got := fmt.Sprint(value); got != `[true,true,true]` {
+		t.Fatalf("initial about:blank Document snapshots = %s, want [true,true,true]", got)
+	}
 	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
 
 	value, err := page.Eval(context.Background(), `(() => {
