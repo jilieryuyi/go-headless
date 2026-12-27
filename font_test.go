@@ -7985,6 +7985,46 @@ func TestFontGlyphVerticalOriginY(t *testing.T) {
 	}
 }
 
+func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
+	font := buildVVARMetricsTestFont(makeVVARTable(
+		makeHVARItemVariationStore(100, 200),
+		[4][]byte{nil, nil, nil, []byte{0, 0, 0, 1, 0, 0}},
+	))
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	appendTable("head", head)
+	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies ten bytes
+	binary.BigEndian.PutUint16(loca[4:6], 5)
+	appendTable("loca", loca)
+	glyf := make([]byte, 10)
+	binary.BigEndian.PutUint16(glyf[2:4], 0) // xMin
+	binary.BigEndian.PutUint16(glyf[4:6], uint16(int16(-20)))
+	binary.BigEndian.PutUint16(glyf[6:8], 100)
+	binary.BigEndian.PutUint16(glyf[8:10], 700)
+	appendTable("glyf", glyf)
+	// Even a malformed VORG table must be ignored for TrueType outlines.
+	appendTable("VORG", []byte{0xff})
+	origin, err := font.GlyphVerticalOriginY(1)
+	if err != nil {
+		t.Fatalf("TrueType vertical origin: %v", err)
+	}
+	if origin != 740 { // yMax 700 + vmtx top side bearing 40
+		t.Fatalf("TrueType vertical origin = %d, want 740", origin)
+	}
+	variedOrigin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("TrueType variation-aware vertical origin: %v", err)
+	}
+	if variedOrigin != 740 {
+		t.Fatalf("TrueType variation-aware vertical origin = %v, want 740 (ignore VVAR origin map)", variedOrigin)
+	}
+}
+
 func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 	base := make([]byte, 12)
 	binary.BigEndian.PutUint16(base[0:], 1)
