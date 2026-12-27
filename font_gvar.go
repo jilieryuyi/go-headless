@@ -308,7 +308,11 @@ func (f *FontContainer) parsedGvar() (*gvarTable, error) {
 // by gvar. An all-points sentinel is represented by allPoints=true and a nil
 // point slice. maxPointCount includes any phantom points supplied by caller.
 func decodeGvarPackedPointNumbers(data []byte, maxPointCount int) (points []uint16, consumed int, allPoints bool, err error) {
-	if maxPointCount < 0 || maxPointCount > maxGvarDecodedValues {
+	return decodeGvarPackedPointNumbersWithBudget(data, maxPointCount, maxGvarDecodedValues)
+}
+
+func decodeGvarPackedPointNumbersWithBudget(data []byte, maxPointCount, maxDecodedCount int) (points []uint16, consumed int, allPoints bool, err error) {
+	if maxPointCount < 0 || maxPointCount > maxGvarDecodedValues || maxDecodedCount < 0 || maxDecodedCount > maxGvarDecodedValues {
 		return nil, 0, false, errors.New("goheadless: invalid gvar point-number limit")
 	}
 	if len(data) == 0 {
@@ -327,8 +331,8 @@ func decodeGvarPackedPointNumbers(data []byte, maxPointCount int) (points []uint
 	if count == 0 {
 		return nil, consumed, true, nil
 	}
-	if count > maxPointCount || count > maxGvarDecodedValues {
-		return nil, 0, false, fmt.Errorf("goheadless: gvar packed point count %d exceeds limit %d", count, maxPointCount)
+	if count > maxPointCount || count > maxDecodedCount {
+		return nil, 0, false, fmt.Errorf("goheadless: gvar packed point count %d exceeds point/allocation limit (%d/%d)", count, maxPointCount, maxDecodedCount)
 	}
 	points = make([]uint16, count)
 	var current uint32
@@ -489,7 +493,7 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 			if maxPrivatePoints > remainingBudget {
 				maxPrivatePoints = remainingBudget
 			}
-			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbers(payload, maxPrivatePoints)
+			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbersWithBudget(payload, pointCount, remainingBudget)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: gvar tuple %d private point numbers: %w", i, err)
 			}
@@ -501,7 +505,7 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 				pointCountForTuple = len(entry.points)
 			}
 		case g.sharedPointNumbers:
-			entry.points = append([]uint16(nil), sharedPoints...)
+			entry.points = sharedPoints
 			entry.allPoints = sharedAllPoints
 			if entry.allPoints {
 				pointCountForTuple = pointCount
