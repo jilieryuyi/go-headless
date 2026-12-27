@@ -741,6 +741,20 @@
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `90bd08a5`.
 
-**Status:** IN_PROGRESS — implementation and regression seeds are committed. Awaiting user-local validation after this change; CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete local test suite passed after this change; CI is ignored.
 
 **Acceptance:** The fuzz target passes its seed corpus under ordinary `go test` and can be extended with `go test -fuzz=FuzzDeltaSetIndexMapPreflightMatchesDecoder`; no decoder-accepted input may be rejected by the extent preflight, and encoded lengths must agree.
+
+
+## Stage 170 — Fuzz ItemVariationStore extent-preflight consistency (2026-12-28)
+
+- [x] Add a module-local fuzz target comparing `itemVariationStoreEncodedLength` with `parseOpenTypeItemVariationStore`.
+- [x] Seed empty/truncated input, an empty store header, a region-only store, and a store containing one ItemVariationData row.
+- [x] Assert that decoder-accepted inputs are accepted by preflight and that successful extents remain within the supplied byte slice.
+- [x] Keep the target in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `a4a53b83`; correct fixture offsets and F2DOT14 coordinates in `da179291`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this increment.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** The fuzz seed corpus passes under ordinary `go test`; fuzzing does not expose a panic or a case where the full decoder accepts a store rejected by the extent preflight.
