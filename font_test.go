@@ -18075,6 +18075,23 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 			return data
 		}(), want: "truncated ItemVariationData indices"},
 		{name: "truncated rows", data: append([]byte(nil), valid[:31]...), want: "truncated ItemVariationData rows"},
+		{name: "support start outside normalized range", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[16:18], uint16(int16(-16385)))
+			return data
+		}(), want: "invalid support coordinates"},
+		{name: "support peak precedes start", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[16:18], uint16(int16(8192)))
+			binary.BigEndian.PutUint16(data[18:20], uint16(int16(4096)))
+			return data
+		}(), want: "invalid support coordinates"},
+		{name: "support end precedes peak", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[18:20], uint16(int16(8192)))
+			binary.BigEndian.PutUint16(data[20:22], uint16(int16(4096)))
+			return data
+		}(), want: "invalid support coordinates"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
