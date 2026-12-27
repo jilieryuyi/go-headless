@@ -8301,3 +8301,19 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, validating the second-ValueRecord VariationIndex failure rollback and confirming that neither glyph positioning nor PairPos Lookup match/consumption state is partially committed. Commits: `04bbe7be129fa147da7a3972e474bd43db007a06` and formatting follow-up `b3bfc16a458b019c7c83e995c759960818eaa61b`. This strengthens the existing atomicity coverage: the first ValueRecord now successfully resolves a real ItemVariationStore delta before the second ValueRecord's out-of-range OuterIndex fails. It asserts that both glyph values and all PairPos match/consumption maps remain untouched. No production behavior changed. The user's passing full-suite result validates the preceding Stages 4069–4071; this new regression still requires local validation. CI results are excluded.
 
 **Next:** Validate Stage 4072. Then add selected-GPOS Lookup integration coverage for malformed VariationIndex references and axis-coordinate failures, confirming that a failed PairPos does not poison later independent Lookup execution. CI results are excluded.
+
+## Font shaping Stage 4073 — PairPos VariationIndex failure-boundary matrix — 2026-12-27
+
+- [x] Retain a valid first-ValueRecord VariationIndex so the first side resolves before the second side fails.
+- [x] Cover second-ValueRecord OuterIndex out of range.
+- [x] Cover second-ValueRecord InnerIndex out of range.
+- [x] Cover second-ValueRecord coordinate-axis-count mismatch.
+- [x] For every failure, verify both glyphs remain unchanged.
+- [x] For every failure, verify matched-pair and second-glyph-consumption state remains uncommitted.
+- [x] Keep all cases in the existing PairPos atomicity test in `font_test.go`.
+- [ ] Run focused `TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `d23f4bd20b23a7acec2f55f5a05b66d0a9b99499`. This expands the prior single OuterIndex failure into three second-ValueRecord failure modes while preserving a successful first-ValueRecord VariationIndex resolution in every subtest. It checks that neither glyph mutation nor PairPos Lookup state is committed for any malformed reference/coordinate case. No production implementation changed. CI results are excluded.
+
+**Next:** Validate Stage 4073. Then build a compact parsed-font fixture to exercise PairPos Device/VariationIndex offsets through the GPOS binary parser, rather than only parsed adjustment structures and execution helpers. CI results are excluded.
