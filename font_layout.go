@@ -1854,10 +1854,13 @@ func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (
 				break
 			}
 		}
-		if offset < coverageEnd && coverageOffset < sequenceEnd {
+		// A Sequence may legally precede Coverage. In that layout the
+		// Coverage start is the Sequence's upper boundary; a Sequence that
+		// starts inside the Coverage record is an actual record overlap.
+		if offset >= coverageOffset && offset < coverageEnd {
 			return nil, fmt.Errorf("goheadless: GSUB multiple substitution Sequence %d overlaps Coverage", i)
 		}
-		if coverageOffset >= offset && coverageOffset < sequenceEnd {
+		if coverageOffset > offset && coverageOffset < sequenceEnd {
 			sequenceEnd = coverageOffset
 		}
 		if sequenceEnd-offset < 2 {
