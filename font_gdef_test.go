@@ -10,7 +10,7 @@ import (
 func TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF(t *testing.T) {
 	// Minimal GSUB 1.0 table: ContextSubst format 3 matches glyphs 0 and 1,
 	// then invokes a nested SingleSubst that changes glyph 1 to glyph 4.
-	gsub := make([]byte, 106)
+	gsub := make([]byte, 110)
 	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gsub[4:], 10)
 	binary.BigEndian.PutUint16(gsub[6:], 30)
@@ -142,7 +142,7 @@ func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.
 	binary.BigEndian.PutUint16(gsub[40:], 1)
 	binary.BigEndian.PutUint16(gsub[44:], 2)
 	binary.BigEndian.PutUint16(gsub[46:], 6)
-	binary.BigEndian.PutUint16(gsub[48:], 40)
+	binary.BigEndian.PutUint16(gsub[48:], 44)
 	binary.BigEndian.PutUint16(gsub[50:], 6)      // ChainContextSubst.
 	binary.BigEndian.PutUint16(gsub[52:], 0x0100) // MarkAttachmentType = 1.
 	binary.BigEndian.PutUint16(gsub[54:], 1)
@@ -164,7 +164,7 @@ func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.
 	binary.BigEndian.PutUint16(gsub[86:], 1)
 	// The nested Lookup starts at byte 88, immediately after the Chain
 	// Context Lookup. Its SingleSubst Coverage is relative to byte 96.
-	nested := make([]byte, 18)
+	nested := make([]byte, 22)
 	binary.BigEndian.PutUint16(nested[0:], 1) // SingleSubst lookup type.
 	binary.BigEndian.PutUint16(nested[2:], 0)
 	binary.BigEndian.PutUint16(nested[4:], 1)
@@ -173,9 +173,10 @@ func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.
 	binary.BigEndian.PutUint16(nested[10:], 8)
 	binary.BigEndian.PutUint16(nested[12:], 1)
 	binary.BigEndian.PutUint16(nested[14:], 4)
-	binary.BigEndian.PutUint16(nested[16:], 1)
-	// Append the Coverage glyph after the nested lookup header/subtable.
-	gsub = append(gsub, 1, 0, 1, 0, 1)
+	binary.BigEndian.PutUint16(nested[16:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(nested[18:], 1)
+	binary.BigEndian.PutUint16(nested[20:], 1)
+	copy(gsub[88:], nested)
 
 	// GDEF 1.0 GlyphClassDef and MarkAttachClassDef. The intervening glyph
 	// has attachment class 2 and is ignored by attachment type 1.
