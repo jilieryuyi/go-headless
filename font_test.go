@@ -7995,9 +7995,8 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 		font.data = append(font.data, data...)
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
-	head := make([]byte, 54)
-	binary.BigEndian.PutUint16(head[18:20], 1000)
-	appendTable("head", head)
+	// buildVVARMetricsTestFont already supplies a valid head table; keep
+	// that original table for Metrics rather than replacing it here.
 	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies eighteen bytes
 	binary.BigEndian.PutUint16(loca[4:6], 9)
 	appendTable("loca", loca)
