@@ -1,3 +1,16 @@
+## Stage 123 — Cover multi-subtable ItemVariationStore extent calculation (2026-12-28)
+
+- [x] Add a direct fixture with two valid ItemVariationData subtables whose physical order differs from offset-table order.
+- [x] Verify the shared extent helper returns the end of the physically farthest subtable, not the first logical entry.
+- [x] Verify unrelated trailing bytes remain outside the computed store extent.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit regression coverage directly to `main` (`4dade12f`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — multi-subtable and reversed physical-order extent coverage is committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** The shared extent helper returns the maximum encoded end across all ItemVariationData subtables independent of offset-table order, while excluding trailing sibling bytes; full local tests pass. CI is ignored.
+
 ## Stage 122 — Cover ItemVariationStore offset-table boundary validation (2026-12-28)
 
 - [x] Add a truncated ItemVariationData offset-array case to the existing parser malformed-input table.
