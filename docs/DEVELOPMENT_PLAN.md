@@ -1411,9 +1411,9 @@
 - [x] Keep both seeds in the existing Format 1 fuzz targets in `font_test.go`; no new test files.
 - [x] Record local validation for Stages 214 and 215 — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 - [x] Commit directly to `main`: `fe43f5d5`.
-- [ ] Obtain user-local full-suite validation for the new PosLookupRecords seeds.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** ContextPos and ChainContextPos Format 1 fuzz targets cover PosLookupRecord count/payload truncation at the next rule's boundary; malformed record extents are rejected without reading sibling data.
 
@@ -1423,8 +1423,21 @@
 - [x] Add a ChainContextPos Format 1 seed with two RuleSet entries resolving to the same ChainPosRule target.
 - [x] Keep both malformed nested-offset seeds in the existing `font_test.go` fuzz targets.
 - [x] Commit directly to `main`: `50ed2f5e`.
-- [ ] Obtain user-local full-suite validation for Stages 216 and 217.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+
+**Acceptance:** Both Format 1 parsers continuously receive duplicate nested rule offsets within a validly bounded RuleSet and reject ambiguous sibling targets.
+
+## Stage 218 — Fuzz invalid GPOS Format 1 PosLookupRecord sequence indices (2026-12-28)
+
+- [x] Add a ContextPos Format 1 seed with a structurally bounded PosLookupRecord whose SequenceIndex exceeds the one-glyph input sequence.
+- [x] Add a ChainContextPos Format 1 seed with the same invalid SequenceIndex condition and bounded backtrack/input/lookahead arrays.
+- [x] Keep both seeds in the existing `font_test.go` Format 1 fuzz targets.
+- [x] Record local validation for Stages 216 and 217 — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
+- [x] Commit directly to `main`: `35c9d6f3`.
+- [ ] Obtain user-local full-suite validation for the new SequenceIndex seeds.
 
 **Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
 
-**Acceptance:** Both Format 1 parsers continuously receive duplicate nested rule offsets within a validly bounded RuleSet and reject ambiguous sibling targets.
+**Acceptance:** Both Format 1 parsers receive validly bounded contextual records with invalid SequenceIndex values and reject them through the shared lookup-record validator.
