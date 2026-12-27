@@ -28736,11 +28736,6 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 		{name: "store offset into header", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[4:8], 8) }},
 		{name: "map offset into store", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], 24) }},
 		{name: "map offset past end", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[12:16], uint32(len(data)-1)) }},
-		{name: "map references missing inner delta", mutate: func(data []byte) {
-			mapping := []byte{0, 0, 0, 1, 0, 2}
-			binary.BigEndian.PutUint32(data[20:24], uint32(len(data)))
-			data = append(data, mapping...)
-		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -28751,6 +28746,10 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 				t.Fatal("expected malformed VVAR data to be rejected")
 			}
 		})
+	}
+	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 0, 0, 1, 0, 2}})
+	if _, err := parseVVARTable(invalidReference, 1); err == nil {
+		t.Fatal("expected VVAR map reference to a missing inner delta set to be rejected")
 	}
 }
 
