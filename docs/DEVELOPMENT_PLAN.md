@@ -1463,10 +1463,8 @@
 - [x] Add a ChainContextPos Format 2 seed whose two ChainPosClassRule offsets alias the same bounded rule payload.
 - [x] Keep both malformed seeds in the existing Format 2 fuzz targets in `font_test.go`; no new test files.
 - [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
-- [ ] Commit the validated stage directly to `main`.
+- [x] Commit directly to `main`: test seeds `df687f99`, fixture corrections `0ee79555` and `b3b17b2c`; validation record `259fc940`.
 
-- [x] Commit initial targeted seeds directly to `main`: `df687f99`; correct the encoded fixtures in `0ee79555` and `b3b17b2c` after checking their child-table extents.
-
-**Status:** IN_PROGRESS — structurally bounded duplicate-offset fixtures committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject duplicate nested class-rule targets while preserving the existing parser behavior for valid class-based contextual positioning.
