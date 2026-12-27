@@ -30409,6 +30409,38 @@ func TestMVARStandardValueTagRegistry(t *testing.T) {
 	}
 }
 
+func TestParseMVARTableAllowsValueRecordsToShareDeltaSet(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	data := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "hasc", outer: 0, inner: 0},
+		{tag: "hdsc", outer: 0, inner: 0},
+	}, 8)
+
+	parsed, err := parseMVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse MVAR records sharing one delta set: %v", err)
+	}
+	if len(parsed.records) != 2 {
+		t.Fatalf("MVAR record count = %d, want 2", len(parsed.records))
+	}
+	for _, tag := range []string{"hasc", "hdsc"} {
+		record, ok := parsed.records[tag]
+		if !ok {
+			t.Fatalf("MVAR ValueRecord %q was lost", tag)
+		}
+		if record.outer != 0 || record.inner != 0 {
+			t.Errorf("MVAR ValueRecord %q index = (%d, %d), want (0, 0)", tag, record.outer, record.inner)
+		}
+		delta, err := parsed.delta(tag, []float64{1})
+		if err != nil || delta != 100 {
+			t.Errorf("MVAR %q shared delta = %v, %v; want 100, nil", tag, delta, err)
+		}
+	}
+}
+
 func TestParseMVARTableRejectsDuplicateValueTags(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	data := makeMVARTable(store, []struct {
