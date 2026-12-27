@@ -508,6 +508,11 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	if varStoreOffset != 0 && (varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8)) {
 		return fmt.Errorf("goheadless: avar variation store offset out of bounds")
 	}
+	// Check the map's leading format byte before even measuring the store.
+	// The full map parser below validates the remaining header and entries.
+	if axisIndexMapOffset != 0 && table[int(axisIndexMapOffset)] > 1 {
+		return fmt.Errorf("goheadless: unsupported avar axis index map format")
+	}
 	var storeData []byte
 	var storeEnd uint64
 	parseAxisIndexMap := func() error {
