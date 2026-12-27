@@ -21492,8 +21492,8 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 		if unfiltered[4].GlyphID != 3 { t.Fatalf("unfiltered glyph changed to %d, want 3", unfiltered[4].GlyphID) }
 	})
 
-	// UseMarkFilteringSet skips only marks in the selected GDEF set. A mark
-	// outside the set remains lookup-visible and therefore breaks this rule.
+	// UseMarkFilteringSet selects marks that remain lookup-visible; marks
+	// outside the selected set are ignored by the lookup.
 	t.Run("mark filtering set membership controls chain context", func(t *testing.T) {
 		gdef := &gposGlyphDefinition{
 			glyphClasses: []uint16{0, 1, 1, 1, 1, 3, 3},
@@ -21503,6 +21503,7 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 		filteredLookup.LookupFlag = 0x0010
 		filteredLookup.MarkFilteringSet = 0
 		filteredLookup.GlyphDefinition = gdef
+
 		withMember := []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true},
 			{GlyphID: 5, Text: "included-mark", HasGlyph: true},
@@ -21512,13 +21513,13 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 			{GlyphID: 4, HasGlyph: true},
 		}
 		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&withMember, 2, filteredLookup.ChainRules[0], filteredLookup, nil, 0)
-		if err != nil { t.Fatalf("apply MarkFilteringSet chain context: %v", err) }
-		if !matched || withMember[3].GlyphID != 9 {
-			t.Fatalf("MarkFilteringSet member did not get skipped: matched=%v clusters=%#v", matched, withMember)
+		if err != nil { t.Fatalf("apply MarkFilteringSet member chain context: %v", err) }
+		if matched || withMember[3].GlyphID != 3 {
+			t.Fatalf("mark in selected MarkFilteringSet was incorrectly ignored: matched=%v clusters=%#v", matched, withMember)
 		}
 		if withMember[1].GlyphID != 5 || withMember[4].GlyphID != 5 ||
 			withMember[1].Text != "included-mark" || withMember[4].Text != "included-mark" {
-			t.Fatalf("MarkFilteringSet removed or changed included marks: %#v", withMember)
+			t.Fatalf("selected MarkFilteringSet marks were removed or changed: %#v", withMember)
 		}
 
 		withNonmember := []ShapedCluster{
@@ -21526,17 +21527,22 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 			{GlyphID: 6, Text: "excluded-mark", HasGlyph: true},
 			{GlyphID: 2, HasGlyph: true},
 			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 6, Text: "excluded-mark", HasGlyph: true},
 			{GlyphID: 4, HasGlyph: true},
 		}
 		matched, err = applyOpenTypeChainContextSubstitutionRuleGraph(&withNonmember, 2, filteredLookup.ChainRules[0], filteredLookup, nil, 0)
 		if err != nil { t.Fatalf("apply non-member MarkFilteringSet chain context: %v", err) }
-		if matched || withNonmember[3].GlyphID != 3 {
-			t.Fatalf("mark outside MarkFilteringSet was incorrectly skipped: matched=%v clusters=%#v", matched, withNonmember)
+		if !matched || withNonmember[3].GlyphID != 9 {
+			t.Fatalf("mark outside MarkFilteringSet was not ignored: matched=%v clusters=%#v", matched, withNonmember)
+		}
+		if withNonmember[1].GlyphID != 6 || withNonmember[4].GlyphID != 6 ||
+			withNonmember[1].Text != "excluded-mark" || withNonmember[4].Text != "excluded-mark" {
+			t.Fatalf("ignored non-member marks were removed or changed: %#v", withNonmember)
 		}
 	})
 
-	// MarkAttachmentType skips only marks whose GDEF attachment class equals
-	// the high-byte LookupFlag value; other mark classes remain visible.
+	// MarkAttachmentType selects marks of the specified class for processing;
+	// marks with other attachment classes are ignored by this lookup.
 	t.Run("mark attachment type controls chain context", func(t *testing.T) {
 		gdef := &gposGlyphDefinition{
 			glyphClasses: []uint16{0, 1, 1, 1, 1, 3, 3},
@@ -21554,12 +21560,12 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 			{GlyphID: 4, HasGlyph: true},
 		}
 		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&matchingClass, 2, filteredLookup.ChainRules[0], filteredLookup, nil, 0)
-		if err != nil { t.Fatalf("apply MarkAttachmentType chain context: %v", err) }
-		if !matched || matchingClass[3].GlyphID != 9 {
-			t.Fatalf("matching attachment-class marks were not skipped: matched=%v clusters=%#v", matched, matchingClass)
+		if err != nil { t.Fatalf("apply matching MarkAttachmentType chain context: %v", err) }
+		if matched || matchingClass[3].GlyphID != 3 {
+			t.Fatalf("marks in selected attachment class were incorrectly ignored: matched=%v clusters=%#v", matched, matchingClass)
 		}
 		if matchingClass[1].GlyphID != 5 || matchingClass[4].GlyphID != 5 {
-			t.Fatalf("matching attachment-class marks were removed: %#v", matchingClass)
+			t.Fatalf("selected attachment-class marks were removed: %#v", matchingClass)
 		}
 
 		differentClass := []ShapedCluster{
@@ -21567,15 +21573,18 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 			{GlyphID: 6, Text: "attachment-3", HasGlyph: true},
 			{GlyphID: 2, HasGlyph: true},
 			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 6, Text: "attachment-3", HasGlyph: true},
 			{GlyphID: 4, HasGlyph: true},
 		}
 		matched, err = applyOpenTypeChainContextSubstitutionRuleGraph(&differentClass, 2, filteredLookup.ChainRules[0], filteredLookup, nil, 0)
-		if err != nil { t.Fatalf("apply different MarkAttachmentType chain context: %v", err) }
-		if matched || differentClass[3].GlyphID != 3 {
-			t.Fatalf("different attachment-class mark was incorrectly skipped: matched=%v clusters=%#v", matched, differentClass)
+		if err != nil { t.Fatalf("apply other MarkAttachmentType chain context: %v", err) }
+		if !matched || differentClass[3].GlyphID != 9 {
+			t.Fatalf("marks outside selected attachment class were not ignored: matched=%v clusters=%#v", matched, differentClass)
 		}
-	})
-}
+		if differentClass[1].GlyphID != 6 || differentClass[4].GlyphID != 6 {
+			t.Fatalf("ignored attachment-class marks were removed: %#v", differentClass)
+		}
+	})}
 
 
 func TestApplyOpenTypeContextSequenceIndexRemapsAfterMultipleExpansion(t *testing.T) {
