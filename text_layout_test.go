@@ -1400,6 +1400,13 @@ func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
 	if got := bidiClusterStrongDirection("12", "rtl"); got != "ltr" {
 		t.Fatalf("numeric strong direction = %q, want ltr", got)
 	}
+	for _, fallback := range []string{"ltr", "rtl"} {
+		for _, neutral := range []string{" ", ",", "(", ")", "\u2066", "\u2069"} {
+			if got := bidiClusterStrongDirection(neutral, fallback); got != fallback {
+				t.Errorf("neutral/control %q with fallback %q = %q", neutral, fallback, got)
+			}
+		}
+	}
 	for _, index := range []int{2, 3} {
 		if !bidiClusterIsNumeric(clusters[index].text) {
 			t.Errorf("cluster %q was not recognized as numeric", clusters[index].text)
