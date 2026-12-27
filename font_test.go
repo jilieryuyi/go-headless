@@ -24951,6 +24951,36 @@ func TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup(t *tes
 		t.Fatalf("end-to-end contextual positioning offsets = [%v %v %v %v], want [0 0 7 0]",
 			shaped.Clusters[0].XOffset, shaped.Clusters[1].XOffset, shaped.Clusters[2].XOffset, shaped.Clusters[3].XOffset)
 	}
+
+
+	// Each coverage mismatch must prevent the chained rule from dispatching
+	// its referenced SinglePos lookup.
+	for _, mismatch := range []struct {
+		name  string
+		index int
+		glyph uint16
+	}{
+		{name: "backtrack coverage", index: 0, glyph: 4},
+		{name: "first input coverage", index: 1, glyph: 9},
+		{name: "second input coverage", index: 2, glyph: 14},
+		{name: "lookahead coverage", index: 3, glyph: 18},
+	} {
+		changed := shaped
+		changed.Clusters = append([]ShapedCluster(nil), shaped.Clusters...)
+		for index := range changed.Clusters {
+			changed.Clusters[index].XOffset = 0
+		}
+		changed.Clusters[mismatch.index].GlyphID = mismatch.glyph
+		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&changed, 1); err != nil {
+			t.Fatalf("execute with mismatching %s: %v", mismatch.name, err)
+		}
+		for index := range changed.Clusters {
+			if changed.Clusters[index].XOffset != 0 {
+				t.Fatalf("mismatching %s still applied positioning at cluster %d: %+v",
+					mismatch.name, index, changed.Clusters)
+			}
+		}
+	}
 }
 
 

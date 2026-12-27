@@ -8535,4 +8535,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. This fixture exercises the class-based chained contextual path end-to-end through SFNTShaper. CI results are excluded.
 
-**Next:** Add ChainContextPos Format 3 negative-match and feature-selection boundary cases, then audit contextual lookup recursion and nested lookup flags.
+## Font shaping Stage 4086 — ChainContextPos Format 3 coverage rejection
+
+- [x] Extend the selected Format 3 SFNTShaper fixture with negative backtrack, first-input, second-input, and lookahead coverage cases.
+- [x] Reset all positioning state before each negative execution to keep cases independent.
+- [ ] Run the focused ChainContextPos Format 3 integration test.
+- [ ] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The new cases verify that each chained coverage boundary rejects the rule without dispatching its referenced SinglePos adjustment. CI results are excluded.
+
+**Next:** Audit contextual lookup recursion, nested lookup dispatch, and LookupFlag boundary behavior.
