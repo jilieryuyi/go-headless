@@ -4411,7 +4411,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 21 {
 				t.Fatalf("CursivePos did not connect eligible glyphs across filtered mark: %+v", got)
 			}
-			if got := shaped.Clusters[1]; got != beforeFiltered {
+			if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeFiltered) {
 				t.Fatalf("CursivePos changed filtered mark: got %+v, want %+v", got, beforeFiltered)
 			}
 			if !flags.matchedCursivePairs[uint64(2)] {
