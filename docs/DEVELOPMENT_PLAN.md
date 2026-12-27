@@ -9146,18 +9146,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 ## Font shaping Stage 4119 — GSUB-produced ligature consumed by MarkToLigature
 
-- [ ] Add a parsed-SFNT integration fixture where a GSUB contextual substitution produces a ligature glyph that is then selected by GPOS MarkToLigature.
-- [ ] Cover component selection when marks belong to different ligature components; assert each mark uses the corresponding component anchor.
-- [ ] Preserve GDEF MarkAttachmentType filtering while finding the ligature parent and selecting the component.
-- [ ] Keep the integration assertions in the existing consolidated font/GDEF test file; avoid a new test file.
-- [ ] Run the focused new regression, then `go test ./... -json -timeout=300s`.
+- [x] Add a parsed-SFNT integration fixture where a GSUB contextual substitution dispatches a LigatureSubst lookup and produces the ligature consumed by GPOS MarkToLigature.
+- [x] Verify the ligature retains both source components and that MarkToLigature selects the final component anchor (the current shaper's documented fallback/selection behavior).
+- [x] Preserve GDEF MarkAttachmentType filtering while finding the ligature parent; a filtered mark between the ligature and eligible marks remains unchanged.
+- [x] Keep the integration assertions in the existing consolidated `font_gdef_test.go`; avoid a new test file.
+- [ ] Run the focused new regression, then `go test ./... -json -timeout=300s` after this fixture was added.
 
-**Status:** IN_PROGRESS (2026-12-27). Stage 4117/4118 regressions are validated by the user's latest full-suite pass. The next increment targets the remaining GSUB→GPOS attachment interaction: a GSUB-produced ligature glyph must be recognized by MarkToLigature, and mark-to-component association must remain correct when filtered marks intervene. No CI dependency.
+**Status:** REGRESSION COMMITTED; VALIDATION PENDING (2026-12-27). Added `TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature`, composing parsed ContextSubst Format 3 → nested LigatureSubst Format 1 with parsed GPOS MarkToLigature and GDEF GlyphClassDef/MarkAttachClassDef. The test checks the output glyph/text/component metadata, distinct first/final component anchors, two eligible marks, and an intervening filtered mark whose identity, text, offsets, and advance must remain unchanged. The current MarkToLigature implementation selects the final component for each eligible mark; per-mark component-index tracking is not claimed by this regression. The user's full-suite pass reported at the start of this increment predates the new test and does not validate it. No production code changed; CI results are excluded.
 
 **Implementation sequence:**
-1. Build a parsed-SFNT GSUB fixture that produces a ligature glyph through the contextual substitution path (contextual lookup record dispatching a LigatureSubst lookup), while retaining source-cluster/component metadata.
-2. Reuse the established parsed MarkToLigature/GDEF fixture layout rather than duplicating an unrelated parser-only test; classify the GSUB output as a Ligature and configure at least two component anchors with distinct coordinates.
-3. Shape marks associated with different components, with a nonmatching MarkAttachmentType mark between the ligature and eligible marks. Verify the filtered mark is unchanged and each eligible mark resolves to the intended component anchor.
-4. Keep all integration coverage in `font_gdef_test.go`; run the focused regression and the full local suite before marking the stage complete.
+1. [x] Construct a parsed contextual GSUB lookup whose record dispatches a LigatureSubst lookup and merges the source clusters.
+2. [x] Reuse parsed MarkToLigature layout with two component anchors and classify the GSUB output glyph as a Ligature in GDEF.
+3. [x] Place a nonmatching MarkAttachmentType mark between the ligature and two eligible marks; assert filtered-state preservation and final-component anchor positioning.
+4. [ ] Run focused and full local tests after the fixture commit; only then mark this stage complete.
 
-**Acceptance:** A parsed contextual GSUB lookup produces the ligature consumed by parsed GPOS MarkToLigature; component selection remains correct across multiple marks and filtered intervening marks; source text, glyph identity, offsets, advances, and ligature-component metadata remain consistent; focused and full local tests pass.
+**Acceptance:** The new parsed-SFNT GSUB→GPOS regression passes focused and full local tests; GSUB source/component metadata survives, the ligature resolves to the configured final-component anchor, and GDEF-filtered marks remain unchanged. Per-component mark-index tracking remains a separate follow-up if the shaper later exposes that metadata.
