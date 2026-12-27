@@ -27080,7 +27080,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Correct Stage 4032 MultipleSubst Sequence offsets: Sequence 0 and Sequence 1 now point past the complete offset array and to their actual payloads; Coverage starts after both Sequence tables.
 - [x] User reported `go test ./... -json -timeout=300s` passed on the current main checkout after these binary fixture corrections.
 
-**Status:** FIXES COMMITTED; validation pending. Commit: fe9d9c8f7367bc769b8f56b6d169c6feb2166969.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Commit: fe9d9c8f7367bc769b8f56b6d169c6feb2166969.
 
 ## GSUB Stage 4032 — Verify top-level MultipleSubst honors GDEF IgnoreMarks — 2026-12-27
 
@@ -27089,7 +27089,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Verify the ignored mark cluster remains in the shaped stream with its glyph identity and source metadata intact.
 - [x] User reported `go test ./... -json -timeout=300s` passed on the current main checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; user-local validation pending. The regression is consolidated in the existing font_test.go; no new test file. Commit: f47070adbec1715711fac371861b5d7ec5b85b03.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). The regression is consolidated in the existing font_test.go; no new test file. Commit: f47070adbec1715711fac371861b5d7ec5b85b03.
 
 
 ## GSUB Stage 4033 — Reject overlapping MultipleSubst records — 2026-12-27
@@ -27101,4 +27101,4 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Cover Sequence-to-Sequence payload overlap in addition to Sequence-to-Coverage overlap and duplicate offsets.
 - [ ] Run focused MultipleSubst parser regressions and the full `go test ./... -json -timeout=300s` suite locally.
 
-**Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
+**Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions), `75c8a3d890c9fb17e347242c7e5d7bba58e6b0b6` (Sequence-to-Sequence overlap regression). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
