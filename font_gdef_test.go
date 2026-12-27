@@ -3756,3 +3756,55 @@ func TestApplyOpenTypeMarkToLigatureCountsNestedSourceComponents(t *testing.T) {
 		t.Fatalf("nested source component mapping was not retained: %+v", shaped.Clusters[1])
 	}
 }
+
+
+func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent(t *testing.T) {
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			5: {Components: [][]*gposMarkBaseAnchor{
+				{{X: 10, Y: 20}},
+				{{X: 30, Y: 40}},
+			}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fi", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i"},
+		},
+		{
+			Text: "\uFE0F", LigatureSpanContinuation: true,
+		},
+		{
+			Text: "i", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i"},
+		},
+		{
+			GlyphID: 3, Text: "acute-inside-span", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-after-span", HasGlyph: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature across variation-selector continuation: %v", err)
+	}
+	inside := shaped.Clusters[3]
+	if inside.XOffset != -475 || inside.YOffset != 34 {
+		t.Fatalf("mark after variation selector and second component offsets = (%v,%v), want (-475,34)", inside.XOffset, inside.YOffset)
+	}
+	after := shaped.Clusters[4]
+	if after.XOffset != -475 || after.YOffset != 34 {
+		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", after.XOffset, after.YOffset)
+	}
+	if shaped.Clusters[1].Text != "\uFE0F" || !shaped.Clusters[1].LigatureSpanContinuation ||
+		shaped.Clusters[2].Text != "i" || !shaped.Clusters[2].LigatureSpanContinuation ||
+		len(shaped.Clusters[2].LigatureComponents) != 1 || shaped.Clusters[2].LigatureComponents[0] != "i" {
+		t.Fatalf("source-only continuation metadata changed during mark attachment: %+v", shaped.Clusters[1:3])
+	}
+}
