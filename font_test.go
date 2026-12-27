@@ -22912,3 +22912,104 @@ func TestSFNTShaperAppliesLaterLookupToMultipleSubstitutionOutputs(t *testing.T)
 		t.Fatalf("LookupList-ordered text ownership = %#v, want [a, empty]", shaped.Clusters)
 	}
 }
+
+func TestSFNTShaperMultipleSubstitutionHonorsIgnoreMarks(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	subtable := make([]byte, 26)
+	put16(subtable, 0, 1)  // MultipleSubst Format 1.
+	put16(subtable, 2, 18) // Coverage offset.
+	put16(subtable, 4, 2)  // Two Sequence tables.
+	put16(subtable, 6, 8)
+	put16(subtable, 8, 1)
+	put16(subtable, 10, 4) // Glyph 1 -> [4].
+	put16(subtable, 12, 2)
+	put16(subtable, 14, 6)
+	put16(subtable, 16, 7) // Glyph 5 -> [6, 7], must be ignored.
+	put16(subtable, 18, 1) // Coverage Format 1.
+	put16(subtable, 20, 2)
+	put16(subtable, 22, 1)
+	put16(subtable, 24, 5)
+
+	lookup := make([]byte, 8+len(subtable))
+	put16(lookup, 0, 2)
+	put16(lookup, 2, 0x0008) // IgnoreMarks.
+	put16(lookup, 4, 1)
+	put16(lookup, 6, 8)
+	copy(lookup[8:], subtable)
+
+	lookupList := make([]byte, 4+len(lookup))
+	put16(lookupList, 0, 1)
+	put16(lookupList, 2, 4)
+	copy(lookupList[4:], lookup)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 46)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	copy(gsub[46:], lookupList)
+
+	// GDEF 1.0 GlyphClassDef Format 1: glyph 5 is a Mark glyph (class 3).
+	gdef := make([]byte, 20)
+	put32(gdef, 0, 0x00010000)
+	put16(gdef, 4, 12)
+	put16(gdef, 12, 1)
+	put16(gdef, 14, 5)
+	put16(gdef, 16, 1)
+	put16(gdef, 18, 3)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for glyph := 0; glyph < 8; glyph++ {
+		put16(hmtx, glyph*4, uint16(300+glyph*10))
+	}
+
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 5, Text: "", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: &FontContainer{data: fontData, tables: tables}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply MultipleSubst with IgnoreMarks: %v", err)
+	}
+	if len(shaped.Clusters) != 2 {
+		t.Fatalf("cluster count = %d, want 2: %#v", len(shaped.Clusters), shaped.Clusters)
+	}
+	if shaped.Clusters[0].GlyphID != 4 || shaped.Clusters[1].GlyphID != 5 {
+		t.Fatalf("glyphs after IgnoreMarks MultipleSubst = [%d %d], want [4 5]", shaped.Clusters[0].GlyphID, shaped.Clusters[1].GlyphID)
+	}
+	if shaped.Clusters[1].Text != "" || !shaped.Clusters[1].HasGlyph {
+		t.Fatalf("ignored mark cluster was not preserved: %+v", shaped.Clusters[1])
+	}
+}
