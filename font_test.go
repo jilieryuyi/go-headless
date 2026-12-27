@@ -18424,6 +18424,47 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 // the engine's optional-feature allow-list.
 
 
+
+
+func TestSelectOpenTypeDefaultGSUBFeaturesIncludesCharacterCompositionAndLocalizedForms(t *testing.T) {
+	data := make([]byte, 80)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	copy(data[2:6], "DFLT")
+	binary.BigEndian.PutUint16(data[6:], 8)
+	binary.BigEndian.PutUint16(data[8:], 4) // Default LangSys.
+	binary.BigEndian.PutUint16(data[14:], 0xffff)
+	binary.BigEndian.PutUint16(data[16:], 4)
+	for i := 0; i < 4; i++ {
+		binary.BigEndian.PutUint16(data[18+i*2:], uint16(i))
+	}
+
+	const featureOffset = 32
+	binary.BigEndian.PutUint16(data[featureOffset:], 4)
+	for i, entry := range []struct {
+		tag string
+		offset uint16
+	}{{"ccmp", 26}, {"liga", 30}, {"locl", 34}, {"rlig", 38}} {
+		record := featureOffset + 2 + i*6
+		copy(data[record:record+4], entry.tag)
+		binary.BigEndian.PutUint16(data[record+4:], entry.offset)
+		binary.BigEndian.PutUint16(data[featureOffset+int(entry.offset)+2:], 0)
+	}
+
+	got, err := selectOpenTypeDefaultFeatures(data, 0, featureOffset, "GSUB")
+	if err != nil {
+		t.Fatalf("select default GSUB shaping features: %v", err)
+	}
+	want := []int{0, 1, 2, 3}
+	if len(got) != len(want) {
+		t.Fatalf("selected GSUB feature indices = %v, want %v", got, want)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Fatalf("selected GSUB feature indices = %v, want %v", got, want)
+		}
+	}
+}
+
 func TestOpenTypeGSUBFeatureSelectionAlwaysIncludesRequiredFeature(t *testing.T) {
 	makeLayout := func(required uint16, optional []uint16) []byte {
 		data := make([]byte, 64)
