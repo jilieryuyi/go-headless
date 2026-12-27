@@ -38,7 +38,11 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	}
 	major := binary.BigEndian.Uint16(table[0:2])
 	minor := binary.BigEndian.Uint16(table[2:4])
-	if major != 1 || minor != 0 {
+	// The fvar 1.x record layout is prefix-compatible: later minor
+	// revisions may append fields to axis and instance records. Keep the
+	// major version strict, while accepting newer minor versions and using
+	// the declared record sizes to skip extensions below.
+	if major != 1 {
 		return nil, fmt.Errorf("goheadless: unsupported fvar version %d.%d", major, minor)
 	}
 	axesOffset := int(binary.BigEndian.Uint16(table[4:6]))
