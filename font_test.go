@@ -26742,6 +26742,7 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 
 	// Lookup 0: ChainContextSubst Format 3.
 	put16(chainGSUB, 54, 6)
+	put16(chainGSUB, 56, 0x0008) // IgnoreMarks while matching backtrack/input/lookahead.
 	put16(chainGSUB, 58, 1)
 	put16(chainGSUB, 60, 8)
 	put16(chainGSUB, 62, 3)
@@ -26786,28 +26787,50 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	put16(chainGSUB, 162, 1)
 	put16(chainGSUB, 164, 0)
 	appendTable("GSUB", chainGSUB)
+	// GDEF 1.0 GlyphClassDef: glyph 5 is a mark. The root ChainContextSubst
+	// lookup must skip these marks while matching both surrounding contexts.
+	gdef := make([]byte, 22)
+	put16(gdef, 0, 1)
+	put16(gdef, 4, 12)
+	put16(gdef, 12, 2) // ClassDef Format 2.
+	put16(gdef, 14, 1) // One glyph range.
+	put16(gdef, 16, 5)
+	put16(gdef, 18, 5)
+	put16(gdef, 20, 3) // Mark glyph class.
+	appendTable("GDEF", gdef)
 	font.data = fontData // appendTable may reallocate the backing slice.
 	if _, ok := font.Table("GSUB"); !ok {
 		t.Fatal("replacement ChainContextSubst GSUB table is outside the synthetic font data")
 	}
 	shaped = ShapedText{Clusters: []ShapedCluster{
 		{Text: "b", GlyphID: 2, HasGlyph: true, Advance: 100},
+		{Text: "\\u0301", GlyphID: 5, HasGlyph: true, Advance: 100},
 		{Text: "a", GlyphID: 0, HasGlyph: true, Advance: 100},
+		{Text: "\\u0300", GlyphID: 5, HasGlyph: true, Advance: 100},
 		{Text: "c", GlyphID: 3, HasGlyph: true, Advance: 100},
 	}}
 	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
 		t.Fatalf("apply ChainContextSubst substitution: %v", err)
 	}
-	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 2 || shaped.Clusters[1].GlyphID != 1 || shaped.Clusters[2].GlyphID != 3 {
-		t.Fatalf("ChainContextSubst backtrack/input/lookahead output = %#v, want glyph sequence [2 1 3]", shaped.Clusters)
+	if len(shaped.Clusters) != 5 ||
+		shaped.Clusters[0].GlyphID != 2 ||
+		shaped.Clusters[1].GlyphID != 5 ||
+		shaped.Clusters[2].GlyphID != 1 ||
+		shaped.Clusters[3].GlyphID != 5 ||
+		shaped.Clusters[4].GlyphID != 3 {
+		t.Fatalf("ChainContextSubst IgnoreMarks output = %#v, want glyph sequence [2 5 1 5 3]", shaped.Clusters)
 	}
-	if got := shaped.Clusters[1].Advance; got != 500 {
-		t.Fatalf("post-ChainContextSubst advance = %v, want glyph 1 metric 500; cluster=%+v", got, shaped.Clusters[1])
+	if shaped.Clusters[1].Text != "\\u0301" || shaped.Clusters[3].Text != "\\u0300" ||
+		!shaped.Clusters[1].HasGlyph || !shaped.Clusters[3].HasGlyph {
+		t.Fatalf("ChainContextSubst removed or changed ignored mark clusters: %#v", shaped.Clusters)
+	}
+	if got := shaped.Clusters[2].Advance; got != 500 {
+		t.Fatalf("post-ChainContextSubst advance = %v, want glyph 1 metric 500; cluster=%+v", got, shaped.Clusters[2])
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply GPOS after ChainContextSubst: %v", err)
 	}
-	if got := shaped.Clusters[1].Advance; got != 525 {
-		t.Fatalf("post-ChainContextSubst GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[1])
+	if got := shaped.Clusters[2].Advance; got != 525 {
+		t.Fatalf("post-ChainContextSubst GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[2])
 	}
 }
