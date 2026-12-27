@@ -25077,7 +25077,7 @@ func TestSelectedGPOSContextPositionFormat1ExecutesReferencedSinglePosLookup(t *
 		featureListOffset = 30
 		lookupListOffset  = 46
 		parentLookup      = lookupListOffset + 6
-		singleLookup      = lookupListOffset + 42
+		singleLookup      = lookupListOffset + 44
 	)
 	gpos := make([]byte, singleLookup+22)
 	put16(gpos, 0, 1)
@@ -25109,7 +25109,7 @@ func TestSelectedGPOSContextPositionFormat1ExecutesReferencedSinglePosLookup(t *
 
 	context := gpos[parentLookup+8 : singleLookup]
 	put16(context, 0, 1)  // ContextPos Format 1.
-	put16(context, 2, 10) // Coverage.
+	put16(context, 2, 8)  // Coverage.
 	put16(context, 4, 1)  // One RuleSet.
 	put16(context, 6, 16) // RuleSet offset.
 	put16(context, 8, 1)  // Coverage Format 1.
@@ -25117,11 +25117,11 @@ func TestSelectedGPOSContextPositionFormat1ExecutesReferencedSinglePosLookup(t *
 	put16(context, 12, 10)
 	put16(context, 16, 1) // One rule.
 	put16(context, 18, 4) // Rule offset, relative to RuleSet.
-	put16(context, 22, 2) // GlyphCount.
-	put16(context, 24, 1) // PosCount.
-	put16(context, 26, 15) // Second input glyph.
-	put16(context, 28, 1)  // SequenceIndex 1.
-	put16(context, 30, 1)  // LookupList index 1.
+	put16(context, 20, 2) // GlyphCount.
+	put16(context, 22, 1) // PosCount.
+	put16(context, 24, 15) // Second input glyph.
+	put16(context, 26, 1)  // SequenceIndex 1.
+	put16(context, 28, 1)  // LookupList index 1.
 
 	put16(gpos, singleLookup, 1)
 	put16(gpos, singleLookup+4, 1)
