@@ -489,10 +489,6 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 			if remainingBudget < 0 {
 				return nil, errors.New("goheadless: gvar decoded-value budget exceeded")
 			}
-			maxPrivatePoints := pointCount
-			if maxPrivatePoints > remainingBudget {
-				maxPrivatePoints = remainingBudget
-			}
 			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbersWithBudget(payload, pointCount, remainingBudget)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: gvar tuple %d private point numbers: %w", i, err)
