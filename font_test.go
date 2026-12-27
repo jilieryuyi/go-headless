@@ -18013,6 +18013,38 @@ func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
 }
 
 
+func TestItemVariationStoreEncodedLengthDeltaWidthLayouts(t *testing.T) {
+	compact := makeHVARItemVariationStore(12)
+	binary.BigEndian.PutUint16(compact[24:26], 0)
+	compact = compact[:len(compact)-1] // One byte per delta row.
+
+	longWords := makeHVARItemVariationStore(0)
+	longWords = append(longWords, 0, 0)
+	binary.BigEndian.PutUint16(longWords[24:26], 0x8001)
+	binary.BigEndian.PutUint32(longWords[30:34], 0x12345678)
+
+	emptyRows := makeHVARItemVariationStore()
+
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "compact byte deltas", data: compact},
+		{name: "long word deltas", data: longWords},
+		{name: "empty delta rows", data: emptyRows},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := itemVariationStoreEncodedLength(tc.data)
+			if err != nil {
+				t.Fatalf("measure ItemVariationStore extent: %v", err)
+			}
+			if got != len(tc.data) {
+				t.Fatalf("ItemVariationStore extent = %d, want %d", got, len(tc.data))
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T) {
 	store := makeHVARItemVariationStore(100, -25)
 	want := len(store)
