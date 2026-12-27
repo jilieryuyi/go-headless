@@ -115,16 +115,19 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 }
 
 
- // CaretX maps an exact logical cluster boundary to its visual line-relative x-coordinate.
- // Offsets inside a shaped cluster are rejected; callers must not treat UTF-8 byte
- // positions as independently addressable glyph/caret positions.
- func (line TextLine) CaretX(inlineItemIndex, byteOffset int) (float64, bool) {
+// CaretX maps an exact logical cluster boundary to its visual line-relative x-coordinate.
+ // trailing selects the logical trailing edge of a cluster; false selects its
+ // logical leading edge. This affinity is required at bidi boundaries where one
+ // logical offset can have two distinct visual caret positions. Offsets inside a
+ // shaped cluster are rejected; UTF-8 bytes are not independent caret positions.
+ func (line TextLine) CaretX(inlineItemIndex, byteOffset int, trailing bool) (float64, bool) {
  	for fragmentIndex := range line.Fragments {
  		fragment := &line.Fragments[fragmentIndex]
  		for spanIndex := range fragment.SourceSpans {
  			span := &fragment.SourceSpans[spanIndex]
  			if span.InlineItemIndex != inlineItemIndex { continue }
- 			if byteOffset != span.StartByte && byteOffset != span.EndByte { continue }
+ 			if trailing && byteOffset != span.EndByte { continue }
+ 			if !trailing && byteOffset != span.StartByte { continue }
  			rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
  			if span.Direction == "" {
  				rtl = cssFirstStrongInText(span.Text) == "rtl"
@@ -132,7 +135,7 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
  					rtl = strings.EqualFold(strings.TrimSpace(fragment.Style.Direction), "rtl")
  				}
  			}
- 			atStart := byteOffset == span.StartByte
+ 			atStart := !trailing
  			if atStart != rtl { return span.X, true }
  			return span.X + span.Width, true
  		}
