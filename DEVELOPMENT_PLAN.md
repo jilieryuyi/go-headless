@@ -1,3 +1,14 @@
+## HVAR overflow regression: verify fixture inputs independently (2026-12-28)
+
+- [x] Add explicit assertions that the mutated backing hmtx table is observed by `GlyphHorizontalMetrics` for the target glyph.
+- [x] Parse the fixture HVAR table and independently evaluate the selected LSB DeltaSetIndexMap entry at the requested normalized coordinates; require a non-zero delta before asserting overflow rejection.
+- [ ] Run `TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow` and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Use the resulting diagnostic failure (base bearing versus HVAR delta) to isolate any remaining fixture or implementation defect; do not weaken the overflow expectation.
+
+**Status:** IN_PROGRESS — the regression now checks its base metric and variation delta independently, so a later failure identifies which input is not reaching the public API. Commit: `2a1ae7f`.
+
+---
+
 ## HVAR overflow regression fixture correction (2026-12-28)
 
 - [x] Trace the two reported overflow failures to the test fixture: `FontContainer.Table` returns a defensive copy, so mutating the returned hmtx slice did not modify the font's backing table.
