@@ -28971,6 +28971,26 @@ func makeMVARTable(store []byte, records []struct {
 
 func buildMVARMetricsTestFont(mvar []byte) *FontContainer {
 	font := buildHVARMetricsTestFont(nil)
+
+	// MVAR fixtures exercise the full variation-coordinate path, so their
+	// shared fvar axis must satisfy the same name-ID constraints as a real
+	// variable font. The generic avar/HVAR fixture intentionally predates
+	// fvar name-ID validation and leaves this field zero.
+	fvar := make([]byte, fvarHeaderSize+fvarAxisSize)
+	binary.BigEndian.PutUint16(fvar[0:2], 1)
+	binary.BigEndian.PutUint16(fvar[4:6], fvarHeaderSize)
+	binary.BigEndian.PutUint16(fvar[6:8], 2)
+	binary.BigEndian.PutUint16(fvar[8:10], 1)
+	binary.BigEndian.PutUint16(fvar[10:12], fvarAxisSize)
+	copy(fvar[fvarHeaderSize:fvarHeaderSize+4], "wght")
+	binary.BigEndian.PutUint32(fvar[fvarHeaderSize+4:fvarHeaderSize+8], uint32(100<<16))
+	binary.BigEndian.PutUint32(fvar[fvarHeaderSize+8:fvarHeaderSize+12], uint32(100<<16))
+	binary.BigEndian.PutUint32(fvar[fvarHeaderSize+12:fvarHeaderSize+16], uint32(200<<16))
+	binary.BigEndian.PutUint16(fvar[fvarHeaderSize+18:fvarHeaderSize+20], 256)
+	fvarOffset := uint32(len(font.data))
+	font.data = append(font.data, fvar...)
+	font.tables["fvar"] = FontTable{Offset: fvarOffset, Length: uint32(len(fvar))}
+
 	hhea := make([]byte, 36)
 	binary.BigEndian.PutUint32(hhea[0:4], 0x00010000)
 	binary.BigEndian.PutUint16(hhea[4:6], 800)
