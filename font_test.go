@@ -20476,6 +20476,15 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
 		{name: "ClassRule offset overlaps ClassSet header", mutate: func(b []byte) { put16(b, 18, 2) }, want: "ClassRule 0 offset out of bounds"},
 		{name: "ClassRule payload truncated at Coverage boundary", mutate: func(b []byte) { put16(b, 16, 1); put16(b, 18, 20); put16(b, 36, 0) }, want: "truncated GSUB ChainContextSubst ClassSet 1 ClassRule 0 input count"},
+		{name: "ClassRule SubstLookupRecord array truncated at next Rule boundary", mutate: func(b []byte) {
+			put16(b, 16, 2) // Two ClassRules in ClassSet 1.
+			put16(b, 18, 6) // First Rule begins at ClassSet-relative offset 6.
+			put16(b, 20, 14) // Second Rule bounds the first Rule payload at offset 14.
+			put16(b, 22, 0) // No backtrack classes.
+			put16(b, 24, 1) // One input glyph (the covered first glyph).
+			put16(b, 26, 0) // No lookahead classes.
+			put16(b, 28, 1) // One record, but its four bytes lie beyond the next Rule boundary.
+		}, want: "truncated GSUB ChainContextSubst ClassSet 1 ClassRule 0 SubstLookupRecord array"},
 		{name: "duplicate ClassRule offsets", mutate: func(b []byte) { put16(b, 16, 2); put16(b, 18, 6); put16(b, 20, 6); put16(b, 22, 0); put16(b, 24, 1); put16(b, 26, 0); put16(b, 28, 0) }, want: "duplicate GSUB ChainContextSubst ClassRule offset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
