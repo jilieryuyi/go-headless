@@ -9245,9 +9245,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Extend the existing non-contiguous MarkToLigature source-continuation regression to include both BMP U+FE0F and supplementary U+E0100 trailing selectors in one source cluster.
 - [x] Use actual Go Unicode escape sequences so the fixture contains selector runes rather than literal backslash text.
 - [x] Preserve the original combined source text and verify the second ligature component anchor is still selected for marks inside and after the span.
-- [ ] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` regression and `go test ./... -json -timeout=300s` after this fixture correction.
+- [x] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` regression and `go test ./... -json -timeout=300s` after this fixture correction; the user reports the full suite passes on 2026-12-27.
 
-**Status:** IN_PROGRESS — regression extension committed; validation pending. Test commit: `1e66d29bed4dfa7597d761827f7d5a7434e711c7`. The updated fixture now exercises a source continuation containing `i + U+FE0F + U+E0100`, including the supplementary variation-selector block, and asserts source text remains unchanged while component matching resolves to the second ligature anchor. The preceding user-reported full-suite result predates this commit and does not validate the updated fixture. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commit: `1e66d29bed4dfa7597d761827f7d5a7434e711c7`. The updated fixture now exercises a source continuation containing `i + U+FE0F + U+E0100`, including the supplementary variation-selector block, and asserts source text remains unchanged while component matching resolves to the second ligature anchor. The preceding user-reported full-suite result predates this commit and does not validate the updated fixture. CI results are excluded.
 
 **Acceptance:** BMP and supplementary trailing variation selectors are both stripped only for component comparison; source text remains intact; MarkToLigature selects the correct component anchor; focused and full local tests pass.
 
@@ -9272,3 +9272,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Commit: `97ce870bc8e54977bf5c505b33edc75b95b016ab`. The owner now invokes `closePendingHostCompletions` directly when the loop observes stop or parent-context cancellation, while the existing deferred drain remains as an idempotent safety net. The drain closes publication under the mutex, detaches the queue, then invokes discard callbacks outside the lock so reentrant publication returns `errPageRuntimeOwnerClosed` rather than deadlocking. User-reported failure: owner termination raced ahead of the expected reentrant discard callback. No local test execution is available in this editing environment. CI results are excluded.
 
 **Acceptance:** Every completion accepted before shutdown is discarded exactly once before `done` closes; discard callbacks may safely re-enter owner APIs; new publication is rejected as closed; active owner requests finish with their existing cancellation semantics.
+
+
+## Font shaping Stage 4126 — Supplementary selector-only continuation does not advance ligature component
+
+- [x] Extend the existing MarkToLigature continuation regression with a standalone supplementary variation selector U+E0100 between the BMP selector U+FE0F and the next source component.
+- [x] Assert both selector-only clusters remain source-only continuations and the following `i` component retains its original component metadata.
+- [ ] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` test and `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION COMMITTED; VALIDATION PENDING. Test commit: `3ca01526e336ad1ebc276101a3c76eda0c7b8970`. This closes a gap in Stage 4122/4124: the prior standalone-selector case covered BMP U+FE0F, while U+E0100 had only been covered when attached to a base character in the same cluster. The new case verifies a standalone supplementary selector also contributes zero ligature components. No production code was changed. The preceding user-reported full-suite pass predates this test addition. CI results are excluded.
+
+**Acceptance:** Both standalone BMP and supplementary variation-selector continuations contribute zero components; the following source continuation advances exactly one component; mark anchors remain at the second component; source text and metadata are unchanged.
