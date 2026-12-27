@@ -185,7 +185,30 @@ func (f *FontContainer) GlyphVerticalBottomSideBearingWithVariations(glyph uint1
 	if err != nil {
 		return 0, err
 	}
-	if parsed == nil || parsed.maps[2] == nil {
+	if parsed == nil {
+		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
+			return result, nil
+		}
+		variedAdvance, variedBearing, variationErr := f.GlyphVerticalMetricsWithVariations(glyph, overrides)
+		if variationErr != nil {
+			return 0, variationErr
+		}
+		variedOutline, variationErr := f.GlyphOutlineAtVariation(glyph, overrides)
+		if variationErr != nil {
+			return 0, variationErr
+		}
+		_, _, minY, maxY, hasBounds := glyphOutlineBounds(variedOutline)
+		variedHeight := 0.0
+		if hasBounds {
+			variedHeight = float64(maxY - minY)
+		}
+		result = variedAdvance - variedBearing - variedHeight
+		if math.IsNaN(result) || math.IsInf(result, 0) {
+			return 0, errors.New("goheadless: invalid gvar-adjusted bottom side bearing")
+		}
+		return result, nil
+	}
+	if parsed.maps[2] == nil {
 		return result, nil
 	}
 	delta, err := parsed.delta(2, glyph, coordinates)
