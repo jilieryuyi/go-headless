@@ -27850,3 +27850,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `68953ab`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Runtime inspection confirms the implementation walks backtrack coverages from the immediately preceding visible glyph outward and lookahead coverages forward. Existing coverage exercised only one Coverage on each side; this stage locks down ordering when multiple context glyphs are present. CI is ignored.
+
+
+## GSUB Stage 4075 — Verify ReverseChain rule precedence and fallback (2026-12-28)
+
+- [x] Add execution coverage for two ReverseChain rules that both match the same target and context but produce different outputs; assert the first rule wins.
+- [x] Add a fallback case where the first rule's context does not match and the later rule substitutes the target.
+- [x] Keep both cases in the existing `font_test.go`; no production changes, new test file, or dependency.
+- [ ] Obtain user-local focused and full-suite validation for commit `cb940fb`. The preceding pass report validated Stage 4074, not this new regression. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING. Runtime review confirms ReverseChain rules are traversed in encoded subtable order and the first matching rule breaks the per-glyph rule loop. This stage locks down both precedence and fall-through behavior. CI is ignored.
