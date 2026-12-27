@@ -26998,3 +26998,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused caret/hit-test regressions and full `go test ./... -json -timeout=300s` locally.
 
 **Progress:** Planned next step after Stage 3996 validation. This is the inverse of `TextLine.HitTest`: it supports placing a caret from a known logical source boundary without claiming intra-cluster caret geometry.
+
+## Text layout Stage 4026 — Keep numeric runs contiguous across bidi separators in both paragraph directions — 2026-12-27
+
+- [x] Make RTL-neighbor discovery treat numeric separators as part of the numeric context symmetrically in both scan directions.
+- [x] Apply the even embedding-level inference to numeric runs in RTL paragraphs as well as LTR paragraphs.
+- [x] Add one regression to the existing `text_layout_test.go` covering digits and comma between Hebrew strong characters in both paragraph directions.
+- [ ] Run the focused Stage 4026 regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED; local validation pending. The change closes an asymmetric neighbor-scan gap and removes the LTR-paragraph-only guard from numeric-level inference. No new test file was created.
+
+**Validation boundary:** The user-reported full-suite pass predates these Stage 4026 changes. CI results are excluded.
