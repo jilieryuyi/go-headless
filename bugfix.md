@@ -6859,3 +6859,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The reported ChainContextPos no-op likewise needs to be compared against commit f75c7ac9: current `buildContextualMarkToBaseGPOS(t, 8, 4)` writes glyph 4 into the nearest-first backtrack Coverage after GSUB substitutes glyph 1 to glyph 4. If the local helper still encodes glyph 1, the contextual rule will not match.
 - Commit: 0d4539bec156b2b2ea243d2ef0ff27d87956507f (`test(font): preserve zero advance in direct mark traversal fixture`).
 - Validation remains pending; no local Go test execution is available in this editing environment. CI results are excluded.
+
+
+## 2026-12-27 — ChainContextPos diagnostic isolation
+
+- Added assertions to `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF` that isolate the parsed path in stages: selected LookupList index 0 and its ChainContextPos rule, referenced LookupList index 1 and its MarkToBase subtable, GDEF MarkAttachmentType eligibility for the post-GSUB mark, contextual rule matching at the mark's cluster index, and direct PosLookupRecord execution.
+- This distinguishes a parser/feature-selection/matcher/dispatch defect from a later full-pass interaction. The original end-to-end assertion remains in place.
+- The latest report's direct MarkToMark failure is inconsistent with the current committed test: its reported filtered cluster values (GlyphID 2, XOffset 7, YOffset 8, Advance 0) satisfy the current assertion, which requires Advance 0. This strongly indicates the local checkout is not running the current `main` test source; verify `git rev-parse HEAD`, `git status --short`, and the assertion in `font_gdef_test.go` after pulling.
+- Commit: 6421bf0cecd6ec8e7c054ed1f4e1cb8cfc9799e2 (`test(font): isolate contextual mark positioning regression`).
+- Validation remains pending; no local Go tests were run in this editing environment. CI is excluded.
