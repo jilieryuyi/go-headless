@@ -26473,3 +26473,28 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused tests and full `go test ./... -json -timeout=300s`; fix failures before completion.
 
 **Status:** IN PROGRESS (0%). Audit begins in this stage; no test result is claimed yet.
+
+
+## GSUB Stage 3956 — ReverseChainSingleSubst (Lookup Type 8) — audit and validation completion — 2026-12-27
+
+- [x] Audit Format 1 header arithmetic and truncation checks for backtrack/lookahead Coverage offset arrays and substitute glyph array.
+- [x] Audit all Coverage offsets as subtable-relative sibling structures; duplicate/overlapping offsets and truncated Coverage payloads are rejected.
+- [x] Audit input Coverage/substitute cardinality and output glyph bounds.
+- [x] Confirm backtrack Coverage order is nearest-first and lookahead order is forward.
+- [x] Confirm top-level execution visits glyphs right-to-left and preserves cluster count, text, and source metadata while changing only the matched glyph ID.
+- [x] Confirm LookupFlag/GDEF behavior for IgnoreMarks, MarkFilteringSet membership, and mark attachment classes.
+- [x] Confirm ExtensionSubst-wrapped Type 8 feature selection and full ShapeText execution are covered in existing `font_test.go`.
+- [x] Confirm malformed ExtensionSubst offsets and recursive wrappers are rejected by existing tests.
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+
+**Status:** COMPLETE (100%). Existing parser, executor, direct behavior, extension dispatch, lookup filtering, reverse traversal, and malformed-data tests cover this lookup family; no duplicate tests or production changes were needed in this audit.
+
+## GSUB Stage 3957 — Cross-lookup execution conformance audit
+
+- [ ] Build a lookup-family coverage matrix for GSUB Types 1–8, including direct and ExtensionSubst paths where applicable.
+- [ ] Audit LookupList order across mixed lookup types, subtable precedence, feature selection, and LookupFlag/GDEF propagation.
+- [ ] Audit cross-family contextual nested lookup dispatch and source-cluster/BreakAfter/ligature-component metadata invariants.
+- [ ] Add only demonstrable missing regression cases in existing `font_test.go`.
+- [ ] Run focused tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IN PROGRESS (0%). This is a conformance and gap-analysis stage, not a claim that all OpenType GSUB behavior is implemented.
