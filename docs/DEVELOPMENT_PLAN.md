@@ -9484,3 +9484,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST EXPECTATIONS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. Test commit: dd60c2e59e167149ff7ea43cca996d91ecc36d26. The reported implementation result (23, 16) is consistent with the anchor-alignment calculation; the prior expected Y offset of 21 incorrectly mixed the ignored mark's Y offset into the cursive connection. CI results are excluded.
 
 **Acceptance:** Existing CursivePos LookupFlag regressions assert independent, correct horizontal and vertical anchor alignment, while ignored mark data remains unchanged.
+
+
+## Font shaping Stage 4141 — Make CursivePos regression failures self-diagnostic
+
+- [x] Re-verify the exact committed assertions for IgnoreMarks, UseMarkFilteringSet, and MarkAttachmentType: all expect `XOffset=23` and `YOffset=16`.
+- [x] Improve both failure messages to print the expected anchor offsets alongside the actual cluster.
+- [x] Confirm the remote main source has no remaining `YOffset=21` assertion in these CursivePos tests.
+- [ ] Require local checkout/source verification and rerun the focused tests plus `go test ./... -json -timeout=300s`.
+
+**Status:** DIAGNOSTICS COMMITTED; LOCAL VALIDATION PENDING. Test commit: 091e410bd66f444fd83eb88be3295c0ab6f5c5c5. The latest reported actual value is already `(23,16)`; that value satisfies the current committed assertions. Therefore a failure with that actual value means the executed assertion/source differs from current `main`, or a different test binary/source copy is being run. This is not evidence of a remaining CursivePos calculation defect. CI results are excluded.
+
+**Acceptance:** A future failure explicitly reports both actual and expected anchor offsets, and the test is run from a checkout containing the committed assertion.
