@@ -1630,8 +1630,21 @@
 - [x] Add an odd-sized first GlyphVariationData record followed immediately by a valid second record at an odd byte offset.
 - [x] Assert exact decoded Offset32 boundaries and independently parse both records to detect accidental padding or boundary drift.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 83. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 83 — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — regression coverage is committed to `main` (`1ef229937b5b53f9d69d17283972cfb5f507e99b`; fixture expectation correction `bbbdacfff2b1125d28bcd7ffbfef43293c2c1940`). The user-reported full-suite pass predates Stage 83. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — regression coverage is committed to `main` (`1ef229937b5b53f9d69d17283972cfb5f507e99b`; fixture expectation correction `bbbdacfff2b1125d28bcd7ffbfef43293c2c1940`). The user confirmed the complete local suite passed after the Stage 83 test was added. CI is ignored.
 
 **Acceptance:** Offset32 offsets remain byte-exact for odd-sized records; adjacent glyph records parse independently without implicit padding; short-offset alignment behavior remains unchanged; full local suite passes. CI is ignored.
+
+## Stage 84 — Honor optional VVAR delta-set index maps (2026-12-28)
+
+- [x] Cross-check VVAR processing against the OpenType specification: advance-height variation may use implicit glyph-ID mapping when its map is absent; optional side-bearing and vertical-origin variation data require explicit maps.
+- [x] Change VVAR delta resolution so only the advance-height map (index 0) falls back to implicit glyph-ID indices; absent optional maps contribute zero delta.
+- [x] Update the VVAR implicit-mapping fixture so top-side-bearing and vertical-origin values remain static without their maps.
+- [x] Add regression coverage proving absent top-side-bearing, bottom-side-bearing, and vertical-origin maps do not apply unrelated implicit delta-set rows.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 84. CI is ignored.
+
+**Status:** IN PROGRESS — implementation and regression coverage are committed to `main` (`8878866dd019f08f56537b981437907bd18bc93d`, `cbe2096fc971499df89be79c6a9ade28976c3fa7`, `50e6ded228ee0b8fddce9577c04e10431bfe355a`). The user's full-suite pass reported at the start of this turn validates Stage 83 only; Stage 84 validation is pending. CI is ignored.
+
+**Acceptance:** VVAR advance-height implicit mapping remains functional; absent optional maps leave their metrics unchanged; explicit maps continue to apply their deltas; full local suite passes. CI is ignored.
