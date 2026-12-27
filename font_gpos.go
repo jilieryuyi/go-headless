@@ -847,8 +847,10 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 		if offset < scriptHeaderEnd || offset > len(script)-6 {
 			return fmt.Errorf("goheadless: GPOS LangSysRecord %q has an invalid or truncated offset", tag)
 		}
+		// Multiple language records may legally alias the same immutable
+		// LangSys table. Validate and record each physical table only once.
 		if seenOffsets[offset] {
-			return fmt.Errorf("goheadless: GPOS LangSysRecord %q shares a LangSys table offset", tag)
+			return nil
 		}
 		seenOffsets[offset] = true
 		lang := script[offset:]
