@@ -925,13 +925,13 @@
 
 ## Stage 71 — Decode bounded gvar packed point numbers and delta runs (2026-12-27)
 
-- [ ] Implement packed point-number decoding, including the all-points sentinel, byte/word run selection, cumulative point indices, and strict glyph-point bounds.
-- [ ] Implement packed delta decoding for zero, signed-byte, and signed-word runs with exact output counts and truncation checks.
-- [ ] Enforce per-call decoded-value budgets before allocation and reject reserved/invalid run encodings.
-- [ ] Add valid boundary and malformed-run fixtures to the existing `font_test.go`; do not add a new test file.
-- [ ] Keep tuple-to-outline application and IUP interpolation out of scope until tuple payload boundaries and point domains are wired end-to-end.
+- [x] Implement packed point-number decoding, including the all-points sentinel, byte/word run selection, cumulative point indices, and strict glyph-point bounds.
+- [x] Implement packed delta decoding for zero, signed-byte, and signed-word runs with exact output counts and truncation checks.
+- [x] Enforce per-call decoded-value budgets before allocation and reject invalid run encodings.
+- [x] Add valid boundary and malformed-run fixtures to the existing `font_test.go`; do not add a new test file.
+- [x] Keep tuple-to-outline application and IUP interpolation out of scope until tuple payload boundaries and point domains are wired end-to-end.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — implementing independently testable packed-data primitives as the next layer after Stage 70.
+**Status:** IN_PROGRESS — packed point and delta primitives are committed; tuple payload integration and IUP/outline application remain follow-up work.
 
 **Acceptance:** packed point lists and delta runs decode deterministically with bounded allocations, exact consumed-byte reporting, and rejection of truncated or out-of-range streams; the full local suite passes. CI is ignored.
