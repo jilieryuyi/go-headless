@@ -1,3 +1,15 @@
+## Stage 230 — Cover cross-section shared Coverage references in ChainContextPos Format 3 (2026-12-28)
+
+- [x] Add a chained Format 3 fixture where Backtrack, Input, and Lookahead all reference the same Coverage table.
+- [x] Assert each section independently retains the expected glyph set and ordering.
+- [x] Add the valid cross-section alias layout to the existing ChainContextPos Format 3 fuzz corpus.
+- [x] Keep coverage in `font_test.go`; no new test file or production-code change.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — cross-section shared-reference regression and fuzz seed committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 accepts a shared Coverage table referenced from Backtrack, Input, and Lookahead without losing section boundaries or sequence ordering.
+
 ## Stage 229 — Preserve legal shared Coverage references in contextual Format 3 (2026-12-28)
 
 - [x] Add a ContextPos Format 3 regression where two input positions reference the same Coverage table.
