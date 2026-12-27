@@ -20307,6 +20307,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 		{name: "RuleSet offset overlaps header", mutate: func(b []byte) { put16(b, 6, 6) }, want: "RuleSet 0 offset out of bounds"},
 		{name: "Rule offset out of bounds", mutate: func(b []byte) { put16(b, 10, 0xffff) }, want: "Rule 0 offset out of bounds"},
 		{name: "Rule offset overlaps RuleSet header", mutate: func(b []byte) { put16(b, 10, 2) }, want: "Rule 0 offset out of bounds"},
+		{name: "duplicate Rule offsets", mutate: func(b []byte) { put16(b, 8, 2); put16(b, 12, 4) }, want: "duplicate GSUB ChainContextSubst RuleSet 0 Rule offset"},
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 26, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 28, 9) }, want: "lookup index out of range"},
 	} {
@@ -20394,6 +20395,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	}{
 		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
 		{name: "ClassSet offset overlaps header", mutate: func(b []byte) { put16(b, 14, 12) }, want: "ClassSet 1 offset out of bounds"},
+		{name: "duplicate ClassSet offsets", mutate: func(b []byte) { put16(b, 12, 16) }, want: "duplicate GSUB ChainContextSubst ClassSet offset"},
 		{name: "Coverage offset out of bounds", mutate: func(b []byte) { put16(b, 2, 0xffff) }, want: "Coverage offset out of bounds"},
 		{name: "backtrack ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 4, 0xffff) }, want: "backtrack ClassDef"},
 		{name: "input ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 6, 0xffff) }, want: "input ClassDef"},
@@ -20404,6 +20406,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
 		{name: "ClassRule offset overlaps ClassSet header", mutate: func(b []byte) { put16(b, 18, 2) }, want: "ClassRule 0 offset out of bounds"},
+		{name: "duplicate ClassRule offsets", mutate: func(b []byte) { put16(b, 16, 2); put16(b, 22, 4) }, want: "duplicate GSUB ChainContextSubst ClassRule offset"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			malformed := append([]byte(nil), data...)
