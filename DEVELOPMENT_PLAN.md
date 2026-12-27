@@ -1,13 +1,14 @@
 ## MVAR-aware typographic line metrics in SFNT shaping (2026-12-28)
 
-- [ ] Inspect the current `SFNTShaper.ShapeText` ascent/descent/line-gap selection and the existing OS/2 + MVAR parsing contracts.
-- [ ] Implement OpenType `USE_TYPO_METRICS` selection for OS/2 version 4+ so shaping uses OS/2 TypoAscender/TypoDescender/TypoLineGap when requested, rather than always exposing hhea metrics.
-- [ ] When variation coordinates are supplied, obtain the selected typographic metrics through `FontMetricsWithVariations` so MVAR `hasc`, `hdsc`, and `hlgp` affect the shaped run's vertical metrics; preserve hhea fallback for fonts without the flag.
-- [ ] Add focused static and variable OS/2 v4 regression cases to the existing `font_test.go`; do not add a new test file.
-- [ ] Run the focused shaper metric tests and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates this task.
+- [x] Inspect `SFNTShaper.ShapeText` and the existing OS/2 + MVAR parser contracts; confirm shaped line metrics were always sourced from hhea.
+- [x] Implement OS/2 v4+ `USE_TYPO_METRICS` selection, with strict validation of the complete version-4 table before reading `fsSelection`.
+- [x] Route selected typographic metrics through `FontMetricsWithVariations`, applying MVAR `hasc`, `hdsc`, and `hlgp` for the same user-space axis overrides.
+- [x] Preserve hhea metrics when the OS/2 flag is absent or the font uses an earlier OS/2 version.
+- [x] Add focused MVAR-enabled, flag-unset fallback, and truncated-v4 regressions to the existing `font_test.go`; no new test file.
+- [ ] Run `TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics` and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates these changes.
 - [ ] If validation exposes a failure, fix the implementation or fixture without weakening the assertions; record the user-reported result before proceeding.
 
-**Status:** IN_PROGRESS — next integration gap identified; implementation pending.
+**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `3005d07`, `4686555`, `ba043aa`, `c7bf72f`.
 
 ---
 
