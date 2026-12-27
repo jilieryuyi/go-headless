@@ -1500,9 +1500,12 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
+	// A Lookup is a single ordered unit. Stage the complete run so a malformed
+	// later match cannot leave adjustments from earlier positions committed.
+	staged := append([]ShapedCluster(nil), clusters...)
 	active := make(map[gposContextualExecutionKey]bool)
-	for position := 0; position < len(clusters); position++ {
-		matched, lastInput, err := applyGPOSContextualLookupAt(clusters, lookups, lookupListIndex, position, scale, active, 0, deviceContext)
+	for position := 0; position < len(staged); position++ {
+		matched, lastInput, err := applyGPOSContextualLookupAt(staged, lookups, lookupListIndex, position, scale, active, 0, deviceContext)
 		if err != nil {
 			return err
 		}
@@ -1510,6 +1513,7 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 			position = lastInput
 		}
 	}
+	copy(clusters, staged)
 	return nil
 }
 
