@@ -26372,3 +26372,26 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Re-run the focused regression and the complete test suite.
 
 **Status:** Test scope corrected and committed as `cc9fae0`. The previous first case ran the full selected-feature shaping pipeline while the second called the nested Lookup dispatcher directly. That mixed two distinct behaviors in one subtable-precedence test and produced a failure unrelated to the isolated dispatch contract. The full shaping pipeline remains covered by separate end-to-end GSUB tests; do not mark Stage 3952 complete until the user reports a fresh full-suite pass.
+
+
+## GSUB Stage 3952 — top-level SingleSubst completion — 2026-12-27
+
+- [x] Parse selected top-level Lookup Type 1 (SingleSubst) lookups, including ExtensionSubst-wrapped Type 1.
+- [x] Preserve LookupList execution order and subtable first-match precedence.
+- [x] Execute Format 1 delta substitutions and Format 2 explicit substitute arrays through the existing shaping pipeline.
+- [x] Honor LookupFlag/GDEF filtering for top-level SingleSubst.
+- [x] Add end-to-end direct and ExtensionSubst-wrapped SingleSubst coverage.
+- [x] Correct the ExtensionSubst nested-subtable precedence test so both cases exercise the same nested dispatch path.
+- [x] Correct the ChainContextSubst test font's hmtx fixture to use a consistent 12-long-metric layout.
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+
+**Status:** COMPLETE (100%). The user confirmed a clean full-suite run after commits `cc9fae0` and `f8f6612`. Continue to the next GSUB lookup family while preserving direct-main workflow and the existing test-file consolidation preference.
+
+## GSUB Stage 3953 — top-level MultipleSubst audit and coverage
+
+- [ ] Audit selected top-level Lookup Type 2 parsing, including direct and ExtensionSubst-wrapped subtables, Format 1 sequence offsets, glyph mapping, and malformed bounds.
+- [ ] Audit top-level Type 2 execution for ordered feature selection, LookupList ordering, LookupFlag/GDEF filtering, text ownership, BreakAfter propagation, and metric recomputation after expansion.
+- [ ] Add or strengthen end-to-end tests in existing `font_test.go` for direct and ExtensionSubst-wrapped MultipleSubst, including multiple output glyphs and malformed table boundaries.
+- [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
+
+**Status:** IN PROGRESS (0%). No implementation or test pass is claimed for Stage 3953 yet.
