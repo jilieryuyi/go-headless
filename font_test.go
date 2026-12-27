@@ -25401,8 +25401,12 @@ func TestSelectedGPOSChainContextFormat1ExecutesReferencedSinglePosLookup(t *tes
 	} {
 		changed := shaped
 		changed.Clusters = append([]ShapedCluster(nil), shaped.Clusters...)
+		// Start every negative case from pristine positioning state. The
+		// positive-match fixture above has already positioned the target glyph.
+		for index := range changed.Clusters {
+			changed.Clusters[index].XOffset = 0
+		}
 		changed.Clusters[mismatch.index].GlyphID = mismatch.glyph
-		changed.Clusters[mismatch.index].XOffset = 0
 		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&changed, 1); err != nil {
 			t.Fatalf("execute with mismatching %s: %v", mismatch.name, err)
 		}
@@ -25555,8 +25559,12 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	} {
 		changed := shaped
 		changed.Clusters = append([]ShapedCluster(nil), shaped.Clusters...)
+		// Start every negative case from pristine positioning state. The
+		// positive-match fixture above has already positioned the target glyph.
+		for index := range changed.Clusters {
+			changed.Clusters[index].XOffset = 0
+		}
 		changed.Clusters[mismatch.index].GlyphID = mismatch.glyph
-		changed.Clusters[mismatch.index].XOffset = 0
 		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&changed, 1); err != nil {
 			t.Fatalf("execute with mismatching %s: %v", mismatch.name, err)
 		}

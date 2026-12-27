@@ -8518,10 +8518,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify the target input glyph alone receives the referenced adjustment.
 - [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead glyphs.
 - [x] Run the focused ChainContextPos Format 1 integration test.
-- [x] Run the ChainContextPos Format 1/3 and contextual GPOS regression group.
-- [x] Run `go test ./... -json -timeout=300s`.
+- [ ] Re-run focused and full-suite tests after correcting negative-case state isolation.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The selected Format 1 chained fixture and its four negative-match cases are included in the passing full test run. CI results are excluded.
+**Status:** TEST FIX REQUIRED. The reported failure was caused by reusing the positive-match XOffset in each negative case; every cluster must be reset before each negative execution. The implementation matcher was not implicated by this assertion. CI results are excluded.
 
 ## Font shaping Stage 4085 — ChainContextPos Format 2 class-based end-to-end execution
 
