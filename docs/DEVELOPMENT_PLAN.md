@@ -1,3 +1,16 @@
+## Stage 228 — Reject partial child-table overlaps in ChainContextPos Format 2 (2026-12-28)
+
+- [x] Add Coverage/Backtrack, Coverage/Input, and Coverage/Lookahead partial-overlap fixtures whose offsets are distinct but land inside the Coverage payload.
+- [x] Add Backtrack/Input, Input/Lookahead, and Backtrack/Lookahead ClassDef partial-overlap fixtures.
+- [x] Add all six malformed layouts to the existing `FuzzOpenTypeChainContextPositionFormat2` seed corpus.
+- [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `b9f8685e`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — regression cases and fuzz seeds committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 2 rejects partially overlapping sibling Coverage/ClassDef tables for every sibling pairing, not only exact offset aliases.
+
 ## Stage 227 — Reject ChainContextPos Format 2 Coverage/ClassDef aliases (2026-12-28)
 
 - [x] Add a shared fixture that is valid when interpreted as either Coverage format 1 or ClassDef format 1, isolating offset aliasing from malformed child data.
