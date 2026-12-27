@@ -6215,10 +6215,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an overlapping-substitution fixture in the existing ReverseChain execution test.
 - [x] Make the rightmost glyph substitution change the lookahead observed by the glyph to its left.
 - [x] Assert the left glyph is therefore not substituted, proving right-to-left traversal rather than left-to-right traversal.
-- [ ] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s` after this new regression.
+- [x] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+**Status:** REGRESSION TEST COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `8bb68d8` (`test: verify reverse-chain right-to-left ordering`).
 
 **Scope:** Test-only regression in the existing `font_test.go`; production behavior and test-file count are unchanged. The user's reported full-suite pass validates the earlier committed changes, not this newly added ordering case.
+
+
+## GSUB ReverseChainSingleSubst malformed-offset regression coverage — 2026-12-27
+
+- [x] Add a parser regression for input Coverage offsets that overlap the subtable header.
+- [x] Add a parser regression for a zero backtrack Coverage offset.
+- [x] Add a parser regression for an out-of-bounds lookahead Coverage offset.
+- [x] Keep the new malformed-font cases in the existing `TestOpenTypeReverseChainSingleSubstitutionParser` test in `font_test.go`.
+- [ ] Run focused parser/ReverseChain tests and `go test ./... -json -timeout=300s` after these new cases.
+
+**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commit:** `a3bd040` (`test: harden GSUB reverse-chain offset regressions`).
+
+**Scope:** Test-only coverage for parser bounds validation. No production behavior or test-file count changed. The user's reported full-suite pass validates the preceding right-to-left execution-order regression, not these newly added malformed-offset cases.
