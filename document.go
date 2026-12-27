@@ -50,8 +50,30 @@ type Document struct {
 	stylesheetBaseURLs map[*xhtml.Node]*url.URL
 	imageResources map[*xhtml.Node]image.Image
 	backgroundImageResources map[*xhtml.Node][]image.Image
+	textNodeMu sync.Mutex
+	textNodeIDs map[*xhtml.Node]int
+	nextTextNodeID int
 }
 
+
+// textSourceNodeID returns a document-lifetime identity for a text node.
+// Existing nodes keep their identity across tree edits and repeated extraction.
+func (d *Document) textSourceNodeID(node *xhtml.Node) int {
+	if d == nil || node == nil || node.Type != xhtml.TextNode {
+		return 0
+	}
+	d.textNodeMu.Lock()
+	defer d.textNodeMu.Unlock()
+	if d.textNodeIDs == nil {
+		d.textNodeIDs = make(map[*xhtml.Node]int)
+	}
+	if id := d.textNodeIDs[node]; id != 0 {
+		return id
+	}
+	d.nextTextNodeID++
+	d.textNodeIDs[node] = d.nextTextNodeID
+	return d.nextTextNodeID
+}
 
 func (d *Document) ensureStylesheetResources() {
 	if d == nil { return }
