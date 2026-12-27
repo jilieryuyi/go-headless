@@ -27078,7 +27078,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Correct the SingleSubst Format 1 Coverage Format 1 fixture with an explicit glyphCount and glyph ID, plus bounded trailing padding.
 - [x] Correct Stage 4032 MultipleSubst Sequence offsets: Sequence 0 and Sequence 1 now point past the complete offset array and to their actual payloads; Coverage starts after both Sequence tables.
-- [ ] Re-run both focused regressions and the full suite after these binary fixture corrections.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the current main checkout after these binary fixture corrections.
 
 **Status:** FIXES COMMITTED; validation pending. Commit: fe9d9c8f7367bc769b8f56b6d169c6feb2166969.
 
@@ -27087,6 +27087,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add an end-to-end GSUB Lookup Type 2 fixture with LookupFlag IgnoreMarks and a GDEF GlyphClassDef marking one covered glyph as a mark.
 - [x] Verify the ordinary covered glyph is expanded while the covered mark glyph is skipped.
 - [x] Verify the ignored mark cluster remains in the shaped stream with its glyph identity and source metadata intact.
-- [ ] Run the focused IgnoreMarks regression and full go test ./... -json -timeout=300s locally.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the current main checkout (2026-12-27).
 
 **Status:** IMPLEMENTED; user-local validation pending. The regression is consolidated in the existing font_test.go; no new test file. Commit: f47070adbec1715711fac371861b5d7ec5b85b03.
+
+
+## GSUB Stage 4033 — Reject overlapping MultipleSubst records — 2026-12-27
+
+- [x] Bound each Sequence record by the next Sequence offset rather than the end of the containing subtable.
+- [x] Compute the encoded Coverage record extent for Coverage Format 1 and Format 2.
+- [x] Reject Sequence records that overlap Coverage and duplicate Sequence offsets.
+- [x] Add malformed-record regressions to the existing `font_test.go`; do not create a new test file.
+- [ ] Run focused MultipleSubst parser regressions and the full `go test ./... -json -timeout=300s` suite locally.
+
+**Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
