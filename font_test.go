@@ -28801,6 +28801,7 @@ func makeMVARTable(store []byte, records []struct {
 func buildMVARMetricsTestFont(mvar []byte) *FontContainer {
 	font := buildHVARMetricsTestFont(nil)
 	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint32(hhea[0:4], 0x00010000)
 	binary.BigEndian.PutUint16(hhea[4:6], 800)
 	binary.BigEndian.PutUint16(hhea[6:8], 0xff38)
 	binary.BigEndian.PutUint16(hhea[8:10], 20)
@@ -29156,5 +29157,66 @@ func TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow(t *testing.T) {
 	copy(font.data[offset:offset+uint32(len(os2))], os2)
 	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
 		t.Fatal("expected MVAR-adjusted OS/2 strikeout size overflow to be rejected")
+	}
+}
+
+
+func TestFontMetricsWithMVARCaretAndUnderline(t *testing.T) {
+	store := makeHVARItemVariationStore(10, -20, 30, -40, 50, -60, 70, -80)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "hcof", outer: 0, inner: 0},
+		{tag: "hcrn", outer: 0, inner: 1},
+		{tag: "hcrs", outer: 0, inner: 2},
+		{tag: "undo", outer: 0, inner: 3},
+		{tag: "unds", outer: 0, inner: 4},
+		{tag: "vcof", outer: 0, inner: 5},
+		{tag: "vcrn", outer: 0, inner: 6},
+		{tag: "vcrs", outer: 0, inner: 7},
+	}
+	font := buildMVARMetricsTestFont(makeMVARTable(store, records, 8))
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint32(hhea[:4], 0x00010000)
+	binary.BigEndian.PutUint16(hhea[18:20], 1)
+	binary.BigEndian.PutUint16(hhea[20:22], 2)
+	binary.BigEndian.PutUint16(hhea[22:24], 3)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, hhea...)
+	font.tables["hhea"] = FontTable{Offset: offset, Length: uint32(len(hhea))}
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint32(vhea[:4], 0x00010000)
+	binary.BigEndian.PutUint16(vhea[4:6], 800)
+	binary.BigEndian.PutUint16(vhea[6:8], 0xff38)
+	binary.BigEndian.PutUint16(vhea[18:20], 4)
+	binary.BigEndian.PutUint16(vhea[20:22], 5)
+	binary.BigEndian.PutUint16(vhea[22:24], 6)
+	offset = uint32(len(font.data))
+	font.data = append(font.data, vhea...)
+	font.tables["vhea"] = FontTable{Offset: offset, Length: uint32(len(vhea))}
+	post := make([]byte, 32)
+	binary.BigEndian.PutUint32(post[:4], 0x00030000)
+	binary.BigEndian.PutUint16(post[8:10], uint16(int16(-100)))
+	binary.BigEndian.PutUint16(post[10:12], 25)
+	offset = uint32(len(font.data))
+	font.data = append(font.data, post...)
+	font.tables["post"] = FontTable{Offset: offset, Length: uint32(len(post))}
+
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("caret and underline MVAR metrics: %v", err)
+	}
+	if !got.HasHorizontalCaretMetrics || got.HorizontalCaretSlopeRise != 16 ||
+		got.HorizontalCaretSlopeRun != -8 || got.HorizontalCaretOffset != 8 {
+		t.Fatalf("horizontal caret MVAR metrics = %+v", got)
+	}
+	if !got.HasVerticalCaretMetrics || got.VerticalCaretSlopeRise != -36 ||
+		got.VerticalCaretSlopeRun != 40 || got.VerticalCaretOffset != -24 {
+		t.Fatalf("vertical caret MVAR metrics = %+v", got)
+	}
+	if !got.HasPostUnderlineMetrics || got.UnderlinePosition != -120 ||
+		got.UnderlineThickness != 50 {
+		t.Fatalf("post underline MVAR metrics = %+v", got)
 	}
 }
