@@ -2293,6 +2293,7 @@ func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing
 	gdef := &gposGlyphDefinition{
 		glyphClasses:     []uint16{0, 1, 3, 3},
 		markAttachClasses: []uint16{0, 0, 2, 1},
+		hasMarkAttachClassDef: true,
 		hasGlyphClassDef: true,
 		hasMarkAttachClassDef: true,
 	}
