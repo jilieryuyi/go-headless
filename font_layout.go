@@ -261,7 +261,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 					otherEnd = orderedLookupStarts[k+1]
 				}
 				if target >= otherStart && target < otherEnd {
-					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d points into Lookup %d record", tag, i, j, target, k)
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target %d points into Lookup %d record", tag, i, j, target, k)
 				}
 			}
 			subtableStarts[j] = subOffset
