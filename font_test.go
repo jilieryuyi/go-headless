@@ -29321,6 +29321,34 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 	}
 }
 
+func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
+	font := buildVVARMetricsTestFont(makeVVARTable(
+		makeHVARItemVariationStore(100, 200),
+		[4][]byte{nil, nil, nil, nil},
+	))
+	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("vertical metrics with only implicit advance mapping: %v", err)
+	}
+	if advance != 900 || bearing != 40 {
+		t.Fatalf("vertical metrics = (%v, %v), want advance 900 and unchanged top bearing 40", advance, bearing)
+	}
+	bottom, err := font.GlyphVerticalBottomSideBearingWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("bottom side bearing without optional map: %v", err)
+	}
+	if bottom != 760 {
+		t.Fatalf("bottom side bearing = %v, want unchanged value 760", bottom)
+	}
+	origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("vertical origin without optional map: %v", err)
+	}
+	if origin != 800 {
+		t.Fatalf("vertical origin = %v, want unchanged value 800", origin)
+	}
+}
+
 func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
