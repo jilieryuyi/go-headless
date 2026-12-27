@@ -2212,41 +2212,65 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 }
 
 func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped==nil || lookup==nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	var deviceContext *gposDeviceContext
-	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
-	for i:=0;i<len(shaped.Clusters);i++ {
-		leftIndex := i
+	if len(deviceContexts) > 0 {
+		deviceContext = deviceContexts[0]
+	}
+
+	// RIGHT_TO_LEFT changes which glyph receives cross-stream placement.
+	// Build the eligible sequence once so RTL chains can be resolved from the
+	// final glyph backwards, leaving that final glyph on its original baseline.
+	eligible := make([]int, 0, len(shaped.Clusters))
+	for i := 0; i < len(shaped.Clusters); {
+		index := i
 		if flags != nil {
-			leftIndex = nextGPOSLookupGlyph(shaped.Clusters, i, *flags)
+			index = nextGPOSLookupGlyph(shaped.Clusters, i, *flags)
 		} else {
-			for leftIndex < len(shaped.Clusters) && !shaped.Clusters[leftIndex].HasGlyph { leftIndex++ }
-			if leftIndex >= len(shaped.Clusters) { leftIndex = -1 }
+			for index < len(shaped.Clusters) && !shaped.Clusters[index].HasGlyph {
+				index++
+			}
+			if index >= len(shaped.Clusters) {
+				index = -1
+			}
 		}
-		if leftIndex < 0 { break }
-		rightIndex := leftIndex+1
-		if flags != nil {
-			rightIndex = nextGPOSLookupGlyph(shaped.Clusters, rightIndex, *flags)
-		} else {
-			for rightIndex < len(shaped.Clusters) && !shaped.Clusters[rightIndex].HasGlyph { rightIndex++ }
-			if rightIndex >= len(shaped.Clusters) { rightIndex = -1 }
+		if index < 0 {
+			break
 		}
-		if rightIndex < 0 { break }
-		i = leftIndex
-		left,right:=&shaped.Clusters[leftIndex],&shaped.Clusters[rightIndex]
+		eligible = append(eligible, index)
+		i = index + 1
+	}
+
+	rightToLeft := flags != nil && flags.lookupFlag&0x0001 != 0
+	for pair := 0; pair+1 < len(eligible); pair++ {
+		pairIndex := pair
+		if rightToLeft {
+			pairIndex = len(eligible) - 2 - pair
+		}
+		leftIndex, rightIndex := eligible[pairIndex], eligible[pairIndex+1]
+		left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 		pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
-		if flags != nil && flags.matchedCursivePairs != nil && flags.matchedCursivePairs[pairKey] { continue }
-		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
-		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
+		if flags != nil && flags.matchedCursivePairs != nil && flags.matchedCursivePairs[pairKey] {
+			continue
+		}
+		exit, ok := lookup.records[left.GlyphID]
+		if !ok || exit.Exit == nil {
+			continue
+		}
+		entry, ok := lookup.records[right.GlyphID]
+		if !ok || entry.Entry == nil {
+			continue
+		}
+
 		leftPenX := left.XOffset + left.Advance
 		leftPenY := left.YOffset
 		if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
 			return errors.New("goheadless: GPOS CursivePos received a non-finite source offset")
 		}
-		// The right glyph's origin includes every intervening cluster's
-		// advance, including glyphs skipped by LookupFlag and clusters without
-		// glyph output. Preserve that pen displacement when attaching across
-		// filtered glyphs instead of collapsing the skipped advances to zero.
+		// The right glyph origin includes all intervening advances, including
+		// glyphs skipped by LookupFlag and clusters without glyph output.
 		for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
 			leftPenX += shaped.Clusters[skipped].Advance
 			if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
@@ -2261,19 +2285,30 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		if err != nil {
 			return err
 		}
-		newXOffset := leftPenX + exitX
-		newYOffset := leftPenY + exitY
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return errors.New("goheadless: GPOS CursivePos exit-anchor addition overflow")
+		newXOffset := leftPenX + exitX - entryX
+		if err := validateGPOSMarkOffsets(newXOffset); err != nil {
+			return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
 		}
-		newXOffset -= entryX
-		newYOffset -= entryY
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return errors.New("goheadless: GPOS CursivePos entry-anchor subtraction overflow")
+
+		if rightToLeft {
+			// For RTL attachment, the second glyph keeps its original
+			// cross-stream position; adjust the first glyph to meet it.
+			newYOffset := right.YOffset + entryY - exitY
+			if err := validateGPOSMarkOffsets(newYOffset); err != nil {
+				return errors.New("goheadless: GPOS CursivePos RTL anchor alignment overflow")
+			}
+			left.YOffset = newYOffset
+		} else {
+			newYOffset := leftPenY + exitY - entryY
+			if err := validateGPOSMarkOffsets(newYOffset); err != nil {
+				return errors.New("goheadless: GPOS CursivePos anchor alignment overflow")
+			}
+			right.YOffset = newYOffset
 		}
-		if flags != nil && flags.matchedCursivePairs != nil { flags.matchedCursivePairs[pairKey] = true }
+		if flags != nil && flags.matchedCursivePairs != nil {
+			flags.matchedCursivePairs[pairKey] = true
+		}
 		right.XOffset = newXOffset
-		right.YOffset = newYOffset
 	}
 	return nil
 }
