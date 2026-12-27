@@ -1,3 +1,16 @@
+## Stage 232 — Bound shared contextual Coverage decoding work (2026-12-28)
+
+- [x] Replace the per-offset full sibling scan with sorted distinct boundaries and one decode per unique Coverage offset.
+- [x] Preserve original offset order and legal aliases in the returned Coverage sequence.
+- [x] Add a 2,048-position ContextPos Format 3 regression where every position shares one Coverage table.
+- [x] Keep regression coverage in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `fb85ff4c` (bounded production decoding), `d01b30c6` (large shared-offset regression).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — parser work is now bounded by sorting distinct sibling offsets and decoding each unique table once; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Large legal sets of repeated Coverage offsets are handled without quadratic sibling-boundary scans, while output ordering and shared-table semantics remain intact.
+
 ## Test feedback correction — ContextPos Format 3 shared Coverage fixture (2026-12-28)
 
 - [x] Reproduce the reported `TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets` failure from the user's full-suite run.
