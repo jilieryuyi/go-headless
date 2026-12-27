@@ -1,3 +1,17 @@
+## Stage 81 — Verify multiple GVAR tuple payload boundaries (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with a two-tuple glyph record whose declared payload sizes differ.
+- [x] Assert each tuple retains its own `dataSize` and the serialized payload remains in tuple order.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`6a3fc273`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — the multiple-tuple payload regression is committed; local full-suite validation is pending.
+
+**Acceptance:** Multiple tuple headers preserve their individual payload sizes and the concatenated serialized data order; truncated aggregate payloads remain rejected; the user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 70 — Cover shared gvar tuple coordinate limits (2026-12-28)
 
 - [x] Audit shared-tuple coordinate decoding in `parseGvarTable`; each signed F2DOT14 coordinate must remain within [-1, 1].
@@ -7,7 +21,7 @@
 - [x] Commit directly to `main` (`1c1aaa54`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
 
-**Status:** IN PROGRESS — shared tuple F2DOT14 boundary coverage is committed; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported `go test ./... -json -timeout=300s` passed on 2026-12-28 after syncing the latest `main`. Shared tuple F2DOT14 boundary coverage is committed (`1c1aaa54`). CI is ignored.
 
 **Acceptance:** Shared tuple coordinates at the inclusive normalized limits are accepted and decoded correctly; values one F2DOT14 unit outside either limit are rejected. The user's full local test suite passes. CI is ignored.
 
@@ -1263,8 +1277,8 @@
 - [x] Build a serialized composite glyph variation record with the shared-point-numbers flag and a sparse shared point list selecting the first component pseudo-point.
 - [x] Provide matching packed X/Y delta streams and assert the resulting child contour receives the exact parent-space translation while the other component remains unchanged.
 - [x] Keep the regression in the existing `font_test.go`; no additional test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — valid shared sparse-point tuple decoding is now exercised end-to-end through `GlyphOutlineAtVariation`, complementing Stage 79's malformed shared-point rejection test and the existing all-points composite fixture. The new regression is committed and awaits local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — valid serialized shared-point tuple decoding is exercised end-to-end through `GlyphOutlineAtVariation`, complementing Stage 79's malformed shared-point rejection test and the existing all-points composite fixture. The user confirmed the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** valid serialized shared-point tuples map component pseudo-point indices to the correct parent-space component placement; unselected components and phantom metrics remain unaffected; malformed shared-point records continue to fail; full local suite passes. CI is ignored.
