@@ -29819,6 +29819,55 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 	}
 }
 
+func TestValidateVVARStorageRangesAllowsOnlyMapAliases(t *testing.T) {
+	tests := []struct {
+		name    string
+		ranges  []vvarStorageRange
+		wantErr bool
+	}{
+		{
+			name: "identical map ranges",
+			ranges: []vvarStorageRange{
+				{start: 24, end: 30, kind: vvarRangeMap},
+				{start: 24, end: 30, kind: vvarRangeMap},
+			},
+		},
+		{
+			name: "identical map and store ranges",
+			ranges: []vvarStorageRange{
+				{start: 24, end: 32, kind: vvarRangeMap},
+				{start: 24, end: 32, kind: vvarRangeStore},
+			},
+			wantErr: true,
+		},
+		{
+			name: "identical map and header ranges",
+			ranges: []vvarStorageRange{
+				{start: 0, end: 24, kind: vvarRangeMap},
+				{start: 0, end: 24, kind: vvarRangeHeader},
+			},
+			wantErr: true,
+		},
+		{
+			name: "nested map range behind identical aliases",
+			ranges: []vvarStorageRange{
+				{start: 24, end: 40, kind: vvarRangeMap},
+				{start: 24, end: 40, kind: vvarRangeMap},
+				{start: 30, end: 35, kind: vvarRangeMap},
+			},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateVVARStorageRanges(tc.ranges)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("validateVVARStorageRanges() error = %v, wantErr %v", err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestParseVVARTableRejectsPartiallyOverlappingMapStorage(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	// The first map occupies ten bytes. The second map begins six bytes
