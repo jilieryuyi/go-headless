@@ -5845,3 +5845,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production parser/integration changes, module-level regressions, and this ledger update are committed to remote main. Relevant commits: `0930882`, `3a80450`, `b5d0edf`, `78967eb`, `ec207a3`, `a784828`, `6aa86b1`, and `72fadf6`. The user-reported all-tests-pass result predates Stage 3905 and is not evidence for this increment. This connector-only editing session cannot execute the Go test suite, so no post-change test pass is claimed.
 
 **Next:** After local validation, add an end-to-end SFNT fixture that selects a Format 1 ContextSubst lookup through Script/Feature/LookupList, then implement ContextSubst Format 2 (class-based rules) using the same normalized rule model. Keep Format 3 behavior unchanged.
+
+
+## GSUB Stage 3906 — ContextSubst Format 2 class-based rules — 2026-12-27
+
+- [x] Add bounded parsers for OpenType ClassDef formats 1 and 2, defaulting unassigned glyphs to class 0.
+- [x] Parse ContextSubst Format 2 Coverage, ClassDef, ClassSet, ClassRule, and SubstLookupRecord structures.
+- [x] Normalize class-based input sequences into the existing contextual executor representation.
+- [x] Integrate Format 2 for selected top-level and nested GSUB type-5 lookups while retaining Formats 1 and 3.
+- [x] Add focused class expansion, nested execution, and malformed ClassDef/lookup-record regressions in font_test.go.
+- [ ] Run focused ContextSubst Format 2 tests and go test ./... -json -timeout=300s after this increment.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The user confirmed the full test suite passed after Stage 3905, establishing a validated baseline for this increment. Stage 3906 itself has not yet been run locally in this session.
+
+**Next:** Add an end-to-end SFNT fixture selecting a class-based Format 2 contextual lookup through Script/Feature/LookupList, then implement GSUB Reverse Chaining Single Substitution (Lookup Type 8). Preserve the shared contextual executor and avoid splitting font tests into additional files.
