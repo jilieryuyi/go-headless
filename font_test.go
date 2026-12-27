@@ -31012,6 +31012,84 @@ func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *tes
 	}
 }
 
+func TestGlyphOutlineAtVariationAppliesTransformedRoundedComponentOffset(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	glyphs := make([][]byte, 5)
+	for glyph := range glyphs {
+		data, err := font.glyphData(uint16(glyph))
+		if err != nil {
+			t.Fatalf("read glyph %d: %v", glyph, err)
+		}
+		glyphs[glyph] = append([]byte(nil), data...)
+	}
+	composite := glyphs[2]
+	// Give the first component a 2x transform, SCALED_COMPONENT_OFFSET,
+	// and ROUND_XY_TO_GRID. Its serialized (1,1) offset becomes (2,2)
+	// before its independent gvar component delta (+5,+2) is added.
+	first := append([]byte(nil), composite[10:18]...)
+	binary.BigEndian.PutUint16(first[0:2], 0x0a2f) // scaled offset, scale, round, MORE, USE_MY_METRICS, XY, word args
+	binary.BigEndian.PutUint16(first[4:6], 1)
+	binary.BigEndian.PutUint16(first[6:8], 1)
+	scaled := make([]byte, 2)
+	binary.BigEndian.PutUint16(scaled, 0x8000) // F2Dot14 2.0
+	glyphs[2] = append(append(append([]byte(nil), composite[:10]...), first...), scaled...)
+	glyphs[2] = append(glyphs[2], composite[18:26]...)
+
+	var glyfData []byte
+	locaData := make([]byte, 12)
+	for i, glyph := range glyphs {
+		if len(glyfData)%2 != 0 {
+			glyfData = append(glyfData, 0)
+		}
+		binary.BigEndian.PutUint16(locaData[i*2:], uint16(len(glyfData)/2))
+		glyfData = append(glyfData, glyph...)
+	}
+	binary.BigEndian.PutUint16(locaData[10:], uint16(len(glyfData)/2))
+	appendTable("glyf", glyfData)
+	appendTable("loca", locaData)
+
+	coordinates := map[string]float64{"wght": 200}
+	child0, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+	if err != nil {
+		t.Fatalf("vary transformed child: %v", err)
+	}
+	child1, err := font.SimpleGlyphOutlineAtVariation(1, coordinates)
+	if err != nil {
+		t.Fatalf("vary second child: %v", err)
+	}
+	want := GlyphOutline{Contours: make([][]GlyphPoint, 0, len(child0.Contours)+len(child1.Contours))}
+	for _, contour := range child0.Contours {
+		points := make([]GlyphPoint, len(contour))
+		for i, point := range contour {
+			point.X = int(math.Round(float64(point.X)*2)) + 7
+			point.Y = int(math.Round(float64(point.Y)*2)) + 4
+			points[i] = point
+		}
+		want.Contours = append(want.Contours, points)
+	}
+	for _, contour := range child1.Contours {
+		points := make([]GlyphPoint, len(contour))
+		for i, point := range contour {
+			point.X -= 3
+			point.Y += 4
+			points[i] = point
+		}
+		want.Contours = append(want.Contours, points)
+	}
+	got, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("vary transformed composite: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("transformed rounded varied outline = %#v, want %#v", got, want)
+	}
+}
+
 func TestGlyphOutlineAtVariationRejectsMalformedCompositeExpansion(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
