@@ -2529,6 +2529,52 @@ func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.
 }
 
 
+// TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark ensures a nested
+// MarkToLigature lookup cannot attach through an intervening mark that remains
+// visible under the attachment lookup's own LookupFlag.
+func TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor { return &gposMarkBaseAnchor{X: x, Y: y} }
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 2, 3, 3}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
+		{GlyphID: 2, Text: "visible-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			glyphDefinition: gdef,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}},
+				Records: []gposLookupRecord{{SequenceIndex: 2, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			glyphDefinition: gdef,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: *anchor(1, 2)},
+					3: {Class: 0, Anchor: *anchor(5, 6)},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{{anchor(10, 20)}, {anchor(30, 40)}}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply nested MarkToLigature across visible mark: %v", err)
+	}
+	if got := clusters[1]; got.XOffset != 7 || got.YOffset != 8 {
+		t.Fatalf("visible intermediate mark changed: %+v", got)
+	}
+	if got := clusters[2]; got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("eligible mark attached through visible mark: offsets=(%v,%v), want (0,0); clusters=%+v", got.XOffset, got.YOffset, clusters)
+	}
+}
+
+
 // buildContextualMarkToLigatureGPOS constructs a parsed two-lookup GPOS table.
 // Lookup 0 is ContextPos/ChainContextPos; Lookup 1 is MarkToLigature with two
 // component anchors so execution must select the final component.
