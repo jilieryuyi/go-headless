@@ -1,3 +1,18 @@
+## Stage 4w — Reconcile GPOS aliased LangSys regression report (2026-12-27)
+
+- [x] Re-read the current `main` implementation of `selectOpenTypePositioningFeaturesForScriptLanguage`: it retains each LangSysRecord tag independently while allowing exact shared LangSys byte-range aliases; partial/nested overlaps remain rejected.
+- [x] Re-read `validateOpenTypeScriptList`: it deduplicates equal LangSys offsets only for boundary calculation, then validates every referencing record against the shared immutable table.
+- [x] Confirm the existing `font_test.go` regression `TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS/GPOS_aliased_language_records_retain_each_tag` exercises ENG/FRA aliases selecting Feature 1 independently, plus default and absent-language fallback to Feature 0.
+- [ ] Reconcile the user's reported failing run with the exact checked-out commit and full assertion/error text before changing the already-present alias implementation; compare against current `main` and determine whether the report predates the committed fix or exposes a distinct defect.
+- [ ] If the failure reproduces on current `main`, add the smallest regression to the existing `font_test.go` and correct the specific selector/validator path; retain strict tag ordering and rejection of partial LangSys overlaps.
+- [ ] Obtain user-reported focused and full local validation.
+
+**Status:** IN_PROGRESS — CURRENT `main` ALREADY CONTAINS BOTH THE ALIAS-PRESERVING IMPLEMENTATION AND THE NAMED-ALIAS REGRESSION. THE LATEST FAILURE REPORT DOES NOT INCLUDE THE ASSERTION DETAIL OR CHECKED-OUT SHA, SO A FURTHER PARSER CHANGE IS NOT YET JUSTIFIED. CI is ignored.
+
+**Acceptance:** ENG and FRA aliases independently select the shared LangSys feature list; default and missing-language fallback remain correct; malformed overlapping LangSys ranges and unsorted/duplicate tags remain rejected; focused and full local tests pass.
+ 
+---
+
 ## Stage 4v — Order GPOS mark attachment dependencies (2026-12-27)
 
 - [x] Re-read the current Stage 4 plan and the selected GPOS execution pipeline on `main`; identified that MarkToMark was executed inline in Feature iteration order.
