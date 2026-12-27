@@ -9147,6 +9147,66 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
 		if clusters[1].GlyphID != 5 { t.Fatalf("nonmatching target glyph = %d, want 5", clusters[1].GlyphID) }
 	})
+
+	t.Run("mark filtering set skips marks outside the set in both context directions", func(t *testing.T) {
+		gdef := &gposGlyphDefinition{
+			glyphClasses: make([]uint16, 16),
+			markGlyphSets: [][]uint16{{8}},
+		}
+		gdef.glyphClasses[7] = 3
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		filter := gsubLookupFilter{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter)
+		if clusters[2].GlyphID != 9 {
+			t.Fatalf("target glyph with marks excluded by MarkFilteringSet = %d, want 9", clusters[2].GlyphID)
+		}
+	})
+
+	 t.Run("mark filtering set retains included marks in context", func(t *testing.T) {
+		gdef := &gposGlyphDefinition{
+			glyphClasses: make([]uint16, 16),
+			markGlyphSets: [][]uint16{{7}},
+		}
+		gdef.glyphClasses[7] = 3
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		filter := gsubLookupFilter{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter)
+		if clusters[2].GlyphID != 5 {
+			t.Fatalf("target glyph with included mark in backtrack = %d, want unchanged glyph 5", clusters[2].GlyphID)
+		}
+	})
+
+	 t.Run("mark attachment type filters nonmatching marks", func(t *testing.T) {
+		gdef := &gposGlyphDefinition{
+			glyphClasses: make([]uint16, 16),
+			markAttachClasses: make([]uint16, 16),
+		}
+		gdef.glyphClasses[7] = 3
+		gdef.markAttachClasses[7] = 2
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		filter := gsubLookupFilter{lookupFlag: 0x0100, glyphDefinition: gdef}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter)
+		if clusters[2].GlyphID != 9 {
+			t.Fatalf("target glyph with nonmatching mark attachment type = %d, want 9", clusters[2].GlyphID)
+		}
+	})
 }
 
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
