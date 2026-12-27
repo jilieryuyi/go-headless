@@ -100,6 +100,10 @@ type VariableFontMetrics struct {
 	WinAscent, WinDescent float64
 	HasOS2XHeightCapHeight bool
 	XHeight, CapHeight float64
+	HasOS2SubSuperscriptStrikeout bool
+	SubscriptXSize, SubscriptYSize, SubscriptXOffset, SubscriptYOffset float64
+	SuperscriptXSize, SuperscriptYSize, SuperscriptXOffset, SuperscriptYOffset float64
+	StrikeoutSize, StrikeoutPosition float64
 
 	HasVerticalMetrics bool
 	VerticalAscent, VerticalDescent, VerticalLineGap float64
@@ -109,6 +113,9 @@ type os2VariationMetrics struct {
 	typoAscent, typoDescent, typoLineGap int16
 	winAscent, winDescent uint16
 	xHeight, capHeight int16
+	subscriptXSize, subscriptYSize, subscriptXOffset, subscriptYOffset int16
+	superscriptXSize, superscriptYSize, superscriptXOffset, superscriptYOffset int16
+	strikeoutSize, strikeoutPosition int16
 	hasXHeightCapHeight bool
 }
 
@@ -135,6 +142,16 @@ func parseOS2VariationMetrics(data []byte) (os2VariationMetrics, error) {
 	metrics.typoLineGap = int16(binary.BigEndian.Uint16(data[72:74]))
 	metrics.winAscent = binary.BigEndian.Uint16(data[74:76])
 	metrics.winDescent = binary.BigEndian.Uint16(data[76:78])
+	metrics.subscriptXSize = int16(binary.BigEndian.Uint16(data[10:12]))
+	metrics.subscriptYSize = int16(binary.BigEndian.Uint16(data[12:14]))
+	metrics.subscriptXOffset = int16(binary.BigEndian.Uint16(data[14:16]))
+	metrics.subscriptYOffset = int16(binary.BigEndian.Uint16(data[16:18]))
+	metrics.superscriptXSize = int16(binary.BigEndian.Uint16(data[18:20]))
+	metrics.superscriptYSize = int16(binary.BigEndian.Uint16(data[20:22]))
+	metrics.superscriptXOffset = int16(binary.BigEndian.Uint16(data[22:24]))
+	metrics.superscriptYOffset = int16(binary.BigEndian.Uint16(data[24:26]))
+	metrics.strikeoutSize = int16(binary.BigEndian.Uint16(data[26:28]))
+	metrics.strikeoutPosition = int16(binary.BigEndian.Uint16(data[28:30]))
 	if version >= 2 {
 		metrics.xHeight = int16(binary.BigEndian.Uint16(data[86:88]))
 		metrics.capHeight = int16(binary.BigEndian.Uint16(data[88:90]))
@@ -197,6 +214,17 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		result.TypoLineGap = float64(os2.typoLineGap)
 		result.WinAscent = float64(os2.winAscent)
 		result.WinDescent = float64(os2.winDescent)
+		result.HasOS2SubSuperscriptStrikeout = true
+		result.SubscriptXSize = float64(os2.subscriptXSize)
+		result.SubscriptYSize = float64(os2.subscriptYSize)
+		result.SubscriptXOffset = float64(os2.subscriptXOffset)
+		result.SubscriptYOffset = float64(os2.subscriptYOffset)
+		result.SuperscriptXSize = float64(os2.superscriptXSize)
+		result.SuperscriptYSize = float64(os2.superscriptYSize)
+		result.SuperscriptXOffset = float64(os2.superscriptXOffset)
+		result.SuperscriptYOffset = float64(os2.superscriptYOffset)
+		result.StrikeoutSize = float64(os2.strikeoutSize)
+		result.StrikeoutPosition = float64(os2.strikeoutPosition)
 		result.HasOS2XHeightCapHeight = os2.hasXHeightCapHeight
 		if os2.hasXHeightCapHeight {
 			result.XHeight = float64(os2.xHeight)
@@ -277,6 +305,32 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		*item.target += delta
 		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < item.min || *item.target > item.max {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	if result.HasOS2SubSuperscriptStrikeout {
+		for _, item := range []struct {
+			tag string
+			target *float64
+		}{
+			{tag: "sbxs", target: &result.SubscriptXSize},
+			{tag: "sbys", target: &result.SubscriptYSize},
+			{tag: "sbxo", target: &result.SubscriptXOffset},
+			{tag: "sbyo", target: &result.SubscriptYOffset},
+			{tag: "spxs", target: &result.SuperscriptXSize},
+			{tag: "spys", target: &result.SuperscriptYSize},
+			{tag: "spxo", target: &result.SuperscriptXOffset},
+			{tag: "spyo", target: &result.SuperscriptYOffset},
+			{tag: "strs", target: &result.StrikeoutSize},
+			{tag: "stro", target: &result.StrikeoutPosition},
+		} {
+			delta, deltaErr := parsed.delta(item.tag, coordinates)
+			if deltaErr != nil {
+				return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+			}
+			*item.target += delta
+			if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+				return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+			}
 		}
 	}
 	if result.HasOS2XHeightCapHeight {
