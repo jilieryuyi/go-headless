@@ -27731,6 +27731,41 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	// the font's DFLT Script, whose default LangSys is not the Latin shaping run.
 	shaper := SFNTShaper{Font: font, ScriptTag: "latn"}
 	const sample = "office"
+
+	// Isolate feature selection and parsing from the execution pipeline. The
+	// Latin default LangSys in DejaVu Sans selects liga lookup 18, whose rules
+	// include the standard f-f-i ligature.
+	selectedLigatures, err := font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(nil, "latn", "")
+	if err != nil {
+		t.Fatalf("parse selected DejaVu Sans Latin GSUB ligatures: %v", err)
+	}
+	fGlyph, err := font.GlyphIndex('f')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans f glyph: %v", err)
+	}
+	iGlyph, err := font.GlyphIndex('i')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans i glyph: %v", err)
+	}
+	foundFFI := false
+	for _, lookup := range selectedLigatures {
+		if lookup.LookupIndex != 18 || lookup.LookupType != 4 {
+			continue
+		}
+		for _, rule := range lookup.Rules[fGlyph] {
+			if len(rule.Components) == 2 && rule.Components[0] == fGlyph && rule.Components[1] == iGlyph {
+				foundFFI = true
+			}
+		}
+	}
+	if !foundFFI {
+		var selected []int
+		for _, lookup := range selectedLigatures {
+			selected = append(selected, lookup.LookupIndex)
+		}
+		t.Fatalf("DejaVu Sans latn did not expose expected f-f-i rule: f=%d i=%d selected lookups=%v", fGlyph, iGlyph, selected)
+	}
+
 	shaped, err := shaper.ShapeText(sample, style)
 	if err != nil {
 		t.Fatalf("shape DejaVu Sans %q: %v", sample, err)
