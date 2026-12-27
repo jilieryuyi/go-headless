@@ -28823,8 +28823,8 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 		outer, inner uint16
 	}{
 		{tag: "hasc", outer: 0, inner: 0},
-		{tag: "hcla", outer: 0, inner: 7},
-		{tag: "hcld", outer: 0, inner: 8},
+		{tag: "hcla", outer: 0, inner: 2},
+		{tag: "hcld", outer: 0, inner: 3},
 		{tag: "hdsc", outer: 0, inner: 1},
 		{tag: "hlgp", outer: 0, inner: 2},
 		{tag: "zzzz", outer: 0, inner: 3},
