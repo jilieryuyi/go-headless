@@ -393,7 +393,7 @@ func bidiClusterHasRTLNeighbors(clusters []visualTextCluster, index int) bool {
 			nextRTL = true
 			break
 		}
-		if clusters[i].direction == "ltr" && !bidiClusterIsNumeric(clusters[i].text) {
+		if clusters[i].direction == "ltr" && !bidiClusterIsNumericContext(clusters, i) {
 			break
 		}
 	}
@@ -455,7 +455,7 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		// Numeric clusters inherit an even embedding level when enclosed
 		// by RTL strong text. Resolve this at cluster granularity rather
 		// than relying on x/text run boundaries, which expose parity only.
-		if !baseRTL && cluster.direction == "ltr" &&
+		if cluster.direction == "ltr" &&
 			bidiClusterIsNumericContext(clusters, i) &&
 			bidiClusterHasRTLNeighbors(clusters, i) && level < 2 {
 			level = 2
