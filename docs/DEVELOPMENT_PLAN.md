@@ -1,3 +1,18 @@
+
+## Stage 195 — Fuzz GPOS ValueRecord decoding (2026-12-28)
+
+- [x] Add `FuzzOpenTypeValueRecord` to the existing `font_test.go`.
+- [x] Exercise sparse and dense low-eight-bit ValueFormat masks, signed positioning values, Device offsets, empty records, and arbitrary byte sequences.
+- [x] Assert exact record length for every accepted format and verify each decoded field against its encoded big-endian value.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `0a037336`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary ValueFormat masks and byte sequences cannot cause an out-of-bounds read; every accepted record has exact field cardinality and preserves signed values and Device offsets. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeValueRecord`. CI is ignored.
+
+
 ## Stage 194 — Fuzz GPOS contextual Coverage sibling bounds (2026-12-28)
 
 - [x] Add `FuzzOpenTypeContextCoverageSiblings` to the existing `font_test.go`.
@@ -6,9 +21,9 @@
 - [x] Assert accepted results preserve sibling count and contain non-empty, strictly increasing glyph IDs below glyphCount.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `5bfd40b5`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary contextual Coverage sibling offsets cannot panic the parser; successful results contain one valid non-empty Coverage per requested offset, including legal shared references. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeContextCoverageSiblings`. CI is ignored.
 
@@ -35,9 +50,10 @@
 - [x] Assert accepted preflight results match the exact format-dependent record extent and remain within the supplied input.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `bce00da0`.
-- [ ] Revalidate after correcting the fuzz invariant: the helper reports required extent; callers enforce available-byte bounds.
+- [x] Revalidate after correcting the fuzz invariant: the helper reports required extent; callers enforce available-byte bounds.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; fuzz assertion corrected; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact bounded record-array size. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
 
