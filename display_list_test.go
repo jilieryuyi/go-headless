@@ -1691,3 +1691,45 @@ html,body{margin:0}.box{width:20px;height:10px;padding:0;border-width:4px 3px 2p
 	if red.R<=red.B||red.R<=red.G{t.Fatalf("top-owned corner pixel=%#v,want red",red)}
 	if purple != (color.RGBA{R:0x80,G:0,B:0x80,A:0xff}) { t.Fatalf("left-owned corner pixel=%#v,want opaque CSS purple (128,0,128)",purple) }
 }
+
+
+func TestDisplayListPreservesNonContiguousLigatureSourceSpan(t *testing.T) {
+	const source = "A\uFE0FB C"
+	doc, err := parseDocument(strings.NewReader("<html><head><style>\nhtml, body, p { margin: 0; }\np { width: 10px; font-size: 10px; line-height: 12px; }\n</style></head><body><p>A\uFE0FB C</p></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		source: {
+			Clusters: []ShapedCluster{
+				{Text: "A", GlyphID: 3, HasGlyph: true, Advance: 10},
+				{Text: "\uFE0F", HasGlyph: false, LigatureSpanContinuation: true},
+				{Text: "B", HasGlyph: false, LigatureSpanContinuation: true, BreakAfter: true},
+				{Text: " C", GlyphID: 4, HasGlyph: true, Advance: 10},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	list, err := doc.DisplayListWithTextShaper(100, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var commands []PaintCommand
+	for _, command := range list.Items {
+		if command.Kind == PaintText {
+			commands = append(commands, command)
+		}
+	}
+	if len(commands) != 2 {
+		t.Fatalf("text paint command count = %d, want 2: %#v", len(commands), commands)
+	}
+	if commands[0].Text != "A\uFE0FB" || commands[1].Text != " C" {
+		t.Fatalf("painted source fragments = [%q %q], want complete ligature span followed by trailing text", commands[0].Text, commands[1].Text)
+	}
+	if commands[0].Rect.Width != 10 || commands[1].Rect.Width != 10 {
+		t.Fatalf("paint command widths = (%v, %v), want (10, 10)", commands[0].Rect.Width, commands[1].Rect.Width)
+	}
+	if commands[0].Baseline == 0 || commands[1].Baseline <= commands[0].Baseline {
+		t.Fatalf("paint baselines = (%v, %v), want ordered line baselines", commands[0].Baseline, commands[1].Baseline)
+	}
+}
