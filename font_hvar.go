@@ -112,11 +112,13 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 		size int
 	}
 	decodedMaps := make(map[uint64]decodedMap, 3)
-	// Decode sibling maps that physically precede the ItemVariationStore
-	// before probing the store. This preserves the map's actionable format
-	// diagnostic when the later Store is independently malformed.
+	// If the Store signature itself is malformed, its extent cannot be used
+	// to classify later sibling offsets. Decode those maps first so a bad map
+	// is not hidden by the Store-format error. With a valid signature, maps
+	// at/after the Store are deferred until overlap checks establish ownership.
+	storeSignatureValid := binary.BigEndian.Uint16(data[int(storeOffset):int(storeOffset)+2]) == itemVariationStoreFormat
 	for i, offset := range mapOffsets {
-		if offset == 0 || offset >= storeOffset {
+		if offset == 0 || (storeSignatureValid && offset >= storeOffset) {
 			continue
 		}
 		if offset < 20 || offset > uint64(len(data)-4) {
