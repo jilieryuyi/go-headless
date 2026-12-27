@@ -1084,12 +1084,26 @@
 
 - [x] Extend the existing synthetic glyf/gvar fixture builder in `font_test.go` with independent nonzero X/Y component pseudo-point deltas and verify exact translated child contours through `GlyphOutlineAtVariation`.
 - [x] Add a nested composite case proving child component variations and the nested parent's component-placement delta accumulate in the correct coordinate space.
-- [ ] Add point-attached component coverage proving attachment translation is resolved from already-expanded parent/child points before the parent component pseudo-point delta is applied.
-- [ ] Add transformed and grid-rounded XY-offset cases to verify component variation deltas are applied after base transform/rounding, without changing non-variable `GlyphOutline` output.
-- [ ] Add malformed tuple-domain, component-count, recursion-cycle, and expanded-point overflow cases at the public `GlyphOutlineAtVariation` boundary.
+- [x] Add point-attached component coverage proving attachment translation is resolved from already-expanded parent/child points before the parent component pseudo-point delta is applied.
+- [x] Add a transformed, scaled-offset, and grid-rounded XY case verifying the component variation delta is applied after base transform/rounding; retain the static `GlyphOutline` regression assertion.
+- [x] Add public-entry rejection tests for out-of-range component glyph references, recursive cycles, maxp component-element limits, and expanded-point limits. A malformed serialized gvar tuple-domain case remains a follow-up.
 - [ ] Keep all tests in the existing `font_test.go`; do not add a test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — added an end-to-end synthetic variable-font fixture with nonzero independent component X/Y deltas, asserting exact varied child contour placement. Added a nested composite assertion that compares the parent result with the already-varied child composite translated by its own parent-space component delta. The test also confirms the variation-aware output differs from the static `GlyphOutline` result. Point attachment, transformed/grid-rounded offsets, malformed public-entry cases, and local validation remain.
+**Status:** IN PROGRESS — the user confirmed the preceding nonzero component-delta and nested-composite tests pass in the full local suite. This round adds point-attachment coverage: the second component attaches child point 1 to already-expanded parent point 0, then applies its own parent-space pseudo-point delta. It also adds a 2x transformed component with SCALED_COMPONENT_OFFSET and ROUND_XY_TO_GRID, asserting the transform/rounding occurs before the gvar placement delta. Public-entry tests reject an out-of-range child glyph, recursive cycle, maxp component-element overflow, and maxp expanded-point overflow. These newly added tests await user-local validation; a malformed serialized gvar tuple-domain case remains open.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
+
+## Stage 78 — Route composite gvar vertical phantom metrics through USE_MY_METRICS (2026-12-28)
+
+- [ ] Inspect the existing no-VVAR vertical metric fallback and determine whether it uses the requested composite glyph's phantom points or the recursively resolved last-USE_MY_METRICS source.
+- [ ] Reuse the shared composite metric-source resolver and outline/phantom loader for vertical metrics, preserving vertical phantom point ordering and sign conventions.
+- [ ] Keep VVAR authoritative when present; preserve static vertical metrics when gvar is absent.
+- [ ] Add synthetic direct, nested, last-component-precedence, no-flag, and empty-source vertical metric cases to the existing font_test.go.
+- [ ] Add conflicting composite-local vertical phantom deltas to prove inherited metric-source phantoms take precedence.
+- [ ] Keep all tests in font_test.go; do not add a test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** PLANNED — Stage 76 completed and validated horizontal composite phantom routing. The same composite USE_MY_METRICS inheritance needs explicit verification for vertical advance/bearing fallback when VVAR is absent. This stage will first inspect current vertical metric semantics and reuse the established source-selection path only if the existing implementation does not already provide it.
+
+**Acceptance:** no-VVAR vertical metrics use the correct inherited glyph's varied vertical phantom points, including nested and last-component precedence; VVAR remains authoritative; empty glyphs and malformed data are handled safely; static/no-gvar behavior remains unchanged; full local suite passes. CI is ignored.
