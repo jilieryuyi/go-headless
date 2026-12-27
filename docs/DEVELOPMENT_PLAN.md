@@ -4,9 +4,9 @@
 - [x] Correct the map-before-store overlap test to mutate `varStoreOffset` at bytes 26–29, rather than corrupting the DeltaSetIndexMap payload.
 - [x] Assert the specific overlap error so the regression cannot pass merely because the mutated map becomes malformed.
 - [x] Keep the reverse-order overlap and valid store-before-map coverage in the same existing test.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — the regression fixture correction is committed to `main`; local validation is pending.
+**Status:** COMPLETED — the forward-overlap regression now mutates the actual varStoreOffset field and asserts the specific overlap error; the user reports the full local test suite passes. CI is ignored.
 
 **Acceptance:** The forward-overlap case reaches the intended range-overlap check and fails specifically for overlap; reverse-overlap and valid reverse-order layouts remain covered; full local tests pass. CI is ignored.
 ---
