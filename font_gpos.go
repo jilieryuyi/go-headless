@@ -1577,6 +1577,56 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 	return nil
 }
 
+// applyGPOSBaseMarkAttachments resolves base and ligature anchors before
+// MarkToMark. A MarkToMark child depends on the already-positioned parent
+// mark, even when the font's selected Feature records list "mkmk" first.
+func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	matchedByLookup := make(map[int]map[int]bool)
+	for _, pairs := range lookups {
+		if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
+			continue
+		}
+		matched := matchedByLookup[pairs.lookupListIndex]
+		if matched == nil {
+			matched = make(map[int]bool)
+			matchedByLookup[pairs.lookupListIndex] = matched
+		}
+		pairs.matchedAttachmentGlyphs = matched
+		if pairs.markBase != nil {
+			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
+				return err
+			}
+		}
+		if pairs.markLigature != nil {
+			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// applyGPOSMarkToMarkAttachments runs after base/ligature attachment so each
+// parent mark's final origin is available when positioning its child.
+func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	matchedByLookup := make(map[int]map[int]bool)
+	for _, pairs := range lookups {
+		if !pairs.featureSelected || pairs.markMark == nil {
+			continue
+		}
+		matched := matchedByLookup[pairs.lookupListIndex]
+		if matched == nil {
+			matched = make(map[int]bool)
+			matchedByLookup[pairs.lookupListIndex] = matched
+		}
+		pairs.matchedAttachmentGlyphs = matched
+		if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale, deviceContext); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
@@ -1611,8 +1661,10 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	// in a later B/C pair after an earlier A/B match).
 	consumedPairSecondGlyphsByLookup := make(map[int]map[int]bool)
 	matchedGlyphsByLookup := make(map[int]map[int]bool)
-	matchedAttachmentGlyphsByLookup := make(map[int]map[int]bool)
 	matchedCursivePairsByLookup := make(map[int]map[uint64]bool)
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, scale, deviceContext); err != nil {
+		return err
+	}
 	for _, pairs := range lookups {
 		// Contextual dependencies are parsed for exact PosLookupRecord
 		// resolution, but are not ordinary feature lookups and must not run
@@ -1625,20 +1677,6 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				return err
 			}
 			processedContextLookups[pairs.lookupListIndex] = true
-		}
-		if pairs.markBase != nil || pairs.markLigature != nil || pairs.markMark != nil {
-			matched := matchedAttachmentGlyphsByLookup[pairs.lookupListIndex]
-			if matched == nil { matched = make(map[int]bool); matchedAttachmentGlyphsByLookup[pairs.lookupListIndex] = matched }
-			pairs.matchedAttachmentGlyphs = matched
-		}
-		if pairs.markBase != nil {
-			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil { return err }
-		}
-		if pairs.markLigature != nil {
-			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil { return err }
-		}
-		if pairs.markMark != nil {
-			if err := applyOpenTypeMarkToMarkWithLookup(shaped, pairs.markMark, &pairs, scale, deviceContext); err != nil { return err }
 		}
 		if pairs.cursive != nil {
 			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
@@ -1732,6 +1770,9 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				i = rightIndex - 1
 			}
 		}
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, scale, deviceContext); err != nil {
+		return err
 	}
 	copy(original.Clusters, staged.Clusters)
 	return nil
