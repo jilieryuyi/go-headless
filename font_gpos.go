@@ -1700,6 +1700,14 @@ func validateGPOSMarkOffsets(x, y float64) error {
 }
 
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
+	if shaped == nil { return nil }
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	copy(shaped.Clusters, staged.Clusters)
+	return nil
+}
+
+func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
@@ -2080,6 +2088,14 @@ func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLook
 }
 
 func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
+	if shaped == nil { return nil }
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	copy(shaped.Clusters, staged.Clusters)
+	return nil
+}
+
+func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped==nil || lookup==nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
@@ -2243,6 +2259,14 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 }
 
 func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
+	if shaped == nil { return nil }
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	copy(shaped.Clusters, staged.Clusters)
+	return nil
+}
+
+func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil {
 		return nil
 	}
@@ -2609,6 +2633,14 @@ func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, sca
 }
 
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
+	if shaped == nil { return nil }
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	copy(shaped.Clusters, staged.Clusters)
+	return nil
+}
+
+func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
