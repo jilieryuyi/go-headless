@@ -1,4 +1,7 @@
 ## Stage 4c
+- [x] Separate simple-glyph alignment padding tests from long-delta decoding by using explicit positive short-vector flags; cover one through four trailing bytes without ambiguous coordinate-stream prefixes.
+- [x] Reject GSUB subtable offsets that land exactly on a sibling Lookup record start, while continuing to permit legitimate interleaved payloads elsewhere in Lookup record byte ranges.
+
 - [x] Correct signed-delta alignment fixtures to encode the second point's X/Y long deltas as four big-endian bytes before testing 0–4 trailing bytes.
 - [x] Resolve ordinary contextual GSUB subtable offsets against the parent GSUB table, allowing payloads interleaved beyond the owning Lookup's bounded record slice.
 
