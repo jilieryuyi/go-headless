@@ -18077,7 +18077,7 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 		{name: "truncated rows", data: append([]byte(nil), valid[:31]...), want: "truncated ItemVariationData rows"},
 		{name: "support start outside normalized range", data: func() []byte {
 			data := append([]byte(nil), valid...)
-			binary.BigEndian.PutUint16(data[16:18], uint16(int16(-16385)))
+			binary.BigEndian.PutUint16(data[16:18], 0xbfff)
 			return data
 		}(), want: "invalid support coordinates"},
 		{name: "support peak precedes start", data: func() []byte {
