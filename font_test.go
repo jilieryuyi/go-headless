@@ -29423,9 +29423,8 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 		font.data = append(font.data, data...)
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
-	head := make([]byte, 54)
-	binary.BigEndian.PutUint16(head[18:20], 1000)
-	appendTable("head", head)
+	// buildVVARMetricsTestFont already supplies a valid head table. Reuse it
+	// rather than replacing it in this VORG-path fixture.
 	appendTable("loca", make([]byte, 6)) // two glyphs plus terminal offset, short format
 	appendTable("glyf", nil)
 	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
