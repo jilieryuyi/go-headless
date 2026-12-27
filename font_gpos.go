@@ -1465,6 +1465,14 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
 		}
+		// LookupFlag applies to the glyph at the PosLookupRecord target too.
+		// The contextual matcher intentionally keeps its starting glyph in
+		// the visible stream, so reject an ignored start glyph here before
+		// attempting any rule (the matcher filters only surrounding glyphs).
+		if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph ||
+			gposLookupIgnoresGlyph(parent, clusters[position].GlyphID) {
+			continue
+		}
 		ruleSets := [][]gposContextRule{parent.contextual, parent.chainedContextual}
 		for _, rules := range ruleSets {
 			for _, rule := range rules {
