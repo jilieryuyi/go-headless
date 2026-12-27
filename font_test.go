@@ -24604,3 +24604,50 @@ func TestGPOSContextualReferencedLookupHonorsIgnoreMarks(t *testing.T) {
 		t.Fatalf("mark target XOffset = %v, want %v: IgnoreMarks lookup must be skipped while later record applies", got, want)
 	}
 }
+
+
+// TestGPOSContextualReferencedPairAndSingleLookupsCompose verifies that a
+// contextual PosLookupRecord can invoke PairPos on its target and neighbor,
+// followed by SinglePos on the same target, without losing either adjustment.
+func TestGPOSContextualReferencedPairAndSingleLookupsCompose(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 2},
+		{GlyphID: 10, HasGlyph: true, XOffset: 1},
+	}
+	pair := gposPairAdjustment{
+		XPlacement: 3,
+		SecondXPlacement: 5,
+		SecondValueRecordPresent: true,
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {10}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(10): pair,
+			},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual PairPos + SinglePos: %v", err)
+	}
+	if got, want := clusters[0].XOffset, float64(12); got != want {
+		t.Fatalf("first glyph XOffset = %v, want %v (PairPos + SinglePos)", got, want)
+	}
+	if got, want := clusters[1].XOffset, float64(6); got != want {
+		t.Fatalf("second glyph XOffset = %v, want %v (PairPos second ValueRecord)", got, want)
+	}
+}
