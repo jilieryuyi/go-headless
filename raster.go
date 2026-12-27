@@ -54,10 +54,11 @@ func DecodeRasterImage(data []byte) (image.Image, error) {
 	return decoded, nil
 }
 
-// TextRasterizer supplies a coverage mask for one shaped text cluster.
-// Mask bounds are relative to the cluster origin at its baseline (Y grows down).
-// The caller must use the same font selection and shaping as the TextShaper.
-// A nil mask represents an empty glyph, such as a space.
+// TextRasterizer supplies a coverage mask for one measured text fragment.
+// A fragment may contain multiple source clusters; the rasterizer must apply the
+// same font selection and shaping behavior as the TextShaper used to build it.
+// Mask bounds are relative to the fragment origin at its baseline (Y grows down).
+// A nil mask represents text with no visible glyph coverage, such as whitespace.
 type TextRasterizer interface {
  RasterizeText(text string, style TextStyle) (*image.Alpha, error)
 }
