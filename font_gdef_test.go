@@ -1199,3 +1199,117 @@ func TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF(t *testin
 		t.Fatalf("GPOS changed filtered GPOS mark cluster: %+v", shaped.Clusters[1])
 	}
 }
+
+
+// TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal covers the
+// execution-time LookupFlag behavior for all three mark attachment lookup
+// types. The filtered mark remains in the cluster stream but cannot become an
+// attachment candidate or interrupt the search for an eligible parent.
+func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
+	anchor := &gposMarkBaseAnchor{X: 30, Y: 40}
+	markRecord := func() gposMarkBaseRecord {
+		return gposMarkBaseRecord{Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}}
+	}
+	newFlags := func() gposPairLookup {
+		glyphClasses := make([]uint16, 6)
+		glyphClasses[1] = 1 // Base.
+		glyphClasses[2] = 3 // Mark with a nonmatching attachment class.
+		glyphClasses[3] = 3 // Eligible mark.
+		glyphClasses[4] = 3 // Eligible mark.
+		markAttachClasses := make([]uint16, 6)
+		markAttachClasses[2] = 2
+		markAttachClasses[3] = 1
+		markAttachClasses[4] = 1
+		return gposPairLookup{
+			lookupFlag: 0x0100, // MarkAttachmentType = 1.
+			glyphDefinition: &gposGlyphDefinition{
+				glyphClasses: glyphClasses,
+				markAttachClasses: markAttachClasses,
+				hasGlyphClassDef: true,
+				hasMarkAttachClassDef: true,
+			},
+		}
+	}
+	newClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, Text: "base-or-ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"a"}},
+			{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "eligible-mark-one", HasGlyph: true, Advance: 0},
+			{GlyphID: 4, Text: "eligible-mark-two", HasGlyph: true, Advance: 0},
+		}
+	}
+	assertFiltered := func(t *testing.T, clusters []ShapedCluster) {
+		t.Helper()
+		if len(clusters) != 4 || clusters[1].GlyphID != 2 ||
+			clusters[1].Text != "filtered-mark" || clusters[1].XOffset != 7 ||
+			clusters[1].YOffset != 8 || clusters[1].Advance != 0 {
+			t.Fatalf("filtered mark was changed or consumed: %#v", clusters)
+		}
+	}
+
+	t.Run("MarkToBase skips filtered mark and attaches eligible marks", func(t *testing.T) {
+		shaped := ShapedText{Clusters: newClusters()}
+		lookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
+			bases: map[uint16][]*gposMarkBaseAnchor{1: {anchor}},
+			classCount: 1,
+		}
+		flags := newFlags()
+		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, lookup, &flags, 1); err != nil {
+			t.Fatalf("apply MarkToBase with MarkAttachmentType: %v", err)
+		}
+		assertFiltered(t, shaped.Clusters)
+		for _, index := range []int{2, 3} {
+			if shaped.Clusters[index].XOffset != -475 || shaped.Clusters[index].YOffset != 34 {
+				t.Errorf("eligible mark %d offset = (%v,%v), want (-475,34)", index, shaped.Clusters[index].XOffset, shaped.Clusters[index].YOffset)
+			}
+		}
+	})
+
+	t.Run("MarkToLigature skips filtered mark and attaches eligible marks", func(t *testing.T) {
+		shaped := ShapedText{Clusters: newClusters()}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{{anchor}}},
+			},
+			classCount: 1,
+		}
+		flags := newFlags()
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, lookup, &flags, 1); err != nil {
+			t.Fatalf("apply MarkToLigature with MarkAttachmentType: %v", err)
+		}
+		assertFiltered(t, shaped.Clusters)
+		for _, index := range []int{2, 3} {
+			if shaped.Clusters[index].XOffset != -475 || shaped.Clusters[index].YOffset != 34 {
+				t.Errorf("eligible mark %d offset = (%v,%v), want (-475,34)", index, shaped.Clusters[index].XOffset, shaped.Clusters[index].YOffset)
+			}
+		}
+	})
+
+	t.Run("MarkToMark skips filtered intermediate mark when finding parent", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 4, Text: "parent-mark", HasGlyph: true, Advance: 0, XOffset: 10, YOffset: 20},
+			{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "child-mark", HasGlyph: true, Advance: 0, XOffset: 1, YOffset: 2},
+		}}
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{2: markRecord(), 3: markRecord(), 4: markRecord()},
+			mark2: map[uint16][]*gposMarkBaseAnchor{4: {anchor}},
+			classCount: 1,
+		}
+		flags := newFlags()
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, lookup, &flags, 1); err != nil {
+			t.Fatalf("apply MarkToMark with MarkAttachmentType: %v", err)
+		}
+		filtered := shaped.Clusters[1]
+		if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
+			filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 0 {
+			t.Fatalf("filtered intermediate mark was changed or consumed: %+v", filtered)
+		}
+		child := shaped.Clusters[2]
+		if child.XOffset != 36 || child.YOffset != 56 {
+			t.Fatalf("child mark offset = (%v,%v), want (36,56)", child.XOffset, child.YOffset)
+		}
+	})
+}
