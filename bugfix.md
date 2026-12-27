@@ -6627,3 +6627,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Code commit:** `07b2a4097467cb39a3768e268afaa2d24a857f1e`.
 - **Validation:** Not run locally; focused and full-suite tests pending. CI results are excluded.
 - **Status:** FIXTURE REFINED — LOCAL VALIDATION PENDING.
+
+
+## 2026-12-27 — GSUB/GPOS integration test fixture
+
+- **Issue:** `TestSFNTShaperAppliesGPOSAfterGSUBSubstitution` failed with `goheadless: invalid hhea table`.
+- **Root cause:** The synthetic `FontContainer` omitted `hhea` and `hmtx` and used a truncated `head` table. The test invoked the real GSUB shaping path, which validates required horizontal metrics.
+- **Fix:** Build a 54-byte `head`, 36-byte `hhea` with `numberOfHMetrics=8`, `maxp.numGlyphs=8`, and eight long metrics in `hmtx`. This keeps the production validation intact and repairs only the fixture.
+- **Validation:** Not run in this environment. Focused and full local test runs remain required.
+- **Commit:** `47affca04e48ff416c0b4c74a9c56faf591d612c`.
