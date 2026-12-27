@@ -20253,3 +20253,65 @@ func TestApplyOpenTypeContextRemapsAfterNestedChainLigatureRemoval(t *testing.T)
 		t.Fatalf("nested ChainContextSubst ligature components = %#v, want [a b]", clusters[0].LigatureComponents)
 	}
 }
+
+func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
+	data := make([]byte, 34)
+	put16(data, 0, 1)  // ChainContextSubst Format 1.
+	put16(data, 2, 28) // Coverage follows the RuleSet and Rule.
+	put16(data, 4, 1)  // One ChainSubRuleSet.
+	put16(data, 6, 8)  // RuleSet begins immediately after header.
+	put16(data, 8, 1)  // One ChainSubRule.
+	put16(data, 10, 4) // Rule begins after RuleSet header.
+	put16(data, 12, 1) // One backtrack glyph.
+	put16(data, 14, 4)
+	put16(data, 16, 2) // Two input glyphs including Coverage glyph.
+	put16(data, 18, 6)
+	put16(data, 20, 1) // One lookahead glyph.
+	put16(data, 22, 7)
+	put16(data, 24, 1) // One SubstLookupRecord.
+	put16(data, 26, 1) // SequenceIndex targets second input glyph.
+	put16(data, 28, 2) // LookupListIndex.
+	put16(data, 28, 1) // Coverage Format 1.
+	put16(data, 30, 1) // One covered glyph.
+	put16(data, 32, 5) // First input glyph.
+
+	rules, err := parseOpenTypeChainContextSubstitutionFormat1(data, 16, 4)
+	if err != nil {
+		t.Fatalf("parse ChainContextSubst Format 1: %v", err)
+	}
+	if len(rules) != 1 {
+		t.Fatalf("parsed rule count = %d, want 1", len(rules))
+	}
+	rule := rules[0]
+	if len(rule.Backtrack) != 1 || len(rule.Input) != 2 || len(rule.Lookahead) != 1 || len(rule.Records) != 1 {
+		t.Fatalf("parsed ChainContextSubst rule dimensions = backtrack %d, input %d, lookahead %d, records %d",
+			len(rule.Backtrack), len(rule.Input), len(rule.Lookahead), len(rule.Records))
+	}
+	if rule.Backtrack[0][0] != 4 || rule.Input[0][0] != 5 || rule.Input[1][0] != 6 || rule.Lookahead[0][0] != 7 {
+		t.Fatalf("parsed ChainContextSubst glyphs = backtrack %#v input %#v lookahead %#v",
+			rule.Backtrack, rule.Input, rule.Lookahead)
+	}
+	if rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("parsed SubstLookupRecord = %#v", rule.Records[0])
+	}
+
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+		want string
+	}{
+		{name: "RuleSet offset out of bounds", mutate: func(b []byte) { put16(b, 6, 0xffff) }, want: "RuleSet 0 offset out of bounds"},
+		{name: "Rule offset out of bounds", mutate: func(b []byte) { put16(b, 10, 0xffff) }, want: "Rule 0 offset out of bounds"},
+		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 26, 2) }, want: "sequence index out of range"},
+		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 28, 9) }, want: "lookup index out of range"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), data...)
+			tc.mutate(malformed)
+			_, parseErr := parseOpenTypeChainContextSubstitutionFormat1(malformed, 16, 4)
+			if parseErr == nil || !strings.Contains(parseErr.Error(), tc.want) {
+				t.Fatalf("malformed Format 1 error = %v, want %q", parseErr, tc.want)
+			}
+		})
+	}
+}
