@@ -1,3 +1,18 @@
+## Stage 100 — Prevent integer overflow in GVAR IUP interpolation ratios (2026-12-28)
+
+- [x] Identify and remove integer subtraction before conversion to floating point in the IUP interpolation ratio.
+- [x] Compute numerator and denominator after converting each coordinate independently, preventing signed `int` overflow at extreme coordinate values.
+- [x] Add a regression to the existing `TestOpenTypeGvarIUPContourInterpolation` using the platform's minimum and maximum `int` coordinates.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit implementation and test directly to `main` (`2d30d0ee`, `679d626c`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — interpolation now calculates `(float64(x)-float64(x1))/(float64(x2)-float64(x1))` rather than subtracting integer coordinates first. The regression verifies midpoint interpolation between `minInt` and `maxInt` remains 5 for endpoint deltas 0 and 10. Await full local validation. CI is ignored.
+
+**Acceptance:** IUP interpolation ratios remain finite and correct for all representable `int` coordinates without signed integer overflow; ordinary contour interpolation behavior remains unchanged. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 99 — Enforce sign-consistent GVAR intermediate regions (2026-12-28)
 
 - [x] Tighten intermediate-region validation so a positive peak cannot have a negative start coordinate and a negative peak cannot have a positive end coordinate.
@@ -5,9 +20,9 @@
 - [x] Add both invalid half-crossing cases and both legal zero-boundary controls to the existing `TestOpenTypeGvarTupleScalarEvaluation` table.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
 - [x] Commit implementation and tests directly to `main` (`0e65fc25`, `92775de6`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — scalar validation enforces the sign relationship between each nonzero peak and its intermediate start/end bounds. Four focused cases cover invalid half-crossing regions and valid zero boundaries. The latest user run reported only the Stage 98 asymmetric interpolation case; Stage 99 still awaits explicit confirmation against the current committed tree. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — positive and negative nonzero peaks now enforce sign-consistent intermediate support bounds while preserving legal zero boundaries. Four focused cases cover invalid half-crossing regions and valid zero boundaries. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Invalid GVAR intermediate regions cannot place a nonzero peak's support boundary on the opposite side of zero; valid regions with a zero start for positive peaks or zero end for negative peaks remain accepted; the full user-local suite passes. CI is ignored.
 
@@ -19,9 +34,9 @@
 - [x] Verify that the tuple scalar is the product of the independently interpolated axis scalars.
 - [x] Verify that either axis at its lower or upper intermediate boundary makes the complete tuple inactive.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — the user still reported the asymmetric interpolation case failing after the prior endpoint adjustment. The fixture now uses a strictly negative second-axis interval (`-0.75 → -0.25 → -0.125`) and coordinate `-0.1875`, yielding a per-axis scalar of `0.5` and total product `0.25` (`a021f6a4`). The independent Stage 99 cases retain explicit legal zero-boundary coverage. Await a fresh full-suite run. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — multi-axis intermediate tuple scalars multiply independent per-axis interpolation factors; boundary inactivity and asymmetric intervals are covered. The asymmetric fixture uses a strictly negative second-axis interval (`-0.75 → -0.25 → -0.125`) and coordinate `-0.1875`, yielding scalar product `0.25` (`a021f6a4`). The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Multi-axis intermediate tuple scalars multiply each axis's independently evaluated support scalar; a zero scalar on any axis deactivates the tuple; malformed dimensions and coordinates continue to be rejected. The user's full local suite passes. CI is ignored.
 
