@@ -30325,8 +30325,8 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("implicit all points", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{2, 1, 2, 0x81, 0x81},
-			tuples: []gvarTupleVariationHeader{{dataSize: 5, peak: []float64{1}}},
+			serializedData: []byte{2, 1, 2, 0x81},
+			tuples: []gvarTupleVariationHeader{{dataSize: 4, peak: []float64{1}}},
 		}
 		got, err := glyph.decodeTupleVariations(2)
 		if err != nil {
@@ -30341,8 +30341,8 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("private all-points sentinel", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{0, 1, 7, 0x81, 0x81},
-			tuples: []gvarTupleVariationHeader{{dataSize: 5, privatePointNumbers: true}},
+			serializedData: []byte{0, 0, 7, 0x80},
+			tuples: []gvarTupleVariationHeader{{dataSize: 4, privatePointNumbers: true}},
 		}
 		got, err := glyph.decodeTupleVariations(1)
 		if err != nil {
