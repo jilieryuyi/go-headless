@@ -6491,3 +6491,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** AUDIT COMPLETE; IMPLEMENTATION NOT STARTED. This is a concrete protocol-coverage gap, not a regression in the currently supported Format 3 path. The current parser's Format-3-only dispatch is at the selected Type-6 and nested Type-6 parsing sites in font_layout.go.
 
 **Next:** Implement Format 1 first and validate it before adding Format 2; do not change Format 3 behavior or loosen existing table bounds.
+
+## GSUB Stage 3928 — ChainContextSubst Format 1 parser — 2026-12-27
+
+- [x] Add ChainContextSubst Format 1 parsing for Coverage-indexed ChainSubRuleSets and set-relative ChainSubRule offsets.
+- [x] Normalize backtrack glyphs, the Coverage-selected first input glyph, input-tail glyphs, lookahead glyphs, and ordered SubstLookupRecords into the existing chain-rule graph representation.
+- [x] Validate Coverage/RuleSet cardinality, table and sibling offsets, duplicate offsets, rule counts, glyph ranges, record sequence indices, and LookupList indices.
+- [x] Route selected top-level Type-6 lookups and reachable nested Type-6 lookups through Format 1/3 dispatch; preserve existing Format 3 parser behavior.
+- [x] Add grouped parser tests for a valid multi-position rule and malformed RuleSet/Rule offsets and LookupRecord indices.
+- [ ] Run focused parser/GSUB tests and full go test ./... -json -timeout=300s locally.
+- [ ] Add SFNT-level direct and ExtensionSubst-wrapped Format 1 execution tests after parser verification.
+
+**Status:** FORMAT 1 PARSER AND DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: fd50ba747707f184a61096efa5a898ebc617dff6 (parser and dispatch), 10f593bb020833abdd988087d0bfa6f192159498 (initial parser tests), e9e181b995bb3b85bdcf007c2945648ae09d0666 and baa71f56e4453bf792457074edee4b9ec7b79329 (fixture corrections), 6fa3078eeca7aea02620f626645166092eae39ac (input-tail count semantics).
+
+**Next:** Verify the Format 1 parser tests. Then add an SFNT-level fixture that exercises both top-level and nested Format 1 execution, followed by Format 2 ClassDef support.
