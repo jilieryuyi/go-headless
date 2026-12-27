@@ -8093,8 +8093,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify the caller-owned active contextual recursion map is empty after the failure path.
 - [x] Keep the regression in the existing `font_test.go`.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `c9b3cc3c48adffc113ea16ecae6bed7a9831d987`. The user's latest full-suite pass predates this new test commit and is not treated as its validation.
+**Status:** TEST PASSED IN USER'S LATEST FULL-SUITE RUN; the reported two failures were isolated to the Stage 4058 fixture's GDEF class data. Test commit: `c9b3cc3c48adffc113ea16ecae6bed7a9831d987`.
 
 **Audit result:** Contextual lookup execution stages its cluster slice at each matched-rule boundary and again for the complete top-level Lookup. Active recursion entries are removed with deferred cleanup. This regression extends the existing SinglePos/attachment rollback coverage to the two-glyph PairPos path and verifies recursion-state cleanup on failure.
 
 **Next:** Validate Stage 4060. Then add nested PairPos VariationIndex-failure rollback and successful nested PairPos composition tests; continue checking that lookup-local match/consumption state cannot leak between independent contextual invocations. CI results are excluded.
+
+### Stage 4058 follow-up — correct GDEF class-4 fixture
+
+The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBaseAndLigatureGlyphs`. The implementation was correctly treating glyph ID 4 as a base glyph because the fixture assigned `glyphClasses[4] = 1`, while the test expected it to be unaffected. The fixture now assigns GDEF class 4 (component glyph), which is not covered by IgnoreBaseGlyphs or IgnoreLigatures. This also makes the traversal expectation consistent: glyph 4 remains eligible after the excluded base/ligature prefix.
+
+**Status:** FIX COMMITTED TO `main`; LOCAL RE-VALIDATION PENDING. Commit: `b1b3369fcac9dbde3853f2902425b07e28ee1877`. No production-code change was needed; the failure was an incorrect test fixture, not a LookupFlag implementation defect.
+
+**Next:** Re-run the full suite to validate the corrected fixture and Stage 4060 together. Then proceed with nested PairPos VariationIndex rollback and successful composition coverage. CI results are excluded.
