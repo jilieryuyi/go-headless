@@ -2945,8 +2945,8 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 		}
 		anchor := anchors[markRecord.Class]
-		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, base.GlyphID); if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID); if err != nil { return err }
+		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, parent.GlyphID); if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark1.GlyphID); if err != nil { return err }
 		newXOffset := mark1.XOffset + parent.XOffset
 		newYOffset := mark1.YOffset + parent.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
