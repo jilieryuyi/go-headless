@@ -1082,14 +1082,14 @@
 
 ## Stage 77 — End-to-end composite outline variation conformance (2026-12-28)
 
-- [ ] Extend the existing synthetic glyf/gvar fixture builder in `font_test.go` to include nonzero component pseudo-point deltas and verify exact translated child points from `GlyphOutlineAtVariation`.
-- [ ] Add a nested composite case proving both child-glyph contour deltas and parent component-placement deltas accumulate in the correct coordinate space.
+- [x] Extend the existing synthetic glyf/gvar fixture builder in `font_test.go` with independent nonzero X/Y component pseudo-point deltas and verify exact translated child contours through `GlyphOutlineAtVariation`.
+- [x] Add a nested composite case proving child component variations and the nested parent's component-placement delta accumulate in the correct coordinate space.
 - [ ] Add point-attached component coverage proving attachment translation is resolved from already-expanded parent/child points before the parent component pseudo-point delta is applied.
 - [ ] Add transformed and grid-rounded XY-offset cases to verify component variation deltas are applied after base transform/rounding, without changing non-variable `GlyphOutline` output.
 - [ ] Add malformed tuple-domain, component-count, recursion-cycle, and expanded-point overflow cases at the public `GlyphOutlineAtVariation` boundary.
 - [ ] Keep all tests in the existing `font_test.go`; do not add a test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** PLANNED — Stage 75's production path is now connected: `GlyphOutlineAtVariation` recursively applies simple-child variation and composite component pseudo-point deltas. Existing tests exercise tuple decoding, offset rules, and metric routing, but the current composite metric fixture has zero component pseudo-point deltas and does not prove end-to-end contour placement under nonzero composite variation. This stage closes that integration-test gap before expanding vertical composite phantom metric support.
+**Status:** IN PROGRESS — added an end-to-end synthetic variable-font fixture with nonzero independent component X/Y deltas, asserting exact varied child contour placement. Added a nested composite assertion that compares the parent result with the already-varied child composite translated by its own parent-space component delta. The test also confirms the variation-aware output differs from the static `GlyphOutline` result. Point attachment, transformed/grid-rounded offsets, malformed public-entry cases, and local validation remain.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
