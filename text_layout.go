@@ -353,6 +353,7 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 	type embedding struct {
 		level int
 		isolate bool
+		override string
 	}
 	baseLevel := 0
 	if baseRTL {
@@ -375,7 +376,16 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 				}
 			}
 		}
-		level := stack[len(stack)-1].level
+		active := stack[len(stack)-1]
+		level := active.level
+		// Directional overrides (LRO/RLO) replace the Unicode character
+		// direction for every character in their scope. Do this after
+		// cluster-class resolution, otherwise a strong L or R class would
+		// incorrectly defeat the explicit override.
+		if active.override != "" {
+			cluster.direction = active.override
+			cluster.span.Direction = active.override
+		}
 		// The bidi package exposes run direction but not the resolved
 		// embedding level. resolvedLevels carries bounded cluster-context
 		// inferences for cases where direction parity is insufficient.
@@ -400,11 +410,13 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 			current := stack[len(stack)-1].level
 			switch r {
 			case '\u202a': // LRE
-				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false)})
-			case '\u202b', '\u202e': // RLE, RLO
-				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, true)})
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false), override: stack[len(stack)-1].override})
+			case '\u202b': // RLE
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, true), override: stack[len(stack)-1].override})
+			case '\u202e': // RLO
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, true), override: "rtl"})
 			case '\u202d': // LRO
-				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false)})
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false), override: "ltr"})
 			case '\u202c': // PDF
 				if len(stack) > 1 && !stack[len(stack)-1].isolate {
 					stack = stack[:len(stack)-1]
