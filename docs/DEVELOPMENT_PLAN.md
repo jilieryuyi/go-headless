@@ -7081,13 +7081,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the existing `text_layout_test.go` module test file; do not add a new test file.
 - [x] Add an RTL paragraph containing a paired bracket around an LTR run.
 - [x] Assert visual cluster order, RTL bracket direction, LTR enclosed-run direction, and original UTF-8 byte offsets.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
-- [ ] Fix any direction or visual-order mismatch without weakening source-offset assertions.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27; the regression is included in that full-suite run.
 
-**Status:** REGRESSION COMMITTED; user validation pending. Test commit: `3415ce5c2f2554212d83de91499de7b0196133ef`.
+**Status:** COMPLETE — user-reported full-suite pass on 2026-12-27. Test commit: `3415ce5c2f2554212d83de91499de7b0196133ef`.
 
-**Rationale:** Stages 3999–4000 covered paired brackets around RTL text in an LTR paragraph. This complementary case exercises an RTL paragraph with an LTR run inside the pair, checking the opposite embedding direction while retaining source provenance.
+**Rationale:** Complements the LTR paragraph bracket tests with an RTL paragraph containing an LTR run, preserving source provenance through visual reordering.
 
-**Validation boundary:** The current test has not been executed in this GitHub-connected session. The user's reported full-suite pass predates this new Stage 4001 regression. Do not mark this stage complete until the focused test and full suite pass. CI results are excluded.
+**Validation:** User-reported `go test ./... -json -timeout=300s` pass on 2026-12-27. No local Go test was executed in this GitHub-connected session. CI results are excluded.
 
-**Next:** After validation, add focused FSI/LRI and nested-isolate coverage in the same text-layout test module.
+
+## Text layout Stage 4002 — Cover FSI direction and LRI isolation — 2026-12-27
+
+- [x] Add an FSI regression whose first strong character selects RTL isolate direction inside an LTR paragraph.
+- [x] Add an LRI regression that preserves LTR content order inside an RTL paragraph.
+- [x] Assert visual order and original UTF-8 source byte offsets for isolate content and boundary controls.
+- [x] Keep both cases in the existing `text_layout_test.go` module test file.
+- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Correct any implementation mismatch without weakening isolate-order or source-provenance assertions.
+
+**Status:** REGRESSIONS COMMITTED; user validation pending. Test commit: `62d211454960c4d2264b3d293e00ae3c71729ec2`.
+
+**Rationale:** Existing coverage exercises RLI. These complementary cases exercise FSI's first-strong direction selection and LRI's LTR isolation when embedded in an RTL paragraph.
+
+**Validation boundary:** The two new cases have not been executed in this GitHub-connected session. The user's reported full-suite pass predates these regressions. CI results are excluded.
+
+**Next:** After validation, cover nested isolates and unmatched isolate/PDI recovery, then assess whether the current bidi visual-run handling needs implementation changes.
