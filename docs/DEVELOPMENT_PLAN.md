@@ -5789,3 +5789,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Source of current reported failure:** The user's latest log still contains the obsolete failure text `want sequential glyph 0 -> 1 -> 2`. The committed remote `font_test.go` no longer contains that assertion and instead contains the two independent cases. The report therefore does not correspond to the currently committed test source.
 - **Verified remote state:** `font_test.go` at `main` contains both `first wrapped subtable` and `second wrapped subtable` cases and does not contain the obsolete assertion. The corresponding commits are `e11722ad6354f11f66a03d8bc95c7584651bbe77` (test) and `f3370e3a58fb1174e1847a56b6fc4fe78e42b236` (plan).
 - **Next action:** Fast-forward the local `main` checkout to `origin/main`, rerun the focused test and full suite, and use the new output if any. Do not modify production GSUB execution based on the obsolete assertion.
+
+
+## GSUB nested ExtensionSubst execution and diagnostic follow-up — 2026-12-27
+
+- **Status:** Code and regression corrections committed; local focused/full validation pending.
+- **Second-subtable test correction:** The nested mapping for the second ExtensionSubst subtable was parsed correctly, but the synthetic outer ContextSubst Coverage matched only glyph 0. The old glyph-1 execution assertion therefore never entered the nested Lookup. The test now extends a copy of the parsed rule's first Coverage with glyph 1 for that isolated executor case, preserving the encoded font fixture and testing the second nested subtable directly.
+- **Truncated-header correction:** Nested ExtensionSubst subtable resolution now distinguishes a target beyond the GSUB table (offset error) from a target within the table with fewer than eight remaining bytes (truncated ExtensionSubst header).
+- **Unsupported-type test correction:** Wrapped lookup type 2 is now supported through MultipleSubst Format 1, so the unsupported-wrapper regression now uses valid-but-unsupported GSUB lookup type 3.
+- **Validation:** Not run in this connector-only environment. Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete until both pass.
