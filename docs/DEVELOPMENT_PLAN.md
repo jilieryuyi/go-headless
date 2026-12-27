@@ -1,4 +1,20 @@
 
+## Stage 197 — Fuzz GPOS PairPos format 2 class-matrix parsing (2026-12-28)
+
+- [x] Add `FuzzOpenTypePairPositionFormat2` to the existing `font_test.go`.
+- [x] Seed valid class-matrix layouts, empty/zero ValueFormats, truncated matrix data, malformed side-table offsets, and arbitrary glyph counts.
+- [x] Fuzz class counts, ValueFormat masks, Coverage/ClassDef offsets, and arbitrary bytes through the bounded parser.
+- [x] Assert every accepted lookup has a matrix sized exactly class1Count × class2Count and in-range class assignments.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary PairPos format 2 bytes cannot panic the parser; accepted matrix dimensions and class assignments remain internally consistent. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePairPositionFormat2`. CI is ignored.
+
+
+
 ## Stage 196 — Fuzz GPOS PairPos format 1 parsing (2026-12-28)
 
 - [x] Add `FuzzOpenTypePairPositionFormat1` to the existing `font_test.go`.
@@ -7,9 +23,9 @@
 - [x] Assert every accepted pair key references two glyph IDs below glyphCount.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `4ed1a2b4` (test target), `d9385378` (invariant cleanup).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary PairPos format 1 bytes and glyph bounds cannot panic the parser; accepted output contains only in-range first/second glyph keys. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePairPositionFormat1`. CI is ignored.
 
@@ -22,9 +38,9 @@
 - [x] Assert exact record length for every accepted format and verify each decoded field against its encoded big-endian value.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `0a037336`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary ValueFormat masks and byte sequences cannot cause an out-of-bounds read; every accepted record has exact field cardinality and preserves signed values and Device offsets. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeValueRecord`. CI is ignored.
 
