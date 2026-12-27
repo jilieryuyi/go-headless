@@ -24014,6 +24014,33 @@ func TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables(t *testing.T
 	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "overlaps variation store") {
 		t.Fatalf("reverse-order overlapping avar map error = %v, want overlap rejection", err)
 	}
+
+	// A non-overlapping store-before-map layout is valid and must remain
+	// supported; offsets do not impose a fixed physical ordering.
+	data = makeAvar2Table(8192, true)
+	oldMapOffset := int(binary.BigEndian.Uint32(data[22:26]))
+	oldStoreOffset := int(binary.BigEndian.Uint32(data[26:30]))
+	storeLength, err := itemVariationStoreEncodedLength(data[oldStoreOffset:])
+	if err != nil {
+		t.Fatalf("measure avar variation store: %v", err)
+	}
+	mapLength := len(data) - oldMapOffset - storeLength
+	reordered := make([]byte, len(data))
+	copy(reordered[:22], data[:22])
+	newStoreOffset := 30
+	newMapOffset := newStoreOffset + storeLength
+	binary.BigEndian.PutUint32(reordered[22:26], uint32(newMapOffset))
+	binary.BigEndian.PutUint32(reordered[26:30], uint32(newStoreOffset))
+	copy(reordered[newStoreOffset:newMapOffset], data[oldStoreOffset:oldStoreOffset+storeLength])
+	copy(reordered[newMapOffset:newMapOffset+mapLength], data[oldMapOffset:oldMapOffset+mapLength])
+	font = buildAvarNormalizationTestFont(reordered)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize valid store-before-map avar 2.0 layout: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("store-before-map avar 2.0 coordinate = %v, want 0.375", got)
+	}
 }
 
 func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
