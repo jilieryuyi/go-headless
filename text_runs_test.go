@@ -3,6 +3,8 @@ package goheadless
 import (
 	"strings"
 	"testing"
+
+	xhtml "github.com/jilieryuyi/go-headless/internal/html5"
 )
 
 func TestDocumentTextRunsPreserveTextAndComputedInheritedStyle(t *testing.T) {
@@ -102,5 +104,58 @@ func TestDocumentTextRunsExposeSourceNodeIdentityAndTrimOffset(t *testing.T) {
 	if runs[0].SourceNodeID <= 0 || runs[0].SourceStartByte != 1 {
 		t.Fatalf("source identity/offset = %d/%d, want positive node ID and byte offset 1",
 			runs[0].SourceNodeID, runs[0].SourceStartByte)
+	}
+}
+
+
+func TestDocumentTextNodeIdentitySurvivesEarlierSiblingInsertion(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body>original</body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := doc.GetElementsByTagName("body")
+	if len(body) != 1 {
+		t.Fatalf("body elements = %d, want 1", len(body))
+	}
+	before := doc.TextRuns()
+	if len(before) != 1 || before[0].Text != "original" || before[0].SourceNodeID <= 0 {
+		t.Fatalf("initial text runs = %#v", before)
+	}
+	originalID := before[0].SourceNodeID
+
+	inserted := &xhtml.Node{Type: xhtml.TextNode, Data: "prefix "}
+	body[0].node.InsertBefore(inserted, body[0].node.FirstChild)
+	after := doc.TextRuns()
+	if len(after) != 2 || after[0].Text != "prefix " || after[1].Text != "original" {
+		t.Fatalf("text runs after insertion = %#v, want prefix and original", after)
+	}
+	if after[1].SourceNodeID != originalID {
+		t.Fatalf("original node identity changed from %d to %d after earlier sibling insertion",
+			originalID, after[1].SourceNodeID)
+	}
+	if after[0].SourceNodeID <= 0 || after[0].SourceNodeID == originalID {
+		t.Fatalf("inserted node identity = %d, want a distinct positive ID", after[0].SourceNodeID)
+	}
+}
+
+func TestDocumentTextNodeIdentityIsSharedByTextRunAndLayoutExtraction(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body>stable</body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := doc.TextRuns()
+	if len(runs) != 1 {
+		t.Fatalf("text runs = %#v, want one", runs)
+	}
+	body := findFirst(doc.root, func(node *xhtml.Node) bool {
+		return node.Type == xhtml.ElementNode && node.Data == "body"
+	})
+	layoutRuns := collectLayoutBoxTextRuns(doc, body, nil, make(map[*xhtml.Node]map[string]string))
+	if len(layoutRuns) != 1 {
+		t.Fatalf("layout text runs = %#v, want one", layoutRuns)
+	}
+	if layoutRuns[0].SourceNodeID != runs[0].SourceNodeID {
+		t.Fatalf("TextRuns node ID = %d, layout extraction ID = %d",
+			runs[0].SourceNodeID, layoutRuns[0].SourceNodeID)
 	}
 }
