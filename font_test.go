@@ -19798,3 +19798,51 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
 	}
 }
+
+func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 4, HasGlyph: true},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 2,
+		ChainRules: []*openTypeChainContextSubstitutionRule{{
+			Backtrack: [][]uint16{{1}},
+			Input: [][]uint16{{2}, {3}},
+			Lookahead: [][]uint16{{4}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 7}},
+		}},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			7: {{3: 9}},
+		},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&clusters, 1, lookup.ChainRules[0], lookup)
+	if err != nil { t.Fatalf("apply chain context rule: %v", err) }
+	if !matched { t.Fatal("chain context rule did not match") }
+	if clusters[1].GlyphID != 2 || clusters[2].GlyphID != 9 {
+		t.Fatalf("glyphs after chain contextual substitution = [%d %d], want [2 9]", clusters[1].GlyphID, clusters[2].GlyphID)
+	}
+
+	// A mismatch in either context boundary must leave the glyph stream intact.
+	for _, tc := range []struct {
+		name string
+		position int
+		glyph uint16
+	}{
+		{name: "backtrack mismatch", position: 0, glyph: 8},
+		{name: "lookahead mismatch", position: 3, glyph: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}, {GlyphID: 3, HasGlyph: true}, {GlyphID: 4, HasGlyph: true}}
+			input[tc.position].GlyphID = tc.glyph
+			matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&input, 1, lookup.ChainRules[0], lookup)
+			if err != nil { t.Fatalf("apply mismatching rule: %v", err) }
+			if matched { t.Fatal("matched chain context with a mismatching boundary") }
+			if input[2].GlyphID != 3 { t.Fatalf("mismatching rule changed target glyph to %d", input[2].GlyphID) }
+		})
+	}
+}
