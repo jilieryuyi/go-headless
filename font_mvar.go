@@ -20,6 +20,37 @@ type mvarTable struct {
 }
 
 // parseMVARTable parses the MVAR 1.0 value records and ItemVariationStore.
+func isKnownMVARValueTag(tag string) bool {
+	switch tag {
+	case "hasc", "hdsc", "hlgp", "hcla", "hcld",
+		"vasc", "vdsc", "vlgp",
+		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
+		"xhgt", "cpht",
+		"sbxs", "sbys", "sbxo", "sbyo",
+		"spxs", "spys", "spxo", "spyo",
+		"strs", "stro", "unds", "undo",
+		"gsp0", "gsp1", "gsp2", "gsp3", "gsp4",
+		"gsp5", "gsp6", "gsp7", "gsp8", "gsp9":
+		return true
+	default:
+		return false
+	}
+}
+
+// MVAR private-use tags begin with an uppercase ASCII letter and contain
+// only uppercase ASCII letters or digits. Unknown private-use tags are ignored.
+func isPrivateMVARValueTag(tag string) bool {
+	if len(tag) != 4 || tag[0] < 'A' || tag[0] > 'Z' {
+		return false
+	}
+	for i := 1; i < len(tag); i++ {
+		if (tag[i] < 'A' || tag[i] > 'Z') && (tag[i] < '0' || tag[i] > '9') {
+			return false
+		}
+	}
+	return true
+}
+
 func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if len(data) < 12 {
 		return nil, errors.New("goheadless: truncated MVAR header")
@@ -70,8 +101,15 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 			return nil, errors.New("goheadless: MVAR ValueTags are not strictly sorted")
 		}
 		previous = append(previous[:0], tagBytes...)
+		tag := string(tagBytes)
+		if !isKnownMVARValueTag(tag) {
+			if isPrivateMVARValueTag(tag) {
+				continue
+			}
+			return nil, fmt.Errorf("goheadless: unsupported MVAR ValueTag %q", tag)
+		}
 		value := mvarValueRecord{
-			tag: string(tagBytes),
+			tag: tag,
 			outer: binary.BigEndian.Uint16(record[4:6]),
 			inner: binary.BigEndian.Uint16(record[6:8]),
 		}
