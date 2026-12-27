@@ -537,7 +537,7 @@ func TestBuildTextLinesResolvesDigitRunDirectionInsideRTLParagraph(t *testing.T)
 	var spans []TextSourceSpan
 	for _, fragment := range lines[0].Fragments { spans = append(spans, fragment.SourceSpans...) }
 	if len(spans) != 2 { t.Fatalf("digit source spans = %#v, want two", spans) }
-	for i, span := range spans {
+	for _, span := range spans {
 		if span.Direction != "ltr" {
 			t.Errorf("digit cluster %q direction = %q, want resolved LTR run direction", span.Text, span.Direction)
 		}
