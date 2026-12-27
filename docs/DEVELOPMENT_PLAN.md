@@ -1605,8 +1605,21 @@
 - [x] Fix the malformed `binary.BigEndian.PutUint32` invocation in `TestSFNTShaperExecutesAlternateSubstitutionLookup`; pass the destination byte slice and value, rather than an unsupported offset argument.
 - [x] Scan all `binary.BigEndian.PutUint32` calls in the existing `font_test.go` and confirm this was the sole three-argument invocation.
 - [x] Keep the repair in the existing `font_test.go`; no test file added.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after the compile fix.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation after the compile fix — user reported the complete suite passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — the reported compile blocker is corrected and committed to `main` (`056b0d18855980a270286ca39d31aa1b6adb2cc5`). A source scan found no other three-argument `binary.BigEndian.PutUint32` calls. The full local test result is pending user feedback; CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the malformed `binary.BigEndian.PutUint32` invocation is corrected and committed to `main` (`056b0d18855980a270286ca39d31aa1b6adb2cc5`). A source scan found no other three-argument calls, and the user confirmed the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** the test package compiles; alternate-substitution tests and the complete local suite pass; no existing tests are removed or weakened.
+
+
+## Stage 82 — Cover zero-length GVAR glyph records across offset formats (2026-12-28)
+
+- [x] Add table-driven regressions for all-empty glyph variation arrays, leading/interior/terminal empty records, and a terminal empty record following a populated record.
+- [x] Exercise both short (Offset16, half-offset) and long (Offset32) glyph-data offset encodings.
+- [x] Assert each zero-length record is exposed as an empty variation record without tuple headers, serialized payload, or shared-point flags.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 82. CI is ignored.
+
+**Status:** IN_PROGRESS — regression coverage is committed to `main` (`e9b9adda817c3dd75bca78105b8c23fc75126ce5`). The user reported the full suite passed before these new cases were added; Stage 82 validation is pending. CI is ignored.
+
+**Acceptance:** zero-length glyph records remain valid at every offset-array boundary in both encodings; populated neighboring records remain addressable; full local suite passes. CI is ignored.
