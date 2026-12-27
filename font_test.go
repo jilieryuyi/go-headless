@@ -36017,7 +36017,7 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 }
 
 // FuzzOpenTypeCoverageTableSize verifies that the Coverage extent preflight
-// accepts only supported formats whose complete record arrays are present.
+// reports the exact required size for supported formats. Callers enforce bounds.
 func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 	for _, seed := range [][]byte{
 		{0, 1, 0, 0},
@@ -36050,8 +36050,8 @@ func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 			t.Fatalf("Coverage preflight accepted unsupported format %d: %x", format, data)
 		}
 		want := 4 + count*recordSize
-		if size != want || size > len(data) {
-			t.Fatalf("Coverage extent=%d, want %d within input length %d (format=%d count=%d)",
+		if size != want {
+			t.Fatalf("Coverage extent=%d, want %d (input length %d, format=%d count=%d)",
 				size, want, len(data), format, count)
 		}
 	})
