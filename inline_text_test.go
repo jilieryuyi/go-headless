@@ -177,3 +177,41 @@ func TestFormatTextRunsKeepsDifferentStylesAsSeparateItems(t *testing.T) {
 		t.Fatalf("style-separated DOM runs = %#v, want two independent shaping items", got)
 	}
 }
+
+
+func TestFormatTextRunsPreservesSourceRangesAcrossCollapsedDOMWhitespace(t *testing.T) {
+	style := textStyle("normal", "black")
+	got := FormatTextRuns([]TextRun{
+		{Text: "A \t", Style: style, SourceNodeID: 11},
+		{Text: "\nB", Style: style, SourceNodeID: 22},
+	})
+	if len(got) != 1 || got[0].Text != "A B" {
+		t.Fatalf("normalized items = %#v, want one item containing A B", got)
+	}
+	want := []InlineTextSourceRange{
+		{SourceNodeID: 11, SourceStartByte: 0, SourceEndByte: 1, TextStartByte: 0, TextEndByte: 1},
+		{SourceNodeID: 11, SourceStartByte: 1, SourceEndByte: 2, TextStartByte: 1, TextEndByte: 2},
+		{SourceNodeID: 11, SourceStartByte: 2, SourceEndByte: 3, TextStartByte: 1, TextEndByte: 2},
+		{SourceNodeID: 22, SourceStartByte: 0, SourceEndByte: 1, TextStartByte: 1, TextEndByte: 2},
+		{SourceNodeID: 22, SourceStartByte: 1, SourceEndByte: 2, TextStartByte: 2, TextEndByte: 3},
+	}
+	if !reflect.DeepEqual(got[0].SourceRanges, want) {
+		t.Fatalf("source ranges = %#v, want %#v", got[0].SourceRanges, want)
+	}
+}
+
+func TestFormatTextRunsMapsPreservedCRLFToOneHardBreak(t *testing.T) {
+	style := textStyle("pre-wrap", "black")
+	got := FormatTextRuns([]TextRun{{
+		Text: "a\r\nb", Style: style, SourceNodeID: 7,
+	}})
+	if len(got) != 3 || got[0].Text != "a" || got[1].Kind != InlineTextHardBreak || got[2].Text != "b" {
+		t.Fatalf("CRLF items = %#v, want content, one hard break, content", got)
+	}
+	want := []InlineTextSourceRange{{
+		SourceNodeID: 7, SourceStartByte: 1, SourceEndByte: 3,
+	}}
+	if !reflect.DeepEqual(got[1].SourceRanges, want) {
+		t.Fatalf("CRLF source range = %#v, want %#v", got[1].SourceRanges, want)
+	}
+}
