@@ -826,3 +826,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Any ItemVariationData header that intrudes into the VariationRegionList is rejected before its bytes are decoded as subtable dimensions.
+
+
+## Stage 176 — Cover ItemVariationData offsets that differ from physical order (2026-12-28)
+
+- [x] Add a valid ItemVariationStore fixture with two disjoint ItemVariationData subtables whose offset-table entries are reversed relative to physical storage.
+- [x] Assert the full decoder preserves logical offset-table order while the lightweight range probe returns ranges sorted by physical position.
+- [x] Add the reversed-offset fixture to the existing subtable-range fuzz corpus; keep all coverage in `font_test.go`.
+- [x] Commit directly to `main`: `8a35bd76`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 176.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** Valid stores with non-monotonic ItemVariationData offsets remain accepted, and range consumers receive deterministic physical ordering without changing decoder logical ordering.
