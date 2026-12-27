@@ -1137,6 +1137,121 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 	return result, nil
 }
 
+// openTypeReverseChainSingleSubstitutionRule is one GSUB Lookup Type 8
+// rule. Backtrack coverages are stored nearest-first as required by OpenType.
+type openTypeReverseChainSingleSubstitutionRule struct {
+	Backtrack  [][]uint16
+	Input      map[uint16]uint16
+	Lookahead  [][]uint16
+}
+
+// parseOpenTypeReverseChainSingleSubstitutionSubtable parses GSUB
+// ReverseChainSingleSubst Format 1. Every Coverage offset is relative to the
+// subtable start and each nested Coverage is bounded by its next sibling.
+func parseOpenTypeReverseChainSingleSubstitutionSubtable(data []byte, glyphCount uint16) (*openTypeReverseChainSingleSubstitutionRule, error) {
+	if glyphCount == 0 || len(data) < 14 || binary.BigEndian.Uint16(data[:2]) != 1 {
+		return nil, errors.New("goheadless: invalid GSUB reverse-chain single substitution format 1 subtable")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	backtrackCount := int(binary.BigEndian.Uint16(data[4:6]))
+	backtrackHeaderEnd := 6 + backtrackCount*2
+	if backtrackHeaderEnd > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GSUB reverse-chain backtrack Coverage offsets")
+	}
+	lookaheadCountAt := backtrackHeaderEnd
+	lookaheadCount := int(binary.BigEndian.Uint16(data[lookaheadCountAt:]))
+	lookaheadHeaderEnd := lookaheadCountAt + 2 + lookaheadCount*2
+	if lookaheadHeaderEnd > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GSUB reverse-chain lookahead Coverage offsets")
+	}
+	glyphCountAt := lookaheadHeaderEnd
+	substituteCount := int(binary.BigEndian.Uint16(data[glyphCountAt:]))
+	headerEnd := glyphCountAt + 2 + substituteCount*2
+	if substituteCount == 0 || substituteCount > (len(data)-glyphCountAt-2)/2 || headerEnd > len(data) {
+		return nil, errors.New("goheadless: invalid or truncated GSUB reverse-chain substitute array")
+	}
+	if coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB reverse-chain input Coverage offset out of bounds")
+	}
+	backtrackOffsets := make([]int, backtrackCount)
+	for i := range backtrackOffsets {
+		backtrackOffsets[i] = int(binary.BigEndian.Uint16(data[6+i*2:]))
+	}
+	lookaheadOffsets := make([]int, lookaheadCount)
+	for i := range lookaheadOffsets {
+		lookaheadOffsets[i] = int(binary.BigEndian.Uint16(data[lookaheadCountAt+2+i*2:]))
+	}
+	allOffsets := make([]int, 0, 1+backtrackCount+lookaheadCount)
+	allOffsets = append(allOffsets, coverageOffset)
+	allOffsets = append(allOffsets, backtrackOffsets...)
+	allOffsets = append(allOffsets, lookaheadOffsets...)
+	for _, offset := range allOffsets {
+		if offset < headerEnd || offset > len(data)-4 {
+			return nil, errors.New("goheadless: GSUB reverse-chain Coverage offset out of bounds")
+		}
+	}
+	orderedOffsets := append([]int(nil), allOffsets...)
+	sort.Ints(orderedOffsets)
+	for i := 1; i < len(orderedOffsets); i++ {
+		if orderedOffsets[i] == orderedOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GSUB reverse-chain Coverage offset")
+		}
+	}
+	coverageEnd := func(offset int) (int, error) {
+		end := len(data)
+		for _, next := range orderedOffsets {
+			if next > offset && next < end { end = next }
+		}
+		if end-offset < 4 { return 0, errors.New("goheadless: truncated GSUB reverse-chain Coverage header") }
+		count := int(binary.BigEndian.Uint16(data[offset+2:]))
+		switch binary.BigEndian.Uint16(data[offset:]) {
+		case 1:
+			if count > (end-offset-4)/2 { return 0, errors.New("goheadless: truncated GSUB reverse-chain Coverage glyph array") }
+			return 4+count*2, nil
+		case 2:
+			if count > (end-offset-4)/6 { return 0, errors.New("goheadless: truncated GSUB reverse-chain Coverage range array") }
+			return 4+count*6, nil
+		default:
+			return 0, errors.New("goheadless: unsupported GSUB reverse-chain Coverage format")
+		}
+	}
+	parseCoverage := func(offset int) ([]uint16, error) {
+		length, err := coverageEnd(offset)
+		if err != nil { return nil, err }
+		coverage, err := parseOpenTypeCoverage(data[offset:offset+length], glyphCount)
+		if err != nil { return nil, err }
+		return coverage, nil
+	}
+	inputCoverage, err := parseCoverage(coverageOffset)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB reverse-chain input Coverage: %w", err) }
+	if len(inputCoverage) != substituteCount {
+		return nil, errors.New("goheadless: GSUB reverse-chain substitute count does not match input Coverage")
+	}
+	rule := &openTypeReverseChainSingleSubstitutionRule{
+		Backtrack: make([][]uint16, backtrackCount),
+		Input: make(map[uint16]uint16, substituteCount),
+		Lookahead: make([][]uint16, lookaheadCount),
+	}
+	for i, input := range inputCoverage {
+		output := binary.BigEndian.Uint16(data[glyphCountAt+2+i*2:])
+		if output >= glyphCount {
+			return nil, fmt.Errorf("goheadless: GSUB reverse-chain output glyph %d out of range", output)
+		}
+		rule.Input[input] = output
+	}
+	for i, offset := range backtrackOffsets {
+		coverage, parseErr := parseCoverage(offset)
+		if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB reverse-chain backtrack Coverage %d: %w", i, parseErr) }
+		rule.Backtrack[i] = coverage
+	}
+	for i, offset := range lookaheadOffsets {
+		coverage, parseErr := parseCoverage(offset)
+		if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB reverse-chain lookahead Coverage %d: %w", i, parseErr) }
+		rule.Lookahead[i] = coverage
+	}
+	return rule, nil
+}
+
 // parseOpenTypeMultipleSubstitutionSubtable parses GSUB MultipleSubst Format 1.
 // Sequence offsets and Coverage offsets are relative to the subtable start.
 func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (map[uint16][]uint16, error) {
