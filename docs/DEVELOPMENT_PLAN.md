@@ -25,13 +25,15 @@
 
 - [x] Fix package-resolution failure for the DejaVu Sans test fixture by adding the missing direct module requirement; existing go.sum checksums are retained.
 - [ ] Obtain user-reported focused and full-suite validation after the dependency declaration fix.
+- [x] Accept repeated, lexicographically sorted GSUB/GPOS FeatureTags: real DejaVu Sans contains repeated `aalt`, `ccmp`, `liga`, and other FeatureTags. Preserve rejection of descending tags and duplicate Script/LangSys tags.
+- [x] Add stage-specific simple-glyph decoder errors so the remaining Go Fonts outline failures identify the exact rejected structure instead of returning an undifferentiated `invalid glyph outline`.
 - [x] Upgrade the DejaVu fixture module to v0.3.2 after the same unresolved package-resolution error persisted with the declared v0.1.0 requirement; verify package presence in the published v0.3.2 source tree.
 
 - [x] Relax simple-glyph OVERLAP_SIMPLE (bit 6) validation to accept the advisory flag on later points, matching real-world font data; continue rejecting reserved bit 7.
 - [x] Add a focused regression to the existing `TestSimpleGlyphOutlineSignedCoordinateDeltas` table; no new test file.
 - [ ] Obtain user-reported focused and full-suite validation after the outline flag fix.
 
-**Latest failure addressed:** User-reported Go Fonts mono, mono-bold, and mono-bold-italic rasterization failures reported `simple glyph ... invalid glyph outline`. The decoder rejected OVERLAP_SIMPLE (bit 6) when encountered on later point records. Real-world font data uses this advisory flag beyond the first point, so the outline decoder now accepts it throughout the point stream while continuing to reject reserved bit 7.
+**Latest failures addressed:** DejaVu Sans GSUB FeatureList records repeat feature tags (for example `aalt`, `ccmp`, and `liga`) while remaining lexicographically sorted; validation now requires nondecreasing rather than strictly increasing FeatureTags. Script and LangSys record uniqueness checks remain strict. The remaining Go Fonts simple-glyph failures now report the exact failing parser stage for targeted correction.
 
 
 - [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
