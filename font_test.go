@@ -35603,7 +35603,7 @@ func FuzzDeltaSetIndexMapPreflightMatchesDecoder(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		preflightLength, preflightErr := deltaSetIndexMapEncodedLength(data)
-		_, decodedLength, decodeErr := parseDeltaSetIndexMap(data)
+		mapping, decodedLength, decodeErr := parseDeltaSetIndexMap(data)
 		if decodeErr == nil {
 			if preflightErr != nil {
 				t.Fatalf("decoder accepted map rejected by extent preflight: length=%d data=%x error=%v",
@@ -35612,6 +35612,29 @@ func FuzzDeltaSetIndexMapPreflightMatchesDecoder(f *testing.F) {
 			if decodedLength != preflightLength {
 				t.Fatalf("preflight length=%d differs from decoder length=%d for data=%x",
 					preflightLength, decodedLength, data)
+			}
+			if mapping == nil || len(mapping.entries) == 0 {
+				t.Fatalf("decoder accepted a map without entries: data=%x", data)
+			}
+			last := mapping.entries[len(mapping.entries)-1]
+			if got := mapping.index(0); got != mapping.entries[0] {
+				t.Fatalf("glyph zero mapped to %#v, want first entry %#v: data=%x", got, mapping.entries[0], data)
+			}
+			lastGlyph := len(mapping.entries) - 1
+			if lastGlyph > int(^uint16(0)) {
+				lastGlyph = int(^uint16(0))
+			}
+			if got := mapping.index(uint16(lastGlyph)); got != mapping.entries[lastGlyph] {
+				t.Fatalf("last addressable glyph mapped to %#v, want entry %d (%#v): data=%x",
+					got, lastGlyph, mapping.entries[lastGlyph], data)
+			}
+			if len(mapping.entries) <= int(^uint16(0)) {
+				if got := mapping.index(uint16(len(mapping.entries))); got != last {
+					t.Fatalf("first out-of-range glyph mapped to %#v, want final entry %#v: data=%x", got, last, data)
+				}
+			}
+			if got := mapping.index(^uint16(0)); len(mapping.entries) <= int(^uint16(0))+1 && got != last {
+				t.Fatalf("maximum glyph ID mapped to %#v, want final entry %#v: data=%x", got, last, data)
 			}
 		}
 	})
