@@ -963,7 +963,7 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 	}
 	backtrackClasses, err := parseOpenTypeClassDefinition(data, backtrackOffset, glyphCount, 0xffff)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst backtrack ClassDef: %w", err) }
-	inputClasses, err := parseOpenTypeClassDefinition(data, inputOffset, glyphCount, uint16(classSetCount))
+	inputClasses, err := parseOpenTypeClassDefinition(data, inputOffset, glyphCount, 0xffff)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst input ClassDef: %w", err) }
 	lookaheadClasses, err := parseOpenTypeClassDefinition(data, lookaheadOffset, glyphCount, 0xffff)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst lookahead ClassDef: %w", err) }
