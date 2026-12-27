@@ -1265,3 +1265,17 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary GPOS CursivePos subtable bytes cannot panic the full parser; accepted records have in-range glyph IDs, supported anchors, valid device formats, and deterministic record structure. Stage 204 CursivePos Coverage-only fuzz remains independently awaiting user-local validation.
+
+
+## Stage 206 — Fuzz GPOS SinglePos subtable parser invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeSinglePositioningParser` to the existing `font_test.go` for SinglePos formats 1 and 2.
+- [x] Seed valid shared/per-glyph ValueRecords, empty ValueRecords, malformed Coverage offsets, unsupported formats, reserved/truncated headers, and glyph-count boundaries.
+- [x] For accepted subtables, assert glyph bounds, valid Device/VariationIndex metadata, valid PPEM ranges, and stable decoded values on repeat parsing.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `4c8e8c59`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary SinglePos Format 1/2 subtables cannot panic the parser; accepted glyph/value mappings remain in range and deterministic, with valid Device table metadata.
