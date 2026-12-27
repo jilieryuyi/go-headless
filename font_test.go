@@ -35152,3 +35152,41 @@ func TestItemVariationStoreRejectsReservedRegionCountBit(t *testing.T) {
 		t.Fatal("encoded-length helper accepted VariationRegionList.regionCount with its reserved high bit set")
 	}
 }
+
+func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.T) {
+	makeStore := func() []byte {
+		data := make([]byte, 32)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 16)
+		binary.BigEndian.PutUint16(data[6:8], 2)
+		binary.BigEndian.PutUint32(data[8:12], 20)
+		binary.BigEndian.PutUint32(data[12:16], 26)
+		// Empty VariationRegionList: zero axes and zero regions.
+		for _, offset := range []int{20, 26} {
+			binary.BigEndian.PutUint16(data[offset:offset+2], 0)
+			binary.BigEndian.PutUint16(data[offset+2:offset+4], 0)
+			binary.BigEndian.PutUint16(data[offset+4:offset+6], 0)
+		}
+		return data
+	}
+	cases := []struct {
+		name string
+		mutate func([]byte)
+		want string
+	}{
+		{name: "unsupported format", mutate: func(b []byte) { binary.BigEndian.PutUint16(b[:2], 2) }, want: "unsupported ItemVariationStore format"},
+		{name: "region list overlaps offset array", mutate: func(b []byte) { binary.BigEndian.PutUint32(b[2:6], 8) }, want: "invalid ItemVariationStore extent"},
+		{name: "data subtable overlaps offset array", mutate: func(b []byte) { binary.BigEndian.PutUint32(b[8:12], 8) }, want: "invalid ItemVariationData extent"},
+		{name: "data subtable overlaps region list", mutate: func(b []byte) { binary.BigEndian.PutUint32(b[8:12], 16) }, want: "overlaps VariationRegionList"},
+		{name: "data subtables overlap", mutate: func(b []byte) { binary.BigEndian.PutUint32(b[12:16], 20) }, want: "overlaps ItemVariationData"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeStore()
+			tc.mutate(data)
+			if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("encoded extent error = %v, want message containing %q", err, tc.want)
+			}
+		})
+	}
+}
