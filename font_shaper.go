@@ -21,6 +21,12 @@ type SFNTShaper struct {
 	// VariationCoordinates supplies design-space fvar axis values for shaping.
 	// Missing axes use their fvar defaults; unknown axes are rejected.
 	VariationCoordinates map[string]float64
+	// ScriptTag selects an explicit OpenType ScriptRecord (for example, "latn").
+	// Empty preserves the default DFLT-then-latn selection.
+	ScriptTag string
+	// LanguageTag selects a LangSys within the selected script (for example, "ENG ").
+	// Empty selects the default LangSys; an unavailable language falls back to default.
+	LanguageTag string
 	// AlternateFeatureTags requests OpenType alternate features such as aalt, salt, ss01, or cv01.
 	// Alternates are not enabled implicitly; the first encoded alternate is selected for rendering.
 	AlternateFeatureTags []string
@@ -29,6 +35,7 @@ type SFNTShaper struct {
 func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  var out ShapedText
  if s.Font==nil || !utf8.ValidString(text) { return out,errors.New("goheadless: invalid font or UTF-8 text") }
+ if err := validateOpenTypeScriptLanguageTags(s.ScriptTag, s.LanguageTag); err != nil { return out, err }
  size,ok:=layoutLengthValue(style.FontSize)
  if !ok || size<=0 || math.IsNaN(size) || math.IsInf(size,0) { return out,errors.New("goheadless: invalid font size") }
  m,err:=s.Font.Metrics(); if err!=nil{return out,err}
@@ -581,9 +588,9 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 // LookupList order, then recomputes metrics and legacy kerning once.
 func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
-	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates, s.AlternateFeatureTags...)
+	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
 	if err != nil { return err }
-	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(s.VariationCoordinates, s.AlternateFeatureTags...)
+	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
 	if err != nil { return err }
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	for _, operation := range plan {
