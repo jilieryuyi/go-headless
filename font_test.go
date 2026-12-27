@@ -17964,6 +17964,7 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		{name: "outside degenerate peak support", region: variationRegion{Axes: []variationRegionAxis{{Start: 0.5, Peak: 0.5, End: 0.5}}}, coordinate: 0.25, want: 0},
 		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
 		{name: "nonzero peak with zero-straddling support is ignored", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 0, want: 1},
+		{name: "zero-straddling support remains ignored at its end boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 1, want: 1},
 	}
 	for _, tc := range cases {
 		axis := tc.region.Axes[0]
