@@ -28,10 +28,12 @@
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for complex OpenType shaping cases.
 - [x] Document Go Regular fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
-- [ ] Run focused font tests and receive a user-reported successful `go test ./... -json -timeout=300s` result.
+- [x] User-reported validation: `go test ./... -json -timeout=300s` passed after the real-font baseline and dependency changes; this full-suite result includes the font test package.
 
-**Status:** IN_PROGRESS — INITIAL REAL-FONT BASELINE IMPLEMENTED; COMPLEX-SHAPING FIXTURES REMAIN.
+**Status:** IN_PROGRESS — INITIAL REAL-FONT BASELINE IMPLEMENTED AND FULL SUITE USER-REPORTED PASSING; COMPLEX-SHAPING FIXTURES REMAIN.
 
 **Rationale:** Repository inventory found no standalone font files. The initial baseline now uses the Go project's redistributable Go Regular font through a pinned test dependency, exercising real SFNT parsing, cmap, metrics, shaping, and rasterization without checking a binary font into the repository. It deliberately does not claim GSUB/GPOS conformance; a broader licensed corpus is still required.
 
-**Acceptance:** The baseline real-font regression and fixture provenance are committed; follow-up licensed fonts exercise implemented GSUB/GPOS features with documented expected glyph output and positioning; focused tests and the full local suite pass. CI remains excluded from development decisions.
+**Validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the Go Regular integration test and dependency updates. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
+
+**Acceptance:** The baseline real-font regression and fixture provenance are committed; follow-up licensed fonts exercise implemented GSUB/GPOS features with documented expected glyph output and positioning; focused tests and the full local suite pass.
