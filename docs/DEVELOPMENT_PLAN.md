@@ -9695,3 +9695,17 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** PRODUCTION FIX COMMITTED; LOCAL VALIDATION PENDING. Implementation commits: 1792244d85f928ebce05930126e239ba0bddcdc5 and bd7fbdaf1ca58853fddc48dc76fc506badbb6961. The failure `glyph 3 XOffset = 22, want 11` exposed that the forward RTL pass incorrectly accumulated a generated correction from the preceding pair. CursivePos pair offsets are absolute glyph-origin corrections in this shaping pipeline; the current pair must be resolved from its own pre-lookup source origin, not from a prior pair's generated correction. Existing tests cover the three-glyph chain, ignored-mark crossing, mark-filter crossing, and no-glyph source-cluster crossing. Tests have not been run in this editing environment; CI results are excluded.
 
 **Acceptance:** Every RTL cursive pair computes its horizontal origin correction exactly once from its pre-lookup source origin; connected chains do not double-count corrections; skipped advances remain included; focused and full local test suites pass.
+
+
+## Font shaping Stage 4146 — Preserve participating mark origins in RTL CursivePos chains
+
+- [x] Reproduce the MarkFilteringSet precedence case where a mark is included despite a conflicting MarkAttachmentType.
+- [x] Trace the lost horizontal origin: the first cursive pair positions the mark, but the next pair previously used the mark's pre-lookup offset and discarded that positioned origin.
+- [x] Use the current positioned XOffset as the source origin when the left glyph is a GDEF mark participating in the lookup.
+- [x] Keep pre-lookup origins for base/ligature glyphs so ordinary RTL chains do not reintroduce the earlier double-counting regression.
+- [x] Preserve LookupFlag precedence: IgnoreMarks still excludes marks; MarkFilteringSet determines mark participation ahead of MarkAttachmentType.
+- [ ] Run focused RTL CursivePos tests, including MarkFilteringSet precedence and ordinary three-glyph chains, then run `go test ./... -json -timeout=300s`.
+
+**Status:** PRODUCTION FIX COMMITTED; LOCAL VALIDATION PENDING. Implementation commit: d93bf8816b9b56a5dc094bbe17ac1e5728d1effc. The failing case expected XOffsets [0, 11, 17] but produced [0, 11, 6]. The second pair starts at a mark already positioned by the first pair; using its pre-lookup XOffset lost the mark's positioned origin. The horizontal source pen now uses the current XOffset for GDEF marks that participate in the lookup, while base/ligature glyphs continue to use their pre-lookup offsets to avoid double counting. The existing `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence` covers this precedence case and the IgnoreMarks override. Tests have not been run in this editing environment; CI results are excluded.
+
+**Acceptance:** Participating marks retain their positioned origin when serving as the left glyph of a subsequent RTL cursive pair; excluded marks remain skipped; ordinary connected base-glyph chains retain the non-accumulating behavior; focused and full local test suites pass.
