@@ -439,7 +439,7 @@
 ### Stage 4y — Apply HVAR advance-width deltas during shaping (2026-12-27)
 
 - [x] Add bounded parsing for the OpenType HVAR 1.0 header, ItemVariationStore, and optional AdvanceWidth DeltaSetIndexMap; preserve implicit glyph-index mapping when the advance map is absent. Parse formats 0/1, repeat the final map entry for glyphs beyond mapCount, and allow exact shared map aliases while rejecting partial overlap.
-- [x] Reuse fvar/avar normalization and the existing ItemVariationStore delta evaluator; validate axis-count agreement, map formats and entry widths, delta-set index bounds, offsets, table extents, and overlapping HVAR structures before applying a delta.
+- [x] Reuse fvar/avar normalization and the existing ItemVariationStore delta evaluator; validate axis-count agreement, map formats and entry widths, every explicit map entry's outer/inner index bounds, offsets, table extents, and overlapping HVAR structures before applying a delta.
 - [x] Add `GlyphHorizontalMetricsWithVariations` while preserving the static `GlyphHorizontalMetrics` contract; route initial glyph advances and post-GSUB metric recomputation through the variation-aware API.
 - [x] Add synthetic HVAR tests to the existing `font_test.go` for default coordinates, positive/negative deltas, explicit/implicit mappings, format 0/1 maps, repeated final map entries, out-of-range indices, malformed offsets/entry formats, and unchanged static-font behavior. Extend the existing GSUB→GPOS pipeline regression to verify HVAR-adjusted advances after both SingleSubst and ReverseChainSingleSubst. No new test file.
 - [ ] Obtain user-reported focused and full local validation after these changes; CI remains ignored.
