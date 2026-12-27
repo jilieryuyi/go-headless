@@ -7641,3 +7641,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 
 **Fixture isolation follow-up:** The initial edit touched repeated snippets outside the intended test function. The test file was restored from the immediately preceding complete revision and the disjoint-range change was reapplied only inside `TestSelectedGPOSPairPositionFormat2CoverageFormat2`. The adjacent `TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable` fixture is unchanged. Corrective commit: `fb9c90dc0b67fe19f8e6ac31518f5eab49abe07a`. This follow-up supersedes the initial test-file commit as the authoritative implementation state; focused and full local validation remain pending.
+
+
+### Stage 4039 validation closure — 2026-12-27
+
+- [x] Focused GPOS PairPos Format 2 disjoint Coverage Format 2 regression is covered by the user's successful full-suite run.
+- [x] `go test ./... -json -timeout=300s` — user reports all tests passed.
+- [x] Close the prior pending-validation items; the validation status above supersedes the earlier pending notes in this stage.
+
+**Status:** COMPLETED — test implementation and full-suite validation accepted based on the user's reported local result. Authoritative fixture correction: `fb9c90dc0b67fe19f8e6ac31518f5eab49abe07a`.
+
+## Font shaping Stage 4040 — GSUB ContextSubst Format 3 disjoint Coverage regression — 2026-12-27
+
+- [ ] Inspect existing ContextSubst Format 3 parsing and execution paths plus current tests in `font_test.go`.
+- [ ] Add/extend a regression using multiple input positions with disjoint Coverage Format 2 ranges, checking coverage-index-to-substitution-record mapping and matched-context behavior.
+- [ ] Verify the rule does not fire when any input position fails its Coverage test.
+- [ ] Keep tests in the existing font module test file.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` locally after implementation.
+
+**Status:** TODO — selected as the next high-value GSUB contextual-substitution coverage increment. Acceptance requires positive multi-position matching, correct per-position coverage indexing, negative mismatch behavior, and a passing full local suite.
