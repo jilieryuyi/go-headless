@@ -28901,3 +28901,109 @@ func TestFontMetricsWithVariationsWithoutMVAR(t *testing.T) {
 		t.Fatalf("metrics without MVAR = %+v, want static %+v", got, static)
 	}
 }
+
+
+func buildOS2MVARTestFont(version uint16, tableLength int, mvar []byte) *FontContainer {
+	font := buildMVARMetricsTestFont(mvar)
+	os2 := make([]byte, tableLength)
+	if len(os2) >= 2 {
+		binary.BigEndian.PutUint16(os2[0:2], version)
+	}
+	if len(os2) >= 78 {
+		binary.BigEndian.PutUint16(os2[68:70], 700)
+		binary.BigEndian.PutUint16(os2[70:72], 0xfed4) // -300
+		binary.BigEndian.PutUint16(os2[72:74], 50)
+		binary.BigEndian.PutUint16(os2[74:76], 1000)
+		binary.BigEndian.PutUint16(os2[76:78], 200)
+	}
+	if version >= 2 && len(os2) >= 90 {
+		binary.BigEndian.PutUint16(os2[86:88], 400)
+		binary.BigEndian.PutUint16(os2[88:90], 700)
+	}
+	offset := uint32(len(font.data))
+	font.data = append(font.data, os2...)
+	font.tables["OS/2"] = FontTable{Offset: offset, Length: uint32(len(os2))}
+	return font
+}
+
+func TestFontMetricsWithMVAROS2(t *testing.T) {
+	store := makeHVARItemVariationStore(100, -60, 40, 200, 20, -20, 10, 30, -10, 40)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "cpht", outer: 0, inner: 9},
+		{tag: "hasc", outer: 0, inner: 0},
+		{tag: "hdsc", outer: 0, inner: 1},
+		{tag: "hlgp", outer: 0, inner: 2},
+		{tag: "tasc", outer: 0, inner: 4},
+		{tag: "tdsc", outer: 0, inner: 5},
+		{tag: "tlgp", outer: 0, inner: 6},
+		{tag: "wasc", outer: 0, inner: 7},
+		{tag: "wdsc", outer: 0, inner: 8},
+		{tag: "xhgt", outer: 0, inner: 3},
+	}
+	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("OS/2 MVAR metrics: %v", err)
+	}
+	if !got.HasOS2Metrics || !got.HasOS2XHeightCapHeight {
+		t.Fatalf("OS/2 metric availability flags = (%v, %v), want (true, true)", got.HasOS2Metrics, got.HasOS2XHeightCapHeight)
+	}
+	if got.TypoAscent != 710 || got.TypoDescent != -310 || got.TypoLineGap != 55 ||
+		got.WinAscent != 1015 || got.WinDescent != 195 || got.XHeight != 500 || got.CapHeight != 720 {
+		t.Fatalf("OS/2 MVAR metrics = %+v", got)
+	}
+}
+
+func TestFontMetricsWithMVAROS2VersionAndMalformedTables(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "xhgt", outer: 0, inner: 0}}
+	mvar := makeMVARTable(store, records, 8)
+
+	oldFont := buildOS2MVARTestFont(0, 78, mvar)
+	oldMetrics, err := oldFont.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("OS/2 v0 metrics: %v", err)
+	}
+	if !oldMetrics.HasOS2Metrics || oldMetrics.HasOS2XHeightCapHeight {
+		t.Fatalf("OS/2 v0 availability = (%v, %v), want (true, false)", oldMetrics.HasOS2Metrics, oldMetrics.HasOS2XHeightCapHeight)
+	}
+
+	for _, tc := range []struct {
+		name string
+		version uint16
+		length int
+	}{
+		{name: "truncated base", version: 0, length: 77},
+		{name: "truncated version 2", version: 2, length: 90},
+		{name: "unsupported version", version: 6, length: 96},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildOS2MVARTestFont(tc.version, tc.length, mvar)
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected malformed OS/2 metrics to be rejected")
+			}
+		})
+	}
+}
+
+func TestFontMetricsWithMVAROS2RejectsUnsignedOverflow(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "wasc", outer: 0, inner: 0}}
+	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+	os2, _ := font.Table("OS/2")
+	binary.BigEndian.PutUint16(os2[74:76], 65530)
+	offset := font.tables["OS/2"].Offset
+	copy(font.data[offset:offset+uint32(len(os2))], os2)
+	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+		t.Fatal("expected MVAR-adjusted Windows ascent overflow to be rejected")
+	}
+}
