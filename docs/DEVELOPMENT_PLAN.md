@@ -317,6 +317,6 @@
 - [x] Make the real-font subcase conditional when DejaVu Sans Latin lacks a cmap-addressable MarkToMark pair; retain strict assertions if one is found.
 - [ ] Obtain user-reported focused and full local validation after compile-fix commit `78db6c6`.
 
-**Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; fixed the test's signed/unsigned class-count comparison in `78db6c6`; local validation is pending. CI is ignored.
+**Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; fixed the MarkToMark class-count comparison and moved its anchor context/scale into the correct conditional scope in `7629182`; local validation is pending. CI is ignored.
 
 **Acceptance:** Synthetic MarkToMark tests remain mandatory, and a real-font MarkToMark pair is fully shaped and checked when the selected font provides one, without failing solely because the fixture lacks such a pair.
