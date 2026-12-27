@@ -3583,6 +3583,15 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
 	font := &FontContainer{data: data, tables: tables}
+	for glyph, want := range map[uint16]uint16{2: 500, 3: 0, 4: 0} {
+		advance, _, metricErr := font.GlyphHorizontalMetrics(glyph)
+		if metricErr != nil {
+			t.Fatalf("read horizontal metrics for glyph %d: %v", glyph, metricErr)
+		}
+		if advance != want {
+			t.Fatalf("glyph %d horizontal advance = %d, want %d", glyph, advance, want)
+		}
+	}
 	shaper := SFNTShaper{Font: font}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, Text: "f", HasGlyph: true, Advance: 500},
