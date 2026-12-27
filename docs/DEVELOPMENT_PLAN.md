@@ -6887,22 +6887,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GPOS Stage 3980 — Validate CursivePos arithmetic at each positioning stage
 
-- [ ] Validate the left pen position before applying cursive exit-anchor displacement.
-- [ ] Validate the intermediate exit-anchor addition before subtracting the right entry anchor.
-- [ ] Validate the final right-glyph offset and preserve pair bookkeeping/state on failure.
-- [ ] Add finite-input overflow regressions for horizontal and vertical arithmetic stages in the consolidated font test file.
-- [x] Run focused CursivePos regressions and the full Go test suite; user reported all tests passed on 2026-12-27.
-
-**Status:** IN PROGRESS. Stages 3978 and 3979 are validated by the user's report that go test ./... -json -timeout=300s passed. Continue broadening GPOS positioning arithmetic validation.
-
-
-## GPOS Stage 3980 — Validate CursivePos arithmetic at each positioning stage
-
 - [x] Validate the left pen position before applying cursive exit-anchor displacement.
 - [x] Validate the intermediate exit-anchor addition before subtracting the right entry anchor.
 - [x] Validate the final right-glyph offset and preserve pair bookkeeping/state on failure.
 - [x] Add finite-input horizontal and vertical exit-anchor overflow regressions in the consolidated font test file.
-- [ ] Run focused CursivePos regressions and the full Go test suite.
+- [x] Run focused CursivePos regressions and the full Go test suite; user reported all tests passed on 2026-12-27.
 
 **Status:** COMPLETE — implementation and regression tests committed to main; user-reported full suite passed on 2026-12-27. All calculations are staged in locals; the right glyph and matched-pair state are updated only after every intermediate and final coordinate is finite.
 
