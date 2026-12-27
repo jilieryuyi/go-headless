@@ -5734,3 +5734,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** In the strict top-level subtable-offset loop, retain rejection for offsets before the Lookup header and for invalid/unreadable wrappers. For GSUB type-7 records whose absolute wrapper header and 32-bit extension payload offset are both valid within the enclosing GSUB table, retain the offset and continue. Non-ExtensionSubst Lookup bounds remain strict.
 - **Commit:** `e51f88316e370144f19039282dfa16d4e8595c3e`.
 - **Acceptance:** Run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`, then `go test ./... -json -timeout=300s`. Keep this item IN_PROGRESS until local results are confirmed.
+
+
+## Nested GSUB ExtensionSubst target recognition refinement — 2026-12-27
+
+- **Status:** IN_PROGRESS; local test confirmation pending.
+- **New evidence:** The same test still reports the top-level `lookup 1 subtable 1 offset out of bounds` after the previous type-7-only exception. This means the enclosing Lookup at the failing validation site is not necessarily itself type 7, even though the absolute target bytes are an ExtensionSubst wrapper used by the nested contextual lookup fixture.
+- **Change:** The bounded-offset exception now checks the absolute GSUB target's own ExtensionSubst format/type header and payload offset, instead of requiring the enclosing Lookup's `lookupType == 7`. All other offsets remain rejected unless the target independently parses as a valid ExtensionSubst wrapper with an in-table payload.
+- **Commit:** `4cc187f53b351b0dbb9ce3256a22f934125c4cd4`.
+- **Acceptance:** Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s`; do not mark complete until user-provided local results pass.
