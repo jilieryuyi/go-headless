@@ -1,3 +1,17 @@
+## GSUB/GPOS — Explicit Script and LangSys selection (2026-12-27)
+
+- [x] Add four-printable-ASCII-byte validation for optional OpenType ScriptTag and LanguageTag values.
+- [x] Add `SFNTShaper.ScriptTag` and `SFNTShaper.LanguageTag`; zero values preserve DFLT-then-latn and default-LangSys behavior.
+- [x] Thread explicit script/language selection through the active GSUB contextual and ligature lookup discovery paths.
+- [x] Thread the same selection through GPOS PairPos lookup discovery.
+- [x] Explicit missing ScriptTag returns a clear error; missing LanguageTag falls back to the selected Script's default LangSys.
+- [x] Add focused selector regressions for default selection, explicit script/language, language fallback, missing scripts, and malformed tags in `font_test.go`.
+- [ ] Run focused selector/shaper tests and the full local test suite after this implementation.
+
+**Status:** IN_PROGRESS — implementation and regression tests committed; user-local validation pending.
+
+---
+
 ## GSUB validation and Script/LangSys implementation plan (2026-12-27)
 
 - [x] User reports full `go test ./... -json -timeout=300s` passes on the current `main` baseline.
