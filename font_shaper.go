@@ -504,9 +504,6 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 	return clusters, nil, false
 }
 
-// applyOpenTypeNestedLigature returns a new cluster slice when a nested type-4
-// rule matches. Returning the slice explicitly prevents a slice-header update
-// from being lost across helper boundaries.
 // splitTrailingVariationSelectors separates a cluster's trailing Unicode
 // variation selectors from its base text. Selectors are source characters but
 // do not own glyphs or advance in the SFNT shaping model.
@@ -526,6 +523,9 @@ func splitTrailingVariationSelectors(text string) (string, []string) {
 	return string(runes[:firstSelector]), selectors
 }
 
+// applyOpenTypeNestedLigature returns a new cluster slice when a nested type-4
+// rule matches. Returning the slice explicitly prevents a slice-header update
+// from being lost across helper boundaries.
 func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[uint16][]openTypeLigatureRule) ([]ShapedCluster, int, bool) {
 	if start < 0 || start >= len(clusters) { return clusters, 0, false }
 	current := clusters[start]
