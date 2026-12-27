@@ -8118,7 +8118,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Run focused `TestGPOSNestedPairPosVariationFailureRollsBackParentContext`.
 - [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`. The user's latest full-suite pass validates the preceding GDEF fixture correction and Stage 4060, but predates this new regression.
+**Status:** COMPLETED — user reports the latest `go test ./... -json -timeout=300s` passed after Stages 4061–4064 were committed, validating this regression. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`.
 
 **Next:** Validate Stage 4061. Then add a positive nested PairPos composition case with nonzero initial placement/advance values, followed by an audit of PairPos lookup-local match and second-glyph consumption state across repeated contextual invocations. CI results are excluded.
 
@@ -8134,7 +8134,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Run focused `TestGPOSNestedPairPosComposesBothValueRecords`.
 - [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
+**Status:** COMPLETED — user reports the latest `go test ./... -json -timeout=300s` passed after Stages 4061–4064 were committed, validating this regression. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case.
 
 **Next:** Audit repeated contextual invocations and per-lookup state. In particular, verify that a successful nested PairPos at one matched position does not suppress a later independent match, and that second-glyph consumption remains scoped to its originating PairPos traversal. CI results are excluded.
 
@@ -8164,7 +8164,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Run focused `TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData`.
 - [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, including this regression. Test commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. Commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. This extends existing Device sibling overlap and truncation tests with explicit header and end-boundary offset cases.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, including this regression. Commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. This extends existing Device sibling overlap and truncation tests with explicit header and end-boundary offset cases.
 
 **Next:** Add explicit zero-valued ValueFormat2 regressions for both PairPos formats. CI results are excluded.
 
