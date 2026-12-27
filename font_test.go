@@ -14646,6 +14646,77 @@ func TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance(t *testing
 	}
 }
 
+func TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		lookupFlag uint16
+		wantPairs []uint64
+		wantXOffsets []float64
+		wantYOffsets []float64
+	}{
+		{
+			name: "MarkFilteringSet takes precedence over MarkAttachmentType",
+			lookupFlag: 0x0001 | 0x0010 | 0x0200, // RTL | UseMarkFilteringSet | MarkAttachmentType 2.
+			wantPairs: []uint64{uint64(0)<<32 | 1, uint64(1)<<32 | 2},
+			wantXOffsets: []float64{0, 11, 17},
+			wantYOffsets: []float64{48, 44, 40},
+		},
+		{
+			name: "IgnoreMarks takes precedence over both mark filters",
+			lookupFlag: 0x0001 | 0x0008 | 0x0010 | 0x0200, // RTL | IgnoreMarks | both mark filters.
+			wantPairs: []uint64{uint64(0)<<32 | 2},
+			wantXOffsets: []float64{0, 0, 16},
+			wantYOffsets: []float64{44, 20, 40},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 10},
+				{GlyphID: 2, HasGlyph: true, Advance: 5, YOffset: 20},
+				{GlyphID: 3, HasGlyph: true, Advance: 10, YOffset: 40},
+			}}
+			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+				2: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+				3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+			}}
+			flags := &gposPairLookup{
+				lookupFlag: tc.lookupFlag,
+				markFilteringSet: 0,
+				glyphDefinition: &gposGlyphDefinition{
+					glyphClasses: []uint16{0, 0, 3, 0},
+					// The mark is in the filtering set but has attachment class 1,
+					// deliberately conflicting with LookupFlag MarkAttachmentType 2.
+					markAttachClasses: []uint16{0, 0, 1, 0},
+					markGlyphSets: [][]uint16{{2}},
+				},
+				matchedCursivePairs: make(map[uint64]bool),
+			}
+			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+				t.Fatalf("apply RTL CursivePos with combined mark filters: %v", err)
+			}
+			for i, want := range tc.wantXOffsets {
+				if got := shaped.Clusters[i].XOffset; got != want {
+					t.Errorf("cluster %d XOffset = %v, want %v; clusters=%+v", i, got, want, shaped.Clusters)
+				}
+			}
+			for i, want := range tc.wantYOffsets {
+				if got := shaped.Clusters[i].YOffset; got != want {
+					t.Errorf("cluster %d YOffset = %v, want %v; clusters=%+v", i, got, want, shaped.Clusters)
+				}
+			}
+			if len(flags.matchedCursivePairs) != len(tc.wantPairs) {
+				t.Fatalf("matched pair count = %d, want %d: %+v", len(flags.matchedCursivePairs), len(tc.wantPairs), flags.matchedCursivePairs)
+			}
+			for _, key := range tc.wantPairs {
+				if !flags.matchedCursivePairs[key] {
+					t.Errorf("expected RTL CursivePos pair %x was not matched: %+v", key, flags.matchedCursivePairs)
+				}
+			}
+		})
+	}
+}
+
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
