@@ -34547,3 +34547,68 @@ func TestParseMVARTableDecodesItemVariationDataDeltaWidths(t *testing.T) {
 		})
 	}
 }
+
+
+func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
+	makeStore := func(longWords bool) []byte {
+		rowBytes := 3
+		wordDeltaCount := uint16(1)
+		if longWords {
+			rowBytes = 6
+			wordDeltaCount |= 0x8000
+		}
+		store := make([]byte, 34+rowBytes)
+		binary.BigEndian.PutUint16(store[0:2], 1)
+		binary.BigEndian.PutUint32(store[2:6], 12)
+		binary.BigEndian.PutUint16(store[6:8], 1)
+		binary.BigEndian.PutUint32(store[8:12], 28)
+		binary.BigEndian.PutUint16(store[12:14], 1)
+		binary.BigEndian.PutUint16(store[14:16], 2)
+		for region := 0; region < 2; region++ {
+			offset := 16 + region*6
+			binary.BigEndian.PutUint16(store[offset+2:offset+4], 16384)
+			binary.BigEndian.PutUint16(store[offset+4:offset+6], 16384)
+		}
+		binary.BigEndian.PutUint16(store[28:30], 1)
+		binary.BigEndian.PutUint16(store[30:32], wordDeltaCount)
+		binary.BigEndian.PutUint16(store[32:34], 2)
+		if longWords {
+			binary.BigEndian.PutUint32(store[34:38], 0x80000000)
+			binary.BigEndian.PutUint16(store[38:40], 32767)
+		} else {
+			binary.BigEndian.PutUint16(store[34:36], 0x8000)
+			store[36] = 0x80
+		}
+		return store
+	}
+
+	for _, tc := range []struct {
+		name string
+		longWords bool
+		want float64
+	}{
+		{name: "compact signed widths", want: -32896},
+		{name: "LONG_WORDS signed widths", longWords: true, want: -2147450881},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeStore(tc.longWords)
+			hvar, err := parseHVARTable(makeHVARTable(store, nil), 1)
+			if err != nil {
+				t.Fatalf("parse HVAR with %s ItemVariationData: %v", tc.name, err)
+			}
+			hvarDelta, err := hvar.store.evaluateDelta(0, 0, []float64{1})
+			if err != nil || hvarDelta != tc.want {
+				t.Fatalf("HVAR advance delta = %v, %v; want %v", hvarDelta, err, tc.want)
+			}
+
+			vvar, err := parseVVARTable(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}), 1)
+			if err != nil {
+				t.Fatalf("parse VVAR with %s ItemVariationData: %v", tc.name, err)
+			}
+			vvarDelta, err := vvar.delta(0, 0, []float64{1})
+			if err != nil || vvarDelta != tc.want {
+				t.Fatalf("VVAR advance-height delta = %v, %v; want %v", vvarDelta, err, tc.want)
+			}
+		})
+	}
+}
