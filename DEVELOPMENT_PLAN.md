@@ -27258,6 +27258,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Verify the valid three-group structure parses successfully.
 - [x] Independently redirect each Backtrack, Input, and Lookahead Coverage offset into the PosLookupRecord array and require rejection.
 - [x] Keep tests in the existing `font_gdef_test.go`; no new test file.
-- [ ] Run the focused ChainContextPos format 3 tests and full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** IMPLEMENTED — regression tests committed as `86a64ed92e0dcd8a4b90bda52fccc2ddc8f4c930`; local validation pending.
+**Status:** COMPLETED — three Coverage-group boundary regressions and full-suite validation confirmed by user. Test commit: `86a64ed92e0dcd8a4b90bda52fccc2ddc8f4c930`.
+
+## GPOS Stage 4037 — Preserve shared Coverage offsets in ChainContextPos format 3 — 2026-12-27
+
+- [x] Add a valid ChainContextPos format 3 fixture whose Backtrack, Input, and Lookahead groups all reference the same Coverage table offset.
+- [x] Assert parsing preserves all three groups and resolves each to the shared glyph set.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused shared-Coverage and ChainContextPos format 3 tests, then the full local suite after synchronizing `main`.
+
+**Status:** IMPLEMENTED — regression test committed as `c0e147b5b08801f298b42a3d9b05a4fe7845c3d3`; local validation pending.
