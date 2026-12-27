@@ -813,6 +813,19 @@
 - [x] Keep the implementation in `font_variations.go` and coverage in the existing `font_test.go`; no new files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — parser complexity improvement and regression committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the parser optimization and 4,096-entry regression.
 
-**Acceptance:** valid ItemVariationData subtables in arbitrary offset order are accepted; any overlapping pair remains rejected; range validation is O(n log n) rather than O(n²); full local test suite passes.
+**Acceptance:** valid ItemVariationData subtables in arbitrary offset order are accepted; any overlapping pair remains rejected; range validation is O(n log n) rather than O(n²); full local test suite passed per user feedback.
+
+## Stage 63 — Bound ItemVariationStore decoded allocation costs (2026-12-27)
+
+- [x] Audit parser allocations against encoded input size; identified that many ItemVariationData records can each declare up to 65,535 empty delta rows, causing large `[][]int32` allocations from a tiny input.
+- [x] Add a cumulative decoded-value budget that accounts for row headers, region-index entries, and delta cells before allocating each ItemVariationData record.
+- [x] Reject stores that exceed the explicit 1,048,576-value budget with a stable parser error; keep all parsing changes in `font_variations.go`.
+- [x] Add a regression using 17 repeated tiny subtable offsets with 65,535 empty rows each to prove oversized decoded allocations are rejected before unbounded growth.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — decoded allocation budget and adversarial regression committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** ordinary stores within the decoded-value budget continue to parse; hostile stores cannot amplify a tiny encoded input into unbounded row/index/delta allocations; all local tests pass. CI is ignored.
