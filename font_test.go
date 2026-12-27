@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image/png"
 	"math"
+	"reflect"
 	"net/http"
 	"net/http/httptest"
 	"strings"
