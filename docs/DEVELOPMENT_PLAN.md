@@ -1465,6 +1465,8 @@
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — targeted fuzz seeds added; awaiting user-local validation. CI is ignored.
+- [x] Commit initial targeted seeds directly to `main`: `df687f99`; correct the encoded fixtures in `0ee79555` and `b3b17b2c` after checking their child-table extents.
+
+**Status:** IN_PROGRESS — structurally bounded duplicate-offset fixtures committed; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject duplicate nested class-rule targets while preserving the existing parser behavior for valid class-based contextual positioning.
