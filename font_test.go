@@ -31290,7 +31290,7 @@ func TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *tes
 	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
 	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
 	copy(glyphVariation[dataOffset:], []byte{
-		2, 1, 1, // shared point indices 0 and 1
+		2, 0, 1, // shared point indices 0 and 1
 		1, 5, 0xfd, 1, 2, 4, // tuple 0: X=(+5,-3), Y=(+2,+4)
 		1, 1, 2, 1, 0xff, 3, // tuple 1: X=(+1,+2), Y=(-1,+3)
 	})
