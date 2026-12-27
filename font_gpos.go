@@ -2331,7 +2331,48 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		if flags != nil && flags.matchedCursivePairs != nil {
 			flags.matchedCursivePairs[pairKey] = true
 		}
-		right.XOffset = newXOffset
+		if !rightToLeft {
+			right.XOffset = newXOffset
+		}
+	}
+	if rightToLeft {
+		// Resolve horizontal origins from left to right after the reverse
+		// cross-stream pass. In an RTL chain, positioning a glyph to the
+		// left can move a glyph that was already attached to its right.
+		// Computing X in forward order naturally carries that accumulated
+		// offset through the complete chain without changing RTL Y ownership.
+		for pair := 0; pair+1 < len(eligible); pair++ {
+			leftIndex, rightIndex := eligible[pair], eligible[pair+1]
+			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
+			exit, ok := lookup.records[left.GlyphID]
+			if !ok || exit.Exit == nil {
+				continue
+			}
+			entry, ok := lookup.records[right.GlyphID]
+			if !ok || entry.Entry == nil {
+				continue
+			}
+			leftPenX := left.XOffset + left.Advance
+			for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
+				leftPenX += shaped.Clusters[skipped].Advance
+				if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
+					return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
+				}
+			}
+			exitX, _, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale)
+			if err != nil {
+				return err
+			}
+			entryX, _, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale)
+			if err != nil {
+				return err
+			}
+			newXOffset := leftPenX + exitX - entryX
+			if err := validateGPOSMarkOffsets(newXOffset, 0); err != nil {
+				return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
+			}
+			right.XOffset = newXOffset
+		}
 	}
 	return nil
 }
