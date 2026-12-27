@@ -1,3 +1,18 @@
+## Stage 70 — Cover shared gvar tuple coordinate limits (2026-12-28)
+
+- [x] Audit shared-tuple coordinate decoding in `parseGvarTable`; each signed F2DOT14 coordinate must remain within [-1, 1].
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with acceptance cases for -16384 and +16384.
+- [x] Add rejection cases for -16385 and +16385 and verify valid decoded values exactly match signed F2DOT14 normalization.
+- [x] Keep all coverage in `font_test.go`; no new test file and no production code change.
+- [x] Commit directly to `main` (`1c1aaa54`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — shared tuple F2DOT14 boundary coverage is committed; local validation is pending.
+
+**Acceptance:** Shared tuple coordinates at the inclusive normalized limits are accepted and decoded correctly; values one F2DOT14 unit outside either limit are rejected. The user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 69 — Preserve zero scalar semantics across multi-axis gvar regions (2026-12-28)
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table with ordinary and intermediate multi-axis cases where an early axis makes the tuple inactive.
