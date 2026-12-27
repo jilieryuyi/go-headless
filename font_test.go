@@ -20264,7 +20264,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 	put16(data, 10, 4) // Rule begins after RuleSet header.
 	put16(data, 12, 1) // One backtrack glyph.
 	put16(data, 14, 4)
-	put16(data, 16, 2) // Two input glyphs including Coverage glyph.
+	put16(data, 16, 1) // One input glyph after the Coverage glyph.
 	put16(data, 18, 6)
 	put16(data, 20, 1) // One lookahead glyph.
 	put16(data, 22, 7)
