@@ -1290,16 +1290,19 @@ func TestSimpleGlyphOutline(t *testing.T) {
    t.Errorf("%s rejected OVERLAP_SIMPLE metadata or returned an invalid outline: outline=%+v err=%v",name,outline,outlineErr)
   }
  }
- // OVERLAP_SIMPLE is only valid on the first encoded flag byte.
+ // OVERLAP_SIMPLE (bit 6) is advisory metadata and may appear on
+ // any encoded point flag, including a later point in the glyph.
  laterOverlap:=append([]byte(nil),data...)
  laterOverlap[int(glyfOffset)+15]|=0x40
  laterOverlapFont,laterParseErr:=ParseFontContainer(laterOverlap)
- if laterParseErr!=nil { t.Fatalf("parse misplaced OVERLAP_SIMPLE fixture: %v",laterParseErr) }
+ if laterParseErr!=nil { t.Fatalf("parse later-point OVERLAP_SIMPLE fixture: %v",laterParseErr) }
  for name,decode:=range map[string]func(uint16)(GlyphOutline,error){
   "SimpleGlyphOutline":laterOverlapFont.SimpleGlyphOutline,
   "GlyphOutline":laterOverlapFont.GlyphOutline,
  } {
-  if _,outlineErr:=decode(0);outlineErr==nil { t.Errorf("%s accepted OVERLAP_SIMPLE on a later flag byte",name) }
+  if outline,outlineErr:=decode(0);outlineErr!=nil || len(outline.Contours)!=1 || len(outline.Contours[0])!=2 {
+   t.Errorf("%s rejected later-point OVERLAP_SIMPLE metadata: outline=%+v err=%v",name,outline,outlineErr)
+  }
  }
  // Bit 7 remains reserved and must be rejected by both outline APIs.
  for _,reserved:=range []byte{0x80} {
@@ -22857,7 +22860,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "backtrack ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 4, 0xffff) }, want: "backtrack ClassDef"},
 		{name: "input ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 6, 0xffff) }, want: "input ClassDef"},
 		{name: "lookahead ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 8, 0xffff) }, want: "lookahead ClassDef"},
-		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
+		{name: "partially overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 48) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "ClassDef payload crosses next sibling boundary", mutate: func(b []byte) { put16(b, 56, 4) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "input ClassDef glyph range out of bounds", mutate: func(b []byte) { put16(b, 54, 15) }, want: "input ClassDef"},
 		{name: "Coverage glyph class has no ClassSet slot", mutate: func(b []byte) { put16(b, 58, 2) }, want: "Coverage glyph 5 input class 2 exceeds ClassSetCount 2"},
