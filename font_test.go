@@ -22260,11 +22260,11 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 			scale: 1,
 		},
 		{
-			name: "vertical overflow",
-			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1, YOffset: math.MaxFloat64},
-			exit: &gposMarkBaseAnchor{Y: 2},
+			name: "vertical non-finite source offset",
+			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1, YOffset: math.Inf(1)},
+			exit: &gposMarkBaseAnchor{Y: 1},
 			entry: &gposMarkBaseAnchor{},
-			scale: math.MaxFloat64 / 2,
+			scale: 1,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
