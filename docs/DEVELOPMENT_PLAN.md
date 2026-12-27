@@ -6286,10 +6286,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a direct parser regression where the ExtensionSubst 32-bit extension offset leaves only one byte in the bounded wrapper slice.
 - [x] Keep the case alongside the existing ExtensionSubst Type-8 parser/execution regressions in `font_test.go`.
-- [ ] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s` after this addition.
+- [x] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s`; the user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+**Status:** REGRESSION TEST COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `98d9ee5` (`test: reject truncated GSUB extension payload targets`).
 
 **Boundary under test:** `parseOpenTypeGSUBExtensionSubtable` requires at least two bytes at the wrapped target boundary before returning the payload slice. This regression distinguishes a target that leaves one byte from the existing generic out-of-bounds-offset case. No production code changed.
+
+
+## GSUB ExtensionSubst exact-minimum payload boundary — 2026-12-27
+
+- [x] Add a direct parser regression where the 32-bit ExtensionSubst offset points to exactly the final two bytes of the bounded wrapper.
+- [x] Assert that the parser accepts the boundary and returns the exact two-byte payload without widening the slice.
+- [x] Keep the regression beside the one-byte-truncated target case in the existing ExtensionSubst test.
+- [ ] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s` after this addition.
+
+**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+
+**Commit:** `d258b72` (`test: cover exact GSUB extension payload boundary`).
+
+**Coverage intent:** Pair the prior rejection case (one byte remains) with the exact minimum accepted boundary (two bytes remain), guarding both sides of the parser's `len(data)-2` offset check. No production code changed.
