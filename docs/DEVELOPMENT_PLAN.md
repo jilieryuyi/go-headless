@@ -6085,3 +6085,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Scope note:** This adds top-level Type 2 execution. Contextual nested Type 2 parsing/execution existed already and remains separate. Default feature discovery still selects the existing default `rlig`/`liga` set; this change does not silently enable other typographic features such as `ccmp`, `frac`, or `sups`.
 
 **Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No Go test, gofmt, or vet result is claimed. CI remains excluded.
+
+
+## GSUB contextual Type 3 fallback diagnostic — 2026-12-27
+
+- [x] Retain the early ExtensionSubst wrapped-type gate for well-formed nested Type 7 records.
+- [x] Add a defensive Type 3 diagnostic at the contextual nested-lookup dispatch boundary so the reported unsupported-Type-3 case cannot fall through to the generic type-list error.
+- [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder/nested_ExtensionSubst_unsupported_wrapped_lookup_rejected` and the full suite.
+
+**Status:** SOURCE PATCH COMMITTED; USER VALIDATION PENDING.
+
+**Commit:** `2757cf3` (`fix: report unsupported nested GSUB type 3 explicitly`).
+
+**Important:** This is diagnostic handling only. Contextual nested AlternateSubst Type 3 execution is not implemented. Top-level Type 3 opt-in remains separate.
+
+**Validation limitation:** No local Go toolchain or checkout is available here; no Go test, gofmt, or vet result is claimed. CI remains excluded.
