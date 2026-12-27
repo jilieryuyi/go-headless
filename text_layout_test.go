@@ -463,13 +463,21 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
 	var gotText string
 	var gotStarts []int
+	var gotDirections []string
 	for _, fragment := range lines[0].Fragments {
 		gotText += fragment.Text
-		for _, span := range fragment.SourceSpans { gotStarts = append(gotStarts, span.StartByte) }
+		for _, span := range fragment.SourceSpans {
+			gotStarts = append(gotStarts, span.StartByte)
+			gotDirections = append(gotDirections, span.Direction)
+		}
 	}
 	wantStarts := []int{0, 5, 3, 4, 1, 7}
 	if !reflect.DeepEqual(gotStarts, wantStarts) {
 		t.Fatalf("visual source order = %v, want %v (visual text %q)", gotStarts, wantStarts, gotText)
+	}
+	wantDirections := []string{"ltr", "rtl", "ltr", "ltr", "rtl", "ltr"}
+	if !reflect.DeepEqual(gotDirections, wantDirections) {
+		t.Fatalf("visual cluster directions = %v, want %v", gotDirections, wantDirections)
 	}
 	if gotText != "Aש12بC" || lines[0].Width != 24 {
 		t.Fatalf("visual line = %q width %v, want Aש12بC and width 24", gotText, lines[0].Width)
