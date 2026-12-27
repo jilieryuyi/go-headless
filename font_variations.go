@@ -14,27 +14,35 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 	if len(data) < 8 {
 		return 0, fmt.Errorf("goheadless: truncated ItemVariationStore")
 	}
-	headerEnd := 8 + int(binary.BigEndian.Uint16(data[6:8]))*4
+	if binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
+		return 0, fmt.Errorf("goheadless: unsupported ItemVariationStore format")
+	}
+	dataCount := int(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := 8 + dataCount*4
 	regionOffset := uint64(binary.BigEndian.Uint32(data[2:6]))
-	if headerEnd > len(data) || regionOffset > uint64(len(data)-4) {
+	if headerEnd > len(data) || regionOffset < uint64(headerEnd) || regionOffset > uint64(len(data)-4) {
 		return 0, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
 	}
 	regionStart := int(regionOffset)
 	axisCount := uint64(binary.BigEndian.Uint16(data[regionStart : regionStart+2]))
 	regionCount := uint64(binary.BigEndian.Uint16(data[regionStart+2 : regionStart+4]))
-	if regionCount >= uint64(maxVariationRegions) {
-		return 0, fmt.Errorf("goheadless: invalid VariationRegionList region count")
+	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
+		return 0, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
 	}
 	regionEnd := uint64(regionStart+4) + axisCount*regionCount*6
 	if regionEnd > uint64(len(data)) {
 		return 0, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
+	type dataExtent struct { start, end uint64; index int }
+	ranges := make([]dataExtent, 0, dataCount)
 	end := regionEnd
-	dataCount := int(binary.BigEndian.Uint16(data[6:8]))
 	for i := 0; i < dataCount; i++ {
 		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
-		if offset > uint64(len(data)-6) {
+		if offset < uint64(headerEnd) || offset > uint64(len(data)-6) {
 			return 0, fmt.Errorf("goheadless: invalid ItemVariationData extent")
+		}
+		if offset < regionEnd && offset+6 > uint64(regionStart) {
+			return 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
 		}
 		pos := int(offset)
 		itemCount := uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
@@ -59,8 +67,19 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 			return 0, fmt.Errorf("goheadless: truncated ItemVariationData rows")
 		}
 		dataEnd := uint64(pos) + total
-		if dataEnd > end {
-			end = dataEnd
+		if offset < regionEnd && dataEnd > uint64(regionStart) {
+			return 0, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
+		ranges = append(ranges, dataExtent{start: offset, end: dataEnd, index: i})
+		if dataEnd > end { end = dataEnd }
+	}
+	sort.Slice(ranges, func(i, j int) bool {
+		if ranges[i].start == ranges[j].start { return ranges[i].end < ranges[j].end }
+		return ranges[i].start < ranges[j].start
+	})
+	for i := 1; i < len(ranges); i++ {
+		if ranges[i].start < ranges[i-1].end {
+			return 0, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", ranges[i].index, ranges[i-1].index)
 		}
 	}
 	return int(end), nil
