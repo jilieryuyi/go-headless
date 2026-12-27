@@ -903,9 +903,8 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		data := make([]byte, 10)
 		binary.BigEndian.PutUint16(data, 0xffff)
 		for _, record := range records { data = append(data, record...) }
-		// Real-world glyf records may include up to three zero bytes of
-		// alignment padding after the final component/instruction payload.
-		data = append(data, 0, 0, 0)
+		// The next glyph is aligned to a two-byte loca boundary below;
+		// do not add padding inside this glyph record.
 		return data
 	}
 	glyphs := [][]byte{
@@ -28027,6 +28026,24 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			break
 		}
 	}
+	// Match the positioning pass's complete device/variation context when
+	// independently deriving expected anchor coordinates below.
+	fontMetrics, metricsErr = font.Metrics()
+	if metricsErr != nil {
+		t.Fatalf("read DejaVu Sans metrics for mark attachment: %v", metricsErr)
+	}
+	markScale := 20 / float64(fontMetrics.UnitsPerEm)
+	markCoordinates, coordinateErr := font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
+	if coordinateErr != nil {
+		t.Fatalf("normalize DejaVu Sans variation coordinates: %v", coordinateErr)
+	}
+	anchorContext := &gposDeviceContext{Font: font, PPEM: shaper.DevicePPEM, Coordinates: markCoordinates}
+	for _, lookup := range gposLookups {
+		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil {
+			anchorContext.Store = lookup.glyphDefinition.variationStore
+			break
+		}
+	}
 	if selectedMarkLigature == nil {
 		t.Log("DejaVu Sans Latin fixture has no cmap-addressable GSUB ligature/MarkToLigature anchor pair; synthetic MarkToLigature coverage remains authoritative")
 	} else {
@@ -28053,8 +28070,6 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			t.Fatalf("DejaVu Sans ligature component %d = %q; want %q", componentIndex, ligatureCluster.LigatureComponents[componentIndex], string(componentRune))
 		}
 	}
-	markScale := 20 / float64(fontMetrics.UnitsPerEm)
-	anchorContext := &gposDeviceContext{Font: font}
 	ligatureBaseX, ligatureBaseY, anchorErr := effectiveGPOSAnchorPositionForGlyph(selectedComponentAnchor, anchorContext, markScale, selectedLigatureGlyph)
 	if anchorErr != nil {
 		t.Fatalf("resolve DejaVu Sans MarkToLigature component anchor: %v", anchorErr)
