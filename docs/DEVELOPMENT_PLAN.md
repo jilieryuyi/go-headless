@@ -315,8 +315,8 @@
 - [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape a base followed by two combining marks through the full pipeline when the fixture exists; no new test file.
 - [x] Independently resolve parent/child anchor coordinates and verify the child mark offset includes the parent's already-computed offset and intervening advance.
 - [x] Make the real-font subcase conditional when DejaVu Sans Latin lacks a cmap-addressable MarkToMark pair; retain strict assertions if one is found.
-- [ ] Obtain user-reported focused and full local validation for commit `3c37131`.
+- [ ] Obtain user-reported focused and full local validation after compile-fix commit `78db6c6`.
 
-**Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; local validation is pending. CI is ignored.
+**Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; fixed the test's signed/unsigned class-count comparison in `78db6c6`; local validation is pending. CI is ignored.
 
 **Acceptance:** Synthetic MarkToMark tests remain mandatory, and a real-font MarkToMark pair is fully shaped and checked when the selected font provides one, without failing solely because the fixture lacks such a pair.
