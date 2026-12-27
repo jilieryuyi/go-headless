@@ -161,7 +161,7 @@ func parseVHEAVariationMetrics(data []byte) (vheaVariationMetrics, error) {
 	return metrics, nil
 }
 
-// FontMetricsWithVariations returns horizontal global metrics adjusted by MVAR.
+// FontMetricsWithVariations returns global font metrics adjusted by MVAR.
 // Metrics remains the unchanged static-font API.
 func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) (VariableFontMetrics, error) {
 	static, err := f.Metrics()
