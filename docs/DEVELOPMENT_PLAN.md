@@ -227,3 +227,10 @@
 - [ ] Resume Stage 4m DejaVu GSUB execution diagnosis once the package compiles; do not conflate this independent test-fixture compile error with the unresolved real-font ligature failure.
 
 **Status:** IN_PROGRESS — source correction committed; local validation pending. CI is excluded.
+
+
+### Stage 4n follow-up — eliminate the unresolved identifier at the call site
+
+- [x] Changed the Go real-font test to construct `SFNTShaper{Font: font}` directly at the `ShapeText` call, removing reliance on a separately scoped `shaper` identifier.
+- [x] Verified the current `main` source contains the direct construction; this supersedes the earlier local-variable-only repair.
+- [ ] User-local compile and full-suite validation pending. If the same line-level error persists, first compare local `git rev-parse HEAD` with `eea1939bab751a1681767980ffa5bfecb70a9e01` because the reported output may come from an older checkout.
