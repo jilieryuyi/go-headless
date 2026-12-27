@@ -30148,3 +30148,56 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 }
+
+func buildGvarStructuralTestFont(gvar []byte, includeOutlines bool) *FontContainer {
+	font := buildHVARMetricsTestFont(nil)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	if includeOutlines {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:20], 1000)
+		appendTable("head", head)
+		appendTable("loca", make([]byte, 6))
+		appendTable("glyf", nil)
+	}
+	appendTable("gvar", gvar)
+	return font
+}
+
+func TestFontContainerParsedGvarRequiresTrueTypeVariationTables(t *testing.T) {
+	glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphData, nil})
+
+	t.Run("valid fvar maxp glyf loca and gvar", func(t *testing.T) {
+		font := buildGvarStructuralTestFont(gvar, true)
+		parsed, err := font.parsedGvar()
+		if err != nil {
+			t.Fatalf("parse font gvar: %v", err)
+		}
+		if parsed == nil || len(parsed.glyphDataOffsets) != 3 {
+			t.Fatalf("parsed gvar = %+v; want two glyph records", parsed)
+		}
+		if _, err := parsed.glyphVariationData(0); err != nil {
+			t.Fatalf("parse glyph zero tuple headers: %v", err)
+		}
+	})
+
+	t.Run("missing glyf", func(t *testing.T) {
+		font := buildGvarStructuralTestFont(gvar, false)
+		if _, err := font.parsedGvar(); err == nil || !strings.Contains(err.Error(), "glyf") {
+			t.Fatalf("gvar without glyf error = %v; want glyf requirement", err)
+		}
+	})
+
+	t.Run("invalid loca extent", func(t *testing.T) {
+		font := buildGvarStructuralTestFont(gvar, true)
+		locaOffset := font.tables["loca"].Offset
+		binary.BigEndian.PutUint16(font.data[locaOffset+2:], 1)
+		if _, err := font.parsedGvar(); err == nil {
+			t.Fatal("gvar with loca offset beyond empty glyf table was accepted")
+		}
+	})
+}
