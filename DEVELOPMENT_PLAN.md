@@ -1,3 +1,17 @@
+## Font Stage 4090 — Reject duplicate GPOS contextual Format 1 sibling offsets (2026-12-28)
+
+- [x] Add direct regression coverage for duplicate RuleSet offsets in ContextPos and ChainContextPos Format 1.
+- [x] Add direct regression coverage for duplicate PosRule/ChainPosRule offsets within a RuleSet.
+- [x] Exercise both parsers with equivalent bounded fixtures and require duplicate sibling targets to fail.
+- [x] Reuse the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `f52233a6`, `e305c10a`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for these new regression cases. CI is ignored.
+
+**Status:** TESTS COMMITTED; awaiting user-local validation. The production parsers already share duplicate-offset validation; this increment closes the missing direct regression coverage.
+
+**Acceptance:** ContextPos and ChainContextPos Format 1 reject aliased RuleSet offsets and aliased rule offsets, while existing valid Format 1 parsing and full-suite tests remain passing.
+
+---
+
 ## Font Stage 4089 — Fuzz GPOS contextual positioning Format 1 parsers (2026-12-28)
 
 - [x] Add `FuzzOpenTypeContextPositionFormat1` for Coverage-indexed ContextPos rules.
@@ -5,9 +19,9 @@
 - [x] Seed valid minimal layouts, empty input, truncated headers, malformed offsets, and unsupported formats.
 - [x] Assert accepted glyph IDs, rule sections, lookup-record indices, and deterministic repeat parsing.
 - [x] Keep both fuzz targets in the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `5d194946` (targets), `4aba2c04` (valid Format 1 seed extent).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the new fuzz seeds. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirms the full suite passes (2026-12-28). CI is ignored.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. The preceding VVAR vertical-origin map regression is now marked complete based on the user's full-suite pass.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Both contextual Format 1 fuzz targets are now part of the validated baseline. Commits: `5d194946`, `4aba2c04`.
 
 **Acceptance:** Arbitrary ContextPos/ChainContextPos Format 1 bytes cannot panic their parsers; accepted rules retain bounded glyph and lookup references, correct chained/non-chained structure, and deterministic output.
 
