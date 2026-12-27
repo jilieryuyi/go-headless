@@ -35717,6 +35717,37 @@ func TestItemVariationStoreExtentIncludesRegionListAfterItemData(t *testing.T) {
 }
 
 
+func TestItemVariationStoreSupportCoordinatesAcceptNormalizedBoundaries(t *testing.T) {
+	// F2DOT14 support coordinates are inclusive at both normalized endpoints.
+	// Cover degenerate endpoint regions as well as a region spanning the full
+	// normalized interval; both the allocating decoder and extent preflight
+	// must accept the exact boundary values.
+	data := make([]byte, 30)
+	binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+	binary.BigEndian.PutUint32(data[2:6], 8)
+	binary.BigEndian.PutUint16(data[8:10], 3) // Three axes.
+	binary.BigEndian.PutUint16(data[10:12], 1) // One region.
+	coordinates := []int16{
+		-16384, -16384, -16384,
+		-16384, 0, 16384,
+		16384, 16384, 16384,
+	}
+	for i, coordinate := range coordinates {
+		binary.BigEndian.PutUint16(data[12+i*2:14+i*2], uint16(coordinate))
+	}
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode support coordinates at normalized boundaries: %v", err)
+	}
+	if store.AxisCount != 3 || len(store.Regions) != 1 || len(store.Regions[0].Axes) != 3 {
+		t.Fatalf("decoded boundary region = %#v; want one region with three axes", store)
+	}
+	if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+		t.Fatalf("boundary-region extent = %d, error = %v; want %d and nil", extent, err, len(data))
+	}
+}
+
 func TestItemVariationStoreDimensionLimitsAcceptMaximumValues(t *testing.T) {
 	makeStore := func(axisCount, regionCount uint16) []byte {
 		data := make([]byte, 12)
