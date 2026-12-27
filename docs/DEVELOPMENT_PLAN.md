@@ -1,3 +1,16 @@
+## Stage 108 — Cover empty ItemVariationData dimensions
+
+- [x] Add a zero-region/zero-column fixture with multiple empty delta rows and verify they decode as empty rows.
+- [x] Evaluate an empty delta row and verify it contributes exactly zero without requiring variation coordinates.
+- [x] Add a zero-row fixture with a valid region index and verify the parser preserves the empty row set while evaluation rejects a nonexistent inner index.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`8f7c299f`, `0ac03fe6`, `618af2ff`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — empty-dimension ItemVariationData regression coverage is committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Zero-column and zero-row subtables are decoded without phantom values or panics, and empty rows evaluate to zero while nonexistent inner indices remain errors. The user's full local suite passes. CI is ignored.
+
 ## Stage 107 — Cover mixed-width ItemVariationData delta decoding
 
 - [x] Add regression coverage for ordinary ItemVariationData rows using signed `int16` followed by signed `int8` deltas.
