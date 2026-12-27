@@ -468,9 +468,9 @@
 - [x] Apply axis-count limits and preserve the reserved region-count-bit validation from Stage 154.
 - [x] Add focused malformed-layout cases to the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: production `317cd53e`; regression tests `b434a1d1`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the extent calculator is used by the avar 2.0 parser before the full ItemVariationStore decode. It now rejects malformed physical layouts itself instead of returning an extent for data whose offsets point into the header, region list, or another subtable. The full decoder retains its independent checks.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the extent calculator is used by the avar 2.0 parser before the full ItemVariationStore decode. It now rejects malformed physical layouts itself instead of returning an extent for data whose offsets point into the header, region list, or another subtable. The full decoder retains its independent checks; the user confirmed the complete local test suite passes.
 
 **Acceptance:** Extent preflight and full parsing agree on supported format, dimensions, and non-overlapping physical ranges; malformed offsets are rejected before sibling-table overlap decisions can rely on an invalid extent. Full local tests pass. CI is ignored.
 
