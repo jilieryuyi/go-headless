@@ -6230,9 +6230,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a parser regression for a zero backtrack Coverage offset.
 - [x] Add a parser regression for an out-of-bounds lookahead Coverage offset.
 - [x] Keep the new malformed-font cases in the existing `TestOpenTypeReverseChainSingleSubstitutionParser` test in `font_test.go`.
-- [ ] Run focused parser/ReverseChain tests and `go test ./... -json -timeout=300s` after these new cases.
+- [x] Run focused parser/ReverseChain tests and `go test ./... -json -timeout=300s`; the user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** REGRESSION TESTS COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `a3bd040` (`test: harden GSUB reverse-chain offset regressions`).
 
@@ -6244,9 +6244,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Move the right-to-left overlapping-substitution subtest back inside `TestApplyOpenTypeReverseChainSingleSubstitution`.
 - [x] Keep the parent test function's closing brace after the subtest, eliminating the package-level `expected declaration, found t` compiler error.
 - [x] Preserve the existing fixture and expected right-to-left result `[5, 8]`.
-- [ ] Run the focused ReverseChain tests and `go test ./... -json -timeout=300s` after this source fix.
+- [x] Run the focused ReverseChain tests and `go test ./... -json -timeout=300s`; the user reported the full suite passed on 2026-12-27.
 
-**Status:** COMPILE FIX COMMITTED; VALIDATION PENDING.
+**Status:** COMPILE FIX COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `a382eba` (`fix: keep reverse-chain ordering test inside function`).
 
@@ -6258,10 +6258,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Replace the entire `TestApplyOpenTypeReverseChainSingleSubstitution` function body with a structurally consistent version.
 - [x] Keep all existing execution and LookupFlag cases, including the right-to-left overlap regression, inside the single parent test function.
 - [x] Preserve the assertions and fixture semantics while normalizing braces and callback boundaries.
-- [ ] Run `gofmt -w font_test.go`, the focused ReverseChain tests, and `go test ./... -json -timeout=300s` after this rewrite.
+- [x] Run the focused ReverseChain tests and `go test ./... -json -timeout=300s`; the user reported the full suite passed on 2026-12-27.
 
-**Status:** TEST STRUCTURE REWRITTEN; VALIDATION PENDING.
+**Status:** TEST STRUCTURE REWRITTEN AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `f2c90e3` (`fix: rewrite reverse-chain execution test structure`).
 
 **Root cause addressed:** The prior narrow brace adjustment did not resolve the user's repeated package-scope parser error. Rather than applying another local brace edit, the complete parent test function was rewritten with explicit, consistently nested subtest closures. The GitHub editing environment cannot run Go formatting or tests, so validation is pending user execution.
+
+
+## GSUB ReverseChain Coverage sibling-boundary regressions — 2026-12-27
+
+- [x] Add a case where the input Coverage payload is truncated by the next Backtrack Coverage offset.
+- [x] Add a case where the Lookahead Coverage header is present but its glyph payload is truncated at the subtable boundary.
+- [x] Add a case rejecting an out-of-range glyph in a context Coverage, not only in the substitute array.
+- [x] Keep the fixtures in the existing `TestOpenTypeReverseChainSingleSubstitutionParser` test.
+- [ ] Run the focused ReverseChain parser test and `go test ./... -json -timeout=300s` after these additions.
+
+**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+
+**Commits:** `fc601cb` (add sibling-boundary and glyph-range cases), `c436db9` (make the truncated Lookahead fixture encode a valid Coverage header with a truncated payload).
+
+**Coverage intent:** Exercise the parser's per-Coverage sibling slicing for both the first and last Coverage records, and ensure glyph-count validation applies to contextual Coverage data as well as the input substitution mapping. These tests were added after the user's latest full-suite pass and still require a fresh local run.
