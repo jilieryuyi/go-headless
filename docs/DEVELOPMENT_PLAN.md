@@ -1,3 +1,6 @@
+
+
+**Additional regression expansion (2026-12-27):** Expanded `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` to exercise a mark before the retained continuation (first component), a mark after it but still inside the span (second component), and a mark after the span (final-component fallback). Commit: `da29b6db59785fd5ed396e9335da50c5980ecdf2`. This is committed but not locally executed; focused and full-suite validation remain pending.
 # Go-Headless Development Plan
 
 > This is the chronological execution ledger. Product scope and subsystem architecture remain defined by [Browser Architecture Roadmap](browser-architecture-roadmap.md); module contracts are described in [Architecture](architecture.md).
@@ -9163,12 +9166,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Acceptance:** Parsed contextual GSUB output is consumed by parsed GPOS MarkToLigature, source/component metadata survives, final-component anchor selection is correct for marks after the compact ligature, and GDEF-filtered marks remain unchanged.
 
 
-**Follow-up compile fix (2026-12-27):** The user's full-suite run caught an `int`→`uint16` compile error in the Stage 4119 GSUB lookup-list fixture (`put16` third argument). Corrected the computed LookupList offset with an explicit `uint16(...)` conversion in commit `88280489d8360635841d72adcea3e9d5f6bdc9fc`. This fixes the reported compiler diagnostic; a fresh full-suite result is still required to validate the Stage 4120 code and test.\n\n## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
+**Follow-up compile fix (2026-12-27):** The user's full-suite run caught an `int`→`uint16` compile error in the Stage 4119 GSUB lookup-list fixture (`put16` third argument). Corrected the computed LookupList offset with an explicit `uint16(...)` conversion in commit `88280489d8360635841d72adcea3e9d5f6bdc9fc`. This fixes the reported compiler diagnostic; a fresh full-suite result is still required to validate the Stage 4120 code and test.
+
+## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
 
 - [x] Use source-only continuation clusters retained by non-contiguous LigatureSubst to identify which source component precedes an interstitial mark.
 - [x] Select the corresponding LigatureAttach component anchor for a mark that remains inside the ligature source span.
 - [x] Preserve final-component selection for marks after the complete ligature span and for compact contiguous ligatures.
 - [x] Add regression coverage to the existing `font_gdef_test.go` file; do not create a new test file.
+- [x] Cover marks both before and after a retained source-only continuation, plus a mark after the complete ligature span.
 - [ ] Run the focused `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` regression and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING (2026-12-27). `applyOpenTypeMarkToLigatureWithLookupInPlace` now inspects source-only continuation clusters before a mark retained inside a non-contiguous ligature span. It advances the component index only when a continuation's source text matches the next recorded ligature component (after stripping trailing variation selectors), so variation-selector-only continuation clusters do not masquerade as components. Marks outside the span continue to select the final component. Added `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan`, asserting distinct first/final component anchors and preserved ligature source metadata. Production commit: `28da2e6ad5350c0b1a5e59ed8860a5d7c4901af6`; test commit: `4befda132f82a7544978da116546ea4f86fa8ee1`. The user's full-suite pass predates these Stage 4120 changes and does not validate them. This editing environment has no local checkout/test execution; do not claim local validation. CI results are excluded.
