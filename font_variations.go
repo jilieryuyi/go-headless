@@ -49,10 +49,7 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 			start := int16(binary.BigEndian.Uint16(data[int(pos):int(pos+2)]))
 			peak := int16(binary.BigEndian.Uint16(data[int(pos+2):int(pos+4)]))
 			end := int16(binary.BigEndian.Uint16(data[int(pos+4):int(pos+6)]))
-			if start < -16384 || start > 16384 ||
-				peak < -16384 || peak > 16384 ||
-				end < -16384 || end > 16384 ||
-				start > peak || peak > end {
+			if !validVariationRegionSupport(start, peak, end) {
 				return 0, fmt.Errorf("goheadless: invalid support coordinates in VariationRegion %d axis %d", region, axis)
 			}
 		}
@@ -687,6 +684,16 @@ func readVariationF2DOT14(data []byte, offset int) (float64, error) {
 	return float64(int16(binary.BigEndian.Uint16(data[offset:offset+2]))) / 16384, nil
 }
 
+// validVariationRegionSupport applies the OpenType F2DOT14 domain and ordering
+// constraints to one VariationRegion axis. Keep the raw-integer check shared
+// by the extent preflight and the allocating decoder.
+func validVariationRegionSupport(start, peak, end int16) bool {
+	return start >= -16384 && start <= 16384 &&
+		peak >= -16384 && peak <= 16384 &&
+		end >= -16384 && end <= 16384 &&
+		start <= peak && peak <= end
+}
+
 // parseOpenTypeItemVariationStore parses an OpenType ItemVariationStore
 // including its VariationRegionList and ItemVariationData subtables.
 func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
@@ -803,13 +810,16 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
 		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
 		for axisIndex := 0; axisIndex < axisCount; axisIndex++ {
-			start, _ := readVariationF2DOT14(data, cursor)
-			peak, _ := readVariationF2DOT14(data, cursor+2)
-			end, _ := readVariationF2DOT14(data, cursor+4)
-			cursor += 6
-			if start < -1 || start > 1 || peak < -1 || peak > 1 || end < -1 || end > 1 || start > peak || peak > end {
+			startRaw := int16(binary.BigEndian.Uint16(data[cursor : cursor+2]))
+			peakRaw := int16(binary.BigEndian.Uint16(data[cursor+2 : cursor+4]))
+			endRaw := int16(binary.BigEndian.Uint16(data[cursor+4 : cursor+6]))
+			if !validVariationRegionSupport(startRaw, peakRaw, endRaw) {
 				return nil, fmt.Errorf("goheadless: invalid support coordinates in VariationRegion %d axis %d", regionIndex, axisIndex)
 			}
+			start := float64(startRaw) / 16384
+			peak := float64(peakRaw) / 16384
+			end := float64(endRaw) / 16384
+			cursor += 6
 			region.Axes[axisIndex] = variationRegionAxis{Start: start, Peak: peak, End: end}
 		}
 		store.Regions[regionIndex] = region
