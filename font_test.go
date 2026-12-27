@@ -8357,6 +8357,33 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatal("accepted a substitution FeatureIndex outside the FeatureList")
 			}
 		})
+		t.Run(tag+" rejects alternate Feature lookup index outside LookupList", func(t *testing.T) {
+			data := make([]byte, 68)
+			binary.BigEndian.PutUint16(data[0:], 1)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], 14)
+			binary.BigEndian.PutUint16(data[6:], 16)
+			binary.BigEndian.PutUint16(data[8:], 30)
+			binary.BigEndian.PutUint32(data[10:], 32)
+			binary.BigEndian.PutUint16(data[16:], 1) // one base Feature
+			binary.BigEndian.PutUint16(data[22:], 8)
+			binary.BigEndian.PutUint16(data[30:], 0) // empty LookupList
+			binary.BigEndian.PutUint16(data[32:], 1) // FeatureVariations 1.0
+			binary.BigEndian.PutUint32(data[36:], 1)
+			binary.BigEndian.PutUint32(data[40:], 16) // empty ConditionSet
+			binary.BigEndian.PutUint32(data[44:], 18) // FeatureTableSubstitution
+			binary.BigEndian.PutUint16(data[48:], 0)
+			binary.BigEndian.PutUint16(data[50:], 1)
+			binary.BigEndian.PutUint16(data[54:], 1)
+			binary.BigEndian.PutUint16(data[56:], 0) // replace Feature 0
+			binary.BigEndian.PutUint32(data[58:], 12)
+			binary.BigEndian.PutUint16(data[62:], 0) // alternate FeatureParams
+			binary.BigEndian.PutUint16(data[64:], 1) // one alternate lookup reference
+			binary.BigEndian.PutUint16(data[66:], 0) // Lookup 0 is invalid because LookupList is empty
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted an alternate Feature lookup index outside the LookupList")
+			}
+		})
 		makeConditionFixture := func(conditionFormat, minimum, maximum uint16) []byte {
 			data := make([]byte, 84)
 			binary.BigEndian.PutUint16(data[0:], 1)
