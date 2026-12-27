@@ -959,6 +959,6 @@
 - [ ] Keep sparse-point IUP interpolation and glyph outline mutation out of scope until scalar behavior is independently validated.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IMPLEMENTED — ordinary and intermediate tuple scalar evaluation is committed with regression coverage; Stage 72 packed payload fixture was corrected on `main` and still awaits local rerun.
+**Status:** IMPLEMENTED — ordinary and intermediate tuple scalar evaluation now follows the OpenType scalar rules: ordinary coordinates outside the zero-to-peak interval yield zero, and zero-peak axes are ignored. Intermediate-region ordering and invalid cross-origin regions are checked. Regression coverage updated; Stage 72 packed-delta fixtures were also corrected on `main`. Awaiting local full-suite validation.
 
 **Acceptance:** tuple scalars match OpenType peak and intermediate-region rules across axes, remain in [0,1], and reject malformed coordinates; full local suite passes. CI is ignored.
