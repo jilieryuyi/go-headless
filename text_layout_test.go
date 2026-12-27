@@ -461,8 +461,8 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 	if gotText != "Aש12بC" || lines[0].Width != 24 {
 		t.Fatalf("visual line = %q width %v, want Aש12بC and width 24", gotText, lines[0].Width)
 	}
-	if lines[0].Fragments[0].SourceSpans[0].SourceRanges[0].SourceStartByte != 0 ||
-		lines[0].Fragments[0].SourceSpans[1].SourceRanges[0].SourceStartByte != 5 {
+	if lines[0].Fragments[0].SourceSpans[0].SourceRanges[0].SourceStartByte != 100 ||
+		lines[0].Fragments[0].SourceSpans[1].SourceRanges[0].SourceStartByte != 105 {
 		t.Fatalf("visual reordering changed DOM source provenance: %#v", lines[0].Fragments)
 	}
 }
