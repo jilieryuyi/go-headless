@@ -1,3 +1,18 @@
+## Stage 88 — Apply parsed shared-point GVAR tuples to simple glyph outlines (2026-12-28)
+
+- [x] Extend the existing simple-glyph variation tests with a parsed glyph record containing two embedded-peak tuples and one shared sparse point-number stream.
+- [x] Select all three contour points explicitly so the test isolates shared-point decoding and tuple accumulation from IUP interpolation.
+- [x] Give both tuples independent X/Y deltas and assert the final simple outline reflects their accumulated contributions.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`bbb4352a`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed shared-point simple-outline integration coverage is committed; local full-suite validation is pending. Stage 87's fixture correction also remains pending user validation.
+
+**Acceptance:** The shared packed point stream decodes to `[0,1,2]`; both tuples independently contribute to the three selected outline points, and the public simple-outline variation API returns the expected accumulated coordinates. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 87 — Correct shared GVAR sparse point run encoding (2026-12-28)
 
 - [x] Trace the reported composite-outline failure to the packed point-number stream in the Stage 85 fixture.
