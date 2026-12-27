@@ -1310,8 +1310,10 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 			t.Fatalf("filtered intermediate mark was changed or consumed: %+v", filtered)
 		}
 		child := shaped.Clusters[2]
-		if child.XOffset != 36 || child.YOffset != 56 {
-			t.Fatalf("child mark offset = (%v,%v), want (36,56)", child.XOffset, child.YOffset)
+		// MarkToMark replaces the child's initial placement with the resolved
+		// parent-origin plus anchor displacement.
+		if child.XOffset != 35 || child.YOffset != 54 {
+			t.Fatalf("child mark offset = (%v,%v), want (35,54)", child.XOffset, child.YOffset)
 		}
 	})
 }
@@ -1427,8 +1429,8 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
 	}
 	child := shaped.Clusters[2]
-	if child.XOffset != 18 || child.YOffset != 38 || child.Advance != 0 {
-		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and unchanged advance", child)
+	if child.XOffset != 17 || child.YOffset != 36 || child.Advance != 0 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (17,36) from parent-origin anchor replacement and unchanged advance", child)
 	}
 }
 
