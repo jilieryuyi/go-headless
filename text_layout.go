@@ -468,6 +468,51 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 	return order
 }
 
+// bidiExplicitOverrideDirections resolves only the directional override
+// controls (LRO/RLO/PDF) in logical cluster order. It is kept as a separate
+// pass so fragment reconstruction does not depend on mutations made while
+// calculating visual embedding levels.
+func bidiExplicitOverrideDirections(clusters []visualTextCluster) map[int]string {
+	type overrideState struct {
+		override string
+		isolate bool
+	}
+	stack := []overrideState{{}}
+	directions := make(map[int]string, len(clusters))
+	for i, cluster := range clusters {
+		for _, r := range cluster.text {
+			if r == '\u2069' {
+				for len(stack) > 1 {
+					wasIsolate := stack[len(stack)-1].isolate
+					stack = stack[:len(stack)-1]
+					if wasIsolate { break }
+				}
+			}
+		}
+		active := stack[len(stack)-1]
+		if active.override != "" {
+			directions[i] = active.override
+		}
+		for _, r := range cluster.text {
+			switch r {
+			case '\u202a', '\u202b':
+				stack = append(stack, overrideState{override: stack[len(stack)-1].override})
+			case '\u202d':
+				stack = append(stack, overrideState{override: "ltr"})
+			case '\u202e':
+				stack = append(stack, overrideState{override: "rtl"})
+			case '\u202c:
+				if len(stack) > 1 && !stack[len(stack)-1].isolate {
+					stack = stack[:len(stack)-1]
+				}
+			case '\u2066', '\u2067', '\u2068':
+				stack = append(stack, overrideState{override: "", isolate: true})
+			}
+		}
+	}
+	return directions
+}
+
 func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	var clusters []visualTextCluster
 	var logicalText strings.Builder
@@ -548,9 +593,16 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 			resolvedLevels[i] = 2
 		}
 	}
+	explicitDirections := bidiExplicitOverrideDirections(clusters)
 	var visual []visualTextCluster
 	for _, clusterIndex := range bidiVisualClusterOrder(clusters, baseRTL, resolvedLevels) {
 		cluster := clusters[clusterIndex]
+		// Apply the logical-scope override result after visual ordering too:
+		// this is the metadata consumed by final TextFragment reconstruction.
+		if direction, ok := explicitDirections[clusterIndex]; ok {
+			cluster.direction = direction
+			cluster.span.Direction = direction
+		}
 		visual = append(visual, cluster)
 	}
 	if len(visual) != len(clusters) { return fragments }
