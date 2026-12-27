@@ -36299,6 +36299,107 @@ func FuzzContextualSiblingEndMatchesLinearOracle(f *testing.F) {
 	})
 }
 
+func FuzzOpenTypeContextRuleMatchesVisibleGlyphStream(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 0, 1, 2, 3, 4},
+		{2, 1, 9, 2, 9, 3, 4},
+		{1, 0, 5, 5, 5, 5, 5},
+		{3, 2, 7, 8, 9, 10, 11, 12},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 128 {
+			data = data[:128]
+		}
+		if len(data) == 0 {
+			data = []byte{0}
+		}
+		clusterCount := int(data[0])%16 + 1
+		clusters := make([]ShapedCluster, clusterCount)
+		cursor := 1
+		for i := range clusters {
+			if cursor >= len(data) {
+				break
+			}
+			value := data[cursor]
+			cursor++
+			clusters[i] = ShapedCluster{GlyphID: uint16(value), HasGlyph: value&0x80 == 0}
+		}
+		visible := make([]int, 0, len(clusters))
+		for i := range clusters {
+			if clusters[i].HasGlyph {
+				visible = append(visible, i)
+			}
+		}
+		if len(visible) == 0 {
+			return
+		}
+		position := visible[int(data[len(data)-1])%len(visible)]
+		start := 0
+		for i, index := range visible {
+			if index == position {
+				start = i
+				break
+			}
+		}
+		inputCount := int(data[0]>>4)%4 + 1
+		backtrackCount, lookaheadCount := 0, 0
+		if len(data) > 1 {
+			backtrackCount = int(data[1]>>4) % 4
+		}
+		if len(data) > 2 {
+			lookaheadCount = int(data[2]>>4) % 4
+		}
+		rule := gposContextRule{Input: make([][]uint16, inputCount)}
+		for i := range rule.Input {
+			streamIndex := start + i
+			if streamIndex >= len(visible) {
+				rule.Input[i] = []uint16{0xffff}
+			} else {
+				rule.Input[i] = []uint16{clusters[visible[streamIndex]].GlyphID}
+			}
+		}
+		for i := 0; i < backtrackCount; i++ {
+			streamIndex := start - 1 - i
+			if streamIndex < 0 {
+				rule.Backtrack = append(rule.Backtrack, []uint16{0xffff})
+			} else {
+				rule.Backtrack = append(rule.Backtrack, []uint16{clusters[visible[streamIndex]].GlyphID})
+			}
+		}
+		for i := 0; i < lookaheadCount; i++ {
+			streamIndex := start + inputCount + i
+			if streamIndex >= len(visible) {
+				rule.Lookahead = append(rule.Lookahead, []uint16{0xffff})
+			} else {
+				rule.Lookahead = append(rule.Lookahead, []uint16{clusters[visible[streamIndex]].GlyphID})
+			}
+		}
+		indices, matched := matchOpenTypeContextRule(clusters, position, rule)
+		wantMatched := start+inputCount <= len(visible) &&
+			start-backtrackCount >= 0 &&
+			start+inputCount+lookaheadCount <= len(visible)
+		if matched != wantMatched {
+			t.Fatalf("context match = %v, want %v; position=%d visible=%v rule=%+v",
+				matched, wantMatched, position, visible, rule)
+		}
+		if !matched {
+			return
+		}
+		if len(indices) != inputCount {
+			t.Fatalf("input indices length = %d, want %d", len(indices), inputCount)
+		}
+		for i, index := range indices {
+			wantIndex := visible[start+i]
+			if index != wantIndex || clusters[index].GlyphID != rule.Input[i][0] {
+				t.Fatalf("input index %d = %d, want original cluster index %d", i, index, wantIndex)
+			}
+		}
+	})
+}
+
 func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 	coverage := []byte{0, 1, 0, 1, 0, 2}
 	f.Add(coverage, []byte{0, 0}, uint16(8))

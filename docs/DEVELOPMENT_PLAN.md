@@ -1,12 +1,24 @@
+## Stage 239 — Fuzz contextual GPOS visible-stream matching (2026-12-28)
+
+- [x] Generate glyph and non-glyph clusters with varying input, backtrack, and lookahead lengths.
+- [x] Compare matcher success against visible-stream bounds and verify returned indices map to original clusters.
+- [x] Cover empty visible streams, sparse glyph clusters, and rules extending beyond either side.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — visible-stream matcher fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Context rule matching must respect glyph-only stream bounds and return stable original cluster indices for every accepted input sequence.
+
 ## Stage 238 — Differential-fuzz contextual sibling boundary lookup (2026-12-28)
 
 - [x] Add a fuzz target that generates sorted boundary slices, offsets, and fallback limits.
 - [x] Compare binary-search results against an independent linear oracle for every input.
 - [x] Include seeds for empty, duplicate, ascending, descending-derived, and fallback-before-next-boundary cases.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — differential fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Binary-search child-boundary lookup is behaviorally equivalent to the previous linear minimum-next-boundary rule across generated sorted inputs and fallback constraints.
 
