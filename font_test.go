@@ -7999,11 +7999,12 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 	// indexToLocFormat. Install a valid short-loca-compatible head fixture.
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
+	binary.BigEndian.PutUint16(head[50:52], 1) // long loca format
 	offset := uint32(len(font.data))
 	font.data = append(font.data, head...)
 	font.tables["head"] = FontTable{Offset: offset, Length: uint32(len(head))}
-	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies eighteen bytes
-	binary.BigEndian.PutUint16(loca[4:6], 9)
+	loca := make([]byte, 12) // three long offsets; glyph 1 occupies eighteen bytes
+	binary.BigEndian.PutUint32(loca[8:12], 18)
 	appendTable("loca", loca)
 	// Use a one-point simple glyph so both the outline decoder and the
 	// variation-aware origin path exercise a complete, non-empty record.
@@ -29435,10 +29436,11 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	// indexToLocFormat. Install a valid short-loca-compatible head fixture.
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
+	binary.BigEndian.PutUint16(head[50:52], 1) // long loca format
 	offset := uint32(len(font.data))
 	font.data = append(font.data, head...)
 	font.tables["head"] = FontTable{Offset: offset, Length: uint32(len(head))}
-	appendTable("loca", make([]byte, 6)) // two glyphs plus terminal offset, short format
+	appendTable("loca", make([]byte, 12)) // two glyphs plus terminal offset, long format
 	appendTable("glyf", nil)
 	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
 	if err != nil {
