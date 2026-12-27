@@ -1838,8 +1838,13 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 		if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale)
 		if err != nil { return err }
-		newXOffset := mark.XOffset + baseX
-		newYOffset := mark.YOffset + baseY
+		newXOffset := mark.XOffset + base.XOffset
+		newYOffset := mark.YOffset + base.YOffset
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToLigature parent-offset addition overflow")
+		}
+		newXOffset += baseX
+		newYOffset += baseY
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToLigature base-anchor addition overflow")
 		}
@@ -2426,8 +2431,14 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		// Validate each arithmetic stage as well as the final result. This
 		// keeps overflow detection explicit even when later subtraction could
 		// otherwise turn an infinity into a NaN.
-		newXOffset := mark.XOffset + baseX
-		newYOffset := mark.YOffset + baseY
+		base := &shaped.Clusters[baseIndex]
+		newXOffset := mark.XOffset + base.XOffset
+		newYOffset := mark.YOffset + base.YOffset
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToBase parent-offset addition overflow")
+		}
+		newXOffset += baseX
+		newYOffset += baseY
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToBase base-anchor addition overflow")
 		}
