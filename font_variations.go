@@ -65,8 +65,8 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	if axesEnd < axesOffset || axesEnd > len(table) {
 		return nil, fmt.Errorf("goheadless: truncated fvar axis records")
 	}
+	minimumInstanceSize := 4 + axisCount*4
 	if instanceCount > 0 {
-		minimumInstanceSize := 4 + axisCount*4
 		if instanceSize < minimumInstanceSize {
 			return nil, fmt.Errorf("goheadless: invalid fvar instance record size %d", instanceSize)
 		}
