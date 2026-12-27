@@ -3431,8 +3431,9 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	put16(lookupList, 2, 6)
 	put16(lookupList, 4, 6+8+len(context))
 	put16(lookupList, 6, 5) // ContextSubst.
-	put16(lookupList, 8, 1)
-	put16(lookupList, 10, 8)
+	put16(lookupList, 8, 0)
+	put16(lookupList, 10, 1)
+	put16(lookupList, 12, 8)
 	copy(lookupList[14:], context)
 	secondLookup := 6 + 8 + len(context)
 	put16(lookupList, secondLookup, 4) // LigatureSubst.
