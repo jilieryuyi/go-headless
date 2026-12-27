@@ -1275,8 +1275,8 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				{Text: "A", Advance: 4},
 				{Text: "B", Advance: 4},
 			},
-			wantVisible: "BAא",
-			wantStarts: []int{6, 5, 2, 0},
+			wantVisible: "ABא",
+			wantStarts: []int{5, 6, 2, 0},
 		},
 	}
 	for _, tc := range cases {
@@ -1318,9 +1318,19 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				}
 				seen[span.StartByte] = true
 			}
-			for _, offset := range tc.wantStarts {
+			for i, offset := range tc.wantStarts {
 				if !seen[offset] {
 					t.Errorf("original source byte %d missing from visual spans", offset)
+				}
+				if spans[i].StartByte != offset {
+					t.Errorf("visual span %d starts at byte %d, want %d", i, spans[i].StartByte, offset)
+				}
+			}
+			if tc.name == "unmatched LRI consumes remainder as LTR isolate" {
+				for _, span := range spans {
+					if (span.Text == "A" || span.Text == "B") && span.Direction != "ltr" {
+						t.Errorf("LRI content cluster %q direction = %q, want ltr", span.Text, span.Direction)
+					}
 				}
 			}
 		})
