@@ -25480,3 +25480,44 @@ func TestGPOSNestedPairPosComposesBothValueRecords(t *testing.T) {
 		t.Fatalf("contextual recursion state leaked after success: %v", active)
 	}
 }
+
+
+// TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions verifies
+// that the same contextual PairPos rule is independently applied to repeated
+// glyph-ID pairs at different cluster positions in one run.
+func TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, XOffset: 0},
+		{GlyphID: 2, HasGlyph: true, XOffset: 1},
+		{GlyphID: 1, HasGlyph: true, XOffset: 2},
+		{GlyphID: 2, HasGlyph: true, XOffset: 3},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(1)<<16 | uint32(2): {
+					XPlacement: 5,
+					SecondXPlacement: 7,
+					SecondValueRecordPresent: true,
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply repeated contextual PairPos matches: %v", err)
+	}
+	want := []float64{5, 8, 7, 10}
+	for i, cluster := range clusters {
+		if cluster.XOffset != want[i] {
+			t.Errorf("cluster %d (glyph %d) XOffset = %v, want %v", i, cluster.GlyphID, cluster.XOffset, want[i])
+		}
+	}
+}
