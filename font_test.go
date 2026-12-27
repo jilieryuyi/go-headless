@@ -9060,20 +9060,41 @@ func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
 		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
 	appendTable("GSUB", gsub)
+	cmap := make([]byte, 44)
+	put16(cmap, 2, 1) // One encoding record.
+	put16(cmap, 4, 3) // Windows platform.
+	put16(cmap, 6, 1) // Unicode BMP encoding.
+	binary.BigEndian.PutUint32(cmap[8:12], 12)
+	put16(cmap, 12, 4) // Format 4.
+	put16(cmap, 14, 32) // Subtable length.
+	put16(cmap, 18, 4) // segCountX2 = 2 segments.
+	put16(cmap, 20, 4)
+	put16(cmap, 22, 1)
+	put16(cmap, 24, 0)
+	put16(cmap, 26, 0x61) // endCode: 'a'.
+	put16(cmap, 28, 0xffff)
+	put16(cmap, 30, 0)
+	put16(cmap, 32, 0x61) // startCode: 'a'.
+	put16(cmap, 34, 0xffff)
+	put16(cmap, 36, uint16(1-0x61)) // 'a' -> glyph 1.
+	put16(cmap, 38, 1)
+	put16(cmap, 40, 0)
+	put16(cmap, 42, 0)
+	appendTable("cmap", cmap)
 	appendTable("head", head)
 	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
 	font := &FontContainer{data: fontData, tables: tables}
-	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
-	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
-		t.Fatalf("execute selected ExtensionSubst-wrapped Type 8: %v", err)
+	shaped, err := (SFNTShaper{Font: font}).ShapeText("a", TextStyle{FontSize: "20px"})
+	if err != nil {
+		t.Fatalf("ShapeText selected ExtensionSubst-wrapped Type 8: %v", err)
 	}
 	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 2 {
-		t.Fatalf("ExtensionSubst Type 8 result = %#v, want glyph 2", shaped.Clusters)
+		t.Fatalf("ExtensionSubst Type 8 ShapeText result = %#v, want glyph 2", shaped.Clusters)
 	}
-	if shaped.Clusters[0].Advance != 450 {
-		t.Fatalf("ExtensionSubst Type 8 advance = %v, want 450", shaped.Clusters[0].Advance)
+	if shaped.Clusters[0].Advance != 9 {
+		t.Fatalf("ExtensionSubst Type 8 ShapeText advance = %v, want 9", shaped.Clusters[0].Advance)
 	}
 
 	t.Run("reject malformed extension offset", func(t *testing.T) {
