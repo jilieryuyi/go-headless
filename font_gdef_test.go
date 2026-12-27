@@ -1939,7 +1939,7 @@ func TestSFNTShaperGPOSContextualMultipleLookupRecords(t *testing.T) {
 	gdef := make([]byte, 62)
 	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gdef[4:], 12)
-	binary.BigEndian.PutUint16(gdef[10:], 44)
+	binary.BigEndian.PutUint16(gdef[10:], 46)
 	binary.BigEndian.PutUint16(gdef[12:], 2)
 	binary.BigEndian.PutUint16(gdef[14:], 5)
 	for i, item := range []struct{ glyph, class uint16 }{
@@ -1950,10 +1950,10 @@ func TestSFNTShaperGPOSContextualMultipleLookupRecords(t *testing.T) {
 		binary.BigEndian.PutUint16(gdef[off+2:], item.glyph)
 		binary.BigEndian.PutUint16(gdef[off+4:], item.class)
 	}
-	binary.BigEndian.PutUint16(gdef[44:], 2)
 	binary.BigEndian.PutUint16(gdef[46:], 2)
+	binary.BigEndian.PutUint16(gdef[48:], 2)
 	for i, glyph := range []uint16{2, 4} {
-		off := 48 + i*6
+		off := 50 + i*6
 		binary.BigEndian.PutUint16(gdef[off:], glyph)
 		binary.BigEndian.PutUint16(gdef[off+2:], glyph)
 		binary.BigEndian.PutUint16(gdef[off+4:], 1)
