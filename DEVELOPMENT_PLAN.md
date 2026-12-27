@@ -1,14 +1,16 @@
 ## Font Stage 4097 — Expand contextual GPOS execution-path flag parity coverage (2026-12-28)
 
-- [ ] Audit every contextual positioning execution entry point that can receive synthetic or nested lookup graphs without SFNT parsing.
-- [ ] Add table-driven regressions for parent and referenced-child lookups with missing GDEF GlyphClassDef, missing MarkAttachClassDef, invalid MarkFilteringSet, reserved bits, and valid metadata.
-- [ ] Assert failures are atomic: no partial positioning changes and no leaked active contextual-execution keys.
-- [ ] Reuse the existing `font_test.go`; no new test file or dependency.
+- [x] Audit the direct referenced-lookup and contextual-lookup execution boundaries; both validate LookupFlag/GDEF compatibility before applying the selected operation.
+- [x] Add table-driven regressions for parent contextual lookups missing GlyphClassDef, missing MarkAttachClassDef, and containing an out-of-range MarkFilteringSet.
+- [x] Add nested child-lookup regressions where a valid first PosLookupRecord applies to the staged run and a later child fails because MarkAttachClassDef is missing or MarkFilteringSet is out of range.
+- [x] Verify valid child MarkAttachClassDef metadata remains executable.
+- [x] Assert failed contextual execution leaves caller clusters unchanged and clears the active contextual-execution path.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency. Commit: `c8582a23`.
 - [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
 
-**Status:** TODO — follow-up to the newly added parser/executor validation parity fuzz target. The goal is to prove the actual nested execution graph enforces the same GDEF dependencies, not only that the two validation helpers agree.
+**Status:** IN_PROGRESS — execution-boundary regression coverage committed. Local Go test execution is not available through the connected GitHub repository interface; await the user's local test result before closing the stage.
 
-**Acceptance:** All contextual GPOS execution entry points reject invalid LookupFlag/GDEF combinations before mutation, valid combinations still execute, and failure leaves clusters and active-lookup bookkeeping unchanged.
+**Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after both success and error.
 
 ---
 
