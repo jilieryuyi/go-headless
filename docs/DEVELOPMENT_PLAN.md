@@ -465,13 +465,13 @@
 
 ### Stage 40 — Apply MVAR global font metric variations (2026-12-27)
 
-- [ ] Parse MVAR 1.0 header, value-record array, and ItemVariationStore with strict version, reserved-field, record-size/count, offset, and extent validation.
-- [ ] Validate sorted unique ValueTags and every ValueRecord outer/inner VariationIndex against the ItemVariationStore; preserve unknown valid tags for forward compatibility.
-- [ ] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
-- [ ] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
-- [ ] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
+- [x] Parse MVAR 1.0 header, value-record array, and ItemVariationStore with strict version, reserved-field, record-size/count, offset, and extent validation.
+- [x] Validate sorted unique ValueTags and every ValueRecord outer/inner VariationIndex against the ItemVariationStore; preserve unknown valid tags for forward compatibility.
+- [x] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
+- [x] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
+- [x] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation; CI remains ignored.
 
-**Status:** IN_PROGRESS — HVAR/VVAR variation-store parsing and fvar/avar normalization provide shared infrastructure. No MVAR implementation is claimed yet.
+**Status:** IN_PROGRESS — MVAR 1.0 parsing, sorted record validation, normalized delta evaluation, and variation-aware horizontal global metrics are committed on main. Synthetic regressions are in the existing font_test.go; local validation is pending. CI is ignored.
 
 **Acceptance:** MVAR global horizontal metrics reflect normalized variation coordinates; unknown valid records remain parseable; malformed records and references are rejected; Metrics and fonts without MVAR retain static behavior. CI is ignored.
