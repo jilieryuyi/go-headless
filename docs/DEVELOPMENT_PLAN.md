@@ -1,11 +1,27 @@
+## Stage 3xzy — Add reusable TrueType outline point access for GPOS Anchor format 2 (2026-12-27)
+
+- [ ] Add a bounded API/helper that resolves a glyph's flattened outline point by index, including composite glyph expansion and component transforms.
+- [ ] Preserve TrueType point numbering semantics across contours and composite components; validate indices against the expanded point array.
+- [ ] Keep all new regressions in the existing `font_test.go` or existing font outline test module; do not create a one-off test file.
+- [ ] Integrate point resolution into GPOS Anchor format 2 positioning without changing Anchor format 1/3 coordinate handling.
+- [ ] Run focused outline/GPOS tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** PLANNED; IMPLEMENTATION NOT STARTED.
+
+**Rationale:** The previous stage correctly stopped treating Anchor format 2 X/Y values as absolute coordinates, but full support requires looking up the referenced point in the glyph's expanded TrueType outline. Point numbering must include composite component points in final transformed order, so this work must reuse the existing composite expansion path rather than approximate from glyph bounds.
+
+**Acceptance:** Valid format-2 anchors resolve to the selected outline point; negative/out-of-range point indices fail explicitly; malformed composites remain bounded and rejected; existing format 1/3 and device-adjustment behavior remains intact. CI is excluded.
+
+---
+
 ## Stage 3xzw — Fail closed for unresolved GPOS Anchor format 2 point references (2026-12-27)
 
 - [x] Preserve the Anchor format discriminator and format-2 point index when parsing bounded GPOS Anchor tables.
 - [x] Prevent format-2 anchors from being consumed as if their X/Y fields were absolute design-unit coordinates when no glyph-outline point resolver is available.
 - [x] Extend the existing `font_test.go` Anchor parser regression to assert retained metadata and explicit rejection at positioning time.
-- [ ] Run the focused Anchor/GPOS positioning tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Receive user-reported successful `go test ./... -json -timeout=300s` for the committed fail-closed behavior.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Evidence:** The previous parser validated the eight-byte Anchor format-2 record but discarded its point index; downstream positioning then silently treated X/Y as an ordinary coordinate anchor. The anchor model now retains `AnchorFormat` and `PointIndex`. `effectiveGPOSAnchorPosition` returns an explicit error for format 2 until glyph-outline point resolution is implemented, avoiding silently incorrect mark/cursive placement. Format 1/3 behavior and manually constructed coordinate anchors remain unchanged. Regression coverage was added to the existing `TestOpenTypeMarkToBasePositioning` in `font_test.go`; no test file was added. Commits: `67f8df72c550f3a2d40c0b62e634b24718bfd380` and `fa8f84527e26339eb46834dc980fb7d80899fa80`. CI is excluded.
 
