@@ -251,9 +251,12 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				GlyphDefinition: gdef, NestedLookupFlags: nestedFlags, NestedMarkFilteringSets: nestedMarkSets,
 			}
 			for _, nestedRule := range chainRules {
-				matched, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraph(clusters, target, nestedRule, nestedLookup, path, depth+1)
+				matched, nestedRemoved, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters, target, nestedRule, nestedLookup, path, depth+1)
 				if nestedErr != nil { return false, nil, nestedErr }
-				if matched { break }
+				if matched {
+					remapAfterRemoval(nestedRemoved, target)
+					break
+				}
 			}
 		}
 	}
@@ -263,8 +266,17 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 // and lookahead sequences using the outer lookup's filtering flags, then applies
 // its encoded nested actions through the shared contextual execution graph.
 func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int) (bool, error) {
+	matched, _, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters, start, rule, lookup, path, depth)
+	return matched, err
+}
+
+// applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals also returns
+// cluster positions removed by nested actions, expressed in the input slice's
+// coordinate space at function entry. Parent contextual rules use these
+// positions to keep later SequenceIndex actions aligned after ligatures.
+func applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int) (bool, []int, error) {
 	if clusters == nil || rule == nil || start < 0 || start >= len(*clusters) || len(rule.Input) == 0 {
-		return false, nil
+		return false, nil, nil
 	}
 	filter := gsubLookupFilter{lookupFlag: lookup.LookupFlag, markFilteringSet: lookup.MarkFilteringSet, glyphDefinition: lookup.GlyphDefinition}
 	ignored := func(cluster ShapedCluster) bool { return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) }
@@ -272,12 +284,12 @@ func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, s
 		return position >= 0 && position < len(*clusters) && !ignored((*clusters)[position]) && coverageContainsGlyph(coverage, (*clusters)[position].GlyphID)
 	}
 	if ignored((*clusters)[start]) || !coverageContainsGlyph(rule.Input[0], (*clusters)[start].GlyphID) {
-		return false, nil
+		return false, nil, nil
 	}
 	cursor := start - 1
 	for _, coverage := range rule.Backtrack {
 		for cursor >= 0 && ignored((*clusters)[cursor]) { cursor-- }
-		if cursor < 0 || !matches(cursor, coverage) { return false, nil }
+		if cursor < 0 || !matches(cursor, coverage) { return false, nil, nil }
 		cursor--
 	}
 	sequencePositions := make([]int, len(rule.Input))
@@ -285,13 +297,13 @@ func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, s
 	cursor = start + 1
 	for i := 1; i < len(rule.Input); i++ {
 		for cursor < len(*clusters) && ignored((*clusters)[cursor]) { cursor++ }
-		if cursor >= len(*clusters) || !matches(cursor, rule.Input[i]) { return false, nil }
+		if cursor >= len(*clusters) || !matches(cursor, rule.Input[i]) { return false, nil, nil }
 		sequencePositions[i] = cursor
 		cursor++
 	}
 	for _, coverage := range rule.Lookahead {
 		for cursor < len(*clusters) && ignored((*clusters)[cursor]) { cursor++ }
-		if cursor >= len(*clusters) || !matches(cursor, coverage) { return false, nil }
+		if cursor >= len(*clusters) || !matches(cursor, coverage) { return false, nil, nil }
 		cursor++
 	}
 	// The shared graph executor uses the ContextSubst rule representation for
@@ -303,10 +315,10 @@ func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, s
 	}
 	if path == nil { path = &openTypeGSUBNestedLookupPath{} }
 	leave, err := path.enter(uint16(lookup.LookupIndex), depth)
-	if err != nil { return false, err }
+	if err != nil { return false, nil, err }
 	defer leave()
-	_, _, err = applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth)
-	return true, err
+	_, removed, err := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth)
+	return true, removed, err
 }
 
 // maxOpenTypeGSUBNestedLookupDepth bounds recursive contextual lookup actions.
