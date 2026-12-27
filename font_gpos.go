@@ -2348,26 +2348,25 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		for i := range shaped.Clusters {
 			originalXOffsets[i] = shaped.Clusters[i].XOffset
 		}
-		var inheritedXOffset float64
 		for pair := 0; pair+1 < len(eligible); pair++ {
 			leftIndex, rightIndex := eligible[pair], eligible[pair+1]
 			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
 			if !appliedPairs[pairKey] {
-				inheritedXOffset = 0
 				continue
 			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			exit, ok := lookup.records[left.GlyphID]
 			if !ok || exit.Exit == nil {
-				inheritedXOffset = 0
 				continue
 			}
 			entry, ok := lookup.records[right.GlyphID]
 			if !ok || entry.Entry == nil {
-				inheritedXOffset = 0
 				continue
 			}
-			leftPenX := originalXOffsets[leftIndex] + inheritedXOffset + left.Advance
+			// Each pair's XOffset is an absolute glyph-origin correction.
+			// Do not add the previous pair's generated correction again:
+			// the current pair is aligned from its own pre-lookup origin.
+			leftPenX := originalXOffsets[leftIndex] + left.Advance
 			if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
 				return errors.New("goheadless: GPOS CursivePos source pen overflow")
 			}
@@ -2390,10 +2389,6 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 				return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
 			}
 			right.XOffset = newXOffset
-			inheritedXOffset = 0
-			if rightIndex == leftIndex+1 {
-				inheritedXOffset = newXOffset - originalXOffsets[rightIndex]
-			}
 		}
 	}
 	return nil
