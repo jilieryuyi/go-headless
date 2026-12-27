@@ -3987,4 +3987,31 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		t.Fatalf("component overrun attached mark to an anchor: offsets = (%v,%v), want (0,0)",
 			overrun.Clusters[2].XOffset, overrun.Clusters[2].YOffset)
 	}
+
+	// Flattened metadata must be a faithful representation of the source text
+	// in its continuation cluster; matching components alone is insufficient.
+	sourceMismatch := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fij", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i", "j"},
+		},
+		{
+			Text: "x", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i"},
+		},
+		{
+			GlyphID: 3, Text: "acute-after-source-metadata-mismatch", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&sourceMismatch, multiLookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with source/metadata mismatch: %v", err)
+	}
+	if sourceMismatch.Clusters[2].XOffset != 0 || sourceMismatch.Clusters[2].YOffset != 0 {
+		t.Fatalf("source/metadata mismatch attached mark to an anchor: offsets = (%v,%v), want (0,0)",
+			sourceMismatch.Clusters[2].XOffset, sourceMismatch.Clusters[2].YOffset)
+	}
+	if sourceMismatch.Clusters[1].Text != "x" || sourceMismatch.Clusters[1].LigatureComponents[0] != "i" {
+		t.Fatalf("source/metadata mismatch mutated continuation: %+v", sourceMismatch.Clusters[1])
+	}
 }
