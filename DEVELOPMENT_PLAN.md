@@ -27337,6 +27337,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Restore traversal across marks covered by the current attachment subtable, while continuing to stop at visible GDEF Mark-class glyphs outside that subtable's Mark Coverage.
 - [x] Keep LookupFlag-filtered glyphs skippable under the active attachment lookup's own flags.
 - [x] Tighten the nested MarkToLigature regression fixture so the intervening glyph is GDEF Mark-class but outside the nested subtable's Mark Coverage.
-- [ ] Re-run the three reported regressions, the focused nested-mark matrix, and full local `go test ./... -json -timeout=300s`.
+- [x] Re-run the three reported regressions, the focused nested-mark matrix, and full local `go test ./... -json -timeout=300s`; user confirmed the complete suite passed (2026-12-27).
 
-**Status:** IMPLEMENTED — production fix `08ac6e2`; regression fixture `b442c54`. Local validation pending.
+**Status:** COMPLETED — production fix `08ac6e2`, regression fixture `b442c54`; full-suite validation confirmed by user.
+
+
+## GPOS Stage 4044 — Block MarkToMark attachment across uncovered visible marks — 2026-12-27
+
+- [x] Review MarkToMark's backward parent selection against LookupFlag filtering and Mark2 Coverage.
+- [x] Add a focused regression where an earlier glyph is in Mark2 Coverage but an intervening visible GDEF Mark glyph is not; the target Mark1 must remain unattached.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused MarkToMark traversal tests and full local `go test ./... -json -timeout=300s`.
+
+**Status:** TEST ADDED — current implementation already stops at the nearest participating non-Mark2 glyph; the new case explicitly covers the GDEF Mark-class barrier. Local validation pending.
