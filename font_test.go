@@ -26446,12 +26446,22 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	}
 	appendTable("GSUB", gsub)
 	appendTable("GPOS", gpos)
-	head := make([]byte, 20)
+	// Supply the complete horizontal-metrics tables required by the
+	// production GSUB path. A bare head/maxp pair is not a valid shaping font.
+	head := make([]byte, 54)
 	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8) // numberOfHMetrics: one long metric per glyph.
 	maxp := make([]byte, 6)
 	put16(maxp, 4, 8)
+	hmtx := make([]byte, 8*4)
+	for glyph := 0; glyph < 8; glyph++ {
+		put16(hmtx, glyph*4, 500)
+	}
 	appendTable("head", head)
+	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
 	font := &FontContainer{data: fontData, tables: tables}
 	shaper := SFNTShaper{Font: font}
 	shaped := ShapedText{Clusters: []ShapedCluster{
