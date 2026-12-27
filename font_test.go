@@ -15766,9 +15766,12 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 			coverageOffset = 24
 			data = make([]byte, 30)
 			binary.BigEndian.PutUint16(data[4:], 2)
-			binary.BigEndian.PutUint16(data[6:], 10)
-			binary.BigEndian.PutUint16(data[8:], 10)
-			binary.BigEndian.PutUint16(data[10:], 0)
+			// Keep both RuleSet targets strictly after the complete header.
+			// The duplicate is intentional; using the first byte immediately
+			// after the header can make this fixture ambiguous to inspect.
+			binary.BigEndian.PutUint16(data[6:], 12)
+			binary.BigEndian.PutUint16(data[8:], 12)
+			binary.BigEndian.PutUint16(data[12:], 0)
 		}
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
