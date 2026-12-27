@@ -1,3 +1,15 @@
+## Stage 111 — Validate every VVAR delta-map reference slot (2026-12-28)
+
+- [x] Extend the existing VVAR malformed-table regression to exercise invalid outer and inner delta-set references in all four VVAR map slots: advance height, top side bearing, bottom side bearing, and vertical origin.
+- [x] Retain the existing format/version/offset validation cases and ensure each invalid reference is rejected during parsing.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`2dadbcab`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — all four VVAR map slots now have explicit invalid outer/inner reference regressions; user-local full-suite validation is pending. CI is ignored.
+
+**Acceptance:** Every VVAR DeltaSetIndexMap slot rejects references to nonexistent outer or inner ItemVariationData sets; valid maps remain accepted; the user's full local suite passes. CI is ignored.
+
 ## Stage 110 — Enforce VVAR top side bearing int16 result boundaries (2026-12-28)
 
 - [x] Extend the existing `font_test.go` coverage for the public VVAR top-side-bearing API with exact upper/lower int16 boundary cases.
