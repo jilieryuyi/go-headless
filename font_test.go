@@ -29220,3 +29220,37 @@ func TestFontMetricsWithMVARCaretAndUnderline(t *testing.T) {
 		t.Fatalf("post underline MVAR metrics = %+v", got)
 	}
 }
+
+
+func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T) {
+	mvar := makeMVARTable(makeHVARItemVariationStore(100), []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hcof", outer: 0, inner: 0}}, 8)
+	for _, tc := range []struct {
+		name string
+		tag string
+		data []byte
+	}{
+		{name: "truncated hhea", tag: "hhea", data: make([]byte, 35)},
+		{name: "unsupported hhea version", tag: "hhea", data: make([]byte, 36)},
+		{name: "truncated post", tag: "post", data: make([]byte, 11)},
+		{name: "unsupported post version", tag: "post", data: make([]byte, 12)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildMVARMetricsTestFont(mvar)
+			if tc.tag == "hhea" && tc.name == "unsupported hhea version" {
+				binary.BigEndian.PutUint32(tc.data[:4], 0x00020000)
+			}
+			if tc.tag == "post" && tc.name == "unsupported post version" {
+				binary.BigEndian.PutUint32(tc.data[:4], 0x00040000)
+			}
+			offset := uint32(len(font.data))
+			font.data = append(font.data, tc.data...)
+			font.tables[tc.tag] = FontTable{Offset: offset, Length: uint32(len(tc.data))}
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected malformed metric table to be rejected")
+			}
+		})
+	}
+}
