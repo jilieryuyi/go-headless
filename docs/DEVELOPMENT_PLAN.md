@@ -1681,6 +1681,7 @@
 - [x] Verify section boundaries, ordering, and glyph payloads after decoding.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Commit implementation directly to `main`: `cee8eb87` (validation remains pending).
 - [ ] Commit the validated stage directly to `main`.
 
 **Status:** IN_PROGRESS — mixed-section stress regression added; awaiting user-local full-suite validation. CI is ignored.
