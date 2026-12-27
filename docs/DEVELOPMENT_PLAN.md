@@ -7954,3 +7954,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Implementation commit: `fb6dd09a0679c1771c6719fc710987918d14d0d4`. Test commit: `ac8a6df47ad9ac0858eb9b1ca75afdecd04e74b1`. The user-reported full-suite pass predates Stage 4053 and does not validate these changes.
 
 **Next:** After local validation, extend atomicity checks through contextual PosLookupRecord chains and test that a later referenced lookup failure leaves the entire contextual lookup unchanged. Then audit lookup-flag filtering and anchor/device error propagation across the four attachment types.
+
+### GPOS attachment failure-atomicity validation closure — Stage 4053 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the Stage 4053 implementation and regression commits.
+- [x] Accept the MarkToBase, MarkToLigature, MarkToMark, and CursivePos later-anchor-failure rollback coverage.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Implementation commit: `fb6dd09a0679c1771c6719fc710987918d14d0d4`. Regression commit: `ac8a6df47ad9ac0858eb9b1ca75afdecd04e74b1`. CI results are excluded.
+
+## Font shaping Stage 4054 — Contextual PosLookupRecord chain failure atomicity — 2026-12-27
+
+- [x] Add a contextual rule with two ordered PosLookupRecords targeting the same input glyph.
+- [x] Make the first referenced SinglePos lookup modify the target, then make the second referenced MarkToBase lookup fail while resolving a VariationIndex without a GDEF ItemVariationStore.
+- [x] Assert the outer contextual lookup leaves the complete original cluster run unchanged after the later dependency fails.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run focused `TestGPOSContextualReferencedLookupChainIsFailureAtomic`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `7a26c69da35ee144386fdbcb9f12fb894e40d323`. The user's successful full-suite result preceded this new regression and is not treated as its validation.
+
+**Next:** After validation, test rollback across multiple matched positions within one contextual Lookup, including a successful early match followed by a later failing match. Then audit LookupFlag filtering consistency and device/variation error propagation across all attachment lookup types.
