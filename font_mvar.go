@@ -22,7 +22,7 @@ type mvarTable struct {
 // parseMVARTable parses the MVAR 1.0 value records and ItemVariationStore.
 func isKnownMVARValueTag(tag string) bool {
 	switch tag {
-	case "hasc", "hdsc", "hlgp", "tasc", "tdsc", "tlgp", "hcla", "hcld",
+	case "hasc", "hdsc", "hlgp", "hcla", "hcld",
 		"vasc", "vdsc", "vlgp",
 		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
 		"xhgt", "cpht",
@@ -450,23 +450,6 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		}
 	}
 	for _, item := range []struct {
-		tag string
-		target *float64
-	}{
-		{tag: "hasc", target: &result.Ascent},
-		{tag: "hdsc", target: &result.Descent},
-		{tag: "hlgp", target: &result.LineGap},
-	} {
-		delta, deltaErr := parsed.delta(item.tag, coordinates)
-		if deltaErr != nil {
-			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
-		}
-		*item.target += delta
-		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
-			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
-		}
-	}
-	for _, item := range []struct {
 			tag string
 			target *float64
 		}{
@@ -531,9 +514,9 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		target *float64
 		min, max float64
 	}{
-		{tag: "tasc", target: &result.TypoAscent, min: -32768, max: 32767},
-		{tag: "tdsc", target: &result.TypoDescent, min: -32768, max: 32767},
-		{tag: "tlgp", target: &result.TypoLineGap, min: -32768, max: 32767},
+		{tag: "hasc", target: &result.TypoAscent, min: -32768, max: 32767},
+		{tag: "hdsc", target: &result.TypoDescent, min: -32768, max: 32767},
+		{tag: "hlgp", target: &result.TypoLineGap, min: -32768, max: 32767},
 		{tag: "hcla", target: &result.WinAscent, min: 0, max: 65535},
 		{tag: "hcld", target: &result.WinDescent, min: 0, max: 65535},
 	} {
