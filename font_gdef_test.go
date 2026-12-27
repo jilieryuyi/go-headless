@@ -3632,28 +3632,36 @@ func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(
 			5: {Components: [][]*gposMarkBaseAnchor{
 				{{X: 10, Y: 20}},
 				{{X: 30, Y: 40}},
+				{{X: 50, Y: 60}},
 			}},
 		},
 		classCount: 1,
 	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{
-			GlyphID: 5, Text: "fi", HasGlyph: true, Advance: 500,
-			LigatureComponents: []string{"f", "i"},
+			GlyphID: 5, Text: "ffi", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "f", "i"},
 		},
 		{
 			GlyphID: 3, Text: "acute-on-first-component", HasGlyph: true,
 			LigatureSpanContinuation: true,
 		},
 		{
-			Text: "i", LigatureSpanContinuation: true,
+			Text: "f", LigatureSpanContinuation: true,
 		},
 		{
 			GlyphID: 4, Text: "acute-on-second-component", HasGlyph: true,
 			LigatureSpanContinuation: true,
 		},
 		{
-			GlyphID: 3, Text: "acute-after-ligature-span", HasGlyph: true,
+			Text: "i", LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-on-third-component", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 4, Text: "acute-after-ligature-span", HasGlyph: true,
 		},
 	}}
 	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
@@ -3667,14 +3675,20 @@ func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(
 	if second.XOffset != -475 || second.YOffset != 34 {
 		t.Fatalf("mark inside second component span offsets = (%v,%v), want (-475,34)", second.XOffset, second.YOffset)
 	}
-	final := shaped.Clusters[4]
-	if final.XOffset != -475 || final.YOffset != 34 {
-		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", final.XOffset, final.YOffset)
+	third := shaped.Clusters[5]
+	if third.XOffset != -455 || third.YOffset != 54 {
+		t.Fatalf("mark inside third component span offsets = (%v,%v), want (-455,54)", third.XOffset, third.YOffset)
 	}
-	if shaped.Clusters[0].GlyphID != 5 || shaped.Clusters[0].Text != "fi" ||
-		len(shaped.Clusters[0].LigatureComponents) != 2 ||
-		shaped.Clusters[2].HasGlyph || shaped.Clusters[2].Text != "i" ||
-		!shaped.Clusters[2].LigatureSpanContinuation {
+	final := shaped.Clusters[6]
+	if final.XOffset != -455 || final.YOffset != 54 {
+		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-455,54)", final.XOffset, final.YOffset)
+	}
+	if shaped.Clusters[0].GlyphID != 5 || shaped.Clusters[0].Text != "ffi" ||
+		len(shaped.Clusters[0].LigatureComponents) != 3 ||
+		shaped.Clusters[2].HasGlyph || shaped.Clusters[2].Text != "f" ||
+		!shaped.Clusters[2].LigatureSpanContinuation ||
+		shaped.Clusters[4].HasGlyph || shaped.Clusters[4].Text != "i" ||
+		!shaped.Clusters[4].LigatureSpanContinuation {
 		t.Fatalf("ligature source metadata changed during mark attachment: %#v", shaped.Clusters)
 	}
 }
