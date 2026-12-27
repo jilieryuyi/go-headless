@@ -35543,6 +35543,8 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		{0, 1, 0, 0, 0, 24, 0, 1, 0, 0, 0, 12, 0, 1, 0x80, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1},
 		// Two valid empty subtables whose offset-table order is opposite physical order.
 		{0, 1, 0, 0, 0, 16, 0, 2, 0, 0, 0, 26, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// An empty ItemVariationData subtable begins exactly at VariationRegionList end.
+		{0, 1, 0, 0, 0, 12, 0, 1, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	} {
 		f.Add(seed)
 	}
@@ -35626,5 +35628,29 @@ func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets
 	}
 	if ranges[0].start != 20 || ranges[1].start != 26 {
 		t.Fatalf("physical ranges are not sorted: %+v", ranges)
+	}
+}
+
+
+func TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 0, 0, 12, 0, 1,
+		0, 0, 0, 16,
+		0, 0, 0, 0, // Empty VariationRegionList occupies [12,16).
+		0, 0, 0, 0, 0, 0, // Empty ItemVariationData begins exactly at 16.
+	}
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode region-adjacent subtable: %v", err)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe region-adjacent subtable: %v", err)
+	}
+	if len(store.Data) != 1 || len(ranges) != 1 {
+		t.Fatalf("decoded subtables=%d, probed ranges=%d; want 1 each", len(store.Data), len(ranges))
+	}
+	if ranges[0].start != 16 || ranges[0].end != 22 {
+		t.Fatalf("unexpected adjacent subtable range: %+v", ranges[0])
 	}
 }
