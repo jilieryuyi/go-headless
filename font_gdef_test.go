@@ -1993,3 +1993,57 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 		t.Fatalf("nested MarkToMark child = %+v, want offsets (13,25) and unchanged advance", got)
 	}
 }
+
+
+// TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering verifies
+// that a contextual record invokes MarkToLigature at its own SequenceIndex
+// and that the nested lookup skips a filtered mark before resolving the ligature.
+func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor {
+		return &gposMarkBaseAnchor{X: x, Y: y}
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{0, 2, 3, 3},
+		markAttachClasses: []uint16{0, 0, 2, 1},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
+		{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			glyphDefinition: gdef,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 2, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag:      0x0100,
+			glyphDefinition: gdef,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: *anchor(5, 6)},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{{anchor(10, 20)}, {anchor(30, 40)}}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual nested MarkToLigature: %v", err)
+	}
+	if got := clusters[1]; got.GlyphID != 2 || got.Text != "filtered-intermediate-mark" ||
+		got.XOffset != 7 || got.YOffset != 8 {
+		t.Fatalf("nested MarkToLigature changed filtered intermediate mark: %+v", got)
+	}
+	if got := clusters[2]; got.XOffset != -475 || got.YOffset != 34 || got.Advance != 0 {
+		t.Fatalf("nested MarkToLigature mark = %+v, want offsets (-475,34) and unchanged advance", got)
+	}
+}
