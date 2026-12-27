@@ -1537,3 +1537,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the full test suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The existing ChainContextPos Format 2 fuzz target starts with malformed seeds for each pairwise ClassDef offset alias and rejects them without panic or nondeterministic behavior.
+
+## Stage 226 — Reject aliased ContextPos Format 2 Coverage and ClassDef (2026-12-28)
+
+- [x] Add a direct regression test for identical Coverage and ClassDef child offsets.
+- [x] Add the malformed header to the existing `FuzzOpenTypeContextPositionFormat2` seed corpus.
+- [x] Keep the test and seed in the existing `font_test.go`; no new test file.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+
+- [x] Commit directly to `main`: `02168d95`.
+
+**Status:** IN_PROGRESS — ContextPos Coverage/ClassDef alias regression and fuzz seed committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ContextPos Format 2 rejects a Coverage offset that aliases its ClassDef child table, and the malformed case is exercised by the existing fuzz target.
