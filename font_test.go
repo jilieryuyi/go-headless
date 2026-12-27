@@ -37291,3 +37291,113 @@ func FuzzOpenTypeMarkAttachmentTables(f *testing.F) {
 		}
 	})
 }
+
+
+func FuzzOpenTypeContextPositionFormat1(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 8, 0, 0, 0, 1, 0, 0},
+		{0, 1, 0, 14, 0, 1, 0, 8, 0, 1, 0, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0, 5},
+		{0, 1, 0, 0, 0, 1},
+		{0, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 2, 0, 8, 0, 0, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(64), uint16(8))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, lookupCount uint16) {
+		rules, err := parseOpenTypeContextPositionFormat1(data, glyphCount, lookupCount)
+		if err != nil {
+			return
+		}
+		for ruleIndex, rule := range rules {
+			if len(rule.Input) == 0 {
+				t.Fatalf("accepted ContextPos format 1 rule %d has no input: %x", ruleIndex, data)
+			}
+			if len(rule.Backtrack) != 0 || len(rule.Lookahead) != 0 {
+				t.Fatalf("non-chained ContextPos format 1 produced chained sections: %+v data=%x", rule, data)
+			}
+			for inputIndex, glyphs := range rule.Input {
+				if len(glyphs) == 0 {
+					t.Fatalf("accepted ContextPos format 1 rule %d has empty input coverage %d: %x", ruleIndex, inputIndex, data)
+				}
+				for glyphIndex, glyph := range glyphs {
+					if glyph >= glyphCount || inputIndex == 0 && glyphIndex > 0 && glyph <= glyphs[glyphIndex-1] {
+						t.Fatalf("invalid accepted ContextPos format 1 input %d glyph %d: %x", inputIndex, glyphIndex, data)
+					}
+				}
+				if inputIndex > 0 && len(glyphs) != 1 {
+					t.Fatalf("ContextPos format 1 trailing input %d expanded to %d glyphs: %x", inputIndex, len(glyphs), data)
+				}
+			}
+			for _, record := range rule.Records {
+				if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
+					t.Fatalf("accepted ContextPos format 1 lookup record out of range: %+v input=%d lookupCount=%d data=%x",
+						record, len(rule.Input), lookupCount, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeContextPositionFormat1(data, glyphCount, lookupCount)
+		if err != nil || !reflect.DeepEqual(rules, again) {
+			t.Fatalf("ContextPos format 1 parse is not deterministic: %x: %v", data, err)
+		}
+	})
+}
+
+func FuzzOpenTypeChainContextPositionFormat1(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 8, 0, 0, 0, 1, 0, 0},
+		{0, 1, 0, 20, 0, 1, 0, 8, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5},
+		{0, 1, 0, 0, 0, 1},
+		{0, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 2, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(64), uint16(8))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, lookupCount uint16) {
+		rules, err := parseOpenTypeChainContextPositionFormat1(data, glyphCount, lookupCount)
+		if err != nil {
+			return
+		}
+		for ruleIndex, rule := range rules {
+			if len(rule.Input) == 0 {
+				t.Fatalf("accepted ChainContextPos format 1 rule %d has no input: %x", ruleIndex, data)
+			}
+			for section, coverages := range map[string][][]uint16{
+				"backtrack": rule.Backtrack, "input": rule.Input, "lookahead": rule.Lookahead,
+			} {
+				for coverageIndex, glyphs := range coverages {
+					if len(glyphs) == 0 {
+						t.Fatalf("accepted ChainContextPos format 1 rule %d has empty %s coverage %d: %x",
+							ruleIndex, section, coverageIndex, data)
+					}
+					for glyphIndex, glyph := range glyphs {
+						if glyph >= glyphCount || section == "input" && coverageIndex == 0 &&
+							glyphIndex > 0 && glyph <= glyphs[glyphIndex-1] {
+							t.Fatalf("invalid accepted ChainContextPos %s coverage %d glyph %d: %x",
+								section, coverageIndex, glyphIndex, data)
+						}
+						if (section == "backtrack" || section == "lookahead" || section == "input" && coverageIndex > 0) && len(glyphs) != 1 {
+							t.Fatalf("ChainContextPos format 1 %s coverage %d expanded to %d glyphs: %x",
+								section, coverageIndex, len(glyphs), data)
+						}
+					}
+				}
+			}
+			for _, record := range rule.Records {
+				if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
+					t.Fatalf("accepted ChainContextPos format 1 lookup record out of range: %+v input=%d lookupCount=%d data=%x",
+						record, len(rule.Input), lookupCount, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeChainContextPositionFormat1(data, glyphCount, lookupCount)
+		if err != nil || !reflect.DeepEqual(rules, again) {
+			t.Fatalf("ChainContextPos format 1 parse is not deterministic: %x: %v", data, err)
+		}
+	})
+}
