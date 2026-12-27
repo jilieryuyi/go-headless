@@ -20243,6 +20243,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(fvar[8:], 2)
 	binary.BigEndian.PutUint16(fvar[10:], 20)
 	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint16(fvar[34:], 256)
 	binary.BigEndian.PutUint32(fvar[20:], uint32(100<<16))
 	binary.BigEndian.PutUint32(fvar[24:], uint32(400<<16))
 	binary.BigEndian.PutUint32(fvar[28:], uint32(900<<16))
