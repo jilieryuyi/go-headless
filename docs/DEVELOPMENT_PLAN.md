@@ -1,3 +1,18 @@
+## Stage 67 — Avoid expanding inactive gvar tuples (2026-12-28)
+
+- [x] Revisit Stage 66's zero-scalar validation path: expanding a simple tuple ran full IUP interpolation and allocated the complete delta domain even though the tuple contributes nothing.
+- [x] Add a shared point-domain validator that checks all-points lengths, sparse point/delta lengths, index ordering, and point bounds without materializing deltas.
+- [x] Use lightweight validation before skipping zero-scalar simple and composite tuples; retain full expansion only for active tuples.
+- [x] Preserve Stage 66 regressions for malformed inactive simple and composite tuple indices in the existing `font_test.go`.
+- [x] Commit the optimization directly to `main` (`578732c7`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — inactive tuple validation now avoids IUP expansion and full-domain allocation; local validation is pending.
+
+**Acceptance:** Inactive tuples still reject malformed point domains but do not allocate expanded delta arrays or execute IUP interpolation. Active tuples retain existing expansion and accumulation behavior; the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 66 — Validate inactive gvar tuple point domains (2026-12-28)
 
 - [x] Trace simple and composite tuple application: both previously skipped delta-domain expansion immediately when a tuple scalar evaluated to zero.
