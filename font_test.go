@@ -30957,6 +30957,109 @@ func TestGlyphOutlineAtVariationAppliesCompositeComponentDeltasEndToEnd(t *testi
 	}
 }
 
+func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	glyf := font.tables["glyf"]
+	// Glyph 2 begins after the two ten-byte simple glyphs. Its second
+	// component uses unsigned word point indices: parent point 0, child 1.
+	second := int(glyf.Offset) + 20 + 18
+	binary.BigEndian.PutUint16(font.data[second:second+2], 0x0201) // USE_MY_METRICS, WORD_ARGS, point attachment
+	binary.BigEndian.PutUint16(font.data[second+4:second+6], 0)
+	binary.BigEndian.PutUint16(font.data[second+6:second+8], 1)
+
+	coordinates := map[string]float64{"wght": 200}
+	parent, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+	if err != nil {
+		t.Fatalf("vary parent component: %v", err)
+	}
+	child, err := font.SimpleGlyphOutlineAtVariation(1, coordinates)
+	if err != nil {
+		t.Fatalf("vary attached child: %v", err)
+	}
+	if len(parent.Contours) == 0 || len(parent.Contours[0]) == 0 || len(child.Contours) == 0 || len(child.Contours[0]) < 2 {
+		t.Fatal("fixture outlines do not contain requested attachment points")
+	}
+	// The first component has pseudo-point delta (+5,+2). The second
+	// attaches child point 1 to the already-expanded parent point 0, then
+	// receives its own parent-space pseudo-point delta (-3,+4).
+	parentPoint := parent.Contours[0][0]
+	parentPoint.X += 5
+	parentPoint.Y += 2
+	childPoint := child.Contours[0][1]
+	dx := parentPoint.X - childPoint.X - 3
+	dy := parentPoint.Y - childPoint.Y + 4
+	want := GlyphOutline{Contours: make([][]GlyphPoint, 0, len(parent.Contours)+len(child.Contours))}
+	shift := func(out GlyphOutline, x, y int) [][]GlyphPoint {
+		contours := make([][]GlyphPoint, len(out.Contours))
+		for i, contour := range out.Contours {
+			contours[i] = make([]GlyphPoint, len(contour))
+			for j, point := range contour {
+				point.X += x
+				point.Y += y
+				contours[i][j] = point
+			}
+		}
+		return contours
+	}
+	want.Contours = append(want.Contours, shift(parent, 5, 2)...)
+	want.Contours = append(want.Contours, shift(child, dx, dy)...)
+	got, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("vary point-attached composite: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("point-attached varied outline = %#v, want %#v", got, want)
+	}
+}
+
+func TestGlyphOutlineAtVariationRejectsMalformedCompositeExpansion(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		mutate func(*FontContainer)
+	}{
+		{
+			name: "component glyph outside maxp range",
+			mutate: func(font *FontContainer) {
+				glyf := font.tables["glyf"]
+				// Second component glyph ID in composite glyph 2.
+				pos := int(glyf.Offset) + 20 + 20
+				binary.BigEndian.PutUint16(font.data[pos:pos+2], 5)
+			},
+		},
+		{
+			name: "recursive component cycle",
+			mutate: func(font *FontContainer) {
+				glyf := font.tables["glyf"]
+				// First component of glyph 2 points back to glyph 2 itself.
+				pos := int(glyf.Offset) + 20 + 12
+				binary.BigEndian.PutUint16(font.data[pos:pos+2], 2)
+			},
+		},
+		{
+			name: "maxp component element limit",
+			mutate: func(font *FontContainer) {
+				maxp := font.tables["maxp"]
+				binary.BigEndian.PutUint16(font.data[int(maxp.Offset)+28:], 1)
+			},
+		},
+		{
+			name: "maxp expanded point limit",
+			mutate: func(font *FontContainer) {
+				maxp := font.tables["maxp"]
+				binary.BigEndian.PutUint16(font.data[int(maxp.Offset)+10:], 2)
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildCompositeGvarOutlinePlacementTestFont()
+			tc.mutate(font)
+			if _, err := font.GlyphOutlineAtVariation(2, map[string]float64{"wght": 200}); err == nil {
+				t.Fatal("expected malformed or over-budget composite expansion to fail")
+			}
+		})
+	}
+}
+
 func TestGlyphHorizontalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph(t *testing.T) {
 	font := buildEmptyCompositeGvarMetricSourceTestFont()
 	advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(2, map[string]float64{"wght": 200})
