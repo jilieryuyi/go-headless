@@ -16631,10 +16631,12 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 	// contextual rule walks the visible glyph stream.
 	filteredGSUB := make([]byte, len(gsub)+2)
 	copy(filteredGSUB[:58], gsub[:58])
+	binary.BigEndian.PutUint16(filteredGSUB[48:], 42) // Move the second Lookup with the inserted field.
 	binary.BigEndian.PutUint16(filteredGSUB[52:], 0x0010)
 	binary.BigEndian.PutUint16(filteredGSUB[56:], 10) // Subtable follows trailing MarkFilteringSet.
 	binary.BigEndian.PutUint16(filteredGSUB[58:], 0)  // MarkFilteringSet index.
-	copy(filteredGSUB[60:], gsub[58:])
+	copy(filteredGSUB[60:86], gsub[58:84])
+	copy(filteredGSUB[86:], gsub[84:])
 
 	filteredGDEF := make([]byte, 44)
 	binary.BigEndian.PutUint32(filteredGDEF[0:], 0x00010002) // GDEF 1.2.
