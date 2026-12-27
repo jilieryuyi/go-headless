@@ -25521,3 +25521,49 @@ func TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions(t *testing
 		}
 	}
 }
+
+
+// TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData
+// verifies that nonzero ValueRecord Device offsets must resolve to complete
+// Device tables inside the PairPos subtable and outside its fixed header.
+func TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData(t *testing.T) {
+	build := func(firstDeviceOffset, secondDeviceOffset, size int) []byte {
+		data := make([]byte, size)
+		binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+		binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+		binary.BigEndian.PutUint16(data[8:], 1)
+		binary.BigEndian.PutUint16(data[10:], 12)
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 4)
+		binary.BigEndian.PutUint16(data[16:], uint16(firstDeviceOffset))
+		binary.BigEndian.PutUint16(data[18:], uint16(secondDeviceOffset))
+		binary.BigEndian.PutUint16(data[20:], 1) // Coverage format 1
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		if size >= 34 {
+			binary.BigEndian.PutUint16(data[26:], 12)
+			binary.BigEndian.PutUint16(data[28:], 12)
+			binary.BigEndian.PutUint16(data[30:], 1)
+			binary.BigEndian.PutUint16(data[32:], 0x4000)
+		}
+		return data
+	}
+
+	t.Run("offset points into fixed PairPos header", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(2, 0, 42), 8); err == nil {
+			t.Fatal("accepted ValueRecord Device offset into PairPos header")
+		}
+	})
+	t.Run("offset points exactly past subtable end", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(42, 0, 42), 8); err == nil {
+			t.Fatal("accepted ValueRecord Device offset at PairPos subtable end")
+		}
+	})
+	t.Run("offset points into PairSet sibling", func(t *testing.T) {
+		if _, err := parseOpenTypePairPositionFormat1(build(14, 0, 42), 8); err == nil {
+			t.Fatal("accepted ValueRecord Device offset into PairSet sibling")
+		}
+	})
+}
