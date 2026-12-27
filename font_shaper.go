@@ -340,8 +340,11 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters *[]Shap
 	leave, err := path.enter(uint16(lookup.LookupIndex), depth)
 	if err != nil { return false, nil, err }
 	defer leave()
-	_, removed, err := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth)
-	return true, removed, err
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth)
+	if err != nil {
+		return false, nil, err
+	}
+	return matched, removed, nil
 }
 
 // maxOpenTypeGSUBNestedLookupDepth bounds recursive contextual lookup actions.
