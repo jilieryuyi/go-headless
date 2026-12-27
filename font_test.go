@@ -39150,3 +39150,54 @@ func TestOpenTypeGSUBNestedChainContextRejectsCyclesAtomically(t *testing.T) {
 		t.Fatalf("nested ChainContext cycle partially applied prior action: %#v; want original glyphs [1 2]", clusters)
 	}
 }
+
+
+func TestOpenTypeGSUBNestedChainContextSiblingLookupReuseExecutesInOrder(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}
+	rootRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 0, LookupListIndex: 1},
+		},
+	}
+	chainRules := []*openTypeChainContextSubstitutionRule{
+		{
+			Input: [][]uint16{{0}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 2},
+			},
+		},
+		{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 2},
+			},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 1,
+		ChainRules: chainRules,
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			2: {{0: 1, 1: 2}},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leaveRoot, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rootRule,
+		lookup.Substitutions, nil, nil, nil, nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{1: chainRules},
+		0, 0, nil, nil, nil, &path, 0,
+	)
+	leaveRoot()
+	if applyErr != nil {
+		t.Fatalf("execute sibling references to nested ChainContext lookup: %v", applyErr)
+	}
+	if !matched || len(removed) != 0 || len(clusters) != 1 || clusters[0].GlyphID != 2 {
+		t.Fatalf("nested ChainContext sibling result = matched %v, removed %#v, clusters %#v; want glyph 2", matched, removed, clusters)
+	}
+}
