@@ -568,3 +568,15 @@
 - [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The lightweight extent pass now rejects semantically malformed VariationRegion coordinates before HVAR/VVAR/MVAR/avar callers proceed to full ItemVariationStore decoding and its region/delta allocations.
+
+
+### Stage 160 follow-up — Reject map offsets inside the fixed ItemVariationStore header (2026-12-28)
+
+- [x] Reproduce the reverse-order fixture where the map offset is exactly one byte after the ItemVariationStore start.
+- [x] Add an unconditional fixed-header containment check before store extent measurement or map decoding; offsets into the first eight store bytes are immediately classified as sibling overlap.
+- [x] Retain the full measured-extent check for map offsets deeper inside the store body.
+- [x] Reuse `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables`; no new test file.
+- [x] Commit directly to `main`: `9c9f5fba`.
+- [ ] User-local regression and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The additional early guard makes the exact `storeOffset+1` case fail as an overlap without relying on the extent calculator's result. The reported 3072-entry map diagnostic must be retested after syncing this commit and the preceding Stage 160 commit.
