@@ -51,20 +51,22 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		maps[i] = mapping
 		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
+	// Determine the store's physical extent and reject sibling aliases before
+	// decoding its potentially large region and delta allocations.
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || storeLength < 8 || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
+	}
+	ranges = append(ranges, variationStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: variationRangeStore})
+	if err := validateVariationStorageRanges("VVAR", ranges); err != nil {
+		return nil, err
+	}
 	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore: %w", err)
 	}
 	if int(store.AxisCount) != axisCount {
 		return nil, fmt.Errorf("goheadless: VVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
-	}
-	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
-	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
-		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
-	}
-	ranges = append(ranges, variationStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: variationRangeStore})
-	if err := validateVariationStorageRanges("VVAR", ranges); err != nil {
-		return nil, err
 	}
 	for mapIndex, mapping := range maps {
 		if mapping == nil {
