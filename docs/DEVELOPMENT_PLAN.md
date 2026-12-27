@@ -161,8 +161,19 @@
 - [x] Add a regression proving partially overlapping HVAR map ranges are rejected, matching VVAR's existing coverage.
 - [x] Reuse the existing `font_test.go` file and existing HVAR fixtures; no production-code change or new test file.
 - [x] Commit directly to `main` (`326055f6`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — HVAR's exact map-alias acceptance and partial-overlap rejection are now explicitly covered alongside the corresponding VVAR behavior; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR accepts exact aliases among its three metric maps and rejects partial overlaps; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** Exact HVAR map aliases parse successfully while partial overlaps are rejected with an HVAR-specific diagnostic; complete local tests pass. CI is ignored.
+## Stage 133 — Cover shared MVAR ValueRecord delta-set references (2026-12-28)
+
+- [x] Add two sorted standard MVAR ValueRecords (`hasc` and `hdsc`) that reference the same `(outer=0, inner=0)` delta set.
+- [x] Verify both records are retained and independently evaluate to the shared delta.
+- [x] Reuse the existing `font_test.go` and MVAR fixture helper; no new test file and no production-code change.
+- [x] Commit directly to `main` (`174cabd1`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — valid shared VariationIndex references across distinct MVAR ValueTags now have direct parse-and-evaluate coverage; full local validation is pending. CI is ignored.
+
+**Acceptance:** Multiple distinct MVAR ValueRecords may reuse one valid delta set without being discarded or mis-evaluated; invalid references remain rejected by existing coverage; complete local tests pass. CI is ignored.
