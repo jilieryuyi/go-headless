@@ -766,9 +766,9 @@
 - [x] Retain the encoded-extent bounds assertion and all existing seeds.
 - [x] Keep the assertion in `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `c3bce155`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the strengthened fuzz target.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The fuzz corpus demonstrates equivalent structural acceptance between the Store extent preflight and full decoder; no parser-accepted or preflight-accepted mismatch remains.
 
@@ -781,8 +781,8 @@
 - [x] Seed empty, region-only, and populated ItemVariationStore encodings.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `c647a82b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 171–172.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 171–172 — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The fuzz seed corpus passes under ordinary `go test`; no decoder-accepted ItemVariationStore is rejected by the metric-table subtable range probe, and all returned ranges are valid and disjoint.
