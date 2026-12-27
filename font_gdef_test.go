@@ -1313,3 +1313,124 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 		}
 	})
 }
+
+
+// TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF exercises parsed
+// GDEF attachment classes during the complete GPOS MarkToMark lookup path.
+func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
+	gpos := make([]byte, 106)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10)
+	binary.BigEndian.PutUint16(gpos[6:], 30)
+	binary.BigEndian.PutUint16(gpos[8:], 44)
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "mark")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[40:], 1)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+	binary.BigEndian.PutUint16(gpos[46:], 4)
+	binary.BigEndian.PutUint16(gpos[48:], 6)      // MarkToMark lookup.
+	binary.BigEndian.PutUint16(gpos[50:], 0x0100) // MarkAttachmentType = 1.
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[54:], 8)
+	sub := gpos[56:]
+	binary.BigEndian.PutUint16(sub[0:], 1)
+	binary.BigEndian.PutUint16(sub[2:], 12)
+	binary.BigEndian.PutUint16(sub[4:], 20)
+	binary.BigEndian.PutUint16(sub[6:], 1)
+	binary.BigEndian.PutUint16(sub[8:], 28)
+	binary.BigEndian.PutUint16(sub[10:], 40)
+	binary.BigEndian.PutUint16(sub[12:], 1)
+	binary.BigEndian.PutUint16(sub[14:], 1)
+	binary.BigEndian.PutUint16(sub[16:], 3) // Child mark glyph.
+	binary.BigEndian.PutUint16(sub[20:], 1)
+	binary.BigEndian.PutUint16(sub[22:], 1)
+	binary.BigEndian.PutUint16(sub[24:], 4) // Eligible parent mark glyph.
+	binary.BigEndian.PutUint16(sub[28:], 1)
+	binary.BigEndian.PutUint16(sub[30:], 0)
+	binary.BigEndian.PutUint16(sub[32:], 6)
+	binary.BigEndian.PutUint16(sub[34:], 1)
+	binary.BigEndian.PutUint16(sub[36:], 3)
+	binary.BigEndian.PutUint16(sub[38:], 4)
+	binary.BigEndian.PutUint16(sub[40:], 1)
+	binary.BigEndian.PutUint16(sub[42:], 4)
+	binary.BigEndian.PutUint16(sub[44:], 1)
+	binary.BigEndian.PutUint16(sub[46:], 10)
+	binary.BigEndian.PutUint16(sub[48:], 20)
+
+	// GDEF 1.0: glyphs 2, 3, and 4 are marks. Glyph 2 has attachment
+	// class 2 and must be skipped; glyphs 3 and 4 have attachment class 1.
+	gdef := make([]byte, 34)
+	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
+	binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef.
+	binary.BigEndian.PutUint16(gdef[10:], 24) // MarkAttachClassDef.
+	binary.BigEndian.PutUint16(gdef[12:], 1) // ClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[14:], 1) // First glyph.
+	binary.BigEndian.PutUint16(gdef[16:], 4) // Four glyphs.
+	binary.BigEndian.PutUint16(gdef[18:], 1) // Glyph 1: base.
+	binary.BigEndian.PutUint16(gdef[20:], 3) // Glyph 2: mark.
+	binary.BigEndian.PutUint16(gdef[22:], 3) // Glyph 3: mark.
+	binary.BigEndian.PutUint16(gdef[24:], 1) // MarkAttach ClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[26:], 2) // First mark glyph.
+	binary.BigEndian.PutUint16(gdef[28:], 3) // Three glyphs.
+	binary.BigEndian.PutUint16(gdef[30:], 2) // Glyph 2: filtered class.
+	binary.BigEndian.PutUint16(gdef[32:], 1) // Glyph 3: eligible class.
+	// Glyph 4 is outside the MarkAttachClassDef range and defaults to class 0;
+	// add it explicitly by extending the table with a fourth class value.
+	gdef = append(gdef, 1)
+	gdef[28] = 3
+	// The ClassDef now covers glyphs 2..4: [2,1,1].
+	gdef[32] = 1
+	gdef = append(gdef, 0)
+
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:], 5)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 5)
+	hmtx := make([]byte, 20)
+	for i := 0; i < 5; i++ {
+		binary.BigEndian.PutUint16(hmtx[i*4:], 500)
+	}
+
+	data := make([]byte, 0, len(gpos)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, table []byte) {
+		offset := uint32(len(data))
+		data = append(data, table...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, Text: "parent-mark", HasGlyph: true, Advance: 0, XOffset: 10, YOffset: 20},
+		{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, Text: "child-mark", HasGlyph: true, Advance: 0, XOffset: 1, YOffset: 2},
+	}}
+	if err := (SFNTShaper{Font: &FontContainer{data: data, tables: tables}}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply parsed GPOS MarkToMark with GDEF MarkAttachmentType: %v", err)
+	}
+	filtered := shaped.Clusters[1]
+	if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
+		filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 0 {
+		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
+	}
+	child := shaped.Clusters[2]
+	if child.XOffset != 36 || child.YOffset != 56 || child.Advance != 0 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (36,56) and unchanged advance", child)
+	}
+}
