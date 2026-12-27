@@ -12755,7 +12755,7 @@ func TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero(t *testi
 		if !ok {
 			t.Fatalf("sparse class pair (%d,%d) was not found", tc.first, tc.second)
 		}
-		if adjustment.XAdvance != tc.advance || adjustment.SecondYPlacement != tc.yPlacement {
+		if float64(adjustment.XAdvance) != float64(tc.advance) || float64(adjustment.SecondYPlacement) != float64(tc.yPlacement) {
 			t.Fatalf("sparse class pair (%d,%d) = first advance %v, second y placement %v; want %v and %v",
 				tc.first, tc.second, adjustment.XAdvance, adjustment.SecondYPlacement, tc.advance, tc.yPlacement)
 		}
