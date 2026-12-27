@@ -878,15 +878,14 @@ func glyphOutlineBounds(outline GlyphOutline) (minX, maxX, minY, maxY int, ok bo
 func applyGvarHorizontalPhantomMetrics(advance float64, bearing int16, base, varied GlyphOutline, phantom [4]GlyphPoint) (float64, int16, error) {
 	adjustedAdvance := advance + float64(phantom[1].X) - float64(phantom[0].X)
 	adjustedBearing := float64(bearing)
-	_, _, _, _, hasBaseBounds := glyphOutlineBounds(base)
-	if hasBaseBounds {
-		baseMinX, _, _, _, _ := glyphOutlineBounds(base)
-		variedMinX, _, _, _, hasVariedBounds := glyphOutlineBounds(varied)
-		if !hasVariedBounds {
-			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
-		}
-		adjustedBearing += float64(variedMinX) - float64(baseMinX) - float64(phantom[0].X)
+	baseMinX, _, _, _, hasBaseBounds := glyphOutlineBounds(base)
+	variedMinX, _, _, _, hasVariedBounds := glyphOutlineBounds(varied)
+	if hasBaseBounds != hasVariedBounds {
+		return 0, 0, errors.New("goheadless: varied glyph outline emptiness changed")
 	}
+	// Empty glyphs have a zero-sized origin box; pp1 still adjusts their
+	// left side bearing even though there are no outline points to bound.
+	adjustedBearing += float64(variedMinX) - float64(baseMinX) - float64(phantom[0].X)
 	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
 		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
 		adjustedBearing < -32768 || adjustedBearing > 32767 {
@@ -901,13 +900,13 @@ func applyGvarVerticalPhantomMetrics(advance, bearing float64, base, varied Glyp
 	adjustedAdvance := advance + float64(phantom[2].Y) - float64(phantom[3].Y)
 	adjustedBearing := bearing
 	_, _, _, baseMaxY, hasBaseBounds := glyphOutlineBounds(base)
-	if hasBaseBounds {
-		_, _, _, variedMaxY, hasVariedBounds := glyphOutlineBounds(varied)
-		if !hasVariedBounds {
-			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
-		}
-		adjustedBearing += float64(phantom[2].Y) - (float64(variedMaxY) - float64(baseMaxY))
+	_, _, _, variedMaxY, hasVariedBounds := glyphOutlineBounds(varied)
+	if hasBaseBounds != hasVariedBounds {
+		return 0, 0, errors.New("goheadless: varied glyph outline emptiness changed")
 	}
+	// Empty glyphs use a zero-sized origin box, but pp3 still carries the
+	// top-side-bearing variation.
+	adjustedBearing += float64(phantom[2].Y) - (float64(variedMaxY) - float64(baseMaxY))
 	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
 		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
 		adjustedBearing < -32768 || adjustedBearing > 32767 {
