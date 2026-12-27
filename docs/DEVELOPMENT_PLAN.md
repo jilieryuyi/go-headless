@@ -6031,3 +6031,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Implementation notes:** AlternateSubst Format 1 maps each Coverage glyph to an ordered AlternateSet. The current renderer has no public alternate-selection control, so it consistently chooses AlternateSet[0]. When a Lookup contains multiple subtables, the first subtable whose Coverage matches wins. Direct and ExtensionSubst-wrapped Type 3 use the same execution operation, preserving LookupList order and lookup filtering. No alternate glyph is applied unless it is within `maxp.numGlyphs`.
 
 **Validation limitation:** This GitHub-connected editing environment has no local repository checkout or Go toolchain. No `go test`, `go vet`, or formatting command was executed here. The newly added Type 3 tests must be run on the synchronized `main` checkout before Stage 3914 is marked COMPLETED. CI results remain excluded.
+
+
+## GSUB AlternateSubst feature-selection correction — 2026-12-27
+
+- [x] Correct the initial Type 3 policy: OpenType alternate features must be explicitly requested rather than silently applied as part of the default shaping feature set.
+- [x] Extend the selected-feature resolver with validated opt-in tags: `aalt`, `salt`, `ss01`–`ss20`, and `cv01`–`cv99`.
+- [x] Expose `SFNTShaper.AlternateFeatureTags`; pass requested tags through the coordinate-aware GSUB feature selection paths.
+- [x] Keep existing default `rlig`/`liga` selection unchanged and leave alternate features disabled when no tag is requested.
+- [x] Update grouped tests in `font_test.go` to use a `salt` feature, assert explicit opt-in execution, assert no implicit alternate application, and reject invalid feature tags.
+- [ ] Run the focused alternate-substitution test and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Run `gofmt` on the modified Go files and confirm no compile or compatibility regressions.
+
+**Status:** IN_PROGRESS — feature selection API and regression coverage are committed; local Go validation remains pending.
+
+**Commits:** `da249d9` (feature-tag-aware GSUB selection), `80c0db1` (SFNTShaper option), `488f61d` (explicit salt test), `f5983aa` (opt-in default regression).
+
+**Design note:** Type 3 AlternateSubst is not an unconditional shaping feature. Applying the first encoded alternate to every encountered glyph without an explicit request changes typography unexpectedly. The shaper now enables only explicitly requested alternate features; within a selected AlternateSet, the renderer still deterministically chooses the first encoded candidate because there is not yet an index-per-glyph selection API. This keeps behavior deterministic without silently enabling stylistic changes.
+
+**Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No local tests, gofmt, vet, or CI results are claimed.
