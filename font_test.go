@@ -27192,3 +27192,76 @@ func TestGPOSNestedContextualLookupHonorsReferencedLookupFlag(t *testing.T) {
 		})
 	}
 }
+
+
+// TestGPOSContextualLookupRecursionDepthBoundary verifies that the maximum
+// supported contextual lookup depth is accepted and the next level is
+// rejected without committing earlier nested positioning changes.
+func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
+	makeRule := func(records ...gposLookupRecord) gposContextRule {
+		return gposContextRule{
+			Input:   [][]uint16{{10}},
+			Records: records,
+		}
+	}
+	makeContextLookup := func(index int, records ...gposLookupRecord) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: index,
+			contextual:      []gposContextRule{makeRule(records...)},
+		}
+	}
+	makeRecord := func(index uint16) gposLookupRecord {
+		return gposLookupRecord{SequenceIndex: 0, LookupListIndex: index}
+	}
+
+	t.Run("accepts maximum supported depth", func(t *testing.T) {
+		// The initial lookup is depth zero. Thirty-two references reach the
+		// terminal SinglePos lookup at exactly maxGPOSContextualLookupDepth.
+		lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+1)
+		for index := 0; index < maxGPOSContextualLookupDepth; index++ {
+			lookups[index] = makeContextLookup(index, makeRecord(uint16(index+1)))
+		}
+		lookups[maxGPOSContextualLookupDepth] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+		}
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("maximum supported recursion depth returned error: %v", err)
+		}
+		if got := clusters[0].XOffset; got != 7 {
+			t.Fatalf("maximum-depth SinglePos XOffset = %v, want 7", got)
+		}
+	})
+
+	t.Run("rejects next level and rolls back staged changes", func(t *testing.T) {
+		// Lookup 32 is reached at the maximum allowed depth. Its first record
+		// mutates a staged cluster; its second record attempts depth 33.
+		lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+3)
+		for index := 0; index < maxGPOSContextualLookupDepth; index++ {
+			lookups[index] = makeContextLookup(index, makeRecord(uint16(index+1)))
+		}
+		lookups[maxGPOSContextualLookupDepth] = makeContextLookup(
+			maxGPOSContextualLookupDepth,
+			makeRecord(uint16(maxGPOSContextualLookupDepth+1)),
+			makeRecord(uint16(maxGPOSContextualLookupDepth+2)),
+		)
+		lookups[maxGPOSContextualLookupDepth+1] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth + 1,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
+		}
+		lookups[maxGPOSContextualLookupDepth+2] = makeContextLookup(
+			maxGPOSContextualLookupDepth+2,
+			makeRecord(uint16(maxGPOSContextualLookupDepth+1)),
+		)
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3}}
+		before := append([]ShapedCluster(nil), clusters...)
+		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		if err == nil || !strings.Contains(err.Error(), "recursion exceeds depth") {
+			t.Fatalf("depth overflow error = %v, want recursion depth rejection", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("depth overflow partially committed nested positioning:\nbefore: %#v\nafter:  %#v", before, clusters)
+		}
+	})
+}
