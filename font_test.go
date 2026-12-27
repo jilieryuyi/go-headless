@@ -14497,6 +14497,45 @@ func TestOpenTypeCursivePositioning(t *testing.T) {
 	if _,err:=parseOpenTypeCursivePositioning(badCoverageExtent,8);err==nil { t.Fatal("accepted CursivePos Coverage crossing into an Anchor sibling") }
 }
 
+func TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 10, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, YOffset: 40},
+	}}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		2: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+	}}
+	flags := &gposPairLookup{
+		lookupFlag:          0x0001, // RIGHT_TO_LEFT
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos chain: %v", err)
+	}
+	// Resolve the rightmost pair first. Its cross-stream adjustment must feed
+	// the preceding pair, while the final glyph remains on its original baseline.
+	wantY := []float64{48, 44, 40}
+	for i, want := range wantY {
+		if got := shaped.Clusters[i].YOffset; got != want {
+			t.Errorf("glyph %d YOffset = %v, want %v; clusters=%+v", i+1, got, want, shaped.Clusters)
+		}
+	}
+	for i := 1; i < len(shaped.Clusters); i++ {
+		if got := shaped.Clusters[i].XOffset; got != 11 {
+			t.Errorf("glyph %d XOffset = %v, want 11; clusters=%+v", i+1, got, shaped.Clusters)
+		}
+	}
+	for _, key := range []uint64{uint64(1)<<32 | 2, uint64(2)<<32 | 3} {
+		if !flags.matchedCursivePairs[key] {
+			t.Errorf("RTL CursivePos pair %x was not marked as matched", key)
+		}
+	}
+}
+
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
