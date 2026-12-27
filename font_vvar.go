@@ -70,7 +70,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	// payload must not hide the more fundamental sibling-structure overlap.
 	regionStart, regionEnd, rangeErr := itemVariationStoreRegionListRange(data[int(storeOffset):])
 	if rangeErr != nil {
-		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore structure: %w", rangeErr)
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
 	}
 	for i, offset := range mapOffsets {
 		if offset == 0 {
