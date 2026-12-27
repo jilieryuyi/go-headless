@@ -5823,3 +5823,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Failure cause:** The previous bounded-slice fix only applied the current Lookup end when the ExtensionSubst offset was inside that Lookup slice. The nested fixture intentionally stores the extension target beyond that slice, so the parser still used the rest of the GSUB table and could consume bytes from the next Lookup.
 - **Correction:** Both wrapper-header preflight and final subtable slicing now stop at the nearest LookupList entry after the absolute ExtensionSubst target, regardless of whether the target lies inside or beyond the current Lookup slice. The existing next-subtable offset remains an additional bound.
 - **Validation:** Not run here. Re-run the focused ExtensionSubst test and the full suite locally.
+
+
+## GSUB top-level ExtensionSubst header boundary correction — 2026-12-27
+
+- **Status:** Code correction committed; local validation pending.
+- **Root cause:** The remaining truncated-header failure occurs before nested-context graph parsing. `parseOpenTypeLayoutTable` performs a top-level ExtensionSubst preflight and was still parsing `data[target:]`, allowing bytes from the following Lookup to complete a short wrapper header. The nested graph parser's bounds could not fix this earlier validation path.
+- **Correction:** Top-level ExtensionSubst preflight now parses headers and validates extension payload offsets against the current Lookup's bounded range. The table-scoped fallback is retained only for existing fixtures whose targets are deliberately outside that Lookup range, and is bounded by the next Lookup start. A malformed header that begins inside the Lookup now returns its precise truncation/format error.
+- **Validation:** Not run in this connector-only environment. Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s` locally.
