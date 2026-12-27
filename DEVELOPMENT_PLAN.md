@@ -1,3 +1,15 @@
+## Current increment — Cover empty initial about:blank Document facade snapshots (2026-12-28)
+
+- [x] Extend the existing TestIframeContentDocumentExposesRuntimeSafeFacade test before child navigation.
+- [x] Verify the initial inherited about:blank Document facade is present while documentElement and body snapshots are both null.
+- [x] Keep the test in page_test.go; no new test file and no production change.
+- [x] Commit directly to main (53b0ef70).
+- [ ] Obtain user-local focused iframe facade and full-suite validation for this exact revision. CI is ignored.
+
+**Status:** IN_PROGRESS — regression committed; local test validation pending.
+
+---
+
 ## Current increment — Reconcile GPOS feature dispatch semantics and parser documentation (2026-12-28)
 
 - [x] Audit the GPOS selected-feature path: LangSys-required and supported optional features contribute direct LookupList references; duplicate references are deduplicated and execution follows LookupList order.
@@ -770,7 +782,7 @@
 - [ ] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation must produce a new facade and stale facade operations must fail.
 - [x] Add focused integration coverage to the existing `page_test.go` for `getElementById`, including a missing-ID `null` result; keep the regression in the existing iframe facade test.
 - [x] Add focused integration coverage to the existing `page_test.go` for metadata (`title`, `URL`, `readyState`), root/body snapshots, and stale metadata access after navigation; retain the tests in the existing iframe facade test.
-- [ ] Add focused integration coverage to the existing `page_test.go` for absent root/body nodes, cross-origin denial of individual snapshot getters, and detach. Do not add a new test file.
+- [x] Add focused integration coverage to the existing `page_test.go` for absent root/body nodes using the initial `about:blank` Document; cross-origin individual-getter and detach coverage remains in the same integration test. Do not add a new test file.
 - [ ] Keep the facade read-only; defer mutation, live collections, events, layout, and arbitrary cross-Runtime objects until their owner-thread contracts are separately designed.
 
 **Progress:** 30% implementation. Generation-checked owner-thread snapshots now cover `getElementById`, immutable metadata (`title`, `URL`, `readyState`), and root/body elements; the parent-Runtime facade exposes read-only accessors and tests stale metadata after navigation. Missing-node, individual cross-origin getter, detach, and broader lifecycle coverage remain pending. No child Runtime-owned values cross into the parent Runtime.
