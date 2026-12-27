@@ -8505,10 +8505,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Match the second input glyph through its ClassDef class rather than a literal glyph rule.
 - [x] Exercise SequenceIndex dispatch to a non-selected SinglePos dependency.
 - [x] Assert the referenced adjustment affects only the class-matched target glyph.
-- [ ] Run the focused ContextPos Format 2 integration test.
-- [ ] Run the ContextPos Format 1/2/3 and contextual GPOS regression group.
+- [x] Run the focused ContextPos Format 2 integration test.
+- [x] Run the ContextPos Format 1/2/3 and contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The ClassDef Format 1-based class matching fixture is included in the passing full test run. CI results are excluded.
+
+## Font shaping Stage 4084 — ChainContextPos Format 1 end-to-end execution
+
+- [x] Add a selected ChainContextPos Format 1 fixture with backtrack, input, and lookahead glyph constraints.
+- [x] Exercise SequenceIndex dispatch to a non-selected SinglePos dependency.
+- [x] Verify the target input glyph alone receives the referenced adjustment.
+- [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead glyphs.
+- [ ] Run the focused ChainContextPos Format 1 integration test.
+- [ ] Run the ChainContextPos Format 1/3 and contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The fixture uses ClassDef Format 1 and an explicit two-class PosClassSet layout. CI results are excluded.
+**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The new fixture covers the complete chained glyph-context path through SFNTShaper. CI results are excluded.
 
-**Next:** Cover ClassDef Format 2 in the execution fixture or a focused companion case, then strengthen chained ContextPos execution and feature-selection behavior.
+**Next:** Add ChainContextPos Format 2 class-based execution coverage, then ChainContextPos Format 3 negative-match and feature-selection boundary cases.

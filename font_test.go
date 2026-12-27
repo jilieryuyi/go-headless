@@ -25281,6 +25281,140 @@ func TestSelectedGPOSContextPositionFormat2ExecutesReferencedSinglePosLookup(t *
 	}
 }
 
+
+func TestSelectedGPOSChainContextFormat1ExecutesReferencedSinglePosLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 30
+		lookupListOffset  = 46
+		chainLookup       = lookupListOffset + 6
+		singleLookup      = chainLookup + 44
+	)
+	gpos := make([]byte, singleLookup+22)
+	put16(gpos, 0, 1)
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	// DFLT default LangSys selects the kern feature.
+	put16(gpos, scriptListOffset, 1)
+	copy(gpos[scriptListOffset+2:], "DFLT")
+	put16(gpos, scriptListOffset+6, 8)
+	put16(gpos, scriptListOffset+8, 4)
+	put16(gpos, scriptListOffset+14, 0xffff)
+	put16(gpos, scriptListOffset+16, 1)
+
+	put16(gpos, featureListOffset, 1)
+	copy(gpos[featureListOffset+2:], "kern")
+	put16(gpos, featureListOffset+6, 8)
+	put16(gpos, featureListOffset+10, 1)
+	put16(gpos, featureListOffset+12, 0)
+
+	// The feature selects only ChainContextPos; SinglePos is reached through
+	// its PosLookupRecord and remains an unselected dependency.
+	put16(gpos, lookupListOffset, 2)
+	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+4, 50)
+	put16(gpos, chainLookup, 8)
+	put16(gpos, chainLookup+4, 1)
+	put16(gpos, chainLookup+6, 8)
+
+	chain := gpos[chainLookup+8 : singleLookup]
+	put16(chain, 0, 1)  // ChainContextPos Format 1.
+	put16(chain, 2, 30) // Coverage.
+	put16(chain, 4, 1)  // One ChainPosRuleSet.
+	put16(chain, 6, 8)  // RuleSet offset.
+	put16(chain, 8, 1)  // One ChainPosRule.
+	put16(chain, 10, 4) // Rule offset relative to RuleSet.
+	put16(chain, 12, 1) // One backtrack glyph.
+	put16(chain, 14, 5)
+	put16(chain, 16, 1) // One input tail glyph (Coverage supplies first).
+	put16(chain, 18, 15)
+	put16(chain, 20, 1) // One lookahead glyph.
+	put16(chain, 22, 19)
+	put16(chain, 24, 1) // One PosLookupRecord.
+	put16(chain, 26, 1) // SequenceIndex 1: second input glyph.
+	put16(chain, 28, 1) // LookupListIndex 1: SinglePos.
+	put16(chain, 30, 1) // Coverage Format 1.
+	put16(chain, 32, 1)
+	put16(chain, 34, 10)
+
+	put16(gpos, singleLookup, 1)
+	put16(gpos, singleLookup+4, 1)
+	put16(gpos, singleLookup+6, 8)
+	single := gpos[singleLookup+8:]
+	put16(single, 0, 1)
+	put16(single, 2, 8)
+	put16(single, 4, 1)
+	put16(single, 6, 13)
+	put16(single, 8, 1)
+	put16(single, 10, 1)
+	put16(single, 12, 15)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 32)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 32)
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true},  // Backtrack.
+		{GlyphID: 10, HasGlyph: true}, // Coverage / first input.
+		{GlyphID: 15, HasGlyph: true}, // Input tail / positioned glyph.
+		{GlyphID: 19, HasGlyph: true}, // Lookahead.
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("execute selected ChainContextPos Format 1 lookup: %v", err)
+	}
+	if shaped.Clusters[2].XOffset != 13 || shaped.Clusters[0].XOffset != 0 ||
+		shaped.Clusters[1].XOffset != 0 || shaped.Clusters[3].XOffset != 0 {
+		t.Fatalf("ChainContextPos Format 1 offsets = [%v %v %v %v], want [0 0 13 0]",
+			shaped.Clusters[0].XOffset, shaped.Clusters[1].XOffset,
+			shaped.Clusters[2].XOffset, shaped.Clusters[3].XOffset)
+	}
+
+	for _, mismatch := range []struct {
+		name string
+		index int
+		glyph uint16
+	}{
+		{name: "backtrack", index: 0, glyph: 4},
+		{name: "coverage input", index: 1, glyph: 11},
+		{name: "input tail", index: 2, glyph: 16},
+		{name: "lookahead", index: 3, glyph: 18},
+	} {
+		changed := shaped
+		changed.Clusters = append([]ShapedCluster(nil), shaped.Clusters...)
+		changed.Clusters[mismatch.index].GlyphID = mismatch.glyph
+		changed.Clusters[mismatch.index].XOffset = 0
+		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&changed, 1); err != nil {
+			t.Fatalf("execute with mismatching %s: %v", mismatch.name, err)
+		}
+		for index := range changed.Clusters {
+			if changed.Clusters[index].XOffset != 0 {
+				t.Fatalf("mismatching %s still applied positioning at cluster %d: %+v",
+					mismatch.name, index, changed.Clusters)
+			}
+		}
+	}
+}
+
 func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
 	baseClusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},
