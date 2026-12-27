@@ -455,7 +455,7 @@
 - [x] Validate VVAR offsets, table extents, axis count, map encodings, all explicit delta-set references, and overlapping structures before applying any variation.
 - [x] Add variation-aware vertical metric and vertical-origin APIs while preserving GlyphVerticalMetrics and GlyphVerticalOriginY static behavior.
 - [x] Apply VVAR advance-height and top-side-bearing deltas to vertical glyph metrics; apply vertical-origin deltas to VORG-based origins. Parse and validate the bottom-side-bearing map for consumers with glyph bounds.
-- [x] Add synthetic VVAR regressions in the existing font_test.go for positive/negative deltas, explicit/implicit maps, origin adjustment, malformed offsets and indices, and no-VVAR compatibility. Do not add a new test file.
+- [x] Add synthetic VVAR regressions in the existing font_test.go for positive/negative deltas, explicit/implicit maps, final-entry fallback, origin adjustment, malformed offsets and indices, and no-VVAR compatibility. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation; CI remains ignored.
 
 **Status:** IN_PROGRESS — VVAR 1.0 parsing, all four map validations, variation-aware vertical metrics, and VORG vertical-origin adjustment are committed on main. Synthetic regressions are in the existing font_test.go; local validation is pending. CI is ignored.
