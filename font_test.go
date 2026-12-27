@@ -39201,3 +39201,30 @@ func TestOpenTypeGSUBNestedChainContextSiblingLookupReuseExecutesInOrder(t *test
 		t.Fatalf("nested ChainContext sibling result = matched %v, removed %#v, clusters %#v; want glyph 2", matched, removed, clusters)
 	}
 }
+
+
+func TestOpenTypeGSUBNestedChainContextDepthLimitIsAtomic(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 7,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {{1: 2}}},
+	}
+	original := append([]ShapedCluster(nil), clusters...)
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, rule, lookup, &openTypeGSUBNestedLookupPath{}, maxOpenTypeGSUBNestedLookupDepth,
+	)
+	if err == nil || !strings.Contains(err.Error(), "GSUB nested lookup depth exceeds limit") {
+		t.Fatalf("depth-boundary ChainContext error = %v; want deterministic depth-limit error", err)
+	}
+	if matched {
+		t.Fatal("ChainContext lookup unexpectedly matched after exceeding the nested depth limit")
+	}
+	if !reflect.DeepEqual(clusters, original) {
+		t.Fatalf("clusters changed after depth-limit rejection: got %#v, want %#v", clusters, original)
+	}
+}
