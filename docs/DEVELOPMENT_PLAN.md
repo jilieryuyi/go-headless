@@ -8116,7 +8116,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Assert the contextual lookup reports no successful match and clears its active recursion state.
 - [x] Keep the regression in the existing `font_test.go` module test file.
 - [x] Run focused `TestGPOSNestedPairPosVariationFailureRollsBackParentContext`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`. The user's latest full-suite pass validates the preceding GDEF fixture correction and Stage 4060, but predates this new regression.
 
@@ -8132,7 +8132,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify recursion tracking is empty after successful completion.
 - [x] Keep the regression in the existing `font_test.go`.
 - [x] Run focused `TestGPOSNestedPairPosComposesBothValueRecords`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
 
@@ -8147,7 +8147,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify the second occurrence is not suppressed by state from the first occurrence.
 - [x] Keep the regression in the existing `font_test.go`.
 - [x] Run focused `TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed on the latest `main`, validating Stages 4061–4063. Commit: `ecb6e56ae19889a744479f611bd9b251985db6c8`. This extends Stage 4062's successful composition test from one matched pair to repeated occurrences in a single contextual lookup traversal.
 
@@ -8161,9 +8161,24 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Add a Device offset into the PairSet sibling payload.
 - [x] Assert each malformed subtable is rejected by `parseOpenTypePairPositionFormat1`.
 - [x] Keep parser regression coverage in the existing `font_test.go`.
-- [ ] Run focused `TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData`.
+- [x] Run focused `TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData`.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, including this regression. Test commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. Commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. This extends existing Device sibling overlap and truncation tests with explicit header and end-boundary offset cases.
+
+**Next:** Add explicit zero-valued ValueFormat2 regressions for both PairPos formats. CI results are excluded.
+
+
+## Font shaping Stage 4065 — Explicit zero-valued PairPos ValueRecord2 semantics — 2026-12-27
+
+- [x] Build minimal PairPos Format 1 and Format 2 subtables with a nonzero ValueFormat2 but all-zero ValueRecord2 data.
+- [x] Verify parsing preserves `SecondValueRecordPresent` even though all second-record scalar adjustments are zero.
+- [x] Verify applying the parsed pair match consumes the second glyph and commits the pair-consumption state.
+- [x] Verify both glyphs' positioning values remain unchanged for zero adjustments.
+- [x] Keep both format cases in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph`.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. This extends existing Device sibling overlap and truncation tests with explicit header and end-boundary offset cases.
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `4b165ed2c39cc1f85f2f0fef5d33192d8b1409fb`. This distinguishes an explicitly present all-zero ValueRecord2 from a null ValueFormat2; presence is semantically significant because PairPos consumes the second glyph even when its adjustments are zero.
 
-**Next:** Validate Stage 4064. Then inspect PairPos Format 1/2 ValueFormat handling for zero-format ValueRecord2 and verify that its presence/consumption semantics survive parsing and runtime selection. CI results are excluded.
+**Next:** Validate Stage 4065. Then audit PairPos lookup traversal when ValueFormat2 is null versus explicitly present but zero across multiple subtables and repeated adjacent pairs. CI results are excluded.
