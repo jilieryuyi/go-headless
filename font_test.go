@@ -25304,7 +25304,7 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomicAcrossBothGlyphs(t *testing.T) {
 	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, &gposDeviceContext{}); err == nil {
 		t.Fatal("expected second ValueRecord VariationIndex resolution to fail")
 	}
-	if *left != beforeLeft || *right != beforeRight {
+	if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
 		t.Fatalf("failed PairPos partially modified glyphs: left=%+v right=%+v", *left, *right)
 	}
 
@@ -25317,7 +25317,7 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomicAcrossBothGlyphs(t *testing.T) {
 	if len(matchedPairs) != 0 || len(matchedConsumesSecond) != 0 || len(consumedGlyphs) != 0 {
 		t.Fatalf("failed PairPos committed lookup match state: matched=%v consumes=%v consumed=%v", matchedPairs, matchedConsumesSecond, consumedGlyphs)
 	}
-	if *left != beforeLeft || *right != beforeRight {
+	if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
 		t.Fatalf("failed PairPos match modified glyphs: left=%+v right=%+v", *left, *right)
 	}
 }
