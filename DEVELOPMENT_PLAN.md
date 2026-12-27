@@ -28221,9 +28221,10 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Trigger a deterministic contextual sequence-index error in the descendant lookup.
 - [x] Assert both outer and descendant lookup indices are removed from the active recursion path and can be entered again.
 - [x] Assert the failed nested operation leaves the original shaped clusters unchanged.
+- [x] Fix the ChainContext wrapper to return `matched=false` when nested execution returns an error.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
 
-**Status:** IN_PROGRESS — descendant-failure recursion-unwind regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN PROGRESS — user-local validation exposed that the ChainContext wrapper returned `matched=true` even when its shared contextual executor returned an error. The wrapper now propagates the executor's match result and returns `matched=false` on error; awaiting user-local full-suite validation of the fix. CI is ignored.
 
 **Acceptance:** A failure several levels into nested ChainContext execution must unwind every active lookup-path entry and preserve transactional cluster state.
