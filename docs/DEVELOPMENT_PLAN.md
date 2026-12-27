@@ -7186,3 +7186,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The user has not yet reported a test run after the compile-safe control-filter fix. This new regression has not been executed locally. Stages 4002–4006 remain unvalidated against the corrected real-Unicode fixtures until the user reports a passing run. CI results are excluded.
 
 **Next:** Once validated, compare resolved run ordering against UAX #9 conformance fixtures and inspect whether the custom run-level reordering preserves embedding levels for nested isolates.
+
+## Text layout Stage 4004 follow-up — Correct unmatched LRI visual-order expectation — 2026-12-27
+
+- [x] Confirm the failing fixture is an RTL paragraph containing an unmatched LRI followed by Latin text.
+- [x] Correct the expected visual order from `BAא` to `ABא`: LRI content remains internally LTR and must not be reversed.
+- [x] Correct visual source-byte order to `[5, 6, 2, 0]`, preserving the two Latin clusters' logical order.
+- [x] Strengthen assertions to check each visual span's exact source offset and verify LRI content direction is LTR.
+- [ ] Re-run the unmatched-isolate focused test and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST EXPECTATION FIX COMMITTED; user validation pending. Commit: `7a89e9162bc17b83300af9c9512131709970f1b4`.
+
+**Root cause:** The previous expected visible order `BAא` incorrectly reversed the two Latin characters inside an LTR isolate. The observed `ABא` is consistent with the LRI direction; this failure did not establish an implementation defect. The expected source-span order was also corrected to match the visual sequence.
+
+**Validation boundary:** No Go tests were run in this GitHub-connected session. The corrected regression and the broader isolate suite still require user-side execution. CI results are excluded.
