@@ -1569,7 +1569,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if err != nil {
 		return err
 	}
-	deviceContext := &gposDeviceContext{PPEM: s.DevicePPEM}
+	deviceContext := &gposDeviceContext{Font: s.Font, PPEM: s.DevicePPEM}
 	for _, lookup := range lookups {
 		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil { deviceContext.Store = lookup.glyphDefinition.variationStore; break }
 	}
@@ -1857,9 +1857,9 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			}
 		}
 		anchor := component[markRecord.Class]
-		baseX, baseY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale)
+		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, base.GlyphID)
 		if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale)
+		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID)
 		if err != nil { return err }
 		newXOffset := mark.XOffset + base.XOffset
 		newYOffset := mark.YOffset + base.YOffset
@@ -2308,11 +2308,11 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 				return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
 			}
 		}
-		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale)
+		exitX, exitY, err := effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
 		if err != nil {
 			return err
 		}
-		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale)
+		entryX, entryY, err := effectiveGPOSAnchorPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
 		if err != nil {
 			return err
 		}
@@ -2388,11 +2388,11 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 					return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
 				}
 			}
-			exitX, _, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale)
+			exitX, _, err := effectiveGPOSAnchorPositionForGlyph(exit.Exit, deviceContext, scale, left.GlyphID)
 			if err != nil {
 				return err
 			}
-			entryX, _, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale)
+			entryX, _, err := effectiveGPOSAnchorPositionForGlyph(entry.Entry, deviceContext, scale, right.GlyphID)
 			if err != nil {
 				return err
 			}
@@ -2587,11 +2587,11 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 		}
 		baseAnchor := baseAnchors[markRecord.Class]
-		baseX, baseY, err := effectiveGPOSAnchorPosition(baseAnchor, deviceContext, scale)
+		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(baseAnchor, deviceContext, scale, base.GlyphID)
 		if err != nil {
 			return err
 		}
-		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale)
+		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID)
 		if err != nil {
 			return err
 		}
@@ -2945,8 +2945,8 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 		}
 		anchor := anchors[markRecord.Class]
-		parentX, parentY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
+		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, base.GlyphID); if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark.GlyphID); if err != nil { return err }
 		newXOffset := mark1.XOffset + parent.XOffset
 		newYOffset := mark1.YOffset + parent.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
@@ -3930,6 +3930,7 @@ type gposDeviceAdjustment struct {
 }
 
 type gposDeviceContext struct {
+	Font *FontContainer
 	PPEM uint16
 	Store *itemVariationStore
 	Coordinates []float64
@@ -3942,14 +3943,33 @@ func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDevice
 	if anchor.AnchorFormat == 2 {
 		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires glyph outline point resolution")
 	}
+	return effectiveGPOSAnchorCoordinates(anchor, float64(anchor.X), float64(anchor.Y), context, scale)
+}
+
+// effectiveGPOSAnchorPositionForGlyph resolves an Anchor format 2 point against
+// the expanded outline of the glyph that owns this anchor.
+func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64, glyph uint16) (float64, float64, error) {
+	if anchor == nil { return 0, 0, nil }
+	if anchor.AnchorFormat != 2 {
+		return effectiveGPOSAnchorPosition(anchor, context, scale)
+	}
+	if context == nil || context.Font == nil {
+		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires a font outline context")
+	}
+	point, err := context.Font.GlyphOutlinePoint(glyph, anchor.PointIndex)
+	if err != nil { return 0, 0, err }
+	return effectiveGPOSAnchorCoordinates(anchor, float64(point.X), float64(point.Y), context, scale)
+}
+
+func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY float64, context *gposDeviceContext, scale float64) (float64, float64, error) {
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return 0, 0, errors.New("goheadless: GPOS Anchor scale must be finite")
 	}
-	if (anchor.X != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(float64(anchor.X))) ||
-		(anchor.Y != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(float64(anchor.Y))) {
+	if (designX != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(designX)) ||
+		(designY != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(designY)) {
 		return 0, 0, errors.New("goheadless: GPOS Anchor scaling overflow")
 	}
-	x, y := float64(anchor.X)*scale, float64(anchor.Y)*scale
+	x, y := designX*scale, designY*scale
 	if context == nil {
 		if anchor.XDevice != nil || anchor.YDevice != nil {
 			return 0, 0, errors.New("goheadless: GPOS Anchor Device requires a positioning device context")
