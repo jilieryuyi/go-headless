@@ -6993,3 +6993,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** No local Go test or formatting command was executed in this GitHub-connected session. The user's prior full-suite pass predates this regression and does not validate it. CI results are excluded.
 
 **Next:** After the focused and full-suite run passes, continue UAX #9 coverage with isolate controls and paired-bracket behavior. Keep all text-layout regressions in the existing module test file.
+
+
+## Text layout Stage 3996 — Fix BiDi digit regression compile blocker — 2026-12-27
+
+- [x] Reproduce the reported compiler location in `TestBuildTextLinesResolvesDigitRunDirectionInsideRTLParagraph`.
+- [x] Remove the unused loop index while preserving the per-span LTR direction assertion.
+- [x] Keep the correction in the existing `text_layout_test.go` module test file.
+- [ ] Re-run `go test ./... -json -timeout=300s` on the synchronized `main` checkout and report the next first failure, if any.
+
+**Status:** COMPILE FIX COMMITTED TO MAIN; validation pending. Commit: `0278342e318851b63ac418ba7b0417be342dea3d`.
+
+**Scope:** This is a test-only compile correction. No assertion was removed or weakened; the unused index was not part of the test's expected behavior. The previously added Stage 3995 regression remains in place and still requires a passing focused and full-suite run.
+
+**Next:** Validate the full text-layout test file. Only after the complete suite passes should Stage 3995 be marked complete and UAX #9 isolate/bracket coverage begin.
