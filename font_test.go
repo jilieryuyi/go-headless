@@ -23839,9 +23839,12 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 		{
 			name: "RTL vertical anchor alignment overflow",
 			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1},
-			exit: &gposMarkBaseAnchor{Y: -math.MaxFloat64},
-			entry: &gposMarkBaseAnchor{Y: math.MaxFloat64},
-			scale: 1,
+			// Anchor coordinates are signed 16-bit design units. Scaling the
+			// extreme finite values keeps each anchor finite but makes their
+			// RTL difference overflow.
+			exit: &gposMarkBaseAnchor{Y: -32768},
+			entry: &gposMarkBaseAnchor{Y: 32767},
+			scale: math.MaxFloat64 / 32768,
 			lookupFlag: 0x0001,
 		},
 	} {
