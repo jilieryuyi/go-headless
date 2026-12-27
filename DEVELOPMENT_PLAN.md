@@ -26580,4 +26580,4 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Keep all regression additions in existing `font_test.go`; do not add test files or claim unsupported variation behavior.
 - [ ] Run focused variation/FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
-**Status:** IN PROGRESS (0%). This stage audits the upstream coordinate pipeline that feeds FeatureVariations; it does not assume that fvar/avar support is complete.
+**Status:** IN PROGRESS (20%). Initial audit confirms `NormalizeVariationCoordinates` performs piecewise-linear fvar min/default/max normalization and clamps explicit coordinates, but no `avar` table parser or segment-map application exists anywhere in the font package. Consequently GSUB/GPOS FeatureVariations and ItemVariationStore consumers currently receive pre-avar coordinates when a font contains `avar`. This is a concrete standards-coverage gap; the next implementation increment must add validated avar mapping (or explicitly reject unsupported versions) before variation-dependent shaping can claim correct coordinates.
