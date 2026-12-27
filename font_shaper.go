@@ -534,6 +534,18 @@ func expandLigatureVariationSelectorClusters(clusters []ShapedCluster) []ShapedC
 // splitTrailingVariationSelectors separates a cluster's trailing Unicode
 // variation selectors from its base text. Selectors are source characters but
 // do not own glyphs or advance in the SFNT shaping model.
+func isOnlyUnicodeVariationSelectors(text string) bool {
+	if text == "" {
+		return false
+	}
+	for _, r := range text {
+		if !isUnicodeVariationSelector(r) {
+			return false
+		}
+	}
+	return true
+}
+
 func splitTrailingVariationSelectors(text string) (string, []string) {
 	runes := []rune(text)
 	firstSelector := len(runes)
