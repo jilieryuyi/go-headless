@@ -23019,7 +23019,6 @@ func TestSFNTShaperMultipleSubstitutionHonorsIgnoreMarks(t *testing.T) {
 	}
 }
 
-
 func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) {
 		binary.BigEndian.PutUint16(data[offset:], value)
