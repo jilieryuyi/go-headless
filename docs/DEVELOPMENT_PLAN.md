@@ -478,12 +478,12 @@
 
 ### Stage 41 — Apply MVAR deltas to OS/2 global metrics (2026-12-27)
 
-- [ ] Extend the variation-aware global metrics result with OS/2 typographic ascender/descender/line gap and Windows ascent/descent, applying tasc, tdsc, tlgp, wasc, and wdsc.
-- [ ] Apply xhgt and cpht to OS/2 version 2+ x-height and cap-height fields, preserving whether those optional metrics are present.
-- [ ] Validate OS/2 version-dependent lengths and signed/unsigned metric ranges; leave the static Metrics API and original font tables unchanged.
-- [ ] Add synthetic MVAR/OS2 coverage in existing font_test.go for positive/negative deltas, absent OS/2, older OS/2 versions, malformed lengths, and range overflow. Do not add a new test file.
+- [x] Extend the variation-aware global metrics result with OS/2 typographic ascender/descender/line gap and Windows ascent/descent, applying tasc, tdsc, tlgp, wasc, and wdsc.
+- [x] Apply xhgt and cpht to OS/2 version 2+ x-height and cap-height fields, preserving whether those optional metrics are present.
+- [x] Validate OS/2 version-dependent lengths and signed/unsigned metric ranges; leave the static Metrics API and original font tables unchanged.
+- [x] Add synthetic MVAR/OS2 coverage in existing font_test.go for positive/negative deltas, absent OS/2, older OS/2 versions, malformed lengths, and range overflow. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
-**Status:** IN_PROGRESS — Stage 40 is validated by the user's full-suite pass. Stage 41 extends the variation-aware metrics API to additional standardized MVAR global metric tags without changing static APIs. CI is ignored.
+**Status:** IN_PROGRESS — Stage 40 is validated by the user's full-suite pass. Stage 41 implementation and synthetic regressions for OS/2 typographic, Windows, x-height, and cap-height metrics are committed on main; user-local validation is pending. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
