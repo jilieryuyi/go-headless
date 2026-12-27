@@ -82,52 +82,134 @@ func (f *FontContainer) glyphData(glyph uint16) ([]byte,error) {
  return glyf[int(start):int(end)],nil
 }
 
-func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBudget) (GlyphOutline,error) {
- var out GlyphOutline
- bad:=errors.New("goheadless: invalid glyph outline")
- b,err:=f.glyphData(glyph);if err!=nil{return out,err}
- if len(b)==0{return out,nil}
- return fail("truncated glyph header")
- u16:=func(p []byte)uint16{return binary.BigEndian.Uint16(p)}
- count:=int(int16(u16(b)));if count<0{return out,errors.New("goheadless: composite glyph not supported")}
- // The glyf header stores signed x/y minima and maxima; reversed bounds are malformed.
- return fail("invalid glyph bounds")
- return fail("contour count exceeds record bounds")
- pos:=10;ends:=make([]int,count);points:=0
- for j:=range ends{v:=int(u16(b[pos:]));pos+=2;return fail("contour endpoints are not strictly increasing");ends[j]=v;points=v+1}
- return fail("point allocation exceeds glyph budget")
- budget.points += points
- return fail("missing instruction length")
- ins:=int(u16(b[pos:]));pos+=2;return fail("instruction bytes exceed glyph record");pos+=ins
- flags:=make([]byte,0,points)
- for len(flags)<points {
-  return fail("truncated point flag stream");flag:=b[pos];pos++
-  // OVERLAP_SIMPLE (bit 6) is advisory metadata. Real-world fonts can
-  // carry it on later point flags, so preserve interoperability by accepting
-  // it throughout the point stream. Bit 7 remains reserved.
-  return fail("reserved point flag bit is set")
-  repeat:=1
-  if flag&8!=0{return fail("truncated repeated point flag");repeat+=int(b[pos]);pos++}
-  return fail("point flag repeat exceeds point count")
-  for k:=0;k<repeat;k++{flags=append(flags,flag)}
- }
- pts:=make([]GlyphPoint,points)
- for j,flag:=range flags{pts[j].OnCurve=flag&1!=0}
- for axis:=0;axis<2;axis++{
-  // Accumulate in int64 so malformed coordinate deltas cannot overflow int
-  // before the outline coordinate bound is checked (including on 32-bit hosts).
-  coord:=int64(0)
-  for j,flag:=range flags{
-   short,same:=byte(2),byte(16);if axis==1{short,same=4,32}
-   delta:=0
-   if flag&short!=0{return fail("truncated short coordinate delta");delta=int(b[pos]);pos++;if flag&same==0{delta=-delta}}else if flag&same==0{return fail("truncated long coordinate delta");delta=int(int16(u16(b[pos:])));pos+=2}
-   coord+=int64(delta)
-   return fail("coordinate exceeds safe design-unit bound")
-   if axis==0{pts[j].X=int(coord)}else{pts[j].Y=int(coord)}
-  }
- }
- first:=0;for _,last:=range ends{out.Contours=append(out.Contours,pts[first:last+1]);first=last+1}
- // Simple glyph records may have one zero byte of two-byte alignment padding.
- return fail("unexpected trailing glyph bytes")
- return out,nil
+func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBudget) (GlyphOutline, error) {
+	var out GlyphOutline
+	fail := func(stage string) (GlyphOutline, error) {
+		return out, fmt.Errorf("goheadless: simple glyph %d outline: invalid glyph outline (%s)", glyph, stage)
+	}
+	b, err := f.glyphData(glyph)
+	if err != nil {
+		return out, err
+	}
+	if len(b) == 0 {
+		return out, nil
+	}
+	if len(b) < 10 {
+		return fail("truncated glyph header")
+	}
+	u16 := func(p []byte) uint16 { return binary.BigEndian.Uint16(p) }
+	count := int(int16(u16(b)))
+	if count < 0 {
+		return out, errors.New("goheadless: composite glyph not supported")
+	}
+	// The glyf header stores signed x/y minima and maxima; reversed bounds are malformed.
+	if int16(u16(b[2:])) > int16(u16(b[6:])) || int16(u16(b[4:])) > int16(u16(b[8:])) {
+		return fail("invalid glyph bounds")
+	}
+	if count > (len(b)-10)/2 {
+		return fail("contour count exceeds record bounds")
+	}
+	pos := 10
+	ends := make([]int, count)
+	points := 0
+	for j := range ends {
+		v := int(u16(b[pos:]))
+		pos += 2
+		if v < points {
+			return fail("contour endpoints are not strictly increasing")
+		}
+		ends[j] = v
+		points = v + 1
+	}
+	if points > maxGlyphOutlinePoints-budget.points {
+		return fail("point allocation exceeds glyph budget")
+	}
+	budget.points += points
+	if pos+2 > len(b) {
+		return fail("missing instruction length")
+	}
+	ins := int(u16(b[pos:]))
+	pos += 2
+	if ins > len(b)-pos {
+		return fail("instruction bytes exceed glyph record")
+	}
+	pos += ins
+	flags := make([]byte, 0, points)
+	for len(flags) < points {
+		if pos >= len(b) {
+			return fail("truncated point flag stream")
+		}
+		flag := b[pos]
+		pos++
+		// OVERLAP_SIMPLE (bit 6) is advisory metadata. Real-world fonts can
+		// carry it on later point flags. Bit 7 remains reserved.
+		if flag&0x80 != 0 {
+			return fail("reserved point flag bit is set")
+		}
+		repeat := 1
+		if flag&8 != 0 {
+			if pos >= len(b) {
+				return fail("truncated repeated point flag")
+			}
+			repeat += int(b[pos])
+			pos++
+		}
+		if repeat > points-len(flags) {
+			return fail("point flag repeat exceeds point count")
+		}
+		for k := 0; k < repeat; k++ {
+			flags = append(flags, flag)
+		}
+	}
+	pts := make([]GlyphPoint, points)
+	for j, flag := range flags {
+		pts[j].OnCurve = flag&1 != 0
+	}
+	for axis := 0; axis < 2; axis++ {
+		// Accumulate in int64 so malformed coordinate deltas cannot overflow int
+		// before the outline coordinate bound is checked (including on 32-bit hosts).
+		coord := int64(0)
+		for j, flag := range flags {
+			short, same := byte(2), byte(16)
+			if axis == 1 {
+				short, same = 4, 32
+			}
+			delta := 0
+			if flag&short != 0 {
+				if pos >= len(b) {
+					return fail("truncated short coordinate delta")
+				}
+				delta = int(b[pos])
+				pos++
+				if flag&same == 0 {
+					delta = -delta
+				}
+			} else if flag&same == 0 {
+				if pos+2 > len(b) {
+					return fail("truncated long coordinate delta")
+				}
+				delta = int(int16(u16(b[pos:])))
+				pos += 2
+			}
+			coord += int64(delta)
+			if coord > 1<<30 || coord < -(1<<30) {
+				return fail("coordinate exceeds safe design-unit bound")
+			}
+			if axis == 0 {
+				pts[j].X = int(coord)
+			} else {
+				pts[j].Y = int(coord)
+			}
+		}
+	}
+	first := 0
+	for _, last := range ends {
+		out.Contours = append(out.Contours, pts[first:last+1])
+		first = last + 1
+	}
+	// Simple glyph records may have one zero byte of two-byte alignment padding.
+	if len(b)-pos > 1 || (pos < len(b) && b[pos] != 0) {
+		return fail("unexpected trailing glyph bytes")
+	}
+	return out, nil
 }
