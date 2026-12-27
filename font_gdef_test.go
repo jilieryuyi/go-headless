@@ -1741,8 +1741,8 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 			got.XOffset != 7 || got.YOffset != 8 {
 			t.Fatalf("ContextPos changed filtered intermediate mark: %+v", got)
 		}
-		if got := shaped.Clusters[2]; got.XOffset != 13 || got.YOffset != 25 || got.Advance != 0 {
-			t.Fatalf("ContextPos child mark = %+v, want offsets (13,25) and unchanged advance", got)
+		if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 23 || got.Advance != 0 {
+			t.Fatalf("ContextPos child mark = %+v, want offsets (12,23) with prior placement replaced", got)
 		}
 	})
 
@@ -1802,8 +1802,8 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 			got.XOffset != 7 || got.YOffset != 8 {
 			t.Fatalf("ChainContextPos changed filtered intermediate mark: %+v", got)
 		}
-		if got := shaped.Clusters[2]; got.XOffset != 13 || got.YOffset != 25 || got.Advance != 0 {
-			t.Fatalf("ChainContextPos child mark = %+v, want offsets (13,25) and unchanged advance", got)
+		if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 23 || got.Advance != 0 {
+			t.Fatalf("ChainContextPos child mark = %+v, want offsets (12,23) with prior placement replaced", got)
 		}
 	})
 
@@ -3427,8 +3427,8 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
 	}
 	child := shaped.Clusters[3]
-	if child.XOffset != -482 || child.YOffset != 38 || child.Advance != 500 {
-		t.Fatalf("parsed GDEF child mark = %+v, want offsets (-482,38) and metric advance 500", child)
+	if child.XOffset != -483 || child.YOffset != 36 || child.Advance != 500 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (-483,36) with prior placement replaced and metric advance 500", child)
 	}
 }
 
