@@ -1,3 +1,18 @@
+## Stage 105 — Repair complete head-table fixtures for TrueType loca tests (2026-12-28)
+
+- [x] Trace both `invalid glyph location data` failures to the shared metrics fixture's intentionally truncated 20-byte `head` table, which is sufficient for font-wide metrics but not for `glyphData`.
+- [x] Restore complete 54-byte `head` records in both affected tests and explicitly preserve short `loca` format (`indexToLocFormat = 0`).
+- [x] Keep unitsPerEm valid and leave production glyph-location validation unchanged.
+- [x] Keep both fixes in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main` (`a5860b0e`, `9b4efcaa`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — both TrueType fixtures now install complete 54-byte head tables whose default `indexToLocFormat` matches their short-format loca arrays. Awaiting user-local full-suite validation.
+
+**Acceptance:** The static and variation-aware TrueType vertical-origin test and the optional-VVAR-map bottom-side-bearing test pass without weakening `head` or `loca` validation. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 104 — Cover multi-byte DeltaSetIndexMap index packing (2026-12-28)
 
 - [x] Extend the existing `TestParseDeltaSetIndexMapFormatsAndFallback` table with two-, three-, and four-byte packed entries.
