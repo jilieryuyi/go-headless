@@ -175,14 +175,27 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			for j := 0; j < subtableCount; j++ {
 				subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 				target := absolute + subOffset
-				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data)-8 {
+				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data) {
 					continue
 				}
-				// The candidate can intentionally lie beyond this Lookup's
-				// bounded slice (the malformed condition being diagnosed), but
-				// must remain inside the enclosing GSUB table.
-				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:])
+				// Prefer the current Lookup's exact byte range. A truncated
+				// wrapper must not borrow the first bytes of the next Lookup.
+				// Retain the table-scoped fallback for legacy nested fixtures
+				// whose extension records are deliberately stored past lookupEnd.
+				candidateEnd := lookupEnd
+				if target >= lookupEnd {
+					candidateEnd = len(data)
+					for _, next := range orderedLookupStarts {
+						if next > target && next < candidateEnd { candidateEnd = next }
+					}
+				}
+				if target > candidateEnd { continue }
+				candidateData := data[target:candidateEnd]
+				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(candidateData)
 				if typeErr != nil {
+					if target < lookupEnd {
+						return nil, typeErr
+					}
 					continue
 				}
 				if !haveWrappedType {
@@ -192,20 +205,29 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 					return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, candidate)
 				}
 			}
-			// After checking Lookup-wide wrapped-type consistency, validate
-			// each readable wrapper's payload offset against the full GSUB
-			// table. The strict Lookup-local boundary check below still runs.
+			// Validate each readable wrapper's payload offset against the
+			// same bounded extension-subtable slice used for its header.
 			for j := 0; j < subtableCount; j++ {
 				subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 				target := absolute + subOffset
-				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data)-8 {
+				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data) {
 					continue
 				}
-				if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:]); typeErr != nil {
+				candidateEnd := lookupEnd
+				if target >= lookupEnd {
+					candidateEnd = len(data)
+					for _, next := range orderedLookupStarts {
+						if next > target && next < candidateEnd { candidateEnd = next }
+					}
+				}
+				if target > candidateEnd { continue }
+				candidateData := data[target:candidateEnd]
+				if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(candidateData); typeErr != nil {
+					if target < lookupEnd { return nil, typeErr }
 					continue
 				}
-				extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
-				if extensionOffset < 8 || extensionOffset > uint64(len(data)-target-2) {
+				extensionOffset := uint64(binary.BigEndian.Uint32(candidateData[4:8]))
+				if extensionOffset < 8 || extensionOffset > uint64(len(candidateData)-2) {
 					return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
 				}
 			}
