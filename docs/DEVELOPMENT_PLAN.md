@@ -6647,6 +6647,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** TEST CHANGES COMMITTED TO main; awaiting user-reported local validation. Commit: a08de0ff52dc8923ec975334b7cbe1b9a68455d2.
 
-**Validation boundary:** No local Go test command was available in this environment. The user's preceding full-suite pass predates this test-only commit and does not validate it.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (`go test ./... -json -timeout=300s`) after commit a08de0ff52dc8923ec975334b7cbe1b9a68455d2.
 
-**Next:** After validation, inspect Format 2 ClassDef/Rule boundaries for a distinct production parser defect; do not add redundant fixtures where existing bounds checks already reject malformed data.
+**Validation boundary:** The user-reported full-suite pass validates the Stage 3939 test changes. No local Go command was run in this environment; CI is excluded.
+
+**Next:** Continue Format 2 ClassSet-to-sibling-table isolation tests and investigate only independently demonstrated parser defects.
+
+
+## GSUB Stage 3940 — Format 2 ClassSet sibling-table isolation — 2026-12-27
+
+- [x] Add malformed Format 2 cases placing a ClassSet offset inside the Coverage payload.
+- [x] Add corresponding ClassSet overlap cases for backtrack, input, and lookahead ClassDef payloads.
+- [ ] Run the focused Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** TEST CHANGES COMMITTED TO main; awaiting user-reported local validation. Commit: aeff9fb25914faa123f2516790b5aefe39ee644f.
+
+**Validation boundary:** The user's reported full-suite pass predates this Stage 3940 test commit. No local Go command was run in this environment; CI is excluded.
+
+**Next:** After validation, inspect ClassDef Format 2 range edge cases and ClassRule payload/record boundaries for a distinct defect.
