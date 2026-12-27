@@ -22614,9 +22614,9 @@ func TestNextGPOSLookupGlyphSkipsGlyphlessClusters(t *testing.T) {
 
 func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 	clusters := []ShapedCluster{
-		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 5},
-		{Text: "\uFE0F", HasGlyph: false},
-		{Text: "b", GlyphID: 2, HasGlyph: true, Advance: 6},
+		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 5, BreakAfter: true},
+		{Text: "\uFE0F", HasGlyph: false, BreakAfter: true},
+		{Text: "b", GlyphID: 2, HasGlyph: true, Advance: 6, BreakAfter: true},
 	}
 	rules := map[uint16][]openTypeLigatureRule{
 		1: {{Components: []uint16{2}, OutputGlyph: 3}},
@@ -22633,6 +22633,9 @@ func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 	}
 	if len(removed) != 0 {
 		t.Fatalf("removed source positions = %v, want no removed clusters", removed)
+	}
+	if updated[0].BreakAfter || updated[1].BreakAfter || !updated[2].BreakAfter {
+		t.Fatalf("break opportunities = [%v %v %v], want only the final source cluster breakable", updated[0].BreakAfter, updated[1].BreakAfter, updated[2].BreakAfter)
 	}
 	if err := ValidateShapedText("a\uFE0Fb", ShapedText{Clusters: updated}); err != nil {
 		t.Fatalf("non-contiguous ligature changed source order: %v", err)
