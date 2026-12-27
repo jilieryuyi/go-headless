@@ -1,3 +1,15 @@
+## Stage 116 — Restrict exact HVAR storage aliasing to metric maps (2026-12-28)
+
+- [x] Replace adjacent-range sorting with pairwise overlap validation for the HVAR header, ItemVariationStore, and three DeltaSetIndexMap slots.
+- [x] Permit exact shared storage only between map slots; reject exact cross-structure aliases, partial map overlaps, and nested overlaps.
+- [x] Add focused range-validation regressions to the existing `font_test.go`; no new test file.
+- [x] Commit implementation and regression coverage directly to `main` (`241a2015`, `96d83a26`, `[import cleanup]`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — HVAR now follows the same strict storage-ownership rule as VVAR. The implementation and tests are committed to `main`; local test validation is pending. CI is ignored.
+
+**Acceptance:** Exact aliases are accepted only for HVAR map-to-map sharing; every other overlapping pair is rejected; existing HVAR implicit/explicit mapping and metric behavior remains unchanged; the full user-local test suite passes. CI is ignored.
+
 ## Stage 115 — Restrict exact VVAR storage aliasing to metric maps (2026-12-28)
 
 - [x] Distinguish VVAR header, ItemVariationStore, and DeltaSetIndexMap storage ranges during overlap validation.
