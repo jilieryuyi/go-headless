@@ -1763,8 +1763,21 @@
 - [x] Keep all cases in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `e8e7a232` (test and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
-- [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — direct Coverage Format 2 structural regression matrix added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Format 2 Coverage expansion preserves sequential coverage indices across disjoint ordered ranges and rejects malformed range ordering, indexing, bounds, and extents.
+
+
+## Stage 242 — Fuzz OpenType Coverage Format 2 semantic invariants (2026-12-28)
+
+- [x] Add a dedicated Format 2 fuzz target alongside the existing Coverage preflight fuzz target.
+- [x] Seed valid disjoint ranges, zero ranges, overlapping ranges, descending ranges, and incorrect coverage indices.
+- [x] For every accepted input, verify bounded range records, strict glyph ordering, glyph-count bounds, exact expansion cardinality, and deterministic repeat parsing.
+- [x] Keep fuzz coverage in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — Format 2 semantic fuzz invariants added; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** Every accepted Coverage Format 2 table expands to an ordered, in-range glyph sequence whose cardinality and deterministic output agree with the encoded range records and StartCoverageIndex values.

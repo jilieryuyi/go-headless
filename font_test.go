@@ -36099,6 +36099,69 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 
 // FuzzOpenTypeCoverageTableSize verifies that the Coverage extent preflight
 // reports the exact required size for supported formats. Callers enforce bounds.
+// FuzzOpenTypeCoverageFormat2 validates accepted range expansion and
+// deterministic output for arbitrary Coverage Format 2 tables.
+func FuzzOpenTypeCoverageFormat2(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 2, 0, 1, 0, 2, 0, 3, 0, 0},
+		{0, 2, 0, 2, 0, 2, 0, 3, 0, 0, 0, 7, 0, 8, 0, 2},
+		{0, 2, 0, 0},
+		{0, 2, 0, 1, 0, 4, 0, 2, 0, 0},
+		{0, 2, 0, 1, 0, 4, 0, 5, 0, 1},
+		nil,
+	} {
+		f.Add(seed, uint16(16))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		if len(data) < 2 || binary.BigEndian.Uint16(data[:2]) != 2 {
+			return
+		}
+		glyphs, err := parseOpenTypeCoverage(data, glyphCount)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 {
+			t.Fatalf("accepted truncated Coverage Format 2 header: %x", data)
+		}
+		count := int(binary.BigEndian.Uint16(data[2:4]))
+		if count > (len(data)-4)/6 {
+			t.Fatalf("accepted truncated Coverage Format 2 records: %x", data)
+		}
+		wantCount := 0
+		for i := 0; i < count; i++ {
+			record := data[4+i*6 : 10+i*6]
+			start := binary.BigEndian.Uint16(record[:2])
+			end := binary.BigEndian.Uint16(record[2:4])
+			index := int(binary.BigEndian.Uint16(record[4:6]))
+			if start > end || end >= glyphCount {
+				t.Fatalf("accepted invalid Format 2 range %d-%d for glyphCount %d: %x", start, end, glyphCount, data)
+			}
+			if index != wantCount {
+				t.Fatalf("accepted StartCoverageIndex %d at record %d, want %d: %x", index, i, wantCount, data)
+			}
+			if i > 0 {
+				previousEnd := binary.BigEndian.Uint16(data[4+(i-1)*6+2:])
+				if start <= previousEnd {
+					t.Fatalf("accepted overlapping or unordered ranges: %x", data)
+				}
+			}
+			wantCount += int(end-start) + 1
+		}
+		if len(glyphs) != wantCount {
+			t.Fatalf("decoded %d glyphs, want %d from %d ranges: %x", len(glyphs), wantCount, count, data)
+		}
+		for i, glyph := range glyphs {
+			if glyph >= glyphCount || (i > 0 && glyph <= glyphs[i-1]) {
+				t.Fatalf("accepted invalid expanded Coverage glyphs %v for glyphCount %d: %x", glyphs, glyphCount, data)
+			}
+		}
+		again, err := parseOpenTypeCoverage(data, glyphCount)
+		if err != nil || !reflect.DeepEqual(glyphs, again) {
+			t.Fatalf("Coverage Format 2 parsing is not deterministic: first=%v second=%v err=%v data=%x", glyphs, again, err, data)
+		}
+	})
+}
+
 func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 	for _, seed := range [][]byte{
 		{0, 1, 0, 0},
