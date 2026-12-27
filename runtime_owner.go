@@ -322,18 +322,20 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					case <-timerFinished:
 					}
 				}()
-				// Keep the execution marker scoped even when the timer
-				// handler panics. This also preserves an already-active marker
-				// if timer dispatch is ever entered from nested owner work.
-				_ = o.invokeCallbackWhileExecuting(func() { handler(runtime) })
-				// Timer dispatch is a top-level owner-loop task. Regardless of a
-				// recovered host panic, it must leave the owner execution marker
-				// clear before the loop accepts another request.
-				o.executing.Store(false)
-				close(timerFinished)
-				<-timerWatcherFinished
-				cancelTimer()
-				runtime.ClearInterrupt()
+				// Timer dispatch is a top-level owner-loop task, not a nested
+				// callback. Mark it active for the entire callback/interrupt
+				// cleanup window, then unconditionally clear the marker. Restoring
+				// a previously observed true value can leak stale execution state
+				// after a recovered timer callback panic.
+				func() {
+					o.executing.Store(true)
+					defer o.executing.Store(false)
+					_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
+					close(timerFinished)
+					<-timerWatcherFinished
+					cancelTimer()
+					runtime.ClearInterrupt()
+				}()
 			}
 		case completion := <-o.completions:
 			discard := func(err error) {
