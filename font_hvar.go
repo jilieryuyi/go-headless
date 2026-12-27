@@ -280,6 +280,11 @@ func (f *FontContainer) GlyphHorizontalSideBearingWithVariations(glyph uint16, o
 	if err != nil {
 		return 0, err
 	}
+	// HVAR side-bearing variation data is optional, but unlike the
+	// advance-width map it has no implicit glyph-index mapping.
+	if parsed.lsbMap == nil {
+		return float64(bearing), nil
+	}
 	index := parsed.lsbMap.index(glyph)
 	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
 	if err != nil {
