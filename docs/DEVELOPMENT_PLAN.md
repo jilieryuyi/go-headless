@@ -6192,3 +6192,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The new regression fixture called `put16`, but no such package-level helper exists. The file already imports `encoding/binary`, so the fixture now uses `binary.BigEndian.PutUint16(data[offset:], value)` without adding helpers or files.
 
 **Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No Go test, gofmt, or vet result is claimed; CI remains excluded.
+
+
+## GSUB ReverseChainSingleSubst mark-filtering coverage — 2026-12-27
+
+- [x] Extend the existing Type-8 execution regression to cover GDEF MarkFilteringSet behavior when marks are excluded from the set.
+- [x] Verify excluded marks are skipped on both the backtrack and lookahead walks.
+- [x] Verify marks included by the selected MarkFilteringSet remain visible and therefore participate in context matching.
+- [x] Cover MarkAttachmentType filtering for marks with a different attachment class.
+- [x] Keep all cases in the existing `TestApplyOpenTypeReverseChainSingleSubstitution` test in `font_test.go`.
+- [ ] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s` locally.
+
+**Status:** REGRESSION COVERAGE COMMITTED; USER VALIDATION PENDING.
+
+**Commit:** `9d12995` (`test: cover GSUB reverse-chain mark filtering`).
+
+**Scope:** Tests exercise the existing GSUB LookupFlag filtering implementation without changing production behavior. No test files were added. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
