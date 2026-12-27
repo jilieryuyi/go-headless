@@ -27676,7 +27676,7 @@ func TestSFNTShaperGoRegularRealFont(t *testing.T) {
 				}
 			}
 
-			shaped, err := shaper.ShapeText(sample, style)
+			shaped, err := (SFNTShaper{Font: font}).ShapeText(sample, style)
 			if err != nil {
 				t.Fatalf("shape Go font sample: %v", err)
 			}
