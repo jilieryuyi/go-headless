@@ -8,9 +8,33 @@ import (
 	"sort"
 )
 
-type vvarTable struct {
+type vvarStorageRange struct {\n\tstart, end uint64\n\tkind uint8\n}\n\ntype vvarTable struct {
 	store *itemVariationStore
 	maps [4]*deltaSetIndexMap
+}
+
+// validateVVARStorageRanges permits exact storage sharing only between map
+// slots. The header, ItemVariationStore, and DeltaSetIndexMap are distinct
+// structures and must never alias one another.
+func validateVVARStorageRanges(ranges []vvarStorageRange) error {
+	sort.Slice(ranges, func(i, j int) bool {
+		if ranges[i].start != ranges[j].start {
+			return ranges[i].start < ranges[j].start
+		}
+		return ranges[i].end > ranges[j].end
+	})
+	for i := 1; i < len(ranges); i++ {
+		previous, current := ranges[i-1], ranges[i]
+		if current.start >= previous.end {
+			continue
+		}
+		identicalMapStorage := current.start == previous.start &&
+			current.end == previous.end && current.kind == vvarRangeMap && previous.kind == vvarRangeMap
+		if !identicalMapStorage {
+			return errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
+		}
+	}
+	return nil
 }
 
 // parseVVARTable parses the VVAR 1.0 header and all four metric maps.
@@ -51,7 +75,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d: %w", i, mapErr)
 		}
 		maps[i] = mapping
-		ranges = append(ranges, byteRange{start: offset, end: offset + uint64(size)})
+		ranges = append(ranges, vvarStorageRange{start: offset, end: offset + uint64(size), kind: vvarRangeMap})
 	}
 	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
 	if err != nil {
@@ -64,13 +88,9 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
 		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
 	}
-	ranges = append(ranges, byteRange{start: storeOffset, end: storeOffset + uint64(storeLength)})
-	sort.Slice(ranges, func(i, j int) bool { return ranges[i].start < ranges[j].start })
-	for i := 1; i < len(ranges); i++ {
-		previous, current := ranges[i-1], ranges[i]
-		if current.start < previous.end && (current.start != previous.start || current.end != previous.end) {
-			return nil, errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
-		}
+	ranges = append(ranges, vvarStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: vvarRangeStore})
+	if err := validateVVARStorageRanges(ranges); err != nil {
+		return nil, err
 	}
 	for mapIndex, mapping := range maps {
 		if mapping == nil {
