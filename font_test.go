@@ -31692,6 +31692,69 @@ func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testin
 }
 
 
+func TestGlyphMetricsWithVariationsAccumulateParsedGvarPhantomTuples(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	// Seven entries are the three outline points followed by pp1..pp4.
+	// Both embedded-peak tuples target the same normalized axis coordinate;
+	// the second tuple contributes additional phantom-point metric deltas.
+	const dataOffset = 16
+	encodeDeltas := func(values []int8) []byte {
+		if len(values) != 7 {
+			panic("expected seven gvar point deltas")
+		}
+		encoded := []byte{byte(len(values) - 1)}
+		for _, value := range values {
+			encoded = append(encoded, byte(value))
+		}
+		return encoded
+	}
+	firstX := []int8{2, 0, 5, 3, 8, 0, 0}
+	firstY := []int8{1, 1, 5, 0, 0, 7, -1}
+	secondX := []int8{0, 0, 0, 1, 2, 0, 0}
+	secondY := []int8{0, 0, 0, 0, 0, 2, 1}
+	payload := append(encodeDeltas(firstX), encodeDeltas(firstY)...)
+	payload = append(payload, encodeDeltas(secondX)...)
+	payload = append(payload, encodeDeltas(secondY)...)
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], 2)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], 16)
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	binary.BigEndian.PutUint16(glyphVariation[10:12], 16)
+	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
+	copy(glyphVariation[dataOffset:], payload)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphVariation, nil})
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	coordinates := map[string]float64{"wght": 200}
+	horizontalAdvance, horizontalBearing, err := font.GlyphHorizontalMetricsWithVariations(0, coordinates)
+	if err != nil {
+		t.Fatalf("horizontal metrics from accumulated parsed gvar tuples: %v", err)
+	}
+	if horizontalAdvance != 506 || horizontalBearing != 8 {
+		t.Fatalf("accumulated gvar horizontal metrics = (%v, %d), want (506, 8)", horizontalAdvance, horizontalBearing)
+	}
+	verticalAdvance, verticalBearing, err := font.GlyphVerticalMetricsWithVariations(0, coordinates)
+	if err != nil {
+		t.Fatalf("vertical metrics from accumulated parsed gvar tuples: %v", err)
+	}
+	if verticalAdvance != 909 || verticalBearing != 34 {
+		t.Fatalf("accumulated gvar vertical metrics = (%v, %v), want (909, 34)", verticalAdvance, verticalBearing)
+	}
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+	if err != nil {
+		t.Fatalf("outline from accumulated parsed gvar tuples: %v", err)
+	}
+	want := []GlyphPoint{{X: 12, Y: 1, OnCurve: true}, {X: 20, Y: 1, OnCurve: true}, {X: 35, Y: 5, OnCurve: true}}
+	if len(outline.Contours) != 1 || !reflect.DeepEqual(outline.Contours[0], want) {
+		t.Fatalf("outline changed by phantom-only second tuple = %#v, want %#v", outline.Contours, want)
+	}
+}
+
 func TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables(t *testing.T) {
 	horizontal := buildGvarPhantomMetricsTestFont()
 	hvarOffset := uint32(len(horizontal.data))
