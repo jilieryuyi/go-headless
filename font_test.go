@@ -23716,15 +23716,31 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 
 	for _, tc := range []struct {
 		name, script, language string
+		wantFeature int
+		wantLookup int
 		want uint16
 	}{
-		{name: "DFLT default LangSys", want: 2},
-		{name: "DFLT named LangSys", script: "DFLT", language: "ENG ", want: 3},
-		{name: "arab default LangSys", script: "arab", want: 3},
-		{name: "arab named LangSys", script: "arab", language: "ENG ", want: 2},
-		{name: "missing language falls back", script: "DFLT", language: "FRA ", want: 2},
+		{name: "DFLT default LangSys", wantFeature: 0, wantLookup: 0, want: 2},
+		{name: "DFLT named LangSys", script: "DFLT", language: "ENG ", wantFeature: 1, wantLookup: 1, want: 3},
+		{name: "arab default LangSys", script: "arab", wantFeature: 1, wantLookup: 1, want: 3},
+		{name: "arab named LangSys", script: "arab", language: "ENG ", wantFeature: 0, wantLookup: 0, want: 2},
+		{name: "missing language falls back", script: "DFLT", language: "FRA ", wantFeature: 0, wantLookup: 0, want: 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			features, err := selectOpenTypeDefaultFeaturesForScriptLanguage(gsub, scriptListOffset, featureListOffset, "GSUB", tc.script, tc.language)
+			if err != nil {
+				t.Fatalf("select Script/LangSys features: %v", err)
+			}
+			if len(features) != 1 || features[0] != tc.wantFeature {
+				t.Fatalf("selected feature indices = %v, want [%d]", features, tc.wantFeature)
+			}
+			lookups, err := font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(nil, tc.script, tc.language)
+			if err != nil {
+				t.Fatalf("parse selected GSUB lookup: %v", err)
+			}
+			if len(lookups) != 1 || lookups[0].LookupIndex != tc.wantLookup {
+				t.Fatalf("selected GSUB lookups = %+v, want only LookupList index %d", lookups, tc.wantLookup)
+			}
 			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
 			shaper := SFNTShaper{Font: font, ScriptTag: tc.script, LanguageTag: tc.language}
 			if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
