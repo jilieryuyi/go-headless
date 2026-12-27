@@ -5752,3 +5752,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Expanded the top-level Lookup subtable offset error with the raw relative offset, absolute Lookup start, bounded Lookup length, absolute target, full table length, and ExtensionSubst header parse error. This is intended to distinguish an incorrect absolute base, a truncated table view, and a target that is not actually an ExtensionSubst wrapper instead of broadening the parser's acceptance rules blindly.
 - **Commit:** `5325a4eff2dd19ba6b3cceaa80ec9c9d1b48266b`.
 - **Acceptance:** Re-run the focused test and provide the expanded error. Use those exact values to implement a narrowly scoped correction; do not mark complete until the focused and full local suites pass.
+
+
+## GSUB same-type nested ExtensionSubst fixture offset correction — 2026-12-27
+
+- **Status:** IN_PROGRESS — fixture corrected; focused and full local validation pending user report.
+- **Failure:** `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` reported `lookup 2 has reserved type 0` while parsing the same-type nested ExtensionSubst case.
+- **Root cause:** The synthetic fixture inserts four bytes at GSUB offset 88 to add a second ExtensionSubst subtable-offset slot. That insertion also shifts the subsequent LookupList[2] record from absolute offset 112 to 116, but the fixture retained its old relative LookupList offset (66 from LookupList start 46). The parser correctly read the zero-filled bytes at the stale location as lookup type 0; relaxing production validation would incorrectly accept malformed GSUB data.
+- **Change:** Updated the existing `font_test.go` fixture to set LookupList[2]'s relative offset to 70 after the four-byte insertion. No production parser behavior was weakened or changed.
+- **Commit:** `259c231efeb8629bf620d67acb34ee6f2fbfd3ca`.
+- **Acceptance:** Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s`. Mark complete only after the local results pass.
