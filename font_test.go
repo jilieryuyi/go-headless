@@ -23490,7 +23490,7 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups(t *testing.T) {
 	copy(gpos[18:22], "arab")
 	put16(gpos, 22, 40)
 
-	// DFLT: default -> feature 0; ENG -> feature 1.
+	// DFLT: default -> kern feature 1; ENG -> dist feature 0.
 	put16(gpos, 24, 10)
 	put16(gpos, 26, 1)
 	copy(gpos[28:32], "ENG ")
@@ -23498,13 +23498,13 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups(t *testing.T) {
 	put16(gpos, 34, 0)
 	put16(gpos, 36, 0xffff)
 	put16(gpos, 38, 1)
-	put16(gpos, 40, 0)
+	put16(gpos, 40, 1)
 	put16(gpos, 42, 0)
 	put16(gpos, 44, 0xffff)
 	put16(gpos, 46, 1)
-	put16(gpos, 48, 1)
+	put16(gpos, 48, 0)
 
-	// arab: default -> feature 1; ENG -> feature 0.
+	// arab: default -> dist feature 0; ENG -> kern feature 1.
 	put16(gpos, 50, 10)
 	put16(gpos, 52, 1)
 	copy(gpos[54:58], "ENG ")
@@ -23512,18 +23512,18 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups(t *testing.T) {
 	put16(gpos, 60, 0)
 	put16(gpos, 62, 0xffff)
 	put16(gpos, 64, 1)
-	put16(gpos, 66, 1)
+	put16(gpos, 66, 0)
 	put16(gpos, 68, 0)
 	put16(gpos, 70, 0xffff)
 	put16(gpos, 72, 1)
-	put16(gpos, 74, 0)
+	put16(gpos, 74, 1)
 
-	// FeatureList: kern -> lookup 0; dist -> lookup 1.
+	// FeatureList records are sorted by tag: dist -> lookup 1; kern -> lookup 0.
 	put16(gpos, featureListOffset, 2)
-	copy(gpos[78:82], "kern")
-	put16(gpos, 82, 14)
-	copy(gpos[84:88], "dist")
-	put16(gpos, 88, 20)
+	copy(gpos[78:82], "dist")
+	put16(gpos, 82, 20)
+	copy(gpos[84:88], "kern")
+	put16(gpos, 88, 14)
 	put16(gpos, 90, 0)
 	put16(gpos, 92, 1)
 	put16(gpos, 94, 0)
@@ -23733,6 +23733,29 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 			}
 			if len(features) != 1 || features[0] != tc.wantFeature {
 				t.Fatalf("selected feature indices = %v, want [%d]", features, tc.wantFeature)
+			}
+			// Verify the fixture's FeatureRecord offset and LookupList index independently
+			// of the selected-lookup parser, so malformed fixture bytes cannot masquerade
+			// as a feature-selection or parser regression.
+			layout, err := font.parseOpenTypeLayoutTable("GSUB")
+			if err != nil {
+				t.Fatalf("parse GSUB layout directory: %v", err)
+			}
+			if int(layout.FeatureListOffset) != featureListOffset || int(layout.LookupListOffset) != lookupListOffset {
+				t.Fatalf("GSUB layout offsets = feature %d / lookup %d, want %d / %d", layout.FeatureListOffset, layout.LookupListOffset, featureListOffset, lookupListOffset)
+			}
+			featureRecord := gsub[featureListOffset+2+tc.wantFeature*6 : featureListOffset+8+tc.wantFeature*6]
+			featureTable := featureListOffset + int(binary.BigEndian.Uint16(featureRecord[4:6]))
+			featureLookupCount := int(binary.BigEndian.Uint16(gsub[featureTable+2:]))
+			if featureLookupCount != 1 {
+				t.Fatalf("fixture FeatureList[%d] lookup count = %d, want 1", tc.wantFeature, featureLookupCount)
+			}
+			fixtureLookupIndex := int(binary.BigEndian.Uint16(gsub[featureTable+4:]))
+			if fixtureLookupIndex != tc.wantLookup {
+				t.Fatalf("fixture FeatureList[%d] lookup index = %d, want %d", tc.wantFeature, fixtureLookupIndex, tc.wantLookup)
+			}
+			if int(layout.LookupOffsets[tc.wantLookup]) != []int{6, 26}[tc.wantLookup] {
+				t.Fatalf("fixture LookupList[%d] relative offset = %d, want %d", tc.wantLookup, layout.LookupOffsets[tc.wantLookup], []int{6, 26}[tc.wantLookup])
 			}
 			lookups, err := font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(nil, tc.script, tc.language)
 			if err != nil {
