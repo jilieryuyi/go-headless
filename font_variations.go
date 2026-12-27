@@ -546,6 +546,15 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	if axisCount > maxVariationAxes || regionCount > maxVariationRegions {
 		return nil, fmt.Errorf("goheadless: ItemVariationStore dimensions exceed limits")
 	}
+	// Bound the top-level region/axis and subtable-header allocations as
+	// well as the delta rows accounted for below. A compact encoded region
+	// list can otherwise expand into many separately allocated axis slices.
+	decodedValues := uint64(dataCount) * 2
+	regionValues := uint64(regionCount) + uint64(regionCount)*uint64(axisCount)
+	if regionValues > uint64(maxItemVariationStoreDecodedValues) || decodedValues > uint64(maxItemVariationStoreDecodedValues)-regionValues {
+		return nil, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
+	}
+	decodedValues += regionValues
 	regionBytes := uint64(regionCount) * uint64(axisCount) * 6
 	regionEnd := uint64(regionStart+4) + regionBytes
 	if regionEnd > uint64(len(data)) {
@@ -559,7 +568,6 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		index    int
 	}
 	dataRanges := make([]variationDataRange, 0, dataCount)
-	var decodedValues uint64
 	cursor := regionStart + 4
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
 		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
