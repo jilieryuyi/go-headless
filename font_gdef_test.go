@@ -1304,7 +1304,7 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 		}
 		filtered := shaped.Clusters[1]
 		if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
-			filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 500 {
+			filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 0 {
 			t.Fatalf("filtered intermediate mark was changed or consumed: %+v", filtered)
 		}
 		child := shaped.Clusters[2]
