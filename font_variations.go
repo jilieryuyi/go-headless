@@ -521,16 +521,11 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		axisMapEnd = axisIndexMapOffset + uint64(mapLength)
 		return nil
 	}
-	// If the map comes first, its extent can be checked without touching the
-	// store. This also preserves a precise overlap error when the store offset
-	// points into the map.
-	if axisIndexMapOffset != 0 && (varStoreOffset == 0 || axisIndexMapOffset < varStoreOffset) {
-		if err := parseAxisIndexMap(); err != nil {
-			return err
-		}
-		if varStoreOffset != 0 && axisMapEnd > varStoreOffset {
-			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
-		}
+	// Decode the small axis-index map before measuring the store, regardless
+	// of physical order. Besides validating the map independently, this keeps
+	// malformed-map diagnostics deterministic when both structures are bad.
+	if err := parseAxisIndexMap(); err != nil {
+		return err
 	}
 	if varStoreOffset != 0 {
 		storeData = table[int(varStoreOffset):]
