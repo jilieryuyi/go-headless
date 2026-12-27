@@ -31204,6 +31204,44 @@ func TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow(t *testing.T) {
 }
 
 
+func TestFontMetricsWithMVARPostUnderlineRejectsSignedOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		tag string
+		fieldOffset int
+	}{
+		{name: "underline position", tag: "undo", fieldOffset: 8},
+		{name: "underline thickness", tag: "unds", fieldOffset: 10},
+	} {
+		for _, boundary := range []struct {
+			name string
+			base, delta int16
+		}{
+			{name: "positive overflow", base: 32767, delta: 1},
+			{name: "negative underflow", base: -32768, delta: -1},
+		} {
+			t.Run(tc.name+"/"+boundary.name, func(t *testing.T) {
+				store := makeHVARItemVariationStore(boundary.delta)
+				records := []struct {
+					tag string
+					outer, inner uint16
+				}{{tag: tc.tag, outer: 0, inner: 0}}
+				font := buildMVARMetricsTestFont(makeMVARTable(store, records, 8))
+				post := make([]byte, 32)
+				binary.BigEndian.PutUint32(post[:4], 0x00030000)
+				binary.BigEndian.PutUint16(post[tc.fieldOffset:tc.fieldOffset+2], uint16(boundary.base))
+				offset := uint32(len(font.data))
+				font.data = append(font.data, post...)
+				font.tables["post"] = FontTable{Offset: offset, Length: uint32(len(post))}
+				if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+					t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, boundary.base, boundary.delta)
+				}
+			})
+		}
+	}
+}
+
+
 func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T) {
 	mvar := makeMVARTable(makeHVARItemVariationStore(100), []struct {
 		tag string
