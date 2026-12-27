@@ -1643,8 +1643,20 @@
 - [x] Update the VVAR implicit-mapping fixture so top-side-bearing and vertical-origin values remain static without their maps.
 - [x] Add regression coverage proving absent top-side-bearing, bottom-side-bearing, and vertical-origin maps do not apply unrelated implicit delta-set rows.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 84. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 84 — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — implementation and regression coverage are committed to `main` (`8878866dd019f08f56537b981437907bd18bc93d`, `cbe2096fc971499df89be79c6a9ade28976c3fa7`, `50e6ded228ee0b8fddce9577c04e10431bfe355a`). The user's full-suite pass reported at the start of this turn validates Stage 83 only; Stage 84 validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — implementation and regression coverage are committed to `main` (`8878866dd019f08f56537b981437907bd18bc93d`, `cbe2096fc971499df89be79c6a9ade28976c3fa7`, `50e6ded228ee0b8fddce9577c04e10431bfe355a`). The user confirmed the full local suite passed after the optional-map correction. CI is ignored.
 
 **Acceptance:** VVAR advance-height implicit mapping remains functional; absent optional maps leave their metrics unchanged; explicit maps continue to apply their deltas; full local suite passes. CI is ignored.
+
+## Stage 85 — Enforce the VVAR DeltaSetIndexMap format restriction (2026-12-28)
+
+- [x] Verify the VVAR-specific OpenType rule: VVAR mapping subtables use DeltaSetIndexMap format 0 only, although the shared DeltaSetIndexMap parser supports formats 0 and 1 for other tables.
+- [x] Reject format 1 in each of the four VVAR map slots before invoking the shared parser.
+- [x] Add regression coverage for format 1 in advance-height, top-side-bearing, bottom-side-bearing, and vertical-origin map slots.
+- [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 85. CI is ignored.
+
+**Status:** IN PROGRESS — parser change and four-slot regression coverage are committed to `main` (`4a1cbb82789188d3774d0b1632bfb65946448dba`, `68ffaa44b50bde91f680fedcb4cb294ae1acc070`). The full-suite pass reported at the start of this turn validates Stage 84 only; Stage 85 validation is pending. CI is ignored.
+
+**Acceptance:** VVAR accepts valid format-0 mappings and rejects format-1 mappings in every slot; HVAR's shared format-1 support remains unaffected; full local suite passes. CI is ignored.
