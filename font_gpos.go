@@ -2587,8 +2587,9 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			}
 		}
 		base := &shaped.Clusters[baseIndex]
+		baseGlyphID := shaped.Clusters[baseIndex].GlyphID
 		baseAnchor := baseAnchors[markRecord.Class]
-		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(baseAnchor, deviceContext, scale, base.GlyphID)
+		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(baseAnchor, deviceContext, scale, baseGlyphID)
 		if err != nil {
 			return err
 		}
