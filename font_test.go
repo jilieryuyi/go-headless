@@ -9209,6 +9209,21 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 	})
 }
 
+	t.Run("processes overlapping substitutions from right to left", func(t *testing.T) {
+		rules := []*openTypeReverseChainSingleSubstitutionRule{
+			{Backtrack: [][]uint16{{5}}, Input: map[uint16]uint16{6: 8}},
+			{Input: map[uint16]uint16{5: 9}, Lookahead: [][]uint16{{6}}},
+		}
+		clusters := []ShapedCluster{
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, rules, gsubLookupFilter{})
+		if clusters[0].GlyphID != 5 || clusters[1].GlyphID != 8 {
+			t.Fatalf("overlapping ReverseChain substitutions = [%d %d], want [5 8] after right-to-left processing", clusters[0].GlyphID, clusters[1].GlyphID)
+		}
+	})
+
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	format1 := []byte{0, 1, 0, 8, 0, 2, 0, 0, 0, 1, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
