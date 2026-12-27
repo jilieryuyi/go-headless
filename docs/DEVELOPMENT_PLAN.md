@@ -6660,7 +6660,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add corresponding ClassSet overlap cases for backtrack, input, and lookahead ClassDef payloads.
 - [ ] Run the focused Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
 
-**Status:** A second user-reported compile attempt still found the Format 3 test block malformed after the initial one-brace patch. Rewrote the entire `TestOpenTypeChainContextSubstitutionFormat3Parser` function with a separately declared alias-case slice and balanced block structure. Fix commit: e557bbfce99e3f41ab39ff3b3be642c12f74512f. Stage 3940 remains awaiting a fresh full-suite run.
+**Status:** Format 3 test block now compiles far enough to execute. The user's latest run exposed incorrect test expectations: alias cases compared every Coverage against the aliased glyph, including unrelated non-aliased positions. Corrected the test to assert only the positions sharing each offset, with bounds-safe diagnostics. Commits: 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d. Stage 3940 awaits a fresh full-suite run.
 
 **Validation boundary:** The reported failure occurred before tests could compile; no test cases ran. No local Go command was run in this environment; CI is excluded.
 
