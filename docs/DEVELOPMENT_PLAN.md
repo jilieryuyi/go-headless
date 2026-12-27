@@ -6142,10 +6142,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve the target cluster and sequence-index mapping because ReverseChainSingleSubst changes one glyph without inserting or removing clusters.
 - [x] Add parser/execution-helper regression coverage for a successful backtrack+lookahead match and a rejected context mismatch.
 - [x] Add an end-to-end ContextSubst graph fixture that invokes a nested Type-8 Lookup and verifies the target glyph is substituted.
-- [ ] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution|TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Run the nested Type-8 focused and end-to-end tests plus `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+**Status:** IMPLEMENTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commits:** `f46b709` (nested Type-8 parsing), `3a86136` (nested Type-8 execution), `e7cafd3` (focused reverse-chain regression), `3ada763` (nested ContextSubst graph integration regression).
 
-**Validation limitation:** The user's 2026-12-27 full-suite pass validates the previously committed direct and ExtensionSubst-wrapped nested Type-3 regressions. The new Type-8 changes and focused test have not yet been run by the user. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
+**Validation limitation:** The user's 2026-12-27 full-suite pass validates the previously committed direct and ExtensionSubst-wrapped nested Type-3 regressions. The nested Type-8 implementation and integration tests were included before the user's subsequent full-suite pass. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
+
+
+## GSUB ReverseChainSingleSubst LookupFlag filtering regression — 2026-12-27
+
+- [x] Add coverage proving IgnoreMarks skips mark glyphs while scanning both backtrack and lookahead context.
+- [x] Add coverage proving an ignored mark glyph cannot be substituted as the target.
+- [x] Keep the test in the existing font shaping test file.
+- [ ] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION TEST COMMITTED; USER VALIDATION PENDING.
+
+**Commits:** `691ce24` (LookupFlag filtering regression), `fa6d579` (parser support documentation).
+
+**Validation limitation:** The user's 2026-12-27 full-suite pass validates the nested Type-8 implementation and previously committed tests. The new IgnoreMarks regression was added after that report and still requires a fresh local run. No local Go test or gofmt is claimed; CI remains excluded.
