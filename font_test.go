@@ -29808,12 +29808,13 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse VVAR with shared map storage: %v", err)
 	}
+	wantEntries := []deltaSetIndex{{outer: 0, inner: 0}}
 	for slot, mapping := range parsed.maps {
 		if mapping == nil {
 			t.Fatalf("VVAR map slot %d was lost despite its shared offset", slot)
 		}
-		if len(mapping.entries) != 1 || mapping.entries[0] != parsed.maps[0].entries[0] {
-			t.Fatalf("VVAR map slot %d entries = %#v, want shared map entries %#v", slot, mapping.entries, parsed.maps[0].entries)
+		if !reflect.DeepEqual(mapping.entries, wantEntries) {
+			t.Fatalf("VVAR map slot %d entries = %#v, want %#v", slot, mapping.entries, wantEntries)
 		}
 	}
 }
