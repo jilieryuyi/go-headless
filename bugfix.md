@@ -6767,3 +6767,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Assertions require the Mark's glyph ID, source text, and advance to remain intact while glyph 4 receives XAdvance +25.
 - Commit: `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`.
 - **Validation:** Pending focused and full local test runs. No production code changed.
+
+
+## 2026-12-27 — GSUB contextual substitution to GPOS MarkAttachmentType regression validated
+
+- **Regression:** `TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF` covers a parsed GDEF 1.0 GlyphClassDef/MarkAttachClassDef, a ChainContextSubst lookup that skips an intervening mark, and a subsequent GPOS SinglePos lookup using MarkAttachmentType.
+- **Expected behavior:** The substituted glyph receives XAdvance +25; the filtered mark retains its glyph ID, source text, and advance.
+- **Validation:** User reports `go test ./... -json -timeout=300s` completed with all tests passing on 2026-12-27. This is user-reported local validation, not a command executed in this environment. CI results were not consulted.
+- **Status:** ACCEPTED based on the reported full-suite pass.
+- **Test commit:** `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`.
