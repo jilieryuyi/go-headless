@@ -12,8 +12,9 @@ import (
 // metrics. It selects default GSUB ccmp/locl/rlig/liga features plus explicitly
 // requested aalt/salt/ssXX/cvXX alternates, supports coordinate-driven GSUB
 // FeatureVariations, and applies legacy kerning plus supported GPOS positioning.
-// Bidi, full grapheme shaping, script/language selection, and font fallback are
-// not yet implemented.
+// ScriptTag and LanguageTag can select an explicit OpenType Script/LangSys;
+// an absent requested language falls back to the script's default LangSys.
+// Bidi, full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
 	// DevicePPEM selects classic GPOS Device-table pixel adjustments; zero disables them.
