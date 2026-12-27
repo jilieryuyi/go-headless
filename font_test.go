@@ -28747,7 +28747,7 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 			}
 		})
 	}
-	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 2, 0, 1, 2}})
+	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 7, 0, 1, 255}})
 	if _, err := parseVVARTable(invalidReference, 1); err == nil {
 		t.Fatal("expected VVAR map reference to a missing inner delta set to be rejected")
 	}
