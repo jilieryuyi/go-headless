@@ -5899,3 +5899,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** PARSER AND TEST FIXTURES COMMITTED; LOCAL VALIDATION PENDING. This stage does not yet execute Type 8 in the shaping pipeline. The previously reported ClassDef duplicate declaration is absent from the current remote `font_layout.go`; it now calls the shared GPOS ClassDef parser. The repeated local compiler output therefore still indicates an unsynchronized checkout until proven otherwise.
 
 **Next:** First obtain a clean full-suite run on the synchronized `main`. Then wire Type 8 through lookup selection, extension lookup handling, lookup-order execution, GDEF filtering, and reverse-chain matching without changing the existing Type 1/4/5 behavior.
+
+
+## GSUB Stage 3910 — Correct ContextSubst Format 2 class-set fixtures — 2026-12-27
+
+- [x] Trace the two reported failures to a malformed test fixture: ClassDef assigns glyph 1 to class 1, but the fixture declared only one ClassSet.
+- [x] Correct the parser fixture to declare two ClassSets, with ClassSet[1] explicitly null, and update all shifted offsets.
+- [x] Correct the SFNT integration fixture in the same way and repair its shifted Coverage and SingleSubst offsets.
+- [ ] Run `go test ./... -json -timeout=300s` and confirm both Format 2 regressions pass.
+- [ ] Resume GSUB Type 8 SFNT execution integration after the full suite is green.
+
+**Status:** TEST FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. The production ClassDef parser correctly rejects class values greater than or equal to ClassSetCount. The original fixture was invalid OpenType data; relaxing production validation would have hidden a malformed font table rather than fixed the tests.
