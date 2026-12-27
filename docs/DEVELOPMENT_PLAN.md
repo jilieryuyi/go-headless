@@ -1,16 +1,16 @@
 ## Stage 3xzy — Add reusable TrueType outline point access for GPOS Anchor format 2 (2026-12-27)
 
-- [ ] Add a bounded API/helper that resolves a glyph's flattened outline point by index, including composite glyph expansion and component transforms.
-- [ ] Preserve TrueType point numbering semantics across contours and composite components; validate indices against the expanded point array.
-- [ ] Keep all new regressions in the existing `font_test.go` or existing font outline test module; do not create a one-off test file.
-- [ ] Integrate point resolution into GPOS Anchor format 2 positioning without changing Anchor format 1/3 coordinate handling.
+- [x] Add `FontContainer.GlyphOutlinePoint` to resolve a glyph's flattened outline point by index through the existing bounded composite expansion and component-transform path.
+- [x] Preserve TrueType point numbering across contours and transformed composite components; reject indices outside the expanded point array.
+- [x] Extend the existing `TestCompositeGlyphOutline` in `font_test.go`; no test file was added.
+- [x] Integrate Anchor format 2 resolution into MarkToBase, MarkToLigature, MarkToMark, and both LTR/RTL CursivePos positioning paths, while preserving format 1/3 handling.
 - [ ] Run focused outline/GPOS tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
-**Status:** PLANNED; IMPLEMENTATION NOT STARTED.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The previous stage correctly stopped treating Anchor format 2 X/Y values as absolute coordinates, but full support requires looking up the referenced point in the glyph's expanded TrueType outline. Point numbering must include composite component points in final transformed order, so this work must reuse the existing composite expansion path rather than approximate from glyph bounds.
+**Evidence:** Added `FontContainer.GlyphOutlinePoint`, which uses `GlyphOutline` and therefore inherits its cycle, recursion, component-count, maxp, and coordinate bounds. GPOS device context now carries the owning font. Anchor format 2 resolves the point against the glyph that owns each anchor (base/mark/ligature/parent/cursive glyph), then applies scale and any Anchor Device deltas. Existing coordinate anchors still use their stored X/Y. Regressions cover flattened composite point ordering, out-of-range rejection, and GPOS Anchor format 2 resolving against a transformed composite point. Commits: `cb9d030e40bae26b123a7cb54e8f4a0038cf322c`, `51c13e103380deb4e1b7205328c9484f7300ef1f`, `bbbaca4cda9ac7e1a386711958186662147eb537`, `6a09901d260d94f6a61fb01d650e31a953a417d6`, and `c5d6184aef7fbfa7b8b045b2b84ecd4ae6bda025`. CI is excluded.
 
-**Acceptance:** Valid format-2 anchors resolve to the selected outline point; negative/out-of-range point indices fail explicitly; malformed composites remain bounded and rejected; existing format 1/3 and device-adjustment behavior remains intact. CI is excluded.
+**Acceptance:** Valid format-2 anchors resolve to the selected outline point; out-of-range point indices fail explicitly; malformed composites remain bounded and rejected; existing format 1/3 and device-adjustment behavior remains intact.
 
 ---
 
