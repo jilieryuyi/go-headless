@@ -35715,3 +35715,69 @@ func TestItemVariationStoreExtentIncludesRegionListAfterItemData(t *testing.T) {
 		t.Fatalf("encoded store extent = %d; want 22", extent)
 	}
 }
+
+
+func TestItemVariationStoreDimensionLimitsAcceptMaximumValues(t *testing.T) {
+	makeStore := func(axisCount, regionCount uint16) []byte {
+		data := make([]byte, 12)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 8)
+		binary.BigEndian.PutUint16(data[8:10], axisCount)
+		binary.BigEndian.PutUint16(data[10:12], regionCount)
+		return data
+	}
+
+	t.Run("maximum axis count", func(t *testing.T) {
+		data := makeStore(uint16(maxVariationAxes), 0)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode maximum axis count: %v", err)
+		}
+		if store.AxisCount != uint16(maxVariationAxes) {
+			t.Fatalf("axis count = %d, want %d", store.AxisCount, maxVariationAxes)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("maximum-axis extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+
+	t.Run("maximum permitted region count", func(t *testing.T) {
+		regionCount := uint16(maxVariationRegions - 1)
+		data := makeStore(0, regionCount)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("decode maximum permitted region count: %v", err)
+		}
+		if len(store.Regions) != int(regionCount) {
+			t.Fatalf("region count = %d, want %d", len(store.Regions), regionCount)
+		}
+		if extent, err := itemVariationStoreEncodedLength(data); err != nil || extent != len(data) {
+			t.Fatalf("maximum-region extent = %d, error = %v; want %d and nil", extent, err, len(data))
+		}
+	})
+}
+
+func TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		axisCount uint16
+		regionCount uint16
+	}{
+		{name: "axis count", axisCount: uint16(maxVariationAxes + 1)},
+		{name: "region count", regionCount: uint16(maxVariationRegions)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := make([]byte, 12)
+			binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+			binary.BigEndian.PutUint32(data[2:6], 8)
+			binary.BigEndian.PutUint16(data[8:10], tc.axisCount)
+			binary.BigEndian.PutUint16(data[10:12], tc.regionCount)
+			if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+				t.Fatal("decoder accepted dimension above configured limit")
+			}
+			if _, err := itemVariationStoreEncodedLength(data); err == nil {
+				t.Fatal("extent preflight accepted dimension above configured limit")
+			}
+		})
+	}
+}
