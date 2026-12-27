@@ -3891,4 +3891,43 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		multi.Clusters[1].LigatureComponents[1] != "j\U000E0100" {
 		t.Fatalf("multi-component selector continuation metadata changed: %+v", multi.Clusters[1])
 	}
+
+
+	// The same flattened component sequence can arrive in separate adjacent
+	// source-only continuation clusters. Component matching must accumulate
+	// both clusters rather than restarting or consuming an extra component.
+	adjacent := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fij", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i", "j"},
+		},
+		{
+			Text: "i\uFE0F", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i\uFE0F"},
+		},
+		{
+			Text: "j\U000E0100", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"j\U000E0100"},
+		},
+		{
+			GlyphID: 3, Text: "acute-inside-adjacent-continuations", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-after-adjacent-continuations", HasGlyph: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&adjacent, multiLookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature across adjacent selector continuations: %v", err)
+	}
+	for _, index := range []int{3, 4} {
+		if adjacent.Clusters[index].XOffset != -455 || adjacent.Clusters[index].YOffset != 54 {
+			t.Fatalf("adjacent-continuation mark at cluster %d offsets = (%v,%v), want (-455,54)",
+				index, adjacent.Clusters[index].XOffset, adjacent.Clusters[index].YOffset)
+		}
+	}
+	if adjacent.Clusters[1].Text != "i\uFE0F" || adjacent.Clusters[1].LigatureComponents[0] != "i\uFE0F" ||
+		adjacent.Clusters[2].Text != "j\U000E0100" || adjacent.Clusters[2].LigatureComponents[0] != "j\U000E0100" {
+		t.Fatalf("adjacent selector continuation metadata changed: %+v", adjacent.Clusters[1:3])
+	}
 }
