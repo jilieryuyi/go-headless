@@ -305,8 +305,8 @@ func bidiClusterIsNumeric(text string) bool {
 		return false
 	}
 	for _, r := range text {
-		class := bidi.LookupRune(r)
-		if class.Class() != bidi.EN && class.Class() != bidi.AN {
+		properties, _ := bidi.LookupRune(r)
+		if properties.Class() != bidi.EN && properties.Class() != bidi.AN {
 			return false
 		}
 	}
