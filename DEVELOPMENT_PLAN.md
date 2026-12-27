@@ -27321,3 +27321,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Re-run focused regression and full local test suite; keep this task `IN_PROGRESS` until validation succeeds.
 
 **Commit:** `fb7c3ed` — `fix(gpos): define GDEF mark class lookup helper`.
+
+## GPOS Stage 4042 — Stop nested MarkToLigature traversal at visible marks — 2026-12-27
+
+- [x] Align MarkToLigature backward traversal with MarkToBase: skip only marks excluded by this attachment lookup's own LookupFlag; stop at a visible intervening mark.
+- [x] Add a nested ContextPos regression where an intervening mark is covered by MarkToLigature but remains visible, and assert the later mark does not attach through it.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused nested MarkToLigature tests and full local `go test ./... -json -timeout=300s` after synchronizing `main`.
+
+**Status:** IMPLEMENTED — production change committed as `95b2a5e`; regression committed as `8378e48`. Local validation pending.
