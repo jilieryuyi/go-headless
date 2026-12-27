@@ -3465,7 +3465,12 @@ type gposDeviceContext struct {
 func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64) (float64, float64, error) {
 	if anchor == nil { return 0, 0, nil }
 	x, y := float64(anchor.X)*scale, float64(anchor.Y)*scale
-	if context == nil { return x, y, nil }
+	if context == nil {
+		if anchor.XDevice != nil || anchor.YDevice != nil {
+			return 0, 0, errors.New("goheadless: GPOS Anchor Device requires a positioning device context")
+		}
+		return x, y, nil
+	}
 	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
 		value, err := evaluateOpenTypeDeviceAdjustment(adjustment.device, context.PPEM, context.Store, context.Coordinates)
 		if err != nil { return 0, 0, err }
