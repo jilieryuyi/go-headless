@@ -26295,3 +26295,31 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB and full-suite tests locally.
 
 **Status:** FIXTURE REFINED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+
+
+## GSUB Stage 3950 — ChainContextSubst SequenceIndex expansion/remapping — 2026-12-27 follow-up
+
+- [x] Add a ChainContextSubst regression with explicit backtrack, two input positions, and lookahead.
+- [x] Expand the first input through a nested MultipleSubst.
+- [x] Assert the later SequenceIndex action still targets the original second input glyph after expansion.
+- [x] Assert output glyph order and source-text mapping.
+- [x] User reported `go test ./... -json -timeout=300s` passes after the Stage 3950 regression was committed.
+- [x] Preserve the existing single-module test organization in `font_test.go`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The ChainContextSubst remapping regression is validated by the user's local full-suite result. CI was not consulted.
+
+## GSUB Stage 3951 — ExtensionSubst-wrapped ChainContextSubst expansion/remapping — 2026-12-27
+
+- [x] Add an end-to-end SFNT fixture where the top-level ChainContextSubst is wrapped by ExtensionSubst.
+- [x] Route its first SequenceIndex action through an ExtensionSubst-wrapped MultipleSubst that expands one input glyph into two outputs.
+- [x] Route its later SequenceIndex action to a SingleSubst lookup and assert it still addresses the original second input glyph.
+- [x] Assert resulting glyph order and source-text mapping, keeping all tests in the existing `font_test.go`.
+- [ ] Run the focused Stage 3951 regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [ ] If the fixture fails, fix the first parser/execution mismatch without weakening SequenceIndex or ExtensionSubst validation.
+- [ ] Add a malformed multi-subtable ExtensionSubst fixture proving all wrappers in one Lookup must declare the same wrapped lookup type, if that invariant is not already directly covered.
+
+**Progress:** 70% — the end-to-end regression is committed; local execution remains pending. The test covers extension-relative offsets for both wrappers, MultipleSubst expansion, later SequenceIndex remapping, and source-cluster preservation. The repository connector cannot execute Go tests; do not mark this stage complete until the user reports the focused and full local results.
+
+**Commits:** `d4c3233` (regression), `65c8996` (correct ExtensionSubst-relative offsets).
+
+**Next:** Run Stage 3951 locally. If it passes, add the malformed mixed-wrapped-type fixture only if existing parser tests do not already cover it; then proceed to the next uncovered GSUB lookup behavior.
