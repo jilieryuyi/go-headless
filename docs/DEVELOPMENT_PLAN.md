@@ -23,7 +23,7 @@
 - [x] Assert every accepted pair key references two glyph IDs below glyphCount.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `4ed1a2b4` (test target), `d9385378` (invariant cleanup).
-- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
+- [ ] Obtain fresh user-local `go test ./... -json -timeout=300s` validation after compile fix `4e9a2579` — the latest reported local output still shows the pre-fix unused-variable error.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
@@ -1138,3 +1138,18 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED — all fuzz seeds execute in the standard suite, and the user confirmed the complete local test suite passed. CI is ignored.
 
 **Acceptance:** The standard test run executes all fuzz seeds, while the target can additionally explore arbitrary support/coordinate combinations under Go fuzzing without panics or out-of-range scalar results.
+
+## Stage 198 — Fuzz OpenType GPOS ClassDef parsing (2026-12-28)
+
+- [x] Add `FuzzOpenTypeClassDefinition` to the existing `font_test.go`.
+- [x] Seed ClassDef formats 1 and 2, valid sparse ranges, implicit class-zero entries, empty input, and overlapping ranges.
+- [x] Fuzz arbitrary table bytes, table offsets, glyph counts, and class-count limits through `parseOpenTypeClassDefinition`.
+- [x] Assert every accepted result has exactly one class per glyph and no class value outside the caller's class-count domain; when classCount is zero, only implicit class zero may be present.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `a8f52857`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary ClassDef format 1/2 inputs, offsets, glyph counts, and class limits cannot panic the parser; accepted expansions have exact glyph cardinality and valid class assignments. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeClassDefinition`. CI is ignored.
+
