@@ -26716,3 +26716,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. CursivePos now validates the final combined offsets and avoids partial mutation on numeric failure.
+
+
+## GSUB Stage 3974 — Fix and isolate GPOS Anchor scaling overflow regression
+
+- [x] Reproduce the reported failure in the existing overflow scenario by inspecting the Anchor scaling path and the exact test cases.
+- [x] Add an explicit pre-multiplication overflow bound using `MaxFloat64 / abs(anchor coordinate)`, rather than relying only on a post-multiplication Inf check.
+- [x] Split the regression into named subtests for missing and present positioning contexts, using a runtime scale variable for clearer diagnostics.
+- [ ] Run focused TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. The scaling path now rejects a finite scale that would overflow either base Anchor coordinate before performing the multiplication. Stage 3972 remains pending until the corrected regression passes.
