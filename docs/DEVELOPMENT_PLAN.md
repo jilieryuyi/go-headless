@@ -529,7 +529,7 @@
 - [x] Apply MVAR tags `gsp0` through `gsp9` to matching non-final GASP ranges, preserving fractional normalized deltas and behavior flags.
 - [x] Reject GASP MVAR records without a GASP table, records targeting absent/final ranges, adjusted thresholds outside the finite uint16 range, and thresholds that cease to be strictly increasing.
 - [x] Add ten-tag positive/negative/fractional coverage, unchanged final sentinel and behavior flags, absent-table/range and overflow/order regressions, malformed-table cases, and no-MVAR preservation tests in existing `font_test.go`.
-- [x] Fix the OS/2 clipping-tag MVAR fixture to reference valid delta-set indices after adding `hcla`/`hcld` records.
+- [x] Preserve the OS/2 clipping-tag fixture's intended inner indices 7/8 and expand its variation store to nine entries, so every ValueRecord resolves even though the fixture font omits the OS/2 table.
 - [x] Require exact GASP table extent and cover trailing-byte rejection.
 - [ ] Obtain user-reported focused and full local validation after these fixes. CI remains ignored.
 
