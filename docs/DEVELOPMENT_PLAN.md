@@ -8568,6 +8568,21 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the focused nested LookupFlag regression and contextual GPOS test group.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The production matcher now rejects a LookupFlag-ignored starting glyph before matching a referenced contextual lookup. The surrounding-glyph filtering behavior remains unchanged. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user reports `go test ./... -json -timeout=300s` passes after the Stage 4088 commits on `main`. The nested LookupFlag target filter and both Base/unclassified target cases are covered. CI results are excluded.
 
 **Next:** Exercise the contextual GPOS recursion-depth boundary and verify failure rollback at the deepest accepted level.
+
+## Font shaping Stage 4089 — Contextual GPOS recursion-depth boundary and rollback
+
+- [x] Add a regression proving the exact maximum supported contextual lookup depth succeeds.
+- [x] Add a regression proving the next recursion level returns a depth-limit error.
+- [x] Make the overflow case perform an earlier staged positioning adjustment before the failing nested reference.
+- [x] Assert the entire caller cluster slice remains unchanged after depth overflow.
+- [x] Keep all tests in the existing `font_test.go` module test file.
+- [ ] Run the focused recursion-depth boundary test.
+- [ ] Run the contextual GPOS regression group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The tests cover the accepted depth boundary and transactional rollback on depth overflow. No production behavior change was needed because the existing recursion guard already enforces the configured limit. CI results are excluded.
+
+**Next:** Continue auditing nested GPOS lookup dispatch for malformed LookupList references and state cleanup across sibling records.
