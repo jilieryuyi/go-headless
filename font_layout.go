@@ -2089,7 +2089,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 			for _, offset := range offsets {
 				target := lookupStart + offset
 				if offset < headerEnd || target < lookupStart || target > len(data) {
-					return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds")
+					return nil, fmt.Errorf("goheadless: GSUB lookup subtable offset out of bounds (lookup start %d, offset %d, header end %d, target %d, table length %d, lookup type %d)", lookupStart, offset, headerEnd, target, len(data), kind)
 				}
 				end := len(data)
 				// Bound the target by the next LookupList entry even when the
@@ -2115,7 +2115,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLang
 		for _, offset := range offsets {
 			target := lookupStart + offset
 			if offset < headerEnd || target < lookupStart || target > len(data)-2 {
-				return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds")
+				return nil, fmt.Errorf("goheadless: GSUB lookup subtable offset out of bounds (lookup start %d, offset %d, header end %d, target %d, table length %d, lookup type %d)", lookupStart, offset, headerEnd, target, len(data), kind)
 			}
 			end := len(data)
 			for _, next := range ordered {
