@@ -2713,3 +2713,27 @@ func TestGPOSContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 		}
 	}
 }
+
+
+func TestGPOSChainContextFormat3AllowsEmptyBacktrackAndLookahead(t *testing.T) {
+	data := make([]byte, 18)
+	binary.BigEndian.PutUint16(data[0:], 3)   // PosFormat.
+	binary.BigEndian.PutUint16(data[2:], 0)   // No backtrack glyphs.
+	binary.BigEndian.PutUint16(data[4:], 1)   // One input glyph.
+	binary.BigEndian.PutUint16(data[6:], 12)  // Input Coverage follows the header.
+	binary.BigEndian.PutUint16(data[8:], 0)   // No lookahead glyphs.
+	binary.BigEndian.PutUint16(data[10:], 0)  // No PosLookupRecords.
+	binary.BigEndian.PutUint16(data[12:], 1)  // Coverage Format 1.
+	binary.BigEndian.PutUint16(data[14:], 1)  // One glyph.
+	binary.BigEndian.PutUint16(data[16:], 9)
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 16, 0)
+	if err != nil {
+		t.Fatalf("parse ChainContextPos with empty backtrack/lookahead: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Backtrack) != 0 || len(rules[0].Input) != 1 || len(rules[0].Lookahead) != 0 {
+		t.Fatalf("empty optional context groups = %+v, want backtrack=0 input=1 lookahead=0", rules)
+	}
+	if got := rules[0].Input[0]; len(got) != 1 || got[0] != 9 {
+		t.Fatalf("input Coverage = %v, want [9]", got)
+	}
+}
