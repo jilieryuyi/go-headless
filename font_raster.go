@@ -8,16 +8,22 @@ import (
  "unicode/utf8"
 )
 
-// SFNTRasterizer renders the same simple horizontal glyph sequence as SFNTShaper.
-// It supports unhinted glyf outlines, not CFF, hinting, GPOS or complex shaping.
-type SFNTRasterizer struct { Font *FontContainer }
+// SFNTRasterizer renders an unhinted glyf glyph run. VariationCoordinates are
+// design-space fvar axis values shared by shaping, metrics, and outline decoding.
+// CFF, hinting, GPOS and complex shaping are not yet implemented.
+type SFNTRasterizer struct {
+ Font *FontContainer
+ // VariationCoordinates supplies user-space fvar axis values. Missing axes
+ // use their defaults; unknown axes and non-finite values are rejected.
+ VariationCoordinates map[string]float64
+}
 
 type outlineVertex struct { x,y float64 }
 type outlineEdge struct { a,b outlineVertex }
 
 // RasterizeText returns a baseline-relative, antialiased coverage mask.
 func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alpha,error) {
- shaped,err:=(SFNTShaper{Font:s.Font}).ShapeText(text,style)
+ shaped,err:=(SFNTShaper{Font:s.Font, VariationCoordinates:s.VariationCoordinates}).ShapeText(text,style)
  if err!=nil{return nil,err}
  if !utf8.ValidString(text){return nil,errors.New("goheadless: invalid UTF-8")}
  if len(shaped.Clusters)==0{return nil,nil}
@@ -38,13 +44,19 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
  }
  for _,cl:=range shaped.Clusters {
   // The shaper owns Unicode-to-glyph resolution (including cmap format 14,
-  // kerning and future substitution stages). Re-resolving the source rune
-  // here would discard that decision and could draw a different outline.
+  // substitutions and kerning). Re-resolving source text here could draw a
+  // different glyph from the one whose advance was used for placement.
   if !cl.HasGlyph {
    pen+=cl.Advance
    continue
   }
-  outline,err:=s.Font.GlyphOutline(cl.GlyphID);if err!=nil{return nil,err}
+  var outline GlyphOutline
+  if s.VariationCoordinates != nil {
+   outline,err=s.Font.GlyphOutlineAtVariation(cl.GlyphID,s.VariationCoordinates)
+  } else {
+   outline,err=s.Font.GlyphOutline(cl.GlyphID)
+  }
+  if err!=nil{return nil,err}
   for _,contour:=range outline.Contours {
    if len(contour)==0{continue}
    points:=make([]struct{p outlineVertex;on bool},len(contour))
