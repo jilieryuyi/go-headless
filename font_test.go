@@ -15764,7 +15764,7 @@ func TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets(t *tes
 			binary.BigEndian.PutUint16(data[12:], 6)
 		} else {
 			coverageOffset = 24
-			data = make([]byte, 30)
+			data = make([]byte, 32)
 			binary.BigEndian.PutUint16(data[4:], 2)
 			// Keep both RuleSet targets strictly after the complete header.
 			// The duplicate is intentional; using the first byte immediately
