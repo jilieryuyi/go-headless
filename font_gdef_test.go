@@ -1909,9 +1909,9 @@ func TestSFNTShaperGPOSContextualMultipleLookupRecords(t *testing.T) {
 	contextLookup := makeLookup(7, 0, context)
 	firstMarkLookup := makeLookup(4, 0x0100, markBase(2, 1, 5, 6, 30, 40))
 	secondMarkLookup := makeLookup(4, 0x0100, markBase(4, 3, 7, 8, 50, 70))
-	lookupList := make([]byte, 6+len(contextLookup)+len(firstMarkLookup)+len(secondMarkLookup))
+	lookupList := make([]byte, 8+len(contextLookup)+len(firstMarkLookup)+len(secondMarkLookup))
 	binary.BigEndian.PutUint16(lookupList[0:], 3)
-	offset := 6
+	offset := 8
 	for i, lookup := range [][]byte{contextLookup, firstMarkLookup, secondMarkLookup} {
 		binary.BigEndian.PutUint16(lookupList[2+i*2:], uint16(offset))
 		copy(lookupList[offset:], lookup)
@@ -2066,9 +2066,9 @@ func TestSFNTShaperGPOSChainContextMultipleLookupRecords(t *testing.T) {
 	contextLookup := makeLookup(8, 0, context)
 	firstMarkLookup := makeLookup(4, 0x0100, markBase(2, 1, 5, 6, 30, 40))
 	secondMarkLookup := makeLookup(4, 0x0100, markBase(4, 3, 7, 8, 50, 70))
-	lookupList := make([]byte, 6+len(contextLookup)+len(firstMarkLookup)+len(secondMarkLookup))
+	lookupList := make([]byte, 8+len(contextLookup)+len(firstMarkLookup)+len(secondMarkLookup))
 	binary.BigEndian.PutUint16(lookupList[0:], 3)
-	offset := 6
+	offset := 8
 	for i, lookup := range [][]byte{contextLookup, firstMarkLookup, secondMarkLookup} {
 		binary.BigEndian.PutUint16(lookupList[2+i*2:], uint16(offset))
 		copy(lookupList[offset:], lookup)
