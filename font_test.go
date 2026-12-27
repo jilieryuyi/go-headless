@@ -32346,3 +32346,59 @@ func TestParseHVARRetainsRightSideBearingMap(t *testing.T) {
 		t.Fatalf("expected invalid RSB map reference to be rejected, got %v", err)
 	}
 }
+
+
+func TestGlyphHorizontalRightSideBearingWithVariations(t *testing.T) {
+	makeFont := func(hvar []byte) *FontContainer {
+		font := buildHVARMetricsTestFont(hvar)
+		head := make([]byte, 54)
+		copy(head, font.data[int(font.tables["head"].Offset):int(font.tables["head"].Offset+font.tables["head"].Length)])
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(font.data))
+			font.data = append(font.data, data...)
+			font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		binary.BigEndian.PutUint16(head[18:20], 1000)
+		binary.BigEndian.PutUint16(head[50:52], 0) // short loca offsets
+		appendTable("head", head)
+		glyf := make([]byte, 20)
+		// Two empty glyph records with valid header bounds. Glyph 1 has
+		// xMin=20 and xMax=420, so its width is 400 design units.
+		binary.BigEndian.PutUint16(glyf[2:4], uint16(int16(0)))
+		binary.BigEndian.PutUint16(glyf[6:8], uint16(int16(100)))
+		binary.BigEndian.PutUint16(glyf[10+2:10+4], uint16(int16(20)))
+		binary.BigEndian.PutUint16(glyf[10+6:10+8], uint16(int16(420)))
+		appendTable("glyf", glyf)
+		loca := make([]byte, 6)
+		binary.BigEndian.PutUint16(loca[0:2], 0)
+		binary.BigEndian.PutUint16(loca[2:4], 5)
+		binary.BigEndian.PutUint16(loca[4:6], 10)
+		appendTable("loca", loca)
+		return font
+	}
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	tests := []struct {
+		name string
+		hvar []byte
+		coordinate float64
+		want float64
+	}{
+		{name: "static without HVAR", coordinate: 150, want: 180},
+		{name: "NULL RSB map preserves static metric", hvar: makeHVARTable(store, nil), coordinate: 150, want: 180},
+		{name: "explicit RSB map adjusts derived metric", hvar: makeHVARTableWithMaps(store, [3][]byte{nil, nil, mapping}), coordinate: 150, want: 230},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := makeFont(tc.hvar)
+			got, err := font.GlyphHorizontalRightSideBearingWithVariations(1, map[string]float64{"wght": tc.coordinate})
+			if err != nil {
+				t.Fatalf("right side bearing: %v", err)
+			}
+			if math.Abs(got-tc.want) > 1e-7 {
+				t.Fatalf("right side bearing = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
