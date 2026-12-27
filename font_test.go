@@ -30625,7 +30625,7 @@ func TestOpenTypeGvarPhantomMetricsAdjustBearingWithoutOutline(t *testing.T) {
 
 func TestOpenTypeGvarPhantomMetricsRejectInvalidResults(t *testing.T) {
 	outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 0}}}}
-	if _, _, err := applyGvarHorizontalPhantomMetrics(1, 32767, outline, outline, [4]GlyphPoint{{}, {X: 1}}); err == nil {
+	if _, _, err := applyGvarHorizontalPhantomMetrics(1, 32767, outline, outline, [4]GlyphPoint{{X: -1}, {X: 1}}); err == nil {
 		t.Fatal("expected horizontal bearing overflow to be rejected")
 	}
 	if _, _, err := applyGvarVerticalPhantomMetrics(1, 0, outline, outline, [4]GlyphPoint{{}, {}, {}, {Y: 2}}); err == nil {
@@ -30747,7 +30747,7 @@ func TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables(t *testing.T)
 
 	vertical := buildGvarPhantomMetricsTestFont()
 	vvarOffset := uint32(len(vertical.data))
-	vvar := makeVVARTable(makeHVARItemVariationStore(100, 200), [4][]byte{})
+	vvar := makeVVARTable(makeHVARItemVariationStore(100, 0), [4][]byte{nil, {0, 0, 0, 1, 0, 1}})
 	vertical.data = append(vertical.data, vvar...)
 	vertical.tables["VVAR"] = FontTable{Offset: vvarOffset, Length: uint32(len(vvar))}
 	verticalAdvance, verticalBearing, err := vertical.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 200})
