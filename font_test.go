@@ -29386,6 +29386,14 @@ func TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges(t *testing.T) {
 				outer, inner uint16
 			}{{tag: "gsp0"}}, 8),
 		},
+		{
+			name: "adjusted threshold underflows zero",
+			gasp: makeGaspTestTable(1, [2]uint16{2, 1}, [2]uint16{0xffff, 0x000f}),
+			mvar: makeMVARTable(makeHVARItemVariationStore(-10), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "gsp0"}}, 8),
+		},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
