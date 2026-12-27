@@ -27868,6 +27868,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the first matching nested ReverseChain rule wins when multiple rules match.
 - [x] Assert a later nested rule is attempted when an earlier rule's context does not match.
 - [x] Keep both integration cases in the existing `font_test.go`; no production changes, new test file, or dependency.
-- [ ] Obtain user-local focused and full-suite validation for commit `f23efeb`. The preceding pass report validated Stage 4075, not this new regression. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `f23efeb`.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING. The nested execution graph routes referenced Lookup Type 8 actions through `applyOpenTypeReverseChainSingleSubstitutionAt`; this stage verifies that the ordered rule slice retains first-match and fallback semantics when invoked from contextual lookup records. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested execution graph routes referenced Lookup Type 8 actions through `applyOpenTypeReverseChainSingleSubstitutionAt`; this stage verifies that the ordered rule slice retains first-match and fallback semantics when invoked from contextual lookup records. CI is ignored.
