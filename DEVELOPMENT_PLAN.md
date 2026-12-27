@@ -26015,7 +26015,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add `TestPageRuntimeOwnerCleanupCallbackIsInterruptedOnExplicitClose` to the existing `javascript_test.go` module test file.
 - [ ] User-local focused Runtime Owner cleanup tests and `go test ./... -json -timeout=300s` after this change.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Runtime Owner cleanup previously ran arbitrary host code synchronously without the cancellation watcher used by requests, timers, wake handlers, and host completions. If cleanup entered a non-terminating JavaScript loop, explicit Page shutdown could wait forever. Cleanup now responds to owner stop, parent-context cancellation, and the standard script execution limit, and joins its watcher before Runtime teardown continues. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Runtime Owner cleanup previously ran arbitrary host code synchronously without the cancellation watcher used by requests, timers, wake handlers, and host completions. If cleanup entered a non-terminating JavaScript loop, explicit Page shutdown could wait forever. Cleanup now responds to owner stop, parent-context cancellation, and the standard script execution limit, and joins its watcher before Runtime teardown continues. CI is excluded.
 
 ## Runtime Owner regression follow-up — Stabilize deadline panic test (2026-12-27)
 
@@ -26842,9 +26842,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add an integration regression to the existing `text_layout_test.go` module test file using a shaped non-contiguous ligature span with a glyph-bearing first cluster and zero-advance source continuations.
 - [x] Verify the line builder keeps the complete source span on one line and places following text on the next line when wrapping is required.
 - [x] Cover both a width equal to the ligature advance and a narrower width where the unbreakable ligature span itself overflows.
-- [ ] Run the focused `TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether` regression and full `go test ./... -json -timeout=300s`.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the line-builder regression and subsequent GSUB source-span fixes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Commits: `eda5f4ce97715c74c9dac654ead579062bb4439f` (initial test), `8f85f576fdb308f720c09181d48543e3c0f38380` (correct actual U+FE0F fixture literal). This closes the gap between GSUB's per-cluster BreakAfter assertions and the actual TextLineBuilder wrapping behavior.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commits: `eda5f4ce97715c74c9dac654ead579062bb4439f` (initial test), `8f85f576fdb308f720c09181d48543e3c0f38380` (correct actual U+FE0F fixture literal).
 
 **Next:** Validate Stage 3985. If green, continue the source-span audit at the rendering boundary: verify display-list text, glyph placement, hit-testing/caret mapping and line fragment aggregation preserve source-order text while drawing only the ligature glyph once.
 
@@ -26854,9 +26854,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Trace the text pipeline from `BuildTextLines` through `InlineFlowGroup` and `appendInlineGroupPaintCommands`; display-list text commands are emitted per line fragment.
 - [x] Confirm `PaintCommand.Text` receives the source-ordered fragment text and the matching style/baseline/width, while the caller-supplied `TextRasterizer` is responsible for using the same shaping/font selection as the `TextShaper`.
 - [x] Add a regression to the existing `display_list_test.go` verifying that a non-contiguous ligature source span is emitted as one text command, followed by trailing text on the next line, with ordered baselines and preserved fragment widths.
-- [ ] Run `TestDisplayListPreservesNonContiguousLigatureSourceSpan`, the Stage 3985 line-builder regression, and full `go test ./... -json -timeout=300s`.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed, covering the display-list regression and line-builder regression.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Commit: `d73efec74fb23c7831bd88454eaf265dcc611df1`. The display-list contract preserves source text and line geometry; glyph-mask rasterization remains delegated to the supplied matching `TextRasterizer`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commit: `d73efec74fb23c7831bd88454eaf265dcc611df1`. The display-list contract preserves source text and line geometry; glyph-mask rasterization remains delegated to the supplied matching `TextRasterizer`.
 
 **Next:** Validate Stages 3985–3986 together. Then inspect whether caret/hit-test APIs exist for shaped text; if absent, define a bounded source-offset-to-cluster mapping before implementing cursor placement or selection.
 
@@ -26866,9 +26866,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Compare the public `PaintText` documentation with `appendInlineGroupPaintCommands`, which emits one command per line fragment rather than per shaped cluster.
 - [x] Correct the `PaintText` comment to state that a command can combine multiple same-style source clusters.
 - [x] Correct the `TextRasterizer` contract to describe fragment-level input and baseline-relative mask bounds, while retaining the requirement that rasterization use the same shaping/font selection as the `TextShaper`.
-- [ ] Run `go test ./... -json -timeout=300s` together with pending Stages 3985–3986.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed after the fragment/rasterizer contract documentation changes.
 
-**Status:** DOCUMENTATION IMPLEMENTED — VALIDATION PENDING. Commits: `484ea4b2195976a1bab705f749d8b1877b6a8779`, `dfad770fd6ca3b0cccc13660cb6b70cc7be5053a`. No runtime behavior or public method signatures changed.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commits: `484ea4b2195976a1bab705f749d8b1877b6a8779`, `dfad770fd6ca3b0cccc13660cb6b70cc7be5053a`. No runtime behavior or public method signatures changed.
 
 **Next:** Validate Stages 3985–3987. Then inspect the text interaction surface for source-offset/caret mapping; avoid adding selection APIs until the cluster-to-source mapping and glyph placement contracts are explicit.
 
@@ -26881,8 +26881,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Expand only matched ligature component source text into glyphless selector/component continuations, preserving the existing base-plus-selector cluster behavior when no ligature is applied.
 - [x] Keep standalone selector clusters intact; preserve ignored interstitial glyphs and mark all source-only ligature continuations consistently.
 - [x] Extend font tests for variation-selector splitting, including BMP, supplementary, multiple trailing selectors, and standalone selectors.
-- [ ] Run `TestApplyOpenTypeContextNestedLigature`, `TestSFNTShaperAppliesGSUBLigature`, `TestOpenTypeGSUBLigatureSkipsGlyphlessClusters`, `TestSplitTrailingVariationSelectors`, then full `go test ./... -json -timeout=300s`.
+- [x] User reported `go test ./... -json -timeout=300s` passed after synchronizing the latest `main` changes, validating both previously failing GSUB regressions.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `7d0f7ca3670b8f756e875615935961950156172f`, `20627d8daec8060f3b906e131735950115832c25`, `379a2d3a758b67ed8b8d7aca1701a6e5f3694db9`, `500c218685f51727f01f08d3293878705dc96b7d`, `8ed0e52fc8af5a941f8e77bbc3c296cf35346b0e`, `41dbb11e52882111146f11ebba75b860a8f2da89` (deferred expansion until the LookupList completes). This stage addresses both user-reported failures without deleting source text or weakening the GSUB assertions.
 
-**Next:** Validate Stage 3988 locally. If green, revisit Stages 3985–3987 integration checks, then continue the text source-offset/caret mapping audit. No CI results are part of this plan's acceptance criteria.
+**Next:** All Stages 3985–3988 are validated by the user's latest full-suite pass. Continue the text interaction audit: locate any existing source-offset, caret, and hit-testing APIs before defining a minimal cluster-to-source mapping contract. No CI results are part of this plan's acceptance criteria.
