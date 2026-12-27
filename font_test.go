@@ -19874,6 +19874,11 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 }
 
 func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *testing.T) {
+	for _, tc := range []struct { name string; secondValueFormat uint16; wantBAdvance float64 }{
+		{name: "explicit zero ValueRecord2 consumes only within its Lookup", secondValueFormat: 4, wantBAdvance: 80},
+		{name: "null ValueRecord2 permits later subtable and independent Lookup", secondValueFormat: 0, wantBAdvance: 60},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 	gpos := make([]byte, 256)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
@@ -19917,14 +19922,16 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 		binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 		binary.BigEndian.PutUint16(gpos[start+2:], 32) // Coverage
 		binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
-		binary.BigEndian.PutUint16(gpos[start+6:], 4) // ValueFormat2: explicit XAdvance
+		binary.BigEndian.PutUint16(gpos[start+6:], tc.secondValueFormat) // ValueFormat2
 		binary.BigEndian.PutUint16(gpos[start+8:], 40) // ClassDef1
 		binary.BigEndian.PutUint16(gpos[start+10:], 48) // ClassDef2
 		binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
 		binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
-		// Class-pair (1,1) is the fourth record. ValueRecord2 is explicit zero,
-		// which still consumes the second glyph for the rest of this Lookup.
-		binary.BigEndian.PutUint16(gpos[start+28:], uint16(firstAdvance))
+		// Class-pair (1,1) is the fourth record. Its ValueRecord2 is either
+		// explicitly present and zero or absent when ValueFormat2 is null.
+		recordSize := 2
+		if tc.secondValueFormat != 0 { recordSize += 2 }
+		binary.BigEndian.PutUint16(gpos[start+16+3*recordSize:], uint16(firstAdvance))
 
 		binary.BigEndian.PutUint16(gpos[start+32:], 1) // Coverage format 1
 		binary.BigEndian.PutUint16(gpos[start+34:], 1)
@@ -19995,11 +20002,13 @@ func TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks(t *test
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply selected PairPos format 2 lookup: %v", err)
 	}
-	want := []float64{100, 100, 90, 0, 100, 100, 80, 100}
+	want := []float64{100, 100, 90, 0, 100, 100, tc.wantBAdvance, 100}
 	for i, advance := range want {
 		if shaped.Clusters[i].Advance != advance {
 			t.Fatalf("cluster %d advance = %v, want %v; clusters=%+v", i, shaped.Clusters[i].Advance, advance, shaped.Clusters)
 		}
+	}
+		})
 	}
 }
 
