@@ -6559,8 +6559,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add Format 1 regression cases where RuleSet offsets point into the subtable header and Rule offsets point into the RuleSet header.
 - [x] Add Format 2 regression cases where ClassSet offsets point into the subtable header and ClassRule offsets point into the ClassSet header.
 - [x] Add duplicate sibling-offset regression cases for Format 1 Rule entries and Format 2 ClassSet/ClassRule entries.
-- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (`go test ./... -json -timeout=300s`).
+- [x] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (`go test ./... -json -timeout=300s`); user confirmed all tests passed after the Stage 3932 commits.
 
-**Status:** REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: effc5db67ca169b56c3d83f512e61b75f286970f (header-overlap cases), 854abe8ccc53d1868d3812ac47f0f66b066560ca and e85cf7f85852453149799f169dafa4ed7b4acbb1 (duplicate sibling-offset cases and fixture correction).
+**Status:** REGRESSION CASES COMMITTED TO MAIN; USER-CONFIRMED FULL TEST SUITE PASSING. Commits: effc5db67ca169b56c3d83f512e61b75f286970f (header-overlap cases), 854abe8ccc53d1868d3812ac47f0f66b066560ca and e85cf7f85852453149799f169dafa4ed7b4acbb1 (duplicate sibling-offset cases and fixture correction).
 
 **Next:** Add malformed nested-offset tests for duplicate sibling offsets and verify that table payloads cannot alias sibling headers or records. Continue Format 3 Coverage boundary auditing after the relevant parser location is confirmed.
+
+
+## GSUB Stage 3933 — ChainContextSubst Format 3 Coverage boundaries — 2026-12-27
+
+- [x] Add a Format 3 Coverage offset beyond the subtable regression case.
+- [x] Add a Format 3 Format 2 Coverage payload truncated at the next sibling Coverage boundary.
+- [x] Document and test that multiple Format 3 positions may intentionally alias the same Coverage table.
+- [ ] Run the focused Format 3 parser test and the full local test suite (`go test ./... -json -timeout=300s`).
+
+**Status:** REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 464dfae6ecbae3bab1659f6e7fe7c79d35aa6422.
+
+**Next:** Audit Format 3 Coverage parser length accounting and Format 1/2 nested sibling payload boundaries; add SFNT-level malformed ExtensionSubst cases only when a distinct parser gap is demonstrated.
