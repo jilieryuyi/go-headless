@@ -4,9 +4,9 @@
 - [x] Reject axis name IDs outside 256–32767.
 - [x] Validate instance subfamily IDs (2, 17, or 256–32767) and optional PostScript IDs (6, 0xFFFF, or 256–32767).
 - [x] Extend the existing malformed-fvar regression test in `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — parser and regression changes are committed directly to `main`; local validation is pending.
+**Status:** COMPLETED — fvar variation name-ID validation and regression coverage are committed directly to `main`; the user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** Invalid reserved name IDs are rejected while permitted special IDs and custom IDs remain accepted; full local tests pass. CI is ignored.
 ---
