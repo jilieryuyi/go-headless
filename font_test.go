@@ -25974,3 +25974,85 @@ func TestGPOSContextualLookupRollsBackEarlierMatchedPositions(t *testing.T) {
 		t.Fatalf("later malformed match committed an earlier glyph adjustment:\nbefore: %#v\nafter:  %#v", baseClusters, clusters)
 	}
 }
+
+func TestSelectedGPOSLookupsRollbackAsOnePositioningPass(t *testing.T) {
+	// The selected kern Feature executes two SinglePos LookupList entries.
+	// Lookup 0 adjusts XPlacement successfully; Lookup 1 would make Advance
+	// negative and must fail without exposing Lookup 0's earlier adjustment.
+	gpos := make([]byte, 96)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
+	binary.BigEndian.PutUint16(gpos[6:], 30) // FeatureList
+	binary.BigEndian.PutUint16(gpos[8:], 46) // LookupList
+
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[22:], 0)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "kern")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[38:], 0) // FeatureParams
+	binary.BigEndian.PutUint16(gpos[40:], 2)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+
+	binary.BigEndian.PutUint16(gpos[46:], 2)
+	binary.BigEndian.PutUint16(gpos[48:], 6)
+	binary.BigEndian.PutUint16(gpos[50:], 28)
+	for _, lookupOffset := range []int{52, 74} {
+		binary.BigEndian.PutUint16(gpos[lookupOffset:], 1) // SinglePos
+		binary.BigEndian.PutUint16(gpos[lookupOffset+4:], 1)
+		binary.BigEndian.PutUint16(gpos[lookupOffset+6:], 8)
+		binary.BigEndian.PutUint16(gpos[lookupOffset+14:], 1) // Coverage format 1
+		binary.BigEndian.PutUint16(gpos[lookupOffset+16:], 1)
+		binary.BigEndian.PutUint16(gpos[lookupOffset+18:], 3)
+	}
+	binary.BigEndian.PutUint16(gpos[60:], 1) // SinglePos format 1
+	binary.BigEndian.PutUint16(gpos[62:], 8) // Coverage offset
+	binary.BigEndian.PutUint16(gpos[64:], 1) // XPlacement
+	binary.BigEndian.PutUint16(gpos[66:], 5)
+	binary.BigEndian.PutUint16(gpos[82:], 1)
+	binary.BigEndian.PutUint16(gpos[84:], 8)
+	binary.BigEndian.PutUint16(gpos[86:], 4) // XAdvance
+	binary.BigEndian.PutUint16(gpos[88:], uint16(int16(-20)))
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse selected GPOS lookups: %v", err)
+	}
+	if len(lookups) != 2 || lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 1 {
+		t.Fatalf("selected LookupList entries = %+v, want [0 1]", lookups)
+	}
+
+	before := []ShapedCluster{{GlyphID: 3, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 4}}
+	shaped := ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	err = (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1)
+	if err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("later selected Lookup error = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("later selected Lookup leaked earlier positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
+	}
+}
