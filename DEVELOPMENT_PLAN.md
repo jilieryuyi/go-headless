@@ -26773,7 +26773,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Audit the filtered GSUB ligature matcher and confirm it skips glyphless clusters when matching input components while preserving those clusters in the output stream.
 - [x] Add a regression to the existing `font_test.go` that matches a two-component ligature across an intervening standalone variation selector, checks the merged glyph/text/component metadata, and verifies that only the consumed glyph position is removed.
-- [ ] Run the focused `TestOpenTypeGSUBLigatureSkipsGlyphlessClusters` regression and full `go test ./... -json -timeout=300s`; user confirmation pending.
-- [ ] If the focused test passes, add equivalent selected-GSUB Lookup integration coverage to verify the production execution path, not only the matcher helper.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed with the helper-level ligature regression.
+- [x] Add selected-GSUB `liga` Lookup integration coverage to the existing `TestSFNTShaperAppliesGSUBLigature`, executing the real parsed Lookup over a cluster stream containing a standalone glyphless variation selector.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed after the selected-Lookup integration regression was added.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The filtered matcher already has the intended visible-glyph traversal; the regression now locks down its preservation/removal semantics.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Both the filtered ligature matcher and the selected GSUB Lookup execution path are covered across an intervening glyphless cluster.
+
+
+## GSUB Stage 3980 — Audit source-order preservation for ligatures spanning glyphless clusters
+
+- [ ] Trace how GSUB ligature merging, glyphless cluster retention, source-text validation, and source-origin metadata interact when a glyphless cluster occurs between consumed ligature components.
+- [ ] Determine whether the current merged-cluster output preserves original source order and `ValidateShapedText` invariants; add a regression that explicitly validates the original interleaved source sequence.
+- [ ] If source order is not preserved, implement a minimal metadata/order-preserving correction without changing LookupFlag-ignored mark semantics.
+- [ ] Run focused ligature and source-validation tests, then full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** AUDIT REQUIRED. The new selected-Lookup integration test confirms glyph matching and preservation of the glyphless cluster, but it deliberately does not yet claim source-order correctness for the merged text representation.
