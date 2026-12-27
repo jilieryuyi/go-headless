@@ -48,7 +48,7 @@
 - [x] Add a regression case to the existing `TestOpenTypeVariationRegionScalarAndDeltaEvaluation` covering a zero coordinate inside a zero-straddling support region.
 - [x] Keep coverage in `font_test.go`; no new test file.
 - [x] Commit directly to `main` (`909350c`, `9398a30`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** IN_PROGRESS — scalar behavior and regression coverage are committed; local validation is pending.
 
@@ -887,6 +887,18 @@
 - [x] Strengthen existing overlap regressions to assert the specific preflight overlap errors; keep all tests in `font_test.go`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — ItemVariationData range preflight and regression assertions committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing ItemVariationData range preflight.
 
 **Acceptance:** malformed overlapping/truncated data subtables are rejected before decoded region/delta allocations; valid out-of-order non-overlapping subtables and decoded-value budgets remain supported; full local suite passes. CI is ignored.
+
+## Stage 69 — Preflight ItemVariationStore decoded budgets and region references (2026-12-27)
+
+- [x] Validate every ItemVariationData region index before allocating decoded VariationRegion axis slices or delta rows.
+- [x] Accumulate the complete decoded-value budget during the structural preflight, before any large decoded region/delta allocations.
+- [x] Preserve the existing decoded-value cap and reject malformed region references with a specific error.
+- [x] Strengthen the existing malformed-store regression in `font_test.go`; no new test files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — region-reference and aggregate allocation-budget preflight committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** malformed region references and aggregate decoded-budget overflows are rejected before decoded allocations; valid stores retain existing decoding behavior; full local suite passes. CI is ignored.
