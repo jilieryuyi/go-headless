@@ -19772,7 +19772,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[72:], 56)
 
 		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
-			if start == 120 && tc.secondSubtableFormat2 {
+			if (start == 120 && tc.secondSubtableFormat2) || (start == 74 && tc.firstSubtableFormat2) {
 				binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 				binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 				binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
@@ -19780,9 +19780,13 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				binary.BigEndian.PutUint16(gpos[start+10:], 40) // ClassDef2
 				binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
 				binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
-				binary.BigEndian.PutUint16(gpos[start+22:], uint16(firstAdvance)) // class pair (1,1)
+				matrixAdvance := firstAdvance
+				if tc.firstSubtableZeroValue && start == 74 { matrixAdvance = 0 }
+				binary.BigEndian.PutUint16(gpos[start+22:], uint16(matrixAdvance)) // class pair (1,1)
 				binary.BigEndian.PutUint16(gpos[start+24:], 1) // Coverage format 1
-				binary.BigEndian.PutUint16(gpos[start+26:], 2)
+				coverageCount := uint16(2)
+				if start == 74 && tc.firstSubtableFormat2 { coverageCount = 1 }
+				binary.BigEndian.PutUint16(gpos[start+26:], coverageCount)
 				binary.BigEndian.PutUint16(gpos[start+28:], 3)
 				binary.BigEndian.PutUint16(gpos[start+30:], 1) // ClassDef1 format 1
 				binary.BigEndian.PutUint16(gpos[start+32:], 3) // A and B
@@ -19826,6 +19830,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 			firstRight, secondLeft, secondRight = 5, 5, 6
 		}
 		writePairSubtable(74, 3, firstRight, -10, secondAdvance)
+		if tc.firstSubtableFormat2 { secondLeft, secondRight = 3, 4 }
 		writePairSubtable(120, secondLeft, secondRight, -20, secondAdvance)
 
 		fontData := make([]byte, len(gpos)+20+10+6+20)
@@ -19860,6 +19865,8 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		secondValueFormat  uint16
 		secondAdvance     int16
 		secondSubtableFormat2 bool
+		firstSubtableFormat2 bool
+		firstSubtableZeroValue bool
 		ignoreMarks        bool
 		wantAdvances       []float64
 	}{
@@ -19867,6 +19874,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, secondAdvance: 0, wantAdvances: []float64{90, 80, 100}},
 		{name: "explicit zero ValueRecord2 still consumes middle glyph", secondValueFormat: 4, secondAdvance: 0, wantAdvances: []float64{90, 100, 100}},
 		{name: "Format1 null ValueRecord2 wins over matching Format2 subtable then allows B/C", secondValueFormat: 0, secondAdvance: 0, secondSubtableFormat2: true, wantAdvances: []float64{90, 80, 100}},
+		{name: "Format2 zero-valued first match suppresses later Format1 match", secondValueFormat: 0, secondAdvance: 0, firstSubtableFormat2: true, firstSubtableZeroValue: true, wantAdvances: []float64{100, 100, 100}},
 		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, secondAdvance: -1, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
