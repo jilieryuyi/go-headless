@@ -1531,7 +1531,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if err := applyOpenTypeMarkToBaseWithLookupInPlace(&unchanged, invalidLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
   t.Fatal("accepted out-of-range MarkToBase format-2 point index")
  }
- if unchanged.Clusters[1] != beforeInvalid {
+ if !reflect.DeepEqual(unchanged.Clusters[1], beforeInvalid) {
   t.Fatalf("failed format-2 positioning partially mutated mark: got %+v want %+v", unchanged.Clusters[1], beforeInvalid)
  }
  var boundsGlyfOffset uint32
