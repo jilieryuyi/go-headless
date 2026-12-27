@@ -214,7 +214,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		for j := 0; j < subtableCount; j++ {
 			subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 			if subOffset < 6+2*subtableCount+extra {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds (offset=%d headerEnd=%d lookupStart=%d lookupLength=%d tableLength=%d)", tag, i, j, subOffset, 6+2*subtableCount+extra, absolute, len(lookup), len(data))
 			}
 			if subOffset > len(lookup)-2 {
 				// ExtensionSubst records use offsets relative to their Lookup,
@@ -239,7 +239,9 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 						}
 					}
 				}
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
+				target := absolute + subOffset
+				_, targetErr := parseOpenTypeGSUBExtensionSubtableType(data[max(0, min(target, len(data))):])
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds (offset=%d lookupStart=%d lookupLength=%d target=%d tableLength=%d targetHeaderError=%v)", tag, i, j, subOffset, absolute, len(lookup), target, len(data), targetErr)
 			}
 			subtableStarts[j] = subOffset
 		}
