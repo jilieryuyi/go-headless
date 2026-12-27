@@ -97,7 +97,7 @@ func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, st
 // applyOpenTypeContextSubstitutionRuleGraph executes contextual actions in
 // encoded order, including recursively referenced ContextSubst lookups.
 // removedPositions are expressed in the cluster-index space at function entry.
-func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, multiples map[uint16]openTypeMultipleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
+func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, multiples map[uint16]openTypeMultipleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, nestedReverseChains map[uint16][]*openTypeReverseChainSingleSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
 	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
 		return false, nil, nil
 	}
@@ -219,6 +219,12 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				break // OpenType applies the first matching subtable in a Lookup.
 			}
 		}
+		if rules, ok := nestedReverseChains[record.LookupListIndex]; ok {
+			if applyOpenTypeReverseChainSingleSubstitutionAt(*clusters, target, rules, nestedFilter) {
+				// Reverse-chain substitution changes only the target glyph and
+				// does not alter sequence positions or source-cluster mapping.
+			}
+		}
 		if rules, ok := nestedContexts[record.LookupListIndex]; ok {
 			leave := func() {}
 			if path != nil {
@@ -227,7 +233,7 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				if enterErr != nil { return false, nil, enterErr }
 			}
 			for _, nestedRule := range rules {
-				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
+				matched, nestedRemoved, nestedErr := applyOpenTypeContextSubstitutionRuleGraph(clusters, target, nestedRule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedFlags[record.LookupListIndex], nestedMarkSets[record.LookupListIndex], gdef, nestedFlags, nestedMarkSets, path, depth+1)
 				if nestedErr != nil { leave(); return false, nil, nestedErr }
 				if matched {
 					remapAfterRemoval(nestedRemoved, target)
@@ -441,7 +447,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
 					if pathErr != nil { return pathErr }
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
-					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 					leave()
 					if applyErr != nil { shaped.Clusters = before; return applyErr }
 					if matched { break }
@@ -473,6 +479,48 @@ func coverageContainsGlyph(coverage []uint16, glyph uint16) bool {
 	for _, candidate := range coverage {
 		if candidate == glyph { return true }
 		if candidate > glyph { return false }
+	}
+	return false
+}
+
+// applyOpenTypeReverseChainSingleSubstitutionAt applies a Type-8 rule at
+// one contextual SequenceIndex. Context matching observes the current glyph
+// stream and the nested Lookup's own GDEF filtering flags.
+func applyOpenTypeReverseChainSingleSubstitutionAt(clusters []ShapedCluster, position int, rules []*openTypeReverseChainSingleSubstitutionRule, filter gsubLookupFilter) bool {
+	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[position].GlyphID) {
+		return false
+	}
+	ignored := func(cluster ShapedCluster) bool {
+		return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID)
+	}
+	for _, rule := range rules {
+		if rule == nil { continue }
+		output, covered := rule.Input[clusters[position].GlyphID]
+		if !covered { continue }
+		cursor := position - 1
+		matched := true
+		for _, coverage := range rule.Backtrack {
+			for cursor >= 0 && ignored(clusters[cursor]) { cursor-- }
+			if cursor < 0 || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
+				matched = false
+				break
+			}
+			cursor--
+		}
+		if !matched { continue }
+		cursor = position + 1
+		for _, coverage := range rule.Lookahead {
+			for cursor < len(clusters) && ignored(clusters[cursor]) { cursor++ }
+			if cursor >= len(clusters) || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) {
+				matched = false
+				break
+			}
+			cursor++
+		}
+		if matched {
+			clusters[position].GlyphID = output
+			return true
+		}
 	}
 	return false
 }
