@@ -27814,6 +27814,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Preserve static vmtx behavior when VVAR or its optional top-side-bearing map is absent; do not invent an implicit mapping for a NULL optional map.
 - [x] Preserve fractional ItemVariationStore deltas and reject non-finite or out-of-int16-range adjusted bearings.
 - [x] Add static, NULL-map, explicit-map, and fractional-delta regressions in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+- [x] Obtain user-reported focused and full-suite validation — user reported `go test ./... -json -timeout=300s` passes on 2026-12-28. CI is ignored.
 
-**Status:** IMPLEMENTATION AND REGRESSION COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commits: `e1f888c`, `7f1df81`. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Implementation and regression coverage are committed (`e1f888c`, `7f1df81`); the user confirmed `go test ./... -json -timeout=300s` passes on the current `main`. CI is ignored.
