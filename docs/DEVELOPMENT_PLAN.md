@@ -1,3 +1,19 @@
+## Stage 3xxx — Make CursivePos cluster and match-state updates atomic (2026-12-27)
+
+- [x] Reproduce the partial-state hazard: an early CursivePos pair can succeed before a later pair returns an overflow error.
+- [x] Stage the lookup's matched-cursive-pair map together with its shaped-cluster copy.
+- [x] Commit both staged clusters and pair matches only after every pair succeeds.
+- [x] Add a multi-pair regression to the existing `font_gdef_test.go` module, asserting both cluster rollback and unchanged match bookkeeping.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Evidence:** Production commit: `7d3f106499db17d24c44a16ee5fca04c14aa15f9`; regression commit: `36ae95ed44990c606d68ff9fee552a986adfc478`. The public CursivePos wrapper now copies the match-state map, applies the lookup against staged state, and publishes both results only on success. The regression uses valid signed-16-bit OpenType anchor coordinates with a finite scale: the first pair positions successfully, while the second pair overflows. No local Go execution is available in this editing session; CI is excluded.
+
+**Acceptance:** Any CursivePos error leaves every input cluster and the caller-owned `matchedCursivePairs` map unchanged, even when earlier pairs in the same lookup were individually valid.
+
+---
+
 ## Stage 3xxx — Verify RTL CursivePos combined mark-filter precedence (2026-12-27)
 
 - [x] Add a regression proving MarkFilteringSet takes precedence over a conflicting MarkAttachmentType value.
