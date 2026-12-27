@@ -18719,6 +18719,32 @@ func TestOpenTypeVariationRegionScalarRejectsInvalidNormalizedCoordinates(t *tes
 	}
 }
 
+func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
+	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
+	for _, tc := range []struct {
+		name string
+		deltas []int32
+	}{
+		{name: "short row", deltas: nil},
+		{name: "long row", deltas: []int32{7, 11}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := &itemVariationStore{
+				AxisCount: 1,
+				Regions: []variationRegion{region},
+				Data: []itemVariationData{{
+					RegionIndices: []uint16{0},
+					Deltas:        [][]int32{tc.deltas},
+				}},
+			}
+			if _, err := store.evaluateDelta(0, 0, []float64{1}); err == nil ||
+				!strings.Contains(err.Error(), "delta row") {
+				t.Fatalf("evaluateDelta error = %v, want malformed delta row error", err)
+			}
+		})
+	}
+}
+
 func TestOpenTypeVariationRegionZeroPeakAxisIsIgnored(t *testing.T) {
 	region := variationRegion{Axes: []variationRegionAxis{
 		{Start: -1, Peak: 0, End: 1},
