@@ -340,3 +340,91 @@ func TestBuildTextLinesKeepsGlyphOffsetsSeparateFromPenGeometry(t *testing.T) {
 		t.Fatalf("line width = %v, want 10px pen advance independent of glyph offsets", lines[0].Width)
 	}
 }
+
+func TestBuildTextLinesAppliesPhysicalAndLogicalTextAlignment(t *testing.T) {
+	shaped := ShapedText{
+		Clusters: []ShapedCluster{
+			{Text: "a", Advance: 5},
+			{Text: "b", Advance: 5},
+		},
+		Ascent: 8, Descent: 2,
+	}
+	for _, tc := range []struct {
+		name string
+		align string
+		direction string
+		want float64
+	}{
+		{name: "default start", want: 0},
+		{name: "left", align: "left", want: 0},
+		{name: "center", align: "center", want: 5},
+		{name: "right", align: "right", want: 10},
+		{name: "end ltr", align: "end", want: 10},
+		{name: "start rtl", align: "start", direction: "rtl", want: 10},
+		{name: "end rtl", align: "end", direction: "rtl", want: 0},
+		{name: "physical right rtl", align: "right", direction: "rtl", want: 10},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			style := TextStyle{FontSize: "10px", LineHeight: "12px", TextAlign: tc.align, Direction: tc.direction}
+			lines, err := BuildTextLines([]InlineTextItem{{
+				Kind: InlineTextContent, Text: "ab", Style: style, AllowSoftWrap: true,
+			}}, 20, fixtureTextShaper{results: map[string]ShapedText{"ab": shaped}})
+			if err != nil { t.Fatal(err) }
+			if len(lines) != 1 || lines[0].Width != 10 || lines[0].OffsetX != tc.want {
+				t.Fatalf("line = %#v, want content width 10 and offset %v", lines, tc.want)
+			}
+			fragment := lines[0].Fragments[0]
+			if fragment.X != tc.want || fragment.SourceSpans[0].X != tc.want || fragment.SourceSpans[1].X != tc.want+5 {
+				t.Fatalf("aligned fragment/source spans = %#v, want x positions %v and %v", fragment, tc.want, tc.want+5)
+			}
+		})
+	}
+}
+
+func TestBuildTextLinesAlignmentAppliesToWrappedFinalLine(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", TextAlign: "center"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"a b": {
+			Clusters: []ShapedCluster{
+				{Text: "a", Advance: 4},
+				{Text: " ", Advance: 2, BreakAfter: true},
+				{Text: "b", Advance: 4},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "a b", Style: style, AllowSoftWrap: true,
+	}}, 8, shaper)
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 {
+		t.Fatalf("lines = %#v, want wrapped pair", lines)
+	}
+	if lines[0].Width != 6 || lines[0].OffsetX != 1 || lines[0].Fragments[0].X != 1 ||
+		lines[1].Width != 4 || lines[1].OffsetX != 2 || lines[1].Fragments[0].X != 2 ||
+		lines[1].Fragments[0].SourceSpans[0].X != 2 {
+		t.Fatalf("wrapped aligned lines = %#v, want offsets 1 and 2 without changing intrinsic widths", lines)
+	}
+}
+
+func TestBuildTextLinesEmptyHardBreakUsesZeroAlignmentOffset(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", TextAlign: "right", Direction: "rtl"}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextHardBreak, Style: style,
+	}}, 20, fixtureTextShaper{results: map[string]ShapedText{"": {Ascent: 8, Descent: 2}}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 2 || lines[0].OffsetX != 0 || lines[1].OffsetX != 0 {
+		t.Fatalf("empty hard-break lines = %#v, want deterministic zero offsets", lines)
+	}
+}
+
+func TestTextStyleFromComputedPreservesDirection(t *testing.T) {
+	style := textStyleFromComputed(map[string]string{
+		"text-align": "start",
+		"direction": "rtl",
+	})
+	if style.TextAlign != "start" || style.Direction != "rtl" {
+		t.Fatalf("computed text style = %#v, want text-align:start and direction:rtl", style)
+	}
+}
+
