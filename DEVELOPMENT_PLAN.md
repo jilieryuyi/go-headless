@@ -26340,3 +26340,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Commits:** `81fbd99` (Type 1 parsing and execution-plan propagation), `f336f1d` (Type 1 execution), `8fa353b` (direct and extension-wrapped regression).
 
 **Next:** Validate Stage 3952 locally. After it passes, continue with GSUB Lookup Type 7 edge cases and top-level Lookup Type 1 precedence/flag coverage, then audit any remaining unsupported GSUB lookup types.
+
+
+## GSUB regression fixture correction — 2026-12-27
+
+- [x] Fix the Stage 3951 SFNT fixture's hmtx table length. With maxp.numGlyphs=12 and hhea.numberOfHMetrics=8, the OpenType table must contain exactly 8*4 + (12-8)*2 = 40 bytes; the fixture incorrectly supplied 48 bytes.
+- [x] Preserve eight full horizontal metrics and four trailing left-side-bearing entries.
+- [ ] Re-run the reported failing regression and the full test suite locally.
+
+**Status:** FIX COMMITTED. The reported invalid horizontal metrics error was caused by malformed test-fixture data, not by GSUB substitution execution. Stage 3952 remains unverified until the user reports a fresh full-suite result.
+
+**Commit:** fa0c1b6.
