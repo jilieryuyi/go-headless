@@ -1681,3 +1681,29 @@ func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
 		t.Fatal("numeric cluster crossed an intervening LTR strong cluster")
 	}
 }
+
+
+func TestBidiNumericRunFindsRTLNeighborsAcrossNumericSeparatorsInBothParagraphDirections(t *testing.T) {
+	for _, baseRTL := range []bool{false, true} {
+		clusters := []visualTextCluster{
+			{text: "א", direction: "rtl"},
+			{text: "1", direction: "ltr"},
+			{text: ",", direction: "ltr"},
+			{text: "2", direction: "ltr"},
+			{text: "ב", direction: "rtl"},
+		}
+		for _, index := range []int{1, 2, 3} {
+			if !bidiClusterHasRTLNeighbors(clusters, index) {
+				t.Errorf("baseRTL=%v cluster %q did not see RTL neighbors across numeric run", baseRTL, clusters[index].text)
+			}
+		}
+		order := bidiVisualClusterOrder(clusters, baseRTL, make([]int, len(clusters)))
+		var got strings.Builder
+		for _, index := range order {
+			got.WriteString(clusters[index].text)
+		}
+		if want := "ב1,2א"; got.String() != want {
+			t.Errorf("baseRTL=%v visual numeric run = %q, want %q", baseRTL, got.String(), want)
+		}
+	}
+}
