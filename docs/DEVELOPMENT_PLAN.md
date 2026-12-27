@@ -6428,3 +6428,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — regression coverage is committed; execution remains unverified because no local Go test run was performed in this environment.
 
 **Commit:** `15c52c0` (ChainContextSubst IgnoreMarks regression).
+
+
+## GSUB Stage 3923 — Correct actual ChainContextSubst graph arguments — 2026-12-27
+
+- [x] Re-parse all 14 calls to `applyOpenTypeContextSubstitutionRuleGraph` using top-level argument boundaries, excluding trailing commas.
+- [x] Add the missing `nestedChainContexts` argument to the 9 legacy test calls that had only 15 actual arguments.
+- [x] Verify all 14 test calls now have exactly 16 actual arguments; the 6 production-file calls also have 16.
+- [ ] Run `gofmt` and `go test ./... -json -timeout=300s` locally; inspect any subsequent compiler errors.
+
+**Status:** IN PROGRESS — actual argument-count defect is corrected and statically re-audited. Local Go compilation/tests have not been run in this environment.
+
+**Commit:** `54c37f9` (add missing nested ChainContextSubst graph arguments).
