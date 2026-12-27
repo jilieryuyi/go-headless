@@ -31274,6 +31274,68 @@ func TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas(t *testing
 	}
 }
 
+func TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	// Glyph 2 has two component pseudo-points and four phantom points.
+	// Both tuples share sparse points [0,1], but contribute independent
+	// component deltas that must accumulate before placement is finalized.
+	const dataOffset = 16
+	glyphVariation := make([]byte, dataOffset+3+12)
+	binary.BigEndian.PutUint16(glyphVariation[0:2], gvarSharedPointNumbers|2)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], 6)
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	binary.BigEndian.PutUint16(glyphVariation[10:12], 6)
+	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
+	copy(glyphVariation[dataOffset:], []byte{
+		2, 1, 1, // shared point indices 0 and 1
+		1, 5, 0xfd, 1, 2, 4, // tuple 0: X=(+5,-3), Y=(+2,+4)
+		1, 1, 2, 1, 0xff, 3, // tuple 1: X=(+1,+2), Y=(-1,+3)
+	})
+
+	gvar := makeGvarStructuralTestTable(1, 5, nil, false, [][]byte{
+		nil, nil, glyphVariation, nil, nil,
+	})
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	coordinates := map[string]float64{"wght": 200}
+	first, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+	if err != nil {
+		t.Fatalf("vary first component: %v", err)
+	}
+	second, err := font.SimpleGlyphOutlineAtVariation(1, coordinates)
+	if err != nil {
+		t.Fatalf("vary second component: %v", err)
+	}
+	shift := func(outline GlyphOutline, dx, dy int) [][]GlyphPoint {
+		contours := make([][]GlyphPoint, len(outline.Contours))
+		for i, contour := range outline.Contours {
+			contours[i] = make([]GlyphPoint, len(contour))
+			for j, point := range contour {
+				point.X += dx
+				point.Y += dy
+				contours[i][j] = point
+			}
+		}
+		return contours
+	}
+	want := GlyphOutline{Contours: append(
+		shift(first, 6, 1),
+		shift(second, -1, 7)...,
+	)}
+	got, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("vary composite with parsed shared points across tuples: %v", err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("multi-tuple shared-point composite outline = %#v, want %#v", got, want)
+	}
+}
+
 func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *testing.T) {
 	font := buildCompositeGvarOutlinePlacementTestFont()
 	// This fixture's loca offsets are short (two-byte units). Make the
