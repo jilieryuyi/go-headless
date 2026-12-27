@@ -337,3 +337,12 @@
 **Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; fixed the MarkToMark class-count comparison and lifted its anchor context/scale above the fixture conditional in `b1470d6` to make them visible throughout the remaining test body; fixed composite metric/outline parsing to accept up to three zero alignment bytes after component payloads, added padded composite metric fixtures (`11ebe79`, `c7891af`, `f86ecd9`), and removed a duplicate `fontMetrics, metricsErr :=` declaration in the MarkToMark section by reusing the test's existing font metrics (`1fe9f4f`); local validation is pending. CI is ignored.
 
 **Acceptance:** Synthetic MarkToMark tests remain mandatory, and a real-font MarkToMark pair is fully shaped and checked when the selected font provides one, without failing solely because the fixture lacks such a pair.
+
+### Stage 4v follow-up — align MarkToMark filtering fixtures with replacement semantics
+
+- [x] Recalculate the synthetic MarkAttachmentType traversal expectation from parent origin + parent anchor − child anchor − intervening advance; the child's seeded (1,2) placement is replaced, not added.
+- [x] Recalculate the parsed GDEF MarkToMark fixture using its encoded anchors; expected child offset is (17,36), with the filtered intermediate mark unchanged and advance preserved.
+- [x] Keep both regressions in the existing font_gdef_test.go; no new test file and no production behavior change.
+- [ ] Await user-local focused and full-suite validation. CI results remain ignored.
+
+**Status:** IN_PROGRESS — corrected stale expectations; local validation pending.
