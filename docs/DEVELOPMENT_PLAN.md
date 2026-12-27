@@ -1,12 +1,24 @@
+## Stage 233 — Exercise high-cardinality shared Coverage references in ChainContextPos Format 3 (2026-12-28)
+
+- [x] Add a 2,048-input ChainContextPos Format 3 fixture where every input position references one shared Coverage table.
+- [x] Assert all decoded input positions retain the expected glyph set and ordering.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `d0aa4adb`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — high-cardinality ChainContextPos shared-reference regression committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 handles thousands of legal references to one Coverage table, preserving every input position while using the shared bounded decoder.
+
 ## Test feedback correction — isolate ContextPos shared Coverage payload (2026-12-28)
 
 - [x] Rework the shared-offset ContextPos fixture to place its Coverage table after the complete offset header, with explicit padding and a six-byte Format 1 payload.
 - [x] Add a focused one-glyph Coverage Format 1 parser regression to distinguish child-table decoding from contextual offset resolution.
 - [x] Update the matching ContextPos Format 3 fuzz seed.
 - [x] Commit directly to `main`: `6cd59cdc`.
-- [ ] Await user-local full-suite validation; prior Stage 230–232 validation remains pending.
+- [x] Obtain user-local full-suite validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** FIX COMMITTED — the fixture now independently exercises a canonical Coverage payload and a non-header child offset. CI is ignored.
+**Status:** FIX COMMITTED AND LOCALLY VALIDATED — user confirmed the complete suite passed on 2026-12-28. CI is ignored.
 
 ## Stage 232 — Bound shared contextual Coverage decoding work (2026-12-28)
 
@@ -15,9 +27,9 @@
 - [x] Add a 2,048-position ContextPos Format 3 regression where every position shares one Coverage table.
 - [x] Keep regression coverage in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `fb85ff4c` (bounded production decoding), `d01b30c6` (large shared-offset regression).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — parser work is now bounded by sorting distinct sibling offsets and decoding each unique table once; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed. CI is ignored.
 
 **Acceptance:** Large legal sets of repeated Coverage offsets are handled without quadratic sibling-boundary scans, while output ordering and shared-table semantics remain intact.
 
@@ -26,9 +38,9 @@
 - [x] Reproduce the reported `TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets` failure from the user's full-suite run.
 - [x] Correct the fixture and matching fuzz seed: the original four-byte payload at offset 10 was truncated for Coverage format 1; the valid six-byte Coverage table now includes format, glyph count, and glyph ID.
 - [x] Commit directly to `main`: `75f5d0c0`.
-- [ ] Await a fresh user-local full-suite result; Stage 230 and Stage 231 remain unvalidated.
+- [x] Obtain user-local full-suite validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** FIX COMMITTED — the reported failure was caused by malformed test data, not by the shared-offset parser. CI is ignored.
+**Status:** FIX COMMITTED AND LOCALLY VALIDATED — user confirmed the complete suite passed on 2026-12-28. CI is ignored.
 
 ## Stage 231 — Reject cross-section partial Coverage overlaps in ChainContextPos Format 3 (2026-12-28)
 
@@ -37,9 +49,9 @@
 - [x] Add a representative malformed cross-section layout to the existing ChainContextPos Format 3 fuzz corpus.
 - [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `730d64b5` (tests), `4d493c6b` (import and initial seed correction), `116c7066` (keep the overlapping fuzz siblings independently valid).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — cross-section overlap regressions and fuzz seed committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 rejects partial overlaps between Coverage tables regardless of whether the affected siblings belong to the same or different contextual sections.
 
@@ -50,9 +62,9 @@
 - [x] Add the valid cross-section alias layout to the existing ChainContextPos Format 3 fuzz corpus.
 - [x] Keep coverage in `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `fd83e73f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — cross-section shared-reference regression and fuzz seed committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 accepts a shared Coverage table referenced from Backtrack, Input, and Lookahead without losing section boundaries or sequence ordering.
 
