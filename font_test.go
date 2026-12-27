@@ -8053,6 +8053,17 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
  if len(shaped.Clusters) != 1 || !shaped.Clusters[0].HasGlyph {
   t.Fatalf("varied shaped clusters = %#v, want one glyph", shaped.Clusters)
  }
+ baseAdvance, _, err := font.GlyphHorizontalMetrics(0)
+ if err != nil { t.Fatalf("read default advance: %v", err) }
+ variedAdvance, _, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 200})
+ if err != nil { t.Fatalf("read varied advance: %v", err) }
+ if variedAdvance == float64(baseAdvance) {
+  t.Fatalf("test font did not vary its advance: base=%d varied=%v", baseAdvance, variedAdvance)
+ }
+ wantAdvance := variedAdvance * 0.1 // 100px / 1000 units per em.
+ if shaped.Clusters[0].Advance != wantAdvance {
+  t.Fatalf("varied shaped advance = %v, want %v", shaped.Clusters[0].Advance, wantAdvance)
+ }
  rasterShaped, err := (SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 200}}).ShapeText("A", style)
  if err != nil { t.Fatalf("shape rasterizer instance: %v", err) }
  if !reflect.DeepEqual(shaped, rasterShaped) {
