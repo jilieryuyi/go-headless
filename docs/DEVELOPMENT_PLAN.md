@@ -1385,9 +1385,9 @@
 - [x] Preserve explicit duplicate-offset and RuleSet/Coverage-alias seeds from prior stages.
 - [x] Keep the corpus additions in the existing `font_test.go`; no new test files and no production parser change.
 - [x] Commit directly to `main`: `923f080c`.
-- [ ] Obtain user-local full-suite validation.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 1 parsers are fuzzed with non-identical RuleSet offsets whose declared sibling extents overlap; malformed truncated RuleSet offset arrays must be rejected.
 
@@ -1398,8 +1398,21 @@
 - [x] Keep the malformed rule-boundary seeds in the existing `font_test.go` fuzz targets.
 - [x] Correct Stage 214's Format 1 seeds to ensure the declared RuleSet offset array genuinely crosses the next sibling boundary.
 - [x] Commit directly to `main`: `145af98d`, `388d5185`, `5566f15f`.
-- [ ] Obtain user-local targeted and full-suite validation.
+- [x] Obtain user-local targeted and full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ FIXTURES UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 1 parsers receive bounded fixtures with non-identical rule offsets but overlapping declared payload extents, and reject reads that would cross the next sibling boundary.
+
+## Stage 216 — Fuzz GPOS Format 1 PosLookupRecords sibling-boundary truncation (2026-12-28)
+
+- [x] Add a ContextPos Format 1 seed where PosLookupRecord data cannot fit before the next PosRule sibling.
+- [x] Add a ChainContextPos Format 1 seed where the declared PosLookupRecord count has no bytes before the next ChainPosRule sibling.
+- [x] Keep both seeds in the existing Format 1 fuzz targets in `font_test.go`; no new test files.
+- [x] Record local validation for Stages 214 and 215 — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
+- [x] Commit directly to `main`: `fe43f5d5`.
+- [ ] Obtain user-local full-suite validation for the new PosLookupRecords seeds.
+
+**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ContextPos and ChainContextPos Format 1 fuzz targets cover PosLookupRecord count/payload truncation at the next rule's boundary; malformed record extents are rejected without reading sibling data.
