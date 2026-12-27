@@ -1629,6 +1629,13 @@ func applyOpenTypeMarkToLigature(shaped *ShapedText, lookup *gposMarkLigatureLoo
 	return applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, scale)
 }
 
+func validateGPOSMarkOffsets(x, y float64) error {
+	if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+		return errors.New("goheadless: GPOS mark positioning produced a non-finite offset")
+	}
+	return nil
+}
+
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
@@ -1659,8 +1666,9 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 		anchor := component[markRecord.Class]
 		baseX, baseY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
-		mark.XOffset += baseX-markX - precedingAdvance
-		mark.YOffset += baseY-markY
+		newXOffset, newYOffset := mark.XOffset+baseX-markX-precedingAdvance, mark.YOffset+baseY-markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil { return err }
+		mark.XOffset, mark.YOffset = newXOffset, newYOffset
 		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
 	return nil
@@ -2496,8 +2504,10 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 		anchor := anchors[markRecord.Class]
 		parentX, parentY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
-		mark1.XOffset += parent.XOffset + parentX-markX - precedingAdvance
-		mark1.YOffset += parent.YOffset + parentY-markY
+		newXOffset := mark1.XOffset + parent.XOffset + parentX - markX - precedingAdvance
+		newYOffset := mark1.YOffset + parent.YOffset + parentY - markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil { return err }
+		mark1.XOffset, mark1.YOffset = newXOffset, newYOffset
 		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
 	return nil
