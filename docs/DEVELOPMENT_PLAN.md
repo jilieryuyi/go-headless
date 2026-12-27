@@ -6911,7 +6911,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Validate MarkToLigature advance accumulation and each anchor/advance arithmetic stage before mutating the mark.
 - [x] Validate MarkToMark parent-offset addition, parent-anchor addition, mark-anchor subtraction, and advance adjustment independently.
-- [ ] Add focused regressions for intermediate overflow and atomic state preservation.
+- [x] Add focused regressions for MarkToLigature advance accumulation overflow and atomic state preservation.
 - [ ] Run focused mark-attachment tests and the full Go test suite.
 
 **Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
