@@ -851,6 +851,18 @@
 - [x] Keep implementation in `font_mvar.go` and regression coverage in the existing `font_test.go`; no new test files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — early ValueTag validation and regression committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing early MVAR ValueTag validation.
 
-**Acceptance:** malformed MVAR ValueTags are rejected before ItemVariationStore decoding; valid standard/private tags and valid delta references retain their behavior; the full local test suite passes. CI is ignored.
+**Acceptance:** malformed MVAR ValueTags are rejected before ItemVariationStore decoding; valid standard/private tags and valid delta references retain their behavior; full local suite passed per user feedback. CI is ignored.
+
+## Stage 66 — Validate HVAR/VVAR maps before decoding their variation stores (2026-12-27)
+
+- [x] Parse and structurally validate each non-zero HVAR/VVAR DeltaSetIndexMap before decoding the potentially larger ItemVariationStore.
+- [x] Preserve post-decode axis-count and delta-set reference checks, and perform final range-overlap checks after the store extent is known.
+- [x] Add HVAR and VVAR regressions where both the map and store are malformed, asserting that the map error is reported first.
+- [x] Keep implementation in `font_hvar.go` / `font_vvar.go` and tests in existing `font_test.go`; no new test files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — HVAR/VVAR map pre-validation and regressions committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** malformed HVAR/VVAR maps are rejected before ItemVariationStore decoding; valid maps, shared maps, overlap checks, axis counts and delta references retain their behavior; full local suite passes. CI is ignored.
