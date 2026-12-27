@@ -20255,6 +20255,7 @@ func TestApplyOpenTypeContextRemapsAfterNestedChainLigatureRemoval(t *testing.T)
 }
 
 func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
 	data := make([]byte, 36)
 	put16(data, 0, 1)  // ChainContextSubst Format 1.
 	put16(data, 2, 30) // Coverage follows the RuleSet and Rule.
@@ -20317,6 +20318,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 }
 
 func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
 	data := make([]byte, 70)
 	put16(data, 0, 2)  // ChainContextSubst Format 2.
 	put16(data, 2, 38) // Coverage.
