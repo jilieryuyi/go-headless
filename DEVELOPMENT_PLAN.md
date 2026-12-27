@@ -1,3 +1,16 @@
+## Font Stage 4094 — Diagnose persistent GPOS duplicate RuleSet regression failure (2026-12-28)
+
+- [x] Reconfirm the current main parser contains an explicit duplicate-offset guard in ContextPos Format 1.
+- [x] Add failure diagnostics reporting parser variant, RuleSet count, both encoded offsets, complete fixture bytes, and any unexpectedly accepted rules.
+- [x] Keep the diagnostic in the existing `font_test.go`; no new test file or dependency. Commit: `f79d66f0`.
+- [ ] Obtain the full local failure detail or a passing `go test ./... -json -timeout=300s` result for the exact current HEAD. CI is ignored.
+
+**Status:** DIAGNOSTIC TEST COMMITTED; root cause not yet confirmed. The repository source currently contains the duplicate guard, so the next failure output must establish whether the local fixture differs, the parser accepts the encoded offsets, or the test is running against another revision.
+
+**Acceptance:** The exact local test output identifies the bytes and offsets observed by the failing test, allowing a targeted correction rather than another speculative fixture adjustment.
+
+---
+
 ## Font Stage 4093 — Enforce duplicate GPOS Format 1 RuleSet offsets at decode time (2026-12-28)
 
 - [x] Add explicit seen-offset checks while decoding ContextPos Format 1 RuleSet offsets.
