@@ -10865,6 +10865,69 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if shaped.Clusters[0].Advance != 700 {
 		t.Fatalf("alternate glyph advance = %v, want 700 after GSUB metric recomputation", shaped.Clusters[0].Advance)
 	}
+
+	// Move the FeatureTableSubstitution after a one-axis ConditionSet whose
+	// normalized interval excludes the default wght coordinate. The base
+	// Feature must remain active when this variation record does not match.
+	fallbackGSUB := make([]byte, 170)
+	copy(fallbackGSUB, gsub)
+	binary.BigEndian.PutUint32(fallbackGSUB[132:], 32) // substitution at 152
+	binary.BigEndian.PutUint16(fallbackGSUB[136:], 1)  // one condition
+	binary.BigEndian.PutUint32(fallbackGSUB[138:], 4)  // condition at 142
+	binary.BigEndian.PutUint16(fallbackGSUB[142:], 1)  // Condition format 1
+	binary.BigEndian.PutUint16(fallbackGSUB[144:], 0)  // wght axis
+	binary.BigEndian.PutUint16(fallbackGSUB[146:], 0x2000)
+	binary.BigEndian.PutUint16(fallbackGSUB[148:], 0x4000)
+	binary.BigEndian.PutUint16(fallbackGSUB[152:], 1) // substitution major version
+	binary.BigEndian.PutUint16(fallbackGSUB[154:], 0)
+	binary.BigEndian.PutUint16(fallbackGSUB[156:], 1)
+	binary.BigEndian.PutUint16(fallbackGSUB[158:], 0) // replace Feature 0
+	binary.BigEndian.PutUint32(fallbackGSUB[160:], 12)
+	binary.BigEndian.PutUint16(fallbackGSUB[164:], 0)
+	binary.BigEndian.PutUint16(fallbackGSUB[166:], 1)
+	binary.BigEndian.PutUint16(fallbackGSUB[168:], 1) // alternate Lookup 1
+
+	fvar := make([]byte, 36)
+	binary.BigEndian.PutUint16(fvar[0:], 1)
+	binary.BigEndian.PutUint16(fvar[4:], 16)
+	binary.BigEndian.PutUint16(fvar[6:], 2)
+	binary.BigEndian.PutUint16(fvar[8:], 1)
+	binary.BigEndian.PutUint16(fvar[10:], 20)
+	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint32(fvar[20:], uint32(100<<16))
+	binary.BigEndian.PutUint32(fvar[24:], uint32(400<<16))
+	binary.BigEndian.PutUint32(fvar[28:], uint32(900<<16))
+
+	fallbackFontData := make([]byte, 0, len(fallbackGSUB)+len(fontData)-len(gsub)+len(fvar))
+	fallbackFontData = append(fallbackFontData, fallbackGSUB...)
+	fallbackFontData = append(fallbackFontData, fontData[len(gsub):]...)
+	fallbackFvarOffset := uint32(len(fallbackFontData))
+	fallbackFontData = append(fallbackFontData, fvar...)
+	fallbackTables := make(map[string]FontTable, len(tables)+1)
+	for tag, table := range tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(fallbackGSUB))
+		} else if tag != "fvar" {
+			table.Offset += uint32(len(fallbackGSUB) - len(gsub))
+		}
+		fallbackTables[tag] = table
+	}
+	fallbackTables["fvar"] = FontTable{Offset: fallbackFvarOffset, Length: uint32(len(fvar))}
+	fallbackFont := &FontContainer{data: fallbackFontData, tables: fallbackTables}
+	fallbackEntries, err := fallbackFont.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(nil)
+	if err != nil {
+		t.Fatalf("parse non-matching GSUB FeatureVariation: %v", err)
+	}
+	if len(fallbackEntries) != 1 || fallbackEntries[0].LookupIndex != 0 {
+		t.Fatalf("non-matching variation selected lookups = %+v, want base Lookup 0", fallbackEntries)
+	}
+	fallbackShaped := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: fallbackFont}).applyGSUBSubstitutions(&fallbackShaped, 1); err != nil {
+		t.Fatalf("apply base GSUB Feature after non-matching variation: %v", err)
+	}
+	if len(fallbackShaped.Clusters) != 1 || fallbackShaped.Clusters[0].GlyphID != 2 {
+		t.Fatalf("non-matching variation shaped result = %#v, want base glyph 2", fallbackShaped.Clusters)
+	}
 }
 
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
