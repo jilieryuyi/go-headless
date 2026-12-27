@@ -4,7 +4,7 @@
 - [x] Add `FuzzOpenTypeChainContextPositionFormat1` for backtrack/input/lookahead rule parsing.
 - [x] Seed valid minimal layouts, empty input, truncated headers, malformed offsets, and unsupported formats.
 - [x] Assert accepted glyph IDs, rule sections, lookup-record indices, and deterministic repeat parsing.
-- [x] Keep both fuzz targets in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [x] Keep both fuzz targets in the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `5d194946` (targets), `4aba2c04` (valid Format 1 seed extent).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the new fuzz seeds. CI is ignored.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. The preceding VVAR vertical-origin map regression is now marked complete based on the user's full-suite pass.
