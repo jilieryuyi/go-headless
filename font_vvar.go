@@ -12,26 +12,6 @@ type vvarTable struct {
 	maps [4]*deltaSetIndexMap
 }
 
-// validateVVARStorageRanges permits exact storage sharing only between map
-// slots. The header, ItemVariationStore, and DeltaSetIndexMap are distinct
-// structures and must never alias one another.
-func validateVVARStorageRanges(ranges []variationStorageRange) error {
-	for i := range ranges {
-		for j := i + 1; j < len(ranges); j++ {
-			left, right := ranges[i], ranges[j]
-			if left.start >= right.end || right.start >= left.end {
-				continue
-			}
-			identicalMapStorage := left.start == right.start &&
-				left.end == right.end && left.kind == variationRangeMap && right.kind == variationRangeMap
-			if !identicalMapStorage {
-				return errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
-			}
-		}
-	}
-	return nil
-}
-
 // parseVVARTable parses the VVAR 1.0 header and all four metric maps.
 func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if len(data) < 24 {
