@@ -592,3 +592,13 @@
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The extent helper now rejects invalid region references and excessive decoded-value expansion itself, matching the full parser's allocation guard before HVAR/VVAR/MVAR/avar callers use its result to validate sibling structures.
+
+
+### Stage 162 follow-up — Correct signed F2DOT14 test fixture constant (2026-12-28)
+
+- [x] Fix the compile-time overflow in the existing support-coordinate regression: encode signed -16385 using its 16-bit representation `0xbfff` instead of converting an out-of-range constant through `int16`.
+- [x] Keep the test in the existing `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents`; no new test file.
+- [x] Commit directly to `main`: `dafd8820`.
+- [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This is a test-fixture compilation correction only; production behavior is unchanged. The encoded bit pattern remains the intended out-of-range F2DOT14 value.
