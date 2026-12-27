@@ -19501,3 +19501,53 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		})
 	}
 }
+
+
+func TestApplyOpenTypeNestedReverseChainSingleSubstitution(t *testing.T) {
+	// ReverseChainSingleSubst Format 1: input glyph 1 is replaced by glyph 4
+	// only when glyph 2 is immediately behind it and glyph 3 is ahead.
+	data := make([]byte, 34)
+	put16(data, 0, 1)  // Format 1.
+	put16(data, 2, 16) // Input Coverage.
+	put16(data, 4, 1)  // One backtrack Coverage.
+	put16(data, 6, 22)
+	put16(data, 8, 1)  // One lookahead Coverage.
+	put16(data, 10, 28)
+	put16(data, 12, 1) // One substitute.
+	put16(data, 14, 4)
+	for _, offset := range []int{16, 22, 28} {
+		put16(data, offset, 1)   // Coverage Format 1.
+		put16(data, offset+2, 1) // One glyph.
+	}
+	put16(data, 20, 1) // Input glyph.
+	put16(data, 26, 2) // Backtrack glyph.
+	put16(data, 32, 3) // Lookahead glyph.
+
+	rule, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 5)
+	if err != nil {
+		t.Fatalf("parse nested ReverseChainSingleSubst fixture: %v", err)
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+	}
+	if !applyOpenTypeReverseChainSingleSubstitutionAt(clusters, 1, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{}) {
+		t.Fatal("nested ReverseChainSingleSubst did not match expected context")
+	}
+	if clusters[1].GlyphID != 4 {
+		t.Fatalf("nested ReverseChainSingleSubst output = %d, want glyph 4", clusters[1].GlyphID)
+	}
+
+	mismatch := []ShapedCluster{
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 0, Text: "x", HasGlyph: true},
+	}
+	if applyOpenTypeReverseChainSingleSubstitutionAt(mismatch, 1, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{}) {
+		t.Fatal("nested ReverseChainSingleSubst matched an incorrect lookahead")
+	}
+	if mismatch[1].GlyphID != 1 {
+		t.Fatalf("failed nested ReverseChainSingleSubst changed target glyph to %d", mismatch[1].GlyphID)
+	}
+}
