@@ -1516,6 +1516,31 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 	}
 }
 
+func TestBidiNumericSeparatorContextUsesWeakTypeRules(t *testing.T) {
+	tests := []struct {
+		name     string
+		clusters []visualTextCluster
+		index    int
+		want     bool
+	}{
+		{"ES between European digits", []visualTextCluster{{text:"1"}, {text:"-"}, {text:"2"}}, 1, true},
+		{"CS between European digits", []visualTextCluster{{text:"1"}, {text:","}, {text:"2"}}, 1, true},
+		{"CS between Arabic-Indic digits", []visualTextCluster{{text:"١"}, {text:","}, {text:"٢"}}, 1, true},
+		{"ET after European digits", []visualTextCluster{{text:"1"}, {text:"%"}}, 1, true},
+		{"ET before European digits", []visualTextCluster{{text:"$"}, {text:"1"}}, 0, true},
+		{"ES without numeric neighbors", []visualTextCluster{{text:"ب", direction:"rtl"}, {text:"-"}, {text:"ש", direction:"rtl"}}, 1, false},
+		{"CS with mismatched numeric classes", []visualTextCluster{{text:"1"}, {text:","}, {text:"٢"}}, 1, false},
+		{"ET without European number", []visualTextCluster{{text:"١"}, {text:"%"}}, 1, false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := bidiClusterNumericSeparatorContext(tc.clusters, tc.index); got != tc.want {
+				t.Fatalf("numeric separator context = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
 	clusters := []visualTextCluster{
 		{text: "A", direction: "ltr"},
