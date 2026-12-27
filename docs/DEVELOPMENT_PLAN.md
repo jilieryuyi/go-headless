@@ -710,3 +710,12 @@
 - [ ] User-local validation pending: `go test ./... -json -timeout=300s`. CI results are ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Commits: `6d6bdda6`, `b554984e`, `fd4bedbe`.
+
+
+### Stage 167 follow-up — Check Store-header aliases before map decoding (2026-12-28)
+
+- [x] Move HVAR/VVAR fixed ItemVariationStore header and ItemVariationData-offset-array overlap checks ahead of all DeltaSetIndexMap decoding.
+- [x] Preserve the map-first diagnostic path for genuinely preceding sibling maps; offsets inside the Store header are now unconditionally classified as structural overlaps first.
+- [ ] User-local validation pending: `go test ./... -json -timeout=300s`. CI results are ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Commits: `a1a21d7e`, `fc422309`.
