@@ -251,9 +251,9 @@
 - [x] Exercise `GlyphHorizontalMetricsWithVariations` and `GlyphVerticalMetricsWithVariations`, not only their lower-level store evaluators.
 - [x] Cover both implicit glyph-index mapping and explicit DeltaSetIndexMap selection for HVAR and VVAR.
 - [x] Reuse the existing `font_test.go` metric fixture builders; do not add a test file.
-- [x] Commit the regression directly to `main` (`3521d09d`, encoding correction `cd61d478`).
+- [x] Commit the regression directly to `main` (`3521d09d`, encoding correction `cd61d478`, compile/API assertion corrections `152bf9d1`, `a7c10ca9`).
 - [ ] Obtain user-local focused and full test validation; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — end-to-end tests now assert HVAR advance width 440 and VVAR advance height 840 for compact and LONG_WORDS negative deltas, through both implicit and explicit maps. Awaiting user-local validation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — end-to-end tests now assert HVAR advance width 440 and VVAR advance height 840 for compact and LONG_WORDS negative deltas, through both implicit and explicit maps. The initial user build exposed a test call using the wrong VVAR helper signature; corrected it to pass map index and glyph ID, and corrected expected base metrics for glyph 1. Awaiting user-local revalidation.
 
 **Acceptance:** Both public metric APIs apply signed deltas without truncation or unsigned conversion and preserve implicit/explicit map semantics; complete local tests pass. CI is ignored.
