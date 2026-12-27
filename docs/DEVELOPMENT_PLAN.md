@@ -7540,3 +7540,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The second Lookup is declared at LookupList-relative offset 26 (absolute byte 128), but the fixture loop wrote it at byte 126 using an 18-byte stride. The first Lookup's serialized extent is 20 bytes (8-byte header plus 12-byte subtable), so the second record must be written with a 20-byte stride. This aligns the serialized records with their declared offsets and preserves parser strictness.
 
 **Validation boundary:** No local Go test execution is available in this environment. Keep this stage IN_PROGRESS until the focused test and full local suite pass. CI results are excluded.
+
+## GPOS Stage 3927 — End-to-end Script/LangSys PairPos selection — 2026-12-27
+
+- [x] Add a shaping-path regression in the existing `font_test.go` using a two-script, default/named-LangSys GPOS table.
+- [x] Verify DFLT default selects the first PairPos lookup and DFLT/ENG selects the second.
+- [x] Verify arab default and arab/ENG reverse the selected lookup mapping.
+- [x] Verify a missing requested language falls back to the selected script's default LangSys.
+- [x] Use distinct XAdvance deltas so the selected lookup is observable in the shaped run.
+- [ ] Run `TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups` locally.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** END-TO-END REGRESSION COMMITTED TO `main`; validation pending. Commit: `b3a59803883e0dccfa3f3aea54f0a9c37b62eac4`.
+
+**Validation boundary:** The test was reviewed against the OpenType GPOS 1.0 ScriptList, FeatureList, LookupList, PairPos format 1, PairSet, and Coverage layouts, but was not executed in this environment. The previously reported GSUB reserved-type failure remains unresolved on the user's local checkout until the local commit is confirmed; the remote `main` fixture already uses the corrected 20-byte Lookup stride. CI results are excluded.
