@@ -5854,8 +5854,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Normalize class-based input sequences into the existing contextual executor representation.
 - [x] Integrate Format 2 for selected top-level and nested GSUB type-5 lookups while retaining Formats 1 and 3.
 - [x] Add focused class expansion, nested execution, and malformed ClassDef/lookup-record regressions in font_test.go.
-- [ ] Run focused ContextSubst Format 2 tests and go test ./... -json -timeout=300s after this increment.
+- [x] Run focused ContextSubst Format 2 tests and go test ./... -json -timeout=300s; user confirmed the full suite passes on the Stage 3906 implementation.
+- [x] Add an end-to-end SFNT fixture selecting Format 2 through DFLT Script, rlig Feature, LookupList, and a nested SingleSubst action.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The user confirmed the full test suite passed after Stage 3905, establishing a validated baseline for this increment. Stage 3906 itself has not yet been run locally in this session.
+**Status:** IMPLEMENTED AND USER-VALIDATED for the Stage 3906 implementation. The user's all-tests-pass report applies to the Stage 3906 code before the additional SFNT integration regression added in the follow-up commit. That new regression still requires a fresh local test run.
 
-**Next:** Add an end-to-end SFNT fixture selecting a class-based Format 2 contextual lookup through Script/Feature/LookupList, then implement GSUB Reverse Chaining Single Substitution (Lookup Type 8). Preserve the shared contextual executor and avoid splitting font tests into additional files.
+**Next:** Validate the new SFNT integration regression, then implement GSUB Reverse Chaining Single Substitution (Lookup Type 8) with backtrack/input/lookahead matching and malformed offset tests. Preserve the shared contextual executor and avoid splitting font tests into additional files.
+
+
+## GSUB Stage 3907 — ContextSubst Format 2 SFNT integration regression — 2026-12-27
+
+- [x] Construct a minimal SFNT with DFLT Script and rlig Feature selecting a type-5 Format 2 Lookup.
+- [x] Verify ClassDef-driven matching and a nested type-1 SingleSubst action through the real shaping pipeline.
+- [ ] Run the new focused SFNT integration regression and full go test ./... -json -timeout=300s after this commit.
+
+**Status:** TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. The user's full-suite pass confirms the prior Format 2 parser and executor increment. It does not cover this newly added SFNT-level fixture yet.
+
+**Next:** After Stage 3907 validation, implement GSUB Lookup Type 8 Reverse Chaining Single Substitution with ordered backtrack/input/lookahead matching and strict offset/glyph validation.
