@@ -6968,3 +6968,15 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Regression guard committed directly to main; focused and full local validation pending user execution. No production behavior was changed in this stage.
 - **CI:** Ignored completely.
 - **Commit:** 239e44dc0e14a6c70de09bd5b16e45244e24d081.
+
+
+## Bugfix 2156 — Mark attachment parent search must respect the active lookup's LookupFlag
+
+- **Symptom:** `TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not` attached an eligible mark across an intermediate mark even though the nested MarkToBase lookup had no filtering flag. Actual offset was `(-475,34)`; expected `(0,0)`.
+- **Root cause:** Bugfix 2154 introduced unconditional skipping of every GDEF class-3 glyph in MarkToBase and MarkToLigature parent search. This incorrectly treated a mark as ignorable even when the active attachment lookup did not exclude it. Contextual parent lookup flags must not leak into nested attachment lookups.
+- **Fix:** Removed the unconditional GDEF-class test from MarkToBase and MarkToLigature parent searches. A candidate is skipped only when the active attachment lookup's own `gposLookupIgnoresGlyph` says it is excluded (the existing same-lookup MarkCoverage behavior is retained). This preserves independent LookupFlag semantics for nested lookups.
+- **Regression updates:** Updated `TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks` and `TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks` to explicitly set MarkAttachmentType so the intermediate mark is ignored by that lookup while the target mark remains eligible.
+- **User-reported failure:** Full suite failed in `TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not`.
+- **Status:** Corrective production change and updated tests committed; focused and full validation pending user execution.
+- **CI:** Ignored completely.
+- **Commits:** 60e5ab7ef443982e47fd131b3a8cefa93c254d1a (production), fcfde0c4d7c4fcaec14c2bfc343f10f8e6b5ea29 (tests).
