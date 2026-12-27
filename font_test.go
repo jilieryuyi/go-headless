@@ -20317,15 +20317,15 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 }
 
 func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
-	data := make([]byte, 68)
+	data := make([]byte, 70)
 	put16(data, 0, 2)  // ChainContextSubst Format 2.
-	put16(data, 2, 36) // Coverage.
-	put16(data, 4, 42) // Backtrack ClassDef.
-	put16(data, 6, 50) // Input ClassDef.
-	put16(data, 8, 60) // Lookahead ClassDef.
+	put16(data, 2, 38) // Coverage.
+	put16(data, 4, 44) // Backtrack ClassDef.
+	put16(data, 6, 52) // Input ClassDef.
+	put16(data, 8, 62) // Lookahead ClassDef.
 	put16(data, 10, 2) // Two ClassSets; class 0 has no rules.
 	put16(data, 12, 0)
-	put16(data, 14, 2) // ClassSet for input class 1.
+	put16(data, 14, 16) // ClassSet for input class 1.
 	put16(data, 16, 1) // One ChainSubClassRule.
 	put16(data, 18, 4) // Rule offset.
 	put16(data, 20, 1) // One backtrack class.
@@ -20338,22 +20338,22 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	put16(data, 34, 1) // SequenceIndex.
 	put16(data, 36, 2) // LookupListIndex.
 
-	put16(data, 36, 1) // Coverage Format 1.
-	put16(data, 38, 1) // One covered glyph.
-	put16(data, 40, 5) // Glyph 5 selects ClassSet 1.
-	put16(data, 42, 1) // Backtrack ClassDef Format 1.
-	put16(data, 44, 4) // Start glyph.
-	put16(data, 46, 1) // One class value.
-	put16(data, 48, 1) // Glyph 4 is class 1.
-	put16(data, 50, 1) // Input ClassDef Format 1.
-	put16(data, 52, 5) // Start glyph.
-	put16(data, 54, 2) // Two class values.
-	put16(data, 56, 1) // Glyph 5 is class 1.
-	put16(data, 58, 2) // Glyph 6 is class 2.
-	put16(data, 60, 1) // Lookahead ClassDef Format 1.
-	put16(data, 62, 7) // Start glyph.
-	put16(data, 64, 1) // One class value.
-	put16(data, 66, 3) // Glyph 7 is class 3.
+	put16(data, 38, 1) // Coverage Format 1.
+	put16(data, 40, 1) // One covered glyph.
+	put16(data, 42, 5) // Glyph 5 selects ClassSet 1.
+	put16(data, 44, 1) // Backtrack ClassDef Format 1.
+	put16(data, 46, 4) // Start glyph.
+	put16(data, 48, 1) // One class value.
+	put16(data, 50, 1) // Glyph 4 is class 1.
+	put16(data, 52, 1) // Input ClassDef Format 1.
+	put16(data, 54, 5) // Start glyph.
+	put16(data, 56, 2) // Two class values.
+	put16(data, 58, 1) // Glyph 5 is class 1.
+	put16(data, 60, 2) // Glyph 6 is class 2.
+	put16(data, 62, 1) // Lookahead ClassDef Format 1.
+	put16(data, 64, 7) // Start glyph.
+	put16(data, 66, 1) // One class value.
+	put16(data, 68, 3) // Glyph 7 is class 3.
 
 	rules, err := parseOpenTypeChainContextSubstitutionFormat2(data, 16, 4)
 	if err != nil {
@@ -20381,7 +20381,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		want string
 	}{
 		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
-		{name: "input class value out of range", mutate: func(b []byte) { put16(b, 56, 0xffff) }, want: "input ClassDef"},
+		{name: "input class value out of range", mutate: func(b []byte) { put16(b, 60, 0xffff) }, want: "input ClassDef"},
 		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
