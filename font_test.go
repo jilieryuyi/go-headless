@@ -24205,3 +24205,139 @@ func TestSFNTShaperMultipleSubstitutionCoverageFormat2DisjointRanges(t *testing.
 		}
 	}
 }
+
+
+func TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 30
+		lookupListOffset  = 46
+		chainLookupOffset = lookupListOffset + 6
+		singleLookupOffset = chainLookupOffset + 94
+	)
+	gpos := make([]byte, lookupListOffset+6+94+22)
+	put16(gpos, 0, 1) // GPOS 1.0
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	// DFLT default LangSys selects the kern feature.
+	put16(gpos, scriptListOffset, 1)
+	copy(gpos[scriptListOffset+2:], "DFLT")
+	put16(gpos, scriptListOffset+6, 8)
+	put16(gpos, scriptListOffset+8, 4) // Script default LangSys offset.
+	put16(gpos, scriptListOffset+10, 0)
+	put16(gpos, scriptListOffset+12, 0)
+	put16(gpos, scriptListOffset+14, 0xffff)
+	put16(gpos, scriptListOffset+16, 1)
+	put16(gpos, scriptListOffset+18, 0)
+
+	put16(gpos, featureListOffset, 1)
+	copy(gpos[featureListOffset+2:], "kern")
+	put16(gpos, featureListOffset+6, 8)
+	put16(gpos, featureListOffset+8, 0) // FeatureParams.
+	put16(gpos, featureListOffset+10, 1)
+	put16(gpos, featureListOffset+12, 0) // Select only parent Lookup 0.
+
+	// LookupList: Lookup 0 is ChainContextPos Format 3; Lookup 1 is the
+	// referenced SinglePos lookup and is intentionally not feature-selected.
+	put16(gpos, lookupListOffset, 2)
+	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+4, 100)
+
+	put16(gpos, chainLookupOffset, 8)
+	put16(gpos, chainLookupOffset+2, 0)
+	put16(gpos, chainLookupOffset+4, 1)
+	put16(gpos, chainLookupOffset+6, 8)
+	chain := gpos[chainLookupOffset+8 : singleLookupOffset]
+	put16(chain, 0, 3)
+	put16(chain, 2, 1)
+	put16(chain, 4, 22)
+	put16(chain, 6, 2)
+	put16(chain, 8, 38)
+	put16(chain, 10, 54)
+	put16(chain, 12, 1)
+	put16(chain, 14, 70)
+	put16(chain, 16, 1)
+	put16(chain, 18, 1) // SequenceIndex 1: second input glyph.
+	put16(chain, 20, 1) // LookupListIndex 1: SinglePos.
+	for i, ranges := range [][][3]uint16{
+		{{1, 2, 0}, {5, 5, 2}},
+		{{6, 7, 0}, {10, 10, 2}},
+		{{11, 12, 0}, {15, 15, 2}},
+		{{16, 17, 0}, {19, 19, 2}},
+	} {
+		base := 22 + i*16
+		put16(chain, base, 2)
+		put16(chain, base+2, 2)
+		for j, item := range ranges {
+			at := base + 4 + j*6
+			put16(chain, at, item[0])
+			put16(chain, at+2, item[1])
+			put16(chain, at+4, item[2])
+		}
+	}
+
+	put16(gpos, singleLookupOffset, 1)
+	put16(gpos, singleLookupOffset+2, 0)
+	put16(gpos, singleLookupOffset+4, 1)
+	put16(gpos, singleLookupOffset+6, 8)
+	single := gpos[singleLookupOffset+8:]
+	put16(single, 0, 1) // SinglePos Format 1.
+	put16(single, 2, 8) // Coverage offset.
+	put16(single, 4, 1) // ValueFormat: XPlacement.
+	put16(single, 6, 7)
+	put16(single, 8, 1) // Coverage Format 1.
+	put16(single, 10, 1)
+	put16(single, 12, 15)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 32)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 32)
+	fontData := make([]byte, 0, len(gpos)+len(head)+len(hhea)+len(maxp))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse selected chained contextual GPOS table: %v", err)
+	}
+	if len(lookups) != 2 {
+		t.Fatalf("parsed GPOS lookup entries = %d, want parent and referenced lookup: %+v", len(lookups), lookups)
+	}
+	if lookups[0].lookupListIndex != 0 || !lookups[0].featureSelected || len(lookups[0].chainedContextual) != 1 {
+		t.Fatalf("parent lookup metadata = %+v, want selected LookupList index 0 with one chained rule", lookups[0])
+	}
+	if lookups[1].lookupListIndex != 1 || lookups[1].featureSelected || lookups[1].single == nil {
+		t.Fatalf("referenced lookup metadata = %+v, want non-selected LookupList index 1 SinglePos dependency", lookups[1])
+	}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true},
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 15, HasGlyph: true},
+		{GlyphID: 19, HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("execute selected chained contextual GPOS lookup: %v", err)
+	}
+	if shaped.Clusters[2].XOffset != 7 || shaped.Clusters[0].XOffset != 0 || shaped.Clusters[1].XOffset != 0 || shaped.Clusters[3].XOffset != 0 {
+		t.Fatalf("end-to-end contextual positioning offsets = [%v %v %v %v], want [0 0 7 0]",
+			shaped.Clusters[0].XOffset, shaped.Clusters[1].XOffset, shaped.Clusters[2].XOffset, shaped.Clusters[3].XOffset)
+	}
+}
