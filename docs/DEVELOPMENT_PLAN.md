@@ -6700,12 +6700,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a parser regression using zero-range backtrack, input, and lookahead ClassDefs and verify Class 0 expands across the complete glyph domain.
 - [x] Add regressions for rules that reference an empty implicit Class 0 in backtrack, input-tail, and lookahead positions.
 - [x] Remove over-validation that rejected empty referenced classes; preserve empty glyph sets so such rules remain structurally parseable but cannot match at those positions.
-- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`); user reported all tests passing after this stage.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; awaiting user-reported local validation. Commits: 3baf09759d2d200b62f45e5ec99dbc922f966e0c, 7720023007c0642c446da7787ed6009f2cd14fc9.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Commits: 3baf09759d2d200b62f45e5ec99dbc922f966e0c, 7720023007c0642c446da7787ed6009f2cd14fc9.
 
 **Specification basis:** OpenType ClassDef Format 2 defines ClassRangeCount as the number of ClassRangeRecords and states that glyphs not covered by a record belong to Class 0. It does not require every referenced class to contain a glyph. Therefore a zero-record table is valid, and a referenced but empty class must not be rejected merely for having no glyph members.
 
 **Validation boundary:** No local Go command was run; CI is excluded. User must validate with `go test ./... -json -timeout=300s`.
 
 **Next:** If validation passes, inspect Format 2 class-set count against the maximum class value actually assigned by the input ClassDef, and verify Coverage glyphs all resolve to a ClassSet slot. Avoid rejecting sparse but valid class numbering.
+
+
+## GSUB Stage 3944 — covered input class must resolve to a ClassSet — 2026-12-27
+
+- [x] Validate the input ClassDef class assigned to every glyph in the ChainContextSubst Format 2 Coverage against the ClassSet array bounds.
+- [x] Preserve sparse class assignments on glyphs outside Coverage; those glyphs do not select a ClassSet and must not be rejected solely because their class ID is larger than ClassSetCount.
+- [x] Add a malformed-input regression where a covered glyph resolves to class 2 while only ClassSet slots 0 and 1 are declared.
+- [x] Retain the existing full-width class-ID regression on a non-covered glyph to guard against over-validation.
+- [ ] Run the focused ChainContextSubst Format 2 parser test and full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO MAIN; validation pending. Commits: f6aae7dfa26756e8fbc24832978889bc301ab7a7 (parser validation), 690c193d72159d3962b31a26704e12b283a23200 (regression test).
+
+**Next:** After local validation, continue the GSUB Format 2 semantic audit: verify ClassSet indexing for covered glyphs across ClassDef Formats 1 and 2, including null ClassSet entries and sparse non-covered classes. Then inspect adjacent GSUB lookup types for any independently demonstrated coverage/class-domain gaps.
