@@ -60,7 +60,7 @@ func (s SFNTRasterizer) RasterizeText(text string, style TextStyle) (*image.Alph
   for _,contour:=range outline.Contours {
    if len(contour)==0{continue}
    points:=make([]struct{p outlineVertex;on bool},len(contour))
-   for i,p:=range contour {points[i].p=outlineVertex{pen+float64(p.X)*scale,-float64(p.Y)*scale};points[i].on=p.OnCurve}
+   for i,p:=range contour {points[i].p=outlineVertex{pen+cl.XOffset+float64(p.X)*scale,-float64(p.Y)*scale};points[i].on=p.OnCurve}
    midpoint:=func(a,b outlineVertex)outlineVertex{return outlineVertex{(a.x+b.x)/2,(a.y+b.y)/2}}
    first,last:=points[0],points[len(points)-1]
    start:=first.p
