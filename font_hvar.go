@@ -111,14 +111,10 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 		mapping *deltaSetIndexMap
 		size int
 	}
-	// Reject maps embedded in the fixed ItemVariationStore header or its
-	// ItemVariationData offset array before interpreting those bytes as maps.
-	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
-	storeHeaderEnd := storeOffset + 8 + storeDataCount*4
-	for i, offset := range mapOffsets {
-		if offset != 0 && offset >= storeOffset && offset < storeHeaderEnd {
-			return nil, fmt.Errorf("goheadless: overlapping HVAR ItemVariationStore and DeltaSetIndexMap %d", i)
-		}
+	// Reject map ranges that cross the Store boundary before decoding their
+	// entries; malformed aliased bytes must not mask the structural overlap.
+	if err := validateVariationMapStoreHeaderOverlap("HVAR", data, 20, storeOffset, mapOffsets[:]); err != nil {
+		return nil, err
 	}
 	decodedMaps := make(map[uint64]decodedMap, 3)
 	// If the Store signature itself is malformed, its extent cannot be used

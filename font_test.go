@@ -35267,12 +35267,17 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 			headerSize = 24
 		}
 		storeOffset := headerSize
-		data := make([]byte, headerSize+regionStart+4+regionBytes)
+		if placement == "store-header-prefix" {
+			storeOffset += 8
+		}
+		data := make([]byte, storeOffset+regionStart+4+regionBytes)
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint32(data[4:], uint32(storeOffset))
 		mapOffset := storeOffset + regionStart + 4
 		if placement == "store-header" {
 			mapOffset = storeOffset + 1
+		} else if placement == "store-header-prefix" {
+			mapOffset = storeOffset - 2
 		}
 		binary.BigEndian.PutUint32(data[8:], uint32(mapOffset))
 		binary.BigEndian.PutUint16(data[storeOffset:], itemVariationStoreFormat)
@@ -35287,7 +35292,7 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 		return data
 	}
 	for _, kind := range []string{"HVAR", "VVAR"} {
-		for _, placement := range []string{"region-list", "store-header"} {
+		for _, placement := range []string{"region-list", "store-header", "store-header-prefix"} {
 			for _, malformedMap := range []bool{false, true} {
 				name := kind + "/" + placement + "/valid-map"
 				if malformedMap {

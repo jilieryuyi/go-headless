@@ -7,6 +7,79 @@ import (
 	"sort"
 )
 
+
+// deltaSetIndexMapEncodedLength validates the bounded map header and computes
+// its encoded extent without allocating or decoding entries. Variation metric
+// tables use this preflight to reject maps that cross into an ItemVariationStore
+// before malformed entry payloads can obscure the structural overlap.
+func deltaSetIndexMapEncodedLength(data []byte) (int, error) {
+	if len(data) < 4 {
+		return 0, fmt.Errorf("goheadless: truncated DeltaSetIndexMap")
+	}
+	format, entryFormat := data[0], data[1]
+	if format > 1 || entryFormat&0xc0 != 0 {
+		return 0, fmt.Errorf("goheadless: unsupported DeltaSetIndexMap format or reserved bits")
+	}
+	entrySize := int((entryFormat>>4)&0x03) + 1
+	innerBits := int(entryFormat&0x0f) + 1
+	if innerBits > entrySize*8 {
+		return 0, fmt.Errorf("goheadless: invalid DeltaSetIndexMap inner index bit count")
+	}
+	pos := 4
+	var count uint64
+	if format == 0 {
+		count = uint64(binary.BigEndian.Uint16(data[2:4]))
+	} else {
+		if len(data) < 6 {
+			return 0, fmt.Errorf("goheadless: truncated DeltaSetIndexMap format 1 count")
+		}
+		count = uint64(binary.BigEndian.Uint32(data[2:6]))
+		pos = 6
+	}
+	if count == 0 || count > 1<<16 || count > uint64((len(data)-pos)/entrySize) {
+		return 0, fmt.Errorf("goheadless: invalid DeltaSetIndexMap entry count")
+	}
+	return pos + int(count)*entrySize, nil
+}
+
+// validateVariationMapStoreHeaderOverlap rejects DeltaSetIndexMaps whose
+// encoded extent crosses into the ItemVariationStore, including maps whose
+// headers begin before the store but whose count or entries alias its header.
+// The caller validates the enclosing table header and Store offset first.
+func validateVariationMapStoreHeaderOverlap(tag string, data []byte, tableHeaderSize int, storeOffset uint64, mapOffsets []uint64) error {
+	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
+	storeHeaderEnd := storeOffset + 8 + storeDataCount*4
+	for i, offset := range mapOffsets {
+		if offset == 0 {
+			continue
+		}
+		if offset >= storeOffset && offset < storeHeaderEnd {
+			return fmt.Errorf("goheadless: overlapping %s ItemVariationStore and DeltaSetIndexMap %d", tag, i)
+		}
+		if offset < uint64(tableHeaderSize) || offset >= storeOffset {
+			continue
+		}
+		// Every map needs at least four header bytes; format 1 needs six.
+		// Check this before parsing the format so even an invalid format byte
+		// cannot mask a header that physically crosses the Store boundary.
+		minimumHeader := uint64(4)
+		if offset < uint64(len(data)) && data[int(offset)] == 1 {
+			minimumHeader = 6
+		}
+		if minimumHeader > storeOffset-offset {
+			return fmt.Errorf("goheadless: overlapping %s ItemVariationStore and DeltaSetIndexMap %d", tag, i)
+		}
+		length, err := deltaSetIndexMapEncodedLength(data[int(offset):])
+		if err != nil {
+			return fmt.Errorf("goheadless: invalid %s DeltaSetIndexMap %d: %w", tag, i, err)
+		}
+		if uint64(length) > storeOffset-offset {
+			return fmt.Errorf("goheadless: overlapping %s ItemVariationStore and DeltaSetIndexMap %d", tag, i)
+		}
+	}
+	return nil
+}
+
 // itemVariationStoreEncodedLength returns the encoded byte extent of a validated
 // ItemVariationStore. Callers use it to keep sibling structures from aliasing
 // the store's physical storage.
