@@ -25,7 +25,8 @@
 - [x] Retain the format-zero check for maps decoded after the ItemVariationStore.
 - [x] Replace the incorrect format-one acceptance test with rejection coverage for all four VVAR map slots and both before-Store and after-Store physical layouts.
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local full-suite validation for this exact `main` revision. CI is ignored.
+- [x] Reconcile the reported `accept format-one map` failures: they came from the intermediate main revision after the parser restriction commit but before the test-expectation replacement commit. The current main test source no longer contains those obsolete acceptance cases; it rejects format 1 across all four slots and both physical layouts.
+- [ ] Obtain user-local full-suite validation for the current coherent `main` head (`f6142ae27dbe3d32a89d7f346b5da7ab8699b421`). CI is ignored.
 
 **Status:** IN PROGRESS — spec-correct parser behavior and regression tests are committed; awaiting user-local validation.
 
