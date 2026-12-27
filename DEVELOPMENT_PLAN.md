@@ -26811,7 +26811,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add GPOS regression coverage proving MarkToLigature can find the ligature through marked continuations and cannot cross an unrelated glyphless cluster.
 - [ ] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The GPOS traversal is narrowly scoped by explicit continuation metadata; ordinary glyphless-cluster boundaries remain unchanged.
+**Status:** IMPLEMENTED — VALIDATION PENDING. The GPOS traversal is narrowly scoped by explicit continuation metadata; ordinary glyphless-cluster boundaries remain unchanged. Focused tests cover both attachment types and negative boundary cases.
 
 ## GSUB Stage 3983 — Preserve source order for non-contiguous ligature substitutions
 
