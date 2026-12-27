@@ -26978,4 +26978,4 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add tests for LTR/RTL edge selection, mixed-direction visual spans, zero-width clusters, outside-edge clamping, empty lines, and multiple source ranges.
 - [ ] Run focused hit-test tests and full `go test ./... -json -timeout=300s` on the current main checkout.
 
-**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commit: `737ae99b4a490879b50777e43ce246c80935dc32` (hit-test API), `5ff2d1d48c3df7885297176e4cbb5fe5683bd2c4` (regressions). The API returns cluster-edge positions only; intra-cluster caret stops and ligature caret tables remain separate work.
+**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `737ae99b4a490879b50777e43ce246c80935dc32` (hit-test API), `5ff2d1d48c3df7885297176e4cbb5fe5683bd2c4` (regressions), `8e197b8936c7529cdc4960a867cd17bc9ed5606f` and `a365f4513cb1ceaa2b72e8e58022474ac65530d4` (correct test fixtures for new source-span text and DOM provenance). The API returns cluster-edge positions only; intra-cluster caret stops and ligature caret tables remain separate work.
