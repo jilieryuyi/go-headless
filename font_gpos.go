@@ -414,7 +414,7 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 	return nil
 }
 
-func applyOpenTypeGPOSPairMatch(left, right *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext, pairKey uint64, rightIndex int, matchedPairs, matchedPairConsumesSecond, consumedSecond map[uint64]bool, consumedGlyphs map[int]bool) (bool, error) {
+func applyOpenTypeGPOSPairMatch(left, right *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext, pairKey uint64, rightIndex int, matchedPairs, matchedPairConsumesSecond map[uint64]bool, consumedGlyphs map[int]bool) (bool, error) {
 	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, context); err != nil {
 		return false, err
 	}
@@ -1646,7 +1646,6 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 				matchedPairConsumesSecond = make(map[uint64]bool)
 				matchedPairConsumesSecondByLookup[pairs.lookupListIndex] = matchedPairConsumesSecond
 			}
-			consumedPairSecondGlyphs := consumedPairSecondGlyphsByLookup[pairs.lookupListIndex]
 			if consumedPairSecondGlyphs == nil {
 				consumedPairSecondGlyphs = make(map[int]bool)
 				consumedPairSecondGlyphsByLookup[pairs.lookupListIndex] = consumedPairSecondGlyphs
