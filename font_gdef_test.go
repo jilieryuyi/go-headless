@@ -1806,6 +1806,45 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 	})
 
 
+	for _, tc := range []struct {
+		name       string
+		lookupType uint16
+	}{
+		{name: "parsed ContextPos invokes GDEF-filtered MarkToLigature", lookupType: 7},
+		{name: "parsed ChainContextPos invokes GDEF-filtered MarkToLigature", lookupType: 8},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			gpos := buildContextualMarkToLigatureGPOS(t, tc.lookupType)
+			font := newFont(gpos)
+			// Glyph 1 is a ligature, not a base; retain the shared mark
+			// classes and attachment classes for glyphs 2 and 3.
+			gdefOffset := int(font.tables["GDEF"].Offset)
+			binary.BigEndian.PutUint16(font.data[gdefOffset+18:], 2)
+			clusters := []ShapedCluster{
+				{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
+				{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+				{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+			}
+			if tc.lookupType == 8 {
+				clusters = append(clusters, ShapedCluster{GlyphID: 4, Text: "lookahead", HasGlyph: true})
+			}
+			shaped := ShapedText{Clusters: clusters}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply parsed contextual MarkToLigature: %v", err)
+			}
+			filtered := shaped.Clusters[1]
+			if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
+				filtered.XOffset != 7 || filtered.YOffset != 8 {
+				t.Fatalf("contextual MarkToLigature changed filtered mark: %+v", filtered)
+			}
+			mark := shaped.Clusters[2]
+			if mark.XOffset != -475 || mark.YOffset != 34 || mark.Advance != 0 {
+				t.Fatalf("contextual MarkToLigature mark = %+v, want final-component offsets (-475,34) and unchanged advance", mark)
+			}
+		})
+	}
+
+
 }
 
 // buildContextualMarkToBaseGPOS constructs a real two-lookup GPOS table.
