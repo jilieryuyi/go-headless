@@ -7260,3 +7260,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** `x/text/unicode/bidi.calculateOrdering` groups adjacent characters by resolved level parity, not by their full embedding level. A single run may therefore contain an isolate initiator, isolate content, and trailing parent text when their parity matches. The previous run-based heuristic could not reconstruct those boundaries, and its single-run fast path skipped visual reordering. The new path assigns each shaped cluster an embedding floor from the isolate/explicit-embedding stack, combines it with x/text's resolved direction parity, then applies L2 to cluster order. Source byte spans are carried with the clusters and are not regenerated.
 
 **Validation boundary:** The user's latest report confirms the run-level correction still failed all seven tests. The cluster-level implementation has not yet been executed locally; no passing result is claimed. CI results are excluded.
+
+## Runtime owner Stage 4011 — Clear execution state after timer-deadline panic — 2026-12-27
+
+- [x] Reproduce the reported lifecycle: timer deadline provider panics, the panic is isolated, and a subsequent owner request still completes.
+- [x] Make the deadline lookup's top-level owner-loop boundary explicitly clear `executing` after panic recovery, before the loop accepts another event.
+- [x] Preserve the existing callback wrapper's save/restore behavior for genuinely nested owner callbacks; the explicit clear is limited to the top-level deadline task.
+- [x] Keep the regression in the existing `javascript_test.go` module test file without adding another test file.
+- [ ] Run `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** FIX COMMITTED; user-side validation pending. Commit: `2a8afc4`.
+
+**Root cause:** The timer deadline provider is invoked as a top-level owner-loop callback. Its panic is recovered, but the reported regression shows that the execution marker can remain set when control returns to the event loop. The deadline boundary now explicitly clears `executing` after the callback wrapper returns, ensuring a panic cannot leak the marker into the next Runtime request. Nested callback scopes retain their previous-state restoration semantics.
+
+**Validation boundary:** The user's latest full-suite run reported only `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` failing. The correction has been committed but not executed in a local Go environment here. CI results are excluded.
