@@ -5,9 +5,9 @@
 - [x] Append unrelated trailing bytes and assert the parser-reported encoded size excludes them.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit regression coverage directly to `main` (`48664f22`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — packed entry-width and trailing-byte coverage is committed; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — packed entries across all supported widths decode correctly and trailing sibling bytes are excluded from the encoded extent; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** DeltaSetIndexMap packed entries decode correctly for all supported entry widths and report their exact encoded extent independent of trailing sibling bytes; full local tests pass. CI is ignored.
 
