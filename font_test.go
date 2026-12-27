@@ -36491,6 +36491,55 @@ func FuzzOpenTypeContextRuleLookupFlagVisibleStream(f *testing.F) {
 	})
 }
 
+func FuzzValidateOpenTypeLookupFlagAgainstOracle(f *testing.F) {
+	for _, seed := range []struct {
+		tag byte
+		flag uint16
+		index uint16
+		gdef byte
+		setCount byte
+	}{
+		{0, 0, 0, 0, 0},
+		{1, 0x0002, 0, 1, 0},
+		{1, 0x0010, 0, 0, 1},
+		{1, 0x0100, 0, 2, 0},
+		{2, 0x00e0, 0, 3, 1},
+		{1, 0x0010, 1, 3, 1},
+	} {
+		f.Add(seed.tag, seed.flag, seed.index, seed.gdef, seed.setCount)
+	}
+	f.Fuzz(func(t *testing.T, rawTag byte, flag, setIndex uint16, rawGDEF, rawSetCount byte) {
+		tag := "GPOS"
+		switch rawTag % 3 {
+		case 0:
+			tag = "GSUB"
+		case 1:
+			tag = "GPOS"
+		default:
+			tag = "kern"
+		}
+		gdef := &gposGlyphDefinition{
+			hasGlyphClassDef: rawGDEF&1 != 0,
+			hasMarkAttachClassDef: rawGDEF&2 != 0,
+		}
+		setCount := int(rawSetCount % 5)
+		gdef.markGlyphSets = make([][]uint16, setCount)
+		for i := range gdef.markGlyphSets {
+			gdef.markGlyphSets[i] = []uint16{uint16(i)}
+		}
+		wantValid := tag == "GSUB" || tag == "GPOS"
+		wantValid = wantValid && flag&0x00e0 == 0
+		wantValid = wantValid && (flag&0x000e == 0 || gdef.hasGlyphClassDef)
+		wantValid = wantValid && (flag&0xff00 == 0 || gdef.hasMarkAttachClassDef)
+		wantValid = wantValid && (flag&0x0010 == 0 || int(setIndex) < setCount)
+		err := validateOpenTypeLookupFlag(tag, flag, setIndex, gdef)
+		if (err == nil) != wantValid {
+			t.Fatalf("validateOpenTypeLookupFlag(tag=%q flag=%#04x set=%d gdef=%#x sets=%d) err=%v, wantValid=%v",
+				tag, flag, setIndex, rawGDEF, setCount, err, wantValid)
+		}
+	})
+}
+
 func FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},

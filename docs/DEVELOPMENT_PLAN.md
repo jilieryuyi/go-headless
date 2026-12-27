@@ -1,14 +1,28 @@
+## Stage 243 — Differential-fuzz OpenType LookupFlag validation (2026-12-28)
+
+- [x] Generate GSUB, GPOS, and unsupported table tags with arbitrary LookupFlag bits.
+- [x] Vary GDEF GlyphClassDef and MarkAttachClassDef availability independently.
+- [x] Verify reserved-bit rejection and required GDEF table dependencies against an independent validity oracle.
+- [x] Exercise MarkFilteringSet bounds, including empty and populated GDEF set arrays.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — LookupFlag validation differential fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** LookupFlag validation must accept exactly the supported flag/tag/GDEF combinations and reject reserved bits or missing/out-of-range GDEF dependencies.
+
 ## Stage 242 — Differential-fuzz GDEF mark glyph set membership (2026-12-28)
 
 - [x] Generate sorted mark-glyph sets with arbitrary 16-bit glyph IDs and duplicate entries.
 - [x] Compare binary-search membership against an independent linear-scan oracle.
 - [x] Exercise empty sets, boundary glyph IDs, nil GDEF, and invalid set indices.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — mark glyph set membership differential fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full test suite passed on 2026-12-28.
 
 **Acceptance:** Binary-search membership must agree with linear membership for all sorted generated sets and safely reject absent or invalid set references.
+
 
 ## Stage 241 — Differential-fuzz GPOS LookupFlag ignore semantics (2026-12-28)
 
@@ -16,11 +30,12 @@
 - [x] Compare `gposLookupIgnoresGlyph` against an independent truth-table oracle.
 - [x] Cover precedence of IgnoreMarks, MarkFilteringSet, and MarkAttachmentType for mark glyphs.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — LookupFlag semantic differential fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full test suite passed on 2026-12-28.
 
 **Acceptance:** LookupFlag filtering decisions must match the OpenType-defined class and precedence rules for all generated supported flag combinations.
+
 
 ## Stage 240 — Fuzz contextual GPOS LookupFlag visible-stream filtering (2026-12-28)
 
