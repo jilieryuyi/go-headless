@@ -24341,3 +24341,65 @@ func TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup(t *tes
 			shaped.Clusters[0].XOffset, shaped.Clusters[1].XOffset, shaped.Clusters[2].XOffset, shaped.Clusters[3].XOffset)
 	}
 }
+
+
+// TestGPOSContextualReferencedLookupValidationIsAtomic protects contextual
+// positioning from partial mutation when a later PosLookupRecord is invalid.
+func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
+	baseClusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true},
+		{GlyphID: 10, HasGlyph: true},
+	}
+	parent := gposPairLookup{
+		lookupListIndex: 0,
+		chainedContextual: []gposContextRule{{
+			Input: [][]uint16{{5}, {10}},
+			Records: []gposLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 1},
+				{SequenceIndex: 1, LookupListIndex: 99},
+			},
+		}},
+	}
+	validDependency := gposPairLookup{
+		lookupListIndex: 1,
+		single: map[uint16]gposPairAdjustment{5: {XPlacement: 13}},
+	}
+	clusters := append([]ShapedCluster(nil), baseClusters...)
+	_, _, err := applyGPOSContextualLookupAt(clusters, []gposPairLookup{parent, validDependency}, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil {
+		t.Fatal("expected missing referenced LookupList entry to fail")
+	}
+	if !reflect.DeepEqual(clusters, baseClusters) {
+		t.Fatalf("failed contextual lookup partially mutated clusters: got %#v, want %#v", clusters, baseClusters)
+	}
+
+	badSequence := parent
+	badSequence.chainedContextual = []gposContextRule{{
+		Input: [][]uint16{{5}, {10}},
+		Records: []gposLookupRecord{{SequenceIndex: 2, LookupListIndex: 1}},
+	}}
+	clusters = append([]ShapedCluster(nil), baseClusters...)
+	_, _, err = applyGPOSContextualLookupAt(clusters, []gposPairLookup{badSequence, validDependency}, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil {
+		t.Fatal("expected PosLookupRecord SequenceIndex outside matched input to fail")
+	}
+	if !reflect.DeepEqual(clusters, baseClusters) {
+		t.Fatalf("invalid SequenceIndex partially mutated clusters: got %#v, want %#v", clusters, baseClusters)
+	}
+}
+
+// TestGPOSReferencedLookupRetainsAllSubtables verifies dependency resolution
+// uses the original LookupList index and tries every subtable in that lookup.
+func TestGPOSReferencedLookupRetainsAllSubtables(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 4, single: map[uint16]gposPairAdjustment{3: {XPlacement: 2}}},
+		{lookupListIndex: 4, single: map[uint16]gposPairAdjustment{5: {XPlacement: 17}}},
+	}
+	if err := applyGPOSReferencedLookupAt(clusters, lookups, 4, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+		t.Fatalf("apply second subtable of referenced lookup: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 17 {
+		t.Fatalf("referenced lookup XPlacement = %v, want 17", got)
+	}
+}
