@@ -24956,6 +24956,117 @@ func TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup(t *tes
 
 // TestGPOSContextualReferencedLookupValidationIsAtomic protects contextual
 // positioning from partial mutation when a later PosLookupRecord is invalid.
+
+// TestSelectedGPOSContextPositionFormat3ExecutesReferencedSinglePosLookup
+// exercises the non-chained ContextPos Format 3 path through feature selection,
+// dependency lookup parsing, and the SFNT shaper.
+func TestSelectedGPOSContextPositionFormat3ExecutesReferencedSinglePosLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 30
+		lookupListOffset  = 46
+		parentLookup      = lookupListOffset + 6
+		singleLookup      = lookupListOffset + 40
+	)
+	gpos := make([]byte, singleLookup+22)
+	put16(gpos, 0, 1) // GPOS 1.0
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	// DFLT default LangSys selects the kern feature.
+	put16(gpos, scriptListOffset, 1)
+	copy(gpos[scriptListOffset+2:], "DFLT")
+	put16(gpos, scriptListOffset+6, 8)
+	put16(gpos, scriptListOffset+8, 4)
+	put16(gpos, scriptListOffset+10, 0)
+	put16(gpos, scriptListOffset+12, 0)
+	put16(gpos, scriptListOffset+14, 0xffff)
+	put16(gpos, scriptListOffset+16, 1)
+	put16(gpos, scriptListOffset+18, 0)
+
+	put16(gpos, featureListOffset, 1)
+	copy(gpos[featureListOffset+2:], "kern")
+	put16(gpos, featureListOffset+6, 8)
+	put16(gpos, featureListOffset+8, 0)
+	put16(gpos, featureListOffset+10, 1)
+	put16(gpos, featureListOffset+12, 0)
+
+	// Lookup 0 is the selected ContextPos Format 3; Lookup 1 is its
+	// non-selected SinglePos dependency.
+	put16(gpos, lookupListOffset, 2)
+	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+4, 40)
+	put16(gpos, parentLookup, 7)
+	put16(gpos, parentLookup+2, 0)
+	put16(gpos, parentLookup+4, 1)
+	put16(gpos, parentLookup+6, 8)
+
+	context := gpos[parentLookup+8 : singleLookup]
+	put16(context, 0, 3)
+	put16(context, 2, 2) // Two input glyphs.
+	put16(context, 4, 1) // One PosLookupRecord.
+	put16(context, 6, 14)
+	put16(context, 8, 20)
+	put16(context, 10, 1) // Apply dependency to input glyph 1.
+	put16(context, 12, 1) // LookupList index 1.
+	for i, glyph := range []uint16{10, 15} {
+		base := 14 + i*6
+		put16(context, base, 1) // Coverage Format 1.
+		put16(context, base+2, 1)
+		put16(context, base+4, glyph)
+	}
+
+	put16(gpos, singleLookup, 1)
+	put16(gpos, singleLookup+2, 0)
+	put16(gpos, singleLookup+4, 1)
+	put16(gpos, singleLookup+6, 8)
+	single := gpos[singleLookup+8:]
+	put16(single, 0, 1) // SinglePos Format 1.
+	put16(single, 2, 8)
+	put16(single, 4, 1) // XPlacement.
+	put16(single, 6, 7)
+	put16(single, 8, 1) // Coverage Format 1.
+	put16(single, 10, 1)
+	put16(single, 12, 15)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 32)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 32)
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 15, HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("execute selected ContextPos Format 3 lookup: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 7 {
+		t.Fatalf("ContextPos Format 3 referenced SinglePos XOffset = %v, want 7; clusters=%+v", got, shaped.Clusters)
+	}
+	if got := shaped.Clusters[0].XOffset; got != 0 {
+		t.Fatalf("ContextPos Format 3 changed unmatched first glyph XOffset = %v, want 0", got)
+	}
+}
+
 func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
 	baseClusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},

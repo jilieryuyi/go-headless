@@ -8470,9 +8470,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Make PairPos Format 2 return a zero-value lookup when either ClassDef parser fails.
 - [x] Extend atomic failure semantics to every PairPos Format 2 parse error path, including malformed Coverage discovered after class-matrix allocation.
 - [x] Add a regression proving malformed Coverage does not expose an allocated class matrix.
-- [ ] Run focused malformed ClassDef, Coverage, and PairPos Format 2 tests.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused malformed ClassDef, Coverage, and PairPos Format 2 tests.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. All error exits now return a zero-value `gposPairLookup`; valid PairPos parsing is unchanged. The added Coverage regression specifically exercises failure after matrix allocation. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user confirms the full test command passes after the implementation commit. CI results are excluded.
 
 **Version check:** Before reporting any repeated compiler error, compare `git rev-parse HEAD` with the latest `origin/main` and inspect the exact reported source lines. The known sparse ClassDef expected-value table on main uses `int16`, and its assertions explicitly convert both operands to `float64`.
+
+## Font shaping Stage 4081 — ContextPos Format 3 end-to-end execution
+
+- [x] Add a selected GPOS ContextPos Format 3 fixture with two input Coverages.
+- [x] Exercise PosLookupRecord SequenceIndex dispatch to a non-selected SinglePos dependency.
+- [x] Assert the referenced adjustment is applied only to the intended input glyph.
+- [ ] Run the focused ContextPos Format 3 integration test.
+- [ ] Run the contextual GPOS parser and execution regression group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The test covers feature selection, contextual dependency lookup resolution, SequenceIndex targeting, and actual SinglePos execution through SFNTShaper. CI results are excluded.
+
+**Next:** Extend equivalent end-to-end coverage to ContextPos Format 1/2 and chained formats where the existing tests only exercise parser-level behavior.
