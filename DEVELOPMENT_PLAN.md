@@ -26746,3 +26746,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. This corrects the regression fixture; the CursivePos production guard remains in place.
+
+
+## GSUB Stage 3977 — Reject non-finite CursivePos source offsets
+
+- [x] Add validation for the source glyph's horizontal origin-plus-advance and vertical offset before resolving and applying CursivePos anchor deltas.
+- [x] Return a clear error for non-finite source positioning state, before changing the target glyph or matched-pair state.
+- [x] Replace the repeatedly ineffective vertical fixture with an explicit positive-infinity source offset so this regression deterministically exercises the source-value guard.
+- [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. CursivePos now rejects non-finite source positioning state as well as non-finite computed output.
