@@ -23741,6 +23741,13 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 			if len(lookups) != 1 || lookups[0].LookupIndex != tc.wantLookup {
 				t.Fatalf("selected GSUB lookups = %+v, want only LookupList index %d", lookups, tc.wantLookup)
 			}
+			if len(lookups[0].SingleSubtables) != 1 || lookups[0].SingleSubtables[0][1] != tc.want {
+				t.Fatalf("selected GSUB SingleSubst data = %+v, want glyph 1 -> %d", lookups[0].SingleSubtables, tc.want)
+			}
+			plan := buildOpenTypeGSUBExecutionPlan(nil, lookups)
+			if len(plan) != 1 || plan[0].LookupType != 1 || len(plan[0].SingleSubtables) != 1 || plan[0].SingleSubtables[0][1] != tc.want {
+				t.Fatalf("GSUB execution plan = %+v, want one SingleSubst lookup producing glyph %d", plan, tc.want)
+			}
 			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
 			shaper := SFNTShaper{Font: font, ScriptTag: tc.script, LanguageTag: tc.language}
 			if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
