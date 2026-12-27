@@ -11747,6 +11747,16 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 
 
 func TestFontVariationAxesAndCoordinateNormalization(t *testing.T) {
+	// The shared avar/HVAR/VVAR fixture feeds every variation-aware metrics
+	// path. Keep its axis-name metadata standards-valid so unrelated parser
+	// hardening cannot silently invalidate downstream fixtures.
+	sharedAxes, err := buildAvarNormalizationTestFont(nil).VariationAxes()
+	if err != nil {
+		t.Fatalf("parse shared variation fixture axes: %v", err)
+	}
+	if len(sharedAxes) != 1 || sharedAxes[0].Tag != "wght" || sharedAxes[0].NameID != 256 {
+		t.Fatalf("shared variation fixture axes = %+v; want wght with name ID 256", sharedAxes)
+	}
 	makeFont := func(fvar []byte) *FontContainer {
 		if fvar == nil {
 			data := make([]byte, 28)
