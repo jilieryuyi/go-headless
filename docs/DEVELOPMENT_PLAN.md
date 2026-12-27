@@ -7360,3 +7360,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** Unicode BiDi class lookup correctly identifies the underlying strong character as LTR or RTL, but LRO/RLO controls intentionally override that class within their scope. The cluster-level correction had no override state, so it changed RLO-contained Latin clusters back to LTR before L2 reordering. The explicit embedding stack now carries the active override and applies it after Unicode class classification; PDF restores the enclosing override state by popping the stack.
 
 **Validation boundary:** The fix is committed to `main`; no local Go test execution is available in this session. CI results are excluded.
+
+## Stage 3790 — Preserve explicit bidi override embedding levels
+
+- [x] Reproduce the reported failure from the supplied regression: `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` expected visible order `ACBD` but received `ABCD`.
+- [x] Prevent inferred paragraph run levels from overriding the active explicit RLO/LRO embedding scope in `bidiVisualClusterOrder`.
+- [ ] Verify the focused override/PDF regression and adjacent bidi tests locally.
+- [ ] Verify `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IN_PROGRESS — implementation committed; validation pending.
+
+**Progress:** Commit `dedab947769fc5fbb9240f49d2c25f5c5f7d7471` makes the explicit override stack authoritative for embedding level. The prior inferred-level fallback could raise a cluster's level inside an explicit override, defeating the intended reversal at the override's level. This environment can update GitHub files but cannot execute the repository's Go test suite; the supplied failure is not marked resolved until the focused and full local runs pass. CI results are intentionally excluded.
