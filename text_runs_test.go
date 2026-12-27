@@ -36,6 +36,13 @@ strong { font-weight: 700; }
 	if runs[2].Style.Visibility != "visible" {
 		t.Fatalf("visibility override = %q, want visible", runs[2].Style.Visibility)
 	}
+	seenNodeIDs := make(map[int]bool, len(runs))
+	for _, run := range runs {
+		if run.SourceNodeID <= 0 || seenNodeIDs[run.SourceNodeID] {
+			t.Fatalf("source node identity is missing or duplicated: %#v", runs)
+		}
+		seenNodeIDs[run.SourceNodeID] = true
+	}
 }
 
 func TestDocumentTextRunsEmptyForInvalidDocument(t *testing.T) {
