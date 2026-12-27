@@ -36806,6 +36806,85 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+
+func FuzzOpenTypeCursiveCoverage(f *testing.F) {
+	for _, seed := range []struct {
+		data       []byte
+		glyphCount uint16
+	}{
+		{[]byte{0, 1, 0, 0}, 16},
+		{[]byte{0, 1, 0, 2, 0, 1, 0, 3}, 16},
+		{[]byte{0, 2, 0, 1, 0, 1, 0, 3, 0, 0}, 16},
+		{[]byte{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 2, 0, 4, 0, 3}, 16},
+		{[]byte{0, 2, 0, 1, 0, 2, 0, 0, 0, 0}, 16},
+		{[]byte{0, 2, 0, 1, 0, 1, 0, 3, 0, 1}, 16},
+		{[]byte{0, 1, 0, 1, 0, 1}, 1},
+		{[]byte{0, 3, 0, 0}, 16},
+		{nil, 0},
+	} {
+		f.Add(seed.data, seed.glyphCount)
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		glyphs, err := parseOpenTypeCursiveCoverage(data, glyphCount)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 {
+			t.Fatalf("accepted truncated CursivePos Coverage header: %x", data)
+		}
+		format := binary.BigEndian.Uint16(data[:2])
+		count := int(binary.BigEndian.Uint16(data[2:4]))
+		switch format {
+		case 1:
+			if count > (len(data)-4)/2 {
+				t.Fatalf("accepted truncated CursivePos Coverage glyph array: %x", data)
+			}
+		case 2:
+			if count > (len(data)-4)/6 {
+				t.Fatalf("accepted truncated CursivePos Coverage range array: %x", data)
+			}
+		default:
+			t.Fatalf("accepted unsupported CursivePos Coverage format %d: %x", format, data)
+		}
+		for i, glyph := range glyphs {
+			if glyph >= glyphCount {
+				t.Fatalf("accepted glyph %d at index %d beyond glyph count %d: %x", glyph, i, glyphCount, data)
+			}
+			if i > 0 && glyph <= glyphs[i-1] {
+				t.Fatalf("accepted non-increasing CursivePos Coverage glyphs: %v (%x)", glyphs, data)
+			}
+		}
+		if format == 1 && len(glyphs) != count {
+			t.Fatalf("Format 1 decoded %d glyphs, want %d: %x", len(glyphs), count, data)
+		}
+		if format == 2 {
+			want := 0
+			for i := 0; i < count; i++ {
+				record := data[4+i*6:]
+				start := binary.BigEndian.Uint16(record[:2])
+				end := binary.BigEndian.Uint16(record[2:4])
+				want += int(end-start) + 1
+			}
+			if len(glyphs) != want {
+				t.Fatalf("Format 2 decoded %d glyphs, want %d: %x", len(glyphs), want, data)
+			}
+		}
+		again, err := parseOpenTypeCursiveCoverage(data, glyphCount)
+		if err != nil {
+			t.Fatalf("accepted CursivePos Coverage failed on repeat parse: %x: %v", data, err)
+		}
+		if len(again) != len(glyphs) {
+			t.Fatalf("CursivePos Coverage result changed length on repeat parse: %d vs %d", len(glyphs), len(again))
+		}
+		for i := range glyphs {
+			if again[i] != glyphs[i] {
+				t.Fatalf("CursivePos Coverage result changed at index %d: %v vs %v", i, glyphs, again)
+			}
+		}
+	})
+}
+
+
 // FuzzOpenTypeMarkAttachmentTables checks that the three GPOS mark-attachment
 // parsers remain bounded and that every accepted lookup preserves its declared
 // class and coverage cardinalities under arbitrary table bytes.
