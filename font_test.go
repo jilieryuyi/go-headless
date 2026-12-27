@@ -1534,6 +1534,55 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if !reflect.DeepEqual(unchanged.Clusters[1], beforeInvalid) {
   t.Fatalf("failed format-2 positioning partially mutated mark: got %+v want %+v", unchanged.Clusters[1], beforeInvalid)
  }
+
+ // MarkToLigature format-2 component anchors belong to the matched
+ // ligature glyph, not to the attached mark glyph.
+ ligatureLookup := &gposMarkLigatureLookup{
+  marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}}},
+  ligatures: map[uint16]gposMarkLigatureAttach{1: {Components: [][]*gposMarkBaseAnchor{{pointAnchor}}}},
+ }
+ ligatured := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"a"}},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&ligatured, ligatureLookup, nil, 1, &gposDeviceContext{Font: f}); err != nil {
+  t.Fatalf("apply MarkToLigature with composite Anchor format 2: %v", err)
+ }
+ if gotX, gotY := ligatured.Clusters[1].XOffset, ligatured.Clusters[1].YOffset; gotX != float64(anchorPoint.X-3) || gotY != float64(anchorPoint.Y-4) {
+  t.Fatalf("MarkToLigature format-2 offsets = (%v,%v); want (%v,%v)", gotX, gotY, float64(anchorPoint.X-3), float64(anchorPoint.Y-4))
+ }
+
+ // MarkToMark format-2 anchors belong to the parent mark glyph.
+ markMarkLookup := &gposMarkMarkLookup{
+  marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}}},
+  mark2: map[uint16][]*gposMarkBaseAnchor{1: {pointAnchor}},
+ }
+ markStack := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ if err := applyOpenTypeMarkToMarkWithLookupInPlace(&markStack, markMarkLookup, nil, 1, &gposDeviceContext{Font: f}); err != nil {
+  t.Fatalf("apply MarkToMark with composite Anchor format 2: %v", err)
+ }
+ if gotX, gotY := markStack.Clusters[1].XOffset, markStack.Clusters[1].YOffset; gotX != float64(anchorPoint.X-3) || gotY != float64(anchorPoint.Y-4) {
+  t.Fatalf("MarkToMark format-2 offsets = (%v,%v); want (%v,%v)", gotX, gotY, float64(anchorPoint.X-3), float64(anchorPoint.Y-4))
+ }
+
+ // CursivePos format-2 exit anchors belong to the left glyph.
+ cursiveLookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+  1: {Exit: pointAnchor},
+  2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+ }}
+ cursiveRun := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ if err := applyOpenTypeCursivePositioningWithLookupInPlace(&cursiveRun, cursiveLookup, nil, 1, &gposDeviceContext{Font: f}); err != nil {
+  t.Fatalf("apply CursivePos with composite Anchor format 2: %v", err)
+ }
+ if gotX, gotY := cursiveRun.Clusters[1].XOffset, cursiveRun.Clusters[1].YOffset; gotX != float64(anchorPoint.X-3) || gotY != float64(anchorPoint.Y-4) {
+  t.Fatalf("CursivePos format-2 offsets = (%v,%v); want (%v,%v)", gotX, gotY, float64(anchorPoint.X-3), float64(anchorPoint.Y-4))
+ }
  var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
   entry:=data[12+16*i:]
