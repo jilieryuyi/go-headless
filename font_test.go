@@ -14845,6 +14845,49 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		if got := binary.BigEndian.Uint16(data[26+i*2:]); got != uint16(i) {
 			t.Fatalf("LangSys feature index %d = %d, want %d", i, got, i)
 		}
+		// Execute the PosLookupRecord against the exact input SequenceIndex.
+		// The referenced SinglePos lookup must adjust glyph 15 at index 2,
+		// not the first input glyph 10 or any context glyph.
+		parentLookup := gposPairLookup{
+			lookupListIndex: 0,
+			chainedContextual: []gposContextRule{rule},
+		}
+		nestedLookup := gposPairLookup{
+			lookupListIndex: 3,
+			single: map[uint16]gposPairAdjustment{15: {XPlacement: 7}},
+		}
+		executionLookups := []gposPairLookup{parentLookup, nestedLookup}
+		executed := append([]ShapedCluster(nil), clusters...)
+		if err := applyGPOSContextualLookup(executed, executionLookups, 0, 1); err != nil {
+			t.Fatalf("execute disjoint ChainContextPos nested SinglePos lookup: %v", err)
+		}
+		if executed[2].XOffset != 7 || executed[1].XOffset != 0 || executed[0].XOffset != 0 || executed[3].XOffset != 0 {
+			t.Fatalf("nested SinglePos applied to wrong cluster(s): offsets = [%v %v %v %v], want [0 0 7 0]",
+				executed[0].XOffset, executed[1].XOffset, executed[2].XOffset, executed[3].XOffset)
+		}
+
+		for _, mismatch := range []struct {
+			name string
+			index int
+			glyph uint16
+		}{
+			{name: "backtrack", index: 0, glyph: 4},
+			{name: "first input", index: 1, glyph: 8},
+			{name: "second input", index: 2, glyph: 14},
+			{name: "lookahead", index: 3, glyph: 18},
+		} {
+			changed := append([]ShapedCluster(nil), clusters...)
+			changed[mismatch.index].GlyphID = mismatch.glyph
+			if err := applyGPOSContextualLookup(changed, executionLookups, 0, 1); err != nil {
+				t.Fatalf("execute with mismatching %s: %v", mismatch.name, err)
+			}
+			for index := range changed {
+				if changed[index].XOffset != 0 {
+					t.Fatalf("mismatching %s applied nested positioning at cluster %d: %+v", mismatch.name, index, changed[index])
+				}
+			}
+		}
+
 	}
 
 	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
