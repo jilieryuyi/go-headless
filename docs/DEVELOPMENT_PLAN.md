@@ -6004,7 +6004,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve strict eight-byte wrapper-header and wrapped-payload offset validation through the shared ExtensionSubst parser.
 - [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and `go test ./... -json -timeout=300s`.
 
-**Status:** FIX COMMITTED; USER VALIDATION PENDING.
+**Status:** FIX COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Root cause:** The same-type nested ExtensionSubst fixture deliberately stores its second wrapper target after another LookupList record. The selected ligature/reverse-chain lookup parser incorrectly validated every subtable offset against the bounded Lookup slice before distinguishing Lookup Type 7. This rejected a valid absolute ExtensionSubst target before the contextual lookup-graph parser could resolve it. The correction keeps strict local bounds for ordinary lookup types and applies absolute table bounds plus sibling-target boundaries for ExtensionSubst wrappers.
 
@@ -6040,10 +6040,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Expose `SFNTShaper.AlternateFeatureTags`; pass requested tags through the coordinate-aware GSUB feature selection paths.
 - [x] Keep existing default `rlig`/`liga` selection unchanged and leave alternate features disabled when no tag is requested.
 - [x] Update grouped tests in `font_test.go` to use a `salt` feature, assert explicit opt-in execution, assert no implicit alternate application, and reject invalid feature tags.
-- [ ] Run the focused alternate-substitution test and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [x] Run the focused alternate-substitution test and `go test ./... -json -timeout=300s` on the synchronized `main` checkout; user reported the full suite passed on 2026-12-27.
 - [ ] Run `gofmt` on the modified Go files and confirm no compile or compatibility regressions.
 
-**Status:** IN_PROGRESS — feature selection API and regression coverage are committed; local Go validation remains pending.
+**Status:** IMPLEMENTED AND USER-VALIDATED — user reported `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
 **Commits:** `da249d9` (feature-tag-aware GSUB selection), `80c0db1` (SFNTShaper option), `488f61d` (explicit salt test), `f5983aa` (opt-in default regression).
 
@@ -6058,7 +6058,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the global ExtensionSubst wrapped-type validator permissive for Type 3, which is supported by the top-level AlternateSubst pipeline.
 - [x] Add a contextual-graph-specific supported-type gate immediately after validating all wrapper headers and enforcing the Lookup-wide wrapped-type invariant.
 - [x] Reject wrapped types outside the contextual executor's implemented nested set (1, 2, 4, 5) with the explicit `GSUB ExtensionSubst wraps unsupported lookup type N` diagnostic.
-- [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder/nested_ExtensionSubst_unsupported_wrapped_lookup_rejected` and `go test ./... -json -timeout=300s`.
+- [x] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder/nested_ExtensionSubst_unsupported_wrapped_lookup_rejected` and `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
 **Status:** FIX COMMITTED; USER VALIDATION PENDING.
 
@@ -6076,9 +6076,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Support ExtensionSubst-wrapped Type 2 through the existing extension wrapper path and keep mixed wrapped-type validation.
 - [x] Add Type 2 payloads to the merged LookupList execution plan.
 - [x] Execute one-to-many glyph expansion while preserving source text ownership, final-cluster break metadata, lookup filtering, and final metric recomputation.
-- [ ] Run the existing direct MultipleSubst integration regression, contextual nested MultipleSubst regression, and full `go test ./... -json -timeout=300s`.
+- [x] Run the existing direct MultipleSubst integration regression, contextual nested MultipleSubst regression, and full `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+**Status:** IMPLEMENTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commits:** `3e83df8` (selected Type 2 parsing and execution-plan data), `fe762e0` (top-level Type 2 execution).
 
@@ -6091,12 +6091,30 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Retain the early ExtensionSubst wrapped-type gate for well-formed nested Type 7 records.
 - [x] Add a defensive Type 3 diagnostic at the contextual nested-lookup dispatch boundary so the reported unsupported-Type-3 case cannot fall through to the generic type-list error.
-- [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder/nested_ExtensionSubst_unsupported_wrapped_lookup_rejected` and the full suite.
+- [x] Re-run the nested ExtensionSubst diagnostic regression and full suite; user reported `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** SOURCE PATCH COMMITTED; USER VALIDATION PENDING.
+**Status:** SOURCE PATCH COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `2757cf3` (`fix: report unsupported nested GSUB type 3 explicitly`).
 
 **Important:** This is diagnostic handling only. Contextual nested AlternateSubst Type 3 execution is not implemented. Top-level Type 3 opt-in remains separate.
 
 **Validation limitation:** No local Go toolchain or checkout is available here; no Go test, gofmt, or vet result is claimed. CI remains excluded.
+
+
+## GSUB contextual nested AlternateSubst Type 3 — 2026-12-27
+
+- [x] Permit Type 3 in the contextual nested ExtensionSubst supported-type gate.
+- [x] Parse nested AlternateSubst Format 1 with the existing validated parser.
+- [x] Normalize each AlternateSet to the first encoded alternate and reuse the existing ordered nested SingleSubst execution path.
+- [x] Update the unsupported wrapped-type regression to use Type 6, which remains unsupported by the ExtensionSubst format validator.
+- [x] Add a regression fixture where a ContextSubst-only selected feature reaches a nested ExtensionSubst-wrapped AlternateSubst lookup, proving the Type 3 operation is executed as a nested action rather than as a top-level feature.
+- [ ] Run the focused interleaved GSUB regression and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+
+**Commits:** `46656e5` (nested Type 3 parsing/execution integration), `cc55d19` (nested AlternateSubst regression and unsupported Type 6 fixture).
+
+**Semantics:** Nested AlternateSubst deterministically chooses the first glyph in the matching AlternateSet, matching the current top-level AlternateSubst policy. The top-level alternate feature remains opt-in; a nested Type 3 lookup is executed only when reached by a selected contextual action.
+
+**Validation limitation:** No local Go toolchain or checkout is available here. The newly added nested Type 3 regression has not been executed in this environment. CI remains excluded.
