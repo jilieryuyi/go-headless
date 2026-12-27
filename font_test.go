@@ -34523,14 +34523,14 @@ func TestParseMVARTableDecodesItemVariationDataDeltaWidths(t *testing.T) {
 		{
 			name: "LONG_WORDS signed 32-bit and signed 16-bit boundaries",
 			longWords: true,
-			first: uint32(int32(-2147483648)),
-			second: uint32(32767),
+			first: 0x80000000,
+			second: 32767,
 			want: -2147450881,
 		},
 		{
 			name: "compact signed 16-bit and signed 8-bit boundaries",
-			first: uint32(uint16( -32768)),
-			second: uint32(uint8(0x80)),
+			first: 0x8000,
+			second: 0x80,
 			want: -32896,
 		},
 	}
