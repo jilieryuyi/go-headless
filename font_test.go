@@ -27864,4 +27864,68 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if math.Abs(avShaped.Clusters[0].Advance-expectedAAdvance) > 1e-8 {
 		t.Fatalf("DejaVu Sans A/V first advance = %g; want %g (hmtx=%d legacy kern=%d GPOS XAdvance=%d)", avShaped.Clusters[0].Advance, expectedAAdvance, aAdvance, legacyKern, gposXAdvance)
 	}
+
+	// Exercise a real MarkToBase lookup with a base/mark pair from the font.
+	// The expected offsets are derived independently from the parsed anchors,
+	// then compared with the complete ShapeText result.
+	baseGlyph, err := font.GlyphIndex('a')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans base glyph: %v", err)
+	}
+	markGlyph, err := font.GlyphIndex('\u0301')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans combining acute glyph: %v", err)
+	}
+	if markGlyph == 0 {
+		t.Fatal("DejaVu Sans cmap does not contain the combining acute accent")
+	}
+	markShaped, err := shaper.ShapeText("a\u0301", style)
+	if err != nil {
+		t.Fatalf("shape DejaVu Sans base plus combining acute: %v", err)
+	}
+	if err := ValidateShapedText("a\u0301", markShaped); err != nil {
+		t.Fatalf("validate DejaVu Sans mark shaping: %v", err)
+	}
+	if len(markShaped.Clusters) != 2 ||
+		!markShaped.Clusters[0].HasGlyph || markShaped.Clusters[0].GlyphID != baseGlyph ||
+		!markShaped.Clusters[1].HasGlyph || markShaped.Clusters[1].GlyphID != markGlyph {
+		t.Fatalf("DejaVu Sans base/mark clusters = %+v; want base glyph %d followed by mark glyph %d", markShaped.Clusters, baseGlyph, markGlyph)
+	}
+	var expectedMarkXOffset, expectedMarkYOffset float64
+	foundMarkBaseAnchor := false
+	for _, lookup := range gposLookups {
+		if !lookup.featureSelected || lookup.markBase == nil {
+			continue
+		}
+		markRecord, markOK := lookup.markBase.marks[markGlyph]
+		baseAnchors, baseOK := lookup.markBase.bases[baseGlyph]
+		if !markOK || !baseOK || int(markRecord.Class) >= len(baseAnchors) || baseAnchors[markRecord.Class] == nil {
+			continue
+		}
+		baseAnchor := baseAnchors[markRecord.Class]
+		fontMetrics, metricsErr := font.Metrics()
+		if metricsErr != nil {
+			t.Fatalf("read DejaVu Sans metrics for MarkToBase: %v", metricsErr)
+		}
+		markScale := 20 / float64(fontMetrics.UnitsPerEm)
+		baseAdvance, _, advanceErr := font.GlyphHorizontalMetrics(baseGlyph)
+		if advanceErr != nil {
+			t.Fatalf("read DejaVu Sans base advance: %v", advanceErr)
+		}
+		expectedMarkXOffset = float64(int64(baseAnchor.X)-int64(markRecord.Anchor.X)-int64(baseAdvance)) * markScale
+		expectedMarkYOffset = float64(int64(baseAnchor.Y)-int64(markRecord.Anchor.Y)) * markScale
+		if expectedMarkXOffset == 0 && expectedMarkYOffset == 0 {
+			t.Fatal("DejaVu Sans combining acute MarkToBase anchors produce no displacement")
+		}
+		foundMarkBaseAnchor = true
+		break
+	}
+	if !foundMarkBaseAnchor {
+		t.Fatalf("DejaVu Sans selected GPOS lookups have no MarkToBase anchor for base glyph %d and combining acute glyph %d", baseGlyph, markGlyph)
+	}
+	markCluster := markShaped.Clusters[1]
+	if math.Abs(markCluster.XOffset-expectedMarkXOffset) > 1e-8 ||
+		math.Abs(markCluster.YOffset-expectedMarkYOffset) > 1e-8 {
+		t.Fatalf("DejaVu Sans combining acute offsets = (%g,%g); want (%g,%g) from real MarkToBase anchors", markCluster.XOffset, markCluster.YOffset, expectedMarkXOffset, expectedMarkYOffset)
+	}
 }
