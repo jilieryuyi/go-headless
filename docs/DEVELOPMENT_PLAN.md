@@ -3,12 +3,13 @@
 - [x] Re-read the current Stage 4 plan and the selected GPOS execution pipeline on `main`; identified that MarkToMark was executed inline in Feature iteration order.
 - [x] Split ordinary attachment execution into dependency phases: MarkToBase and MarkToLigature are resolved before the ordinary MarkToMark pass, while preserving LookupList order within each phase.
 - [x] Add a regression in the existing `font_test.go` with the selected Feature order deliberately listing MarkToMark before MarkToBase; assert that the child mark includes the parent's completed base-anchor displacement.
-- [x] Fix the MarkToMark origin composition exposed by the user's 7-failure report: preserve the child's existing placement (including earlier MarkToBase positioning), then add the parent origin and anchor delta with finite-value checks after each arithmetic stage.
-- [x] Confirm the three reported failures share this cause: the real GDEF/GSUB fixture differs by the child's original (1,2) offset; the filtered-intermediate fixture differs by its original (7,-3) offset; the overflow fixture now exercises the previously omitted child-offset addition.
-- [ ] Obtain user-local focused and full-suite validation against latest `main` commit `786adf62ca6404fde4856d12e0221951de6ec39c`. The repeated reported values (filtered case still omits child `(7,-3)`, GDEF case omits child `(1,2)`, and MaxFloat64+MaxFloat64 is accepted) exactly match the pre-`ca50f5e` implementation; current remote source contains the corrected accumulation and finite checks. Confirm the test checkout includes that commit before treating these as live regressions.
+- [x] Revisit the previous child-offset accumulation change after contextual and real-font regressions showed that MarkToMark must replace the child's old placement rather than add it a second time.
+- [x] Restore parent-origin-based MarkToMark positioning; retain finite checks for the parent origin, anchor additions/subtractions, and advance adjustment.
+- [x] Update the filtered-intermediate and overflow regressions in the existing `font_test.go` to verify replacement semantics and a genuine parent-origin/anchor overflow.
+- [ ] Obtain user-local focused and full-suite validation for the corrected replacement semantics and inspect any remaining contextual/real-font failures.
 - [ ] Review contextual PosLookupRecord interactions separately if local tests expose a remaining ordering dependency.
 
-**Status:** IN_PROGRESS — dependency-phase implementation, regression, and child-origin correction committed to `main`; local validation pending. CI is ignored.
+**Status:** IN_PROGRESS — dependency-phase implementation and corrected MarkToMark replacement semantics committed to `main`; local validation pending. CI is ignored.
 
 **Acceptance:** A child mark receives the already-computed parent MarkToBase/MarkToLigature offset regardless of selected Feature record order; existing lookup filtering, anchor validation, and atomicity behavior remain intact; focused and full local tests pass.
 
