@@ -451,6 +451,7 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 	dataPos := 0
 	var sharedPoints []uint16
 	sharedAllPoints := false
+	decodedValueBudget := 0
 	if g.sharedPointNumbers {
 		var consumed int
 		var err error
@@ -458,6 +459,7 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: shared gvar point numbers: %w", err)
 		}
+		decodedValueBudget += len(sharedPoints)
 		dataPos = consumed
 	}
 
@@ -470,19 +472,28 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		dataPos += dataSize
 
 		entry := decodedGvarTupleVariation{
-			peak:  append([]float64(nil), header.peak...),
-			start: append([]float64(nil), header.start...),
-			end:   append([]float64(nil), header.end...),
+			peak:  header.peak,
+			start: header.start,
+			end:   header.end,
 		}
 		var pointCountForTuple int
 		switch {
 		case header.privatePointNumbers:
 			var consumed int
 			var err error
-			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbers(payload, pointCount)
+			remainingBudget := maxGvarDecodedValues - decodedValueBudget
+			if remainingBudget < 0 {
+				return nil, errors.New("goheadless: gvar decoded-value budget exceeded")
+			}
+			maxPrivatePoints := pointCount
+			if maxPrivatePoints > remainingBudget {
+				maxPrivatePoints = remainingBudget
+			}
+			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbers(payload, maxPrivatePoints)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: gvar tuple %d private point numbers: %w", i, err)
 			}
+			decodedValueBudget += len(entry.points)
 			payload = payload[consumed:]
 			if entry.allPoints {
 				pointCountForTuple = pointCount
@@ -502,6 +513,10 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 			pointCountForTuple = pointCount
 		}
 
+		if pointCountForTuple > (maxGvarDecodedValues-decodedValueBudget)/2 {
+			return nil, errors.New("goheadless: gvar decoded-value budget exceeded")
+		}
+		decodedValueBudget += pointCountForTuple * 2
 		var consumed int
 		var err error
 		entry.xDeltas, consumed, err = decodeGvarPackedDeltas(payload, pointCountForTuple)
