@@ -20612,8 +20612,8 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		put16(sparseRanges, offset+12, secondEnd)
 		put16(sparseRanges, offset+14, secondClass)
 	}
-	put16(sparseRanges, 12, 16) // ClassSet 0 contains the rule.
-	put16(sparseRanges, 14, 0)  // ClassSet 1 is absent.
+	put16(sparseRanges, 12, 0)  // ClassSet 0 is absent.
+	put16(sparseRanges, 14, 16) // ClassSet 1 contains the Coverage class rule.
 	put16(sparseRanges, 22, 0)  // Backtrack Class 0.
 	put16(sparseRanges, 26, 0)  // Input tail Class 0.
 	put16(sparseRanges, 30, 0)  // Lookahead Class 0.
