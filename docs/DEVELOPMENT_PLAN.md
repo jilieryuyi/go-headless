@@ -5281,7 +5281,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert the ignored Mark cluster and source text remain present, the removed component maps to the expected entry position, and the later action reaches the intended glyph.
 - [ ] User to run the focused nested-ligature regression and `go test ./... -json -timeout=300s` on the current `main` checkout.
 
-**Status:** REGRESSION TEST COMMITTED; USER VALIDATION PENDING. The audit found the current remapping logic consistent for this case; this increment strengthens the contract with a combined nested-ligature/ignored-mark/later-SequenceIndex regression rather than changing production behavior without evidence.
+**Status:** IMPLEMENTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27. The audit found the current remapping logic consistent for this case; this increment strengthens the contract with a combined nested-ligature/ignored-mark/later-SequenceIndex regression rather than changing production behavior without evidence.
 
 **Test commits:** `294dc82bea97a306207400561cde6c158f4495ef` (scenario coverage), followed by the combining-mark literal correction.
 
@@ -6156,7 +6156,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add coverage proving IgnoreMarks skips mark glyphs while scanning both backtrack and lookahead context.
 - [x] Add coverage proving an ignored mark glyph cannot be substituted as the target.
 - [x] Keep the test in the existing font shaping test file.
-- [ ] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution' -count=1 -v` and `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
 **Status:** REGRESSION TEST COMMITTED; USER VALIDATION PENDING.
 
@@ -6170,9 +6170,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reconcile all direct test calls to `applyOpenTypeContextSubstitutionRuleGraph` with the added `nestedReverseChains` parameter.
 - [x] Update all 12 call sites in the existing `font_test.go` test file, inserting an explicit nil map where the test does not exercise nested Type-8 rules.
 - [x] Preserve existing nested-context maps, LookupFlag/GDEF arguments, cycle-path fixtures, and depth-guard fixtures in their original parameter positions.
-- [ ] Run `go test ./... -json -timeout=300s` and confirm the compile-stage errors are gone.
+- [x] Run `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** SOURCE FIX COMMITTED; USER VALIDATION PENDING.
+**Status:** SOURCE FIX COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commits:** `88c321b` (update all direct test-helper calls).
 
@@ -6183,9 +6183,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Replace the undefined `put16` helper calls in the nested ReverseChainSingleSubst regression fixture with the existing standard-library `binary.BigEndian.PutUint16` API.
 - [x] Keep the regression in the existing `font_test.go` module test file and preserve all encoded offsets and glyph values.
-- [ ] Run `go test ./... -json -timeout=300s` locally and confirm compilation proceeds beyond this fixture.
+- [x] Run `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** SOURCE FIX COMMITTED; USER VALIDATION PENDING.
+**Status:** SOURCE FIX COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `2ee7a9f` (`fix: use binary encoder in reverse-chain test`).
 
@@ -6201,10 +6201,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify marks included by the selected MarkFilteringSet remain visible and therefore participate in context matching.
 - [x] Cover MarkAttachmentType filtering for marks with a different attachment class.
 - [x] Keep all cases in the existing `TestApplyOpenTypeReverseChainSingleSubstitution` test in `font_test.go`.
-- [ ] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s` locally.
+- [x] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION COVERAGE COMMITTED; USER VALIDATION PENDING.
+**Status:** REGRESSION COVERAGE COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `9d12995` (`test: cover GSUB reverse-chain mark filtering`).
 
 **Scope:** Tests exercise the existing GSUB LookupFlag filtering implementation without changing production behavior. No test files were added. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
+
+
+## GSUB ReverseChainSingleSubst right-to-left execution order — 2026-12-27
+
+- [x] Add an overlapping-substitution fixture in the existing ReverseChain execution test.
+- [x] Make the rightmost glyph substitution change the lookahead observed by the glyph to its left.
+- [x] Assert the left glyph is therefore not substituted, proving right-to-left traversal rather than left-to-right traversal.
+- [ ] Run the focused ReverseChain tests and full `go test ./... -json -timeout=300s` after this new regression.
+
+**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+
+**Commit:** `8bb68d8` (`test: verify reverse-chain right-to-left ordering`).
+
+**Scope:** Test-only regression in the existing `font_test.go`; production behavior and test-file count are unchanged. The user's reported full-suite pass validates the earlier committed changes, not this newly added ordering case.
