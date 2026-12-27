@@ -9458,10 +9458,6 @@ func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
 	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
-	variationFixture := buildAvarNormalizationTestFont(nil)
-	fvar, _ := variationFixture.Table("fvar")
-	appendTable("fvar", fvar)
-	appendTable("HVAR", makeHVARTable(makeHVARItemVariationStore(0, 100, 200, 300, 400, 500, 600, 700), nil))
 	font := &FontContainer{data: fontData, tables: tables}
 	shaped, err := (SFNTShaper{Font: font}).ShapeText("a", TextStyle{FontSize: "20px"})
 	if err != nil {
@@ -27454,6 +27450,10 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
+	variationFixture := buildAvarNormalizationTestFont(nil)
+	fvar, _ := variationFixture.Table("fvar")
+	appendTable("fvar", fvar)
+	appendTable("HVAR", makeHVARTable(makeHVARItemVariationStore(0, 100, 200, 300, 400, 500, 600, 700), nil))
 	font := &FontContainer{data: fontData, tables: tables}
 	// Fail at the fixture boundary if the required metrics table is missing;
 	// this distinguishes stale/incomplete fixture data from GSUB failures.
