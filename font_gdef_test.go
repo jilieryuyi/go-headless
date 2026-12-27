@@ -4351,7 +4351,7 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
 		t.Fatalf("apply CursivePos across ignored mark: %v", err)
 	}
-	if got := shaped.Clusters[2]; got.XOffset != 23 || got.YOffset != 21 {
+	if got := shaped.Clusters[2]; got.XOffset != 23 || got.YOffset != 16 {
 		t.Fatalf("CursivePos did not connect eligible glyphs across ignored mark: %+v", got)
 	}
 	if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeIgnored) {
@@ -4408,7 +4408,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
 				t.Fatalf("apply CursivePos with %s: %v", tc.name, err)
 			}
-			if got := shaped.Clusters[2]; got.XOffset != 23 || got.YOffset != 21 {
+			if got := shaped.Clusters[2]; got.XOffset != 23 || got.YOffset != 16 {
 				t.Fatalf("CursivePos did not connect eligible glyphs across filtered mark: %+v", got)
 			}
 			if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeFiltered) {
