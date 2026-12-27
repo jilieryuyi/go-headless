@@ -613,7 +613,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	// Physical subtable order is independent of offset-table order.
 	sort.Slice(dataRanges, func(i, j int) bool {
 		if dataRanges[i].start == dataRanges[j].start {
-				return dataRanges[i].end < dataRanges[j].end
+			return dataRanges[i].end < dataRanges[j].end
 		}
 		return dataRanges[i].start < dataRanges[j].start
 	})
