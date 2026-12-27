@@ -493,6 +493,10 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		return nil, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
 	store := &itemVariationStore{AxisCount: uint16(axisCount), Regions: make([]variationRegion, regionCount), Data: make([]itemVariationData, dataCount)}
+	// ItemVariationData subtables must not alias the VariationRegionList or
+	// one another. Record their complete byte ranges after decoding each one.
+	type variationDataRange struct{ start, end uint64 }
+	dataRanges := make([]variationDataRange, 0, dataCount)
 	cursor := regionStart + 4
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
 		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
@@ -567,6 +571,17 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 			}
 			entry.Deltas[row] = deltas
 		}
+		dataEnd := uint64(pos)
+		dataStart := offset
+		if dataStart < regionEnd && dataEnd > uint64(regionStart) {
+			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
+		}
+		for previous, existing := range dataRanges {
+			if dataStart < existing.end && dataEnd > existing.start {
+				return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", i, previous)
+			}
+		}
+		dataRanges = append(dataRanges, variationDataRange{start: dataStart, end: dataEnd})
 		store.Data[i] = entry
 	}
 	return store, nil

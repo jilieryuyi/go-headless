@@ -16271,6 +16271,47 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 }
 
 
+func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
+	t.Run("data overlaps region list", func(t *testing.T) {
+		data := make([]byte, 36)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 16)
+		binary.BigEndian.PutUint16(data[6:], 1)
+		binary.BigEndian.PutUint32(data[8:], 20)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 0xc000)
+		binary.BigEndian.PutUint16(data[24:], 16384)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+			t.Fatal("expected ItemVariationData/VariationRegionList overlap to be rejected")
+		}
+	})
+	t.Run("data subtables overlap", func(t *testing.T) {
+		data := make([]byte, 50)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 20)
+		binary.BigEndian.PutUint16(data[6:], 2)
+		binary.BigEndian.PutUint32(data[8:], 30)
+		binary.BigEndian.PutUint32(data[12:], 40)
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 0xc000)
+		binary.BigEndian.PutUint16(data[28:], 16384)
+		for _, offset := range []int{30, 40} {
+			binary.BigEndian.PutUint16(data[offset:], 1)
+			binary.BigEndian.PutUint16(data[offset+2:], 1)
+			binary.BigEndian.PutUint16(data[offset+4:], 1)
+			binary.BigEndian.PutUint16(data[offset+6:], 0)
+			binary.BigEndian.PutUint16(data[offset+8:], 1)
+		}
+		// Duplicate the first subtable's offset to create an exact overlap.
+		binary.BigEndian.PutUint32(data[12:], 30)
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+			t.Fatal("expected overlapping ItemVariationData subtables to be rejected")
+		}
+	})
+}
+
 func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	cases := []struct {
 		name string

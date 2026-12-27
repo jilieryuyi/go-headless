@@ -26651,6 +26651,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Use the parsed DeltaSetIndexMap byte length to determine its exact occupied range.
 - [x] Reject an axis index map that begins before the ItemVariationStore but extends into its header/data.
 - [x] Add a malformed-table regression in the existing `font_test.go`.
-- [ ] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`.
+- [x] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`; user reports all tests pass.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. This prevents malformed offsets from making the DeltaSetIndexMap parser consume bytes belonging to the variation store.
+**Status:** COMPLETE (100%). Overlapping axis-map and variation-store ranges are rejected and user-validated.
+
+
+## GSUB Stage 3968 — ItemVariationStore subtable overlap validation
+
+- [x] Track each decoded ItemVariationData subtable's exact byte range.
+- [x] Reject ItemVariationData ranges that intersect the VariationRegionList.
+- [x] Reject overlapping ItemVariationData subtables, including duplicate offsets.
+- [x] Add malformed-layout regressions to the existing `font_test.go`.
+- [ ] User-run focused ItemVariationStore tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. The parser now checks decoded subtable ranges rather than only validating that each offset is individually in bounds.
