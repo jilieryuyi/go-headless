@@ -36807,6 +36807,66 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+
+func FuzzOpenTypeSinglePositioningParser(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 8, 0, 0, 0, 1, 0, 1, 0, 3},
+		{0, 2, 0, 10, 0, 1, 0, 1, 0, 7, 0, 1, 0, 1, 0, 3},
+		{0, 2, 0, 8, 0, 0, 0, 1, 0, 1, 0, 3},
+		{0, 1, 0, 8, 0, 0, 0, 1, 0, 2, 0, 1},
+		{0, 1, 0, 6, 0, 0},
+		{0, 2, 0, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 3, 0, 6, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(32))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		lookup, err := parseOpenTypeSinglePositioning(data, glyphCount)
+		if err != nil {
+			return
+		}
+		for glyph, value := range lookup {
+			if glyph >= glyphCount {
+				t.Fatalf("accepted SinglePos glyph %d beyond glyph count %d: %x", glyph, glyphCount, data)
+			}
+			for i, device := range value.Devices {
+				if device == nil {
+					continue
+				}
+				if device.VariationIndex {
+					continue
+				}
+				if device.DeltaFormat < 1 || device.DeltaFormat > 3 {
+					t.Fatalf("accepted SinglePos device %d with invalid delta format %d: %x", i, device.DeltaFormat, data)
+				}
+				if device.EndSize < device.StartSize {
+					t.Fatalf("accepted SinglePos device %d with reversed PPEM range: %x", i, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeSinglePositioning(data, glyphCount)
+		if err != nil {
+			t.Fatalf("accepted SinglePos input failed on repeat parse: %x: %v", data, err)
+		}
+		if len(again) != len(lookup) {
+			t.Fatalf("SinglePos glyph count changed on repeat parse: %d vs %d", len(lookup), len(again))
+		}
+		for glyph, value := range lookup {
+			repeated, ok := again[glyph]
+			if !ok || value.XPlacement != repeated.XPlacement || value.YPlacement != repeated.YPlacement ||
+				value.XAdvance != repeated.XAdvance || value.YAdvance != repeated.YAdvance ||
+				value.SecondXPlacement != repeated.SecondXPlacement || value.SecondYPlacement != repeated.SecondYPlacement ||
+				value.SecondXAdvance != repeated.SecondXAdvance || value.SecondYAdvance != repeated.SecondYAdvance {
+				t.Fatalf("SinglePos value changed on repeat parse for glyph %d: %x", glyph, data)
+			}
+		}
+	})
+}
+
+
 func FuzzOpenTypeCursiveCoverage(f *testing.F) {
 	for _, seed := range []struct {
 		data       []byte
