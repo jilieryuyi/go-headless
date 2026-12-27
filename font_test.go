@@ -12471,7 +12471,7 @@ func TestOpenTypePairPositionFormat1VariationIndexReferenceBounds(t *testing.T) 
 		binary.BigEndian.PutUint16(data[26:], 1)
 		binary.BigEndian.PutUint16(data[28:], 3)
 		for _, offset := range []int{firstOffset, secondOffset} {
-			if offset >= 0 && offset <= len(data)-6 {
+			if offset > 0 && offset <= len(data)-6 {
 				binary.BigEndian.PutUint16(data[offset:], 0)
 				binary.BigEndian.PutUint16(data[offset+2:], 0)
 				binary.BigEndian.PutUint16(data[offset+4:], 0x8000)
