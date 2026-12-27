@@ -36669,3 +36669,30 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeContextClassDefinition checks bounded contextual ClassDef
+// expansion, implicit class-zero membership, and optional class-count limits.
+func FuzzOpenTypeContextClassDefinition(f *testing.F) {
+	f.Add([]byte{0, 1, 0, 2, 0, 3, 0, 1, 0, 2}, uint16(8), uint16(3))
+	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 7, 0, 8, 0, 2}, uint16(10), uint16(3))
+	f.Add([]byte{0, 1, 0, 0, 0, 0}, uint16(0), uint16(0))
+	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(4), uint16(2))
+	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(10), uint16(2))
+	f.Add([]byte{}, uint16(0), uint16(0))
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, classCount uint16) {
+		classes, err := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
+		if err != nil {
+			return
+		}
+		if len(classes) != int(glyphCount) {
+			t.Fatalf("accepted contextual ClassDef produced %d classes, want %d", len(classes), glyphCount)
+		}
+		if classCount != 0 {
+			for glyph, class := range classes {
+				if class >= classCount {
+					t.Fatalf("glyph %d has class %d outside class count %d", glyph, class, classCount)
+				}
+			}
+		}
+	})
+}
+
