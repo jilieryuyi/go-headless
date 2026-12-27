@@ -30452,14 +30452,14 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 			points: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}},
 			ends: []int{3, 6},
 			tuple: &decodedGvarTupleVariation{points: []uint16{0, 2, 3, 5}, xDeltas: []int16{0, 10, 20, 30}, yDeltas: []int16{0, 10, 0, 10}},
-			want: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}, {}, {}, {}},
+			want: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}, {}, {}, {}, {}},
 		},
 		{
 			name: "phantom points receive only explicit sparse deltas",
 			points: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 0}, {X: 10, Y: 0}},
 			ends: []int{3},
 			tuple: &decodedGvarTupleVariation{points: []uint16{0, 3, 6}, xDeltas: []int16{4, 12, 24}, yDeltas: []int16{0, 2, 6}},
-			want: []GlyphPoint{{X: 4, Y: 0}, {X: 4, Y: 0}, {X: 4, Y: 0}, {X: 12, Y: 2}, {}, {X: 24, Y: 6}, {}},
+			want: []GlyphPoint{{X: 4, Y: 0}, {X: 4, Y: 0}, {X: 4, Y: 0}, {X: 12, Y: 2}, {}, {}, {X: 24, Y: 6}},
 		},
 		{
 			name: "all points bypass IUP",
