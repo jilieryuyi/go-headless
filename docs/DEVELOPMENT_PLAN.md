@@ -6901,6 +6901,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate MarkToLigature advance accumulation and each anchor/advance arithmetic stage before mutating the mark.
 - [x] Validate MarkToMark parent-offset addition, parent-anchor addition, mark-anchor subtraction, and advance adjustment independently.
 - [x] Add focused regressions for MarkToLigature advance accumulation overflow and atomic state preservation.
-- [ ] Run focused mark-attachment tests and the full Go test suite.
+- [x] Run focused mark-attachment tests and the full Go test suite; user reported all tests passed on 2026-12-27.
 
-**Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
+**Status:** COMPLETE — staged arithmetic validation and regression committed to main; user-reported full suite passed on 2026-12-27.
+
+
+## GPOS Stage 3982 — Validate ValueRecord arithmetic atomically
+
+- [x] Validate scaled placement/advance deltas before applying them to the local cluster copy.
+- [x] Validate each base ValueRecord accumulation and each Device/VariationIndex adjustment independently.
+- [x] Add finite-input overflow regressions for scaling and accumulation, asserting the original cluster remains unchanged.
+- [ ] Run focused ValueRecord regressions and the full Go test suite.
+
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; local validation pending.
