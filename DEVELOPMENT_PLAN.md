@@ -26924,9 +26924,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Share the same identity registry between `Document.TextRuns` and measured layout's inline text-run extraction.
 - [x] Protect lazy identity allocation with a dedicated mutex; identity is document-scoped and remains stable for the lifetime of that Document, including detach/reinsert of the same node pointer.
 - [x] Add regression tests for earlier-sibling insertion and identity agreement between text-run extraction and layout extraction.
-- [ ] Run focused text provenance regressions and full `go test ./... -json -timeout=300s`.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `777dc77f09ad1ee5f9262178efc5b9309788f2ef` (document identity registry), `511f5edf8f86516ca557c1e6e3fb1691e25ac942` (text extraction uses persistent IDs), `53e2716697436dfff63886e2a7e11f337d76446e` (layout extraction shares IDs), `4db9e70cca9ce1e9e1c56275e2d9555c5697dd60` (identity regressions). IDs are stable for a DOM node pointer within one Document lifetime; they are not portable across serialization, reparsing, or document replacement. The registry retains detached node pointers until the owning Document is collected, preventing accidental ID reuse during the document lifetime.
+**Status:** COMPLETED — stable document-lifetime text-node identity and regression tests passed the user-reported full Go test suite. Commits: `777dc77f09ad1ee5f9262178efc5b9309788f2ef` (document identity registry), `511f5edf8f86516ca557c1e6e3fb1691e25ac942` (text extraction uses persistent IDs), `53e2716697436dfff63886e2a7e11f337d76446e` (layout extraction shares IDs), `4db9e70cca9ce1e9e1c56275e2d9555c5697dd60` (identity regressions). IDs are stable for a DOM node pointer within one Document lifetime; they are not portable across serialization, reparsing, or document replacement. The registry retains detached node pointers until the owning Document is collected, preventing accidental ID reuse during the document lifetime.
 
 **Next:** Validate Stages 3989–3991. Then define a glyph/cluster geometry contract for hit testing, accounting for ligatures, zero-advance continuation clusters, bidi ordering, and vertical writing before exposing caret APIs.
 
@@ -26936,8 +26936,22 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Define `TextSourceSpan.X` as the line-relative pen origin and `Width` as the horizontal advance interval used for cluster-level hit testing.
 - [x] Preserve shaped `XOffset`, `YOffset`, and `YAdvance` independently as `GlyphXOffset`, `GlyphYOffset`, and `VerticalAdvance`; glyph ink placement must not shift the source cluster's pen interval.
 - [x] Add a regression proving negative/positive glyph offsets and signed vertical advance do not change line width or adjacent cluster pen origins.
-- [ ] Run focused text provenance/geometry regressions and full `go test ./... -json -timeout=300s`.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `ba1cb9bc53a091abe3b08b9a0ad7ca0917c8a607` (source span geometry contract), `d7766218407f4400c96de15d7ddc0d33bf656818` (offset/advance regression). This is cluster-advance geometry, not yet glyph ink bounds, bidi visual ordering, vertical writing layout, or intra-ligature caret subdivision.
+**Status:** COMPLETED — cluster pen geometry is separated from glyph offsets/vertical advance and passed the user-reported full Go test suite. Commits: `ba1cb9bc53a091abe3b08b9a0ad7ca0917c8a607` (source span geometry contract), `d7766218407f4400c96de15d7ddc0d33bf656818` (offset/advance regression). This is cluster-advance geometry, not yet glyph ink bounds, bidi visual ordering, vertical writing layout, or intra-ligature caret subdivision.
 
 **Next:** Validate Stages 3989–3992. Then model visual cluster order and glyph extents for bidi/vertical runs before implementing hit testing or caret navigation.
+
+
+## Text Layout Stage 3993 — Apply line-level text alignment
+
+- [ ] Resolve the line's effective `text-align` from its measured inline clusters, with deterministic fallback to `start` for empty lines.
+- [ ] Support the currently meaningful horizontal alignment values `left`, `right`, `center`, and `start`/`end` under the line's direction.
+- [ ] Preserve logical source byte ranges and cluster widths while applying a line-box offset to fragment and source-span geometry.
+- [ ] Keep line content width distinct from the available line-box width; do not inflate intrinsic text advance.
+- [ ] Add regression coverage for left/default, center, right, hard-break-created empty lines, and wrapped final lines in the existing text layout test file.
+- [ ] Run focused text layout tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** TODO — selected as the next implementation task after validating source provenance and cluster geometry. This is a prerequisite-quality layout improvement; full bidi visual reordering and vertical writing remain separate future work.
+
+**Acceptance:** For a line with available width W and content width C, left/start offset is 0, center offset is (W-C)/2, and right/end offset is W-C where supported; line.Width remains C, and every fragment/source span X includes the same line offset.
