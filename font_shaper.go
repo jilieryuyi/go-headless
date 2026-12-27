@@ -121,6 +121,12 @@ func applyOpenTypeContextSubstitutionRuleWithFlags(clusters *[]ShapedCluster, st
 // encoded order, including recursively referenced ContextSubst lookups.
 // removedPositions are expressed in the cluster-index space at function entry.
 func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, multiples map[uint16]openTypeMultipleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, nestedReverseChains map[uint16][]*openTypeReverseChainSingleSubstitutionRule, nestedChainContexts map[uint16][]*openTypeChainContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int) (matchedResult bool, removedResult []int, resultErr error) {
+	defer func() {
+		if resultErr != nil {
+			matchedResult = false
+			removedResult = nil
+		}
+	}()
 	if clusters == nil || rule == nil || len(rule.Input) == 0 || start < 0 || start >= len(*clusters) {
 		return false, nil, nil
 	}
@@ -290,7 +296,10 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 // its encoded nested actions through the shared contextual execution graph.
 func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int) (bool, error) {
 	matched, _, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters, start, rule, lookup, path, depth)
-	return matched, err
+	if err != nil {
+		return false, err
+	}
+	return matched, nil
 }
 
 // applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals also returns
