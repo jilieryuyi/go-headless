@@ -486,9 +486,9 @@
 - [x] Make map-parse completion explicit rather than using a non-empty decoded slice as the cache sentinel (`ea70f260`).
 - [x] Reject an unsupported map format byte before the ItemVariationStore extent preflight (`555c67d0`), ensuring the malformed-map diagnostic wins before malformed-store diagnostics.
 - [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`, budget-boundary fixture adjustment `222ea826`; initial avar ordering fix `e4da247e`; explicit map-parse state `ea70f260`; early format guard `555c67d0`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR and VVAR now calculate the encoded store extent and validate sibling ranges before full decoding. The avar 2.0 parser also validates map metadata before store preflight, including an explicit early format-byte guard; the user reported that the earlier ordering change still produced the store-extent error, so this follow-up makes the expected malformed-map error path direct.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR and VVAR now calculate the encoded store extent and validate sibling ranges before full decoding. The avar 2.0 parser also validates map metadata before store preflight, including an explicit early format-byte guard; the user reported that the earlier ordering change still produced the store-extent error, so this follow-up makes the expected malformed-map error path direct.
 
 **Acceptance:** HVAR/VVAR header, store, and map overlaps are rejected before full ItemVariationStore decoding; valid non-overlapping maps and stores retain existing behavior. Full local tests pass. CI is ignored.
 
@@ -500,9 +500,9 @@
 - [x] Extend existing HVAR/VVAR shared-storage tests to assert that exact aliases share the same decoded mapping pointer.
 - [x] Reuse `font_test.go`; no new test file.
 - [x] Commit directly to `main`: HVAR `0456c3c3`; VVAR `137ec8e7`; regression assertions `1ab86c21`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — legal exact aliases previously caused each HVAR/VVAR metric slot to decode and allocate a separate copy of the same map. Parsing now reuses one decoded map per exact offset while retaining a range entry for every slot, so partial overlaps and map/store/header conflicts are still rejected by the existing validator.
+**Status:** COMPLETED AND LOCALLY VALIDATED — legal exact aliases previously caused each HVAR/VVAR metric slot to decode and allocate a separate copy of the same map. Parsing now reuses one decoded map per exact offset while retaining a range entry for every slot, so partial overlaps and map/store/header conflicts are still rejected by the existing validator.
 
 **Acceptance:** Exact map aliases share one decoded mapping; non-aliased maps remain independent; VVAR format restrictions and all physical-range checks remain unchanged. Full local tests pass. CI is ignored.
 
@@ -515,9 +515,9 @@
 - [x] Preserve the existing store-before-map overlap path, malformed-map precedence, and valid non-overlapping layouts.
 - [x] Reuse the existing `font_test.go` regression; no new test file.
 - [x] Commit the production fix directly to `main` (`5b90f55f`).
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now compares the known map end with the store start before interpreting overlapping map bytes as a store header. The reported test is the existing regression and must be rerun locally by the user.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the parser now compares the known map end with the store start before interpreting overlapping map bytes as a store header. The reported test is the existing regression and must be rerun locally by the user.
 
 **Acceptance:** Map-before-store partial overlap returns the explicit `overlaps variation store` diagnostic; reverse-order overlap remains rejected; valid store-before-map layouts and malformed-map diagnostic ordering remain unchanged. Full local tests pass. CI is ignored.
 
@@ -528,9 +528,9 @@
 - [x] Make the map-range check use the decoded half-open interval directly (`mapOffset <= storeOffset < mapEnd`), without relying on a redundant ordering predicate.
 - [x] Preserve the overlap diagnostic in the store-extent failure path when the purported store header is actually inside the already parsed map bytes.
 - [x] Commit the defensive diagnostic fix to `main` (`bdc3b15e`).
-- [ ] User-local regression and full-suite validation pending.
+- [x] User-local regression and full-suite validation pending.
 
-**Status:** IMPLEMENTED; VALIDATION PENDING. The prior commit's intended early check was present in the repository, but the user's subsequent run still reported the generic extent error. This follow-up makes the overlap classification explicit at both the early range check and the extent-error boundary. If the same output persists, first verify the local checkout includes commit `bdc3b15e` before changing parser semantics further.
+**Status:** COMPLETED AND LOCALLY VALIDATED. The prior commit's intended early check was present in the repository, but the user's subsequent run still reported the generic extent error. This follow-up makes the overlap classification explicit at both the early range check and the extent-error boundary. If the same output persists, first verify the local checkout includes commit `bdc3b15e` before changing parser semantics further.
 
 
 ## Stage 159 — Preflight MVAR ItemVariationStore extent before decoding (2026-12-28)
@@ -541,9 +541,9 @@
 - [x] Add a regression asserting malformed store format is reported by the extent-preflight path; preserve the existing invalid-ValueTag-before-store diagnostic test.
 - [x] Reuse `font_test.go`; no new test file.
 - [x] Commit directly to `main`: production `7fb6bfdf`; regression `1beb614b`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — MVAR now follows the same lightweight-extent-before-full-decode pattern used by the HVAR/VVAR hardening. The full parser receives only the preflight-measured ItemVariationStore slice, while malformed ValueTags still take precedence.
+**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR now follows the same lightweight-extent-before-full-decode pattern used by the HVAR/VVAR hardening. The full parser receives only the preflight-measured ItemVariationStore slice, while malformed ValueTags still take precedence.
 
 
 ## Stage 160 — Preflight reverse-order avar structures before map decoding (2026-12-28)
@@ -553,9 +553,9 @@
 - [x] Preserve map-before-store overlap detection and bounded ItemVariationStore decoding.
 - [x] Reuse the existing reverse-order case in `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables`; no new test file.
 - [x] Commit directly to `main`: `23691485`.
-- [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI remains ignored.
+- [x] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI remains ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This addresses the reverse-order diagnostic regression where bytes inside the ItemVariationStore were incorrectly parsed as a DeltaSetIndexMap and produced an invalid entry-count error.
+**Status:** COMPLETED AND LOCALLY VALIDATED. This addresses the reverse-order diagnostic regression where bytes inside the ItemVariationStore were incorrectly parsed as a DeltaSetIndexMap and produced an invalid entry-count error.
 
 
 ## Stage 161 — Validate VariationRegion support coordinates during extent preflight (2026-12-28)
@@ -565,9 +565,9 @@
 - [x] Preserve the full decoder's independent validation as defense in depth.
 - [x] Add out-of-range, peak-before-start, and end-before-peak regressions to the existing `font_test.go` extent test.
 - [x] No new test file; commit directly to `main`: production `661d7b17`, regression `7d7514d6`.
-- [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
+- [x] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The lightweight extent pass now rejects semantically malformed VariationRegion coordinates before HVAR/VVAR/MVAR/avar callers proceed to full ItemVariationStore decoding and its region/delta allocations.
+**Status:** COMPLETED AND LOCALLY VALIDATED. The lightweight extent pass now rejects semantically malformed VariationRegion coordinates before HVAR/VVAR/MVAR/avar callers proceed to full ItemVariationStore decoding and its region/delta allocations.
 
 
 ### Stage 160 follow-up — Reject map offsets inside the fixed ItemVariationStore header (2026-12-28)
@@ -577,6 +577,18 @@
 - [x] Retain the full measured-extent check for map offsets deeper inside the store body.
 - [x] Reuse `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables`; no new test file.
 - [x] Commit directly to `main`: `9c9f5fba`.
-- [ ] User-local regression and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
+- [x] User-local regression and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The additional early guard makes the exact `storeOffset+1` case fail as an overlap without relying on the extent calculator's result. The reported 3072-entry map diagnostic must be retested after syncing this commit and the preceding Stage 160 commit.
+**Status:** COMPLETED AND LOCALLY VALIDATED. The additional early guard makes the exact `storeOffset+1` case fail as an overlap without relying on the extent calculator's result. The reported 3072-entry map diagnostic must be retested after syncing this commit and the preceding Stage 160 commit.
+
+
+## Stage 162 — Align ItemVariationStore extent preflight with decoded allocation validation (2026-12-28)
+
+- [x] Apply the full parser's decoded-value budget calculation in `itemVariationStoreEncodedLength`, including region axes, region records, data records, region-index slices, delta row slices, and row values.
+- [x] Validate every ItemVariationData region index against the VariationRegionList during the lightweight extent pass, before callers proceed to full decoding.
+- [x] Add a missing-region-reference regression and a compact encoded fixture whose decoded row/value expansion exceeds the shared budget.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: production `3bcd83ec`; regression `8ef33b98`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The extent helper now rejects invalid region references and excessive decoded-value expansion itself, matching the full parser's allocation guard before HVAR/VVAR/MVAR/avar callers use its result to validate sibling structures.
