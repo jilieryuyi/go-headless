@@ -30632,3 +30632,103 @@ func TestOpenTypeGvarPhantomMetricsRejectInvalidResults(t *testing.T) {
 		t.Fatal("expected negative vertical advance to be rejected")
 	}
 }
+
+
+func makeGvarAllPointsMetricTuple(xDeltas, yDeltas []int8) []byte {
+	if len(xDeltas) != len(yDeltas) || len(xDeltas) == 0 || len(xDeltas) > 64 {
+		panic("invalid test gvar delta fixture")
+	}
+	dataOffset := 10 // glyph header plus one embedded one-axis peak tuple
+	payloadSize := 2 * (1 + len(xDeltas))
+	data := make([]byte, dataOffset+payloadSize)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], uint16(dataOffset))
+	binary.BigEndian.PutUint16(data[4:6], uint16(payloadSize))
+	binary.BigEndian.PutUint16(data[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(data[8:10], 0x4000)
+	pos := dataOffset
+	data[pos] = byte(len(xDeltas) - 1)
+	pos++
+	for _, delta := range xDeltas {
+		data[pos] = byte(delta)
+		pos++
+	}
+	data[pos] = byte(len(yDeltas) - 1)
+	pos++
+	for _, delta := range yDeltas {
+		data[pos] = byte(delta)
+		pos++
+	}
+	return data
+}
+
+func buildGvarPhantomMetricsTestFont() *FontContainer {
+	font := buildHVARMetricsTestFont(nil)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	glyph := make([]byte, 18)
+	binary.BigEndian.PutUint16(glyph[0:2], 1) // one contour
+	binary.BigEndian.PutUint16(glyph[2:4], 10)
+	binary.BigEndian.PutUint16(glyph[4:6], 0)
+	binary.BigEndian.PutUint16(glyph[6:8], 30)
+	binary.BigEndian.PutUint16(glyph[8:10], 0)
+	binary.BigEndian.PutUint16(glyph[10:12], 2) // three points
+	binary.BigEndian.PutUint16(glyph[12:14], 0) // no instructions
+	glyph[14], glyph[15], glyph[16] = 0x33, 0x33, 0x33
+	glyph[17] = 10 // x delta stream needs two more bytes; the remaining bytes are appended below
+	glyph = append(glyph, 10, 10)
+	// Keep the glyph record even-sized for short loca offsets.
+	glyph = append(glyph, 0)
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	appendTable("head", head)
+	loca := make([]byte, 6)
+	binary.BigEndian.PutUint16(loca[2:4], uint16(len(glyph)/2))
+	binary.BigEndian.PutUint16(loca[4:6], uint16(len(glyph)/2))
+	appendTable("loca", loca)
+	appendTable("glyf", glyph)
+	gvarGlyph := makeGvarAllPointsMetricTuple(
+		[]int8{2, 0, 5, 3, 8, 0, 0},
+		[]int8{1, 0, 5, 0, 0, 7, -1},
+	)
+	appendTable("gvar", makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{gvarGlyph, nil}))
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(vhea[34:36], 2)
+	vmtx := make([]byte, 8)
+	binary.BigEndian.PutUint16(vmtx[0:2], 900)
+	binary.BigEndian.PutUint16(vmtx[2:4], 30)
+	binary.BigEndian.PutUint16(vmtx[4:6], 800)
+	binary.BigEndian.PutUint16(vmtx[6:8], 40)
+	appendTable("vhea", vhea)
+	appendTable("vmtx", vmtx)
+	return font
+}
+
+func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	horizontalAdvance, horizontalBearing, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("horizontal metrics from gvar phantom points: %v", err)
+	}
+	if horizontalAdvance != 505 || horizontalBearing != 9 {
+		t.Fatalf("gvar horizontal metrics = (%v, %d), want (505, 9)", horizontalAdvance, horizontalBearing)
+	}
+	verticalAdvance, verticalBearing, err := font.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("vertical metrics from gvar phantom points: %v", err)
+	}
+	if verticalAdvance != 908 || verticalBearing != 32 {
+		t.Fatalf("gvar vertical metrics = (%v, %v), want (908, 32)", verticalAdvance, verticalBearing)
+	}
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("varied outline from same gvar fixture: %v", err)
+	}
+	want := []GlyphPoint{{X: 12, Y: 1, OnCurve: true}, {X: 20, Y: 1, OnCurve: true}, {X: 35, Y: 5, OnCurve: true}}
+	if len(outline.Contours) != 1 || !reflect.DeepEqual(outline.Contours[0], want) {
+		t.Fatalf("varied outline = %#v, want one contour %#v", outline.Contours, want)
+	}
+}
