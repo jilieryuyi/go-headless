@@ -5705,3 +5705,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Keep wrapped-type consistency as the first preflight pass; then validate each readable wrapper's extension offset against the enclosing GSUB table and return the specific `GSUB ExtensionSubst extension offset out of bounds` error. The existing strict Lookup-local offset validation remains unchanged.
 - **Commits:** `5b4a24103eeba3eb3000e96cd728b70edea7df8a` introduced payload-offset validation; `59d8f9372ee81e106ff0729dd8d962f4945b450d` preserves wrapped-type diagnostic precedence by placing it in a second pass.
 - **Acceptance:** Run the focused interleaved GSUB lookup-order test, then `go test ./... -json -timeout=300s`. Do not mark complete until local test results are confirmed.
+
+
+## GSUB ExtensionSubst error precedence at Lookup boundary — 2026-12-27
+
+- **Status:** IN_PROGRESS; code committed, local verification pending.
+- **Failure:** The interleaved Lookup-order regression still reported the generic `lookup 1 subtable 1 offset out of bounds` for the valid-plus-malformed ExtensionSubst case.
+- **Change:** Added a final diagnostic check directly in the strict top-level subtable-offset rejection branch. When a type-7 Lookup's subtable offset crosses its bounded Lookup slice, the parser now checks whether the absolute target still contains a readable ExtensionSubst wrapper and, if so, validates its 32-bit payload offset against the enclosing GSUB table before emitting the generic Lookup-boundary error. The earlier two-pass Lookup-wide wrapped-type preflight remains first, so mixed wrapped types retain precedence.
+- **Commit:** `1b5c47dec2ed3d7dbdf24b906d5993ac30d6b3ee`.
+- **Acceptance:** Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`, then `go test ./... -json -timeout=300s`; do not mark complete before local confirmation.
