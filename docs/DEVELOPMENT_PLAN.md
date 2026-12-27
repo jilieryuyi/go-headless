@@ -6619,8 +6619,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Remove the early skip for ClassSets whose class has no glyph in the top-level Coverage; their nested ClassRule payloads must still be structurally validated.
 - [x] Continue omitting parsed rules from execution output when the ClassSet has no covered first glyph, preserving matching behavior.
 - [x] Add a malformed-input regression where an uncovered ClassSet contains an invalid zero-length input rule; require the parser to reject it.
-- [ ] Run focused Format 2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run focused Format 2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
 
-**Status:** PARSER FIX AND REGRESSION TEST COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 64df200d302b745d966ad905e2b758a61fced544, 735f5e3167e80d29e38b78b2f64679fd1204f194.
+**Status:** USER-CONFIRMED FULL TEST SUITE PASSING (`go test ./... -json -timeout=300s`). Commits: 64df200d302b745d966ad905e2b758a61fced544, 735f5e3167e80d29e38b78b2f64679fd1204f194.
 
 **Next:** Validate Stage 3937, then audit Format 2 ClassDef table alias/overlap policy and Format 3 Coverage record boundaries.
+
+
+## GSUB Stage 3938 — Format 3 record/coverage isolation and ClassDef sibling bounds — 2026-12-27
+
+- [x] Require Format 3 Coverage offsets to begin after the complete SubstLookupRecord array, not merely after its count field.
+- [x] Add a regression where a syntactically valid Coverage payload aliases the LookupRecord array; the parser must reject the overlap.
+- [x] Add a Format 2 regression where a ClassDef declared length extends across the next sibling ClassDef boundary.
+- [ ] Run focused Format 2 and Format 3 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** PARSER BOUNDARY FIX AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 7e9aa7ee54004239ebd6fa8f0947f7b6bcd11618, cffdfdfabeb3e0fb1df8bef7ef5d34f3cb0d72e7.
+
+**Next:** Validate Stage 3938, then inspect Format 3 Coverage sibling aliasing and malformed record offsets; continue only with distinct boundary gaps backed by regression cases.
