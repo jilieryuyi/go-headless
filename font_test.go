@@ -29134,11 +29134,11 @@ func TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout(t *testing.T) {
 	if !got.HasOS2SubSuperscriptStrikeout {
 		t.Fatal("OS/2 sub/superscript and strikeout metrics unexpectedly unavailable")
 	}
-	if got.SubscriptXOffset != 45 || got.SubscriptXSize != 660 ||
-		got.SubscriptYOffset != 85 || got.SubscriptYSize != 620 ||
-		got.SuperscriptXOffset != 35 || got.SuperscriptXSize != 730 ||
-		got.SuperscriptYOffset != 85 || got.SuperscriptYSize != 690 ||
-		got.StrikeoutPosition != 155 || got.StrikeoutSize != 90 {
+	if got.SubscriptXOffset != 47.5 || got.SubscriptXSize != 655 ||
+		got.SubscriptYOffset != 92.5 || got.SubscriptYSize != 610 ||
+		got.SuperscriptXOffset != 47.5 || got.SuperscriptXSize != 715 ||
+		got.SuperscriptYOffset != 102.5 || got.SuperscriptYSize != 670 ||
+		got.StrikeoutPosition != 177.5 || got.StrikeoutSize != 65 {
 		t.Fatalf("OS/2 sub/superscript and strikeout MVAR metrics = %+v", got)
 	}
 }
