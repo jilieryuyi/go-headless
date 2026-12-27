@@ -17957,7 +17957,11 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	}{
 		{name: "peak", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 0.5, want: 1},
 		{name: "positive interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}, coordinate: 0.5, want: 0.5},
+		{name: "positive start boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}, coordinate: 0, want: 0},
 		{name: "negative interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: -0.5, End: 0}}}, coordinate: -0.625, want: 0.75},
+		{name: "negative end boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: -0.5, End: 0}}}, coordinate: 0, want: 0},
+		{name: "degenerate peak support", region: variationRegion{Axes: []variationRegionAxis{{Start: 0.5, Peak: 0.5, End: 0.5}}}, coordinate: 0.5, want: 1},
+		{name: "outside degenerate peak support", region: variationRegion{Axes: []variationRegionAxis{{Start: 0.5, Peak: 0.5, End: 0.5}}}, coordinate: 0.25, want: 0},
 		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
 		{name: "nonzero peak with zero-straddling support is ignored", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 0, want: 1},
 	}
