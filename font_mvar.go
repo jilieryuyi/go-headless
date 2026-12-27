@@ -459,6 +459,8 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			return VariableFontMetrics{}, errors.New("goheadless: MVAR-adjusted gasp ranges are not strictly increasing")
 		}
 	}
+	// Keep the MVAR tag semantics explicit: hcrs is caretSlopeRise and
+	// hcrn is caretSlopeRun (the final letter is not a field abbreviation).
 	for _, item := range []struct {
 			tag string
 			target *float64
@@ -499,6 +501,8 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
 		}
 	}
+	// The vertical ValueTags follow the same suffix convention as hhea:
+	// vcrs is caretSlopeRise and vcrn is caretSlopeRun.
 	for _, item := range []struct {
 			tag string
 			target *float64
