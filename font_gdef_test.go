@@ -2219,6 +2219,10 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ..
 		if len(baseGlyph) > 0 {
 			backtrackGlyph = baseGlyph[0]
 		}
+		lookaheadGlyph := uint16(4)
+		if len(baseGlyph) > 1 {
+			lookaheadGlyph = baseGlyph[1]
+		}
 		binary.BigEndian.PutUint16(contextual[0:], 3)
 		binary.BigEndian.PutUint16(contextual[2:], 1)
 		binary.BigEndian.PutUint16(contextual[4:], 20)
@@ -2229,7 +2233,7 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ..
 		binary.BigEndian.PutUint16(contextual[14:], 1)
 		binary.BigEndian.PutUint16(contextual[16:], 0)
 		binary.BigEndian.PutUint16(contextual[18:], 1)
-		for i, glyph := range []uint16{backtrackGlyph, 3, 4} {
+		for i, glyph := range []uint16{backtrackGlyph, 3, lookaheadGlyph} {
 			offset := 20 + i*6
 			binary.BigEndian.PutUint16(contextual[offset:], 1)
 			binary.BigEndian.PutUint16(contextual[offset+2:], 1)
@@ -3097,7 +3101,8 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 
 	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
 	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
-	gpos := buildContextualMarkToBaseGPOS(t, 8, 4)
+	// The final glyph remains 0 after GSUB, so the ChainContextPos lookahead must cover 0.
+	gpos := buildContextualMarkToBaseGPOS(t, 8, 4, 0)
 
 	head := make([]byte, 54)
 	put16(head, 18, 1000)
