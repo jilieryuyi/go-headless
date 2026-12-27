@@ -26224,21 +26224,18 @@ func TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup(t *te
 	binary.BigEndian.PutUint16(gpos[102:], 0) // VariationIndex inner
 	binary.BigEndian.PutUint16(gpos[104:], 0x8000)
 
-	storeData := make([]byte, 36)
+	storeData := make([]byte, 26)
 	binary.BigEndian.PutUint16(storeData[0:], 1)
-	binary.BigEndian.PutUint32(storeData[2:], 16)
+	binary.BigEndian.PutUint32(storeData[2:], 12) // VariationRegionList offset.
 	binary.BigEndian.PutUint16(storeData[6:], 1)
-	binary.BigEndian.PutUint32(storeData[8:], 26)
-	binary.BigEndian.PutUint16(storeData[16:], 1)
-	binary.BigEndian.PutUint16(storeData[18:], 1)
-	binary.BigEndian.PutUint16(storeData[20:], 0xc000) // Region start -1.
-	binary.BigEndian.PutUint16(storeData[22:], 0)      // Region peak 0.
-	binary.BigEndian.PutUint16(storeData[24:], 0x4000) // Region end +1.
-	binary.BigEndian.PutUint16(storeData[26:], 1)
-	binary.BigEndian.PutUint16(storeData[28:], 1)
-	binary.BigEndian.PutUint16(storeData[30:], 1)
-	binary.BigEndian.PutUint16(storeData[32:], 0)
-	binary.BigEndian.PutUint16(storeData[34:], 7) // Variation delta +7 at default coordinates.
+	binary.BigEndian.PutUint32(storeData[8:], 16) // ItemVariationData offset.
+	binary.BigEndian.PutUint16(storeData[12:], 0) // Zero axes: no fvar table is needed.
+	binary.BigEndian.PutUint16(storeData[14:], 1) // One region with the neutral scalar.
+	binary.BigEndian.PutUint16(storeData[16:], 1) // One item.
+	binary.BigEndian.PutUint16(storeData[18:], 1) // One word delta.
+	binary.BigEndian.PutUint16(storeData[20:], 1) // One region index.
+	binary.BigEndian.PutUint16(storeData[22:], 0) // Region index 0.
+	binary.BigEndian.PutUint16(storeData[24:], 7) // Variation delta +7.
 	gdef := make([]byte, 18+len(storeData))
 	binary.BigEndian.PutUint16(gdef[0:], 1)
 	binary.BigEndian.PutUint16(gdef[2:], 3)
