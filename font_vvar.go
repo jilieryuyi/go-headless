@@ -81,6 +81,9 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
 		}
 	}
+	// The ItemVariationStore header was validated by the shared preflight;
+	// retain its ItemVariationData count for the per-subtable overlap checks.
+	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
 	// Reject maps embedded in ItemVariationData before interpreting their
 	// bytes as map headers. First protect the six-byte subtable headers, whose
 	// dimensions would otherwise be corrupted by the alias itself.

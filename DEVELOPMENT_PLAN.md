@@ -5,7 +5,7 @@
 - [x] Keep the regression beside existing variation-table tests in `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
 
-**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+**Status:** IN_PROGRESS — the user's first local full-suite run exposed a compile error: the earlier overlap-preflight extraction removed the local `storeDataCount` declaration still required by the subsequent ItemVariationData subtable-header checks in both HVAR and VVAR. Restored the validated Store header count in both parsers; regression coverage remains committed. Awaiting local validation of the correction.
 
 ---
 
