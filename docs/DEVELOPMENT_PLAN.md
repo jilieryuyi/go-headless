@@ -1,4 +1,6 @@
-## Stage 4c — Correct simple-glyph flag placement and GSUB subtable bounds (2026-12-27)
+## Stage 4c
+- [x] Fix the GSUB Lookup-record diagnostic format argument mismatch reported by `go test` vet/build checks; include both the target offset and owning Lookup index.
+ — Correct simple-glyph flag placement and GSUB subtable bounds (2026-12-27)
 
 - [x] Enforce that OVERLAP_SIMPLE appears only on the first encoded simple-glyph flag byte; retain reserved-bit rejection and repeated-flag handling.
 - [x] Allow GPOS LangSys records to alias one validated immutable LangSys table while preserving sorted unique language tags and physical overlap checks.
