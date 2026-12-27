@@ -372,9 +372,9 @@
 - [x] Exercise full normalized `wght=200` through `FontMetricsWithVariations`.
 - [x] Reuse the existing test in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`ef40dfdf`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both OS/2 strikeout metrics now have signed lower- and upper-bound regressions. Stage 147 was locally validated by the user's complete test-suite confirmation on 2026-12-28.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — both OS/2 strikeout metrics now have signed lower- and upper-bound regressions. Stages 147 and 148 were locally validated by the user's complete test-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range strikeout size and position values without wrapping; complete local tests pass. CI is ignored.
 
@@ -385,8 +385,21 @@
 - [x] Build the corresponding `hhea`/`vhea` fixtures and exercise full normalized `wght=200` through `FontMetricsWithVariations`.
 - [x] Keep all cases in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`ef59fb9f`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — horizontal and vertical caret offset, slope-rise, and slope-run targets now have signed lower- and upper-bound regression cases. Stage 148 remains pending user-local validation.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — horizontal and vertical caret offset, slope-rise, and slope-run targets now have signed lower- and upper-bound regression cases. Stages 148 and 149 were locally validated by the user's complete test-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range caret metrics without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 150 — Cover post underline MVAR signed boundaries (2026-12-28)
+
+- [x] Add public-API boundary regressions for both `undo` (underline position) and `unds` (underline thickness).
+- [x] Cover positive overflow at `math.MaxInt16` and negative underflow at `math.MinInt16` for both metrics.
+- [x] Use a valid version 3 `post` table and full normalized `wght=200` evaluation.
+- [x] Reuse `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`5fc431a4`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both post underline fields now have signed lower- and upper-bound regression cases. Stages 148 and 149 were locally validated by the user's complete test-suite confirmation on 2026-12-28.
+
+**Acceptance:** MVAR rejects out-of-range post underline position and thickness values without wrapping; complete local tests pass. CI is ignored.
