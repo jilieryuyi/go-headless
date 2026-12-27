@@ -8717,6 +8717,70 @@ func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
 
 
 
+
+func TestOpenTypeContextSubstitutionFormat1Parser(t *testing.T) {
+	makeContext := func() []byte {
+		data := make([]byte, 32)
+		binary.BigEndian.PutUint16(data[0:], 1)  // ContextSubst Format 1
+		binary.BigEndian.PutUint16(data[2:], 24) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 2)  // RuleSetCount
+		binary.BigEndian.PutUint16(data[6:], 10) // RuleSet for Coverage[0]
+		// Coverage[1] deliberately has a null RuleSet offset.
+		binary.BigEndian.PutUint16(data[10:], 1) // SubRuleCount
+		binary.BigEndian.PutUint16(data[12:], 4) // SubRule offset from RuleSet
+		binary.BigEndian.PutUint16(data[14:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[16:], 1) // SubstLookupRecordCount
+		binary.BigEndian.PutUint16(data[18:], 7) // Input glyph after first
+		binary.BigEndian.PutUint16(data[20:], 1) // SequenceIndex
+		binary.BigEndian.PutUint16(data[22:], 2) // LookupListIndex
+		binary.BigEndian.PutUint16(data[24:], 1) // Coverage Format 1
+		binary.BigEndian.PutUint16(data[26:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[28:], 3)
+		binary.BigEndian.PutUint16(data[30:], 5)
+		return data
+	}
+
+	t.Run("normalizes glyph rules and preserves null RuleSet", func(t *testing.T) {
+		rules, err := parseOpenTypeContextSubstitutionFormat1(makeContext(), 10, 4)
+		if err != nil { t.Fatal(err) }
+		if len(rules) != 1 { t.Fatalf("parsed rules = %d, want 1", len(rules)) }
+		rule := rules[0]
+		if len(rule.Input) != 2 || len(rule.Input[0]) != 1 || rule.Input[0][0] != 3 || len(rule.Input[1]) != 1 || rule.Input[1][0] != 7 {
+			t.Fatalf("normalized input glyphs = %#v, want [[3] [7]]", rule.Input)
+		}
+		if len(rule.Records) != 1 || rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+			t.Fatalf("parsed SubstLookupRecords = %#v", rule.Records)
+		}
+	})
+
+	t.Run("rejects malformed offsets, glyphs, and lookup records", func(t *testing.T) {
+		data := makeContext()
+		binary.BigEndian.PutUint16(data[4:], 1)
+		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
+			t.Fatal("accepted RuleSet count that differs from Coverage count")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[18:], 10)
+		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
+			t.Fatal("accepted input glyph outside font")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[20:], 2)
+		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
+			t.Fatal("accepted SequenceIndex equal to input glyph count")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[22:], 4)
+		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
+			t.Fatal("accepted LookupListIndex equal to LookupList count")
+		}
+		data = makeContext()[:22]
+		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
+			t.Fatal("accepted truncated SubstLookupRecord")
+		}
+	})
+}
+
 func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 	makeContext := func() []byte {
 		data := make([]byte, 26)
