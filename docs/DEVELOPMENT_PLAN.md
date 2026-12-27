@@ -195,8 +195,22 @@
 - [x] Add an MVAR ValueRecord and verify both column deltas contribute to the evaluated result (100 + 200 = 300).
 - [x] Reuse the existing `font_test.go` file and MVAR fixture helper; no new test file and no production-code change.
 - [x] Commit directly to `main` (`118e3d31`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — repeated region references now have direct end-to-end MVAR evaluation coverage; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — repeated region references now have direct end-to-end MVAR evaluation coverage; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** Repeated references to the same VariationRegion remain distinct delta columns and their contributions are accumulated; complete local tests pass. CI is ignored.
+
+## Stage 136 — Verify ItemVariationData region-index and delta-column ordering (2026-12-28)
+
+- [ ] Add an ItemVariationStore fixture with multiple regions referenced in a deliberately non-sorted order by one ItemVariationData subtable.
+- [ ] Give each region a distinct scalar and each corresponding delta column a distinct value.
+- [ ] Verify MVAR evaluation pairs each delta with the region at the same encoded column index and sums the weighted contributions without sorting or reordering either array.
+- [ ] Add a malformed out-of-range region-index case and assert a contextual error without panic.
+- [ ] Reuse the existing `font_test.go` MVAR/ItemVariationStore fixture area; do not create a new test file.
+- [ ] Run the focused test and full local `go test ./... -json -timeout=300s`; ignore CI.
+- [ ] Commit implementation/tests and update this plan on `main`.
+
+**Status:** TODO — follow-up semantic coverage for encoded RegionIndex-to-delta-column association.
+
+**Acceptance:** ItemVariationData preserves the positional association between each RegionIndex and its delta column regardless of region ordering; invalid references fail explicitly; full local tests pass. CI is ignored.
