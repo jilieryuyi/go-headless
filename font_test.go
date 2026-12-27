@@ -18047,6 +18047,63 @@ func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
 	}
 }
 
+// TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths verifies both
+// ItemVariationData encodings: ordinary word/byte deltas and LONG_WORDS
+// long/word deltas. Values are negative to exercise signed decoding.
+func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
+	buildStore := func(wordDeltaCount uint16, firstDelta []byte, secondDelta []byte) []byte {
+		// Header (12 bytes), two one-axis regions (16 bytes), then one
+		// ItemVariationData record with two region indices and one row.
+		data := make([]byte, 48)
+		binary.BigEndian.PutUint16(data[0:], 1)  // ItemVariationStore format.
+		binary.BigEndian.PutUint32(data[2:], 16) // VariationRegionList.
+		binary.BigEndian.PutUint16(data[6:], 1)  // One ItemVariationData.
+		binary.BigEndian.PutUint32(data[8:], 32)
+		binary.BigEndian.PutUint16(data[16:], 1) // One axis.
+		binary.BigEndian.PutUint16(data[18:], 2) // Two regions.
+		// Region 0: full negative-to-positive support.
+		binary.BigEndian.PutUint16(data[20:], uint16(int16(-16384)))
+		binary.BigEndian.PutUint16(data[22:], 0)
+		binary.BigEndian.PutUint16(data[24:], 16384)
+		// Region 1: positive-side support.
+		binary.BigEndian.PutUint16(data[26:], 0)
+		binary.BigEndian.PutUint16(data[28:], 16384)
+		binary.BigEndian.PutUint16(data[30:], 16384)
+		binary.BigEndian.PutUint16(data[32:], 1) // One delta row.
+		binary.BigEndian.PutUint16(data[34:], wordDeltaCount)
+		binary.BigEndian.PutUint16(data[36:], 2) // Two region indices.
+		binary.BigEndian.PutUint16(data[38:], 0)
+		binary.BigEndian.PutUint16(data[40:], 1)
+		copy(data[42:42+len(firstDelta)], firstDelta)
+		copy(data[42+len(firstDelta):], secondDelta)
+		return data
+	}
+
+	t.Run("ordinary int16 and int8", func(t *testing.T) {
+		data := buildStore(1, []byte{0xfb, 0x2e}, []byte{0xf4}) // -1234, -12.
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse ordinary mixed-width deltas: %v", err)
+		}
+		got := store.Data[0].Deltas[0]
+		if !reflect.DeepEqual(got, []int32{-1234, -12}) {
+			t.Fatalf("ordinary mixed-width deltas = %v, want [-1234 -12]", got)
+		}
+	})
+
+	t.Run("LONG_WORDS int32 and int16", func(t *testing.T) {
+		data := buildStore(0x8001, []byte{0xff, 0xfe, 0xee, 0x90}, []byte{0xfb, 0x2e}) // -70000, -1234.
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse LONG_WORDS mixed-width deltas: %v", err)
+		}
+		got := store.Data[0].Deltas[0]
+		if !reflect.DeepEqual(got, []int32{-70000, -1234}) {
+			t.Fatalf("LONG_WORDS mixed-width deltas = %v, want [-70000 -1234]", got)
+		}
+	})
+}
+
 func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 	valid := make([]byte, 36)
 	binary.BigEndian.PutUint16(valid[0:], 1)
