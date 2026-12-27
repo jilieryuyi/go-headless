@@ -37139,6 +37139,66 @@ func TestOpenTypeChainContextPositionFormat2HandlesManyClassSets(t *testing.T) {
 	}
 }
 
+// TestOpenTypeChainContextPositionFormat2PreservesSparseHighClassSet verifies
+// zero offsets and a populated class set at the highest class ID.
+func TestOpenTypeChainContextPositionFormat2PreservesSparseHighClassSet(t *testing.T) {
+	const classSetCount = 1024
+	const populatedClass = classSetCount - 1
+	headerEnd := 12 + classSetCount*2
+	coverageOffset := headerEnd
+	backtrackOffset := coverageOffset + 6
+	inputOffset := backtrackOffset + 6
+	lookaheadOffset := inputOffset + 8
+	classSetOffset := lookaheadOffset + 6
+	ruleOffset := classSetOffset + 4
+	data := make([]byte, ruleOffset+8)
+
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+	binary.BigEndian.PutUint16(data[4:], uint16(backtrackOffset))
+	binary.BigEndian.PutUint16(data[6:], uint16(inputOffset))
+	binary.BigEndian.PutUint16(data[8:], uint16(lookaheadOffset))
+	binary.BigEndian.PutUint16(data[10:], classSetCount)
+	// Every class set is absent except the highest class ID.
+	binary.BigEndian.PutUint16(data[12+populatedClass*2:], uint16(classSetOffset))
+
+	// Coverage format 1 contains glyph zero.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 0)
+	// Backtrack and lookahead ClassDefs are empty Format 1 tables.
+	for _, offset := range []int{backtrackOffset, lookaheadOffset} {
+		binary.BigEndian.PutUint16(data[offset:], 1)
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
+		binary.BigEndian.PutUint16(data[offset+4:], 0)
+	}
+	// Input ClassDef assigns glyph zero to the highest class.
+	binary.BigEndian.PutUint16(data[inputOffset:], 1)
+	binary.BigEndian.PutUint16(data[inputOffset+2:], 0)
+	binary.BigEndian.PutUint16(data[inputOffset+4:], 1)
+	binary.BigEndian.PutUint16(data[inputOffset+6:], populatedClass)
+
+	// One ChainPosClassRule with no backtrack, tail input, lookahead, or records.
+	binary.BigEndian.PutUint16(data[classSetOffset:], 1)
+	binary.BigEndian.PutUint16(data[classSetOffset+2:], 4)
+	binary.BigEndian.PutUint16(data[ruleOffset:], 0)
+	binary.BigEndian.PutUint16(data[ruleOffset+2:], 0)
+	binary.BigEndian.PutUint16(data[ruleOffset+4:], 0)
+	binary.BigEndian.PutUint16(data[ruleOffset+6:], 0)
+
+	rules, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 2 rejected sparse highest class set: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != 1 ||
+		!reflect.DeepEqual(rules[0].Input[0], []uint16{0}) {
+		t.Fatalf("highest class set decoded unexpected rules: %+v", rules)
+	}
+	if len(rules[0].Backtrack) != 0 || len(rules[0].Lookahead) != 0 || len(rules[0].Records) != 0 {
+		t.Fatalf("highest class set produced unexpected chained sections or records: %+v", rules[0])
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
 	data := make([]byte, 52)
 	binary.BigEndian.PutUint16(data[0:], 2)

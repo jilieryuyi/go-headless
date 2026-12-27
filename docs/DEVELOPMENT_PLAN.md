@@ -1,12 +1,24 @@
+## Stage 236 — Preserve sparse high-index ChainContextPos Format 2 classes (2026-12-28)
+
+- [x] Add a 1,024-class-set fixture with only the highest class set populated.
+- [x] Verify zero class-set offsets remain valid and the highest input ClassDef class maps to its Coverage glyph.
+- [x] Assert the decoded rule preserves input glyphs and empty Backtrack/Lookahead/record sections.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Sparse ChainContextPos Format 2 class-set arrays retain correct high class IDs and do not confuse absent class sets with malformed offsets.
+
 ## Stage 235 — Exercise high-cardinality ChainContextPos Format 2 class sets (2026-12-28)
 
 - [x] Add a valid 1,024-class-set ChainContextPos Format 2 fixture.
 - [x] Keep Coverage and Backtrack/Input/Lookahead ClassDef tables independently bounded.
 - [x] Assert the parser accepts every empty ChainPosClassSet without producing phantom rules.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 2 safely handles large legal class-set fan-out while preserving section boundaries and empty-set semantics.
 
