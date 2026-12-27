@@ -1499,3 +1499,16 @@
 
 **Acceptance:** Both parser entry points must return an error for aliased sibling ClassSet offsets.
 
+## Stage 223 — Reject aliased GPOS Format 2 sibling child tables (2026-12-28)
+
+- [x] Add a ContextPos Format 2 regression test where a PosClassSet offset aliases the ClassDef child table.
+- [x] Add a ChainContextPos Format 2 regression test where a ChainPosClassSet offset aliases a ClassDef child table.
+- [x] Keep both tests in the existing `font_test.go`; no new test files.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+
+- [x] Commit directly to `main`: `01a25072`.
+
+**Status:** IN_PROGRESS — sibling child-table alias rejection tests committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 2 parsers reject class-set child offsets that alias a distinct Coverage/ClassDef sibling table, not only duplicate offsets within the same child-table category.
+
