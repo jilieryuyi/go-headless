@@ -558,8 +558,20 @@
 - [x] Reject unknown non-private tags and malformed private-use tag syntax rather than interpreting them as standardized metrics.
 - [x] Skip delta-set index validation for ignored private-use records, whose semantics and variation data are not consumed by this implementation; continue validating every recognized standardized record.
 - [x] Add regression tests for ignored private-use tags with sentinel indices and rejection of malformed/non-private unknown tags in existing `font_test.go`.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27. CI remains ignored.
+
+**Status:** COMPLETED — standardized MVAR tags continue to resolve and validate delta sets; unknown private-use tags are ignored per the OpenType specification; unknown non-private tags are rejected. The user reports the full local suite passes. CI is ignored.
+
+
+### Stage 48 — Forward-compatible MVAR records and tag registry (2026-12-27)
+
+- [x] Accept future MVAR minor versions while requiring the supported major version 1.
+- [x] Continue requiring a nonzero ValueRecordSize and at least the base eight-byte record; skip compatible extension bytes using ValueRecordSize.
+- [x] Verify extension bytes do not affect base delta-set lookup and a future minor version can be parsed.
+- [x] Add an explicit regression for duplicate ValueTags, which must fail the strict binary-order requirement.
+- [x] Add registry tests covering all standardized tags currently supported and private-use classification boundaries.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
 **Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation.
 
-**Acceptance:** Standardized MVAR tags continue to resolve and validate delta sets; unknown private-use tags are ignored per the OpenType specification; unknown non-private tags are rejected. CI is ignored.
+**Acceptance:** MVAR major version 1 tables with compatible minor-version extensions parse without misreading ValueRecords; malformed duplicate tags are rejected; all currently implemented standard tags remain classified as standard. CI is ignored.
