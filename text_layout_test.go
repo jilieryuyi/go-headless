@@ -774,6 +774,40 @@ func TestBuildTextLinesCaretXIncludesCenteredMixedBidiVisualOffset(t *testing.T)
 	}
 }
 
+
+func TestBuildTextLinesCaretXPreservesClusterBoundaryAcrossWrappedLines(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "center"}
+	text := "AB"
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 4, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: []ShapedCluster{
+			{Text: "A", Advance: 4, BreakAfter: true},
+			{Text: "B", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("got %d lines, want 2: %#v", len(lines), lines)
+	}
+	if lines[0].Y == lines[1].Y {
+		t.Fatalf("wrapped lines share y coordinate %v", lines[0].Y)
+	}
+	lineEnd, ok := lines[0].CaretX(0, 1, true)
+	if !ok || lineEnd != 0 {
+		t.Fatalf("first-line trailing caret = %v, %v; want 0, true", lineEnd, ok)
+	}
+	lineStart, ok := lines[1].CaretX(0, 1, false)
+	if !ok || lineStart != 0 {
+		t.Fatalf("second-line leading caret = %v, %v; want 0, true", lineStart, ok)
+	}
+	if lineEnd != lineStart {
+		t.Fatalf("wrapped boundary x coordinates differ: previous line %v, next line %v", lineEnd, lineStart)
+	}
+}
+
 func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t *testing.T) {
 	firstStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#111111"}
 	secondStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#222222"}
