@@ -17561,7 +17561,7 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 4}, // Eligible Mark2 parent.
 		{GlyphID: 2, HasGlyph: true},             // Excluded by MarkFilteringSet.
-		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: -3}, // Earlier MarkToBase placement must be replaced.
+		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: -3}, // Earlier MarkToBase placement is part of the accumulated origin.
 	}}
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
@@ -17581,8 +17581,8 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := shaped.Clusters[2]
-	if child.XOffset != 5 || child.YOffset != 18 {
-		t.Fatalf("Mark1 offset = (%v,%v), want (5,18)", child.XOffset, child.YOffset)
+	if child.XOffset != 12 || child.YOffset != 15 {
+		t.Fatalf("Mark1 offset = (%v,%v), want (12,15)", child.XOffset, child.YOffset)
 	}
 	if shaped.Clusters[0].Advance != 4 || child.Advance != 0 {
 		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
