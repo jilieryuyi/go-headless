@@ -16065,6 +16065,48 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 	})
 }
 
+func TestOpenTypeMarkToLigatureCrossesExplicitSourceContinuations(t *testing.T) {
+	baseAnchor := &gposMarkBaseAnchor{X: 30, Y: 40}
+	markAnchor := gposMarkBaseAnchor{X: 3, Y: 4}
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{9: {Class: 0, Anchor: markAnchor}},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			7: {Components: [][]*gposMarkBaseAnchor{{&gposMarkBaseAnchor{X: 10, Y: 20}}, {baseAnchor}}},
+		},
+		classCount: 1,
+	}
+
+	t.Run("crosses only marked continuation clusters", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{Text: "a", GlyphID: 7, HasGlyph: true, Advance: 12, LigatureComponents: []string{"a", "b"}},
+			{Text: "\uFE0F", LigatureSpanContinuation: true},
+			{Text: "b", LigatureSpanContinuation: true},
+			{Text: "\u0301", GlyphID: 9, HasGlyph: true},
+		}}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[3].XOffset != 15 || shaped.Clusters[3].YOffset != 36 {
+			t.Fatalf("mark offset = (%v,%v), want (15,36)", shaped.Clusters[3].XOffset, shaped.Clusters[3].YOffset)
+		}
+	})
+
+	t.Run("unrelated glyphless cluster remains a boundary", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{Text: "a", GlyphID: 7, HasGlyph: true, Advance: 12, LigatureComponents: []string{"a", "b"}},
+			{Text: "\uFE0F"},
+			{Text: "b", LigatureSpanContinuation: true},
+			{Text: "\u0301", GlyphID: 9, HasGlyph: true},
+		}}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 1); err != nil {
+			t.Fatal(err)
+		}
+		if shaped.Clusters[3].XOffset != 0 || shaped.Clusters[3].YOffset != 0 {
+			t.Fatalf("mark crossed unrelated glyphless cluster: offset=(%v,%v)", shaped.Clusters[3].XOffset, shaped.Clusters[3].YOffset)
+		}
+	})
+}
+
 func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{1, 3, 2, 1, 3, 1},
