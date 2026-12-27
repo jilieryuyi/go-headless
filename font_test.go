@@ -28215,3 +28215,52 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	}
 	}
 }
+
+
+func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 5},
+		{GlyphID: 20, HasGlyph: true},
+		{GlyphID: 30, HasGlyph: true},
+	}}
+	// The selected Feature order deliberately lists mkmk before mark. The
+	// child must still inherit the parent's completed MarkToBase displacement.
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 1,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 7, Y: 9}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					10: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToBase before MarkToMark: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != 2 || got.YOffset != 16 {
+		t.Fatalf("parent MarkToBase offset = (%g,%g), want (2,16)", got.XOffset, got.YOffset)
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToMark after MarkToBase: %v", err)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != 8 || got.YOffset != 23 {
+		t.Fatalf("child MarkToMark offset = (%g,%g), want (8,23) including parent displacement", got.XOffset, got.YOffset)
+	}
+}
