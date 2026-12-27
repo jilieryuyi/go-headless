@@ -238,9 +238,10 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			if subOffset < 6+2*subtableCount+extra {
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset precedes its header end", tag, i, j)
 			}
-			if tag != "GSUB" && subOffset > len(lookup)-2 {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
-			}
+			// Lookup subtable offsets are relative to the Lookup record, but
+			// payload bytes may be placed after a later sibling Lookup record.
+			// Validate the absolute target against the complete LookupList
+			// region below, rather than the local header slice.
 			target := absolute + subOffset
 			for otherIndex, otherStart := range lookupStarts {
 				if otherIndex == i {
