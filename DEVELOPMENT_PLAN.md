@@ -27446,3 +27446,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full local validation, including the remaining five previously omitted failures.
 
 **Status:** IMPLEMENTED — MARK ATTACHMENT ACCUMULATION AND COMPOSITE ALIGNMENT FIXES COMMITTED; LOCAL VALIDATION PENDING. Commits: `08be132`, `7323f0d`, `1784fa8`, `7c43680`, `8b328fa`. CI is excluded.
+
+
+## Font Stage 4054 — Make MarkToMark child-origin and overflow inputs explicit (2026-12-27)
+
+- [x] Snapshot the Mark1 child's pre-attachment X/Y origin before parent and anchor resolution, then use that snapshot in the cumulative MarkToMark calculation.
+- [x] Make the non-finite MarkToMark regression fixture's Mark2 anchor explicitly non-nil so the test necessarily reaches the offset arithmetic path.
+- [ ] Re-run the three reported MarkToMark cases locally; the GDEF expected-offset discrepancy is not yet confirmed resolved.
+- [ ] Inspect the four omitted failures from the user's seven-failure run after the visible MarkToMark failures are resolved.
+
+**Status:** IMPLEMENTED — EXPLICIT CHILD-ORIGIN SNAPSHOT AND NON-NIL OVERFLOW FIXTURE COMMITTED; LOCAL VALIDATION PENDING. Commits: `83fbcb4`, `e3668dc`. CI is excluded.
