@@ -34474,3 +34474,76 @@ func TestParseMVARTablePreservesRegionIndexDeltaColumnOrder(t *testing.T) {
 		t.Fatalf("MVAR accepted out-of-range region index: %v", err)
 	}
 }
+
+
+func TestParseMVARTableDecodesItemVariationDataDeltaWidths(t *testing.T) {
+	makeTable := func(longWords bool, firstDelta, secondDelta uint32) []byte {
+		rowBytes := 3
+		wordDeltaCount := uint16(1)
+		if longWords {
+			rowBytes = 6
+			wordDeltaCount |= 0x8000
+		}
+		store := make([]byte, 34+rowBytes)
+		binary.BigEndian.PutUint16(store[0:2], 1) // ItemVariationStore format.
+		binary.BigEndian.PutUint32(store[2:6], 12) // VariationRegionList offset.
+		binary.BigEndian.PutUint16(store[6:8], 1) // One ItemVariationData.
+		binary.BigEndian.PutUint32(store[8:12], 28)
+		binary.BigEndian.PutUint16(store[12:14], 1) // One axis.
+		binary.BigEndian.PutUint16(store[14:16], 2) // Two regions.
+		for region := 0; region < 2; region++ {
+			offset := 16 + region*6
+			binary.BigEndian.PutUint16(store[offset:offset+2], 0)     // Start.
+			binary.BigEndian.PutUint16(store[offset+2:offset+4], 16384) // Peak.
+			binary.BigEndian.PutUint16(store[offset+4:offset+6], 16384) // End.
+		}
+		binary.BigEndian.PutUint16(store[28:30], 1) // One delta row.
+		binary.BigEndian.PutUint16(store[30:32], wordDeltaCount)
+		binary.BigEndian.PutUint16(store[32:34], 2) // Two region columns.
+		if longWords {
+			binary.BigEndian.PutUint32(store[34:38], firstDelta)
+			binary.BigEndian.PutUint16(store[38:40], uint16(secondDelta))
+		} else {
+			binary.BigEndian.PutUint16(store[34:36], uint16(firstDelta))
+			store[36] = byte(secondDelta)
+		}
+		return makeMVARTable(store, []struct {
+			tag string
+			outer, inner uint16
+		}{{tag: "hasc", outer: 0, inner: 0}}, 8)
+	}
+
+	tests := []struct {
+		name       string
+		longWords  bool
+		first      uint32
+		second     uint32
+		want       float64
+	}{
+		{
+			name: "LONG_WORDS signed 32-bit and signed 16-bit boundaries",
+			longWords: true,
+			first: uint32(int32(-2147483648)),
+			second: uint32(32767),
+			want: -2147450881,
+		},
+		{
+			name: "compact signed 16-bit and signed 8-bit boundaries",
+			first: uint32(uint16( -32768)),
+			second: uint32(uint8(0x80)),
+			want: -32896,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed, err := parseMVARTable(makeTable(tc.longWords, tc.first, tc.second), 1)
+			if err != nil {
+				t.Fatalf("parse MVAR delta-width fixture: %v", err)
+			}
+			got, err := parsed.delta("hasc", []float64{1})
+			if err != nil || got != tc.want {
+				t.Fatalf("MVAR hasc delta = %v, %v; want %v", got, err, tc.want)
+			}
+		})
+	}
+}
