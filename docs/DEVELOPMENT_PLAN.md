@@ -1087,7 +1087,7 @@
 - [x] Add point-attached component coverage proving attachment translation is resolved from already-expanded parent/child points before the parent component pseudo-point delta is applied.
 - [x] Add a transformed, scaled-offset, and grid-rounded XY case verifying the component variation delta is applied after base transform/rounding; retain the static `GlyphOutline` regression assertion.
 - [x] Add public-entry rejection tests for out-of-range component glyph references, recursive cycles, maxp component-element limits, and expanded-point limits. A malformed serialized gvar tuple-domain case remains a follow-up.
-- [ ] Keep all tests in the existing `font_test.go`; do not add a test file.
+- [x] Keep all tests in the existing `font_test.go`; no test file added.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — the user confirmed the initial nonzero component-delta and nested-composite tests pass. Added point-attachment coverage (child point 1 aligns to already-expanded parent point 0 before the component's own parent-space gvar delta), a 2x transformed/scaled-offset/grid-rounded XY case, and public-entry rejection tests for out-of-range child glyphs, cycles, maxp component-element overflow, and expanded-point overflow. These newly added tests await user-local validation. A malformed serialized gvar tuple-domain case remains open.
@@ -1101,7 +1101,7 @@
 - [x] Keep VVAR authoritative when present; preserve static vertical metrics when gvar is absent.
 - [x] Add synthetic direct, nested, last-component-precedence, no-flag, and empty-source vertical metric cases to the existing font_test.go.
 - [x] Add conflicting composite-local vertical phantom deltas to prove inherited metric-source phantoms take precedence.
-- [ ] Keep all tests in font_test.go; do not add a test file.
+- [x] Keep all tests in font_test.go; no test file added.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — inspection found the no-VVAR path called the simple-glyph outline loader directly and therefore did not route composite vertical phantom metrics through USE_MY_METRICS. The fallback now resolves the same recursive last-flagged metric source used by horizontal metrics, then uses the shared simple/composite base/varied outline and phantom loader. VVAR and no-gvar static paths remain unchanged. Added synthetic vertical tests for last-component precedence, nested inheritance, no-flag composites with conflicting local phantom deltas, and an empty inherited metric glyph. New production and test changes await user-local validation.
