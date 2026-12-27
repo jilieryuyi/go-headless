@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"sort"
 )
 
 const (
@@ -549,7 +550,10 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	store := &itemVariationStore{AxisCount: uint16(axisCount), Regions: make([]variationRegion, regionCount), Data: make([]itemVariationData, dataCount)}
 	// ItemVariationData subtables must not alias the VariationRegionList or
 	// one another. Record their complete byte ranges after decoding each one.
-	type variationDataRange struct{ start, end uint64 }
+	type variationDataRange struct {
+		start, end uint64
+		index    int
+	}
 	dataRanges := make([]variationDataRange, 0, dataCount)
 	cursor := regionStart + 4
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
@@ -630,13 +634,23 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if dataStart < regionEnd && dataEnd > uint64(regionStart) {
 			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
 		}
-		for previous, existing := range dataRanges {
-			if dataStart < existing.end && dataEnd > existing.start {
-				return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", i, previous)
-			}
-		}
-		dataRanges = append(dataRanges, variationDataRange{start: dataStart, end: dataEnd})
+		dataRanges = append(dataRanges, variationDataRange{start: dataStart, end: dataEnd, index: i})
 		store.Data[i] = entry
+	}
+	// Offset-table order is independent of physical subtable order. Sort the
+	// decoded ranges once so hostile fonts cannot trigger quadratic overlap
+	// checks with a large ItemVariationData array.
+	sort.Slice(dataRanges, func(i, j int) bool {
+		if dataRanges[i].start == dataRanges[j].start {
+			return dataRanges[i].end < dataRanges[j].end
+		}
+		return dataRanges[i].start < dataRanges[j].start
+	})
+	for i := 1; i < len(dataRanges); i++ {
+		previous, current := dataRanges[i-1], dataRanges[i]
+		if current.start < previous.end {
+			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", current.index, previous.index)
+		}
 	}
 	return store, nil
 }
