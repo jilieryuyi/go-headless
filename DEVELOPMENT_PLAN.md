@@ -26662,6 +26662,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Reject ItemVariationData ranges that intersect the VariationRegionList.
 - [x] Reject overlapping ItemVariationData subtables, including duplicate offsets.
 - [x] Add malformed-layout regressions to the existing `font_test.go`.
-- [ ] User-run focused ItemVariationStore tests and full `go test ./... -json -timeout=300s`.
+- [x] User-run focused ItemVariationStore tests and full `go test ./... -json -timeout=300s`; the user reports the complete suite passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The parser now checks decoded subtable ranges rather than only validating that each offset is individually in bounds.
+**Status:** COMPLETE (100%). ItemVariationData subtable ranges are checked against the VariationRegionList and one another, including duplicate offsets. The existing `font_test.go` contains malformed-overlap regressions; full-suite validation is user-reported.
