@@ -31,13 +31,13 @@
 - [x] Accept advisory OVERLAP_SIMPLE metadata on later encoded simple-glyph point flags; continue rejecting reserved bit 7 and malformed repeat runs.
 - [x] Allow GPOS LangSys records to alias one validated immutable LangSys table while preserving sorted unique language tags and physical overlap checks.
 - [x] Resolve GSUB subtable offsets against the enclosing LookupList region when subtable bytes follow Lookup records; reject targets inside other Lookup records and keep non-GSUB bounds unchanged.
-- [x] Reuse existing regressions in font_test.go for misplaced OVERLAP_SIMPLE, named/default LangSys aliasing, and the DejaVu Sans real-font GSUB ligature path.
+- [x] Reuse existing regressions in font_test.go for advisory OVERLAP_SIMPLE point flags, named/default LangSys aliasing, and the DejaVu Sans real-font GSUB ligature path.
 - [ ] Obtain user-reported focused and full-suite local validation for this fix batch.
 - [ ] Re-run validation from the current `main` commit `2d0cf88`; the latest reported GPOS duplicate-offset error and GSUB `targetHeaderError` diagnostic are absent from the committed source, indicating the test checkout may not include the fixes yet. Capture the five omitted failures from that same checkout.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Acceptance:** Both simple-glyph APIs reject misplaced OVERLAP_SIMPLE; GPOS accepts legal LangSys aliases without accepting overlapping tables; DejaVu Sans GSUB shapes "office" without false Lookup-boundary rejection. CI is excluded.
+**Acceptance:** Both simple-glyph APIs accept advisory OVERLAP_SIMPLE on later point flags while rejecting reserved bits; GPOS accepts legal LangSys aliases without accepting overlapping tables; DejaVu Sans GSUB shapes "office" without false Lookup-boundary rejection. CI is excluded.
 
 ## Stage 4b — Correct real-font padding, LangSys aliasing, and timer recovery (2026-12-27)
 
