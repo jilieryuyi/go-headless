@@ -1774,6 +1774,9 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 				contextLookup.NestedContexts[lookupIndex] = parsed
 			default:
+				if nestedKind == 3 {
+					return nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type 3 in contextual nested lookup %d", index)
+				}
 				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
 			}
 		}
