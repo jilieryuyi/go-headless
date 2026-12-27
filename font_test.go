@@ -26067,3 +26067,99 @@ func TestSelectedGPOSLookupsRollbackAsOnePositioningPass(t *testing.T) {
 		t.Fatalf("successful selected GPOS adjustments = %+v, want XOffset=7 Advance=10 YOffset=4", got)
 	}
 }
+
+func TestSelectedGPOSDeviceResolutionFailureRollsBackEarlierLookup(t *testing.T) {
+	// Lookup 0 applies XPlacement. Lookup 1 references a syntactically valid
+	// VariationIndex, but this font has no GDEF ItemVariationStore, so resolving
+	// the later Device adjustment must fail and roll back Lookup 0 as well.
+	gpos := make([]byte, 106)
+	binary.BigEndian.PutUint16(gpos[0:], 1)
+	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
+	binary.BigEndian.PutUint16(gpos[6:], 30) // FeatureList
+	binary.BigEndian.PutUint16(gpos[8:], 46) // LookupList
+
+	binary.BigEndian.PutUint16(gpos[10:], 1)
+	copy(gpos[12:16], "DFLT")
+	binary.BigEndian.PutUint16(gpos[16:], 8)
+	binary.BigEndian.PutUint16(gpos[18:], 4)
+	binary.BigEndian.PutUint16(gpos[22:], 0)
+	binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+	binary.BigEndian.PutUint16(gpos[26:], 1)
+	binary.BigEndian.PutUint16(gpos[28:], 0)
+
+	binary.BigEndian.PutUint16(gpos[30:], 1)
+	copy(gpos[32:36], "kern")
+	binary.BigEndian.PutUint16(gpos[36:], 8)
+	binary.BigEndian.PutUint16(gpos[38:], 0)
+	binary.BigEndian.PutUint16(gpos[40:], 2)
+	binary.BigEndian.PutUint16(gpos[42:], 0)
+	binary.BigEndian.PutUint16(gpos[44:], 1)
+
+	binary.BigEndian.PutUint16(gpos[46:], 2)
+	binary.BigEndian.PutUint16(gpos[48:], 6)
+	binary.BigEndian.PutUint16(gpos[50:], 28)
+
+	// Lookup 0: SinglePos XPlacement +5 for glyph 3.
+	binary.BigEndian.PutUint16(gpos[52:], 1)
+	binary.BigEndian.PutUint16(gpos[56:], 1)
+	binary.BigEndian.PutUint16(gpos[58:], 8)
+	binary.BigEndian.PutUint16(gpos[60:], 1)
+	binary.BigEndian.PutUint16(gpos[62:], 8)
+	binary.BigEndian.PutUint16(gpos[64:], 1)
+	binary.BigEndian.PutUint16(gpos[66:], 5)
+	binary.BigEndian.PutUint16(gpos[68:], 1)
+	binary.BigEndian.PutUint16(gpos[70:], 1)
+	binary.BigEndian.PutUint16(gpos[72:], 3)
+
+	// Lookup 1: SinglePos XAdvanceDevice points at a valid VariationIndex
+	// record. Its outer/inner indices cannot resolve without a GDEF store.
+	binary.BigEndian.PutUint16(gpos[74:], 1)
+	binary.BigEndian.PutUint16(gpos[78:], 1)
+	binary.BigEndian.PutUint16(gpos[80:], 8)
+	binary.BigEndian.PutUint16(gpos[82:], 1)
+	binary.BigEndian.PutUint16(gpos[84:], 12) // Coverage offset
+	binary.BigEndian.PutUint16(gpos[86:], 0x0044) // XAdvance + XAdvanceDevice
+	binary.BigEndian.PutUint16(gpos[88:], 0) // XAdvance
+	binary.BigEndian.PutUint16(gpos[90:], 18) // Device/VariationIndex offset
+	binary.BigEndian.PutUint16(gpos[94:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(gpos[96:], 1)
+	binary.BigEndian.PutUint16(gpos[98:], 3)
+	binary.BigEndian.PutUint16(gpos[100:], 0) // VariationIndex outer
+	binary.BigEndian.PutUint16(gpos[102:], 0) // VariationIndex inner
+	binary.BigEndian.PutUint16(gpos[104:], 0x8000)
+
+	fontData := make([]byte, len(gpos)+20+10+6)
+	copy(fontData, gpos)
+	headOffset := uint32(len(gpos))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 8)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	lookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse selected GPOS lookups: %v", err)
+	}
+	if len(lookups) != 2 || lookups[0].single[3].XPlacement != 5 ||
+		lookups[1].single[3].Devices[2] == nil || !lookups[1].single[3].Devices[2].VariationIndex {
+		t.Fatalf("unexpected selected GPOS Device fixture: %+v", lookups)
+	}
+
+	before := []ShapedCluster{{GlyphID: 3, HasGlyph: true, Advance: 20, XOffset: 2, YOffset: 4}}
+	shaped := ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	err = (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex requires a GDEF ItemVariationStore") {
+		t.Fatalf("later VariationIndex error = %v, want missing ItemVariationStore error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("VariationIndex failure leaked earlier Lookup positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
+	}
+}
