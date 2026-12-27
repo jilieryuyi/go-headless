@@ -78,4 +78,4 @@ This provides an initial real GSUB path check. It does not yet independently
 assert GPOS pair/mark/cursive positioning, language-system alternatives, or
 variable-font behavior; those remain separate corpus and reference-output work.
 
-The test module directly requires `github.com/go-fonts/dejavu v0.1.0`; its `dejavusans` subpackage is the embedded DejaVu Sans fixture used by the integration test.
+The test module directly requires `github.com/go-fonts/dejavu v0.3.4`; its `dejavusans` subpackage is the embedded DejaVu Sans fixture used by the integration test.
