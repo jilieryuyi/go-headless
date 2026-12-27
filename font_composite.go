@@ -19,10 +19,6 @@ type compositeGlyphComponent struct {
 	a, b, c, d float64
 }
 
-// variedOffset returns the component translation after applying the serialized
-// XY offset rules and the gvar component pseudo-point delta. For point-attached
-// components the caller supplies the attachment-derived base translation; the
-// gvar delta is still an additive translation in the parent coordinate space.
 // compositeGlyphVariationDeltas decodes the component pseudo-point and
 // phantom-point variation domain for one composite glyph. The first
 // componentCount entries correspond exactly to serialized component order.
@@ -49,6 +45,10 @@ func (f *FontContainer) compositeGlyphVariationDeltas(glyph uint16, componentCou
 	return applyGvarCompositeTupleVariations(componentCount, tuples, coordinates)
 }
 
+// variedOffset returns the component translation after applying the serialized
+// XY offset rules and the gvar component pseudo-point delta. For point-attached
+// components the caller supplies the attachment-derived base translation; the
+// gvar delta is an additive translation in the parent coordinate space.
 func (component compositeGlyphComponent) variedOffset(dx, dy float64, delta GlyphPoint) (float64, float64) {
 	if component.argsAreXY {
 		if component.flags&0x800 != 0 {
