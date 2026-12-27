@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"sort"
 )
 
 type vvarStorageRange struct {
@@ -28,21 +27,17 @@ type vvarTable struct {
 // slots. The header, ItemVariationStore, and DeltaSetIndexMap are distinct
 // structures and must never alias one another.
 func validateVVARStorageRanges(ranges []vvarStorageRange) error {
-	sort.Slice(ranges, func(i, j int) bool {
-		if ranges[i].start != ranges[j].start {
-			return ranges[i].start < ranges[j].start
-		}
-		return ranges[i].end > ranges[j].end
-	})
-	for i := 1; i < len(ranges); i++ {
-		previous, current := ranges[i-1], ranges[i]
-		if current.start >= previous.end {
-			continue
-		}
-		identicalMapStorage := current.start == previous.start &&
-			current.end == previous.end && current.kind == vvarRangeMap && previous.kind == vvarRangeMap
-		if !identicalMapStorage {
-			return errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
+	for i := range ranges {
+		for j := i + 1; j < len(ranges); j++ {
+			left, right := ranges[i], ranges[j]
+			if left.start >= right.end || right.start >= left.end {
+				continue
+			}
+			identicalMapStorage := left.start == right.start &&
+				left.end == right.end && left.kind == vvarRangeMap && right.kind == vvarRangeMap
+			if !identicalMapStorage {
+				return errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
+			}
 		}
 	}
 	return nil
