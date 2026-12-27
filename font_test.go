@@ -31745,6 +31745,45 @@ func TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(
 	}
 }
 
+func TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	// Only the first and last contour points are explicitly encoded. The
+	// middle point must receive the interpolated contribution from each tuple.
+	const dataOffset = 16
+	payload := []byte{
+		2, 1, 0, 2, // shared sparse point indices [0,2]
+		1, 2, 6, 1, 1, 1, // tuple 0: X=(+2,+6), Y=(+1,+1)
+		1, 1, 2, 1, 0, 0, // tuple 1: X=(+1,+2), Y=(0,0)
+	}
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], gvarSharedPointNumbers|2)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], 6)
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	binary.BigEndian.PutUint16(glyphVariation[10:12], 6)
+	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
+	copy(glyphVariation[dataOffset:], payload)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphVariation, nil})
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("simple glyph with shared-point GVAR IUP: %v", err)
+	}
+	want := []GlyphPoint{
+		{X: 13, Y: 1, OnCurve: true},
+		{X: 25, Y: 1, OnCurve: true},
+		{X: 38, Y: 1, OnCurve: true},
+	}
+	if len(outline.Contours) != 1 || !reflect.DeepEqual(outline.Contours[0], want) {
+		t.Fatalf("shared-point multi-tuple IUP outline = %#v, want %#v", outline.Contours, want)
+	}
+}
+
 func TestGlyphMetricsWithVariationsAccumulateParsedGvarPhantomTuples(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
 	// Seven entries are the three outline points followed by pp1..pp4.
