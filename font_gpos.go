@@ -2755,7 +2755,17 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		parent := &shaped.Clusters[parentIndex]
 		anchors, ok := lookup.mark2[parent.GlyphID]
 		if !ok || int(markRecord.Class) >= len(anchors) || anchors[markRecord.Class] == nil { continue }
-		precedingAdvance := parent.Advance
+		// LookupFlag may skip glyphs between the parent mark and this mark.
+		// Those glyphs still occupy advance in the run, so account for every
+		// intervening cluster when converting the parent-relative anchor into
+		// the current mark's origin-relative offset.
+		precedingAdvance := 0.0
+		for j := parentIndex; j < i; j++ {
+			precedingAdvance += shaped.Clusters[j].Advance
+			if err := validateGPOSMarkOffsets(precedingAdvance, 0); err != nil {
+				return errors.New("goheadless: GPOS MarkToMark advance accumulation overflow")
+			}
+		}
 		anchor := anchors[markRecord.Class]
 		parentX, parentY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
