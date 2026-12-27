@@ -32795,8 +32795,12 @@ func TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite(t 
 		coordinate float64
 		dx0, dy0, dx1, dy1 int
 	}{
+		{name: "below lower boundary is inactive", coordinate: 120},
 		{name: "lower boundary is inactive", coordinate: 125},
 		{name: "interior coordinate applies half scalar", coordinate: 137.5, dx0: 3, dy0: 1, dx1: -2, dy1: 2},
+		{name: "peak applies full component deltas", coordinate: 150, dx0: 5, dy0: 2, dx1: -3, dy1: 4},
+		{name: "upper boundary is inactive", coordinate: 175},
+		{name: "above upper boundary is inactive", coordinate: 180},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			coordinates := map[string]float64{"wght": tc.coordinate}
