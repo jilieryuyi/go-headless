@@ -1618,8 +1618,20 @@
 - [x] Exercise both short (Offset16, half-offset) and long (Offset32) glyph-data offset encodings.
 - [x] Assert each zero-length record is exposed as an empty variation record without tuple headers, serialized payload, or shared-point flags.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 82. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 82 — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — regression coverage is committed to `main` (`e9b9adda817c3dd75bca78105b8c23fc75126ce5`). The user reported the full suite passed before these new cases were added; Stage 82 validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — regression coverage is committed to `main` (`e9b9adda817c3dd75bca78105b8c23fc75126ce5`). The user confirmed the complete local suite passed after these cases were added. CI is ignored.
 
 **Acceptance:** zero-length glyph records remain valid at every offset-array boundary in both encodings; populated neighboring records remain addressable; full local suite passes. CI is ignored.
+
+## Stage 83 — Preserve byte-exact GVAR long-offset record boundaries (2026-12-28)
+
+- [x] Confirm from the OpenType GVAR offset definition that Offset32 entries are byte offsets, while Offset16 entries encode half-offsets; do not impose short-offset alignment on the long format.
+- [x] Add an odd-sized first GlyphVariationData record followed immediately by a valid second record at an odd byte offset.
+- [x] Assert exact decoded Offset32 boundaries and independently parse both records to detect accidental padding or boundary drift.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 83. CI is ignored.
+
+**Status:** IN PROGRESS — regression coverage is committed to `main` (`1ef229937b5b53f9d69d17283972cfb5f507e99b`; fixture expectation correction `bbbdacfff2b1125d28bcd7ffbfef43293c2c1940`). The user-reported full-suite pass predates Stage 83. CI is ignored.
+
+**Acceptance:** Offset32 offsets remain byte-exact for odd-sized records; adjacent glyph records parse independently without implicit padding; short-offset alignment behavior remains unchanged; full local suite passes. CI is ignored.
