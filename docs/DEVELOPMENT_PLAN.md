@@ -23,6 +23,9 @@
 
 ## Stage 4a — Establish a reproducible real-font shaping baseline (IN_PROGRESS)
 
+- [x] Fix package-resolution failure for the DejaVu Sans test fixture by adding the missing direct module requirement; existing go.sum checksums are retained.
+- [ ] Obtain user-reported focused and full-suite validation after the dependency declaration fix.
+
 - [x] Relax simple-glyph OVERLAP_SIMPLE (bit 6) validation to accept the advisory flag on later points, matching real-world font data; continue rejecting reserved bit 7.
 - [x] Add a focused regression to the existing `TestSimpleGlyphOutlineSignedCoordinateDeltas` table; no new test file.
 - [ ] Obtain user-reported focused and full-suite validation after the outline flag fix.
@@ -33,6 +36,7 @@
 - [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
 - [x] Expand the initial real-font baseline from Go Regular to 12 redistributable Go Fonts family variants, exercising the same parser/cmap/metrics/shaping/rasterization assertions across regular, bold, italic, medium, monospace, and small-caps designs.
 - [x] Add an independently licensed DejaVu Sans real-font fixture with GSUB/GPOS tables and a standard-ligature integration case; preserve upstream font and wrapper license notices.
+- [x] Declare `github.com/go-fonts/dejavu v0.1.0` in the root module's direct requirements so the test-only package import resolves during `go test ./...`.
 - [ ] Extend real-font coverage with independently verified GPOS pair positioning, mark attachment, cursive positioning, Script/LangSys alternatives, and variable-font metrics.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
