@@ -18,6 +18,20 @@
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The packed outer/inner index decoding and last-entry glyph fallback assertions are covered in the existing `font_test.go`; no new test file or dependency was added.
 
+
+## Font Stage 4084 — Enforce VVAR format-zero restriction consistently (2026-12-28)
+
+- [x] Restore the VVAR format-zero check before decoding maps that physically precede the ItemVariationStore.
+- [x] Retain the format-zero check for maps decoded after the ItemVariationStore.
+- [x] Replace the incorrect format-one acceptance test with rejection coverage for all four VVAR map slots and both before-Store and after-Store physical layouts.
+- [x] Keep all regression coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local full-suite validation for this exact `main` revision. CI is ignored.
+
+**Status:** IN PROGRESS — spec-correct parser behavior and regression tests are committed; awaiting user-local validation.
+
+**Acceptance:** VVAR rejects format 1 in every mapping slot regardless of physical placement; valid format 0 mappings continue to parse; HVAR retains generic format 0/1 support.
+
+---
 ## Font Stage 4082 — Fuzz DeltaSetIndexMap glyph-index lookup semantics (2026-12-28)
 
 - [x] Extend the existing DeltaSetIndexMap preflight/decoder fuzz target to inspect every successfully decoded map's first entry, final addressable glyph entry, and out-of-range fallback.
@@ -31,16 +45,13 @@
 
 ---
 
-## Font Stage 4083 — Accept format-one DeltaSetIndexMaps in VVAR (2026-12-28)
+## Font Stage 4083 — VVAR DeltaSetIndexMap format compatibility audit (2026-12-28)
 
-- [x] Remove the VVAR-only format-zero gate and route format 0/1 maps through the shared DeltaSetIndexMap decoder, matching HVAR behavior.
-- [x] Replace the obsolete format-one rejection expectation with coverage for all four VVAR map slots, checking the decoded outer/inner pair.
-- [x] Keep regression coverage in `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local full-suite validation for this exact `main` revision. CI is ignored.
+- [x] Audit the VVAR-specific format requirement against the current OpenType 1.9.1 specification.
+- [x] Identify that VVAR explicitly permits format 0 only; the generic DeltaSetIndexMap format 1 definition does not override the parent-table restriction.
+- [x] Supersede the earlier format-one acceptance change; see corrective Stage 4084 below.
 
-**Status:** IN PROGRESS — implementation and regression test are committed; awaiting user-local validation.
-
-**Acceptance:** VVAR accepts structurally valid format 0 and format 1 DeltaSetIndexMaps in advance-height, top-side-bearing, bottom-side-bearing, and vertical-origin slots; malformed maps and invalid ItemVariationStore references remain rejected.
+**Status:** SUPERSEDED — the previous implementation incorrectly generalized HVAR/common DeltaSetIndexMap format support to VVAR. The VVAR specification explicitly restricts mapping subtables to format 0. The corrective implementation restores this restriction in both parser paths.
 
 ---
 
