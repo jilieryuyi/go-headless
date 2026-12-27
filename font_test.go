@@ -25872,7 +25872,7 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 		}
 		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3}}
 		before := append([]ShapedCluster(nil), clusters...)
-		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		_, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
 		if err == nil || !strings.Contains(err.Error(), "recursion exceeds depth") {
 			t.Fatalf("depth overflow error = %v, want recursion depth rejection", err)
 		}
