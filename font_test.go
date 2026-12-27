@@ -30905,7 +30905,7 @@ func TestParseCompositeGlyphComponentsPreservesVariationPointOrder(t *testing.T)
 	// First component: signed byte XY offsets, non-uniform scale.
 	data = append(data, 0x00, 0x62, 0x00, 0x03, 0xfe, 0x07, 0x20, 0x00, 0x40, 0x00)
 	// Second component: unsigned byte point attachment, identity transform.
-	data = append(data, 0x01, 0x00, 0x00, 0x04, 0x02, 0x05, 0x00, 0x01, 0xaa)
+	data = append(data, 0x01, 0x01, 0x00, 0x04, 0x02, 0x05, 0x00, 0x01, 0xaa)
 	// Final component has instructions.
 	parsed, err := parseCompositeGlyphComponents(data)
 	if err != nil {
