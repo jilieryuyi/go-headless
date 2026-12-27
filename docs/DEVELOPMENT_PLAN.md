@@ -969,8 +969,22 @@
 - [x] Reject malformed ordering where start > peak or peak > end with a deterministic support-coordinate error.
 - [x] Add regression cases for out-of-domain values, reversed support ordering, NaN, and infinities in the existing `font_test.go`.
 - [x] Commit implementation and tests directly to `main`: `f61f873e`, `5ff436cc`.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+
+**Acceptance:** Runtime scalar evaluation rejects malformed in-memory VariationRegion definitions before interpolation; valid parsed support regions and existing zero-peak/zero-straddling behavior remain unchanged.
+
+
+## Stage 187 — Fuzz runtime VariationRegion scalar invariants (2026-12-28)
+
+- [x] Add a fuzz target to the existing `font_test.go` using raw F2DOT14 support values and arbitrary float64 normalized coordinates.
+- [x] Seed valid endpoints, reversed ordering, out-of-domain support, NaN, and infinity.
+- [x] Assert every valid support/coordinate pair evaluates without error and produces a finite scalar in [0, 1].
+- [x] Assert malformed support or invalid normalized coordinates are rejected.
+- [x] Commit directly to `main`: `1224dc40`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
-**Acceptance:** Runtime scalar evaluation rejects malformed in-memory VariationRegion definitions before interpolation; valid parsed support regions and existing zero-peak/zero-straddling behavior remain unchanged.
+**Acceptance:** The standard test run executes all fuzz seeds, while the target can additionally explore arbitrary support/coordinate combinations under Go fuzzing without panics or out-of-range scalar results.
