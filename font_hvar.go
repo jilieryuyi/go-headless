@@ -144,9 +144,10 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			continue
 		}
 		mapRange := decodedMaps[offset]
-		mapStart := offset - storeOffset
-		mapEnd := mapStart + uint64(mapRange.size)
-		if mapStart < regionEnd && mapEnd > regionStart {
+		mapEnd := offset + uint64(mapRange.size)
+		regionStartAbsolute := storeOffset + regionStart
+		regionEndAbsolute := storeOffset + regionEnd
+		if offset < regionEndAbsolute && mapEnd > regionStartAbsolute {
 			return nil, fmt.Errorf("goheadless: overlapping HVAR ItemVariationStore and DeltaSetIndexMap %d", i)
 		}
 	}
