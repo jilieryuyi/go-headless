@@ -1788,6 +1788,7 @@
 - [x] Seed empty and populated glyph arrays, valid sorted entries, duplicate entries, descending entries, and out-of-range glyphs.
 - [x] For every accepted input, verify exact encoded count, glyph-by-glyph preservation, strict ordering, glyph-count bounds, and deterministic repeat parsing.
 - [x] Keep fuzz coverage in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit implementation directly to `main`: `78838173` (fuzz target and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
