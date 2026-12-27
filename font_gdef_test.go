@@ -1429,3 +1429,189 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and unchanged advance", child)
 	}
 }
+
+
+// TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF verifies
+// parsed GDEF attachment filtering through the complete SFNT GPOS lookup path.
+func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testing.T) {
+	newGDEF := func() []byte {
+		gdef := make([]byte, 38)
+		binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
+		binary.BigEndian.PutUint16(gdef[4:], 12)
+		binary.BigEndian.PutUint16(gdef[10:], 26)
+		binary.BigEndian.PutUint16(gdef[12:], 1)
+		binary.BigEndian.PutUint16(gdef[14:], 1)
+		binary.BigEndian.PutUint16(gdef[16:], 4)
+		binary.BigEndian.PutUint16(gdef[18:], 1)
+		binary.BigEndian.PutUint16(gdef[20:], 3)
+		binary.BigEndian.PutUint16(gdef[22:], 3)
+		binary.BigEndian.PutUint16(gdef[24:], 3)
+		binary.BigEndian.PutUint16(gdef[26:], 1)
+		binary.BigEndian.PutUint16(gdef[28:], 2)
+		binary.BigEndian.PutUint16(gdef[30:], 3)
+		binary.BigEndian.PutUint16(gdef[32:], 2)
+		binary.BigEndian.PutUint16(gdef[34:], 1)
+		binary.BigEndian.PutUint16(gdef[36:], 1)
+		return gdef
+	}
+	newFont := func(gpos []byte) *FontContainer {
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:], 1000)
+		hhea := make([]byte, 36)
+		binary.BigEndian.PutUint16(hhea[34:], 5)
+		maxp := make([]byte, 6)
+		binary.BigEndian.PutUint16(maxp[4:], 5)
+		hmtx := make([]byte, 20)
+		for i := 0; i < 5; i++ {
+			binary.BigEndian.PutUint16(hmtx[i*4:], 500)
+		}
+		data := make([]byte, 0, len(gpos)+38+len(head)+len(hhea)+len(maxp)+len(hmtx))
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, table []byte) {
+			offset := uint32(len(data))
+			data = append(data, table...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+		}
+		appendTable("GPOS", gpos)
+		appendTable("GDEF", newGDEF())
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: data, tables: tables}
+	}
+
+	t.Run("MarkToBase skips filtered mark", func(t *testing.T) {
+		gpos := make([]byte, 106)
+		binary.BigEndian.PutUint16(gpos[0:], 1)
+		binary.BigEndian.PutUint16(gpos[4:], 10)
+		binary.BigEndian.PutUint16(gpos[6:], 30)
+		binary.BigEndian.PutUint16(gpos[8:], 44)
+		binary.BigEndian.PutUint16(gpos[10:], 1)
+		copy(gpos[12:16], "DFLT")
+		binary.BigEndian.PutUint16(gpos[16:], 8)
+		binary.BigEndian.PutUint16(gpos[18:], 4)
+		binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+		binary.BigEndian.PutUint16(gpos[26:], 1)
+		binary.BigEndian.PutUint16(gpos[30:], 1)
+		copy(gpos[32:36], "mark")
+		binary.BigEndian.PutUint16(gpos[36:], 8)
+		binary.BigEndian.PutUint16(gpos[40:], 1)
+		binary.BigEndian.PutUint16(gpos[44:], 1)
+		binary.BigEndian.PutUint16(gpos[46:], 4)
+		binary.BigEndian.PutUint16(gpos[48:], 4)
+		binary.BigEndian.PutUint16(gpos[50:], 0x0100)
+		binary.BigEndian.PutUint16(gpos[52:], 1)
+		binary.BigEndian.PutUint16(gpos[54:], 8)
+		sub := gpos[56:]
+		binary.BigEndian.PutUint16(sub[0:], 1)
+		binary.BigEndian.PutUint16(sub[2:], 12)
+		binary.BigEndian.PutUint16(sub[4:], 20)
+		binary.BigEndian.PutUint16(sub[6:], 1)
+		binary.BigEndian.PutUint16(sub[8:], 28)
+		binary.BigEndian.PutUint16(sub[10:], 40)
+		binary.BigEndian.PutUint16(sub[12:], 1)
+		binary.BigEndian.PutUint16(sub[14:], 1)
+		binary.BigEndian.PutUint16(sub[16:], 3) // Eligible mark glyph.
+		binary.BigEndian.PutUint16(sub[20:], 1)
+		binary.BigEndian.PutUint16(sub[22:], 1)
+		binary.BigEndian.PutUint16(sub[24:], 1) // Base glyph.
+		binary.BigEndian.PutUint16(sub[28:], 1)
+		binary.BigEndian.PutUint16(sub[30:], 0)
+		binary.BigEndian.PutUint16(sub[32:], 6)
+		binary.BigEndian.PutUint16(sub[34:], 1)
+		binary.BigEndian.PutUint16(sub[36:], 5)
+		binary.BigEndian.PutUint16(sub[38:], 6)
+		binary.BigEndian.PutUint16(sub[40:], 1)
+		binary.BigEndian.PutUint16(sub[42:], 4)
+		binary.BigEndian.PutUint16(sub[44:], 1)
+		binary.BigEndian.PutUint16(sub[46:], 30)
+		binary.BigEndian.PutUint16(sub[48:], 40)
+
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "base", HasGlyph: true, Advance: 500},
+			{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+		}}
+		if err := (SFNTShaper{Font: newFont(gpos)}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+			t.Fatalf("apply parsed MarkToBase: %v", err)
+		}
+		filtered, mark := shaped.Clusters[1], shaped.Clusters[2]
+		if filtered.GlyphID != 2 || filtered.Text != "filtered-mark" || filtered.XOffset != 7 || filtered.YOffset != 8 {
+			t.Fatalf("filtered mark changed: %+v", filtered)
+		}
+		if mark.XOffset != -475 || mark.YOffset != 34 || mark.Advance != 0 {
+			t.Fatalf("eligible mark = %+v, want offsets (-475,34) and unchanged advance", mark)
+		}
+	})
+
+	t.Run("MarkToLigature skips filtered mark", func(t *testing.T) {
+		gpos := make([]byte, 118)
+		binary.BigEndian.PutUint16(gpos[0:], 1)
+		binary.BigEndian.PutUint16(gpos[4:], 10)
+		binary.BigEndian.PutUint16(gpos[6:], 30)
+		binary.BigEndian.PutUint16(gpos[8:], 44)
+		binary.BigEndian.PutUint16(gpos[10:], 1)
+		copy(gpos[12:16], "DFLT")
+		binary.BigEndian.PutUint16(gpos[16:], 8)
+		binary.BigEndian.PutUint16(gpos[18:], 4)
+		binary.BigEndian.PutUint16(gpos[24:], 0xffff)
+		binary.BigEndian.PutUint16(gpos[26:], 1)
+		binary.BigEndian.PutUint16(gpos[30:], 1)
+		copy(gpos[32:36], "mark")
+		binary.BigEndian.PutUint16(gpos[36:], 8)
+		binary.BigEndian.PutUint16(gpos[40:], 1)
+		binary.BigEndian.PutUint16(gpos[44:], 1)
+		binary.BigEndian.PutUint16(gpos[46:], 4)
+		binary.BigEndian.PutUint16(gpos[48:], 5)
+		binary.BigEndian.PutUint16(gpos[50:], 0x0100)
+		binary.BigEndian.PutUint16(gpos[52:], 1)
+		binary.BigEndian.PutUint16(gpos[54:], 8)
+		sub := gpos[56:]
+		binary.BigEndian.PutUint16(sub[0:], 1)
+		binary.BigEndian.PutUint16(sub[2:], 12)
+		binary.BigEndian.PutUint16(sub[4:], 20)
+		binary.BigEndian.PutUint16(sub[6:], 1)
+		binary.BigEndian.PutUint16(sub[8:], 28)
+		binary.BigEndian.PutUint16(sub[10:], 40)
+		binary.BigEndian.PutUint16(sub[12:], 1)
+		binary.BigEndian.PutUint16(sub[14:], 1)
+		binary.BigEndian.PutUint16(sub[16:], 3)
+		binary.BigEndian.PutUint16(sub[20:], 1)
+		binary.BigEndian.PutUint16(sub[22:], 1)
+		binary.BigEndian.PutUint16(sub[24:], 1)
+		binary.BigEndian.PutUint16(sub[28:], 1)
+		binary.BigEndian.PutUint16(sub[30:], 0)
+		binary.BigEndian.PutUint16(sub[32:], 6)
+		binary.BigEndian.PutUint16(sub[34:], 1)
+		binary.BigEndian.PutUint16(sub[36:], 5)
+		binary.BigEndian.PutUint16(sub[38:], 6)
+		binary.BigEndian.PutUint16(sub[40:], 1)
+		binary.BigEndian.PutUint16(sub[42:], 4)
+		binary.BigEndian.PutUint16(sub[44:], 2)
+		binary.BigEndian.PutUint16(sub[46:], 30)
+		binary.BigEndian.PutUint16(sub[48:], 40)
+		binary.BigEndian.PutUint16(sub[50:], 1)
+		binary.BigEndian.PutUint16(sub[52:], 50)
+		binary.BigEndian.PutUint16(sub[54:], 60)
+		binary.BigEndian.PutUint16(sub[56:], 1)
+		binary.BigEndian.PutUint16(sub[58:], 70)
+		binary.BigEndian.PutUint16(sub[60:], 80)
+
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+		}}
+		if err := (SFNTShaper{Font: newFont(gpos)}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+			t.Fatalf("apply parsed MarkToLigature: %v", err)
+		}
+		filtered, mark := shaped.Clusters[1], shaped.Clusters[2]
+		if filtered.GlyphID != 2 || filtered.Text != "filtered-mark" || filtered.XOffset != 7 || filtered.YOffset != 8 {
+			t.Fatalf("filtered mark changed: %+v", filtered)
+		}
+		if mark.XOffset != -475 || mark.YOffset != 34 || mark.Advance != 0 {
+			t.Fatalf("eligible mark = %+v, want offsets (-475,34) and unchanged advance", mark)
+		}
+	})
+}
