@@ -32,12 +32,25 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	}
 	ranges := []variationStorageRange{{start: 0, end: 24, kind: variationRangeHeader}}
 	var maps [4]*deltaSetIndexMap
+	// Reuse decoded entries when independent metric slots point to the exact
+	// same encoded map. Besides reflecting the shared storage, this avoids
+	// multiplying allocations for legal aliases.
+	type decodedMap struct {
+		mapping *deltaSetIndexMap
+		size int
+	}
+	decodedMaps := make(map[uint64]decodedMap, 4)
 	for i, offset := range mapOffsets {
 		if offset == 0 {
 			continue
 		}
 		if offset < 24 || offset > uint64(len(data)-4) {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d offset", i)
+		}
+		if cached, ok := decodedMaps[offset]; ok {
+			maps[i] = cached.mapping
+			ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(cached.size), kind: variationRangeMap})
+			continue
 		}
 		// OpenType VVAR specifies DeltaSetIndexMap format 0 only. The
 		// shared parser also supports format 1 for tables that permit it.
@@ -49,6 +62,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d: %w", i, mapErr)
 		}
 		maps[i] = mapping
+		decodedMaps[offset] = decodedMap{mapping: mapping, size: size}
 		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
 	// Determine the store's physical extent and reject sibling aliases before
