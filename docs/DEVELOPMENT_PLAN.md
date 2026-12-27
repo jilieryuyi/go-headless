@@ -7209,7 +7209,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run `TestBuildTextLinesHandlesUnmatchedIsolateInitiators` and the complete `go test ./... -json -timeout=300s` suite on the synchronized `main` checkout.
 - [ ] Resolve any remaining behavioral mismatch without weakening source provenance or direction assertions.
 
-**Status:** IMPLEMENTATION COMMITTED; local validation pending. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly).
+**Status:** IMPLEMENTATION COMMITTED; local validation pending. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly), `8cd0fe83a29ca327f8fd35eb23a69b92fec3f65b` (formatting cleanup).
 
 **Rationale:** The previous `bidiVisualRunOrder` inferred levels from run direction and paragraph direction, then reordered runs that were already returned in UAX #9 visual order by `Paragraph.Order()`. That second pass was not standards-based and could reverse or misplace isolate runs. The helper now preserves the library's visual run sequence; per-run RTL cluster reversal and logical source-position mapping remain unchanged.
 
