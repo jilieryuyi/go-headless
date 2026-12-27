@@ -35499,15 +35499,13 @@ func FuzzItemVariationStoreExtentPreflightMatchesDecoder(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte) {
 		extent, extentErr := itemVariationStoreEncodedLength(data)
 		_, decodeErr := parseOpenTypeItemVariationStore(data)
-		if decodeErr == nil {
-			if extentErr != nil {
-				t.Fatalf("decoder accepted store rejected by extent preflight: extent error=%v data=%x",
-					extentErr, data)
-			}
-			if extent < 8 || extent > len(data) {
-				t.Fatalf("accepted store has invalid encoded extent %d for %d bytes: %x",
-					extent, len(data), data)
-			}
+		if extentErr == nil && decodeErr != nil {
+			t.Fatalf("extent preflight accepted store rejected by decoder: extent=%d decode error=%v data=%x",
+				extent, decodeErr, data)
+		}
+		if decodeErr == nil && extentErr != nil {
+			t.Fatalf("decoder accepted store rejected by extent preflight: extent error=%v data=%x",
+				extentErr, data)
 		}
 		if extentErr == nil && (extent < 8 || extent > len(data)) {
 			t.Fatalf("preflight returned out-of-bounds extent %d for %d bytes: %x",
