@@ -6573,7 +6573,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Document and test that multiple Format 3 positions may intentionally alias the same Coverage table.
 - [ ] Run the focused Format 3 parser test and the full local test suite (`go test ./... -json -timeout=300s`).
 
-**Status:** REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 464dfae6ecbae3bab1659f6e7fe7c79d35aa6422.
+**Status:** USER-CONFIRMED FULL TEST SUITE PASSING (`go test ./... -json -timeout=300s`). Commit: 464dfae6ecbae3bab1659f6e7fe7c79d35aa6422.
 
 **Next:** Audit Format 3 Coverage parser length accounting and Format 1/2 nested sibling payload boundaries; add SFNT-level malformed ExtensionSubst cases only when a distinct parser gap is demonstrated.
 
@@ -6585,7 +6585,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the parser implementation unchanged: the reported failures were invalid test mutations, not missing duplicate-offset detection.
 - [ ] Re-run the focused Format 1/2 parser tests and full local suite (`go test ./... -json -timeout=300s`).
 
-**Status:** TEST FIXTURES CORRECTED AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 19eafdfbd35629e5119bb40791762df6d4276695.
+**Status:** USER-CONFIRMED FULL TEST SUITE PASSING (`go test ./... -json -timeout=300s`). Commit: 19eafdfbd35629e5119bb40791762df6d4276695.
 
 **Next:** Confirm Stage 3934 and Stage 3933 tests pass; then continue the Format 3 and Format 1/2 payload-boundary audit.
 
@@ -6597,7 +6597,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep production parser behavior unchanged; the previous fixture revisions still left the first shared target's payload malformed, so duplicate validation was never reached.
 - [ ] Re-run focused Format 1/2 parser tests and full local suite (`go test ./... -json -timeout=300s`).
 
-**Status:** REGRESSION FIXTURES REBUILT AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: abc349a10e8db557326869e9b7e34cd517ebc80d.
+**Status:** USER-CONFIRMED FULL TEST SUITE PASSING (`go test ./... -json -timeout=300s`). Commit: abc349a10e8db557326869e9b7e34cd517ebc80d.
 
 **Next:** Verify duplicate-offset cases and Stage 3933 Format 3 coverage-boundary cases; then continue auditing nested sibling boundaries.
 
@@ -6607,8 +6607,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a Format 1 case where a Rule offset leaves only the backtrack-count word before the following Coverage table; require a truncated-input-count error rather than reading into Coverage bytes.
 - [x] Add the corresponding Format 2 ClassRule case at the ClassSet-to-Coverage boundary.
 - [x] Preserve the parser's existing bounded slices; these cases exercise the boundary enforcement directly without changing production code.
-- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run focused ChainContextSubst Format 1/2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
 
-**Status:** BOUNDARY REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 3e69b3875fda58a8c5b38d65e7de82d00fe002ff.
+**Status:** USER-CONFIRMED FULL TEST SUITE PASSING (`go test ./... -json -timeout=300s`). Commit: 3e69b3875fda58a8c5b38d65e7de82d00fe002ff.
 
 **Next:** Verify Stages 3933–3936 together. If the duplicate-offset cases still fail, inspect the exact checked-out source revision and test binary inputs before changing parser logic; then continue sibling-boundary coverage for Format 2 ClassDef tables and Format 3 Coverage tables.
+
+
+## GSUB Stage 3937 — validate rules in uncovered ClassSets — 2026-12-27
+
+- [x] Remove the early skip for ClassSets whose class has no glyph in the top-level Coverage; their nested ClassRule payloads must still be structurally validated.
+- [x] Continue omitting parsed rules from execution output when the ClassSet has no covered first glyph, preserving matching behavior.
+- [x] Add a malformed-input regression where an uncovered ClassSet contains an invalid zero-length input rule; require the parser to reject it.
+- [ ] Run focused Format 2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** PARSER FIX AND REGRESSION TEST COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 64df200d302b745d966ad905e2b758a61fced544, 735f5e3167e80d29e38b78b2f64679fd1204f194.
+
+**Next:** Validate Stage 3937, then audit Format 2 ClassDef table alias/overlap policy and Format 3 Coverage record boundaries.
