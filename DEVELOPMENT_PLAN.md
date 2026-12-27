@@ -7,7 +7,7 @@
 - [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
 - [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
 
-**Status:** IN_PROGRESS — the parser retains `rsbMap`, and `GlyphHorizontalRightSideBearingWithVariations` now derives the static metric from advance width, LSB, and glyf header bounds before applying the optional HVAR RSB delta. Tests cover static, NULL-map, and explicit-map behavior. Full-suite validation is pending. Commits: `1d6e8eb`, `5184aec`, `706eacd`, `985fef8`.
+**Status:** IN_PROGRESS — the parser retains `rsbMap`, and `GlyphHorizontalRightSideBearingWithVariations` now derives the static metric from advance width, LSB, and glyf header bounds before applying the optional HVAR RSB delta. Tests cover static, NULL-map, explicit-map, and fractional-delta behavior. Full-suite validation is pending. Commits: `1d6e8eb`, `5184aec`, `706eacd`, `985fef8`.
 
 ---
 ## HVAR overflow regression: verify fixture inputs independently (2026-12-28)
