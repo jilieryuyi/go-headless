@@ -8055,6 +8055,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify IgnoreMarks takes precedence over UseMarkFilteringSet, including for a glyph present in the selected mark set.
 - [x] Keep all regressions in the existing `font_test.go` module test file.
 
-**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `66b42236b34f9883802d72bb583beb5a471ed529`. The user's latest successful full-suite result predates this new test commit and is not treated as its validation.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed after this regression commit. Test commit: `66b42236b34f9883802d72bb583beb5a471ed529`. CI results are excluded.
 
 **Next:** After validation, expand LookupFlag cases to IgnoreBaseGlyphs/IgnoreLigatures and malformed/missing GDEF class definitions. Then audit Device/VariationIndex error propagation and arithmetic overflow rollback across all GPOS value-record and attachment paths. CI results are excluded.
+
+## Font shaping Stage 4058 — IgnoreBaseGlyphs, IgnoreLigatures, and GDEF prerequisites — 2026-12-27
+
+- [x] Cover IgnoreBaseGlyphs filtering only GDEF class 1 glyphs.
+- [x] Cover IgnoreLigatures filtering only GDEF class 2 glyphs.
+- [x] Cover lookup traversal skipping excluded base/ligature glyphs while retaining marks and unclassified glyphs.
+- [x] Verify mark-specific filtering bits do not suppress non-mark glyph classes.
+- [x] Verify IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, and MarkAttachmentType reject missing required GDEF class definitions.
+- [x] Verify corresponding LookupFlags remain accepted when their required GDEF definitions are present.
+- [x] Keep tests grouped in the existing `font_test.go`.
+
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `46d3072a292d9c7d56f39c7b9c1bbcb1ba09a4d3`. The user's latest full-suite pass predates this test commit and is not treated as its validation.
+
+**Next:** Validate Stage 4058, then audit GPOS Device/VariationIndex error propagation and overflow rollback across SinglePos, PairPos, cursive positioning, and mark attachment lookups. Add focused regressions for any missing failure-atomic paths. CI results are excluded.
