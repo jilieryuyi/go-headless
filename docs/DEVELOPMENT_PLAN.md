@@ -85,3 +85,15 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED — direct coverage confirms the shared helper excludes trailing sibling bytes and returns the encoded store boundary. The user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** The shared extent helper reports the exact end of the validated ItemVariationStore regardless of trailing sibling bytes; existing HVAR/VVAR/MVAR consumers and malformed-store handling remain unchanged; full local tests pass. CI is ignored.
+
+## Stage 126 — Cover DeltaSetIndexMap VariationIndex integer boundaries (2026-12-28)
+
+- [x] Add a regression proving both the avar and HVAR DeltaSetIndexMap decoders reject a packed outer index above the supported uint16 range.
+- [x] Add the maximum valid `(outer=65535, inner=65535)` four-byte entry for both decoders and verify the exact decoded values and encoded extent.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`ad42af95`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 125–126. CI is ignored.
+
+**Status:** IN PROGRESS — integer-boundary regression coverage is committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** Both DeltaSetIndexMap implementations reject unrepresentable VariationIndex values and accept the maximum uint16 pair without truncation; the complete local test suite passes. CI is ignored.
