@@ -8721,27 +8721,27 @@ func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
 
 func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
 	makeContext := func() []byte {
-		data := make([]byte, 40)
+		data := make([]byte, 42)
 		binary.BigEndian.PutUint16(data[0:], 2)  // ContextSubst Format 2
-		binary.BigEndian.PutUint16(data[2:], 34) // Coverage
-		binary.BigEndian.PutUint16(data[4:], 24) // ClassDef
-		binary.BigEndian.PutUint16(data[6:], 1)  // ClassSetCount
-		binary.BigEndian.PutUint16(data[8:], 10) // ClassSet[0]
-		binary.BigEndian.PutUint16(data[10:], 1) // ClassRuleCount
-		binary.BigEndian.PutUint16(data[12:], 4) // ClassRule offset
-		binary.BigEndian.PutUint16(data[14:], 2) // GlyphCount
-		binary.BigEndian.PutUint16(data[16:], 1) // SubstLookupRecordCount
-		binary.BigEndian.PutUint16(data[18:], 1) // Input class after first
-		binary.BigEndian.PutUint16(data[20:], 1) // SequenceIndex
-		binary.BigEndian.PutUint16(data[22:], 0) // LookupListIndex
-		binary.BigEndian.PutUint16(data[24:], 1) // ClassDef Format 1
-		binary.BigEndian.PutUint16(data[26:], 0) // StartGlyph
-		binary.BigEndian.PutUint16(data[28:], 2) // GlyphCount
-		binary.BigEndian.PutUint16(data[30:], 0) // Glyph 0 -> class 0
-		binary.BigEndian.PutUint16(data[32:], 1) // Glyph 1 -> class 1
-		binary.BigEndian.PutUint16(data[34:], 1) // Coverage Format 1
+		binary.BigEndian.PutUint16(data[2:], 36) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 26) // ClassDef
+		binary.BigEndian.PutUint16(data[6:], 2)  // ClassSetCount (class 1 has a null ClassSet)
+		binary.BigEndian.PutUint16(data[8:], 12) // ClassSet[0]; ClassSet[1] is null
+		binary.BigEndian.PutUint16(data[12:], 1) // ClassRuleCount
+		binary.BigEndian.PutUint16(data[14:], 4) // ClassRule offset
+		binary.BigEndian.PutUint16(data[16:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[18:], 1) // SubstLookupRecordCount
+		binary.BigEndian.PutUint16(data[20:], 1) // Input class after first
+		binary.BigEndian.PutUint16(data[22:], 1) // SequenceIndex
+		binary.BigEndian.PutUint16(data[24:], 0) // LookupListIndex
+		binary.BigEndian.PutUint16(data[26:], 1) // ClassDef Format 1
+		binary.BigEndian.PutUint16(data[28:], 0) // StartGlyph
+		binary.BigEndian.PutUint16(data[30:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[32:], 0) // Glyph 0 -> class 0
+		binary.BigEndian.PutUint16(data[34:], 1) // Glyph 1 -> class 1
+		binary.BigEndian.PutUint16(data[36:], 1) // Coverage Format 1
 		binary.BigEndian.PutUint16(data[36:], 1) // Coverage glyph count
-		binary.BigEndian.PutUint16(data[38:], 0) // First glyph
+		binary.BigEndian.PutUint16(data[40:], 0) // First glyph
 		return data
 	}
 
@@ -8762,12 +8762,12 @@ func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
 
 	t.Run("rejects invalid class definitions and lookup records", func(t *testing.T) {
 		data := makeContext()
-		binary.BigEndian.PutUint16(data[28:], 5)
+		binary.BigEndian.PutUint16(data[30:], 5)
 		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
 			t.Fatal("accepted ClassDef range outside glyph count")
 		}
 		data = makeContext()
-		binary.BigEndian.PutUint16(data[20:], 2)
+		binary.BigEndian.PutUint16(data[24:], 2)
 		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
 			t.Fatal("accepted SequenceIndex outside input sequence")
 		}
@@ -8777,7 +8777,7 @@ func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
 			t.Fatal("accepted LookupListIndex outside LookupList")
 		}
 		data = makeContext()
-		binary.BigEndian.PutUint16(data[24:], 3)
+		binary.BigEndian.PutUint16(data[26:], 3)
 		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
 			t.Fatal("accepted unsupported ClassDef format")
 		}
@@ -18989,7 +18989,7 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 	// The selected rlig feature activates Lookup 0 (ContextSubst Format 2).
 	// Its class rule matches glyphs [0, 1], then invokes Lookup 1 on sequence
 	// position 1 to substitute glyph 1 -> 3.
-	gsub := make([]byte, 124)
+	gsub := make([]byte, 126)
 	binary.BigEndian.PutUint32(gsub, 0x00010000)
 	put16(gsub, 4, 10)  // ScriptList
 	put16(gsub, 6, 30)  // FeatureList
@@ -19014,45 +19014,45 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 
 	put16(gsub, 46, 2)
 	put16(gsub, 48, 8)
-	put16(gsub, 50, 56)
+	put16(gsub, 50, 58)
 
 	// Lookup 0: ContextSubst Format 2.
 	put16(gsub, 54, 5)
 	put16(gsub, 56, 0)
 	put16(gsub, 58, 1)
 	put16(gsub, 60, 8)
-	sub := gsub[62:102]
+	sub := gsub[62:104]
 	put16(sub, 0, 2)
-	put16(sub, 2, 34) // Coverage
-	put16(sub, 4, 24) // ClassDef
-	put16(sub, 6, 1)  // ClassSetCount
-	put16(sub, 8, 10) // ClassSet[0]
-	put16(sub, 10, 1) // ClassRuleCount
-	put16(sub, 12, 4) // ClassRule offset
-	put16(sub, 14, 2) // InputGlyphCount
-	put16(sub, 16, 1) // SubstLookupRecordCount
-	put16(sub, 18, 1) // Second input class
-	put16(sub, 20, 1) // SequenceIndex
-	put16(sub, 22, 1) // LookupListIndex
-	put16(sub, 24, 1) // ClassDef Format 1
-	put16(sub, 26, 0) // StartGlyph
-	put16(sub, 28, 2) // GlyphCount
-	put16(sub, 30, 0) // Glyph 0 -> class 0
-	put16(sub, 32, 1) // Glyph 1 -> class 1
-	put16(sub, 34, 1) // Coverage Format 1
+	put16(sub, 2, 36) // Coverage
+	put16(sub, 4, 26) // ClassDef
+	put16(sub, 6, 2)  // ClassSetCount
+	put16(sub, 8, 12) // ClassSet[0]; ClassSet[1] is null
+	put16(sub, 12, 1) // ClassRuleCount
+	put16(sub, 14, 4) // ClassRule offset
+	put16(sub, 16, 2) // InputGlyphCount
+	put16(sub, 18, 1) // SubstLookupRecordCount
+	put16(sub, 20, 1) // Second input class
+	put16(sub, 22, 1) // SequenceIndex
+	put16(sub, 24, 1) // LookupListIndex
+	put16(sub, 26, 1) // ClassDef Format 1
+	put16(sub, 28, 0) // StartGlyph
+	put16(sub, 30, 2) // GlyphCount
+	put16(sub, 32, 0) // Glyph 0 -> class 0
+	put16(sub, 34, 1) // Glyph 1 -> class 1
+	put16(sub, 38, 1) // Coverage Format 1
 	put16(sub, 36, 1)
-	put16(sub, 38, 0)
+	put16(sub, 40, 0)
 
 	// Lookup 1: SingleSubst Format 2, glyph 1 -> glyph 3.
-	put16(gsub, 102, 1)
-	put16(gsub, 104, 0)
-	put16(gsub, 106, 1)
-	put16(gsub, 108, 8)
-	put16(gsub, 110, 2)
-	put16(gsub, 112, 8)
-	put16(gsub, 114, 1)
-	put16(gsub, 116, 3)
-	put16(gsub, 118, 1)
+	put16(gsub, 104, 1)
+	put16(gsub, 106, 0)
+	put16(gsub, 108, 1)
+	put16(gsub, 110, 8)
+	put16(gsub, 112, 2)
+	put16(gsub, 114, 8)
+	put16(gsub, 116, 1)
+	put16(gsub, 118, 3)
+	put16(gsub, 124, 1)
 	put16(gsub, 120, 1)
 	put16(gsub, 122, 1)
 
