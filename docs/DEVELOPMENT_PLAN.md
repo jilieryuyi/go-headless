@@ -1,3 +1,17 @@
+## Stage 66 — Validate inactive gvar tuple point domains (2026-12-28)
+
+- [x] Trace simple and composite tuple application: both previously skipped delta-domain expansion immediately when a tuple scalar evaluated to zero.
+- [x] Validate tuple point-domain shape and sparse indices before the zero-scalar fast path, while still excluding inactive tuples from accumulated outline/component deltas.
+- [x] Add regressions for out-of-domain sparse points in inactive simple and composite tuples, reusing existing test functions in `font_test.go`.
+- [x] Commit production and regression changes directly to `main` (`b0a53d7e`, `52ce51cd`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — inactive tuple structural validation and regression coverage are committed; local validation is pending.
+
+**Acceptance:** A tuple with a zero scalar contributes no deltas, but malformed point-domain lengths, duplicate/out-of-order indices, and out-of-range sparse indices are still rejected for both simple and composite glyphs. Existing valid inactive tuples remain no-ops, and the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 65 — Expand gvar IUP interpolation boundary coverage (2026-12-28)
 
 - [x] Audit `iupInterpolateContourDeltas` and its existing table-driven regression cases.
