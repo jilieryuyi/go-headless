@@ -4015,3 +4015,38 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		t.Fatalf("source/metadata mismatch mutated continuation: %+v", sourceMismatch.Clusters[1])
 	}
 }
+
+
+func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{
+		lookupFlag: 0x0008, // IgnoreMarks
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 0, 0, 3, 0, 0, 0, 0, 0, 3},
+		},
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+		// This mark is ignored for lookup matching but still advances the run.
+		{GlyphID: 9, HasGlyph: true, Advance: 30},
+		{GlyphID: 3, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToMark across ignored mark: %v", err)
+	}
+	mark := shaped.Clusters[2]
+	if mark.XOffset != -85 || mark.YOffset != 34 {
+		t.Fatalf("MarkToMark offsets = (%v,%v), want (-85,34) after parent and ignored advances", mark.XOffset, mark.YOffset)
+	}
+	if shaped.Clusters[1].XOffset != 0 || shaped.Clusters[1].YOffset != 0 {
+		t.Fatalf("ignored intervening mark was unexpectedly modified: %+v", shaped.Clusters[1])
+	}
+}
