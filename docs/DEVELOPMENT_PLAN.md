@@ -7051,7 +7051,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27; the paired-parenthesis regression is included in that full-suite run.
 - [x] No paired-bracket regression failure was reported in the passing full-suite run.
 
-**Status:** COMPLETE — user reported the full test suite passed on 2026-12-27. Commits: `aba17228a750716b3d2c1450f08fae60bbf77f2a` (test), `0ad03a059dfaf18558ca0794e811fbac283bdfad` (UTF-8 source-offset correction). Commits: `aba17228a750716b3d2c1450f08fae60bbf77f2a` (test), `0ad03a059dfaf18558ca0794e811fbac283bdfad` (UTF-8 source-offset correction).
+**Status:** COMPLETE — user reported the full test suite passed on 2026-12-27. Commits: `aba17228a750716b3d2c1450f08fae60bbf77f2a` (test), `0ad03a059dfaf18558ca0794e811fbac283bdfad` (UTF-8 source-offset correction).
 
 **Scope:** This test targets the UAX #9 paired-bracket rule in an LTR paragraph containing a Hebrew RTL sequence enclosed in parentheses. It validates the current resolved cluster directions and visual sequence; glyph mirroring remains a shaping/rendering concern and is not asserted by this test.
 
