@@ -30441,7 +30441,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 			end:                []float64{1},
 			intermediateRegion: true,
 		}
-		got, err := tuple.scalarAt([]float64{0})
+		got, err := tuple.scalarAt([]float64{0.375})
 		if err != nil || math.Abs(got-0.5) > 1e-12 {
 			t.Fatalf("scalarAt = %v, %v; want 0.5, nil", got, err)
 		}
