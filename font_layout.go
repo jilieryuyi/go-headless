@@ -867,6 +867,19 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 	if len(coverage) != ruleSetCount {
 		return nil, errors.New("goheadless: GSUB ContextSubst format 1 RuleSet count does not match Coverage")
 	}
+	coverageLength := 4 + len(coverage)*2
+	switch binary.BigEndian.Uint16(data[coverageOffset:]) {
+	case 1:
+		// Coverage Format 1 stores one uint16 glyph ID per entry.
+	case 2:
+		coverageLength = 4 + len(coverage)*6
+	default:
+		return nil, errors.New("goheadless: unsupported GSUB ContextSubst format 1 Coverage format")
+	}
+	if coverageLength > len(data)-coverageOffset {
+		return nil, errors.New("goheadless: truncated GSUB ContextSubst format 1 Coverage")
+	}
+	coverageEnd := coverageOffset + coverageLength
 	ruleSetOffsets := make([]int, ruleSetCount)
 	orderedRuleSets := make([]int, 0, ruleSetCount)
 	for i := range ruleSetOffsets {
@@ -874,7 +887,7 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		if offset == 0 {
 			continue
 		}
-		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
+		if offset < headerEnd || offset > len(data)-2 || (offset >= coverageOffset && offset < coverageEnd) {
 			return nil, fmt.Errorf("goheadless: GSUB ContextSubst RuleSet %d offset out of bounds", i)
 		}
 		ruleSetOffsets[i] = offset
