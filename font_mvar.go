@@ -94,6 +94,50 @@ type VariableFontMetrics struct {
 	UnitsPerEm uint16
 	Ascent, Descent, LineGap float64
 	GlyphCount uint16
+
+	HasOS2Metrics bool
+	TypoAscent, TypoDescent, TypoLineGap float64
+	WinAscent, WinDescent float64
+	HasOS2XHeightCapHeight bool
+	XHeight, CapHeight float64
+}
+
+type os2VariationMetrics struct {
+	typoAscent, typoDescent, typoLineGap int16
+	winAscent, winDescent uint16
+	xHeight, capHeight int16
+	hasXHeightCapHeight bool
+}
+
+func parseOS2VariationMetrics(data []byte) (os2VariationMetrics, error) {
+	var metrics os2VariationMetrics
+	if len(data) < 78 {
+		return metrics, errors.New("goheadless: truncated OS/2 metrics")
+	}
+	version := binary.BigEndian.Uint16(data[:2])
+	if version > 5 {
+		return metrics, errors.New("goheadless: unsupported OS/2 version")
+	}
+	minimumLength := 78
+	if version == 1 {
+		minimumLength = 86
+	} else if version >= 2 {
+		minimumLength = 96
+	}
+	if len(data) < minimumLength {
+		return metrics, errors.New("goheadless: truncated OS/2 versioned metrics")
+	}
+	metrics.typoAscent = int16(binary.BigEndian.Uint16(data[68:70]))
+	metrics.typoDescent = int16(binary.BigEndian.Uint16(data[70:72]))
+	metrics.typoLineGap = int16(binary.BigEndian.Uint16(data[72:74]))
+	metrics.winAscent = binary.BigEndian.Uint16(data[74:76])
+	metrics.winDescent = binary.BigEndian.Uint16(data[76:78])
+	if version >= 2 {
+		metrics.xHeight = int16(binary.BigEndian.Uint16(data[86:88]))
+		metrics.capHeight = int16(binary.BigEndian.Uint16(data[88:90]))
+		metrics.hasXHeightCapHeight = true
+	}
+	return metrics, nil
 }
 
 // FontMetricsWithVariations returns horizontal global metrics adjusted by MVAR.
@@ -109,6 +153,24 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		Descent: float64(static.Descent),
 		LineGap: float64(static.LineGap),
 		GlyphCount: static.GlyphCount,
+	}
+	var os2 os2VariationMetrics
+	if data, ok := f.Table("OS/2"); ok {
+		os2, err = parseOS2VariationMetrics(data)
+		if err != nil {
+			return VariableFontMetrics{}, err
+		}
+		result.HasOS2Metrics = true
+		result.TypoAscent = float64(os2.typoAscent)
+		result.TypoDescent = float64(os2.typoDescent)
+		result.TypoLineGap = float64(os2.typoLineGap)
+		result.WinAscent = float64(os2.winAscent)
+		result.WinDescent = float64(os2.winDescent)
+		result.HasOS2XHeightCapHeight = os2.hasXHeightCapHeight
+		if os2.hasXHeightCapHeight {
+			result.XHeight = float64(os2.xHeight)
+			result.CapHeight = float64(os2.capHeight)
+		}
 	}
 	data, ok := f.Table("MVAR")
 	if !ok {
@@ -141,6 +203,47 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		*item.target += delta
 		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	for _, item := range []struct {
+		tag string
+		target *float64
+		min, max float64
+	}{
+		{tag: "tasc", target: &result.TypoAscent, min: -32768, max: 32767},
+		{tag: "tdsc", target: &result.TypoDescent, min: -32768, max: 32767},
+		{tag: "tlgp", target: &result.TypoLineGap, min: -32768, max: 32767},
+		{tag: "wasc", target: &result.WinAscent, min: 0, max: 65535},
+		{tag: "wdsc", target: &result.WinDescent, min: 0, max: 65535},
+	} {
+		if !result.HasOS2Metrics {
+			break
+		}
+		delta, deltaErr := parsed.delta(item.tag, coordinates)
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
+		*item.target += delta
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < item.min || *item.target > item.max {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	if result.HasOS2XHeightCapHeight {
+		for _, item := range []struct {
+			tag string
+			target *float64
+		}{
+			{tag: "xhgt", target: &result.XHeight},
+			{tag: "cpht", target: &result.CapHeight},
+		} {
+			delta, deltaErr := parsed.delta(item.tag, coordinates)
+			if deltaErr != nil {
+				return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+			}
+			*item.target += delta
+			if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+				return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+			}
 		}
 	}
 	return result, nil
