@@ -30130,6 +30130,53 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("parsed multiple tuple payloads decode independently", func(t *testing.T) {
+		const dataOffset = 16
+		payload := []byte{
+			0, 0x11, 0x80, // tuple 0: all points, X=17, Y=0
+			1, 0, 0, 0, 0x22, 0x80, // tuple 1: private point 0, X=34, Y=0
+		}
+		glyphData := make([]byte, dataOffset+len(payload))
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], dataOffset)
+		binary.BigEndian.PutUint16(glyphData[4:], 3)
+		binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(glyphData[8:], 8192)
+		binary.BigEndian.PutUint16(glyphData[10:], 6)
+		binary.BigEndian.PutUint16(glyphData[12:], gvarTupleEmbeddedPeak|gvarTuplePrivatePointNumbers)
+		binary.BigEndian.PutUint16(glyphData[14:], 16384)
+		copy(glyphData[dataOffset:], payload)
+
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse multi-tuple gvar table: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse multi-tuple glyph data: %v", err)
+		}
+		if len(glyph.tuples) != 2 || glyph.tuples[0].dataSize != 3 || glyph.tuples[1].dataSize != 6 {
+			t.Fatalf("tuple headers = %+v; want payload sizes 3 and 6", glyph.tuples)
+		}
+		decoded, err := glyph.decodeTupleVariations(1)
+		if err != nil {
+			t.Fatalf("decode parsed tuple payloads: %v", err)
+		}
+		if len(decoded) != 2 {
+			t.Fatalf("decoded tuple count = %d, want 2", len(decoded))
+		}
+		if !decoded[0].allPoints || !reflect.DeepEqual(decoded[0].xDeltas, []int16{17}) ||
+			!reflect.DeepEqual(decoded[0].yDeltas, []int16{0}) {
+			t.Fatalf("first decoded tuple = %+v; want all-points X=17 Y=0", decoded[0])
+		}
+		if decoded[1].allPoints || !reflect.DeepEqual(decoded[1].points, []uint16{0}) ||
+			!reflect.DeepEqual(decoded[1].xDeltas, []int16{34}) ||
+			!reflect.DeepEqual(decoded[1].yDeltas, []int16{0}) {
+			t.Fatalf("second decoded tuple = %+v; want private point 0, X=34 Y=0", decoded[1])
+		}
+	})
+
 	t.Run("shared peak and long offsets", func(t *testing.T) {
 		glyphData := makeGvarStructuralTestGlyphData(0, 2)
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{8192}}, true, [][]byte{glyphData})
