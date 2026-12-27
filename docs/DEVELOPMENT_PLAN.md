@@ -1,12 +1,27 @@
+## Stage 82 — Decode independently sized GVAR tuple payloads end to end (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with a parsed glyph containing two tuple headers and differently sized serialized payloads.
+- [x] Decode the parsed payloads through `decodeTupleVariations`, covering an implicit all-points tuple followed by a private-point tuple.
+- [x] Assert each tuple receives only its own X/Y deltas and point domain; retain the short-offset alignment-padding check.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`f79df562`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — end-to-end parsed multi-tuple payload coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** Parsed tuple payload boundaries remain independent through decoding; the first tuple's implicit all-points stream and the second tuple's private-point stream produce their exact independent deltas; legal glyph-record alignment padding remains accepted; the user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 81 — Verify multiple GVAR tuple payload boundaries (2026-12-28)
 
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with a two-tuple glyph record whose declared payload sizes differ.
 - [x] Assert each tuple retains its own `dataSize` and the serialized payload remains in tuple order.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`6a3fc273`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — the multiple-tuple payload regression is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after the two-tuple payload-boundary regression was committed. CI is ignored.
 
 **Acceptance:** Multiple tuple headers preserve their individual payload sizes and the concatenated serialized data order; truncated aggregate payloads remain rejected; the user's full local suite passes. CI is ignored.
 
