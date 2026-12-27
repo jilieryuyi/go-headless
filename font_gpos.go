@@ -2586,6 +2586,7 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 				return errors.New("goheadless: GPOS MarkToBase advance accumulation overflow")
 			}
 		}
+		base := &shaped.Clusters[baseIndex]
 		baseAnchor := baseAnchors[markRecord.Class]
 		baseX, baseY, err := effectiveGPOSAnchorPositionForGlyph(baseAnchor, deviceContext, scale, base.GlyphID)
 		if err != nil {
@@ -2598,7 +2599,6 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		// Validate each arithmetic stage as well as the final result. This
 		// keeps overflow detection explicit even when later subtraction could
 		// otherwise turn an infinity into a NaN.
-		base := &shaped.Clusters[baseIndex]
 		newXOffset := mark.XOffset + base.XOffset
 		newYOffset := mark.YOffset + base.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
