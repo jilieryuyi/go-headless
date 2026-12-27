@@ -4487,3 +4487,46 @@ func TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline(t *testing.T) 
 		t.Fatal("RTL CursivePos did not record both connected pairs")
 	}
 }
+
+
+// TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks verifies that RTL
+// attachment retains the final eligible glyph baseline while preserving the
+// advance and positioning of a mark skipped by the lookup flags.
+func TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 11, XOffset: 7, YOffset: 9},
+		{GlyphID: 3, HasGlyph: true, Advance: 7, XOffset: 1, YOffset: 2},
+	}}
+	beforeMark := shaped.Clusters[1]
+	beforeFinal := shaped.Clusters[2]
+	flags := &gposPairLookup{
+		lookupFlag: 0x0001 | 0x0008, // RightToLeft | IgnoreMarks.
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 0, 3, 0},
+		},
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+		3: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+	}}
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos across ignored mark: %v", err)
+	}
+	if got := shaped.Clusters[0]; got.YOffset != -14 {
+		t.Fatalf("RTL CursivePos did not align preceding glyph to final baseline: got YOffset=%v, want -14", got.YOffset)
+	}
+	if got := shaped.Clusters[2]; got.YOffset != beforeFinal.YOffset {
+		t.Fatalf("RTL CursivePos changed final glyph baseline: got %v, want %v", got.YOffset, beforeFinal.YOffset)
+	}
+	if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeMark) {
+		t.Fatalf("RTL CursivePos changed ignored mark: got %+v, want %+v", got, beforeMark)
+	}
+	if got := shaped.Clusters[2].XOffset; got != 23 {
+		t.Fatalf("RTL CursivePos lost ignored mark advance: got XOffset=%v, want 23", got)
+	}
+	if !flags.matchedCursivePairs[uint64(0)<<32|uint64(2)] {
+		t.Fatal("RTL CursivePos did not record eligible pair across ignored mark")
+	}
+}
