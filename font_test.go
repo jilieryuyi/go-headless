@@ -30798,6 +30798,34 @@ func TestFontMetricsWithMVAROS2VersionAndMalformedTables(t *testing.T) {
 	}
 }
 
+func TestFontMetricsWithMVAROS2RejectsSignedOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		tag string
+		offset int
+		base int16
+		delta int16
+	}{
+		{name: "typo ascent positive overflow", tag: "hasc", offset: 68, base: 32767, delta: 1},
+		{name: "typo descent negative overflow", tag: "hdsc", offset: 70, base: -32768, delta: -1},
+		{name: "typo line gap positive overflow", tag: "hlgp", offset: 72, base: 32767, delta: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeHVARItemVariationStore(tc.delta)
+			records := []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: tc.tag, outer: 0, inner: 0}}
+			font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+			offset := font.tables["OS/2"].Offset
+			binary.BigEndian.PutUint16(font.data[offset+uint32(tc.offset):offset+uint32(tc.offset)+2], uint16(tc.base))
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, tc.base, tc.delta)
+			}
+		})
+	}
+}
+
 func TestFontMetricsWithMVAROS2RejectsUnsignedOverflow(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	records := []struct {
