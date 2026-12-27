@@ -1,3 +1,15 @@
+## Stage 4g — Verify source revision and isolate DejaVu Sans GPOS absolute offset (2026-12-27)
+
+- [x] Re-fetch current `main` and verify the regression test source now accepts later-point OVERLAP_SIMPLE and uses a genuine partial ClassDef overlap fixture. The repeated user failure messages still describe the superseded test assertions, so the local checkout/reported run is not testing the latest committed test source.
+- [x] Add absolute Lookup/subtable offset diagnostics to the GPOS/GSUB LookupList bounds failure, including Lookup start, relative offset, absolute target, LookupList bound, and minimum required bytes.
+- [ ] Have the user verify the checked-out commit is at least `9acfed0`; capture `git rev-parse --short HEAD` with the next test report.
+- [ ] Use the enriched DejaVu Sans GPOS error to determine whether the LookupList boundary is being derived incorrectly or the real-font subtable offset is malformed; do not weaken table-wide bounds without evidence.
+- [ ] Re-run the focused tests and full suite locally after updating to current `main`.
+
+**Status:** IN_PROGRESS — CURRENT MAIN VERIFIED; STALE TEST OUTPUT IDENTIFIED; GPOS BOUNDS ROOT CAUSE NEEDS ABSOLUTE OFFSETS.
+
+**Acceptance:** The reported test run corresponds to current main; both revised regressions pass; DejaVu Sans shaping proceeds with strict, correctly scoped GPOS bounds. CI is excluded.
+
 ## Stage 4f — Reconcile regression expectations and GPOS real-font payload bounds (2026-12-27)
 
 - [x] Update the existing `TestSimpleGlyphOutline` regression: both public outline APIs now assert that OVERLAP_SIMPLE on a later point flag is accepted; retain bit-7 rejection coverage.
