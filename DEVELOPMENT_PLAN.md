@@ -26945,13 +26945,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## Text Layout Stage 3993 — Apply line-level text alignment
 
-- [ ] Resolve the line's effective `text-align` from its measured inline clusters, with deterministic fallback to `start` for empty lines.
-- [ ] Support the currently meaningful horizontal alignment values `left`, `right`, `center`, and `start`/`end` under the line's direction.
-- [ ] Preserve logical source byte ranges and cluster widths while applying a line-box offset to fragment and source-span geometry.
-- [ ] Keep line content width distinct from the available line-box width; do not inflate intrinsic text advance.
-- [ ] Add regression coverage for left/default, center, right, hard-break-created empty lines, and wrapped final lines in the existing text layout test file.
-- [ ] Run focused text layout tests and full `go test ./... -json -timeout=300s`.
+- [x] Preserve computed CSS `direction` alongside `text-align` in the text-style snapshot.
+- [x] Resolve `left`, `right`, `center`, and logical `start`/`end` alignment using the line's LTR/RTL direction; unsupported modes use a deterministic logical-start fallback.
+- [x] Add `TextLine.OffsetX` and apply the offset to fragment and source-span pen geometry without changing intrinsic `TextLine.Width` or cluster advances.
+- [x] Add regression coverage for default/left, center, right, logical alignment in both directions, empty hard-break lines, and wrapped final lines in the existing text layout test file.
+- [ ] Run focused text layout tests and full `go test ./... -json -timeout=300s` on the current main checkout.
 
-**Status:** TODO — selected as the next implementation task after validating source provenance and cluster geometry. This is a prerequisite-quality layout improvement; full bidi visual reordering and vertical writing remain separate future work.
+**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `ff693f8c4b6e9dfbf16d77c57733a9911228e187` (preserve computed direction), `173b09958a696170f82571ba8849c4a51924ea81` (line alignment geometry), `c7831b5b81d3c0efc535b44e660bc3c5888869e0` (alignment regressions). `TextLine.Width` remains the intrinsic advance sum; `OffsetX` is the available line-box placement. Full bidi visual reordering, `justify`, and vertical writing remain separate future work.
 
 **Acceptance:** For a line with available width W and content width C, left/start offset is 0, center offset is (W-C)/2, and right/end offset is W-C where supported; line.Width remains C, and every fragment/source span X includes the same line offset.
