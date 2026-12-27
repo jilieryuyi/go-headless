@@ -721,3 +721,79 @@ func TestTextLineCaretXUsesVisualBidiPositionsAndAffinityAtBoundaries(t *testing
 		t.Fatalf("unknown inline item mapped to x=%v; want no caret", got)
 	}
 }
+
+
+func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t *testing.T) {
+	firstStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#111111"}
+	secondStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#222222"}
+	firstText, secondText := "Aب", "12שC"
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		firstText: {Clusters: []ShapedCluster{
+			{Text: "A", Advance: 4},
+			{Text: "ب", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+		secondText: {Clusters: []ShapedCluster{
+			{Text: "1", Advance: 4},
+			{Text: "2", Advance: 4},
+			{Text: "ש", Advance: 4},
+			{Text: "C", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{
+		{
+			Kind: InlineTextContent, Text: firstText, Style: firstStyle, AllowSoftWrap: true,
+			SourceRanges: []InlineTextSourceRange{{
+				SourceNodeID: 11, SourceStartByte: 100, SourceEndByte: 100 + len(firstText),
+				TextStartByte: 0, TextEndByte: len(firstText),
+			}},
+		},
+		{
+			Kind: InlineTextContent, Text: secondText, Style: secondStyle, AllowSoftWrap: true,
+			SourceRanges: []InlineTextSourceRange{{
+				SourceNodeID: 22, SourceStartByte: 200, SourceEndByte: 200 + len(secondText),
+				TextStartByte: 0, TextEndByte: len(secondText),
+			}},
+		},
+	}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	var visualText string
+	var itemIndices, sourceNodeIDs, sourceStarts []int
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		for _, span := range fragment.SourceSpans {
+			itemIndices = append(itemIndices, span.InlineItemIndex)
+			if len(span.SourceRanges) != 1 {
+				t.Fatalf("span %q source ranges = %#v, want one source range", span.Text, span.SourceRanges)
+			}
+			sourceNodeIDs = append(sourceNodeIDs, span.SourceRanges[0].SourceNodeID)
+			sourceStarts = append(sourceStarts, span.SourceRanges[0].SourceStartByte)
+		}
+	}
+	if visualText != "Aש12بC" {
+		t.Fatalf("visual text = %q, want Aש12بC", visualText)
+	}
+	wantItems := []int{0, 1, 1, 1, 0, 1}
+	wantNodes := []int{11, 22, 22, 22, 11, 22}
+	wantStarts := []int{100, 202, 200, 201, 101, 204}
+	if !reflect.DeepEqual(itemIndices, wantItems) {
+		t.Fatalf("visual inline-item order = %v, want %v", itemIndices, wantItems)
+	}
+	if !reflect.DeepEqual(sourceNodeIDs, wantNodes) {
+		t.Fatalf("visual source-node order = %v, want %v", sourceNodeIDs, wantNodes)
+	}
+	if !reflect.DeepEqual(sourceStarts, wantStarts) {
+		t.Fatalf("visual source-byte order = %v, want %v", sourceStarts, wantStarts)
+	}
+	if len(lines[0].Fragments) != 4 ||
+		lines[0].Fragments[0].Style.Color != firstStyle.Color ||
+		lines[0].Fragments[1].Style.Color != secondStyle.Color ||
+		lines[0].Fragments[2].Style.Color != firstStyle.Color ||
+		lines[0].Fragments[3].Style.Color != secondStyle.Color {
+		t.Fatalf("visual fragments = %#v, want four visual fragments retaining alternating inline styles", lines[0].Fragments)
+	}
+}
