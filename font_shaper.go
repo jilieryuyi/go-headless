@@ -381,6 +381,9 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 				if matched { shaped.Clusters = updated }
 				start++
 			}
+		case 8:
+			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
+			applyOpenTypeReverseChainSingleSubstitution(shaped.Clusters, operation.ReverseChainRules, filter)
 		case 5:
 			lookup := operation.Context
 			if lookup == nil { continue }
@@ -415,6 +418,52 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 		previous, previousCluster = cluster.GlyphID, i
 	}
 	return nil
+}
+
+// coverageContainsGlyph reports whether a glyph occurs in a parsed, sorted Coverage.
+func coverageContainsGlyph(coverage []uint16, glyph uint16) bool {
+	for _, candidate := range coverage {
+		if candidate == glyph { return true }
+		if candidate > glyph { return false }
+	}
+	return false
+}
+
+// applyOpenTypeReverseChainSingleSubstitution executes GSUB Lookup Type 8.
+// Glyphs are visited right-to-left; backtrack coverages are nearest-first,
+// while lookahead coverages are checked from the next visible glyph forward.
+// LookupFlag-ignored glyphs do not participate in either context sequence.
+func applyOpenTypeReverseChainSingleSubstitution(clusters []ShapedCluster, rules []*openTypeReverseChainSingleSubstitutionRule, filter gsubLookupFilter) {
+	if len(clusters) == 0 || len(rules) == 0 { return }
+	ignored := func(cluster ShapedCluster) bool {
+		return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID)
+	}
+	for position := len(clusters)-1; position >= 0; position-- {
+		if ignored(clusters[position]) { continue }
+		for _, rule := range rules {
+			if rule == nil { continue }
+			output, covered := rule.Input[clusters[position].GlyphID]
+			if !covered { continue }
+			cursor := position-1
+			matched := true
+			for _, coverage := range rule.Backtrack {
+				for cursor >= 0 && ignored(clusters[cursor]) { cursor-- }
+				if cursor < 0 || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) { matched = false; break }
+				cursor--
+			}
+			if !matched { continue }
+			cursor = position+1
+			for _, coverage := range rule.Lookahead {
+				for cursor < len(clusters) && ignored(clusters[cursor]) { cursor++ }
+				if cursor >= len(clusters) || !coverageContainsGlyph(coverage, clusters[cursor].GlyphID) { matched = false; break }
+				cursor++
+			}
+			if matched {
+				clusters[position].GlyphID = output
+				break
+			}
+		}
+	}
 }
 
 // applyGSUBContextSubstitutions applies selected ContextSubst format-3 rules.
