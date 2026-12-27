@@ -27250,3 +27250,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
 **Status:** COMPLETED — GPOS format 3 boundary regressions and full-suite validation confirmed by user. Test commit: `d15324491eeb3bd5817a2ec9844ec9248510d6e0`.
+
+
+## GPOS Stage 4036 — Validate all ChainContextPos format 3 Coverage groups — 2026-12-27
+
+- [x] Construct a valid chained ContextPos format 3 subtable containing one Backtrack, Input, and Lookahead Coverage plus one PosLookupRecord.
+- [x] Verify the valid three-group structure parses successfully.
+- [x] Independently redirect each Backtrack, Input, and Lookahead Coverage offset into the PosLookupRecord array and require rejection.
+- [x] Keep tests in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused ChainContextPos format 3 tests and full local suite after synchronizing `main`.
+
+**Status:** IMPLEMENTED — regression tests committed as `86a64ed92e0dcd8a4b90bda52fccc2ddc8f4c930`; local validation pending.
