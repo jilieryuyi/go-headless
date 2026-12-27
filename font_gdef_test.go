@@ -4530,3 +4530,35 @@ func TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks(t *testing.T) {
 		t.Fatal("RTL CursivePos did not record eligible pair across ignored mark")
 	}
 }
+
+// TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs verifies that a later
+// pair failure rolls back both earlier glyph adjustments and matched-pair
+// bookkeeping from the same CursivePos lookup.
+func TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs(t *testing.T) {
+	scale := math.MaxFloat64 / 32767
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	flags := &gposPairLookup{matchedCursivePairs: make(map[uint64]bool)}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{Y: 32766}},
+		2: {
+			Entry: &gposMarkBaseAnchor{},
+			Exit:  &gposMarkBaseAnchor{Y: 32767},
+		},
+		3: {Entry: &gposMarkBaseAnchor{}},
+	}}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, scale); err == nil {
+		t.Fatal("expected the second CursivePos pair to overflow")
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("failed CursivePos lookup partially changed clusters: got %+v, want %+v", shaped.Clusters, before)
+	}
+	if len(flags.matchedCursivePairs) != 0 {
+		t.Fatalf("failed CursivePos lookup retained partial pair matches: %v", flags.matchedCursivePairs)
+	}
+}
