@@ -1971,6 +1971,10 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 // ContextSubst, and type-8 ReverseChainSingleSubst lookups. Runtime execution
 // traverses nested type-5 edges with cycle and depth guards.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeContextSubstitutionLookup, error) {
+	return f.parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(overrides, "", "", alternateFeatureTags...)
+}
+
+func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(overrides map[string]float64, scriptTag, languageTag string, alternateFeatureTags ...string) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok { return nil, nil }
@@ -1984,7 +1988,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		glyphDefinition, err = parseOpenTypeGDEF(gdefData, metrics.GlyphCount)
 		if err != nil { return nil, err }
 	}
-	features, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", alternateFeatureTags...)
+	features, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", scriptTag, languageTag, alternateFeatureTags...)
 	if err != nil { return nil, err }
 	axes, err := f.VariationAxes()
 	if err != nil { return nil, err }
@@ -2512,6 +2516,10 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupsWithCoordinates(override
 }
 
 func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeGSUBLigatureLookup, error) {
+	return f.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(overrides, "", "", alternateFeatureTags...)
+}
+
+func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(overrides map[string]float64, scriptTag, languageTag string, alternateFeatureTags ...string) ([]openTypeGSUBLigatureLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
 	if err != nil {
 		if _, ok := f.Table("GSUB"); !ok {
@@ -2524,7 +2532,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 	if err != nil {
 		return nil, err
 	}
-	featureIndices, err := selectOpenTypeDefaultFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", alternateFeatureTags...)
+	featureIndices, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), "GSUB", scriptTag, languageTag, alternateFeatureTags...)
 	if err != nil {
 		return nil, err
 	}
@@ -2930,7 +2938,28 @@ func selectOpenTypeFeatureVariations(data []byte, offset int, axes []FontVariati
 // selectOpenTypeDefaultFeatures selects required and optional feature indices
 // from DFLT, falling back to latn. It preserves LangSys feature order and only
 // returns records tagged rlig or liga.
+// validateOpenTypeScriptLanguageTags validates optional four-byte OpenType tags.
+func validateOpenTypeScriptLanguageTags(scriptTag, languageTag string) error {
+	for _, item := range []struct{name, tag string}{{"script", scriptTag}, {"language", languageTag}} {
+		if item.tag == "" { continue }
+		if len(item.tag) != 4 {
+			return fmt.Errorf("goheadless: OpenType %s tag must contain exactly four ASCII bytes", item.name)
+		}
+		for i := 0; i < len(item.tag); i++ {
+			if item.tag[i] < 0x20 || item.tag[i] > 0x7e {
+				return fmt.Errorf("goheadless: OpenType %s tag contains a non-printable byte", item.name)
+			}
+		}
+	}
+	return nil
+}
+
 func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int, tableTag string, alternateFeatureTags ...string) ([]int, error) {
+	return selectOpenTypeDefaultFeaturesForScriptLanguage(data, scriptOffset, featureOffset, tableTag, "", "", alternateFeatureTags...)
+}
+
+func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, featureOffset int, tableTag, requestedScriptTag, requestedLanguageTag string, alternateFeatureTags ...string) ([]int, error) {
+	if err := validateOpenTypeScriptLanguageTags(requestedScriptTag, requestedLanguageTag); err != nil { return nil, err }
 	alternateTags := make(map[string]bool, len(alternateFeatureTags))
 	for _, tag := range alternateFeatureTags {
 		valid := tag == "aalt" || tag == "salt"
@@ -2969,9 +2998,15 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 		scripts = append(scripts, scriptEntry{tag: tag, offset: offset})
 	}
 	selectedRelative := -1
-	for _, wanted := range []string{"DFLT", "latn"} {
+	wantedScripts := []string{requestedScriptTag}
+	if requestedScriptTag == "" { wantedScripts = []string{"DFLT", "latn"} }
+	for _, wanted := range wantedScripts {
+		if wanted == "" { continue }
 		for _, entry := range scripts { if entry.tag == wanted { selectedRelative = entry.offset; break } }
 		if selectedRelative >= 0 { break }
+	}
+	if requestedScriptTag != "" && selectedRelative < 0 {
+		return nil, fmt.Errorf("goheadless: %s requested ScriptTag %q is not present", tableTag, requestedScriptTag)
 	}
 	if selectedRelative < 0 { return nil, nil }
 	scriptEnd := len(data)-scriptOffset
@@ -3015,10 +3050,15 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 			}
 		}
 	}
-	// The current shaper selects only the default LangSys. Named language
-	// systems are validated but not selected until a language option exists.
-	if defaultOffset == 0 { return nil, nil }
-	langSys := script[defaultOffset:]
+	// If the requested language is absent, fall back to the Script's default LangSys.
+	selectedLangOffset := defaultOffset
+	if requestedLanguageTag != "" {
+		for _, entry := range langEntries {
+			if entry.tag == requestedLanguageTag { selectedLangOffset = entry.offset; break }
+		}
+	}
+	if selectedLangOffset == 0 { return nil, nil }
+	langSys := script[selectedLangOffset:]
 	if lookupOrder := binary.BigEndian.Uint16(langSys[:2]); lookupOrder != 0 { return nil, fmt.Errorf("goheadless: selected %s default LangSys lookupOrder is nonzero", tableTag) }
 	required := int(binary.BigEndian.Uint16(langSys[2:4]))
 	count := int(binary.BigEndian.Uint16(langSys[4:6]))
