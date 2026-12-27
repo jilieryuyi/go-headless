@@ -20536,6 +20536,104 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 	}
 }
 
+
+func TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages(t *testing.T) {
+	data := make([]byte, 86)
+	put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put16(0, 3)  // ChainContextSubst Format 3.
+	put16(2, 1)  // One backtrack Coverage.
+	put16(4, 22)
+	put16(6, 2)  // Two input Coverages.
+	put16(8, 38)
+	put16(10, 54)
+	put16(12, 1) // One lookahead Coverage.
+	put16(14, 70)
+	put16(16, 1) // One nested substitution action.
+	put16(18, 1) // SequenceIndex 1 selects the second input glyph.
+	put16(20, 7) // Nested LookupList index.
+
+	// Every Coverage has two disjoint ranges. Coverage indices must continue
+	// across ranges rather than restarting at zero.
+	for i, ranges := range [][][3]uint16{
+		{{1, 2, 0}, {5, 5, 2}},    // Backtrack.
+		{{6, 7, 0}, {10, 10, 2}},  // Input position 0.
+		{{11, 12, 0}, {15, 15, 2}}, // Input position 1.
+		{{16, 17, 0}, {19, 19, 2}}, // Lookahead.
+	} {
+		base := 22 + i*16
+		put16(base, 2)    // Coverage Format 2.
+		put16(base+2, 2)  // Two ranges.
+		for j, item := range ranges {
+			at := base + 4 + j*6
+			put16(at, item[0])
+			put16(at+2, item[1])
+			put16(at+4, item[2])
+		}
+	}
+
+	rule, err := parseOpenTypeChainContextSubstitutionFormat3(data, 20, 8)
+	if err != nil {
+		t.Fatalf("parse ChainContextSubst with disjoint Coverage Format 2 ranges: %v", err)
+	}
+	if !reflect.DeepEqual(rule.Backtrack, [][]uint16{{1, 2, 5}}) ||
+		!reflect.DeepEqual(rule.Input, [][]uint16{{6, 7, 10}, {11, 12, 15}}) ||
+		!reflect.DeepEqual(rule.Lookahead, [][]uint16{{16, 17, 19}}) {
+		t.Fatalf("parsed chain coverages = backtrack %#v, input %#v, lookahead %#v", rule.Backtrack, rule.Input, rule.Lookahead)
+	}
+
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 3,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			7: {{15: 99}},
+		},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	valid := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true},  // Backtrack, second range.
+		{GlyphID: 10, HasGlyph: true}, // First input, second range.
+		{GlyphID: 15, HasGlyph: true}, // Second input, second range.
+		{GlyphID: 19, HasGlyph: true}, // Lookahead, second range.
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&valid, 1, rule, lookup, nil, 0)
+	if err != nil {
+		t.Fatalf("apply valid disjoint chain context: %v", err)
+	}
+	if !matched || valid[2].GlyphID != 99 {
+		t.Fatalf("valid disjoint chain context matched=%v glyphs=%v, want target glyph 99", matched, []uint16{valid[0].GlyphID, valid[1].GlyphID, valid[2].GlyphID, valid[3].GlyphID})
+	}
+
+	for _, tc := range []struct {
+		name string
+		position int
+		glyph uint16
+	}{
+		{name: "backtrack coverage mismatch", position: 0, glyph: 4},
+		{name: "first input coverage mismatch", position: 1, glyph: 8},
+		{name: "second input coverage mismatch", position: 2, glyph: 14},
+		{name: "lookahead coverage mismatch", position: 3, glyph: 18},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := append([]ShapedCluster(nil), valid...)
+			// Restore the original target glyph before introducing one mismatch.
+			input[2].GlyphID = 15
+			input[tc.position].GlyphID = tc.glyph
+			before := append([]ShapedCluster(nil), input...)
+			matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&input, 1, rule, lookup, nil, 0)
+			if applyErr != nil {
+				t.Fatalf("apply mismatching chain context: %v", applyErr)
+			}
+			if matched {
+				t.Fatal("matched ChainContextSubst despite a Coverage mismatch")
+			}
+			if !reflect.DeepEqual(input, before) {
+				t.Fatalf("mismatching chain context modified glyph stream: before=%#v after=%#v", before, input)
+			}
+		})
+	}
+}
+
 func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true},
