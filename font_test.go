@@ -36400,6 +36400,97 @@ func FuzzOpenTypeContextRuleMatchesVisibleGlyphStream(f *testing.F) {
 	})
 }
 
+func FuzzOpenTypeContextRuleLookupFlagVisibleStream(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 1, 2, 3, 0, 1, 2, 3},
+		{1, 3, 3, 3, 1, 2, 0, 3},
+		{2, 0, 1, 2, 3, 0, 1, 2, 3},
+		{3, 2, 2, 3, 3, 1, 1, 0},
+		{4, 3, 1, 2, 3, 1, 2, 3},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 128 {
+			data = data[:128]
+		}
+		if len(data) == 0 {
+			data = []byte{0}
+		}
+		clusterCount := int(data[0])%12 + 1
+		clusters := make([]ShapedCluster, clusterCount)
+		classes := make([]uint16, clusterCount+1)
+		attachClasses := make([]uint16, clusterCount+1)
+		cursor := 1
+		for i := range clusters {
+			value := byte(i)
+			if cursor < len(data) {
+				value = data[cursor]
+				cursor++
+			}
+			glyph := uint16(i + 1)
+			classes[glyph] = uint16(value % 4)
+			attachClasses[glyph] = uint16((value >> 2) % 4)
+			clusters[i] = ShapedCluster{GlyphID: glyph, HasGlyph: value&0x40 == 0}
+		}
+		flag := uint16(0)
+		if len(data) > 1 {
+			flag = uint16(data[1]) & 0x001e
+			flag |= uint16(data[1]>>5) << 8
+			if flag&0x0010 != 0 {
+				flag = flag&^0x0300 | uint16(data[1]>>6+1)<<8
+			}
+		}
+		filterSet := []uint16{}
+		for glyph := uint16(1); glyph <= uint16(clusterCount); glyph++ {
+			if glyph%2 == 0 {
+				filterSet = append(filterSet, glyph)
+			}
+		}
+		gdef := &gposGlyphDefinition{
+			glyphClasses: classes,
+			markAttachClasses: attachClasses,
+			markGlyphSets: [][]uint16{filterSet},
+			hasGlyphClassDef: true,
+			hasMarkAttachClassDef: true,
+		}
+		lookup := gposPairLookup{lookupFlag: flag, glyphDefinition: gdef, markFilteringSet: 0}
+		visible := make([]int, 0, len(clusters))
+		for i, cluster := range clusters {
+			if !cluster.HasGlyph {
+				continue
+			}
+			if i != 0 && gposLookupIgnoresGlyph(lookup, cluster.GlyphID) {
+				continue
+			}
+			visible = append(visible, i)
+		}
+		if len(visible) == 0 {
+			return
+		}
+		position := visible[0]
+		rule := gposContextRule{Input: make([][]uint16, len(visible))}
+		for i, clusterIndex := range visible {
+			rule.Input[i] = []uint16{clusters[clusterIndex].GlyphID}
+		}
+		indices, matched := matchOpenTypeContextRuleWithLookup(clusters, position, rule, &lookup)
+		if !matched {
+			t.Fatalf("lookup-visible rule failed to match: flag=%#x visible=%v rule=%+v",
+				flag, visible, rule)
+		}
+		if len(indices) != len(visible) {
+			t.Fatalf("matched indices length=%d, want %d", len(indices), len(visible))
+		}
+		for i, index := range indices {
+			if index != visible[i] {
+				t.Fatalf("matched input index %d=%d, want original cluster index %d; flag=%#x",
+					i, index, visible[i], flag)
+			}
+		}
+	})
+}
+
 func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 	coverage := []byte{0, 1, 0, 1, 0, 2}
 	f.Add(coverage, []byte{0, 0}, uint16(8))

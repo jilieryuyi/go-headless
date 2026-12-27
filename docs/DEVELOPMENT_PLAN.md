@@ -1,12 +1,24 @@
+## Stage 240 — Fuzz contextual GPOS LookupFlag visible-stream filtering (2026-12-28)
+
+- [x] Generate mixed glyph/non-glyph clusters with GDEF base, ligature, mark, and unclassified glyph classes.
+- [x] Exercise IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkFilteringSet, and MarkAttachmentType combinations.
+- [x] Verify current-glyph inclusion and exact original Cluster indices for all matched visible inputs.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — LookupFlag visible-stream fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** LookupFlag filtering must produce a consistent visible glyph stream while retaining the current glyph and mapping every matched input back to its original cluster index.
+
 ## Stage 239 — Fuzz contextual GPOS visible-stream matching (2026-12-28)
 
 - [x] Generate glyph and non-glyph clusters with varying input, backtrack, and lookahead lengths.
 - [x] Compare matcher success against visible-stream bounds and verify returned indices map to original clusters.
 - [x] Cover empty visible streams, sparse glyph clusters, and rules extending beyond either side.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — visible-stream matcher fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Context rule matching must respect glyph-only stream bounds and return stable original cluster indices for every accepted input sequence.
 
