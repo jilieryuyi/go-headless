@@ -7066,13 +7066,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert nested bracket order remains paired around a visually reordered RTL sequence in an LTR paragraph.
 - [x] Assert both nested bracket pairs resolve to LTR and the enclosed Hebrew clusters resolve to RTL.
 - [x] Assert visual clusters preserve their original UTF-8 source byte offsets.
-- [ ] Run the focused nested-bracket regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
-- [ ] Fix any nested-pair resolution mismatch without weakening direction or source-provenance assertions.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27; the nested-bracket regression is included in that full-suite run.
+- [x] No nested-bracket regression failure was reported in the passing full-suite run.
 
-**Status:** REGRESSION COMMITTED; user validation pending. Commit: `36a5a3e4cbf12be700b70875b5ee7c85585c1f40`.
+**Status:** COMPLETE — user-reported full-suite pass on 2026-12-27. Test commit: `36a5a3e4cbf12be700b70875b5ee7c85585c1f40`.
 
-**Scope:** This stage adds nested parentheses and square brackets around a Hebrew RTL run. It checks nested pair stability, resolved directions, visual order, and original byte offsets. It does not assert glyph mirroring or cover unmatched brackets.
+**Scope:** Covers nested parentheses and square brackets around a Hebrew RTL run, including visual order, resolved directions and original UTF-8 byte offsets. Glyph mirroring and unmatched brackets remain outside this regression.
 
-**Validation boundary:** No local Go test was executed in this GitHub-connected session. Stage 4000 remains pending until the focused test and full suite pass on the user's checkout. CI results are excluded.
+**Validation:** User-reported `go test ./... -json -timeout=300s` pass on 2026-12-27. No local Go test was executed in this GitHub-connected session. CI results are excluded.
 
-**Next:** Expand paired-bracket cases to RTL paragraphs and then cover FSI/LRI and nested isolates.
+
+## Text layout Stage 4001 — Resolve paired brackets in RTL paragraphs — 2026-12-27
+
+- [x] Extend the existing `text_layout_test.go` module test file; do not add a new test file.
+- [x] Add an RTL paragraph containing a paired bracket around an LTR run.
+- [x] Assert visual cluster order, RTL bracket direction, LTR enclosed-run direction, and original UTF-8 byte offsets.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Fix any direction or visual-order mismatch without weakening source-offset assertions.
+
+**Status:** REGRESSION COMMITTED; user validation pending. Test commit: `3415ce5c2f2554212d83de91499de7b0196133ef`.
+
+**Rationale:** Stages 3999–4000 covered paired brackets around RTL text in an LTR paragraph. This complementary case exercises an RTL paragraph with an LTR run inside the pair, checking the opposite embedding direction while retaining source provenance.
+
+**Validation boundary:** The current test has not been executed in this GitHub-connected session. The user's reported full-suite pass predates this new Stage 4001 regression. Do not mark this stage complete until the focused test and full suite pass. CI results are excluded.
+
+**Next:** After validation, add focused FSI/LRI and nested-isolate coverage in the same text-layout test module.
