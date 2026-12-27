@@ -389,7 +389,11 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		// The bidi package exposes run direction but not the resolved
 		// embedding level. resolvedLevels carries bounded cluster-context
 		// inferences for cases where direction parity is insufficient.
-		if i < len(resolvedLevels) && resolvedLevels[i] > level {
+		// Explicit embeddings and directional overrides own their embedding level.
+		// The paragraph-level run inference is only a fallback for levels that
+		// x/text does not expose; applying it inside RLO/LRO can move the run
+		// out of the explicit scope and suppress the required L2 reversal.
+		if active.override == "" && i < len(resolvedLevels) && resolvedLevels[i] > level {
 			level = resolvedLevels[i]
 		}
 		// Numeric clusters inherit an even embedding level when enclosed
