@@ -1,3 +1,17 @@
+## Stage 3xzza — Verify Anchor format 2 ownership across GPOS attachment types (2026-12-27)
+
+- [x] Add MarkToLigature end-to-end coverage using the matched composite ligature glyph's outline point.
+- [x] Add MarkToMark end-to-end coverage using the parent mark glyph's outline point.
+- [x] Add CursivePos end-to-end coverage using the left glyph's outline point.
+- [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
+- [ ] Run focused composite/GPOS tests and `go test ./... -json -timeout=300s`.
+
+**Status:** TESTS COMMITTED; LOCAL VALIDATION PENDING.
+
+**Evidence:** The existing composite outline fixture now verifies Anchor format 2 through MarkToBase, MarkToLigature, MarkToMark, and CursivePos. Each assertion checks the resulting offsets against the actual transformed point and the opposite Anchor format 1 coordinates. Commit: `83f623b216ab6a31a4c4a5decb12e9f51bcf2a14`. CI is excluded.
+
+**Acceptance:** Every supported GPOS attachment path resolves Anchor format 2 against the glyph that owns the anchor, and the focused and full local suites pass.
+
 ## Stage 3xzx — Verify Anchor format 2 through real MarkToBase attachment and harden glyph ownership (2026-12-27)
 
 - [x] Resolve the base glyph before evaluating its Anchor format 2 point, making anchor ownership explicit.
