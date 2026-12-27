@@ -36057,6 +36057,41 @@ func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypePositionLookupRecords checks contextual lookup-record array
+// sizing and the SequenceIndex/LookupListIndex bounds on accepted records.
+func FuzzOpenTypePositionLookupRecords(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 0, 0, 0},
+		{0, 1, 0, 2, 0, 0, 0, 1},
+		{0xff, 0xff, 0, 0},
+		{0, 0, 0xff, 0xff},
+		{0, 0, 0},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		count := len(data) / 4
+		got, err := parseOpenTypePositionLookupRecords(data[:count*4], count, 1<<16, 0xffff)
+		if err != nil {
+			return
+		}
+		if len(got) != count {
+			t.Fatalf("decoded %d lookup records, want %d", len(got), count)
+		}
+		for i, record := range got {
+			sequence := binary.BigEndian.Uint16(data[i*4:])
+			lookup := binary.BigEndian.Uint16(data[i*4+2:])
+			if record.SequenceIndex != sequence || record.LookupListIndex != lookup {
+				t.Fatalf("record %d = %#v, want sequence=%d lookup=%d", i, record, sequence, lookup)
+			}
+			if int(record.SequenceIndex) >= 1<<16 || record.LookupListIndex >= 0xffff {
+				t.Fatalf("accepted out-of-range lookup record %d: %#v", i, record)
+			}
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
