@@ -1,3 +1,17 @@
+
+
+## Stage 244 — Verify contextual GPOS LookupFlag execution fails closed (2026-12-28)
+
+- [ ] Trace how validated lookup flags flow from GPOS table decoding into contextual lookup application.
+- [ ] Add regression cases for contextual records that reference lookups carrying unsupported or structurally unavailable filtering metadata.
+- [ ] Verify unsupported execution is rejected explicitly rather than silently applying a lookup with weakened filtering semantics.
+- [ ] Add a differential/fuzz invariant for the fail-closed behavior where the parser and executor share the same support boundary.
+- [ ] Keep all coverage in the existing `font_test.go`; do not add a test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — next focused correctness task after Stage 243. The acceptance boundary is explicit rejection of unsupported contextual LookupFlag execution without changing supported lookup behavior.
+
+**Acceptance:** No contextual GPOS lookup may execute with filtering semantics that the engine cannot faithfully honor; supported flags retain their existing behavior, and unsupported cases produce a deterministic error.
 ## Stage 243 — Differential-fuzz OpenType LookupFlag validation (2026-12-28)
 
 - [x] Generate GSUB, GPOS, and unsupported table tags with arbitrary LookupFlag bits.
@@ -5,9 +19,9 @@
 - [x] Verify reserved-bit rejection and required GDEF table dependencies against an independent validity oracle.
 - [x] Exercise MarkFilteringSet bounds, including empty and populated GDEF set arrays.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — LookupFlag validation differential fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — differential LookupFlag validation fuzz coverage is part of the user-confirmed passing full-suite baseline. CI is ignored.
 
 **Acceptance:** LookupFlag validation must accept exactly the supported flag/tag/GDEF combinations and reject reserved bits or missing/out-of-range GDEF dependencies.
 
