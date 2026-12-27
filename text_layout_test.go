@@ -252,3 +252,51 @@ func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testin
 		t.Fatalf("source spans = %#v, want %#v", fragment.SourceSpans, want)
 	}
 }
+
+
+func TestBuildTextLinesMapsCollapsedWhitespaceBackToDOMSourceNodes(t *testing.T) {
+	style := textStyle("normal", "black")
+	items := FormatTextRuns([]TextRun{
+		{Text: "A \t", Style: style, SourceNodeID: 11},
+		{Text: "\nB", Style: style, SourceNodeID: 22},
+	})
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"A B": {
+			Clusters: []ShapedCluster{
+				{Text: "A", Advance: 5},
+				{Text: " ", Advance: 2},
+				{Text: "B", Advance: 5},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 {
+		t.Fatalf("lines = %#v, want one line and fragment", lines)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 3 {
+		t.Fatalf("source spans = %#v, want three shaped clusters", spans)
+	}
+	if spans[0].SourceRanges[0].SourceNodeID != 11 ||
+		spans[0].SourceRanges[0].SourceStartByte != 0 ||
+		spans[0].SourceRanges[0].SourceEndByte != 1 {
+		t.Fatalf("A source mapping = %#v", spans[0].SourceRanges)
+	}
+	wantSpaceSources := []InlineTextSourceRange{
+		{SourceNodeID: 11, SourceStartByte: 1, SourceEndByte: 2, TextStartByte: 1, TextEndByte: 2},
+		{SourceNodeID: 11, SourceStartByte: 2, SourceEndByte: 3, TextStartByte: 1, TextEndByte: 2},
+		{SourceNodeID: 22, SourceStartByte: 0, SourceEndByte: 1, TextStartByte: 1, TextEndByte: 2},
+	}
+	if !reflect.DeepEqual(spans[1].SourceRanges, wantSpaceSources) {
+		t.Fatalf("collapsed space sources = %#v, want %#v", spans[1].SourceRanges, wantSpaceSources)
+	}
+	if spans[2].SourceRanges[0].SourceNodeID != 22 ||
+		spans[2].SourceRanges[0].SourceStartByte != 1 ||
+		spans[2].SourceRanges[0].SourceEndByte != 2 {
+		t.Fatalf("B source mapping = %#v", spans[2].SourceRanges)
+	}
+}
