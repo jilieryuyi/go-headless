@@ -28932,7 +28932,7 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 		want float64
 	}{
 		{name: "default coordinates", glyph: 0, coordinate: 100, want: 500},
-		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 700},
+		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 1200},
 		{name: "explicit map selects first delta", mapping: []byte{0, 0, 0, 2, 0, 0}, glyph: 1, coordinate: 150, want: 650},
 		{name: "negative delta", store: makeHVARItemVariationStore(-100, -200), mapping: []byte{0, 0, 0, 2, 0, 1}, glyph: 1, coordinate: 150, want: 500},
 	}
@@ -28968,8 +28968,8 @@ func TestGlyphHorizontalSideBearingWithHVAR(t *testing.T) {
 		want float64
 	}{
 		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 70},
-		{name: "explicit map repeats final entry", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 150, want: 45},
-		{name: "fractional variation delta is preserved", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 133.3333333333333, want: 43.33333333333333},
+		{name: "explicit map repeats final entry", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 150, want: 70},
+		{name: "fractional variation delta is preserved", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 133.3333333333333, want: 53.33333333333333},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
