@@ -903,6 +903,9 @@ func TestCompositeGlyphHorizontalMetricsUseMyMetrics(t *testing.T) {
 		data := make([]byte, 10)
 		binary.BigEndian.PutUint16(data, 0xffff)
 		for _, record := range records { data = append(data, record...) }
+		// Real-world glyf records may include up to three zero bytes of
+		// alignment padding after the final component/instruction payload.
+		data = append(data, 0, 0, 0)
 		return data
 	}
 	glyphs := [][]byte{
