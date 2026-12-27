@@ -30760,10 +30760,11 @@ func buildCompositeGvarMetricSourceTestFont() *FontContainer {
 	for i, offset := range []uint16{0, 10, 20, 33, 42, 51} {
 		binary.BigEndian.PutUint16(loca[i*2:], offset)
 	}
-	maxp := make([]byte, 6)
-	binary.BigEndian.PutUint16(maxp[0:2], 1)
+	maxp := make([]byte, 32)
 	binary.BigEndian.PutUint32(maxp[0:4], 0x00010000)
 	binary.BigEndian.PutUint16(maxp[4:6], 5)
+	binary.BigEndian.PutUint16(maxp[28:30], 2) // maxComponentElements
+	binary.BigEndian.PutUint16(maxp[30:32], 4) // maxComponentDepth
 	hhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(hhea[34:36], 5)
 	hmtx := make([]byte, 20)
