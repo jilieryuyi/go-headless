@@ -34266,3 +34266,53 @@ func TestOpenTypeLigatureRecordsPreserveEncodedPrecedence(t *testing.T) {
 		t.Fatalf("duplicate-sequence LigatureSet result = %#v, matched=%v; want first record output glyph 3", shaped, matched)
 	}
 }
+
+
+func TestApplyOpenTypeReverseChainMultipleContextCoverages(t *testing.T) {
+	rule := &openTypeReverseChainSingleSubstitutionRule{
+		// Backtrack entries are nearest-first; lookahead entries are
+		// checked from the next glyph forward.
+		Backtrack: [][]uint16{{3}, {4}},
+		Input:     map[uint16]uint16{5: 9},
+		Lookahead: [][]uint16{{6}, {7}},
+	}
+	t.Run("matches ordered multi-glyph context", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
+		if clusters[2].GlyphID != 9 {
+			t.Fatalf("target with ordered context = %d, want 9", clusters[2].GlyphID)
+		}
+	})
+	t.Run("rejects reversed backtrack order", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
+		if clusters[2].GlyphID != 5 {
+			t.Fatalf("target with reversed backtrack order = %d, want unchanged 5", clusters[2].GlyphID)
+		}
+	})
+	t.Run("rejects reversed lookahead order", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
+		if clusters[2].GlyphID != 5 {
+			t.Fatalf("target with reversed lookahead order = %d, want unchanged 5", clusters[2].GlyphID)
+		}
+	})
+}
