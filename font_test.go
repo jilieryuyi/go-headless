@@ -30860,6 +30860,103 @@ func buildEmptyCompositeGvarMetricSourceTestFont() *FontContainer {
 	return font
 }
 
+func buildCompositeGvarOutlinePlacementTestFont() *FontContainer {
+	font := buildCompositeGvarMetricSourceTestFont()
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	glyphs := [][]byte{
+		makeGvarAllPointsMetricTuple(
+			[]int8{2, 0, 5, 3, 8, 0, 0},
+			[]int8{1, 1, 5, 0, 0, 7, -1},
+		),
+		makeGvarAllPointsMetricTuple(
+			[]int8{2, 0, 5, 4, 11, 0, 0},
+			[]int8{1, 1, 5, 0, 0, 7, -1},
+		),
+		// Two component pseudo-points move independently in parent space.
+		makeGvarAllPointsMetricTuple(
+			[]int8{5, -3, 0, 0, 0, 0},
+			[]int8{2, 4, 0, 0, 0, 0},
+		),
+		// The nested composite applies its own translation after expanding
+		// the child composite and its component-level variations.
+		makeGvarAllPointsMetricTuple(
+			[]int8{3, 0, 0, 0, 0},
+			[]int8{-2, 0, 0, 0, 0},
+		),
+		makeGvarAllPointsMetricTuple(
+			[]int8{0, 5, 12, 0, 0},
+			[]int8{0, 0, 0, 0, 0},
+		),
+	}
+	appendTable("gvar", makeGvarStructuralTestTable(1, 5, nil, false, glyphs))
+	return font
+}
+
+func TestGlyphOutlineAtVariationAppliesCompositeComponentDeltasEndToEnd(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	coordinates := map[string]float64{"wght": 200}
+	shiftContours := func(outline GlyphOutline, dx, dy int) [][]GlyphPoint {
+		contours := make([][]GlyphPoint, len(outline.Contours))
+		for i, contour := range outline.Contours {
+			contours[i] = make([]GlyphPoint, len(contour))
+			for j, point := range contour {
+				point.X += dx
+				point.Y += dy
+				contours[i][j] = point
+			}
+		}
+		return contours
+	}
+	appendContours := func(dst [][]GlyphPoint, src [][]GlyphPoint) [][]GlyphPoint {
+		return append(dst, src...)
+	}
+
+	child0, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+	if err != nil {
+		t.Fatalf("vary first child: %v", err)
+	}
+	child1, err := font.SimpleGlyphOutlineAtVariation(1, coordinates)
+	if err != nil {
+		t.Fatalf("vary second child: %v", err)
+	}
+	got, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("vary composite glyph: %v", err)
+	}
+	want := GlyphOutline{Contours: appendContours(
+		shiftContours(child0, 5, 2),
+		shiftContours(child1, -3, 4),
+	)}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("composite varied outline = %#v, want %#v", got, want)
+	}
+
+	childComposite, err := font.GlyphOutlineAtVariation(2, coordinates)
+	if err != nil {
+		t.Fatalf("vary nested child composite: %v", err)
+	}
+	nested, err := font.GlyphOutlineAtVariation(3, coordinates)
+	if err != nil {
+		t.Fatalf("vary nested composite: %v", err)
+	}
+	nestedWant := GlyphOutline{Contours: shiftContours(childComposite, 3, -2)}
+	if !reflect.DeepEqual(nested, nestedWant) {
+		t.Fatalf("nested varied outline = %#v, want %#v", nested, nestedWant)
+	}
+
+	static, err := font.GlyphOutline(2)
+	if err != nil {
+		t.Fatalf("decode static composite: %v", err)
+	}
+	if reflect.DeepEqual(static, got) {
+		t.Fatal("variation-aware composite outline unexpectedly matches static outline")
+	}
+}
+
 func TestGlyphHorizontalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph(t *testing.T) {
 	font := buildEmptyCompositeGvarMetricSourceTestFont()
 	advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(2, map[string]float64{"wght": 200})
