@@ -11354,6 +11354,24 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 		t.Fatalf("combined shaping lost source text: %v", err)
 	}
 
+	// Execute the selected liga Lookup over an explicit cluster stream.
+	// The variation selector has no glyph but must remain in the output while
+	// the visible A/B components still form the configured ligature.
+	acrossGlyphless := ShapedText{Clusters: []ShapedCluster{
+		{Text: "A", GlyphID: 1, HasGlyph: true},
+		{Text: "\uFE0F", HasGlyph: false},
+		{Text: "B", GlyphID: 2, HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&acrossGlyphless, 1); err != nil {
+		t.Fatalf("apply selected GSUB liga Lookup across glyphless cluster: %v", err)
+	}
+	if len(acrossGlyphless.Clusters) != 2 ||
+		acrossGlyphless.Clusters[0].GlyphID != 3 || !acrossGlyphless.Clusters[0].HasGlyph ||
+		acrossGlyphless.Clusters[0].Text != "AB" ||
+		acrossGlyphless.Clusters[1].Text != "\uFE0F" || acrossGlyphless.Clusters[1].HasGlyph {
+		t.Fatalf("selected GSUB Lookup result across glyphless cluster = %+v, want ligature glyph 3 plus preserved glyphless selector", acrossGlyphless.Clusters)
+	}
+
 	// The same lookup can substitute at multiple independent positions.
 	doubled, err := (SFNTShaper{Font: font}).ShapeText("ABAB", TextStyle{FontSize: "10px"})
 	if err != nil {
