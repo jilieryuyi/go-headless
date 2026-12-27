@@ -20982,3 +20982,155 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat1And2Lookups(t *testing
 		}
 	}
 }
+
+
+func TestSFNTShaperExecutesExtensionChainContextSequenceIndexAfterMultipleExpansion(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// ChainContextSubst Format 3 matches [4] [5,6] [7]. Its first
+	// action expands glyph 5 through an ExtensionSubst-wrapped MultipleSubst;
+	// its second action must still target the original second input glyph 6.
+	chain := make([]byte, 44)
+	put16(chain, 0, 3)
+	put16(chain, 2, 1)
+	put16(chain, 4, 26) // backtrack Coverage
+	put16(chain, 6, 2)
+	put16(chain, 8, 32) // first input Coverage
+	put16(chain, 10, 38) // second input Coverage
+	put16(chain, 12, 1)
+	put16(chain, 14, 38+6) // lookahead Coverage
+	put16(chain, 16, 2)
+	put16(chain, 18, 0) // SequenceIndex 0 -> MultipleSubst
+	put16(chain, 20, 1)
+	put16(chain, 22, 1) // SequenceIndex 1 -> SingleSubst
+	put16(chain, 24, 2)
+	for i, glyph := range []uint16{4, 5, 6} {
+		at := 26 + i*6
+		put16(chain, at, 1)
+		put16(chain, at+2, 1)
+		put16(chain, at+4, glyph)
+	}
+	// Lookahead Coverage is glyph 7. The previous offset is relative to
+	// ChainContextSubst and points just after the three input/backtrack tables.
+	chain = append(chain, make([]byte, 6)...)
+	put16(chain, 44, 1)
+	put16(chain, 46, 1)
+	put16(chain, 48, 7)
+
+	outerLookup := make([]byte, 16+len(chain))
+	put16(outerLookup, 0, 7) // ExtensionSubst
+	put16(outerLookup, 4, 1)
+	put16(outerLookup, 6, 8)
+	put16(outerLookup, 8, 1)
+	put16(outerLookup, 10, 6) // wrapped ChainContextSubst
+	put32(outerLookup, 12, 16)
+	copy(outerLookup[16:], chain)
+
+	// MultipleSubst Format 1: glyph 5 -> glyphs 10 and 11.
+	multiple := make([]byte, 28)
+	put16(multiple, 0, 1)
+	put16(multiple, 2, 22) // Coverage
+	put16(multiple, 4, 1)
+	put16(multiple, 6, 8) // Sequence
+	put16(multiple, 8, 2)
+	put16(multiple, 10, 10)
+	put16(multiple, 12, 11)
+	put16(multiple, 22, 1)
+	put16(multiple, 24, 1)
+	put16(multiple, 26, 5)
+	multipleLookup := make([]byte, 16+len(multiple))
+	put16(multipleLookup, 0, 7)
+	put16(multipleLookup, 4, 1)
+	put16(multipleLookup, 6, 8)
+	put16(multipleLookup, 8, 1)
+	put16(multipleLookup, 10, 2) // wrapped MultipleSubst
+	put32(multipleLookup, 12, 16)
+	copy(multipleLookup[16:], multiple)
+
+	// SingleSubst Format 2: glyph 6 -> glyph 9.
+	single := make([]byte, 14)
+	put16(single, 0, 2)
+	put16(single, 2, 8)
+	put16(single, 4, 1)
+	put16(single, 6, 9)
+	put16(single, 8, 1)
+	put16(single, 10, 1)
+	put16(single, 12, 6)
+	singleLookup := make([]byte, 8+len(single))
+	put16(singleLookup, 0, 1)
+	put16(singleLookup, 4, 1)
+	put16(singleLookup, 6, 8)
+	copy(singleLookup[8:], single)
+
+	lookupList := make([]byte, 8+len(outerLookup)+len(multipleLookup)+len(singleLookup))
+	put16(lookupList, 0, 3)
+	put16(lookupList, 2, 8)
+	put16(lookupList, 4, uint16(8+len(outerLookup)))
+	put16(lookupList, 6, uint16(8+len(outerLookup)+len(multipleLookup)))
+	copy(lookupList[8:], outerLookup)
+	copy(lookupList[8+len(outerLookup):], multipleLookup)
+	copy(lookupList[8+len(outerLookup)+len(multipleLookup):], singleLookup)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 46)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	copy(gsub[46:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 12)
+	hmtx := make([]byte, 48)
+	for i := 0; i < 12; i++ { put16(hmtx, i*4, 500) }
+	fontData := make([]byte, 0)
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, Text: "x", HasGlyph: true},
+		{GlyphID: 5, Text: "a", HasGlyph: true},
+		{GlyphID: 6, Text: "b", HasGlyph: true},
+		{GlyphID: 7, Text: "y", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply extension-wrapped ChainContextSubst with expansion: %v", err)
+	}
+	want := []uint16{4, 10, 11, 9, 7}
+	if len(shaped.Clusters) != len(want) {
+		t.Fatalf("expanded ChainContextSubst clusters = %#v, want glyphs %v", shaped.Clusters, want)
+	}
+	for i, glyph := range want {
+		if shaped.Clusters[i].GlyphID != glyph {
+			t.Fatalf("expanded ChainContextSubst glyphs = %#v, want %v", shaped.Clusters, want)
+		}
+	}
+	if shaped.Clusters[1].Text != "a" || shaped.Clusters[2].Text != "" || shaped.Clusters[3].Text != "b" {
+		t.Fatalf("expanded source-text mapping = %#v, want [a empty b]", shaped.Clusters)
+	}
+}
