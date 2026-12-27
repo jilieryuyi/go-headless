@@ -8684,3 +8684,19 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run `go test ./... -json -timeout=300s` after adding the cross-pipeline regression.
 
 **Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `acd6551799cea2a2e668ff318a528f5118a78fae` (regression) and `ba82b93aa9b563b30a466721328618ed6ff6059f` (FeatureTable offset correction). The test explicitly executes the same GSUB-then-GPOS sequence used by `ShapeText`: GSUB maps glyph 1 to glyph 2, then GPOS applies XAdvance +25 only to glyph 2. Starting from advance 100, the expected final advance is 125. CI results are excluded.
+
+
+## Font shaping Stage 4096 — GPOS consumes ReverseChain GSUB output
+
+- [x] Extend the existing GSUB→GPOS cross-pipeline regression with a selected ReverseChainSingleSubst (Lookup Type 8) case.
+- [x] Reuse the existing synthetic-font builder and existing `font_test.go` module test; no test file was added.
+- [x] Verify ReverseChain GSUB maps glyph 1 to glyph 2 before the selected GPOS SinglePos lookup runs.
+- [x] Verify GPOS applies XAdvance +25 to the substituted glyph, producing advance 125.
+- [ ] Run the focused cross-pipeline test and ReverseChain parser/execution regression group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The user's reported full-suite pass at the start of this increment validates the preceding main checkout, not this newly added Type-8 cross-pipeline case. The fixture uses a zero-backtrack/zero-lookahead ReverseChain rule to isolate selected Lookup Type 8 dispatch and the GSUB→GPOS hand-off. No local test execution is claimed in this environment. CI results are excluded.
+
+**Commit:** `36a98ae8512ce8368759c72792d6675c901f700d` (`test: cover GPOS after reverse-chain GSUB`).
+
+**Next:** After focused and full-suite validation, extend cross-pipeline coverage to contextual GSUB output and GPOS lookup filtering.
