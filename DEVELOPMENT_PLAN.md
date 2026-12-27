@@ -26886,3 +26886,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `7d0f7ca3670b8f756e875615935961950156172f`, `20627d8daec8060f3b906e131735950115832c25`, `379a2d3a758b67ed8b8d7aca1701a6e5f3694db9`, `500c218685f51727f01f08d3293878705dc96b7d`, `8ed0e52fc8af5a941f8e77bbc3c296cf35346b0e`, `41dbb11e52882111146f11ebba75b860a8f2da89` (deferred expansion until the LookupList completes). This stage addresses both user-reported failures without deleting source text or weakening the GSUB assertions.
 
 **Next:** All Stages 3985–3988 are validated by the user's latest full-suite pass. Continue the text interaction audit: locate any existing source-offset, caret, and hit-testing APIs before defining a minimal cluster-to-source mapping contract. No CI results are part of this plan's acceptance criteria.
+
+
+## Text Interaction Stage 3989 — Preserve normalized source-byte spans through line fragments
+
+- [x] Audit the existing text interaction surface: shaped clusters, line fragments, display-list paint commands, and text-run extraction had no source-offset, caret, or hit-testing API.
+- [x] Define a bounded first mapping layer: each shaped cluster maps to a UTF-8 byte interval within its originating normalized `InlineTextItem`; offsets are explicitly item-local, not DOM-node offsets or grapheme/caret positions.
+- [x] Add `TextSourceSpan` records to `TextFragment`, preserving the originating inline item index, byte interval, line-relative X coordinate, and cluster advance.
+- [x] Preserve one source span per shaped cluster when adjacent same-style inline items merge into a single visual fragment, including zero-advance continuation clusters within non-contiguous ligatures.
+- [x] Add a regression covering a ligature source span containing a multi-byte variation selector and a following same-style inline item; assert exact byte ranges and line-relative geometry.
+- [ ] Run `TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems`, the existing line-layout/display-list regressions, and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `b6a508b407098f5d645780e73693a45d189050f0` (source span model and line builder mapping), `c912a037fe62a1a77e030e7667fbb1944862d2ed` (regression and existing expected-value update). The mapping is intentionally cluster-granular: it does not invent intra-ligature caret positions. Inline item indices refer to the normalized input passed to `BuildTextLines`, not original DOM text nodes.
+
+**Next:** Validate Stage 3989. If green, extend source mapping across DOM text runs with stable node identity and normalization provenance before designing hit-testing, caret placement, or selection APIs.
