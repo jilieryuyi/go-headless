@@ -130,7 +130,7 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 	adjustedBearing := float64(bearing) + bearingDelta
 	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
 		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
-		adjustedBearing < math.MinInt16 || adjustedBearing > math.MaxInt16 {
+		adjustedBearing < -32768 || adjustedBearing > 32767 {
 		return 0, 0, errors.New("goheadless: invalid VVAR-adjusted vertical metrics")
 	}
 	return adjustedAdvance, adjustedBearing, nil
@@ -152,7 +152,7 @@ func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrid
 		return 0, fmt.Errorf("goheadless: VVAR vertical origin delta: %w", err)
 	}
 	adjusted := float64(origin) + delta
-	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < math.MinInt16 || adjusted > math.MaxInt16 {
+	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < -32768 || adjusted > 32767 {
 		return 0, errors.New("goheadless: invalid VVAR-adjusted vertical origin")
 	}
 	return adjusted, nil
