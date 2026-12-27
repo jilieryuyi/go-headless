@@ -4,9 +4,11 @@
 - [x] Trace the compile failure to the second `markScale :=` declaration: `markScale` was already declared for the preceding MarkToBase assertions in the same test function.
 - [x] Change the later declaration to assignment (`markScale =`), preserving the recalculation from the MarkToLigature anchor metrics without introducing a shadow or changing the expected scale.
 - [x] Commit the focused test-source correction directly to `main`.
+- [x] Further isolate the MarkToLigature expected-coordinate scale as `markToLigatureScale` (a fresh declaration) rather than reassigning the earlier MarkToBase `markScale`; update all dependent anchor and advance expectations to use the dedicated variable.
+- [x] Commit the follow-up scope-isolation change directly to `main`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any subsequent failure without relying on CI.
 
-**Status:** IN_PROGRESS — the reported Go compile-time redeclaration is corrected and committed; full local validation is pending. CI is ignored.
+**Status:** IN_PROGRESS — the original redeclaration is corrected; the follow-up gives MarkToLigature its own uniquely named scale variable to avoid stale-checkout ambiguity and accidental cross-scope coupling. Full local validation is still pending. CI is ignored.
 
 **Acceptance:** The package compiles; the DejaVu Sans GSUB/GPOS real-font regression and full local test suite pass.
 ---
