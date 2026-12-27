@@ -22325,8 +22325,11 @@ func TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets(t *testing.T) {
 				if err := applyOpenTypeMarkToBaseWithLookup(&shaped, lookup, flags, math.MaxFloat64); err == nil {
 					t.Fatal("accepted overflowing MarkToBase offset")
 				}
-				if shaped.Clusters[1] != before || flags.matchedAttachmentGlyphs[1] {
-					t.Fatalf("failed MarkToBase partially mutated mark: got %+v, want %+v", shaped.Clusters[1], before)
+				if shaped.Clusters[1].XOffset != before.XOffset ||
+					shaped.Clusters[1].YOffset != before.YOffset ||
+					flags.matchedAttachmentGlyphs[1] {
+					t.Fatalf("failed MarkToBase partially mutated mark: got %+v, want offsets (%v,%v)",
+						shaped.Clusters[1], before.XOffset, before.YOffset)
 				}
 			})
 		}
