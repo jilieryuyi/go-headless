@@ -26009,9 +26009,9 @@ func TestSelectedGPOSLookupsRollbackAsOnePositioningPass(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[lookupOffset:], 1) // SinglePos
 		binary.BigEndian.PutUint16(gpos[lookupOffset+4:], 1)
 		binary.BigEndian.PutUint16(gpos[lookupOffset+6:], 8)
-		binary.BigEndian.PutUint16(gpos[lookupOffset+14:], 1) // Coverage format 1
-		binary.BigEndian.PutUint16(gpos[lookupOffset+16:], 1)
-		binary.BigEndian.PutUint16(gpos[lookupOffset+18:], 3)
+		binary.BigEndian.PutUint16(gpos[lookupOffset+16:], 1) // Coverage format 1
+		binary.BigEndian.PutUint16(gpos[lookupOffset+18:], 1)
+		binary.BigEndian.PutUint16(gpos[lookupOffset+20:], 3)
 	}
 	binary.BigEndian.PutUint16(gpos[60:], 1) // SinglePos format 1
 	binary.BigEndian.PutUint16(gpos[62:], 8) // Coverage offset
