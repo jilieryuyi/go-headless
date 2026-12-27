@@ -6325,3 +6325,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `7d417f7` (parser), `057e2e9` (parser regressions), `030af71` (parser cleanup), `66dec10` (coverage boundary assertion).
 
 **Next:** Integrate Type 6 Format 3 with the existing ordered GSUB execution plan. Preserve backtrack order as encoded (nearest glyph first), enforce context matching across ignored glyphs according to LookupFlag, and keep test coverage consolidated in `font_test.go`.
+
+
+## GSUB Stage 3916 — ChainContextSubst Format 3 selection and execution — 2026-12-27
+
+- [x] Select top-level GSUB Lookup Type 6 when referenced by an active feature.
+- [x] Accept Type 6 directly and Type 6 wrapped by ExtensionSubst Type 7, validating wrapped-type consistency before parsing payloads.
+- [x] Preserve Type 6 lookup index, LookupFlag, MarkFilteringSet, GDEF metadata, and ordered nested lookup records in the shared GSUB execution plan.
+- [x] Match backtrack coverages nearest-first, input coverages forward, and lookahead coverages forward while skipping glyphs ignored by the outer LookupFlag.
+- [x] Execute matched records through the existing transactional contextual lookup graph.
+- [x] Add focused execution regressions for successful replacement and backtrack/lookahead mismatches in `font_test.go`.
+- [ ] Add SFNT-level Type 6 direct and ExtensionSubst integration fixtures, including LookupList order and nested Type 6 references.
+- [ ] Extend the nested contextual graph to parse and execute Type 6 lookups referenced by other contextual records.
+- [ ] Run focused tests, `gofmt`, and `go test ./... -json -timeout=300s` locally before marking this stage complete.
+
+**Status:** IN_PROGRESS — TOP-LEVEL TYPE 6 SELECTION AND EXECUTION IMPLEMENTED; SFNT FIXTURES, NESTED TYPE 6 GRAPH SUPPORT, AND LOCAL VALIDATION REMAIN.
+
+**Commits:** `0d1fbcb` (Type 6 selection and ExtensionSubst unwrap), `c50dd6e` (chain context matching/execution), `188e3af` (execution regressions).
+
+**Validation:** The user reported the pre-change full test suite passing on 2026-12-27. This development environment did not run Go commands; the newly committed changes must not be treated as locally verified until the user runs the stated commands.
