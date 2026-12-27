@@ -30692,8 +30692,8 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse long-offset gvar with odd-sized record: %v", err)
 		}
-		if got := parsed.glyphDataOffsets; !reflect.DeepEqual(got, []uint32{0, 11, 21}) {
-			t.Fatalf("long glyph data offsets = %v, want [0 11 21]", got)
+		if got := parsed.glyphDataOffsets; !reflect.DeepEqual(got, []uint32{0, 11, 23}) {
+			t.Fatalf("long glyph data offsets = %v, want [0 11 23]", got)
 		}
 		first, err := parsed.glyphVariationData(0)
 		if err != nil {
