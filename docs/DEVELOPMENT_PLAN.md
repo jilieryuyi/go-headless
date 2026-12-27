@@ -635,9 +635,9 @@
 - [x] Retain the post-decode range check for maps that begin before the VariationRegionList but extend into it.
 - [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` in `font_test.go` with malformed-map payload variants for both HVAR and VVAR; no new test file.
 - [x] Commit production changes directly to `main`: HVAR `b22a828a`; VVAR `762bb77f`. Regression tests: `b904ada2`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now classifies map offsets inside the declared VariationRegionList as structural overlaps before map decoding can return a misleading unsupported-format or malformed-map error. Maps starting before the region list are still decoded to determine their physical end, then checked for partial overlap.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the parser now classifies map offsets inside the declared VariationRegionList as structural overlaps before map decoding can return a misleading unsupported-format or malformed-map error. Maps starting before the region list are still decoded to determine their physical end, then checked for partial overlap.
 
 **Acceptance:** HVAR and VVAR reject both valid-looking and malformed DeltaSetIndexMap bytes embedded in the VariationRegionList with an overlap diagnostic; non-overlapping maps and maps that merely precede the region list retain existing parsing behavior. Full local tests pass.
 
@@ -649,9 +649,9 @@
 - [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` cases for both valid-looking and malformed maps placed inside the store header.
 - [x] Keep all regression coverage in `font_test.go`; no new test file.
 - [x] Commit directly to `main`: HVAR `c03b50fb`; VVAR `63319a21`; regression `880d6b4d`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — map offsets within the ItemVariationStore fixed header or offset array are rejected before aliased bytes can be interpreted as a DeltaSetIndexMap. Stage 165's region-list overlap checks remain in place.
+**Status:** COMPLETED AND LOCALLY VALIDATED — map offsets within the ItemVariationStore fixed header or offset array are rejected before aliased bytes can be interpreted as a DeltaSetIndexMap. Stage 165's region-list overlap checks remain in place.
 
 **Acceptance:** HVAR/VVAR reject maps overlapping the fixed Store header, ItemVariationData offset array, and VariationRegionList before map decoding can mask the structural error. Valid map/store layouts remain accepted. Full local tests pass.
 
@@ -663,9 +663,9 @@
 - [x] Allow all other preflight failures to flow into `itemVariationStoreEncodedLength`, which owns the consistent `invalid MVAR ItemVariationStore extent` classification.
 - [x] Preserve the existing out-of-range RegionIndex end-to-end regression in `TestParseMVARTablePreservesRegionIndexDeltaColumnOrder`; no new test file.
 - [x] Commit directly to `main`: `b76d1949`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — malformed Store headers once again receive the established extent diagnostic, while out-of-range RegionIndex references retain their specific actionable error.
+**Status:** COMPLETED AND LOCALLY VALIDATED — malformed Store headers once again receive the established extent diagnostic, while out-of-range RegionIndex references retain their specific actionable error.
 
 
 ## Stage 167 — Reject HVAR/VVAR maps embedded in ItemVariationData before map decoding (2026-12-28)
@@ -675,9 +675,9 @@
 - [x] Apply the same checks to HVAR and VVAR.
 - [x] Extend the existing font test module with valid-looking and malformed map aliases across ItemVariationData header/index/row areas; no new test file.
 - [x] Commit directly to `main`: shared range helper `2db6ae60`; HVAR `b4dc6d60`; VVAR `6a7defe9`; regression `50ead5af`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR/VVAR now classify maps embedded in ItemVariationData as structural overlaps before map decoding. The probe does not decode or allocate delta rows; it uses encoded row dimensions to determine the physical range. Stage 164's MVAR diagnostic follow-up and Stages 165–166 also remain pending local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR/VVAR now classify maps embedded in ItemVariationData as structural overlaps before map decoding. The probe does not decode or allocate delta rows; it uses encoded row dimensions to determine the physical range. Stage 164's MVAR diagnostic follow-up and Stages 165–166 also remain pending local validation.
 
 
 ### Stage 167 follow-up — Preserve map-first and MVAR extent diagnostics (2026-12-28)
@@ -687,9 +687,9 @@
 - [x] Remove MVAR's redundant RegionIndex header probe. The shared `itemVariationStoreEncodedLength` preflight already checks missing RegionIndex references and reports malformed Store formats through the established extent diagnostic.
 - [x] Reuse the existing `TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables`, `TestParseVVARTableRejectsMalformedTables`, and `TestParseMVARTableRejectsMalformedTables` cases; no new test file.
 - [x] Commit directly to `main`: HVAR `5c628fe9`; VVAR `01418b6c`; MVAR `6fead912`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — physical ordering now determines preflight order for map-before-store siblings, while map-inside-store overlap checks still precede map decoding. MVAR uses one authoritative extent pass for both physical bounds and RegionIndex validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — physical ordering now determines preflight order for map-before-store siblings, while map-inside-store overlap checks still precede map decoding. MVAR uses one authoritative extent pass for both physical bounds and RegionIndex validation.
 
 
 ### Stage 167 follow-up — Restore MVAR diagnostic classifier and compile compatibility (2026-12-28)
@@ -697,9 +697,9 @@
 - [x] Resolve the package compile failure caused by the MVAR diagnostic classifier referring to `strings.Contains` without importing `strings`.
 - [x] Keep the classifier meaningful: missing RegionIndex references retain the semantic MVAR diagnostic, while malformed headers/formats/physical bounds retain the extent diagnostic.
 - [x] Commit directly to `main`: `0a3b828c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the subsequent complete-suite run on 2026-12-28 passed; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The prior user report is a package compile error, not a failing test. This patch explicitly restores the import and its intended use in the unified extent-preflight error branch.
+**Status:** COMPLETED AND LOCALLY VALIDATED. The prior user report is a package compile error, not a failing test. This patch explicitly restores the import and its intended use in the unified extent-preflight error branch.
 
 
 ### Stage 167 follow-up — Preserve map-first errors when Store signature is corrupt (2026-12-28)
@@ -707,15 +707,27 @@
 - [x] HVAR/VVAR: when the ItemVariationStore signature is invalid, do not trust its offset as a boundary for deciding which sibling DeltaSetIndexMaps can be decoded first. Validate map payloads before returning the Store extent error.
 - [x] Keep normal overlap ordering when the Store signature is valid: maps at/after the Store remain deferred until fixed-header, region-list, and ItemVariationData overlap checks.
 - [x] Repair the embedded-ItemVariationData test fixture allocation. Its payload offsets are absolute within the metric table, so the backing slice must include the HVAR/VVAR header prefix as well as the Store and ItemVariationData bytes.
-- [ ] User-local validation pending: `go test ./... -json -timeout=300s`. CI results are ignored.
+- [x] User-local validation — the subsequent complete-suite run on 2026-12-28 passed. CI results are ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Commits: `6d6bdda6`, `b554984e`, `fd4bedbe`.
+**Status:** COMPLETED AND LOCALLY VALIDATED. Commits: `6d6bdda6`, `b554984e`, `fd4bedbe`.
 
 
 ### Stage 167 follow-up — Check Store-header aliases before map decoding (2026-12-28)
 
 - [x] Move HVAR/VVAR fixed ItemVariationStore header and ItemVariationData-offset-array overlap checks ahead of all DeltaSetIndexMap decoding.
 - [x] Preserve the map-first diagnostic path for genuinely preceding sibling maps; offsets inside the Store header are now unconditionally classified as structural overlaps first.
-- [ ] User-local validation pending: `go test ./... -json -timeout=300s`. CI results are ignored.
+- [x] User-local validation — the subsequent complete-suite run on 2026-12-28 passed. CI results are ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Commits: `a1a21d7e`, `fc422309`.
+**Status:** COMPLETED AND LOCALLY VALIDATED. Commits: `a1a21d7e`, `fc422309`.
+
+
+## Stage 168 — Reconcile variation-table preflight validation records (2026-12-28)
+
+- [x] Cross-check the Stage 165–167 implementation commits against the `main` commit history.
+- [x] Reconcile stale unchecked local-validation entries using the later user-confirmed full-suite pass on 2026-12-28, which occurred after those implementation commits.
+- [x] Preserve the rule that CI status is not consulted or used for completion decisions.
+- [x] Keep the update in the existing development plan; no new documentation file.
+
+**Status:** COMPLETED — the HVAR/VVAR map-overlap preflight and MVAR diagnostic follow-ups are now recorded consistently with the subsequent successful full local test run. No production behavior changed.
+
+**Acceptance:** Historical implementation stages no longer show contradictory pending local validation when a later full-suite result already covers their commits; CI remains ignored.
