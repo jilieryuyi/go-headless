@@ -28142,8 +28142,21 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the interstitial mark remains present and the nested SequenceIndex action substitutes the later base glyph.
 - [x] Add a negative control with IgnoreMarks disabled, proving the same context does not match across the mark.
 - [x] Keep both cases in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — nested ChainContext LookupFlag regression committed directly to `main`; awaiting user-local full-suite validation. The user's latest all-pass feedback predates this test addition and is recorded as the baseline only. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested ChainContext regression verifies independent GDEF filtering, mark preservation, and the no-IgnoreMarks negative control. CI is ignored.
 
 **Acceptance:** Nested ChainContext matching uses the referenced lookup's own GDEF filtering flags, preserves ignored marks in the shaped cluster stream, and does not match when IgnoreMarks is absent.
+
+
+## GSUB Stage 4079 — Reject nested ChainContext cycles atomically (2026-12-28)
+
+- [x] Add a nested ChainContextSubst execution graph that re-enters an already active LookupList index through a ContextSubst action.
+- [x] Ensure the cycle is rejected with the deterministic nested-GSUB cycle error.
+- [x] Perform a valid single substitution before entering the cyclic nested ChainContext and assert the entire contextual operation rolls back to the original clusters.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — nested ChainContext cycle/rollback regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** Cyclic nested ChainContext references fail deterministically and leave the complete cluster sequence unchanged, including substitutions performed by earlier sibling records.
