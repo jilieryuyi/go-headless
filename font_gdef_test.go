@@ -6198,12 +6198,15 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 		{GlyphID: 1, Text: "parent-mark-input", HasGlyph: true, Advance: 0, XOffset: 10, YOffset: 20},
 		{GlyphID: 3, Text: "child-mark", HasGlyph: true, Advance: 0, XOffset: 1, YOffset: 2},
 	}}
-	 shaper := SFNTShaper{Font: &FontContainer{data: data, tables: tables}}
+	shaper := SFNTShaper{Font: &FontContainer{data: data, tables: tables}}
 	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
 		t.Fatalf("apply GSUB ChainContextSubst before MarkToMark: %v", err)
 	}
-	if shaped.Clusters[2].GlyphID != 4 {
-		t.Fatalf("GSUB parent glyph = %d, want 4", shaped.Clusters[2].GlyphID)
+	if shaped.Clusters[0].GlyphID != 0 || shaped.Clusters[1].GlyphID != 2 ||
+		shaped.Clusters[2].GlyphID != 4 || shaped.Clusters[3].GlyphID != 3 {
+		t.Fatalf("post-GSUB glyph sequence = [%d %d %d %d], want [0 2 4 3]",
+			shaped.Clusters[0].GlyphID, shaped.Clusters[1].GlyphID,
+			shaped.Clusters[2].GlyphID, shaped.Clusters[3].GlyphID)
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply parsed GPOS MarkToMark with GDEF MarkAttachmentType: %v", err)
