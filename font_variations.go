@@ -33,6 +33,23 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 	if regionEnd > uint64(len(data)) {
 		return 0, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
+	// Validate support coordinates during the lightweight extent pass.
+	// This lets callers reject malformed region metadata before the full
+	// decoder allocates one axis slice per region.
+	for region := uint64(0); region < regionCount; region++ {
+		for axis := uint64(0); axis < axisCount; axis++ {
+			pos := uint64(regionStart+4) + (region*axisCount+axis)*6
+			start := int16(binary.BigEndian.Uint16(data[int(pos):int(pos+2)]))
+			peak := int16(binary.BigEndian.Uint16(data[int(pos+2):int(pos+4)]))
+			end := int16(binary.BigEndian.Uint16(data[int(pos+4):int(pos+6)]))
+			if start < -16384 || start > 16384 ||
+				peak < -16384 || peak > 16384 ||
+				end < -16384 || end > 16384 ||
+				start > peak || peak > end {
+				return 0, fmt.Errorf("goheadless: invalid support coordinates in VariationRegion %d axis %d", region, axis)
+			}
+		}
+	}
 	type dataExtent struct { start, end uint64; index int }
 	ranges := make([]dataExtent, 0, dataCount)
 	end := regionEnd
