@@ -846,6 +846,132 @@ func parseOpenTypeContextSubstitutionFormat3(data []byte, glyphCount, lookupCoun
 }
 
 
+// parseOpenTypeContextSubstitutionFormat1 parses GSUB ContextSubst Format 1.
+// RuleSet offsets are relative to the subtable; SubRule offsets are relative
+// to their containing RuleSet. The result is normalized to the same ordered
+// coverage-based rule representation used by ContextSubst Format 3.
+func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCount uint16) ([]*openTypeContextSubstitutionRule, error) {
+	if glyphCount == 0 || len(data) < 8 || binary.BigEndian.Uint16(data[0:2]) != 1 {
+		return nil, errors.New("goheadless: invalid GSUB ContextSubst format 1 subtable")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	ruleSetCount := int(binary.BigEndian.Uint16(data[4:6]))
+	headerEnd := 6 + ruleSetCount*2
+	if ruleSetCount == 0 || headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB ContextSubst format 1 offsets or RuleSet count out of bounds")
+	}
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst format 1 Coverage: %w", err)
+	}
+	if len(coverage) != ruleSetCount {
+		return nil, errors.New("goheadless: GSUB ContextSubst format 1 RuleSet count does not match Coverage")
+	}
+	ruleSetOffsets := make([]int, ruleSetCount)
+	orderedRuleSets := make([]int, 0, ruleSetCount)
+	for i := range ruleSetOffsets {
+		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
+		if offset == 0 {
+			continue
+		}
+		if offset < headerEnd || offset > len(data)-2 || offset >= coverageOffset {
+			return nil, fmt.Errorf("goheadless: GSUB ContextSubst RuleSet %d offset out of bounds", i)
+		}
+		ruleSetOffsets[i] = offset
+		orderedRuleSets = append(orderedRuleSets, offset)
+	}
+	sort.Ints(orderedRuleSets)
+	for i := 1; i < len(orderedRuleSets); i++ {
+		if orderedRuleSets[i] == orderedRuleSets[i-1] {
+			return nil, errors.New("goheadless: duplicate GSUB ContextSubst RuleSet offset")
+		}
+	}
+	rules := make([]*openTypeContextSubstitutionRule, 0)
+	for setIndex, setOffset := range ruleSetOffsets {
+		if setOffset == 0 {
+			continue
+		}
+		setEnd := coverageOffset
+		for _, next := range orderedRuleSets {
+			if next > setOffset && next < setEnd {
+				setEnd = next
+			}
+		}
+		if setEnd-setOffset < 2 {
+			return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst RuleSet %d", setIndex)
+		}
+		setData := data[setOffset:setEnd]
+		ruleCount := int(binary.BigEndian.Uint16(setData[0:2]))
+		if ruleCount == 0 || ruleCount > (len(setData)-2)/2 {
+			return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst RuleSet %d rule count", setIndex)
+		}
+		ruleHeaderEnd := 2 + ruleCount*2
+		offsets := make([]int, ruleCount)
+		ordered := make([]int, ruleCount)
+		for i := range offsets {
+			offsets[i] = int(binary.BigEndian.Uint16(setData[2+i*2:]))
+			if offsets[i] < ruleHeaderEnd || offsets[i] > len(setData)-4 {
+				return nil, fmt.Errorf("goheadless: GSUB ContextSubst RuleSet %d Rule %d offset out of bounds", setIndex, i)
+			}
+			ordered[i] = offsets[i]
+		}
+		sort.Ints(ordered)
+		for i := 1; i < len(ordered); i++ {
+			if ordered[i] == ordered[i-1] {
+				return nil, fmt.Errorf("goheadless: duplicate GSUB ContextSubst RuleSet %d Rule offset", setIndex)
+			}
+		}
+		for ruleIndex, offset := range offsets {
+			ruleEnd := len(setData)
+			for _, next := range ordered {
+				if next > offset && next < ruleEnd {
+					ruleEnd = next
+				}
+			}
+			ruleData := setData[offset:ruleEnd]
+			if len(ruleData) < 4 {
+				return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst RuleSet %d Rule %d", setIndex, ruleIndex)
+			}
+			inputCount := int(binary.BigEndian.Uint16(ruleData[0:2]))
+			recordCount := int(binary.BigEndian.Uint16(ruleData[2:4]))
+			if inputCount < 1 || inputCount > 1+(len(ruleData)-4)/2 {
+				return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst RuleSet %d Rule %d input count", setIndex, ruleIndex)
+			}
+			inputEnd := 4 + (inputCount-1)*2
+			if recordCount > (len(ruleData)-inputEnd)/4 {
+				return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst SubstLookupRecord array")
+			}
+			rule := &openTypeContextSubstitutionRule{
+				Input: make([][]uint16, inputCount),
+				Records: make([]openTypeSubstitutionLookupRecord, recordCount),
+			}
+			rule.Input[0] = []uint16{coverage[setIndex]}
+			for i := 1; i < inputCount; i++ {
+				glyph := binary.BigEndian.Uint16(ruleData[4+(i-1)*2:])
+				if glyph >= glyphCount {
+					return nil, fmt.Errorf("goheadless: GSUB ContextSubst RuleSet %d Rule %d input glyph out of range", setIndex, ruleIndex)
+				}
+				rule.Input[i] = []uint16{glyph}
+			}
+			for i := 0; i < recordCount; i++ {
+				at := inputEnd + i*4
+				sequenceIndex := binary.BigEndian.Uint16(ruleData[at:])
+				lookupIndex := binary.BigEndian.Uint16(ruleData[at+2:])
+				if int(sequenceIndex) >= inputCount {
+					return nil, fmt.Errorf("goheadless: GSUB SubstLookupRecord %d sequence index out of range", i)
+				}
+				if lookupIndex >= lookupCount {
+					return nil, fmt.Errorf("goheadless: GSUB SubstLookupRecord %d lookup index out of range", i)
+				}
+				rule.Records[i] = openTypeSubstitutionLookupRecord{SequenceIndex: sequenceIndex, LookupListIndex: lookupIndex}
+			}
+			rules = append(rules, rule)
+		}
+	}
+	return rules, nil
+}
+
+
 // openTypeSingleSubstitutionLookup stores ordered GSUB type-1 subtables.
 // A lookup applies the first subtable whose Coverage contains the glyph.
 type openTypeSingleSubstitutionLookup []map[uint16]uint16
@@ -1193,16 +1319,25 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		// parse each LookupList index once and never recurse through font data.
 		pending := make([]uint16, 0)
 		for _, subtable := range subtables {
-			if len(subtable) < 2 || binary.BigEndian.Uint16(subtable) != 3 {
-				return nil, errors.New("goheadless: only GSUB ContextSubst format 3 is supported")
+			if len(subtable) < 2 {
+				return nil, errors.New("goheadless: truncated GSUB ContextSubst subtable")
 			}
-			rule, parseErr := parseOpenTypeContextSubstitutionFormat3(subtable, metrics.GlyphCount, uint16(lookupCount))
-			if parseErr != nil {
-				return nil, parseErr
+			var rules []*openTypeContextSubstitutionRule
+			var parseErr error
+			switch binary.BigEndian.Uint16(subtable) {
+			case 1:
+				rules, parseErr = parseOpenTypeContextSubstitutionFormat1(subtable, metrics.GlyphCount, uint16(lookupCount))
+			case 3:
+				var rule *openTypeContextSubstitutionRule
+				rule, parseErr = parseOpenTypeContextSubstitutionFormat3(subtable, metrics.GlyphCount, uint16(lookupCount))
+				if parseErr == nil { rules = []*openTypeContextSubstitutionRule{rule} }
+			default:
+				parseErr = errors.New("goheadless: unsupported GSUB ContextSubst format")
 			}
-			contextLookup.Rules = append(contextLookup.Rules, rule)
-			for _, record := range rule.Records {
-				pending = append(pending, record.LookupListIndex)
+			if parseErr != nil { return nil, parseErr }
+			for _, rule := range rules {
+				contextLookup.Rules = append(contextLookup.Rules, rule)
+				for _, record := range rule.Records { pending = append(pending, record.LookupListIndex) }
 			}
 		}
 		parsedLookups := make(map[uint16]struct{})
@@ -1308,16 +1443,27 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 				parsed := make([]*openTypeContextSubstitutionRule, 0, len(nestedSubtables))
 				for _, nestedSubtable := range nestedSubtables {
-					if len(nestedSubtable) < 2 || binary.BigEndian.Uint16(nestedSubtable) != 3 {
-						return nil, fmt.Errorf("goheadless: only nested GSUB ContextSubst format 3 is supported for lookup %d", index)
+					if len(nestedSubtable) < 2 {
+						return nil, fmt.Errorf("goheadless: truncated nested GSUB ContextSubst lookup %d", index)
 					}
-					rule, parseErr := parseOpenTypeContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+					var nestedRules []*openTypeContextSubstitutionRule
+					var parseErr error
+					switch binary.BigEndian.Uint16(nestedSubtable) {
+					case 1:
+						nestedRules, parseErr = parseOpenTypeContextSubstitutionFormat1(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+					case 3:
+						var rule *openTypeContextSubstitutionRule
+						rule, parseErr = parseOpenTypeContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+						if parseErr == nil { nestedRules = []*openTypeContextSubstitutionRule{rule} }
+					default:
+						parseErr = errors.New("unsupported ContextSubst format")
+					}
 					if parseErr != nil {
 						return nil, fmt.Errorf("goheadless: invalid nested GSUB ContextSubst lookup %d: %w", index, parseErr)
 					}
-					parsed = append(parsed, rule)
-					for _, record := range rule.Records {
-						pending = append(pending, record.LookupListIndex)
+					for _, rule := range nestedRules {
+						parsed = append(parsed, rule)
+						for _, record := range rule.Records { pending = append(pending, record.LookupListIndex) }
 					}
 				}
 				contextLookup.NestedContexts[lookupIndex] = parsed
