@@ -7,6 +7,39 @@ import (
 	"sort"
 )
 
+type variationStorageRangeKind uint8
+
+const (
+	variationRangeHeader variationStorageRangeKind = iota
+	variationRangeStore
+	variationRangeMap
+)
+
+type variationStorageRange struct {
+	start, end uint64
+	kind variationStorageRangeKind
+}
+
+// validateVariationStorageRanges allows exact aliases only between sibling
+// DeltaSetIndexMaps. Headers, ItemVariationStores, and maps are distinct
+// structures; partial overlaps and cross-structure aliases are always invalid.
+func validateVariationStorageRanges(tableTag string, ranges []variationStorageRange) error {
+	for i := range ranges {
+		for j := i + 1; j < len(ranges); j++ {
+			left, right := ranges[i], ranges[j]
+			if left.start >= right.end || right.start >= left.end {
+				continue
+			}
+			identicalMapStorage := left.start == right.start &&
+				left.end == right.end && left.kind == variationRangeMap && right.kind == variationRangeMap
+			if !identicalMapStorage {
+				return fmt.Errorf("goheadless: overlapping %s header, ItemVariationStore, or DeltaSetIndexMap", tableTag)
+			}
+		}
+	}
+	return nil
+}
+
 const (
 	fvarHeaderSize = 16
 	fvarAxisSize   = 20
