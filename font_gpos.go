@@ -414,6 +414,18 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 	return nil
 }
 
+func applyOpenTypeGPOSPairMatch(left, right *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext, pairKey uint64, rightIndex int, matchedPairs, matchedPairConsumesSecond, consumedSecond map[uint64]bool, consumedGlyphs map[int]bool) (bool, error) {
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, context); err != nil {
+		return false, err
+	}
+	matchedPairs[pairKey] = true
+	matchedPairConsumesSecond[pairKey] = value.SecondValueRecordPresent
+	if value.SecondValueRecordPresent {
+		consumedGlyphs[rightIndex] = true
+	}
+	return value.SecondValueRecordPresent, nil
+}
+
 func secondOpenTypeGPOSValueRecord(value gposPairAdjustment) gposPairAdjustment {
 	return gposPairAdjustment{
 		XPlacement: value.SecondXPlacement, YPlacement: value.SecondYPlacement,
@@ -1628,26 +1640,22 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			if !ok {
 				continue
 			}
-			// Stage both ValueRecords first. A failed adjustment must not
-			// leave this Lookup's subtable-match or glyph-consumption state
-			// committed, even though the caller will propagate the error.
-			if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext); err != nil {
-				return err
-			}
-			// Even a zero adjustment is a successful subtable match and
-			// suppresses later subtables belonging to this same Lookup.
-			matchedPairs[pairKey] = true
+			// Commit glyph adjustments and Lookup match/consumption state
+			// together only after both ValueRecords have succeeded.
 			if matchedPairConsumesSecond == nil {
 				matchedPairConsumesSecond = make(map[uint64]bool)
 				matchedPairConsumesSecondByLookup[pairs.lookupListIndex] = matchedPairConsumesSecond
 			}
-			matchedPairConsumesSecond[pairKey] = value.SecondValueRecordPresent
-			if value.SecondValueRecordPresent {
-				if consumedPairSecondGlyphs == nil {
-					consumedPairSecondGlyphs = make(map[int]bool)
-					consumedPairSecondGlyphsByLookup[pairs.lookupListIndex] = consumedPairSecondGlyphs
-				}
-				consumedPairSecondGlyphs[rightIndex] = true
+			consumedPairSecondGlyphs := consumedPairSecondGlyphsByLookup[pairs.lookupListIndex]
+			if consumedPairSecondGlyphs == nil {
+				consumedPairSecondGlyphs = make(map[int]bool)
+				consumedPairSecondGlyphsByLookup[pairs.lookupListIndex] = consumedPairSecondGlyphs
+			}
+			consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, scale, deviceContext, pairKey, rightIndex, matchedPairs, matchedPairConsumesSecond, consumedPairSecondGlyphs)
+			if err != nil {
+				return err
+			}
+			if consumesSecond {
 				i = rightIndex
 			} else {
 				i = rightIndex - 1
