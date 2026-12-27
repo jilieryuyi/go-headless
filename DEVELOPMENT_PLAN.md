@@ -1,3 +1,19 @@
+## GVAR — Derive side bearings from varied outlines when HVAR/VVAR are absent (2026-12-28)
+
+- [x] Trace the asymmetry: horizontal/vertical advance and leading-side metrics already use GVAR phantom points when HVAR/VVAR are absent, but RSB/BSB still used static glyf header bounds.
+- [x] Update `GlyphHorizontalRightSideBearingWithVariations` to combine GVAR-adjusted advance/LSB with the varied outline width when HVAR is absent.
+- [x] Update `GlyphVerticalBottomSideBearingWithVariations` to combine GVAR-adjusted advance/top bearing with the varied outline height when VVAR is absent.
+- [x] Preserve HVAR/VVAR precedence and the existing optional side-bearing-map behavior when the dedicated variation table is present.
+- [x] Add one regression to the existing `font_test.go` using the shared GVAR phantom-metrics fixture; no new test file.
+- [x] Commit production changes and regression coverage directly to `main` (`1d1d617b`, `d826d92a`, `e6921948`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GVAR-aware RSB/BSB fallback and regression coverage are committed. Full-suite local validation is pending.
+
+**Acceptance:** For the existing variable-font fixture at `wght=200`, RSB is derived as `505 - 9 - 23 = 473` and BSB as `908 - 32 - 4 = 872`; fonts with HVAR/VVAR retain dedicated-table precedence. The user's full local suite passes. CI is ignored.
+
+---
+
 ## VVAR — Expose bottom-side-bearing variation metrics (2026-12-28)
 
 - [x] Reuse the existing VVAR slot-2 BottomSideBearing DeltaSetIndexMap and parsed variation-store evaluator.
@@ -6,7 +22,7 @@
 - [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
 - [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
 
-**Status:** IN_PROGRESS — VVAR bottom-side-bearing API and focused regression coverage are committed, including corrected short-loca fixture offsets. Full-suite validation is pending. Commits: `464da10`, `cecf08d`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). VVAR bottom-side-bearing API and focused regression coverage are committed, including corrected short-loca fixture offsets. Commits: `464da10`, `cecf08d`.
 
 ---
 
@@ -19,7 +35,7 @@
 - [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
 - [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
 
-**Status:** IN_PROGRESS — the parser retains `rsbMap`, and `GlyphHorizontalRightSideBearingWithVariations` now derives the static metric from advance width, LSB, and glyf header bounds before applying the optional HVAR RSB delta. Tests cover static, NULL-map, explicit-map, and fractional-delta behavior. Full-suite validation is pending. Commits: `1d6e8eb`, `5184aec`, `706eacd`, `985fef8`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The parser retains `rsbMap`, and `GlyphHorizontalRightSideBearingWithVariations` derives the static metric from advance width, LSB, and glyf header bounds before applying the optional HVAR RSB delta. Tests cover static, NULL-map, explicit-map, and fractional-delta behavior. Commits: `1d6e8eb`, `5184aec`, `706eacd`, `985fef8`.
 
 ---
 ## HVAR overflow regression: verify fixture inputs independently (2026-12-28)
