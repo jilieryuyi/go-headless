@@ -27370,3 +27370,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused CursivePos LookupFlag tests and full local `go test ./... -json -timeout=300s`.
 
 **Status:** COMPLETED — CursivePos crosses IgnoreMarks-filtered glyphs without modifying them; user confirmed the full local test suite passed (2026-12-27).
+
+
+## GPOS Stage 4047 — Verify CursivePos GDEF MarkFilteringSet and MarkAttachmentType — 2026-12-27
+
+- [x] Review CursivePos neighbor selection through the shared GDEF LookupFlag filter.
+- [x] Add direct regressions for UseMarkFilteringSet and MarkAttachmentType with an intervening GDEF Mark glyph excluded by each filter.
+- [x] Verify the eligible joining glyphs connect and the filtered mark remains unchanged.
+- [x] Keep both subtests in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused CursivePos filtering tests and full local `go test ./... -json -timeout=300s`.
+
+**Status:** TEST ADDED — both GDEF filtering paths share the existing lookup neighbor-selection logic; local validation pending.
