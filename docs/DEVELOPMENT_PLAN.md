@@ -1,13 +1,26 @@
+## Stage 3xxx — Verify RTL CursivePos combined mark-filter precedence (2026-12-27)
+
+- [x] Add a regression proving MarkFilteringSet takes precedence over a conflicting MarkAttachmentType value.
+- [x] Add a regression proving IgnoreMarks takes precedence over both MarkFilteringSet and MarkAttachmentType.
+- [x] Verify resulting RTL pair identities, horizontal positions including skipped-mark advances, and cross-stream offsets.
+- [ ] Run the focused regression and full suite after synchronization.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence` to the existing `font_test.go` suite. The included-mark case expects two pairs across the mark; the IgnoreMarks case expects one pair that skips the mark while retaining its advance. Commit: `8bb2c78561b228c584931933e4b4b42d36904ed1`. The test has not yet been run locally. CI is excluded.
+
+---
+
 ## Stage 3xxx — Cover RTL CursivePos mark attachment and filtering-set flags (2026-12-27)
 
 - [x] Add RTL CursivePos chain coverage where MarkAttachmentType excludes an intervening GDEF mark.
 - [x] Add RTL CursivePos chain coverage where UseMarkFilteringSet excludes an intervening mark outside the selected set.
 - [x] Verify excluded-mark advances still contribute to the following glyph's horizontal origin, excluded marks retain their offsets, and only eligible adjacent pairs are recorded.
-- [ ] Run the focused regressions and full suite after synchronization.
+- [x] User reported `go test ./... -json -timeout=300s` passed after these regressions were added.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
-**Evidence:** Added table-driven subtests to the existing `font_test.go` test group. Both filtering modes exercise the same RTL backward-propagation chain and assert pair keys using zero-based cluster indexes. Commit: `67d50f659b312af7cd97e0e3c0dba7f2f428eee7`. No local test execution is claimed. CI is excluded.
+**Evidence:** Added table-driven subtests to the existing `font_test.go` test group. Both filtering modes exercise the same RTL backward-propagation chain and assert pair keys using zero-based cluster indexes. Commit: `67d50f659b312af7cd97e0e3c0dba7f2f428eee7`. User-reported full-suite pass received on 2026-12-27. CI is excluded.
 
 ---
 
