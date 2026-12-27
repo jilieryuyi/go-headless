@@ -1,3 +1,18 @@
+## Stage 102 — Align parsed GVAR intermediate-region validation with scalar evaluation (2026-12-28)
+
+- [x] Find the parser/evaluator validation mismatch: tuple headers rejected only intervals strictly crossing zero, while scalar evaluation also rejects a positive peak with a negative start or a negative peak with a positive end when the opposite endpoint equals zero.
+- [x] Apply the same sign-consistency rule during parsed glyph tuple-header validation.
+- [x] Add parser-level regressions for both invalid half-crossing cases and both legal zero-boundary cases.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit implementation and tests directly to `main` (`52b5761a`, `00260950`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed intermediate regions are now rejected as soon as glyph tuple headers are parsed, consistently with `evaluateGvarTupleScalar`. Legal zero boundaries remain accepted. Await full local validation. CI is ignored.
+
+**Acceptance:** Parser and scalar evaluator agree on all intermediate-region peak-sign constraints; invalid records fail during parsing rather than later outline evaluation, and legal zero boundaries remain supported. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 101 — Preserve IUP interpolation precision for adjacent extreme integer coordinates (2026-12-28)
 
 - [x] Identify precision loss caused by converting absolute extreme integer coordinates to `float64` before subtraction: adjacent values can collapse to the same floating-point number.
@@ -5,9 +20,9 @@
 - [x] Add positive- and negative-limit adjacent-coordinate regressions to the existing `TestOpenTypeGvarIUPContourInterpolation` table.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit implementation and tests directly to `main` (`443a16d3`, `9d53adf4`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — IUP now calculates the numerator and denominator from unsigned coordinate differences, then converts the distances to `float64`. New cases interpolate the midpoint between adjacent values near both `minInt` and `maxInt`, where converting the absolute coordinates first would lose their difference. Await full local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — IUP computes numerator and denominator from unsigned coordinate distances before conversion, avoiding both signed overflow and loss of adjacent-coordinate precision at the integer limits. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** IUP interpolation avoids signed overflow and retains representable adjacent-coordinate differences at both integer limits; existing interpolation and rounding behavior remains unchanged. The user's full local suite passes. CI is ignored.
 
