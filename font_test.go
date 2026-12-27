@@ -8718,6 +8718,72 @@ func TestOpenTypeLigatureSubtableParsing(t *testing.T) {
 
 
 
+
+func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
+	makeContext := func() []byte {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint16(data[0:], 2)  // ContextSubst Format 2
+		binary.BigEndian.PutUint16(data[2:], 34) // Coverage
+		binary.BigEndian.PutUint16(data[4:], 24) // ClassDef
+		binary.BigEndian.PutUint16(data[6:], 1)  // ClassSetCount
+		binary.BigEndian.PutUint16(data[8:], 10) // ClassSet[0]
+		binary.BigEndian.PutUint16(data[10:], 1) // ClassRuleCount
+		binary.BigEndian.PutUint16(data[12:], 4) // ClassRule offset
+		binary.BigEndian.PutUint16(data[14:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[16:], 1) // SubstLookupRecordCount
+		binary.BigEndian.PutUint16(data[18:], 1) // Input class after first
+		binary.BigEndian.PutUint16(data[20:], 1) // SequenceIndex
+		binary.BigEndian.PutUint16(data[22:], 0) // LookupListIndex
+		binary.BigEndian.PutUint16(data[24:], 1) // ClassDef Format 1
+		binary.BigEndian.PutUint16(data[26:], 0) // StartGlyph
+		binary.BigEndian.PutUint16(data[28:], 2) // GlyphCount
+		binary.BigEndian.PutUint16(data[30:], 0) // Glyph 0 -> class 0
+		binary.BigEndian.PutUint16(data[32:], 1) // Glyph 1 -> class 1
+		binary.BigEndian.PutUint16(data[34:], 1) // Coverage Format 1
+		binary.BigEndian.PutUint16(data[36:], 1) // Coverage glyph count
+		binary.BigEndian.PutUint16(data[38:], 0) // First glyph
+		return data
+	}
+
+	t.Run("expands class rules and executes nested lookup", func(t *testing.T) {
+		rules, err := parseOpenTypeContextSubstitutionFormat2(makeContext(), 4, 2)
+		if err != nil { t.Fatal(err) }
+		if len(rules) != 1 { t.Fatalf("parsed rules = %d, want 1", len(rules)) }
+		rule := rules[0]
+		if len(rule.Input) != 2 || len(rule.Input[0]) != 1 || rule.Input[0][0] != 0 || len(rule.Input[1]) != 1 || rule.Input[1][0] != 1 {
+			t.Fatalf("expanded class input = %#v, want [[0] [1]]", rule.Input)
+		}
+		clusters := []ShapedCluster{{GlyphID: 0, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}}
+		if !applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, map[uint16]openTypeSingleSubstitutionLookup{0: {{1: 3}}}, nil) {
+			t.Fatal("Format 2 class rule did not match its glyph sequence")
+		}
+		if clusters[1].GlyphID != 3 { t.Fatalf("nested lookup output glyph = %d, want 3", clusters[1].GlyphID) }
+	})
+
+	t.Run("rejects invalid class definitions and lookup records", func(t *testing.T) {
+		data := makeContext()
+		binary.BigEndian.PutUint16(data[28:], 5)
+		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
+			t.Fatal("accepted ClassDef range outside glyph count")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[20:], 2)
+		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
+			t.Fatal("accepted SequenceIndex outside input sequence")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[22:], 2)
+		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
+			t.Fatal("accepted LookupListIndex outside LookupList")
+		}
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[24:], 3)
+		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
+			t.Fatal("accepted unsupported ClassDef format")
+		}
+	})
+}
+
 func TestOpenTypeContextSubstitutionFormat1Parser(t *testing.T) {
 	makeContext := func() []byte {
 		data := make([]byte, 32)
