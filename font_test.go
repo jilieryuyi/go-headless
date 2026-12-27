@@ -28124,6 +28124,15 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		!markShaped.Clusters[1].HasGlyph || markShaped.Clusters[1].GlyphID != markGlyph {
 		t.Fatalf("DejaVu Sans base/mark clusters = %+v; want base glyph %d followed by mark glyph %d", markShaped.Clusters, baseGlyph, markGlyph)
 	}
+	markFontMetrics, metricsErr := font.Metrics()
+	if metricsErr != nil {
+		t.Fatalf("read DejaVu Sans metrics for MarkToBase: %v", metricsErr)
+	}
+	markScale := 20 / float64(markFontMetrics.UnitsPerEm)
+	baseAdvance, _, advanceErr := font.GlyphHorizontalMetrics(baseGlyph)
+	if advanceErr != nil {
+		t.Fatalf("read DejaVu Sans base advance: %v", advanceErr)
+	}
 	var expectedMarkXOffset, expectedMarkYOffset float64
 	foundMarkBaseAnchor := false
 	for _, lookup := range gposLookups {
@@ -28136,15 +28145,6 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			continue
 		}
 		baseAnchor := baseAnchors[markRecord.Class]
-		fontMetrics, metricsErr := font.Metrics()
-		if metricsErr != nil {
-			t.Fatalf("read DejaVu Sans metrics for MarkToBase: %v", metricsErr)
-		}
-		markScale := 20 / float64(fontMetrics.UnitsPerEm)
-		baseAdvance, _, advanceErr := font.GlyphHorizontalMetrics(baseGlyph)
-		if advanceErr != nil {
-			t.Fatalf("read DejaVu Sans base advance: %v", advanceErr)
-		}
 		expectedMarkXOffset = float64(int64(baseAnchor.X)-int64(markRecord.Anchor.X)-int64(baseAdvance)) * markScale
 		expectedMarkYOffset = float64(int64(baseAnchor.Y)-int64(markRecord.Anchor.Y)) * markScale
 		if expectedMarkXOffset == 0 && expectedMarkYOffset == 0 {
