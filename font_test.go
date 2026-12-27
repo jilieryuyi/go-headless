@@ -19899,3 +19899,125 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if err == nil { t.Fatal("expected cyclic nested ChainContextSubst lookup error") }
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
+
+func TestSFNTShaperExecutesChainContextSubstitutionFormat3Lookup(t *testing.T) {
+	buildFont := func(extension bool) *FontContainer {
+		put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		// Lookup 0 is ChainContextSubst Format 3 (or ExtensionSubst wrapping
+		// it); its record invokes nested SingleSubst lookup 1 on the input glyph.
+		chain := make([]byte, 38)
+		put16(chain, 0, 3)  // ChainContextSubst Format 3
+		put16(chain, 2, 1)  // one backtrack glyph
+		put16(chain, 4, 20) // backtrack Coverage
+		put16(chain, 6, 1)  // one input glyph
+		put16(chain, 8, 26) // input Coverage
+		put16(chain, 10, 1) // one lookahead glyph
+		put16(chain, 12, 32) // lookahead Coverage
+		put16(chain, 14, 1) // one SubstLookupRecord
+		put16(chain, 16, 0) // SequenceIndex
+		put16(chain, 18, 1) // nested LookupList index
+		for i, glyph := range []uint16{1, 2, 3} {
+			at := 20 + i*6
+			put16(chain, at, 1) // Coverage Format 1
+			put16(chain, at+2, 1)
+			put16(chain, at+4, glyph)
+		}
+		firstLookup := make([]byte, 8)
+		lookupType := uint16(6)
+		if extension {
+			lookupType = 7
+		}
+		put16(firstLookup, 0, lookupType)
+		put16(firstLookup, 4, 1)
+		put16(firstLookup, 6, 8)
+		if extension {
+			wrapper := make([]byte, 8)
+			put16(wrapper, 0, 1) // ExtensionSubst Format 1
+			put16(wrapper, 2, 6) // wrapped ChainContextSubst
+			binary.BigEndian.PutUint32(wrapper[4:], 8)
+			firstLookup = append(firstLookup, wrapper...)
+		}
+		firstLookup = append(firstLookup, chain...)
+
+		secondLookup := make([]byte, 20)
+		put16(secondLookup, 0, 1) // SingleSubst
+		put16(secondLookup, 4, 1)
+		put16(secondLookup, 6, 8)
+		put16(secondLookup, 8, 2) // SingleSubst Format 2
+		put16(secondLookup, 10, 8)
+		put16(secondLookup, 12, 1)
+		put16(secondLookup, 14, 9) // substitute glyph 9
+		put16(secondLookup, 16, 1) // Coverage Format 1
+		put16(secondLookup, 18, 1)
+		// Coverage glyph follows the 20-byte lookup header + subtable prefix.
+		// Grow to 22 bytes and place it at the subtable-relative offset 8.
+		secondLookup = append(secondLookup, 0, 2)
+
+		lookupList := make([]byte, 2+4+len(firstLookup)+len(secondLookup))
+		put16(lookupList, 0, 2)
+		put16(lookupList, 2, 6)
+		put16(lookupList, 4, uint16(6+len(firstLookup)))
+		copy(lookupList[6:], firstLookup)
+		copy(lookupList[6+len(firstLookup):], secondLookup)
+
+		gsub := make([]byte, 46+len(lookupList))
+		binary.BigEndian.PutUint32(gsub, 0x00010000)
+		put16(gsub, 4, 10) // ScriptList
+		put16(gsub, 6, 30) // FeatureList
+		put16(gsub, 8, 46) // LookupList
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "rlig")
+		put16(gsub, 36, 8)
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+		put16(gsub, 46, 2)
+		copy(gsub[48:], lookupList)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 10)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 10)
+		hmtx := make([]byte, 40)
+		for i := 0; i < 10; i++ { put16(hmtx, i*4, 500) }
+		fontData := make([]byte, 0)
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, data...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+	for _, tc := range []struct{name string; extension bool}{
+		{name: "direct type 6"},
+		{name: "extension wrapped type 6", extension: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildFont(tc.extension)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+				{GlyphID: 3, Text: "c", HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("apply ChainContextSubst Format 3: %v", err)
+			}
+			if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 1 || shaped.Clusters[1].GlyphID != 9 || shaped.Clusters[2].GlyphID != 3 {
+				t.Fatalf("ChainContextSubst result = %#v, want glyphs [1 9 3]", shaped.Clusters)
+			}
+		})
+	}
+}
