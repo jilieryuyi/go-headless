@@ -80,6 +80,7 @@ type hvarTable struct {
 	store *itemVariationStore
 	advanceMap *deltaSetIndexMap
 	lsbMap *deltaSetIndexMap
+	rsbMap *deltaSetIndexMap
 }
 
 // itemVariationStoreEncodedLength returns the byte extent of a validated store.
@@ -200,7 +201,7 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			}
 		}
 	}
-	return &hvarTable{store: store, advanceMap: maps[0], lsbMap: maps[1]}, nil
+	return &hvarTable{store: store, advanceMap: maps[0], lsbMap: maps[1], rsbMap: maps[2]}, nil
 }
 
 // GlyphHorizontalMetricsWithVariations returns variation-aware horizontal
