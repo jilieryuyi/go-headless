@@ -32403,3 +32403,54 @@ func TestGlyphHorizontalRightSideBearingWithVariations(t *testing.T) {
 	}
 }
 
+
+
+func TestGlyphVerticalBottomSideBearingWithVariations(t *testing.T) {
+	makeFont := func(vvar []byte) *FontContainer {
+		font := buildVVARMetricsTestFont(vvar)
+		head := make([]byte, 54)
+		binary.BigEndian.PutUint16(head[18:20], 1000)
+		binary.BigEndian.PutUint16(head[50:52], 0)
+		offset := uint32(len(font.data))
+		font.data = append(font.data, head...)
+		font.tables["head"] = FontTable{Offset: offset, Length: uint32(len(head))}
+		glyf := make([]byte, 20)
+		// Glyph 1 has yMin=-300 and yMax=400, hence a 700-unit height.
+		glyf[14], glyf[15] = 0xfe, 0xd4
+		glyf[18], glyf[19] = 0x01, 0x90
+		offset = uint32(len(font.data))
+		font.data = append(font.data, glyf...)
+		font.tables["glyf"] = FontTable{Offset: offset, Length: uint32(len(glyf))}
+		loca := []byte{0, 0, 0, 10, 0, 20}
+		offset = uint32(len(font.data))
+		font.data = append(font.data, loca...)
+		font.tables["loca"] = FontTable{Offset: offset, Length: uint32(len(loca))}
+		return font
+	}
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	tests := []struct {
+		name string
+		vvar []byte
+		coordinate float64
+		want float64
+	}{
+		{name: "static without VVAR", coordinate: 150, want: 60},
+		{name: "NULL bottom side bearing map", vvar: makeVVARTable(store, [4][]byte{nil, nil, nil, nil}), coordinate: 150, want: 60},
+		{name: "explicit bottom side bearing map", vvar: makeVVARTable(store, [4][]byte{nil, nil, mapping, nil}), coordinate: 150, want: 110},
+		{name: "fractional VVAR delta", vvar: makeVVARTable(store, [4][]byte{nil, nil, mapping, nil}), coordinate: 133.3333333333333, want: 93.33333333333333},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := makeFont(tc.vvar)
+			got, err := font.GlyphVerticalBottomSideBearingWithVariations(1, map[string]float64{"wght": tc.coordinate})
+			if err != nil {
+				t.Fatalf("bottom side bearing: %v", err)
+			}
+			if math.Abs(got-tc.want) > 1e-7 {
+				t.Fatalf("bottom side bearing = %.12f, want %.12f", got, tc.want)
+			}
+		})
+	}
+}
+
