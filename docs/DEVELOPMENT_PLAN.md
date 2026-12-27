@@ -22,8 +22,6 @@
 
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
-**Status:** IN_PROGRESS — regression and fuzz seeds committed to `main`; awaiting local validation. CI is ignored.
-
 **Acceptance:** ChainContextPos Format 2 rejects a Coverage offset that aliases any one of its three ClassDef child tables, even when the aliased bytes are independently valid under both table formats.
 
 
