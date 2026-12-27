@@ -22138,3 +22138,43 @@ func TestNormalizeVariationCoordinatesClampsAvar2FinalCoordinate(t *testing.T) {
 		t.Fatalf("avar 2.0 final coordinate = %v, want clamped 1", got)
 	}
 }
+
+
+func TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 2,
+		Data: []itemVariationData{{
+			RegionIndices: nil,
+			Deltas:        [][]int32{{}},
+		}},
+	}
+	cases := []struct {
+		name        string
+		coordinates []float64
+		wantErr     bool
+	}{
+		{name: "valid coordinates", coordinates: []float64{0, 0}},
+		{name: "wrong axis count", coordinates: []float64{0}, wantErr: true},
+		{name: "NaN coordinate", coordinates: []float64{math.NaN(), 0}, wantErr: true},
+		{name: "infinite coordinate", coordinates: []float64{0, math.Inf(1)}, wantErr: true},
+		{name: "coordinate below normalized range", coordinates: []float64{-1.01, 0}, wantErr: true},
+		{name: "coordinate above normalized range", coordinates: []float64{0, 1.01}, wantErr: true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := store.evaluateDelta(0, 0, tc.coordinates)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatalf("evaluateDelta(%v) = %v, want an error", tc.coordinates, got)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("evaluateDelta(%v): %v", tc.coordinates, err)
+			}
+			if got != 0 {
+				t.Fatalf("evaluateDelta(%v) = %v, want 0 for an empty region list", tc.coordinates, got)
+			}
+		})
+	}
+}
