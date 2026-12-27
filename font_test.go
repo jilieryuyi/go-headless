@@ -16873,6 +16873,29 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 		if shaped.Clusters[1].XOffset != 11 || shaped.Clusters[1].YOffset != 34 { t.Fatalf("ligature mark offset = (%v,%v), want (11,34)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
 	})
 
+	t.Run("MarkToLigatureAdvanceAccumulation", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: math.MaxFloat64, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 3, HasGlyph: true, Advance: math.MaxFloat64},
+			{GlyphID: 4, HasGlyph: true},
+		}}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				3: {Class: 0},
+				4: {Class: 0},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				7: {Components: [][]*gposMarkBaseAnchor{{{}}, {{X: 1}}}},
+			},
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookup(&shaped, lookup, flags, 1); err == nil {
+			t.Fatal("accepted overflowing MarkToLigature advance accumulation")
+		}
+		if shaped.Clusters[2].XOffset != 0 || shaped.Clusters[2].YOffset != 0 || flags.matchedAttachmentGlyphs[2] {
+			t.Fatalf("failed MarkToLigature partially mutated mark: %+v", shaped.Clusters[2])
+		}
+	})
 	t.Run("MarkToMark", func(t *testing.T) {
 		shaped := &ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 1, YOffset: 2}, {GlyphID: 2, HasGlyph: true}}}
 		lookup := &gposMarkMarkLookup{
