@@ -6,7 +6,7 @@
 - [x] Commit implementation and tests directly to `main` (`e665e65d`, `ff21d398`, `e8d86c8a`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parser now tags each storage range and permits exact aliases only for map-to-map sharing; regression tests cover map/store, map/header, and nested-range cases. User-local full-suite validation is pending. CI is ignored.
+**Status:** IN PROGRESS — parser tags storage ranges and permits exact aliases only for map-to-map sharing; pairwise overlap validation checks every range pair. The user's first local run exposed an incorrect test expectation (the fixture encodes one map entry, not two); the assertion was corrected in `6f146fc2`. The implementation was hardened in `44b32d04`. Awaiting a fresh user-local full-suite run. CI is ignored.
 
 **Acceptance:** Only identical map-to-map storage ranges are shareable; all cross-structure overlap is rejected; the user's full local suite passes. CI is ignored.
 
