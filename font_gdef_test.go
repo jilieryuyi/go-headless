@@ -3558,7 +3558,14 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	put16(maxp, 4, 6)
 	hmtx := make([]byte, 24)
 	for i := 0; i < 6; i++ {
-		put16(hmtx, i*4, 500)
+		advance := uint16(500)
+		if i == 3 || i == 4 {
+			// The two eligible mark glyphs have zero advance, as expected
+			// by this attachment fixture; the filtered mark (glyph 2)
+			// deliberately retains its 500-unit advance.
+			advance = 0
+		}
+		put16(hmtx, i*4, advance)
 	}
 
 	data := make([]byte, 0, len(gsub)+len(gpos)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
