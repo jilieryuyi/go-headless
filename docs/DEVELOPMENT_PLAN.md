@@ -1,3 +1,17 @@
+## Stage 4v — Order GPOS mark attachment dependencies (2026-12-27)
+
+- [x] Re-read the current Stage 4 plan and the selected GPOS execution pipeline on `main`; identified that MarkToMark was executed inline in Feature iteration order.
+- [x] Split ordinary attachment execution into dependency phases: MarkToBase and MarkToLigature are resolved before the ordinary MarkToMark pass, while preserving LookupList order within each phase.
+- [x] Add a regression in the existing `font_test.go` with the selected Feature order deliberately listing MarkToMark before MarkToBase; assert that the child mark includes the parent's completed base-anchor displacement.
+- [ ] Obtain user-local focused and full-suite validation; correct any compile/runtime regressions before completion.
+- [ ] Review contextual PosLookupRecord interactions separately if local tests expose a remaining ordering dependency.
+
+**Status:** IN_PROGRESS — implementation and regression committed to `main`; local validation pending. CI is ignored.
+
+**Acceptance:** A child mark receives the already-computed parent MarkToBase/MarkToLigature offset regardless of selected Feature record order; existing lookup filtering, anchor validation, and atomicity behavior remain intact; focused and full local tests pass.
+
+---
+
 ## Stage 4i — Resolve stale GPOS FeatureTag failure report (2026-12-27)
 
 - [x] Re-read current `main`: `font_gpos.go` now permits equal adjacent FeatureTags and reports the distinct error `GPOS FeatureRecords are not sorted by FeatureTag` only for descending tags.
