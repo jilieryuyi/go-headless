@@ -289,7 +289,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// Deadline providers are host callbacks too. Mark them as active
 			// owner work so reentrant Page notifications are deferred, and
 			// contain panics so a faulty provider cannot terminate the owner.
-			if err := o.invokeCallbackWhileExecuting(func() { due, ok = deadline() }); err == nil && ok {
+			deadlineErr := o.invokeCallbackWhileExecuting(func() { due, ok = deadline() })
+			// Deadline lookup is a top-level owner-loop task, not a nested
+			// callback. Clear the marker explicitly after panic recovery so a
+			// faulty provider cannot leak the executing state into the next
+			// request, even if the callback's nested execution state was stale.
+			o.executing.Store(false)
+			if deadlineErr == nil && ok {
 				delay := time.Until(due)
 				if delay < 0 {
 					delay = 0
