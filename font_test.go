@@ -18422,6 +18422,62 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 // TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature verifies
 // that LangSys required features are retained even when their tags are not in
 // the engine's optional-feature allow-list.
+
+
+func TestOpenTypeGSUBFeatureSelectionAlwaysIncludesRequiredFeature(t *testing.T) {
+	makeLayout := func(required uint16, optional []uint16) []byte {
+		data := make([]byte, 64)
+		binary.BigEndian.PutUint16(data[0:], 1) // ScriptRecord count.
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], 8) // Script offset.
+		binary.BigEndian.PutUint16(data[8:], 4) // Default LangSys offset.
+		binary.BigEndian.PutUint16(data[14:], required)
+		binary.BigEndian.PutUint16(data[16:], uint16(len(optional)))
+		for i, index := range optional {
+			binary.BigEndian.PutUint16(data[18+i*2:], index)
+		}
+
+		const featureOffset = 32
+		binary.BigEndian.PutUint16(data[featureOffset:], 2)
+		copy(data[featureOffset+2:featureOffset+6], "rlig")
+		binary.BigEndian.PutUint16(data[featureOffset+6:], 16)
+		copy(data[featureOffset+8:featureOffset+12], "xxxx")
+		binary.BigEndian.PutUint16(data[featureOffset+12:], 24)
+		return data
+	}
+
+	t.Run("unknown required feature precedes supported optional feature", func(t *testing.T) {
+		data := makeLayout(1, []uint16{0})
+		got, err := selectOpenTypeDefaultFeatures(data, 0, 32, "GSUB")
+		if err != nil {
+			t.Fatalf("select required and optional GSUB features: %v", err)
+		}
+		want := []int{1, 0}
+		if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+			t.Fatalf("selected feature indices = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("required feature repeated in optional list is applied once", func(t *testing.T) {
+		data := makeLayout(1, []uint16{1, 0})
+		got, err := selectOpenTypeDefaultFeatures(data, 0, 32, "GSUB")
+		if err != nil {
+			t.Fatalf("select duplicate required GSUB feature: %v", err)
+		}
+		want := []int{1, 0}
+		if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+			t.Fatalf("selected feature indices = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("out-of-range required feature is rejected", func(t *testing.T) {
+		data := makeLayout(2, nil)
+		if _, err := selectOpenTypeDefaultFeatures(data, 0, 32, "GSUB"); err == nil {
+			t.Fatal("accepted required GSUB feature index outside FeatureList")
+		}
+	})
+}
+
 func TestOpenTypePositioningFeatureSelectionAlwaysIncludesRequiredFeature(t *testing.T) {
 	makeLayout := func(required uint16, optional []uint16) []byte {
 		data := make([]byte, 64)
