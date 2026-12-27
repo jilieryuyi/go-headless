@@ -25366,3 +25366,58 @@ func TestGPOSNestedPairPosRollbackAndActiveStateCleanup(t *testing.T) {
 		t.Fatalf("contextual recursion state leaked after failure: %v", active)
 	}
 }
+
+
+// TestGPOSNestedPairPosVariationFailureRollsBackParentContext verifies that a
+// PairPos dependency which fails while resolving its second ValueRecord does
+// not leak the already-computed first-record adjustment through its parent
+// contextual lookup.
+func TestGPOSNestedPairPosVariationFailureRollsBackParentContext(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, XOffset: 2, YOffset: 3, Advance: 8, YAdvance: 1},
+		{GlyphID: 2, HasGlyph: true, XOffset: 5, YOffset: 6, Advance: 7, YAdvance: 2},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	badSecondValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 4, InnerIndex: 0}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(1)<<16 | uint32(2): {
+					XPlacement: 11,
+					YPlacement: 12,
+					XAdvance: 2,
+					SecondValueRecordPresent: true,
+					SecondXPlacement: 13,
+					Devices: [8]*gposDeviceTable{
+						nil, nil, nil, nil,
+						badSecondValueDevice,
+					},
+				},
+			},
+		},
+	}
+	active := make(map[gposContextualExecutionKey]bool)
+	matched, _, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 0, 0, 1, active, 0, &gposDeviceContext{},
+	)
+	if err == nil {
+		t.Fatal("expected nested PairPos second ValueRecord VariationIndex resolution to fail")
+	}
+	if matched {
+		t.Fatal("failed contextual lookup reported a successful match")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("nested PairPos VariationIndex failure escaped parent transaction:\nbefore: %#v\nafter:  %#v", before, clusters)
+	}
+	if len(active) != 0 {
+		t.Fatalf("contextual recursion state leaked after VariationIndex failure: %v", active)
+	}
+}
