@@ -343,7 +343,7 @@
 - [x] Recalculate the synthetic MarkAttachmentType traversal expectation from parent origin + parent anchor − child anchor − intervening advance; the child's seeded (1,2) placement is replaced, not added.
 - [x] Recalculate the parsed GDEF MarkToMark fixture using its encoded anchors; expected child offset is (17,36), with the filtered intermediate mark unchanged and advance preserved.
 - [x] Keep both regressions in the existing font_gdef_test.go; no new test file and no production behavior change.
-- [ ] Await user-local focused and full-suite validation. CI results remain ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed with both corrected filtering expectations.
 
 **Status:** IN_PROGRESS — corrected stale expectations; local validation pending.
 
