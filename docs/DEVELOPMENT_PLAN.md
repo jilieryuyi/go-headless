@@ -1050,7 +1050,7 @@
 - [x] Add weighted tuple accumulation with one final rounding pass for the complete component-plus-phantom domain; retain the point-domain result so callers can apply component offsets and metrics consistently.
 - [x] Add a translation helper that applies component pseudo-point deltas after XY offset scaling/grid rounding or after point-attachment translation, in parent coordinates; keep sparse component points out of contour IUP.
 - [x] Wire the weighted tuple deltas into recursive composite outline expansion through a new `GlyphOutlineAtVariation` entry point; apply each component pseudo-point delta after base XY offset scaling/grid rounding or after point-attachment translation.
-- [ ] Add end-to-end synthetic variable-font fixtures for component deltas, nested composites, point attachment, and phantom metrics; validate exact OpenType ordering.
+- [x] Add end-to-end synthetic variable-font fixtures for component deltas, nested composites, point attachment, and phantom metrics; validate exact OpenType ordering in Stages 76–78.
 - [x] Propagate variation coordinates recursively to child glyphs; preserve point-to-point attachment, scaled/unscaled offsets, and grid rounding while applying the parent component delta.
 - [x] Verify horizontal USE_MY_METRICS and nested composite phantom metric behavior through Stage 76; vertical composite phantom metrics remain a follow-up.
 - [x] Add `GlyphOutlineAtVariation`; simple child glyphs use the existing simple-outline variation path, while composite glyphs use the component-plus-phantom tuple domain. Existing `GlyphOutline` explicitly retains the non-variation path.
@@ -1059,10 +1059,10 @@
 - [x] Add parser tests to the existing `font_test.go` for multiple component records, non-uniform transforms, signed XY offsets, unsigned point-attachment indices, instruction payloads, and malformed/truncated records; no new test file.
 - [x] Add focused offset-rule tests to the existing `font_test.go` for unscaled/scaled offsets, grid rounding, and point-attachment translations; no new test file.
 - [x] Correct the parser fixture's final byte-argument component: clear WORD_ARGS, encode both unsigned 8-bit attachment indices, then retain the 16-bit instruction length and payload.
-- [ ] Extend synthetic glyf fixtures to exercise end-to-end nested component variation, point attachment, phantom metrics, and overflow; do not add a test file.
+- [x] Extend synthetic glyf fixtures to exercise end-to-end nested component variation, point attachment, phantom metrics, and overflow; do not add a test file.
 - [x] Obtain user-local `go test ./... -json -timeout=300s` validation after the composite parser fixture correction; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — bounded tuple expansion and weighted accumulation for the composite component-plus-phantom point domain are implemented in `font_gvar.go`; sparse component points bypass contour IUP. `GlyphOutlineAtVariation` recursively varies child glyphs and applies parent component pseudo-point deltas after base offset scaling/grid rounding or point-attachment translation. Stage 76 now routes no-HVAR horizontal phantom metrics through the recursively resolved `USE_MY_METRICS` source. The remaining Stage 75 work is stronger end-to-end coverage for nonzero component deltas, nested varied composites, point attachment, transformed offsets, and explicit malformed/overflow cases. Vertical composite phantom metric routing remains open. The earlier parser fixture's byte-argument encoding correction has passed the user's full local suite. This was a test-fixture correction, not a parser behavior change.
+**Status:** COMPLETED AND LOCALLY VALIDATED — composite component pseudo-point tuple decoding, weighted accumulation, recursive outline expansion, offset/attachment ordering, and horizontal/vertical phantom metric inheritance are implemented. End-to-end and malformed-input coverage was completed across Stages 76–79, including nested composites, point attachment, transformed/grid-rounded offsets, `USE_MY_METRICS`, point-domain validation, and bounded expansion. The user confirmed the full local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** composite component offsets and phantom metrics reflect the requested normalized coordinates; nested components and point attachment remain correct; malformed data is rejected within budgets; existing non-variable composite output remains unchanged; full local suite passes. CI is ignored.
 
@@ -1115,8 +1115,20 @@
 - [x] Exercise the malformed record through the public `GlyphOutlineAtVariation` API rather than only testing the low-level decoder.
 - [x] Add a malformed shared sparse-point stream through `GlyphOutlineAtVariation`, referencing index 9 outside the six-entry component-plus-phantom domain.
 - [x] Add a tuple payload truncated between its X and Y delta streams through the same public API; keep the glyph record and tuple header otherwise in bounds.
-- [x] Obtain user-local full-suite validation for the private sparse-point domain regression; user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. The newly added shared-point and truncated-payload cases await validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for private/shared sparse-point domain rejection and truncated tuple payload rejection; user confirmed the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — the user has validated the private sparse-point public-API rejection test. Additional public-API regressions now cover an out-of-domain shared sparse-point index and a tuple payload truncated between X and Y deltas. These additions are committed but await the next full local test run. Existing decoder-level tests continue to cover duplicate indices, packed-stream truncation, and trailing bytes.
+**Status:** COMPLETED AND LOCALLY VALIDATED — public `GlyphOutlineAtVariation` calls reject out-of-domain private and shared sparse-point indices and tuple payloads truncated between X and Y deltas. The user confirmed the full local suite passed after these regressions were added. Existing decoder-level tests continue to cover duplicate indices, packed-stream truncation, and trailing bytes. CI is ignored.
 
 **Acceptance:** malformed composite tuple point indices and truncated tuple streams return errors without partial outlines or panic; valid sparse/all-points tuples preserve the component-plus-phantom indexing; full local suite passes. CI is ignored.
+
+
+## Stage 80 — Exercise valid shared-point composite GVAR tuples through the public API (2026-12-28)
+
+- [x] Build a serialized composite glyph variation record with the shared-point-numbers flag and a sparse shared point list selecting the first component pseudo-point.
+- [x] Provide matching packed X/Y delta streams and assert the resulting child contour receives the exact parent-space translation while the other component remains unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no additional test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — valid shared sparse-point tuple decoding is now exercised end-to-end through `GlyphOutlineAtVariation`, complementing Stage 79's malformed shared-point rejection test and the existing all-points composite fixture. The new regression is committed and awaits local validation.
+
+**Acceptance:** valid serialized shared-point tuples map component pseudo-point indices to the correct parent-space component placement; unselected components and phantom metrics remain unaffected; malformed shared-point records continue to fail; full local suite passes. CI is ignored.
