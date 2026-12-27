@@ -7309,4 +7309,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Implementation note:** Numeric context is now resolved per shaped cluster, independent of run segmentation and style boundaries. This is intentionally a bounded recovery for digit-only clusters between RTL strong text, not a complete replacement for UAX #9 weak/neutral resolution.
 
-**Validation boundary:** No local Go test run is available in this session. The user should run the focused and full local test commands before this stage is marked complete. CI results are excluded.
+**Validation boundary:** The user's latest full-suite result confirms that this inference alone did not fix the mixed-run regression. Stage 4014 addresses the deeper issue: cluster direction was still inherited from a run-level parity summary. No local passing result is claimed. CI results are excluded.
+
+
+## Text layout Stage 4014 — Resolve cluster direction from Unicode bidi classes — 2026-12-27
+
+- [x] Use the user's repeated two-test failure to reject the assumption that run direction reliably identifies every shaped cluster's direction.
+- [x] Resolve strong L/R/AL and numeric EN/AN classes directly from each shaped cluster using `bidi.LookupRune`.
+- [x] Keep the x/text run direction only as a fallback for neutral and formatting clusters.
+- [x] Classify numeric clusters by Unicode bidi classes EN/AN rather than the broader Unicode digit category.
+- [x] Preserve cluster-level source spans and use the corrected direction for visual level inference.
+- [x] Extend the existing focused test to cover Arabic, Hebrew, and numeric cluster direction classification.
+- [ ] Run `TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors` and both reported mixed-BiDi layout tests.
+- [ ] Re-run isolate, unmatched-control, override, and full `go test ./... -json -timeout=300s` suites.
+
+**Status:** FIX AND REGRESSION ASSERTIONS COMMITTED; local validation pending. Commits: `df7eeb7`, `dbca396`.
+
+**Root cause refinement:** The previous numeric-level inference depended on `cluster.direction` populated from `bidi.Run.Direction()`. That value is only the parity summary of a run and can be misleading for weak numeric characters when run boundaries do not align with shaped clusters. The pipeline now resolves each cluster's strong or numeric Unicode bidi class directly, while retaining the run direction for neutrals and formatting controls.
+
+**Validation boundary:** No local Go test run is available in this session. The latest user-provided failure is the same two mixed-direction cases; this correction is committed but unverified. CI results are excluded.
