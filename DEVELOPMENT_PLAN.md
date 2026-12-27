@@ -27773,9 +27773,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a LONG_WORDS case with the high flag set and zero 32-bit delta columns, proving both region values are still decoded as signed int16.
 - [x] Add an ordinary case where wordDeltaCount equals regionIndexCount, proving the row contains no trailing int8 section.
 - [x] Keep both cases in the existing mixed-width regression in font_test.go; no production changes, new test file, or dependency.
-- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the current main containing this stage.
 
-**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `2fcaa7e`. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Font Stage 4068 — Correct ordinary mixed-width second-row fixture (2026-12-28)
@@ -27783,9 +27783,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Trace the reported decoded values `[32640, 0]` to the fixture bytes `7f 80 00`, which encode exactly those values as an int16 followed by an int8.
 - [x] Correct the second-row bytes to `7f ff 80`, which encode the intended `[32767, -128]` values without changing parser behavior.
 - [x] Keep the correction in the existing font_test.go; no new test file or dependency.
-- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the current main containing this stage.
 
-**Status:** TEST FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `c0b7549`. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Font Stage 4069 — Preserve logical ItemVariationData offset-table order (2026-12-28)
@@ -27793,6 +27793,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a focused parser regression with two valid ItemVariationData subtables physically stored in reverse order from their offset-table entries.
 - [x] Give each subtable a distinct signed delta and assert decoded `store.Data` remains in logical offset-table order after the parser sorts physical ranges for overlap validation.
 - [x] Keep the regression in font_test.go; no production change, new test file, or dependency.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the current main containing this stage.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
+
+
+## Font Stage 4070 — Validate region references in zero-row ItemVariationData (2026-12-28)
+
+- [x] Add a malformed zero-row ItemVariationData fixture with a declared region index that does not exist.
+- [x] Assert the parser rejects the invalid reference during preflight even though no delta rows will be decoded.
+- [x] Keep the case in the existing font_test.go coverage; no production change, new test file, or dependency.
 - [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
 
-**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `0639816`. CI is ignored.
+**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `6ec94a1`. CI is ignored.
