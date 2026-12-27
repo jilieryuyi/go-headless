@@ -8071,6 +8071,48 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
  }
 }
 
+
+func TestSFNTRasterizerAppliesHVARLeftSideBearingToGlyphOrigin(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	hvar := makeHVARTableWithMaps(makeHVARItemVariationStore(100, 200), [3][]byte{
+		nil, []byte{0, 0, 0, 1, 0, 0}, nil,
+	})
+	hvarOffset := uint32(len(font.data))
+	font.data = append(font.data, hvar...)
+	font.tables["HVAR"] = FontTable{Offset: hvarOffset, Length: uint32(len(hvar))}
+	cmap := make([]byte, 40)
+	binary.BigEndian.PutUint16(cmap[2:], 1)
+	binary.BigEndian.PutUint16(cmap[4:], 3)
+	binary.BigEndian.PutUint16(cmap[6:], 10)
+	binary.BigEndian.PutUint32(cmap[8:], 12)
+	binary.BigEndian.PutUint16(cmap[12:], 12)
+	binary.BigEndian.PutUint32(cmap[16:], 28)
+	binary.BigEndian.PutUint32(cmap[24:], 1)
+	binary.BigEndian.PutUint32(cmap[28:], 'A')
+	binary.BigEndian.PutUint32(cmap[32:], 'A')
+	binary.BigEndian.PutUint32(cmap[36:], 0)
+	cmapOffset := uint32(len(font.data))
+	font.data = append(font.data, cmap...)
+	font.tables["cmap"] = FontTable{Offset: cmapOffset, Length: uint32(len(cmap))}
+
+	coordinates := map[string]float64{"wght": 200}
+	style := TextStyle{FontSize: "100px"}
+	shaped, err := (SFNTShaper{Font: font, VariationCoordinates: coordinates}).ShapeText("A", style)
+	if err != nil { t.Fatalf("shape HVAR instance: %v", err) }
+	if len(shaped.Clusters) != 1 || math.Abs(shaped.Clusters[0].XOffset-10) > 1e-9 {
+		t.Fatalf("HVAR shaped XOffset = %#v, want 10px", shaped.Clusters)
+	}
+	static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
+	if err != nil { t.Fatalf("rasterize default HVAR instance: %v", err) }
+	varied, err := (SFNTRasterizer{Font: font, VariationCoordinates: coordinates}).RasterizeText("A", style)
+	if err != nil { t.Fatalf("rasterize varied HVAR instance: %v", err) }
+	if static == nil || varied == nil { t.Fatalf("expected both raster masks, static=%v varied=%v", static, varied) }
+	if got, want := varied.Bounds().Min.X, static.Bounds().Min.X+10; got != want {
+		t.Fatalf("varied raster left bound = %d, want %d (static %v)", got, want, static.Bounds())
+	}
+}
+
+
 func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 	const pointCount = 1000
 	head := make([]byte, 54)
@@ -28833,14 +28875,20 @@ func makeHVARItemVariationStore(deltas ...int16) []byte {
 }
 
 func makeHVARTable(store []byte, advanceMap []byte) []byte {
-	data := make([]byte, 20+len(store)+len(advanceMap))
+	return makeHVARTableWithMaps(store, [3][]byte{advanceMap, nil, nil})
+}
+
+func makeHVARTableWithMaps(store []byte, maps [3][]byte) []byte {
+	data := make([]byte, 20+len(store))
 	binary.BigEndian.PutUint16(data[0:2], 1)
 	binary.BigEndian.PutUint16(data[2:4], 0)
 	binary.BigEndian.PutUint32(data[4:8], 20)
 	copy(data[20:], store)
-	if advanceMap != nil {
-		binary.BigEndian.PutUint32(data[8:12], uint32(20+len(store)))
-		copy(data[20+len(store):], advanceMap)
+	for i, mapping := range maps {
+		if mapping == nil { continue }
+		offset := len(data)
+		binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+		data = append(data, mapping...)
 	}
 	return data
 }
@@ -28908,6 +28956,31 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 		})
 	}
 }
+
+
+func TestGlyphHorizontalSideBearingWithHVAR(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	tests := []struct {
+		name string
+		mapping []byte
+		glyph uint16
+		coordinate float64
+		want float64
+	}{
+		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 70},
+		{name: "explicit map repeats final entry", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 150, want: 45},
+		{name: "fractional variation delta is preserved", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 133.3333333333333, want: 43.33333333333333},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildHVARMetricsTestFont(makeHVARTableWithMaps(store, [3][]byte{nil, tc.mapping, nil}))
+			got, err := font.GlyphHorizontalSideBearingWithVariations(tc.glyph, map[string]float64{"wght": tc.coordinate})
+			if err != nil { t.Fatalf("HVAR side bearing: %v", err) }
+			if math.Abs(got-tc.want) > 1e-7 { t.Fatalf("HVAR side bearing = %.12f, want %.12f", got, tc.want) }
+		})
+	}
+}
+
 
 func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
