@@ -30898,3 +30898,52 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 		})
 	}
 }
+
+func TestParseCompositeGlyphComponentsPreservesVariationPointOrder(t *testing.T) {
+	data := make([]byte, 10)
+	binary.BigEndian.PutUint16(data, 0xffff)
+	// First component: signed byte XY offsets, non-uniform scale.
+	data = append(data, 0x00, 0x42, 0x00, 0x03, 0xfe, 0x07, 0x20, 0x00, 0x40, 0x00)
+	// Second component: unsigned byte point attachment, identity transform.
+	data = append(data, 0x00, 0x21, 0x00, 0x04, 0x02, 0x05)
+	// Final component has instructions.
+	data[10] |= 0x80
+	data = append(data, 0x01, 0x01, 0xaa)
+	parsed, err := parseCompositeGlyphComponents(data)
+	if err != nil {
+		t.Fatalf("parse component records: %v", err)
+	}
+	if len(parsed.components) != 2 {
+		t.Fatalf("component count = %d, want 2", len(parsed.components))
+	}
+	first := parsed.components[0]
+	if first.glyph != 3 || !first.argsAreXY || first.arg1 != -2 || first.arg2 != 7 || first.a != 0.5 || first.d != 1 {
+		t.Fatalf("first component = %+v", first)
+	}
+	second := parsed.components[1]
+	if second.glyph != 4 || second.argsAreXY || second.arg1 != 2 || second.arg2 != 5 {
+		t.Fatalf("second component = %+v", second)
+	}
+	if !reflect.DeepEqual(parsed.instructions, []byte{0xaa}) {
+		t.Fatalf("instructions = %v, want [170]", parsed.instructions)
+	}
+}
+
+func TestParseCompositeGlyphComponentsRejectsMalformedRecords(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "short header", data: []byte{0xff, 0xff}},
+		{name: "truncated component", data: append(make([]byte, 10), 0, 3)},
+		{name: "reserved flags", data: append(append(make([]byte, 10), 0x20, 0, 0, 0), 0)},
+		{name: "first component point attachment", data: append(make([]byte, 10), 0, 1, 0, 0, 0, 0)},
+		{name: "conflicting offset modes", data: append(make([]byte, 10), 0x18, 0, 0, 0, 0, 0)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := parseCompositeGlyphComponents(tc.data); err == nil {
+				t.Fatal("accepted malformed composite component records")
+			}
+		})
+	}
+}
