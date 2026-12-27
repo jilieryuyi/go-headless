@@ -8734,3 +8734,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Failure analysis:** The previous expected value of 125 incorrectly retained the manually seeded advance 100. The production GSUB pipeline intentionally recomputes metrics after substitution; the observed 525 is consistent with the fixture's 500-unit glyph metric plus the 25-unit GPOS adjustment. No production code change is required.
 **Status:** TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING.
 **Commit:** `ca36f485c1ef64e69271b5fe7293801bc0ab7583`.
+
+
+## Stage 4096 follow-up — repair replacement-table slice ownership and harden table access
+
+- [x] Fix the synthetic font fixture after replacing its GSUB table: appending the replacement can reallocate `fontData`, so refresh the `FontContainer.data` slice header before running the second GSUB pass.
+- [x] Assert the replacement GSUB table is readable before invoking shaping.
+- [x] Harden `FontContainer.Table` to reject out-of-range table metadata without slicing panic; use subtraction-based bounds validation to avoid offset-plus-length overflow.
+- [x] Add in-module `TestFontContainer` coverage for an out-of-bounds in-memory table range and maximal offset/length overflow metadata.
+- [ ] Run the focused cross-pipeline regression and full local suite.
+
+**Failure analysis:** The ReverseChain case appended a replacement GSUB table after `font` had captured the original `fontData` slice header. When append reallocated the backing array, `font.data` still referenced the old 320-byte slice while the shared table directory recorded an end offset of 358. `FontContainer.Table` then panicked while slicing. This was a synthetic-fixture ownership bug; the public table accessor also lacked defensive bounds checks for malformed in-memory metadata, so it is now hardened to return `(nil, false)` rather than panic.
+**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING. CI results are intentionally excluded.
+**Commits:** `ed2dcdc` (bounds-safe accessor), `1a9c61d` (fixture slice-header refresh), `e203fc9` (invalid table-range regression).
