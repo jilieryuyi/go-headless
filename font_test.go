@@ -8767,12 +8767,12 @@ func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
 			t.Fatal("accepted ClassDef range outside glyph count")
 		}
 		data = makeContext()
-		binary.BigEndian.PutUint16(data[24:], 2)
+		binary.BigEndian.PutUint16(data[22:], 2)
 		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
 			t.Fatal("accepted SequenceIndex outside input sequence")
 		}
 		data = makeContext()
-		binary.BigEndian.PutUint16(data[22:], 2)
+		binary.BigEndian.PutUint16(data[24:], 2)
 		if _, err := parseOpenTypeContextSubstitutionFormat2(data, 4, 2); err == nil {
 			t.Fatal("accepted LookupListIndex outside LookupList")
 		}
