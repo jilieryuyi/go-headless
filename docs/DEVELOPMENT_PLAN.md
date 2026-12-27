@@ -6631,8 +6631,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Require Format 3 Coverage offsets to begin after the complete SubstLookupRecord array, not merely after its count field.
 - [x] Add a regression where a syntactically valid Coverage payload aliases the LookupRecord array; the parser must reject the overlap.
 - [x] Add a Format 2 regression where a ClassDef declared length extends across the next sibling ClassDef boundary.
-- [ ] Run focused Format 2 and Format 3 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+- [x] User reported `go test ./... -json -timeout=300s` passing on the current `main` revision after the Stage 3938 commits.
 
-**Status:** PARSER BOUNDARY FIX AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 7e9aa7ee54004239ebd6fa8f0947f7b6bcd11618, cffdfdfabeb3e0fb1df8bef7ef5d34f3cb0d72e7.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Commits: 7e9aa7ee54004239ebd6fa8f0947f7b6bcd11618, cffdfdfabeb3e0fb1df8bef7ef5d34f3cb0d72e7.
 
-**Next:** Validate Stage 3938, then inspect Format 3 Coverage sibling aliasing and malformed record offsets; continue only with distinct boundary gaps backed by regression cases.
+**Validation boundary:** The full-suite result is user-reported and applies to the current revision. No local Go command was run in this environment; CI is excluded.
+
+**Next:** Continue the ChainContextSubst parser audit with Format 3 repeated-offset aliases and distinct sibling-boundary cases, then inspect Format 2 ClassDef/Rule payload isolation. Add only regressions that demonstrate a separate malformed-input gap.
