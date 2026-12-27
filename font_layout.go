@@ -477,8 +477,8 @@ func validateOpenTypeFeatureList(data []byte, offset, lookupCount int, tag strin
 	for i := 0; i < count; i++ {
 		record := data[offset+2+i*6 : offset+8+i*6]
 		featureTag := string(record[:4])
-		if i > 0 && featureTag <= previousFeatureTag {
-			return 0, fmt.Errorf("goheadless: invalid %s table: FeatureRecords are not strictly ordered by tag", tag)
+		if i > 0 && featureTag < previousFeatureTag {
+			return 0, fmt.Errorf("goheadless: invalid %s table: FeatureRecords are not sorted by tag", tag)
 		}
 		previousFeatureTag = featureTag
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
@@ -3083,7 +3083,7 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 	for i := 0; i < featureCount; i++ {
 		record := data[featureOffset+2+i*6 : featureOffset+8+i*6]
 		tag := string(record[:4])
-		if i > 0 && tag <= previousFeatureTag { return nil, fmt.Errorf("goheadless: %s FeatureRecords are not sorted by unique FeatureTag", tableTag) }
+		if i > 0 && tag < previousFeatureTag { return nil, fmt.Errorf("goheadless: %s FeatureRecords are not sorted by FeatureTag", tableTag) }
 		previousFeatureTag = tag
 		offset := int(binary.BigEndian.Uint16(record[4:6]))
 		if offset < featureRecordsEnd || offset > len(data)-featureOffset-4 { return nil, fmt.Errorf("goheadless: %s FeatureRecord %q offset out of bounds", tableTag, tag) }
