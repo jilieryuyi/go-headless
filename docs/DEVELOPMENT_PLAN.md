@@ -7722,3 +7722,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused and full local tests.
 
 **Status:** TODO — next planned contextual GPOS execution increment.
+
+
+### Stage 4043 implementation update — parsed GPOS chain-context matching
+
+- [x] Reuse the Stage 4042 parsed Format 3 rule in the shared contextual matcher.
+- [x] Verify the positive sequence across disjoint Backtrack, Input, and Lookahead coverage sets.
+- [x] Verify independent mismatches in Backtrack, first Input, second Input, and Lookahead do not match.
+- [ ] Add nested GPOS positioning lookup execution coverage for the matched SequenceIndex.
+- [ ] Run focused and full local tests after the new matcher regression.
+
+**Status:** PARTIALLY IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Test commit: `ac3d7e5db19b57c87ba5e92aa1781a85be6d9b4c`. Stage 4042's parser regression also remains unvalidated; the earlier user-reported full-suite pass predates both additions.
