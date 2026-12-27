@@ -5920,3 +5920,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Do not weaken ClassDef range validation or proceed with Type 8 execution until the Format 2 regression is green.
 
 **Status:** DIAGNOSTIC COMMIT PUSHED; LOCAL VALIDATION PENDING. The current remote fixtures visibly encode ClassSetCount=2 and ClassDef Format 1 values 0 and 1. The repeated error is inconsistent with those bytes if the parser receives the expected subtable base and offsets, so the next run must expose the actual class value and class count at the point of rejection.
+
+
+## GSUB Stage 3912 — Correct nested SingleSubst Format 2 fixture — 2026-12-27
+
+- [x] Re-inspect the SFNT Format 2 contextual-substitution fixture and its nested Lookup 1.
+- [x] Correct the nested SingleSubst Format 2 layout: the glyph count belongs at offset 4, the substitute glyph array begins at offset 6, and the Coverage starts at its declared offset 8.
+- [x] Keep the ClassDef range validation strict; the nested SingleSubst fixture correction is independent of the reported ClassDef failure.
+- [ ] Pull the latest `main` and rerun the two Format 2 tests plus `go test ./... -json -timeout=300s`.
+- [ ] Use the improved ClassDef diagnostic from Stage 3911 to resolve the remaining ClassDef failure; do not infer that this independent fixture correction fixes it.
+
+**Status:** FIXTURE CORRECTION COMMITTED; LOCAL VALIDATION PENDING. No local Go test execution is available in this workspace.
