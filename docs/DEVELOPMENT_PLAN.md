@@ -8745,8 +8745,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Assert the replacement GSUB table is readable before invoking shaping.
 - [x] Harden `FontContainer.Table` to reject out-of-range table metadata without slicing panic; use subtraction-based bounds validation to avoid offset-plus-length overflow.
 - [x] Add in-module `TestFontContainer` coverage for an out-of-bounds in-memory table range and maximal offset/length overflow metadata.
-- [ ] Run the focused cross-pipeline regression and full local suite.
+- [x] Run the focused cross-pipeline regression and full local suite (user reports the complete `go test ./... -json -timeout=300s` suite passes).
 
 **Failure analysis:** The ReverseChain case appended a replacement GSUB table after `font` had captured the original `fontData` slice header. When append reallocated the backing array, `font.data` still referenced the old 320-byte slice while the shared table directory recorded an end offset of 358. `FontContainer.Table` then panicked while slicing. This was a synthetic-fixture ownership bug; the public table accessor also lacked defensive bounds checks for malformed in-memory metadata, so it is now hardened to return `(nil, false)` rather than panic.
-**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING. CI results are intentionally excluded.
+**Status:** FIX COMMITTED; FULL LOCAL TEST SUITE PASSED per user report. Stage 4096 is accepted. CI results are intentionally excluded.
 **Commits:** `ed2dcdc` (bounds-safe accessor), `1a9c61d` (fixture slice-header refresh), `e203fc9` (invalid table-range regression).
+
+
+## Font shaping Stage 4097 — ContextSubst output consumed by selected GPOS
+
+- [x] Add a real GSUB Lookup Type 5 ContextSubst Format 3 root lookup selected by the DFLT/rlig feature.
+- [x] Exercise a nested Lookup Type 1 SingleSubst action (glyph 0 → glyph 1) through the production selected-lookup graph parser and executor.
+- [x] Add a selected GPOS SinglePos lookup targeting the contextual substitution output glyph 1.
+- [x] Assert GSUB recomputes the glyph advance from hmtx (500) and GPOS adds XAdvance +25 (final 525).
+- [x] Keep the regression in the existing `font_test.go`; do not add another test file.
+- [ ] Run the focused ContextSubst→GPOS regression and full local suite on the latest commit.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The user reported the complete local suite passing on the preceding Stage 4096 fix. This new contextual cross-pipeline test is not covered by that earlier run. No production behavior was changed because the selected ContextSubst executor already routes nested substitutions through the common GSUB execution plan. CI results are excluded.
+
+**Next:** After local acceptance, add equivalent ChainContextSubst→GPOS coverage (including backtrack/input/lookahead matching and nested lookup dispatch), then expand lookup-flag filtering cases across the GSUB→GPOS boundary.
