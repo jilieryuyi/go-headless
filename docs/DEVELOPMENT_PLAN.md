@@ -6050,3 +6050,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Design note:** Type 3 AlternateSubst is not an unconditional shaping feature. Applying the first encoded alternate to every encountered glyph without an explicit request changes typography unexpectedly. The shaper now enables only explicitly requested alternate features; within a selected AlternateSet, the renderer still deterministically chooses the first encoded candidate because there is not yet an index-per-glyph selection API. This keeps behavior deterministic without silently enabling stylistic changes.
 
 **Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No local tests, gofmt, vet, or CI results are claimed.
+
+
+## GSUB contextual nested ExtensionSubst unsupported-type diagnostic — 2026-12-27
+
+- [x] Reproduce the reported regression: a contextual nested ExtensionSubst wrapping valid Lookup Type 3 reached the generic nested-lookup switch and emitted the wrong error text.
+- [x] Keep the global ExtensionSubst wrapped-type validator permissive for Type 3, which is supported by the top-level AlternateSubst pipeline.
+- [x] Add a contextual-graph-specific supported-type gate immediately after validating all wrapper headers and enforcing the Lookup-wide wrapped-type invariant.
+- [x] Reject wrapped types outside the contextual executor's implemented nested set (1, 2, 4, 5) with the explicit `GSUB ExtensionSubst wraps unsupported lookup type N` diagnostic.
+- [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder/nested_ExtensionSubst_unsupported_wrapped_lookup_rejected` and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; USER VALIDATION PENDING.
+
+**Root cause:** Type 3 was correctly added to the shared ExtensionSubst wrapped-type allowlist for top-level AlternateSubst, but the contextual nested-lookup executor does not yet implement nested Type 3 execution. The shared parser accepted the wrapper, and the contextual switch later produced a generic unsupported nested lookup error. The fix separates global wrapper validity from the contextual executor's narrower support set, restoring the expected wrapper-specific error without disabling top-level Type 3.
+
+**Commit:** `4a96433` (`fix: preserve unsupported nested extension lookup diagnostics`).
+
+**Validation limitation:** This editing environment has no local Go toolchain or checkout. The reported failure is addressed in source, but no Go test or formatting command is claimed as executed here. CI remains excluded.
