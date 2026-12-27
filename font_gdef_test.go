@@ -1783,9 +1783,9 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		// nested MarkToMark lookup independently skips the same mark when
 		// searching for its parent.
 		contextSubtable := gpos[58 : 58+38]
-		binary.BigEndian.PutUint16(contextSubtable[22:], 4) // Backtrack glyph.
-		binary.BigEndian.PutUint16(contextSubtable[28:], 3) // Input child mark.
-		binary.BigEndian.PutUint16(contextSubtable[34:], 1) // Lookahead glyph.
+		binary.BigEndian.PutUint16(contextSubtable[24:], 4) // Backtrack coverage glyph.
+		binary.BigEndian.PutUint16(contextSubtable[30:], 3) // Input coverage child mark.
+		binary.BigEndian.PutUint16(contextSubtable[36:], 1) // Lookahead coverage glyph.
 
 		shaped := ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
