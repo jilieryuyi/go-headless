@@ -22547,7 +22547,7 @@ func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 	// merging the visible A/B text ahead of the retained selector changes
 	// the cluster text stream from A+VS+B to AB+VS. Keep this explicit until
 	// the cluster model can represent a non-contiguous ligature source span.
-	if err := ValidateShapedText("a\\uFE0Fb", ShapedText{Clusters: updated}); err == nil {
+	if err := ValidateShapedText("a\uFE0Fb", ShapedText{Clusters: updated}); err == nil {
 		t.Fatal("expected source-order validation to reject ligature text moved ahead of the intervening glyphless selector")
 	}
 }
