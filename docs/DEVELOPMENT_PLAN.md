@@ -7,9 +7,10 @@
 - [x] Restore parent-origin-based MarkToMark positioning; retain finite checks for the parent origin, anchor additions/subtractions, and advance adjustment.
 - [x] Update the filtered-intermediate and overflow regressions in the existing `font_test.go`, plus contextual and real-font expectations in the existing `font_gdef_test.go`, to verify replacement semantics and a genuine parent-origin/anchor overflow.
 - [x] User reports `go test ./... -json -timeout=300s` passes on 2026-12-27 after the corrected replacement semantics.
-- [ ] Add focused coverage for contextual PosLookupRecord references to attachment lookups, preserving record order while verifying MarkToMark observes the completed parent origin.
+- [x] Add a regression in the existing `font_test.go`: a contextual PosLookupRecord first applies MarkToBase to the parent mark, then MarkToMark to its child; assert the child offset is computed from the resolved parent origin.
+- [ ] Obtain user-local focused and full-suite validation for the new contextual attachment regression; correct execution only if the regression exposes a defect.
 
-**Status:** IN_PROGRESS — dependency-phase implementation and corrected MarkToMark replacement semantics are committed to `main` and validated by the user's full local suite. The remaining work is a targeted contextual-attachment ordering regression and any implementation correction it demonstrates. CI is ignored.
+**Status:** IN_PROGRESS — dependency-phase implementation and corrected MarkToMark replacement semantics passed the user's previous full local suite. The contextual parent/child integration regression is now committed; validation of this new test is pending. CI is ignored.
 
 **Acceptance:** A child mark receives the already-computed parent MarkToBase/MarkToLigature offset regardless of selected Feature record order; existing lookup filtering, anchor validation, and atomicity behavior remain intact; focused and full local tests pass.
 
