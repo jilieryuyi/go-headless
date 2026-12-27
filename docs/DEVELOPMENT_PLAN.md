@@ -922,3 +922,16 @@
 **Specification reference:** [OpenType gvar table](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar) and [common tuple variation formats](https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats).
 
 **Acceptance:** valid `gvar` headers and tuple descriptors are decoded lazily with checked extents; malformed offsets, reserved flags, tuple indices, and coordinate tuples are rejected without oversized allocations; the full local test suite passes. CI is ignored.
+
+## Stage 71 — Decode bounded gvar packed point numbers and delta runs (2026-12-27)
+
+- [ ] Implement packed point-number decoding, including the all-points sentinel, byte/word run selection, cumulative point indices, and strict glyph-point bounds.
+- [ ] Implement packed delta decoding for zero, signed-byte, and signed-word runs with exact output counts and truncation checks.
+- [ ] Enforce per-call decoded-value budgets before allocation and reject reserved/invalid run encodings.
+- [ ] Add valid boundary and malformed-run fixtures to the existing `font_test.go`; do not add a new test file.
+- [ ] Keep tuple-to-outline application and IUP interpolation out of scope until tuple payload boundaries and point domains are wired end-to-end.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — implementing independently testable packed-data primitives as the next layer after Stage 70.
+
+**Acceptance:** packed point lists and delta runs decode deterministically with bounded allocations, exact consumed-byte reporting, and rejection of truncated or out-of-range streams; the full local suite passes. CI is ignored.
