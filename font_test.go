@@ -37609,6 +37609,44 @@ func TestOpenTypeChainContextPositionFormat3HandlesManySharedSectionCoverages(t 
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat3BoundsAdjacentFormat2Coverages(t *testing.T) {
+	const backtrackOffset = 34
+	const inputOffset = 24
+	const lookaheadOffset = 34
+	const dataLength = 44
+	data := make([]byte, dataLength)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], 1)
+	binary.BigEndian.PutUint16(data[4:], backtrackOffset)
+	binary.BigEndian.PutUint16(data[6:], 1)
+	binary.BigEndian.PutUint16(data[8:], inputOffset)
+	binary.BigEndian.PutUint16(data[10:], 1)
+	binary.BigEndian.PutUint16(data[12:], lookaheadOffset)
+	binary.BigEndian.PutUint16(data[14:], 0) // No positioning records.
+
+	// The two ten-byte Format 2 Coverage tables are exactly adjacent.
+	for _, child := range []struct {
+		offset int
+		glyph  uint16
+	}{{inputOffset, 5}, {backtrackOffset, 9}} {
+		binary.BigEndian.PutUint16(data[child.offset:], 2)
+		binary.BigEndian.PutUint16(data[child.offset+2:], 1)
+		binary.BigEndian.PutUint16(data[child.offset+4:], child.glyph)
+		binary.BigEndian.PutUint16(data[child.offset+6:], child.glyph)
+		binary.BigEndian.PutUint16(data[child.offset+8:], 0)
+	}
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 0)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected adjacent Format 2 Coverage children: %v", err)
+	}
+	if len(rules) != 1 || !reflect.DeepEqual(rules[0].Backtrack, [][]uint16{{9}}) ||
+		!reflect.DeepEqual(rules[0].Input, [][]uint16{{5}}) ||
+		!reflect.DeepEqual(rules[0].Lookahead, [][]uint16{{9}}) ||
+		len(rules[0].Records) != 0 {
+		t.Fatalf("adjacent Format 2 Coverage children decoded incorrectly: %+v", rules)
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat3HandlesMixedSectionCoverageFanOut(t *testing.T) {
 	const backtrackCount = 512
 	const inputCount = 1024

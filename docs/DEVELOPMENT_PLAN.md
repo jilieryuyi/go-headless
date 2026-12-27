@@ -1719,9 +1719,22 @@
 - [x] Arrange encoded offsets in non-monotonic order so the parser must sort child boundaries without changing semantic section order.
 - [x] Keep the seed in the existing `FuzzOpenTypeChainContextPositionFormat3` target in `font_test.go`.
 - [x] Commit fuzz corpus update directly to `main`: `5cc94572` (seed), `34e3f062` (correct encoded child offsets).
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+- [x] Commit the validated stage directly to `main`.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
+
+**Acceptance:** The existing chained Format 3 fuzz target continuously exercises multiple aliased Coverage children whose physical order differs from their Backtrack/Input/Lookahead reference order, and confirms deterministic decoding.
+
+## Stage 239 — Verify adjacent Format 2 Coverage children with reverse-ordered cross-section aliases (2026-12-28)
+
+- [x] Add a deterministic ChainContextPos Format 3 fixture using two adjacent Format 2 Coverage tables, each with one glyph range.
+- [x] Reference the higher-offset child before the lower-offset child across Backtrack, Input, and Lookahead.
+- [x] Assert exact decoded glyphs at every section position, proving child extents stop at the immediately adjacent sibling boundary.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — fuzz corpus extended with a mixed, reverse-ordered alias fixture; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — adjacent variable-length Coverage child regression added; awaiting user-local full-suite validation. CI is ignored.
 
-**Acceptance:** The existing chained Format 3 fuzz target continuously exercises multiple aliased Coverage children whose physical order differs from their Backtrack/Input/Lookahead reference order, and confirms deterministic decoding.
+**Acceptance:** Format 2 Coverage children that are physically adjacent and referenced in non-monotonic order decode independently without consuming bytes from the next sibling or changing logical section order.
