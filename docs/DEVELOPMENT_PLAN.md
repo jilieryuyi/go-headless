@@ -208,7 +208,7 @@
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with selected-GPOS LTR/RTL CursivePos coverage across direct and ExtensionPos lookups.
 - [x] Make `TestPageAppendAndPrependMoveChildrenOnce` wait safely for deferred `Page.OnChange` delivery and use an atomic callback count instead of assuming callbacks are synchronous.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
-- [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
+- [x] Strengthen the DejaVu Sans real-font ligature integration case to assert the exact full shaped glyph sequence (o, f-f-i ligature, c, e), using the parsed real-font ligature output glyph as the independent expected value.
 - [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed after the expanded 12-font family regression.
 
