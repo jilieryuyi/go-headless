@@ -2,10 +2,10 @@
 
 - [x] Audit the direct referenced-lookup and contextual-lookup execution boundaries; both validate LookupFlag/GDEF compatibility before applying the selected operation.
 - [x] Add table-driven regressions for parent contextual lookups missing GlyphClassDef, missing MarkAttachClassDef, and containing an out-of-range MarkFilteringSet.
-- [x] Add nested child-lookup regressions where a valid first PosLookupRecord applies to the staged run and a later child fails because MarkAttachClassDef is missing or MarkFilteringSet is out of range.
+- [x] Add nested child-lookup regressions where a valid first PosLookupRecord applies to the staged run and a later child fails because GlyphClassDef or MarkAttachClassDef is missing, or MarkFilteringSet is out of range.
 - [x] Verify valid child MarkAttachClassDef metadata remains executable.
 - [x] Assert failed contextual execution leaves caller clusters unchanged and clears the active contextual-execution path.
-- [x] Reuse the existing `font_test.go`; no new test file or dependency. Commit: `c8582a23`.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency. Commits: `c8582a23`, `56f54b74`.
 - [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
 
 **Status:** IN_PROGRESS — execution-boundary regression coverage committed. Local Go test execution is not available through the connected GitHub repository interface; await the user's local test result before closing the stage.
