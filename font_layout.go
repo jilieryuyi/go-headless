@@ -1397,6 +1397,7 @@ type openTypeContextSubstitutionLookup struct {
 	// NestedContexts stores parsed type-5 rules by referenced LookupList index.
 	// The graph is keyed rather than recursively expanded to keep parsing bounded.
 	NestedContexts map[uint16][]*openTypeContextSubstitutionRule
+	NestedReverseChains map[uint16][]*openTypeReverseChainSingleSubstitutionRule
 }
 
 // parseOpenTypeGSUBExtensionSubtableType validates the ExtensionSubst header
@@ -1691,7 +1692,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				// boundary, preserving the diagnostic that identifies the
 				// unsupported ExtensionSubst payload rather than reporting a
 				// generic unsupported nested lookup later.
-				if wrappedType != 1 && wrappedType != 2 && wrappedType != 3 && wrappedType != 4 && wrappedType != 5 {
+				if wrappedType != 1 && wrappedType != 2 && wrappedType != 3 && wrappedType != 4 && wrappedType != 5 && wrappedType != 8 {
 					return nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d in contextual nested lookup %d", wrappedType, index)
 				}
 				wrappedSubtables := make([][]byte, 0, len(nestedSubtables))
@@ -1706,6 +1707,19 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				nestedSubtables = wrappedSubtables
 			}
 			switch nestedKind {
+			case 8:
+				if contextLookup.NestedReverseChains == nil {
+					contextLookup.NestedReverseChains = make(map[uint16][]*openTypeReverseChainSingleSubstitutionRule)
+				}
+				parsed := make([]*openTypeReverseChainSingleSubstitutionRule, 0, len(nestedSubtables))
+				for subtableIndex, nestedSubtable := range nestedSubtables {
+					rule, parseErr := parseOpenTypeReverseChainSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
+					if parseErr != nil {
+						return nil, fmt.Errorf("goheadless: invalid nested GSUB ReverseChainSingleSubst lookup %d subtable %d: %w", index, subtableIndex, parseErr)
+					}
+					parsed = append(parsed, rule)
+				}
+				contextLookup.NestedReverseChains[lookupIndex] = parsed
 			case 3:
 				// Contextual nested AlternateSubst follows the same deterministic
 				// policy as a selected top-level alternate lookup: use the first
@@ -1791,7 +1805,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 				contextLookup.NestedContexts[lookupIndex] = parsed
 			default:
-				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, AlternateSubst 3, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
+				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, AlternateSubst 3, LigatureSubst 4, ContextSubst 5, ReverseChainSingleSubst 8)", index, nestedKind)
 			}
 		}
 		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
