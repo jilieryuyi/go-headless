@@ -506,3 +506,17 @@
 
 **Acceptance:** Exact map aliases share one decoded mapping; non-aliased maps remain independent; VVAR format restrictions and all physical-range checks remain unchanged. Full local tests pass. CI is ignored.
 
+
+
+## Stage 158 — Reject avar map-before-store overlap before store extent decoding (2026-12-28)
+
+- [x] Reproduce the reported ordering defect from `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables`: a map occupying [30,35) with the store beginning at byte 34 was misreported as an invalid store extent.
+- [x] Use the already parsed DeltaSetIndexMap length to detect map-before-store overlap before passing the store slice to `itemVariationStoreEncodedLength`.
+- [x] Preserve the existing store-before-map overlap path, malformed-map precedence, and valid non-overlapping layouts.
+- [x] Reuse the existing `font_test.go` regression; no new test file.
+- [x] Commit the production fix directly to `main` (`5b90f55f`).
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now compares the known map end with the store start before interpreting overlapping map bytes as a store header. The reported test is the existing regression and must be rerun locally by the user.
+
+**Acceptance:** Map-before-store partial overlap returns the explicit `overlaps variation store` diagnostic; reverse-order overlap remains rejected; valid store-before-map layouts and malformed-map diagnostic ordering remain unchanged. Full local tests pass. CI is ignored.
