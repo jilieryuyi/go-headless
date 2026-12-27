@@ -1,3 +1,18 @@
+## Stage 94 — Align IgnoreMarks non-contiguous ligature assertion with source-order preservation (2026-12-28)
+
+- [x] Trace the reported failure to the expected `Text` value in the IgnoreMarks extension-wrapped ligature regression.
+- [x] Preserve the implementation's source-order representation: the ligature head retains source text `f`, while `LigatureComponents` records the complete logical component sequence `[f, i]`.
+- [x] Keep the interstitial mark and consumed `i` source cluster in their original positions; do not concatenate `fi` into the head's source-text field.
+- [x] Update the assertion and its rationale in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`60855e1b`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — corrected the regression expectation to match the non-contiguous cluster source-order invariant; full local validation is pending.
+
+**Acceptance:** The IgnoreMarks ligature retains glyph 3 and flattened components `[f, i]`, while the mark and consumed source clusters remain in source order and `ValidateShapedText` accepts the result. CI is ignored.
+
+---
+
 ## Stage 93 — Apply parsed GVAR intermediate-region tuples through the simple-outline API (2026-12-28)
 
 - [x] Add an end-to-end simple-glyph regression whose parsed GVAR tuple embeds a peak coordinate and explicit intermediate start/end coordinates.
