@@ -36598,3 +36598,44 @@ func FuzzOpenTypePairPositionFormat1(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzOpenTypePairPositionFormat2 checks class-matrix dimensions, side-table
+// offsets, Coverage bounds, and ClassDef assignments for arbitrary PairPos data.
+func FuzzOpenTypePairPositionFormat2(f *testing.F) {
+	valid := []byte{
+		0, 2, 0, 16, // format 2, Coverage
+		0, 0, 0, 0, // both ValueFormats empty
+		0, 22, 0, 30, // ClassDef1 and ClassDef2
+		0, 1, 0, 1, // one class in each dimension
+		0, 1, 0, 1, 0, 1, // Coverage format 1, glyph 1
+		0, 1, 0, 0, 0, 1, 0, 0, // ClassDef1 format 1
+		0, 1, 0, 0, 0, 1, 0, 0, // ClassDef2 format 1
+	}
+	f.Add(valid, uint16(4))
+	f.Add([]byte{
+		0, 2, 0, 16, 0, 1, 0, 1, 0, 22, 0, 30, 0, 1, 0, 1,
+		0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+	}, uint16(4))
+	f.Add([]byte{}, uint16(0))
+	f.Add(valid[:16], uint16(65535))
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		got, err := parseOpenTypePairPositionFormat2(data, glyphCount)
+		if err != nil {
+			return
+		}
+		if len(got.coverage) != int(glyphCount) || len(got.class1) != int(glyphCount) || len(got.class2) != int(glyphCount) {
+			t.Fatalf("accepted PairPos has inconsistent glyph arrays: coverage=%d class1=%d class2=%d glyphCount=%d",
+				len(got.coverage), len(got.class1), len(got.class2), glyphCount)
+		}
+		if got.class1Count == 0 || got.class2Count == 0 {
+			t.Fatalf("accepted PairPos has zero class dimensions: %d × %d", got.class1Count, got.class2Count)
+		}
+		for glyph := 0; glyph < int(glyphCount); glyph++ {
+			if got.class1[glyph] >= got.class1Count || got.class2[glyph] >= got.class2Count {
+				t.Fatalf("glyph %d has out-of-range classes (%d,%d) for dimensions (%d,%d)",
+					glyph, got.class1[glyph], got.class2[glyph], got.class1Count, got.class2Count)
+			}
+		}
+	})
+}
