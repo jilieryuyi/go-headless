@@ -9060,14 +9060,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [ ] Extend parsed-SFNT ContextPos and ChainContextPos fixtures to nested MarkToLigature and MarkToMark positioning, reusing the existing GDEF MarkAttachmentType fixture builders where possible.
 - [x] Add execution-level coverage for multiple PosLookupRecords targeting distinct input SequenceIndex values in one contextual rule, with independent nested MarkAttachmentType flags and separate base/mark anchor pairs. Test: `TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences`.
-- [x] Verify a contextual PosLookupRecord can invoke nested MarkToMark at a later SequenceIndex while the nested lookup skips an intermediate mark using its own MarkAttachmentType. Test: `TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering`.
+- [x] Verify a contextual PosLookupRecord invokes nested MarkToMark at a later SequenceIndex while the nested lookup skips an intermediate mark using its own MarkAttachmentType. Test: `TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering`. The user subsequently reported the full suite passed.
+- [x] Add execution-level coverage for nested MarkToLigature at a later SequenceIndex, including filtered intermediate marks and final-component anchor selection. Test: `TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering`.
 - [ ] Extend parsed-SFNT ContextPos/ChainContextPos fixtures to MarkToMark and MarkToLigature and assert component/parent-anchor selection.
 - [ ] Extend the multi-record fixture to parsed-SFNT ContextPos/ChainContextPos and assert record order with observable cumulative adjustments.
 - [x] Keep additions in existing font module test files; no per-feature test file created.
-- [ ] Run focused contextual attachment tests and the full local suite after the latest nested MarkToMark test; record user-reported results separately from locally executed validation.
+- [ ] Run focused contextual attachment tests and the full local suite after the latest nested MarkToLigature test; record user-reported results separately from locally executed validation.
 
 **Status:** IN PROGRESS.
 
-**Progress:** The user reported `go test ./... -json -timeout=300s` passed after the multiple-SequenceIndex test was committed, validating that addition. A further execution-level nested MarkToMark regression was then committed and is awaiting the next user test run. Commits: `3bbd68f5d3e4ae888e83e7a99871db080702656e`, `503bc69a6a02e7724b8f4271df54e6df0afc78`, `b99ca2a9c27fe8dee742ff664b4bb0e11feec047`.
+**Progress:** The user reported `go test ./... -json -timeout=300s` passed after the nested MarkToMark regression was committed. A further execution-level nested MarkToLigature regression has now been committed and awaits validation. Commits: `3bbd68f5d3e4ae888e83e7a99871db080702656e`, `503bc69a6a02e7724b8f4271df54e6df0afc78`, `b99ca2a9c27fe8dee742ff664b4bb0e11feec047`, `ebcd77d26bdad56a6452e240e896a9c35106c553`, `6277eba3f196d997d3ea5c27d00f251e85539fcf`.
 
 **Acceptance:** Parsed-SFNT ContextPos/ChainContextPos can dispatch nested MarkToBase, MarkToLigature, and MarkToMark attachment lookups in sequence, with correct GDEF filtering, target glyph selection, anchor resolution, and unchanged skipped clusters.
