@@ -722,10 +722,13 @@ func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple 
 		return nil, errors.New("goheadless: gvar contour ends do not cover outline points")
 	}
 	pointCount := outlineCount + phantomPointCount
+	if pointCount > int(^uint16(0))+1 {
+		return nil, errors.New("goheadless: gvar point domain exceeds packed point-number range")
+	}
 	x := make([]int32, pointCount)
 	y := make([]int32, pointCount)
 	if tuple.allPoints {
-		if len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+		if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
 			return nil, errors.New("goheadless: all-points gvar tuple delta count mismatch")
 		}
 		for i := 0; i < pointCount; i++ {
