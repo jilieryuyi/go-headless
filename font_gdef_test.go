@@ -1867,3 +1867,75 @@ func TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags(t *testing
 		})
 	}
 }
+
+
+// TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences verifies
+// that one ContextPos rule dispatches multiple nested attachment lookups to
+// their own SequenceIndex targets without collapsing the glyph indices.
+func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor {
+		return &gposMarkBaseAnchor{X: x, Y: y}
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{0, 1, 3, 1, 3, 1},
+		markAttachClasses: []uint16{0, 0, 1, 0, 1, 0},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "base-a", HasGlyph: true, Advance: 500},
+		{GlyphID: 2, Text: "mark-a", HasGlyph: true},
+		{GlyphID: 3, Text: "base-b", HasGlyph: true, Advance: 600},
+		{GlyphID: 4, Text: "mark-b", HasGlyph: true},
+		{GlyphID: 5, Text: "trailing-base", HasGlyph: true, Advance: 700},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}, {4}, {5}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 3, LookupListIndex: 2},
+				},
+			}},
+			glyphDefinition: gdef,
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag:      0x0100,
+			glyphDefinition: gdef,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: *anchor(5, 6)},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {anchor(30, 40)},
+				},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			lookupFlag:      0x0100,
+			glyphDefinition: gdef,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					4: {Class: 0, Anchor: *anchor(7, 8)},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					3: {anchor(50, 70)},
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual rule with multiple nested attachment records: %v", err)
+	}
+	if got := clusters[1]; got.XOffset != -475 || got.YOffset != 34 || got.Advance != 0 {
+		t.Fatalf("SequenceIndex 1 mark = %+v, want offsets (-475,34) and zero advance", got)
+	}
+	if got := clusters[3]; got.XOffset != -543 || got.YOffset != 62 || got.Advance != 0 {
+		t.Fatalf("SequenceIndex 3 mark = %+v, want offsets (-543,62) and zero advance", got)
+	}
+	if clusters[0].Advance != 500 || clusters[2].Advance != 600 || clusters[4].Advance != 700 {
+		t.Fatalf("nested attachment changed base advances: %+v", clusters)
+	}
+}
