@@ -27102,3 +27102,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused MultipleSubst parser regressions and the full `go test ./... -json -timeout=300s` suite locally.
 
 **Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions), `75c8a3d890c9fb17e347242c7e5d7bba58e6b0b6` (Sequence-to-Sequence overlap regression). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
+
+- [x] Fix false-positive overlap detection: Sequence records located before Coverage are valid; cap their range at Coverage start and reject only when their declared payload crosses that boundary or a Sequence starts inside Coverage.
+- [x] Correct the duplicate-offset fixture so its Coverage contains the same number of glyphs as SequenceCount and reaches the duplicate-offset validation.
+- [x] Keep the full-suite validation status pending until the user reruns the complete test command after these corrections.
+
+**Latest failure analysis (2026-12-27):** The user's run exposed a false positive in the new Sequence/Coverage interval test. It treated every Sequence whose start preceded Coverage as overlapping because it compared the Sequence start to Coverage end without first bounding the Sequence by Coverage start. The duplicate-offset fixture also declared one covered glyph for two Sequence entries, so it failed earlier at the SequenceCount check. Both issues are corrected in commits `cd88aef8b39f82687062e55bc7ad9b59df55ed7e`, `8d6714f2f65341289753cad6eb0904bddcd53445`, and `337b6212719f9175a609a3e5c72823fbe421dec1`. The full suite has not yet been rerun locally.
