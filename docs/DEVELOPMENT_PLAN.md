@@ -9179,8 +9179,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Preserve final-component selection for marks after the complete ligature span and for compact contiguous ligatures.
 - [x] Add regression coverage to the existing `font_gdef_test.go` file; do not create a new test file.
 - [x] Cover marks both before and after a retained source-only continuation, plus a mark after the complete ligature span.
+- [x] Cover three components with repeated source text (`f`, `f`, `i`) and verify each interstitial mark selects the corresponding distinct anchor.
 - [ ] Run the focused `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` regression and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING (2026-12-27). `applyOpenTypeMarkToLigatureWithLookupInPlace` now inspects source-only continuation clusters before a mark retained inside a non-contiguous ligature span. It advances the component index only when a continuation's source text matches the next recorded ligature component (after stripping trailing variation selectors), so variation-selector-only continuation clusters do not masquerade as components. Marks outside the span continue to select the final component. Added `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan`, asserting distinct first/final component anchors and preserved ligature source metadata. Production commit: `28da2e6ad5350c0b1a5e59ed8860a5d7c4901af6`; test commit: `4befda132f82a7544978da116546ea4f86fa8ee1`. The user's full-suite pass predates these Stage 4120 changes and does not validate them. This editing environment has no local checkout/test execution; do not claim local validation. CI results are excluded.
+
+
+
+**Repeated-component regression (2026-12-27):** Expanded the consolidated Stage 4120 test to a three-component `ffi` ligature with repeated `f` component text and distinct anchors. It checks marks in all three source-component positions and a mark after the completed span, ensuring each retained source-only continuation advances the component index exactly once. Commit: `df8bac8c6266c31a0090128dcc721fbe210b8f89`. The test is committed but not executed locally; focused and full-suite validation remain pending.
 
 **Acceptance:** A mark inside a non-contiguous ligature span uses the anchor of the source component preceding it; marks after the complete span retain final-component behavior; component metadata and source-only continuations remain intact; focused and full local tests pass.
