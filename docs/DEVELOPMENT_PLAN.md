@@ -1,3 +1,17 @@
+## Stage 59 — Align variation-region boundary fixture with ignored-axis semantics (2026-12-27)
+
+- [x] Recheck the reported fvar 1.1 failure against current `main`: `font_variations.go` already accepts minor versions when the major version is 1 (Stage 58, commit `365e6189`). The reported error therefore comes from a local checkout predating that commit.
+- [x] Recheck the GPOS FeatureVariations fixture: current `main` writes `wght` name ID 256 and `wdth` name ID 257 and asserts both before parsing (commits `ca41b7c6` and `abe63dfb`). The reported line mapping predates that assertion, indicating the local test file is also stale.
+- [x] Correct the variation-region boundary test: its boundary case previously reused a zero-straddling axis that is intentionally ignored, so its expected scalar of zero contradicted the implementation. Use a valid one-sided support region for the boundary assertion; retain the separate zero-straddling ignored-axis case.
+- [x] Commit the test correction directly to `main` (`06f4fbc7`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN_PROGRESS — source and fixture corrections are committed; full-suite local validation is pending.
+
+**Acceptance:** current `main` accepts fvar 1.x minor revisions, validates both GPOS axis name IDs, returns zero at a valid support boundary, ignores zero-straddling nonzero-peak axes, and passes the user's full local test suite. CI is ignored.
+
+---
+
 ## Stage 58 — Accept forward-compatible fvar minor versions (2026-12-27)
 
 - [x] Trace `TestFontVariationAxesAcceptsExtendedRecords`: its valid future-minor fixture uses fvar 1.1, but the parser rejected every version except 1.0 before inspecting declared record sizes.
