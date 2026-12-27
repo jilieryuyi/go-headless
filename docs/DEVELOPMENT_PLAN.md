@@ -863,6 +863,18 @@
 - [x] Keep implementation in `font_hvar.go` / `font_vvar.go` and tests in existing `font_test.go`; no new test files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — HVAR/VVAR map pre-validation and regressions committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing HVAR/VVAR map pre-validation.
 
-**Acceptance:** malformed HVAR/VVAR maps are rejected before ItemVariationStore decoding; valid maps, shared maps, overlap checks, axis counts and delta references retain their behavior; full local suite passes. CI is ignored.
+**Acceptance:** malformed HVAR/VVAR maps are rejected before ItemVariationStore decoding; valid maps, shared maps, overlap checks, axis counts and delta references retain their behavior; full local suite passed per user feedback. CI is ignored.
+
+## Stage 67 — Validate avar 2.0 axis maps before decoding the variation store (2026-12-27)
+
+- [x] Decode and validate the avar 2.0 DeltaSetIndexMap before parsing the potentially larger ItemVariationStore, regardless of physical table ordering.
+- [x] Preserve both map-before-store and store-before-map layouts, including complete extent overlap rejection after the store extent is known.
+- [x] Add a regression combining an invalid axis map with a malformed store in the store-before-map layout and assert that the map error is reported first.
+- [x] Keep implementation in `font_variations.go` and regression coverage in existing `font_test.go`; no new test files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — avar 2.0 map pre-validation and regression committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** malformed avar 2.0 maps are rejected before ItemVariationStore decoding; both legal physical layouts and overlap checks remain supported; full local suite passes. CI is ignored.
