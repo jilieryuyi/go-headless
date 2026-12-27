@@ -539,7 +539,7 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	// inside the map as an ItemVariationStore header; otherwise the extent
 	// helper can mask the more precise sibling-overlap diagnostic.
 	if axisIndexMapOffset != 0 && varStoreOffset != 0 &&
-		axisIndexMapOffset < varStoreOffset && varStoreOffset < axisMapEnd {
+		varStoreOffset >= axisIndexMapOffset && varStoreOffset < axisMapEnd {
 		return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
 	}
 	if varStoreOffset != 0 {
@@ -549,6 +549,12 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		// not a second structure to decode.
 		storeLength, lengthErr := itemVariationStoreEncodedLength(storeData)
 		if lengthErr != nil || storeLength < 8 || uint64(storeLength) > uint64(len(table))-varStoreOffset {
+			// Keep overlap diagnostics stable even if malformed store bytes
+			// are actually the tail of an already decoded DeltaSetIndexMap.
+			if axisIndexMapOffset != 0 && varStoreOffset >= axisIndexMapOffset &&
+				varStoreOffset < axisMapEnd {
+				return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
+			}
 			return fmt.Errorf("goheadless: invalid avar variation store extent")
 		}
 		storeEnd = varStoreOffset + uint64(storeLength)
