@@ -19845,7 +19845,10 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 			if err != nil {
 				t.Fatalf("parse aliased Coverage tables: %v", err)
 			}
-			coverages := append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...)
+			coverages := make([][]uint16, 0, len(parsedAlias.Backtrack)+len(parsedAlias.Input)+len(parsedAlias.Lookahead))
+			coverages = append(coverages, parsedAlias.Backtrack...)
+			coverages = append(coverages, parsedAlias.Input...)
+			coverages = append(coverages, parsedAlias.Lookahead...)
 			for _, position := range tc.positions {
 				if position >= len(coverages) {
 					t.Fatalf("aliased Coverage position %d missing from %d parsed tables", position, len(coverages))
