@@ -19781,6 +19781,8 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 	}{
 		{name: "zero input count", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:], 0) }},
 		{name: "coverage points into header", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 2) }},
+		{name: "coverage offset beyond subtable", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 0xffff) }},
+		{name: "coverage format 2 range truncated at sibling boundary", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[22:], 2); binary.BigEndian.PutUint16(data[24:], 1) }},
 		{name: "sequence index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:], 2) }},
 		{name: "lookup index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[20:], 1) }},
 		{name: "truncated lookup record", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[16:], 2) }},
@@ -19797,6 +19799,12 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 	if _, err := parseOpenTypeChainContextSubstitutionFormat3([]byte{0, 3, 0, 0}, 8, 1); err == nil {
 		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
 	}
+	// Coverage offsets may intentionally alias a shared Coverage table.
+	aliased := makeSubtable()
+	binary.BigEndian.PutUint16(aliased[8:], 22) // Input Coverage 0 aliases backtrack Coverage.
+	parsedAlias, err := parseOpenTypeChainContextSubstitutionFormat3(aliased, 8, 1)
+	if err != nil { t.Fatalf("parse aliased Coverage tables: %v", err) }
+	if parsedAlias.Backtrack[0][0] != parsedAlias.Input[0][0] { t.Fatalf("aliased Coverage values differ: backtrack %#v input %#v", parsedAlias.Backtrack, parsedAlias.Input) }
 }
 
 func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
