@@ -37063,6 +37063,12 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 
 func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
+		// Backtrack and Input ClassDef offsets alias.
+		{0, 2, 0, 12, 0, 18, 0, 18, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// Input and Lookahead ClassDef offsets alias.
+		{0, 2, 0, 12, 0, 18, 0, 24, 0, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// Backtrack and Lookahead ClassDef offsets alias.
+		{0, 2, 0, 12, 0, 18, 0, 24, 0, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		// Two ChainPosClassSet entries alias the same bounded class set.
 		{0, 2, 0, 28, 0, 34, 0, 40, 0, 46, 0, 2, 0, 16, 0, 16, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
 		// Two ChainPosClassRule entries alias the same bounded rule payload.
