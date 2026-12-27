@@ -36016,6 +36016,47 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeCoverageTableSize verifies that the Coverage extent preflight
+// accepts only supported formats whose complete record arrays are present.
+func FuzzOpenTypeCoverageTableSize(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 0},
+		{0, 1, 0, 2, 0, 1, 0, 2},
+		{0, 2, 0, 1, 0, 1, 0, 0, 0, 0},
+		{0, 2, 0, 0},
+		{0, 3, 0, 0},
+		{0, 1, 0, 1},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		size, err := openTypeCoverageTableSize(data)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 {
+			t.Fatalf("Coverage preflight accepted truncated header: %x", data)
+		}
+		format := binary.BigEndian.Uint16(data[:2])
+		count := int(binary.BigEndian.Uint16(data[2:4]))
+		recordSize := 0
+		switch format {
+		case 1:
+			recordSize = 2
+		case 2:
+			recordSize = 6
+		default:
+			t.Fatalf("Coverage preflight accepted unsupported format %d: %x", format, data)
+		}
+		want := 4 + count*recordSize
+		if size != want || size > len(data) {
+			t.Fatalf("Coverage extent=%d, want %d within input length %d (format=%d count=%d)",
+				size, want, len(data), format, count)
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
