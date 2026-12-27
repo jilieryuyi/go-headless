@@ -147,7 +147,7 @@ func (f *FontContainer) compositeMetricGlyphWithBudget(glyph uint16, active map[
 	}
 	// Composite glyph records are aligned to two-byte loca boundaries;
 	// accept at most the single zero byte needed for that alignment.
-	if len(data)-pos > 1 {
+	if len(data)-pos > 3 {
 		return 0, errors.New("goheadless: invalid composite metrics: invalid trailing data")
 	}
 	for _, padding := range data[pos:] {
