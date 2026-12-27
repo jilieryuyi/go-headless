@@ -6806,3 +6806,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPILE FIX COMMITTED TO MAIN; validation pending. Commit: `639b1f5a10e214d21b574526e0bc62698d2d9983`.
 
 **Next:** Verify the complete suite. Fix the next reported parser/test failure before adding more GSUB coverage.
+
+
+## GSUB Stage 3948 follow-up — verify remote compile-fix state — 2026-12-27
+
+- [x] Re-read the current `main` version of `font_test.go` after the repeated `undefined: reflect` report.
+- [x] Confirm the sparse ClassDef assertion now uses explicit length and element comparisons; the current file contains no `reflect.` references.
+- [x] Confirm the current file content SHA is `612c39d6442dab0c996350b5fd7d4e9946500543`, following compile-fix commit `639b1f5a10e214d21b574526e0bc62698d2d9983`.
+- [ ] Obtain a fresh local test result after synchronizing `origin/main`; the repeated compiler output is consistent with testing an older local file, not the current remote source.
+- [ ] Once the sparse Format 2 test is validated, continue with GSUB contextual lookup execution and SequenceIndex remapping coverage.
+
+**Status:** REMOTE SOURCE VERIFIED; LOCAL VALIDATION PENDING. No parser behavior was changed in this follow-up because the reported stale line no longer contains the reported symbol on `main`.
+
+**Next:** Synchronize local `main`, verify `git grep -n "reflect.DeepEqual" -- font_test.go` returns no matches, and run `go test ./... -json -timeout=300s`. Address the first new failure before expanding GSUB scope.
