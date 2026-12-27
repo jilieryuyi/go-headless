@@ -28168,8 +28168,21 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Make the first invocation transform glyph 0 to glyph 1 and the second invocation match the alternate ChainContext rule to transform glyph 1 to glyph 2.
 - [x] Assert sibling reuse is permitted after the first nested call leaves the active lookup path and that record order is preserved.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — nested ChainContext sibling-reuse regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Repeated sibling references to the same nested ChainContext lookup execute in order and are not mistaken for active-path cycles. CI is ignored.
 
 **Acceptance:** A nested ChainContext lookup may be referenced by multiple sibling records without being misclassified as a cycle; each record executes in encoded order against the updated glyph stream.
+
+
+## GSUB Stage 4081 — Enforce nested ChainContext depth boundary atomically (2026-12-28)
+
+- [x] Add an integration regression that executes a matching ChainContextSubst at the maximum nested lookup depth.
+- [x] Assert the executor returns the deterministic GSUB nested lookup depth-limit error.
+- [x] Assert the rejected ChainContext operation leaves the original shaped clusters unchanged.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — nested ChainContext depth-boundary/atomicity regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** ChainContextSubst cannot execute at or beyond the configured nested lookup depth limit, and rejection does not mutate shaped clusters.
