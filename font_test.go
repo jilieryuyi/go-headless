@@ -37247,6 +37247,32 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 
 
 
+func TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T) {
+	data := []byte{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 5}
+	rules, err := parseOpenTypeContextPositionFormat3(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ContextPos Format 3 rejected shared Coverage offset: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != 2 ||
+		!reflect.DeepEqual(rules[0].Input[0], []uint16{5}) ||
+		!reflect.DeepEqual(rules[0].Input[1], []uint16{5}) {
+		t.Fatalf("unexpected ContextPos Format 3 shared Coverage result: %+v", rules)
+	}
+}
+
+func TestOpenTypeChainContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T) {
+	data := []byte{0, 3, 0, 0, 0, 2, 0, 14, 0, 14, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5}
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected shared Coverage offset: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != 2 ||
+		!reflect.DeepEqual(rules[0].Input[0], []uint16{5}) ||
+		!reflect.DeepEqual(rules[0].Input[1], []uint16{5}) {
+		t.Fatalf("unexpected ChainContextPos Format 3 shared Coverage result: %+v", rules)
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 	coverage := func(glyph uint16) []byte {
 		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
@@ -37255,6 +37281,8 @@ func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 	valid = append(valid, coverage(4)...)
 	valid = append(valid, coverage(7)...)
 	seeds := [][]byte{
+		// Two input positions legally share one Coverage table.
+		{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 5},
 		nil,
 		{},
 		valid,
@@ -37304,6 +37332,8 @@ func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
+		// Two input positions legally share one Coverage table.
+		{0, 3, 0, 0, 0, 2, 0, 14, 0, 14, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5},
 		nil,
 		{},
 		{0, 3, 0, 0, 0, 1, 0, 12, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5},
