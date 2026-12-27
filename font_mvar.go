@@ -96,6 +96,11 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if storeOffset == 0 || storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore offset")
 	}
+	// Preserve the actionable RegionIndex diagnostic before the general
+	// extent preflight validates the rest of the encoded store.
+	if err := validateItemVariationStoreRegionIndices(data[int(storeOffset):]); err != nil {
+		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
+	}
 	// Establish the complete physical extent before decoding regions and
 	// delta rows. MVAR metadata has already been validated, so malformed
 	// store layouts can be rejected without allocating the decoded store.
