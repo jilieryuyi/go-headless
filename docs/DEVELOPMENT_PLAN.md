@@ -9378,3 +9378,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: 3bf45190efe0009a2da328644f42ad01fd56eb5e; test commits: e5236e168c9176e5c29760b3951bbfadafb9c822 and cc797ac4025c5ec39e810cda971c881b16e8b0cf. The Stage 4131 full-suite pass was reported before these changes and does not validate Stage 4132. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** A MarkToMark lookup may skip glyphs according to GDEF LookupFlag when locating the parent, but all skipped glyph advances between that parent and the target mark remain part of the pen displacement. The resulting attachment offset compensates for the complete span without changing ignored glyphs.
+
+
+## Font shaping Stage 4133 — Preserve prior base/ligature positioning during mark attachment
+
+- [x] Include the selected base glyph's existing XOffset/YOffset in MarkToBase anchor placement.
+- [x] Include the selected ligature glyph's existing XOffset/YOffset in MarkToLigature anchor placement.
+- [x] Validate inherited parent offsets before anchor addition, then validate the anchor and mark-anchor arithmetic stages independently.
+- [x] Add focused regressions to the existing font_gdef_test.go module for both attachment types, including nonzero initial mark offsets and nonzero positioned-base offsets.
+- [ ] Run `go test . -run '^(TestApplyOpenTypeMarkToBaseInheritsPositionedBaseOffset|TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset)$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** PRODUCTION FIX AND REGRESSIONS COMMITTED; VALIDATION PENDING. Production commit: 0212ac0ee6bf42bd5f268b6836a8595f717fcd1a; regression commit: 666efcc23bc4e54a40d6bc7063c6fe421f85b7de. The Stage 4132 full-suite pass was reported before these changes and does not validate Stage 4133. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** MarkToBase and MarkToLigature place a mark relative to the already-positioned base/ligature origin, not the unadjusted glyph origin. Existing mark offsets are preserved and arithmetic overflow remains explicitly checked.
