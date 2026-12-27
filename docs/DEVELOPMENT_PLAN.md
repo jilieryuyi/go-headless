@@ -6514,13 +6514,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Parse the Format 2 header, Coverage, three ClassDef tables, and ChainSubClassSet offsets with table-boundary and overlap checks.
 - [x] Expand Backtrack, Input-tail, and Lookahead class IDs into glyph sets while constraining the first input glyph set to Coverage and the selected ClassSet.
 - [x] Preserve InputGlyphCount semantics: the encoded count includes the Coverage-selected first glyph; the serialized class/glyph tail contains only the remaining input positions.
-- [x] Validate ClassDef formats/ranges/class values, empty referenced classes, ClassSet/Rule offsets, sibling boundaries, glyph sets, and SubstLookupRecord indices.
+- [x] Validate ClassDef formats/ranges, preserve the complete uint16 class-ID domain (including 65535), reject empty referenced classes, and validate ClassSet/Rule offsets, sibling boundaries, glyph sets, and SubstLookupRecord indices.
 - [x] Add grouped Format 2 parser tests for class expansion, records, malformed ClassSet/ClassDef offsets, overlapping ClassDefs, invalid classes, and invalid lookup records.
 - [x] Dispatch Format 2 for selected top-level Type-6 and reachable nested Type-6 lookups, retaining Format 1 and Format 3 dispatch.
 - [ ] Run focused Format 1/2/3 parser and SFNT execution tests, then full go test ./... -json -timeout=300s locally.
 - [ ] Add SFNT-level direct and ExtensionSubst-wrapped Format 1/2 execution fixtures, including nested lookup execution and rollback.
 
 - [x] Add SFNT-level execution coverage for direct and ExtensionSubst-wrapped Format 1 and Format 2 lookups, verifying the nested SingleSubst record changes only the matched input glyph.
+
+- [x] Avoid imposing an artificial ClassDef class-ID upper bound from ClassSetCount; only the first input glyph's class selects a ClassSet, while remaining input/backtrack/lookahead classes use the full uint16 domain. Commit: c0545a6b87e9473b9b1a9aa9dc61e4300ca7fef0.
 
 **Status:** FORMAT 2 PARSER AND TYPE-6 DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: a73498c55d9ca4b3cf9994997ea0cc7747f91373 (initial parser and dispatch), 6829b269558e3f7de6e03ff256c35db3a87a9637 and e3da001a4999acb7bc7878f60624e4e65ef6b713 (InputGlyphCount semantics), 889c25ea5eb720987ae4fa6549997bb3c7da4832 (input ClassDef class identifiers), 5d149ac5c8f7fd28c0fc7e70294decff97fd2b34 and 10f742e052a27d98d1da3ea0322662261243970a (Format 2 parser fixture), 3dc6bb3b58ed18bd13d7fc79f5e09ca659496f84 (malformed ClassDef coverage).
 
