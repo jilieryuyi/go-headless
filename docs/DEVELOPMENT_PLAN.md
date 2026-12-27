@@ -8970,9 +8970,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Match across the filtered Mark and apply nested SingleSubst to the second input glyph, producing glyph 4.
 - [x] Add GPOS SinglePos Format 1 covering only substituted glyph 4.
 - [x] Assert GPOS adds XAdvance +25 after GSUB metric recomputation and leaves the filtered Mark cluster intact.
-- [ ] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF` on the synchronized latest `main`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new handoff regression is added.
+- [x] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF` on the synchronized latest `main` (covered by the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after the handoff regression was added (user reports all tests passed).
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739` (initial handoff fixture) and `9ac8ea977ec377db17d0fdf401b71391d05c0e14` (correct MarkAttachmentType mark-text assertion). No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commits: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739` (initial handoff fixture) and `9ac8ea977ec377db17d0fdf401b71391d05c0e14` (correct MarkAttachmentType mark-text assertion). No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
 
 **Next:** Exercise GPOS LookupFlag filtering after GSUB substitutions, including IgnoreMarks and GDEF UseMarkFilteringSet, and confirm positioning targets the intended visible glyph without consuming preserved mark clusters.
+
+## Font shaping Stage 4110 — GPOS IgnoreMarks after GSUB contextual substitution
+
+- [x] Reuse the parsed-SFNT GSUB ChainContextSubst + nested SingleSubst + GDEF fixture.
+- [x] Configure GPOS SinglePos Format 1 Coverage to include both the intervening Mark glyph 2 and the substituted visible glyph 4.
+- [x] Set GPOS LookupFlag IgnoreMarks and rely on parsed GDEF GlyphClassDef to classify glyph 2 as Mark.
+- [x] Assert GPOS skips glyph 2 (its glyph ID, source text, and advance remain intact) while applying XAdvance +25 to glyph 4.
+- [ ] Run `TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF` on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` after the GPOS IgnoreMarks regression is added.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `100d3c9129659423b1f3bb28271804d85bfff870`. No production code changed. Do not mark it passed until the focused and full tests are reported successful.
+
+**Next:** Add a parsed GPOS UseMarkFilteringSet regression with a GDEF 1.2 MarkGlyphSetsDef, then exercise MarkAttachmentType on GPOS attachment traversal and contextual positioning.
