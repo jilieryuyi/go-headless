@@ -27074,6 +27074,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 **Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). This specifically distinguishes the intended behavior: replacements are not reprocessed by the same MultipleSubst lookup invocation, but are visible to subsequent LookupList entries. Test remains in font_test.go; no new test file. Commit: bbf95dcbfc3a37f71c095eba04c4101a8037d56c.
 
+### Stage 4031 fixture correction — 2026-12-27
+
+- [x] Correct the SingleSubst Format 1 test fixture: its Coverage Format 1 table now includes the required glyphCount field and one glyph ID, and the backing subtable is sized accordingly.
+- [ ] Re-run the Stage 4031 focused regression and the full suite after this correction.
+
+**Status:** FIX COMMITTED; validation pending. Commit: 520534ce57d3431161fa819476e98f193c3c664c.
+
 ## GSUB Stage 4032 — Verify top-level MultipleSubst honors GDEF IgnoreMarks — 2026-12-27
 
 - [x] Add an end-to-end GSUB Lookup Type 2 fixture with LookupFlag IgnoreMarks and a GDEF GlyphClassDef marking one covered glyph as a mark.
