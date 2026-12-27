@@ -15750,7 +15750,7 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 
 
 
-func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *testing.T) {
+func TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets(t *testing.T) {
 	build := func(duplicateRule bool) []byte {
 		var data []byte
 		var coverageOffset int
@@ -15799,7 +15799,7 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 			if duplicateRule {
 				name = "duplicate PosRule offsets"
 			}
-			t.Run(parser.name+"/"+name, func(t *testing.T) {
+			t.Run(parser.name+"/"+strings.ReplaceAll(name, " ", "_")+"_explicit_guard", func(t *testing.T) {
 				data := build(duplicateRule)
 				if !duplicateRule {
 					first := binary.BigEndian.Uint16(data[6:8])
@@ -15808,18 +15808,21 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 						t.Fatalf("invalid duplicate RuleSet fixture: offsets are %d and %d", first, second)
 					}
 				}
-				rules, err := parser.parse(data, 16, 4)
+				_, err := parser.parse(data, 16, 4)
 				if err == nil {
-					t.Fatalf(
-						"accepted duplicate contextual sibling offsets: parser=%s duplicateRule=%t ruleSetCount=%d offsets=[%d,%d] data=% x rules=%#v",
-						parser.name,
-						duplicateRule,
-						binary.BigEndian.Uint16(data[4:6]),
-						binary.BigEndian.Uint16(data[6:8]),
-						binary.BigEndian.Uint16(data[8:10]),
-						data,
-						rules,
-					)
+					t.Fatalf("parser accepted aliased offsets: parser=%s duplicateRule=%t ruleSetCount=%d offsets=[%d,%d] data=% x",
+						parser.name, duplicateRule, binary.BigEndian.Uint16(data[4:6]),
+						binary.BigEndian.Uint16(data[6:8]), binary.BigEndian.Uint16(data[8:10]), data)
+				}
+				wantError := "goheadless: duplicate GPOS contextual sibling offset"
+				if !duplicateRule && parser.name == "ContextPos" {
+					wantError = "goheadless: duplicate GPOS ContextPos RuleSet offset"
+				} else if !duplicateRule {
+					wantError = "goheadless: duplicate GPOS ChainContextPos ChainPosRuleSet offset"
+				}
+				if err.Error() != wantError {
+					t.Fatalf("wrong rejection path: parser=%s duplicateRule=%t got=%q want=%q data=% x",
+						parser.name, duplicateRule, err, wantError, data)
 				}
 			})
 		}
