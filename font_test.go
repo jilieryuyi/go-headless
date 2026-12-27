@@ -16879,6 +16879,114 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t *testing.T) {
+	tests := []struct {
+		name       string
+		parentFlag uint16
+		parentGDEF *gposGlyphDefinition
+		childFlags []uint16
+		childGDEFs []*gposGlyphDefinition
+		wantError  string
+		wantOffset float64
+	}{
+		{
+			name: "parent requires missing GlyphClassDef",
+			parentFlag: 0x0002,
+			wantError: "require a GDEF GlyphClassDef",
+		},
+		{
+			name: "parent requires missing MarkAttachClassDef",
+			parentFlag: 0x0100,
+			parentGDEF: &gposGlyphDefinition{hasGlyphClassDef: true},
+			wantError: "require a GDEF MarkAttachClassDef",
+		},
+		{
+			name: "parent MarkFilteringSet is out of range",
+			parentFlag: 0x0010,
+			parentGDEF: &gposGlyphDefinition{hasGlyphClassDef: true},
+			wantError: "MarkFilteringSet index 0 out of range",
+		},
+		{
+			name: "referenced child requires missing MarkAttachClassDef after earlier child applies",
+			childFlags: []uint16{0, 0x0100},
+			childGDEFs: []*gposGlyphDefinition{nil, nil},
+			wantError: "require a GDEF MarkAttachClassDef",
+		},
+		{
+			name: "referenced child MarkFilteringSet is out of range after earlier child applies",
+			childFlags: []uint16{0, 0x0010},
+			childGDEFs: []*gposGlyphDefinition{nil, {hasGlyphClassDef: true}},
+			wantError: "MarkFilteringSet index 0 out of range",
+		},
+		{
+			name: "valid referenced child MarkAttachClassDef",
+			childFlags: []uint16{0x0100},
+			childGDEFs: []*gposGlyphDefinition{{hasMarkAttachClassDef: true, markAttachClasses: make([]uint16, 11)}},
+			wantOffset: 7,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+			rule := gposContextRule{Input: [][]uint16{{10}}}
+			if len(tc.childFlags) != 0 {
+				for i := range tc.childFlags {
+					rule.Records = append(rule.Records, gposLookupRecord{
+						SequenceIndex: 0,
+						LookupListIndex: uint16(i + 1),
+					})
+				}
+			}
+			lookups := []gposPairLookup{{
+				lookupListIndex: 0,
+				lookupFlag: tc.parentFlag,
+				glyphDefinition: tc.parentGDEF,
+				contextual: []gposContextRule{rule},
+			}}
+			for i, flag := range tc.childFlags {
+				adjustment := gposPairAdjustment{XPlacement: 7}
+				if i > 0 {
+					adjustment = gposPairAdjustment{XPlacement: 11}
+				}
+				lookups = append(lookups, gposPairLookup{
+					lookupListIndex: i + 1,
+					lookupFlag: flag,
+					glyphDefinition: tc.childGDEFs[i],
+					single: map[uint16]gposPairAdjustment{10: adjustment},
+				})
+			}
+
+			before := append([]ShapedCluster(nil), clusters...)
+			active := make(map[gposContextualExecutionKey]bool)
+			matched, _, err := applyGPOSContextualLookupAt(
+				clusters, lookups, 0, 0, 1, active, 0,
+			)
+			if tc.wantError != "" {
+				if matched {
+					t.Fatal("failed contextual execution reported a match")
+				}
+				if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+					t.Fatalf("contextual execution error = %v, want substring %q", err, tc.wantError)
+				}
+				if !reflect.DeepEqual(clusters, before) {
+					t.Fatalf("failed contextual execution partially mutated clusters: got %#v, want %#v", clusters, before)
+				}
+			} else {
+				if err != nil {
+					t.Fatalf("valid contextual execution rejected: %v", err)
+				}
+				if !matched || clusters[0].XOffset != tc.wantOffset {
+					t.Fatalf("valid contextual execution = matched %v, clusters %#v; want XOffset %v", matched, clusters, tc.wantOffset)
+				}
+			}
+			if len(active) != 0 {
+				t.Fatalf("contextual active-lookup path leaked after execution: %#v", active)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	lookups := []gposPairLookup{
