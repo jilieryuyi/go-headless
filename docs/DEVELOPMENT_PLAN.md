@@ -19,9 +19,10 @@
 - [x] Add coordinate cases for inactive support, one partially active tuple, overlapping partially active tuples, and the second tuple's peak.
 - [x] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Correct the synthetic composite glyph record: its tuple headers begin immediately after the four-byte glyph-variation header; place the serialized payload at the exact declared offset.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — two independently supported intermediate tuples are parsed for one composite glyph, their partial/peak contributions are accumulated in component pseudo-point space, and the resulting outline is compared with independently varied child outlines. The user reported the full local suite passed on 2026-12-28. CI is ignored.
+**Status:** IN PROGRESS — the user's latest full-suite run exposed a malformed Stage 97 test fixture: tuple headers were written two bytes too late, so the parser interpreted header bytes as a shared-tuple index. The fixture offset is corrected in `ab838cf3`; user-local full-suite validation is pending. CI is ignored.
 
 **Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
 
