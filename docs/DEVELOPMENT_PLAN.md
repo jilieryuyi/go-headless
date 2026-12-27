@@ -1468,3 +1468,15 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject duplicate nested class-rule targets while preserving the existing parser behavior for valid class-based contextual positioning.
+
+## Stage 221 — Fuzz duplicate GPOS Format 2 class-set offsets (2026-12-28)
+
+- [x] Add a ContextPos Format 2 seed whose two PosClassSet entries alias the same bounded class-set payload.
+- [x] Add a ChainContextPos Format 2 seed whose two ChainPosClassSet entries alias the same bounded class-set payload.
+- [x] Keep both fixtures in the existing Format 2 fuzz targets in `font_test.go`; no new test files.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — duplicate class-set alias fixtures added; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 2 parsers reject class-set offset aliasing at the parent table level, in addition to duplicate rule offsets within a class set.
