@@ -35270,7 +35270,7 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 		{name: "truncated format 1 count", data: []byte{1, 0, 0, 0}, wantErr: "truncated"},
 		{name: "unsupported format", data: []byte{2, 0, 0, 1, 0}, wantErr: "unsupported"},
 		{name: "reserved entry format bits", data: []byte{0, 0xc0, 0, 1, 0}, wantErr: "unsupported"},
-		{name: "inner index wider than entry", data: []byte{0, 0x10, 0, 1, 0}, wantErr: "inner index"},
+		{name: "inner index wider than entry", data: []byte{0, 0x08, 0, 1, 0}, wantErr: "inner index"},
 		{name: "empty map", data: []byte{0, 0, 0, 0}, wantErr: "entry count"},
 		{name: "truncated entries", data: []byte{1, 0, 0, 0, 0, 2, 0}, wantErr: "entry count"},
 	} {

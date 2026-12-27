@@ -3,9 +3,10 @@
 - [x] Add focused cases for format 0 and format 1 encoded lengths, including the four-byte entry-width form.
 - [x] Cover truncated headers/counts, unsupported formats, reserved entry-format bits, invalid inner-index widths, empty maps, and truncated entry payloads.
 - [x] Keep the regression beside existing variation-table tests in `font_test.go`; no new test file or dependency.
+- [x] Correct the invalid-inner-index fixture to encode a one-byte entry with a nine-bit inner index; the prior `0x10` selected a two-byte entry and a one-bit inner index, so it was valid input rather than a malformed fixture.
 - [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
 
-**Status:** IN_PROGRESS — the user repeated the same undefined-identifier compiler output, with line numbers matching the pre-correction source rather than current `main`. To remove the fragile intermediate identifier entirely, both HVAR and VVAR overlap loops now read the already-validated ItemVariationData count directly in the loop initializer. The checked-out source still needs to be synchronized to this commit before the next local run.
+**Status:** IN_PROGRESS — the reported failure was in the regression fixture, not the parser: its entry-format byte described a valid two-byte entry with a one-bit inner index. Updated the fixture to use `0x08`, which correctly exceeds the eight-bit capacity of a one-byte entry. Awaiting local validation.
 
 ---
 
