@@ -6453,3 +6453,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. The prior graph path discarded the removal list returned by the shared ContextSubst executor, so a parent rule could retain stale cluster positions after a nested ChainContextSubst ligature. The new internal path returns those removals and feeds them into the parent's existing origin-position remapper. The regression asserts both the ligature result and the later parent SequenceIndex target.
 
 **Next:** Validate Stage 3924. Then add SFNT-level mixed LookupList ordering coverage where a top-level ChainContextSubst lookup changes the glyph stream consumed by a later top-level lookup, and test malformed nested Type-6 lookup graphs for no-mutation behavior.
+
+
+## GSUB Stage 3925 — Correct LookupList placement in Type-6 SFNT fixtures — 2026-12-27
+
+- [x] Trace the reported lookup-0 offset failures to malformed LookupList placement in the new SFNT fixtures, not to production bounds validation.
+- [x] Fix the two-lookup ChainContextSubst fixture and the three-lookup nested ChainContextSubst fixture by copying the complete LookupList at its declared table offset (46), including its count exactly once.
+- [x] Preserve strict production parser bounds checks; do not weaken malformed-font rejection to accommodate an invalid fixture.
+- [ ] Run the two focused SFNT Type-6 tests and the full go test ./... -json -timeout=300s locally.
+
+**Status:** FIXTURE CORRECTION COMMITTED; LOCAL VALIDATION PENDING. The fixtures previously wrote LookupCount at gsub[46:], then copied a second LookupCount beginning at gsub[48:]. The parser correctly interpreted the duplicated count as the Lookup 0 offset. The LookupList is now copied intact at gsub[46:].
+
+**Next:** Re-run all five reported failures. If any remain, classify each independently from the full test output; do not relax table-boundary validation. Once Stage 3924/3925 pass, continue with top-level mixed GSUB LookupList ordering and malformed nested Type-6 rollback coverage.
