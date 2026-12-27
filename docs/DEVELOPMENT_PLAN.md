@@ -4,7 +4,7 @@
 - [x] Verify each malformed layout is rejected by the bounded sibling Coverage parser.
 - [x] Add a representative malformed cross-section layout to the existing ChainContextPos Format 3 fuzz corpus.
 - [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
-- [x] Commit directly to `main`: `730d64b5` (tests), `4d493c6b` (import and seed fixture correction).
+- [x] Commit directly to `main`: `730d64b5` (tests), `4d493c6b` (import and initial seed correction), `116c7066` (keep the overlapping fuzz siblings independently valid).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — cross-section overlap regressions and fuzz seed committed; awaiting user-local validation. CI is ignored.
