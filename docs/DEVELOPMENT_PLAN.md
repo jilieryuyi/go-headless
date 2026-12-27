@@ -416,3 +416,16 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — independent valid GASP range adjustments are now tested together for cross-range ordering violations. Stage 150 was locally validated by the user's full-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR-adjusted GASP ranges remain strictly increasing after all per-range deltas are applied; complete local tests pass. CI is ignored.
+
+
+## Stage 152 — Map MVAR caret slope ValueTags to their specified fields (2026-12-28)
+
+- [x] Trace the eight local failures to the MVAR caret slope ValueTag-to-field mapping.
+- [x] Correct horizontal and vertical mappings: `hcrn`/`vcrn` adjust caret slope rise; `hcrs`/`vcrs` adjust caret slope run.
+- [x] Preserve signed int16 range validation after applying each delta.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] Commit the production fix directly to `main` (`64829add`); reuse the existing `font_test.go` regression and add no test file.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the caret slope rise/run ValueTags were applied to the opposite fields. The corrected mapping aligns MVAR tags with the hhea/vhea caretSlopeRise and caretSlopeRun fields. User-local test confirmation is pending.
+
+**Acceptance:** All six caret MVAR ValueTags target their corresponding hhea/vhea fields, and signed int16 overflow/underflow is rejected for both rise and run; full local tests pass. CI is ignored.
