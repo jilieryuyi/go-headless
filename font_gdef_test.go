@@ -529,7 +529,7 @@ func TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF(t *tes
 	}
 
 	// GSUB Lookup 0 is ChainContextSubst Format 3 with MarkAttachmentType
-	// index 0. It matches glyphs 0 and 1 across mark glyph 2 and invokes
+	// value 1. It matches glyphs 0 and 1 across mark glyph 2 and invokes
 	// nested Lookup 1 to substitute glyph 1 -> glyph 4.
 	gsub := make([]byte, 110)
 	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
@@ -673,12 +673,12 @@ func TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF(t *tes
 		t.Fatalf("apply GDEF MarkAttachmentType ChainContextSubst: %v", err)
 	}
 	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 0 ||
-		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark-outside-filtering-set" ||
+		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "other-attachment-mark" ||
 		shaped.Clusters[2].GlyphID != 4 {
 		t.Fatalf("post-GSUB clusters = %#v, want [0 2 4] with preserved mark", shaped.Clusters)
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
-		t.Fatalf("apply GPOS after GDEF-filtered ChainContextSubst: %v", err)
+		t.Fatalf("apply GPOS after GDEF MarkAttachmentType ChainContextSubst: %v", err)
 	}
 	if got := shaped.Clusters[2].Advance; got != 525 {
 		t.Fatalf("positioned substituted glyph advance = %v, want 525 (500 metric + 25 GPOS)", got)
@@ -686,7 +686,7 @@ func TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF(t *tes
 	if got := shaped.Clusters[1].Advance; got != 500 {
 		t.Fatalf("filtered mark advance = %v, want unchanged 500; cluster=%+v", got, shaped.Clusters[1])
 	}
-	if shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark-outside-filtering-set" {
+	if shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "other-attachment-mark" {
 		t.Fatalf("GPOS changed filtered mark cluster: %+v", shaped.Clusters[1])
 	}
 }
