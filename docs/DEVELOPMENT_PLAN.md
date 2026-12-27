@@ -1,3 +1,15 @@
+## Stage 109 — Expose VVAR top side bearing variations (2026-12-28)
+
+- [x] Add `GlyphVerticalTopSideBearingWithVariations` to expose the VVAR TopSideBearing DeltaSetIndexMap (map slot 1) as a focused public metric API.
+- [x] Preserve static `vmtx` behavior when VVAR or its optional top-side-bearing map is absent; do not invent implicit mapping for a NULL optional map.
+- [x] Preserve fractional ItemVariationStore deltas and reject non-finite or out-of-int16-range adjusted bearings.
+- [x] Add static, NULL-map, explicit-map, and fractional-delta regressions in the existing `font_test.go`; no new test file or dependency.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — public VVAR top-side-bearing access and its four regression cases are committed directly to `main`. Commits: `e1f888ca`, `7f1df817`. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
+
+**Acceptance:** Callers can retrieve a VVAR-adjusted top side bearing without losing fractional deltas; absent optional maps preserve the static metric; malformed or out-of-range results are rejected; the user's full local suite passes. CI is ignored.
+
 ## Stage 108 — Cover empty ItemVariationData dimensions
 
 - [x] Add a zero-region/zero-column fixture with multiple empty delta rows and verify they decode as empty rows.
@@ -1767,11 +1779,11 @@
 - [x] Preserve CFF/CFF2 VORG and VVAR vertical-origin mapping behavior by restricting this path to fonts with a `glyf` table.
 - [x] Add a regression using the existing GVAR phantom-metrics fixture; independently calculate the expected varied origin from the public varied-outline and varied-metrics APIs.
 - [x] Keep coverage in `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 104. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
 - [x] Update the earlier absent-VVAR-map regression to compare against the TrueType base origin returned by `GlyphVerticalOriginY`; the prior hard-coded VORG value (800) was invalid once Stage 103 correctly made glyf outlines authoritative (base origin 40 for this empty glyph).
-- [ ] Re-run user-local `go test ./... -json -timeout=300s` after this fixture correction and Stage 104. CI is ignored.
+- [x] Re-run user-local `go test ./... -json -timeout=300s` after the fixture correction and Stage 104 — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — implementation and regression are committed directly to `main` (`64eff2f1d060fdd1f3967e07583859085a600a01`, `b7d2b9947dabadde02c104020c81eea9f4f53cb6`). The user-reported failure was a stale Stage 84 assertion expecting VORG=800 on a TrueType glyf font; the test now compares the variation-aware result against the static TrueType base origin. The correction is committed in `6e9c06815b3e9a7d8002d974a279c3fd13b6eeb1`. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — varied TrueType vertical origins use the varied outline maximum Y plus GVAR-derived top side bearing; the stale VORG assertion was corrected without weakening validation. The user reported the complete local suite passed on 2026-12-28. Commits: `64eff2f1`, `b7d2b994`, `6e9c0681`. CI is ignored.
 
 **Acceptance:** For TrueType instances, the reported vertical origin equals varied outline `yMax` plus varied top side bearing; static origins remain unchanged; VVAR origin maps are ignored; CFF/CFF2 behavior remains unchanged; full local suite passes. CI is ignored.
