@@ -30196,6 +30196,35 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	}
 }
 
+
+func TestVVARMetricMapsSelectIndependentDeltaSets(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	mapFor := func(inner byte) []byte {
+		return []byte{0, 0, 0, 1, inner}
+	}
+	data := makeVVARTable(store, [4][]byte{
+		mapFor(0), // Advance height.
+		mapFor(1), // Top side bearing.
+		mapFor(0), // Bottom side bearing.
+		mapFor(1), // Vertical origin.
+	})
+	parsed, err := parseVVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse VVAR with independent metric mappings: %v", err)
+	}
+	coordinates := []float64{0.5}
+	want := [4]float64{50, 100, 50, 100}
+	for slot := range parsed.maps {
+		got, deltaErr := parsed.delta(slot, 0, coordinates)
+		if deltaErr != nil {
+			t.Fatalf("evaluate VVAR metric slot %d: %v", slot, deltaErr)
+		}
+		if got != want[slot] {
+			t.Fatalf("VVAR metric slot %d delta = %v, want %v", slot, got, want[slot])
+		}
+	}
+}
+
 func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	mapping := []byte{0, 0, 0, 1, 0, 0}
