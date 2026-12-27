@@ -7033,7 +7033,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused isolate regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 - [ ] Correct any mismatch in isolate-control run assignment or visual cluster ordering without weakening source-provenance assertions.
 
-**Status:** REGRESSION COMMITTED; user validation pending. Commits: `dd52334fb30eb187f439ee6225fb3cd85fc05676` (initial test), `ab539c1ef59db11f72d09cd5a0c6a1d90a43d28c` (UTF-8 byte-offset fixture correction).
+**Status:** REGRESSION COMMITTED; user validation pending. Commits: `dd52334fb30eb187f439ee6225fb3cd85fc05676` (initial test), `ab539c1ef59db11f72d09cd5a0c6a1d90a43d28c` (UTF-8 byte-offset fixture correction), `01d3d89914e070f9037a108ae46c86baa97d8b06` (correct Unicode escape encoding).
 
 **Scope:** This stage adds a focused mixed-direction isolate case with zero-advance RLI/PDI control clusters. It checks visual order and verifies that the reordered Hebrew clusters still point to their original byte ranges. It does not claim full UAX #9 isolate conformance; nested isolates, FSI/LRI, and bracket interactions remain open.
 
