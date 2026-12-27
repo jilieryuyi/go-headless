@@ -1139,17 +1139,6 @@ func parseOpenTypeSingleSubstitutionSubtable(data []byte, glyphCount uint16) (ma
 
 // openTypeReverseChainSingleSubstitutionRule is one GSUB Lookup Type 8
 // rule. Backtrack coverages are stored nearest-first as required by OpenType.
-// parseOpenTypeGSUBExtensionSubtable unwraps one ExtensionSubst format-1
-// subtable. The returned payload is bounded to the enclosing extension subtable.
-func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
-	if len(data) < 8 { return 0, nil, errors.New("goheadless: truncated GSUB ExtensionSubst header") }
-	if binary.BigEndian.Uint16(data[:2]) != 1 { return 0, nil, errors.New("goheadless: unsupported GSUB ExtensionSubst format") }
-	lookupType := binary.BigEndian.Uint16(data[2:4])
-	if lookupType == 0 || lookupType == 7 { return 0, nil, errors.New("goheadless: invalid nested GSUB extension lookup type") }
-	offset := uint64(binary.BigEndian.Uint32(data[4:8]))
-	if offset < 8 || offset > uint64(len(data)-2) { return 0, nil, errors.New("goheadless: GSUB ExtensionSubst offset out of bounds") }
-	return lookupType, data[int(offset):], nil
-}
 
 type openTypeReverseChainSingleSubstitutionRule struct {
 	Backtrack  [][]uint16
