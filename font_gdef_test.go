@@ -4710,3 +4710,77 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 	})
 }
+
+// TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices exercises a
+// contextual lookup nested inside another PosLookupRecord. The inner lookup
+// filters an intervening mark but must retain original cluster indices and
+// independently apply its flag to the referenced target glyph.
+func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
+	newFixture := func(innerFlag uint16) ([]ShapedCluster, []gposPairLookup) {
+		gdef := &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 1, 3, 3},
+			markAttachClasses: []uint16{0, 0, 2, 1},
+		}
+		clusters := []ShapedCluster{
+			{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
+			{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 4, YOffset: 5},
+			{GlyphID: 3, Text: "nested-target-mark", HasGlyph: true, XOffset: 6, YOffset: 7},
+		}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{1}, {2}, {3}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 2, LookupListIndex: 1},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      innerFlag,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Backtrack: [][]uint16{{1}},
+					Input:     [][]uint16{{3}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				glyphDefinition: gdef,
+				single: map[uint16]gposPairAdjustment{
+					3: {XPlacement: 9, YPlacement: 11},
+				},
+			},
+		}
+		return clusters, lookups
+	}
+
+	t.Run("inner lookup filters intermediate mark and keeps original target index", func(t *testing.T) {
+		clusters, lookups := newFixture(0x0100)
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply nested contextual lookup: %v", err)
+		}
+		if got := clusters[1]; got.XOffset != 4 || got.YOffset != 5 {
+			t.Fatalf("filtered intermediate mark changed: %+v", got)
+		}
+		if got := clusters[2]; got.XOffset != 15 || got.YOffset != 18 {
+			t.Fatalf("nested target = %+v, want offsets (15,18)", got)
+		}
+	})
+
+	t.Run("inner lookup flag rejects its own referenced start glyph", func(t *testing.T) {
+		clusters, lookups := newFixture(0x0200)
+		before := append([]ShapedCluster(nil), clusters...)
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("filtered nested start should be a non-match, not an error: %v", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("nested lookup modified clusters despite filtering its start glyph: got %+v, want %+v", clusters, before)
+		}
+	})
+}
