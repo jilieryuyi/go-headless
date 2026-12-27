@@ -96,19 +96,22 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if storeOffset == 0 || storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore offset")
 	}
-	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
+	// Establish the complete physical extent before decoding regions and
+	// delta rows. MVAR metadata has already been validated, so malformed
+	// store layouts can be rejected without allocating the decoded store.
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || storeLength < 8 || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore extent")
+	}
+	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
+		return nil, errors.New("goheadless: overlapping or truncated MVAR structures")
+	}
+	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):int(storeOffset)+storeLength])
 	if err != nil {
 		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
 	}
 	if int(store.AxisCount) != axisCount {
 		return nil, fmt.Errorf("goheadless: MVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
-	}
-	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
-	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
-		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore extent")
-	}
-	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
-		return nil, errors.New("goheadless: overlapping or truncated MVAR structures")
 	}
 	records := make(map[string]mvarValueRecord)
 	for i := 0; i < recordCount; i++ {
