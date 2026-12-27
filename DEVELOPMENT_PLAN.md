@@ -27871,3 +27871,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `f23efeb`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested execution graph routes referenced Lookup Type 8 actions through `applyOpenTypeReverseChainSingleSubstitutionAt`; this stage verifies that the ordered rule slice retains first-match and fallback semantics when invoked from contextual lookup records. CI is ignored.
+
+
+## GSUB Stage 4077 — Verify nested ChainContext lookup rule order (2026-12-28)
+
+- [x] Exercise Lookup Type 6 ChainContextSubst as a nested action reached through a ContextSubst Lookup Type 5 rule.
+- [x] Assert the first matching nested ChainContext rule wins when multiple rules match.
+- [x] Assert a later nested rule executes its distinct referenced lookup when an earlier rule's backtrack context does not match.
+- [x] Keep integration cases in the existing `font_test.go`; no production changes, new test file, or dependency.
+- [ ] Obtain user-local focused and full-suite validation for commit `230cfc9`. The preceding pass report validated Stage 4076, not this new regression. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING. The nested ChainContext executor iterates rules in encoded order and stops after the first match. These tests distinguish both precedence and fallback by using separate referenced substitution lookups. CI is ignored.
