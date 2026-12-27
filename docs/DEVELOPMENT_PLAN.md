@@ -3,7 +3,7 @@
 - [x] Replace adjacent-range sorting with pairwise overlap validation for the HVAR header, ItemVariationStore, and three DeltaSetIndexMap slots.
 - [x] Permit exact shared storage only between map slots; reject exact cross-structure aliases, partial map overlaps, and nested overlaps.
 - [x] Add focused range-validation regressions to the existing `font_test.go`; no new test file.
-- [x] Commit implementation and regression coverage directly to `main` (`241a2015`, `96d83a26`, `[import cleanup]`).
+- [x] Commit implementation and regression coverage directly to `main` (`241a2015`, `96d83a26`, `5f283a91`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — HVAR now follows the same strict storage-ownership rule as VVAR. The implementation and tests are committed to `main`; local test validation is pending. CI is ignored.
