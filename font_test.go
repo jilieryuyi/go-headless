@@ -17918,8 +17918,8 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(data[18:], 1)
 		binary.BigEndian.PutUint16(data[20:], 0xc000)
 		binary.BigEndian.PutUint16(data[24:], 16384)
-		if _, err := parseOpenTypeItemVariationStore(data); err == nil {
-			t.Fatal("expected ItemVariationData/VariationRegionList overlap to be rejected")
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "overlaps VariationRegionList") {
+			t.Fatalf("ItemVariationData/VariationRegionList overlap error = %v, want preflight overlap rejection", err)
 		}
 	})
 	t.Run("region axis allocation budget", func(t *testing.T) {
@@ -18002,8 +18002,8 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 		}
 		// Duplicate the first subtable's offset to create an exact overlap.
 		binary.BigEndian.PutUint32(data[12:], 30)
-		if _, err := parseOpenTypeItemVariationStore(data); err == nil {
-			t.Fatal("expected overlapping ItemVariationData subtables to be rejected")
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "overlaps ItemVariationData") {
+			t.Fatalf("ItemVariationData overlap error = %v, want preflight overlap rejection", err)
 		}
 	})
 }
