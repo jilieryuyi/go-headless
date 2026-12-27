@@ -28895,6 +28895,59 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func TestParseMVARTableAcceptsEmptyValueRecordArray(t *testing.T) {
+	// A zero-record MVAR has no ItemVariationStore and therefore a zero offset.
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint16(data[6:8], 1) // Nonzero record size is required.
+	parsed, err := parseMVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse empty MVAR: %v", err)
+	}
+	if parsed.store != nil || len(parsed.records) != 0 {
+		t.Fatalf("empty MVAR = store %v, records %d; want no store and no records", parsed.store, len(parsed.records))
+	}
+	if delta, err := parsed.delta("hasc", []float64{1}); err != nil || delta != 0 {
+		t.Fatalf("empty MVAR delta = %v, %v; want 0, nil", delta, err)
+	}
+
+	// With no ValueRecords, a nonzero ItemVariationStore offset is invalid.
+	withStoreOffset := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(withStoreOffset[10:12], 12)
+	if _, err := parseMVARTable(withStoreOffset, 1); err == nil {
+		t.Fatal("expected zero-record MVAR with nonzero store offset to be rejected")
+	}
+
+	// A ValueRecord requires the complete eight-byte record layout and a store.
+	withoutStore := makeMVARTable(makeHVARItemVariationStore(100), []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hasc", outer: 0, inner: 0}}, 8)
+	binary.BigEndian.PutUint16(withoutStore[10:12], 0)
+	if _, err := parseMVARTable(withoutStore, 1); err == nil {
+		t.Fatal("expected nonempty MVAR with zero store offset to be rejected")
+	}
+}
+
+func TestFontMetricsWithEmptyMVAR(t *testing.T) {
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[6:8], 8)
+	font := buildMVARMetricsTestFont(data)
+	static, err := font.Metrics()
+	if err != nil {
+		t.Fatalf("static metrics: %v", err)
+	}
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("metrics with empty MVAR: %v", err)
+	}
+	if got.Ascent != float64(static.Ascent) || got.Descent != float64(static.Descent) || got.LineGap != float64(static.LineGap) {
+		t.Fatalf("metrics with empty MVAR = %+v, want static %+v", got, static)
+	}
+}
+
 func TestFontMetricsWithVariationsWithoutMVAR(t *testing.T) {
 	font := buildMVARMetricsTestFont(nil)
 	static, err := font.Metrics()
