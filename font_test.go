@@ -30318,6 +30318,33 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 			})
 		}
 	}
+
+	formatZeroMap := []byte{0, 0, 0, 1, 0}
+	for mapIndex := 0; mapIndex < 4; mapIndex++ {
+		for _, placement := range []struct {
+			name string
+			build func([4][]byte) []byte
+		}{
+			{name: "before Store", build: makeMapsBeforeStore},
+			{name: "after Store", build: func(maps [4][]byte) []byte { return makeVVARTable(store, maps) }},
+		} {
+			t.Run(fmt.Sprintf("accept format-zero map %d %s", mapIndex, placement.name), func(t *testing.T) {
+				var maps [4][]byte
+				maps[mapIndex] = formatZeroMap
+				parsed, err := parseVVARTable(placement.build(maps), 1)
+				if err != nil {
+					t.Fatalf("rejected valid VVAR format-zero map %d %s: %v", mapIndex, placement.name, err)
+				}
+				if parsed.maps[mapIndex] == nil {
+					t.Fatalf("VVAR format-zero map %d %s was not retained", mapIndex, placement.name)
+				}
+				want := deltaSetIndex{outer: 0, inner: 0}
+				if got := parsed.maps[mapIndex].index(0); got != want {
+					t.Fatalf("VVAR format-zero map %d %s entry = %#v, want %#v", mapIndex, placement.name, got, want)
+				}
+			})
+		}
+	}
 	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 7, 0, 1, 255}})
 	if _, err := parseVVARTable(invalidReference, 1); err == nil {
 		t.Fatal("expected VVAR map reference to a missing inner delta set to be rejected")
