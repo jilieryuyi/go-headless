@@ -7413,12 +7413,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an explicit logical-order pass for LRO/RLO/PDF scope, independent of the L2 visual-level calculation.
 - [x] Apply the resolved override direction to the visual clusters immediately before final TextFragment reconstruction.
 - [x] Extend the existing nested override test to exercise the logical-order override pass and assert both cluster and source-span direction metadata.
-- [ ] Run the focused RLO/PDF end-to-end test and nested override regression.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite.
+- [x] Run the focused RLO/PDF end-to-end test and nested override regression (user-reported full-suite pass includes these tests).
+- [x] Run the full `go test ./... -json -timeout=300s` suite (user reports all tests passed).
 - [ ] Revisit whether formatting controls are preserved as source spans through all shaping paths; add a shaping integration regression if needed.
 
-**Status:** IMPLEMENTATION AND REGRESSION ASSERTIONS COMMITTED; validation pending. Source commits: `131145b`, `86675ef`; test commit: 361ba2340e4d5b810ae0bb182d412ee271a4f528.
+**Status:** IMPLEMENTATION AND REGRESSION ASSERTIONS VALIDATED by the user's full-suite pass. Source commits: `131145b`, `86675ef`; test commit: 361ba2340e4d5b810ae0bb182d412ee271a4f528.
 
 **Root-cause refinement:** Updating the cluster slice inside the visual-level algorithm did not reliably protect the final metadata boundary. The new pass computes override scope in logical source order, then applies the resulting direction by original cluster index after visual reordering and immediately before fragment reconstruction. This separates semantic override resolution from L2 ordering and makes the exported `TextSourceSpan.Direction` assignment explicit.
 
 **Validation boundary:** Go tests were not executable in this session. The user-reported regression remains open until focused and full local test runs pass. CI results are excluded.
+
+
+## Text layout Stage 4020 — End-to-end LRO/PDF direction and source-order coverage — 2026-12-27
+
+- [x] Add an end-to-end `BuildTextLines` regression using LRO over Hebrew strong-RTL characters.
+- [x] Assert the overridden Hebrew spans expose LTR direction metadata.
+- [x] Assert the post-PDF Hebrew character returns to RTL under the paragraph's normal BiDi resolution.
+- [x] Assert visible text order and original UTF-8 source-byte offsets remain stable.
+- [ ] Run `TestBuildTextLinesHonorsLeftToRightOverrideAndPDF`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the new regression.
+- [ ] If this passes, broaden weak/neutral resolution coverage (numeric separators, paired brackets, and neutral sequences) against Unicode BiDi test data.
+
+**Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit: 796d5760b8fde02b27a47de9d7fc52643ce3fa37. The user's reported full-suite pass validates the preceding Stage 4019 implementation, but does not include this newly added LRO test.
+
+**Validation boundary:** This environment cannot execute Go tests. The new fixture's visual order and byte offsets remain expected values until confirmed by the user's local test run. CI results are excluded.
