@@ -9123,8 +9123,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT MarkToMark integration test with the GSUB-produced mark as the parent mark.
 - [x] Preserve an intervening mark with a nonmatching MarkAttachmentType and verify parent traversal skips it.
 - [x] Assert the child mark receives the expected parent-anchor plus child-anchor adjustment while the filtered mark remains unchanged.
-- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after fixture correction commit `ddd48616`.
-- [ ] Run both focused GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after fixture correction commit `ddd48616`.
+- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after fixture correction commit `708835b5`.
+- [ ] Run both focused GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after fixture correction commit `708835b5`.
 
 **Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The original MarkToMark fixture's expected child offsets remain (18, 38), with filtered mark identity, text, offsets, and advance unchanged. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
 
@@ -9132,6 +9132,6 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 ### Stage 4117/4118 validation follow-up — fixture corrections
 
-- [x] Correct the Stage 4117 MarkToBase BaseCoverage rewrite offset to account for the 38-byte ChainContextPos Format 3 subtable (rather than the 18-byte ContextPos fixture size).
+- [x] Remove fragile hand-computed MarkToBase subtable offsets from both ContextPos and ChainContextPos GSUB→GPOS fixtures; let the shared fixture builder write the target BaseCoverage glyph directly.
 - [x] Correct the Stage 4118 filtered-mark assertion to expect the hmtx-derived advance of 500 while continuing to require unchanged glyph identity, source text, and offsets (7, 8).
-- [ ] Re-run both focused regressions and the full suite; validation remains pending until the user reports a passing run.
+- [ ] Re-run the ContextPos, ChainContextPos, and MarkToMark GSUB→GPOS regressions from synchronized commit `708835b5`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
