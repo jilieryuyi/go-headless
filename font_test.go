@@ -18412,6 +18412,7 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 		{name: "invalid format", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b, 2); return b }},
 		{name: "region offset out of bounds", mutate: func(b []byte) []byte { binary.BigEndian.PutUint32(b[2:], 0xffff); return b }},
 		{name: "invalid support coordinates", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[20:], 0x6000); return b }},
+		{name: "support start below F2DOT14 domain", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[20:], 0xbfff); return b }},
 		{name: "missing region index", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[32:], 1); return b }},
 		{name: "truncated delta row", mutate: func(b []byte) []byte { return b[:35] }},
 		{name: "word delta count exceeds region count", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[28:], 2); return b }},
