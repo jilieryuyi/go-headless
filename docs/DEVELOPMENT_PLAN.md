@@ -6236,7 +6236,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Commit:** `a3bd040` (`test: harden GSUB reverse-chain offset regressions`).
 
-**Scope:** Test-only coverage for parser bounds validation. No production behavior or test-file count changed. The user's reported full-suite pass validates the preceding right-to-left execution-order regression, not these newly added malformed-offset cases.
+**Scope:** Test-only coverage for parser bounds validation. No production behavior or test-file count changed. The user's subsequent 2026-12-27 full-suite pass validates these malformed-offset cases as well as the preceding right-to-left execution-order regression.
 
 
 ## GSUB ReverseChain right-to-left test placement compile fix — 2026-12-27
