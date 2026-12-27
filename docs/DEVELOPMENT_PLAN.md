@@ -5,9 +5,9 @@
 - [x] Add multi-axis regressions for an inactive first axis followed by a non-finite coordinate, invalid peak, or reversed intermediate region.
 - [x] Keep all regressions in the existing `TestOpenTypeGvarTupleScalarEvaluation` in `font_test.go`; no new test file.
 - [x] Commit production and test changes directly to `main` (`c6171021`, `894add1a`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — scalar evaluation now validates all axes even after support becomes zero; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** A tuple remains inactive if any axis lies outside support, but invalid values or malformed regions on any other axis are still rejected. Valid multi-axis scalar results remain unchanged; the user's full local test suite passes. CI is ignored.
 
