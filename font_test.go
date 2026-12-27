@@ -31013,6 +31013,16 @@ func TestGlyphOutlineAtVariationAppliesCompositeComponentDeltasEndToEnd(t *testi
 
 func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *testing.T) {
 	font := buildCompositeGvarOutlinePlacementTestFont()
+	// This fixture's loca offsets are short (two-byte units). Make the
+	// corresponding head format explicit instead of relying on inherited data.
+	head, ok := font.Table("head")
+	if !ok || len(head) < 54 {
+		t.Fatal("fixture head table is missing its loca format field")
+	}
+	binary.BigEndian.PutUint16(head[50:52], 0)
+	headOffset := uint32(len(font.data))
+	font.data = append(font.data, head...)
+	font.tables["head"] = FontTable{Offset: headOffset, Length: uint32(len(head))}
 	glyf := font.tables["glyf"]
 	// Glyph 2 begins after the two ten-byte simple glyphs. Its second
 	// component uses unsigned word point indices: parent point 0, child 1.
@@ -31068,6 +31078,19 @@ func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *tes
 
 func TestGlyphOutlineAtVariationAppliesTransformedRoundedComponentOffset(t *testing.T) {
 	font := buildCompositeGvarOutlinePlacementTestFont()
+	// The rebuilt loca table below is short-format; pin head.indexToLocFormat
+	// to zero so glyphData interprets those offsets in two-byte units.
+	head, ok := font.Table("head")
+	if !ok || len(head) < 54 {
+		t.Fatal("fixture head table is missing its loca format field")
+	}
+	binary.BigEndian.PutUint16(head[50:52], 0)
+	appendHead := func(data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables["head"] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendHead(head)
 	appendTable := func(tag string, data []byte) {
 		offset := uint32(len(font.data))
 		font.data = append(font.data, data...)
