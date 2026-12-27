@@ -54,8 +54,21 @@ func ParseFontContainer(data []byte) (*FontContainer,error) {
 }
 
 // Table returns a copy so callers cannot mutate the stored font.
-func (f *FontContainer) Table(tag string) ([]byte,bool) {
- if f==nil{return nil,false}
- t,ok:=f.tables[tag];if !ok{return nil,false}
- return append([]byte(nil),f.data[int(t.Offset):int(uint64(t.Offset)+uint64(t.Length))]...),true
+func (f *FontContainer) Table(tag string) ([]byte, bool) {
+	if f == nil {
+		return nil, false
+	}
+	t, ok := f.tables[tag]
+	if !ok {
+		return nil, false
+	}
+	start := uint64(t.Offset)
+	length := uint64(t.Length)
+	dataLength := uint64(len(f.data))
+	// Validate the range without adding offset+length, which could overflow.
+	// Malformed table directories must not panic callers that inspect tables.
+	if start > dataLength || length > dataLength-start {
+		return nil, false
+	}
+	return append([]byte(nil), f.data[int(start):int(start+length)]...), true
 }
