@@ -35513,3 +35513,57 @@ func FuzzItemVariationStoreExtentPreflightMatchesDecoder(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzItemVariationStoreSubtableRangesMatchDecoder checks the lightweight
+// ItemVariationData range probe used by metric-table overlap validation. A
+// store accepted by the full decoder must expose the same number of bounded,
+// mutually disjoint physical subtable ranges.
+func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{
+			0, 1, 0, 0, 0, 8, 0, 0,
+			0, 1, 0, 1,
+			0, 0, 0x20, 0, 0x40, 0,
+		},
+		{
+			0, 1, 0, 0, 0, 8, 0, 1,
+			0, 0, 0, 22,
+			0, 1, 0, 1,
+			0, 0, 0x20, 0x40, 0x40, 0,
+			0, 1, 0, 1, 0, 1, 0, 0, 0, 7,
+		},
+		{},
+		{0, 1, 0, 0, 0, 0, 0, 0},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		ranges, rangeErr := itemVariationStoreItemDataRanges(data)
+		store, decodeErr := parseOpenTypeItemVariationStore(data)
+		if decodeErr != nil {
+			return
+		}
+		if rangeErr != nil {
+			t.Fatalf("decoder accepted store rejected by subtable range probe: %v data=%x",
+				rangeErr, data)
+		}
+		if len(ranges) != len(store.Data) {
+			t.Fatalf("range count=%d differs from decoded subtable count=%d data=%x",
+				len(ranges), len(store.Data), data)
+		}
+		for i, current := range ranges {
+			if current.kind != variationRangeStore || current.start >= current.end ||
+				current.end > uint64(len(data)) {
+				t.Fatalf("invalid subtable range %d: %+v for %d-byte input", i, current, len(data))
+			}
+			for j := 0; j < i; j++ {
+				previous := ranges[j]
+				if current.start < previous.end && previous.start < current.end {
+					t.Fatalf("decoded store has overlapping ranges %d and %d: %+v / %+v",
+						j, i, previous, current)
+				}
+			}
+		}
+	})
+}
