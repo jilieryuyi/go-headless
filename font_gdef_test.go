@@ -3892,7 +3892,6 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		t.Fatalf("multi-component selector continuation metadata changed: %+v", multi.Clusters[1])
 	}
 
-
 	// The same flattened component sequence can arrive in separate adjacent
 	// source-only continuation clusters. Component matching must accumulate
 	// both clusters rather than restarting or consuming an extra component.
