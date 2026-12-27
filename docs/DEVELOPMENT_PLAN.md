@@ -1,4 +1,7 @@
 ## Stage 4c
+- [x] Remove the remaining GSUB execution-time rejection based solely on another Lookup's physical byte interval; retain LookupList bounds and format-specific parsing.
+- [x] Correct the trailing-glyph regression fixture to leave exactly four unconsumed zero bytes after decoding both X and Y coordinate streams (10 bytes total in this two-point fixture).
+
 - [x] Correct GSUB overlap validation to reject only targets inside another Lookup's actual header/offset-array/MarkFilteringSet record, not its following payload region; preserve the expected `offset out of bounds` diagnostic for targets outside LookupList data.
 - [x] Correct the four-trailing-zero glyph regression fixture: include four bytes after the decoded coordinate stream (the prior fixture contained only two trailing bytes because the final point consumed four coordinate bytes).
 
