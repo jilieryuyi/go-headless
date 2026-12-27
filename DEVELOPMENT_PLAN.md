@@ -26782,9 +26782,19 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3980 — Audit source-order preservation for ligatures spanning glyphless clusters
 
-- [ ] Trace how GSUB ligature merging, glyphless cluster retention, source-text validation, and source-origin metadata interact when a glyphless cluster occurs between consumed ligature components.
-- [ ] Determine whether the current merged-cluster output preserves original source order and `ValidateShapedText` invariants; add a regression that explicitly validates the original interleaved source sequence.
-- [ ] If source order is not preserved, implement a minimal metadata/order-preserving correction without changing LookupFlag-ignored mark semantics.
-- [ ] Run focused ligature and source-validation tests, then full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] Trace GSUB ligature merging, glyphless cluster retention, and the `ValidateShapedText` source reconstruction contract.
+- [x] Confirm a concrete mismatch: input `a + U+FE0F + b` becomes cluster text `ab + U+FE0F` when the ligature matcher preserves the intervening glyphless cluster after merging the visible components. The concatenated output no longer reproduces the input order.
+- [x] Add an explicit diagnostic assertion to the existing `font_test.go` regression so this representation limitation cannot be mistaken for source-order correctness.
+- [ ] Design a representation that preserves both glyph-level ligature identity and source-order text without dropping glyphless clusters or violating LookupFlag-ignored mark behavior.
 
-**Status:** AUDIT REQUIRED. The new selected-Lookup integration test confirms glyph matching and preservation of the glyphless cluster, but it deliberately does not yet claim source-order correctness for the merged text representation.
+**Status:** AUDIT COMPLETE — REPRESENTATION LIMITATION CONFIRMED. The selected Lookup correctly matches visible glyphs, but the current one-Text-per-cluster model cannot represent a ligature spanning an interleaved source cluster while also retaining that cluster as a separate non-empty text cluster. The new diagnostic assertion is not yet covered by the user's latest full-suite pass.
+
+
+## GSUB Stage 3981 — Design source-ordered representation for non-contiguous ligature spans
+
+- [ ] Review consumers of `ShapedCluster.Text`, `LigatureComponents`, and `ValidateShapedText` to determine the least disruptive representation for a ligature whose source components are separated by ignored or glyphless clusters.
+- [ ] Preserve exact source-text order, glyph identity, mark positioning, cluster advances, and line-break semantics; do not solve the mismatch by silently dropping source text or weakening validation.
+- [ ] Add focused regressions for a glyphless variation selector and a LookupFlag-ignored mark between ligature components, including `ValidateShapedText`.
+- [ ] Implement the chosen representation and run focused plus full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** DESIGN REQUIRED. No production behavior is changed in this stage until downstream cluster consumers and source mapping semantics are understood.
