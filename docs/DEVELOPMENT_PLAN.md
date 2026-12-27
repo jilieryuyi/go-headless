@@ -4,7 +4,7 @@
 - [x] Assert the table's required zero alignment byte is retained only as record padding and is not consumed as tuple data.
 - [x] Decode a complete five-point domain (one outline point plus four phantom points) and verify exact X/Y deltas.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
-- [x] Commit directly to `main` (`1c41b6dd`).
+- [x] Commit directly to `main` (`93569d2d`; fixture correction included).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — parsed short-offset alignment-padding coverage is committed; local full-suite validation is pending.
