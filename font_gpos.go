@@ -2418,6 +2418,9 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		precedingAdvance := 0.0
 		for j := baseIndex; j < i; j++ {
 			precedingAdvance += shaped.Clusters[j].Advance
+			if err := validateGPOSMarkOffsets(precedingAdvance, 0); err != nil {
+				return errors.New("goheadless: GPOS MarkToBase advance accumulation overflow")
+			}
 		}
 		baseAnchor := baseAnchors[markRecord.Class]
 		baseX, baseY, err := effectiveGPOSAnchorPosition(baseAnchor, deviceContext, scale)
