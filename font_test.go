@@ -8940,6 +8940,67 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 
 
 
+func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
+	makeSubtable := func() []byte {
+		data := make([]byte, 34)
+		put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put16(0, 1)  // ReverseChainSingleSubst Format 1
+		put16(2, 16) // Input Coverage
+		put16(4, 1)  // BacktrackGlyphCount
+		put16(6, 22) // Backtrack Coverage, nearest glyph first
+		put16(8, 1)  // LookaheadGlyphCount
+		put16(10, 28)// Lookahead Coverage
+		put16(12, 1) // GlyphCount
+		put16(14, 9) // Substitute glyph
+		for i, glyph := range []uint16{5, 4, 6} {
+			at := 16 + i*6
+			put16(at, 1) // Coverage Format 1
+			put16(at+2, 1)
+			put16(at+4, glyph)
+		}
+		return data
+	}
+
+	rule, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(makeSubtable(), 16)
+	if err != nil { t.Fatal(err) }
+	if len(rule.Backtrack) != 1 || len(rule.Backtrack[0]) != 1 || rule.Backtrack[0][0] != 4 {
+		t.Fatalf("backtrack Coverage = %#v, want [[4]]", rule.Backtrack)
+	}
+	if got := rule.Input[5]; got != 9 { t.Fatalf("input substitution = %d, want 9", got) }
+	if len(rule.Lookahead) != 1 || len(rule.Lookahead[0]) != 1 || rule.Lookahead[0][0] != 6 {
+		t.Fatalf("lookahead Coverage = %#v, want [[6]]", rule.Lookahead)
+	}
+
+	t.Run("rejects duplicate coverage offsets", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[10:], 22)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted duplicate reverse-chain Coverage offsets")
+		}
+	})
+	t.Run("rejects substitute count mismatch", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[12:], 2)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted substitute count that differs from input Coverage")
+		}
+	})
+	t.Run("rejects output glyph outside font", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[14:], 16)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted out-of-range reverse-chain output glyph")
+		}
+	})
+	t.Run("rejects truncated backtrack Coverage", func(t *testing.T) {
+		data := makeSubtable()
+		data = data[:27]
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted truncated backtrack Coverage")
+		}
+	})
+}
+
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	format1 := []byte{0, 1, 0, 8, 0, 2, 0, 0, 0, 1, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
