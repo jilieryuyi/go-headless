@@ -30390,6 +30390,54 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGvarTupleApplicationToOutline(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 0, Y: 0, OnCurve: true},
+		{X: 10, Y: 10},
+		{X: 20, Y: 0, OnCurve: true},
+	}}}
+	tuples := []decodedGvarTupleVariation{
+		{
+			peak: []float64{1}, allPoints: true,
+			xDeltas: []int16{2, 4, 6, 8, 10, 12, 14},
+			yDeltas: []int16{0, 2, 4, 6, 8, 10, 12},
+		},
+		{
+			peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 1, 1, 2, 2, 2, 2},
+			yDeltas: []int16{2, 2, 2, 3, 3, 3, 3},
+		},
+	}
+	got, phantom, err := applyGvarTupleVariationsToOutline(base, tuples, []float64{0.5})
+	if err != nil {
+		t.Fatalf("apply tuple variations: %v", err)
+	}
+	want := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: 2, Y: 2, OnCurve: true},
+		{X: 13, Y: 13},
+		{X: 24, Y: 4, OnCurve: true},
+	}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("varied outline = %#v, want %#v", got, want)
+	}
+	wantPhantom := [4]GlyphPoint{{X: 6, Y: 6}, {X: 7, Y: 7}, {X: 8, Y: 8}, {X: 9, Y: 9}}
+	if phantom != wantPhantom {
+		t.Fatalf("phantom deltas = %#v, want %#v", phantom, wantPhantom)
+	}
+	if !reflect.DeepEqual(base.Contours[0], []GlyphPoint{{X: 0, Y: 0, OnCurve: true}, {X: 10, Y: 10}, {X: 20, Y: 0, OnCurve: true}}) {
+		t.Fatalf("base outline was mutated: %#v", base)
+	}
+}
+
+func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1, Y: 2}}}}
+	tuples := []decodedGvarTupleVariation{{peak: []float64{0.5}, allPoints: true,
+		xDeltas: []int16{1, 1, 1, 1, 1}, yDeltas: []int16{1, 1, 1, 1, 1}}}
+	if _, _, err := applyGvarTupleVariationsToOutline(base, tuples, nil); err == nil {
+		t.Fatal("expected axis-coordinate mismatch error")
+	}
+}
+
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 	tests := []struct {
 		name      string
