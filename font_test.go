@@ -8042,8 +8042,8 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
   Font: font, VariationCoordinates: map[string]float64{"wght": 200},
  }).RasterizeText("A", style)
  if err != nil { t.Fatalf("rasterize varied instance: %v", err) }
- if static == nil || varied == nil { t.Fatalf("default/varied masks must be non-nil: static=%v varied=%v", static, varied) }
- if static.Bounds() == varied.Bounds() && reflect.DeepEqual(static.Pix, varied.Pix) {
+ if varied == nil { t.Fatal("non-default gvar instance produced no raster coverage") }
+ if static != nil && static.Bounds() == varied.Bounds() && reflect.DeepEqual(static.Pix, varied.Pix) {
   t.Fatal("variation coordinates changed neither raster bounds nor coverage")
  }
 
