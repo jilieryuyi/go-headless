@@ -6943,3 +6943,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused PairPos ordering tests and the full Go test suite.
 
 **Status:** INVESTIGATION PENDING; Stage 3984 regression committed with this change.
+
+
+## GPOS Stage 3986 — Correct finite-float PairPos overflow fixtures
+
+- [x] Replace ineffective `MaxFloat64 + 1` fixtures (which round to `MaxFloat64`) with finite scaling that produces a genuine overflow on accumulation.
+- [x] Apply the corrected fixture to both dual-ValueRecord atomicity and Lookup-state atomicity regressions.
+- [ ] Run focused PairPos atomicity tests and the full Go test suite.
+
+**Status:** TEST FIX COMMITTED TO MAIN; local validation pending.
