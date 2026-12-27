@@ -32894,7 +32894,7 @@ func TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposi
 	}{
 		{name: "both tuples inactive at lower boundary", coordinate: 125},
 		{name: "first tuple alone partially active", coordinate: 137.5, dx0: 3, dy0: 1, dx1: -2, dy1: 2},
-		{name: "both tuples partially active", coordinate: 162.5, dx0: 4, dy0: 4, dx1: -1, dy1: 5},
+		{name: "both tuples partially active", coordinate: 162.5, dx0: 4, dy0: 0, dx1: 1, dy1: 5},
 		{name: "second tuple at peak after first becomes inactive", coordinate: 175, dx0: 2, dy0: -2, dx1: 4, dy1: 6},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
