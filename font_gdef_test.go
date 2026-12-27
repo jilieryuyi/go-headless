@@ -3382,3 +3382,232 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF child mark = %+v, want offsets (-482,38) and metric advance 500", child)
 	}
 }
+
+
+// TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature verifies that a
+// ligature produced by a parsed contextual GSUB lookup is consumed by parsed
+// GPOS MarkToLigature, while GDEF filters an intervening mark.
+func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	put32 := func(data []byte, offset int, value uint32) {
+		binary.BigEndian.PutUint32(data[offset:offset+4], value)
+	}
+
+	// GSUB Lookup 0: ContextSubst Format 3 matches glyphs 1,2 and
+	// dispatches Lookup 1 at SequenceIndex 0. Lookup 1 turns 1+2 into 5.
+	context := make([]byte, 26)
+	put16(context, 0, 3)
+	put16(context, 2, 2)  // GlyphCount.
+	put16(context, 4, 1)  // SubstCount.
+	put16(context, 6, 14) // Coverage for first input.
+	put16(context, 8, 20) // Coverage for second input.
+	put16(context, 10, 0) // SequenceIndex.
+	put16(context, 12, 1) // Nested LigatureSubst lookup.
+	put16(context, 14, 1)
+	put16(context, 16, 1)
+	put16(context, 18, 1)
+	put16(context, 20, 1)
+	put16(context, 22, 1)
+	put16(context, 24, 2)
+
+	ligature := make([]byte, 24)
+	put16(ligature, 0, 1)  // LigatureSubst Format 1.
+	put16(ligature, 2, 18) // Coverage.
+	put16(ligature, 4, 1)  // LigatureSetCount.
+	put16(ligature, 6, 8)  // LigatureSet offset.
+	put16(ligature, 8, 1)  // LigatureCount.
+	put16(ligature, 10, 4) // Ligature offset.
+	put16(ligature, 12, 5) // Ligature glyph.
+	put16(ligature, 14, 2) // ComponentCount.
+	put16(ligature, 16, 2) // Second component glyph.
+	put16(ligature, 18, 1) // Coverage Format 1.
+	put16(ligature, 20, 1)
+	put16(ligature, 22, 1)
+
+	lookupList := make([]byte, 2+4+8+len(context)+8+len(ligature))
+	put16(lookupList, 0, 2)
+	put16(lookupList, 2, 6)
+	put16(lookupList, 4, 6+8+len(context))
+	put16(lookupList, 6, 5) // ContextSubst.
+	put16(lookupList, 8, 1)
+	put16(lookupList, 10, 8)
+	copy(lookupList[12:], context)
+	secondLookup := 12 + len(context)
+	put16(lookupList, secondLookup, 4) // LigatureSubst.
+	put16(lookupList, secondLookup+2, 0)
+	put16(lookupList, secondLookup+4, 1)
+	put16(lookupList, secondLookup+6, 8)
+	copy(lookupList[secondLookup+8:], ligature)
+
+	gsub := make([]byte, 44+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10) // ScriptList.
+	put16(gsub, 6, 30) // FeatureList.
+	put16(gsub, 8, 44) // LookupList.
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	copy(gsub[44:], lookupList)
+
+	// GPOS MarkToLigature: marks 3 and 4 share class 0. The two
+	// component anchors differ so the selected final-component anchor is
+	// observable in the resulting offsets.
+	gposSubtable := make([]byte, 70)
+	put16(gposSubtable, 0, 1)
+	put16(gposSubtable, 2, 12) // MarkCoverage.
+	put16(gposSubtable, 4, 18) // LigatureCoverage.
+	put16(gposSubtable, 6, 1)  // ClassCount.
+	put16(gposSubtable, 8, 24) // MarkArray.
+	put16(gposSubtable, 10, 46) // LigatureArray.
+	put16(gposSubtable, 12, 1)
+	put16(gposSubtable, 14, 2)
+	put16(gposSubtable, 16, 3)
+	put16(gposSubtable, 18, 1)
+	put16(gposSubtable, 20, 1)
+	put16(gposSubtable, 22, 5)
+	put16(gposSubtable, 24, 2)
+	put16(gposSubtable, 26, 0)
+	put16(gposSubtable, 28, 10)
+	put16(gposSubtable, 30, 0)
+	put16(gposSubtable, 32, 16)
+	put16(gposSubtable, 34, 1)
+	put16(gposSubtable, 36, 5)
+	put16(gposSubtable, 38, 6)
+	put16(gposSubtable, 40, 1)
+	put16(gposSubtable, 42, 5)
+	put16(gposSubtable, 44, 6)
+	put16(gposSubtable, 46, 1)
+	put16(gposSubtable, 48, 4)
+	put16(gposSubtable, 50, 2)
+	put16(gposSubtable, 52, 6)
+	put16(gposSubtable, 54, 12)
+	put16(gposSubtable, 56, 1)
+	put16(gposSubtable, 58, 10)
+	put16(gposSubtable, 60, 20)
+	put16(gposSubtable, 62, 1)
+	put16(gposSubtable, 64, 30)
+	put16(gposSubtable, 66, 40)
+
+	gposLookup := make([]byte, 8+len(gposSubtable))
+	put16(gposLookup, 0, 5)      // MarkToLigature.
+	put16(gposLookup, 2, 0x0100) // MarkAttachmentType = 1.
+	put16(gposLookup, 4, 1)
+	put16(gposLookup, 6, 8)
+	copy(gposLookup[8:], gposSubtable)
+	gposLookupList := make([]byte, 2+2+len(gposLookup))
+	put16(gposLookupList, 0, 1)
+	put16(gposLookupList, 2, 4)
+	copy(gposLookupList[4:], gposLookup)
+	gpos := make([]byte, 44+len(gposLookupList))
+	put32(gpos, 0, 0x00010000)
+	put16(gpos, 4, 10)
+	put16(gpos, 6, 30)
+	put16(gpos, 8, 44)
+	put16(gpos, 10, 1)
+	copy(gpos[12:16], "DFLT")
+	put16(gpos, 16, 8)
+	put16(gpos, 18, 4)
+	put16(gpos, 24, 0xffff)
+	put16(gpos, 26, 1)
+	put16(gpos, 28, 0)
+	put16(gpos, 30, 1)
+	copy(gpos[32:36], "mark")
+	put16(gpos, 36, 8)
+	put16(gpos, 40, 1)
+	put16(gpos, 42, 0)
+	copy(gpos[44:], gposLookupList)
+
+	// GDEF: glyph 5 is a ligature; glyphs 2,3,4 are marks.
+	// Glyph 2 has attachment class 2 and is filtered by lookup flag 1.
+	gdef := make([]byte, 38)
+	put32(gdef, 0, 0x00010000)
+	put16(gdef, 4, 12)
+	put16(gdef, 10, 26)
+	put16(gdef, 12, 1)
+	put16(gdef, 14, 2)
+	put16(gdef, 16, 4)
+	put16(gdef, 18, 3)
+	put16(gdef, 20, 3)
+	put16(gdef, 22, 3)
+	put16(gdef, 24, 2)
+	put16(gdef, 26, 1)
+	put16(gdef, 28, 2)
+	put16(gdef, 30, 3)
+	put16(gdef, 32, 2)
+	put16(gdef, 34, 1)
+	put16(gdef, 36, 1)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 6)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 6)
+	hmtx := make([]byte, 24)
+	for i := 0; i < 6; i++ {
+		put16(hmtx, i*4, 500)
+	}
+
+	data := make([]byte, 0, len(gsub)+len(gpos)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, table []byte) {
+		offset := uint32(len(data))
+		data = append(data, table...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GPOS", gpos)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: data, tables: tables}
+	shaper := SFNTShaper{Font: font}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "f", HasGlyph: true, Advance: 500},
+		{GlyphID: 2, Text: "i", HasGlyph: true, Advance: 500},
+		{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, Advance: 500, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, Text: "acute-one", HasGlyph: true},
+		{GlyphID: 4, Text: "acute-two", HasGlyph: true},
+	}}
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply parsed contextual GSUB ligature: %v", err)
+	}
+	if len(shaped.Clusters) != 4 || shaped.Clusters[0].GlyphID != 5 ||
+		shaped.Clusters[0].Text != "fi" ||
+		len(shaped.Clusters[0].LigatureComponents) != 2 ||
+		shaped.Clusters[0].LigatureComponents[0] != "f" ||
+		shaped.Clusters[0].LigatureComponents[1] != "i" {
+		t.Fatalf("contextual GSUB ligature result = %#v, want glyph 5 with [f i] components", shaped.Clusters)
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply parsed MarkToLigature after contextual GSUB: %v", err)
+	}
+	filtered := shaped.Clusters[1]
+	if filtered.GlyphID != 2 || filtered.Text != "filtered-mark" ||
+		filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 500 {
+		t.Fatalf("filtered mark changed during GSUB/GPOS: %+v", filtered)
+	}
+	// Both marks attach to the final ligature component (30,40), not the
+	// first component (10,20). The intervening filtered mark remains in the
+	// advance accumulation because filtering skips attachment candidates,
+	// not the shaped glyph's horizontal contribution.
+	for _, index := range []int{2, 3} {
+		mark := shaped.Clusters[index]
+		if mark.XOffset != -980 || mark.YOffset != 34 || mark.Advance != 0 {
+			t.Errorf("mark %d after GSUB→MarkToLigature = %+v, want offsets (-980,34) and zero advance", index, mark)
+		}
+	}
+}
