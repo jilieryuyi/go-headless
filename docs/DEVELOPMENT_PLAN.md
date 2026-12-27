@@ -1477,6 +1477,8 @@
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — duplicate class-set alias fixtures added; awaiting user-local validation. CI is ignored.
+- [x] Commit directly to `main`: initial fuzz fixtures `e275e13f`; child-table fixture correction `936cd758` and final offset/layout correction `900b7058`.
+
+**Status:** IN_PROGRESS — structurally corrected duplicate class-set alias fixtures committed; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject class-set offset aliasing at the parent table level, in addition to duplicate rule offsets within a class set.
