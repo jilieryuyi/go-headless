@@ -13619,12 +13619,16 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 
 	anchor2 := []byte{0, 0, 2, 0, 5, 0, 6, 0, 9}
 	parsedAnchor, err := parseOpenTypeAnchor(anchor2, 1)
-	if err != nil || parsedAnchor.X != 5 || parsedAnchor.Y != 6 {
-		t.Fatalf("parse Anchor format 2: anchor=%+v err=%v", parsedAnchor, err)
+	if err != nil || parsedAnchor.X != 5 || parsedAnchor.Y != 6 ||
+		parsedAnchor.AnchorFormat != 2 || parsedAnchor.PointIndex != 9 {
+		t.Fatalf("parse Anchor format 2 point metadata: anchor=%+v err=%v", parsedAnchor, err)
+	}
+	if _, _, err := effectiveGPOSAnchorPosition(parsedAnchor, nil, 1); err == nil {
+		t.Fatal("resolved Anchor format 2 using design-unit coordinates without glyph outline point lookup")
 	}
 	anchor3 := []byte{0, 0, 3, 0, 7, 0, 8, 0, 0, 0, 0}
 	parsedAnchor, err = parseOpenTypeAnchor(anchor3, 1)
-	if err != nil || parsedAnchor.X != 7 || parsedAnchor.Y != 8 {
+	if err != nil || parsedAnchor.X != 7 || parsedAnchor.Y != 8 || parsedAnchor.AnchorFormat != 3 {
 		t.Fatalf("parse Anchor format 3: anchor=%+v err=%v", parsedAnchor, err)
 	}
 
