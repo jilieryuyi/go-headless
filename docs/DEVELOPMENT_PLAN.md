@@ -9,9 +9,9 @@
 - [x] User reports `go test ./... -json -timeout=300s` passes on 2026-12-27 after the corrected replacement semantics.
 - [x] Add a regression in the existing `font_test.go`: a contextual PosLookupRecord first applies MarkToBase to the parent mark, then MarkToMark to its child; assert the child offset is computed from the resolved parent origin.
 - [x] User reported `go test ./... -json -timeout=300s` passed after the contextual MarkToBase → MarkToMark parent-origin regression.
-- [ ] Obtain user-local focused and full-suite validation for the additional contextual MarkToLigature → MarkToMark regression.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the contextual MarkToLigature → MarkToMark parent-origin regression.
 
-**Status:** IN_PROGRESS — contextual MarkToBase → MarkToMark ordering regression passed the user's full local suite. A second regression now covers MarkToLigature → MarkToMark and awaits local validation. CI is ignored.
+**Status:** COMPLETED — contextual MarkToBase → MarkToMark and MarkToLigature → MarkToMark parent-origin regressions both passed the user's full local suite. CI is ignored.
 
 **Acceptance:** A child mark receives the already-computed parent MarkToBase/MarkToLigature offset regardless of selected Feature record order; existing lookup filtering, anchor validation, and atomicity behavior remain intact; focused and full local tests pass.
 
@@ -175,12 +175,14 @@
 - [x] Add an independently licensed DejaVu Sans real-font fixture with GSUB/GPOS tables and a standard-ligature integration case; preserve upstream font and wrapper license notices.
 - [x] Declare `github.com/go-fonts/dejavu v0.3.2` in the root module's direct requirements so the test-only package import resolves during `go test ./...`.
 - [ ] Extend real-font coverage with independently verified GPOS pair positioning, mark attachment, cursive positioning, Script/LangSys alternatives, and variable-font metrics.
+- [x] Add a real DejaVu Sans Arabic CursivePos regression that discovers a selected exit/entry glyph pair from the `arab` Script and verifies the second glyph's XOffset against the source advance and parsed anchors.
+- [ ] Obtain user-local focused and full-suite validation for the new Arabic CursivePos real-font regression.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
 - [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [ ] Run focused font tests and obtain a user-reported full-suite pass after the expanded 12-font family regression.
 
-**Status:** IN_PROGRESS — 12-FONT FAMILY REGRESSION COMMITTED; VALIDATION OF THIS EXPANSION AND COMPLEX-SHAPING FIXTURES REMAIN.
+**Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS; ARABIC CURSIVE REAL-FONT REGRESSION ADDED AND AWAITS LOCAL VALIDATION. SCRIPT/LANGSYS ALTERNATIVES AND VARIABLE-FONT METRICS REMAIN.
 
 **Rationale:** Repository inventory found no standalone font files. The baseline exercises 12 Go Fonts family variants and now adds DejaVu Sans as a real GSUB/GPOS-table fixture. The DejaVu regression checks standard-ligature shaping and source preservation without copying binary font files into the repository. It does not yet claim broad GPOS positioning or script/language conformance.
 
