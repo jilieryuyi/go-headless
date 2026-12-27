@@ -2627,14 +2627,18 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 				if extensionErr != nil {
 					return nil, fmt.Errorf("goheadless: invalid GSUB extension lookup %d: %w", lookupIndex, extensionErr)
 				}
-				if effectiveType != 1 && effectiveType != 2 && effectiveType != 3 && effectiveType != 4 && effectiveType != 8 {
-					continue
-				}
+				// The ExtensionSubst lookup-type invariant applies to every
+				// wrapper, including valid GSUB types that this executor skips.
+				// Check consistency before the supported-type filter so an
+				// unsupported wrapper cannot hide a mixed-type Lookup.
 				if haveExtensionWrappedType && effectiveType != extensionWrappedType {
 					return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", extensionWrappedType, effectiveType)
 				}
 				extensionWrappedType = effectiveType
 				haveExtensionWrappedType = true
+				if effectiveType != 1 && effectiveType != 2 && effectiveType != 3 && effectiveType != 4 && effectiveType != 8 {
+					continue
+				}
 			} else {
 				subEnd := len(lookup)
 				for _, next := range ordered {
