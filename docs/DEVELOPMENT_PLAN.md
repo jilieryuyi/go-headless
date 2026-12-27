@@ -9681,3 +9681,17 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the focused RTL CursivePos tests and full local test suite on the latest `main`.
 
 **Status:** ADDITIONAL REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commits: c78a3cf5cabaaf08cf6f74e92006fe7fae4a0e2e and 3c486b12320832abdd60492637a8d80f7ddc1679. The test is kept in the existing `font_test.go`; no new test file was created. CI results are excluded.
+
+
+## Font shaping Stage 4145 — Prevent RTL CursivePos pair-offset double counting
+
+- [x] Trace the three-glyph RTL chain regression where the final glyph received XOffset 22 instead of 11.
+- [x] Confirm that the forward RTL pass was adding the previous pair's generated offset on top of the current pair's source glyph origin, effectively counting an absolute glyph-origin correction twice.
+- [x] Compute each pair's horizontal alignment from the source glyph's pre-lookup XOffset plus its advance and intervening advances.
+- [x] Retain reverse-order RTL cross-stream positioning, per-invocation applied-pair filtering, and original-offset snapshots.
+- [x] Preserve skipped-mark and no-glyph-cluster advance accumulation without carrying generated pair corrections into later pairs.
+- [ ] Run the focused RTL CursivePos chain/filter tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** PRODUCTION FIX COMMITTED; LOCAL VALIDATION PENDING. Implementation commits: 1792244d85f928ebce05930126e239ba0bddcdc5 and bd7fbdaf1ca58853fddc48dc76fc506badbb6961. The failure `glyph 3 XOffset = 22, want 11` exposed that the forward RTL pass incorrectly accumulated a generated correction from the preceding pair. CursivePos pair offsets are absolute glyph-origin corrections in this shaping pipeline; the current pair must be resolved from its own pre-lookup source origin, not from a prior pair's generated correction. Existing tests cover the three-glyph chain, ignored-mark crossing, mark-filter crossing, and no-glyph source-cluster crossing. Tests have not been run in this editing environment; CI results are excluded.
+
+**Acceptance:** Every RTL cursive pair computes its horizontal origin correction exactly once from its pre-lookup source origin; connected chains do not double-count corrections; skipped advances remain included; focused and full local test suites pass.
