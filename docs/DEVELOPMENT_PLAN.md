@@ -5743,3 +5743,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** The bounded-offset exception now checks the absolute GSUB target's own ExtensionSubst format/type header and payload offset, instead of requiring the enclosing Lookup's `lookupType == 7`. All other offsets remain rejected unless the target independently parses as a valid ExtensionSubst wrapper with an in-table payload.
 - **Commit:** `4cc187f53b351b0dbb9ce3256a22f934125c4cd4`.
 - **Acceptance:** Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s`; do not mark complete until user-provided local results pass.
+
+
+## GSUB nested ExtensionSubst boundary diagnostics — 2026-12-27
+
+- **Status:** IN_PROGRESS; root cause remains unresolved pending the next local diagnostic output.
+- **Repeated result:** The same fixture still reaches the generic `invalid GSUB table: lookup 1 subtable 1 offset out of bounds` diagnostic after the previous table-scope exception. The current source confirms the exception is present, so the repeated message means at least one of its conditions is not satisfied (or a different offset boundary is being reached).
+- **Change:** Expanded the top-level Lookup subtable offset error with the raw relative offset, absolute Lookup start, bounded Lookup length, absolute target, full table length, and ExtensionSubst header parse error. This is intended to distinguish an incorrect absolute base, a truncated table view, and a target that is not actually an ExtensionSubst wrapper instead of broadening the parser's acceptance rules blindly.
+- **Commit:** `5325a4eff2dd19ba6b3cceaa80ec9c9d1b48266b`.
+- **Acceptance:** Re-run the focused test and provide the expanded error. Use those exact values to implement a narrowly scoped correction; do not mark complete until the focused and full local suites pass.
