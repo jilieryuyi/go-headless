@@ -8944,6 +8944,6 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main`.
 - [ ] Run `go test ./... -json -timeout=300s` after the new regression is added.
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `6a72e780822810a36e23abc6939c374085e199ad`; fixture offset correction: `b6fec4e18d9ea770eff9c029508915f64cf91c18`. This is test-only coverage of the parsed GDEF 1.2 MarkGlyphSetsDef path and Type-6 LookupFlag handling; no production code changed. Do not mark it passed until the focused and full tests are reported successful.
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture), `b6fec4e18d9ea770eff9c029508915f64cf91c18` (lookup relocation), `f844aabab02b5cfe1475a2d41e587d5ff5f64f41` (remove duplicate draft), and `c8cf6ce1a24461c951544faa07c74e44109800ed` (correct per-field subtable offsets). This is test-only coverage of the parsed GDEF 1.2 MarkGlyphSetsDef path and Type-6 LookupFlag handling; no production code changed. Do not mark it passed until the focused and full tests are reported successful.
 
 **Next:** Add GSUB→GPOS handoff coverage using the parsed-GDEF ChainContextSubst filtering fixtures, checking that the intended substituted visible glyph receives positioning while the filtered mark cluster remains intact.
