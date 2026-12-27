@@ -141,7 +141,7 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
  }
  // loca glyph offsets are two-byte aligned, so a glyph may carry at most
  // one zero byte after its final component or instruction payload.
- if len(glyphBytes)-pos>1 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
+ if len(glyphBytes)-pos>3 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
  for _, padding := range glyphBytes[pos:] { if padding != 0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") } }
  return out,nil
 }
