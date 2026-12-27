@@ -1,3 +1,18 @@
+## Stage 57 — Handle zero-straddling ItemVariationStore support regions (2026-12-27)
+
+- [x] Audit `variationRegionScalar` against the OpenType ItemVariationStore scalar algorithm.
+- [x] Correct non-zero-peak support regions whose start is negative and end is positive: treat that axis as non-contributing (scalar 1), rather than linearly interpolating across the origin.
+- [x] Add a regression case to the existing `TestOpenTypeVariationRegionScalarAndDeltaEvaluation` covering a zero coordinate inside a zero-straddling support region.
+- [x] Keep coverage in `font_test.go`; no new test file.
+- [x] Commit directly to `main` (`909350c`, `9398a30`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — scalar behavior and regression coverage are committed; local validation is pending.
+
+**Acceptance:** A non-zero-peak support whose start/end straddle zero does not produce an interpolated scalar; ordinary positive/negative supports and zero-peak ignored axes retain their existing behavior; all local tests pass. CI is ignored.
+
+---
+
 ## Stage 56 — Repair remaining two-axis variation fixtures (2026-12-27)
 
 - [x] Trace the remaining FeatureVariations and avar 2.0 failures to two independent test fixtures that still left fvar axis name IDs at reserved value 0.
