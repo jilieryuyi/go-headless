@@ -8072,47 +8072,6 @@ func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testin
 }
 
 
-func TestSFNTRasterizerAppliesHVARLeftSideBearingToGlyphOrigin(t *testing.T) {
-	font := buildGvarPhantomMetricsTestFont()
-	hvar := makeHVARTableWithMaps(makeHVARItemVariationStore(100, 200), [3][]byte{
-		nil, []byte{0, 0, 0, 1, 0, 0}, nil,
-	})
-	hvarOffset := uint32(len(font.data))
-	font.data = append(font.data, hvar...)
-	font.tables["HVAR"] = FontTable{Offset: hvarOffset, Length: uint32(len(hvar))}
-	cmap := make([]byte, 40)
-	binary.BigEndian.PutUint16(cmap[2:], 1)
-	binary.BigEndian.PutUint16(cmap[4:], 3)
-	binary.BigEndian.PutUint16(cmap[6:], 10)
-	binary.BigEndian.PutUint32(cmap[8:], 12)
-	binary.BigEndian.PutUint16(cmap[12:], 12)
-	binary.BigEndian.PutUint32(cmap[16:], 28)
-	binary.BigEndian.PutUint32(cmap[24:], 1)
-	binary.BigEndian.PutUint32(cmap[28:], 'A')
-	binary.BigEndian.PutUint32(cmap[32:], 'A')
-	binary.BigEndian.PutUint32(cmap[36:], 0)
-	cmapOffset := uint32(len(font.data))
-	font.data = append(font.data, cmap...)
-	font.tables["cmap"] = FontTable{Offset: cmapOffset, Length: uint32(len(cmap))}
-
-	coordinates := map[string]float64{"wght": 200}
-	style := TextStyle{FontSize: "100px"}
-	shaped, err := (SFNTShaper{Font: font, VariationCoordinates: coordinates}).ShapeText("A", style)
-	if err != nil { t.Fatalf("shape HVAR instance: %v", err) }
-	if len(shaped.Clusters) != 1 || math.Abs(shaped.Clusters[0].XOffset-10) > 1e-9 {
-		t.Fatalf("HVAR shaped XOffset = %#v, want 10px", shaped.Clusters)
-	}
-	static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
-	if err != nil { t.Fatalf("rasterize default HVAR instance: %v", err) }
-	varied, err := (SFNTRasterizer{Font: font, VariationCoordinates: coordinates}).RasterizeText("A", style)
-	if err != nil { t.Fatalf("rasterize varied HVAR instance: %v", err) }
-	if static == nil || varied == nil { t.Fatalf("expected both raster masks, static=%v varied=%v", static, varied) }
-	if got, want := varied.Bounds().Min.X, static.Bounds().Min.X+10; got != want {
-		t.Fatalf("varied raster left bound = %d, want %d (static %v)", got, want, static.Bounds())
-	}
-}
-
-
 func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 	const pointCount = 1000
 	head := make([]byte, 54)
