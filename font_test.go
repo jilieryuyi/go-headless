@@ -8781,9 +8781,10 @@ func TestOpenTypeContextSubstitutionFormat1Parser(t *testing.T) {
 		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
 			t.Fatal("accepted LookupListIndex equal to LookupList count")
 		}
-		data = makeContext()[:22]
+		data = makeContext()
+		binary.BigEndian.PutUint16(data[16:], 2)
 		if _, err := parseOpenTypeContextSubstitutionFormat1(data, 10, 4); err == nil {
-			t.Fatal("accepted truncated SubstLookupRecord")
+			t.Fatal("accepted truncated SubstLookupRecord array")
 		}
 	})
 }
