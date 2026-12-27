@@ -18102,6 +18102,33 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 			t.Fatalf("LONG_WORDS mixed-width deltas = %v, want [-70000 -1234]", got)
 		}
 	})
+	t.Run("ordinary signed width boundaries", func(t *testing.T) {
+		// The first word delta is the minimum int16; the trailing byte
+		// delta is the maximum int8. Both must remain signed on decode.
+		data := buildStore(1, []byte{0x80, 0x00}, []byte{0x7f})
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse ordinary boundary deltas: %v", err)
+		}
+		got := store.Data[0].Deltas[0]
+		if !reflect.DeepEqual(got, []int32{-32768, 127}) {
+			t.Fatalf("ordinary boundary deltas = %v, want [-32768 127]", got)
+		}
+	})
+
+	t.Run("LONG_WORDS signed width boundaries", func(t *testing.T) {
+		// LONG_WORDS uses int32 for the leading delta and int16 for
+		// the remaining delta columns.
+		data := buildStore(0x8001, []byte{0x80, 0x00, 0x00, 0x00}, []byte{0x7f, 0xff})
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse LONG_WORDS boundary deltas: %v", err)
+		}
+		got := store.Data[0].Deltas[0]
+		if !reflect.DeepEqual(got, []int32{-2147483648, 32767}) {
+			t.Fatalf("LONG_WORDS boundary deltas = %v, want [-2147483648 32767]", got)
+		}
+	})
 }
 
 // TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions covers legal
