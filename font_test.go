@@ -28963,8 +28963,35 @@ func TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow(t *testing.T) {
 			// FontContainer.Table intentionally returns a defensive copy. Mutate
 			// the fixture backing bytes so the API reads the boundary value.
 			binary.BigEndian.PutUint16(font.data[int(hmtxTable.Offset)+6:int(hmtxTable.Offset)+8], uint16(tc.bearing))
+			_, baseBearing, err := font.GlyphHorizontalMetrics(1)
+			if err != nil {
+				t.Fatalf("read fixture base side bearing: %v", err)
+			}
+			if baseBearing != tc.bearing {
+				t.Fatalf("fixture base side bearing = %d, want %d", baseBearing, tc.bearing)
+			}
+			hvarData, ok := font.Table("HVAR")
+			if !ok {
+				t.Fatal("fixture HVAR table is missing")
+			}
+			parsed, err := parseHVARTable(hvarData, 1)
+			if err != nil {
+				t.Fatalf("parse fixture HVAR: %v", err)
+			}
+			index := parsed.lsbMap.index(1)
+			coordinates, err := font.normalizedVariationCoordinatesInAxisOrder(map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("normalize fixture coordinates: %v", err)
+			}
+			delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+			if err != nil {
+				t.Fatalf("evaluate fixture HVAR delta: %v", err)
+			}
+			if math.Abs(delta) < 1 {
+				t.Fatalf("fixture HVAR delta = %v, want a non-zero overflow-producing delta", delta)
+			}
 			if _, err := font.GlyphHorizontalSideBearingWithVariations(1, map[string]float64{"wght": 200}); err == nil {
-				t.Fatalf("accepted %s HVAR-adjusted side bearing", tc.name)
+				t.Fatalf("accepted %s HVAR-adjusted side bearing (base=%d, delta=%v)", tc.name, baseBearing, delta)
 			}
 		})
 	}
