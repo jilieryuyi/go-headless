@@ -7660,3 +7660,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` locally after implementation.
 
 **Status:** TODO — selected as the next high-value GSUB contextual-substitution coverage increment. Acceptance requires positive multi-position matching, correct per-position coverage indexing, negative mismatch behavior, and a passing full local suite.
+
+
+**Implementation update:** Added the regression to the existing `font_test.go` parser test group. The fixture uses two disjoint ranges in the first input Coverage (1–2 and 5, with Coverage indices 0 and 2) and a second Coverage (7–8). It exercises the nested lookup at SequenceIndex 1, then verifies that a mismatch at either input position leaves the glyph sequence unchanged. Commits: `a24a1543084b71e036e2ef4ef7985d7cf9977603` (regression), `807b90897e203bf5ff4a2dcc0873a5180f8027e9` (reflect import). Status remains IN_PROGRESS pending the user's local focused and full-suite validation.
