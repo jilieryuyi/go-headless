@@ -26020,7 +26020,8 @@ func TestSelectedGPOSLookupsRollbackAsOnePositioningPass(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[82:], 1)
 	binary.BigEndian.PutUint16(gpos[84:], 8)
 	binary.BigEndian.PutUint16(gpos[86:], 4) // XAdvance
-	binary.BigEndian.PutUint16(gpos[88:], 0xffec) // -20 in signed 16-bit representation
+	negativeAdvance := int16(-20)
+	binary.BigEndian.PutUint16(gpos[88:], uint16(negativeAdvance))
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
