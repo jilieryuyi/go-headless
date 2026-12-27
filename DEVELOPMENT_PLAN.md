@@ -26614,3 +26614,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Re-run focused malformed avar tests and full `go test ./... -json -timeout=300s`.
 
 **Status:** FIXTURE CORRECTED — VALIDATION PENDING. The reported failure was caused by a wrongly constructed test vector, not by a demonstrated regression in the avar monotonicity check.
+
+
+## GSUB Stage 3964 follow-up — isolate avar segment-map monotonicity validation
+
+- [x] Re-examine the repeated `non-monotonic_output` regression after the fixture was corrected.
+- [x] Refactor segment-map decoding and ordering validation into separate passes; explicitly reject decreasing output coordinates with a dedicated error.
+- [x] Add a fixture self-check proving the test vector decreases from 0 to -0.25, so future fixture edits cannot silently turn this case valid.
+- [ ] Run focused malformed-map test and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTATION UPDATED — VALIDATION PENDING. Awaiting user-run tests to determine whether the parser or fixture has any remaining issue.

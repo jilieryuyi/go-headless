@@ -298,10 +298,18 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 			if from < -1 || from > 1 || to < -1 || to > 1 {
 				return fmt.Errorf("goheadless: avar coordinate outside [-1,1] for axis %q", axis.Tag)
 			}
-			if i > 0 && (from <= points[i-1].from || to < points[i-1].to) {
-				return fmt.Errorf("goheadless: unordered avar segment map for axis %q", axis.Tag)
-			}
 			points[i] = avarSegmentPoint{from: from, to: to}
+		}
+		// Validate the completed point array in a separate pass. Keeping the
+		// ordering check independent of decoding avoids accidentally comparing
+		// against an uninitialized predecessor when this parser is refactored.
+		for i := 1; i < len(points); i++ {
+			if points[i].from <= points[i-1].from {
+				return fmt.Errorf("goheadless: unordered avar input coordinates for axis %q", axis.Tag)
+			}
+			if points[i].to < points[i-1].to {
+				return fmt.Errorf("goheadless: non-monotonic avar output coordinates for axis %q", axis.Tag)
+			}
 		}
 		if points[0] != (avarSegmentPoint{from: -1, to: -1}) ||
 			points[pointCount-1] != (avarSegmentPoint{from: 1, to: 1}) {

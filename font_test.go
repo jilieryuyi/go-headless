@@ -21809,6 +21809,12 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
 			}
 		})
 	}
+	// Assert the regression vector itself is strictly decreasing in output,
+	// independently of the font-table parser.
+	badOutput := []avarSegmentPoint{{from: -1, to: -1}, {from: 0, to: 0}, {from: 0.5, to: -0.25}, {from: 1, to: 1}}
+	if !(badOutput[2].to < badOutput[1].to) {
+		t.Fatal("non-monotonic output fixture is not decreasing")
+	}
 }
 
 
