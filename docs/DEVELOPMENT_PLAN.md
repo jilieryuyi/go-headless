@@ -865,3 +865,19 @@
 **Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
 
 **Acceptance:** The preflight extent is exact, not merely in-bounds: it ends at the greatest physical end of the VariationRegionList and ItemVariationData subtables, independent of offset-table order.
+
+
+
+## Stage 179 — Cover VariationRegionList stored after ItemVariationData (2026-12-28)
+
+- [x] Add a valid ItemVariationStore fixture whose ItemVariationData subtable physically precedes its VariationRegionList.
+- [x] Verify the full decoder, ItemVariationData range probe, and VariationRegionList range probe agree on the disjoint physical ranges.
+- [x] Assert the encoded Store extent includes the trailing VariationRegionList and ends at byte 22.
+- [x] Add the reversed physical-layout fixture to the existing ItemVariationStore range fuzz corpus.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file.
+- [x] Commit regression coverage directly to `main`: `fd26d1f8`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 178–179.
+
+**Status:** IMPLEMENTED — awaiting user-local validation. CI is ignored.
+
+**Acceptance:** A valid Store remains accepted when ItemVariationData precedes the VariationRegionList physically, and the encoded extent includes whichever structure ends last; the complete local test suite passes.
