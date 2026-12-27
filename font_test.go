@@ -36957,6 +36957,32 @@ func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *t
 	}
 }
 
+func TestOpenTypeContextPositionFormat2RejectsClassSetClassDefAlias(t *testing.T) {
+	data := make([]byte, 24)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 16) // ClassDef aliases PosClassSet.
+	binary.BigEndian.PutUint16(data[6:], 1)
+	binary.BigEndian.PutUint16(data[8:], 16)
+	if _, err := parseOpenTypeContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ContextPos Format 2 accepted a PosClassSet/ClassDef offset alias")
+	}
+}
+
+func TestOpenTypeChainContextPositionFormat2RejectsClassSetClassDefAlias(t *testing.T) {
+	data := make([]byte, 40)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 14) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 20) // Backtrack ClassDef aliases ChainPosClassSet.
+	binary.BigEndian.PutUint16(data[6:], 26) // Input ClassDef.
+	binary.BigEndian.PutUint16(data[8:], 32) // Lookahead ClassDef.
+	binary.BigEndian.PutUint16(data[10:], 1)
+	binary.BigEndian.PutUint16(data[12:], 20)
+	if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ChainContextPos Format 2 accepted a ChainPosClassSet/ClassDef offset alias")
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
 		// Two PosClassSet entries alias the same bounded class set.
