@@ -20,13 +20,18 @@ type TextFragment struct {
 }
 
 // TextSourceSpan maps one indivisible shaped cluster to its normalized inline
-// source item and byte range. X is line-relative; Width is the cluster advance.
+// source item and byte range. X is the line-relative pen origin and Width is
+// the cluster's horizontal advance. Glyph offsets are separate from the pen
+// origin so hit testing can use advance geometry without confusing ink bounds.
 type TextSourceSpan struct {
 	InlineItemIndex int
 	StartByte       int
 	EndByte         int
 	X               float64
 	Width           float64
+	GlyphXOffset    float64
+	GlyphYOffset    float64
+	VerticalAdvance float64
 	// SourceRanges resolve this normalized cluster range to original DOM
 	// text-node byte ranges. Collapsed whitespace may have multiple origins.
 	SourceRanges []InlineTextSourceRange
@@ -126,6 +131,8 @@ func (b *textLineBuilder) emit(count int) {
 				InlineItemIndex: item.inlineItemIndex,
 				StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 				X: fragment.Width, Width: item.cluster.Advance,
+				GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
+				VerticalAdvance: item.cluster.YAdvance,
 				SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 			})
 			fragment.Width += item.cluster.Advance
@@ -139,6 +146,8 @@ func (b *textLineBuilder) emit(count int) {
 					InlineItemIndex: item.inlineItemIndex,
 					StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 					Width: item.cluster.Advance,
+					GlyphXOffset: item.cluster.XOffset, GlyphYOffset: item.cluster.YOffset,
+					VerticalAdvance: item.cluster.YAdvance,
 					SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 				}},
 			})
