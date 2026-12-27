@@ -110,7 +110,7 @@ func (f *FontContainer) parsedVVAR(overrides map[string]float64) (*vvarTable, []
 
 // GlyphVerticalMetricsWithVariations returns variation-aware vertical metrics
 // in design units. VVAR is authoritative when present; otherwise TrueType
-// simple glyphs use gvar phantom points. The static API remains unchanged.
+// simple/composite glyphs use gvar phantom points. Composite metrics follow USE_MY_METRICS. The static API remains unchanged.
 func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrides map[string]float64) (float64, float64, error) {
 	advance, bearing, err := f.GlyphVerticalMetrics(glyph)
 	if err != nil {
@@ -124,11 +124,14 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
 			return float64(advance), float64(bearing), nil
 		}
-		base, baseErr := f.SimpleGlyphOutline(glyph)
-		if baseErr != nil {
-			return 0, 0, baseErr
+		metricGlyph := glyph
+		if _, hasGlyf := f.Table("glyf"); hasGlyf {
+			metricGlyph, err = f.compositeMetricGlyph(glyph, make(map[uint16]bool), 0)
+			if err != nil {
+				return 0, 0, err
+			}
 		}
-		varied, phantom, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+		base, varied, phantom, variationErr := f.glyphOutlineAndPhantomAtVariation(metricGlyph, overrides)
 		if variationErr != nil {
 			return 0, 0, variationErr
 		}
