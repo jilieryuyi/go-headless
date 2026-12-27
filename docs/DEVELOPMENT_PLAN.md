@@ -1032,13 +1032,15 @@
 ## Stage 75 — Apply gvar tuple deltas to composite glyph components (2026-12-28)
 
 - [ ] Model composite glyph component records independently from final flattened outline contours, preserving component order, transform, XY arguments or point attachment, and instruction boundaries.
-- [ ] Decode each composite glyph's gvar point domain as component pseudo-points plus four phantom points; enforce component-count, point-index, tuple, and decoded-value budgets before allocation.
+- [x] Add a bounded composite point-domain expander for component pseudo-points plus four phantom points; validate all-points lengths, sparse point ordering/ranges, component limits, and packed point-domain limits. Keep sparse component pseudo-points untouched rather than applying contour IUP.
+- [x] Add weighted tuple accumulation with one final rounding pass for the complete component-plus-phantom domain; retain the point-domain result so callers can apply component offsets and metrics consistently.
 - [ ] Apply weighted tuple deltas to component translations using the OpenType composite-glyph point rules; do not run contour IUP interpolation across component pseudo-points.
 - [ ] Preserve nested component variation, point-to-point attachment, scaled/unscaled offsets, grid rounding, and USE_MY_METRICS behavior.
 - [ ] Route varied composite outline generation and horizontal/vertical phantom metrics through the same tuple result without changing the existing non-variation GlyphOutline behavior.
-- [ ] Add synthetic composite gvar fixtures to existing `font_test.go`, including sparse/all-points component deltas, nested components, point attachment, phantom-only deltas, malformed point indices, and overflow; do not add a test file.
+- [x] Add focused unit coverage to the existing `font_test.go` for sparse component/phantom indices, no-IUP behavior, all-points weighted accumulation, invalid point indices, duplicate indices, and component budget rejection; no new test file.
+- [ ] Extend the existing synthetic glyf fixtures to exercise end-to-end nested component variation, point attachment, phantom metrics, and overflow; do not add a test file.
 - [ ] Validate against OpenType reference behavior and obtain user-local `go test ./... -json -timeout=300s` output. CI is ignored.
 
-**Status:** PLANNED — simple-glyph gvar application is implemented and locally validated. Composite glyphs are currently expanded by `GlyphOutline` but are not varied by the simple-glyph variation pipeline; component pseudo-point semantics require a separate bounded decoding/application path.
+**Status:** IN_PROGRESS — bounded tuple expansion and weighted accumulation for the composite component-plus-phantom point domain are implemented in `font_gvar.go`. Sparse component points are copied directly with no contour IUP. Focused tests are in the existing `font_test.go`. The remaining work is parsing component records and applying the resulting deltas to component transforms and nested outlines; composite glyph end-to-end variation is not yet wired into the public outline/metric APIs.
 
 **Acceptance:** composite component offsets and phantom metrics reflect the requested normalized coordinates; nested components and point attachment remain correct; malformed data is rejected within budgets; existing non-variable composite output remains unchanged; full local suite passes. CI is ignored.
