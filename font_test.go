@@ -86,11 +86,11 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		{name: "overlap simple flag on first repeated flag record", flags: []byte{0x79, 0x01}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
 		{name: "overlap simple flag on later point", flags: []byte{0x31, 0x71}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
 		{name: "same-coordinate flags encode zero deltas", flags: []byte{0x31, 0x31}, coordinates: nil, want: GlyphPoint{0, 0, true}},
-		{name: "one trailing zero alignment byte", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0}, want: GlyphPoint{20, 30, true}},
-		{name: "two trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0}, want: GlyphPoint{20, 30, true}},
-		{name: "three trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0}, want: GlyphPoint{20, 30, true}},
-		{name: "nonzero trailing byte rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0x7f}, wantError: true},
-		{name: "four trailing zero bytes rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0, 0, 0, 0, 0, 0}, wantError: true},
+		{name: "one trailing zero alignment byte", flags: []byte{0x31, 0x01}, coordinates: []byte{0, 20, 0, 30, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "two trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{0, 20, 0, 30, 0, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "three trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{0, 20, 0, 30, 0, 0, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "nonzero trailing byte rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{0, 20, 0, 30, 0x7f}, wantError: true},
+		{name: "four trailing zero bytes rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{0, 20, 0, 30, 0, 0, 0, 0}, wantError: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			outline, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0)
