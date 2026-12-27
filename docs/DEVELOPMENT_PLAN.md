@@ -1998,7 +1998,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 **Progress:** A format-14 non-default UVS mapping is an explicit glyph mapping and can provide coverage even when the ordinary cmap has no glyph for the base scalar. `GlyphIndexForVariation` already resolves the explicit alternate independently of a nonzero base glyph, and `SelectSFNTFont` uses that result. The prior fixture did not prove this because A already had an ordinary glyph. The updated fixture makes A's ordinary cmap result glyph zero, retains a valid A+FE0F alternate glyph, and asserts that only the variation sequence—not standalone A—is covered. The user subsequently confirmed `go test ./... -json -timeout=300s` passes, completing this stage.
 **Acceptance:** Explicit non-default UVS glyph coverage is sufficient for selecting a font for the sequence; the same font does not falsely claim standalone base coverage; shaping uses the mapped glyph and full tests pass.
 
-
 ## Stage 3702 — Treat standalone variation selectors as default-ignorable
 
 - [x] Audit leading or otherwise unpaired variation selectors in the simple SFNT shaping and whole-run selection paths.
@@ -2997,7 +2996,6 @@ P2-02 is complete. P2-03 is complete: Document, Element and Storage bridge metho
 - [x] Run the complete local Go test suite (user reports `go test ./... -json -timeout=300s` passed).
 - [x] Record user-reported full-suite validation.
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
-
 **Progress:** SinglePos ValueRecord Device offsets were range-checked against the whole positioning subtable, so a Device payload could read through Coverage or another referenced Device table. The parser now collects all ValueRecord Device offsets first, bounds Coverage and Device tables by adjacent targets, and parses only exact encoded Device extents. Tests remain grouped in font_test.go; CI is excluded.
 
 ## Stage 3763 — Bound GPOS PairPos Format 1 Device sibling tables
@@ -5997,7 +5995,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Resolve ExtensionSubst offsets relative to the Lookup start, then bound each wrapper by the next extension target and the next LookupList record after that target.
 - [x] Preserve strict eight-byte wrapper-header and wrapped-payload offset validation through the shared ExtensionSubst parser.
 - [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and `go test ./... -json -timeout=300s`.
-
 **Status:** FIX COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Root cause:** The same-type nested ExtensionSubst fixture deliberately stores its second wrapper target after another LookupList record. The selected ligature/reverse-chain lookup parser incorrectly validated every subtable offset against the bounded Lookup slice before distinguishing Lookup Type 7. This rejected a valid absolute ExtensionSubst target before the contextual lookup-graph parser could resolve it. The correction keeps strict local bounds for ordinary lookup types and applies absolute table bounds plus sibling-target boundaries for ExtensionSubst wrappers.
@@ -8892,6 +8889,19 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. This moves MarkFilteringSet coverage beyond graph-level structs and verifies the GDEF 1.2 MarkGlyphSetsDef parser, GSUB LookupFlag/trailing MarkFilteringSet field, contextual lookup selection, and output cluster preservation together. The fixture deliberately places mark glyph 2 outside set 0 (which contains glyph 3), so the contextual rule must match across the ignored mark and substitute glyph 1 to glyph 4. No production code changed and no test file was added. Test commit: `311429c19b47de92b93e9d4c4226a8629b063c78`. CI results are excluded.
 
 **Next:** Add the corresponding real-table MarkAttachmentType fixture, then cover both GDEF filtering modes through ChainContextSubst and the GSUB→GPOS handoff. Keep Stage 4101/4102 validation pending until the corrected graph-level tests and full suite are run on the synchronized checkout.
+
+## Font shaping Stage 4104 — GSUB MarkAttachmentType through parsed SFNT tables
+
+- [x] Add a focused GDEF table-level regression for GSUB LookupFlag MarkAttachmentType in `font_gdef_test.go`.
+- [x] Encode a GDEF 1.0 MarkAttachClassDef with distinct attachment classes for the intervening mark glyph and a second mark class.
+- [x] Exercise parsed GDEF data through the production SFNT GSUB contextual lookup path.
+- [x] Assert a mark with a nonmatching attachment class is ignored for contextual matching but remains in the output cluster stream.
+- [ ] Run the focused `TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF` regression on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized latest `main`.
+
+**Status:** TEST COMMITTED; LOCAL VALIDATION PENDING. Commit: `59f1b2a9c1eb2369d50c8f88eb39347af1fe4c01`. This is a dedicated parsed-GDEF MarkAttachClassDef integration regression; it is kept separate from the broader font test module because it validates the GDEF table's attachment-class fixture and its SFNT/GSUB integration boundary. The user-reported full-suite pass predates this test and is not evidence that the new regression has executed. No CI result was consulted.
+
+**Next:** Add the corresponding real-table MarkAttachmentType fixture to ChainContextSubst, then verify the GSUB-to-GPOS handoff preserves filtered mark clusters and positions the intended glyphs.
 
 ## Font shaping Stage 4104 — GSUB MarkAttachmentType through parsed SFNT tables
 
