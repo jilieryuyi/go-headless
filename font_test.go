@@ -9037,7 +9037,7 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 	})
 	t.Run("rejects Coverage glyph outside font", func(t *testing.T) {
 		data := makeSubtable()
-		binary.BigEndian.PutUint16(data[32:], 16) // Backtrack Coverage glyph.
+		binary.BigEndian.PutUint16(data[32:], 16) // Lookahead Coverage glyph.
 		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
 			t.Fatal("accepted out-of-range glyph in reverse-chain context Coverage")
 		}
