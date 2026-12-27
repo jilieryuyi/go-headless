@@ -7,17 +7,6 @@ import (
 	"math"
 )
 
-type vvarStorageRange struct {
-	start, end uint64
-	kind uint8
-}
-
-const (
-	vvarRangeHeader uint8 = iota
-	vvarRangeStore
-	vvarRangeMap
-)
-
 type vvarTable struct {
 	store *itemVariationStore
 	maps [4]*deltaSetIndexMap
@@ -26,7 +15,7 @@ type vvarTable struct {
 // validateVVARStorageRanges permits exact storage sharing only between map
 // slots. The header, ItemVariationStore, and DeltaSetIndexMap are distinct
 // structures and must never alias one another.
-func validateVVARStorageRanges(ranges []vvarStorageRange) error {
+func validateVVARStorageRanges(ranges []variationStorageRange) error {
 	for i := range ranges {
 		for j := i + 1; j < len(ranges); j++ {
 			left, right := ranges[i], ranges[j]
@@ -34,7 +23,7 @@ func validateVVARStorageRanges(ranges []vvarStorageRange) error {
 				continue
 			}
 			identicalMapStorage := left.start == right.start &&
-				left.end == right.end && left.kind == vvarRangeMap && right.kind == vvarRangeMap
+				left.end == right.end && left.kind == variationRangeMap && right.kind == variationRangeMap
 			if !identicalMapStorage {
 				return errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
 			}
@@ -61,7 +50,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if storeOffset < 24 || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore offset")
 	}
-	ranges := []vvarStorageRange{{start: 0, end: 24, kind: vvarRangeHeader}}
+	ranges := []variationStorageRange{{start: 0, end: 24, kind: variationRangeHeader}}
 	var maps [4]*deltaSetIndexMap
 	for i, offset := range mapOffsets {
 		if offset == 0 {
@@ -80,7 +69,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d: %w", i, mapErr)
 		}
 		maps[i] = mapping
-		ranges = append(ranges, vvarStorageRange{start: offset, end: offset + uint64(size), kind: vvarRangeMap})
+		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
 	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
 	if err != nil {
@@ -93,8 +82,8 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
 		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
 	}
-	ranges = append(ranges, vvarStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: vvarRangeStore})
-	if err := validateVVARStorageRanges(ranges); err != nil {
+	ranges = append(ranges, variationStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: variationRangeStore})
+	if err := validateVariationStorageRanges("VVAR", ranges); err != nil {
 		return nil, err
 	}
 	for mapIndex, mapping := range maps {
