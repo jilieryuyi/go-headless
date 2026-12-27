@@ -30758,3 +30758,76 @@ func TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables(t *testing.T)
 		t.Fatalf("VVAR-preferred metrics = (%v, %v), want (1000, 30)", verticalAdvance, verticalBearing)
 	}
 }
+
+
+func TestOpenTypeGvarTupleApplicationRoundsAfterAccumulation(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: -10, OnCurve: true}}}}
+	tuples := []decodedGvarTupleVariation{
+		{peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 0, 0, 0, 0}, yDeltas: []int16{-1, 0, 0, 0, 0}},
+		{peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 0, 0, 0, 0}, yDeltas: []int16{-1, 0, 0, 0, 0}},
+	}
+	got, phantom, err := applyGvarTupleVariationsToOutline(base, tuples, []float64{0.25})
+	if err != nil {
+		t.Fatalf("apply fractional tuple accumulation: %v", err)
+	}
+	want := GlyphOutline{Contours: [][]GlyphPoint{{{X: 11, Y: -11, OnCurve: true}}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("fractionally accumulated outline = %#v, want %#v", got, want)
+	}
+	if phantom != ([4]GlyphPoint{}) {
+		t.Fatalf("unexpected phantom deltas = %#v", phantom)
+	}
+}
+
+func TestOpenTypeGvarTupleApplicationRoundsHalfAwayFromZero(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 0, OnCurve: true}}}}
+	tuple := decodedGvarTupleVariation{
+		peak: []float64{0.5}, allPoints: true,
+		xDeltas: []int16{1, 1, 0, 0, 0},
+		yDeltas: []int16{-1, -1, 0, 0, 0},
+	}
+	got, phantom, err := applyGvarTupleVariationsToOutline(base, []decodedGvarTupleVariation{tuple}, []float64{0.25})
+	if err != nil {
+		t.Fatalf("apply half-unit tuple: %v", err)
+	}
+	want := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1, Y: -1, OnCurve: true}}}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("half-unit outline = %#v, want %#v", got, want)
+	}
+	wantPhantom := [4]GlyphPoint{{X: 1, Y: -1}}
+	if phantom != wantPhantom {
+		t.Fatalf("half-unit phantom deltas = %#v, want %#v", phantom, wantPhantom)
+	}
+}
+
+func TestOpenTypeGvarTupleApplicationSupportsPhantomOnlyEmptyGlyph(t *testing.T) {
+	tuple := decodedGvarTupleVariation{
+		peak: []float64{1}, allPoints: true,
+		xDeltas: []int16{2, 4, 6, 8},
+		yDeltas: []int16{-1, -2, -3, -4},
+	}
+	got, phantom, err := applyGvarTupleVariationsToOutline(GlyphOutline{}, []decodedGvarTupleVariation{tuple}, []float64{1})
+	if err != nil {
+		t.Fatalf("apply phantom-only tuple: %v", err)
+	}
+	if len(got.Contours) != 0 {
+		t.Fatalf("empty glyph gained contours: %#v", got)
+	}
+	want := [4]GlyphPoint{{X: 2, Y: -1}, {X: 4, Y: -2}, {X: 6, Y: -3}, {X: 8, Y: -4}}
+	if phantom != want {
+		t.Fatalf("phantom-only deltas = %#v, want %#v", phantom, want)
+	}
+}
+
+func TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 1 << 30, Y: 0}}}}
+	tuple := decodedGvarTupleVariation{
+		peak: []float64{1}, allPoints: true,
+		xDeltas: []int16{1, 0, 0, 0, 0}, yDeltas: []int16{0, 0, 0, 0, 0},
+	}
+	if _, _, err := applyGvarTupleVariationsToOutline(base, []decodedGvarTupleVariation{tuple}, []float64{1}); err == nil {
+		t.Fatal("expected final coordinate overflow to be rejected")
+	}
+}
