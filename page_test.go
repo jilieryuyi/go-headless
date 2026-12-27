@@ -25903,8 +25903,8 @@ func TestPageMutationObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 // TestPageOnLoadObserverRegistrationAppliesToNextDispatch verifies that an
 // OnLoad callback registered reentrantly is not added to the active snapshot.
 func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte("<html><body></body></html>"))
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "<html><head><title>"+r.URL.Path+"</title></head><body></body></html>")
 	}))
 	defer server.Close()
 	browser, err := New()
@@ -25913,9 +25913,7 @@ func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	defer page.Close()
-	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
 
-	document := page.Document()
 	var firstCalls, lateCalls atomic.Int32
 	var registerOnce sync.Once
 	page.OnLoad(func(*Page) {
@@ -25925,20 +25923,24 @@ func TestPageOnLoadObserverRegistrationAppliesToNextDispatch(t *testing.T) {
 		})
 	})
 
-	page.notifyLoad(document)
+	if err := page.Navigate(context.Background(), server.URL+"/first"); err != nil {
+		t.Fatalf("first navigation: %v", err)
+	}
 	if got := firstCalls.Load(); got != 1 {
-		t.Fatalf("original OnLoad callback calls after first dispatch = %d, want 1", got)
+		t.Fatalf("original OnLoad callback calls after first navigation = %d, want 1", got)
 	}
 	if got := lateCalls.Load(); got != 0 {
-		t.Fatalf("OnLoad callback registered during dispatch ran in the same batch: %d, want 0", got)
+		t.Fatalf("OnLoad callback registered during first navigation ran in the same batch: %d, want 0", got)
 	}
 
-	page.notifyLoad(document)
+	if err := page.Navigate(context.Background(), server.URL+"/second"); err != nil {
+		t.Fatalf("second navigation: %v", err)
+	}
 	if got := firstCalls.Load(); got != 2 {
-		t.Fatalf("original OnLoad callback calls after second dispatch = %d, want 2", got)
+		t.Fatalf("original OnLoad callback calls after second navigation = %d, want 2", got)
 	}
 	if got := lateCalls.Load(); got != 1 {
-		t.Fatalf("late OnLoad callback calls after second dispatch = %d, want 1", got)
+		t.Fatalf("late OnLoad callback calls after second navigation = %d, want 1", got)
 	}
 }
 
