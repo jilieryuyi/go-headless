@@ -1,3 +1,18 @@
+## Stage 189 — Fuzz GPOS Device and VariationIndex decoding (2026-12-28)
+
+- [x] Add `FuzzOpenTypeDeviceTable` in the existing `font_test.go` for arbitrary GPOS Device-table bytes.
+- [x] Seed all three packed delta formats, VariationIndex records, invalid formats, reversed ranges, truncated headers, and truncated payloads.
+- [x] Assert VariationIndex preserves its outer/inner indices without treating them as packed deltas.
+- [x] Assert accepted packed Device records contain the exact PPEM delta count and each signed delta fits its encoded bit width.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `127d17a4`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary input cannot panic the GPOS Device/VariationIndex decoder; successful VariationIndex and packed Device records satisfy their respective representation invariants. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeDeviceTable`. CI is ignored.
+
+
 ## Stage 188 — Fuzz OpenType DeltaSetIndexMap decoding (2026-12-28)
 
 - [x] Add a Go fuzz target for `parseOpenTypeDeltaSetIndexMap` in the existing `font_test.go`.
