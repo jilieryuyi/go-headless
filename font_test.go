@@ -16183,10 +16183,25 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		return data
 	}
 
-	t.Run("repeated sorted FeatureTags accepted", func(t *testing.T) {
+	t.Run("repeated sorted FeatureTags preserve LangSys feature indices", func(t *testing.T) {
 		data := makeFeatureDirectory("kern", "kern", 14, 20)
-		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err != nil {
+		got, err := selectOpenTypePositioningFeatures(data, 0, 32)
+		if err != nil {
 			t.Fatalf("rejected repeated sorted GPOS FeatureTag records: %v", err)
+		}
+		if !reflect.DeepEqual(got, []int{0}) {
+			t.Fatalf("selected feature indices = %v, want [0]", got)
+		}
+
+		// The second record has the same FeatureTag but is a distinct
+		// Feature table. Selecting it must preserve its own index.
+		binary.BigEndian.PutUint16(data[18:], 1)
+		got, err = selectOpenTypePositioningFeatures(data, 0, 32)
+		if err != nil {
+			t.Fatalf("rejected second repeated sorted GPOS FeatureTag record: %v", err)
+		}
+		if !reflect.DeepEqual(got, []int{1}) {
+			t.Fatalf("selected second feature indices = %v, want [1]", got)
 		}
 	})
 
