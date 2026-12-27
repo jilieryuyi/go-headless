@@ -1,12 +1,24 @@
+## Stage 119 — Add direct coverage for shared ItemVariationStore extent calculation (2026-12-28)
+
+- [x] Add a focused test for the shared extent helper using the existing ItemVariationStore fixture builder.
+- [x] Verify that the returned extent includes the complete region and delta-data payload but excludes unrelated trailing table bytes.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit the regression directly to `main` (`11ebda69`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — direct shared-helper coverage is committed; full local test validation is pending. CI is ignored.
+
+**Acceptance:** The shared extent helper reports the exact end of the validated ItemVariationStore regardless of trailing sibling bytes; existing HVAR/VVAR/MVAR consumers and malformed-store handling remain unchanged; full local tests pass. CI is ignored.
+
 ## Stage 118 — Place shared ItemVariationStore extent logic in the variation module (2026-12-28)
 
 - [x] Move `itemVariationStoreEncodedLength` from the HVAR-specific source file into `font_variations.go`, where HVAR, VVAR, and MVAR can share the utility.
 - [x] Clarify that the helper computes the encoded extent of a validated ItemVariationStore rather than an HVAR-specific structure.
 - [x] Preserve all existing HVAR, VVAR, and MVAR extent checks and error behavior; no new test file.
 - [x] Commit the source relocation directly to `main` (`960f0474`, `81933f25`, `5e4087ab`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — shared extent helper relocation is implemented; local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the shared ItemVariationStore extent helper now resides in `font_variations.go` and remains used by HVAR, VVAR, and MVAR. The user confirmed the complete local suite passed after relocation. CI is ignored.
 
 **Acceptance:** HVAR, VVAR, and MVAR continue using one shared ItemVariationStore extent helper; encoded extent and malformed-table behavior remain unchanged; the user's full local suite passes. CI is ignored.
 
