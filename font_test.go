@@ -8994,9 +8994,9 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 	})
 	t.Run("rejects truncated backtrack Coverage", func(t *testing.T) {
 		data := makeSubtable()
-		data = data[:27]
+		binary.BigEndian.PutUint16(data[10:], 27) // Make lookahead the backtrack Coverage's sibling boundary.
 		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
-			t.Fatal("accepted truncated backtrack Coverage")
+			t.Fatal("accepted backtrack Coverage truncated by its next sibling")
 		}
 	})
 }
