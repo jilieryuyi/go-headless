@@ -30094,6 +30094,42 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
  
+	t.Run("multiple tuple payload sizes retain serialized order", func(t *testing.T) {
+		// Two embedded-peak headers are followed by independently sized
+		// payloads. The parser must retain each declared size and preserve
+		// the concatenated payload order for the later tuple decoder.
+		const dataOffset = 16
+		glyphData := make([]byte, dataOffset+5)
+		binary.BigEndian.PutUint16(glyphData[0:], 2)
+		binary.BigEndian.PutUint16(glyphData[2:], dataOffset)
+		binary.BigEndian.PutUint16(glyphData[4:], 2)
+		binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(glyphData[8:], 8192)
+		binary.BigEndian.PutUint16(glyphData[10:], 3)
+		binary.BigEndian.PutUint16(glyphData[12:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(glyphData[14:], 16384)
+		copy(glyphData[dataOffset:], []byte{0x11, 0x22, 0x33, 0x44, 0x55})
+
+		data := makeGvarStructuralTestTable(1, 1, nil, true, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse multiple tuple payloads: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse multiple tuple headers: %v", err)
+		}
+		if len(glyph.tuples) != 2 {
+			t.Fatalf("tuple count = %d, want 2", len(glyph.tuples))
+		}
+		if glyph.tuples[0].dataSize != 2 || glyph.tuples[1].dataSize != 3 {
+			t.Fatalf("tuple payload sizes = (%d, %d), want (2, 3)", glyph.tuples[0].dataSize, glyph.tuples[1].dataSize)
+		}
+		if !reflect.DeepEqual(glyph.serializedData, []byte{0x11, 0x22, 0x33, 0x44, 0x55}) {
+			t.Fatalf("serialized tuple payload = %v, want [17 34 51 68 85]", glyph.serializedData)
+		}
+	})
+
 	t.Run("shared peak and long offsets", func(t *testing.T) {
 		glyphData := makeGvarStructuralTestGlyphData(0, 2)
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{8192}}, true, [][]byte{glyphData})
