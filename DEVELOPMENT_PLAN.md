@@ -26995,20 +26995,20 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Resolve logical leading/trailing boundaries using each span's resolved bidi run direction; use the visual span geometry after line alignment and bidi reordering.
 - [x] Keep the contract cluster-boundary-only: reject offsets inside a shaped cluster rather than inventing grapheme/ligature caret stops.
 - [x] Add LTR, RTL, mixed-direction affinity, and invalid/interior offset regressions in the existing text layout test file.
-- [ ] Run focused caret/hit-test regressions and full `go test ./... -json -timeout=300s` locally.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed on the current checkout (2026-12-27).
 
-**Progress:** IMPLEMENTED; local validation pending. The inverse mapping is present as `TextLine.CaretX`. A new end-to-end regression builds a centered mixed-direction line and checks that caret coordinates include the line alignment offset, preserve distinct visual positions for the two affinities at bidi boundaries, and reject an interior UTF-8 byte offset.
+**Progress:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). The inverse mapping is present as `TextLine.CaretX`. A new end-to-end regression builds a centered mixed-direction line and checks that caret coordinates include the line alignment offset, preserve distinct visual positions for the two affinities at bidi boundaries, and reject an interior UTF-8 byte offset.
 
 ## Text layout Stage 4026 — Keep numeric runs contiguous across bidi separators in both paragraph directions — 2026-12-27
 
 - [x] Make RTL-neighbor discovery treat numeric separators as part of the numeric context symmetrically in both scan directions.
 - [x] Apply the even embedding-level inference to numeric runs in RTL paragraphs as well as LTR paragraphs.
 - [x] Add one regression to the existing `text_layout_test.go` covering digits and comma between Hebrew strong characters in both paragraph directions.
-- [ ] Run the focused Stage 4026 regression and `go test ./... -json -timeout=300s` locally.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed on the current checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; local validation pending. The change closes an asymmetric neighbor-scan gap and removes the LTR-paragraph-only guard from numeric-level inference. No new test file was created.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). The change closes an asymmetric neighbor-scan gap and removes the LTR-paragraph-only guard from numeric-level inference. No new test file was created.
 
-**Validation boundary:** The user-reported full-suite pass predates these Stage 4026 changes. CI results are excluded.
+**Validation:** User-reported full-suite test passed on 2026-12-27. CI results are excluded.
 
 
 ## Runtime owner / text layout Stage 4027 — Clear timer execution state after recovered panic and correct RTL source mapping — 2026-12-27
@@ -27018,13 +27018,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep panic containment at the owner boundary so a host timer callback panic does not terminate the owner goroutine.
 - [x] Correct the RTL numeric-separator regression's expected source byte for the final Hebrew cluster from 6 to 5; UTF-8 source mapping remains in original logical byte coordinates.
 - [x] Reuse `javascript_test.go` and `text_layout_test.go`; no new test files.
-- [ ] Run the two focused regressions and `go test ./... -json -timeout=300s` locally.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed on the current checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; local validation pending. The timer execution marker is now cleared by a defer across the complete top-level timer dispatch/cleanup scope. The BiDi change corrects a test expectation only; the actual source byte offset is 5 for the final two-byte Hebrew rune in `"א1,2ב"`.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). The timer execution marker is now cleared by a defer across the complete top-level timer dispatch/cleanup scope. The BiDi change corrects a test expectation only; the actual source byte offset is 5 for the final two-byte Hebrew rune in `"א1,2ב"`.
 
 **Commits:** `e6c1698a636e1cc2763b63525118ac75eff00a90` (timer execution-state cleanup), `0742a7da1e8d92a06d0f3b7574760a4d93032619` (UTF-8 source offset expectation).
 
-**Validation boundary:** The user reported two failing tests before these changes. No post-change local test result is available in this session. CI results are excluded.
+**Validation:** User-reported full-suite test passed on 2026-12-27. CI results are excluded.
 
 
 ## Text Interaction Stage 4028 — Validate caret geometry after line alignment and mixed-direction shaping — 2026-12-27
@@ -27033,8 +27033,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Verify centered line offset is included in returned visual caret coordinates.
 - [x] Verify logical leading/trailing affinity at LTR/RTL boundaries maps to distinct visual positions.
 - [x] Verify an interior UTF-8 byte offset inside a multibyte shaped cluster is rejected.
-- [ ] Run the focused caret regression and `go test ./... -json -timeout=300s` locally.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed on the current checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; local validation pending. Test added to the existing `text_layout_test.go`; no new test file. Commit: `1811edbd122eef7d0b776dceafca9839e2a8ce75`.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Test added to the existing `text_layout_test.go`; no new test file. Commit: `1811edbd122eef7d0b776dceafca9839e2a8ce75`.
 
-**Validation boundary:** The latest user-reported failure still displays the old expected byte offset of 6, while current `main` contains the corrected expected offset of 5. The local checkout must be synchronized before interpreting that report as a current-main regression. CI results are excluded.
+**Validation:** User-reported full-suite test passed on 2026-12-27. CI results are excluded.
