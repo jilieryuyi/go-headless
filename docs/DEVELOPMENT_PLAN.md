@@ -1,3 +1,12 @@
+## Test feedback correction — ContextPos Format 3 shared Coverage fixture (2026-12-28)
+
+- [x] Reproduce the reported `TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets` failure from the user's full-suite run.
+- [x] Correct the fixture and matching fuzz seed: the original four-byte payload at offset 10 was truncated for Coverage format 1; the valid six-byte Coverage table now includes format, glyph count, and glyph ID.
+- [x] Commit directly to `main`: `75f5d0c0`.
+- [ ] Await a fresh user-local full-suite result; Stage 230 and Stage 231 remain unvalidated.
+
+**Status:** FIX COMMITTED — the reported failure was caused by malformed test data, not by the shared-offset parser. CI is ignored.
+
 ## Stage 231 — Reject cross-section partial Coverage overlaps in ChainContextPos Format 3 (2026-12-28)
 
 - [x] Add Backtrack/Input, Input/Lookahead, and Backtrack/Lookahead partial-overlap layouts with distinct offsets.
