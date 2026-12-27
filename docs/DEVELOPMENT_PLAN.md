@@ -1088,9 +1088,9 @@
 - [x] Add a transformed, scaled-offset, and grid-rounded XY case verifying the component variation delta is applied after base transform/rounding; retain the static `GlyphOutline` regression assertion.
 - [x] Add public-entry rejection tests for out-of-range component glyph references, recursive cycles, maxp component-element limits, and expanded-point limits. A malformed serialized gvar tuple-domain case remains a follow-up.
 - [x] Keep all tests in the existing `font_test.go`; no test file added.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — the user confirmed the initial nonzero component-delta and nested-composite tests pass. Added point-attachment coverage (child point 1 aligns to already-expanded parent point 0 before the component's own parent-space gvar delta), a 2x transformed/scaled-offset/grid-rounded XY case, and public-entry rejection tests for out-of-range child glyphs, cycles, maxp component-element overflow, and expanded-point overflow. These newly added tests await user-local validation. A malformed serialized gvar tuple-domain case remains open.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, covering nonzero component deltas, nested composites, point attachment, transformed/scaled/grid-rounded offsets, static outline preservation, invalid component glyphs, recursion cycles, and maxp component/point limits. A serialized malformed GVAR point-domain regression has since been added in the next validation increment and awaits its own local test run.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
 
@@ -1102,8 +1102,20 @@
 - [x] Add synthetic direct, nested, last-component-precedence, no-flag, and empty-source vertical metric cases to the existing font_test.go.
 - [x] Add conflicting composite-local vertical phantom deltas to prove inherited metric-source phantoms take precedence.
 - [x] Keep all tests in font_test.go; no test file added.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — inspection found the no-VVAR path called the simple-glyph outline loader directly and therefore did not route composite vertical phantom metrics through USE_MY_METRICS. The fallback now resolves the same recursive last-flagged metric source used by horizontal metrics, then uses the shared simple/composite base/varied outline and phantom loader. VVAR and no-gvar static paths remain unchanged. Added synthetic vertical tests for last-component precedence, nested inheritance, no-flag composites with conflicting local phantom deltas, and an empty inherited metric glyph. New production and test changes await user-local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the no-VVAR path now resolves the recursive last-USE_MY_METRICS source and uses the shared simple/composite outline-and-phantom loader. VVAR remains authoritative and the no-gvar static path is unchanged. Tests cover last-component precedence, nested inheritance, no-flag composites with conflicting local phantom deltas, and empty inherited metric glyphs. The user confirmed the full suite passed on 2026-12-28.
 
 **Acceptance:** no-VVAR vertical metrics use the correct inherited glyph's varied vertical phantom points, including nested and last-component precedence; VVAR remains authoritative; empty glyphs and malformed data are handled safely; static/no-gvar behavior remains unchanged; full local suite passes. CI is ignored.
+
+
+## Stage 79 — Validate malformed serialized composite GVAR point domains (2026-12-28)
+
+- [x] Construct a valid composite variation record with a private sparse point index outside the component-plus-four-phantom domain.
+- [x] Exercise the malformed record through the public `GlyphOutlineAtVariation` API rather than only testing the low-level decoder.
+- [ ] Add malformed shared-point and tuple-payload truncation cases at the composite public API boundary where they can be isolated without duplicating parser-only coverage.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — added a synthetic two-component composite whose legal GVAR point domain is six entries (two component pseudo-points plus four phantom points), while its serialized private sparse-point stream references index nine. The public variation-aware outline API must reject this malformed domain. Existing decoder tests already cover shared point streams, duplicate/out-of-range points, truncated payloads, and trailing bytes; the remaining work is to ensure representative malformed serialized records are rejected through the composite public entry point.
+
+**Acceptance:** malformed composite tuple point indices and truncated tuple streams return errors without partial outlines or panic; valid sparse/all-points tuples preserve the component-plus-phantom indexing; full local suite passes. CI is ignored.
