@@ -1,3 +1,17 @@
+## Stage 49 — Validate both avar 2.0 offset orderings and extents (2026-12-27)
+
+- [x] Re-read the avar 2.0 parser and existing synthetic coverage for axis-index maps and ItemVariationStore.
+- [x] Measure the parsed ItemVariationStore's encoded extent with the shared validated extent helper.
+- [x] Reject an axis-index map whose offset begins inside the ItemVariationStore before attempting to parse the bytes as a map.
+- [x] Reject map/store interval overlap regardless of which structure begins first; preserve support for null optional offsets.
+- [x] Extend the existing avar 2.0 overlap regression in font_test.go to cover reverse-order overlap without creating a new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any new failure before marking complete. CI is ignored.
+
+**Status:** IN_PROGRESS — parser and reverse-order overlap regression are committed to `main`; full local validation is pending.
+
+**Acceptance:** avar 2.0 axis-index map and ItemVariationStore byte ranges cannot overlap in either offset ordering; valid independent and null-offset layouts continue to work; full local tests pass. CI is ignored.
+---
+
 ## Stage 4y — Fix DejaVu Sans real-font test variable redeclaration (2026-12-27)
 
 - [x] Re-read the current `main` plan and the complete `TestSFNTShaperDejaVuSansGSUBRealFont` scope.
@@ -6,9 +20,9 @@
 - [x] Commit the focused test-source correction directly to `main`.
 - [x] Further isolate the MarkToLigature expected-coordinate scale as `markToLigatureScale` (a fresh declaration) rather than reassigning the earlier MarkToBase `markScale`; update all dependent anchor and advance expectations to use the dedicated variable.
 - [x] Commit the follow-up scope-isolation change directly to `main`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any subsequent failure without relying on CI.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — the original redeclaration is corrected; the follow-up gives MarkToLigature its own uniquely named scale variable to avoid stale-checkout ambiguity and accidental cross-scope coupling. Full local validation is still pending. CI is ignored.
+**Status:** COMPLETED — MarkToBase and MarkToLigature expected-coordinate calculations use independent scale variables; the user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** The package compiles; the DejaVu Sans GSUB/GPOS real-font regression and full local test suite pass.
 ---
