@@ -28084,7 +28084,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			continue
 		}
 		for childGlyph, childRecord := range lookup.markMark.marks {
-			if int(childRecord.Class) >= lookup.markMark.classCount {
+			if int(childRecord.Class) >= int(lookup.markMark.classCount) {
 				continue
 			}
 			childAnchor := &childRecord.Anchor
