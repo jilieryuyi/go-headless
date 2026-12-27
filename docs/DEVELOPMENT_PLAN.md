@@ -956,8 +956,21 @@
 - [x] Add a direct-evaluation case where the referenced region's axis vector does not match the store coordinate dimension and assert the dimension-mismatch diagnostic.
 - [x] Keep both cases alongside existing variation evaluation tests in `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `9b7af7a3`.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+
+**Acceptance:** Direct ItemVariationStore evaluation rejects invalid region references and malformed referenced-region dimensions with deterministic errors, without panicking.
+
+
+## Stage 186 — Validate runtime VariationRegion support definitions (2026-12-28)
+
+- [x] Validate each in-memory support axis before scalar interpolation: start, peak, and end must be finite and within [-1, +1].
+- [x] Reject malformed ordering where start > peak or peak > end with a deterministic support-coordinate error.
+- [x] Add regression cases for out-of-domain values, reversed support ordering, NaN, and infinities in the existing `font_test.go`.
+- [x] Commit implementation and tests directly to `main`: `f61f873e`, `5ff436cc`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
-**Acceptance:** Direct ItemVariationStore evaluation rejects invalid region references and malformed referenced-region dimensions with deterministic errors, without panicking.
+**Acceptance:** Runtime scalar evaluation rejects malformed in-memory VariationRegion definitions before interpolation; valid parsed support regions and existing zero-peak/zero-straddling behavior remain unchanged.
