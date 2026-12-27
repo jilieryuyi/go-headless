@@ -6,9 +6,9 @@
 - [x] Preserve HVAR/VVAR precedence and the existing optional side-bearing-map behavior when the dedicated variation table is present.
 - [x] Add one regression to the existing `font_test.go` using the shared GVAR phantom-metrics fixture; no new test file.
 - [x] Commit production changes and regression coverage directly to `main` (`1d1d617b`, `d826d92a`, `e6921948`, `503beb4f`, `e3fca9f7`, `b85c8bbe`, `215dfcb4`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reports the complete suite passes (2026-12-28). CI is ignored.
 
-**Status:** IN PROGRESS — GVAR-aware RSB/BSB fallback and regression coverage are committed. Full-suite local validation is pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). GVAR-aware RSB/BSB fallback, overflow-safe extent calculation, regression coverage, and API documentation are committed.
 
 **Acceptance:** For the existing variable-font fixture at `wght=200`, RSB is derived as `505 - 9 - 23 = 473` and BSB as `908 - 32 - 4 = 872`; fonts with HVAR/VVAR retain dedicated-table precedence. The user's full local suite passes. CI is ignored.
 
