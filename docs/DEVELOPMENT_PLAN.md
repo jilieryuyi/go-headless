@@ -8627,8 +8627,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a contextual rule whose first sibling applies successfully before a later sibling uses an out-of-range SequenceIndex.
 - [x] Assert both malformed cases return specific errors and leave the caller's complete cluster slice unchanged.
 - [x] Keep the regressions in the existing `font_test.go` module test file.
-- [ ] Run the focused malformed-sibling regression.
+- [x] Run the focused malformed-sibling regression.
+- [x] Run the contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user reports the full suite passes after adding the missing-LookupList and invalid-SequenceIndex sibling rollback cases. The tests verify that a valid earlier PosLookupRecord cannot leak positioning when a later sibling is malformed. CI results are excluded.
+
+
+## Font shaping Stage 4092 — GPOS lookup-wide rollback across matched glyph positions
+
+- [x] Add a single contextual Lookup with a valid first rule at an earlier glyph and a malformed SequenceIndex in a later matching rule.
+- [x] Assert the first rule's successful SinglePos adjustment is rolled back when the later glyph match fails.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused `TestGPOSContextualLookupRollsBackEarlierMatchedPositions` regression.
 - [ ] Run the contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. These cases target malformed PosLookupRecord dispatch after a valid earlier sibling and verify that rule-level staging prevents partial positioning from escaping. CI results are excluded.
+**Status:** REGRESSION ADDED; VALIDATION PENDING. The new case targets the outer `applyGPOSContextualLookup` transaction, not only the per-rule staging already covered by Stage 4091. It proves that a later malformed match cannot leak an earlier glyph's adjustment from the same Lookup. The preceding full-suite pass is user-reported and predates this Stage 4092 test. CI results are excluded.
+
+**Next:** After the rollback regression is validated, continue with GPOS lookup-wide error handling and verify that failures in later selected LookupList entries do not expose partially shaped output to callers.
