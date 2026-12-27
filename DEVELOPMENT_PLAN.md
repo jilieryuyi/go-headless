@@ -7,7 +7,7 @@
 - [ ] Run the focused `TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines` and `go test ./... -json -timeout=300s` against this exact revision. The user's latest full-suite pass predates these rasterizer changes.
 - [ ] If local validation exposes a failure, correct it without weakening the regression; then record the verified result and proceed to variation-aware text rendering integration.
 
-**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `297a8c6`, `f71b332`.
+**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `297a8c6`, `f71b332`, `773c9de`, `77488d9`.
 
 ---
 
