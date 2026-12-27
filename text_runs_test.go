@@ -81,3 +81,19 @@ func TestDocumentTextRunsOnlyTraversesBodyContent(t *testing.T) {
 		t.Fatalf("TextRuns = %#v, want only body text", runs)
 	}
 }
+
+
+func TestDocumentTextRunsExposeSourceNodeIdentityAndTrimOffset(t *testing.T) {
+	doc, err := parseDocument(strings.NewReader("<html><body>\nhello\n</body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	runs := doc.TextRuns()
+	if len(runs) != 1 || runs[0].Text != "hello" {
+		t.Fatalf("text runs = %#v, want trimmed hello text", runs)
+	}
+	if runs[0].SourceNodeID <= 0 || runs[0].SourceStartByte != 1 {
+		t.Fatalf("source identity/offset = %d/%d, want positive node ID and byte offset 1",
+			runs[0].SourceNodeID, runs[0].SourceStartByte)
+	}
+}
