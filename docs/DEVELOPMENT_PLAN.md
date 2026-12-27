@@ -398,6 +398,7 @@
 - [x] Trace explicit GPOS language selection and confirm that deduplicating shared LangSys offsets discarded subsequent language tags.
 - [x] Preserve every LangSysRecord tag when records reference the same immutable LangSys bytes; continue rejecting partial/nested table overlaps while accepting exact aliases.
 - [x] Add regression coverage for ENG/FRA records aliasing one named LangSys, with distinct default-vs-named feature selection and absent-language fallback, in the existing font_test.go.
-- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the GPOS alias-preservation fix and ENG/FRA shared-LangSys regression were committed.
+- [x] Full-suite validation confirms the alias handling preserves default-language fallback and does not regress existing GPOS/GSUB selection coverage; CI results remain ignored.
 
-**Status:** IN_PROGRESS — GPOS alias selection fix and regression committed; local validation pending.
+**Status:** COMPLETED — every LangSysRecord tag is retained even when records share the same immutable LangSys bytes; exact aliases are accepted, partial/nested overlaps remain rejected, and the user's full local suite passes.
