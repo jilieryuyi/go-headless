@@ -119,6 +119,42 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 }
 
 
+// validateItemVariationStoreRegionIndices checks the semantic references in
+// each ItemVariationData header before callers collapse extent failures into
+// table-specific diagnostics. It performs bounded reads only and allocates
+// no decoded variation data.
+func validateItemVariationStoreRegionIndices(data []byte) error {
+	if len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
+		return fmt.Errorf("goheadless: invalid ItemVariationStore header")
+	}
+	dataCount := uint64(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := uint64(8) + dataCount*4
+	regionStart := uint64(binary.BigEndian.Uint32(data[2:6]))
+	if headerEnd > uint64(len(data)) || regionStart < headerEnd || regionStart > uint64(len(data))-4 {
+		return fmt.Errorf("goheadless: invalid ItemVariationStore extent")
+	}
+	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2 : int(regionStart)+4]))
+	for i := uint64(0); i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < headerEnd || offset > uint64(len(data))-6 {
+			return fmt.Errorf("goheadless: invalid ItemVariationData extent")
+		}
+		indexCount := uint64(binary.BigEndian.Uint16(data[int(offset)+4 : int(offset)+6]))
+		indicesStart := offset + 6
+		if indexCount*2 > uint64(len(data))-indicesStart {
+			return fmt.Errorf("goheadless: truncated ItemVariationData indices")
+		}
+		for j := uint64(0); j < indexCount; j++ {
+			index := binary.BigEndian.Uint16(data[int(indicesStart+j*2) : int(indicesStart+j*2+2)])
+			if uint64(index) >= regionCount {
+				return fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
+			}
+		}
+	}
+	return nil
+}
+
+
 // itemVariationStoreRegionListRange returns the declared physical range of a
 // store's VariationRegionList without interpreting its coordinate payload.
 // Sibling structures can therefore be rejected as overlaps even when their
