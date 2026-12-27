@@ -544,3 +544,15 @@
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — MVAR now follows the same lightweight-extent-before-full-decode pattern used by the HVAR/VVAR hardening. The full parser receives only the preflight-measured ItemVariationStore slice, while malformed ValueTags still take precedence.
+
+
+## Stage 160 — Preflight reverse-order avar structures before map decoding (2026-12-28)
+
+- [x] Change avar sibling parsing order based on physical offsets: decode the DeltaSetIndexMap first only when it precedes the ItemVariationStore.
+- [x] When the map offset follows the store, measure the store's encoded extent first and reject a map offset inside that extent as overlap before interpreting store bytes as a map header.
+- [x] Preserve map-before-store overlap detection and bounded ItemVariationStore decoding.
+- [x] Reuse the existing reverse-order case in `TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables`; no new test file.
+- [x] Commit directly to `main`: `23691485`.
+- [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI remains ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This addresses the reverse-order diagnostic regression where bytes inside the ItemVariationStore were incorrectly parsed as a DeltaSetIndexMap and produced an invalid entry-count error.
