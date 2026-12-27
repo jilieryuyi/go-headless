@@ -13,10 +13,11 @@
 
 ## Stage 106 — DOM mutation observer delivery under active Runtime callbacks
 
-- [ ] Reproduce and validate the reported `TestPageOnChangeObservesDOMMutations` failure with the user's local full-suite run.
+- [x] Reproduce the reported `TestPageOnChangeObservesDOMMutations` failure and confirm the corrected regression passes in the user's subsequent full-suite run.
 - [x] Update the regression test to account for the documented deferred-delivery path when a Runtime-owner callback is active; use an atomic counter and bounded wait so the test remains race-safe and still requires both mutation notifications.
 - [x] User local full-suite validation (`go test ./... -json -timeout=300s`) — user reported all tests passed on 2026-12-28.
-- Status: IN_PROGRESS — implementation/test adjustment committed; awaiting local validation.
+- [x] Commit test adjustment directly to `main` (`6e1b1c85`).
+- Status: COMPLETED AND LOCALLY VALIDATED — the test waits for deferred notifications using an atomic count and bounded deadline, and the user reported the complete suite passed on 2026-12-28. CI is ignored.
 - Commit: `6e1b1c85` (test adjustment).
 
 ## Stage 105 — Repair complete head-table fixtures for TrueType loca tests (2026-12-28)
