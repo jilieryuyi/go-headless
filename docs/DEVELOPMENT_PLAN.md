@@ -333,9 +333,9 @@
 - [x] Use signed ItemVariationStore deltas at full normalized `wght=200` through the public metrics API.
 - [x] Keep all cases in the existing `font_test.go` test; no new test file and no production-code change.
 - [x] Commit directly to `main` (`215ad3d5`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both unsigned Windows clipping metrics now have positive-overflow and negative-underflow regression cases. Awaiting user-local test results.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — both unsigned Windows clipping metrics now have positive-overflow and negative-underflow regression cases. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range unsigned OS/2 ascent/descent values without wrapping; complete local tests pass. CI is ignored.
 
@@ -346,8 +346,21 @@
 - [x] Use OS/2 version 2 fixtures and full normalized `wght=200` ItemVariationStore evaluation.
 - [x] Reuse `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`89751a7e`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both version-2 OS/2 vertical dimension metrics now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stage 145 validation remains pending independently.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — both version-2 OS/2 vertical dimension metrics now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stage 145 and Stage 146 are both covered by the user's complete local test-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range x-height and cap-height values without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 147 — Reject signed overflow in OS/2 subscript and superscript MVAR metrics (2026-12-28)
+
+- [x] Add public-API boundary regressions for all eight standard OS/2 subscript/superscript size and offset targets: `sbxs`, `sbys`, `sbxo`, `sbyo`, `spxs`, `spys`, `spxo`, and `spyo`.
+- [x] Cover positive overflow at `math.MaxInt16` and negative underflow at `math.MinInt16` for every target.
+- [x] Use OS/2 version 2 fixtures and full normalized `wght=200` ItemVariationStore evaluation.
+- [x] Reuse `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`6ceb2c9e`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — all eight subscript/superscript metric fields now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stages 145 and 146 were locally validated by the user's full-suite confirmation on 2026-12-28.
+
+**Acceptance:** MVAR rejects out-of-range subscript/superscript sizes and offsets without wrapping; complete local tests pass. CI is ignored.
