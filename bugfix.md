@@ -6936,3 +6936,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27.
 - **CI:** Ignored completely.
 - **Commits:** 0212ac0ee6bf42bd5f268b6836a8595f717fcd1a (fix), 666efcc23bc4e54a40d6bc7063c6fe421f85b7de (tests).
+
+
+## Bugfix 2153 — MarkToBase did not validate cumulative advance
+
+- **Symptom:** MarkToBase could accept NaN or infinite glyph advances and propagate a non-finite horizontal offset into the shaped mark, while related MarkToMark and MarkToLigature paths validate cumulative advances.
+- **Root cause:** The MarkToBase `precedingAdvance` loop summed cluster advances without calling `validateGPOSMarkOffsets`.
+- **Fix:** Validate the cumulative advance after each cluster and return a specific MarkToBase advance accumulation error before applying any target mark mutation.
+- **Coverage:** Added `TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation` to `font_gdef_test.go`; it uses an infinite base advance and checks the mark's original offsets remain unchanged when the wrapper returns an error.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **CI:** Ignored completely.
+- **Commits:** 524f2a3ea9b340b2e4a73d50ede555529e5ae818 (fix), 4f48254af65f2054579a69bff0926c0a14035b63 (test).
