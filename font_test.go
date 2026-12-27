@@ -1477,6 +1477,22 @@ func TestCompositeGlyphOutline(t *testing.T) {
  data:=make([]byte,12+16*len(tables));copy(data,"OTTO");binary.BigEndian.PutUint16(data[4:],uint16(len(tables)))
  for i,tab:=range tables{offset:=len(data);data=append(data,tab.data...);e:=data[12+16*i:];copy(e,tab.tag);binary.BigEndian.PutUint32(e[8:],uint32(offset));binary.BigEndian.PutUint32(e[12:],uint32(len(tab.data)))}
  f,err:=ParseFontContainer(data);if err!=nil{t.Fatal(err)}
+ // Format-2 GPOS anchors address the final expanded point stream. The public
+ // point accessor must preserve contour order after composite transforms.
+ expanded, outlineErr := f.GlyphOutline(1)
+ if outlineErr != nil { t.Fatalf("expand composite outline for point lookup: %v", outlineErr) }
+ pointIndex := uint16(0)
+ for _, contour := range expanded.Contours {
+  for _, want := range contour {
+   got, pointErr := f.GlyphOutlinePoint(1, pointIndex)
+   if pointErr != nil { t.Fatalf("resolve composite outline point %d: %v", pointIndex, pointErr) }
+   if got != want { t.Fatalf("composite outline point %d = %+v; want %+v", pointIndex, got, want) }
+   pointIndex++
+  }
+ }
+ if _, pointErr := f.GlyphOutlinePoint(1, pointIndex); pointErr == nil {
+  t.Fatalf("accepted out-of-range composite outline point index %d", pointIndex)
+ }
  var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
   entry:=data[12+16*i:]
