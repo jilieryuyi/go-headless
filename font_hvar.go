@@ -57,7 +57,7 @@ func parseDeltaSetIndexMap(data []byte) (*deltaSetIndexMap, int, error) {
 		}
 		inner := packed & mask
 		outer := packed >> innerBits
-		if outer > math.MaxUint16 || inner > math.MaxUint16 {
+		if outer > uint64(^uint16(0)) || inner > uint64(^uint16(0)) {
 			return nil, 0, errors.New("goheadless: DeltaSetIndexMap index exceeds supported range")
 		}
 		mapping.entries[i] = deltaSetIndex{outer: uint16(outer), inner: uint16(inner)}
