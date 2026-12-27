@@ -2267,6 +2267,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	}
 
 	rightToLeft := flags != nil && flags.lookupFlag&0x0001 != 0
+	appliedPairs := make(map[uint64]bool)
 	for pair := 0; pair+1 < len(eligible); pair++ {
 		pairIndex := pair
 		if rightToLeft {
@@ -2328,6 +2329,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			}
 			right.YOffset = newYOffset
 		}
+		appliedPairs[pairKey] = true
 		if flags != nil && flags.matchedCursivePairs != nil {
 			flags.matchedCursivePairs[pairKey] = true
 		}
@@ -2343,6 +2345,10 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		// offset through the complete chain without changing RTL Y ownership.
 		for pair := 0; pair+1 < len(eligible); pair++ {
 			leftIndex, rightIndex := eligible[pair], eligible[pair+1]
+			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
+			if !appliedPairs[pairKey] {
+				continue
+			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			exit, ok := lookup.records[left.GlyphID]
 			if !ok || exit.Exit == nil {
