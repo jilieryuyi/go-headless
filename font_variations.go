@@ -29,6 +29,13 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
 		return 0, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
 	}
+	decodedValues := uint64(dataCount) * 2
+	regionValues := regionCount + regionCount*axisCount
+	if regionValues > uint64(maxItemVariationStoreDecodedValues) ||
+		decodedValues > uint64(maxItemVariationStoreDecodedValues)-regionValues {
+		return 0, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
+	}
+	decodedValues += regionValues
 	regionEnd := uint64(regionStart+4) + axisCount*regionCount*6
 	if regionEnd > uint64(len(data)) {
 		return 0, fmt.Errorf("goheadless: truncated VariationRegionList")
@@ -74,7 +81,19 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 		if indexBytes > uint64(len(data)-pos) {
 			return 0, fmt.Errorf("goheadless: truncated ItemVariationData indices")
 		}
+		for j := uint64(0); j < regionIndices; j++ {
+			index := binary.BigEndian.Uint16(data[pos+int(j*2) : pos+int(j*2)+2])
+			if uint64(index) >= regionCount {
+				return 0, fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
+			}
+		}
 		pos += int(indexBytes)
+		itemValues := itemCount + regionIndices + itemCount*regionIndices
+		if itemValues > uint64(maxItemVariationStoreDecodedValues) ||
+			decodedValues > uint64(maxItemVariationStoreDecodedValues)-itemValues {
+			return 0, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
+		}
+		decodedValues += itemValues
 		rowBytes := wordCount*2 + (regionIndices-wordCount)
 		if wordRaw&0x8000 != 0 {
 			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
