@@ -6067,3 +6067,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `4a96433` (`fix: preserve unsupported nested extension lookup diagnostics`).
 
 **Validation limitation:** This editing environment has no local Go toolchain or checkout. The reported failure is addressed in source, but no Go test or formatting command is claimed as executed here. CI remains excluded.
+
+
+## GSUB MultipleSubst top-level Lookup Type 2 — 2026-12-27
+
+- [x] Reuse the existing validated MultipleSubst Format 1 parser for selected top-level Lookup Type 2 records.
+- [x] Preserve encoded subtable precedence by retaining MultipleSubst subtable maps in Lookup order and applying only the first matching subtable per glyph.
+- [x] Support ExtensionSubst-wrapped Type 2 through the existing extension wrapper path and keep mixed wrapped-type validation.
+- [x] Add Type 2 payloads to the merged LookupList execution plan.
+- [x] Execute one-to-many glyph expansion while preserving source text ownership, final-cluster break metadata, lookup filtering, and final metric recomputation.
+- [ ] Run the existing direct MultipleSubst integration regression, contextual nested MultipleSubst regression, and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+
+**Commits:** `3e83df8` (selected Type 2 parsing and execution-plan data), `fe762e0` (top-level Type 2 execution).
+
+**Scope note:** This adds top-level Type 2 execution. Contextual nested Type 2 parsing/execution existed already and remains separate. Default feature discovery still selects the existing default `rlig`/`liga` set; this change does not silently enable other typographic features such as `ccmp`, `frac`, or `sups`.
+
+**Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No Go test, gofmt, or vet result is claimed. CI remains excluded.
