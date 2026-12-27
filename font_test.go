@@ -9030,6 +9030,7 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 	t.Run("rejects truncated lookahead Coverage", func(t *testing.T) {
 		data := makeSubtable()
 		binary.BigEndian.PutUint16(data[10:], 30) // Only four bytes remain for a six-byte Coverage.
+		binary.BigEndian.PutUint16(data[32:], 1)  // Coverage glyph count; glyph payload is truncated.
 		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
 			t.Fatal("accepted lookahead Coverage truncated at the subtable boundary")
 		}
