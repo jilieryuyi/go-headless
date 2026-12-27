@@ -8850,9 +8850,24 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Place ignored marks between the backtrack and input glyph, and between the input and lookahead glyph; require matching to skip both marks.
 - [x] Assert the nested SingleSubst applies to the intended input glyph only, while both ignored mark clusters remain present with their original text and glyph IDs.
 - [x] Assert GPOS still applies to the substituted visible glyph and produces the expected 525 advance.
-- [ ] Run the focused TestSFNTShaperAppliesGPOSAfterContextSubstitution test on latest main.
+- [x] Run the focused TestSFNTShaperAppliesGPOSAfterContextSubstitution test on latest main (user's full-suite pass confirms it passes).
+- [x] Run go test ./... -json -timeout=300s on latest main (user reports all tests passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). This stage exercises root LookupFlag IgnoreMarks over non-empty ChainContextSubst backtrack and lookahead, verifies ignored clusters are preserved, and validates the GSUB→GPOS handoff. No production code changed. Test commit: fd8c1b163c6503c63f1700fd8933d199b57c29aa. CI results are excluded.
+
+**Next:** Cover UseMarkFilteringSet and MarkAttachmentType filtering in the ChainContextSubst execution graph, including both ignored and visible mark classes.
+
+
+## Font shaping Stage 4101 — ChainContextSubst MarkFilteringSet and MarkAttachmentType
+
+- [x] Extend the existing TestApplyOpenTypeChainContextSubstitutionRuleGraph test; no new test file.
+- [x] Cover UseMarkFilteringSet: marks included in the selected GDEF MarkGlyphSet are skipped in backtrack and lookahead, while marks outside the set remain visible and prevent a false match.
+- [x] Assert MarkFilteringSet-excluded marks retain their glyph IDs and source text after nested substitution.
+- [x] Cover MarkAttachmentType: marks with the selected attachment class are skipped, while marks with a different class remain visible and prevent a false match.
+- [x] Assert filtered attachment-class marks remain in the cluster stream.
+- [ ] Run the focused ChainContextSubst graph test on latest main.
 - [ ] Run go test ./... -json -timeout=300s on latest main.
 
-**Status:** TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. This stage exercises root LookupFlag filtering over non-empty ChainContextSubst backtrack and lookahead, verifies ignored clusters are preserved, and validates the GSUB→GPOS handoff. No production code changed. Commit: fd8c1b163c6503c63f1700fd8933d199b57c29aa. CI results are excluded.
+**Status:** TEST COVERAGE COMMITTED; LOCAL VALIDATION PENDING. These are graph-level GSUB tests exercising the real lookup filtering predicate with GDEF glyph classes, MarkGlyphSets, and MarkAttachClassDef data. No production code changed and no new test file was added. Commit: 0da163f09ac1ea34f2cb60c3c56f82057451392c. CI results are excluded.
 
-**Next:** After validation, cover UseMarkFilteringSet and MarkAttachmentType filtering for ChainContextSubst, including nested lookup flag independence and preservation of excluded marks. Then add a GPOS regression proving the positioning lookup sees the substituted glyph while not consuming or deleting filtered clusters.
+**Next:** Validate nested lookup flag independence in Type 6 contextual actions, then add a font-table integration fixture for UseMarkFilteringSet/MarkAttachmentType and verify GPOS processes the substituted visible glyph without altering filtered mark clusters.
