@@ -175,15 +175,15 @@
 - [x] Add an independently licensed DejaVu Sans real-font fixture with GSUB/GPOS tables and a standard-ligature integration case; preserve upstream font and wrapper license notices.
 - [x] Declare `github.com/go-fonts/dejavu v0.3.2` in the root module's direct requirements so the test-only package import resolves during `go test ./...`.
 - [ ] Extend real-font coverage with independently verified GPOS pair positioning, mark attachment, cursive positioning, Script/LangSys alternatives, and variable-font metrics.
-- [x] Add a real DejaVu Sans Arabic CursivePos regression that discovers a selected exit/entry glyph pair from the `arab` Script and verifies the second glyph's XOffset against the source advance and parsed anchors.
-- [x] User reported `go test ./... -json -timeout=300s` passed after the initial real DejaVu Sans Arabic CursivePos real-font regression.
-- [ ] Obtain user-local focused and full-suite validation for the strengthened RIGHT_TO_LEFT cross-stream assertions.
+- [x] Verify the DejaVu Sans fixture's selected `arab` GPOS data; it contains no usable selected CursivePos exit/entry pair, so do not mislabel it as an Arabic cursive real-font fixture.
+- [x] Extend the existing selected-GPOS CursivePos regression to cover both LTR and `RIGHT_TO_LEFT` behavior for direct and ExtensionPos lookups, including RTL cross-stream YOffset placement.
+- [ ] Obtain user-local focused and full-suite validation for the selected-GPOS LTR/RTL CursivePos regression across direct and ExtensionPos lookups.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
 - [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [ ] Run focused font tests and obtain a user-reported full-suite pass after the expanded 12-font family regression.
 
-**Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS; INITIAL ARABIC CURSIVE REGRESSION PASSED THE USER'S FULL SUITE. The Arabic test now additionally asserts the real lookup's RIGHT_TO_LEFT flag and cross-stream placement; that strengthened assertion awaits validation. Script/LangSys alternatives and variable-font metrics remain.
+**Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS. DejaVu Sans does not provide a selected Arabic CursivePos exit/entry pair, so its real-font test was removed rather than retaining a false fixture assumption. Selected-GPOS CursivePos tests now cover LTR/RTL and direct/ExtensionPos lookup paths using explicit synthetic GPOS data; user-local validation is pending. Script/LangSys alternatives and variable-font metrics remain.
 
 **Rationale:** Repository inventory found no standalone font files. The baseline exercises 12 Go Fonts family variants and now adds DejaVu Sans as a real GSUB/GPOS-table fixture. The DejaVu regression checks standard-ligature shaping and source preservation without copying binary font files into the repository. It does not yet claim broad GPOS positioning or script/language conformance.
 
