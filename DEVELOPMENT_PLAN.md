@@ -1,3 +1,17 @@
+## Current increment — Reconcile GPOS feature dispatch semantics and parser documentation (2026-12-28)
+
+- [x] Audit the GPOS selected-feature path: LangSys-required and supported optional features contribute direct LookupList references; duplicate references are deduplicated and execution follows LookupList order.
+- [x] Verify contextual PosLookupRecord dependencies remain available by exact LookupList index but are not marked as directly selected or run across the entire glyph run.
+- [x] Verify the corresponding existing regressions cover shared lookups, selected Script/LangSys shaping, contextual dependency metadata, and nested contextual execution.
+- [x] Correct stale parser comments: SinglePos and PairPos ValueRecords retain bounded Device/VariationIndex references, which the shaper evaluates using DevicePPEM and the GDEF variation store.
+- [x] Keep the changes scoped to font_gpos.go documentation; no new test file and no runtime behavior change.
+- [x] Commit directly to main (75f30b48); user's latest full-suite result passed before this comment-only commit.
+- [x] Reconcile stale ScriptTag/LanguageTag plan wording and mark the GDEF integration as covered by the latest user-reported full-suite pass.
+
+**Status:** COMPLETED — source comments and plan now match the existing supported execution path. The latest user-reported full-suite pass covers the executable code; the final commit changes comments and plan text only. This audit does not claim complete OpenType shaping compatibility.
+
+---
+
 ## Current increment — Verify reentrant OnLoad registration through real navigation (2026-12-28)
 
 - [x] Replace the direct internal `notifyLoad` calls in the existing OnLoad snapshot regression with two successful `Page.Navigate` calls.
@@ -184,10 +198,10 @@
 
 - [x] User reports `go test ./... -json -timeout=300s` passes after adding default `ccmp` and `locl` selection.
 - [x] Mark the required-feature selection regressions as validated by the user's full-suite run.
-- [x] Update `SFNTShaper` GoDoc to document the actual default GSUB feature set and clearly state that script/language selection remains unsupported.
-- [ ] Next: add explicit OpenType ScriptTag/LanguageTag selection consistently to GSUB and GPOS (current increment).
+- [x] Update `SFNTShaper` GoDoc to document the actual default GSUB feature set and supported ScriptTag/LanguageTag selection.
+- [x] Add explicit OpenType ScriptTag/LanguageTag selection consistently to GSUB and GPOS; implementation and end-to-end regressions are recorded in the completed selector sections above.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; documentation aligned with implemented behavior.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; stale documentation and duplicate follow-up status reconciled.
 
 ---
 
@@ -282,7 +296,7 @@
 - [x] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after the GDEF parser increment; user reported the complete suite passed.
 - [x] Follow-up: apply IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet consistently during contextual matching, ordinary positioning, and supported mark/cursive attachment traversal.
 
-**Status:** IMPLEMENTED; GDEF parsing and its initial integration are locally validated. The newer contextual and attachment LookupFlag execution changes are tracked in the current increment above and still need a fresh local test run.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). GDEF parsing, contextual matching, ordinary positioning, and supported mark/cursive attachment LookupFlag behavior are included in the user's latest passing full-suite baseline.
 
 ---
 
@@ -291,9 +305,10 @@
 - [x] Extend selected GPOS feature tags to include above-base and below-base mark positioning (`abvm`, `blwm`), alongside common horizontal/vertical alternates and side-bearing/optical positioning tags (`halt`, `vhal`, `vpal`, `valt`, `palt`, `lfbd`, `rtbd`, `opbd`).
 - [x] Expand the existing GPOS feature-selection regression in `font_test.go` to verify `abvm`/`blwm` are selected in LangSys order and unknown feature tags remain excluded. Reuse the existing font test module; no new test file.
 - [x] User-local focused font/GPOS tests and `go test ./... -json -timeout=300s` after this increment; user reports the complete suite passes.
-- [ ] Follow-up: validate feature-specific lookup semantics and script/language selection before claiming broad OpenType shaping compatibility.
+- [x] Follow-up audit: confirm only LangSys-selected GPOS features are directly dispatched, required features remain selected, shared LookupList entries are deduplicated, and contextual PosLookupRecord dependencies remain non-selected for run-wide execution. Existing regressions cover shared feature lookups, selected Script/LangSys end-to-end behavior, and referenced contextual dependencies.
+- [x] Reconcile script/language selection with the implemented SFNTShaper API and end-to-end GSUB/GPOS tests; broad OpenType shaping compatibility is still not claimed.
 
-**Status:** COMPLETED. The user reports `go test ./... -json -timeout=300s` passes after this increment.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Feature-selection and lookup-dispatch semantics are covered within the currently supported GPOS lookup set.
 
 ---
 
