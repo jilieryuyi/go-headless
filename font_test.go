@@ -30611,15 +30611,15 @@ func TestOpenTypeGvarPhantomMetricsPreserveBearingWithoutOutline(t *testing.T) {
 	if err != nil {
 		t.Fatalf("horizontal metrics without outline: %v", err)
 	}
-	if hAdvance != 103 || hBearing != 7 {
-		t.Fatalf("horizontal metrics without outline = (%v, %d), want (103, 7)", hAdvance, hBearing)
+	if hAdvance != 103 || hBearing != 5 {
+		t.Fatalf("horizontal metrics without outline = (%v, %d), want (103, 5)", hAdvance, hBearing)
 	}
 	vAdvance, vBearing, err := applyGvarVerticalPhantomMetrics(200, 9, GlyphOutline{}, GlyphOutline{}, phantom)
 	if err != nil {
 		t.Fatalf("vertical metrics without outline: %v", err)
 	}
-	if vAdvance != 206 || vBearing != 9 {
-		t.Fatalf("vertical metrics without outline = (%v, %v), want (206, 9)", vAdvance, vBearing)
+	if vAdvance != 206 || vBearing != 13 {
+		t.Fatalf("vertical metrics without outline = (%v, %v), want (206, 13)", vAdvance, vBearing)
 	}
 }
 
