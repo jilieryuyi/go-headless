@@ -1436,8 +1436,22 @@
 - [x] Keep both seeds in the existing `font_test.go` Format 1 fuzz targets.
 - [x] Record local validation for Stages 216 and 217 — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 - [x] Commit directly to `main`: `35c9d6f3`.
-- [ ] Obtain user-local full-suite validation for the new SequenceIndex seeds.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 1 parsers receive validly bounded contextual records with invalid SequenceIndex values and reject them through the shared lookup-record validator.
+
+## Stage 219 — Fuzz GPOS PosLookupRecord input and LookupList bounds (2026-12-28)
+
+- [x] Add `FuzzOpenTypePositionLookupRecordBounds` to the existing `font_test.go`.
+- [x] Vary the matched input count and LookupList count independently from arbitrary four-byte PosLookupRecord arrays.
+- [x] Seed zero counts, valid boundary indices, invalid SequenceIndex/LookupListIndex values, maximum uint16 indices, and truncated records.
+- [x] Assert accepted records remain in range and repeated parsing is deterministic.
+- [x] Keep coverage in `font_test.go`; no new test file.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the completed, validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — fuzz target added; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** The shared PosLookupRecord validator rejects every sequence index outside the matched input and every lookup index outside LookupList, without accepting truncated records or producing nondeterministic output.
