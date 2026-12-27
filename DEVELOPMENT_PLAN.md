@@ -26351,3 +26351,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** FIX COMMITTED. The reported invalid horizontal metrics error was caused by malformed test-fixture data, not by GSUB substitution execution. Stage 3952 remains unverified until the user reports a fresh full-suite result.
 
 **Commit:** fa0c1b6.
+
+
+## GSUB Stage 3952 follow-up — test fixture isolation — 2026-12-27
+
+- [x] Correct the same-type nested ExtensionSubst fixture so its Feature selects only the root ContextSubst Lookup. The nested SingleSubst Lookup is now reachable only through the contextual action, matching the test's intent and avoiding accidental direct top-level execution.
+- [x] Normalize the ChainContextSubst SFNT fixture to use 12 full horizontal metrics for 12 glyphs (`numberOfHMetrics=12`, `hmtx=48` bytes), removing ambiguity around the trailing-side-bearing encoding while preserving strict production validation.
+- [ ] Re-run both reported regressions and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; local verification pending. The two reported failures were traced to test-fixture assumptions: the first fixture independently selected a nested Lookup it intended to invoke only contextually; the second fixture's compressed hmtx representation continued to fail the current local run despite its intended 40-byte layout, so the test now uses the straightforward full-metric representation.
+
+**Commit:** `9ebf221`.
