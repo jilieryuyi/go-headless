@@ -32612,3 +32612,63 @@ func TestGlyphVerticalBottomSideBearingWithVariations(t *testing.T) {
 	}
 }
 
+
+// TestSimpleGlyphOutlineAtVariationKeepsIUPInterpolationInsideEachContour
+// verifies that sparse GVAR point deltas are interpolated independently per
+// contour, even when adjacent contours have very different endpoint deltas.
+func TestSimpleGlyphOutlineAtVariationKeepsIUPInterpolationInsideEachContour(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+
+	// Replace glyph 0 with two two-point contours at x=[10,20] and [30,40].
+	// The shared sparse tuple touches only the first point of each contour.
+	// Correct IUP therefore copies +2 within contour 0 and +8 within contour 1.
+	glyph := make([]byte, 24)
+	binary.BigEndian.PutUint16(glyph[0:2], 2)  // Two contours.
+	binary.BigEndian.PutUint16(glyph[2:4], 10) // xMin.
+	binary.BigEndian.PutUint16(glyph[4:6], 0)  // yMin.
+	binary.BigEndian.PutUint16(glyph[6:8], 40) // xMax.
+	binary.BigEndian.PutUint16(glyph[8:10], 0) // yMax.
+	binary.BigEndian.PutUint16(glyph[10:12], 1)
+	binary.BigEndian.PutUint16(glyph[12:14], 3)
+	binary.BigEndian.PutUint16(glyph[14:16], 0) // No instructions.
+	for i := 0; i < 4; i++ {
+		glyph[16+i] = 0x33 // On-curve, positive short X delta, unchanged Y.
+	}
+	copy(glyph[20:], []byte{10, 10, 10, 10})
+
+	glyfOffset := uint32(len(font.data))
+	font.data = append(font.data, glyph...)
+	font.tables["glyf"] = FontTable{Offset: glyfOffset, Length: uint32(len(glyph))}
+	locaTable := font.tables["loca"]
+	binary.BigEndian.PutUint16(font.data[locaTable.Offset+0:], 0)
+	binary.BigEndian.PutUint16(font.data[locaTable.Offset+2:], uint16(len(glyph)/2))
+	binary.BigEndian.PutUint16(font.data[locaTable.Offset+4:], uint16(len(glyph)/2))
+
+	// Shared sparse point indices [0,2], then X deltas [+2,+8] and
+	// zero Y deltas. The single embedded-peak tuple is active at wght=200.
+	const dataOffset = 10
+	payload := []byte{2, 1, 0, 2, 1, 2, 8, 0x81}
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], gvarSharedPointNumbers|1)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], 4) // X and Y delta streams.
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	copy(glyphVariation[dataOffset:], payload)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphVariation, nil})
+	gvarOffset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: gvarOffset, Length: uint32(len(gvar))}
+
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("vary two-contour simple glyph with shared sparse GVAR points: %v", err)
+	}
+	want := [][]GlyphPoint{
+		{{X: 12, Y: 0, OnCurve: true}, {X: 22, Y: 0, OnCurve: true}},
+		{{X: 38, Y: 0, OnCurve: true}, {X: 48, Y: 0, OnCurve: true}},
+	}
+	if !reflect.DeepEqual(outline.Contours, want) {
+		t.Fatalf("multi-contour GVAR IUP outline = %#v, want %#v", outline.Contours, want)
+	}
+}
