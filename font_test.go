@@ -10747,6 +10747,108 @@ func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
 	if _, err := path.enter(9, maxOpenTypeGSUBNestedLookupDepth); err == nil { t.Fatal("expected maximum nested lookup depth to be enforced") }
 }
 
+func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
+	// GSUB 1.1: the default LangSys selects liga. FeatureVariations replaces
+	// its base SingleSubst lookup 0 with alternate SingleSubst lookup 1.
+	gsub := make([]byte, 164)
+	binary.BigEndian.PutUint16(gsub[0:], 1)
+	binary.BigEndian.PutUint16(gsub[2:], 1)
+	binary.BigEndian.PutUint16(gsub[4:], 14)  // ScriptList
+	binary.BigEndian.PutUint16(gsub[6:], 42)  // FeatureList
+	binary.BigEndian.PutUint16(gsub[8:], 60)  // LookupList
+	binary.BigEndian.PutUint32(gsub[10:], 120) // FeatureVariations
+
+	// ScriptList and default LangSys select Feature 0.
+	binary.BigEndian.PutUint16(gsub[14:], 1)
+	copy(gsub[16:20], "DFLT")
+	binary.BigEndian.PutUint16(gsub[20:], 8)
+	binary.BigEndian.PutUint16(gsub[22:], 8)
+	binary.BigEndian.PutUint16(gsub[24:], 0)
+	binary.BigEndian.PutUint16(gsub[30:], 0)
+	binary.BigEndian.PutUint16(gsub[32:], 0xffff)
+	binary.BigEndian.PutUint16(gsub[34:], 1)
+	binary.BigEndian.PutUint16(gsub[36:], 0)
+
+	// Base liga Feature references Lookup 0.
+	binary.BigEndian.PutUint16(gsub[42:], 1)
+	copy(gsub[44:48], "liga")
+	binary.BigEndian.PutUint16(gsub[48:], 8)
+	binary.BigEndian.PutUint16(gsub[50:], 0)
+	binary.BigEndian.PutUint16(gsub[52:], 1)
+	binary.BigEndian.PutUint16(gsub[54:], 0)
+
+	// LookupList contains two SingleSubst lookups. Lookup 0 substitutes
+	// glyph 1 -> 2; lookup 1 substitutes glyph 1 -> 3.
+	binary.BigEndian.PutUint16(gsub[60:], 2)
+	binary.BigEndian.PutUint16(gsub[62:], 6)
+	binary.BigEndian.PutUint16(gsub[64:], 32)
+	for _, lookup := range []struct {
+		start int
+		output uint16
+	}{
+		{66, 2},
+		{92, 3},
+	} {
+		binary.BigEndian.PutUint16(gsub[lookup.start:], 1) // SingleSubst
+		binary.BigEndian.PutUint16(gsub[lookup.start+2:], 0)
+		binary.BigEndian.PutUint16(gsub[lookup.start+4:], 1)
+		binary.BigEndian.PutUint16(gsub[lookup.start+6:], 8)
+		subtable := lookup.start + 8
+		binary.BigEndian.PutUint16(gsub[subtable:], 2) // SingleSubst Format 2
+		binary.BigEndian.PutUint16(gsub[subtable+2:], 8)
+		binary.BigEndian.PutUint16(gsub[subtable+4:], 1)
+		binary.BigEndian.PutUint16(gsub[subtable+6:], lookup.output)
+		binary.BigEndian.PutUint16(gsub[subtable+8:], 1) // Coverage Format 1
+		binary.BigEndian.PutUint16(gsub[subtable+10:], 1)
+		binary.BigEndian.PutUint16(gsub[subtable+12:], 1) // input glyph 1
+	}
+
+	// One unconditional FeatureVariation replaces Feature 0 with a Feature
+	// that references Lookup 1 instead of Lookup 0.
+	binary.BigEndian.PutUint16(gsub[120:], 1)
+	binary.BigEndian.PutUint32(gsub[124:], 1)
+	binary.BigEndian.PutUint32(gsub[128:], 16) // empty ConditionSet at 136
+	binary.BigEndian.PutUint32(gsub[132:], 18) // FeatureTableSubstitution at 138
+	binary.BigEndian.PutUint16(gsub[138:], 1)
+	binary.BigEndian.PutUint16(gsub[140:], 0)
+	binary.BigEndian.PutUint16(gsub[142:], 1)
+	binary.BigEndian.PutUint16(gsub[144:], 0) // replace Feature 0
+	binary.BigEndian.PutUint32(gsub[146:], 12)
+	binary.BigEndian.PutUint16(gsub[150:], 0) // alternate FeatureParams
+	binary.BigEndian.PutUint16(gsub[152:], 1)
+	binary.BigEndian.PutUint16(gsub[154:], 1) // alternate Lookup 1
+
+	fontData := make([]byte, len(gsub)+20+10+6)
+	copy(fontData, gsub)
+	headOffset := uint32(len(gsub))
+	hheaOffset := headOffset + 20
+	maxpOffset := hheaOffset + 10
+	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
+	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 4)
+	font := &FontContainer{
+		data: fontData,
+		tables: map[string]FontTable{
+			"GSUB": {Offset: 0, Length: uint32(len(gsub))},
+			"head": {Offset: headOffset, Length: 20},
+			"hhea": {Offset: hheaOffset, Length: 10},
+			"maxp": {Offset: maxpOffset, Length: 6},
+		},
+	}
+	entries, err := font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(nil)
+	if err != nil {
+		t.Fatalf("parse GSUB with FeatureVariations: %v", err)
+	}
+	if len(entries) != 1 {
+		t.Fatalf("selected lookup count = %d, want 1; entries=%+v", len(entries), entries)
+	}
+	if entries[0].LookupIndex != 1 {
+		t.Fatalf("selected lookup index = %d, want alternate lookup 1 (base lookup 0 must be replaced)", entries[0].LookupIndex)
+	}
+	if got := entries[0].SingleSubtables[1]; got != 3 {
+		t.Fatalf("alternate SingleSubst output = %d, want glyph 3", got)
+	}
+}
+
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
 	contexts := []openTypeContextSubstitutionLookup{{LookupIndex: 3, LookupFlag: 0x0008}, {LookupIndex: 1}}
 	ligatures := []openTypeGSUBLigatureLookup{{LookupIndex: 2, LookupFlag: 0x0002}, {LookupIndex: 0}}
