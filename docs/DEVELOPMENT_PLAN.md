@@ -7157,3 +7157,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** The user's reported run exposed two failures before this correction. The corrected Unicode fixtures have not yet been executed locally. Do not mark Stages 4002–4004 validated until the user reruns the focused and full-suite tests.
 
 **Next:** Verify actual FSI/LRI visual order, then validate nested and unmatched isolate handling using real Unicode controls.
+
+## Text layout Stage 4005 follow-up — Compile-safe isolate filtering — 2026-12-27
+
+- [x] Fix the compile error in nested-isolate control filtering.
+- [x] Compare the three isolate control code points as integer rune values (`0x2066`, `0x2067`, `0x2069`) instead of rune literals.
+- [ ] Re-run `go test ./... -json -timeout=300s` after synchronizing `main`.
+- [ ] Continue resolving any behavioral failures exposed after compilation.
+
+**Status:** COMPILE FIX COMMITTED; full-suite validation pending. Test commit: `679ebefd40843b3b0c05de127360326678404824`.
+
+**Root cause:** Go rejects these Unicode format controls in rune literals because they are not permitted graphic characters in that literal form. Integer code-point comparisons preserve the exact filter semantics without embedding the control characters as rune literals.
+
+**Validation boundary:** The user's latest run stopped at compilation, so no isolate behavior has yet been validated after correcting the test fixtures. CI results are excluded.
