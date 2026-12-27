@@ -1517,10 +1517,10 @@
 - [x] Add table-driven ChainContextPos Format 2 regression coverage for all three pairwise aliases among BacktrackClassDef, InputClassDef, and LookaheadClassDef.
 - [x] Verify rejection happens at sibling-offset validation before any aliased child table is decoded.
 - [x] Keep the test in the existing `font_test.go`; no new test file.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
 
 - [x] Commit directly to `main`: `a0c731db`.
 
-**Status:** IN_PROGRESS — ClassDef sibling alias regression test committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the full test suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 2 rejects every pairwise duplicate offset among its Backtrack, Input, and Lookahead ClassDef child tables.
