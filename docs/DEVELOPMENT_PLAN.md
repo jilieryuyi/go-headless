@@ -17,9 +17,9 @@
 - [x] Verify reverse chain propagation, unchanged ignored-mark cross-stream position, horizontal offsets, and occurrence-keyed matched-pair state.
 - [ ] Run `go test ./... -json -timeout=300s` after the RTL chain regressions are committed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** IMPLEMENTED — VALIDATION PENDING (one test assertion corrected from user-reported failure).
 
-**Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` (commit `fdf970c205db75f292dd6b82cb985ad52e1fffac`) and `TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance` (commits `fffeec2830eca0a7ecb0ea2091de04182e70ac86`, cleanup `d18f962ce67e17cbf83295b3dadaaf0c7552bbfc`) to the existing `font_test.go`. The ignored-mark case expects the skipped mark's advance to contribute to the next eligible glyph's horizontal origin while the mark itself remains unchanged. No local test execution is claimed. CI remains excluded from development decisions.
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` (commit `fdf970c205db75f292dd6b82cb985ad52e1fffac`) and `TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance` (commits `fffeec2830eca0a7ecb0ea2091de04182e70ac86`, cleanup `d18f962ce67e17cbf83295b3dadaaf0c7552bbfc`) to the existing `font_test.go`. The ignored-mark case expects the skipped mark's advance to contribute to the next eligible glyph's horizontal origin while the mark itself remains unchanged. The user-reported run reached the RTL chain test and exposed an off-by-one expectation: `matchedCursivePairs` keys encode zero-based cluster indexes, while the test had asserted one-based glyph numbers. Corrected expected keys from `(1,2)/(2,3)` to `(0,1)/(1,2)`. Test assertion fix commit: `3acf836ad36624352fd1d8bb1c0981ceaf118c2c`. The production pairing logic already used the actual cluster indexes; no production-code change was needed. Full-suite validation remains pending. CI remains excluded from development decisions.
 
 ---
 
