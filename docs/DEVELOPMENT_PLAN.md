@@ -6871,15 +6871,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Set the matched-attachment flag only after the complete new position passes validation.
 - [x] Add horizontal and vertical overflow regressions that assert both the mark and attachment bookkeeping remain unchanged on error.
 - [x] Restore an explicit finite-input CursivePos vertical-overflow regression alongside the non-finite-source case, covering overflow in the computed result rather than relying only on infinity input.
-- [ ] Run focused GPOS positioning regressions and the full local suite (go test ./... -json -timeout=300s); user confirmation pending.
+- [x] Run focused GPOS positioning regressions and the full local suite (go test ./... -json -timeout=300s); user reported all tests passed on 2026-12-27.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. The current report's vertical_overflow case differs from the latest remote test source, which had been changed to vertical non-finite source offset; the new finite-input regression restores direct coverage of computed vertical overflow. MarkToBase previously mutated the mark without checking its computed result, unlike MarkToLigature and MarkToMark.
+**Status:** COMPLETE — implementation and regression tests committed to main; user-reported full suite passed on 2026-12-27. The current report's vertical_overflow case differs from the latest remote test source, which had been changed to vertical non-finite source offset; the new finite-input regression restores direct coverage of computed vertical overflow. MarkToBase previously mutated the mark without checking its computed result, unlike MarkToLigature and MarkToMark.
 
 
 ## GPOS Stage 3979 — Diagnose and harden MarkToBase overflow rejection
 
 - [x] Validate MarkToBase offsets immediately after base-anchor addition, after mark-anchor subtraction, and after advance adjustment, returning stage-specific errors.
 - [x] Make the regression fixture's anchor slice construction explicit and remove attachment-flag behavior from the arithmetic regression so it isolates positioning math.
-- [ ] Run focused GPOS MarkToBase tests and full local suite; awaiting user-run result.
+- [x] Run focused GPOS MarkToBase tests and full local suite; user reported all tests passed on 2026-12-27.
 
-**Status:** HARDENING AND TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. The prior final-coordinate check remained in place but the user's run still accepted the test case. This change makes each arithmetic stage independently reject non-finite values and simplifies the regression fixture to isolate the actual MarkToBase calculation.
+**Status:** COMPLETE — hardening and test fixture committed; user-reported full suite passed on 2026-12-27. The prior final-coordinate check remained in place but the user's run still accepted the test case. This change makes each arithmetic stage independently reject non-finite values and simplifies the regression fixture to isolate the actual MarkToBase calculation.
+
+
+## GPOS Stage 3980 — Validate CursivePos arithmetic at each positioning stage
+
+- [ ] Validate the left pen position before applying cursive exit-anchor displacement.
+- [ ] Validate the intermediate exit-anchor addition before subtracting the right entry anchor.
+- [ ] Validate the final right-glyph offset and preserve pair bookkeeping/state on failure.
+- [ ] Add finite-input overflow regressions for horizontal and vertical arithmetic stages in the consolidated font test file.
+- [ ] Run focused CursivePos regressions and the full Go test suite.
+
+**Status:** IN PROGRESS. Stages 3978 and 3979 are validated by the user's report that go test ./... -json -timeout=300s passed. Continue broadening GPOS positioning arithmetic validation.
