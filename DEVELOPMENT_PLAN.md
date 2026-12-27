@@ -27276,6 +27276,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a ContextPos format 3 fixture with two input positions referencing one shared Coverage table.
 - [x] Assert both input Coverage groups resolve to the shared glyph set.
 - [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
-- [ ] Run the focused ContextPos/ChainContextPos shared-Coverage tests and full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** IMPLEMENTED — regression test committed as `953ed141d29e468462abdaa659622dfef6f3f4b3`; local validation pending.
+**Status:** COMPLETED — shared Coverage offsets are accepted and both input positions retain the referenced glyph set. Test commit: `953ed141d29e468462abdaa659622dfef6f3f4b3`.
+
+## GPOS Stage 4039 — Accept empty optional ChainContextPos format 3 groups — 2026-12-27
+
+- [x] Add a valid ChainContextPos format 3 fixture with zero BacktrackGlyphCount and zero LookaheadGlyphCount.
+- [x] Verify the single Input Coverage is parsed and the empty groups remain empty.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused optional-group and related ChainContextPos format 3 tests, then the full local suite after synchronizing `main`.
+
+**Status:** IMPLEMENTED — regression test committed as `106b6fc40990aa571324f09c6ce7c3204f32a88b`; local validation pending.
