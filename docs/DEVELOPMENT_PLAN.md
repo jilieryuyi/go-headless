@@ -666,3 +666,15 @@
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — malformed Store headers once again receive the established extent diagnostic, while out-of-range RegionIndex references retain their specific actionable error.
+
+
+## Stage 167 — Reject HVAR/VVAR maps embedded in ItemVariationData before map decoding (2026-12-28)
+
+- [x] Add a bounded, allocation-light ItemVariationData range probe that reads the fixed subtable dimensions and computes index/row extents without decoding delta values.
+- [x] Reject map offsets inside each ItemVariationData header, region-index array, or delta-row payload before attempting DeltaSetIndexMap parsing.
+- [x] Apply the same checks to HVAR and VVAR.
+- [x] Extend the existing font test module with valid-looking and malformed map aliases across ItemVariationData header/index/row areas; no new test file.
+- [x] Commit directly to `main`: shared range helper `2db6ae60`; HVAR `b4dc6d60`; VVAR `6a7defe9`; regression `50ead5af`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR/VVAR now classify maps embedded in ItemVariationData as structural overlaps before map decoding. The probe does not decode or allocate delta rows; it uses encoded row dimensions to determine the physical range. Stage 164's MVAR diagnostic follow-up and Stages 165–166 also remain pending local validation.
