@@ -125,7 +125,8 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 
 // NormalizeVariationCoordinates returns normalized [-1, +1] coordinates for
 // every fvar axis. Missing overrides use the axis default. Explicit values are
-// clamped to the axis range; unknown tags and non-finite values are errors.
+// clamped to the axis range, then remapped through avar when present. Unknown
+// tags and non-finite values are errors.
 // The returned map is newly allocated and is not retained by FontContainer.
 func (f *FontContainer) NormalizeVariationCoordinates(overrides map[string]float64) (map[string]float64, error) {
 	axes, err := f.VariationAxes()

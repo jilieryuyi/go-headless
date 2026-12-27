@@ -21770,6 +21770,13 @@ func TestNormalizeVariationCoordinatesAppliesAvarSegmentMap(t *testing.T) {
 	if got := coordinates["wght"]; math.Abs(got-0.75) > 1e-9 {
 		t.Fatalf("avar-mapped wght coordinate = %v, want 0.75", got)
 	}
+	axisOrder, err := font.normalizedVariationCoordinatesInAxisOrder(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("normalize avar coordinates in fvar axis order: %v", err)
+	}
+	if len(axisOrder) != 1 || math.Abs(axisOrder[0]-0.75) > 1e-9 {
+		t.Fatalf("axis-ordered avar coordinates = %v, want [0.75]", axisOrder)
+	}
 }
 
 func TestNormalizeVariationCoordinatesUsesIdentityWithoutAvar(t *testing.T) {
@@ -21784,11 +21791,6 @@ func TestNormalizeVariationCoordinatesUsesIdentityWithoutAvar(t *testing.T) {
 }
 
 func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
-	validEndpoints := [][2]int16{
-		{-16384, -16384},
-		{0, 0},
-		{16384, 16384},
-	}
 	cases := []struct {
 		name string
 		data []byte
@@ -21799,7 +21801,6 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
 		{name: "non-monotonic output", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{0, 0}, [2]int16{8192, 4096}, [2]int16{16384, 16384})},
 		{name: "missing endpoint", data: makeAvarSegmentMap([2]int16{0, 0}, [2]int16{16384, 16384})},
 	}
-	_ = validEndpoints
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			font := buildAvarNormalizationTestFont(tc.data)

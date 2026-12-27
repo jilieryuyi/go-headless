@@ -26574,13 +26574,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3962 — Variation-axis normalization and FeatureVariations boundary audit
 
-- [ ] Trace fvar axis metadata, user coordinate overrides, default-coordinate filling, clamping/rejection policy, and normalized coordinate generation used by GSUB FeatureVariations.
-- [ ] Audit avar segment-map application (including identity/default mappings, endpoint handling, ordering, and malformed maps) against the normalized coordinates consumed by ConditionTable Format 1.
-- [ ] Verify GSUB and GPOS FeatureVariations receive equivalent normalized coordinates for the same font and override set; add a focused regression only if a real discrepancy or uncovered boundary is found.
+- [x] Trace fvar axis metadata, user coordinate overrides, default-coordinate filling, clamping/rejection policy, and normalized coordinate generation used by GSUB FeatureVariations; GSUB and GPOS selectors both consume `NormalizeVariationCoordinates`.
+- [x] Implement and audit avar 1.0 segment-map application (identity when absent, required endpoints/origin, ordered input/output coordinates, F2DOT14 bounds, and malformed-map rejection) before ConditionTable Format 1 evaluation.
+- [x] Verify GSUB and GPOS FeatureVariations share the same mapped-coordinate API; add a regression for the mapped map result and the axis-ordered coordinates consumed by GPOS ItemVariationStore.
 - [ ] Keep all regression additions in existing `font_test.go`; do not add test files or claim unsupported variation behavior.
 - [ ] Run focused variation/FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
-**Status:** IN PROGRESS (20%). Initial audit identified that `NormalizeVariationCoordinates` normalized fvar values but did not apply `avar`; implementation is now underway in Stage 3963.
+**Status:** IN PROGRESS (80%). The shared normalization path now applies avar and is covered by Stage 3963 regressions; user-run focused and full-suite validation remains pending.
 
 
 ## GSUB Stage 3963 — OpenType avar 1.0 coordinate mapping
