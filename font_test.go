@@ -9727,6 +9727,44 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("parsed nested ContextSubst result = %#v, want glyph 1", graphShaped.Clusters)
 	}
 
+	// Replace the second-level nested SingleSubst with ReverseChainSingleSubst
+	// and verify the contextual action dispatches Type 8 at its target index.
+	const reverseChainGrowth = 4
+	reverseChainData := make([]byte, len(graphData)+reverseChainGrowth)
+	copy(reverseChainData[:len(gsub)], graphData[:len(gsub)])
+	copy(reverseChainData[len(gsub)+reverseChainGrowth:], graphData[len(gsub):])
+	reverseChainGSUB := reverseChainData[:len(gsub)+reverseChainGrowth]
+	put16(reverseChainGSUB, 112, 8)  // Lookup 2: ReverseChainSingleSubst.
+	put16(reverseChainGSUB, 114, 0)
+	put16(reverseChainGSUB, 116, 1)
+	put16(reverseChainGSUB, 118, 8)
+	put16(reverseChainGSUB, 120, 1)  // ReverseChainSingleSubst Format 1.
+	put16(reverseChainGSUB, 122, 12) // Coverage follows the substitute array.
+	put16(reverseChainGSUB, 124, 0)  // No backtrack coverages.
+	put16(reverseChainGSUB, 126, 0)  // No lookahead coverages.
+	put16(reverseChainGSUB, 128, 1)  // One substitute glyph.
+	put16(reverseChainGSUB, 130, 1)  // Glyph 0 -> glyph 1.
+	put16(reverseChainGSUB, 132, 1)  // Coverage Format 1.
+	put16(reverseChainGSUB, 134, 1)
+	put16(reverseChainGSUB, 136, 0)
+	reverseChainTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(reverseChainGSUB))
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += reverseChainGrowth
+		}
+		reverseChainTables[tag] = table
+	}
+	reverseChainFont := &FontContainer{data: reverseChainData, tables: reverseChainTables}
+	reverseChainShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: reverseChainFont}).applyGSUBSubstitutions(&reverseChainShaped, 1); err != nil {
+		t.Fatalf("execute nested ReverseChainSingleSubst graph: %v", err)
+	}
+	if len(reverseChainShaped.Clusters) != 1 || reverseChainShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("nested ReverseChainSingleSubst graph result = %#v, want glyph 1", reverseChainShaped.Clusters)
+	}
+
 	// Turn the second-level action into a reference back to the root lookup.
 	// This is a real GSUB table cycle (Lookup 0 -> Lookup 1 -> Lookup 0), not
 	// merely an in-memory graph passed directly to the executor.
