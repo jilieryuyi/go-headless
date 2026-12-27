@@ -241,7 +241,8 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 			}
 			for axis := 0; axis < g.axisCount; axis++ {
 				if tuple.start[axis] > tuple.peak[axis] || tuple.peak[axis] > tuple.end[axis] ||
-					(tuple.start[axis] < 0 && tuple.end[axis] > 0 && tuple.peak[axis] != 0) {
+					(tuple.peak[axis] > 0 && tuple.start[axis] < 0) ||
+					(tuple.peak[axis] < 0 && tuple.end[axis] > 0) {
 					return nil, fmt.Errorf("goheadless: gvar tuple %d has invalid intermediate region on axis %d", tupleIndex, axis)
 				}
 			}
