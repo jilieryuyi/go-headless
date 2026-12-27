@@ -26,6 +26,61 @@ type glyphOutlineBudget struct {
  hasMaxpCompositeLimits bool
 }
 
+// SimpleGlyphOutlineAtVariation returns a simple glyph outline after applying
+// gvar tuple deltas at the requested user-space axis coordinates. Coordinates
+// are normalized through fvar/avar. Composite glyphs remain unsupported.
+// Phantom-point deltas are computed by the gvar pipeline but are not exposed
+// as horizontal/vertical metric overrides by this outline-only API.
+func (f *FontContainer) SimpleGlyphOutlineAtVariation(glyph uint16, overrides map[string]float64) (GlyphOutline, error) {
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	normalized, err := f.NormalizeVariationCoordinates(overrides)
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	base, err := f.SimpleGlyphOutline(glyph)
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	table, err := f.parsedGvar()
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	if table == nil {
+		return base, nil
+	}
+	coordinates := make([]float64, len(axes))
+	for i, axis := range axes {
+		coordinates[i] = normalized[axis.Tag]
+	}
+	glyphData, err := table.glyphVariationData(glyph)
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	if len(glyphData.tuples) == 0 {
+		return base, nil
+	}
+	pointCount := 4
+	contourEnds := make([]int, 0, len(base.Contours))
+	flatCount := 0
+	for _, contour := range base.Contours {
+		flatCount += len(contour)
+		contourEnds = append(contourEnds, flatCount)
+	}
+	pointCount += flatCount
+	tuples, err := glyphData.decodeTupleVariations(pointCount)
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	varied, _, err := applyGvarTupleVariationsToOutline(base, tuples, coordinates)
+	if err != nil {
+		return GlyphOutline{}, err
+	}
+	return varied, nil
+}
+
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
  if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
  return f.simpleGlyphOutline(glyph, &glyphOutlineBudget{})
