@@ -345,7 +345,9 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			break
 		}
 		delta, deltaErr := parsed.delta(item.tag, coordinates)
-		if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
 		*item.target += delta
 		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
@@ -371,7 +373,10 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
 		}
 	}
-	for _, item := range []struct { tag string; target *float64 }{
+	for _, item := range []struct {
+			tag string
+			target *float64
+		}{
 		{tag: "vcrs", target: &result.VerticalCaretSlopeRise},
 		{tag: "vcrn", target: &result.VerticalCaretSlopeRun},
 		{tag: "vcof", target: &result.VerticalCaretOffset},
@@ -380,9 +385,13 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			break
 		}
 		delta, deltaErr := parsed.delta(item.tag, coordinates)
-		if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
 		*item.target += delta
-		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 { return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag) }
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
 	}
 	for _, item := range []struct {
 		tag string
@@ -408,14 +417,21 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		}
 	}
 	if result.HasPostUnderlineMetrics {
-		for _, item := range []struct { tag string; target *float64 }{
+		for _, item := range []struct {
+			tag string
+			target *float64
+		}{
 			{tag: "undo", target: &result.UnderlinePosition},
 			{tag: "unds", target: &result.UnderlineThickness},
 		} {
 			delta, deltaErr := parsed.delta(item.tag, coordinates)
-			if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+			if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
 			*item.target += delta
-			if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 { return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag) }
+			if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
 		}
 	}
 	if result.HasOS2SubSuperscriptStrikeout {
