@@ -490,3 +490,17 @@
 
 **Acceptance:** HVAR/VVAR header, store, and map overlaps are rejected before full ItemVariationStore decoding; valid non-overlapping maps and stores retain existing behavior. Full local tests pass. CI is ignored.
 
+## Stage 157 — Reuse decoded HVAR/VVAR DeltaSetIndexMap aliases (2026-12-28)
+
+- [x] Cache decoded DeltaSetIndexMap values by their exact table-relative offset in HVAR.
+- [x] Apply the same alias reuse to all four VVAR metric-map slots while preserving VVAR's format-0-only validation.
+- [x] Preserve independent slot semantics and append each slot's physical range so existing overlap validation remains authoritative.
+- [x] Extend existing HVAR/VVAR shared-storage tests to assert that exact aliases share the same decoded mapping pointer.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: HVAR `0456c3c3`; VVAR `137ec8e7`; regression assertions `1ab86c21`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — legal exact aliases previously caused each HVAR/VVAR metric slot to decode and allocate a separate copy of the same map. Parsing now reuses one decoded map per exact offset while retaining a range entry for every slot, so partial overlaps and map/store/header conflicts are still rejected by the existing validator.
+
+**Acceptance:** Exact map aliases share one decoded mapping; non-aliased maps remain independent; VVAR format restrictions and all physical-range checks remain unchanged. Full local tests pass. CI is ignored.
+
