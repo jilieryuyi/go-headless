@@ -125,7 +125,7 @@ func TestSFNTShaperAppliesGSUBMarkAttachmentTypeFromGDEF(t *testing.T) {
 func TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF(t *testing.T) {
 	// Two GSUB lookups: ChainContextSubst format 3 matches glyphs 0 and 1
 	// across an ignored mark, then invokes SingleSubst on the second input.
-	gsub := make([]byte, 106)
+	gsub := make([]byte, 110)
 	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gsub[4:], 10)
 	binary.BigEndian.PutUint16(gsub[6:], 30)
