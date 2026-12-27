@@ -20021,3 +20021,141 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat3Lookup(t *testing.T) {
 		})
 	}
 }
+
+func TestSFNTShaperExecutesNestedChainContextSubstitutionLookup(t *testing.T) {
+	buildFont := func(nestedExtension bool) *FontContainer {
+		put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		// Top-level ContextSubst invokes nested Lookup 1. Lookup 1 is
+		// ChainContextSubst and invokes SingleSubst Lookup 2.
+		context := make([]byte, 18)
+		put16(context, 0, 3)
+		put16(context, 2, 1)
+		put16(context, 4, 1)
+		put16(context, 6, 12)
+		put16(context, 8, 0)
+		put16(context, 10, 1)
+		put16(context, 12, 1)
+		put16(context, 14, 1)
+		put16(context, 16, 2)
+
+		chain := make([]byte, 38)
+		put16(chain, 0, 3)
+		put16(chain, 2, 1)
+		put16(chain, 4, 20)
+		put16(chain, 6, 1)
+		put16(chain, 8, 26)
+		put16(chain, 10, 1)
+		put16(chain, 12, 32)
+		put16(chain, 14, 1)
+		put16(chain, 16, 0)
+		put16(chain, 18, 2)
+		for i, glyph := range []uint16{1, 2, 3} {
+			at := 20 + i*6
+			put16(chain, at, 1)
+			put16(chain, at+2, 1)
+			put16(chain, at+4, glyph)
+		}
+
+		contextLookup := make([]byte, 8+len(context))
+		put16(contextLookup, 0, 5)
+		put16(contextLookup, 4, 1)
+		put16(contextLookup, 6, 8)
+		copy(contextLookup[8:], context)
+
+		chainLookup := make([]byte, 8)
+		chainType := uint16(6)
+		if nestedExtension { chainType = 7 }
+		put16(chainLookup, 0, chainType)
+		put16(chainLookup, 4, 1)
+		put16(chainLookup, 6, 8)
+		if nestedExtension {
+			wrapper := make([]byte, 8)
+			put16(wrapper, 0, 1)
+			put16(wrapper, 2, 6)
+			binary.BigEndian.PutUint32(wrapper[4:], 8)
+			chainLookup = append(chainLookup, wrapper...)
+		}
+		chainLookup = append(chainLookup, chain...)
+
+		singleLookup := make([]byte, 22)
+		put16(singleLookup, 0, 1)
+		put16(singleLookup, 4, 1)
+		put16(singleLookup, 6, 8)
+		put16(singleLookup, 8, 2)
+		put16(singleLookup, 10, 8)
+		put16(singleLookup, 12, 1)
+		put16(singleLookup, 14, 9)
+		put16(singleLookup, 16, 1)
+		put16(singleLookup, 18, 1)
+		put16(singleLookup, 20, 2)
+
+		lookupList := make([]byte, 2+6+len(contextLookup)+len(chainLookup)+len(singleLookup))
+		put16(lookupList, 0, 3)
+		put16(lookupList, 2, 8)
+		put16(lookupList, 4, uint16(8+len(contextLookup)))
+		put16(lookupList, 6, uint16(8+len(contextLookup)+len(chainLookup)))
+		copy(lookupList[8:], contextLookup)
+		copy(lookupList[8+len(contextLookup):], chainLookup)
+		copy(lookupList[8+len(contextLookup)+len(chainLookup):], singleLookup)
+
+		gsub := make([]byte, 46+len(lookupList))
+		binary.BigEndian.PutUint32(gsub, 0x00010000)
+		put16(gsub, 4, 10)
+		put16(gsub, 6, 30)
+		put16(gsub, 8, 46)
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "rlig")
+		put16(gsub, 36, 8)
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+		put16(gsub, 46, 3)
+		copy(gsub[48:], lookupList)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 10)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 10)
+		hmtx := make([]byte, 40)
+		for i := 0; i < 10; i++ { put16(hmtx, i*4, 500) }
+		fontData := make([]byte, 0)
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, data...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+	for _, tc := range []struct{name string; extension bool}{
+		{name: "direct nested type 6"},
+		{name: "extension wrapped nested type 6", extension: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildFont(tc.extension)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+				{GlyphID: 3, Text: "c", HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("apply nested ChainContextSubst: %v", err)
+			}
+			if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 1 || shaped.Clusters[1].GlyphID != 9 || shaped.Clusters[2].GlyphID != 3 {
+				t.Fatalf("nested ChainContextSubst result = %#v, want glyphs [1 9 3]", shaped.Clusters)
+			}
+		})
+	}
+}
