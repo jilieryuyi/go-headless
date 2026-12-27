@@ -18696,6 +18696,30 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	}
 }
 
+func TestOpenTypeVariationRegionScalarRejectsMalformedSupportRegions(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		axis variationRegionAxis
+	}{
+		{name: "start below minimum", axis: variationRegionAxis{Start: -1.0001, Peak: 0, End: 1}},
+		{name: "peak above maximum", axis: variationRegionAxis{Start: -1, Peak: 1.0001, End: 1}},
+		{name: "end below minimum", axis: variationRegionAxis{Start: -1, Peak: 0, End: -1.0001}},
+		{name: "start after peak", axis: variationRegionAxis{Start: 0.5, Peak: 0, End: 1}},
+		{name: "peak after end", axis: variationRegionAxis{Start: -1, Peak: 0.5, End: 0}},
+		{name: "nan start", axis: variationRegionAxis{Start: math.NaN(), Peak: 0, End: 1}},
+		{name: "infinite peak", axis: variationRegionAxis{Start: -1, Peak: math.Inf(1), End: 1}},
+		{name: "infinite end", axis: variationRegionAxis{Start: -1, Peak: 0, End: math.Inf(-1)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			region := variationRegion{Axes: []variationRegionAxis{tc.axis}}
+			if _, err := variationRegionScalar(region, []float64{0}); err == nil ||
+				!strings.Contains(err.Error(), "invalid variation support coordinates") {
+				t.Fatalf("scalar error = %v, want invalid variation support coordinates", err)
+			}
+		})
+	}
+}
+
 func TestOpenTypeVariationRegionScalarRejectsInvalidNormalizedCoordinates(t *testing.T) {
 	region := variationRegion{Axes: []variationRegionAxis{
 		{Start: -1, Peak: 0.5, End: 1},
