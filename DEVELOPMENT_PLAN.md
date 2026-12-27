@@ -21,15 +21,30 @@
 
 
 
+
+## Font Stage 4087 — Verify VVAR vertical-origin API uses its dedicated map (2026-12-28)
+
+- [x] Add an end-to-end fixture with distinct advance-height and vertical-origin DeltaSetIndexMap entries.
+- [x] Verify the public vertical-metrics API applies the advance-height map while leaving the optional top-bearing map absent.
+- [x] Verify the public vertical-origin API applies the vertical-origin map's different ItemVariationStore delta.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local full-suite validation for this regression. CI is ignored.
+
+**Status:** IN PROGRESS — public-API regression committed; awaiting user-local validation.
+
+**Acceptance:** The VVAR VerticalOrigin map independently controls non-TrueType VORG-based vertical-origin variation and is not accidentally routed through the advance-height map.
+
+---
+
 ## Font Stage 4086 — Verify independent VVAR metric-map delta selection (2026-12-28)
 
 - [x] Build a valid ItemVariationStore with distinct delta rows and assign different rows to the four VVAR metric maps.
 - [x] Evaluate advance-height, top-side-bearing, bottom-side-bearing, and vertical-origin map slots independently.
 - [x] Assert each slot returns the delta selected by its own map rather than accidentally reusing another slot's mapping.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
-- [ ] Obtain user-local full-suite validation for this regression. CI is ignored.
+- [x] Obtain user-local full-suite validation: user reports `go test ./... -json -timeout=300s` passes (2026-12-28) on the current `main`. CI is ignored.
 
-**Status:** IN PROGRESS — independent-slot regression committed; awaiting user-local validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).
 
 **Acceptance:** Each VVAR metric slot resolves its own DeltaSetIndexMap entry and evaluates the corresponding ItemVariationStore delta.
 
