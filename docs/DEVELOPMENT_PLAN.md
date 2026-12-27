@@ -1279,3 +1279,17 @@
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Arbitrary SinglePos Format 1/2 subtables cannot panic the parser; accepted glyph/value mappings remain in range and deterministic, with valid Device table metadata.
+
+
+## Stage 207 — Fuzz GPOS ExtensionPos wrapper parser invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeExtensionPositioningSubtable` to the existing `font_test.go` for the ExtensionPos wrapper parser.
+- [x] Seed valid wrapper headers, each supported lookup-type boundary, unsupported format/type values, truncated headers, undersized targets, and overflowing/out-of-range 32-bit offsets.
+- [x] For every accepted wrapper, assert the returned target is at least a two-byte subtable header, exactly matches the encoded offset, and is stable on repeat parsing.
+- [x] Keep fuzz coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `83510b12`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary ExtensionPos wrapper bytes cannot panic the parser; accepted target offsets remain within the wrapper and resolve to a deterministic subtable slice. Stage 206 SinglePos parser fuzz remains independently awaiting user-local validation.
