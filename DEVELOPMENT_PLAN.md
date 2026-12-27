@@ -27,6 +27,7 @@
 
 - [x] Expand the public-API vertical-origin regression to use a two-entry DeltaSetIndexMap.
 - [x] Verify two glyph IDs select distinct vertical-origin deltas through their own map entries.
+- [x] Correct the glyph-1 advance expectation using its actual base advance (800) plus the selected +50 delta = 850; the failure was an incorrect test expectation, not a production mapping defect.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
 - [ ] Obtain user-local full-suite validation for the expanded regression. CI is ignored.
 
