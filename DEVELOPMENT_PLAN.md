@@ -26804,10 +26804,11 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3982 — Preserve GPOS mark attachment across non-contiguous ligature source spans
 
-- [ ] Inspect MarkToLigature, MarkToBase, MarkToMark, PairPos, contextual GSUB, and line-break consumers for their assumptions about no-glyph clusters and cluster adjacency.
-- [ ] Define explicit metadata that distinguishes a source-continuation cluster belonging to a ligature span from an unrelated glyphless cluster; avoid globally skipping glyphless clusters during mark-base search.
+- [x] Inspect MarkToLigature, MarkToBase, MarkToMark, PairPos, contextual GSUB, and line-break consumers for their assumptions about no-glyph clusters and cluster adjacency.
+- [x] Record consumer behavior: MarkToBase and MarkToLigature stop at the first no-glyph cluster; MarkToMark scans backward to the previous visible glyph; PairPos uses visible-glyph traversal; line construction emits every cluster's text in order and honors each cluster's BreakAfter.
+- [x] Confirm the source-continuation approach needs an explicit span marker on both retained interstitial glyphless clusters and later consumed-component text clusters. Mark attachment may cross only clusters explicitly belonging to that ligature span; unrelated glyphless clusters must remain boundaries.
 - [ ] Add a regression where a mark follows a non-contiguous ligature whose components span a glyphless selector, and verify the intended ligature component anchor remains discoverable.
-- [ ] Implement source-ordered continuation clusters only after the metadata and consumer behavior are defined; preserve LookupFlag semantics and source reconstruction.
+- [ ] Implement source-ordered continuation clusters plus narrowly scoped MarkToBase/MarkToLigature traversal; preserve LookupFlag semantics, component metadata, advances, and break opportunities.
 - [ ] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
-**Status:** COMPATIBILITY AUDIT REQUIRED. The current MarkToLigature search stops at a no-glyph cluster, so a naive continuation-cluster implementation would break attachment discovery.
+**Status:** CONSUMER AUDIT COMPLETE — EXPLICIT SPAN METADATA REQUIRED. Globally skipping glyphless clusters would change existing attachment boundaries and is not acceptable.
