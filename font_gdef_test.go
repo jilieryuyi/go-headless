@@ -3929,4 +3929,38 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		adjacent.Clusters[2].Text != "j\U000E0100" || adjacent.Clusters[2].LigatureComponents[0] != "j\U000E0100" {
 		t.Fatalf("adjacent selector continuation metadata changed: %+v", adjacent.Clusters[1:3])
 	}
+
+	// Once an earlier continuation advances the component index, a later
+	// continuation that disagrees with the next ligature component must make
+	// the mapping unusable. It must not silently retain the earlier index and
+	// attach the mark to the wrong anchor.
+	inconsistent := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fij", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i", "j"},
+		},
+		{
+			Text: "i", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i"},
+		},
+		{
+			Text: "x", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"x"},
+		},
+		{
+			GlyphID: 3, Text: "acute-after-inconsistent-continuation", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&inconsistent, multiLookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with inconsistent continuation metadata: %v", err)
+	}
+	if inconsistent.Clusters[3].XOffset != 0 || inconsistent.Clusters[3].YOffset != 0 {
+		t.Fatalf("inconsistent continuation metadata attached mark to an anchor: offsets = (%v,%v), want (0,0)",
+			inconsistent.Clusters[3].XOffset, inconsistent.Clusters[3].YOffset)
+	}
+	if inconsistent.Clusters[1].Text != "i" || inconsistent.Clusters[1].LigatureComponents[0] != "i" ||
+		inconsistent.Clusters[2].Text != "x" || inconsistent.Clusters[2].LigatureComponents[0] != "x" {
+		t.Fatalf("inconsistent continuation source metadata was modified: %+v", inconsistent.Clusters[1:3])
+	}
 }
