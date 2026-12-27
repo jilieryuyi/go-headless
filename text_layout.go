@@ -30,6 +30,9 @@ type TextSourceSpan struct {
 	// Text is the original shaped cluster text; it stays attached to source
 	// provenance when the line is reordered for visual bidi layout.
 	Text string
+	// Direction is the resolved bidi run direction for this visual cluster.
+	// It may differ from the paragraph's CSS direction (for example, digits in RTL text).
+	Direction string
 	InlineItemIndex int
 	StartByte       int
 	EndByte         int
@@ -81,9 +84,12 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 	if selected == nil { return TextHit{}, false }
 	span := selected
 	midpoint := span.X + span.Width/2
-	rtl := cssFirstStrongInText(span.Text) == "rtl"
-	if cssFirstStrongInText(span.Text) == "" {
-		rtl = strings.EqualFold(strings.TrimSpace(selectedStyle.Direction), "rtl")
+	rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
+	if span.Direction == "" {
+		rtl = cssFirstStrongInText(span.Text) == "rtl"
+		if cssFirstStrongInText(span.Text) == "" {
+			rtl = strings.EqualFold(strings.TrimSpace(selectedStyle.Direction), "rtl")
+		}
 	}
 	trailing := x >= midpoint
 	if rtl { trailing = !trailing }
@@ -217,6 +223,7 @@ type visualTextCluster struct {
 	span TextSourceSpan
 	ascent float64
 	descent float64
+	direction string
 }
 
 func bidiVisualRunOrder(runs []bidi.Run, baseRTL bool) []int {
@@ -269,7 +276,7 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 			logicalText.WriteString(text)
 		}
 	}
-	if len(clusters) < 2 { return fragments }
+	if len(clusters) == 0 { return fragments }
 	text := logicalText.String()
 	baseRTL := strings.EqualFold(strings.TrimSpace(baseDirection), "rtl")
 	if strings.TrimSpace(baseDirection) == "" {
@@ -282,7 +289,7 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	}
 	if _, err := paragraph.SetString(text, options...); err != nil { return fragments }
 	ordering, err := paragraph.Order()
-	if err != nil || ordering.NumRuns() < 2 { return fragments }
+	if err != nil || ordering.NumRuns() == 0 { return fragments }
 	runs := make([]bidi.Run, ordering.NumRuns())
 	for i := range runs { runs[i] = ordering.Run(i) }
 	runeRun := make([]int, len([]rune(text)))
@@ -294,13 +301,31 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	}
 	clustersByRun := make([][]visualTextCluster, len(runs))
 	runeOffset := 0
-	for _, cluster := range clusters {
-		runeCount := len([]rune(cluster.text))
+	for clusterIndex := range clusters {
+		runeCount := len([]rune(clusters[clusterIndex].text))
 		if runeCount == 0 { continue }
 		runIndex := runeRun[runeOffset]
 		if runIndex < 0 || runIndex >= len(runs) { return fragments }
-		clustersByRun[runIndex] = append(clustersByRun[runIndex], cluster)
+		direction := "ltr"
+		if runs[runIndex].Direction() == bidi.RightToLeft { direction = "rtl" }
+		clusters[clusterIndex].direction = direction
+		clusters[clusterIndex].span.Direction = direction
+		clustersByRun[runIndex] = append(clustersByRun[runIndex], clusters[clusterIndex])
 		runeOffset += runeCount
+	}
+	// A single resolved run needs no visual reordering, but its direction is
+	// still important for neutral clusters such as European digits in RTL text.
+	if len(runs) == 1 {
+		clusterIndex := 0
+		for fragmentIndex := range fragments {
+			for spanIndex := range fragments[fragmentIndex].SourceSpans {
+				if clusterIndex < len(clusters) {
+					fragments[fragmentIndex].SourceSpans[spanIndex].Direction = clusters[clusterIndex].direction
+					clusterIndex++
+				}
+			}
+		}
+		return fragments
 	}
 	var visual []visualTextCluster
 	for _, runIndex := range bidiVisualRunOrder(runs, baseRTL) {
