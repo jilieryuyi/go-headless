@@ -141,8 +141,8 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
 		}
 		flag := b[pos]
 		pos++
-		// OVERLAP_SIMPLE (bit 6) is permitted only on the first flag byte
-		// of a simple glyph. Bit 7 remains reserved.
+		// Bit 7 is reserved. OVERLAP_SIMPLE (bit 6) is advisory metadata
+		// and is accepted on any encoded point flag below.
 		if flag&0x80 != 0 {
 			return fail("reserved point flag bit is set")
 		}
