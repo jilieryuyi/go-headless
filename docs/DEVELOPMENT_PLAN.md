@@ -949,3 +949,16 @@
 **Status:** IMPLEMENTED — shared/private/all-points tuple payload decoding, exact per-tuple X/Y delta boundaries, aggregate allocation limits, and alignment-padding handling are committed with regression coverage; local validation exposed a packed-point fixture failure, and the fixture was rewritten as two explicit byte runs. Awaiting rerun. Tuple scalar evaluation, IUP interpolation, and outline application remain separate stages.
 
 **Acceptance:** each tuple returns its exact point domain and X/Y deltas without crossing tuple boundaries; malformed or over-budget payloads are rejected; the full local test suite passes. CI is ignored.
+
+## Stage 73 — Evaluate gvar tuple variation scalars (2026-12-28)
+
+- [ ] Implement normalized-coordinate scalar evaluation for ordinary peak tuples, including zero-peak axes and sign/magnitude interpolation.
+- [ ] Implement intermediate-region scalar evaluation using start/peak/end coordinates and strict dimensional/range validation.
+- [ ] Reject non-finite or out-of-range normalized coordinates and malformed tuple coordinate metadata.
+- [ ] Add multi-axis, positive/negative, zero-peak, intermediate-boundary, and malformed-input tests to existing `font_test.go`; do not add a new test file.
+- [ ] Keep sparse-point IUP interpolation and glyph outline mutation out of scope until scalar behavior is independently validated.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — Stage 72 packed payload fixture has been corrected on `main` but still awaits local rerun; scalar evaluation proceeds as a separate additive layer.
+
+**Acceptance:** tuple scalars match OpenType peak and intermediate-region rules across axes, remain in [0,1], and reject malformed coordinates; full local suite passes. CI is ignored.
