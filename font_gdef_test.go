@@ -3173,11 +3173,17 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 		t.Fatalf("ChainContextPos rule did not match eligible mark at cluster 3: input=%v matched=%v rule=%+v", inputIndices, matched, contextLookup.chainedContextual[0])
 	}
 	contextualOnly := ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
-	if err := applyGPOSContextualLookup(contextualOnly.Clusters, parsedLookups, 0, 1); err != nil {
-		t.Fatalf("apply parsed contextual lookup directly: %v", err)
+	deviceContext := &gposDeviceContext{PPEM: shaper.DevicePPEM}
+	coordinates, coordinateErr := shaper.Font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
+	if coordinateErr != nil {
+		t.Fatalf("normalize GPOS variation coordinates: %v", coordinateErr)
+	}
+	deviceContext.Coordinates = coordinates
+	if err := applyGPOSContextualLookup(contextualOnly.Clusters, parsedLookups, 0, 1, deviceContext); err != nil {
+		t.Fatalf("apply parsed contextual lookup with production device context: %v", err)
 	}
 	if got := contextualOnly.Clusters[3]; got.XOffset != -475 || got.YOffset != 34 {
-		t.Fatalf("direct contextual PosLookupRecord result = %+v, want offsets (-475,34)", got)
+		t.Fatalf("direct contextual PosLookupRecord result with production device context = %+v, want offsets (-475,34)", got)
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply parsed ChainContextPos -> MarkToBase after GSUB: %v", err)
