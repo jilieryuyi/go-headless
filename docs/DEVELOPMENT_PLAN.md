@@ -690,3 +690,13 @@
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — physical ordering now determines preflight order for map-before-store siblings, while map-inside-store overlap checks still precede map decoding. MVAR uses one authoritative extent pass for both physical bounds and RegionIndex validation.
+
+
+### Stage 167 follow-up — Restore MVAR diagnostic classifier and compile compatibility (2026-12-28)
+
+- [x] Resolve the package compile failure caused by the MVAR diagnostic classifier referring to `strings.Contains` without importing `strings`.
+- [x] Keep the classifier meaningful: missing RegionIndex references retain the semantic MVAR diagnostic, while malformed headers/formats/physical bounds retain the extent diagnostic.
+- [x] Commit directly to `main`: `0a3b828c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The prior user report is a package compile error, not a failing test. This patch explicitly restores the import and its intended use in the unified extent-preflight error branch.
