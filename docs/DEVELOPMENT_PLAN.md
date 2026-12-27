@@ -4,7 +4,7 @@
 - [x] Add Backtrack/Input, Input/Lookahead, and Backtrack/Lookahead ClassDef partial-overlap fixtures.
 - [x] Add all six malformed layouts to the existing `FuzzOpenTypeChainContextPositionFormat2` seed corpus.
 - [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
-- [x] Commit directly to `main`: `b9f8685e`.
+- [x] Commit directly to `main`: `b9f8685e` (tests), `81aa68ca` (stage plan), `680b94ab` (remove stale Stage 227 status).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — regression cases and fuzz seeds committed; awaiting user-local validation. CI is ignored.
