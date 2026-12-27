@@ -7371,3 +7371,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN_PROGRESS — implementation committed; validation pending.
 
 **Progress:** Commit `dedab947769fc5fbb9240f49d2c25f5c5f7d7471` makes the explicit override stack authoritative for embedding level. The prior inferred-level fallback could raise a cluster's level inside an explicit override, defeating the intended reversal at the override's level. This environment can update GitHub files but cannot execute the repository's Go test suite; the supplied failure is not marked resolved until the focused and full local runs pass. CI results are intentionally excluded.
+
+
+## Stage 4017 — Persist explicit override direction in visual clusters — 2026-12-27
+
+- [x] Trace the reported failure after visual order was corrected: RLO text appeared in the expected visual order, but its exported source-span directions remained LTR.
+- [x] Persist the active LRO/RLO direction override back into the source cluster slice consumed by fragment reconstruction.
+- [x] Keep the fix inside the existing cluster reorder pipeline; do not introduce another test file or duplicate direction state.
+- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and verify both the visual order and B/C source-span directions.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite.
+- [ ] Add LRO, nested override, and PDF restoration cases once this regression passes.
+
+**Status:** IMPLEMENTATION COMMITTED; user-side validation pending. Commit: 6a2009b6939a434293fdba8af8731ee68ff3442f.
+
+**Root cause:** `bidiVisualClusterOrder` iterates over `visualTextCluster` values. The previous override fix updated the loop-local copy's `direction` and `span.Direction`, which was sufficient to calculate L2 order but did not update the original `clusters` slice. `reorderTextFragmentsForBidi` subsequently reconstructed fragments from that original slice, so `TextSourceSpan.Direction` remained stale. The override is now written back to `clusters[i]` before the caller consumes the reordered indices.
+
+**Validation boundary:** The supplied test failure is addressed in code but is not marked fixed until the focused and full local test commands pass. This environment cannot execute the Go suite. CI results are intentionally excluded.
