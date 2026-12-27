@@ -35136,3 +35136,19 @@ func TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs(t *testing.T) {
 	}
 }
 
+func TestItemVariationStoreRejectsReservedRegionCountBit(t *testing.T) {
+	// The high bit of VariationRegionList.regionCount is reserved and must
+	// remain clear. Use zero axes so the invalid count has a compact,
+	// structurally complete region-list extent.
+	data := make([]byte, 12)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint32(data[2:6], 8)
+	binary.BigEndian.PutUint16(data[10:12], 0x8000)
+
+	if _, err := parseOpenTypeItemVariationStore(data); err == nil {
+		t.Fatal("accepted VariationRegionList.regionCount with its reserved high bit set")
+	}
+	if _, err := itemVariationStoreEncodedLength(data); err == nil {
+		t.Fatal("encoded-length helper accepted VariationRegionList.regionCount with its reserved high bit set")
+	}
+}
