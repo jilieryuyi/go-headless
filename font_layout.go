@@ -3024,7 +3024,6 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 	if scriptHeaderEnd > len(script) { return nil, fmt.Errorf("goheadless: truncated selected %s Script LangSys records", tableTag) }
 	type langEntry struct { tag string; offset int; end int }
 	langEntries := make([]langEntry, 0, langSysCount+1)
-	seenLangOffsets := make(map[int]bool, langSysCount+1)
 	validateLangSys := func(tag string, offset int) error {
 		if offset < scriptHeaderEnd || offset > len(script)-6 { return fmt.Errorf("goheadless: %s LangSysRecord %q offset out of bounds", tableTag, tag) }
 		// Shared LangSys offsets are valid aliases. Preserve each record's
@@ -3050,7 +3049,8 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 	}
 	for i := range langEntries {
 		for j := i+1; j < len(langEntries); j++ {
-			if langEntries[i].offset < langEntries[j].end && langEntries[j].offset < langEntries[i].end {
+			if langEntries[i].offset != langEntries[j].offset &&
+				langEntries[i].offset < langEntries[j].end && langEntries[j].offset < langEntries[i].end {
 				return nil, fmt.Errorf("goheadless: %s LangSys tables %q and %q overlap", tableTag, langEntries[i].tag, langEntries[j].tag)
 			}
 		}
