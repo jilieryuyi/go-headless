@@ -21891,7 +21891,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		})
 	}
 
-	makeFont := func(extensionWrapped bool) *FontContainer {
+	makeFont := func(extensionWrapped bool, lookupFlag uint16) *FontContainer {
 		alternate := makeAlternateSubtable()
 		gsubLength := 58 + len(alternate)
 		if extensionWrapped {
@@ -21925,7 +21925,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		} else {
 			put16(gsub, 50, 3) // AlternateSubst
 		}
-		put16(gsub, 52, 0)
+		put16(gsub, 52, lookupFlag)
 		put16(gsub, 54, 1)
 		put16(gsub, 56, 8)
 		if extensionWrapped {
@@ -21955,6 +21955,17 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 			tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
 		}
 		appendTable("GSUB", gsub)
+		if lookupFlag&0x0008 != 0 {
+			// GDEF 1.0 GlyphClassDef Format 1: glyph 2 is a Mark glyph.
+			gdef := make([]byte, 20)
+			put32(gdef, 0, 0x00010000)
+			put16(gdef, 4, 12)
+			put16(gdef, 12, 1)
+			put16(gdef, 14, 2)
+			put16(gdef, 16, 1)
+			put16(gdef, 18, 3)
+			appendTable("GDEF", gdef)
+		}
 		appendTable("head", head)
 		appendTable("hhea", hhea)
 		appendTable("maxp", maxp)
@@ -21971,7 +21982,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 			{GlyphID: 1, Text: "a", HasGlyph: true},
 			{GlyphID: 2, Text: "b", HasGlyph: true},
 		}}
-		if err := (SFNTShaper{Font: makeFont(false)}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		if err := (SFNTShaper{Font: makeFont(false, 0)}).applyGSUBSubstitutions(&shaped, 1); err != nil {
 			t.Fatalf("apply default GSUB features: %v", err)
 		}
 		if shaped.Clusters[0].GlyphID != 1 || shaped.Clusters[1].GlyphID != 2 {
@@ -21989,7 +22000,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 				{GlyphID: 1, Text: "a", HasGlyph: true},
 				{GlyphID: 2, Text: "b", HasGlyph: true},
 			}}
-			if err := (SFNTShaper{Font: makeFont(extensionWrapped), AlternateFeatureTags: []string{"salt"}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+			if err := (SFNTShaper{Font: makeFont(extensionWrapped, 0), AlternateFeatureTags: []string{"salt"}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
 				t.Fatalf("apply selected AlternateSubst lookup: %v", err)
 			}
 			if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 3 || shaped.Clusters[1].GlyphID != 4 {
@@ -22002,6 +22013,32 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		})
 	}
 }
+
+
+	t.Run("IgnoreMarks filters marked alternate input", func(t *testing.T) {
+		for _, extensionWrapped := range []bool{false, true} {
+			name := "direct"
+			if extensionWrapped {
+				name = "ExtensionSubst wrapped"
+			}
+			t.Run(name, func(t *testing.T) {
+				shaped := ShapedText{Clusters: []ShapedCluster{
+					{GlyphID: 1, Text: "a", HasGlyph: true},
+					{GlyphID: 2, Text: "b", HasGlyph: true},
+				}}
+				shaper := SFNTShaper{Font: makeFont(extensionWrapped, 0x0008), AlternateFeatureTags: []string{"salt"}}
+				if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+					t.Fatalf("apply AlternateSubst with IgnoreMarks: %v", err)
+				}
+				if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 3 || shaped.Clusters[1].GlyphID != 2 {
+					t.Fatalf("IgnoreMarks AlternateSubst glyphs = %#v, want [3 2]", shaped.Clusters)
+				}
+				if shaped.Clusters[1].Text != "b" || !shaped.Clusters[1].HasGlyph {
+					t.Fatalf("ignored mark source cluster was not preserved: %+v", shaped.Clusters[1])
+				}
+			})
+		}
+	})
 
 
 func TestApplyOpenTypeNestedReverseChainSingleSubstitution(t *testing.T) {

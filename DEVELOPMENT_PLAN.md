@@ -27714,3 +27714,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused AlternateSubst regression and full local `go test ./... -json -timeout=300s` on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+
+
+## GSUB Stage 4062 — Apply GDEF IgnoreMarks to top-level AlternateSubst (2026-12-28)
+
+- [x] Extend the existing top-level AlternateSubst fixture to configure LookupFlag and optionally include a GDEF GlyphClassDef marking an input glyph as Mark.
+- [x] Add direct and ExtensionSubst-wrapped Type 3 end-to-end cases proving IgnoreMarks leaves the marked input glyph unchanged while an adjacent base glyph is substituted.
+- [x] Assert cluster count, source text ownership, and HasGlyph preservation for the ignored mark.
+- [x] Keep coverage in the existing font_test.go; no new test file or dependency.
+- [ ] Run focused AlternateSubst precedence/filtering regressions and full local go test ./... -json -timeout=300s on this exact commit.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
