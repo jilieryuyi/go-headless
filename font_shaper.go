@@ -652,7 +652,7 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 				leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
 				if pathErr != nil { return pathErr }
 				before := append([]ShapedCluster(nil), shaped.Clusters...)
-				matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph( nil,  lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+				matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, nil, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 				leave()
 				if applyErr != nil { shaped.Clusters = before; return applyErr }
 				if matched { break }
