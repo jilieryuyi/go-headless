@@ -801,13 +801,13 @@ func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t 
 
 func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "A\\u2067אב\\u2069B"
+	text := "A\u2067אב\u2069B"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
-		{Text: "\\u2067", Advance: 0},
+		{Text: "\u2067", Advance: 0},
 		{Text: "א", Advance: 4},
 		{Text: "ב", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "B", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -823,7 +823,7 @@ func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 		visualText += fragment.Text
 		visualSpans = append(visualSpans, fragment.SourceSpans...)
 	}
-	wantVisualText := "A\\u2067בא\\u2069B"
+	wantVisualText := "A\u2067בא\u2069B"
 	if visualText != wantVisualText {
 		t.Fatalf("RLI visual text = %q, want %q", visualText, wantVisualText)
 	}
