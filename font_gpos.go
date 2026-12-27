@@ -2520,7 +2520,7 @@ func parseOpenTypeClassDefinition(data []byte, offset int, glyphCount, classCoun
 		for i := 0; i < count; i++ {
 			class := binary.BigEndian.Uint16(table[6+i*2:])
 			if class >= classCount {
-				return nil, errors.New("goheadless: GPOS ClassDef class value out of range")
+				return nil, fmt.Errorf("goheadless: GPOS ClassDef class value %d out of range for class count %d", class, classCount)
 			}
 			classes[start+i] = class
 		}
