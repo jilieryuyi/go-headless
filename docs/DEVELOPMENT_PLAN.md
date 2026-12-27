@@ -4,10 +4,12 @@
 - [x] Add a MarkToMark regression where a later parent-mark anchor fails after an earlier attachment has been staged.
 - [x] Add a CursivePos regression where the second pair's invalid exit point follows a successfully staged first pair.
 - [x] Assert each public wrapper leaves the complete original cluster slice unchanged on error.
+- [x] Stage and commit MarkToLigature/MarkToMark occurrence-match maps only after successful positioning.
+- [x] Assert failed lookups preserve caller-owned attachment match maps, including existing entries.
 - [x] Keep all tests in the existing `font_test.go`; no new test file.
 - [ ] Run focused composite/GPOS tests and `go test ./... -json -timeout=300s`.
 
-**Status:** REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
 **Evidence:** The tests exercise the public staging wrappers, not only their in-place helpers, and use a composite-font fixture whose cyclic glyph reliably rejects outline-point resolution. Each case stages one successful attachment before provoking a later Anchor format-2 failure, then compares the entire original shaped result with its pre-call snapshot. Test commit: `4c29e5b9ae8b40d0d6d69eace46cb5473e796102`. CI is excluded.
 
