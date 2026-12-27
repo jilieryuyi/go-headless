@@ -36696,3 +36696,41 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeDeviceTableSizeMatchesDecoder ensures the non-allocating size
+// preflight never disagrees with successful Device/VariationIndex decoding.
+func FuzzOpenTypeDeviceTableSizeMatchesDecoder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 8, 0, 8, 0, 1, 0x40, 0x00},
+		{0, 8, 0, 8, 0, 2, 0x78, 0x00},
+		{0, 8, 0, 8, 0, 3, 0x80, 0x00},
+		{0x12, 0x34, 0x56, 0x78, 0x80, 0x00},
+		{0, 0, 0, 0, 0, 0},
+		{0xff, 0xff, 0xff, 0xff, 0, 3},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		decoded, decodeErr := parseOpenTypeDeviceTable(data)
+		size, sizeErr := openTypeDeviceTableSize(data)
+		if decodeErr != nil {
+			return
+		}
+		if sizeErr != nil {
+			t.Fatalf("Device decoder accepted data rejected by size preflight: %x: %v", data, sizeErr)
+		}
+		if size < 6 || size > len(data) {
+			t.Fatalf("accepted Device has invalid encoded size %d for %d bytes: %x", size, len(data), data)
+		}
+		if decoded.VariationIndex {
+			if size != 6 || len(decoded.Deltas) != 0 {
+				t.Fatalf("VariationIndex size/decode mismatch: size=%d decoded=%#v", size, decoded)
+			}
+			return
+		}
+		if size != 6+((len(decoded.Deltas)*map[uint16]int{1: 2, 2: 4, 3: 8}[decoded.DeltaFormat]+15)/16)*2 {
+			t.Fatalf("Device size %d inconsistent with %d decoded deltas and format %d", size, len(decoded.Deltas), decoded.DeltaFormat)
+		}
+	})
+}
+
