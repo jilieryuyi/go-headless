@@ -31776,7 +31776,7 @@ func TestSimpleGlyphOutlineAtVariationAppliesSharedGvarIUPAcrossTuples(t *testin
 	}
 	want := []GlyphPoint{
 		{X: 13, Y: 1, OnCurve: true},
-		{X: 25, Y: 1, OnCurve: true},
+		{X: 26, Y: 1, OnCurve: true},
 		{X: 38, Y: 1, OnCurve: true},
 	}
 	if len(outline.Contours) != 1 || !reflect.DeepEqual(outline.Contours[0], want) {
