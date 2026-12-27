@@ -9223,8 +9223,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [x] Extend the existing MarkToLigature variation-selector regression with a source continuation containing a base character followed by U+FE0F in the same cluster.
 - [x] Assert trailing-selector normalization selects the correct component anchor without rewriting source text or inventing component metadata.
-- [ ] Run the focused variation-selector regression and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] Run the focused variation-selector regression and `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** IN_PROGRESS — regression committed; validation pending. Test commit: `dd113ff1e170a6f6bb63642c681b33143b05115d`. This extends Stage 4122's selector-only continuation case with a combined `i + U+FE0F` source cluster. The expected behavior is to normalize only for component matching, preserve the original source text, and select the second component anchor. Validation must be performed after this commit; the user's preceding full-suite result does not cover this new assertion. CI results are excluded.
+**Status:** COMPLETED — regression committed and validated by the user's reported full-suite pass (2026-12-27). Test commit: `dd113ff1e170a6f6bb63642c681b33143b05115d`. This extends Stage 4122's selector-only continuation case with a combined `i + U+FE0F` source cluster. The test verifies that component matching ignores the trailing selector, preserves the original source text and metadata, and selects the second component anchor. Validation is user-reported; tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** Both standalone and trailing variation selectors leave component indexing correct; source text and metadata are preserved; focused and full local tests pass.
