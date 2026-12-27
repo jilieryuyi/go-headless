@@ -18115,7 +18115,7 @@ func TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions(t *testing.T) {
 		binary.BigEndian.PutUint32(data[2:], 12)
 		binary.BigEndian.PutUint16(data[6:], 1)
 		binary.BigEndian.PutUint32(data[8:], 16)
-		binary.BigEndian.PutUint16(data[14:], 2) // Two rows.
+		binary.BigEndian.PutUint16(data[16:], 2) // Two rows.
 		store, err := parseOpenTypeItemVariationStore(data)
 		if err != nil {
 			t.Fatalf("parse zero-column ItemVariationData: %v", err)
