@@ -9323,8 +9323,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Put a BMP selector on the first source component and a supplementary selector on the second, then verify both are ignored only for component comparison.
 - [x] Assert marks inside and after the non-contiguous ligature span select the third component anchor.
 - [x] Assert the original source text and both component metadata strings remain unchanged.
-- [ ] Run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s`.
+- [x] Run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** REGRESSION COMMITTED; VALIDATION PENDING. Test commit: `68a278b6003a5dec464d6db207195457059d3efb`. This extends coverage beyond the single-component source-text fallback path to the flattened multi-component metadata path. The expected third-component anchor yields offsets `(-455,54)` after the ligature advance and mark-anchor subtraction. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commit: `68a278b6003a5dec464d6db207195457059d3efb`. The regression now covers one source-only continuation carrying two flattened components, with a trailing BMP selector on the first and a supplementary selector on the second. Both following mark clusters select the third component anchor at offsets `(-455,54)`; original source text and both component metadata strings remain unchanged. The user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** A source-only continuation carrying multiple components advances the ligature component index once per metadata component, strips trailing BMP/supplementary variation selectors only for matching, preserves source text and metadata, and attaches subsequent marks to the final represented component.
