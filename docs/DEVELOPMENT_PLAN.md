@@ -7833,8 +7833,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Review contextual dependency execution, LookupFlag handling, multi-subtable resolution, and Device/Variation plumbing against existing focused regressions.
 - [x] Add a regression where an early glyph position applies successfully but a later matched position references a missing LookupList entry.
 - [x] Make one contextual Lookup atomic across the complete glyph run, so a later failure cannot leave earlier positions partially adjusted.
+- [x] Fix the two test-helper type mismatches reported by the user's compiler: convert the helper's `int` dependency index to the OpenType `uint16` LookupListIndex field.
 - [ ] Run focused Stage 4047 tests and the full `go test ./... -json -timeout=300s` suite on the synchronized local checkout.
 
-**Implementation commits:** `7560fd32b05b3377e5b130d8a3b09f0a2633bce9` (atomicity fix), `01e986c1f160c7d9f21fca7fbb23def73892aabf` (regression).
+**Implementation commits:** `7560fd32b05b3377e5b130d8a3b09f0a2633bce9` (atomicity fix), `01e986c1f160c7d9f21fca7fbb23def73892aabf` (regression), `b1bc5de4cb098cfc9cc1fc26703a33f42f045553` (compile fix).
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. The reported full-suite pass predates the Stage 4047 code change. CI results are excluded.
+**Status:** COMPILE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The reported failure was a compile-time test-helper type mismatch, not a failing runtime test. The latest full-suite pass predates Stage 4047. CI results are excluded.
