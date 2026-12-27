@@ -238,6 +238,17 @@ func gposLookupIgnoresGlyph(lookup gposPairLookup, glyph uint16) bool {
 	return false
 }
 
+// gposGlyphHasMarkClass reports whether a glyph is classified as a mark by
+// the GDEF table associated with this lookup. This is intentionally independent
+// of the lookup's filtering flags: an unfiltered mark remains an intervening
+// glyph even when it is not covered by a particular MarkToBase subtable.
+func gposGlyphHasMarkClass(lookup *gposPairLookup, glyph uint16) bool {
+	if lookup == nil || lookup.glyphDefinition == nil || int(glyph) >= len(lookup.glyphDefinition.glyphClasses) {
+		return false
+	}
+	return lookup.glyphDefinition.glyphClasses[glyph] == 3
+}
+
 // nextGPOSLookupGlyph finds the next glyph participating in a lookup, skipping
 // clusters excluded by its LookupFlag while preserving their source positions.
 func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLookup) int {
