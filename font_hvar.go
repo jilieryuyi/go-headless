@@ -256,9 +256,9 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 // GlyphHorizontalSideBearingWithVariations returns the HVAR-adjusted left
 // side bearing in design units. Unlike the legacy int16 metric API, the
 // floating-point result preserves fractional ItemVariationStore deltas.
-// When HVAR is absent, the static bearing is returned: gvar already moves
-// the outline and phantom points together, so no additional origin shift
-// should be applied by the caller.
+// This method evaluates HVAR data only; when HVAR or its optional LSB map is
+// absent, it returns the static hmtx bearing. TrueType gvar phantom-point
+// metrics remain available through GlyphHorizontalMetricsWithVariations.
 func (f *FontContainer) GlyphHorizontalSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
 	_, bearing, err := f.GlyphHorizontalMetrics(glyph)
 	if err != nil {
