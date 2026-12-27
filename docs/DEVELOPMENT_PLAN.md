@@ -482,8 +482,20 @@
 - [x] Apply xhgt and cpht to OS/2 version 2+ x-height and cap-height fields, preserving whether those optional metrics are present.
 - [x] Validate OS/2 version-dependent lengths and signed/unsigned metric ranges; leave the static Metrics API and original font tables unchanged.
 - [x] Add synthetic MVAR/OS2 coverage in existing font_test.go for positive/negative deltas, absent OS/2, older OS/2 versions, malformed lengths, and range overflow. Do not add a new test file.
+- [x] Obtain user-reported focused and full local validation: go test ./... -json -timeout=300s passed after Stage 41 implementation and regression tests were committed. CI remains ignored.
+
+**Status:** COMPLETED — OS/2 typographic, Windows, x-height, and cap-height MVAR deltas, version-aware field availability, malformed-table checks, and range validation are covered by synthetic regressions; the user reports the full local suite passes. CI is ignored.
+
+### Stage 42 — Apply MVAR deltas to vertical global metrics (2026-12-27)
+
+- [x] Parse vhea 1.0 global ascender, descender, and line-gap fields with strict version and table-length validation.
+- [x] Extend VariableFontMetrics with explicit vertical-metric availability and apply vasc, vdsc, and vlgp using normalized MVAR coordinates and signed-range validation.
+- [x] Preserve behavior when vhea is absent and keep the static Metrics API and original vhea bytes unchanged.
+- [x] Add synthetic regressions in existing font_test.go for positive/negative vertical deltas, absent vhea, truncated vhea, and unsupported versions. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
-**Status:** IN_PROGRESS — Stage 40 is validated by the user's full-suite pass. Stage 41 implementation and synthetic regressions for OS/2 typographic, Windows, x-height, and cap-height metrics are committed on main; user-local validation is pending. CI is ignored.
+**Status:** IN_PROGRESS — Stage 41 is validated by the user's full-suite pass. Stage 42 vertical global metric parsing, MVAR tag application, and synthetic regressions are committed on main; local validation is pending. CI is ignored.
+
+**Acceptance:** vhea global metrics reflect vasc/vdsc/vlgp at normalized coordinates; malformed vhea tables and out-of-range adjusted metrics are rejected; fonts without vhea retain explicit unavailable state; static metrics remain unchanged. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
