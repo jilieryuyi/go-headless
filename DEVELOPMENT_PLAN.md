@@ -27711,7 +27711,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Make the later subtable offer a different first alternate and assert the first matching subtable's alternate remains selected.
 - [x] Preserve the existing first-alternate selection assertion and ExtensionSubst-wrapped AlternateSubst coverage.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [x] Run the focused AlternateSubst regression and full local `go test ./... -json -timeout=300s` on this exact commit.
+- [x] User reported the full local `go test ./... -json -timeout=300s` suite passes on the latest `main` containing these regressions.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
@@ -27722,7 +27722,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add direct and ExtensionSubst-wrapped Type 3 end-to-end cases proving IgnoreMarks leaves the marked input glyph unchanged while an adjacent base glyph is substituted.
 - [x] Assert cluster count, source text ownership, and HasGlyph preservation for the ignored mark.
 - [x] Keep coverage in the existing font_test.go; no new test file or dependency.
-- [x] Run focused AlternateSubst precedence/filtering regressions and full local go test ./... -json -timeout=300s on this exact commit.
+- [x] User reported the full local `go test ./... -json -timeout=300s` suite passes on the latest `main` containing these regressions.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 

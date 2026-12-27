@@ -24090,7 +24090,6 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 		t.Fatalf("ExtensionSubst ligature result = %#v, want glyph 3, text fi, components [f i], BreakAfter", got)
 	}
 
-	
 	t.Run("IgnoreMarks traverses interstitial mark", func(t *testing.T) {
 		// The extension-wrapped Type 4 lookup must match glyphs 1 and 2
 		// across GDEF Mark glyph 4, while preserving all source clusters.
@@ -24138,7 +24137,7 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 			t.Fatalf("IgnoreMarks ligature cluster count = %d, want 3: %#v", len(filtered.Clusters), filtered.Clusters)
 		}
 		ligature, mark, consumed := filtered.Clusters[0], filtered.Clusters[1], filtered.Clusters[2]
-		if ligature.GlyphID != 3 || ligature.Text != "fi" || ligature.BreakAfter || len(ligature.LigatureComponents) != 2 {
+		if ligature.GlyphID != 3 || ligature.Text != "fi" || ligature.BreakAfter || len(ligature.LigatureComponents) != 2 || ligature.LigatureComponents[0] != "f" || ligature.LigatureComponents[1] != "i" {
 			t.Fatalf("IgnoreMarks ligature head = %#v, want glyph 3/text fi/components [f i] with deferred break", ligature)
 		}
 		if mark.GlyphID != 4 || !mark.HasGlyph || mark.Text != "\u0301" || !mark.LigatureSpanContinuation || mark.BreakAfter {
