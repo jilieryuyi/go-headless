@@ -32678,3 +32678,62 @@ func TestSimpleGlyphOutlineAtVariationKeepsIUPInterpolationInsideEachContour(t *
 		t.Fatalf("multi-contour GVAR IUP outline = %#v, want %#v", outline.Contours, want)
 	}
 }
+
+func TestSimpleGlyphOutlineAtVariationAppliesParsedIntermediateGvarTuple(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	base, err := font.SimpleGlyphOutline(0)
+	if err != nil {
+		t.Fatalf("decode base simple glyph: %v", err)
+	}
+
+	// One embedded-peak tuple uses an explicit intermediate region:
+	// start=0.25, peak=0.5, end=0.75 on the wght axis. At wght=137.5,
+	// the normalized coordinate is 0.375 and the tuple scalar is exactly 0.5.
+	encodeDeltas := func(values []int8) []byte {
+		encoded := []byte{byte(len(values) - 1)}
+		for _, value := range values {
+			encoded = append(encoded, byte(value))
+		}
+		return encoded
+	}
+	payload := append(
+		encodeDeltas([]int8{2, 4, 6, 0, 0, 0, 0}),
+		encodeDeltas([]int8{2, 0, -2, 0, 0, 0, 0})...,
+	)
+	const dataOffset = 14
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], 1)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], uint16(len(payload)))
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x2000)  // Peak: 0.5.
+	binary.BigEndian.PutUint16(glyphVariation[10:12], 0x1000) // Start: 0.25.
+	binary.BigEndian.PutUint16(glyphVariation[12:14], 0x3000) // End: 0.75.
+	copy(glyphVariation[dataOffset:], payload)
+
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphVariation, nil})
+	gvarOffset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: gvarOffset, Length: uint32(len(gvar))}
+
+	atBoundary, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("apply intermediate tuple at lower boundary: %v", err)
+	}
+	if !reflect.DeepEqual(atBoundary, base) {
+		t.Fatalf("intermediate tuple at start boundary changed outline: got %#v, want %#v", atBoundary, base)
+	}
+
+	atMidpoint, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 137.5})
+	if err != nil {
+		t.Fatalf("apply parsed intermediate tuple at midpoint: %v", err)
+	}
+	want := GlyphOutline{Contours: [][]GlyphPoint{{
+		{X: base.Contours[0][0].X + 1, Y: base.Contours[0][0].Y + 1, OnCurve: base.Contours[0][0].OnCurve},
+		{X: base.Contours[0][1].X + 2, Y: base.Contours[0][1].Y, OnCurve: base.Contours[0][1].OnCurve},
+		{X: base.Contours[0][2].X + 3, Y: base.Contours[0][2].Y - 1, OnCurve: base.Contours[0][2].OnCurve},
+	}}}
+	if !reflect.DeepEqual(atMidpoint, want) {
+		t.Fatalf("parsed intermediate GVAR outline = %#v, want %#v", atMidpoint, want)
+	}
+}
