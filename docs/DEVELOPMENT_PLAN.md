@@ -5,7 +5,7 @@
 - [x] Assert accepted arrays decode exactly one record per four-byte entry and preserve both indices.
 - [x] Assert accepted SequenceIndex and LookupListIndex values remain within their supplied bounds.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
-- [x] Commit directly to `main`: `61183344`.
+- [x] Commit directly to `main`: `61183344`; follow-up boundary refinement: `a08cb3f4`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
