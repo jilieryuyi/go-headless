@@ -29378,6 +29378,16 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 			}
 		})
 	}
+	formatOneMap := []byte{1, 0, 0, 0, 0, 1, 0, 0}
+	for mapIndex := 0; mapIndex < 4; mapIndex++ {
+		t.Run(fmt.Sprintf("reject format-one map %d", mapIndex), func(t *testing.T) {
+			var maps [4][]byte
+			maps[mapIndex] = formatOneMap
+			if _, err := parseVVARTable(makeVVARTable(store, maps), 1); err == nil {
+				t.Fatalf("accepted VVAR DeltaSetIndexMap format 1 at map index %d", mapIndex)
+			}
+		})
+	}
 	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 7, 0, 1, 255}})
 	if _, err := parseVVARTable(invalidReference, 1); err == nil {
 		t.Fatal("expected VVAR map reference to a missing inner delta set to be rejected")
