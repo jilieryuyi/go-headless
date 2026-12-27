@@ -2569,3 +2569,47 @@ func buildContextualMarkToLigatureGPOS(t *testing.T, lookupType uint16) []byte {
 	binary.BigEndian.PutUint16(sub[60:], 40) // Final component anchor.
 	return gpos
 }
+
+
+func TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords(t *testing.T) {
+	t.Run("ContextPos", func(t *testing.T) {
+		data := []byte{
+			0, 3, // PosFormat
+			0, 1, // GlyphCount
+			0, 1, // PosCount
+			0, 12, // CoverageOffsets[0]
+			0, 0, 0, 0, // PosLookupRecord: SequenceIndex 0, LookupListIndex 0
+			0, 1, 0, 1, 0, 7, // Coverage Format 1 containing glyph 7
+		}
+		if _, err := parseOpenTypeContextPositionFormat3(data, 8, 1); err != nil {
+			t.Fatalf("valid ContextPos format 3: %v", err)
+		}
+		// Point the Coverage into the PosLookupRecord instead of its own
+		// bounded table region.
+		binary.BigEndian.PutUint16(data[6:], 8)
+		if _, err := parseOpenTypeContextPositionFormat3(data, 8, 1); err == nil {
+			t.Fatal("ContextPos accepted a Coverage offset overlapping PosLookupRecords")
+		}
+	})
+
+	t.Run("ChainContextPos", func(t *testing.T) {
+		data := []byte{
+			0, 3, // PosFormat
+			0, 0, // BacktrackGlyphCount
+			0, 1, // InputGlyphCount
+			0, 16, // InputCoverageOffsets[0]
+			0, 0, // LookaheadGlyphCount
+			0, 1, // PosCount
+			0, 0, 0, 0, // PosLookupRecord: SequenceIndex 0, LookupListIndex 0
+			0, 1, 0, 1, 0, 7, // Coverage Format 1 containing glyph 7
+		}
+		if _, err := parseOpenTypeChainContextPositionFormat3(data, 8, 1); err != nil {
+			t.Fatalf("valid ChainContextPos format 3: %v", err)
+		}
+		// Point the Input Coverage into the PosLookupRecord array.
+		binary.BigEndian.PutUint16(data[6:], 12)
+		if _, err := parseOpenTypeChainContextPositionFormat3(data, 8, 1); err == nil {
+			t.Fatal("ChainContextPos accepted a Coverage offset overlapping PosLookupRecords")
+		}
+	})
+}
