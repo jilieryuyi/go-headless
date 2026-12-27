@@ -30201,14 +30201,14 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		if len(glyph.serializedData) != 8 || glyph.serializedData[7] != 0 {
 			t.Fatalf("serialized glyph data = %v; want seven payload bytes and one zero pad", glyph.serializedData)
 		}
-		decoded, err := glyph.decodeTupleVariations(1)
+		decoded, err := glyph.decodeTupleVariations(5)
 		if err != nil {
 			t.Fatalf("decode tuple before alignment padding: %v", err)
 		}
 		if len(decoded) != 1 || !decoded[0].allPoints ||
 			!reflect.DeepEqual(decoded[0].xDeltas, []int16{7, 0, 0, 0, 0}) ||
 			!reflect.DeepEqual(decoded[0].yDeltas, []int16{0, 0, 0, 0, 0}) {
-			t.Fatalf("decoded aligned tuple = %+v; want only the declared three-byte payload decoded", decoded)
+			t.Fatalf("decoded aligned tuple = %+v; want only the declared seven-byte payload decoded", decoded)
 		}
 	})
 
