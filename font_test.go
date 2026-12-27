@@ -39256,3 +39256,34 @@ func TestOpenTypeGSUBNestedChainContextAcceptsLastValidDepthAndReleasesPath(t *t
 	}
 	leave()
 }
+
+
+func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 9}},
+	}
+	lookup := openTypeContextSubstitutionLookup{LookupIndex: 7}
+	path := &openTypeGSUBNestedLookupPath{}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, rule, lookup, path, 0,
+	)
+	if err == nil || !strings.Contains(err.Error(), "GSUB contextual sequence index 1 out of range") {
+		t.Fatalf("invalid nested action error = %v; want contextual sequence-index error", err)
+	}
+	if matched {
+		t.Fatal("ChainContext lookup unexpectedly matched after its nested action failed")
+	}
+	if _, active := path.active[uint16(lookup.LookupIndex)]; active {
+		t.Fatal("ChainContext lookup remained active after nested action error")
+	}
+	leave, enterErr := path.enter(uint16(lookup.LookupIndex), 0)
+	if enterErr != nil {
+		t.Fatalf("lookup path was not reusable after nested action error: %v", enterErr)
+	}
+	leave()
+	if len(clusters) != 1 || clusters[0].GlyphID != 1 {
+		t.Fatalf("clusters changed after nested action error: %#v", clusters)
+	}
+}
