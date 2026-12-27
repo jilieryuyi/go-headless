@@ -36810,6 +36810,56 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+
+func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 2, 0, 12, 0, 18, 0, 24, 0, 30, 0, 0},
+		{0, 2, 0, 12, 0, 18, 0, 24, 0, 30, 0, 1, 0, 32, 0, 0},
+		{0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 2, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 3, 0, 12, 0, 18, 0, 24, 0, 30, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(64), uint16(8))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, lookupCount uint16) {
+		rules, err := parseOpenTypeChainContextPositionFormat2(data, glyphCount, lookupCount)
+		if err != nil {
+			return
+		}
+		for ruleIndex, rule := range rules {
+			if len(rule.Input) == 0 {
+				t.Fatalf("accepted ChainContextPos format 2 rule %d has no input: %x", ruleIndex, data)
+			}
+			for section, coverages := range map[string][][]uint16{
+				"backtrack": rule.Backtrack, "input": rule.Input, "lookahead": rule.Lookahead,
+			} {
+				for coverageIndex, coverage := range coverages {
+					for glyphIndex, glyph := range coverage {
+						if glyph >= glyphCount || glyphIndex > 0 && glyph <= coverage[glyphIndex-1] {
+							t.Fatalf("invalid accepted %s coverage %d glyph sequence at %d: %x",
+								section, coverageIndex, glyphIndex, data)
+						}
+					}
+				}
+			}
+			for _, record := range rule.Records {
+				if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
+					t.Fatalf("accepted ChainContextPos lookup record out of range: %+v input=%d lookupCount=%d data=%x",
+						record, len(rule.Input), lookupCount, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeChainContextPositionFormat2(data, glyphCount, lookupCount)
+		if err != nil || !reflect.DeepEqual(rules, again) {
+			t.Fatalf("ChainContextPos format 2 parse is not deterministic: %x: %v", data, err)
+		}
+	})
+}
+
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
 		nil,
