@@ -1,4 +1,6 @@
 ## Stage 4c
+- [x] Replace the affected `fmt.Errorf` diagnostic with explicit integer-to-string construction after the same vet format-count error persisted on the next local run; this removes format-string arity from the diagnostic entirely.
+
 - [x] Fix the GSUB Lookup-record diagnostic format argument mismatch reported by `go test` vet/build checks; include both the target offset and owning Lookup index.
  — Correct simple-glyph flag placement and GSUB subtable bounds (2026-12-27)
 
