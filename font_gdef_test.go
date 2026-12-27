@@ -3780,6 +3780,9 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 			Text: "\uFE0F", LigatureSpanContinuation: true,
 		},
 		{
+			Text: "\U000E0100", LigatureSpanContinuation: true,
+		},
+		{
 			Text: "i", LigatureSpanContinuation: true,
 			LigatureComponents: []string{"i"},
 		},
@@ -3803,9 +3806,10 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", after.XOffset, after.YOffset)
 	}
 	if shaped.Clusters[1].Text != "\uFE0F" || !shaped.Clusters[1].LigatureSpanContinuation ||
-		shaped.Clusters[2].Text != "i" || !shaped.Clusters[2].LigatureSpanContinuation ||
-		len(shaped.Clusters[2].LigatureComponents) != 1 || shaped.Clusters[2].LigatureComponents[0] != "i" {
-		t.Fatalf("source-only continuation metadata changed during mark attachment: %+v", shaped.Clusters[1:3])
+		shaped.Clusters[2].Text != "\U000E0100" || !shaped.Clusters[2].LigatureSpanContinuation ||
+		shaped.Clusters[3].Text != "i" || !shaped.Clusters[3].LigatureSpanContinuation ||
+		len(shaped.Clusters[3].LigatureComponents) != 1 || shaped.Clusters[3].LigatureComponents[0] != "i" {
+		t.Fatalf("source-only continuation metadata changed during mark attachment: %+v", shaped.Clusters[1:4])
 	}
 
 	// A variation selector may also be carried in the same source cluster as
