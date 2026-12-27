@@ -27391,3 +27391,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported focused and full local test validation after synchronizing to this `main` commit.
 
 **Status:** IMPLEMENTED — COMPILE-TIME REDECLARATION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `6f9b721fe14b576da0c6761bbd5a0878e510a32d`. CI is excluded.
+
+
+## Font Stage 4049 — Reconcile composite glyf padding and real-font GPOS anchor expectations (2026-12-27)
+
+- [x] Align composite-outline and USE_MY_METRICS trailing-data validation with two-byte loca glyph alignment: accept no more than the single zero byte required to align a glyph boundary; reject two or more trailing bytes and non-zero padding.
+- [x] Correct the USE_MY_METRICS fixture builder so it does not append three internal zero bytes and then receive an additional loca-alignment byte; preserve nested inheritance and exact maxp depth-boundary coverage.
+- [x] Keep the existing point-matched composite regression as the authority for one-byte acceptance and multi-byte rejection; no new test file.
+- [x] Build the DejaVu Sans expected MarkToLigature/MarkToMark anchor context with the same PPEM, normalized variation coordinates, and GDEF ItemVariationStore selection used by the shaping pipeline.
+- [x] Keep all regressions in existing `font_test.go`, `font_composite.go`, and `font_horizontal.go`; no new test files or dependencies.
+- [ ] Obtain user-reported focused and full local validation after synchronizing to the latest `main`.
+
+**Status:** IMPLEMENTED — COMPOSITE PADDING VALIDATION, METRICS FIXTURE, AND REAL-FONT GPOS EXPECTATION CONTEXT UPDATED; LOCAL VALIDATION PENDING. Commits: `0d42290`, `1e91c6b`, `a5b595a`, `0b23b5e`, `ca20f35`. CI is excluded.
