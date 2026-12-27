@@ -1,3 +1,17 @@
+## Font Stage 4095 — Isolate the persistent duplicate RuleSet regression and verify rejection path (2026-12-28)
+
+- [x] Rename the regression test and its subtest suffixes so stale local test output can be distinguished from the current test revision.
+- [x] Require the exact duplicate-offset error from the intended parser guard, rather than accepting any unrelated parse error.
+- [x] Include fixture bytes and both offsets in unexpected-acceptance and wrong-rejection-path diagnostics.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency. Commit: `18ddd979`.
+- [ ] Obtain local output for the renamed `TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets` test or a passing full-suite run on the exact current HEAD. CI is ignored.
+
+**Status:** REGRESSION ISOLATION COMMITTED; awaiting user-local validation. If the next report still names the previous test function, it will demonstrate that the local checkout is not running this revision.
+
+**Acceptance:** The ContextPos duplicate RuleSet case fails only if the exact explicit duplicate-offset guard does not produce its expected error; unrelated parser errors no longer mask the result.
+
+---
+
 ## Font Stage 4094 — Diagnose persistent GPOS duplicate RuleSet regression failure (2026-12-28)
 
 - [x] Reconfirm the current main parser contains an explicit duplicate-offset guard in ContextPos Format 1.
