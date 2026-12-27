@@ -9503,8 +9503,21 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Implement LookupFlag bit `0x0001` handling for CursivePos cross-stream placement.
 - [x] Resolve RTL cursive chains from the final eligible glyph backwards so the final glyph retains its original cross-stream baseline.
 - [x] Add a three-glyph regression covering baseline preservation, backward propagation, and matched-pair tracking in the existing GDEF test file.
-- [ ] Run the focused RTL/LTR CursivePos tests and `go test ./... -json -timeout=300s` on the updated checkout.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the updated checkout.
 
-**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Code commit: 19ba61f4f4a6f8a0ad03d3da7aeb04f89b9702b0. Test commit: 3d523e830f6df23ae5241a9b9b9228d05f87def1. The implementation follows the OpenType GPOS rule that with RIGHT_TO_LEFT set, the final glyph in a connected sequence retains its cross-stream baseline and preceding glyphs are adjusted. The flag is not treated as a text-direction detector. CI results are excluded.
+**Status:** IMPLEMENTATION, REGRESSION TEST, AND FULL LOCAL TEST SUITE PASSED (USER-REPORTED). Code commit: 19ba61f4f4a6f8a0ad03d3da7aeb04f89b9702b0. Test commit: 3d523e830f6df23ae5241a9b9b9228d05f87def1. The implementation follows the OpenType GPOS rule that with RIGHT_TO_LEFT set, the final glyph in a connected sequence retains its cross-stream baseline and preceding glyphs are adjusted. The flag is not treated as a text-direction detector. CI results are excluded.
 
 **Acceptance:** RTL CursivePos preserves the final glyph's initial Y offset and propagates anchor alignment backwards through a connected sequence; existing LTR and LookupFlag filtering behavior remains covered.
+
+
+## Font shaping Stage 4143 — RTL CursivePos with LookupFlag filtering
+
+- [x] Add an RTL CursivePos regression with an ignored GDEF mark between eligible glyphs.
+- [x] Verify the final eligible glyph keeps its initial cross-stream baseline.
+- [x] Verify the preceding eligible glyph aligns against the final glyph's Entry anchor and preserves the skipped mark's advance in the line-layout displacement.
+- [x] Verify the ignored mark remains byte-for-byte unchanged and the eligible pair is recorded.
+- [ ] Run the focused RTL filtering test and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Test commit: 17c134a58181f28a0bc430096530419447e38c8e. The full-suite pass recorded in Stage 4142 was reported by the user and applies to the previous main tip; this new test requires a fresh run. CI results are excluded.
+
+**Acceptance:** RIGHT_TO_LEFT and IgnoreMarks operate together without mutating skipped marks, dropping their advance, or moving the final connected glyph off its baseline.
