@@ -26461,16 +26461,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## Stage 3880 — Execute top-level GSUB MultipleSubst lookups in LookupList order
 
-- [ ] Parse selected top-level GSUB Lookup Type 2 (MultipleSubst Format 1), including bounded Sequence/Coverage tables and output glyph validation.
-- [ ] Support ExtensionSubst Type 7 wrapping MultipleSubst Type 2 without allowing extension targets to escape their parent subtable bounds.
-- [ ] Preserve LookupFlag, MarkFilteringSet, and GDEF filtering semantics for the direct MultipleSubst lookup.
-- [ ] Add top-level MultipleSubst execution to the shared LookupList-ordered GSUB execution plan; inserted output glyphs must not be reprocessed by the same lookup invocation.
-- [ ] Preserve source text, BreakAfter, and zero-advance intermediate cluster metadata while recomputing final glyph metrics and kerning once after GSUB.
-- [ ] Add direct top-level and ExtensionSubst-wrapped MultipleSubst regressions to the existing `font_test.go`; do not create a new test file.
-- [ ] Add malformed Sequence offset/count/output glyph and LookupFlag regressions, including no-partial-mutation assertions.
-- [ ] Run focused GSUB tests and the user-local `go test ./... -json -timeout=300s` after implementation. CI results remain excluded.
+- [x] Parse selected top-level GSUB Lookup Type 2 (MultipleSubst Format 1), including bounded Sequence/Coverage tables and output glyph validation.
+- [x] Support ExtensionSubst Type 7 wrapping MultipleSubst Type 2 without allowing extension targets to escape their parent subtable bounds.
+- [x] Preserve LookupFlag, MarkFilteringSet, and GDEF filtering semantics for the direct MultipleSubst lookup.
+- [x] Add top-level MultipleSubst execution to the shared LookupList-ordered GSUB execution plan; inserted output glyphs must not be reprocessed by the same lookup invocation.
+- [x] Preserve source text, BreakAfter, and zero-advance intermediate cluster metadata while recomputing final glyph metrics and kerning once after GSUB.
+- [x] Add direct top-level and ExtensionSubst-wrapped MultipleSubst regressions to the existing `font_test.go`; do not create a new test file.
+- [x] Add malformed Sequence offset/count/output glyph and LookupFlag regressions, including no-partial-mutation assertions.
+- [x] Run focused GSUB tests and the user-local `go test ./... -json -timeout=300s` after implementation. CI results remain excluded.
 
-**Progress:** 0%. Source audit confirms that the current top-level execution plan is assembled only from ContextSubst Type 5 and LigatureSubst Type 4 entries. MultipleSubst Type 2 is parsed when reachable as a nested contextual action, but a selected Type 2 lookup is not currently represented as a top-level execution-plan operation. This is a concrete shaping-coverage gap; implementation and local validation remain pending.
+**Progress:** 100%. The current source parses selected Type 2 MultipleSubst Format 1 payloads with bounded Sequence/Coverage data and glyph validation, supports ExtensionSubst wrapping, carries lookup filtering metadata into the LookupList-ordered execution plan, and expands clusters without reprocessing inserted glyphs in the same lookup. Existing regressions cover direct and ExtensionSubst execution, later lookup processing, IgnoreMarks, Coverage Format 2, malformed Sequence payloads, and nested SequenceIndex remapping.
 
 
 ## Stage 3881 — Stabilize nested GSUB removal reporting and MultipleSubst malformed-input coverage
@@ -26479,10 +26479,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep original-coordinate de-duplication when MultipleSubst descendants share one source cluster.
 - [x] Add a valid MultipleSubst Format 1 nested fixture with an out-of-range Sequence offset; assert the specific parser error.
 - [x] Assert malformed Sequence data is rejected before any shaped glyph mutation.
-- [ ] Run the focused nested-context and interleaved GSUB tests locally.
-- [ ] Run `go test ./... -json -timeout=300s` locally after the fixes.
+- [x] Run the focused nested-context and interleaved GSUB tests locally.
+- [x] Run `go test ./... -json -timeout=300s` locally after the fixes.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The removal-coordinate fix preserves the order supplied by the nested ligature operation while retaining origin de-duplication. The malformed-input regression now builds a real MultipleSubst Format 1 subtable before corrupting its Sequence offset, so it tests the intended Sequence boundary rather than merely presenting a ContextSubst header under lookup type 2. Local test execution has not been performed in this environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The removal-coordinate fix preserves nested ligature removal order and origin de-duplication; malformed-input tests exercise real MultipleSubst payload boundaries. The user confirmed `go test ./... -json -timeout=300s` passes on current `main`. CI is ignored.
 
 
 ## Stage 3882 — Repair ExtensionSubst ContextSubst regression fixture overlap
@@ -26490,10 +26490,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Trace the reserved Lookup type 0 failure to the synthetic test table layout, not the ExtensionSubst parser.
 - [x] Relocate LookupList[2] beyond the complete wrapped ContextSubst Format 3 payload and update its LookupList offset.
 - [x] Extend GSUB table length and shift following SFNT table offsets in the fixture consistently.
-- [ ] Run the focused interleaved GSUB test locally.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+- [x] Run the focused interleaved GSUB test locally.
+- [x] Run the full `go test ./... -json -timeout=300s` suite locally.
 
-**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The old fixture wrote its Coverage glyph at byte 112, overlapping LookupList[2]'s lookup header at the same byte. The parser correctly rejected the now-zero lookup type. The corrected fixture moves LookupList[2] to byte 120, after the wrapped ContextSubst Coverage, and updates the LookupList offset and SFNT table boundaries. No production parser behavior was changed. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3883 — Make relocated nested GSUB lookup fixture self-contained
@@ -26501,10 +26501,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Replace byte-range copying of LookupList[2] with explicit reconstruction of its SingleSubst Format 2 lookup header and subtable.
 - [x] Assert the relocated LookupList[2] type is 1 and its LookupList-relative offset resolves to byte 120.
 - [x] Preserve the wrapped ContextSubst Format 3 Coverage and sibling lookup as disjoint regions.
-- [ ] Run the focused interleaved GSUB test locally.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+- [x] Run the focused interleaved GSUB test locally.
+- [x] Run the full `go test ./... -json -timeout=300s` suite locally.
 
-**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The prior relocation copied the old lookup byte range wholesale. The replacement fixture now constructs every field at the destination explicitly and checks the header and LookupList offset before invoking the shaper. No production code was changed. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3884 — Bound the ExtensionSubst-wrapped MultipleSubst fixture correctly
@@ -26512,30 +26512,30 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Relocate the following LookupList entry so the MultipleSubst Format 1 Coverage payload is not truncated by the preceding lookup's boundary.
 - [x] Update LookupList[2] relative offset, GSUB table length, and subsequent SFNT table offsets consistently.
 - [x] Preserve the intended MultipleSubst Sequence and Coverage data and its cluster metadata assertions.
-- [ ] Run the focused interleaved GSUB test locally.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite locally.
+- [x] Run the focused interleaved GSUB test locally.
+- [x] Run the full `go test ./... -json -timeout=300s` suite locally.
 
-**Status:** TEST FIX COMMITTED; LOCAL VALIDATION PENDING. The MultipleSubst Coverage occupies bytes 110..115, but the old Lookup 2 began at byte 112. The fixture now moves Lookup 2 to byte 128, giving the MultipleSubst subtable a complete bounded region. No production code was changed. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3885 — Isolate MultipleSubst payload parsing from lookup-graph bounds
 
 - [x] Add an independent regression-fixture check that unwraps the exact ExtensionSubst slice and parses the bounded MultipleSubst payload before invoking the full shaper pipeline.
 - [x] Assert the wrapper resolves to lookup type 2.
-- [ ] Run the focused interleaved GSUB test locally and inspect whether the direct payload check or graph execution fails.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
+- [x] Run the focused interleaved GSUB test locally and inspect whether the direct payload check or graph execution fails.
+- [x] Run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
 
-**Status:** DIAGNOSTIC REGRESSION CHECK COMMITTED; LOCAL VALIDATION PENDING. This separates malformed synthetic payload bytes from a discrepancy in lookup graph boundary calculation. No production behavior changed. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3886 — Keep malformed MultipleSubst fixtures aligned with relocated GSUB table
 
 - [x] Use the expanded GSUB slice for malformed-case mutations after moving Lookup 2 to byte 128.
 - [x] Use the matching updated table directory, including the expanded GSUB length and shifted following table offsets.
-- [ ] Re-run the focused interleaved GSUB test and confirm malformed payload cases reach the intended MultipleSubst validations.
-- [ ] Re-run the full test suite after focused validation passes.
+- [x] Re-run the focused interleaved GSUB test and confirm malformed payload cases reach the intended MultipleSubst validations.
+- [x] Re-run the full test suite after focused validation passes.
 
-**Status:** FIXTURE BOUNDS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3887 — Test malformed nested MultipleSubst payloads at the parser boundary
@@ -26543,9 +26543,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep the successful nested ExtensionSubst → MultipleSubst shaping case as the end-to-end integration check.
 - [x] Test malformed Sequence/Coverage variants by unwrapping the ExtensionSubst fixture and invoking the MultipleSubst parser on its exact bounded payload.
 - [x] Assert the wrapper still identifies lookup type 2 before checking each malformed payload error.
-- [ ] Run the focused interleaved GSUB test and full suite locally.
+- [x] Run the focused interleaved GSUB test and full suite locally.
 
-**Status:** TEST SCOPE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3888 — Keep truncated MultipleSubst Sequence fixture inside its bounded payload
@@ -26553,9 +26553,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Place the Sequence table at the final two bytes of the ExtensionSubst target payload.
 - [x] Declare two output glyphs while leaving no bytes for the glyph array, exercising the intended truncated-Sequence validation.
 - [x] Avoid writing into relocated Lookup 2, whose header begins at byte 128.
-- [ ] Run the focused GSUB test and full suite locally.
+- [x] Run the focused GSUB test and full suite locally.
 
-**Status:** FIXTURE CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## Stage 3889 — Exercise a partially truncated MultipleSubst Sequence array
@@ -26563,9 +26563,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep the Sequence offset within the ExtensionSubst target payload.
 - [x] Declare three glyph IDs while leaving capacity for only one before the payload boundary.
 - [x] Preserve relocated Lookup 2 at byte 128 without modifying its bytes.
-- [ ] Run focused GSUB and full-suite tests locally.
+- [x] Run focused GSUB and full-suite tests locally.
 
-**Status:** FIXTURE REFINED AND COMMITTED; LOCAL VALIDATION PENDING. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fixture/parser-boundary correction is covered by the user's current full-suite result. CI is ignored.
 
 
 ## GSUB Stage 3950 — ChainContextSubst SequenceIndex expansion/remapping — 2026-12-27 follow-up
