@@ -24,7 +24,8 @@
 ## Stage 4a — Establish a reproducible real-font shaping baseline (IN_PROGRESS)
 
 - [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
-- [ ] Expand the corpus beyond the initial Go Regular cmap/metrics/outline baseline to licensed fonts that exercise GSUB/GPOS script-language selection, pair positioning, mark attachment, cursive positioning, and variable-font metrics.
+- [x] Expand the initial real-font baseline from Go Regular to 12 redistributable Go Fonts family variants, exercising the same parser/cmap/metrics/shaping/rasterization assertions across regular, bold, italic, medium, monospace, and small-caps designs.
+- [ ] Add independently licensed fixtures with GSUB/GPOS script-language selection, pair positioning, mark attachment, cursive positioning, and variable-font metrics.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for complex OpenType shaping cases.
 - [x] Document Go Regular fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
@@ -32,7 +33,7 @@
 
 **Status:** IN_PROGRESS — INITIAL REAL-FONT BASELINE IMPLEMENTED AND FULL SUITE USER-REPORTED PASSING; COMPLEX-SHAPING FIXTURES REMAIN.
 
-**Rationale:** Repository inventory found no standalone font files. The initial baseline now uses the Go project's redistributable Go Regular font through a pinned test dependency, exercising real SFNT parsing, cmap, metrics, shaping, and rasterization without checking a binary font into the repository. It deliberately does not claim GSUB/GPOS conformance; a broader licensed corpus is still required.
+**Rationale:** Repository inventory found no standalone font files. The baseline now exercises 12 redistributable Go Fonts family variants through a pinned test dependency, covering real SFNT parsing, cmap, metrics, shaping, and rasterization without checking binary fonts into the repository. It deliberately does not claim broad GSUB/GPOS conformance; independently licensed shaping fixtures are still required.
 
 **Validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the Go Regular integration test and dependency updates. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
 
