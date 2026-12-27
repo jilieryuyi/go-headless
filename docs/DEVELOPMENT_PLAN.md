@@ -5714,3 +5714,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Added a final diagnostic check directly in the strict top-level subtable-offset rejection branch. When a type-7 Lookup's subtable offset crosses its bounded Lookup slice, the parser now checks whether the absolute target still contains a readable ExtensionSubst wrapper and, if so, validates its 32-bit payload offset against the enclosing GSUB table before emitting the generic Lookup-boundary error. The earlier two-pass Lookup-wide wrapped-type preflight remains first, so mixed wrapped types retain precedence.
 - **Commit:** `1b5c47dec2ed3d7dbdf24b906d5993ac30d6b3ee`.
 - **Acceptance:** Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`, then `go test ./... -json -timeout=300s`; do not mark complete before local confirmation.
+
+
+## Nested same-type GSUB ExtensionSubst subtable resolution — 2026-12-27
+
+- **Status:** IN_PROGRESS; code committed, local verification pending.
+- **Failure:** `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` now reaches the same-type nested ExtensionSubst fixture but fails because its second subtable offset is outside the nested Lookup's bounded byte slice.
+- **Root cause:** `parseSubtables` correctly used absolute GSUB offsets for wrapper-header preflight, but still sliced all returned subtables relative to the bounded `lookup` slice. This made a readable nested ExtensionSubst record inaccessible even though its absolute target and extension payload were inside the GSUB table.
+- **Change:** For nested lookup type 7 only, resolve each subtable offset against `lookupStart` and slice from the enclosing GSUB `data`, using the next ordered subtable target or table end as the bound. Validate each wrapper and its extension payload offset through `parseOpenTypeGSUBExtensionSubtable`. Other lookup types retain their original Lookup-local slicing and strict bounds.
+- **Commit:** `3f10b22e0d498d6bd75a63b63c0355e896245613`.
+- **Acceptance:** Re-run the focused interleaved GSUB lookup-order test, then `go test ./... -json -timeout=300s`; keep in progress until local results are confirmed.
