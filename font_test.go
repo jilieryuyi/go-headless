@@ -25321,3 +25321,47 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomicAcrossBothGlyphs(t *testing.T) {
 		t.Fatalf("failed PairPos match modified glyphs: left=%+v right=%+v", *left, *right)
 	}
 }
+
+func TestGPOSNestedPairPosRollbackAndActiveStateCleanup(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, XOffset: 2, Advance: 8},
+		{GlyphID: 2, HasGlyph: true, XOffset: 3, Advance: 9},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 99},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(1)<<16 | uint32(2): {
+					XPlacement: 11,
+					SecondXPlacement: 13,
+					SecondValueRecordPresent: true,
+				},
+			},
+		},
+	}
+	active := make(map[gposContextualExecutionKey]bool)
+	matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+	if err == nil {
+		t.Fatal("expected nested contextual lookup to fail on missing later reference")
+	}
+	if matched {
+		t.Fatal("failed contextual lookup reported a successful match")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("nested PairPos adjustment escaped failed parent transaction:\nbefore: %#v\nafter:  %#v", before, clusters)
+	}
+	if len(active) != 0 {
+		t.Fatalf("contextual recursion state leaked after failure: %v", active)
+	}
+}
