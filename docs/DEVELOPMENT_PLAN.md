@@ -700,3 +700,13 @@
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The prior user report is a package compile error, not a failing test. This patch explicitly restores the import and its intended use in the unified extent-preflight error branch.
+
+
+### Stage 167 follow-up — Preserve map-first errors when Store signature is corrupt (2026-12-28)
+
+- [x] HVAR/VVAR: when the ItemVariationStore signature is invalid, do not trust its offset as a boundary for deciding which sibling DeltaSetIndexMaps can be decoded first. Validate map payloads before returning the Store extent error.
+- [x] Keep normal overlap ordering when the Store signature is valid: maps at/after the Store remain deferred until fixed-header, region-list, and ItemVariationData overlap checks.
+- [x] Repair the embedded-ItemVariationData test fixture allocation. Its payload offsets are absolute within the metric table, so the backing slice must include the HVAR/VVAR header prefix as well as the Store and ItemVariationData bytes.
+- [ ] User-local validation pending: `go test ./... -json -timeout=300s`. CI results are ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Commits: `6d6bdda6`, `b554984e`, `fd4bedbe`.
