@@ -614,3 +614,14 @@
 - [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The shared check operates on the encoded signed integer, so the preflight and decoder now enforce the same inclusive [-1, 1] F2DOT14 domain and start <= peak <= end ordering before converting accepted values to float64. Stage 162 and its fixture follow-up remain pending local validation until the user reports a successful full run.
+
+
+## Stage 164 — Preserve variation-store diagnostics and detect map/region overlap before payload validation (2026-12-28)
+
+- [x] Preserve the specific ItemVariationStore preflight error in MVAR instead of collapsing invalid RegionIndex references and other structural failures into a generic extent message.
+- [x] Add a lightweight VariationRegionList range reader that validates only the store header and declared list extent, without interpreting potentially aliased coordinate bytes.
+- [x] Make HVAR/VVAR reject DeltaSetIndexMaps embedded in the declared VariationRegionList before coordinate validation or full Store decoding.
+- [x] Reuse the existing MVAR and HVAR/VVAR regression cases in `font_test.go`; no new test file.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — MVAR now surfaces the missing-region diagnostic, and HVAR/VVAR compare map ranges with the declared VariationRegionList before the extent preflight can be confused by aliased payload bytes.
