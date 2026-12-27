@@ -5952,18 +5952,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Establish the Format 1 parser and malformed-offset/glyph validation for ReverseChainSingleSubst (Stage 3909).
 - [x] Add selected default-feature Lookup Type 8 resolution for direct Lookup Type 8 subtables, retaining LookupList indices and GDEF filtering metadata.
-- [ ] Add ExtensionSubst-wrapped Type 8 payload resolution.
+- [x] Add ExtensionSubst format-1 unwrapping for wrapped Type 8 payloads, with offset and recursive-wrapper validation.
 - [x] Preserve the original LookupList ordering when merging direct Type 8 with supported Type 4 and Type 5 operations.
 - [x] Execute ReverseChainSingleSubst right-to-left, matching nearest-first backtrack and forward lookahead coverages.
 - [x] Apply the existing GDEF LookupFlag filtering semantics while matching backtrack/lookahead; ignored marks are skipped.
 - [x] Add focused executor tests in existing `font_test.go` for context matching, mismatch, and ignored-mark filtering.
-- [ ] Add end-to-end SFNT selection/execution tests and malformed ExtensionSubst/lookup boundary regressions in existing `font_test.go`.
-- [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite.
+- [x] Add an end-to-end synthetic SFNT fixture in existing `font_test.go` proving selected `rlig` → ExtensionSubst Type 8 → `SFNTShaper` execution.
+- [x] Add malformed ExtensionSubst offset and recursive-wrapper regressions.
+- [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite after the latest commits.
 
-**Status:** IN_PROGRESS — DIRECT TYPE 8 LOOKUP RESOLUTION AND EXECUTION ADDED; EXTENSION AND END-TO-END VALIDATION REMAIN.
+**Status:** IN_PROGRESS — DIRECT AND EXTENSION-WRAPPED TYPE 8 RESOLUTION/EXECUTION IMPLEMENTED; POST-CHANGE TEST VALIDATION REMAINS.
 
-**Implementation this turn:** Extended the selected GSUB feature/lookup resolver to collect direct Lookup Type 8 subtables; preserved lookup metadata and original LookupList ordering in the execution plan; added right-to-left matching with nearest-first backtrack, forward lookahead, and GDEF filtering; added focused helper tests to the existing `font_test.go`.
+**Implementation this turn:** Added ExtensionSubst format-1 unwrapping for Type 8 while bounding payloads to their enclosing extension subtable; reject invalid nested extension types and out-of-range offsets. The selected Feature/LookupList path now recognizes direct Type 8 and ExtensionSubst-wrapped Type 8. Added a synthetic SFNT test that selects `rlig`, resolves a Type 8 extension lookup, executes it through `SFNTShaper.applyGSUBSubstitutions`, and verifies the output glyph and recomputed advance. Added malformed extension offset and recursive-wrapper tests. LookupList ordering and GDEF filtering remain preserved.
 
-**Validation:** The user reported the full suite passing before these Type 8 changes. No Go tests were executed after these commits in this connector-only session, so the new code is not yet verified. Do not mark Type 8 complete until focused and end-to-end SFNT tests pass.
+**Validation:** The user reported `go test ./... -json -timeout=300s` passing before the ExtensionSubst and end-to-end fixture additions in this turn. This connector-only session cannot execute Go tests; the latest changes still require a fresh focused and full-suite run. Do not mark Type 8 complete until that run passes.
 
-**Next:** Run focused helper/parser tests and the full suite. Then add Type 8 ExtensionSubst unwrapping and an end-to-end synthetic SFNT fixture proving that `SFNTShaper.ShapeText` selects and executes Type 8 through the real Script/Feature/LookupList path.
+**Next:** Run `go test ./... -json -timeout=300s`; fix any fixture or integration regressions. Once green, inspect Type 8 semantics against spec (including cluster/ignored-glyph behavior), then continue with the next unsupported GSUB lookup family.
