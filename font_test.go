@@ -29179,7 +29179,7 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 		t.Fatal("expected unsorted MVAR ValueTags to be rejected")
 	}
 	earlyTagValidation := append([]byte(nil), valid...)
-	copy(earlyTagValidation[12:16], []byte("ABCD"))
+	copy(earlyTagValidation[12:16], []byte("bad!"))
 	storeOffset := int(binary.BigEndian.Uint16(earlyTagValidation[10:12]))
 	binary.BigEndian.PutUint16(earlyTagValidation[storeOffset:], 2)
 	if _, err := parseMVARTable(earlyTagValidation, 1); err == nil || !strings.Contains(err.Error(), "unsupported MVAR ValueTag") {
