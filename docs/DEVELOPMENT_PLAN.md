@@ -6,9 +6,9 @@
 - [x] Make variation-aware TrueType origin calculation fall back to the validated glyf header yMax when the varied outline has no enumerable contour points.
 - [x] Reuse the original valid `head` table supplied by the shared VVAR fixture; remove the redundant test-local `head` replacement and remove only `glyf` and `loca`.
 - [x] Keep both regressions in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the TrueType origin fallback is implemented. The latest rerun still exposed an invalid head table in the VORG test fixture; the redundant test-local head-table replacement has now been removed so the shared helper's valid head table is reused. Awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported the complete local suite passed on 2026-12-28 after the VORG fixture was corrected to reuse the shared helper's valid `head` table. The variation-aware TrueType origin fallback and both vertical-origin regressions are covered. CI is ignored.
 
 **Acceptance:** The TrueType fixture contains a structurally valid one-point simple-glyph record with yMax represented by its decoded point; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes, including the TrueType variation-aware origin and VORG fallback regressions. CI is ignored.
 
