@@ -8599,3 +8599,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The new case exercises repeated entry to the same `(LookupListIndex, target position)` after the previous nested invocation has returned. The existing deferred active-key cleanup should permit both sibling records; the test expects both SinglePos adjustments to accumulate. CI results are excluded.
 
 **Next:** Continue validating malformed nested LookupList entries and transactional behavior across sibling records.
+
+
+### Stage 4090 follow-up — Correct recursion overflow fixture
+
+- [x] Correct the rollback fixture's off-by-one LookupList chain: the fork now occurs at depth 31, its successful SinglePos child runs at depth 32, and the second ContextPos child attempts depth 33.
+- [x] Keep the rollback assertion around the complete top-level lookup.
+- [ ] Re-run `TestGPOSContextualLookupRecursionDepthBoundary`.
+- [ ] Re-run the full Go test suite.
+
+**Status:** FIXTURE CORRECTED; LOCAL VALIDATION PENDING. The previous fixture forked one level too early, so its deepest nested reference reached depth 32 and correctly returned no error. This was a test-construction defect, not evidence that the depth guard failed.
