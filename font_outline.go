@@ -207,9 +207,17 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
 		out.Contours = append(out.Contours, pts[first:last+1])
 		first = last + 1
 	}
-	// Simple glyph records may have one zero byte of two-byte alignment padding.
-	if len(b)-pos > 1 || (pos < len(b) && b[pos] != 0) {
+	// Some producers align glyf records to a four-byte boundary. Accept at
+	// most three trailing zero bytes, but never treat nonzero data or an
+	// unbounded suffix as padding: both usually indicate a malformed record.
+	padding := b[pos:]
+	if len(padding) > 3 {
 		return fail("unexpected trailing glyph bytes")
+	}
+	for _, value := range padding {
+		if value != 0 {
+			return fail("nonzero trailing glyph padding")
+		}
 	}
 	return out, nil
 }

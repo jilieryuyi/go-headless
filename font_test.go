@@ -16122,10 +16122,10 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
-	t.Run("named LangSys aliases default offset rejected", func(t *testing.T) {
+	t.Run("named LangSys may alias default offset", func(t *testing.T) {
 		data := makeLangSysScript("ENG ", "FRA ", 16, 40)
-		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err == nil {
-			t.Fatal("accepted named GPOS LangSysRecord sharing default LangSys offset")
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err != nil {
+			t.Fatalf("rejected named GPOS LangSysRecord sharing default LangSys offset: %v", err)
 		}
 	})
 

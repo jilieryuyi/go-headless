@@ -519,6 +519,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			case ctx.Err() != nil:
 				value, err = nil, ctx.Err()
 			}
+			// The request callback is a top-level owner task. Publish the idle
+			// state before waking the caller; otherwise a successful response can
+			// race with the next loop iteration that normally clears this marker.
+			o.executing.Store(false)
 			request.result <- pageRuntimeOwnerResult{value: value, err: err}
 		}
 	}

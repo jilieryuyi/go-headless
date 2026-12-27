@@ -1,3 +1,15 @@
+## Stage 4b — Correct real-font padding, LangSys aliasing, and timer recovery (2026-12-27)
+
+- [x] Accept bounded zero-filled alignment bytes at the end of simple glyf records while continuing to reject nonzero or oversized suffixes.
+- [x] Treat multiple Script/LangSys records that reference the same immutable LangSys table as aliases; preserve strict bounds and overlap validation.
+- [x] Publish the Runtime owner's idle execution marker before replying to a completed top-level request, preventing a caller-visible stale executing state after timer callback recovery.
+- [x] Update the existing GPOS LangSys regression to cover a legal named/default alias; keep tests in font_test.go and javascript_test.go.
+- [ ] Obtain user-reported focused and full-suite local validation for this fix batch.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION UPDATE PREPARED; LOCAL VALIDATION PENDING.
+
+**Acceptance:** Real Go Fonts glyph outlines with bounded zero alignment padding rasterize successfully; DejaVu Sans GSUB accepts shared LangSys references without accepting out-of-bounds or overlapping table bodies; timer callback panics leave the owner reusable and visibly idle before a request result is returned. CI is excluded.
+
 ## Stage 3xzzc — Verify CursivePos pair-match state is transactional (2026-12-27)
 
 - [x] Extend the mid-lookup Anchor format-2 failure regression to pass a caller-owned `matchedCursivePairs` map.

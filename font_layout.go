@@ -599,11 +599,16 @@ func validateOpenTypeScriptList(data []byte, offset, featureCount int, tag strin
 		}
 		orderedLangStarts := append([]int(nil), langStarts...)
 		sort.Ints(orderedLangStarts)
-		for j := 1; j < len(orderedLangStarts); j++ {
-			if orderedLangStarts[j] == orderedLangStarts[j-1] {
-				return fmt.Errorf("goheadless: invalid %s table: Script %d duplicate LangSys offset", tag, i)
+		// Multiple LangSys records may legally reference the same immutable
+		// LangSys table. Keep one boundary per distinct offset while validating
+		// every record/reference below.
+		uniqueLangStarts := orderedLangStarts[:0]
+		for _, start := range orderedLangStarts {
+			if len(uniqueLangStarts) == 0 || uniqueLangStarts[len(uniqueLangStarts)-1] != start {
+				uniqueLangStarts = append(uniqueLangStarts, start)
 			}
 		}
+		orderedLangStarts = uniqueLangStarts
 		for j, langStart := range langStarts {
 			langEnd := len(script)
 			for _, next := range orderedLangStarts {
@@ -3022,8 +3027,8 @@ func selectOpenTypeDefaultFeaturesForScriptLanguage(data []byte, scriptOffset, f
 	seenLangOffsets := make(map[int]bool, langSysCount+1)
 	validateLangSys := func(tag string, offset int) error {
 		if offset < scriptHeaderEnd || offset > len(script)-6 { return fmt.Errorf("goheadless: %s LangSysRecord %q offset out of bounds", tableTag, tag) }
-		if seenLangOffsets[offset] { return fmt.Errorf("goheadless: %s LangSys tables share an offset", tableTag) }
-		seenLangOffsets[offset] = true
+		// Shared LangSys offsets are valid aliases. Preserve each record's
+		// tag while reading the same immutable table bytes.
 		lang := script[offset:]
 		if binary.BigEndian.Uint16(lang[:2]) != 0 { return fmt.Errorf("goheadless: %s LangSysRecord %q lookupOrder is nonzero", tableTag, tag) }
 		count := int(binary.BigEndian.Uint16(lang[4:6]))
