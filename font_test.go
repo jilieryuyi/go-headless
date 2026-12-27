@@ -25102,7 +25102,7 @@ func TestSelectedGPOSContextPositionFormat1ExecutesReferencedSinglePosLookup(t *
 	// Lookup 0 is ContextPos Format 1; Lookup 1 is its unselected dependency.
 	put16(gpos, lookupListOffset, 2)
 	put16(gpos, lookupListOffset+2, 6)
-	put16(gpos, lookupListOffset+4, 42)
+	put16(gpos, lookupListOffset+4, 44)
 	put16(gpos, parentLookup, 7)
 	put16(gpos, parentLookup+4, 1)
 	put16(gpos, parentLookup+6, 8)
