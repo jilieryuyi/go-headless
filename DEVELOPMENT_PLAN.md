@@ -27237,10 +27237,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Trace the remaining `TestSFNTShaperGPOSContextualMultipleLookupRecords` parse failure to the ContextPos format 3 binary fixture.
 - [x] Write `PosCount` immediately after `GlyphCount`, then place the five `CoverageOffsets` at byte offset 6 and preserve the two `PosLookupRecords` at byte offset 16.
 - [x] Keep the production parser's strict bounds validation unchanged; the failure was malformed test data, not a parser defect.
-- [ ] Run the focused ContextPos/ChainContextPos multi-record tests and the full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed after synchronizing `main` (2026-12-27).
 
-**Status:** IN PROGRESS — fixture correction committed as `b93fe88d9653d6cdd185d37042c9ab44e79cf6d1`; user-side test validation is pending.
-
+**Status:** COMPLETED — fixture correction and full-suite validation confirmed by user. Commit: `b93fe88d9653d6cdd185d37042c9ab44e79cf6d1`.
 
 ## GPOS Stage 4035 — Guard ContextPos format 3 Coverage/PosLookupRecord boundaries — 2026-12-27
 
@@ -27248,6 +27247,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a valid ChainContextPos format 3 parser fixture with one input Coverage and one PosLookupRecord.
 - [x] Mutate each Coverage offset to point inside its PosLookupRecord array and assert strict rejection.
 - [x] Keep the regressions in the existing `font_gdef_test.go`; no new test file.
-- [ ] Run focused GPOS format 3 tests and the full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** IN PROGRESS — tests committed as `d15324491eeb3bd5817a2ec9844ec9248510d6e0`; local validation pending.
+**Status:** COMPLETED — GPOS format 3 boundary regressions and full-suite validation confirmed by user. Test commit: `d15324491eeb3bd5817a2ec9844ec9248510d6e0`.
