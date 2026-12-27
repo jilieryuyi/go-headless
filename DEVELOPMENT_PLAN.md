@@ -28155,8 +28155,21 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Ensure the cycle is rejected with the deterministic nested-GSUB cycle error.
 - [x] Perform a valid single substitution before entering the cyclic nested ChainContext and assert the entire contextual operation rolls back to the original clusters.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — nested ChainContext cycle/rollback regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested ChainContext cycle is rejected deterministically and the parent contextual operation rolls back earlier substitutions. CI is ignored.
 
 **Acceptance:** Cyclic nested ChainContext references fail deterministically and leave the complete cluster sequence unchanged, including substitutions performed by earlier sibling records.
+
+
+## GSUB Stage 4080 — Verify sibling reuse of nested ChainContext lookups (2026-12-28)
+
+- [x] Add a parent ContextSubst rule containing two sibling records that reference the same nested ChainContext lookup.
+- [x] Make the first invocation transform glyph 0 to glyph 1 and the second invocation match the alternate ChainContext rule to transform glyph 1 to glyph 2.
+- [x] Assert sibling reuse is permitted after the first nested call leaves the active lookup path and that record order is preserved.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — nested ChainContext sibling-reuse regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** A nested ChainContext lookup may be referenced by multiple sibling records without being misclassified as a cycle; each record executes in encoded order against the updated glyph stream.
