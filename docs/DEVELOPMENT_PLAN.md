@@ -1259,7 +1259,7 @@
 - [x] Seed empty/truncated headers, record/coverage overlap, valid empty-anchor records, valid entry-anchor records, Device-backed anchor shapes, unsupported formats, and out-of-range offsets.
 - [x] For every accepted subtable, assert a non-nil lookup, in-range glyph keys, supported Anchor formats, valid Device delta formats, and stable record/anchor presence on repeat parsing.
 - [x] Keep all fuzz coverage in the existing `font_test.go`; no new test file and no production-code change.
-- [x] Commit directly to `main`: `52b68aa3` (test), `51489879` (test invariant field correction).
+- [x] Commit directly to `main`: `52b68aa3` (test), `51489879` (device invariant field correction), `0f20b506` (diagnostic field correction).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
