@@ -21,9 +21,9 @@
 - [x] Assert accepted SequenceIndex and LookupListIndex values remain within their supplied bounds.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `61183344`; follow-up boundary refinement: `a08cb3f4`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary contextual lookup-record bytes cannot panic the decoder; accepted records have exact array sizing and in-range sequence/lookup references. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePositionLookupRecords`. CI is ignored.
 
@@ -35,9 +35,9 @@
 - [x] Assert accepted preflight results match the exact format-dependent record extent and remain within the supplied input.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `bce00da0`.
-- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
+- [ ] Revalidate after correcting the fuzz invariant: the helper reports required extent; callers enforce available-byte bounds.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+**Status:** IMPLEMENTED; fuzz assertion corrected; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact bounded record-array size. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
 
