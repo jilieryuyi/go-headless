@@ -826,6 +826,18 @@
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — decoded allocation budget and adversarial regression committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the decoded allocation budget.
 
-**Acceptance:** ordinary stores within the decoded-value budget continue to parse; hostile stores cannot amplify a tiny encoded input into unbounded row/index/delta allocations; all local tests pass. CI is ignored.
+**Acceptance:** ordinary stores within the decoded-value budget continue to parse; hostile stores cannot amplify a tiny encoded input into unbounded row/index/delta allocations; full local suite passed per user feedback. CI is ignored.
+
+## Stage 64 — Include VariationRegion allocations in the decoded-value budget (2026-12-27)
+
+- [x] Extend the ItemVariationStore decoded-value accounting to include the top-level region records, each region's axis slice, and the Data/range bookkeeping slices before allocating them.
+- [x] Reuse the existing 1,048,576-value cap so the same resource policy covers both delta rows and VariationRegion dimensions.
+- [x] Add a regression with 16,000 regions and 64 axes (a valid-size encoded region list whose decoded axis slices exceed the budget) to prove rejection occurs before allocation.
+- [x] Keep code in `font_variations.go` and tests in `font_test.go`; no new test files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — region/axis allocation accounting and regression committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** all ItemVariationStore-owned decoded slices are covered by a cumulative allocation budget before allocation; ordinary valid stores remain accepted; the full local test suite passes. CI is ignored.
