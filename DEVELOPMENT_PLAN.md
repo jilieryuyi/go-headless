@@ -1,3 +1,15 @@
+## OpenType gvar follow-up — axis-independent IUP interpolation (2026-12-28)
+
+- [x] Read the existing gvar/IUP implementation and its concentrated regressions in `font_gvar.go` and `font_test.go`; confirm simple-outline IUP is applied independently per contour and per coordinate axis, while phantom points remain outside contour interpolation.
+- [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` table with a sparse tuple whose X and Y coordinates have different interpolation ratios. The expected midpoint deltas distinguish correct per-axis interpolation from accidentally reusing one axis's coordinates.
+- [x] Reuse `font_test.go`; no new test file and no production behavior change because the inspected implementation already performs the required axis-specific interpolation.
+- [ ] Run the focused gvar tuple expansion/IUP tests and `go test ./... -json -timeout=300s` against this exact `main` revision. The user's preceding full-suite pass predates this added regression.
+- [ ] If validation passes, mark this increment complete and continue with the next variable-font compatibility gap. Ignore all CI results.
+
+**Status:** IN_PROGRESS — regression committed; exact-revision local validation pending. Test commit: `59c13d2`.
+
+---
+
 ## GSUB/GPOS — End-to-end Script and LangSys shaping regressions (2026-12-27)
 
 - [x] Add an SFNTShaper-level GSUB regression font with distinct `ccmp` and `locl` lookups under DFLT/arab ScriptRecords and default/ENG LangSys records.
