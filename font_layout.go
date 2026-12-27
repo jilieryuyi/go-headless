@@ -970,7 +970,7 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 			}
 			backtrack, parseErr := readGlyphs("backtrack", 0)
 			if parseErr != nil { return nil, parseErr }
-			inputTail, parseErr := readGlyphs("input", 1)
+			inputTail, parseErr := readGlyphs("input", 0)
 			if parseErr != nil { return nil, parseErr }
 			lookahead, parseErr := readGlyphs("lookahead", 0)
 			if parseErr != nil { return nil, parseErr }
