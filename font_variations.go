@@ -119,34 +119,33 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 }
 
 
-
- // itemVariationStoreRegionListRange returns the declared physical range of a
- // store's VariationRegionList without interpreting its coordinate payload.
- // Sibling structures can therefore be rejected as overlaps even when their
- // bytes corrupt the region records and would make the full extent pass fail.
- func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
-  if len(data) < 8 {
-   return 0, 0, fmt.Errorf("goheadless: truncated ItemVariationStore")
-  }
-  if binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
-   return 0, 0, fmt.Errorf("goheadless: unsupported ItemVariationStore format")
-  }
-  dataCount := uint64(binary.BigEndian.Uint16(data[6:8]))
-  headerEnd := uint64(8) + dataCount*4
-  regionStart := uint64(binary.BigEndian.Uint32(data[2:6]))
-  if headerEnd > uint64(len(data)) || regionStart < headerEnd || regionStart > uint64(len(data))-4 {
-   return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
-  }
-  axisCount := uint64(binary.BigEndian.Uint16(data[int(regionStart):int(regionStart)+2]))
-  regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2:int(regionStart)+4]))
-  if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
-   return 0, 0, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
-  }
-  regionEnd := regionStart + 4 + axisCount*regionCount*6
-  if regionEnd > uint64(len(data)) {
-   return 0, 0, fmt.Errorf("goheadless: truncated VariationRegionList")
-  }
-  return regionStart, regionEnd, nil
+// itemVariationStoreRegionListRange returns the declared physical range of a
+// store's VariationRegionList without interpreting its coordinate payload.
+// Sibling structures can therefore be rejected as overlaps even when their
+// bytes corrupt the region records and would make the full extent pass fail.
+func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
+	if len(data) < 8 {
+		return 0, 0, fmt.Errorf("goheadless: truncated ItemVariationStore")
+	}
+	if binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
+		return 0, 0, fmt.Errorf("goheadless: unsupported ItemVariationStore format")
+	}
+	dataCount := uint64(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := uint64(8) + dataCount*4
+	regionStart := uint64(binary.BigEndian.Uint32(data[2:6]))
+	if headerEnd > uint64(len(data)) || regionStart < headerEnd || regionStart > uint64(len(data))-4 {
+		return 0, 0, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
+	}
+	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionStart) : int(regionStart)+2]))
+	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2 : int(regionStart)+4]))
+	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
+		return 0, 0, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
+	}
+	regionEnd := regionStart + 4 + axisCount*regionCount*6
+	if regionEnd > uint64(len(data)) {
+		return 0, 0, fmt.Errorf("goheadless: truncated VariationRegionList")
+	}
+	return regionStart, regionEnd, nil
 }
 
 type variationStorageRangeKind uint8
