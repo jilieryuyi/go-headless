@@ -8137,3 +8137,18 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 **Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
 
 **Next:** Audit repeated contextual invocations and per-lookup state. In particular, verify that a successful nested PairPos at one matched position does not suppress a later independent match, and that second-glyph consumption remains scoped to its originating PairPos traversal. CI results are excluded.
+
+
+## Font shaping Stage 4063 — Repeated contextual PairPos matches — 2026-12-27
+
+- [x] Add a four-glyph run containing the same two-glyph ID pair at two distinct cluster positions.
+- [x] Execute the same contextual rule and referenced PairPos lookup at both positions.
+- [x] Verify both occurrences receive independent first- and second-ValueRecord adjustments.
+- [x] Verify the second occurrence is not suppressed by state from the first occurrence.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `ecb6e56ae19889a744479f611bd9b251985db6c8`. This extends Stage 4062's successful composition test from one matched pair to repeated occurrences in a single contextual lookup traversal.
+
+**Next:** Inspect parser-to-runtime preservation of PairPos ValueRecord2 presence and lookup subtable alternatives, then audit malformed contextual PairPos data and error atomicity. CI results are excluded.
