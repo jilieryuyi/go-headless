@@ -243,10 +243,10 @@ func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testin
 		t.Fatalf("fragment = %#v, want source text and 15px advance", fragment)
 	}
 	want := []TextSourceSpan{
-		{InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 10},
-		{InlineItemIndex: 0, StartByte: 1, EndByte: 4, X: 10, Width: 0},
-		{InlineItemIndex: 0, StartByte: 4, EndByte: 5, X: 10, Width: 0},
-		{InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 10, Width: 5},
+		{Text: "A", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 10},
+		{Text: "\uFE0F", InlineItemIndex: 0, StartByte: 1, EndByte: 4, X: 10, Width: 0},
+		{Text: "B", InlineItemIndex: 0, StartByte: 4, EndByte: 5, X: 10, Width: 0},
+		{Text: "C", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 10, Width: 5},
 	}
 	if !reflect.DeepEqual(fragment.SourceSpans, want) {
 		t.Fatalf("source spans = %#v, want %#v", fragment.SourceSpans, want)
@@ -425,6 +425,91 @@ func TestTextStyleFromComputedPreservesDirection(t *testing.T) {
 	})
 	if style.TextAlign != "start" || style.Direction != "rtl" {
 		t.Fatalf("computed text style = %#v, want text-align:start and direction:rtl", style)
+	}
+}
+
+func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "AبBتC"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "ب", Advance: 4},
+		{Text: "B", Advance: 4},
+		{Text: "ت", Advance: 4},
+		{Text: "C", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	var gotText string
+	var gotStarts []int
+	for _, fragment := range lines[0].Fragments {
+		gotText += fragment.Text
+		for _, span := range fragment.SourceSpans { gotStarts = append(gotStarts, span.StartByte) }
+	}
+	wantStarts := []int{0, 5, 3, 1, 7}
+	if !reflect.DeepEqual(gotStarts, wantStarts) {
+		t.Fatalf("visual source order = %v, want %v (visual text %q)", gotStarts, wantStarts, gotText)
+	}
+	if gotText != "AتBبC" || lines[0].Width != 20 {
+		t.Fatalf("visual line = %q width %v, want AتBبC and width 20", gotText, lines[0].Width)
+	}
+	if lines[0].Fragments[0].SourceSpans[0].SourceRanges[0].SourceStartByte != 0 ||
+		lines[0].Fragments[0].SourceSpans[1].SourceRanges[0].SourceStartByte != 5 {
+		t.Fatalf("visual reordering changed DOM source provenance: %#v", lines[0].Fragments)
+	}
+}
+
+func TestBuildTextLinesReordersRTLParagraphWithoutReversingClusterText(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
+	text := "بAت"
+	clusters := []ShapedCluster{
+		{Text: "ب", Advance: 4},
+		{Text: "A", Advance: 4},
+		{Text: "ت", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	var gotText string
+	var gotStarts []int
+	for _, fragment := range lines[0].Fragments {
+		gotText += fragment.Text
+		for _, span := range fragment.SourceSpans { gotStarts = append(gotStarts, span.StartByte) }
+	}
+	if gotText != "تAب" || !reflect.DeepEqual(gotStarts, []int{3, 2, 0}) {
+		t.Fatalf("RTL visual order = %q, source starts %v; want تAب and [3 2 0]", gotText, gotStarts)
+	}
+	if lines[0].Width != 12 || lines[0].OffsetX != 0 {
+		t.Fatalf("RTL line geometry = %#v, want width 12 and physical-left offset 0", lines[0])
+	}
+}
+
+func TestBuildTextLinesKeepsCombiningClusterAtomicDuringBidiReordering(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "Aب\u0651C"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "ب\u0651", Advance: 4},
+		{Text: "C", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 || len(lines[0].Fragments) != 3 {
+		t.Fatalf("bidi combining line = %#v, want three directional fragments", lines)
+	}
+	if got := lines[0].Fragments[1].Text; got != "ب\u0651" {
+		t.Fatalf("combining cluster text = %q, want original atomic cluster", got)
+	}
+	span := lines[0].Fragments[1].SourceSpans[0]
+	if span.StartByte != 1 || span.EndByte != 5 || span.Text != "ب\u0651" {
+		t.Fatalf("combining cluster source span = %#v, want original byte range [1,5)", span)
 	}
 }
 
