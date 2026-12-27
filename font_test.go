@@ -35877,6 +35877,64 @@ func FuzzOpenTypeDeviceTable(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeAnchorData exercises all OpenType GPOS Anchor formats and
+// their optional Device/VariationIndex children with arbitrary bounded bytes.
+func FuzzOpenTypeAnchorData(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 0, 0, 0},
+		{0, 2, 0xff, 0xfe, 0, 3, 0x12, 0x34},
+		{0, 3, 0, 10, 0, 20, 0, 10, 0, 0, 0x12, 0x34, 0x56, 0x78, 0x80, 0},
+		{0, 3, 0, 10, 0, 20, 0, 10, 0, 0, 0, 8, 0, 8, 0, 1, 0x40, 0},
+		{0, 3, 0, 10, 0, 20, 0, 9, 0, 0},
+		{0, 3, 0, 10, 0, 20, 0, 0xff, 0, 0},
+		{0, 4, 0, 0, 0, 0},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		got, err := parseOpenTypeAnchorData(data)
+		if err != nil {
+			return
+		}
+		if len(data) < 6 {
+			t.Fatalf("Anchor decoder accepted a truncated header: data=%x", data)
+		}
+		format := binary.BigEndian.Uint16(data[:2])
+		x := int16(binary.BigEndian.Uint16(data[2:4]))
+		y := int16(binary.BigEndian.Uint16(data[4:6]))
+		if got == nil || got.AnchorFormat != format || got.X != x || got.Y != y {
+			t.Fatalf("decoded Anchor header = %#v, want format=%d x=%d y=%d: data=%x", got, format, x, y, data)
+		}
+		switch format {
+		case 1:
+			if got.PointIndex != 0 || got.XDevice != nil || got.YDevice != nil {
+				t.Fatalf("format-1 Anchor retained format-specific fields: %#v data=%x", got, data)
+			}
+		case 2:
+			if len(data) < 8 {
+				t.Fatalf("decoder accepted truncated format-2 Anchor: data=%x", data)
+			}
+			point := binary.BigEndian.Uint16(data[6:8])
+			if got.PointIndex != point || got.XDevice != nil || got.YDevice != nil {
+				t.Fatalf("format-2 Anchor point/device fields = %#v, want point=%d: data=%x", got, point, data)
+			}
+		case 3:
+			if len(data) < 10 {
+				t.Fatalf("decoder accepted truncated format-3 Anchor: data=%x", data)
+			}
+			xOffset := binary.BigEndian.Uint16(data[6:8])
+			yOffset := binary.BigEndian.Uint16(data[8:10])
+			if (got.XDevice != nil) != (xOffset != 0) || (got.YDevice != nil) != (yOffset != 0) {
+				t.Fatalf("format-3 Anchor device presence = (%t,%t), want offsets (%d,%d): data=%x",
+					got.XDevice != nil, got.YDevice != nil, xOffset, yOffset, data)
+			}
+		default:
+			t.Fatalf("decoder accepted unsupported Anchor format %d: data=%x", format, data)
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
