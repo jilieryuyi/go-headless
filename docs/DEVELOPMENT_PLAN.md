@@ -1739,3 +1739,16 @@
 **Status:** IN_PROGRESS — adjacent variable-length Coverage child regression added; awaiting user-local full-suite validation. CI is ignored.
 
 **Acceptance:** Format 2 Coverage children that are physically adjacent and referenced in non-monotonic order decode independently without consuming bytes from the next sibling or changing logical section order.
+
+## Stage 240 — Reject Format 2 Coverage extents that cross an adjacent sibling boundary (2026-12-28)
+
+- [x] Add a malformed ChainContextPos Format 3 fixture with adjacent Format 2 Coverage children.
+- [x] Make the first child declare more range records than fit before the next child's offset.
+- [x] Verify the parser rejects the truncated first child instead of borrowing bytes from its valid neighbor.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — adjacent-sibling overrun rejection regression added; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** A malformed Coverage child cannot consume bytes belonging to the next physically adjacent child, even when those bytes would otherwise complete its declared record array.

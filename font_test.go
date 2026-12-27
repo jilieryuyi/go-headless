@@ -37609,6 +37609,39 @@ func TestOpenTypeChainContextPositionFormat3HandlesManySharedSectionCoverages(t 
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat3RejectsCoverageCrossingAdjacentSibling(t *testing.T) {
+	const firstOffset = 24
+	const secondOffset = 34
+	data := make([]byte, 44)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], 1)
+	binary.BigEndian.PutUint16(data[4:], uint16(firstOffset))
+	binary.BigEndian.PutUint16(data[6:], 1)
+	binary.BigEndian.PutUint16(data[8:], uint16(secondOffset))
+	binary.BigEndian.PutUint16(data[10:], 1)
+	binary.BigEndian.PutUint16(data[12:], uint16(firstOffset))
+	binary.BigEndian.PutUint16(data[14:], 0) // No positioning records.
+
+	// The first child declares two range records, but only one fits before
+	// the adjacent second Coverage child begins.
+	binary.BigEndian.PutUint16(data[firstOffset:], 2)
+	binary.BigEndian.PutUint16(data[firstOffset+2:], 2)
+	binary.BigEndian.PutUint16(data[firstOffset+4:], 1)
+	binary.BigEndian.PutUint16(data[firstOffset+6:], 1)
+	binary.BigEndian.PutUint16(data[firstOffset+8:], 0)
+	// A complete second child follows immediately and must not be borrowed
+	// to satisfy the first child's truncated range array.
+	binary.BigEndian.PutUint16(data[secondOffset:], 2)
+	binary.BigEndian.PutUint16(data[secondOffset+2:], 1)
+	binary.BigEndian.PutUint16(data[secondOffset+4:], 7)
+	binary.BigEndian.PutUint16(data[secondOffset+6:], 7)
+	binary.BigEndian.PutUint16(data[secondOffset+8:], 0)
+
+	if rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 0); err == nil {
+		t.Fatalf("accepted Coverage child that crossed its adjacent sibling boundary: %+v", rules)
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat3BoundsAdjacentFormat2Coverages(t *testing.T) {
 	const backtrackOffset = 34
 	const inputOffset = 24
