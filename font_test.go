@@ -16631,6 +16631,33 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	if clusters[0].XOffset != 0 || clusters[0].Advance != 10 {
 		t.Fatalf("unsupported contextual lookup changed glyph positioning: %#v", clusters[0])
 	}
+
+	// Reserved LookupFlag bits must also be rejected by the execution boundary,
+	// even when a synthetic nested lookup bypasses SFNT parsing/validation.
+	flagged := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	flaggedLookups := []gposPairLookup{{
+		lookupListIndex: 2,
+		lookupFlag: 0x0020,
+		single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+	}}
+	flagErr := applyGPOSReferencedLookupAt(flagged, flaggedLookups, 2, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if flagErr == nil || !strings.Contains(flagErr.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("reserved contextual LookupFlag error = %v, want explicit rejection", flagErr)
+	}
+	if flagged[0].XOffset != 0 || flagged[0].Advance != 10 {
+		t.Fatalf("reserved contextual LookupFlag changed glyph positioning: %#v", flagged[0])
+	}
+
+	parent := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	parentLookups := []gposPairLookup{{
+		lookupListIndex: 3,
+		lookupFlag: 0x0020,
+		contextual: []gposContextRule{{Input: [][]uint16{{10}}}},
+	}}
+	_, _, parentErr := applyGPOSContextualLookupAt(parent, parentLookups, 3, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if parentErr == nil || !strings.Contains(parentErr.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("reserved parent contextual LookupFlag error = %v, want explicit rejection", parentErr)
+	}
 }
 
 func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testing.T) {

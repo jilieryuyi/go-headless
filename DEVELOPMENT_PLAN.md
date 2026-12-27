@@ -27657,6 +27657,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 - [x] Trace the remaining DejaVu Sans mismatch to the real-font fixture selecting the last matching MarkToMark subtable, although the shaping engine enforces first-matching-subtable precedence within a Lookup.
 - [x] Change the fixture to select the first cmap-addressable parent/child pair in selected LookupList/subtable order, matching the actual execution path.
-- [ ] Obtain user-reported full local validation; if the real-font assertion still differs, inspect the exact selected subtable and shaping lookup trace before changing positioning semantics.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation after the latest GPOS/variable-font updates; the user reported the complete suite passes on 2026-12-28.
 
-**Status:** IMPLEMENTED — REAL-FONT EXPECTATION NOW FOLLOWS FIRST-MATCHING-SUBTABLE PRECEDENCE; LOCAL VALIDATION PENDING. Commit: `d5fc5ba`. CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The real-font expectation follows first-matching-subtable precedence within LookupList execution order. Commit: `d5fc5ba`. CI is excluded.
+
+
+## GPOS Stage 4057 — Reject reserved LookupFlag bits at contextual execution boundaries (2026-12-28)
+
+- [x] Keep eager SFNT LookupFlag validation as the primary parser contract.
+- [x] Add a defensive execution-boundary check for reserved GPOS LookupFlag bits in referenced and contextual lookup execution, so synthetic/nested lookup graphs cannot bypass parser validation.
+- [x] Extend the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` in `font_test.go` to cover invalid nested and parent contextual flags and verify positioning remains unchanged.
+- [x] Keep all coverage in the existing module test file; no new test file or dependency.
+- [ ] Run the focused contextual GPOS regression and full local `go test ./... -json -timeout=300s` on this exact commit.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.

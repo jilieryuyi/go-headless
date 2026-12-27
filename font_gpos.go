@@ -1382,6 +1382,17 @@ type gposContextualExecutionKey struct {
 	position        int
 }
 
+// validateGPOSLookupExecutionFlag rejects reserved bits even when a lookup is
+// supplied through an internal contextual-execution path rather than parsed
+// from an SFNT table. Parsed fonts are validated eagerly; this guard keeps the
+// execution helpers safe for synthetic and nested lookup graphs as well.
+func validateGPOSLookupExecutionFlag(flag uint16) error {
+	if flag&0x00e0 != 0 {
+		return fmt.Errorf("goheadless: GPOS LookupFlag has reserved bits set: 0x%04x", flag)
+	}
+	return nil
+}
+
 func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
@@ -1397,6 +1408,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			continue
 		}
 		found = true
+		if err := validateGPOSLookupExecutionFlag(lookup.lookupFlag); err != nil {
+			return err
+		}
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
@@ -1501,6 +1515,9 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex || (len(parent.contextual) == 0 && len(parent.chainedContextual) == 0) {
 			continue
+		}
+		if err := validateGPOSLookupExecutionFlag(parent.lookupFlag); err != nil {
+			return false, position, err
 		}
 		// LookupFlag applies to the glyph at the PosLookupRecord target too.
 		// The contextual matcher intentionally keeps its starting glyph in
