@@ -397,30 +397,48 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	}
 	var storeData []byte
 	var storeEnd uint64
-	if varStoreOffset != 0 {
-		storeData = table[int(varStoreOffset):]
-		// Measure the store's encoded extent without allocating decoded
-		// regions/deltas, so an overlapping map is rejected before it is
-		// interpreted as an independent structure.
-		storeLength, lengthErr := itemVariationStoreEncodedLength(storeData)
-		if lengthErr != nil || storeLength < 8 || uint64(storeLength) > uint64(len(table))-varStoreOffset {
-			return fmt.Errorf("goheadless: invalid avar variation store extent")
+	parseAxisIndexMap := func() error {
+		if axisIndexMapOffset == 0 || len(axisIndices) != 0 {
+			return nil
 		}
-		storeEnd = varStoreOffset + uint64(storeLength)
-	}
-	// Validate the map before decoding the potentially much larger store,
-	// regardless of which structure appears first in the table.
-	if axisIndexMapOffset != 0 && varStoreOffset != 0 &&
-		axisIndexMapOffset < storeEnd && varStoreOffset < axisIndexMapOffset+4 {
-		return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
-	}
-	if axisIndexMapOffset != 0 {
 		entries, mapLength, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
 		if err != nil {
 			return err
 		}
 		axisIndices = entries
 		axisMapEnd = axisIndexMapOffset + uint64(mapLength)
+		return nil
+	}
+	// If the map comes first, its extent can be checked without touching the
+	// store. This also preserves a precise overlap error when the store offset
+	// points into the map.
+	if axisIndexMapOffset != 0 && (varStoreOffset == 0 || axisIndexMapOffset < varStoreOffset) {
+		if err := parseAxisIndexMap(); err != nil {
+			return err
+		}
+		if varStoreOffset != 0 && axisMapEnd > varStoreOffset {
+			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
+		}
+	}
+	if varStoreOffset != 0 {
+		storeData = table[int(varStoreOffset):]
+		// Measure the store's encoded extent without allocating decoded
+		// regions/deltas. A map that starts inside this extent is an overlap,
+		// not a second structure to decode.
+		storeLength, lengthErr := itemVariationStoreEncodedLength(storeData)
+		if lengthErr != nil || storeLength < 8 || uint64(storeLength) > uint64(len(table))-varStoreOffset {
+			return fmt.Errorf("goheadless: invalid avar variation store extent")
+		}
+		storeEnd = varStoreOffset + uint64(storeLength)
+	}
+	if axisIndexMapOffset != 0 {
+		if axisIndexMapOffset >= varStoreOffset && varStoreOffset != 0 &&
+			axisIndexMapOffset < storeEnd {
+			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
+		}
+		if err := parseAxisIndexMap(); err != nil {
+			return err
+		}
 		if varStoreOffset != 0 && axisIndexMapOffset < storeEnd && varStoreOffset < axisMapEnd {
 			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
 		}
