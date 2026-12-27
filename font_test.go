@@ -28128,15 +28128,15 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			break
 		}
 	}
-	if markToMarkLookup == nil {
-		t.Log("DejaVu Sans Latin fixture has no cmap-addressable MarkToMark parent/child pair; synthetic MarkToMark coverage remains authoritative")
-	} else {
 	fontMetrics, metricsErr := font.Metrics()
 	if metricsErr != nil {
 		t.Fatalf("read DejaVu Sans metrics for MarkToMark: %v", metricsErr)
 	}
 	markScale := 20 / float64(fontMetrics.UnitsPerEm)
 	anchorContext := &gposDeviceContext{Font: font}
+	if markToMarkLookup == nil {
+		t.Log("DejaVu Sans Latin fixture has no cmap-addressable MarkToMark parent/child pair; synthetic MarkToMark coverage remains authoritative")
+	} else {
 	stackedMarkSource := "a" + string(markToMarkParentRune) + string(markToMarkChildRune)
 	stackedMarkShaped, err := shaper.ShapeText(stackedMarkSource, style)
 	if err != nil {
