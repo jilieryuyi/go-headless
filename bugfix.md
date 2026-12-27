@@ -6841,3 +6841,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The user's MarkToMark failure prints values matching the current committed assertion (`Advance == 500`, offsets `(7,8)`, expected glyph/text). This is inconsistent with a failure of that exact predicate and suggests the test process may be using a different/stale checkout or source revision. The previous fixture commit `ddd48616` and this follow-up `708835b5` must be present locally before rerunning; do not weaken the assertion.
 - Commit: `708835b52a7f4f4130c6a19c55c24543b66de31f` (`test(font): target contextual mark base fixture by glyph`).
 - Validation: pending synchronized local focused regressions and full suite. No production code changed. CI results are excluded.
+
+
+## 2026-12-27 — Post-GSUB contextual attachment follow-up
+
+- The ChainContextPos Format 3 fixture still encoded backtrack glyph 1 even though the preceding GSUB ChainContextSubst changes that glyph to 4. Updated the shared builder so a requested target base glyph is also used in the nearest-first backtrack Coverage. This addresses the observed no-op MarkToBase attachment in the ChainContextPos regression.
+- The MarkToMark child XOffset expectation of 18 omitted the preceding parent's 500-unit advance. The application computes parent anchor + parent offset − child anchor − preceding advance, so the fixture's anchor difference 18 yields XOffset -482; YOffset remains 38 and child advance remains 500. Updated the assertion rather than weakening positioning behavior.
+- The remaining ContextPos unsupported-anchor report is not yet conclusively diagnosed from the available output. MarkToBase parser errors now include the MarkRecord/BaseAnchor glyph, class, and relative array offset to isolate which anchor bytes are malformed on the next focused run.
+- Commits: f75c7ac974ed62ac0366b004ac3500b1aab71701 (post-GSUB fixture glyph and MarkToMark coordinate expectation); 6146084596fe9f8512111c8e51f4ae6f6be0ac21 (anchor parse diagnostics); f8206dab8fa1cba449b479dda89d3d1229f784dc (plan reopened).
+- Validation: pending synchronized local focused tests and full suite. No claim of a passing run. CI results are excluded.
