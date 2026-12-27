@@ -17922,6 +17922,29 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 			t.Fatal("expected ItemVariationData/VariationRegionList overlap to be rejected")
 		}
 	})
+	t.Run("decoded allocation budget", func(t *testing.T) {
+		const dataCount = 17
+		const itemCount = 0xffff
+		headerEnd := 8 + dataCount*4
+		regionStart := headerEnd
+		dataStart := regionStart + 4
+		data := make([]byte, dataStart+6)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], uint32(regionStart))
+		binary.BigEndian.PutUint16(data[6:], dataCount)
+		binary.BigEndian.PutUint16(data[regionStart:], 0)
+		binary.BigEndian.PutUint16(data[regionStart+2:], 0)
+		binary.BigEndian.PutUint16(data[dataStart:], itemCount)
+		// Each repeated subtable declares 65,535 empty delta rows. The
+		// encoded input is tiny, but eagerly allocating every row would be
+		// disproportionate. The parser must stop at its decoded-value budget.
+		for i := 0; i < dataCount; i++ {
+			binary.BigEndian.PutUint32(data[8+i*4:], uint32(dataStart))
+		}
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("decoded allocation budget error = %v, want budget rejection", err)
+		}
+	})
 	t.Run("large unsorted non-overlapping data offsets", func(t *testing.T) {
 		const count = 4096
 		headerEnd := 8 + count*4
