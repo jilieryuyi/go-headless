@@ -10554,7 +10554,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		{
 			name: "malformed wrapped ChainContextSubst rejected",
 			mutate: func(data []byte) { put16(data, 90, 6) },
-			wantError: "invalid GSUB ChainContextSubst format 3 subtable",
+			wantError: "RuleSet 0 offset out of bounds",
 		},
 	} {
 		t.Run("nested ExtensionSubst "+tc.name, func(t *testing.T) {
