@@ -7405,3 +7405,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Coverage note:** The new helper-level test isolates override-stack direction propagation and confirms both the working cluster and exported source-span metadata. It deliberately complements rather than replaces the existing end-to-end RLO/PDF layout test, which also checks visual order and source byte positions.
 
 **Validation boundary:** No Go tests were executed in this session. Do not treat the new regression as passing until the focused and full local commands pass. CI results are intentionally excluded.
+
+
+## Stage 4019 — Apply override metadata at visual-fragment reconstruction boundary — 2026-12-27
+
+- [x] Trace why the end-to-end PDF regression still reports all source-span directions as LTR after the cluster-order fix.
+- [x] Add an explicit logical-order pass for LRO/RLO/PDF scope, independent of the L2 visual-level calculation.
+- [x] Apply the resolved override direction to the visual clusters immediately before final TextFragment reconstruction.
+- [x] Extend the existing nested override test to exercise the logical-order override pass and assert both cluster and source-span direction metadata.
+- [ ] Run the focused RLO/PDF end-to-end test and nested override regression.
+- [ ] Run the full `go test ./... -json -timeout=300s` suite.
+- [ ] Revisit whether formatting controls are preserved as source spans through all shaping paths; add a shaping integration regression if needed.
+
+**Status:** IMPLEMENTATION AND REGRESSION ASSERTIONS COMMITTED; validation pending. Source commits: `131145b`, `86675ef`; test commit: 361ba2340e4d5b810ae0bb182d412ee271a4f528.
+
+**Root-cause refinement:** Updating the cluster slice inside the visual-level algorithm did not reliably protect the final metadata boundary. The new pass computes override scope in logical source order, then applies the resulting direction by original cluster index after visual reordering and immediately before fragment reconstruction. This separates semantic override resolution from L2 ordering and makes the exported `TextSourceSpan.Direction` assignment explicit.
+
+**Validation boundary:** Go tests were not executable in this session. The user-reported regression remains open until focused and full local test runs pass. CI results are excluded.
