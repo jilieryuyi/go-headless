@@ -26805,10 +26805,22 @@ A repeated run still failed the original regression, so the fixture was simplifi
 ## GSUB Stage 3982 — Preserve GPOS mark attachment across non-contiguous ligature source spans
 
 - [x] Inspect MarkToLigature, MarkToBase, MarkToMark, PairPos, contextual GSUB, and line-break consumers for their assumptions about no-glyph clusters and cluster adjacency.
-- [x] Record consumer behavior: MarkToBase and MarkToLigature stop at the first no-glyph cluster; MarkToMark scans backward to the previous visible glyph; PairPos uses visible-glyph traversal; line construction emits every cluster's text in order and honors each cluster's BreakAfter.
-- [x] Confirm the source-continuation approach needs an explicit span marker on both retained interstitial glyphless clusters and later consumed-component text clusters. Mark attachment may cross only clusters explicitly belonging to that ligature span; unrelated glyphless clusters must remain boundaries.
-- [ ] Add a regression where a mark follows a non-contiguous ligature whose components span a glyphless selector, and verify the intended ligature component anchor remains discoverable.
-- [ ] Implement source-ordered continuation clusters plus narrowly scoped MarkToBase/MarkToLigature traversal; preserve LookupFlag semantics, component metadata, advances, and break opportunities.
+- [x] Record consumer behavior: MarkToBase and MarkToLigature stop at ordinary no-glyph clusters; MarkToMark scans backward to the previous visible glyph; PairPos uses visible-glyph traversal; line construction emits every cluster's text in order and honors each cluster's BreakAfter.
+- [x] Add `LigatureSpanContinuation` metadata to identify clusters retained inside a non-contiguous ligature's source span without globally changing no-glyph traversal.
+- [x] Update MarkToBase and MarkToLigature base searches to cross only explicitly marked ligature-span continuation clusters; unrelated no-glyph clusters remain boundaries.
+- [x] Add GPOS regression coverage proving MarkToLigature can find the ligature through marked continuations and cannot cross an unrelated glyphless cluster.
 - [ ] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
-**Status:** CONSUMER AUDIT COMPLETE — EXPLICIT SPAN METADATA REQUIRED. Globally skipping glyphless clusters would change existing attachment boundaries and is not acceptable.
+**Status:** IMPLEMENTED — VALIDATION PENDING. The GPOS traversal is narrowly scoped by explicit continuation metadata; ordinary glyphless-cluster boundaries remain unchanged.
+
+## GSUB Stage 3983 — Preserve source order for non-contiguous ligature substitutions
+
+- [x] Keep contiguous ligatures on the existing compact representation, preserving merged text and consumed-cluster removal behavior.
+- [x] For non-contiguous ligatures, retain every source cluster in original order, keep the output glyph on the first component, and convert later consumed components into zero-advance no-glyph continuation clusters.
+- [x] Preserve interstitial glyphless and LookupFlag-ignored clusters, tagging only the clusters inside the matched ligature span.
+- [x] Keep contextual GSUB SequenceIndex remapping for compact contiguous ligatures; non-contiguous ligatures remove no clusters and therefore require no index remapping.
+- [x] Update helper-level and selected-Lookup integration tests to validate exact source-text reconstruction for a variation selector between components.
+- [x] Update ignored-mark regression to verify source text remains ordered and the ignored mark glyph is preserved.
+- [ ] Run focused tests for contiguous/non-contiguous GSUB ligatures, GPOS MarkToLigature span traversal, and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Non-contiguous ligatures now preserve the source cluster sequence while retaining one glyph-bearing ligature cluster and component metadata.
