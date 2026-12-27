@@ -174,9 +174,10 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
 		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
-			updated, _, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
+			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
 			if matched {
 				*clusters = updated
+				remapAfterRemoval(consumedPositions, target)
 			}
 		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
@@ -406,13 +407,42 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 			}
 		}
 
-		// Preserve each source cluster in its original position. Only the
-		// first component carries the resulting glyph; later consumed glyphs
-		// become source-only continuation clusters. Interstitial clusters
-		// remain untouched except for the explicit ligature-span marker.
-		updated := append([]ShapedCluster(nil), clusters...)
-		updated[start] = merged
 		lastPosition := matchedPositions[len(matchedPositions)-1]
+		contiguous := lastPosition-start+1 == len(matchedPositions)
+		updated := append([]ShapedCluster(nil), clusters...)
+		if contiguous {
+			// A contiguous ligature can keep the compact historical shape:
+			// concatenating its component text does not reorder source text.
+			var source strings.Builder
+			source.WriteString(current.Text)
+			for _, position := range matchedPositions[1:] {
+				source.WriteString(clusters[position].Text)
+			}
+			merged.Text = source.String()
+			merged.BreakAfter = clusters[lastPosition].BreakAfter
+			updated[start] = merged
+			remove := make(map[int]bool, len(matchedPositions)-1)
+			for _, position := range matchedPositions[1:] {
+				remove[position] = true
+			}
+			compacted := make([]ShapedCluster, 0, len(clusters)-len(remove))
+			for i, cluster := range updated {
+				if i == start {
+					compacted = append(compacted, cluster)
+					continue
+				}
+				if !remove[i] {
+					compacted = append(compacted, cluster)
+				}
+			}
+			return compacted, matchedPositions[1:], true
+		}
+
+		// For a non-contiguous ligature, keep every source cluster in place.
+		// Only the first component carries the resulting glyph; later consumed
+		// glyphs become source-only continuation clusters. Interstitial clusters
+		// remain in order and are tagged as belonging to this ligature span.
+		updated[start] = merged
 		for i := start + 1; i <= lastPosition; i++ {
 			updated[i].LigatureSpanContinuation = true
 		}
@@ -428,8 +458,8 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 			continuation.LigatureSpanContinuation = true
 			updated[position] = continuation
 		}
-		// No clusters are removed: contextual SequenceIndex values and source
-		// positions remain stable. The second return value is therefore nil.
+		// No source clusters are removed, so contextual SequenceIndex values
+		// remain stable for non-contiguous ligatures.
 		return updated, nil, true
 	}
 	return clusters, nil, false
