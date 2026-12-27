@@ -9472,3 +9472,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commit: d83714d5a84185138caa28c26b8eca5ce75415d0. CI results are excluded from development decisions.
 
 **Acceptance:** A no-glyph source cluster between cursive participants contributes its advance to the target glyph's pen origin without being mutated by GPOS.
+
+
+## Font shaping Stage 4140 — Correct CursivePos anchor expectation
+
+- [x] Recalculate the vertical CursivePos offset independently from the horizontal pen advance.
+- [x] Correct the IgnoreMarks and GDEF mark-filtering regressions to expect `YOffset = ExitAnchor.Y - EntryAnchor.Y = 20 - 4 = 16`.
+- [x] Preserve the horizontal expectation `XOffset = left advance + skipped advance + ExitAnchor.X - EntryAnchor.X = 5 + 11 + 10 - 3 = 23`.
+- [ ] Run the focused CursivePos tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** TEST EXPECTATIONS CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. Test commit: dd60c2e59e167149ff7ea43cca996d91ecc36d26. The reported implementation result (23, 16) is consistent with the anchor-alignment calculation; the prior expected Y offset of 21 incorrectly mixed the ignored mark's Y offset into the cursive connection. CI results are excluded.
+
+**Acceptance:** Existing CursivePos LookupFlag regressions assert independent, correct horizontal and vertical anchor alignment, while ignored mark data remains unchanged.
