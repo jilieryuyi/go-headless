@@ -7998,14 +7998,15 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
 	appendTable("head", head)
-	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies ten bytes
-	binary.BigEndian.PutUint16(loca[4:6], 5)
+	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies twelve bytes
+	binary.BigEndian.PutUint16(loca[4:6], 6)
 	appendTable("loca", loca)
-	glyf := make([]byte, 10)
+	glyf := make([]byte, 12)
 	binary.BigEndian.PutUint16(glyf[2:4], 0) // xMin
 	binary.BigEndian.PutUint16(glyf[4:6], 0xffec) // yMin = -20
 	binary.BigEndian.PutUint16(glyf[6:8], 100)
 	binary.BigEndian.PutUint16(glyf[8:10], 700)
+	binary.BigEndian.PutUint16(glyf[10:12], 0) // zero instruction bytes
 	appendTable("glyf", glyf)
 	// Even a malformed VORG table must be ignored for TrueType outlines.
 	appendTable("VORG", []byte{0xff})
@@ -29435,6 +29436,12 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	if bottom != 760 {
 		t.Fatalf("bottom side bearing = %v, want unchanged value 760", bottom)
 	}
+	// The outline tables above are present only to calculate the TrueType
+	// bottom side bearing. Remove them before checking the CFF/VORG origin:
+	// this fixture's expected base origin is the VORG default (800).
+	delete(font.tables, "glyf")
+	delete(font.tables, "loca")
+	delete(font.tables, "head")
 	baseOrigin, err := font.GlyphVerticalOriginY(1)
 	if err != nil {
 		t.Fatalf("base TrueType vertical origin: %v", err)
