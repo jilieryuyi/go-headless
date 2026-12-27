@@ -15749,6 +15749,67 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 }
 
 
+
+func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *testing.T) {
+	build := func(chained, duplicateRule bool) []byte {
+		var data []byte
+		var coverageOffset int
+		if duplicateRule {
+			coverageOffset = 30
+			data = make([]byte, 36)
+			binary.BigEndian.PutUint16(data[4:], 1)
+			binary.BigEndian.PutUint16(data[6:], 8)
+			binary.BigEndian.PutUint16(data[8:], 2)
+			binary.BigEndian.PutUint16(data[10:], 6)
+			binary.BigEndian.PutUint16(data[12:], 6)
+		} else {
+			coverageOffset = 24
+			data = make([]byte, 30)
+			binary.BigEndian.PutUint16(data[4:], 2)
+			binary.BigEndian.PutUint16(data[6:], 10)
+			binary.BigEndian.PutUint16(data[8:], 10)
+			binary.BigEndian.PutUint16(data[10:], 0)
+		}
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+		if chained {
+			// Both chained and non-chained Format 1 headers have the same
+			// Coverage/RuleSet offset layout; only their rule payloads differ.
+			binary.BigEndian.PutUint16(data[0:], 1)
+		}
+		binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+		if duplicateRule {
+			binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
+			binary.BigEndian.PutUint16(data[coverageOffset+4:], 4)
+		} else {
+			binary.BigEndian.PutUint16(data[coverageOffset+2:], 2)
+			binary.BigEndian.PutUint16(data[coverageOffset+4:], 4)
+			binary.BigEndian.PutUint16(data[coverageOffset+6:], 6)
+		}
+		return data
+	}
+
+	for _, parser := range []struct {
+		name string
+		parse func([]byte, uint16, uint16) ([]gposContextRule, error)
+	}{
+		{name: "ContextPos", parse: parseOpenTypeContextPositionFormat1},
+		{name: "ChainContextPos", parse: parseOpenTypeChainContextPositionFormat1},
+	} {
+		for _, duplicateRule := range []bool{false, true} {
+			name := "duplicate RuleSet offsets"
+			if duplicateRule {
+				name = "duplicate PosRule offsets"
+			}
+			t.Run(parser.name+"/"+name, func(t *testing.T) {
+				if _, err := parser.parse(build(parser.name == "ChainContextPos", duplicateRule), 16, 4); err == nil {
+					t.Fatal("accepted duplicate contextual sibling offsets")
+				}
+			})
+		}
+	}
+}
+
 func TestOpenTypeContextualPositioningFormat2Parser(t *testing.T) {
 	build := func(classDefFormat uint16) []byte {
 		coverageOffset := 38
