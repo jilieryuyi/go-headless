@@ -9123,8 +9123,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT MarkToMark integration test with the GSUB-produced mark as the parent mark.
 - [x] Preserve an intervening mark with a nonmatching MarkAttachmentType and verify parent traversal skips it.
 - [x] Assert the child mark receives the expected parent-anchor plus child-anchor adjustment while the filtered mark remains unchanged.
-- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after correcting the fixture's hmtx advance expectation.
-- [ ] Run `go test ./... -json -timeout=300s` after correcting both reported regression-fixture issues.
+- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after fixture correction commit `ddd48616`.
+- [ ] Run both focused GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after fixture correction commit `ddd48616`.
 
 **Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The original MarkToMark fixture's expected child offsets remain (18, 38), with filtered mark identity, text, offsets, and advance unchanged. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
 
