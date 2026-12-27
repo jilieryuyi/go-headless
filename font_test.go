@@ -15751,7 +15751,7 @@ func TestOpenTypeContextualPositioningFormat1Parser(t *testing.T) {
 
 
 func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *testing.T) {
-	build := func(chained, duplicateRule bool) []byte {
+	build := func(duplicateRule bool) []byte {
 		var data []byte
 		var coverageOffset int
 		if duplicateRule {
@@ -15772,11 +15772,6 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 		}
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
-		if chained {
-			// Both chained and non-chained Format 1 headers have the same
-			// Coverage/RuleSet offset layout; only their rule payloads differ.
-			binary.BigEndian.PutUint16(data[0:], 1)
-		}
 		binary.BigEndian.PutUint16(data[coverageOffset:], 1)
 		if duplicateRule {
 			binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
@@ -15802,7 +15797,7 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 				name = "duplicate PosRule offsets"
 			}
 			t.Run(parser.name+"/"+name, func(t *testing.T) {
-				if _, err := parser.parse(build(parser.name == "ChainContextPos", duplicateRule), 16, 4); err == nil {
+				if _, err := parser.parse(build(duplicateRule), 16, 4); err == nil {
 					t.Fatal("accepted duplicate contextual sibling offsets")
 				}
 			})
