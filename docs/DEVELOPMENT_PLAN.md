@@ -8373,3 +8373,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `9ba5ee7d9a1778b39c536577b27c38328e009bc3`. Production parser unchanged. Stage 4074/4075 remain subject to revalidation after the Format 1 ValueFormat fixture correction (`71bcb2bdd979ff2fac637720a7be105a06f57b8b`); the user has not yet reported a passing run for that correction. CI results are excluded.
 
 **Next:** Validate Stages 4074–4076 together. Then expand Format 2 coverage to multi-cell class matrices and verify distinct VariationIndex offsets are resolved according to each cell's ValueRecord slot without leaking adjustments between class pairs. CI results are excluded.
+
+
+### Stage 4074/4075 follow-up — PairPos Format 1 fixture offsets and zero-offset builder safety — 2026-12-27
+
+- [x] Move the Format 1 VariationIndex tables to offsets 32 and 38, after the PairSet and Coverage data, and size the execution fixture to 44 bytes.
+- [x] Move the shared-reference fixture to offset 32 with a 38-byte table extent; keep the truncated-record and sibling-overlap cases independently invalid.
+- [x] Fix the bounds-test builder so a zero Device offset means "no table" and never writes six zero bytes over the PairPos header.
+- [ ] Re-run the Format 1 parse/execute and boundary tests.
+- [ ] Re-run Stage 4076 Format 2 VariationIndex tests.
+- [ ] Re-run `go test ./... -json -timeout=300s`.
+
+**Status:** TEST FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commits: `bb50a01a9b272c03aacf7ac287a426b6aeff02a6` (move Format 1 VariationIndex tables beyond the coverage payload) and `b00a20fb1ed20b89806abe4a81c7849f6ee245b6` (prevent zero-offset builder writes from corrupting the PairPos header). The user-reported failure was produced against the prior fixture version; these corrections are not yet locally verified. Production parser unchanged. CI results are excluded.
