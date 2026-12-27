@@ -18156,6 +18156,31 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 			t.Fatalf("LONG_WORDS mixed-width rows = %v, want %v", store.Data[0].Deltas, want)
 		}
 	})
+	t.Run("LONG_WORDS flag with zero wide columns", func(t *testing.T) {
+		// With LONG_WORDS set and a zero low-bit count, every delta
+		// remains a signed 16-bit value.
+		data := buildStore(0x8000, []byte{0x80, 0x00, 0x7f, 0xff}, nil)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse LONG_WORDS zero-wide-column deltas: %v", err)
+		}
+		if got, want := store.Data[0].Deltas[0], []int32{-32768, 32767}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("LONG_WORDS zero-wide-column deltas = %v, want %v", got, want)
+		}
+	})
+
+	t.Run("ordinary all-wide columns", func(t *testing.T) {
+		// When wordDeltaCount equals regionIndexCount, there is no
+		// trailing int8 section.
+		data := buildStore(2, []byte{0x80, 0x00, 0x7f, 0xff}, nil)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse ordinary all-wide deltas: %v", err)
+		}
+		if got, want := store.Data[0].Deltas[0], []int32{-32768, 32767}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("ordinary all-wide deltas = %v, want %v", got, want)
+		}
+	})
 }
 
 // TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions covers legal
