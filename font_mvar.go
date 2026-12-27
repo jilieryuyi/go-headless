@@ -100,6 +100,9 @@ type VariableFontMetrics struct {
 	WinAscent, WinDescent float64
 	HasOS2XHeightCapHeight bool
 	XHeight, CapHeight float64
+
+	HasVerticalMetrics bool
+	VerticalAscent, VerticalDescent, VerticalLineGap float64
 }
 
 type os2VariationMetrics struct {
@@ -140,6 +143,24 @@ func parseOS2VariationMetrics(data []byte) (os2VariationMetrics, error) {
 	return metrics, nil
 }
 
+type vheaVariationMetrics struct {
+	ascent, descent, lineGap int16
+}
+
+func parseVHEAVariationMetrics(data []byte) (vheaVariationMetrics, error) {
+	var metrics vheaVariationMetrics
+	if len(data) < 36 {
+		return metrics, errors.New("goheadless: truncated vhea metrics")
+	}
+	if binary.BigEndian.Uint32(data[:4]) != 0x00010000 {
+		return metrics, errors.New("goheadless: unsupported vhea version")
+	}
+	metrics.ascent = int16(binary.BigEndian.Uint16(data[4:6]))
+	metrics.descent = int16(binary.BigEndian.Uint16(data[6:8]))
+	metrics.lineGap = int16(binary.BigEndian.Uint16(data[8:10]))
+	return metrics, nil
+}
+
 // FontMetricsWithVariations returns horizontal global metrics adjusted by MVAR.
 // Metrics remains the unchanged static-font API.
 func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) (VariableFontMetrics, error) {
@@ -155,6 +176,16 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		GlyphCount: static.GlyphCount,
 	}
 	var os2 os2VariationMetrics
+	if data, ok := f.Table("vhea"); ok {
+		vhea, vheaErr := parseVHEAVariationMetrics(data)
+		if vheaErr != nil {
+			return VariableFontMetrics{}, vheaErr
+		}
+		result.HasVerticalMetrics = true
+		result.VerticalAscent = float64(vhea.ascent)
+		result.VerticalDescent = float64(vhea.descent)
+		result.VerticalLineGap = float64(vhea.lineGap)
+	}
 	if data, ok := f.Table("OS/2"); ok {
 		os2, err = parseOS2VariationMetrics(data)
 		if err != nil {
@@ -196,6 +227,26 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		{tag: "hdsc", target: &result.Descent},
 		{tag: "hlgp", target: &result.LineGap},
 	} {
+		delta, deltaErr := parsed.delta(item.tag, coordinates)
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
+		*item.target += delta
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	for _, item := range []struct {
+		tag string
+		target *float64
+	}{
+		{tag: "vasc", target: &result.VerticalAscent},
+		{tag: "vdsc", target: &result.VerticalDescent},
+		{tag: "vlgp", target: &result.VerticalLineGap},
+	} {
+		if !result.HasVerticalMetrics {
+			break
+		}
 		delta, deltaErr := parsed.delta(item.tag, coordinates)
 		if deltaErr != nil {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
