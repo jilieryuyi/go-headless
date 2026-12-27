@@ -36808,6 +36808,48 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+
+func FuzzOpenTypeExtensionPositioningSubtable(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 1, 0, 0, 0, 8, 0, 1},
+		{0, 1, 0, 8, 0, 0, 0, 8, 0, 1},
+		{0, 1, 0, 8, 0, 0, 0, 10, 0, 1, 0, 2},
+		{0, 1, 0, 0, 0, 0, 0, 8, 0, 1},
+		{0, 2, 0, 1, 0, 0, 0, 8, 0, 1},
+		{0, 1, 0, 9, 0, 0, 0, 8, 0, 1},
+		{0, 1, 0, 1, 0xff, 0xff, 0xff, 0xff},
+		{0, 1, 0, 1, 0, 0, 0, 7},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		target, err := parseOpenTypeExtensionPositioningSubtable(data)
+		if err != nil {
+			return
+		}
+		if len(data) < 8 || len(target) < 2 {
+			t.Fatalf("accepted ExtensionPos has invalid target extent: data=%x target=%x", data, target)
+		}
+		offset := uint64(binary.BigEndian.Uint32(data[4:8]))
+		if offset < 8 || offset > uint64(len(data))-2 {
+			t.Fatalf("accepted ExtensionPos target offset %d outside input length %d", offset, len(data))
+		}
+		if !bytes.Equal(target, data[int(offset):]) {
+			t.Fatalf("ExtensionPos target slice does not match encoded offset: data=%x target=%x", data, target)
+		}
+		again, err := parseOpenTypeExtensionPositioningSubtable(data)
+		if err != nil {
+			t.Fatalf("accepted ExtensionPos input failed on repeat parse: %x: %v", data, err)
+		}
+		if !bytes.Equal(target, again) {
+			t.Fatalf("ExtensionPos target changed on repeat parse: %x", data)
+		}
+	})
+}
+
+
 func FuzzOpenTypeSinglePositioningParser(f *testing.F) {
 	seeds := [][]byte{
 		nil,
