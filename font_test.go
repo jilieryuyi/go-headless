@@ -17516,7 +17516,7 @@ func TestSelectedGPOSSinglePositionFormat1UsesFirstMatchingSubtable(t *testing.T
 }
 
 func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) {
-	gpos := make([]byte, 180)
+	gpos := make([]byte, 200)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 32)
@@ -17549,40 +17549,39 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[60:], 6)
 	binary.BigEndian.PutUint16(gpos[62:], 68)
 
-	writePairLookup := func(start int, adjustment int16) {
+	writePairLookup := func(start int, firstAdjustment, secondAdjustment int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // Pair Adjustment
 		binary.BigEndian.PutUint16(gpos[start+4:], 1)
 		binary.BigEndian.PutUint16(gpos[start+6:], 8)
 		sub := start + 8
 		binary.BigEndian.PutUint16(gpos[sub:], 2)
-		binary.BigEndian.PutUint16(gpos[sub+2:], 24) // Coverage
-		binary.BigEndian.PutUint16(gpos[sub+4:], 4)  // First XAdvance
-		binary.BigEndian.PutUint16(gpos[sub+8:], 30) // ClassDef1
-		binary.BigEndian.PutUint16(gpos[sub+10:], 38) // ClassDef2
+		binary.BigEndian.PutUint16(gpos[sub+2:], 32) // Coverage
+		binary.BigEndian.PutUint16(gpos[sub+4:], 4)  // ValueFormat1: XAdvance
+		binary.BigEndian.PutUint16(gpos[sub+6:], 4)  // ValueFormat2: XAdvance
+		binary.BigEndian.PutUint16(gpos[sub+8:], 38) // ClassDef1
+		binary.BigEndian.PutUint16(gpos[sub+10:], 46) // ClassDef2
 		binary.BigEndian.PutUint16(gpos[sub+12:], 2)
 		binary.BigEndian.PutUint16(gpos[sub+14:], 2)
-		// Four distinct matrix cells; class pair (1,1) carries adjustment.
-		binary.BigEndian.PutUint16(gpos[sub+16:], 0)
-		binary.BigEndian.PutUint16(gpos[sub+18:], 0)
-		binary.BigEndian.PutUint16(gpos[sub+20:], 0)
-		binary.BigEndian.PutUint16(gpos[sub+22:], uint16(adjustment))
+		// The (1,1) class pair adjusts both glyphs in each Lookup.
+		binary.BigEndian.PutUint16(gpos[sub+28:], uint16(firstAdjustment))
+		binary.BigEndian.PutUint16(gpos[sub+30:], uint16(secondAdjustment))
 		// Coverage format 1 contains first glyph 3.
-		binary.BigEndian.PutUint16(gpos[sub+24:], 1)
-		binary.BigEndian.PutUint16(gpos[sub+26:], 1)
-		binary.BigEndian.PutUint16(gpos[sub+28:], 3)
-		// ClassDef1: glyph 3 -> class 1.
-		binary.BigEndian.PutUint16(gpos[sub+30:], 1)
-		binary.BigEndian.PutUint16(gpos[sub+32:], 3)
+		binary.BigEndian.PutUint16(gpos[sub+32:], 1)
 		binary.BigEndian.PutUint16(gpos[sub+34:], 1)
-		binary.BigEndian.PutUint16(gpos[sub+36:], 1)
-		// ClassDef2: glyph 4 -> class 1.
+		binary.BigEndian.PutUint16(gpos[sub+36:], 3)
+		// ClassDef1: glyph 3 -> class 1.
 		binary.BigEndian.PutUint16(gpos[sub+38:], 1)
-		binary.BigEndian.PutUint16(gpos[sub+40:], 4)
+		binary.BigEndian.PutUint16(gpos[sub+40:], 3)
 		binary.BigEndian.PutUint16(gpos[sub+42:], 1)
 		binary.BigEndian.PutUint16(gpos[sub+44:], 1)
+		// ClassDef2: glyph 4 -> class 1.
+		binary.BigEndian.PutUint16(gpos[sub+46:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+48:], 4)
+		binary.BigEndian.PutUint16(gpos[sub+50:], 1)
+		binary.BigEndian.PutUint16(gpos[sub+52:], 1)
 	}
-	writePairLookup(64, -30)
-	writePairLookup(126, 99)
+	writePairLookup(64, -30, 5)
+	writePairLookup(126, 99, 7)
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
@@ -17611,10 +17610,10 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	if lookups[0].lookupListIndex != 0 || lookups[1].lookupListIndex != 1 {
 		t.Fatalf("selected lookup order = (%d, %d), want (0, 1)", lookups[0].lookupListIndex, lookups[1].lookupListIndex)
 	}
-	for i, want := range []int16{-30, 99} {
+	for i, want := range []struct{ first, second int16 }{{-30, 5}, {99, 7}} {
 		adjustment, ok := lookups[i].adjustment(3, 4)
-		if !ok || adjustment.XAdvance != want {
-			t.Fatalf("selected lookup %d class pair adjustment = %+v, matched=%v; want XAdvance %d", i, adjustment, ok, want)
+		if !ok || adjustment.XAdvance != want.first || adjustment.SecondXAdvance != want.second || !adjustment.SecondValueRecordPresent {
+			t.Fatalf("selected lookup %d class pair adjustment = %+v, matched=%v; want (%d,%d) with explicit ValueRecord2", i, adjustment, ok, want.first, want.second)
 		}
 	}
 
@@ -17628,8 +17627,8 @@ func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) 
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply selected GPOS PairPos format 2 across glyphless cluster: %v", err)
 	}
-	if shaped.Clusters[0].Advance != 169 || shaped.Clusters[1].Advance != 0 || shaped.Clusters[2].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v, %v), want (169, 0, 100); PairPos must match visible glyphs across a glyphless cluster and both selected lookups must accumulate exactly once", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance)
+	if shaped.Clusters[0].Advance != 169 || shaped.Clusters[1].Advance != 0 || shaped.Clusters[2].Advance != 112 {
+		t.Fatalf("shaped advances = (%v, %v, %v), want (169, 0, 112); both Lookups must independently apply both ValueRecords to the same visible pair", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance)
 	}
 }
 
