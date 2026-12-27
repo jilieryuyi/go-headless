@@ -5,9 +5,9 @@
 - [x] Add all six malformed layouts to the existing `FuzzOpenTypeChainContextPositionFormat2` seed corpus.
 - [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `b9f8685e` (tests), `81aa68ca` (stage plan), `680b94ab` (remove stale Stage 227 status).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed.
 
-**Status:** IN_PROGRESS — regression cases and fuzz seeds committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 2 rejects partially overlapping sibling Coverage/ClassDef tables for every sibling pairing, not only exact offset aliases.
 
