@@ -1861,7 +1861,7 @@ type openTypeGSUBExecutionLookup struct {
 	GlyphDefinition *gposGlyphDefinition
 }
 
-// buildOpenTypeGSUBExecutionPlan merges supported type-3, type-4, type-5, and type-8
+// buildOpenTypeGSUBExecutionPlan merges supported type-2, type-3, type-4, type-5, and type-8
 // lookups without losing their relative LookupList order.
 func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup, ligatures []openTypeGSUBLigatureLookup) []openTypeGSUBExecutionLookup {
 	plan := make([]openTypeGSUBExecutionLookup, 0, len(contexts)+len(ligatures))
