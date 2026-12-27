@@ -23,11 +23,24 @@
 - [x] Extend the existing DeltaSetIndexMap preflight/decoder fuzz target to inspect every successfully decoded map's first entry, final addressable glyph entry, and out-of-range fallback.
 - [x] Cover the maximum uint16 glyph ID without confusing it with the final encoded entry when a map contains more than 65,536 entries.
 - [x] Keep the property checks in the existing `font_test.go`; no new test file, production change, or dependency.
-- [ ] Obtain user-local focused fuzz-seed and full-suite validation for this exact `main` revision. CI is ignored.
+- [x] Obtain user-local full-suite validation for the exact `main` revision; user reports `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN PROGRESS — fuzz assertions are committed; awaiting user-local validation. The previous full-suite pass predates this test-only increment.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The fuzz target now checks decoded map contents and glyph-index fallback semantics.
 
 **Acceptance:** Every map accepted by the decoder has at least one entry; addressable encoded glyph IDs return their corresponding entries; glyph IDs beyond the encoded map return its final entry; maximum uint16 handling remains correct for both short and oversized maps.
+
+---
+
+## Font Stage 4083 — Accept format-one DeltaSetIndexMaps in VVAR (2026-12-28)
+
+- [x] Remove the VVAR-only format-zero gate and route format 0/1 maps through the shared DeltaSetIndexMap decoder, matching HVAR behavior.
+- [x] Replace the obsolete format-one rejection expectation with coverage for all four VVAR map slots, checking the decoded outer/inner pair.
+- [x] Keep regression coverage in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local full-suite validation for this exact `main` revision. CI is ignored.
+
+**Status:** IN PROGRESS — implementation and regression test are committed; awaiting user-local validation.
+
+**Acceptance:** VVAR accepts structurally valid format 0 and format 1 DeltaSetIndexMaps in advance-height, top-side-bearing, bottom-side-bearing, and vertical-origin slots; malformed maps and invalid ItemVariationStore references remain rejected.
 
 ---
 
