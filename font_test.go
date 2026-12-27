@@ -30402,7 +30402,8 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		wantErr      bool
 	}{
 		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.75, 1}, want: 0.5},
-		{name: "ordinary magnitude capped at peak", peak: []float64{0.25}, coordinates: []float64{0.9}, want: 1},
+		{name: "ordinary coordinate within peak range", peak: []float64{0.25}, coordinates: []float64{0.125}, want: 0.5},
+		{name: "ordinary coordinate beyond peak range", peak: []float64{0.25}, coordinates: []float64{0.9}, want: 0},
 		{name: "ordinary opposite sign", peak: []float64{0.5}, coordinates: []float64{-0.5}, want: 0},
 		{name: "ordinary zero coordinate", peak: []float64{-0.5}, coordinates: []float64{0}, want: 0},
 		{name: "ordinary zero peak ignores axis", peak: []float64{0}, coordinates: []float64{-1}, want: 1},
@@ -30411,14 +30412,15 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		{name: "intermediate peak", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 1},
 		{name: "intermediate start boundary", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{-0.5}, intermediate: true, want: 0},
 		{name: "intermediate outside region", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{-0.75}, intermediate: true, want: 0},
-		{name: "intermediate zero peak", peak: []float64{0}, start: []float64{-1}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 0.5},
+		{name: "intermediate zero peak ignores axis", peak: []float64{0}, start: []float64{-1}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 1},
 		{name: "axis count mismatch", peak: []float64{0.5}, coordinates: []float64{0, 0}, wantErr: true},
 		{name: "missing intermediate start", peak: []float64{0.5}, end: []float64{1}, coordinates: []float64{0}, intermediate: true, wantErr: true},
 		{name: "ordinary tuple with region metadata", peak: []float64{0.5}, start: []float64{0}, coordinates: []float64{0}, wantErr: true},
 		{name: "coordinate outside normalized range", peak: []float64{0.5}, coordinates: []float64{1.1}, wantErr: true},
 		{name: "non-finite coordinate", peak: []float64{0.5}, coordinates: []float64{math.NaN()}, wantErr: true},
 		{name: "peak outside normalized range", peak: []float64{1.1}, coordinates: []float64{0}, wantErr: true},
-		{name: "reversed intermediate region", peak: []float64{0}, start: []float64{0.5}, end: []float64{-0.5}, coordinates: []float64{0}, intermediate: true, wantErr: true},
+		{name: "reversed intermediate region", peak: []float64{0.25}, start: []float64{0.5}, end: []float64{-0.5}, coordinates: []float64{0}, intermediate: true, wantErr: true},
+		{name: "intermediate region crossing origin", peak: []float64{0.25}, start: []float64{-0.5}, end: []float64{0.75}, coordinates: []float64{0.25}, intermediate: true, wantErr: true},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
