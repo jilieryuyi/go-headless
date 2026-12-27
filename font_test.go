@@ -26562,6 +26562,60 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 }
 
 
+func TestGPOSContextualMarkToMarkUsesContextualMarkToBaseParentOffset(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true}, // Base.
+		{GlyphID: 2, HasGlyph: true}, // Parent mark.
+		{GlyphID: 3, HasGlyph: true}, // Child mark.
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{X: 10, Y: 20, AnchorFormat: 1}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 2,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1, Y: 2, AnchorFormat: 1}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{X: 4, Y: 6, AnchorFormat: 1}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual MarkToBase then MarkToMark records: %v", err)
+	}
+	if got := clusters[1]; got.XOffset != 10 || got.YOffset != 20 {
+		t.Fatalf("contextual parent mark offset = (%v, %v), want (10, 20)", got.XOffset, got.YOffset)
+	}
+	if got := clusters[2]; got.XOffset != 13 || got.YOffset != 24 {
+		t.Fatalf("contextual child mark offset = (%v, %v), want (13, 24) from the resolved parent origin", got.XOffset, got.YOffset)
+	}
+}
+
 func TestGPOSContextualSiblingRecordsReuseNestedLookupState(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
 	lookups := []gposPairLookup{
