@@ -541,6 +541,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 			}
 		}
 	}
+	// Features reference LookupList entries by index, but LangSys feature order
+	// does not define execution order. Apply directly selected lookups in the
+	// LookupList's canonical order; contextual dependencies are appended later.
+	sort.Ints(lookupIndices)
 	lookupBase := int(layout.LookupListOffset)
 	lookupListEnd := layout.LookupListEnd
 	if lookupListEnd <= lookupBase || lookupListEnd > len(data) {
