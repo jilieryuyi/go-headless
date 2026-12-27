@@ -100,7 +100,10 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	// delta rows. MVAR metadata has already been validated, so malformed
 	// store layouts can be rejected without allocating the decoded store.
 	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
-	if err != nil || storeLength < 8 || uint64(storeLength) > uint64(len(data))-storeOffset {
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
+	}
+	if storeLength < 8 || uint64(storeLength) > uint64(len(data))-storeOffset {
 		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore extent")
 	}
 	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
