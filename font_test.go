@@ -36589,7 +36589,7 @@ func FuzzOpenTypePairPositionFormat1(f *testing.F) {
 		if err != nil {
 			return
 		}
-		for key, value := range got {
+		for key := range got {
 			first := uint16(key >> 16)
 			second := uint16(key)
 			if first >= glyphCount || second >= glyphCount {
