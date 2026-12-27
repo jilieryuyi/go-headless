@@ -88,6 +88,48 @@ func (m *mvarTable) delta(tag string, coordinates []float64) (float64, error) {
 	return m.store.evaluateDelta(record.outer, record.inner, coordinates)
 }
 
+// GaspRange contains one grid-fitting and scan-conversion threshold.
+type GaspRange struct {
+	RangeMaxPPEM float64
+	Behavior uint16
+}
+
+// parseGaspVariationRanges validates the gasp range array while preserving its
+// behavior flags. The final 0xFFFF threshold is a fixed sentinel.
+func parseGaspVariationRanges(data []byte) (uint16, []GaspRange, error) {
+	if len(data) < 4 {
+		return 0, nil, errors.New("goheadless: truncated gasp header")
+	}
+	version := binary.BigEndian.Uint16(data[:2])
+	if version > 1 {
+		return 0, nil, errors.New("goheadless: unsupported gasp version")
+	}
+	count := int(binary.BigEndian.Uint16(data[2:4]))
+	if count == 0 || count > (len(data)-4)/4 {
+		return 0, nil, errors.New("goheadless: invalid gasp range array")
+	}
+	allowedBehavior := uint16(0x0003)
+	if version == 1 {
+		allowedBehavior = 0x000f
+	}
+	ranges := make([]GaspRange, count)
+	previous := uint16(0)
+	for i := 0; i < count; i++ {
+		start := 4 + i*4
+		maximum := binary.BigEndian.Uint16(data[start : start+2])
+		behavior := binary.BigEndian.Uint16(data[start+2 : start+4])
+		if (i > 0 && maximum <= previous) || behavior & ^allowedBehavior != 0 {
+			return 0, nil, errors.New("goheadless: invalid gasp range ordering or behavior flags")
+		}
+		ranges[i] = GaspRange{RangeMaxPPEM: float64(maximum), Behavior: behavior}
+		previous = maximum
+	}
+	if previous != 0xffff {
+		return 0, nil, errors.New("goheadless: gasp final range must use 0xFFFF sentinel")
+	}
+	return version, ranges, nil
+}
+
 // VariableFontMetrics contains global font metrics with fractional variation
 // deltas preserved in design units.
 type VariableFontMetrics struct {
@@ -113,6 +155,9 @@ type VariableFontMetrics struct {
 	VerticalCaretSlopeRise, VerticalCaretSlopeRun, VerticalCaretOffset float64
 	HasPostUnderlineMetrics bool
 	UnderlinePosition, UnderlineThickness float64
+	HasGaspMetrics bool
+	GaspVersion uint16
+	GaspRanges []GaspRange
 }
 
 type os2VariationMetrics struct {
@@ -272,6 +317,15 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		result.UnderlinePosition = float64(post.underlinePosition)
 		result.UnderlineThickness = float64(post.underlineThickness)
 	}
+	if data, ok := f.Table("gasp"); ok {
+		version, ranges, gaspErr := parseGaspVariationRanges(data)
+		if gaspErr != nil {
+			return VariableFontMetrics{}, gaspErr
+		}
+		result.HasGaspMetrics = true
+		result.GaspVersion = version
+		result.GaspRanges = ranges
+	}
 	if data, ok := f.Table("OS/2"); ok {
 		os2, err = parseOS2VariationMetrics(data)
 		if err != nil {
@@ -315,6 +369,38 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 	parsed, err := parseMVARTable(data, len(axes))
 	if err != nil {
 		return VariableFontMetrics{}, err
+	}
+	for index := 0; index < 10; index++ {
+		tag := fmt.Sprintf("gsp%d", index)
+		if _, exists := parsed.records[tag]; !exists {
+			continue
+		}
+		if !result.HasGaspMetrics {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s requires a gasp table", tag)
+		}
+		if index >= len(result.GaspRanges)-1 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s targets absent or final gasp range", tag)
+		}
+	}
+	for index := 0; index < 10 && result.HasGaspMetrics && index < len(result.GaspRanges)-1; index++ {
+		tag := fmt.Sprintf("gsp%d", index)
+		delta, deltaErr := parsed.delta(tag, coordinates)
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", tag, deltaErr)
+		}
+		if _, exists := parsed.records[tag]; !exists {
+			continue
+		}
+		adjusted := result.GaspRanges[index].RangeMaxPPEM + delta
+		if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < 0 || adjusted >= 65535 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s range", tag)
+		}
+		result.GaspRanges[index].RangeMaxPPEM = adjusted
+	}
+	for index := 1; index < len(result.GaspRanges); index++ {
+		if result.GaspRanges[index-1].RangeMaxPPEM >= result.GaspRanges[index].RangeMaxPPEM {
+			return VariableFontMetrics{}, errors.New("goheadless: MVAR-adjusted gasp ranges are not strictly increasing")
+		}
 	}
 	for _, item := range []struct {
 		tag string
