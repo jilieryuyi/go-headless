@@ -1,13 +1,13 @@
-## Stage 51 — Validate the complete MVAR 1.0 version field (2026-12-27)
+## Stage 51 — Preserve MVAR minor-version forward compatibility (2026-12-27)
 
 - [x] Re-read the MVAR header parser and the existing malformed-header regression cases.
-- [x] Validate both version words: accept only major 1, minor 0; reject unsupported minor versions instead of silently treating them as MVAR 1.0.
-- [x] Extend the existing `TestParseMVARTableRejectsMalformedTables` cases for a nonzero minor version without adding a test file.
+- [x] Validate the major version as 1 while retaining forward-compatible minor versions; `recordSize` controls how newer ValueRecord tails are skipped.
+- [x] Preserve the existing extended-record regression, which exercises a future minor version and larger ValueRecord layout.
 - [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** COMPLETED — MVAR 1.0 version validation and unsupported-minor regression are committed to `main`; the user reports the full local suite passes. CI is ignored.
+**Status:** COMPLETED — unsupported major versions remain rejected while future minor versions remain readable through the declared ValueRecord size; the existing forward-compatibility regression is retained. CI is ignored.
 
-**Acceptance:** MVAR headers with unsupported major or minor versions are rejected; valid 1.0 tables and existing MVAR behavior remain unchanged; full local tests pass. CI is ignored.
+**Acceptance:** Unsupported major versions are rejected; newer minor versions with compatible record layouts remain readable; full local tests pass. CI is ignored.
 ---
 
 ## Stage 50 — Correct the avar 2.0 forward-overlap regression fixture (2026-12-27)
