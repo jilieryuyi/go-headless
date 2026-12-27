@@ -569,14 +569,61 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	if regionEnd > uint64(len(data)) {
 		return nil, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
-	store := &itemVariationStore{AxisCount: uint16(axisCount), Regions: make([]variationRegion, regionCount), Data: make([]itemVariationData, dataCount)}
-	// ItemVariationData subtables must not alias the VariationRegionList or
-	// one another. Record their complete byte ranges after decoding each one.
+	// Preflight every ItemVariationData extent before allocating decoded
+	// region axes or delta rows. Invalid offsets into the region list or
+	// another subtable must be rejected before any large decoded allocations.
 	type variationDataRange struct {
 		start, end uint64
-		index    int
+		index      int
 	}
 	dataRanges := make([]variationDataRange, 0, dataCount)
+	for i := 0; i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < uint64(headerEnd) || offset > uint64(len(data)-6) {
+			return nil, fmt.Errorf("goheadless: invalid ItemVariationData offset %d", i)
+		}
+		pos := int(offset)
+		itemCount := uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
+		wordDeltaCountRaw := binary.BigEndian.Uint16(data[pos+2 : pos+4])
+		longWords := wordDeltaCountRaw&0x8000 != 0
+		wordDeltaCount := uint64(wordDeltaCountRaw & 0x7fff)
+		regionIndexCount := uint64(binary.BigEndian.Uint16(data[pos+4 : pos+6]))
+		if wordDeltaCount > regionIndexCount {
+			return nil, fmt.Errorf("goheadless: ItemVariationData word delta count exceeds region count")
+		}
+		indicesEnd := offset + 6 + regionIndexCount*2
+		if indicesEnd > uint64(len(data)) {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData region indices")
+		}
+		var rowBytes uint64
+		if longWords {
+			rowBytes = wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
+		} else {
+			rowBytes = wordDeltaCount*2 + (regionIndexCount-wordDeltaCount)
+		}
+		if itemCount != 0 && rowBytes > (uint64(len(data))-indicesEnd)/itemCount {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData delta rows")
+		}
+		dataEnd := indicesEnd + itemCount*rowBytes
+		if offset < regionEnd && dataEnd > uint64(regionStart) {
+			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
+		}
+		dataRanges = append(dataRanges, variationDataRange{start: offset, end: dataEnd, index: i})
+	}
+	// Physical subtable order is independent of offset-table order.
+	sort.Slice(dataRanges, func(i, j int) bool {
+		if dataRanges[i].start == dataRanges[j].start {
+				return dataRanges[i].end < dataRanges[j].end
+		}
+		return dataRanges[i].start < dataRanges[j].start
+	})
+	for i := 1; i < len(dataRanges); i++ {
+		previous, current := dataRanges[i-1], dataRanges[i]
+		if current.start < previous.end {
+			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", current.index, previous.index)
+		}
+	}
+	store := &itemVariationStore{AxisCount: uint16(axisCount), Regions: make([]variationRegion, regionCount), Data: make([]itemVariationData, dataCount)}
 	cursor := regionStart + 4
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
 		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
@@ -659,28 +706,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 			}
 			entry.Deltas[row] = deltas
 		}
-		dataEnd := uint64(pos)
-		dataStart := offset
-		if dataStart < regionEnd && dataEnd > uint64(regionStart) {
-			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
-		}
-		dataRanges = append(dataRanges, variationDataRange{start: dataStart, end: dataEnd, index: i})
 		store.Data[i] = entry
-	}
-	// Offset-table order is independent of physical subtable order. Sort the
-	// decoded ranges once so hostile fonts cannot trigger quadratic overlap
-	// checks with a large ItemVariationData array.
-	sort.Slice(dataRanges, func(i, j int) bool {
-		if dataRanges[i].start == dataRanges[j].start {
-			return dataRanges[i].end < dataRanges[j].end
-		}
-		return dataRanges[i].start < dataRanges[j].start
-	})
-	for i := 1; i < len(dataRanges); i++ {
-		previous, current := dataRanges[i-1], dataRanges[i]
-		if current.start < previous.end {
-			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps ItemVariationData %d", current.index, previous.index)
-		}
 	}
 	return store, nil
 }
