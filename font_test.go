@@ -24412,7 +24412,7 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 			lookupListIndex: index,
 			chainedContextual: []gposContextRule{{
 				Input: [][]uint16{{5}},
-				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: dependency}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(dependency)}},
 			}},
 		}
 	}
@@ -24451,7 +24451,7 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			lookupListIndex: index,
 			chainedContextual: []gposContextRule{{
 				Input: [][]uint16{{5}},
-				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: dependency}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(dependency)}},
 			}},
 		}
 	}
