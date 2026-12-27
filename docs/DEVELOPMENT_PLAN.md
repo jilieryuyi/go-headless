@@ -6273,10 +6273,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a case where the Lookahead Coverage header is present but its glyph payload is truncated at the subtable boundary.
 - [x] Add a case rejecting an out-of-range glyph in a context Coverage, not only in the substitute array.
 - [x] Keep the fixtures in the existing `TestOpenTypeReverseChainSingleSubstitutionParser` test.
-- [ ] Run the focused ReverseChain parser test and `go test ./... -json -timeout=300s` after these additions.
+- [x] Run the focused ReverseChain parser test and `go test ./... -json -timeout=300s`; the user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION TESTS COMMITTED; VALIDATION PENDING.
+**Status:** REGRESSION TESTS COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commits:** `fc601cb` (add sibling-boundary and glyph-range cases), `c436db9` (make the truncated Lookahead fixture encode a valid Coverage header with a truncated payload).
 
 **Coverage intent:** Exercise the parser's per-Coverage sibling slicing for both the first and last Coverage records, and ensure glyph-count validation applies to contextual Coverage data as well as the input substitution mapping. These tests were added after the user's latest full-suite pass and still require a fresh local run.
+
+
+## GSUB ExtensionSubst truncated payload target regression — 2026-12-27
+
+- [x] Add a direct parser regression where the ExtensionSubst 32-bit extension offset leaves only one byte in the bounded wrapper slice.
+- [x] Keep the case alongside the existing ExtensionSubst Type-8 parser/execution regressions in `font_test.go`.
+- [ ] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s` after this addition.
+
+**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+
+**Commit:** `98d9ee5` (`test: reject truncated GSUB extension payload targets`).
+
+**Boundary under test:** `parseOpenTypeGSUBExtensionSubtable` requires at least two bytes at the wrapped target boundary before returning the payload slice. This regression distinguishes a target that leaves one byte from the existing generic out-of-bounds-offset case. No production code changed.
