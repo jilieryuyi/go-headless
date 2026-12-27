@@ -33872,3 +33872,28 @@ func TestDeltaSetIndexMapVariationIndexUint16Boundaries(t *testing.T) {
 		t.Fatalf("HVAR map maximum pair = %#v, size %d; want (65535, 65535), size %d", mapping.entries, size, len(maximumIndex))
 	}
 }
+
+
+func TestNormalizeVariationCoordinatesRejectsAvar2OutOfRangeVariationIndices(t *testing.T) {
+	cases := []struct {
+		name       string
+		packed     byte
+		wantError  string
+	}{
+		{name: "outer index out of range", packed: 2, wantError: "outer index 1 out of range"},
+		{name: "inner index out of range", packed: 1, wantError: "inner index 1 out of range"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeAvar2Table(8192, true)
+			axisMapOffset := int(binary.BigEndian.Uint32(data[22:26]))
+			// The fixture uses a one-byte packed VariationIndex entry with
+			// one inner-index bit: bit 0 is inner, the remaining bits are outer.
+			data[axisMapOffset+4] = tc.packed
+			font := buildAvarNormalizationTestFont(data)
+			if _, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125}); err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed avar 2.0 VariationIndex error = %v, want %q", err, tc.wantError)
+			}
+		})
+	}
+}
