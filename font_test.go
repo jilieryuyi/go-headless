@@ -18033,6 +18033,16 @@ func TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically(t 
 		}
 		assertEmpty(t, lookup)
 	})
+	t.Run("invalid Coverage after matrix allocation", func(t *testing.T) {
+		data := build()
+		binary.BigEndian.PutUint16(data[4:], 1) // ValueFormat1 allocates one matrix cell.
+		binary.BigEndian.PutUint16(data[20:], 0xffff) // Unsupported Coverage format.
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err == nil {
+			t.Fatal("accepted malformed PairPos Coverage")
+		}
+		assertEmpty(t, lookup)
+	})
 }
 
 func TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions(t *testing.T) {
