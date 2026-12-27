@@ -6710,3 +6710,18 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Assertions require the substituted glyph to receive XAdvance +25 after its base metric is recomputed, while the skipped mark retains its glyph ID, source text, and unmodified advance.
 - Commits: `acdb59f2c2e970782d82a42c612f74d7e0ab8c7d` (handoff regression) and `7a34d75943a96ed8a81376995155402efe581b67` (GPOS layout offset correction).
 - **Validation:** Pending focused and full local test runs. No production code changed.
+
+## 2026-12-27 — GSUB→GPOS after GDEF UseMarkFilteringSet accepted
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing, including `TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF`.
+- Stage 4108 is accepted. GPOS SinglePos targets the glyph emitted by nested ChainContextSubst substitution; the mark outside the selected GDEF set retains its glyph ID, source text, and advance.
+- Test-only change; no production code was modified.
+
+## New regression — GSUB→GPOS after GDEF MarkAttachmentType filtering
+
+- Added `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF` in `font_gdef_test.go`.
+- The test mirrors the validated UseMarkFilteringSet handoff but uses a GDEF 1.0 MarkAttachClassDef and GSUB LookupFlag MarkAttachmentType = 1.
+- The contextual substitution should skip the intervening Mark, replace the second input with glyph 4, and let GPOS SinglePos apply XAdvance +25 to glyph 4 only.
+- The skipped mark cluster is asserted unchanged.
+- Commit: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739`.
+- **Validation:** Pending focused and full local test runs. No production code changed.
