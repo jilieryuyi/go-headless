@@ -1883,10 +1883,10 @@ func TestSFNTShaperGPOSContextualMultipleLookupRecords(t *testing.T) {
 	context := make([]byte, 54)
 	binary.BigEndian.PutUint16(context[0:], 3)
 	binary.BigEndian.PutUint16(context[2:], 5)
+	binary.BigEndian.PutUint16(context[4:], 2)
 	for i := 0; i < 5; i++ {
-		binary.BigEndian.PutUint16(context[4+i*2:], uint16(24+i*6))
+		binary.BigEndian.PutUint16(context[6+i*2:], uint16(24+i*6))
 	}
-	binary.BigEndian.PutUint16(context[14:], 2)
 	binary.BigEndian.PutUint16(context[16:], 1)
 	binary.BigEndian.PutUint16(context[18:], 1)
 	binary.BigEndian.PutUint16(context[20:], 3)
