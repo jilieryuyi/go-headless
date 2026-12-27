@@ -25,6 +25,7 @@
 
 - [x] Fix package-resolution failure for the DejaVu Sans test fixture by adding the missing direct module requirement; existing go.sum checksums are retained.
 - [ ] Obtain user-reported focused and full-suite validation after the dependency declaration fix.
+- [x] Upgrade the DejaVu fixture module to v0.3.4 after the same unresolved package-resolution error persisted with the declared v0.1.0 requirement; verify package presence in the published v0.3.4 source tree.
 
 - [x] Relax simple-glyph OVERLAP_SIMPLE (bit 6) validation to accept the advisory flag on later points, matching real-world font data; continue rejecting reserved bit 7.
 - [x] Add a focused regression to the existing `TestSimpleGlyphOutlineSignedCoordinateDeltas` table; no new test file.
