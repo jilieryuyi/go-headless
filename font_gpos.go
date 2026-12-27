@@ -1766,9 +1766,27 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 				if candidate.HasGlyph || !candidate.LigatureSpanContinuation {
 					continue
 				}
-				nextComponentText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
-				if candidate.Text == nextComponentText {
-					componentIndex++
+				components := candidate.LigatureComponents
+				if len(components) == 0 && candidate.Text != "" {
+					components = []string{candidate.Text}
+				}
+				nextIndex := componentIndex
+				matched := len(components) > 0
+				for _, sourceComponent := range components {
+					if nextIndex+1 >= len(base.LigatureComponents) {
+						matched = false
+						break
+					}
+					nextComponentText, _ := splitTrailingVariationSelectors(base.LigatureComponents[nextIndex+1])
+					sourceComponentText, _ := splitTrailingVariationSelectors(sourceComponent)
+					if sourceComponentText == "" || sourceComponentText != nextComponentText {
+						matched = false
+						break
+					}
+					nextIndex++
+				}
+				if matched {
+					componentIndex = nextIndex
 				}
 			}
 		}
