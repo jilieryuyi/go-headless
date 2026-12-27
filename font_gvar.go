@@ -303,3 +303,121 @@ func (f *FontContainer) parsedGvar() (*gvarTable, error) {
 	}
 	return parseGvarTable(data, len(axes), int(metrics.GlyphCount))
 }
+
+// decodeGvarPackedPointNumbers decodes the packed point-number stream used
+// by gvar. An all-points sentinel is represented by allPoints=true and a nil
+// point slice. maxPointCount includes any phantom points supplied by caller.
+func decodeGvarPackedPointNumbers(data []byte, maxPointCount int) (points []uint16, consumed int, allPoints bool, err error) {
+	if maxPointCount < 0 || maxPointCount > maxGvarDecodedValues {
+		return nil, 0, false, errors.New("goheadless: invalid gvar point-number limit")
+	}
+	if len(data) == 0 {
+		return nil, 0, false, errors.New("goheadless: truncated gvar packed point count")
+	}
+	first := int(data[0])
+	consumed = 1
+	count := first
+	if first&0x80 != 0 {
+		if len(data) < 2 {
+			return nil, 0, false, errors.New("goheadless: truncated gvar packed point count")
+		}
+		count = (first&0x7f)<<8 | int(data[1])
+		consumed++
+	}
+	if count == 0 {
+		return nil, consumed, true, nil
+	}
+	if count > maxPointCount || count > maxGvarDecodedValues {
+		return nil, 0, false, fmt.Errorf("goheadless: gvar packed point count %d exceeds limit %d", count, maxPointCount)
+	}
+	points = make([]uint16, count)
+	var current uint32
+	for decoded := 0; decoded < count; {
+		if consumed >= len(data) {
+			return nil, 0, false, errors.New("goheadless: truncated gvar packed point run")
+		}
+		control := data[consumed]
+		consumed++
+		runCount := int(control&0x7f) + 1
+		if runCount > count-decoded {
+			return nil, 0, false, errors.New("goheadless: gvar packed point run exceeds declared count")
+		}
+		wordRun := control&0x80 != 0
+		bytesPerValue := 1
+		if wordRun {
+			bytesPerValue = 2
+		}
+		if runCount > (len(data)-consumed)/bytesPerValue {
+			return nil, 0, false, errors.New("goheadless: truncated gvar packed point run values")
+		}
+		for i := 0; i < runCount; i++ {
+			var delta uint32
+			if wordRun {
+				delta = uint32(binary.BigEndian.Uint16(data[consumed:]))
+				consumed += 2
+			} else {
+				delta = uint32(data[consumed])
+				consumed++
+			}
+			if decoded > 0 && delta == 0 {
+				return nil, 0, false, errors.New("goheadless: duplicate gvar packed point number")
+			}
+			if current+delta > uint32(^uint16(0)) || current+delta >= uint32(maxPointCount) {
+				return nil, 0, false, errors.New("goheadless: gvar packed point number is out of range")
+			}
+			current += delta
+			points[decoded] = uint16(current)
+			decoded++
+		}
+	}
+	return points, consumed, false, nil
+}
+
+// decodeGvarPackedDeltas decodes exactly count signed deltas from byte, word,
+// and zero runs. It returns the number of input bytes consumed.
+func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed int, err error) {
+	if count < 0 || count > maxGvarDecodedValues {
+		return nil, 0, errors.New("goheadless: invalid gvar packed delta count")
+	}
+	if count == 0 {
+		return []int16{}, 0, nil
+	}
+	deltas = make([]int16, count)
+	for decoded := 0; decoded < count; {
+		if consumed >= len(data) {
+			return nil, 0, errors.New("goheadless: truncated gvar packed delta run")
+		}
+		control := data[consumed]
+		consumed++
+		runCount := int(control&0x3f) + 1
+		if runCount > count-decoded {
+			return nil, 0, false, errors.New("goheadless: gvar packed delta run exceeds declared count")
+		}
+		switch {
+		case control&0x80 != 0:
+			for i := 0; i < runCount; i++ {
+				deltas[decoded] = 0
+				decoded++
+			}
+		case control&0x40 != 0:
+			if runCount > (len(data)-consumed)/2 {
+				return nil, 0, errors.New("goheadless: truncated gvar packed word deltas")
+			}
+			for i := 0; i < runCount; i++ {
+				deltas[decoded] = int16(binary.BigEndian.Uint16(data[consumed:]))
+				consumed += 2
+				decoded++
+			}
+		default:
+			if runCount > len(data)-consumed {
+				return nil, 0, errors.New("goheadless: truncated gvar packed byte deltas")
+			}
+			for i := 0; i < runCount; i++ {
+				deltas[decoded] = int16(int8(data[consumed]))
+				consumed++
+				decoded++
+			}
+		}
+	}
+	return deltas, consumed, nil
+}
