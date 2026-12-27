@@ -28823,6 +28823,8 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 		outer, inner uint16
 	}{
 		{tag: "hasc", outer: 0, inner: 0},
+		{tag: "hcla", outer: 0, inner: 7},
+		{tag: "hcld", outer: 0, inner: 8},
 		{tag: "hdsc", outer: 0, inner: 1},
 		{tag: "hlgp", outer: 0, inner: 2},
 		{tag: "zzzz", outer: 0, inner: 3},
@@ -28953,8 +28955,6 @@ func TestFontMetricsWithMVAROS2(t *testing.T) {
 		{tag: "tasc", outer: 0, inner: 4},
 		{tag: "tdsc", outer: 0, inner: 5},
 		{tag: "tlgp", outer: 0, inner: 6},
-		{tag: "wasc", outer: 0, inner: 7},
-		{tag: "wdsc", outer: 0, inner: 8},
 		{tag: "xhgt", outer: 0, inner: 3},
 	}
 	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
@@ -29011,7 +29011,7 @@ func TestFontMetricsWithMVAROS2RejectsUnsignedOverflow(t *testing.T) {
 	records := []struct {
 		tag string
 		outer, inner uint16
-	}{{tag: "wasc", outer: 0, inner: 0}}
+	}{{tag: "hcla", outer: 0, inner: 0}}
 	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
 	os2, _ := font.Table("OS/2")
 	binary.BigEndian.PutUint16(os2[74:76], 65530)
