@@ -10873,7 +10873,7 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	copy(fallbackGSUB, gsub)
 	binary.BigEndian.PutUint32(fallbackGSUB[132:], 32) // substitution at 152
 	binary.BigEndian.PutUint16(fallbackGSUB[136:], 1)  // one condition
-	binary.BigEndian.PutUint32(fallbackGSUB[138:], 4)  // condition at 142
+	binary.BigEndian.PutUint32(fallbackGSUB[138:], 6)  // condition at 142
 	binary.BigEndian.PutUint16(fallbackGSUB[142:], 1)  // Condition format 1
 	binary.BigEndian.PutUint16(fallbackGSUB[144:], 0)  // wght axis
 	binary.BigEndian.PutUint16(fallbackGSUB[146:], 0x2000)
