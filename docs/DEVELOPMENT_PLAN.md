@@ -5871,3 +5871,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. The user's full-suite pass confirms the prior Format 2 parser and executor increment. It does not cover this newly added SFNT-level fixture yet.
 
 **Next:** After Stage 3907 validation, implement GSUB Lookup Type 8 Reverse Chaining Single Substitution with ordered backtrack/input/lookahead matching and strict offset/glyph validation.
+
+
+## GSUB Stage 3908 — Reuse shared ClassDef parser and restore compilation — 2026-12-27
+
+- [x] Resolve the package-level duplicate declaration: GPOS already provided a bounded `parseOpenTypeClassDefinition` implementation.
+- [x] Remove the duplicate GSUB-local helper and call the shared parser with the ClassDef table offset, glyph count, and ClassSetCount.
+- [x] Reuse shared class-value validation so ClassDef values cannot reference a class outside the declared ClassSet array.
+- [ ] Run `go test ./... -json -timeout=300s` after the compile fix and newly added SFNT integration regression.
+
+**Status:** COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING. The reported compiler errors are addressed in `font_layout.go`. No local Go toolchain is available in this connector editing session, so compilation and tests must be confirmed by the user's next run.
+
+**Next:** Verify the full suite. If green, continue with GSUB Lookup Type 8 Reverse Chaining Single Substitution; if not, fix the next reported compiler/test failure before expanding protocol coverage.
