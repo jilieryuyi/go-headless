@@ -26963,8 +26963,19 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Rebuild visual fragments from reordered clusters while retaining inline item indices, logical source byte ranges, glyph offsets, advances, and source-node provenance.
 - [x] Keep `TextLine.Width` as the sum of advances and apply line alignment after visual ordering; do not rewrite logical source offsets.
 - [x] Add Arabic/Hebrew + Latin + digit mixed-direction, RTL paragraph, combining-mark cluster, and source-order regressions in the existing text layout test file.
-- [ ] Run focused bidi layout tests and full `go test ./... -json -timeout=300s` on the current main checkout.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `2f2c2e23fd07a3df1650ec2129e9a264a2809ac5` (visual cluster ordering), `377e1d8e2b4f93d98c0fe5490e9997b0674c9d4c` (computed paragraph direction), `713b9771799d48cc49ca7db209843b252fd28ab3` and `311d81cb898753eefc9edf05af1bc9a4e5ca60ff` (mixed bidi/source regressions), `48e6af970860923ba96af7dfc346d4f194ee01cd` (run-level simplification). This first phase handles directional runs and tested mixed-script cases; it does not yet claim full UAX #9 support for nested embeddings/isolates, mirrored bracket glyph substitution, per-inline `unicode-bidi` embeddings, or caret/hit-test visual mapping.
+**Status:** COMPLETED — initial mixed-direction visual ordering and source-provenance regressions passed the user-reported full Go test suite. Commits: `2f2c2e23fd07a3df1650ec2129e9a264a2809ac5` (visual cluster ordering), `377e1d8e2b4f93d98c0fe5490e9997b0674c9d4c` (computed paragraph direction), `713b9771799d48cc49ca7db209843b252fd28ab3` and `311d81cb898753eefc9edf05af1bc9a4e5ca60ff` (mixed bidi/source regressions), `48e6af970860923ba96af7dfc346d4f194ee01cd` (run-level simplification). This first phase handles directional runs and tested mixed-script cases; it does not yet claim full UAX #9 support for nested embeddings/isolates, mirrored bracket glyph substitution, per-inline `unicode-bidi` embeddings, or caret/hit-test visual mapping.
 
 **Acceptance:** A mixed-direction line exposes visual fragment/cluster order suitable for x-coordinate layout while every source span still points to the exact original logical UTF-8 byte interval. Pure LTR output and existing text alignment geometry remain unchanged.
+
+## Text Layout Stage 3995 — Map visual x-coordinates to logical text source positions
+
+- [ ] Add a stable text-hit result carrying the normalized inline item index, logical UTF-8 byte offset, and original DOM source ranges.
+- [ ] Hit-test the visual cluster advance intervals after BiDi ordering and alignment, including zero-advance clusters and positions outside the line content.
+- [ ] Resolve the leading/trailing logical edge using the cluster's direction so RTL visual left/right maps to the correct logical byte boundary.
+- [ ] Preserve source-node byte offsets for collapsed whitespace and non-contiguous ligature provenance; never infer a DOM offset from visual fragment concatenation.
+- [ ] Add tests for LTR and RTL midpoint selection, mixed-direction reordered spans, zero-width clusters, outside-edge clamping, and multiple source ranges.
+- [ ] Run focused hit-test tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** TODO — selected as the next dependency for browser pointer hit testing, caret placement, and text selection. This stage maps to cluster boundaries only; intra-cluster caret stops and ligature caret tables remain separate work.
