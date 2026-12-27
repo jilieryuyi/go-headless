@@ -7638,3 +7638,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN_PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Commit: `d97af9c26f342eb1dc6c9ffdf07f56b26d0e1b01`.
 
 **Validation update:** The user reported the full suite passing immediately before this increment. That result validates the preceding GSUB disjoint Coverage Format 2 and Script/LangSys shaping changes, but does not validate this newly extended GPOS fixture. No local Go command was executed in this environment. CI results are excluded.
+
+
+**Fixture isolation follow-up:** The initial edit touched repeated snippets outside the intended test function. The test file was restored from the immediately preceding complete revision and the disjoint-range change was reapplied only inside `TestSelectedGPOSPairPositionFormat2CoverageFormat2`. The adjacent `TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable` fixture is unchanged. Corrective commit: `fb9c90dc0b67fe19f8e6ac31518f5eab49abe07a`. This follow-up supersedes the initial test-file commit as the authoritative implementation state; focused and full local validation remain pending.
