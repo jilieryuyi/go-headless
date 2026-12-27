@@ -21,7 +21,7 @@ const (
 	// supports solid, dashed, dotted, double, groove, ridge, inset, and outset styles.
 	PaintBorder PaintCommandKind = "border"
 	PaintBorderCorner PaintCommandKind = "border-corner"
-	// PaintText emits one shaped text cluster at its measured baseline.
+	// PaintText emits one measured text fragment at its line baseline. A fragment may combine multiple shaped clusters with the same style.
 	PaintText PaintCommandKind = "text"
 	// PaintImage draws a decoded image into Rect, scaling and clipping it.
 	PaintImage PaintCommandKind = "image"
