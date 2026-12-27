@@ -31901,6 +31901,32 @@ func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testin
 }
 
 
+func TestGlyphSideBearingsWithVariationsUseGvarOutlinesWithoutHVARVVAR(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	coordinates := map[string]float64{"wght": 200}
+
+	rightBearing, err := font.GlyphHorizontalRightSideBearingWithVariations(0, coordinates)
+	if err != nil {
+		t.Fatalf("horizontal right side bearing from GVAR: %v", err)
+	}
+	// GVAR moves the left/right phantom points and expands the outline from
+	// [10,30] to [12,35], so RSB = varied advance - varied LSB - varied width.
+	if rightBearing != 473 {
+		t.Fatalf("GVAR-adjusted right side bearing = %v, want 473", rightBearing)
+	}
+
+	bottomBearing, err := font.GlyphVerticalBottomSideBearingWithVariations(0, coordinates)
+	if err != nil {
+		t.Fatalf("vertical bottom side bearing from GVAR: %v", err)
+	}
+	// The varied outline height is 4; pp3/pp4 produce advance=908 and
+	// top bearing=32, so BSB = 908 - 32 - 4.
+	if bottomBearing != 872 {
+		t.Fatalf("GVAR-adjusted bottom side bearing = %v, want 872", bottomBearing)
+	}
+}
+
+
 func TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
 	// All three contour points are explicitly selected by the shared sparse
