@@ -20381,6 +20381,8 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		want string
 	}{
 		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
+		{name: "backtrack ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 4, 0xffff) }, want: "backtrack ClassDef"},
+		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "input class value out of range", mutate: func(b []byte) { put16(b, 60, 0xffff) }, want: "input ClassDef"},
 		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
