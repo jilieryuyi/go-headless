@@ -31280,7 +31280,7 @@ func TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *tes
 	// Both tuples share sparse points [0,1], but contribute independent
 	// component deltas that must accumulate before placement is finalized.
 	const dataOffset = 16
-	glyphVariation := make([]byte, dataOffset+4+12)
+	glyphVariation := make([]byte, dataOffset+6+12)
 	binary.BigEndian.PutUint16(glyphVariation[0:2], gvarSharedPointNumbers|2)
 	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
 	binary.BigEndian.PutUint16(glyphVariation[4:6], 6)
@@ -31290,10 +31290,14 @@ func TestGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *tes
 	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
 	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
 	copy(glyphVariation[dataOffset:], []byte{
-		2, 1, 0, 1, // two-point run with delta-encoded indices [0,1]
+		2, 0x81, 0, 0, 0, 1, // two-point word run with delta-encoded indices [0,1]
 		1, 5, 0xfd, 1, 2, 4, // tuple 0: X=(+5,-3), Y=(+2,+4)
 		1, 1, 2, 1, 0xff, 3, // tuple 1: X=(+1,+2), Y=(-1,+3)
 	})
+	decodedShared, consumedShared, allShared, decodeErr := decodeGvarPackedPointNumbers([]byte{2, 0x81, 0, 0, 0, 1}, 6)
+	if decodeErr != nil || allShared || consumedShared != 6 || !reflect.DeepEqual(decodedShared, []uint16{0, 1}) {
+		t.Fatalf("shared-point fixture encoding decoded as points=%v consumed=%d all=%v err=%v", decodedShared, consumedShared, allShared, decodeErr)
+	}
 
 	gvar := makeGvarStructuralTestTable(1, 5, nil, false, [][]byte{
 		nil, nil, glyphVariation, nil, nil,
