@@ -982,13 +982,13 @@ func TestBuildTextLinesResolvesPairedBracketsInRTLParagraph(t *testing.T) {
 
 func TestBuildTextLinesResolvesFSIIsolateDirection(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "A\\u2068אב\\u2069B"
+	text := "A\u2068אב\u2069B"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
-		{Text: "\\u2068", Advance: 0},
+		{Text: "\u2068", Advance: 0},
 		{Text: "א", Advance: 4},
 		{Text: "ב", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "B", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -1009,7 +1009,7 @@ func TestBuildTextLinesResolvesFSIIsolateDirection(t *testing.T) {
 		visualText += fragment.Text
 		spans = append(spans, fragment.SourceSpans...)
 	}
-	wantText := "A\\u2068בא\\u2069B"
+	wantText := "A\u2068בא\u2069B"
 	if visualText != wantText {
 		t.Fatalf("FSI visual text = %q, want %q", visualText, wantText)
 	}
@@ -1029,13 +1029,13 @@ func TestBuildTextLinesResolvesFSIIsolateDirection(t *testing.T) {
 
 func TestBuildTextLinesKeepsLRIContentLTRInsideRTLParagraph(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
-	text := "א\\u2066AB\\u2069ב"
+	text := "א\u2066AB\u2069ב"
 	clusters := []ShapedCluster{
 		{Text: "א", Advance: 4},
-		{Text: "\\u2066", Advance: 0},
+		{Text: "\u2066", Advance: 0},
 		{Text: "A", Advance: 4},
 		{Text: "B", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "ב", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -1056,7 +1056,7 @@ func TestBuildTextLinesKeepsLRIContentLTRInsideRTLParagraph(t *testing.T) {
 		visualText += fragment.Text
 		spans = append(spans, fragment.SourceSpans...)
 	}
-	wantText := "ב\\u2069AB\\u2066א"
+	wantText := "ב\u2069AB\u2066א"
 	if visualText != wantText {
 		t.Fatalf("LRI visual text = %q, want %q", visualText, wantText)
 	}
@@ -1076,17 +1076,17 @@ func TestBuildTextLinesKeepsLRIContentLTRInsideRTLParagraph(t *testing.T) {
 
 func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "A\\u2067א\\u2066BC\\u2069ב\\u2069D"
+	text := "A\u2067א\u2066BC\u2069ב\u2069D"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
-		{Text: "\\u2067", Advance: 0},
+		{Text: "\u2067", Advance: 0},
 		{Text: "א", Advance: 4},
-		{Text: "\\u2066", Advance: 0},
+		{Text: "\u2066", Advance: 0},
 		{Text: "B", Advance: 4},
 		{Text: "C", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "ב", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "D", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -1109,7 +1109,7 @@ func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.
 	}
 	var visible strings.Builder
 	for _, r := range visualText {
-		if r != '\\u2066' && r != '\\u2067' && r != '\\u2069' {
+		if r != '\u2066' && r != '\u2067' && r != '\u2069' {
 			visible.WriteRune(r)
 		}
 	}
@@ -1143,10 +1143,10 @@ func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.
 
 func TestBuildTextLinesLeavesUnmatchedPDIAsNeutralControl(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "A\\u2069B"
+	text := "A\u2069B"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
-		{Text: "\\u2069", Advance: 0},
+		{Text: "\u2069", Advance: 0},
 		{Text: "B", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -1192,10 +1192,10 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 		{
 			name: "unmatched RLI consumes remainder as RTL isolate",
 			direction: "ltr",
-			text: "A\\u2067אב",
+			text: "A\u2067אב",
 			clusters: []ShapedCluster{
 				{Text: "A", Advance: 4},
-				{Text: "\\u2067", Advance: 0},
+				{Text: "\u2067", Advance: 0},
 				{Text: "א", Advance: 4},
 				{Text: "ב", Advance: 4},
 			},
@@ -1205,10 +1205,10 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 		{
 			name: "unmatched LRI consumes remainder as LTR isolate",
 			direction: "rtl",
-			text: "א\\u2066AB",
+			text: "א\u2066AB",
 			clusters: []ShapedCluster{
 				{Text: "א", Advance: 4},
-				{Text: "\\u2066", Advance: 0},
+				{Text: "\u2066", Advance: 0},
 				{Text: "A", Advance: 4},
 				{Text: "B", Advance: 4},
 			},
@@ -1238,7 +1238,7 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 			}
 			var visible strings.Builder
 			for _, r := range visualText {
-				if r != '\\u2066' && r != '\\u2067' && r != '\\u2069' {
+				if r != '\u2066' && r != '\u2067' && r != '\u2069' {
 					visible.WriteRune(r)
 				}
 			}
