@@ -10,6 +10,128 @@ import (
 // with XY offsets or point-to-point attachment.
 const maxGlyphOutlineComponents = 4096
 
+
+type compositeGlyphComponent struct {
+	flags uint16
+	glyph uint16
+	arg1, arg2 int
+	argsAreXY bool
+	a, b, c, d float64
+}
+
+type compositeGlyphComponents struct {
+	components []compositeGlyphComponent
+	instructions []byte
+}
+
+// parseCompositeGlyphComponents preserves the serialized component records
+// independently of the flattened outline. gvar addresses this component order,
+// not the expanded contour point order.
+func parseCompositeGlyphComponents(data []byte) (compositeGlyphComponents, error) {
+	var result compositeGlyphComponents
+	fail := func(reason string) (compositeGlyphComponents, error) {
+		return compositeGlyphComponents{}, fmt.Errorf("goheadless: invalid composite glyph: %s", reason)
+	}
+	if len(data) < 10 || int16(binary.BigEndian.Uint16(data)) != -1 {
+		return fail("invalid composite glyph header")
+	}
+	u16 := func(p []byte) uint16 { return binary.BigEndian.Uint16(p) }
+	if int16(u16(data[2:])) > int16(u16(data[6:])) || int16(u16(data[4:])) > int16(u16(data[8:])) {
+		return fail("invalid composite bounding box")
+	}
+	pos := 10
+	for {
+		if len(result.components) >= maxGlyphOutlineComponents {
+			return fail("component budget exceeded")
+		}
+		if pos+4 > len(data) {
+			return fail("truncated component header")
+		}
+		flags, glyph := u16(data[pos:]), u16(data[pos+2:])
+		pos += 4
+		if flags & ^uint16(0x1fef) != 0 {
+			return fail("reserved component flags")
+		}
+		index := len(result.components)
+		if flags&0x0400 != 0 && index != 0 {
+			return fail("OVERLAP_COMPOUND on non-first component")
+		}
+		if index == 0 && flags&2 == 0 {
+			return fail("first component requires XY arguments")
+		}
+		if flags&0x120 == 0x120 {
+			return fail("instructions flag before final component")
+		}
+		if flags&0x1800 == 0x1800 {
+			return fail("conflicting scaled and unscaled offset flags")
+		}
+		component := compositeGlyphComponent{flags: flags, glyph: glyph, argsAreXY: flags&2 != 0, a: 1, d: 1}
+		if flags&1 != 0 {
+			if pos+4 > len(data) { return fail("truncated word arguments") }
+			if component.argsAreXY {
+				component.arg1 = int(int16(u16(data[pos:])))
+				component.arg2 = int(int16(u16(data[pos+2:])))
+			} else {
+				component.arg1 = int(u16(data[pos:]))
+				component.arg2 = int(u16(data[pos+2:]))
+			}
+			pos += 4
+		} else {
+			if pos+2 > len(data) { return fail("truncated byte arguments") }
+			if component.argsAreXY {
+				component.arg1 = int(int8(data[pos]))
+				component.arg2 = int(int8(data[pos+1]))
+			} else {
+				component.arg1 = int(data[pos])
+				component.arg2 = int(data[pos+1])
+			}
+			pos += 2
+		}
+		read := func() (float64, bool) {
+			if pos+2 > len(data) { return 0, false }
+			value := float64(int16(u16(data[pos:]))) / 16384
+			pos += 2
+			return value, true
+		}
+		switch flags & 0xc8 {
+		case 0:
+		case 8:
+			value, ok := read(); if !ok { return fail("truncated uniform scale") }
+			component.a, component.d = value, value
+		case 0x40:
+			value, ok := read(); if !ok { return fail("truncated x/y scale") }; component.a = value
+			value, ok = read(); if !ok { return fail("truncated y scale") }; component.d = value
+		case 0x80:
+			values := []*float64{&component.a, &component.b, &component.c, &component.d}
+			names := []string{"a", "b", "c", "d"}
+			for i := range values {
+				value, ok := read(); if !ok { return fail("truncated 2x2 matrix coefficient " + names[i]) }
+				*values[i] = value
+			}
+		default:
+			return fail("transformed coordinate out of range")
+		}
+		result.components = append(result.components, component)
+		if flags&0x20 == 0 {
+			if flags&0x100 != 0 {
+				if pos+2 > len(data) { return fail("truncated composite instruction length") }
+				n := int(u16(data[pos:])); pos += 2
+				if n > len(data)-pos { return fail("truncated composite instruction payload") }
+				result.instructions = append([]byte(nil), data[pos:pos+n]...)
+				pos += n
+			}
+			break
+		}
+	}
+	if len(data)-pos > 3 {
+		return fail("invalid composite structure")
+	}
+	for _, padding := range data[pos:] {
+		if padding != 0 { return fail("invalid composite structure") }
+	}
+	return result, nil
+}
+
 func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
  if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
  budget:=&glyphOutlineBudget{}
