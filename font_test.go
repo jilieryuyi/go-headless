@@ -36500,3 +36500,57 @@ func TestItemVariationStoreDimensionLimitsRejectFirstExcessiveValues(t *testing.
 		})
 	}
 }
+
+
+// FuzzOpenTypeValueRecord checks that the compact GPOS ValueRecord decoder
+// consumes exactly the fields selected by the format mask and preserves their
+// signed positioning values and unsigned Device offsets.
+func FuzzOpenTypeValueRecord(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 1},
+		{0xff, 0xff, 0, 2, 0, 3, 0, 4},
+		{0x80, 0, 0x7f, 0xff, 0, 0, 0, 1},
+		{0, 0, 0, 0, 0, 0, 0, 0},
+	} {
+		f.Add(seed, uint16(0x000f))
+	}
+	f.Add([]byte{0, 1, 0, 2, 0, 3, 0, 4}, uint16(0x00ff))
+	f.Add([]byte{0xff, 0xfe, 0x12, 0x34, 0, 0, 0xab, 0xcd}, uint16(0x0099))
+	f.Fuzz(func(t *testing.T, data []byte, format uint16) {
+		// ValueRecord currently defines only the low eight format bits.
+		format &= 0x00ff
+		wantLength := 0
+		for bit := uint(0); bit < 8; bit++ {
+			if format&(1<<bit) != 0 {
+				wantLength += 2
+			}
+		}
+		got, err := parseOpenTypeValueRecord(data, format)
+		if err != nil {
+			if len(data) == wantLength {
+				t.Fatalf("decoder rejected exact-length ValueRecord: format=%#04x data=%x: %v", format, data, err)
+			}
+			return
+		}
+		if len(data) != wantLength {
+			t.Fatalf("decoder accepted ValueRecord length %d, want %d for format %#04x", len(data), wantLength, format)
+		}
+		position := 0
+		fields := []int16{got.XPlacement, got.YPlacement, got.XAdvance, got.YAdvance}
+		for bit := uint(0); bit < 8; bit++ {
+			if format&(1<<bit) == 0 {
+				continue
+			}
+			value := binary.BigEndian.Uint16(data[position : position+2])
+			position += 2
+			if bit < 4 {
+				if fields[bit] != int16(value) {
+					t.Fatalf("field bit %d = %d, want %d", bit, fields[bit], int16(value))
+				}
+			} else if got.DeviceOffsets[bit-4] != value {
+				t.Fatalf("Device offset bit %d = %d, want %d", bit, got.DeviceOffsets[bit-4], value)
+			}
+		}
+	})
+}
