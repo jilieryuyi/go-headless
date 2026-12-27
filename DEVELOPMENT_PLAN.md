@@ -26929,3 +26929,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `777dc77f09ad1ee5f9262178efc5b9309788f2ef` (document identity registry), `511f5edf8f86516ca557c1e6e3fb1691e25ac942` (text extraction uses persistent IDs), `53e2716697436dfff63886e2a7e11f337d76446e` (layout extraction shares IDs), `4db9e70cca9ce1e9e1c56275e2d9555c5697dd60` (identity regressions). IDs are stable for a DOM node pointer within one Document lifetime; they are not portable across serialization, reparsing, or document replacement. The registry retains detached node pointers until the owning Document is collected, preventing accidental ID reuse during the document lifetime.
 
 **Next:** Validate Stages 3989–3991. Then define a glyph/cluster geometry contract for hit testing, accounting for ligatures, zero-advance continuation clusters, bidi ordering, and vertical writing before exposing caret APIs.
+
+
+## Text Interaction Stage 3992 — Separate cluster pen geometry from positioned glyph geometry
+
+- [x] Define `TextSourceSpan.X` as the line-relative pen origin and `Width` as the horizontal advance interval used for cluster-level hit testing.
+- [x] Preserve shaped `XOffset`, `YOffset`, and `YAdvance` independently as `GlyphXOffset`, `GlyphYOffset`, and `VerticalAdvance`; glyph ink placement must not shift the source cluster's pen interval.
+- [x] Add a regression proving negative/positive glyph offsets and signed vertical advance do not change line width or adjacent cluster pen origins.
+- [ ] Run focused text provenance/geometry regressions and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `ba1cb9bc53a091abe3b08b9a0ad7ca0917c8a607` (source span geometry contract), `d7766218407f4400c96de15d7ddc0d33bf656818` (offset/advance regression). This is cluster-advance geometry, not yet glyph ink bounds, bidi visual ordering, vertical writing layout, or intra-ligature caret subdivision.
+
+**Next:** Validate Stages 3989–3992. Then model visual cluster order and glyph extents for bidi/vertical runs before implementing hit testing or caret navigation.
