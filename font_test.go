@@ -37057,6 +37057,44 @@ func TestOpenTypeContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testin
 	}
 }
 
+// TestOpenTypeContextPositionFormat2HandlesManyClassSets exercises the
+// maximum practical class-set fan-out without creating a separate test file.
+func TestOpenTypeContextPositionFormat2HandlesManyClassSets(t *testing.T) {
+	const classSetCount = 1024
+	headerEnd := 8 + classSetCount*2
+	coverageOffset := headerEnd + classSetCount*2
+	classDefOffset := coverageOffset + 6
+	data := make([]byte, classDefOffset+6)
+
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+	binary.BigEndian.PutUint16(data[4:], uint16(classDefOffset))
+	binary.BigEndian.PutUint16(data[6:], classSetCount)
+	for i := 0; i < classSetCount; i++ {
+		setOffset := headerEnd + i*2
+		binary.BigEndian.PutUint16(data[8+i*2:], uint16(setOffset))
+		// Each empty PosClassSet consists of a zero RuleCount.
+		binary.BigEndian.PutUint16(data[setOffset:], 0)
+	}
+
+	// Coverage format 1 containing glyph zero.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 0)
+	// Empty ClassDef format 1: every glyph belongs to class zero.
+	binary.BigEndian.PutUint16(data[classDefOffset:], 1)
+	binary.BigEndian.PutUint16(data[classDefOffset+2:], 0)
+	binary.BigEndian.PutUint16(data[classDefOffset+4:], 0)
+
+	rules, err := parseOpenTypeContextPositionFormat2(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ContextPos Format 2 rejected %d valid empty class sets: %v", classSetCount, err)
+	}
+	if len(rules) != 0 {
+		t.Fatalf("ContextPos Format 2 produced %d rules from empty class sets, want none", len(rules))
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
 	data := make([]byte, 52)
 	binary.BigEndian.PutUint16(data[0:], 2)

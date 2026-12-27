@@ -1,3 +1,14 @@
+## Stage 234 — Exercise high-cardinality ContextPos Format 2 class sets (2026-12-28)
+
+- [x] Add a valid 1,024-class-set Format 2 fixture with independently bounded empty PosClassSet tables.
+- [x] Assert the parser accepts all class sets and produces no phantom contextual rules.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation. The previously reported full-suite pass predates this new test and is not treated as validation of this stage.
+
+**Acceptance:** ContextPos Format 2 safely handles a large legal class-set fan-out, preserving empty-set semantics and bounded sibling-table parsing.
+
 ## Stage 233 — Exercise high-cardinality shared Coverage references in ChainContextPos Format 3 (2026-12-28)
 
 - [x] Add a 2,048-input ChainContextPos Format 3 fixture where every input position references one shared Coverage table.
