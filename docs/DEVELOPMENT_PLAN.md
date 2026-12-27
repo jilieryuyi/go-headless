@@ -1,11 +1,24 @@
+## Stage 3xxx — Verify RTL CursivePos chain resolution order (2026-12-27)
+
+- [x] Add a three-glyph RTL CursivePos chain regression to the existing `font_test.go` module.
+- [x] Assert that the rightmost pair is resolved first and its cross-stream offset propagates into the preceding pair.
+- [x] Assert that the final glyph retains its original Y offset, both following glyphs receive the expected horizontal alignment, and both pairs are marked matched.
+- [ ] Run `go test ./... -json -timeout=300s` after this new test is committed.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` with three eligible glyphs and distinct initial Y offsets. Expected RTL chain offsets are `[48, 44, 40]`, proving right-to-left resolution rather than forward-order evaluation; horizontal alignment and pair-state assertions cover both links. Commit: `fdf970c205db75f292dd6b82cb985ad52e1fffac`. No local test execution is claimed. CI remains excluded from development decisions.
+
+---
+
 ## Stage 3xxx — Cover RTL CursivePos cross-stream overflow (2026-12-27)
 
 - [x] Extend the existing CursivePos non-finite/overflow regression table with an RTL-specific vertical anchor-alignment overflow case.
 - [x] Exercise the RTL branch using `lookupFlag=RightToLeft` and finite source/anchor inputs whose computed cross-stream result overflows.
 - [x] Preserve the existing assertions that a failed cursive attachment does not mutate the target glyph or mark the pair as matched.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local `main` checkout; focused and full-suite validation remain pending.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed after this regression was committed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
 **Evidence:** Added the RTL overflow case to the existing `TestOpenTypeCursivePositioningRejectsNonFiniteOffsets` table in `font_test.go`. The case sets the RTL flag, a finite maximum-magnitude target Y offset, and opposing finite anchor coordinates so the computed RTL alignment becomes non-finite. The test retains the shared atomicity assertions for unchanged target offsets and unmatched pair state. Commit: `3448e052cb325487c2e671c7132bb27b3b3a572b`. No local test execution is claimed. CI remains excluded from development decisions.
 
@@ -15,12 +28,10 @@
 
 - [x] Reconcile all three stale single-argument calls in `applyOpenTypeCursivePositioningWithLookupInPlace` with the shared two-axis `validateGPOSMarkOffsets(x, y)` contract.
 - [x] Preserve axis semantics: horizontal-only validation passes `(newXOffset, 0)`; vertical-only validation passes `(0, newYOffset)`.
-- [ ] Run `go test ./... -json -timeout=300s` locally and confirm the package compiles and the complete suite passes.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed on the synchronized `main` checkout.
 - [ ] If the full suite exposes a regression, fix it in the existing GPOS test module and rerun the suite.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
-
-**Evidence:** User-reported package compilation failure identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commits `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2` and `5e475215477ed5c7cc4dc16f2f5ce9c810e190ee`; a follow-up verification caught and corrected the remaining LTR vertical call as well. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commits `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2` and `5e475215477ed5c7cc4dc16f2f5ce9c810e190ee`; a follow-up verification caught and corrected the remaining LTR vertical call as well. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
 
 ---
 
