@@ -4137,9 +4137,13 @@ func TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks(t *testing.T) {
 		},
 		classCount: 1,
 	}
-	flags := &gposPairLookup{glyphDefinition: &gposGlyphDefinition{
-		glyphClasses: []uint16{0, 0, 0, 3, 1, 3},
-	}}
+	flags := &gposPairLookup{
+		lookupFlag: 0x0100,
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 0, 0, 3, 1, 3},
+			markAttachClasses: []uint16{0, 0, 0, 1, 0, 2},
+		},
+	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
 		{GlyphID: 5, HasGlyph: true, Advance: 20},
@@ -4163,9 +4167,13 @@ func TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks(t *testing.T) {
 		},
 		classCount: 1,
 	}
-	flags := &gposPairLookup{glyphDefinition: &gposGlyphDefinition{
-		glyphClasses: []uint16{0, 0, 0, 3, 2, 3},
-	}}
+	flags := &gposPairLookup{
+		lookupFlag: 0x0100,
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 0, 0, 3, 2, 3},
+			markAttachClasses: []uint16{0, 0, 0, 1, 0, 2},
+		},
+	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 4, HasGlyph: true, Advance: 100, LigatureComponents: []string{"fi"}},
 		{GlyphID: 5, HasGlyph: true, Advance: 20},
