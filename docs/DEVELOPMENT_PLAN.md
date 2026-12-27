@@ -1251,3 +1251,17 @@
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Arbitrary CursivePos Coverage Format 1/2 data cannot panic the decoder; accepted glyph expansions preserve ordering, bounds, encoded cardinality, and deterministic results.
+
+
+## Stage 205 — Fuzz GPOS CursivePos positioning parser invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeCursivePositioningParser` to the existing `font_test.go` for the full CursivePos subtable parser.
+- [x] Seed empty/truncated headers, record/coverage overlap, valid empty-anchor records, valid entry-anchor records, Device-backed anchor shapes, unsupported formats, and out-of-range offsets.
+- [x] For every accepted subtable, assert a non-nil lookup, in-range glyph keys, supported Anchor formats, valid Device delta formats, and stable record/anchor presence on repeat parsing.
+- [x] Keep all fuzz coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `52b68aa3` (test), `51489879` (test invariant field correction).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary GPOS CursivePos subtable bytes cannot panic the full parser; accepted records have in-range glyph IDs, supported anchors, valid device formats, and deterministic record structure. Stage 204 CursivePos Coverage-only fuzz remains independently awaiting user-local validation.
