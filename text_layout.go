@@ -207,8 +207,8 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	if len(clusters) < 2 { return fragments }
 	text := logicalText.String()
 	baseRTL := strings.EqualFold(strings.TrimSpace(baseDirection), "rtl")
-	if strong := cssFirstStrongInText(text); strong != "" {
-		baseRTL = strong == "rtl"
+	if strings.TrimSpace(baseDirection) == "" {
+		baseRTL = cssFirstStrongInText(text) == "rtl"
 	}
 	paragraph := bidi.Paragraph{}
 	options := []bidi.Option{}
