@@ -28859,6 +28859,7 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 		{name: "record size too small", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:8], 7) }},
 		{name: "store offset overlaps records", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], 12) }},
 		{name: "record index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:20], 1) }},
+		{name: "record array truncated", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[8:10], 2) }},
 		{name: "store offset truncated", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], uint16(len(data)-4)) }},
 	}
 	for _, tc := range cases {
@@ -28876,6 +28877,13 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	}{{tag: "hlgp"}, {tag: "hasc"}}, 8)
 	if _, err := parseMVARTable(unsorted, 1); err == nil {
 		t.Fatal("expected unsorted MVAR ValueTags to be rejected")
+	}
+	if _, err := parseMVARTable(valid, 2); err == nil {
+		t.Fatal("expected MVAR axis count mismatch to be rejected")
+	}
+	extendedRecords := makeMVARTable(store, records, 12)
+	if _, err := parseMVARTable(extendedRecords, 1); err != nil {
+		t.Fatalf("valid extended MVAR value record size was rejected: %v", err)
 	}
 }
 
