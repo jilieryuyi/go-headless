@@ -1,4 +1,20 @@
 
+## Stage 196 — Fuzz GPOS PairPos format 1 parsing (2026-12-28)
+
+- [x] Add `FuzzOpenTypePairPositionFormat1` to the existing `font_test.go`.
+- [x] Seed a valid PairPos table, nonzero ValueRecord data, empty PairSet records, truncated headers, and arbitrary glyph counts.
+- [x] Fuzz PairSet/Coverage offsets and variable ValueFormat combinations through the bounded parser.
+- [x] Assert every accepted pair key references two glyph IDs below glyphCount.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `4ed1a2b4` (test target), `d9385378` (invariant cleanup).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary PairPos format 1 bytes and glyph bounds cannot panic the parser; accepted output contains only in-range first/second glyph keys. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePairPositionFormat1`. CI is ignored.
+
+
+
 ## Stage 195 — Fuzz GPOS ValueRecord decoding (2026-12-28)
 
 - [x] Add `FuzzOpenTypeValueRecord` to the existing `font_test.go`.
