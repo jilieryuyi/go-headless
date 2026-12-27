@@ -25015,3 +25015,87 @@ func TestGPOSContextualMultipleMatchesAreFailureAtomic(t *testing.T) {
 		t.Fatalf("failed later contextual match retained earlier match adjustments:\nbefore: %#v\nafter:  %#v", before, clusters)
 	}
 }
+
+func TestGPOSReferencedLookupsApplyLookupFlagAcrossGlyphTypes(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: make([]uint16, 16), hasGlyphClassDef: true}
+	gdef.glyphClasses[6] = 3 // Mark glyph filtered by IgnoreMarks.
+
+	t.Run("PairPos skips intervening mark", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 5, HasGlyph: true, XOffset: 1},
+			{GlyphID: 6, HasGlyph: true, XOffset: 2},
+			{GlyphID: 10, HasGlyph: true, XOffset: 3},
+		}
+		lookup := gposPairLookup{
+			lookupListIndex: 1,
+			lookupFlag: 0x0008,
+			glyphDefinition: gdef,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(10): {
+					XPlacement: 4, SecondXPlacement: 7, SecondValueRecordPresent: true,
+				},
+			},
+		}
+		if err := applyGPOSReferencedLookupAt(clusters, []gposPairLookup{lookup}, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+			t.Fatalf("apply referenced PairPos: %v", err)
+		}
+		if clusters[0].XOffset != 5 || clusters[2].XOffset != 10 {
+			t.Fatalf("PairPos did not bridge ignored mark: first=%v second=%v", clusters[0].XOffset, clusters[2].XOffset)
+		}
+		if clusters[1].XOffset != 2 {
+			t.Fatalf("ignored mark was modified: %+v", clusters[1])
+		}
+	})
+
+	t.Run("CursivePos skips intervening mark", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 6, HasGlyph: true, XOffset: 2},
+			{GlyphID: 2, HasGlyph: true, XOffset: 3},
+		}
+		lookup := gposPairLookup{
+			lookupListIndex: 1,
+			lookupFlag: 0x0008,
+			glyphDefinition: gdef,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 0}},
+				2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 0}},
+			}},
+		}
+		if err := applyGPOSReferencedLookupAt(clusters, []gposPairLookup{lookup}, 1, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+			t.Fatalf("apply referenced CursivePos: %v", err)
+		}
+		if clusters[2].XOffset != 15 {
+			t.Fatalf("CursivePos target XOffset = %v, want 15", clusters[2].XOffset)
+		}
+		if clusters[1].XOffset != 2 {
+			t.Fatalf("ignored mark was modified: %+v", clusters[1])
+		}
+	})
+
+	t.Run("MarkToBase skips ignored target mark", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 6, HasGlyph: true, XOffset: 2, YOffset: 3},
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookup := gposPairLookup{
+			lookupListIndex: 1,
+			lookupFlag: 0x0008,
+			glyphDefinition: gdef,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					6: {Class: 0, Anchor: gposMarkBaseAnchor{X: 2, Y: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 12, Y: 15}}},
+				classCount: 1,
+			},
+		}
+		if err := applyGPOSReferencedLookupAt(clusters, []gposPairLookup{lookup}, 1, 1, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+			t.Fatalf("apply referenced MarkToBase: %v", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("IgnoreMarks target was attached: got %#v, want %#v", clusters, before)
+		}
+	})
+}
