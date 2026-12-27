@@ -1662,12 +1662,31 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 		component := attach.Components[len(attach.Components)-1]
 		if int(markRecord.Class) >= len(component) || component[markRecord.Class] == nil { continue }
 		precedingAdvance := 0.0
-		for j := baseIndex; j < i; j++ { precedingAdvance += shaped.Clusters[j].Advance }
+		for j := baseIndex; j < i; j++ {
+			precedingAdvance += shaped.Clusters[j].Advance
+			if err := validateGPOSMarkOffsets(precedingAdvance, 0); err != nil {
+				return errors.New("goheadless: GPOS MarkToLigature advance accumulation overflow")
+			}
+		}
 		anchor := component[markRecord.Class]
-		baseX, baseY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
-		newXOffset, newYOffset := mark.XOffset+baseX-markX-precedingAdvance, mark.YOffset+baseY-markY
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil { return err }
+		baseX, baseY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale)
+		if err != nil { return err }
+		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale)
+		if err != nil { return err }
+		newXOffset := mark.XOffset + baseX
+		newYOffset := mark.YOffset + baseY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToLigature base-anchor addition overflow")
+		}
+		newXOffset -= markX
+		newYOffset -= markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToLigature mark-anchor subtraction overflow")
+		}
+		newXOffset -= precedingAdvance
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToLigature advance adjustment overflow")
+		}
 		mark.XOffset, mark.YOffset = newXOffset, newYOffset
 		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
@@ -2548,9 +2567,25 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 		anchor := anchors[markRecord.Class]
 		parentX, parentY, err := effectiveGPOSAnchorPosition(anchor, deviceContext, scale); if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
-		newXOffset := mark1.XOffset + parent.XOffset + parentX - markX - precedingAdvance
-		newYOffset := mark1.YOffset + parent.YOffset + parentY - markY
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil { return err }
+		newXOffset := mark1.XOffset + parent.XOffset
+		newYOffset := mark1.YOffset + parent.YOffset
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToMark parent-offset addition overflow")
+		}
+		newXOffset += parentX
+		newYOffset += parentY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToMark parent-anchor addition overflow")
+		}
+		newXOffset -= markX
+		newYOffset -= markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToMark mark-anchor subtraction overflow")
+		}
+		newXOffset -= precedingAdvance
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToMark advance adjustment overflow")
+		}
 		mark1.XOffset, mark1.YOffset = newXOffset, newYOffset
 		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
 	}
