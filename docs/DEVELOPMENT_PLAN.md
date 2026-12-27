@@ -999,3 +999,17 @@
 **Status:** IN_PROGRESS — both reported failures have been traced to invalid regression inputs and corrected; full-suite local validation is pending.
 
 **Acceptance:** The horizontal phantom-metric test genuinely produces an out-of-range bearing and is rejected; VVAR explicitly maps its top-side-bearing delta independently from its advance delta and remains authoritative over GVAR; the full local test suite passes. CI is ignored.
+
+
+## Stage 62 — Make GVAR overflow and VVAR map regressions unambiguous (2026-12-28)
+
+- [x] Revisit the repeated local failures against the committed Stage 61 fixtures rather than assuming the first correction was sufficient.
+- [x] Strengthen the horizontal overflow case: keep the base outline at x=0, move the varied outline minimum to x=1, and use zero pp1 delta. This directly computes bearing 32768 from a base bearing of 32767, independently of phantom-array literal interpretation.
+- [x] Correct the VVAR Top Side Bearing DeltaSetIndexMap byte stream. The prior six-byte stream encoded a one-byte map entry of zero followed by an unused trailing byte; the parser therefore selected implicit-like delta set (0,0), yielding +100. The corrected five-byte stream encodes one entry with inner index 1, selecting the zero-delta row.
+- [x] Keep both cases in the existing `font_test.go`; no new test file.
+- [x] Commit the strengthened fixtures directly to `main` (`404ea95e`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation against this exact commit and address any subsequent failures. CI is ignored.
+
+**Status:** IN_PROGRESS — both fixture defects are corrected at the byte/geometry level; local full-suite validation remains pending.
+
+**Acceptance:** The horizontal test derives 32768 from the actual varied outline bound and is rejected; the VVAR TSB map decodes to outer=0, inner=1 and selects a zero delta while advance remains +100; full local tests pass. CI is ignored.
