@@ -377,3 +377,16 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both OS/2 strikeout metrics now have signed lower- and upper-bound regressions. Stage 147 was locally validated by the user's complete test-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range strikeout size and position values without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 149 — Cover horizontal and vertical caret MVAR signed boundaries (2026-12-28)
+
+- [x] Add public-API boundary regressions for all six caret targets: `hcof`, `hcrn`, `hcrs`, `vcof`, `vcrn`, and `vcrs`.
+- [x] Cover positive overflow at `math.MaxInt16` and negative underflow at `math.MinInt16` for every target.
+- [x] Build the corresponding `hhea`/`vhea` fixtures and exercise full normalized `wght=200` through `FontMetricsWithVariations`.
+- [x] Keep all cases in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`ef59fb9f`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — horizontal and vertical caret offset, slope-rise, and slope-run targets now have signed lower- and upper-bound regression cases. Stage 148 remains pending user-local validation.
+
+**Acceptance:** MVAR rejects out-of-range caret metrics without wrapping; complete local tests pass. CI is ignored.
