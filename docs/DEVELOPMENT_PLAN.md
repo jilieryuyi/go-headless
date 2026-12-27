@@ -1,3 +1,13 @@
+## Test feedback correction — isolate ContextPos shared Coverage payload (2026-12-28)
+
+- [x] Rework the shared-offset ContextPos fixture to place its Coverage table after the complete offset header, with explicit padding and a six-byte Format 1 payload.
+- [x] Add a focused one-glyph Coverage Format 1 parser regression to distinguish child-table decoding from contextual offset resolution.
+- [x] Update the matching ContextPos Format 3 fuzz seed.
+- [x] Commit directly to `main`: `6cd59cdc`.
+- [ ] Await user-local full-suite validation; prior Stage 230–232 validation remains pending.
+
+**Status:** FIX COMMITTED — the fixture now independently exercises a canonical Coverage payload and a non-header child offset. CI is ignored.
+
 ## Stage 232 — Bound shared contextual Coverage decoding work (2026-12-28)
 
 - [x] Replace the per-offset full sibling scan with sorted distinct boundaries and one decode per unique Coverage offset.
