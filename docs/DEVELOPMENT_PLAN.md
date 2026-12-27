@@ -7554,3 +7554,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** END-TO-END REGRESSION COMMITTED TO `main`; validation pending. Commit: `b3a59803883e0dccfa3f3aea54f0a9c37b62eac4`.
 
 **Validation boundary:** The test was reviewed against the OpenType GPOS 1.0 ScriptList, FeatureList, LookupList, PairPos format 1, PairSet, and Coverage layouts, but was not executed in this environment. The previously reported GSUB reserved-type failure remains unresolved on the user's local checkout until the local commit is confirmed; the remote `main` fixture already uses the corrected 20-byte Lookup stride. CI results are excluded.
+
+### GPOS Stage 3927 follow-up — Supply required SFNT metrics fixture
+
+- [x] Complete the GPOS test font with minimal valid `head`, `hhea`, `maxp`, and `hmtx` tables, because selected GPOS parsing validates font metrics before executing lookups.
+- [x] Keep the GPOS table and all five Script/LangSys cases unchanged.
+- [ ] Re-run the focused GPOS test and full local suite.
+
+**Status:** FIX COMMITTED TO `main`; validation pending. Commit: `2d292bb707a6776f4f629882c7458461d4b90b7c`.
