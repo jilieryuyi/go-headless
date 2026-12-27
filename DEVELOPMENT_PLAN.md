@@ -1,3 +1,18 @@
+## Font Stage 4089 — Fuzz GPOS contextual positioning Format 1 parsers (2026-12-28)
+
+- [x] Add `FuzzOpenTypeContextPositionFormat1` for Coverage-indexed ContextPos rules.
+- [x] Add `FuzzOpenTypeChainContextPositionFormat1` for backtrack/input/lookahead rule parsing.
+- [x] Seed valid minimal layouts, empty input, truncated headers, malformed offsets, and unsupported formats.
+- [x] Assert accepted glyph IDs, rule sections, lookup-record indices, and deterministic repeat parsing.
+- [x] Keep both fuzz targets in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the new fuzz seeds. CI is ignored.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. The preceding VVAR vertical-origin map regression is now marked complete based on the user's full-suite pass.
+
+**Acceptance:** Arbitrary ContextPos/ChainContextPos Format 1 bytes cannot panic their parsers; accepted rules retain bounded glyph and lookup references, correct chained/non-chained structure, and deterministic output.
+
+---
+
 ## Font Stage 4080 — Directly verify DeltaSetIndexMap extent preflight formats and bounds (2026-12-28)
 
 - [x] Add focused cases for format 0 and format 1 encoded lengths, including the four-byte entry-width form.
@@ -29,9 +44,9 @@
 - [x] Verify two glyph IDs select distinct vertical-origin deltas through their own map entries.
 - [x] Correct the glyph-1 advance expectation using its actual base advance (800) plus the selected +50 delta = 850; the failure was an incorrect test expectation, not a production mapping defect.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
-- [ ] Obtain user-local full-suite validation for the expanded regression. CI is ignored.
+- [x] Obtain user-local full-suite validation — user confirms `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN PROGRESS — per-glyph mapping regression committed; awaiting user-local validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Per-glyph VVAR vertical-origin mapping is covered by the public API regression.
 
 **Acceptance:** VVAR vertical-origin lookup respects the glyph-specific map entry and does not substitute the advance-height mapping or reuse a single entry for all glyphs.
 
