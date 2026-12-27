@@ -257,8 +257,8 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 // GlyphHorizontalRightSideBearingWithVariations returns the right side bearing
 // in design units. The static value is advanceWidth - leftSideBearing - glyphWidth;
 // HVAR's optional RightSideBearing DeltaSetIndexMap adjusts that value directly.
-// The glyph's stored glyf header bounds define glyphWidth; this API does not move
-// the outline or apply GPOS positioning.
+// When HVAR is absent, TrueType GVAR phantom metrics and the varied outline width
+// are used instead. This API does not apply GPOS positioning.
 func (f *FontContainer) GlyphHorizontalRightSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
 	advance, leftBearing, err := f.GlyphHorizontalMetrics(glyph)
 	if err != nil {
