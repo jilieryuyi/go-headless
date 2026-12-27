@@ -9168,6 +9168,10 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Follow-up compile fix (2026-12-27):** The user's full-suite run caught an `int`→`uint16` compile error in the Stage 4119 GSUB lookup-list fixture (`put16` third argument). Corrected the computed LookupList offset with an explicit `uint16(...)` conversion in commit `88280489d8360635841d72adcea3e9d5f6bdc9fc`. This fixes the reported compiler diagnostic; a fresh full-suite result is still required to validate the Stage 4120 code and test.
 
+
+
+**Fixture correction (2026-12-27):** The user-reported parsed integration failure exposed an inconsistent horizontal-metrics fixture: all glyphs, including eligible mark glyphs 3 and 4, were assigned 500-unit advances, while assertions expected zero-advance marks. Updated the fixture's `hmtx` entries so eligible mark glyphs 3/4 have zero advance while filtered glyph 2 deliberately retains 500. This preserves the production GPOS advance accumulation behavior and makes the fixture model the intended mark metrics. Commit: `ac6c3b13f4ae664a8802747b1e4174aca4eac6e1`. Focused and full-suite validation are pending.
+
 ## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
 
 - [x] Use source-only continuation clusters retained by non-contiguous LigatureSubst to identify which source component precedes an interstitial mark.
