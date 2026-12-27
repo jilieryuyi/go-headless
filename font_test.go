@@ -28328,6 +28328,80 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 }
 
 
+// TestSFNTShaperDejaVuSansArabicCursiveRealFont verifies CursivePos anchors
+// selected from the real Arabic Script in DejaVu Sans, including their effect
+// on the second glyph's positioned origin.
+func TestSFNTShaperDejaVuSansArabicCursiveRealFont(t *testing.T) {
+	font, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("parse DejaVu Sans: %v", err)
+	}
+	lookups, err := font.parseSelectedGPOSPairLookupsForScriptLanguage(nil, "arab", "")
+	if err != nil {
+		t.Fatalf("parse DejaVu Sans Arabic GPOS lookups: %v", err)
+	}
+	var selected *gposPairLookup
+	var leftGlyph, rightGlyph uint16
+	var leftRune, rightRune rune
+	for i := range lookups {
+		if !lookups[i].featureSelected || lookups[i].cursive == nil {
+			continue
+		}
+		for r := rune(0x0620); r <= 0x06ff && selected == nil; r++ {
+			glyph, glyphErr := font.GlyphIndex(r)
+			if glyphErr != nil || glyph == 0 {
+				continue
+			}
+			record, ok := lookups[i].cursive.records[glyph]
+			if !ok || record.Exit == nil {
+				continue
+			}
+			for next := rune(0x0620); next <= 0x06ff; next++ {
+				nextGlyph, nextErr := font.GlyphIndex(next)
+				if nextErr != nil || nextGlyph == 0 || nextGlyph == glyph {
+					continue
+				}
+				nextRecord, ok := lookups[i].cursive.records[nextGlyph]
+				if !ok || nextRecord.Entry == nil {
+					continue
+				}
+				selected = &lookups[i]
+				leftGlyph, rightGlyph = glyph, nextGlyph
+				leftRune, rightRune = r, next
+				break
+			}
+		}
+	}
+	if selected == nil {
+		t.Fatal("DejaVu Sans Arabic GPOS has no selected CursivePos exit/entry glyph pair")
+	}
+	leftAdvance, _, err := font.GlyphHorizontalMetrics(leftGlyph)
+	if err != nil {
+		t.Fatalf("read Arabic cursive source advance: %v", err)
+	}
+	metrics, err := font.Metrics()
+	if err != nil {
+		t.Fatalf("read DejaVu Sans metrics: %v", err)
+	}
+	scale := 20 / float64(metrics.UnitsPerEm)
+	exit := selected.cursive.records[leftGlyph].Exit
+	entry := selected.cursive.records[rightGlyph].Entry
+	wantX := (float64(leftAdvance) + float64(exit.X) - float64(entry.X)) * scale
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{Text: string(leftRune), GlyphID: leftGlyph, HasGlyph: true, Advance: float64(leftAdvance) * scale},
+		{Text: string(rightRune), GlyphID: rightGlyph, HasGlyph: true},
+	}}
+	flags := *selected
+	flags.matchedCursivePairs = make(map[uint64]bool)
+	if err := applyOpenTypeCursivePositioningWithLookup(shaped, selected.cursive, &flags, scale); err != nil {
+		t.Fatalf("apply real DejaVu Sans Arabic CursivePos: %v", err)
+	}
+	if math.Abs(shaped.Clusters[1].XOffset-wantX) > 1e-8 {
+		t.Fatalf("Arabic CursivePos pair U+%04X/U+%04X second XOffset = %g; want %g from real exit/entry anchors",
+			leftRune, rightRune, shaped.Clusters[1].XOffset, wantX)
+	}
+}
+
 func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 5},
