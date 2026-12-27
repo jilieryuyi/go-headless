@@ -26673,6 +26673,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Validate the coordinate vector against ItemVariationStore.AxisCount before delta accumulation, including stores/data rows with no region references.
 - [x] Validate every normalized coordinate is finite and within [-1, 1] at the evaluator boundary.
 - [x] Add regression coverage to the existing font_test.go for valid empty-region evaluation, wrong axis count, NaN, infinity, and both normalized-range boundaries.
-- [ ] Run focused TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions and full go test ./... -json -timeout=300s; user confirmation pending.
+- [x] User-run focused/full validation: the user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The evaluator now rejects malformed coordinate vectors even when the selected ItemVariationData row references no variation regions. The user's previously reported full-suite pass predates this change and is not counted as validation for this stage.
+**Status:** COMPLETE (100%). Coordinate-vector validation is enforced before region iteration, including empty-region rows. The user reports the full test suite passes.
+
+
+## GSUB Stage 3970 — Require positioning context for GPOS Anchor Device tables
+
+- [x] Identify an execution inconsistency: GPOS ValueRecords reject Device/VariationIndex evaluation without a positioning context, while Anchor format 3 silently skipped its X/Y Device references.
+- [x] Reject Anchor Device and VariationIndex references when no GPOS device context is supplied; retain ordinary design-unit anchor behavior when no Device references exist.
+- [x] Add focused regressions to the existing font_test.go for X/Y pixel Device and X/Y VariationIndex references without context, plus the plain-anchor compatibility case.
+- [ ] Run focused TestOpenTypeGPOSAnchorDeviceRequiresPositioningContext and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Anchor Device adjustments can no longer disappear silently when their required PPEM/variation context is absent.
