@@ -17983,6 +17983,58 @@ func TestOpenTypePairPositionFormat2EmptyMatrixDoesNotAllocate(t *testing.T) {
 }
 
 
+func TestOpenTypePairPositionFormat2RejectsMalformedSparseClassDefsAtomically(t *testing.T) {
+	build := func() []byte {
+		data := make([]byte, 46)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+		binary.BigEndian.PutUint16(data[8:], 26) // ClassDef1
+		binary.BigEndian.PutUint16(data[10:], 36) // ClassDef2
+		binary.BigEndian.PutUint16(data[12:], 2)
+		binary.BigEndian.PutUint16(data[14:], 2)
+		// Coverage format 1 contains glyph 3.
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 3)
+		// Valid sparse ClassDef format 2 on both sides.
+		for _, offset := range []int{26, 36} {
+			binary.BigEndian.PutUint16(data[offset:], 2)
+			binary.BigEndian.PutUint16(data[offset+2:], 1)
+			binary.BigEndian.PutUint16(data[offset+4:], 3)
+			binary.BigEndian.PutUint16(data[offset+6:], 3)
+			binary.BigEndian.PutUint16(data[offset+8:], 1)
+		}
+		return data
+	}
+	assertEmpty := func(t *testing.T, lookup gposPairLookup) {
+		t.Helper()
+		if len(lookup.coverage) != 0 || len(lookup.class1) != 0 ||
+			len(lookup.class2) != 0 || len(lookup.classMatrix) != 0 ||
+			lookup.class1Count != 0 || lookup.class2Count != 0 {
+			t.Fatalf("failed PairPos parse returned partially initialized lookup: %+v", lookup)
+		}
+	}
+
+	t.Run("invalid ClassDef1", func(t *testing.T) {
+		data := build()
+		binary.BigEndian.PutUint16(data[34:], 2) // Class ID equals Class1Count.
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err == nil {
+			t.Fatal("accepted malformed sparse ClassDef1")
+		}
+		assertEmpty(t, lookup)
+	})
+	t.Run("invalid ClassDef2", func(t *testing.T) {
+		data := build()
+		binary.BigEndian.PutUint16(data[44:], 2) // Class ID equals Class2Count.
+		lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+		if err == nil {
+			t.Fatal("accepted malformed sparse ClassDef2")
+		}
+		assertEmpty(t, lookup)
+	})
+}
+
 func TestOpenTypePairPositionFormat2RejectsOutOfRangeClassDefinitions(t *testing.T) {
 	base := func() []byte {
 		data := make([]byte, 44)

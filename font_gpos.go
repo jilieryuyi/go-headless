@@ -2876,11 +2876,11 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 	}
 	result.class1, err = parseOpenTypeClassDefinition(tableData(classDef1Offset), 0, glyphCount, class1Count)
 	if err != nil {
-		return result, err
+		return gposPairLookup{}, err
 	}
 	result.class2, err = parseOpenTypeClassDefinition(tableData(classDef2Offset), 0, glyphCount, class2Count)
 	if err != nil {
-		return result, err
+		return gposPairLookup{}, err
 	}
 	result.class1Count, result.class2Count = class1Count, class2Count
 
