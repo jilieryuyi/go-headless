@@ -15800,8 +15800,16 @@ func TestOpenTypeContextualPositioningFormat1RejectsDuplicateSiblingOffsets(t *t
 				name = "duplicate PosRule offsets"
 			}
 			t.Run(parser.name+"/"+name, func(t *testing.T) {
-				if _, err := parser.parse(build(duplicateRule), 16, 4); err == nil {
-					t.Fatal("accepted duplicate contextual sibling offsets")
+				data := build(duplicateRule)
+				if !duplicateRule {
+					first := binary.BigEndian.Uint16(data[6:8])
+					second := binary.BigEndian.Uint16(data[8:10])
+					if first == 0 || first != second {
+						t.Fatalf("invalid duplicate RuleSet fixture: offsets are %d and %d", first, second)
+					}
+				}
+				if _, err := parser.parse(data, 16, 4); err == nil {
+					t.Fatalf("accepted duplicate contextual sibling offsets (duplicateRule=%t)", duplicateRule)
 				}
 			})
 		}
