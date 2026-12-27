@@ -8722,3 +8722,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Diagnostic note:** The committed fixture already appends a 36-byte `hhea` table, and `Metrics` only requires 10 bytes. Therefore the repeated identical `invalid hhea table` result is inconsistent with the current committed fixture. The new preflight assertion will distinguish an unsynchronized local checkout or table-construction issue from a later shaping-path failure. No production validation was weakened.
 **Commit:** `3972c3ccfb911eb1a5d994c6267eb13ebe30d413`. Local validation remains pending.
+
+
+## Stage 4096 follow-up — assert GSUB metric recomputation and GPOS delta
+
+- [x] Correct the direct GSUB→GPOS regression expectation: GSUB replaces glyph 1 with glyph 2 and recomputes its advance from the fixture's `hmtx` value (500); GPOS then adds 25, so the final advance is 525.
+- [x] Assert the intermediate post-GSUB advance (500) before applying GPOS, for both SingleSubst and ReverseChainSingleSubst.
+- [x] Assert the final post-GPOS advance (525) and make the diagnostic state the metric-plus-adjustment arithmetic.
+- [ ] Await focused and full local test results.
+
+**Failure analysis:** The previous expected value of 125 incorrectly retained the manually seeded advance 100. The production GSUB pipeline intentionally recomputes metrics after substitution; the observed 525 is consistent with the fixture's 500-unit glyph metric plus the 25-unit GPOS adjustment. No production code change is required.
+**Status:** TEST EXPECTATION CORRECTED; LOCAL VALIDATION PENDING.
+**Commit:** `ca36f485c1ef64e69271b5fe7293801bc0ab7583`.
