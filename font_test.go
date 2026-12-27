@@ -25069,6 +25069,38 @@ func TestNormalizeVariationCoordinatesAvar2UsesOtherAxisAsRegionInput(t *testing
 }
 
 
+func TestParseOpenTypeDeltaSetIndexMapEntryWidthsAndTrailingBytes(t *testing.T) {
+	cases := []struct {
+		name       string
+		entryFormat byte
+		packed     []byte
+		want       variationIndex
+	}{
+		{name: "one-byte entry", entryFormat: 0x03, packed: []byte{0xa5}, want: variationIndex{outer: 10, inner: 5}},
+		{name: "two-byte entry", entryFormat: 0x17, packed: []byte{0x12, 0x34}, want: variationIndex{outer: 0x12, inner: 0x34}},
+		{name: "three-byte entry", entryFormat: 0x2b, packed: []byte{0x12, 0x34, 0x56}, want: variationIndex{outer: 0x123, inner: 0x456}},
+		{name: "four-byte entry", entryFormat: 0x3f, packed: []byte{0x12, 0x34, 0x56, 0x78}, want: variationIndex{outer: 0x1234, inner: 0x5678}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := []byte{0, tc.entryFormat, 0, 1}
+			data = append(data, tc.packed...)
+			encodedSize := len(data)
+			data = append(data, 0xde, 0xad)
+			indices, size, err := parseOpenTypeDeltaSetIndexMap(data)
+			if err != nil {
+				t.Fatalf("parse DeltaSetIndexMap: %v", err)
+			}
+			if size != encodedSize {
+				t.Fatalf("encoded size = %d, want %d", size, encodedSize)
+			}
+			if len(indices) != 1 || indices[0] != tc.want {
+				t.Fatalf("decoded indices = %#v, want [%#v]", indices, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
 	cases := []struct {
 		name string
