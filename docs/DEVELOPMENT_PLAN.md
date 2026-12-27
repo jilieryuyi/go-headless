@@ -622,7 +622,7 @@
 - [x] Add a lightweight VariationRegionList range reader that validates only the store header and declared list extent, without interpreting potentially aliased coordinate bytes.
 - [x] Make HVAR/VVAR reject DeltaSetIndexMaps embedded in the declared VariationRegionList before coordinate validation or full Store decoding.
 - [x] Reuse the existing MVAR and HVAR/VVAR regression cases in `font_test.go`; no new test file.
-- [x] Commit implementation directly to `main`: shared range helper `56bc811b` / formatting `1fe6d905`; MVAR diagnostic preservation `41db40be`; HVAR overlap preflight `88fcbe06`; VVAR overlap preflight `3aea7c12`.
+- [x] Commit implementation directly to `main`: shared range helper `56bc811b` / formatting `1fe6d905`; MVAR diagnostic preservation `41db40be`, compatibility `fa6dc6bb`; HVAR overlap preflight `88fcbe06`, compatibility `387c797a`; VVAR overlap preflight `3aea7c12`, compatibility `8a57ad1e`.
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — MVAR now surfaces the missing-region diagnostic, and HVAR/VVAR compare absolute map ranges with the declared VariationRegionList before the extent preflight can be confused by aliased payload bytes. Existing regression cases remain in `font_test.go`; no test file was added.
