@@ -1,12 +1,12 @@
 ## Stage 115 — Restrict exact VVAR storage aliasing to metric maps (2026-12-28)
 
-- [ ] Distinguish VVAR header, ItemVariationStore, and DeltaSetIndexMap storage ranges during overlap validation.
-- [ ] Permit exact range sharing only between DeltaSetIndexMap slots; reject any map/store or map/header alias, even if the byte ranges are identical.
-- [ ] Add focused regression coverage in the existing `font_test.go`; do not add a new test file.
-- [ ] Commit implementation, tests, and plan updates directly to `main`.
+- [x] Distinguish VVAR header, ItemVariationStore, and DeltaSetIndexMap storage ranges during overlap validation.
+- [x] Permit exact range sharing only between DeltaSetIndexMap slots; reject any map/store or map/header alias, even if the byte ranges are identical.
+- [x] Add focused regression coverage in the existing `font_test.go`; do not add a new test file.
+- [x] Commit implementation and tests directly to `main` (`e665e65d`, `ff21d398`, `e8d86c8a`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — reviewing VVAR overlap validation for accidental cross-structure alias acceptance. CI is ignored.
+**Status:** IN PROGRESS — parser now tags each storage range and permits exact aliases only for map-to-map sharing; regression tests cover map/store, map/header, and nested-range cases. User-local full-suite validation is pending. CI is ignored.
 
 **Acceptance:** Only identical map-to-map storage ranges are shareable; all cross-structure overlap is rejected; the user's full local suite passes. CI is ignored.
 
