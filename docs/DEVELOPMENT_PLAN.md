@@ -1,3 +1,15 @@
+## Stage 3xxx — Correct RTL CursivePos overflow fixture to OpenType anchor range (2026-12-27)
+
+- [x] Replace out-of-range floating-point anchor literals with valid signed 16-bit design-unit coordinates.
+- [x] Use a finite scale that keeps each scaled anchor finite while making the RTL anchor difference overflow, preserving the intended failure condition.
+- [ ] Run `go test ./... -json -timeout=300s` after this fixture correction; the RTL chain tests and corrected overflow fixture remain unvalidated locally.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** The user-reported compile error showed that `gposMarkBaseAnchor.X/Y` are `int16`, so `±math.MaxFloat64` cannot be used in anchor literals. Updated the existing `TestOpenTypeCursivePositioningRejectsNonFiniteOffsets` case to use Y coordinates `-32768` and `32767` with scale `math.MaxFloat64 / 32768`. This retains finite, representable design-unit inputs and exercises overflow in the computed RTL cross-stream alignment. Commit: `468812a59e944bc4d732afa2085bfe7b0652c18f`. No test execution is claimed. CI remains excluded from development decisions.
+
+---
+
 ## Stage 3xxx — Exercise RTL CursivePos chains across ignored marks (2026-12-27)
 
 - [x] Add a regression for a three-glyph RTL cursive chain with a GDEF-classified mark between the first pair.
