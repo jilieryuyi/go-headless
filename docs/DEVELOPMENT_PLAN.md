@@ -7023,3 +7023,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** No local Go test was executed in this GitHub-connected session. Do not mark this stage complete until the user reports the focused and full-suite results. CI results are excluded.
 
 **Next:** Continue validating the text-layout regressions; once the full suite passes, resume UAX #9 isolate-control and paired-bracket coverage.
+
+
+## Text layout Stage 3998 — Cover RLI isolate ordering and source provenance — 2026-12-27
+
+- [x] Add an RLI/PDI regression to the existing `text_layout_test.go` module test file.
+- [x] Assert an RTL isolate is visually reordered inside an LTR paragraph while the isolate controls remain at their logical boundaries.
+- [x] Assert reordered Hebrew clusters retain their original UTF-8 source byte offsets and resolved RTL direction.
+- [ ] Run the focused isolate regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Correct any mismatch in isolate-control run assignment or visual cluster ordering without weakening source-provenance assertions.
+
+**Status:** REGRESSION COMMITTED; user validation pending. Commits: `dd52334fb30eb187f439ee6225fb3cd85fc05676` (initial test), `ab539c1ef59db11f72d09cd5a0c6a1d90a43d28c` (UTF-8 byte-offset fixture correction).
+
+**Scope:** This stage adds a focused mixed-direction isolate case with zero-advance RLI/PDI control clusters. It checks visual order and verifies that the reordered Hebrew clusters still point to their original byte ranges. It does not claim full UAX #9 isolate conformance; nested isolates, FSI/LRI, and bracket interactions remain open.
+
+**Validation boundary:** No local Go test was executed in this GitHub-connected session. Stage 3998 remains pending until the focused test and full suite pass on the user's checkout. CI results are excluded.
+
+**Next:** After validation, extend the same test module with paired-bracket direction resolution and nested isolate cases.
