@@ -1289,7 +1289,7 @@ func TestBuildTextLinesHonorsRightToLeftOverrideAndPDF(t *testing.T) {
 }
 
 func TestBidiVisualClusterOrderPersistsNestedOverrideDirections(t *testing.T) {
-	texts := []string{"A", "\\u202e", "B", "\\u202d", "C", "\\u202c", "D", "\\u202c", "E"}
+	texts := []string{"A", "\u202e", "B", "\u202d", "C", "\u202c", "D", "\u202c", "E"}
 	clusters := make([]visualTextCluster, len(texts))
 	for i, text := range texts {
 		direction := "ltr"
