@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"strings"
-	"unicode"
 
 	"golang.org/x/text/unicode/bidi"
 )
@@ -306,11 +305,25 @@ func bidiClusterIsNumeric(text string) bool {
 		return false
 	}
 	for _, r := range text {
-		if !unicode.IsDigit(r) {
+		class := bidi.LookupRune(r)
+		if class.Class() != bidi.EN && class.Class() != bidi.AN {
 			return false
 		}
 	}
 	return true
+}
+
+func bidiClusterStrongDirection(text, fallback string) string {
+	for _, r := range text {
+		class, _ := bidi.LookupRune(r)
+		switch class.Class() {
+		case bidi.L, bidi.EN, bidi.AN:
+			return "ltr"
+		case bidi.R, bidi.AL:
+			return "rtl"
+		}
+	}
+	return fallback
 }
 
 func bidiClusterHasRTLNeighbors(clusters []visualTextCluster, index int) bool {
@@ -483,6 +496,10 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		if runIndex < 0 || runIndex >= len(runs) { return fragments }
 		direction := "ltr"
 		if runs[runIndex].Direction() == bidi.RightToLeft { direction = "rtl" }
+		// Run direction is only a parity summary and can include weak
+		// numeric characters. Prefer the cluster's own Unicode bidi class
+		// for strong letters and numbers; retain the run as neutral fallback.
+		direction = bidiClusterStrongDirection(clusters[clusterIndex].text, direction)
 		clusters[clusterIndex].direction = direction
 		clusters[clusterIndex].span.Direction = direction
 		clusterRunIndices[clusterIndex] = runIndex
