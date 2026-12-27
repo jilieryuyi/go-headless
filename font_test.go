@@ -20398,3 +20398,157 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		})
 	}
 }
+
+func TestSFNTShaperExecutesChainContextSubstitutionFormat1And2Lookups(t *testing.T) {
+	buildFont := func(format uint16, extension bool) *FontContainer {
+		put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		var chain []byte
+		switch format {
+		case 1:
+			chain = make([]byte, 32)
+			put16(chain, 0, 1)
+			put16(chain, 2, 26) // Coverage.
+			put16(chain, 4, 1)  // One RuleSet.
+			put16(chain, 6, 8)  // RuleSet offset.
+			put16(chain, 8, 1)  // One Rule.
+			put16(chain, 10, 4) // Rule offset.
+			put16(chain, 12, 1) // BacktrackGlyphCount.
+			put16(chain, 14, 1) // Backtrack glyph.
+			put16(chain, 16, 1) // InputGlyphCount includes Coverage glyph.
+			put16(chain, 18, 1) // LookaheadGlyphCount.
+			put16(chain, 20, 3) // Lookahead glyph.
+			put16(chain, 22, 1) // SubstLookupRecordCount.
+			put16(chain, 24, 0) // SequenceIndex.
+			put16(chain, 26, 1) // LookupListIndex.
+			put16(chain, 26, 1) // Coverage Format 1.
+			put16(chain, 28, 1) // One covered glyph.
+			put16(chain, 30, 2) // First input glyph.
+		case 2:
+			chain = make([]byte, 64)
+			put16(chain, 0, 2)
+			put16(chain, 2, 34) // Coverage.
+			put16(chain, 4, 40) // Backtrack ClassDef.
+			put16(chain, 6, 48) // Input ClassDef.
+			put16(chain, 8, 56) // Lookahead ClassDef.
+			put16(chain, 10, 2) // Two ClassSets.
+			put16(chain, 12, 0)
+			put16(chain, 14, 16) // ClassSet for input class 1.
+			put16(chain, 16, 1)  // One ClassRule.
+			put16(chain, 18, 4)  // ClassRule offset.
+			put16(chain, 20, 1)  // BacktrackGlyphCount.
+			put16(chain, 22, 1)  // Backtrack class.
+			put16(chain, 24, 1)  // InputGlyphCount includes first glyph.
+			put16(chain, 26, 1)  // LookaheadGlyphCount.
+			put16(chain, 28, 1)  // Lookahead class.
+			put16(chain, 30, 1)  // SubstLookupRecordCount.
+			put16(chain, 32, 0)  // SequenceIndex.
+			put16(chain, 34, 1)  // LookupListIndex.
+			put16(chain, 34, 1)  // Coverage Format 1.
+			put16(chain, 36, 1)
+			put16(chain, 38, 2) // Coverage selects glyph 2.
+			for _, table := range []struct{ offset, start, class uint16 }{
+				{40, 1, 1}, {48, 2, 1}, {56, 3, 1},
+			} {
+				put16(chain, int(table.offset), 1) // ClassDef Format 1.
+				put16(chain, int(table.offset)+2, table.start)
+				put16(chain, int(table.offset)+4, 1)
+				put16(chain, int(table.offset)+6, table.class)
+			}
+		default:
+			t.Fatalf("unsupported test ChainContextSubst format %d", format)
+		}
+		firstLookup := make([]byte, 8)
+		lookupType := uint16(6)
+		if extension { lookupType = 7 }
+		put16(firstLookup, 0, lookupType)
+		put16(firstLookup, 4, 1)
+		put16(firstLookup, 6, 8)
+		if extension {
+			wrapper := make([]byte, 8)
+			put16(wrapper, 0, 1)
+			put16(wrapper, 2, 6)
+			binary.BigEndian.PutUint32(wrapper[4:], 8)
+			firstLookup = append(firstLookup, wrapper...)
+		}
+		firstLookup = append(firstLookup, chain...)
+
+		single := make([]byte, 22)
+		put16(single, 0, 1)
+		put16(single, 4, 1)
+		put16(single, 6, 8)
+		put16(single, 8, 2)
+		put16(single, 10, 8)
+		put16(single, 12, 1)
+		put16(single, 14, 9)
+		put16(single, 16, 1)
+		put16(single, 18, 1)
+		put16(single, 20, 2)
+		lookupList := make([]byte, 2+4+len(firstLookup)+len(single))
+		put16(lookupList, 0, 2)
+		put16(lookupList, 2, 6)
+		put16(lookupList, 4, uint16(6+len(firstLookup)))
+		copy(lookupList[6:], firstLookup)
+		copy(lookupList[6+len(firstLookup):], single)
+
+		gsub := make([]byte, 46+len(lookupList))
+		binary.BigEndian.PutUint32(gsub, 0x00010000)
+		put16(gsub, 4, 10)
+		put16(gsub, 6, 30)
+		put16(gsub, 8, 46)
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "rlig")
+		put16(gsub, 36, 8)
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+		copy(gsub[46:], lookupList)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 10)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 10)
+		hmtx := make([]byte, 40)
+		for i := 0; i < 10; i++ { put16(hmtx, i*4, 500) }
+		fontData := make([]byte, 0)
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, data...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+
+	for _, format := range []uint16{1, 2} {
+		for _, extension := range []bool{false, true} {
+			name := fmt.Sprintf("format_%d/direct", format)
+			if extension { name = fmt.Sprintf("format_%d/extension_wrapped", format) }
+			t.Run(name, func(t *testing.T) {
+				font := buildFont(format, extension)
+				shaped := ShapedText{Clusters: []ShapedCluster{
+					{GlyphID: 1, Text: "a", HasGlyph: true},
+					{GlyphID: 2, Text: "b", HasGlyph: true},
+					{GlyphID: 3, Text: "c", HasGlyph: true},
+				}}
+				if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+					t.Fatalf("apply ChainContextSubst Format %d: %v", format, err)
+				}
+				if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 1 || shaped.Clusters[1].GlyphID != 9 || shaped.Clusters[2].GlyphID != 3 {
+					t.Fatalf("ChainContextSubst Format %d result = %#v, want glyphs [1 9 3]", format, shaped.Clusters)
+				}
+			})
+		}
+	}
+}
