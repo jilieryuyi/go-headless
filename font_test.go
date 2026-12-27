@@ -24403,3 +24403,91 @@ func TestGPOSReferencedLookupRetainsAllSubtables(t *testing.T) {
 		t.Fatalf("referenced lookup XPlacement = %v, want 17", got)
 	}
 }
+
+
+func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing.T) {
+	base := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
+	makeContextLookup := func(index, dependency int) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: index,
+			chainedContextual: []gposContextRule{{
+				Input: [][]uint16{{5}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: dependency}},
+			}},
+		}
+	}
+	for _, tc := range []struct {
+		name    string
+		lookups []gposPairLookup
+	}{
+		{
+			name:    "direct",
+			lookups: []gposPairLookup{makeContextLookup(0, 0)},
+		},
+		{
+			name: "indirect",
+			lookups: []gposPairLookup{
+				makeContextLookup(0, 1),
+				makeContextLookup(1, 0),
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := append([]ShapedCluster(nil), base...)
+			_, _, err := applyGPOSContextualLookupAt(clusters, tc.lookups, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+			if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+				t.Fatalf("cycle error = %v, want deterministic contextual cycle error", err)
+			}
+			if !reflect.DeepEqual(clusters, base) {
+				t.Fatalf("cyclic lookup partially mutated clusters: got %#v, want %#v", clusters, base)
+			}
+		})
+	}
+}
+
+func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
+	makeContextLookup := func(index, dependency int) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: index,
+			chainedContextual: []gposContextRule{{
+				Input: [][]uint16{{5}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: dependency}},
+			}},
+		}
+	}
+	terminal := gposPairLookup{
+		lookupListIndex: maxGPOSContextualLookupDepth,
+		single: map[uint16]gposPairAdjustment{5: {XPlacement: 21}},
+	}
+	withinLimit := make([]gposPairLookup, 0, maxGPOSContextualLookupDepth+1)
+	for i := 0; i < maxGPOSContextualLookupDepth; i++ {
+		withinLimit = append(withinLimit, makeContextLookup(i, i+1))
+	}
+	withinLimit = append(withinLimit, terminal)
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}}
+	_, _, err := applyGPOSContextualLookupAt(clusters, withinLimit, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err != nil {
+		t.Fatalf("lookup chain at recursion boundary failed: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 21 {
+		t.Fatalf("boundary chain XOffset = %v, want 21", got)
+	}
+
+	beyondLimit := make([]gposPairLookup, 0, maxGPOSContextualLookupDepth+2)
+	for i := 0; i <= maxGPOSContextualLookupDepth; i++ {
+		beyondLimit = append(beyondLimit, makeContextLookup(i, i+1))
+	}
+	beyondLimit = append(beyondLimit, gposPairLookup{
+		lookupListIndex: maxGPOSContextualLookupDepth + 1,
+		single: map[uint16]gposPairAdjustment{5: {XPlacement: 34}},
+	})
+	clusters = []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 8}}
+	before := append([]ShapedCluster(nil), clusters...)
+	_, _, err = applyGPOSContextualLookupAt(clusters, beyondLimit, 0, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if err == nil || !strings.Contains(err.Error(), "contextual GPOS lookup recursion exceeds depth") {
+		t.Fatalf("over-limit chain error = %v, want recursion-depth error", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("over-limit chain partially mutated clusters: got %#v, want %#v", clusters, before)
+	}
+}
