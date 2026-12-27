@@ -22208,3 +22208,25 @@ func TestOpenTypeGPOSAnchorDeviceRequiresPositioningContext(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult(t *testing.T) {
+	anchor := &gposMarkBaseAnchor{X: 1, Y: -1}
+	for _, scale := range []struct {
+		name  string
+		value float64
+	}{
+		{name: "NaN", value: math.NaN()},
+		{name: "positive infinity", value: math.Inf(1)},
+		{name: "negative infinity", value: math.Inf(-1)},
+	} {
+		t.Run(scale.name, func(t *testing.T) {
+			if _, _, err := effectiveGPOSAnchorPosition(anchor, nil, scale.value); err == nil {
+				t.Fatalf("accepted non-finite scale %v", scale.value)
+			}
+		})
+	}
+	if _, _, err := effectiveGPOSAnchorPosition(anchor, nil, math.MaxFloat64); err == nil {
+		t.Fatal("accepted scale that overflows the resulting anchor position")
+	}
+}
