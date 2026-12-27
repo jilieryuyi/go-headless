@@ -1781,8 +1781,8 @@ type openTypeGSUBExecutionLookup struct {
 	GlyphDefinition *gposGlyphDefinition
 }
 
-// buildOpenTypeGSUBExecutionPlan merges supported type-4 and type-5 lookups
-// without losing their relative LookupList order.
+// buildOpenTypeGSUBExecutionPlan merges supported type-4, type-5, and type-8
+// lookups without losing their relative LookupList order.
 func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup, ligatures []openTypeGSUBLigatureLookup) []openTypeGSUBExecutionLookup {
 	plan := make([]openTypeGSUBExecutionLookup, 0, len(contexts)+len(ligatures))
 	for i := range contexts {
@@ -1925,7 +1925,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 			continue
 		}
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
-		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ligature lookup: %w", markSetErr) }
+		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB substitution lookup: %w", markSetErr) }
 		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
 		subOffsets := make([]int, subtableCount)
 		for i := range subOffsets {
