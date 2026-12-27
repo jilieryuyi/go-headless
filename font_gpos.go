@@ -2208,10 +2208,22 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 		if err != nil {
 			return err
 		}
-		newXOffset := mark.XOffset + baseX - markX - precedingAdvance
-		newYOffset := mark.YOffset + baseY - markY
+		// Validate each arithmetic stage as well as the final result. This
+		// keeps overflow detection explicit even when later subtraction could
+		// otherwise turn an infinity into a NaN.
+		newXOffset := mark.XOffset + baseX
+		newYOffset := mark.YOffset + baseY
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return err
+			return errors.New("goheadless: GPOS MarkToBase base-anchor addition overflow")
+		}
+		newXOffset -= markX
+		newYOffset -= markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToBase mark-anchor subtraction overflow")
+		}
+		newXOffset -= precedingAdvance
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToBase advance adjustment overflow")
 		}
 		if flags != nil && flags.matchedAttachmentGlyphs != nil {
 			flags.matchedAttachmentGlyphs[i] = true
