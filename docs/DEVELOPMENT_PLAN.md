@@ -8764,3 +8764,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The user reported the complete local suite passing on the preceding Stage 4096 fix. This new contextual cross-pipeline test is not covered by that earlier run. No production behavior was changed because the selected ContextSubst executor already routes nested substitutions through the common GSUB execution plan. CI results are excluded.
 
 **Next:** After local acceptance, add equivalent ChainContextSubst→GPOS coverage (including backtrack/input/lookahead matching and nested lookup dispatch), then expand lookup-flag filtering cases across the GSUB→GPOS boundary.
+
+## Font shaping Stage 4098 — ChainContextSubst output consumed by selected GPOS
+
+- [x] Add a selected GSUB Lookup Type 6 ChainContextSubst Format 3 root lookup with one input glyph and explicit empty backtrack/lookahead sequences.
+- [x] Route its ChainSubstLookupRecord through a nested Lookup Type 1 SingleSubst action.
+- [x] Verify the nested substitution output is consumed by the selected GPOS SinglePos lookup.
+- [x] Assert GSUB recomputes the substituted glyph advance from hmtx (500) and GPOS adds XAdvance +25 (final 525).
+- [x] Keep the regression in the existing `font_test.go` module test file; no test file was added.
+- [ ] Run the focused `TestSFNTShaperAppliesGPOSAfterContextSubstitution` regression, including its ChainContextSubst case.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized latest `main` checkout.
+
+**Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. The new fixture uses a separate GSUB table with a selected ChainContextSubst root Lookup, an unselected valid placeholder Lookup, and a nested SingleSubst Lookup. It checks the full GSUB→metric recomputation→GPOS path and refreshes the FontContainer data slice after replacing the GSUB table. The synthetic lookup offsets and Coverage records are self-contained; no production code was changed. Commits: `ade65820ae33df4cb8b4dce2190430192e6e2131` (ChainContextSubst→GPOS regression) and `cbf6948ee2f946db120b6bc4a174c164fcb492e0` (complete valid placeholder Lookup fixture). CI results are excluded.
+
+**Next:** After local acceptance, extend GSUB→GPOS cross-pipeline coverage to contextual substitution with non-empty backtrack and lookahead sequences, then verify that lookup-flag filtering remains consistent across the substitution/positioning boundary.
+
