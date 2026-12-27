@@ -421,3 +421,106 @@ func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed in
 	}
 	return deltas, consumed, nil
 }
+
+// decodedGvarTupleVariation contains one tuple's decoded point domain and
+// coordinate deltas. allPoints means the tuple applies to every outline and
+// phantom point in the caller-provided point domain.
+type decodedGvarTupleVariation struct {
+	peak       []float64
+	start      []float64
+	end        []float64
+	points     []uint16
+	allPoints  bool
+	xDeltas    []int16
+	yDeltas    []int16
+}
+
+// decodeTupleVariations decodes the serialized point-number and X/Y delta
+// streams for one glyph. pointCount must include the four phantom points.
+func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decodedGvarTupleVariation, error) {
+	if g == nil {
+		return nil, errors.New("goheadless: nil gvar glyph variation data")
+	}
+	if pointCount < 0 || pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
+		return nil, errors.New("goheadless: invalid gvar glyph point count")
+	}
+	if len(g.tuples) > maxGvarTupleCount {
+		return nil, errors.New("goheadless: invalid gvar tuple count")
+	}
+	decoded := make([]decodedGvarTupleVariation, len(g.tuples))
+	dataPos := 0
+	var sharedPoints []uint16
+	sharedAllPoints := false
+	if g.sharedPointNumbers {
+		var consumed int
+		var err error
+		sharedPoints, consumed, sharedAllPoints, err = decodeGvarPackedPointNumbers(g.serializedData, pointCount)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: shared gvar point numbers: %w", err)
+		}
+		dataPos = consumed
+	}
+
+	for i, header := range g.tuples {
+		dataSize := int(header.dataSize)
+		if dataPos > len(g.serializedData) || dataSize > len(g.serializedData)-dataPos {
+			return nil, fmt.Errorf("goheadless: gvar tuple %d serialized data is truncated", i)
+		}
+		payload := g.serializedData[dataPos : dataPos+dataSize]
+		dataPos += dataSize
+
+		entry := decodedGvarTupleVariation{
+			peak:  append([]float64(nil), header.peak...),
+			start: append([]float64(nil), header.start...),
+			end:   append([]float64(nil), header.end...),
+		}
+		var pointCountForTuple int
+		switch {
+		case header.privatePointNumbers:
+			var consumed int
+			var err error
+			entry.points, consumed, entry.allPoints, err = decodeGvarPackedPointNumbers(payload, pointCount)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: gvar tuple %d private point numbers: %w", i, err)
+			}
+			payload = payload[consumed:]
+			if entry.allPoints {
+				pointCountForTuple = pointCount
+			} else {
+				pointCountForTuple = len(entry.points)
+			}
+		case g.sharedPointNumbers:
+			entry.points = append([]uint16(nil), sharedPoints...)
+			entry.allPoints = sharedAllPoints
+			if entry.allPoints {
+				pointCountForTuple = pointCount
+			} else {
+				pointCountForTuple = len(entry.points)
+			}
+		default:
+			entry.allPoints = true
+			pointCountForTuple = pointCount
+		}
+
+		var consumed int
+		var err error
+		entry.xDeltas, consumed, err = decodeGvarPackedDeltas(payload, pointCountForTuple)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: gvar tuple %d X deltas: %w", i, err)
+		}
+		payload = payload[consumed:]
+		entry.yDeltas, consumed, err = decodeGvarPackedDeltas(payload, pointCountForTuple)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: gvar tuple %d Y deltas: %w", i, err)
+		}
+		payload = payload[consumed:]
+		if len(payload) != 0 {
+			return nil, fmt.Errorf("goheadless: gvar tuple %d has %d unused serialized bytes", i, len(payload))
+		}
+		decoded[i] = entry
+	}
+	if dataPos != len(g.serializedData) {
+		return nil, fmt.Errorf("goheadless: gvar glyph variation data has %d trailing serialized bytes", len(g.serializedData)-dataPos)
+	}
+	return decoded, nil
+}
