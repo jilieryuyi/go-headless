@@ -27073,3 +27073,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User reported the full go test ./... -json -timeout=300s suite passed on the current main checkout (2026-12-27).
 
 **Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). This specifically distinguishes the intended behavior: replacements are not reprocessed by the same MultipleSubst lookup invocation, but are visible to subsequent LookupList entries. Test remains in font_test.go; no new test file. Commit: bbf95dcbfc3a37f71c095eba04c4101a8037d56c.
+
+## GSUB Stage 4032 — Verify top-level MultipleSubst honors GDEF IgnoreMarks — 2026-12-27
+
+- [x] Add an end-to-end GSUB Lookup Type 2 fixture with LookupFlag IgnoreMarks and a GDEF GlyphClassDef marking one covered glyph as a mark.
+- [x] Verify the ordinary covered glyph is expanded while the covered mark glyph is skipped.
+- [x] Verify the ignored mark cluster remains in the shaped stream with its glyph identity and source metadata intact.
+- [ ] Run the focused IgnoreMarks regression and full go test ./... -json -timeout=300s locally.
+
+**Status:** IMPLEMENTED; user-local validation pending. The regression is consolidated in the existing font_test.go; no new test file. Commit: f47070adbec1715711fac371861b5d7ec5b85b03.
