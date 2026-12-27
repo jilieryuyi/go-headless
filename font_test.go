@@ -27928,4 +27928,141 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		math.Abs(markCluster.YOffset-expectedMarkYOffset) > 1e-8 {
 		t.Fatalf("DejaVu Sans combining acute offsets = (%g,%g); want (%g,%g) from real MarkToBase anchors", markCluster.XOffset, markCluster.YOffset, expectedMarkXOffset, expectedMarkYOffset)
 	}
+
+	// Find a real Latin GSUB ligature that is covered by a selected
+	// MarkToLigature lookup, then append a covered combining mark. Discovering
+	// the pair from the font tables avoids relying on undocumented glyph IDs.
+	selectedGSUBLigatures, err := font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(nil, "latn", "")
+	if err != nil {
+		t.Fatalf("parse DejaVu Sans Latin GSUB ligatures for MarkToLigature: %v", err)
+	}
+	var selectedMarkLigature *gposMarkLigatureLookup
+	var selectedMarkRecord gposMarkBaseRecord
+	var selectedLigatureGlyph uint16
+	var selectedMarkGlyph uint16
+	var selectedSource string
+	var selectedComponentGlyphs []uint16
+	var selectedComponentAnchor *gposMarkBaseAnchor
+	for _, gposLookup := range gposLookups {
+		if !gposLookup.featureSelected || gposLookup.markLigature == nil {
+			continue
+		}
+		for markGlyphID, markRecord := range gposLookup.markLigature.marks {
+			markRune := rune(0)
+			for candidate := rune(0x0300); candidate <= 0x036f; candidate++ {
+				glyphID, glyphErr := font.GlyphIndex(candidate)
+				if glyphErr == nil && glyphID == markGlyphID {
+					markRune = candidate
+					break
+				}
+			}
+			if markRune == 0 {
+				continue
+			}
+			for _, gsubLookup := range selectedGSUBLigatures {
+				if gsubLookup.LookupType != 4 {
+					continue
+				}
+				for firstGlyph, rules := range gsubLookup.Rules {
+					for _, rule := range rules {
+						attach, hasAttach := gposLookup.markLigature.ligatures[rule.OutputGlyph]
+					if !hasAttach || len(attach.Components) != len(rule.Components)+1 {
+						continue
+					}
+					componentGlyphs := append([]uint16{firstGlyph}, rule.Components...)
+					componentRunes := make([]rune, len(componentGlyphs))
+						componentMappingValid := true
+						for componentIndex, componentGlyph := range componentGlyphs {
+							componentRune := rune(0)
+							for candidate := rune(0x0020); candidate <= 0x024f; candidate++ {
+								glyphID, glyphErr := font.GlyphIndex(candidate)
+								if glyphErr == nil && glyphID == componentGlyph {
+									componentRune = candidate
+									break
+								}
+							}
+							if componentRune == 0 {
+								componentMappingValid = false
+								break
+							}
+							componentRunes[componentIndex] = componentRune
+						}
+						if !componentMappingValid || int(markRecord.Class) >= len(attach.Components[len(attach.Components)-1]) {
+							continue
+						}
+						anchor := attach.Components[len(attach.Components)-1][markRecord.Class]
+						if anchor == nil {
+							continue
+						}
+						var source strings.Builder
+						for _, componentRune := range componentRunes {
+							source.WriteRune(componentRune)
+						}
+						source.WriteRune(markRune)
+						selectedMarkLigature = gposLookup.markLigature
+						selectedMarkRecord = markRecord
+						selectedLigatureGlyph = rule.OutputGlyph
+						selectedMarkGlyph = markGlyphID
+						selectedSource = source.String()
+						selectedComponentGlyphs = componentGlyphs
+						selectedComponentAnchor = anchor
+						break
+					}
+					if selectedMarkLigature != nil {
+						break
+					}
+				}
+				if selectedMarkLigature != nil {
+					break
+				}
+			}
+			if selectedMarkLigature != nil {
+				break
+			}
+		}
+		if selectedMarkLigature != nil {
+			break
+		}
+	}
+	if selectedMarkLigature == nil {
+		t.Fatal("DejaVu Sans selected Latin GPOS MarkToLigature lookups have no combining-mark/GSUB-ligature pair with a final-component anchor")
+	}
+	ligatureMarkShaped, err := shaper.ShapeText(selectedSource, style)
+	if err != nil {
+		t.Fatalf("shape DejaVu Sans real ligature plus mark %q: %v", selectedSource, err)
+	}
+	if err := ValidateShapedText(selectedSource, ligatureMarkShaped); err != nil {
+		t.Fatalf("validate DejaVu Sans real MarkToLigature shaping: %v", err)
+	}
+	if len(ligatureMarkShaped.Clusters) != 2 ||
+		!ligatureMarkShaped.Clusters[0].HasGlyph ||
+		ligatureMarkShaped.Clusters[0].GlyphID != selectedLigatureGlyph ||
+		!ligatureMarkShaped.Clusters[1].HasGlyph ||
+		ligatureMarkShaped.Clusters[1].GlyphID != selectedMarkGlyph {
+		t.Fatalf("DejaVu Sans real ligature/mark clusters = %+v; want ligature glyph %d followed by mark glyph %d for %q", ligatureMarkShaped.Clusters, selectedLigatureGlyph, selectedMarkGlyph, selectedSource)
+	}
+	ligatureCluster := ligatureMarkShaped.Clusters[0]
+	if len(ligatureCluster.LigatureComponents) != len(selectedComponentGlyphs) {
+		t.Fatalf("DejaVu Sans ligature components = %q; want %d source components for glyphs %v", ligatureCluster.LigatureComponents, len(selectedComponentGlyphs), selectedComponentGlyphs)
+	}
+	for componentIndex, componentRune := range []rune(selectedSource)[:len(selectedComponentGlyphs)] {
+		if ligatureCluster.LigatureComponents[componentIndex] != string(componentRune) {
+			t.Fatalf("DejaVu Sans ligature component %d = %q; want %q", componentIndex, ligatureCluster.LigatureComponents[componentIndex], string(componentRune))
+		}
+	}
+	markScale := 20 / float64(fontMetrics.UnitsPerEm)
+	ligatureBaseX := float64(selectedComponentAnchor.X) * markScale
+	ligatureBaseY := float64(selectedComponentAnchor.Y) * markScale
+	ligatureMarkX := float64(selectedMarkRecord.Anchor.X) * markScale
+	ligatureMarkY := float64(selectedMarkRecord.Anchor.Y) * markScale
+	expectedLigatureMarkX := ligatureBaseX - ligatureMarkX - ligatureCluster.Advance
+	expectedLigatureMarkY := ligatureBaseY - ligatureMarkY
+	if expectedLigatureMarkX == 0 && expectedLigatureMarkY == 0 {
+		t.Fatal("DejaVu Sans MarkToLigature anchors produce no displacement")
+	}
+	attachedMark := ligatureMarkShaped.Clusters[1]
+	if math.Abs(attachedMark.XOffset-expectedLigatureMarkX) > 1e-8 ||
+		math.Abs(attachedMark.YOffset-expectedLigatureMarkY) > 1e-8 {
+		t.Fatalf("DejaVu Sans MarkToLigature offsets = (%g,%g); want (%g,%g) for ligature glyph %d mark glyph %d", attachedMark.XOffset, attachedMark.YOffset, expectedLigatureMarkX, expectedLigatureMarkY, selectedLigatureGlyph, selectedMarkGlyph)
+	}
 }
