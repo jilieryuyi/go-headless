@@ -26531,11 +26531,22 @@ A repeated run still failed the original regression, so the fixture was simplifi
   - Type 6 ChainContextSubst: Formats 1, 2, and 3.
   - Type 7 ExtensionSubst: Format 1; wrapped Types 1–6 and 8 are routed through their corresponding parser/executor paths; recursive Type 7 is rejected.
   - Type 8 ReverseChainSingleSubst: Format 1.
-  - Unknown subtable formats in supported lookup families return explicit parse errors. Valid lookup families not handled by a particular dispatch path are intentionally left for the other path or skipped; malformed lookup type values still require a consistent explicit-rejection audit.
+  - Unknown subtable formats in supported lookup families return explicit parse errors. Valid lookup families not handled by a particular dispatch path are handled by the complementary parser or deliberately skipped by that path; malformed lookup type values are rejected by the shared layout-directory validator.
 - [x] Verify lookup-type boundary behavior: the shared GSUB/GPOS layout-directory validator rejects type 0 and values above each table's defined maximum before feature selection, so malformed unselected entries cannot be silently ignored; valid but unhandled types are dispatched to their dedicated parser path or intentionally skipped by the other path.
 - [x] Add a zero-lookup-type regression beside the existing reserved/highest-defined lookup-type cases in the shared layout-directory test.
 - [x] Audit ExtensionSubst wrapping of unsupported and malformed targets: the top-level parser previously checked the mixed wrapped-lookup-type invariant only after filtering unsupported-but-valid target types, allowing a mixed supported/unsupported ExtensionSubst Lookup to pass silently. The invariant is now checked for every valid wrapper before support filtering.
 - [x] Add regression coverage to existing `font_test.go` for both mixed-type orderings (unsupported Type 5 before Type 1, and Type 1 before unsupported Type 5), asserting an error and no glyph mutation.
-- [ ] Run focused GSUB/ExtensionSubst tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] User-reported full validation after the zero-type regression and ExtensionSubst invariant changes: `go test ./... -json -timeout=300s` — all tests passed.
 
-**Progress:** 80%. The lookup/subtable format inventory, shared lookup-type boundary audit, zero-type regression, and ExtensionSubst mixed-type invariant fix are committed. Remaining work is user-local focused/full test confirmation after the latest regression addition. No claim of full OpenType GSUB conformance is made. No claim of full OpenType GSUB conformance is made.
+**Progress:** 100%. The lookup/subtable format inventory, shared lookup-type boundary audit, zero-type regression, ExtensionSubst mixed-type invariant fix, both mixed-type ordering regressions, and user-reported full test validation are complete. No claim of full OpenType GSUB conformance is made.
+
+
+## GSUB Stage 3959 — FeatureVariations and selected Lookup reference integrity
+
+- [ ] Audit FeatureVariations alternate Feature tables against the actual LookupList count, including replacement Feature offsets and lookup-index arrays.
+- [ ] Verify selected base and alternate Feature lookup indices are validated before execution-plan construction and cannot silently refer outside the LookupList.
+- [ ] Audit lookup deduplication and LookupList ordering when multiple active Features and FeatureVariation substitutions contribute overlapping lookup indices.
+- [ ] Add only missing regression coverage in existing `font_test.go`; preserve existing tests and avoid duplicate fixtures.
+- [ ] Run focused FeatureVariations/GSUB selection tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IN PROGRESS (0%). The next audit targets the boundary between FeatureVariations replacement Features and selected LookupList entries; no conformance claim is implied.
