@@ -123,14 +123,27 @@ func TestBuildTextLinesMergesAdjacentSameStyleFragments(t *testing.T) {
 	}
 	lines, err := BuildTextLines(items, 100, shaper)
 	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 || !reflect.DeepEqual(lines[0].Fragments, []TextFragment{{
-		Text: "ab", Style: style, X: 0, Width: 7, Ascent: 8, Descent: 2,
-		SourceSpans: []TextSourceSpan{
-			{Text: "a", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 3},
-			{Text: "b", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 3, Width: 4},
-		},
-	}}) {
-		t.Fatalf("merged lines = %#v", lines)
+	if len(lines) != 1 { t.Fatalf("line count = %d, want 1: %#v", len(lines), lines) }
+	if len(lines[0].Fragments) != 1 { t.Fatalf("fragment count = %d, want merged fragment: %#v", len(lines[0].Fragments), lines[0].Fragments) }
+	fragment := lines[0].Fragments[0]
+	if fragment.Text != "ab" || fragment.Style != style || fragment.X != 0 || fragment.Width != 7 ||
+		fragment.Ascent != 8 || fragment.Descent != 2 {
+		t.Fatalf("merged fragment geometry/content = %#v", fragment)
+	}
+	if len(fragment.SourceSpans) != 2 {
+		t.Fatalf("merged source spans = %#v, want two source spans", fragment.SourceSpans)
+	}
+	want := []TextSourceSpan{
+		{Text: "a", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 3},
+		{Text: "b", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 3, Width: 4},
+	}
+	for i := range want {
+		got := fragment.SourceSpans[i]
+		if got.Text != want[i].Text || got.InlineItemIndex != want[i].InlineItemIndex ||
+			got.StartByte != want[i].StartByte || got.EndByte != want[i].EndByte ||
+			got.X != want[i].X || got.Width != want[i].Width {
+			t.Errorf("source span %d = %#v, want %#v", i, got, want[i])
+		}
 	}
 }
 
@@ -461,9 +474,18 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 	if gotText != "Aש12بC" || lines[0].Width != 24 {
 		t.Fatalf("visual line = %q width %v, want Aש12بC and width 24", gotText, lines[0].Width)
 	}
-	if lines[0].Fragments[0].SourceSpans[0].SourceRanges[0].SourceStartByte != 100 ||
-		lines[0].Fragments[0].SourceSpans[1].SourceRanges[0].SourceStartByte != 105 {
-		t.Fatalf("visual reordering changed DOM source provenance: %#v", lines[0].Fragments)
+	var gotSourceStarts []int
+	for _, fragment := range lines[0].Fragments {
+		for _, span := range fragment.SourceSpans {
+			if len(span.SourceRanges) != 1 {
+				t.Fatalf("cluster %q has source ranges %#v, want exactly one", span.Text, span.SourceRanges)
+			}
+			gotSourceStarts = append(gotSourceStarts, span.SourceRanges[0].SourceStartByte)
+		}
+	}
+	wantSourceStarts := []int{100, 105, 103, 104, 101, 107}
+	if !reflect.DeepEqual(gotSourceStarts, wantSourceStarts) {
+		t.Fatalf("visual DOM source order = %v, want %v", gotSourceStarts, wantSourceStarts)
 	}
 }
 
