@@ -7882,3 +7882,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `1c1b493908a488b5341ad87283b0f0a3485719fc`. The user's previous full-suite pass predates both Stage 4048 and Stage 4049 tests.
 
 **Next:** Once validated, extend referenced lookup execution to mixed SinglePos/PairPos and attachment lookup types, checking exact target scope and atomicity.
+
+
+## Font shaping Stage 4050 — Mixed contextual PairPos and SinglePos dependencies
+
+- [x] Add a chained execution regression where a contextual rule references PairPos and then SinglePos at the same input SequenceIndex.
+- [x] Verify PairPos adjusts both the target glyph and its next eligible glyph through ValueRecord1/ValueRecord2.
+- [x] Verify the subsequent SinglePos adjustment accumulates on the original target without overwriting PairPos output.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSContextualReferencedPairAndSingleLookupsCompose`.
+- [ ] Run full `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `6633a6bce4f8927dce62cc1521c148dc93f198f8`. Stage 4048/4049 focused and full-suite validation is also still pending; do not infer their status from the earlier Stage 4047 pass.
+
+**Next:** After all pending tests pass, continue with contextual referenced MarkBase/MarkLigature/MarkMark and Cursive lookup behavior, ensuring exact target scoping, LookupFlag filtering, and whole-Lookup atomicity.
