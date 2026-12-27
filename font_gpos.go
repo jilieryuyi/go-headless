@@ -2967,6 +2967,11 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
+		// Snapshot the child origin before resolving the parent and anchors.
+		// MarkToMark adds the child's existing positioning to the parent's
+		// positioned origin; keeping this value explicit also makes overflow
+		// validation cover the actual pre-lookup child offset.
+		childXOffset, childYOffset := mark1.XOffset, mark1.YOffset
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
 		if !mark1.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark1.GlyphID)) { continue }
 		markRecord, ok := lookup.marks[mark1.GlyphID]
@@ -3000,8 +3005,8 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		// MarkToMark replaces any earlier MarkToBase placement on the
 		// child mark. Its final origin is derived from the already-positioned
 		// parent mark, not accumulated from the child's previous attachment.
-		newXOffset := mark1.XOffset + parent.XOffset
-		newYOffset := mark1.YOffset + parent.YOffset
+		newXOffset := childXOffset + parent.XOffset
+		newYOffset := childYOffset + parent.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToMark parent-offset addition overflow")
 		}
