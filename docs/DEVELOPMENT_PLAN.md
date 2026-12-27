@@ -8779,3 +8779,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Next:** After local acceptance, extend GSUB→GPOS cross-pipeline coverage to contextual substitution with non-empty backtrack and lookahead sequences, then verify that lookup-flag filtering remains consistent across the substitution/positioning boundary.
 
+## Stage 4097/4098 fixture correction — GSUB Feature table lookup indices
+
+- [x] Diagnose the reported `ContextSubst output ... GlyphID:0` failure at the synthetic GSUB table boundary.
+- [x] Correct the Feature table layout in both ContextSubst and ChainContextSubst fixtures: `FeatureParams` at offset 0, `LookupCount` at offset 2, and lookup indices beginning at offset 4.
+- [x] Keep the LookupList count at its actual offset instead of overwriting it with a misplaced feature-table field.
+- [x] Preserve the selected root lookup index `0`; nested lookup indices remain in the contextual substitution records.
+- [ ] Re-run `go test ./... -run '^TestSFNTShaperAppliesGPOSAfterContextSubstitution$' -count=1 -v`.
+- [ ] Re-run `go test ./... -json -timeout=300s`.
+
+**Root cause:** The synthetic GSUB fixture wrote the feature lookup count at byte offset 42, but the Feature table starts at byte 38. Its `FeatureParams` occupies bytes 38–39, `LookupCount` belongs at 40–41, and the first lookup index belongs at 42–43. The misplaced write caused the feature to select Lookup 1 instead of the intended contextual root Lookup 0, so no contextual substitution occurred and the cluster retained glyph 0. The same malformed Feature table layout was present in the ChainContextSubst fixture and is corrected in the same change. This is a test-fixture serialization defect; no production shaping code was changed.
+
+**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `e2909d0167155e51a64486abc8d2dbc621296049`. CI results remain excluded.
+
+**Next:** Accept these cross-pipeline regressions only after the user confirms focused and full local test success; then expand ChainContextSubst coverage to non-empty backtrack/input/lookahead sequences.
+
