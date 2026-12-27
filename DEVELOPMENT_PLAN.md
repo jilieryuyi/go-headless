@@ -26444,3 +26444,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
 
 **Status:** IN PROGRESS (0%). Audit and implementation work begins in this stage; no test result is claimed yet.
+
+
+## GSUB Stage 3955 — LigatureSubst (Lookup Type 4) coverage follow-up — 2026-12-27
+
+- [x] Confirm parser validates LigatureSet and Ligature offsets against sibling table boundaries, rejects duplicate offsets, validates Coverage cardinality, component counts, output glyph IDs, and component glyph IDs.
+- [x] Confirm parser tests cover Coverage before/after LigatureSet, Coverage Format 2 expansion, out-of-range references, truncated component arrays, and invalid offsets.
+- [x] Confirm direct top-level Type 4 shaping and ignored-mark behavior are already covered in `font_test.go`.
+- [x] Add a top-level ExtensionSubst-wrapped Type 4 end-to-end test; assert glyph collapse, concatenated source text, component ownership, and BreakAfter propagation.
+- [ ] User-run focused and full test suites.
+
+**Status:** IMPLEMENTED; awaiting local test confirmation. New regression test commit: `6ffd43c`. No local Go test execution is available through the repository editing connector; do not claim validation until the user reports it.
