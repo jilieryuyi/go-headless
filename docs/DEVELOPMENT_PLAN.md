@@ -5798,3 +5798,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Truncated-header correction:** Nested ExtensionSubst subtable resolution now distinguishes a target beyond the GSUB table (offset error) from a target within the table with fewer than eight remaining bytes (truncated ExtensionSubst header).
 - **Unsupported-type test correction:** Wrapped lookup type 2 is now supported through MultipleSubst Format 1, so the unsupported-wrapper regression now uses valid-but-unsupported GSUB lookup type 3.
 - **Validation:** Not run in this connector-only environment. Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder, then go test ./... -json -timeout=300s. Do not mark complete until both pass.
+
+
+## GSUB nested ExtensionSubst follow-up — bounded wrapper headers and isolated dispatch — 2026-12-27
+
+- **Status:** Follow-up corrections committed; local validation pending.
+- **Second-subtable regression:** The prior test reused the parsed outer contextual rule and mutated its Coverage. That did not reliably isolate the nested Lookup dispatch. The test now builds a minimal contextual rule for glyph 1, reuses the actual nested LookupList index and parsed ordered substitution subtables, and exercises the production contextual executor with that data.
+- **Truncated wrapper header:** The nested ExtensionSubst preflight previously inspected bytes to the end of the GSUB table even when the target still lay inside the bounded Lookup. It now bounds wrapper-header validation and subtable slicing to the Lookup end for in-Lookup offsets, while preserving table-scoped handling for offsets beyond the bounded Lookup slice used by the existing nested fixtures.
+- **Stale test output:** The reported unsupported-type error still expects wrapped lookup type 2. Remote main has the corrected test using type 3 because type 2 MultipleSubst is supported. If this remains in the next run, verify the checked-out commit and working directory before diagnosing it as a current failure.
+- **Validation:** Not run here. Run the focused ExtensionSubst test and the full suite locally.
