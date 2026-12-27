@@ -20374,6 +20374,12 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	if rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
 		t.Fatalf("parsed SubstLookupRecord = %#v", rule.Records[0])
 	}
+	maxClass := append([]byte(nil), data...)
+	put16(maxClass, 26, 0xffff) // Rule references the largest uint16 class ID.
+	put16(maxClass, 60, 0xffff) // Input ClassDef assigns that class to glyph 6.
+	if _, parseErr := parseOpenTypeChainContextSubstitutionFormat2(maxClass, 16, 4); parseErr != nil {
+		t.Fatalf("Format 2 rejected the full-width class identifier: %v", parseErr)
+	}
 
 	for _, tc := range []struct {
 		name string
@@ -20383,7 +20389,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
 		{name: "backtrack ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 4, 0xffff) }, want: "backtrack ClassDef"},
 		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
-		{name: "input class value out of range", mutate: func(b []byte) { put16(b, 60, 0xffff) }, want: "input ClassDef"},
+		{name: "input ClassDef glyph range out of bounds", mutate: func(b []byte) { put16(b, 54, 15) }, want: "input ClassDef"},
 		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
