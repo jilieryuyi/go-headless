@@ -28687,7 +28687,7 @@ func buildVVARMetricsTestFont(vvar []byte) *FontContainer {
 
 func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
-	mapping := []byte{0, 0, 0, 2, 0, 1}
+	mapping := []byte{0, 0, 0, 1, 0, 0}
 	tests := []struct {
 		name string
 		store []byte
@@ -28697,7 +28697,7 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 		wantOrigin float64
 	}{
 		{name: "implicit mappings", wantAdvance: 900, wantBearing: 140, wantOrigin: 900},
-		{name: "explicit maps", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 80, wantOrigin: 900},
+		{name: "explicit maps with final-entry fallback", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 90, wantOrigin: 850},
 		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 700, wantBearing: -60, wantOrigin: 700},
 	}
 	for _, tc := range tests {
