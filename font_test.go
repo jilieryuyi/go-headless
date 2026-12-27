@@ -19847,7 +19847,10 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 			}
 			coverages := append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...)
 			for _, position := range tc.positions {
-				if position >= len(coverages) || len(coverages[position]) != 1 || coverages[position][0] != tc.wantGlyph {
+				if position >= len(coverages) {
+					t.Fatalf("aliased Coverage position %d missing from %d parsed tables", position, len(coverages))
+				}
+				if len(coverages[position]) != 1 || coverages[position][0] != tc.wantGlyph {
 					t.Fatalf("aliased Coverage position %d = %#v, want [%d]", position, coverages[position], tc.wantGlyph)
 				}
 			}
