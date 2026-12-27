@@ -33912,3 +33912,15 @@ func TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationInd
 		t.Fatalf("implicit avar 2.0 VariationIndex error = %v, want missing inner-index rejection", err)
 	}
 }
+
+
+func TestFontContainerParsedGvarRejectsFvarAxisCountMismatch(t *testing.T) {
+	glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphData, nil})
+	font := buildGvarStructuralTestFont(gvar, true)
+	gvarOffset := font.tables["gvar"].Offset
+	binary.BigEndian.PutUint16(font.data[gvarOffset+4:], 2)
+	if _, err := font.parsedGvar(); err == nil || !strings.Contains(err.Error(), "gvar axis count 2 does not match fvar axis count 1") {
+		t.Fatalf("gvar/fvar axis-count mismatch error = %v, want explicit cross-table mismatch", err)
+	}
+}
