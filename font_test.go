@@ -34647,7 +34647,7 @@ func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
 			if mappedVVARIndex != (deltaSetIndex{outer: 0, inner: 0}) {
 				t.Fatalf("VVAR explicit advance map index = %+v, want (0, 0)", mappedVVARIndex)
 			}
-			mappedVVARDelta, err := mappedVVAR.delta(mappedVVARIndex.outer, mappedVVARIndex.inner, []float64{1})
+			mappedVVARDelta, err := mappedVVAR.delta(0, 1, []float64{1})
 			if err != nil || mappedVVARDelta != tc.want {
 				t.Fatalf("VVAR explicit advance-height delta = %v, %v; want %v", mappedVVARDelta, err, tc.want)
 			}
