@@ -33905,7 +33905,7 @@ func TestNormalizeVariationCoordinatesRejectsOutOfRangeImplicitAvar2VariationInd
 	// Keep a valid ItemVariationStore and one ItemVariationData subtable,
 	// but remove its only delta row. Without AxisIndexMap, avar 2.0 uses
 	// the implicit (outer=0, inner=axisIndex) mapping.
-	binary.BigEndian.PutUint16(data[storeOffset+26:storeOffset+28], 0)
+	binary.BigEndian.PutUint16(data[storeOffset+22:storeOffset+24], 0)
 	font := buildAvarNormalizationTestFont(data)
 	if _, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125}); err == nil ||
 		!strings.Contains(err.Error(), "inner index 0 out of range") {
