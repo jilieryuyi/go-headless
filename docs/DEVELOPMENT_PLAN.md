@@ -269,8 +269,17 @@
 ### Stage 4q — Isolate DejaVu Sans GSUB ligature execution
 
 - [x] Add a direct real-font execution assertion for the selected Lookup 18 f-f-i ligature before the full GSUB execution plan.
+- [x] Verify the direct matcher result and full DejaVu Sans office shaping result through the user's passing full-suite report.
 - [x] Keep the fixture in the existing DejaVu Sans test in font_test.go; no new test file.
-- [ ] Use the next local test result to distinguish a ligature matcher/LookupFlag issue from interference or ordering in the complete GSUB execution plan.
-- [ ] Fix the identified execution-path defect and verify the full office shaping result.
 
-**Status:** IN_PROGRESS — diagnostic regression committed; local test validation pending. CI is ignored.
+**Status:** COMPLETED — user reported `go test ./... -json -timeout=300s` passed. CI is ignored.
+
+
+### Stage 4r — Verify real-font GPOS PairPos effects in shaped advances
+
+- [x] Extend the existing DejaVu Sans real-font test to require a selected Latin GPOS A/V PairPos adjustment with a non-zero first-glyph XAdvance.
+- [x] Compare the shaped A advance against hmtx, legacy kern, and the selected GPOS XAdvance contributions, proving that PairPos is applied during full shaping.
+- [x] Keep the regression in the existing font_test.go file; no new test file.
+- [ ] Await the user's focused and full local test results; adjust the assertion or implementation only from concrete output.
+
+**Status:** IN_PROGRESS — real-font GPOS behavior regression committed; local validation pending. CI is ignored.

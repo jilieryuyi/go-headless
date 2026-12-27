@@ -27826,4 +27826,40 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if combinedText.String() != sample {
 		t.Fatalf("DejaVu Sans shaping changed source text: got %q, want %q", combinedText.String(), sample)
 	}
+
+	// Verify that the real Latin GPOS kern feature changes the positioned
+	// advance for an A/V pair, not merely that its Lookup tables parse.
+	aGlyph, err := font.GlyphIndex('A')
+	if err != nil { t.Fatalf("map DejaVu Sans A glyph: %v", err) }
+	vGlyph, err := font.GlyphIndex('V')
+	if err != nil { t.Fatalf("map DejaVu Sans V glyph: %v", err) }
+	gposLookups, err := font.parseSelectedGPOSPairLookupsForScriptLanguage(nil, "latn", "")
+	if err != nil { t.Fatalf("parse DejaVu Sans Latin GPOS lookups for A/V: %v", err) }
+	var gposXAdvance int64
+	seenPairLookups := make(map[int]bool)
+	foundAVPair := false
+	for _, lookup := range gposLookups {
+		if seenPairLookups[lookup.lookupListIndex] { continue }
+		adjustment, matched := lookup.adjustment(aGlyph, vGlyph)
+		if !matched { continue }
+		seenPairLookups[lookup.lookupListIndex] = true
+		foundAVPair = true
+		gposXAdvance += int64(adjustment.XAdvance)
+	}
+	if !foundAVPair || gposXAdvance == 0 {
+		t.Fatalf("DejaVu Sans Latin GPOS has no non-zero A/V first-glyph XAdvance: lookups=%d", len(gposLookups))
+	}
+	avShaped, err := shaper.ShapeText("AV", style)
+	if err != nil { t.Fatalf("shape DejaVu Sans A/V pair: %v", err) }
+	if len(avShaped.Clusters) != 2 || !avShaped.Clusters[0].HasGlyph || !avShaped.Clusters[1].HasGlyph {
+		t.Fatalf("DejaVu Sans A/V shaping produced unexpected clusters: %+v", avShaped.Clusters)
+	}
+	aAdvance, _, err := font.GlyphHorizontalMetrics(aGlyph)
+	if err != nil { t.Fatalf("read DejaVu Sans A advance: %v", err) }
+	legacyKern, err := font.Kerning(aGlyph, vGlyph)
+	if err != nil { t.Fatalf("read DejaVu Sans legacy A/V kerning: %v", err) }
+	expectedAAdvance := float64(int64(aAdvance)+int64(legacyKern)+gposXAdvance) * 20 / float64(metrics.UnitsPerEm)
+	if math.Abs(avShaped.Clusters[0].Advance-expectedAAdvance) > 1e-8 {
+		t.Fatalf("DejaVu Sans A/V first advance = %g; want %g (hmtx=%d legacy kern=%d GPOS XAdvance=%d)", avShaped.Clusters[0].Advance, expectedAAdvance, aAdvance, legacyKern, gposXAdvance)
+	}
 }
