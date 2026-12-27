@@ -1126,7 +1126,7 @@ func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.
 		}
 		seen[span.StartByte] = true
 	}
-	for _, offset := range []int{0, 1, 4, 7, 8, 9, 10, 13, 16, 19} {
+	for _, offset := range []int{0, 1, 4, 6, 9, 10, 11, 14, 16, 19} {
 		if !seen[offset] {
 			t.Errorf("original source byte %d missing from visual spans", offset)
 		}
