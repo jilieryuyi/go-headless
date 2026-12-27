@@ -29239,7 +29239,7 @@ func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T
 		{name: "truncated hhea", tag: "hhea", data: make([]byte, 35)},
 		{name: "unsupported hhea version", tag: "hhea", data: make([]byte, 36)},
 		{name: "truncated post", tag: "post", data: make([]byte, 11)},
-		{name: "unsupported post version", tag: "post", data: make([]byte, 12)},
+		{name: "unsupported post version", tag: "post", data: make([]byte, 32)},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			font := buildMVARMetricsTestFont(mvar)
