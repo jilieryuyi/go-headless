@@ -6,9 +6,9 @@
 - [x] Add rejection coverage when cumulative point-number deltas exceed the uint16 index range, even if the supplied point domain is larger.
 - [x] Keep all cases in the existing `TestOpenTypeGvarPackedPointNumberDecoding`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`81b7ad17`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — packed point-number boundary cases are committed; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** The decoder accepts zero as the first cumulative point index, correctly combines byte and word runs, accepts point index 65535 when the domain permits it, rejects cumulative overflow beyond uint16, and preserves existing malformed-stream rejection. The user's full local test suite passes. CI is ignored.
 
@@ -21,7 +21,7 @@
 - [x] Correct the existing `font_test.go` fixture from `{1, 0}` to `{1, 0, 0}`; retain the tuple's declared four-byte X/Y delta payload size because shared point numbers are stored outside each tuple's dataSize.
 - [x] Preserve strict production truncation checks in `font_gvar.go`; no parser relaxation and no new test file.
 - [x] Commit the fixture correction directly to `main` (`72ac9588`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing this commit. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
 **Status:** IN_PROGRESS — the malformed fixture encoding is corrected and committed; full-suite local validation is pending.
 
