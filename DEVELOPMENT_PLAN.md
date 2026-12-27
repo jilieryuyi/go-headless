@@ -26844,6 +26844,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Cover both a width equal to the ligature advance and a narrower width where the unbreakable ligature span itself overflows.
 - [ ] Run the focused `TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether` regression and full `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Commit: `eda5f4ce97715c74c9dac654ead579062bb4439f`. This closes the gap between GSUB's per-cluster BreakAfter assertions and the actual TextLineBuilder wrapping behavior.
+**Status:** IMPLEMENTED — VALIDATION PENDING. Commits: `eda5f4ce97715c74c9dac654ead579062bb4439f` (initial test), `8f85f576fdb308f720c09181d48543e3c0f38380` (correct actual U+FE0F fixture literal). This closes the gap between GSUB's per-cluster BreakAfter assertions and the actual TextLineBuilder wrapping behavior.
 
 **Next:** Validate Stage 3985. If green, continue the source-span audit at the rendering boundary: verify display-list text, glyph placement, hit-testing/caret mapping and line fragment aggregation preserve source-order text while drawing only the ligature glyph once.
