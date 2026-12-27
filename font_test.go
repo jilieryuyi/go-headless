@@ -28131,10 +28131,9 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			break
 		}
 	}
-	fontMetrics, metricsErr := font.Metrics()
-	if metricsErr != nil {
-		t.Fatalf("read DejaVu Sans metrics for MarkToMark: %v", metricsErr)
-	}
+	// Reuse the font metrics already loaded for this test; keep the
+	// MarkToMark anchor helpers in the outer scope, independent of the
+	// optional MarkToLigature fixture branch above.
 	markScale := 20 / float64(fontMetrics.UnitsPerEm)
 	anchorContext := &gposDeviceContext{Font: font}
 	if markToMarkLookup == nil {
