@@ -240,7 +240,8 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 				return nil, fmt.Errorf("goheadless: gvar tuple %d end: %w", tupleIndex, err)
 			}
 			for axis := 0; axis < g.axisCount; axis++ {
-				if tuple.start[axis] > tuple.peak[axis] || tuple.peak[axis] > tuple.end[axis] {
+				if tuple.start[axis] > tuple.peak[axis] || tuple.peak[axis] > tuple.end[axis] ||
+					(tuple.start[axis] < 0 && tuple.end[axis] > 0 && tuple.peak[axis] != 0) {
 					return nil, fmt.Errorf("goheadless: gvar tuple %d has invalid intermediate region on axis %d", tupleIndex, axis)
 				}
 			}
@@ -570,16 +571,19 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 			math.IsNaN(coord) || math.IsInf(coord, 0) || coord < -1 || coord > 1 {
 			return 0, fmt.Errorf("goheadless: invalid gvar coordinate on axis %d", axis)
 		}
+		if intermediate {
+			lo, hi := start[axis], end[axis]
+			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
+				lo < -1 || hi > 1 || lo > p || p > hi || (p != 0 && lo < 0 && hi > 0) {
+				return 0, fmt.Errorf("goheadless: invalid gvar intermediate region on axis %d", axis)
+			}
+		}
 		// A zero peak means this axis has no effect on the tuple scalar.
 		if p == 0 {
 			continue
 		}
 		if intermediate {
 			lo, hi := start[axis], end[axis]
-			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
-				lo < -1 || hi > 1 || lo > p || p > hi || (lo < 0 && hi > 0) {
-				return 0, fmt.Errorf("goheadless: invalid gvar intermediate region on axis %d", axis)
-			}
 			if coord < lo || coord > hi {
 				return 0, nil
 			}
