@@ -9861,6 +9861,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(orderedGSUB, 84, 2)
 	put16(orderedGSUB, 86, 12)
 	put16(orderedGSUB, 88, 58)
+	put16(orderedGSUB, 52, 70) // LookupList[2] shifts four bytes with the inserted subtable-offset slot.
 	put16(orderedGSUB, 138, 1) // Second ExtensionSubst Format 1.
 	put16(orderedGSUB, 140, 1) // Same wrapped SingleSubst type.
 	binary.BigEndian.PutUint32(orderedGSUB[142:146], 8)
