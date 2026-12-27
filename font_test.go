@@ -30070,6 +30070,30 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("shared tuple coordinate boundaries", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			coordinate int16
+			wantErr bool
+		}{
+			{name: "negative minimum", coordinate: -16384},
+			{name: "positive maximum", coordinate: 16384},
+			{name: "below negative minimum", coordinate: -16385, wantErr: true},
+			{name: "above positive maximum", coordinate: 16385, wantErr: true},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				data := makeGvarStructuralTestTable(1, 1, [][]int16{{tc.coordinate}}, true, [][]byte{makeGvarStructuralTestGlyphData(0, 2)})
+				parsed, err := parseGvarTable(data, 1, 1)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("parse shared tuple coordinate %d error = %v, wantErr %v", tc.coordinate, err, tc.wantErr)
+				}
+				if err == nil && (len(parsed.sharedTuples) != 1 || parsed.sharedTuples[0][0] != float64(tc.coordinate)/16384) {
+					t.Fatalf("parsed shared tuple = %v, want %v", parsed.sharedTuples, float64(tc.coordinate)/16384)
+				}
+			})
+		}
+	})
+ 
 	t.Run("shared peak and long offsets", func(t *testing.T) {
 		glyphData := makeGvarStructuralTestGlyphData(0, 2)
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{8192}}, true, [][]byte{glyphData})
