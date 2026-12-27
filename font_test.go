@@ -30213,7 +30213,7 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		wantErr    bool
 	}{
 		{name: "all points sentinel", data: []byte{0}, maxPoints: 8, wantAll: true, wantUsed: 1},
-		{name: "byte runs accumulate point indices", data: []byte{3, 0, 1, 2, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 5},
+		{name: "byte runs accumulate point indices", data: []byte{3, 0x02, 0, 2, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 5},
 		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 6},
 		{name: "extended point count", data: []byte{0x80, 2, 1, 0, 1}, maxPoints: 4, want: []uint16{0, 1}, wantUsed: 5},
 		{name: "duplicate point indices", data: []byte{2, 1, 0}, maxPoints: 4, wantErr: true},
