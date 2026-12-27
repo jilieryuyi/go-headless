@@ -531,3 +531,16 @@
 - [ ] User-local regression and full-suite validation pending.
 
 **Status:** IMPLEMENTED; VALIDATION PENDING. The prior commit's intended early check was present in the repository, but the user's subsequent run still reported the generic extent error. This follow-up makes the overlap classification explicit at both the early range check and the extent-error boundary. If the same output persists, first verify the local checkout includes commit `bdc3b15e` before changing parser semantics further.
+
+
+## Stage 159 — Preflight MVAR ItemVariationStore extent before decoding (2026-12-28)
+
+- [x] Keep the existing ValueTag sequence validation ahead of all ItemVariationStore work.
+- [x] Run `itemVariationStoreEncodedLength` after metadata validation but before full MVAR store decoding, so malformed physical layouts are rejected before decoded region/delta allocations.
+- [x] Bound the full decoder to the measured store extent instead of passing the entire remaining MVAR table.
+- [x] Add a regression asserting malformed store format is reported by the extent-preflight path; preserve the existing invalid-ValueTag-before-store diagnostic test.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: production `7fb6bfdf`; regression `1beb614b`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — MVAR now follows the same lightweight-extent-before-full-decode pattern used by the HVAR/VVAR hardening. The full parser receives only the preflight-measured ItemVariationStore slice, while malformed ValueTags still take precedence.
