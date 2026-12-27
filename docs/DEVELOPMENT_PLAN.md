@@ -7465,3 +7465,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** PLANNED. Stage 4021's neutral punctuation regression is validated by the user's report that the full test suite passed. Existing paired-bracket and nested-bracket end-to-end tests remain present and covered by that same full-suite result.
 
 **Validation boundary:** No new code was changed in this stage yet. CI results are excluded.
+
+
+## Text layout Stage 4023 — Add contextual numeric separator classification — 2026-12-27
+
+- [x] Add a cluster-context helper for ES/CS/ET weak separators without globally treating punctuation as numeric.
+- [x] Apply W4-style matching-class checks for ES/CS between EN or AN clusters.
+- [x] Apply W5-style adjacency checks for ET next to EN clusters.
+- [x] Keep unmatched separators neutral so they cannot bridge RTL strong-direction boundaries.
+- [x] Add focused helper regressions for hyphen, comma, Arabic-Indic separators, percent/currency symbols, mismatched numeric classes, and unmatched punctuation.
+- [ ] Run `TestBidiNumericSeparatorContextUsesWeakTypeRules`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- [ ] Add end-to-end visual-order and source-offset cases for numeric punctuation in both LTR and RTL paragraphs.
+
+**Status:** IMPLEMENTATION AND FOCUSED REGRESSIONS ADDED; validation pending. Source commit: 78a8b72f9e3810e4dddf78c1aaffca8c427570b0. Test commit: 909cc6ac81df3e33126168e017ec31825081fb02.
+
+**Scope note:** This is deliberately a local cluster-context approximation of W4/W5, not a claim of full UAX #9 weak-type conformance. Multi-separator chains and complete weak-type resolution remain open until end-to-end tests and conformance data justify broader changes.
+
+**Validation boundary:** No Go tests were executed in this session. CI results are excluded.
