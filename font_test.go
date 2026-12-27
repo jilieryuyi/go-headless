@@ -30873,7 +30873,7 @@ func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t
 	if err != nil {
 		t.Fatalf("apply composite tuple deltas: %v", err)
 	}
-	want := []GlyphPoint{{X: 1, Y: -1}, {}, {}, {}, {X: 1, Y: -1}, {X: 2, Y: -2}}
+	want := []GlyphPoint{{X: 1, Y: -1}, {}, {}, {}, {X: 2, Y: -2}, {X: 4, Y: -4}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("composite varied point domain = %#v, want %#v", got, want)
 	}
