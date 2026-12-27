@@ -5,6 +5,7 @@
 - [x] Correct the production mapping: apply `hasc`/`hdsc`/`hlgp` to OS/2 typographic metrics, not hhea-derived `Ascent`/`Descent`/`LineGap`; retain `hcla`/`hcld` for Windows clipping metrics.
 - [x] Remove unsupported pseudo-standard `tasc`/`tdsc`/`tlgp` tags from the registry and tests.
 - [x] Update the existing MVAR regressions: fonts without OS/2 retain unchanged hhea metrics; OS/2 typographic metrics vary through the documented tags.
+- [x] Extend malformed-tag coverage to explicitly reject the nonstandard lowercase spellings `tasc`, `tdsc`, and `tlgp`.
 - [ ] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s`.
 
 **Status:** IN_PROGRESS — specification-correct mapping and regressions committed to main; awaiting local validation. CI is ignored.
