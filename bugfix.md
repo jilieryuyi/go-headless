@@ -6784,3 +6784,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The latest full-suite result validates the existing Contextual GPOS recursion-depth/rollback regression (Stage 4089), nested sibling-state cleanup regression (Stage 4090), and GSUB→GPOS feature-selection diagnostic assertions (Stage 4097/4098 follow-up).
 - Updated the corresponding historical plan validation items to COMPLETED. No production code or test behavior changed in this documentation-only reconciliation.
 - Tests were not executed in this editing environment; no CI results were consulted.
+
+
+## 2026-12-27 — GSUB→GPOS MarkToBase integration regression added
+
+- Added `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF` to the existing `font_gdef_test.go` module test file.
+- The regression composes parsed ChainContextSubst output (glyph 1 → glyph 4) with parsed ContextPos → MarkToBase and GDEF MarkAttachmentType filtering. It verifies that a nonmatching intermediate mark remains unchanged, the substituted glyph is treated as a Base, and an eligible following mark attaches at the expected anchor-derived offset.
+- Focused and full-suite validation are pending. The user's reported full-suite pass preceded this new regression and does not validate it. No production code changed; CI results are excluded.

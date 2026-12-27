@@ -2848,3 +2848,157 @@ func TestGPOSChainContextFormat3PreservesBacktrackAndLookaheadOrder(t *testing.T
 	assertGroups("input", rules[0].Input, []uint16{20})
 	assertGroups("lookahead", rules[0].Lookahead, []uint16{21, 30})
 }
+
+
+// TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF verifies that
+// parsed GSUB output is consumed by parsed ContextPos -> MarkToBase, while
+// GDEF MarkAttachmentType skips an intervening mark during attachment search.
+func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// ChainContextSubst matches glyphs 0 and 1 across ignored mark glyph 2,
+	// then substitutes the second input glyph 1 -> 4.
+	gsub := make([]byte, 110)
+	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 44)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 44, 2)
+	put16(gsub, 46, 6)
+	put16(gsub, 48, 44)
+	put16(gsub, 50, 6)
+	put16(gsub, 52, 0x0100)
+	put16(gsub, 54, 1)
+	put16(gsub, 56, 8)
+	put16(gsub, 58, 3)
+	put16(gsub, 60, 0)
+	put16(gsub, 62, 2)
+	put16(gsub, 64, 18)
+	put16(gsub, 66, 24)
+	put16(gsub, 68, 0)
+	put16(gsub, 70, 1)
+	put16(gsub, 72, 1)
+	put16(gsub, 74, 1)
+	put16(gsub, 76, 1)
+	put16(gsub, 78, 1)
+	put16(gsub, 80, 0)
+	put16(gsub, 82, 1)
+	put16(gsub, 84, 1)
+	put16(gsub, 86, 1)
+	nested := make([]byte, 22)
+	put16(nested, 0, 1)
+	put16(nested, 4, 1)
+	put16(nested, 6, 8)
+	put16(nested, 8, 2)
+	put16(nested, 10, 8)
+	put16(nested, 12, 1)
+	put16(nested, 14, 4)
+	put16(nested, 16, 1)
+	put16(nested, 18, 1)
+	put16(nested, 20, 1)
+	copy(gsub[88:], nested)
+
+	// GDEF 1.0: glyphs 0-1 and 4 are Bases; glyphs 2-3 are Marks.
+	// MarkAttachClassDef assigns glyph 2 to class 2 (filtered) and
+	// glyph 3 to class 1 (eligible under MarkAttachmentType = 1).
+	gdef := make([]byte, 52)
+	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
+	put16(gdef, 4, 12)
+	put16(gdef, 10, 36)
+	// GlyphClassDef format 2: [0,1] Base, [2,3] Mark, [4,4] Base.
+	put16(gdef, 12, 2)
+	put16(gdef, 14, 3)
+	put16(gdef, 16, 0)
+	put16(gdef, 18, 1)
+	put16(gdef, 20, 1)
+	put16(gdef, 22, 2)
+	put16(gdef, 24, 3)
+	put16(gdef, 26, 3)
+	put16(gdef, 28, 4)
+	put16(gdef, 30, 4)
+	put16(gdef, 32, 1)
+	// MarkAttachClassDef format 2: glyph 2 -> class 2; glyph 3 -> class 1.
+	put16(gdef, 36, 2)
+	put16(gdef, 38, 2)
+	put16(gdef, 40, 2)
+	put16(gdef, 42, 2)
+	put16(gdef, 44, 2)
+	put16(gdef, 46, 3)
+	put16(gdef, 48, 3)
+	put16(gdef, 50, 1)
+
+	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
+	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
+	gpos := buildContextualMarkToBaseGPOS(t, 7)
+	markBaseSubtable := 44 + 6 + (8 + 18) + 8
+	put16(gpos, markBaseSubtable+24, 4)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 5)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 5)
+	hmtx := make([]byte, 20)
+	for glyph := 0; glyph < 5; glyph++ {
+		put16(hmtx, glyph*4, 500)
+	}
+
+	data := make([]byte, 0, len(gsub)+len(gpos)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, table []byte) {
+		offset := uint32(len(data))
+		data = append(data, table...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GPOS", gpos)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaper := SFNTShaper{Font: &FontContainer{data: data, tables: tables}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "base-context", HasGlyph: true, Advance: 100},
+		{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, Advance: 100, XOffset: 7, YOffset: 8},
+		{GlyphID: 1, Text: "substitution-input", HasGlyph: true, Advance: 100},
+		{GlyphID: 3, Text: "eligible-mark", HasGlyph: true, Advance: 100},
+	}}
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GSUB ChainContextSubst before MarkToBase: %v", err)
+	}
+	if shaped.Clusters[0].GlyphID != 0 || shaped.Clusters[1].GlyphID != 2 ||
+		shaped.Clusters[2].GlyphID != 4 || shaped.Clusters[3].GlyphID != 3 {
+		t.Fatalf("post-GSUB glyphs = [%d %d %d %d], want [0 2 4 3]",
+			shaped.Clusters[0].GlyphID, shaped.Clusters[1].GlyphID,
+			shaped.Clusters[2].GlyphID, shaped.Clusters[3].GlyphID)
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply parsed ContextPos -> MarkToBase after GSUB: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.GlyphID != 2 || got.Text != "filtered-mark" ||
+		got.Advance != 500 || got.XOffset != 7 || got.YOffset != 8 {
+		t.Fatalf("filtered mark changed during MarkToBase traversal: %+v", got)
+	}
+	if got := shaped.Clusters[2]; got.GlyphID != 4 || got.Advance != 500 {
+		t.Fatalf("substituted base cluster = %+v, want glyph 4 with metric advance 500", got)
+	}
+	if got := shaped.Clusters[3]; got.GlyphID != 3 || got.Text != "eligible-mark" ||
+		got.XOffset != -475 || got.YOffset != 34 || got.Advance != 500 {
+		t.Fatalf("eligible mark attachment = %+v, want glyph 3 offsets (-475,34) and advance 500", got)
+	}
+}

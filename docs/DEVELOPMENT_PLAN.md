@@ -9088,3 +9088,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Evidence:** `TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF` in the existing `font_gdef_test.go` module test file. Implementation/test commit: `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`. No additional test file was created. The reported full-suite pass validates this integration regression; the command was run by the user, not in this editing environment.
 
 **Acceptance:** GSUB contextual substitution output is passed to GPOS; parsed GDEF MarkAttachmentType filtering preserves the skipped mark and positions only the substituted target glyph.
+
+
+## Font shaping Stage 4116 — GSUB ChainContextSubst output consumed by GPOS MarkToBase
+
+- [x] Reuse the existing parsed-SFNT GSUB ChainContextSubst fixture, including GDEF MarkAttachmentType filtering across an intervening mark.
+- [x] Reuse the existing parsed-SFNT ContextPos → MarkToBase fixture builder and retarget its BaseCoverage to the GSUB-produced glyph.
+- [x] Extend the GDEF GlyphClassDef so the substituted output is a Base and the following eligible glyph is a Mark.
+- [x] Add a parsed-SFNT GPOS MarkAttachmentType integration regression proving an ineligible intermediate mark is skipped while the eligible mark attaches to the substituted base.
+- [x] Assert the skipped mark preserves glyph ID, source text, offsets, and advance; assert the substituted base and eligible mark retain their expected metrics.
+- [ ] Run the focused `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF` regression.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized latest `main`.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The new test composes the production parsed-SFNT GSUB ChainContextSubst path with the existing parsed ContextPos → MarkToBase GPOS fixture. GSUB maps glyph 1 to glyph 4; GPOS then uses MarkAttachmentType 1 to skip intervening mark glyph 2 (attachment class 2), locate substituted base glyph 4, and attach eligible mark glyph 3 (attachment class 1). Expected mark offsets are (-475, 34), derived from base anchor (30, 40), mark anchor (5, 6), and the base advance of 500. The user's full-suite pass reported at the start of this increment validates the prior main revision only; this new regression still requires focused and full local validation. No production code changed. CI results are excluded.
+
+**Next:** Extend the same cross-pipeline MarkToBase integration to ChainContextPos with non-empty backtrack/lookahead, then cover GSUB output consumed by MarkToLigature and MarkToMark.
