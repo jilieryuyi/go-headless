@@ -34342,3 +34342,45 @@ func TestApplyOpenTypeReverseChainSubtablePrecedence(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeContextExecutesNestedReverseChainRulesInOrder(t *testing.T) {
+	contextRule := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	t.Run("first matching nested rule wins", func(t *testing.T) {
+		nested := map[uint16][]*openTypeReverseChainSingleSubstitutionRule{
+			7: {
+				{Backtrack: [][]uint16{{2}}, Input: map[uint16]uint16{1: 8}},
+				{Backtrack: [][]uint16{{2}}, Input: map[uint16]uint16{1: 9}},
+			},
+		}
+		clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}}
+		path := openTypeGSUBNestedLookupPath{}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 1, contextRule, nil, nil, nil, nil, nested, nil,
+			0, 0, nil, nil, nil, &path, 0,
+		)
+		if err != nil || !matched || clusters[1].GlyphID != 8 {
+			t.Fatalf("nested ReverseChain precedence: clusters=%#v matched=%v err=%v; want glyph 8", clusters, matched, err)
+		}
+	})
+	t.Run("later nested rule runs after earlier context mismatch", func(t *testing.T) {
+		nested := map[uint16][]*openTypeReverseChainSingleSubstitutionRule{
+			7: {
+				{Backtrack: [][]uint16{{3}}, Input: map[uint16]uint16{1: 8}},
+				{Backtrack: [][]uint16{{2}}, Input: map[uint16]uint16{1: 9}},
+			},
+		}
+		clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}}
+		path := openTypeGSUBNestedLookupPath{}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 1, contextRule, nil, nil, nil, nil, nested, nil,
+			0, 0, nil, nil, nil, &path, 0,
+		)
+		if err != nil || !matched || clusters[1].GlyphID != 9 {
+			t.Fatalf("nested ReverseChain fallback: clusters=%#v matched=%v err=%v; want glyph 9", clusters, matched, err)
+		}
+	})
+}
