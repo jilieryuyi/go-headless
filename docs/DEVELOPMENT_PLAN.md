@@ -6109,12 +6109,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Normalize each AlternateSet to the first encoded alternate and reuse the existing ordered nested SingleSubst execution path.
 - [x] Update the unsupported wrapped-type regression to use Type 6, which remains unsupported by the ExtensionSubst format validator.
 - [x] Add a regression fixture where a ContextSubst-only selected feature reaches a nested ExtensionSubst-wrapped AlternateSubst lookup, proving the Type 3 operation is executed as a nested action rather than as a top-level feature.
-- [ ] Run the focused interleaved GSUB regression and full `go test ./... -json -timeout=300s`.
+- [x] Run the ExtensionSubst-wrapped nested AlternateSubst regression and full `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+**Status:** IMPLEMENTED AND USER-VALIDATED for the ExtensionSubst-wrapped path. A separate direct-Type-3 regression was added afterward and is pending user validation.
 
-**Commits:** `46656e5` (nested Type 3 parsing/execution integration), `cc55d19` (nested AlternateSubst regression and unsupported Type 6 fixture).
+**Commits:** `46656e5` (nested Type 3 parsing/execution integration), `cc55d19` (nested AlternateSubst regression and unsupported Type 6 fixture), `84b2420` (direct nested Type 3 regression).
 
 **Semantics:** Nested AlternateSubst deterministically chooses the first glyph in the matching AlternateSet, matching the current top-level AlternateSubst policy. The top-level alternate feature remains opt-in; a nested Type 3 lookup is executed only when reached by a selected contextual action.
 
 **Validation limitation:** No local Go toolchain or checkout is available here. The newly added nested Type 3 regression has not been executed in this environment. CI remains excluded.
+
+
+## GSUB contextual direct AlternateSubst Type 3 — 2026-12-27
+
+- [x] Add a direct nested Type 3 Lookup fixture with no ExtensionSubst wrapper.
+- [x] Reuse the existing ContextSubst-only root selection and confirm the nested AlternateSet maps input glyph 0 to its first alternate glyph 1.
+- [ ] Run `go test ./... -run 'TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** SOURCE TEST COMMITTED; USER VALIDATION PENDING.
+
+**Commit:** `84b2420` (`test: cover direct nested GSUB AlternateSubst`).
+
+**Validation note:** The user's 2026-12-27 full-suite pass validates the previously added ExtensionSubst-wrapped nested AlternateSubst test. The direct Type 3 test was added after that report and has not yet been run by the user. No local Go test or gofmt is claimed; CI remains excluded.
