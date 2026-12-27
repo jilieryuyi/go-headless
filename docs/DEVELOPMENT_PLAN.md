@@ -6465,3 +6465,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** FIXTURE CORRECTION COMMITTED; LOCAL VALIDATION PENDING. The fixtures previously wrote LookupCount at gsub[46:], then copied a second LookupCount beginning at gsub[48:]. The parser correctly interpreted the duplicated count as the Lookup 0 offset. The LookupList is now copied intact at gsub[46:].
 
 **Next:** Re-run all five reported failures. If any remain, classify each independently from the full test output; do not relax table-boundary validation. Once Stage 3924/3925 pass, continue with top-level mixed GSUB LookupList ordering and malformed nested Type-6 rollback coverage.
+
+## GSUB Stage 3926 — Update nested ExtensionSubst rejection expectation — 2026-12-27
+
+- [x] Trace the sole failing assertion to a stale test expectation: nested GSUB lookup type 6 (ChainContextSubst) is now implemented and is no longer an unsupported wrapped lookup type.
+- [x] Keep the malformed type-6 payload regression, but assert the actual validation contract: reject its invalid ChainContextSubst Format 3 payload before mutating glyphs.
+- [x] Preserve ExtensionSubst type validation and nested lookup support; do not regress the newly added ChainContextSubst implementation merely to satisfy the obsolete diagnostic.
+- [ ] Run the focused TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder test and full go test ./... -json -timeout=300s locally.
+
+**Status:** TEST EXPECTATION UPDATED; LOCAL VALIDATION PENDING. Commit: f8af1a3500bf3f23e0fb24267be6fd91c49dbbe7.
+
+**Next:** Verify the focused regression and full suite. If they pass, continue with top-level mixed GSUB LookupList ordering and malformed nested Type-6 rollback coverage.
