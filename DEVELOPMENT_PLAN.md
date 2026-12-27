@@ -13,10 +13,10 @@
 
 - [x] Correct the parser GoDoc to describe support for both Coverage Format 1 and Format 2.
 - [x] Add a regression test for multiple disjoint Coverage Format 2 ranges and globally increasing StartCoverageIndex values; reuse `font_test.go`.
-- [ ] Run `go test ./... -run 'TestOpenTypeMultipleSubstitutionCoverageFormat2' -count=1` and the full `go test ./... -json -timeout=300s` locally.
-- [ ] Reconcile the reported local failure with the committed `main` fixture before changing parser behavior; the current remote fixture uses a one-glyph malformed overlap range and a two-glyph valid range.
+- [x] User-reported full `go test ./... -json -timeout=300s` passes after this increment.
+- [x] Confirm the committed regression fixtures are present on `main` before interpreting subsequent test output.
 
-**Status:** IN_PROGRESS — implementation/test added remotely; local execution is still required before completion.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 ---
 
