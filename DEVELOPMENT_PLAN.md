@@ -27403,3 +27403,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported focused and full local validation after synchronizing to the latest `main`.
 
 **Status:** IMPLEMENTED — COMPOSITE PADDING VALIDATION, METRICS FIXTURE, AND REAL-FONT GPOS EXPECTATION CONTEXT UPDATED; LOCAL VALIDATION PENDING. Commits: `0d42290`, `1e91c6b`, `a5b595a`, `0b23b5e`, `ca20f35`. CI is excluded.
+
+
+## Font Stage 4050 — Fix DejaVu MarkToMark test context scope (2026-12-27)
+
+- [x] Trace the reported undefined identifiers to the MarkToLigature optional-fixture conditional: its local anchor scale/context were declared inside that conditional and were not visible to the subsequent MarkToMark assertions.
+- [x] Initialize a dedicated MarkToMark expected-anchor context in the enclosing test-function scope, using the same PPEM, normalized variation coordinates, and GDEF ItemVariationStore selection as the shaping pipeline.
+- [x] Keep the correction in the existing `font_test.go`; no new test file and no production-code behavior change.
+- [ ] Obtain user-reported full local test validation after synchronizing to this `main` commit.
+
+**Status:** IMPLEMENTED — TEST SCOPE/COMPILATION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `18df6acd2bd2b036497225eea36406d03b4b7aaf`. CI is excluded.
