@@ -4446,3 +4446,44 @@ func TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances(t *testing.T) {
 		t.Fatalf("CursivePos changed non-glyph cluster: got %+v, want %+v", got, beforeIntermediate)
 	}
 }
+
+
+// TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline verifies that
+// RTL cursive attachment resolves a connected chain from its final glyph
+// backwards and applies cross-stream placement to preceding glyphs.
+func TestApplyOpenTypeCursiveRightToLeftKeepsFinalGlyphOnBaseline(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 6, YOffset: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 7, YOffset: 2},
+	}}
+	originalFinal := shaped.Clusters[2]
+	flags := &gposPairLookup{
+		lookupFlag: 0x0001, // RightToLeft.
+		matchedCursivePairs: make(map[uint64]bool),
+	}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+		2: {
+			Entry: &gposMarkBaseAnchor{X: 3, Y: 4},
+			Exit:  &gposMarkBaseAnchor{X: 12, Y: 18},
+		},
+		3: {Entry: &gposMarkBaseAnchor{X: 5, Y: 6}},
+	}}
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos chain: %v", err)
+	}
+	if got := shaped.Clusters[2]; got.YOffset != originalFinal.YOffset {
+		t.Fatalf("RTL CursivePos moved final glyph off its baseline: got YOffset=%v, want %v", got.YOffset, originalFinal.YOffset)
+	}
+	if got := shaped.Clusters[1]; got.YOffset != -10 {
+		t.Fatalf("RTL CursivePos did not attach middle glyph to final glyph: got YOffset=%v, want -10", got.YOffset)
+	}
+	if got := shaped.Clusters[0]; got.YOffset != -26 {
+		t.Fatalf("RTL CursivePos did not resolve chain backwards: got YOffset=%v, want -26", got.YOffset)
+	}
+	if !flags.matchedCursivePairs[uint64(0)<<32|uint64(1)] ||
+		!flags.matchedCursivePairs[uint64(1)<<32|uint64(2)] {
+		t.Fatal("RTL CursivePos did not record both connected pairs")
+	}
+}
