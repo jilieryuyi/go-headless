@@ -7580,3 +7580,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Failure analysis:** The two reported GSUB cases both expect FeatureList index 1 / LookupList index 1 but shape to glyph 2 (the index-0 substitution). The new assertions first verify the selected feature and lookup independently. If those pass but the final glyph assertion fails, the defect is downstream in GSUB execution-plan construction or application. The timer owner implementation on current `main` already wraps timer dispatch with an unconditional `executing.Store(false)` defer; compare the user's local HEAD with current `main` before changing that path again.
 
 **Validation boundary:** No local Go tests were executed here. CI results are excluded.
+
+### GSUB Stage 3928 follow-up — Assert decoded substitution payload and execution plan
+
+- [x] Assert that the selected Lookup contains exactly one decoded SingleSubst subtable mapping glyph 1 to the expected output.
+- [x] Assert that the merged GSUB execution plan contains exactly the expected LookupList index and SingleSubst operation before running shaping.
+- [ ] Run the focused regression locally to identify whether the remaining mismatch is in feature selection, Lookup parsing, execution-plan assembly, or shaping execution.
+
+**Status:** DIAGNOSTIC ASSERTIONS COMMITTED TO `main`. Commit: `457afb5b06fe79eadaa5a1de59387f2e935a58d2`. Validation pending.
