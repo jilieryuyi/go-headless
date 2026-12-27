@@ -6931,33 +6931,46 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Reorder PairPos execution so both staged ValueRecords must succeed before match/subtable-consumption maps are updated.
 - [x] Preserve successful zero-adjustment matches and the existing ValueRecord2 cursor-consumption rules.
 - [x] Add a regression for failed PairPos positioning leaving glyph and match state uncommitted.
-- [ ] Run focused PairPos ordering tests and the full Go test suite.
+- [x] User-reported full-suite validation passed on 2026-12-27.
 
-**Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
+**Status:** COMPLETE — PairPos glyph updates and match/consumption bookkeeping commit atomically. Validation is user-reported; no CI result is used.
 
 
 ## GPOS Stage 3985 — Keep PairPos per-Lookup state isolated and atomic
 
-- [ ] Audit initialization and lifetime of PairPos matched-pair and consumed-glyph maps across LookupList entries.
-- [ ] Add regressions for same glyph pair occurrences in separate Lookup entries and ensure one Lookup's consumption does not leak into another.
-- [ ] Run focused PairPos ordering tests and the full Go test suite.
+- [x] Audit initialization and lifetime of PairPos matched-pair and consumed-glyph maps across LookupList entries.
+- [x] Keep first-matching-subtable and consumed-second-glyph state scoped by LookupList index.
+- [x] Cover consumed-glyph isolation across Lookups with the existing Format 2 cursor regression.
+- [x] Add same-pair multi-Lookup coverage that requires both ValueRecord1 and explicit ValueRecord2 to accumulate independently (Stage 3988).
+- [x] User-reported full-suite validation passed on 2026-12-27 before the Stage 3988 extension.
 
-**Status:** INVESTIGATION PENDING; Stage 3984 regression committed with this change.
+**Status:** IMPLEMENTATION COMPLETE; Stage 3988 adds a stronger same-pair regression and awaits user validation.
 
 
 ## GPOS Stage 3986 — Correct finite-float PairPos overflow fixtures
 
 - [x] Replace ineffective `MaxFloat64 + 1` fixtures (which round to `MaxFloat64`) with finite scaling that produces a genuine overflow on accumulation.
 - [x] Apply the corrected fixture to both dual-ValueRecord atomicity and Lookup-state atomicity regressions.
-- [ ] Run focused PairPos atomicity tests and the full Go test suite.
+- [x] User-reported full-suite validation passed on 2026-12-27.
 
-**Status:** TEST FIX COMMITTED TO MAIN; local validation pending.
+**Status:** COMPLETE — overflow fixtures now exercise actual finite-input overflow. Validation is user-reported.
 
 
 ## GPOS Stage 3987 — Fix PairPos state helper integration compile errors
 
 - [x] Remove an accidental unused map parameter from the PairPos state helper signature and align its test call.
 - [x] Reuse the per-Lookup consumed-glyph map initialized at the start of the PairPos loop instead of redeclaring it in the same scope.
-- [ ] Run focused PairPos atomicity tests and the full Go test suite.
+- [x] User-reported full-suite validation passed on 2026-12-27.
 
-**Status:** COMPILE FIX COMMITTED TO MAIN; local validation pending.
+**Status:** COMPLETE — PairPos state helper compiles and uses the Lookup-scoped state maps. Validation is user-reported.
+
+
+## GPOS Stage 3988 — Verify same-pair ValueRecord accumulation across independent Lookups
+
+- [x] Extend the existing Format 2 multi-Lookup fixture so both selected Lookups carry explicit ValueRecord1 and ValueRecord2 adjustments for the same glyph pair.
+- [x] Assert both Lookup entries independently contribute to the first and second glyph advances, even though each ValueRecord2 consumes the second glyph within its own Lookup.
+- [ ] Run the focused PairPos multi-Lookup regression and the full Go test suite on the current main checkout.
+
+**Status:** TEST COMMITTED TO MAIN; user validation pending. Commit: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`.
+
+**Acceptance:** For the same visible glyph pair across two selected LookupList entries, both first-glyph and second-glyph ValueRecord adjustments accumulate in LookupList order; consumption/match state from one Lookup must not suppress the other.
