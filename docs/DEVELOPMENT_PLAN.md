@@ -8941,9 +8941,24 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a GDEF 1.2 MarkGlyphSetsDef containing one Coverage set and a GlyphClassDef marking the intervening glyph as a Mark.
 - [x] Put the intervening Mark outside set 0 and assert ChainContextSubst matches across it.
 - [x] Assert the nested SingleSubst changes only SequenceIndex 1 and preserves the ignored Mark cluster's glyph ID and source text.
-- [ ] Run `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main`.
-- [ ] Run `go test ./... -json -timeout=300s` after the new regression is added.
+- [x] Run `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main` (covered by the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after the regression was added (user reports all tests passed).
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture), `b6fec4e18d9ea770eff9c029508915f64cf91c18` (lookup relocation), `f844aabab02b5cfe1475a2d41e587d5ff5f64f41` (remove duplicate draft), and `c8cf6ce1a24461c951544faa07c74e44109800ed` (correct per-field subtable offsets). This is test-only coverage of the parsed GDEF 1.2 MarkGlyphSetsDef path and Type-6 LookupFlag handling; no production code changed. Do not mark it passed until the focused and full tests are reported successful.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture), `b6fec4e18d9ea770eff9c029508915f64cf91c18` (lookup relocation), `f844aabab02b5cfe1475a2d41e587d5ff5f64f41` (remove duplicate draft), and `c8cf6ce1a24461c951544faa07c74e44109800ed` (correct per-field subtable offsets). This is test-only coverage of the parsed GDEF 1.2 MarkGlyphSetsDef path and Type-6 LookupFlag handling; no production code changed. Do not mark it passed until the focused and full tests are reported successful.
 
 **Next:** Add GSUB→GPOS handoff coverage using the parsed-GDEF ChainContextSubst filtering fixtures, checking that the intended substituted visible glyph receives positioning while the filtered mark cluster remains intact.
+
+## Font shaping Stage 4108 — GSUB→GPOS after GDEF ChainContextSubst filtering
+
+- [x] Build a parsed SFNT fixture with GSUB Type-6 ChainContextSubst Format 3 and LookupFlag UseMarkFilteringSet.
+- [x] Supply GDEF 1.2 MarkGlyphSetsDef and GlyphClassDef; the intervening Mark is outside the selected set and remains in the shaped cluster stream.
+- [x] Apply nested SingleSubst to the second input glyph and assert the resulting visible glyph ID is 4.
+- [x] Add GPOS SinglePos Format 1 whose Coverage selects only the substituted glyph 4.
+- [x] Assert the substituted glyph receives XAdvance +25 after GSUB metric recomputation.
+- [x] Assert the filtered Mark retains its glyph ID, source text, and unmodified advance.
+- [ ] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` after the handoff regression is added.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `acdb59f2c2e970782d82a42c612f74d7e0ab8c7d` (handoff regression) and `7a34d75943a96ed8a81376995155402efe581b67` (correct GPOS layout offsets). No production code changed in this stage. Do not mark it passed until the focused and full tests are reported successful.
+
+**Next:** Extend the same end-to-end pipeline to MarkAttachmentType and to GPOS LookupFlag filtering, then cover non-empty backtrack/lookahead and multiple contextual nested actions with preserved mark clusters.
