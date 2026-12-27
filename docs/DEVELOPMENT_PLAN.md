@@ -9671,3 +9671,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** PRODUCTION FIX COMMITTED; LOCAL VALIDATION PENDING. Implementation commits: e3f794f7a47df966cfb098f975c0141faa13956f and 1930bdc3ba0167e957dee325a97cefaf2922276c. The reported `XOffset=27, want 11` arose because the forward RTL pass added a previous cursive offset even though the preceding pair crossed a filtered mark. The updated pass carries generated offsets only across adjacent eligible glyph pairs. In the failing sequence, the first pair still includes the skipped mark's advance, while the next pair starts from the next glyph's original X offset. Existing adjacent-chain propagation remains intact. Tests have not been run in this editing environment; CI results are excluded.
 
 **Acceptance:** RTL CursivePos pairs across ignored marks preserve the skipped advances and pair tracking without leaking their attachment offset into the following pair; fully adjacent RTL chains continue to propagate offsets; focused and full local tests pass.
+
+
+### Stage 4144 follow-up — Cover no-glyph source-cluster boundaries
+
+- [x] Add a regression in the existing `font_test.go` proving that a source cluster with no glyph output still contributes its advance to the RTL CursivePos pair that crosses it.
+- [x] Verify that the generated X offset from that crossing pair does not propagate into the next adjacent eligible pair.
+- [x] Verify the no-glyph source cluster remains unchanged and both actual cluster-index pair keys are recorded.
+- [ ] Run the focused RTL CursivePos tests and full local test suite on the latest `main`.
+
+**Status:** ADDITIONAL REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commits: c78a3cf5cabaaf08cf6f74e92006fe7fae4a0e2e and 3c486b12320832abdd60492637a8d80f7ddc1679. The test is kept in the existing `font_test.go`; no new test file was created. CI results are excluded.
