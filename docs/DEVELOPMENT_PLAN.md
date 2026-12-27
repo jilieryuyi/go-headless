@@ -346,3 +346,12 @@
 - [ ] Await user-local focused and full-suite validation. CI results remain ignored.
 
 **Status:** IN_PROGRESS — corrected stale expectations; local validation pending.
+
+### Stage 4v follow-up — verify ordered repeated PosLookupRecord execution
+
+- [x] Confirmed contextual matching returns original cluster indices after LookupFlag filtering, and PosLookupRecords are dispatched in their encoded array order.
+- [x] Added an order-sensitive regression in the existing font_gdef_test.go: two records target the same SequenceIndex, with SinglePos and MarkToMark producing distinct results when reversed.
+- [x] The test checks that a later MarkToMark replaces earlier placement, while a later SinglePos adds to the already-resolved MarkToMark origin.
+- [ ] Await user-local focused and full-suite validation; review atomic rollback and nested-context cycle boundaries remains open. CI results remain ignored.
+
+**Status:** IN_PROGRESS — order regression committed; local validation pending.
