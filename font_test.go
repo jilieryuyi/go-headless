@@ -36639,3 +36639,33 @@ func FuzzOpenTypePairPositionFormat2(f *testing.F) {
 		}
 	})
 }
+
+// FuzzOpenTypeClassDefinition checks ClassDef format 1/2 ranges, class bounds,
+// offset handling, and implicit class-zero assignments for arbitrary tables.
+func FuzzOpenTypeClassDefinition(f *testing.F) {
+	f.Add([]byte{0, 1, 0, 2, 0, 3, 0, 1, 0, 2}, uint16(0), uint16(8), uint16(3))
+	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 7, 0, 8, 0, 2}, uint16(0), uint16(10), uint16(3))
+	f.Add([]byte{0, 1, 0, 0, 0, 0}, uint16(0), uint16(0), uint16(0))
+	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(0), uint16(4), uint16(2))
+	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(0), uint16(10), uint16(2))
+	f.Add([]byte{}, uint16(0), uint16(0), uint16(0))
+	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
+		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
+		if err != nil {
+			return
+		}
+		if len(classes) != int(glyphCount) {
+			t.Fatalf("accepted ClassDef produced %d glyph classes, want %d", len(classes), glyphCount)
+		}
+		for glyph, class := range classes {
+			if classCount == 0 {
+				if class != 0 {
+					t.Fatalf("glyph %d has class %d despite zero class count", glyph, class)
+				}
+			} else if class >= classCount {
+				t.Fatalf("glyph %d has class %d outside class count %d", glyph, class, classCount)
+			}
+		}
+	})
+}
+
