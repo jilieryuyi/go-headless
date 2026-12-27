@@ -23997,12 +23997,12 @@ func TestNormalizeVariationCoordinatesAvar2UsesImplicitAxisIndexMap(t *testing.T
 
 func TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables(t *testing.T) {
 	data := makeAvar2Table(8192, true)
-	// The one-entry map starts at byte 30 and occupies five bytes. Point the
-	// variation store into its final entry byte.
-	binary.BigEndian.PutUint32(data[30:34], 34)
+	// The one-entry map starts at byte 30 and occupies five bytes. Point
+	// varStoreOffset (the second offset field) into its final entry byte.
+	binary.BigEndian.PutUint32(data[26:30], 34)
 	font := buildAvarNormalizationTestFont(data)
-	if _, err := font.NormalizeVariationCoordinates(nil); err == nil {
-		t.Fatal("expected overlapping avar axis index map and variation store to be rejected")
+	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "overlaps variation store") {
+		t.Fatalf("map-before-store overlap error = %v, want overlap rejection", err)
 	}
 
 	// Also reject the reverse layout: a map offset that points into the
