@@ -970,10 +970,11 @@
 - [x] Implement the OpenType no-reference and single-reference cases, cyclic interpolation between consecutive touched points, endpoint clamping, and descending-coordinate handling.
 - [x] Keep interpolation isolated to one contour so points are never interpolated across contour boundaries; the caller must invoke it independently for X and Y.
 - [x] Add focused coverage to the existing `font_test.go` for no touched points, one touched point, linear interpolation, endpoint clamping, descending coordinates, cyclic intervals, and mismatched inputs.
-- [ ] Integrate the primitive with decoded tuple point-number/delta payloads and actual simple-glyph contours, including phantom-point handling.
-- [ ] Add end-to-end tuple application tests and validate rounding/degenerate-coordinate behavior against the OpenType IUP algorithm.
+- [x] Integrate the primitive with decoded tuple point-number/delta payloads and simple-glyph contour point domains; interpolate each contour independently and preserve the four phantom-point deltas only when explicitly supplied.
+- [x] Add tuple-expansion tests for independent contours, all-points tuples, sparse phantom-point deltas, and invalid point indices.
+- [ ] Integrate expanded tuple deltas into actual glyph outline mutation and validate rounding/degenerate-coordinate behavior against OpenType reference cases.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** PARTIALLY IMPLEMENTED — the reusable contour-level interpolation primitive and focused tests are committed to `main`. It is not yet wired into glyph outline mutation; no claim is made that variable-font glyph outlines are modified by this stage. Stage 73 scalar evaluation remains awaiting user-local full-suite confirmation, and Stage 74 integration is deliberately kept separate until this primitive is independently validated. No CI results are used.
+**Status:** PARTIALLY IMPLEMENTED — contour-local interpolation is now wired into a bounded tuple-delta expansion helper. Sparse point indices are validated, each contour is interpolated independently for X and Y, all-points tuples bypass IUP, and phantom-point deltas are copied only when explicitly present. Focused unit coverage is in the existing `font_test.go`. Expanded deltas are not yet applied to mutable glyph outlines or accumulated across tuples. Stage 73 scalar evaluation remains awaiting user-local full-suite confirmation. No local Go test execution is available in this editing session; user-local validation is required. CI results are ignored.
 
 **Acceptance:** sparse tuple deltas are expanded independently per contour and per axis, phantom points are handled outside contour interpolation, malformed input is rejected, and end-to-end variable glyph outlines match expected deltas; full local suite passes. CI is ignored.
