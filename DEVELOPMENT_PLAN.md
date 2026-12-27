@@ -1,13 +1,26 @@
+## MVAR-aware typographic line metrics in SFNT shaping (2026-12-28)
+
+- [ ] Inspect the current `SFNTShaper.ShapeText` ascent/descent/line-gap selection and the existing OS/2 + MVAR parsing contracts.
+- [ ] Implement OpenType `USE_TYPO_METRICS` selection for OS/2 version 4+ so shaping uses OS/2 TypoAscender/TypoDescender/TypoLineGap when requested, rather than always exposing hhea metrics.
+- [ ] When variation coordinates are supplied, obtain the selected typographic metrics through `FontMetricsWithVariations` so MVAR `hasc`, `hdsc`, and `hlgp` affect the shaped run's vertical metrics; preserve hhea fallback for fonts without the flag.
+- [ ] Add focused static and variable OS/2 v4 regression cases to the existing `font_test.go`; do not add a new test file.
+- [ ] Run the focused shaper metric tests and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates this task.
+- [ ] If validation exposes a failure, fix the implementation or fixture without weakening the assertions; record the user-reported result before proceeding.
+
+**Status:** IN_PROGRESS — next integration gap identified; implementation pending.
+
+---
+
 ## Variable-font rasterization — carry fvar coordinates through the complete glyph pipeline (2026-12-28)
 
 - [x] Confirm the existing `SFNTRasterizer` passed variation coordinates to neither `SFNTShaper` nor outline decoding, causing variable advances and variable outlines to disagree with the requested instance.
 - [x] Add `SFNTRasterizer.VariationCoordinates` and pass the same user-space axis overrides into `SFNTShaper`.
 - [x] Decode glyph outlines with `GlyphOutlineAtVariation` when variation coordinates are explicitly supplied; retain the existing static `GlyphOutline` path for the zero-value rasterizer.
 - [x] Add an end-to-end regression using the existing gvar test font and `font_test.go`, checking that a non-default `wght` instance changes raster output and that shaping uses the same coordinate configuration.
-- [ ] Run the focused `TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines` and `go test ./... -json -timeout=300s` against this exact revision. The user's latest full-suite pass predates these rasterizer changes.
-- [ ] If local validation exposes a failure, correct it without weakening the regression; then record the verified result and proceed to variation-aware text rendering integration.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the rasterizer variation-coordinate implementation and its follow-up advance assertion.
+- [x] Close the rasterizer integration increment; the same user-space coordinates now drive glyph substitution/positioning, advances, and gvar outline decoding.
 
-**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `297a8c6`, `f71b332`, `773c9de`, `77488d9`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commits: `297a8c6`, `f71b332`, `773c9de`, `77488d9`.
 
 ---
 
