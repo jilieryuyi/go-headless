@@ -25237,6 +25237,12 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 		put16(66, 0)
 		put16(68, 0)
 		put16(70, 0)
+		// Exercise the shared structural validator as well as the GPOS
+		// selector below: both ENG and FRA must validate against the same
+		// immutable LangSys payload without losing either record tag.
+		if err := validateOpenTypeScriptList(data, 0, 2, "GPOS"); err != nil {
+			t.Fatalf("validate aliased GPOS LangSys records: %v", err)
+		}
 		for _, tc := range []struct {
 			language string
 			want []int
