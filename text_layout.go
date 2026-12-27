@@ -255,36 +255,13 @@ type visualTextCluster struct {
 	direction string
 }
 
-func bidiVisualRunOrder(runs []bidi.Run, baseRTL bool) []int {
+// bidiVisualRunOrder returns the indices in the order supplied by x/text.
+// Paragraph.Order already computes UAX #9 visual run order. Reordering those
+// runs a second time would undo part of that result, especially around isolates.
+func bidiVisualRunOrder(runs []bidi.Run, _ bool) []int {
 	order := make([]int, len(runs))
-	levels := make([]int, len(runs))
-	maxLevel := 0
-	minOdd := -1
 	for i := range runs {
 		order[i] = i
-		if runs[i].Direction() == bidi.RightToLeft {
-			levels[i] = 1
-		} else if baseRTL {
-			levels[i] = 2
-		} else if i > 0 && i+1 < len(runs) &&
-			runs[i-1].Direction() == bidi.RightToLeft &&
-			runs[i+1].Direction() == bidi.RightToLeft {
-			levels[i] = 2
-		}
-		if levels[i] > maxLevel { maxLevel = levels[i] }
-		if levels[i]%2 == 1 && (minOdd < 0 || levels[i] < minOdd) { minOdd = levels[i] }
-	}
-	if minOdd < 0 { return order }
-	for level := maxLevel; level >= minOdd; level-- {
-		for start := 0; start < len(order); {
-			if levels[order[start]] < level { start++; continue }
-			end := start + 1
-			for end < len(order) && levels[order[end]] >= level { end++ }
-			for left, right := start, end-1; left < right; left, right = left+1, right-1 {
-				order[left], order[right] = order[right], order[left]
-			}
-			start = end
-		}
 	}
 	return order
 }
