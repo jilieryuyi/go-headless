@@ -35190,3 +35190,42 @@ func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.
 		})
 	}
 }
+
+func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.T) {
+	const axisCount = 64
+	const regionCount = 16000
+	const storeOffset = 24
+	const regionStart = 8
+	const regionBytes = axisCount * regionCount * 6
+	makeTable := func(kind string) []byte {
+		headerSize := 20
+		if kind == "VVAR" { headerSize = 24 }
+		storeOffset := headerSize
+		data := make([]byte, headerSize+regionStart+4+regionBytes)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[4:], uint32(storeOffset))
+		// The map is deliberately embedded in the VariationRegionList.
+		// Its bytes form a valid one-entry format-0 DeltaSetIndexMap.
+		mapOffset := storeOffset + regionStart + 4
+		binary.BigEndian.PutUint32(data[8:], uint32(mapOffset))
+		binary.BigEndian.PutUint16(data[storeOffset:], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[storeOffset+2:], regionStart)
+		binary.BigEndian.PutUint16(data[storeOffset+6:], 0)
+		binary.BigEndian.PutUint16(data[storeOffset+regionStart:], axisCount)
+		binary.BigEndian.PutUint16(data[storeOffset+regionStart+2:], regionCount)
+		copy(data[mapOffset:], []byte{0, 0, 0, 1, 0})
+		return data
+	}
+	t.Run("HVAR", func(t *testing.T) {
+		data := makeTable("HVAR")
+		if _, err := parseHVARTable(data, axisCount); err == nil || !strings.Contains(err.Error(), "overlap") {
+			t.Fatalf("HVAR overlap error = %v, want early structure-overlap rejection", err)
+		}
+	})
+	t.Run("VVAR", func(t *testing.T) {
+		data := makeTable("VVAR")
+		if _, err := parseVVARTable(data, axisCount); err == nil || !strings.Contains(err.Error(), "overlap") {
+			t.Fatalf("VVAR overlap error = %v, want early structure-overlap rejection", err)
+		}
+	})
+}
