@@ -225,7 +225,7 @@
 - [x] Run focused and full local tests; ignore CI.
 - [x] Commit tests and plan directly to `main`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the MVAR fixture now places ItemVariationData at an explicitly four-byte-aligned offset after the VariationRegionList, with all region indices and delta payload offsets derived from that base (`10dfc871`). Awaiting focused and full local revalidation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR compact and LONG_WORDS signed delta fixtures now use an aligned ItemVariationData offset and correctly encoded RegionIndex arrays (`10dfc871`). User confirmed the full local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
@@ -237,10 +237,23 @@
 - [x] Build HVAR and VVAR fixtures that use the same ItemVariationStore decoder with compact and LONG_WORDS delta rows.
 - [x] Verify signed negative deltas reach HVAR advance-width and VVAR advance-height delta evaluation without truncation or unsigned conversion.
 - [x] Cover both implicit advance maps and explicit DeltaSetIndexMap references for HVAR and VVAR.
-- [ ] Reuse existing HVAR/VVAR fixtures and `font_test.go`; do not add a test file unless a dedicated module test file already exists.
-- [ ] Run focused and full local tests; ignore CI.
-- [ ] Commit regression tests and plan directly to `main`.
+- [x] Reuse existing HVAR/VVAR fixtures and `font_test.go`; no new test file.
+- [x] Run focused and full local tests; user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; ignore CI.
+- [x] Commit regression tests and plan directly to `main`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR/VVAR compact and LONG_WORDS fixtures now use an explicitly four-byte-aligned ItemVariationData offset and derive region-index/delta offsets from it (`10dfc871`); explicit and implicit map cases remain covered. Awaiting focused and full local revalidation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR/VVAR compact and LONG_WORDS fixtures cover signed delta evaluation through implicit and explicit map references; the ItemVariationData subtable alignment and RegionIndex layout were corrected (`10dfc871`). User confirmed the full local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** HVAR and VVAR produce the expected signed metric adjustments for both compact and LONG_WORDS rows, preserving map-index semantics; full local tests pass. CI is ignored.
+
+## Stage 139 — Verify signed HVAR/VVAR deltas through public glyph metric APIs (2026-12-28)
+
+- [x] Add compact and LONG_WORDS ItemVariationStore fixtures with negative signed deltas that remain within valid resulting metric ranges.
+- [x] Exercise `GlyphHorizontalMetricsWithVariations` and `GlyphVerticalMetricsWithVariations`, not only their lower-level store evaluators.
+- [x] Cover both implicit glyph-index mapping and explicit DeltaSetIndexMap selection for HVAR and VVAR.
+- [x] Reuse the existing `font_test.go` metric fixture builders; do not add a test file.
+- [x] Commit the regression directly to `main` (`3521d09d`, encoding correction `cd61d478`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — end-to-end tests now assert HVAR advance width 440 and VVAR advance height 840 for compact and LONG_WORDS negative deltas, through both implicit and explicit maps. Awaiting user-local validation.
+
+**Acceptance:** Both public metric APIs apply signed deltas without truncation or unsigned conversion and preserve implicit/explicit map semantics; complete local tests pass. CI is ignored.
