@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"strings"
 )
 
 // TextFragment is a measured, positioned run fragment within a line.
@@ -42,6 +43,9 @@ type TextSourceSpan struct {
 // line-height leading and never falls below the maximum font ascent+descent.
 type TextLine struct {
 	Y        float64
+	// OffsetX positions the content advance interval within the available line box.
+	// Width remains the intrinsic sum of cluster advances.
+	OffsetX  float64
 	Width    float64
 	Height   float64
 	Baseline float64
@@ -86,6 +90,31 @@ func sourceRangesForTextSpan(item InlineTextItem, startByte, endByte int) []Inli
 		result = append(result, mapped)
 	}
 	return result
+}
+
+func textLineAlignmentOffset(style TextStyle, contentWidth, availableWidth float64) float64 {
+	align := strings.ToLower(strings.TrimSpace(style.TextAlign))
+	direction := strings.ToLower(strings.TrimSpace(style.Direction))
+	rtl := direction == "rtl"
+	switch align {
+	case "center":
+		return (availableWidth - contentWidth) / 2
+	case "right":
+		return availableWidth - contentWidth
+	case "left":
+		return 0
+	case "end":
+		if rtl { return 0 }
+		return availableWidth - contentWidth
+	case "start", "":
+		if rtl { return availableWidth - contentWidth }
+		return 0
+	default:
+		// Unsupported alignment modes (including distributed justification)
+		// retain the deterministic logical-start fallback.
+		if rtl { return availableWidth - contentWidth }
+		return 0
+	}
 }
 
 type textLineBuilder struct {
@@ -163,7 +192,10 @@ func (b *textLineBuilder) emit(count int) {
 	}
 	b.emptyMetrics = nil
 	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
-	x := 0.0
+	if count > 0 {
+		line.OffsetX = textLineAlignmentOffset(b.current[0].style, line.Width, b.maxWidth)
+	}
+	x := line.OffsetX
 	for i := range line.Fragments {
 		fragment := &line.Fragments[i]
 		fragment.X = x
