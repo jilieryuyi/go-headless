@@ -19,6 +19,21 @@
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The packed outer/inner index decoding and last-entry glyph fallback assertions are covered in the existing `font_test.go`; no new test file or dependency was added.
 
 
+
+## Font Stage 4085 — Verify valid VVAR format-zero maps across all slots and layouts (2026-12-28)
+
+- [x] Add positive parser coverage for format-zero DeltaSetIndexMaps in all four VVAR slots.
+- [x] Exercise maps physically before and after the ItemVariationStore.
+- [x] Verify parsed entries preserve the expected outer/inner delta-set index.
+- [x] Keep tests in the existing `font_test.go`; no new test file, production dependency, or parser change.
+- [ ] Obtain user-local full-suite validation for the new regression cases. CI is ignored.
+
+**Status:** IN PROGRESS — regression coverage committed; awaiting user-local validation.
+
+**Acceptance:** All four VVAR map slots accept a structurally valid format-zero map in either supported physical layout, while Stage 4084's format-one rejection remains intact.
+
+---
+
 ## Font Stage 4084 — Enforce VVAR format-zero restriction consistently (2026-12-28)
 
 - [x] Restore the VVAR format-zero check before decoding maps that physically precede the ItemVariationStore.
@@ -26,9 +41,9 @@
 - [x] Replace the incorrect format-one acceptance test with rejection coverage for all four VVAR map slots and both before-Store and after-Store physical layouts.
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file or dependency.
 - [x] Reconcile the reported `accept format-one map` failures: they came from the intermediate main revision after the parser restriction commit but before the test-expectation replacement commit. The current main test source no longer contains those obsolete acceptance cases; it rejects format 1 across all four slots and both physical layouts.
-- [ ] Obtain user-local full-suite validation for the corrected source/test pair (`f6142ae27dbe3d32a89d7f346b5da7ab8699b421`); the latest `main` additionally contains the plan-only follow-up commit. CI is ignored.
+- [x] Obtain user-local full-suite validation: user reports `go test ./... -json -timeout=300s` passes (2026-12-28) after pulling the coherent corrected source/test pair; the subsequent commit before this validation only clarified the plan. CI is ignored.
 
-**Status:** IN PROGRESS — spec-correct parser behavior and regression tests are committed; awaiting user-local validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). VVAR rejects format 1 in all four map slots and both physical placements; HVAR retains generic format 0/1 support.
 
 **Acceptance:** VVAR rejects format 1 in every mapping slot regardless of physical placement; valid format 0 mappings continue to parse; HVAR retains generic format 0/1 support.
 
