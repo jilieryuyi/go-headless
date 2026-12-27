@@ -1,3 +1,15 @@
+## Stage 242 — Differential-fuzz GDEF mark glyph set membership (2026-12-28)
+
+- [x] Generate sorted mark-glyph sets with arbitrary 16-bit glyph IDs and duplicate entries.
+- [x] Compare binary-search membership against an independent linear-scan oracle.
+- [x] Exercise empty sets, boundary glyph IDs, nil GDEF, and invalid set indices.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — mark glyph set membership differential fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Binary-search membership must agree with linear membership for all sorted generated sets and safely reject absent or invalid set references.
+
 ## Stage 241 — Differential-fuzz GPOS LookupFlag ignore semantics (2026-12-28)
 
 - [x] Generate GDEF glyph classes, mark attachment classes, mark filtering sets, and supported LookupFlag combinations.

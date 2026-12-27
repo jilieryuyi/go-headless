@@ -36491,6 +36491,55 @@ func FuzzOpenTypeContextRuleLookupFlagVisibleStream(f *testing.F) {
 	})
 }
 
+func FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle(f *testing.F) {
+	for _, seed := range [][]byte{
+		{},
+		{0, 1, 0, 2, 0, 3},
+		{255, 255, 0, 0, 255, 255},
+		{0, 7, 0, 7, 0, 7, 0, 8},
+		{0, 1, 0, 2, 0, 3, 0, 4, 0, 5},
+	} {
+		f.Add(seed, uint16(0), int8(0))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyph uint16, rawIndex int8) {
+		if len(data) > 512 {
+			data = data[:512]
+		}
+		set := make([]uint16, 0, (len(data)+1)/2)
+		for i := 0; i < len(data); i += 2 {
+			value := uint16(data[i])
+			if i+1 < len(data) {
+				value = value<<8 | uint16(data[i+1])
+			}
+			set = append(set, value)
+		}
+		sort.Slice(set, func(i, j int) bool { return set[i] < set[j] })
+		gdef := &gposGlyphDefinition{markGlyphSets: [][]uint16{set}}
+		setIndex := int(rawIndex)
+		want := false
+		if setIndex == 0 {
+			for _, candidate := range set {
+				if candidate == glyph {
+					want = true
+					break
+				}
+			}
+		}
+		if got := gdefMarkGlyphSetContains(gdef, setIndex, glyph); got != want {
+			t.Fatalf("membership(set=%v, index=%d, glyph=%d)=%v, want %v", set, setIndex, glyph, got, want)
+		}
+		if got := gdefMarkGlyphSetContains(nil, 0, glyph); got {
+			t.Fatal("nil GDEF unexpectedly contains a mark glyph")
+		}
+		if got := gdefMarkGlyphSetContains(gdef, -1, glyph); got {
+			t.Fatal("negative mark filtering set index unexpectedly matched")
+		}
+		if got := gdefMarkGlyphSetContains(gdef, 1, glyph); got {
+			t.Fatal("out-of-range mark filtering set index unexpectedly matched")
+		}
+	})
+}
+
 func FuzzGPOSLookupFlagIgnoreOracle(f *testing.F) {
 	for _, seed := range [][]byte{
 		{0, 0, 0, 0, 0},
