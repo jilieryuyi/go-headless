@@ -1,3 +1,18 @@
+## Stage 90 — Interpolate omitted simple-glyph points from shared GVAR tuples (2026-12-28)
+
+- [x] Add an end-to-end simple-glyph variation test using a parsed shared sparse point stream that selects only the first and last contour points.
+- [x] Use two embedded-peak tuples with independent endpoint X/Y deltas, requiring IUP interpolation for the omitted middle point in each tuple.
+- [x] Assert the public simple-outline variation API returns the accumulated endpoint and interpolated middle coordinates.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`1b910fbd`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed shared-point multi-tuple IUP integration coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** The shared point stream selects `[0,2]`; each tuple's omitted middle-point delta is interpolated within the contour, tuple contributions accumulate, and the resulting simple outline matches the expected coordinates. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 89 — Harden composite shared GVAR point-run fixture after local failure (2026-12-28)
 
 - [x] Revisit the reported `gvar packed point run exceeds declared count` failure in the composite shared-point regression.
@@ -7,7 +22,7 @@
 - [x] Commit directly to `main` (`8446c279`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — fixture now uses an explicit word run and checks its decoded point domain before exercising the composite outline API; full local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed. CI is ignored.
 
 **Acceptance:** The fixture's exact shared point stream decodes to `[0,1]` without overrun, and the composite shared-point multi-tuple outline test passes as part of the user's full local suite. CI is ignored.
 
@@ -22,7 +37,7 @@
 - [x] Commit directly to `main` (`bbb4352a`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parsed shared-point simple-outline integration coverage is committed; local full-suite validation is pending. Stage 87's fixture correction also remains pending user validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed. CI is ignored.
 
 **Acceptance:** The shared packed point stream decodes to `[0,1,2]`; both tuples independently contribute to the three selected outline points, and the public simple-outline variation API returns the expected accumulated coordinates. The user's full local suite passes. CI is ignored.
 
@@ -37,7 +52,7 @@
 - [x] Commit directly to `main` (`f4db72ee`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — malformed test-fixture encoding is corrected and committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed. CI is ignored.
 
 **Acceptance:** The shared point stream decodes to sparse indices `[0,1]` and the composite multi-tuple outline regression passes alongside the full local suite. CI is ignored.
 
@@ -53,7 +68,7 @@
 - [x] Commit directly to `main` (`69bf291c`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parsed multi-tuple phantom-metric integration coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed. CI is ignored.
 
 **Acceptance:** Parsed tuple deltas accumulate independently across all four phantom points; horizontal and vertical metric APIs return the expected combined metrics, while the phantom-only second tuple does not move outline points. The user's full local suite passes. CI is ignored.
 
