@@ -6884,3 +6884,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Extended `buildContextualMarkToBaseGPOS` with an optional explicit lookahead glyph and changed this regression to use lookahead glyph `0`, retaining post-GSUB base glyph `4` as backtrack. This corrects the test data rather than weakening matcher behavior or changing production code.
 - Validation pending user's local `go test ./... -json -timeout=300s`; CI is excluded.
 - Commit: 63847359435cc464febabb3ac4157911d262d22c (`test(font): align chained positioning lookahead with glyph run`).
+
+
+## 2026-12-27 — Validate contextual GPOS and GSUB→GPOS mark regressions
+
+- The user reports `go test ./... -json -timeout=300s` passing after synchronizing the corrected ChainContextPos fixture on `main`.
+- This validates the previously pending ContextPos/ChainContextPos MarkToBase integration, direct MarkToMark traversal, and parsed GSUB→GPOS MarkToMark regression set covered by the full suite.
+- Updated `docs/DEVELOPMENT_PLAN.md` to close the Stage 4117/4118 validation follow-up and record the next target: GSUB-produced ligature glyphs consumed by GPOS MarkToLigature, including component selection and filtered intermediate marks.
+- No production-code changes in this validation-only increment. Tests were run by the user; this editing environment did not execute Go tests. CI results are excluded.
