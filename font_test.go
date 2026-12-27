@@ -30054,6 +30054,9 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 		t.Fatalf("parse VVAR with shared map storage: %v", err)
 	}
 	wantEntries := []deltaSetIndex{{outer: 0, inner: 0}}
+	if parsed.maps[0] != parsed.maps[1] || parsed.maps[0] != parsed.maps[2] || parsed.maps[0] != parsed.maps[3] {
+		t.Fatal("VVAR exact map aliases should share one decoded mapping")
+	}
 	for slot, mapping := range parsed.maps {
 		if mapping == nil {
 			t.Fatalf("VVAR map slot %d was lost despite its shared offset", slot)
@@ -33782,6 +33785,9 @@ func TestParseHVARAllowsMetricMapsToShareStorage(t *testing.T) {
 		t.Fatalf("parse HVAR with shared map storage: %v", err)
 	}
 	wantEntries := []deltaSetIndex{{outer: 0, inner: 0}}
+	if parsed.advanceMap != parsed.lsbMap || parsed.advanceMap != parsed.rsbMap {
+		t.Fatal("HVAR exact map aliases should share one decoded mapping")
+	}
 	for slot, mapping := range []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap} {
 		if mapping == nil {
 			t.Fatalf("HVAR map slot %d was lost despite its shared offset", slot)
