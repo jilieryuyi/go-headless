@@ -1088,9 +1088,9 @@
 - [x] Add a transformed, scaled-offset, and grid-rounded XY case verifying the component variation delta is applied after base transform/rounding; retain the static `GlyphOutline` regression assertion.
 - [x] Add public-entry rejection tests for out-of-range component glyph references, recursive cycles, maxp component-element limits, and expanded-point limits. A malformed serialized gvar tuple-domain case remains a follow-up.
 - [x] Keep all tests in the existing `font_test.go`; no test file added.
-- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed the full suite passed on 2026-12-28. CI is ignored.
+- [ ] Re-run user-local `go test ./... -json -timeout=300s` after correcting the two test-fixture defects reported on 2026-12-28. CI is ignored.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, covering nonzero component deltas, nested composites, point attachment, transformed/scaled/grid-rounded offsets, static outline preservation, invalid component glyphs, recursion cycles, and maxp component/point limits. A serialized malformed GVAR point-domain regression has since been added in the next validation increment and awaits its own local test run.
+**Status:** IN PROGRESS — the nonzero component-delta and nested-composite coverage has passed previously. The latest user run exposed two fixture-only defects in the additional point-attachment and transformed-offset cases: the point-attachment mutation addressed the wrong byte offset in the short-loca glyf table, and the scale fixture encoded signed F2Dot14 `0x8000` (-2.0), not +2.0. Both fixtures are corrected; await a fresh full local run before closing this stage.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
 
