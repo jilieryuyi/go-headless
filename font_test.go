@@ -31423,6 +31423,37 @@ func TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges(t *testing.T) {
 	}
 }
 
+func TestFontMetricsWithMVARGaspRejectsCrossRangeReordering(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		firstDelta, secondDelta int16
+	}{
+		{name: "crossing adjacent threshold", firstDelta: 6, secondDelta: -6},
+		{name: "equal adjusted thresholds", firstDelta: 2, secondDelta: -2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeHVARItemVariationStore(tc.firstDelta, tc.secondDelta)
+			records := []struct {
+				tag string
+				outer, inner uint16
+			}{
+				{tag: "gsp0", outer: 0, inner: 0},
+				{tag: "gsp1", outer: 0, inner: 1},
+			}
+			gasp := makeGaspTestTable(1,
+				[2]uint16{10, 1},
+				[2]uint16{11, 2},
+				[2]uint16{0xffff, 0x000f},
+			)
+			font := buildGaspMVARTestFont(gasp, makeMVARTable(store, records, 8))
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected independently valid GASP MVAR deltas that reorder adjacent ranges to be rejected")
+			}
+		})
+	}
+}
+
+
 func TestParseGaspVariationRangesRejectsMalformedTables(t *testing.T) {
 	tests := []struct {
 		name string
