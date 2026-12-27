@@ -19588,4 +19588,27 @@ func TestApplyOpenTypeNestedReverseChainSingleSubstitution(t *testing.T) {
 	if mismatch[1].GlyphID != 1 {
 		t.Fatalf("failed nested ReverseChainSingleSubst changed target glyph to %d", mismatch[1].GlyphID)
 	}
+
+	// LookupFlag IgnoreMarks must skip mark glyphs while walking both
+	// backtrack and lookahead, but must not allow a mark as the target.
+	filtered := []ShapedCluster{
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 5, Text: "", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 5, Text: "", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+	}
+	gdef := &gposGlyphDefinition{glyphClasses: make([]uint16, 6)}
+	gdef.glyphClasses[5] = 3 // Mark glyph.
+	filter := gsubLookupFilter{lookupFlag: 0x0008, glyphDefinition: gdef}
+	if !applyOpenTypeReverseChainSingleSubstitutionAt(filtered, 2, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter) {
+		t.Fatal("nested ReverseChainSingleSubst did not skip ignored marks in context")
+	}
+	if filtered[2].GlyphID != 4 {
+		t.Fatalf("filtered nested ReverseChainSingleSubst output = %d, want glyph 4", filtered[2].GlyphID)
+	}
+	markTarget := []ShapedCluster{{GlyphID: 5, Text: "", HasGlyph: true}}
+	if applyOpenTypeReverseChainSingleSubstitutionAt(markTarget, 0, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter) {
+		t.Fatal("nested ReverseChainSingleSubst substituted a target ignored by LookupFlag")
+	}
 }
