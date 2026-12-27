@@ -1,3 +1,18 @@
+## Stage 96 — Verify composite GVAR intermediate-region peak and boundary behavior (2026-12-28)
+
+- [x] Extend the parsed composite intermediate-tuple regression to cover coordinates below the region, at both boundaries, at the peak, and above the region.
+- [x] Assert zero component movement outside the active interval and at both endpoints.
+- [x] Assert full component pseudo-point deltas at the peak and the expected half-deltas at an interior coordinate.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — composite intermediate-region peak and boundary cases are committed; local full-suite validation is pending.
+
+**Acceptance:** Parsed GVAR intermediate regions are inactive below/above the interval and at both endpoints, apply the full tuple at the peak, and apply the expected interpolated scalar inside the interval. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 95 — Apply parsed intermediate-region GVAR tuples to composite outlines (2026-12-28)
 
 - [x] Add end-to-end coverage through the public `GlyphOutlineAtVariation` API using a parsed composite glyph tuple with explicit start, peak, and end coordinates.
@@ -8,7 +23,7 @@
 - [x] Commit directly to `main`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parsed intermediate-region composite-outline coverage is committed; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The parsed intermediate tuple is inactive at its lower boundary and contributes the expected rounded half-deltas to the two component pseudo-points at an interior coordinate. The user's full local suite passes. CI is ignored.
 
@@ -23,7 +38,7 @@
 - [x] Commit directly to `main` (`60855e1b`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — corrected the regression expectation to match the non-contiguous cluster source-order invariant; full local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The IgnoreMarks ligature retains glyph 3 and flattened components `[f, i]`, while the mark and consumed source clusters remain in source order and `ValidateShapedText` accepts the result. CI is ignored.
 
@@ -38,7 +53,7 @@
 - [x] Commit directly to `main` (`108cbd3b`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parsed intermediate-region tuple integration coverage is committed; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The parsed intermediate tuple contributes zero at its start boundary and applies the exact interpolated scalar at an interior normalized coordinate; the simple outline receives the expected rounded point deltas and the user's full local suite passes. CI is ignored.
 
@@ -53,7 +68,7 @@
 - [x] Commit directly to `main`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — fixture header/table consistency correction committed; local full-suite validation pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The IgnoreMarks extension-wrapped ligature regression reaches GSUB execution with a structurally valid horizontal metrics table, preserves the mark cluster, and passes the user's full local suite. CI is ignored.
 
@@ -68,7 +83,7 @@
 - [x] Commit directly to `main` (`380949ef`; plan entry `4ed98120`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — end-to-end two-contour shared-point IUP isolation coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Sparse GVAR deltas are interpolated independently within each contour; the first contour's untouched point receives +2 and the second contour's untouched point receives +8. The user's full local suite passes. CI is ignored.
 
@@ -83,7 +98,7 @@
 - [x] Commit directly to `main` (`1b910fbd`); correct the midpoint expectation to `26` after tracing per-tuple IUP rounding (`254e721b`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — parsed shared-point multi-tuple IUP integration coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The shared point stream selects `[0,2]`; each tuple's omitted middle-point delta is interpolated within the contour, tuple contributions accumulate, and the resulting simple outline matches the expected coordinates. The user's full local suite passes. CI is ignored.
 
