@@ -174,10 +174,9 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
 		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
 		if rules, ok := ligatures[record.LookupListIndex]; ok {
-			updated, consumedPositions, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
+			updated, _, matched := applyOpenTypeNestedLigatureFiltered(*clusters, target, rules, nestedFilter)
 			if matched {
 				*clusters = updated
-				remapAfterRemoval(consumedPositions, target)
 			}
 		}
 		for _, subtable := range substitutions[record.LookupListIndex] {
@@ -367,42 +366,71 @@ func gsubLookupIgnoresGlyph(filter gsubLookupFilter, glyph uint16) bool {
 }
 
 func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, rules map[uint16][]openTypeLigatureRule, filter gsubLookupFilter) ([]ShapedCluster, []int, bool) {
-	if start < 0 || start >= len(clusters) || !clusters[start].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[start].GlyphID) { return clusters, nil, false }
+	if start < 0 || start >= len(clusters) || !clusters[start].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[start].GlyphID) {
+		return clusters, nil, false
+	}
 	current := clusters[start]
 	for _, rule := range rules[current.GlyphID] {
 		matchedPositions := []int{start}
-		cursor := start+1
+		cursor := start + 1
 		valid := true
 		for _, component := range rule.Components {
-			for cursor < len(clusters) && (!clusters[cursor].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[cursor].GlyphID)) { cursor++ }
-			if cursor >= len(clusters) || clusters[cursor].GlyphID != component { valid = false; break }
+			for cursor < len(clusters) && (!clusters[cursor].HasGlyph || gsubLookupIgnoresGlyph(filter, clusters[cursor].GlyphID)) {
+				cursor++
+			}
+			if cursor >= len(clusters) || clusters[cursor].GlyphID != component {
+				valid = false
+				break
+			}
 			matchedPositions = append(matchedPositions, cursor)
 			cursor++
 		}
-		if !valid || len(rule.Components) == 0 { continue }
+		if !valid || len(rule.Components) == 0 {
+			continue
+		}
+
 		merged := current
 		merged.GlyphID = rule.OutputGlyph
-		merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
-		if len(merged.LigatureComponents) == 0 { merged.LigatureComponents = []string{current.Text} }
-		var source strings.Builder
-		source.WriteString(current.Text)
-		for _, componentPosition := range matchedPositions[1:] {
-			next := clusters[componentPosition]
-			if len(next.LigatureComponents) > 0 { merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...) } else { merged.LigatureComponents = append(merged.LigatureComponents, next.Text) }
-			source.WriteString(next.Text)
-		}
 		merged.HasGlyph = true
 		merged.Advance = 0
-		merged.BreakAfter = clusters[matchedPositions[len(matchedPositions)-1]].BreakAfter
-		merged.Text = source.String()
-		remove := make(map[int]bool, len(matchedPositions)-1)
-		for _, p := range matchedPositions[1:] { remove[p] = true }
-		updated := make([]ShapedCluster, 0, len(clusters)-len(remove))
-		for i, cluster := range clusters {
-			if i == start { updated = append(updated, merged); continue }
-			if !remove[i] { updated = append(updated, cluster) }
+		merged.LigatureComponents = append([]string(nil), current.LigatureComponents...)
+		if len(merged.LigatureComponents) == 0 {
+			merged.LigatureComponents = []string{current.Text}
 		}
-		return updated, matchedPositions[1:], true
+		for _, componentPosition := range matchedPositions[1:] {
+			next := clusters[componentPosition]
+			if len(next.LigatureComponents) > 0 {
+				merged.LigatureComponents = append(merged.LigatureComponents, next.LigatureComponents...)
+			} else {
+				merged.LigatureComponents = append(merged.LigatureComponents, next.Text)
+			}
+		}
+
+		// Preserve each source cluster in its original position. Only the
+		// first component carries the resulting glyph; later consumed glyphs
+		// become source-only continuation clusters. Interstitial clusters
+		// remain untouched except for the explicit ligature-span marker.
+		updated := append([]ShapedCluster(nil), clusters...)
+		updated[start] = merged
+		lastPosition := matchedPositions[len(matchedPositions)-1]
+		for i := start + 1; i <= lastPosition; i++ {
+			updated[i].LigatureSpanContinuation = true
+		}
+		for _, position := range matchedPositions[1:] {
+			continuation := updated[position]
+			continuation.GlyphID = 0
+			continuation.HasGlyph = false
+			continuation.Advance = 0
+			continuation.XOffset = 0
+			continuation.YOffset = 0
+			continuation.YAdvance = 0
+			continuation.LigatureComponents = nil
+			continuation.LigatureSpanContinuation = true
+			updated[position] = continuation
+		}
+		// No clusters are removed: contextual SequenceIndex values and source
+		// positions remain stable. The second return value is therefore nil.
+		return updated, nil, true
 	}
 	return clusters, nil, false
 }
