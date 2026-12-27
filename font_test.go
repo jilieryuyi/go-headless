@@ -24143,8 +24143,11 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 			t.Fatalf("IgnoreMarks ligature cluster count = %d, want 3: %#v", len(filtered.Clusters), filtered.Clusters)
 		}
 		ligature, mark, consumed := filtered.Clusters[0], filtered.Clusters[1], filtered.Clusters[2]
-		if ligature.GlyphID != 3 || ligature.Text != "fi" || ligature.BreakAfter || len(ligature.LigatureComponents) != 2 || ligature.LigatureComponents[0] != "f" || ligature.LigatureComponents[1] != "i" {
-			t.Fatalf("IgnoreMarks ligature head = %#v, want glyph 3/text fi/components [f i] with deferred break", ligature)
+		if ligature.GlyphID != 3 || ligature.Text != "f" || ligature.BreakAfter || len(ligature.LigatureComponents) != 2 || ligature.LigatureComponents[0] != "f" || ligature.LigatureComponents[1] != "i" {
+			// A non-contiguous ligature keeps the head cluster's original source
+			// text in place. Its flattened component mapping records "fi" without
+			// moving the interstitial mark across the consumed source cluster.
+			t.Fatalf("IgnoreMarks ligature head = %#v, want glyph 3/source text f/components [f i] with deferred break", ligature)
 		}
 		if mark.GlyphID != 4 || !mark.HasGlyph || mark.Text != "\u0301" || !mark.LigatureSpanContinuation || mark.BreakAfter {
 			t.Fatalf("interstitial Mark cluster was not preserved: %#v", mark)
