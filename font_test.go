@@ -14336,6 +14336,38 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 				t.Fatalf("shared Coverage differs: backtrack=%v lookahead=%v", aliasRules[0].Backtrack[0], aliasRules[0].Lookahead[0])
 			}
 		}
+		// Feed the parsed disjoint coverages into the shared contextual matcher.
+		// The nearest backtrack glyph is 5, followed by input glyphs 10 and 15,
+		// then lookahead glyph 19.
+		clusters := []ShapedCluster{
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 10, HasGlyph: true},
+			{GlyphID: 15, HasGlyph: true},
+			{GlyphID: 19, HasGlyph: true},
+		}
+		indices, matched := matchOpenTypeContextRule(clusters, 1, rule)
+		if !matched || len(indices) != 2 || indices[0] != 1 || indices[1] != 2 {
+			t.Fatalf("parsed disjoint ChainContextPos rule match = %v, %v; want [1 2], true", indices, matched)
+		}
+		for _, mismatch := range []struct {
+			name string
+			index int
+			glyph uint16
+		}{
+			{name: "backtrack", index: 0, glyph: 4},
+			{name: "first input", index: 1, glyph: 8},
+			{name: "second input", index: 2, glyph: 14},
+			{name: "lookahead", index: 3, glyph: 18},
+		} {
+			t.Run("disjoint_match_mismatch_"+mismatch.name, func(t *testing.T) {
+				changed := append([]ShapedCluster(nil), clusters...)
+				changed[mismatch.index].GlyphID = mismatch.glyph
+				if got, ok := matchOpenTypeContextRule(changed, 1, rule); ok {
+					t.Fatalf("mismatching %s unexpectedly matched at indices %v", mismatch.name, got)
+				}
+			})
+		}
+
 	}
 
 }
