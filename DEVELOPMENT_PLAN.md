@@ -1,3 +1,17 @@
+## HVAR left-side-bearing deltas through shaping and rasterization (2026-12-28)
+
+- [ ] Extend the parsed HVAR representation to retain the LSB DeltaSetIndexMap (map slot 1) alongside the advance map; preserve its implicit glyph-index mapping when the map offset is zero.
+- [ ] Expose a variation-aware horizontal side-bearing query in design units without changing the existing `GlyphHorizontalMetricsWithVariations` signature or rounding fractional HVAR deltas.
+- [ ] During final post-GSUB metric assignment, apply the HVAR LSB delta as a glyph-origin X offset using the same normalized variation coordinates and font-size scale; do not double-apply gvar phantom-point behavior when HVAR is absent.
+- [ ] Make `SFNTRasterizer` include each shaped cluster's XOffset when placing its outline, so HVAR side-bearing changes affect actual raster coverage.
+- [ ] Add focused HVAR LSB map, implicit-map fallback, fractional-delta, and end-to-end raster coverage regressions to existing `font_test.go`; do not add a new test file.
+- [ ] Run the focused HVAR/shaper/rasterizer tests and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates these changes.
+- [ ] If validation exposes a failure, fix implementation or fixture without weakening the assertions; record user-reported validation before proceeding.
+
+**Status:** IN_PROGRESS — gap identified; implementation pending.
+
+---
+
 ## MVAR-aware typographic line metrics in SFNT shaping (2026-12-28)
 
 - [x] Inspect `SFNTShaper.ShapeText` and the existing OS/2 + MVAR parser contracts; confirm shaped line metrics were always sourced from hhea.
@@ -5,10 +19,10 @@
 - [x] Route selected typographic metrics through `FontMetricsWithVariations`, applying MVAR `hasc`, `hdsc`, and `hlgp` for the same user-space axis overrides.
 - [x] Preserve hhea metrics when the OS/2 flag is absent or the font uses an earlier OS/2 version.
 - [x] Add focused MVAR-enabled, flag-unset fallback, and truncated-v4 regressions to the existing `font_test.go`; no new test file.
-- [ ] Run `TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics` and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates these changes.
-- [ ] If validation exposes a failure, fix the implementation or fixture without weakening the assertions; record the user-reported result before proceeding.
+- [x] User reports `go test ./... -json -timeout=300s` passes after OS/2 v4 `USE_TYPO_METRICS` selection and MVAR-adjusted `hasc`, `hdsc`, and `hlgp` integration.
+- [x] Close the shaping-metrics increment; the hhea fallback and malformed OS/2 v4 validation regressions are included.
 
-**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `3005d07`, `4686555`, `ba043aa`, `c7bf72f`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commits: `3005d07`, `4686555`, `ba043aa`, `c7bf72f`.
 
 ---
 
