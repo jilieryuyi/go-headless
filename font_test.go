@@ -35690,8 +35690,8 @@ func TestItemVariationStoreExtentIncludesRegionListAfterItemData(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode store with trailing VariationRegionList: %v", err)
 	}
-	if len(store.Data) != 1 || len(store.Data[0].Regions) != 0 {
-		t.Fatalf("decoded store = %#v; want one empty ItemVariationData subtable", store)
+	if len(store.Data) != 1 || len(store.Data[0].RegionIndices) != 0 || len(store.Data[0].Deltas) != 0 || len(store.Regions) != 0 {
+		t.Fatalf("decoded store = %#v; want one empty ItemVariationData subtable and no regions", store)
 	}
 	ranges, err := itemVariationStoreItemDataRanges(data)
 	if err != nil {
