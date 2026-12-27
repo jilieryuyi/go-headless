@@ -1,0 +1,159 @@
+package goheadless
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math"
+	"sort"
+)
+
+type vvarTable struct {
+	store *itemVariationStore
+	maps [4]*deltaSetIndexMap
+}
+
+// parseVVARTable parses the VVAR 1.0 header and all four metric maps.
+func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
+	if len(data) < 24 {
+		return nil, errors.New("goheadless: truncated VVAR header")
+	}
+	if binary.BigEndian.Uint16(data[:2]) != 1 || binary.BigEndian.Uint16(data[2:4]) != 0 {
+		return nil, errors.New("goheadless: unsupported VVAR version")
+	}
+	storeOffset := uint64(binary.BigEndian.Uint32(data[4:8]))
+	mapOffsets := [4]uint64{
+		uint64(binary.BigEndian.Uint32(data[8:12])),
+		uint64(binary.BigEndian.Uint32(data[12:16])),
+		uint64(binary.BigEndian.Uint32(data[16:20])),
+		uint64(binary.BigEndian.Uint32(data[20:24])),
+	}
+	if storeOffset < 24 || storeOffset > uint64(len(data)-8) {
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore offset")
+	}
+	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore: %w", err)
+	}
+	if int(store.AxisCount) != axisCount {
+		return nil, fmt.Errorf("goheadless: VVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
+	}
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
+	}
+	type byteRange struct{ start, end uint64 }
+	ranges := []byteRange{{start: 0, end: 24}, {start: storeOffset, end: storeOffset + uint64(storeLength)}}
+	var maps [4]*deltaSetIndexMap
+	for i, offset := range mapOffsets {
+		if offset == 0 {
+			continue
+		}
+		if offset < 24 || offset > uint64(len(data)-4) {
+			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d offset", i)
+		}
+		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
+		if mapErr != nil {
+			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d: %w", i, mapErr)
+		}
+		maps[i] = mapping
+		ranges = append(ranges, byteRange{start: offset, end: offset + uint64(size)})
+	}
+	sort.Slice(ranges, func(i, j int) bool { return ranges[i].start < ranges[j].start })
+	for i := 1; i < len(ranges); i++ {
+		previous, current := ranges[i-1], ranges[i]
+		if current.start < previous.end && (current.start != previous.start || current.end != previous.end) {
+			return nil, errors.New("goheadless: overlapping VVAR header, ItemVariationStore, or DeltaSetIndexMap")
+		}
+	}
+	for mapIndex, mapping := range maps {
+		if mapping == nil {
+			continue
+		}
+		for entryIndex, index := range mapping.entries {
+			if int(index.outer) >= len(store.Data) || int(index.inner) >= len(store.Data[index.outer].Deltas) {
+				return nil, fmt.Errorf("goheadless: VVAR DeltaSetIndexMap %d entry %d references missing delta set (%d, %d)", mapIndex, entryIndex, index.outer, index.inner)
+			}
+		}
+	}
+	return &vvarTable{store: store, maps: maps}, nil
+}
+
+func (v *vvarTable) delta(mapIndex int, glyph uint16, coordinates []float64) (float64, error) {
+	if v == nil || v.store == nil || mapIndex < 0 || mapIndex >= len(v.maps) {
+		return 0, errors.New("goheadless: invalid VVAR delta request")
+	}
+	index := v.maps[mapIndex].index(glyph)
+	return v.store.evaluateDelta(index.outer, index.inner, coordinates)
+}
+
+func (f *FontContainer) parsedVVAR(overrides map[string]float64) (*vvarTable, []float64, error) {
+	data, ok := f.Table("VVAR")
+	if !ok {
+		return nil, nil, nil
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return nil, nil, fmt.Errorf("goheadless: VVAR requires valid fvar axes: %w", err)
+	}
+	coordinates, err := f.normalizedVariationCoordinatesInAxisOrder(overrides)
+	if err != nil {
+		return nil, nil, err
+	}
+	parsed, err := parseVVARTable(data, len(axes))
+	if err != nil {
+		return nil, nil, err
+	}
+	return parsed, coordinates, nil
+}
+
+// GlyphVerticalMetricsWithVariations returns HVAR-style adjusted advance height
+// and top side bearing in design units. The static API remains unchanged.
+func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrides map[string]float64) (float64, float64, error) {
+	advance, bearing, err := f.GlyphVerticalMetrics(glyph)
+	if err != nil {
+		return 0, 0, err
+	}
+	parsed, coordinates, err := f.parsedVVAR(overrides)
+	if err != nil || parsed == nil {
+		return float64(advance), float64(bearing), err
+	}
+	advanceDelta, err := parsed.delta(0, glyph, coordinates)
+	if err != nil {
+		return 0, 0, fmt.Errorf("goheadless: VVAR advance height delta: %w", err)
+	}
+	bearingDelta, err := parsed.delta(1, glyph, coordinates)
+	if err != nil {
+		return 0, 0, fmt.Errorf("goheadless: VVAR top side bearing delta: %w", err)
+	}
+	adjustedAdvance := float64(advance) + advanceDelta
+	adjustedBearing := float64(bearing) + bearingDelta
+	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
+		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
+		adjustedBearing < math.MinInt16 || adjustedBearing > math.MaxInt16 {
+		return 0, 0, errors.New("goheadless: invalid VVAR-adjusted vertical metrics")
+	}
+	return adjustedAdvance, adjustedBearing, nil
+}
+
+// GlyphVerticalOriginYWithVariations returns the VORG origin adjusted by the
+// VVAR VerticalOrigin DeltaSetIndexMap when that map is present.
+func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
+	origin, err := f.GlyphVerticalOriginY(glyph)
+	if err != nil {
+		return 0, err
+	}
+	parsed, coordinates, err := f.parsedVVAR(overrides)
+	if err != nil || parsed == nil {
+		return float64(origin), err
+	}
+	delta, err := parsed.delta(3, glyph, coordinates)
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: VVAR vertical origin delta: %w", err)
+	}
+	adjusted := float64(origin) + delta
+	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < math.MinInt16 || adjusted > math.MaxInt16 {
+		return 0, errors.New("goheadless: invalid VVAR-adjusted vertical origin")
+	}
+	return adjusted, nil
+}
