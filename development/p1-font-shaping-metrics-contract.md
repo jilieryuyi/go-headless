@@ -65,7 +65,7 @@ use independently licensed fixtures with documented provenance.
 ## DejaVu Sans OpenType integration fixture
 
 The complex-shaping fixture is DejaVu Sans from
-`github.com/go-fonts/dejavu/dejavusans` at module version `v0.1.0`.
+`github.com/go-fonts/dejavu/dejavusans` at module version `v0.3.2`.
 The upstream project distributes the Go wrapper under BSD-3-Clause and the
 font under the DejaVu font license; both upstream notices remain applicable.
 The fixture is imported as an embedded Go package, so no font binary is copied
