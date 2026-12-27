@@ -1,3 +1,16 @@
+## Stage 107 — Cover mixed-width ItemVariationData delta decoding
+
+- [x] Add regression coverage for ordinary ItemVariationData rows using signed `int16` followed by signed `int8` deltas.
+- [x] Add regression coverage for `LONG_WORDS` rows using signed `int32` followed by signed `int16` deltas, including values outside the 16-bit range.
+- [x] Verify decoded deltas retain their signed values and region-column order.
+- [x] Keep both cases in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`6deb8bd4`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — mixed-width signed-delta regression coverage is committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Both ItemVariationData row encodings decode signed values at each width without changing region order, and the user's full local suite passes. CI is ignored.
+
 ## Stage 106 — DOM mutation observer delivery under active Runtime callbacks
 
 - [ ] Reproduce and validate the reported `TestPageOnChangeObservesDOMMutations` failure with the user's local full-suite run.
