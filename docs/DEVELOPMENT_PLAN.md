@@ -885,7 +885,7 @@
 - [x] Reject ItemVariationData ranges that overlap the VariationRegionList or another ItemVariationData subtable before decoding.
 - [x] Keep O(n log n) range validation and preserve unsorted-but-disjoint physical subtable layouts.
 - [x] Strengthen existing overlap regressions to assert the specific preflight overlap errors; keep all tests in `font_test.go`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing ItemVariationData range preflight.
 
