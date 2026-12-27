@@ -891,9 +891,9 @@
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `c78eda0b`.
 - [x] Fix the compile-time regression reported by the user's local build: the test referenced `itemVariationData.Regions`, which does not exist; assert its `RegionIndices` and `Deltas` fields and the store-level `Regions` field instead.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after the assertion fix.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation after the assertion fix — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; compile regression corrected — awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The configured ItemVariationStore dimension limits have explicit inclusive/exclusive boundary coverage; maximum permitted inputs remain accepted, the first excessive values are rejected, and the complete local test suite passes.
 
@@ -904,8 +904,21 @@
 - [x] Verify both the full ItemVariationStore decoder and encoded-length preflight accept the boundary fixture and agree on its extent.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `aba89056`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. Stage 180 remains separately awaiting validation after its reported local compile failure. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Exact F2DOT14 normalized endpoints are accepted when the support ordering is valid; both decoder and preflight accept the same complete store.
+
+
+## Stage 182 — Reject out-of-domain and misordered VariationRegion support coordinates (2026-12-28)
+
+- [x] Add malformed one-axis VariationRegion fixtures for a start below -1.0, a peak above +1.0, start greater than peak, and peak greater than end.
+- [x] Require both the allocating ItemVariationStore decoder and encoded-length preflight to reject every malformed fixture with the support-coordinate diagnostic.
+- [x] Keep all regression coverage in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `e61bd56f`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** The decoder and preflight consistently reject support coordinates outside the normalized F2DOT14 domain and any violation of start ≤ peak ≤ end, while Stage 181's exact inclusive endpoints remain accepted.
