@@ -6819,3 +6819,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REMOTE SOURCE VERIFIED; LOCAL VALIDATION PENDING. No parser behavior was changed in this follow-up because the reported stale line no longer contains the reported symbol on `main`.
 
 **Next:** Synchronize local `main`, verify `git grep -n "reflect.DeepEqual" -- font_test.go` returns no matches, and run `go test ./... -json -timeout=300s`. Address the first new failure before expanding GSUB scope.
+
+
+## GSUB Stage 3948 — sparse ClassDef Format 2 validation — 2026-12-27
+
+- [x] User reported `go test ./... -json -timeout=300s` passed after synchronizing the compile fix.
+- [x] Mark the sparse Format 2 ClassDef regression validated together with the Format 1 and zero-range ClassDef cases.
+- [x] Confirm Coverage-selected Input[0] remains distinct from ClassDef expansion for input-tail Class 0.
+
+**Status:** COMPLETE — user-reported full test suite passed on 2026-12-27. Sparse fixture and compile fix are on `main`.
+
+**Next:** Cover SequenceIndex remapping when a nested MultipleSubst expands an earlier input position.
+
+
+## GSUB Stage 3949 — SequenceIndex remapping after MultipleSubst expansion — 2026-12-27
+
+- [x] Add a focused regression using a two-glyph ContextSubst input sequence.
+- [x] Execute a nested MultipleSubst at SequenceIndex 0 that expands one glyph into two.
+- [x] Execute a later record at SequenceIndex 1 and assert it still targets the original second input glyph after its position shifts.
+- [x] Assert resulting glyph order and source-text distribution.
+- [ ] Run the focused regression and full Go test suite.
+
+**Status:** TEST COMMITTED TO MAIN; validation pending. Commit: `f6f4dce1e8e5675e7ba2e58e3700c3ab58ef83c4`.
+
+**Next:** Validate Stage 3949. If green, cover the same expansion/remapping path through ChainContextSubst and ExtensionSubst wrappers; if red, fix the first reported failure before broadening coverage.
