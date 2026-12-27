@@ -1,3 +1,16 @@
+## Stage 52 — Validate fvar variation name IDs (2026-12-27)
+
+- [x] Re-read the OpenType fvar axis and instance name-ID requirements.
+- [x] Reject axis name IDs outside 256–32767.
+- [x] Validate instance subfamily IDs (2, 17, or 256–32767) and optional PostScript IDs (6, 0xFFFF, or 256–32767).
+- [x] Extend the existing malformed-fvar regression test in `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser and regression changes are committed directly to `main`; local validation is pending.
+
+**Acceptance:** Invalid reserved name IDs are rejected while permitted special IDs and custom IDs remain accepted; full local tests pass. CI is ignored.
+---
+
 ## Stage 51 — Preserve MVAR minor-version forward compatibility (2026-12-27)
 
 - [x] Re-read the MVAR header parser and the existing malformed-header regression cases.
