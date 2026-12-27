@@ -31429,7 +31429,7 @@ func TestFontMetricsWithMVARGaspRejectsCrossRangeReordering(t *testing.T) {
 		firstDelta, secondDelta int16
 	}{
 		{name: "crossing adjacent threshold", firstDelta: 6, secondDelta: -6},
-		{name: "equal adjusted thresholds", firstDelta: 2, secondDelta: -2},
+		{name: "equal adjusted thresholds", firstDelta: 2, secondDelta: 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := makeHVARItemVariationStore(tc.firstDelta, tc.secondDelta)
