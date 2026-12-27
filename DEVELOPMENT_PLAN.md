@@ -26986,6 +26986,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Assign the direction from the Unicode bidi paragraph's resolved run, including the single-run path where no visual reordering is needed.
 - [x] Make `TextLine.HitTest` prefer the resolved cluster direction when mapping visual left/right to logical leading/trailing edges; retain a compatibility fallback for manually constructed spans without direction metadata.
 - [x] Extend mixed-script coverage to assert per-cluster resolved direction and add a numeric-only run inside an RTL paragraph to cover weak characters inheriting LTR run behavior.
-- [ ] Run focused mixed-bidi and hit-test regressions plus full `go test ./... -json -timeout=300s` on the current main checkout.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on the current main checkout (2026-12-27).
 
-**Progress:** Implementation and regressions are committed; user validation pending. Commits: `597b45e0368fd47ea5c6d06055bedb70739bd1ba` (resolved run direction on source spans and hit testing), `da70099a5c98d034ecdfd76fa117b48e226da963` (mixed-direction assertions), and `3969389b23e22f3969dde78363df262a4ab1aef9` (numeric run in RTL paragraph). Follow-up `3e13b850c666a674cc1b75e3b884f32b9e46d7cf` keeps empty source spans from shifting the single-run direction-to-cluster mapping. This makes hit-testing use the resolved bidi run rather than inferring direction from each cluster's first strong character or falling back to paragraph direction for digits. It does not add caret stops inside ligatures/grapheme clusters or claim full UAX #9 embedding/isolate support.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Commits: `597b45e0368fd47ea5c6d06055bedb70739bd1ba` (resolved run direction on source spans and hit testing), `da70099a5c98d034ecdfd76fa117b48e226da963` (mixed-direction assertions), and `3969389b23e22f3969dde78363df262a4ab1aef9` (numeric run in RTL paragraph). Follow-up `3e13b850c666a674cc1b75e3b884f32b9e46d7cf` keeps empty source spans from shifting the single-run direction-to-cluster mapping. This makes hit-testing use the resolved bidi run rather than inferring direction from each cluster's first strong character or falling back to paragraph direction for digits. It does not add caret stops inside ligatures/grapheme clusters or claim full UAX #9 embedding/isolate support.
+## Text Interaction Stage 3997 — Map logical cluster boundaries back to visual caret x-coordinates
+
+- [ ] Add a reverse mapping from normalized inline item index plus UTF-8 byte boundary to the line-relative visual caret x-coordinate.
+- [ ] Resolve logical leading/trailing boundaries using each span's resolved bidi run direction; account for line alignment and visual reordering already reflected in span geometry.
+- [ ] Keep the contract cluster-boundary-only: reject offsets inside a shaped cluster rather than inventing grapheme/ligature caret stops.
+- [ ] Add LTR, RTL, mixed-direction visual order, and invalid/interior offset regressions in the existing text layout test file.
+- [ ] Run focused caret/hit-test regressions and full `go test ./... -json -timeout=300s` locally.
+
+**Progress:** Planned next step after Stage 3996 validation. This is the inverse of `TextLine.HitTest`: it supports placing a caret from a known logical source boundary without claiming intra-cluster caret geometry.
