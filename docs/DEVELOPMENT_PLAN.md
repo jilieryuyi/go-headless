@@ -5935,19 +5935,29 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## GSUB Stage 3859 — Diagnose nested SingleSubst Coverage decoding failure
 
-- [x] Reproduce the user's reported failing test against the current remote source and isolate the error to the reachable nested Lookup Type 1 parser path.
-- [x] Trace the ContextSubst Format 2 ClassRule and SubstLookupRecord offsets in the fixture; confirm the intended nested LookupList index is 1 and the SingleSubst Format 2 subtable is expected at Lookup-relative offset 8.
-- [x] Add lookup-index, subtable-index, and payload-length context to nested SingleSubst parser errors so the next local run identifies the exact malformed slice.
-- [ ] Run `TestSFNTShaperExecutesContextSubstitutionFormat2Lookup` and capture the enriched diagnostic.
-- [ ] Correct the underlying Lookup/Subtable/Coverage slice or fixture offset based on the enriched result.
-- [ ] Run the full local `go test ./... -json -timeout=300s` suite and record the user-reported result.
+- [x] Reproduce and isolate the nested Lookup Type 1 parser path.
+- [x] Trace ContextSubst Format 2 ClassRule and SubstLookupRecord offsets.
+- [x] Add lookup-index, subtable-index, and payload-length context to nested SingleSubst parser errors.
+- [x] Correct the nested SingleSubst Format 2 fixture: substitute count/array and Coverage offset are now encoded in their proper fields (see Stage 3912).
+- [x] Run `TestSFNTShaperExecutesContextSubstitutionFormat2Lookup` and the full `go test ./... -json -timeout=300s` suite; the user reports all tests passing on the synchronized current checkout.
 
-**Status:** IN_PROGRESS — DIAGNOSTIC PATCH COMMITTED; ROOT CAUSE NOT YET VERIFIED.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
-**Progress:** The user's failure is `invalid GSUB single substitution Coverage: unsupported OpenType Coverage format`. The existing fixture encodes ContextSubst Format 2 at GSUB offset 62, with Coverage at subtable-relative offset 36 and ClassDef at offset 26. Its ClassRule references LookupList index 1; that Lookup is encoded at GSUB offset 104, its SingleSubst Format 2 subtable at offset 112, and its Coverage at offset 120. The encoded Coverage bytes are intended to be Format 1, count 1, glyph 1. The parser's offset calculations appear consistent by inspection, so the exact byte slice reaching the nested parser must be confirmed rather than guessing or weakening validation. Commit: `76407b655c16c696627abf6d8a3e0f3d9ad41973` (`Improve nested GSUB SingleSubst parse diagnostics`).
+**Progress:** The original failure `invalid GSUB single substitution Coverage: unsupported OpenType Coverage format` was caused by malformed nested SingleSubst Format 2 fixture layout, not a reason to weaken parser validation. The corrected fixture puts the substitute count at offset 4, the substitute glyph array at offset 6, and Coverage at its declared offset 8. The additional nested-parser diagnostic remains useful for future failures. The user now reports a full-suite pass on the current checkout. This is user-provided validation; no local Go command was executed in this connector-only session. CI results remain excluded.
 
-**Validation boundary:** No local repository checkout is available in this execution environment. The diagnostic patch has not been run locally; do not claim the failing test or full suite passes. CI results remain excluded.
+**Commits:** `76407b6` (diagnostic), `c302101` (fixture correction), `621d06c` (plan/diagnostic investigation record).
 
-**Latest user report:** The repeated failure still contains only the original inner error and does not contain the diagnostic prefix `invalid GSUB nested lookup ... (length ...)` added by commit `76407b655c16c696627abf6d8a3e0f3d9ad41973`. Since this parser call site wraps every nested SingleSubst parse error, that output is not evidence from a checkout containing the diagnostic commit (or is a stale test log). The current `main` fixture itself encodes Lookup 1 at absolute GSUB offset 104, its SingleSubst subtable at 112, and a Format 1 Coverage at 120; the expected nested payload is 14 bytes and the encoded Coverage bytes are `00 01 00 01 00 01`. By inspection, those offsets are internally consistent. Do not alter offset validation or fixture bytes without the enriched result.
 
-**Next:** Synchronize local `main` with remote commit `76407b655c16c696627abf6d8a3e0f3d9ad41973`, rerun the focused test, and provide the complete error. If the diagnostic prefix appears, use its lookup/subtable/payload context to trace the received slice; if it does not, verify the local source contains the wrapper before trusting the test output.
+## GSUB Stage 3913 — Type 8 ReverseChainSingleSubst execution integration — 2026-12-27
+
+- [x] Establish the Format 1 parser and malformed-offset/glyph validation for ReverseChainSingleSubst (Stage 3909).
+- [ ] Add selected default-feature Lookup Type 8 resolution, including ExtensionSubst-wrapped Type 8 payloads.
+- [ ] Preserve the original LookupList ordering when merging Type 8 with supported Type 4 and Type 5 operations.
+- [ ] Execute ReverseChainSingleSubst in reverse glyph order, matching nearest-first backtrack and forward lookahead coverages.
+- [ ] Apply GDEF LookupFlag filtering consistently, without allowing ignored marks to satisfy or disrupt contextual positions.
+- [ ] Add end-to-end SFNT selection/execution tests and malformed extension/lookup boundary regressions in existing `font_test.go`.
+- [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite.
+
+**Status:** TODO — PARSER FOUNDATION EXISTS; SHAPING-PIPELINE INTEGRATION NOT IMPLEMENTED.
+
+**Next:** Implement the selected-lookup resolver and executor as one vertical slice. Do not mark Type 8 supported merely because its standalone parser exists; the acceptance test must prove that a real SFNT Script/Feature/LookupList selects and applies it through `SFNTShaper.ShapeText`.
