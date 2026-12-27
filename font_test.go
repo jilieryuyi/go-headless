@@ -19736,3 +19736,65 @@ func TestApplyOpenTypeNestedReverseChainSingleSubstitution(t *testing.T) {
 		t.Fatal("nested ReverseChainSingleSubst substituted a target ignored by LookupFlag")
 	}
 }
+
+func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
+	makeSubtable := func() []byte {
+		data := make([]byte, 46)
+		put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put16(0, 3)  // ChainContextSubst Format 3.
+		put16(2, 1)  // One backtrack Coverage.
+		put16(4, 22)
+		put16(6, 2)  // Two input Coverages.
+		put16(8, 28)
+		put16(10, 34)
+		put16(12, 1) // One lookahead Coverage.
+		put16(14, 40)
+		put16(16, 1) // One SubstLookupRecord.
+		put16(18, 1) // SequenceIndex addresses the second input glyph.
+		put16(20, 0) // LookupListIndex.
+		for i, glyph := range []uint16{3, 4, 5, 6} {
+			at := 22 + i*6
+			put16(at, 1) // Coverage Format 1.
+			put16(at+2, 1)
+			put16(at+4, glyph)
+		}
+		return data
+	}
+	parsed, err := parseOpenTypeChainContextSubstitutionFormat3(makeSubtable(), 8, 1)
+	if err != nil { t.Fatalf("parse valid ChainContextSubst Format 3: %v", err) }
+	if len(parsed.Backtrack) != 1 || len(parsed.Backtrack[0]) != 1 || parsed.Backtrack[0][0] != 3 {
+		t.Fatalf("backtrack coverages = %#v, want [[3]]", parsed.Backtrack)
+	}
+	if len(parsed.Input) != 2 || parsed.Input[0][0] != 4 || parsed.Input[1][0] != 5 {
+		t.Fatalf("input coverages = %#v, want [[4] [5]]", parsed.Input)
+	}
+	if len(parsed.Lookahead) != 1 || parsed.Lookahead[0][0] != 6 {
+		t.Fatalf("lookahead coverages = %#v, want [[6]]", parsed.Lookahead)
+	}
+	if len(parsed.Records) != 1 || parsed.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 0}) {
+		t.Fatalf("SubstLookupRecords = %#v, want sequence 1 / lookup 0", parsed.Records)
+	}
+
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "zero input count", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:], 0) }},
+		{name: "coverage points into header", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 2) }},
+		{name: "sequence index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:], 2) }},
+		{name: "lookup index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[20:], 1) }},
+		{name: "truncated lookup record", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[16:], 2) }},
+		{name: "coverage glyph out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[24:], 8) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeSubtable()
+			tc.mutate(data)
+			if _, err := parseOpenTypeChainContextSubstitutionFormat3(data, 8, 1); err == nil {
+				t.Fatal("accepted malformed ChainContextSubst Format 3 data")
+			}
+		})
+	}
+	if _, err := parseOpenTypeChainContextSubstitutionFormat3([]byte{0, 3, 0, 0}, 8, 1); err == nil {
+		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
+	}
+}
