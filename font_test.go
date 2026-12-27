@@ -24215,11 +24215,24 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 	// Invalid map metadata must be rejected before the decoder traverses a
 	// malformed ItemVariationStore, including the store-before-map layout.
 	mapFirst := append([]byte(nil), valid...)
-	mapOffset := int(binary.BigEndian.Uint32(mapFirst[22:26]))
-	storeOffset := int(binary.BigEndian.Uint32(mapFirst[26:30]))
-	mapFirst[mapOffset] = 2
-	binary.BigEndian.PutUint16(mapFirst[storeOffset:], 2)
-	font := buildAvarNormalizationTestFont(mapFirst)
+	oldMapOffset := int(binary.BigEndian.Uint32(mapFirst[22:26]))
+	oldStoreOffset := int(binary.BigEndian.Uint32(mapFirst[26:30]))
+	storeLength, err := itemVariationStoreEncodedLength(mapFirst[oldStoreOffset:])
+	if err != nil {
+		t.Fatalf("measure avar variation store: %v", err)
+	}
+	mapLength := len(mapFirst) - oldMapOffset - storeLength
+	storeBeforeMap := make([]byte, len(mapFirst))
+	copy(storeBeforeMap[:22], mapFirst[:22])
+	newStoreOffset := 30
+	newMapOffset := newStoreOffset + storeLength
+	binary.BigEndian.PutUint32(storeBeforeMap[22:26], uint32(newMapOffset))
+	binary.BigEndian.PutUint32(storeBeforeMap[26:30], uint32(newStoreOffset))
+	copy(storeBeforeMap[newStoreOffset:newMapOffset], mapFirst[oldStoreOffset:oldStoreOffset+storeLength])
+	copy(storeBeforeMap[newMapOffset:newMapOffset+mapLength], mapFirst[oldMapOffset:oldMapOffset+mapLength])
+	storeBeforeMap[newMapOffset] = 2
+	binary.BigEndian.PutUint16(storeBeforeMap[newStoreOffset:], 2)
+	font := buildAvarNormalizationTestFont(storeBeforeMap)
 	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "axis index map") {
 		t.Fatalf("avar should reject malformed axis map before malformed store, got %v", err)
 	}
