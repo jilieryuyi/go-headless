@@ -264,6 +264,26 @@ func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrid
 				}
 			}
 		}
+		// Empty or point-less outlines have no enumerable contour bounds.
+		// Preserve the glyf header's validated yMax in that case rather than
+		// silently treating the missing point set as a zero-height outline.
+		if !hasBounds {
+			glyphData, dataErr := f.glyphData(glyph)
+			if dataErr != nil {
+				return 0, dataErr
+			}
+			if len(glyphData) != 0 {
+				if len(glyphData) < 10 {
+					return 0, errors.New("goheadless: truncated glyph header for vertical origin")
+				}
+				yMin := int16(binary.BigEndian.Uint16(glyphData[4:6]))
+				headerYMax := int16(binary.BigEndian.Uint16(glyphData[8:10]))
+				if headerYMax < yMin {
+					return 0, errors.New("goheadless: invalid glyph bounds for vertical origin")
+				}
+				yMax = float64(headerYMax)
+			}
+		}
 		adjusted := yMax + topBearing
 		if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) {
 			return 0, errors.New("goheadless: invalid gvar-adjusted vertical origin")
