@@ -30819,7 +30819,7 @@ func TestFontMetricsWithMVAROS2RejectsSignedOverflow(t *testing.T) {
 			font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
 			offset := font.tables["OS/2"].Offset
 			binary.BigEndian.PutUint16(font.data[offset+uint32(tc.offset):offset+uint32(tc.offset)+2], uint16(tc.base))
-			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
 				t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, tc.base, tc.delta)
 			}
 		})
