@@ -8551,10 +8551,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify SequenceIndex is preserved at each nested dispatch level.
 - [x] Add a same-lookup/same-position cycle rejection regression.
 - [x] Assert cyclic execution does not partially modify the caller's cluster state.
-- [ ] Run the focused nested contextual lookup test.
-- [ ] Run the contextual GPOS regression group.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run the focused nested contextual lookup test.
+- [x] Run the contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
 
-**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The test exercises nested referenced lookup dispatch and the active-stack cycle guard. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user reports the full local suite passes on the `main` checkout containing commit `f3095fd856f462e416cfc84143f2642c8487f7c4`. This validates nested ContextPos dispatch, SequenceIndex preservation, cycle rejection and rollback coverage. The full test command was run by the user, not this editing environment. CI results are excluded.
 
 **Next:** Add nested LookupFlag filtering cases, then exercise the recursion depth limit at the boundary.
+
+## Font shaping Stage 4088 — Nested contextual GPOS LookupFlag target filtering
+
+- [x] Add a nested ContextPos → ContextPos → SinglePos regression where the referenced ContextPos Lookup uses `IgnoreBaseGlyphs`.
+- [x] Verify a GDEF Base glyph at the PosLookupRecord target is skipped by the referenced lookup.
+- [x] Verify an unclassified glyph remains eligible and reaches the nested SinglePos adjustment.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused nested LookupFlag regression and contextual GPOS test group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The production matcher now rejects a LookupFlag-ignored starting glyph before matching a referenced contextual lookup. The surrounding-glyph filtering behavior remains unchanged. CI results are excluded.
+
+**Next:** Exercise the contextual GPOS recursion-depth boundary and verify failure rollback at the deepest accepted level.
