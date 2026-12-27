@@ -7820,9 +7820,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 ## Font shaping Stage 4046 — GPOS contextual dependency cycles and recursion limits
 
-- [ ] Add a binary-to-execution regression for a contextual lookup that directly or indirectly references itself.
-- [ ] Verify cyclic references fail deterministically with the contextual GPOS cycle error and do not partially mutate shaped clusters.
-- [ ] Add a bounded-depth chain regression at and beyond the configured recursion limit.
-- [ ] Keep tests in `font_test.go` and run focused plus full local tests.
+- [x] Add regressions for direct and indirect contextual lookup cycles.
+- [x] Verify cyclic references fail deterministically with the contextual GPOS cycle error and do not partially mutate shaped clusters.
+- [x] Add lookup-chain regressions exactly at and beyond the configured recursion limit; verify the boundary succeeds and the over-limit chain fails atomically.
+- [x] Keep tests in `font_test.go`.
 
-**Status:** TODO — next hardening increment after Stage 4045 local validation.
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `7ddd848283a98ee7dbec18a1c144009adb9fee65`.
+
+**Validation boundary:** Stage 4045 tests remain unvalidated in this environment, and Stage 4046 has not yet been executed locally. The user's last reported full-suite pass predates both test increments. CI results are excluded.
+
+## Font shaping Stage 4047 — GPOS contextual dependency integration and diagnostics
+
+- [ ] Run focused tests for Stages 4045–4046 and fix compile/runtime failures without weakening assertions.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [ ] Review contextual dependency parsing/execution against malformed lookup references, multiple subtables, lookup flags, and device/variation adjustments; add only missing high-value regressions to `font_test.go`.
+- [ ] Update the GPOS implementation only where tests expose a concrete correctness gap.
+
+**Status:** TODO — next step is local validation of the newly committed regressions.
