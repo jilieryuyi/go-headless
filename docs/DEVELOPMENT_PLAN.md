@@ -7096,10 +7096,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add an LRI regression that preserves LTR content order inside an RTL paragraph.
 - [x] Assert visual order and original UTF-8 source byte offsets for isolate content and boundary controls.
 - [x] Keep both cases in the existing `text_layout_test.go` module test file.
-- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27; this report predates Stage 4002 regressions.
-- [x] No mismatch reported by the user; new regressions remain subject to local validation.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27 after the FSI/LRI regressions were committed.
+- [x] No mismatch reported in the user's full-suite pass.
 
-**Status:** REGRESSIONS COMMITTED; validation pending. The user's full-suite pass was reported before these tests were added. Test commit: `62d211454960c4d2264b3d293e00ae3c71729ec2`.
+**Status:** COMPLETE — user-reported full-suite pass on 2026-12-27 includes these regressions. Test commit: `62d211454960c4d2264b3d293e00ae3c71729ec2`.
 
 **Rationale:** Existing coverage exercises RLI. These complementary cases exercise FSI's first-strong direction selection and LRI's LTR isolation when embedded in an RTL paragraph.
 
@@ -7107,19 +7107,37 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Next:** After validation, cover nested isolates and unmatched isolate/PDI recovery, then assess whether the current bidi visual-run handling needs implementation changes.
 
+
 ## Text layout Stage 4003 — Nested and unmatched bidi isolate coverage — 2026-12-27
 
 - [x] Add nested RLI/LRI coverage with an RTL inner run and an LTR nested isolate.
 - [x] Assert visible-character visual order, direction resolution, and one-to-one preservation of original source cluster offsets.
 - [x] Add unmatched PDI coverage and assert deterministic neutral-control handling without source-offset loss.
 - [x] Keep regressions in the existing `text_layout_test.go` module test file.
-- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
-- [ ] Fix any isolate-stack or visual-order mismatch without weakening source provenance assertions.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27 after these regressions were committed.
+- [x] No mismatch reported in the user's full-suite pass.
 
-**Status:** REGRESSIONS COMMITTED; user validation pending. Test commit: `0b88c56509a03259ccf092a4592e9436fb99dcaf`.
+**Status:** COMPLETE — user-reported full-suite pass on 2026-12-27. Test commit: `0b88c56509a03259ccf092a4592e9436fb99dcaf`.
 
 **Rationale:** FSI/LRI coverage alone does not exercise nested isolate stacks or unmatched PDI recovery. These cases target nested direction boundaries and malformed-control resilience.
 
-**Validation boundary:** The nested-isolate and unmatched-PDI tests have not been executed in this GitHub-connected session. The user's previously reported full-suite pass predates these tests. CI results are excluded.
+**Validation:** User-reported `go test ./... -json -timeout=300s` pass on 2026-12-27, after these tests were committed. No local Go test was executed in this GitHub-connected session. CI results are excluded.
 
 **Next:** After validation, inspect unmatched initiators and paragraph-boundary isolate termination; then evaluate run-level reordering against UAX #9 conformance data.
+
+## Text layout Stage 4004 — Unmatched isolate initiators and paragraph recovery — 2026-12-27
+
+- [x] Add unmatched RLI coverage; verify the remainder of the paragraph resolves as an RTL isolate.
+- [x] Add unmatched LRI coverage; verify the remainder of the paragraph resolves as an LTR isolate.
+- [x] Assert visible visual order and preservation of original source-cluster byte offsets.
+- [x] Keep regressions in the existing `text_layout_test.go` module test file.
+- [ ] Run focused regressions and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Correct any mismatch in isolate termination or visual order without weakening source provenance assertions.
+
+**Status:** REGRESSIONS COMMITTED; user validation pending. Test commit: `e01c87434a839ebdf436355e2d6adf9910ea769f`.
+
+**Rationale:** Stage 4003 covered unmatched PDI. This stage complements it with unmatched RLI/LRI, which must remain active through the end of the paragraph and must not corrupt the logical-to-visual source mapping.
+
+**Validation boundary:** These new unmatched-initiator cases have not been executed in this GitHub-connected session. The user's reported full-suite pass predates this stage. CI results are excluded.
+
+**Next:** Validate paragraph-boundary reset with consecutive paragraphs, then compare mixed-direction visual order and embedding levels against UAX #9 conformance fixtures.
