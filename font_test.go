@@ -30498,6 +30498,13 @@ func TestOpenTypeGvarTupleApplicationRejectsInvalidCoordinates(t *testing.T) {
 	if _, _, err := applyGvarTupleVariationsToOutline(base, tuples, nil); err == nil {
 		t.Fatal("expected axis-coordinate mismatch error")
 	}
+	inactiveMalformed := []decodedGvarTupleVariation{{
+		peak: []float64{0.5}, points: []uint16{5},
+		xDeltas: []int16{1}, yDeltas: []int16{1},
+	}}
+	if _, _, err := applyGvarTupleVariationsToOutline(base, inactiveMalformed, []float64{0}); err == nil {
+		t.Fatal("inactive tuple with an out-of-domain sparse point was accepted")
+	}
 }
 
 func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
@@ -31597,6 +31604,13 @@ func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
 				t.Fatal("expected invalid composite gvar point domain to be rejected")
 			}
 		})
+	}
+	inactiveMalformed := []decodedGvarTupleVariation{{
+		peak: []float64{0.5}, points: []uint16{5},
+		xDeltas: []int16{1}, yDeltas: []int16{1},
+	}}
+	if _, err := applyGvarCompositeTupleVariations(1, inactiveMalformed, []float64{0}); err == nil {
+		t.Fatal("inactive composite tuple with an out-of-domain sparse point was accepted")
 	}
 }
 
