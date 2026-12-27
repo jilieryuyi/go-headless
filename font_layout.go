@@ -1441,7 +1441,8 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
 // type-5 lookups from the active default features. It supports ContextSubst
 // formats 1, 2, and 3 and iteratively parses reachable nested type-1 SingleSubst,
-// type-2 MultipleSubst, type-3 AlternateSubst, type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
+// type-2 MultipleSubst, type-3 AlternateSubst, type-4 LigatureSubst, type-5
+// ContextSubst, and type-8 ReverseChainSingleSubst lookups. Runtime execution
 // traverses nested type-5 edges with cycle and depth guards.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
