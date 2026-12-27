@@ -1,3 +1,18 @@
+## Stage 99 — Enforce sign-consistent GVAR intermediate regions (2026-12-28)
+
+- [x] Tighten intermediate-region validation so a positive peak cannot have a negative start coordinate and a negative peak cannot have a positive end coordinate.
+- [x] Preserve legal zero boundaries: positive peaks may start at zero, and negative peaks may end at zero.
+- [x] Add both invalid half-crossing cases and both legal zero-boundary controls to the existing `TestOpenTypeGvarTupleScalarEvaluation` table.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [x] Commit implementation and tests directly to `main` (`0e65fc25`, `92775de6`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — scalar validation now enforces the sign relationship between each nonzero peak and its intermediate start/end bounds. Four focused cases cover invalid half-crossing regions and valid zero boundaries. The user has not yet supplied local validation for this stage. CI is ignored.
+
+**Acceptance:** Invalid GVAR intermediate regions cannot place a nonzero peak's support boundary on the opposite side of zero; valid regions with a zero start for positive peaks or zero end for negative peaks remain accepted; the full user-local suite passes. CI is ignored.
+
+---
+
 ## Stage 98 — Cover multi-axis intermediate GVAR tuple scalar products (2026-12-28)
 
 - [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table with two-axis intermediate regions whose per-axis support intervals differ.
