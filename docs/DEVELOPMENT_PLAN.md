@@ -824,7 +824,7 @@
 - [x] Reject stores that exceed the explicit 1,048,576-value budget with a stable parser error; keep all parsing changes in `font_variations.go`.
 - [x] Add a regression using 17 repeated tiny subtable offsets with 65,535 empty rows each to prove oversized decoded allocations are rejected before unbounded growth.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the decoded allocation budget.
 
@@ -836,7 +836,7 @@
 - [x] Reuse the existing 1,048,576-value cap so the same resource policy covers both delta rows and VariationRegion dimensions.
 - [x] Add a regression with 16,132 regions and 64 axes (a valid-size encoded region list whose decoded axis slices exceed the budget) to prove rejection occurs before allocation.
 - [x] Keep code in `font_variations.go` and tests in `font_test.go`; no new test files.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the region/axis allocation budget.
 
