@@ -1337,3 +1337,16 @@
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Arbitrary ContextPos Format 2 bytes cannot panic the parser; accepted class-expanded input rules preserve glyph bounds, lookup-record bounds, non-chained structure, and deterministic output.
+
+
+## Stage 211 — Correct GPOS ContextPos alias-regression fixture bounds (2026-12-28)
+
+- [x] Reproduce the failing ContextPos/duplicate_RuleSet_offsets_explicit_guard fixture construction from the existing TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets.
+- [x] Correct the non-chained duplicate-RuleSet fixture allocation from 30 to 32 bytes: its Format 1 Coverage declares two glyph IDs and therefore requires an eight-byte table beginning at offset 24.
+- [x] Keep the fix in the existing font_test.go; do not weaken the explicit duplicate-offset assertion or alter production parsing.
+- [x] Commit directly to main: ce1fbece.
+- [ ] Obtain user-local targeted and full-suite validation.
+
+**Status:** FIXTURE CORRECTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** The regression fixture is fully backed by its allocated byte slice, reaches the intended parser guard, and still requires the explicit duplicate RuleSet error.
