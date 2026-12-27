@@ -20489,7 +20489,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	// and confined to the font's glyph domain.
 	for _, tc := range []struct {
 		name   string
-		mutate func([]byte)
+		mutate func([]byte) []byte
 	}{
 		{name: "Format 2 ClassDef range start exceeds end", mutate: func(b []byte) {
 			put16(b, 52, 2) // Input ClassDef Format 2.
@@ -20497,6 +20497,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			put16(b, 56, 7)
 			put16(b, 58, 6)
 			put16(b, 60, 2)
+			return b
 		}},
 		{name: "Format 2 ClassDef range exceeds glyph domain", mutate: func(b []byte) {
 			put16(b, 52, 2)
@@ -20504,6 +20505,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			put16(b, 56, 15)
 			put16(b, 58, 16)
 			put16(b, 60, 2)
+			return b
 		}},
 		{name: "Format 2 ClassDef ranges overlap", mutate: func(b []byte) {
 			// Expand the input ClassDef to two ranges and move the following
@@ -20519,11 +20521,12 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			put16(b, 62, 6)
 			put16(b, 64, 7)
 			put16(b, 66, 3)
+			return b
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			malformed := append([]byte(nil), data...)
-			tc.mutate(malformed)
+			malformed = tc.mutate(malformed)
 			_, parseErr := parseOpenTypeChainContextSubstitutionFormat2(malformed, 16, 4)
 			if parseErr == nil || !strings.Contains(parseErr.Error(), "input ClassDef") {
 				t.Fatalf("malformed ClassDef Format 2 error = %v, want input ClassDef range error", parseErr)
