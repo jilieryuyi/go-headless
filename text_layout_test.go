@@ -674,24 +674,25 @@ func TestTextLineCaretXMapsLogicalBoundariesToVisualCoordinates(t *testing.T) {
 	cases := []struct {
 		name string
 		item, offset int
+		trailing bool
 		want float64
 	}{
 		{name: "ltr logical start", item: 1, offset: 0, want: 12},
-		{name: "ltr logical end", item: 1, offset: 1, want: 17},
+		{name: "ltr logical end", item: 1, offset: 1, trailing: true, want: 17},
 		{name: "rtl logical start is visual right", item: 2, offset: 0, want: 24},
-		{name: "rtl logical end is visual left", item: 2, offset: 2, want: 17},
+		{name: "rtl logical end is visual left", item: 2, offset: 2, trailing: true, want: 17},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got, ok := line.CaretX(tc.item, tc.offset)
+			got, ok := line.CaretX(tc.item, tc.offset, tc.trailing)
 			if !ok || got != tc.want {
-				t.Fatalf("CaretX(%d, %d) = %v, %v; want %v, true", tc.item, tc.offset, got, ok, tc.want)
+				t.Fatalf("CaretX(%d, %d, %v) = %v, %v; want %v, true", tc.item, tc.offset, tc.trailing, got, ok, tc.want)
 			}
 		})
 	}
 }
 
-func TestTextLineCaretXUsesVisualBidiPositionsAndRejectsInteriorOffsets(t *testing.T) {
+func TestTextLineCaretXUsesVisualBidiPositionsAndAffinityAtBoundaries(t *testing.T) {
 	line := TextLine{Fragments: []TextFragment{
 		{SourceSpans: []TextSourceSpan{
 			{Text: "A", Direction: "ltr", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 4},
@@ -699,22 +700,24 @@ func TestTextLineCaretXUsesVisualBidiPositionsAndRejectsInteriorOffsets(t *testi
 			{Text: "B", Direction: "ltr", InlineItemIndex: 0, StartByte: 3, EndByte: 4, X: 10, Width: 5},
 		}},
 	}}
-	cases := []struct{ offset int; want float64 }{
+	cases := []struct { offset int; trailing bool; want float64 }{
 		{offset: 0, want: 0},
+		{offset: 1, trailing: true, want: 4},
 		{offset: 1, want: 10},
-		{offset: 3, want: 4},
-		{offset: 4, want: 15},
+		{offset: 3, trailing: true, want: 4},
+		{offset: 3, want: 10},
+		{offset: 4, trailing: true, want: 15},
 	}
 	for _, tc := range cases {
-		got, ok := line.CaretX(0, tc.offset)
+		got, ok := line.CaretX(0, tc.offset, tc.trailing)
 		if !ok || got != tc.want {
-			t.Errorf("CaretX(0, %d) = %v, %v; want %v, true", tc.offset, got, ok, tc.want)
+			t.Errorf("CaretX(0, %d, %v) = %v, %v; want %v, true", tc.offset, tc.trailing, got, ok, tc.want)
 		}
 	}
-	if got, ok := line.CaretX(0, 2); ok {
+	if got, ok := line.CaretX(0, 2, false); ok {
 		t.Fatalf("interior cluster offset mapped to x=%v; want no fabricated caret stop", got)
 	}
-	if got, ok := line.CaretX(9, 0); ok {
+	if got, ok := line.CaretX(9, 0, false); ok {
 		t.Fatalf("unknown inline item mapped to x=%v; want no caret", got)
 	}
 }
