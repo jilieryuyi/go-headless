@@ -29,27 +29,34 @@ type glyphOutlineBudget struct {
 // SimpleGlyphOutlineAtVariation returns a simple glyph outline after applying
 // gvar tuple deltas at the requested user-space axis coordinates. Coordinates
 // are normalized through fvar/avar. Composite glyphs remain unsupported.
-// Phantom-point deltas are computed by the gvar pipeline but are not exposed
-// as horizontal/vertical metric overrides by this outline-only API.
 func (f *FontContainer) SimpleGlyphOutlineAtVariation(glyph uint16, overrides map[string]float64) (GlyphOutline, error) {
+	outline, _, err := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+	return outline, err
+}
+
+// simpleGlyphOutlineAndPhantomAtVariation returns the varied simple outline
+// and the four accumulated phantom-point deltas. Keeping both results together
+// lets metric callers use gvar without decoding and weighting tuple data twice.
+func (f *FontContainer) simpleGlyphOutlineAndPhantomAtVariation(glyph uint16, overrides map[string]float64) (GlyphOutline, [4]GlyphPoint, error) {
+	var phantom [4]GlyphPoint
 	axes, err := f.VariationAxes()
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
 	normalized, err := f.NormalizeVariationCoordinates(overrides)
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
 	base, err := f.SimpleGlyphOutline(glyph)
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
 	table, err := f.parsedGvar()
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
 	if table == nil {
-		return base, nil
+		return base, phantom, nil
 	}
 	coordinates := make([]float64, len(axes))
 	for i, axis := range axes {
@@ -57,28 +64,29 @@ func (f *FontContainer) SimpleGlyphOutlineAtVariation(glyph uint16, overrides ma
 	}
 	glyphData, err := table.glyphVariationData(glyph)
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
 	if len(glyphData.tuples) == 0 {
-		return base, nil
+		return base, phantom, nil
 	}
 	pointCount := 4
-	contourEnds := make([]int, 0, len(base.Contours))
 	flatCount := 0
 	for _, contour := range base.Contours {
+		if len(contour) > maxGlyphOutlinePoints-flatCount {
+			return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point budget exceeded")
+		}
 		flatCount += len(contour)
-		contourEnds = append(contourEnds, flatCount)
 	}
 	pointCount += flatCount
 	tuples, err := glyphData.decodeTupleVariations(pointCount)
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, phantom, err
 	}
-	varied, _, err := applyGvarTupleVariationsToOutline(base, tuples, coordinates)
+	varied, phantom, err := applyGvarTupleVariationsToOutline(base, tuples, coordinates)
 	if err != nil {
-		return GlyphOutline{}, err
+		return GlyphOutline{}, [4]GlyphPoint{}, err
 	}
-	return varied, nil
+	return varied, phantom, nil
 }
 
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
