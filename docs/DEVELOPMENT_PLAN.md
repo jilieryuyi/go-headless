@@ -6499,10 +6499,10 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate Coverage/RuleSet cardinality, table and sibling offsets, duplicate offsets, rule counts, glyph ranges, record sequence indices, and LookupList indices.
 - [x] Route selected top-level Type-6 lookups and reachable nested Type-6 lookups through Format 1/3 dispatch; preserve existing Format 3 parser behavior.
 - [x] Add grouped parser tests for a valid multi-position rule and malformed RuleSet/Rule offsets and LookupRecord indices.
-- [ ] Run focused parser/GSUB tests and full go test ./... -json -timeout=300s locally.
+- [x] User reported the full `go test ./... -json -timeout=300s` suite passed on the Stage 3928 revision.
 - [ ] Add SFNT-level direct and ExtensionSubst-wrapped Format 1 execution tests after parser verification.
 
-**Status:** FORMAT 1 PARSER AND DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: fd50ba747707f184a61096efa5a898ebc617dff6 (parser and dispatch), 10f593bb020833abdd988087d0bfa6f192159498 (initial parser tests), e9e181b995bb3b85bdcf007c2945648ae09d0666 and baa71f56e4453bf792457074edee4b9ec7b79329 (fixture corrections), 6fa3078eeca7aea02620f626645166092eae39ac (input-tail count semantics).
+**Status:** FORMAT 1 PARSER AND DISPATCH COMMITTED; USER-REPORTED FULL SUITE PASS ON THAT REVISION. Commits: fd50ba747707f184a61096efa5a898ebc617dff6 (parser and dispatch), 10f593bb020833abdd988087d0bfa6f192159498 (initial parser tests), e9e181b995bb3b85bdcf007c2945648ae09d0666 and baa71f56e4453bf792457074edee4b9ec7b79329 (fixture corrections), 6fa3078eeca7aea02620f626645166092eae39ac (input-tail count semantics).
 
 
 - [x] Correctly compute Coverage Format 2 byte length from its RangeRecordCount rather than the expanded glyph count, preventing valid neighboring RuleSet offsets from being mistaken for Coverage overlap. Commit: 4f3dde5c730f3fe0f3a4e38b63d050537f98d990.
@@ -6519,6 +6519,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Dispatch Format 2 for selected top-level Type-6 and reachable nested Type-6 lookups, retaining Format 1 and Format 3 dispatch.
 - [ ] Run focused Format 1/2/3 parser and SFNT execution tests, then full go test ./... -json -timeout=300s locally.
 - [ ] Add SFNT-level direct and ExtensionSubst-wrapped Format 1/2 execution fixtures, including nested lookup execution and rollback.
+
+- [x] Add SFNT-level execution coverage for direct and ExtensionSubst-wrapped Format 1 and Format 2 lookups, verifying the nested SingleSubst record changes only the matched input glyph.
 
 **Status:** FORMAT 2 PARSER AND TYPE-6 DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: a73498c55d9ca4b3cf9994997ea0cc7747f91373 (initial parser and dispatch), 6829b269558e3f7de6e03ff256c35db3a87a9637 and e3da001a4999acb7bc7878f60624e4e65ef6b713 (InputGlyphCount semantics), 889c25ea5eb720987ae4fa6549997bb3c7da4832 (input ClassDef class identifiers), 5d149ac5c8f7fd28c0fc7e70294decff97fd2b34 and 10f742e052a27d98d1da3ea0322662261243970a (Format 2 parser fixture), 3dc6bb3b58ed18bd13d7fc79f5e09ca659496f84 (malformed ClassDef coverage).
 
