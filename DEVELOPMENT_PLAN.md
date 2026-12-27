@@ -27122,10 +27122,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 4034 — Exercise MultipleSubst with Coverage Format 2 — 2026-12-27
 
-- [ ] Add a valid MultipleSubst parser fixture whose Coverage Format 2 contains one range covering two glyphs and whose SequenceCount matches the expanded glyph cardinality.
-- [ ] Verify the parser maps both covered glyphs to their respective Sequence outputs.
-- [ ] Add a Format 2 Sequence/Coverage boundary regression to ensure range-record byte length, rather than expanded glyph count, bounds the Coverage record.
-- [ ] Keep tests in the existing `font_test.go`; do not create a new test file.
+- [x] Add a valid MultipleSubst parser fixture whose Coverage Format 2 contains one range covering two glyphs and whose SequenceCount matches the expanded glyph cardinality.
+- [x] Verify the parser maps both covered glyphs to their respective Sequence outputs.
+- [x] Add a Format 2 Sequence/Coverage boundary regression to ensure range-record byte length, rather than expanded glyph count, bounds the Coverage record.
+- [x] Keep tests in the existing `font_test.go`; do not create a new test file.
 - [ ] Await user confirmation of focused and full-suite test results.
 
-**Status:** IN PROGRESS. This stage targets a format-specific gap in MultipleSubst parser coverage; it does not change the parser's established format handling unless the regression exposes a defect.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commit: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`. The new regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. User confirmation of focused and full-suite tests is pending.
