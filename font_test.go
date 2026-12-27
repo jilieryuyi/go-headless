@@ -14881,7 +14881,7 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		if got := binary.BigEndian.Uint16(data[26+i*2:]); got != uint16(i) {
 			t.Fatalf("LangSys feature index %d = %d, want %d", i, got, i)
 		}
-
+	}
 
 	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
 	if err != nil {
