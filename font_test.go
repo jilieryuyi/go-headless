@@ -17899,8 +17899,12 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			input := append([]byte(nil), valid...)
 			input = tc.mutate(input)
-			if _, err := parseOpenTypeItemVariationStore(input); err == nil {
+			_, err := parseOpenTypeItemVariationStore(input)
+			if err == nil {
 				t.Fatal("expected malformed ItemVariationStore to be rejected")
+			}
+			if tc.name == "missing region index" && !strings.Contains(err.Error(), "references missing region") {
+				t.Fatalf("missing region index error = %v, want preflight reference rejection", err)
 			}
 		})
 	}
