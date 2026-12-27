@@ -35442,3 +35442,36 @@ func TestVariationMetricTablesRejectMapsEmbeddedInItemVariationData(t *testing.T
 		}
 	}
 }
+
+
+// FuzzDeltaSetIndexMapPreflightMatchesDecoder keeps the allocation-light
+// extent preflight and the authoritative decoder in sync. The decoder may
+// reject a structurally valid map whose packed indices exceed the supported
+// uint16 range, but it must never accept bytes rejected by the preflight.
+func FuzzDeltaSetIndexMapPreflightMatchesDecoder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0, 1, 0},
+		{1, 0, 0, 0, 0, 1, 0},
+		{0, 0x02, 0, 1, 0xab},
+		{1, 0x3f, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78},
+		{0, 0xc0, 0, 1, 0},
+		{1, 0, 0, 0},
+		{0, 0, 0, 1},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		preflightLength, preflightErr := deltaSetIndexMapEncodedLength(data)
+		_, decodedLength, decodeErr := parseDeltaSetIndexMap(data)
+		if decodeErr == nil {
+			if preflightErr != nil {
+				t.Fatalf("decoder accepted map rejected by extent preflight: length=%d data=%x error=%v",
+					decodedLength, data, preflightErr)
+			}
+			if decodedLength != preflightLength {
+				t.Fatalf("preflight length=%d differs from decoder length=%d for data=%x",
+					preflightLength, decodedLength, data)
+			}
+		}
+	})
+}
