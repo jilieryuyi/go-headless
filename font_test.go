@@ -18345,6 +18345,10 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 		mutate func([]byte) []byte
 	}{
 		{name: "truncated header", mutate: func(b []byte) []byte { return b[:7] }},
+		{name: "truncated data offset array", mutate: func(b []byte) []byte { return b[:11] }},
+		{name: "region list overlaps offset array", mutate: func(b []byte) []byte { binary.BigEndian.PutUint32(b[2:], 8); return b }},
+		{name: "data subtable overlaps offset array", mutate: func(b []byte) []byte { binary.BigEndian.PutUint32(b[8:], 8); return b }},
+
 		{name: "invalid format", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b, 2); return b }},
 		{name: "region offset out of bounds", mutate: func(b []byte) []byte { binary.BigEndian.PutUint32(b[2:], 0xffff); return b }},
 		{name: "invalid support coordinates", mutate: func(b []byte) []byte { binary.BigEndian.PutUint16(b[20:], 0x6000); return b }},
