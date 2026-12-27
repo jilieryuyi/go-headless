@@ -922,3 +922,16 @@
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** The decoder and preflight consistently reject support coordinates outside the normalized F2DOT14 domain and any violation of start ≤ peak ≤ end, while Stage 181's exact inclusive endpoints remain accepted.
+
+
+## Stage 183 — Reject invalid runtime normalized variation coordinates (2026-12-28)
+
+- [x] Add runtime scalar-evaluation cases immediately outside the normalized interval on both sides, using the adjacent representable float values.
+- [x] Verify negative infinity, positive infinity, and NaN are rejected with the normalized-coordinate diagnostic.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `19b918f2`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. Stage 182 remains implemented but awaiting its own user-local validation. CI is ignored.
+
+**Acceptance:** Runtime VariationRegion scalar evaluation accepts only finite normalized coordinates in the inclusive [-1, +1] interval; the first representable values outside either endpoint and all non-finite values are rejected.
