@@ -28802,7 +28802,7 @@ func buildMVARMetricsTestFont(mvar []byte) *FontContainer {
 	font := buildHVARMetricsTestFont(nil)
 	hhea := make([]byte, 36)
 	binary.BigEndian.PutUint16(hhea[4:6], 800)
-	binary.BigEndian.PutUint16(hhea[6:8], uint16(int16(-200)))
+	binary.BigEndian.PutUint16(hhea[6:8], 0xff38)
 	binary.BigEndian.PutUint16(hhea[8:10], 20)
 	offset := uint32(len(font.data))
 	font.data = append(font.data, hhea...)
@@ -28859,7 +28859,7 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 		{name: "record size too small", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:8], 7) }},
 		{name: "store offset overlaps records", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], 12) }},
 		{name: "record index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:20], 1) }},
-		{name: "truncated store", mutate: func(data []byte) { data = data[:len(data)-1] }},
+		{name: "store offset truncated", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], uint16(len(data)-4)) }},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
