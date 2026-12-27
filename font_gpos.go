@@ -1756,9 +1756,12 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			if candidate.LigatureSpanContinuation { continue }
 			if !candidate.HasGlyph { break }
 			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
-			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark || gposGlyphHasMarkClass(flags, candidate.GlyphID) {
-				// A mark visible to this lookup blocks attachment through it.
-				// Marks excluded by this lookup's own LookupFlag were skipped above.
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark {
+				// Marks covered by this subtable may form a normal attachment stack.
+				continue
+			}
+			if gposGlyphHasMarkClass(flags, candidate.GlyphID) {
+				// Do not cross a visible mark outside this subtable's Mark Coverage.
 				break
 			}
 			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
@@ -2412,11 +2415,15 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) {
 				continue
 			}
-			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark || gposGlyphHasMarkClass(flags, candidate.GlyphID) {
-				// An unfiltered intervening mark is still present in this
-				// lookup's glyph stream. MarkToBase must not attach through it;
-				// only marks excluded by this lookup's own LookupFlag were
-				// skipped by the check above.
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark {
+				// A mark covered by this MarkToBase subtable may already have
+				// been attached to the same base; allow normal mark stacking.
+				continue
+			}
+			if gposGlyphHasMarkClass(flags, candidate.GlyphID) {
+				// A visible GDEF mark outside this subtable's Mark Coverage
+				// blocks attachment through it. LookupFlag-filtered marks
+				// were skipped above.
 				break
 			}
 			if _, isBase := lookup.bases[candidate.GlyphID]; isBase {
