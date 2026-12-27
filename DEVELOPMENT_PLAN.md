@@ -27314,3 +27314,10 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] User-local focused regression and full `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — production fix committed to `main` as `d94db9d`. Local test execution is not available through the GitHub repository connection; do not mark complete until the user confirms the focused and full-suite runs.
+
+### Follow-up compile fix (2026-12-27)
+
+- [x] Add the missing `gposGlyphHasMarkClass` helper using the active lookup's GDEF GlyphClassDef (class 3 = mark), independent of its LookupFlag filtering.
+- [ ] Re-run focused regression and full local test suite; keep this task `IN_PROGRESS` until validation succeeds.
+
+**Commit:** `fb7c3ed` — `fix(gpos): define GDEF mark class lookup helper`.
