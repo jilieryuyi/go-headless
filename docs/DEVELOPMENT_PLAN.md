@@ -9046,11 +9046,24 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Re-run parsed-SFNT MarkToBase, MarkToLigature, and MarkToMark regressions after correcting the MarkToLigature fixture. User reports the full suite passed on 2026-12-27, validating the two-component fixture, parsed anchor assertions, and GDEF Ligature class.
 - [x] Add contextual GPOS execution regression for independent parent-context and nested attachment LookupFlag filtering, including both positive and negative cases.
 - [x] Run the contextual nested-lookup execution regression; user reports the full suite passed on 2026-12-27.
-- [ ] Add parsed-SFNT ContextPos/ChainContextPos fixtures with nested MarkToBase attachment and GDEF filtering, including backtrack/lookahead behavior. Test implementation committed; focused and full-suite validation pending.
-- [ ] Run focused parsed-SFNT ContextPos/ChainContextPos regressions and full suite on the synchronized `main` checkout.
+- [x] Add parsed-SFNT ContextPos/ChainContextPos fixtures with nested MarkToBase attachment and GDEF filtering, including backtrack/lookahead behavior.
+- [x] Run focused parsed-SFNT ContextPos/ChainContextPos regressions and full suite on the synchronized `main` checkout; user reports `go test ./... -json -timeout=300s` passes (2026-12-27).
 
-**Status:** IN PROGRESS — USER REPORTED FULL-SUITE PASS (2026-12-27) AFTER THE SECOND MARK-TO-LIGATURE FIXTURE CORRECTION; PARSED-SFNT MARK ATTACHMENT TESTS AND EXECUTION-LEVEL CONTEXTUAL REGRESSION ARE VALIDATED. NEW PARSED-SFNT CONTEXTUAL FIXTURES ARE COMMITTED AND AWAIT USER VALIDATION. Test commits: `27488be2a039b3cfc13664dd07dacebca776a283` (execution-level traversal), `56df309f8bf514837efb8ddd79b495875bf33f2a` / `6d15dcbf9267d15f75a8bd05b8936dd571c6a1d5` (parsed-SFNT MarkToMark), `cc68629f62fabc2a832d84bc2e1c06d19a89989a` / `93174d92d7116967d5ddf71ce8a21ed526e6caf4` (parsed-SFNT MarkToBase/MarkToLigature), and `8b7e6663715fdbdd03e749673e60ca010e70727b` (contextual nested lookup flags), plus `580e3268cb0794c789bf917a4f921a4a6fff851a` (parsed-SFNT ContextPos/ChainContextPos nested MarkToBase tests). No production code changed.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Parsed-SFNT ContextPos and ChainContextPos now execute nested GDEF-filtered MarkToBase positioning, including positive/negative lookahead and filtered intermediate marks. This closes the remaining validation items for parsed-SFNT contextual mark attachment in this stage. Test commits: `27488be2a039b3cfc13664dd07dacebca776a283` (execution-level traversal), `56df309f8bf514837efb8ddd79b495875bf33f2a` / `6d15dcbf9267d15f75a8bd05b8936dd571c6a1d5` (parsed-SFNT MarkToMark), `cc68629f62fabc2a832d84bc2e1c06d19a89989a` / `93174d92d7116967d5ddf71ce8a21ed526e6caf4` (parsed-SFNT MarkToBase/MarkToLigature), and `8b7e6663715fdbdd03e749673e60ca010e70727b` (contextual nested lookup flags), plus `580e3268cb0794c789bf917a4f921a4a6fff851a` (parsed-SFNT ContextPos/ChainContextPos nested MarkToBase tests). No production code changed.
 
 **Progress:** The user's full-suite run on 2026-12-27 passed after the second MarkToLigature fixture correction. That fixture now overrides the shared GDEF GlyphClassDef to classify the ligature as class 2 and asserts that parsing returns two components with anchors (10,20) and (30,40). The same full-suite pass validates parsed-SFNT MarkToBase/MarkToLigature/MarkToMark and the execution-level contextual nested-lookup regression. This increment adds real parsed-SFNT integration fixtures: Lookup 0 is ContextPos format 3 or ChainContextPos format 3, and its PosLookupRecord references Lookup 1, a GDEF-filtered MarkToBase lookup. The chained case includes a filtered intermediate mark between the backtrack base and input mark, validates the lookahead coverage, and includes a negative lookahead mismatch. These new fixtures are committed but not yet user-validated.
 
 **Acceptance:** Parsed-SFNT GDEF MarkAttachmentType filtering selects only matching marks across MarkToBase, MarkToLigature, MarkToMark, and contextual positioning; skipped marks remain present and unchanged, and all local tests pass.
+
+
+## Font shaping Stage 4114 — contextual GPOS attachment lookup breadth
+
+- [ ] Extend parsed-SFNT ContextPos and ChainContextPos fixtures to nested MarkToLigature and MarkToMark positioning, reusing the existing GDEF MarkAttachmentType fixture builders where possible.
+- [ ] Cover multiple PosLookupRecords targeting distinct input SequenceIndex values in one contextual rule; assert lookup order and independent LookupFlag behavior.
+- [ ] Preserve filtered mark clusters and verify component/parent-anchor selection and final offsets.
+- [ ] Keep all additions in the existing font test module files; do not create one test file per lookup format.
+- [ ] Run focused contextual attachment tests and the full local suite; record user-reported results separately from locally executed validation.
+
+**Status:** TODO.
+
+**Acceptance:** Parsed-SFNT ContextPos/ChainContextPos can dispatch nested MarkToBase, MarkToLigature, and MarkToMark attachment lookups in sequence, with correct GDEF filtering, target glyph selection, anchor resolution, and unchanged skipped clusters.
