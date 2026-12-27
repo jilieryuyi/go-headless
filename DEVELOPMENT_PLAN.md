@@ -26949,8 +26949,22 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Resolve `left`, `right`, `center`, and logical `start`/`end` alignment using the line's LTR/RTL direction; unsupported modes use a deterministic logical-start fallback.
 - [x] Add `TextLine.OffsetX` and apply the offset to fragment and source-span pen geometry without changing intrinsic `TextLine.Width` or cluster advances.
 - [x] Add regression coverage for default/left, center, right, logical alignment in both directions, empty hard-break lines, and wrapped final lines in the existing text layout test file.
-- [ ] Run focused text layout tests and full `go test ./... -json -timeout=300s` on the current main checkout.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `ff693f8c4b6e9dfbf16d77c57733a9911228e187` (preserve computed direction), `173b09958a696170f82571ba8849c4a51924ea81` (line alignment geometry), `c7831b5b81d3c0efc535b44e660bc3c5888869e0` (alignment regressions). `TextLine.Width` remains the intrinsic advance sum; `OffsetX` is the available line-box placement. Full bidi visual reordering, `justify`, and vertical writing remain separate future work.
+**Status:** COMPLETED — line-level physical/logical alignment and source geometry regressions passed the user-reported full Go test suite. Commits: `ff693f8c4b6e9dfbf16d77c57733a9911228e187` (preserve computed direction), `173b09958a696170f82571ba8849c4a51924ea81` (line alignment geometry), `c7831b5b81d3c0efc535b44e660bc3c5888869e0` (alignment regressions). `TextLine.Width` remains the intrinsic advance sum; `OffsetX` is the available line-box placement. Full bidi visual reordering, `justify`, and vertical writing remain separate future work.
 
 **Acceptance:** For a line with available width W and content width C, left/start offset is 0, center offset is (W-C)/2, and right/end offset is W-C where supported; line.Width remains C, and every fragment/source span X includes the same line offset.
+
+## Text Layout Stage 3994 — Reorder shaped clusters for mixed-direction lines
+
+- [ ] Preserve each shaped cluster's text alongside its source byte mapping so visual reordering never reconstructs or reverses source text heuristically.
+- [ ] Resolve paragraph base direction from the line's first-strong content, falling back to computed CSS `direction` for neutral-only lines.
+- [ ] Apply Unicode Bidirectional Algorithm run ordering at line scope; preserve cluster atomicity for ligatures and combining sequences, reversing cluster order only within RTL runs.
+- [ ] Rebuild visual fragments from reordered clusters while retaining each cluster's original inline item index, source byte ranges, glyph offsets, and advances.
+- [ ] Keep `TextLine.Width` as the sum of advances and apply alignment after visual ordering; do not mutate logical source spans.
+- [ ] Add mixed Arabic/Hebrew + Latin + digits, RTL paragraph, bracket, combining-mark/cluster, and source-provenance regression cases in the existing text layout test file.
+- [ ] Run focused bidi layout tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** TODO — selected after Stage 3993 validation. The repository already depends on `golang.org/x/text/unicode/bidi`; use its Unicode bidi classification/order machinery rather than adding a second implementation. The bidi package exposes directional runs in logical order, so the visual run-level reordering policy must be explicitly tested; do not claim full UAX #9 conformance for unsupported embedding/isolate edge cases until verified.
+
+**Acceptance:** A mixed-direction line exposes visual fragment/cluster order suitable for x-coordinate layout while every source span still points to the exact original logical UTF-8 byte interval. Pure LTR output and existing text alignment geometry remain unchanged.
