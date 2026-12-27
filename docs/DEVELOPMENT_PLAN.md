@@ -1068,13 +1068,13 @@
 
 ## Stage 76 — Route composite gvar phantom metrics through USE_MY_METRICS inheritance (2026-12-28)
 
-- [ ] Resolve the metric-contributing glyph for a composite by following the last component carrying USE_MY_METRICS recursively; when no component carries the flag, retain the composite itself and its component pseudo-point count.
-- [ ] Decode the four phantom-point deltas from the correct gvar glyph and point domain. For USE_MY_METRICS, use the selected component's phantom points and ignore the composite's own phantom deltas, matching the OpenType gvar processing order.
-- [ ] Reuse the same base/varied metric-source outline when deriving horizontal phantom metrics; preserve HVAR as authoritative when present and retain static metrics when gvar is absent.
+- [x] Resolve the metric-contributing glyph for horizontal metrics by reusing the existing recursive last-USE_MY_METRICS resolver; no-flag composites remain their own metric source.
+- [x] Add a shared simple/composite outline-and-phantom loader; composite tuple decoding uses the component pseudo-point count and extracts the final four phantom deltas. Horizontal metrics select the resolved metric-source glyph, so composite phantom deltas are ignored when a component supplies metrics.
+- [x] Route the no-HVAR horizontal fallback through the selected metric-source glyph's base/varied outline and phantom deltas; keep HVAR authoritative and preserve the no-gvar static fast path.
 - [ ] Add synthetic tests for composite-without-USE_MY_METRICS, direct and nested USE_MY_METRICS, last-flagged-component precedence, and composite-local phantom deltas being ignored when metrics are inherited.
 - [ ] Keep tests in the existing `font_test.go`; do not add a test file.
 - [ ] Validate malformed component graphs, empty metric-source glyphs, and overflow boundaries; obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** PLANNED — Stage 75's parser-fixture correction now has user-confirmed full-suite validation. Code inspection identified the next functional gap: variation-aware horizontal metric fallback currently requests a simple outline directly, so it cannot obtain composite gvar phantom deltas or follow the USE_MY_METRICS phantom-point source. OpenType specifies that the last USE_MY_METRICS component supplies the composite phantom-point positions and that composite phantom deltas are not used in that case. This stage will implement that source selection and test it end to end.
+**Status:** IN PROGRESS — added `glyphOutlineAndPhantomAtVariation` to return the base outline, varied outline, and phantom deltas for simple or composite glyphs. Composite data is decoded with its component pseudo-point count. The no-HVAR horizontal metric fallback now resolves the recursive last-USE_MY_METRICS source before requesting those values, which makes the component's phantom deltas authoritative and avoids using the composite's own phantom deltas when metrics are inherited. HVAR and the no-gvar static fast path remain unchanged. The production changes are committed; synthetic composite metric regressions and user-local full-suite validation remain pending.
 
 **Acceptance:** GVAR phantom metrics for composites are read from the correct metric-contributing glyph and correct point-number domain; nested/last-component USE_MY_METRICS behavior matches OpenType; HVAR remains authoritative; malformed data and out-of-range metrics are rejected; the full local suite passes. CI is ignored.
