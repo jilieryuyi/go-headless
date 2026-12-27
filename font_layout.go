@@ -961,11 +961,44 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 			return nil, fmt.Errorf("goheadless: overlapping GSUB ChainContextSubst format 2 %s and %s", ranges[i-1].name, ranges[i].name)
 		}
 	}
-	backtrackClasses, err := parseOpenTypeClassDefinition(data, backtrackOffset, glyphCount, 0xffff)
+	parseChainClassDef := func(offset int) ([]uint16, error) {
+		table := data[offset:]
+		classes := make([]uint16, int(glyphCount))
+		switch binary.BigEndian.Uint16(table[:2]) {
+		case 1:
+			if len(table) < 6 { return nil, errors.New("truncated ClassDef format 1") }
+			start := int(binary.BigEndian.Uint16(table[2:4]))
+			count := int(binary.BigEndian.Uint16(table[4:6]))
+			if start > int(glyphCount) || count > int(glyphCount)-start || count > (len(table)-6)/2 {
+				return nil, errors.New("ClassDef format 1 glyph range out of bounds")
+			}
+			for i := 0; i < count; i++ { classes[start+i] = binary.BigEndian.Uint16(table[6+i*2:]) }
+		case 2:
+			if len(table) < 4 { return nil, errors.New("truncated ClassDef format 2") }
+			count := int(binary.BigEndian.Uint16(table[2:4]))
+			if count > (len(table)-4)/6 { return nil, errors.New("truncated ClassDef range records") }
+			previousEnd := -1
+			for i := 0; i < count; i++ {
+				record := table[4+i*6:]
+				start := int(binary.BigEndian.Uint16(record[0:2]))
+				end := int(binary.BigEndian.Uint16(record[2:4]))
+				classID := binary.BigEndian.Uint16(record[4:6])
+				if start > end || end >= int(glyphCount) || start <= previousEnd {
+					return nil, errors.New("invalid or overlapping ClassDef range")
+				}
+				for glyph := start; glyph <= end; glyph++ { classes[glyph] = classID }
+				previousEnd = end
+			}
+		default:
+			return nil, errors.New("unsupported ClassDef format")
+		}
+		return classes, nil
+	}
+	backtrackClasses, err := parseChainClassDef(backtrackOffset)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst backtrack ClassDef: %w", err) }
-	inputClasses, err := parseOpenTypeClassDefinition(data, inputOffset, glyphCount, 0xffff)
+	inputClasses, err := parseChainClassDef(inputOffset)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst input ClassDef: %w", err) }
-	lookaheadClasses, err := parseOpenTypeClassDefinition(data, lookaheadOffset, glyphCount, 0xffff)
+	lookaheadClasses, err := parseChainClassDef(lookaheadOffset)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst lookahead ClassDef: %w", err) }
 	classSetOffsets := make([]int, classSetCount)
 	orderedSets := make([]int, 0, classSetCount)
