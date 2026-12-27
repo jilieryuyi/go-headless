@@ -491,7 +491,7 @@
 - [x] Parse vhea 1.0 global ascender, descender, and line-gap fields with strict version and table-length validation.
 - [x] Extend VariableFontMetrics with explicit vertical-metric availability and apply vasc, vdsc, and vlgp using normalized MVAR coordinates and signed-range validation.
 - [x] Preserve behavior when vhea is absent and keep the static Metrics API and original vhea bytes unchanged.
-- [x] Add synthetic regressions in existing font_test.go for positive/negative vertical deltas, absent vhea, truncated vhea, and unsupported versions. Do not add a new test file.
+- [x] Add synthetic regressions in existing font_test.go for positive/negative vertical deltas, absent vhea, truncated vhea, unsupported versions, and signed-range overflow. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
 **Status:** IN_PROGRESS — Stage 41 is validated by the user's full-suite pass. Stage 42 vertical global metric parsing, MVAR tag application, and synthetic regressions are committed on main; local validation is pending. CI is ignored.
