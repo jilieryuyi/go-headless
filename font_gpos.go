@@ -2368,6 +2368,9 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 				continue
 			}
 			leftPenX := originalXOffsets[leftIndex] + inheritedXOffset + left.Advance
+			if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
+				return errors.New("goheadless: GPOS CursivePos source pen overflow")
+			}
 			for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
 				leftPenX += shaped.Clusters[skipped].Advance
 				if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
