@@ -26151,7 +26151,7 @@ func TestSelectedGPOSDeviceResolutionFailureRollsBackEarlierLookup(t *testing.T)
 	}
 	if len(lookups) != 2 || lookups[0].single[3].XPlacement != 5 ||
 		lookups[1].single[3].Devices[2] == nil || !lookups[1].single[3].Devices[2].VariationIndex {
-		t.Fatalf("unexpected selected GPOS Device fixture: %+v", lookups)
+		t.Fatalf("unexpected selected GPOS VariationIndex fixture: %+v", lookups)
 	}
 
 	before := []ShapedCluster{{GlyphID: 3, HasGlyph: true, Advance: 20, XOffset: 2, YOffset: 4}}
@@ -26207,8 +26207,8 @@ func TestSelectedGPOSVariationIndexAdjustmentAccumulatesAfterEarlierLookup(t *te
 	binary.BigEndian.PutUint16(gpos[70:], 1)
 	binary.BigEndian.PutUint16(gpos[72:], 3)
 
-	// Lookup 1: SinglePos XAdvanceDevice points at a one-entry PPEM Device
-	// table whose +1 delta is selected when DevicePPEM is 16.
+	// Lookup 1: SinglePos XAdvanceDevice points at VariationIndex outer=0,
+	// inner=0, resolved through the GDEF ItemVariationStore (+7 delta).
 	binary.BigEndian.PutUint16(gpos[74:], 1)
 	binary.BigEndian.PutUint16(gpos[78:], 1)
 	binary.BigEndian.PutUint16(gpos[80:], 8)
