@@ -7204,16 +7204,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## Text layout Stage 4007 — Trust UAX #9 visual run order from x/text — 2026-12-27
 
 - [x] Verify the `golang.org/x/text/unicode/bidi` v0.23.0 contract: `Paragraph.Order()` computes visual run order, and each `Run.Pos()` retains its logical source position.
-- [x] Remove the project's second custom run-level reordering pass; preserve the order returned by `Paragraph.Order()`.
+- [ ] Implement correct run-level UAX #9 L2 visual reordering; `Paragraph.Order()` provides logical-positioned directional runs, not a fully reversed visual run sequence.
 - [x] Keep the existing unmatched LRI/RLI, nested-isolate, paired-bracket, visual-order, direction, and source-byte-offset regressions in `text_layout_test.go`.
-- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27 after the implementation commits.
-- [x] No mismatch reported in the user's full-suite result.
+- [ ] Re-run the isolate regressions and full suite after the L2 correction.
+- [ ] Confirm LRI, nested-isolate, unmatched-isolate, and source-byte-offset behavior.
 
-**Status:** COMPLETED — user-reported full-suite pass on 2026-12-27. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly), `8cd0fe83a29ca327f8fd35eb23a69b92fec3f65b` (formatting cleanup).
+**Status:** REOPENED — the user's subsequent seven-test failure report disproved the direct-iteration change. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly), `8cd0fe83a29ca327f8fd35eb23a69b92fec3f65b` (formatting cleanup).
 
-**Rationale:** The previous `bidiVisualRunOrder` inferred levels from run direction and paragraph direction, then reordered runs that were already returned in UAX #9 visual order by `Paragraph.Order()`. That second pass was not standards-based and could reverse or misplace isolate runs. The custom helper was removed; the implementation now iterates `Paragraph.Order()` runs directly. Per-run RTL cluster reversal and logical source-position mapping remain unchanged.
+**Rationale:** `x/text` `calculateOrdering` groups consecutive code points by resolved level parity while retaining source-order run positions. Its `Ordering` documentation describes visual ordering, but callers still need to apply run-level L2 reversal; `Run.Pos()` maps each run back to logical source positions. The direct-iteration change omitted this L2 step and regressed LRI, nested-isolate, and unmatched-LRI cases. A bounded run-level reversal helper has been restored pending full validation.
 
-**Validation:** User-reported `go test ./... -json -timeout=300s` pass on 2026-12-27, after commits `e44a537`, `5d379cb`, and `8cd0fe8`. No local Go test was executed in this GitHub-connected session. CI results are excluded.
+**Validation:** The user's later full-suite run reported seven BiDi failures after the direct-iteration change. A corrective L2 implementation was committed as `b370da9`; it has not yet been validated locally. CI results are excluded.
 
 ## Text layout Stage 4008 — Validate explicit directional overrides — 2026-12-27
 
@@ -7228,3 +7228,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Rationale:** Existing UAX #9 coverage exercises isolates, paired brackets, and mixed strong-direction runs, but did not directly exercise legacy explicit directional override controls. RLO/PDF coverage checks override semantics separately from isolate behavior while retaining source provenance.
 
 **Validation boundary:** The user-reported full-suite pass applies to the preceding Stage 4007 implementation, not this newly added Stage 4008 regression. No local Go tests were executed in this GitHub-connected session. CI results are excluded.
+
+## Text layout Stage 4009 — Restore run-level BiDi L2 reordering — 2026-12-27
+
+- [x] Trace the seven reported BiDi regressions to treating `Ordering.Run(i)` iteration as final visual run sequence.
+- [x] Verify `x/text` `calculateOrdering` groups runs by level parity while retaining their logical source positions; `Run.Pos()` remains the source mapping.
+- [x] Restore run-level reversal across descending levels (L2-style) before reversing clusters within RTL runs.
+- [x] Preserve the existing LRI, nested isolate, unmatched isolate, direction, and source-byte-offset assertions.
+- [ ] Run the focused failing BiDi cases and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] If any failures remain, fix the underlying level reconstruction for isolates/overrides rather than changing expected output.
+
+**Status:** CORRECTION COMMITTED; local validation pending. Commit: `b370da9`.
+
+**Root cause:** The x/text `Ordering` API documentation says it holds visual ordering, but the implementation's run grouping retains source-order positions. The earlier change removed the project's L2 run-sequence reversal, causing RTL runs to stay in logical order. The restored helper reconstructs bounded run levels from base direction and resolved run directions; this is an interim model and must be tested against nested isolates and explicit overrides.
+
+**Validation boundary:** The user's seven-failure report is the evidence motivating this correction. No post-correction local test output is available yet. CI results are excluded.
