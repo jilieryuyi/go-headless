@@ -984,3 +984,18 @@
 **Status:** PARTIALLY IMPLEMENTED — contour-local interpolation is wired into bounded tuple expansion and tuple deltas are scalar-weighted, accumulated, rounded, and applied to a copied simple-glyph outline through `SimpleGlyphOutlineAtVariation`. The same tuple application now returns all four accumulated phantom-point deltas. When HVAR/VVAR is absent, the horizontal metric API derives advance width from pp2−pp1 and left side bearing from the varied xMin/pp1; the vertical metric API derives advance height from pp3−pp4 and top side bearing from pp3/varied yMax. HVAR and VVAR remain authoritative when present. Focused helper tests and an end-to-end synthetic TrueType font fixture cover both metric directions, varied outline points, empty-outline behavior, invalid metric ranges, and HVAR/VVAR precedence. Focused edge coverage now verifies accumulation before rounding, symmetric positive/negative half-unit rounding, phantom-only empty glyphs, empty-glyph bearing changes, and final-coordinate overflow rejection. Remaining work is broader cross-font/OpenType reference comparison and user-local full-suite validation. CI results are ignored.
 
 **Acceptance:** sparse tuple deltas are expanded independently per contour and per axis, phantom points are handled outside contour interpolation, malformed input is rejected, and end-to-end variable glyph outlines match expected deltas; full local suite passes. CI is ignored.
+
+
+## Stage 61 — Correct GVAR phantom-metric overflow and VVAR precedence fixtures (2026-12-28)
+
+- [x] Trace `TestOpenTypeGvarPhantomMetricsRejectInvalidResults`: the previous horizontal case varied pp2 only, which changes advance but leaves the maximum int16 left bearing unchanged; it did not actually construct a bearing overflow.
+- [x] Change the regression input to move pp1 left by one design unit while retaining pp2 movement, making the adjusted bearing exceed 32767 and exercising the intended rejection path.
+- [x] Trace `TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables`: its VVAR fixture left the top-side-bearing DeltaSetIndexMap absent, which correctly invokes implicit glyph mapping and reuses the same nonzero delta as the advance map.
+- [x] Give the VVAR fixture an explicit top-side-bearing map to a zero-delta row, retaining a nonzero advance delta; this makes the test verify dedicated VVAR metrics are authoritative over GVAR phantom metrics without relying on an incorrect implicit-map expectation.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file.
+- [x] Commit the fixture corrections directly to `main` (`68bd3321`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`; inspect any remaining failures. CI is ignored.
+
+**Status:** IN_PROGRESS — both reported failures have been traced to invalid regression inputs and corrected; full-suite local validation is pending.
+
+**Acceptance:** The horizontal phantom-metric test genuinely produces an out-of-range bearing and is rejected; VVAR explicitly maps its top-side-bearing delta independently from its advance delta and remains authoritative over GVAR; the full local test suite passes. CI is ignored.
