@@ -26693,6 +26693,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Identify missing numerical guards in Anchor evaluation: unlike ValueRecord evaluation, Anchor scaling could accept NaN/Infinity and return non-finite positions.
 - [x] Reject non-finite scale inputs and reject non-finite final X/Y anchor coordinates after Device/VariationIndex adjustment.
 - [x] Add regressions to the existing font_test.go for NaN, positive/negative infinity, and finite scale overflow.
+- [x] User-run full validation: the user reports `go test ./... -json -timeout=300s` passes.
+
+**Status:** COMPLETE (100%). Anchor positions now enforce finite numeric outputs consistently with GPOS ValueRecord execution. The user reports the full test suite passes.
+
+
+## GSUB Stage 3972 — Strengthen GPOS Anchor overflow regression
+
+- [x] Review the prior overflow fixture and identify that `MaxFloat64 * 1` remains finite, so it did not actually exercise overflow.
+- [x] Change the fixture to multiply `MaxFloat64` by an anchor coordinate of 2, guaranteeing a non-finite result.
+- [x] Run the regression with both absent and present positioning contexts to cover both return paths.
 - [ ] Run focused TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Anchor positions now enforce finite numeric outputs consistently with GPOS ValueRecord execution.
+**Status:** IMPLEMENTED — VALIDATION PENDING. The overflow regression now exercises a true floating-point overflow on both Anchor evaluation paths.
