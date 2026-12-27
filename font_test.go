@@ -19754,14 +19754,17 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 		put16(20, 0) // LookupListIndex.
 		for i, glyph := range []uint16{3, 4, 5, 6} {
 			at := 22 + i*6
-			put16(at, 1) // Coverage Format 1.
+			put16(at, 1)
 			put16(at+2, 1)
 			put16(at+4, glyph)
 		}
 		return data
 	}
+
 	parsed, err := parseOpenTypeChainContextSubstitutionFormat3(makeSubtable(), 8, 1)
-	if err != nil { t.Fatalf("parse valid ChainContextSubst Format 3: %v", err) }
+	if err != nil {
+		t.Fatalf("parse valid ChainContextSubst Format 3: %v", err)
+	}
 	if len(parsed.Backtrack) != 1 || len(parsed.Backtrack[0]) != 1 || parsed.Backtrack[0][0] != 3 {
 		t.Fatalf("backtrack coverages = %#v, want [[3]]", parsed.Backtrack)
 	}
@@ -19776,14 +19779,25 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name string
+		name   string
 		mutate func([]byte)
 	}{
 		{name: "zero input count", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:], 0) }},
 		{name: "coverage points into header", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 2) }},
 		{name: "coverage offset beyond subtable", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 0xffff) }},
-		{name: "coverage overlaps lookup records", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:], 22); binary.BigEndian.PutUint16(data[8:], 34); binary.BigEndian.PutUint16(data[16:], 2); binary.BigEndian.PutUint16(data[22:], 1); binary.BigEndian.PutUint16(data[24:], 0); binary.BigEndian.PutUint16(data[26:], 1); binary.BigEndian.PutUint16(data[28:], 0) }},
-		{name: "coverage format 2 range truncated at sibling boundary", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[22:], 2); binary.BigEndian.PutUint16(data[24:], 1) }},
+		{name: "coverage overlaps lookup records", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[4:], 22)
+			binary.BigEndian.PutUint16(data[8:], 34)
+			binary.BigEndian.PutUint16(data[16:], 2)
+			binary.BigEndian.PutUint16(data[22:], 1)
+			binary.BigEndian.PutUint16(data[24:], 0)
+			binary.BigEndian.PutUint16(data[26:], 1)
+			binary.BigEndian.PutUint16(data[28:], 0)
+		}},
+		{name: "coverage format 2 range truncated at sibling boundary", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[22:], 2)
+			binary.BigEndian.PutUint16(data[24:], 1)
+		}},
 		{name: "sequence index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:], 2) }},
 		{name: "lookup index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[20:], 1) }},
 		{name: "truncated lookup record", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[16:], 2) }},
@@ -19797,44 +19811,44 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 			}
 		})
 	}
+
 	if _, err := parseOpenTypeChainContextSubstitutionFormat3([]byte{0, 3, 0, 0}, 8, 1); err == nil {
 		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
 	}
+
 	// Coverage offsets may intentionally alias a shared Coverage table,
 	// regardless of which contextual position references that table.
-	for _, tc := range []struct {
-		name string
+	aliasCases := []struct {
+		name   string
 		mutate func([]byte)
-		}{
-			{
-				name: "backtrack and lookahead share coverage",
-				mutate: func(data []byte) { binary.BigEndian.PutUint16(data[14:], 22) },
-			},
-			{
-				name: "input and lookahead share coverage",
-				mutate: func(data []byte) { binary.BigEndian.PutUint16(data[14:], 28) },
-			},
-			{
-				name: "all positions share coverage",
-				mutate: func(data []byte) {
-					for _, offsetField := range []int{4, 8, 10, 14} {
-						binary.BigEndian.PutUint16(data[offsetField:], 22)
-					}
-				},
-			},
-		} {
-			t.Run("coverage alias "+tc.name, func(t *testing.T) {
-				aliased := makeSubtable()
-				tc.mutate(aliased)
-				parsedAlias, err := parseOpenTypeChainContextSubstitutionFormat3(aliased, 8, 1)
-				if err != nil { t.Fatalf("parse aliased Coverage tables: %v", err) }
-				for _, coverage := range append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...) {
-					if len(coverage) != 1 || coverage[0] != 3 {
-						t.Fatalf("aliased Coverage = %#v, want [3]", coverage)
-					}
+	}{
+		{name: "backtrack and lookahead share coverage", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[14:], 22)
+		}},
+		{name: "input and lookahead share coverage", mutate: func(data []byte) {
+			binary.BigEndian.PutUint16(data[14:], 28)
+		}},
+		{name: "all positions share coverage", mutate: func(data []byte) {
+			for _, offsetField := range []int{4, 8, 10, 14} {
+				binary.BigEndian.PutUint16(data[offsetField:], 22)
+			}
+		}},
+	}
+	for _, tc := range aliasCases {
+		t.Run("coverage alias "+tc.name, func(t *testing.T) {
+			aliased := makeSubtable()
+			tc.mutate(aliased)
+			parsedAlias, err := parseOpenTypeChainContextSubstitutionFormat3(aliased, 8, 1)
+			if err != nil {
+				t.Fatalf("parse aliased Coverage tables: %v", err)
+			}
+			for _, coverage := range append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...) {
+				if len(coverage) != 1 || coverage[0] != 3 {
+					t.Fatalf("aliased Coverage = %#v, want [3]", coverage)
 				}
-			})
-		}
+			}
+		})
+	}
 }
 
 func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
