@@ -1,3 +1,18 @@
+## Current increment — Verify reentrant OnLoad registration through real navigation (2026-12-28)
+
+- [x] Replace the direct internal `notifyLoad` calls in the existing OnLoad snapshot regression with two successful `Page.Navigate` calls.
+- [x] Assert a callback registered inside the first OnLoad callback does not join that navigation's active callback batch.
+- [x] Assert the late callback is invoked on the next successful navigation while the original callback continues to run.
+- [x] Reuse `page_test.go`; no new test file and no production behavior change.
+- [x] Commit the integration regression directly to `main` (`dd16e6f2`).
+- [ ] Obtain focused and full local test validation for this exact revision. CI is ignored.
+
+**Status:** IN_PROGRESS — the public-API regression is committed; local validation is pending.
+
+**Acceptance:** The first successful navigation invokes only the originally registered callback; the second successful navigation invokes both callbacks exactly once per dispatch. The user's local full suite passes.
+
+---
+
 ## GVAR — Derive side bearings from varied outlines when HVAR/VVAR are absent (2026-12-28)
 
 - [x] Trace the asymmetry: horizontal/vertical advance and leading-side metrics already use GVAR phantom points when HVAR/VVAR are absent, but RSB/BSB still used static glyf header bounds.
@@ -296,13 +311,14 @@
 
 ## Stage 2776 — Audit Page OnLoad registration and lifecycle callback snapshot semantics (2026-12-24)
 
-- [ ] Trace `OnLoad` registration, snapshot creation, and callback dispatch under navigation replacement and Page.Close.
-- [ ] Verify whether callbacks registered reentrantly during `OnLoad` dispatch join the current batch or only later successful navigations.
-- [ ] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
+- [x] Trace `OnLoad` registration, snapshot creation, and callback dispatch under navigation replacement and Page.Close.
+- [x] Verify whether callbacks registered reentrantly during `OnLoad` dispatch join the current batch or only later successful navigations.
+- [x] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
 - [x] Add `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` beside existing lifecycle tests in `page_test.go`; no new test file.
-- [x] Run focused lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change; the user reports all tests passed. Ignore CI results.
+- [x] Strengthen the regression to use two real successful `Navigate` calls rather than directly invoking the internal `notifyLoad` method; commit `dd16e6f2`.
+- [ ] Run the focused OnLoad registration regression and `go test ./... -json -timeout=300s` after this latest integration-test change. Ignore CI results.
 
-**Progress:** 100%. Inspection confirms `notifyLoad` snapshots `p.onLoad` under `jsMu`, then validates the active Document and Page closed state before each callback. Registration uses the same mutex. `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` verifies a callback registered during dispatch is deferred until the next load-notification batch. The user confirms the full local suite passed after the regression was committed; no production change was needed.
+**Progress:** 90%. Production behavior already snapshots `p.onLoad` under `jsMu` and validates the active Document and Page closed state before each callback. The original unit regression verified snapshot behavior by calling `notifyLoad` directly; the strengthened regression now verifies the public navigation path, ensuring a callback registered during the first navigation is excluded from that batch and begins on the next successful navigation. No production change was indicated. Latest-test validation is pending.
 
 ---
 
