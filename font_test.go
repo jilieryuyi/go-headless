@@ -35256,6 +35256,42 @@ func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.
 	}
 }
 
+func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want int
+		wantErr string
+	}{
+		{name: "format 0", data: []byte{0, 0, 0, 2, 0, 1}, want: 6},
+		{name: "format 1", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: 8},
+		{name: "format 1 maximum entry width", data: []byte{1, 0x30, 0, 0, 0, 1, 0, 0, 0, 0}, want: 10},
+		{name: "truncated header", data: []byte{0, 0, 0}, wantErr: "truncated"},
+		{name: "truncated format 1 count", data: []byte{1, 0, 0, 0}, wantErr: "truncated"},
+		{name: "unsupported format", data: []byte{2, 0, 0, 1, 0}, wantErr: "unsupported"},
+		{name: "reserved entry format bits", data: []byte{0, 0xc0, 0, 1, 0}, wantErr: "unsupported"},
+		{name: "inner index wider than entry", data: []byte{0, 0x10, 0, 1, 0}, wantErr: "inner index"},
+		{name: "empty map", data: []byte{0, 0, 0, 0}, wantErr: "entry count"},
+		{name: "truncated entries", data: []byte{1, 0, 0, 0, 0, 2, 0}, wantErr: "entry count"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := deltaSetIndexMapEncodedLength(tc.data)
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Fatalf("encoded length = %d, error = %v; want error containing %q", got, err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("encoded length: %v", err)
+			}
+			if got != tc.want {
+				t.Fatalf("encoded length = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.T) {
 	const axisCount = 64
 	const regionCount = 16132

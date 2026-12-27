@@ -1,3 +1,14 @@
+## Font Stage 4080 — Directly verify DeltaSetIndexMap extent preflight formats and bounds (2026-12-28)
+
+- [x] Add focused cases for format 0 and format 1 encoded lengths, including the four-byte entry-width form.
+- [x] Cover truncated headers/counts, unsupported formats, reserved entry-format bits, invalid inner-index widths, empty maps, and truncated entry payloads.
+- [x] Keep the regression beside existing variation-table tests in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — regression coverage committed; local validation pending.
+
+---
+
 ## Current increment — Reject partially overlapping HVAR/VVAR map headers before decoding (2026-12-28)
 
 - [x] Reconcile the reported Store-header/malformed-map failures with the current `main`: the in-Store starting-offset case was fixed, but a map beginning immediately before the Store could still have its malformed header decoded before range ownership was established.
