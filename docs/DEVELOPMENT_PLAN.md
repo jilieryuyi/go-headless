@@ -8311,9 +8311,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] For every failure, verify both glyphs remain unchanged.
 - [x] For every failure, verify matched-pair and second-glyph-consumption state remains uncommitted.
 - [x] Keep all cases in the existing PairPos atomicity test in `font_test.go`.
-- [ ] Run focused `TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState` (included in the user's passing full-suite run).
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `d23f4bd20b23a7acec2f55f5a05b66d0a9b99499`. This expands the prior single OuterIndex failure into three second-ValueRecord failure modes while preserving a successful first-ValueRecord VariationIndex resolution in every subtest. It checks that neither glyph mutation nor PairPos Lookup state is committed for any malformed reference/coordinate case. No production implementation changed. CI results are excluded.
+**Status:** COMPLETED — user reports the full `go test ./... -json -timeout=300s` suite passed, validating all three VariationIndex failure-boundary cases. Commit: `d23f4bd20b23a7acec2f55f5a05b66d0a9b99499`. This expands the prior single OuterIndex failure into three second-ValueRecord failure modes while preserving a successful first-ValueRecord VariationIndex resolution in every subtest. It checks that neither glyph mutation nor PairPos Lookup state is committed for any malformed reference/coordinate case. No production implementation changed. CI results are excluded.
 
 **Next:** Validate Stage 4073. Then build a compact parsed-font fixture to exercise PairPos Device/VariationIndex offsets through the GPOS binary parser, rather than only parsed adjustment structures and execution helpers. CI results are excluded.
+
+## Font shaping Stage 4074 — Parse and execute PairPos Format 1 VariationIndex references — 2026-12-27
+
+- [x] Construct a compact binary PairPos Format 1 subtable with VariationIndex references in the first and second ValueRecords.
+- [x] Verify the parser retains both VariationIndex OuterIndex/InnerIndex pairs in their correct ValueRecord slots.
+- [x] Resolve both parsed references against an ItemVariationStore with a non-default normalized coordinate.
+- [x] Verify base design-unit adjustments and VariationIndex deltas are scaled and applied to the correct glyph coordinates.
+- [x] Keep the regression in the existing `font_test.go` OpenType GPOS parser test section.
+- [ ] Run focused `TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Fixture commit: `d396372020043e62460dd06a827898d6f6f9c319`; corrected binary offsets commit: `9c4daee78fa7c8e88f5f0ffda8e339354c80be49`. This is an end-to-end parser-to-adjustment regression for PairPos Format 1: binary Device offsets are parsed as VariationIndex records, retained in both ValueRecords, then resolved through GDEF's ItemVariationStore during pair adjustment. No production implementation changed. CI results are excluded.
+
+**Next:** Validate Stage 4074. Then add malformed binary VariationIndex reference coverage at the PairPos parser boundary, including truncated six-byte records, shared references, and references crossing sibling table boundaries. CI results are excluded.
