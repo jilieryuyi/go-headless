@@ -139,7 +139,8 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
    break
   }
  }
- // glyf records are padded to a two-byte boundary; allow only one zero pad byte.
- if len(glyphBytes)-pos>1 || (pos<len(glyphBytes) && glyphBytes[pos]!=0) { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
+ // glyf records may be zero-padded to a four-byte boundary.
+ if len(glyphBytes)-pos>3 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") }
+ for _, padding := range glyphBytes[pos:] { if padding != 0 { return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: invalid composite structure") } }
  return out,nil
 }
