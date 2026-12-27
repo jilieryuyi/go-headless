@@ -1,3 +1,14 @@
+## GSUB follow-up — Required LangSys feature selection (2026-12-27)
+
+- [x] Mark the disjoint Coverage Format 2 regression increment validated after the user's full-suite pass.
+- [x] Correct GSUB feature selection so `RequiredFeatureIndex` bypasses the optional-feature tag allow-list while preserving required-first order and deduplication.
+- [x] Add focused GSUB selector regressions for an unknown required tag, duplicate required/optional references, and out-of-range required indices; reuse `font_test.go`.
+- [ ] Run focused GSUB feature-selection tests and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN_PROGRESS — implementation and regression tests committed; local validation pending.
+
+---
+
 ## GSUB follow-up — Disjoint Coverage Format 2 ranges (2026-12-27)
 
 - [x] Correct the parser GoDoc to describe support for both Coverage Format 1 and Format 2.
