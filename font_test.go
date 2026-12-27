@@ -35595,8 +35595,8 @@ func TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubta
 	t.Run("subtable starts inside region list", func(t *testing.T) {
 		data := append([]byte(nil), valid...)
 		binary.BigEndian.PutUint32(data[8:12], 18)
-		if _, err := itemVariationStoreItemDataRanges(data); err == nil {
-			t.Fatal("expected ItemVariationData overlapping VariationRegionList to be rejected")
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil || !strings.Contains(err.Error(), "overlaps VariationRegionList") {
+			t.Fatalf("expected early VariationRegionList overlap rejection, got %v", err)
 		}
 	})
 }
