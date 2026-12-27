@@ -30201,3 +30201,76 @@ func TestFontContainerParsedGvarRequiresTrueTypeVariationTables(t *testing.T) {
 		}
 	})
 }
+
+func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
+	tests := []struct {
+		name       string
+		data       []byte
+		maxPoints  int
+		want       []uint16
+		wantAll    bool
+		wantUsed   int
+		wantErr    bool
+	}{
+		{name: "all points sentinel", data: []byte{0}, maxPoints: 8, wantAll: true, wantUsed: 1},
+		{name: "byte runs accumulate point indices", data: []byte{3, 0, 2, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 4},
+		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 5},
+		{name: "extended point count", data: []byte{0x80, 0x80, 0, 1, 1}, maxPoints: 128, want: []uint16{0, 1}, wantUsed: 5},
+		{name: "first point may be zero", data: []byte{2, 1, 0}, maxPoints: 4, want: []uint16{1, 1}, wantErr: true},
+		{name: "truncated extended count", data: []byte{0x80}, maxPoints: 8, wantErr: true},
+		{name: "truncated point run", data: []byte{2, 1}, maxPoints: 8, wantErr: true},
+		{name: "run exceeds declared count", data: []byte{1, 1, 2}, maxPoints: 8, wantErr: true},
+		{name: "point exceeds glyph point domain", data: []byte{1, 0, 4}, maxPoints: 4, wantErr: true},
+		{name: "count exceeds allocation limit", data: []byte{0x80, 0x80}, maxPoints: 4, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, used, all, err := decodeGvarPackedPointNumbers(tc.data, tc.maxPoints)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("decode point numbers error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if err != nil {
+				return
+			}
+			if all != tc.wantAll || used != tc.wantUsed || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("decoded points = %v, consumed %d, all=%v; want %v, %d, all=%v", got, used, all, tc.want, tc.wantUsed, tc.wantAll)
+			}
+		})
+	}
+}
+
+func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
+	tests := []struct {
+		name     string
+		data     []byte
+		count    int
+		want     []int16
+		wantUsed int
+		wantErr  bool
+	}{
+		{name: "signed byte run", data: []byte{1, 0xff, 2}, count: 2, want: []int16{-1, 2}, wantUsed: 3},
+		{name: "signed word run", data: []byte{0x41, 0xff, 0xfe, 1, 44}, count: 2, want: []int16{-2, 300}, wantUsed: 5},
+		{name: "zero run", data: []byte{0x81, 0xaa}, count: 2, want: []int16{0, 0}, wantUsed: 1},
+		{name: "mixed zero byte and word runs", data: []byte{0x80, 0x01, 0xfe, 0x40, 0x01, 0x2c}, count: 3, want: []int16{0, -2, 300}, wantUsed: 6},
+		{name: "empty output", data: nil, count: 0, want: []int16{}, wantUsed: 0},
+		{name: "truncated byte run", data: []byte{1, 2}, count: 2, wantErr: true},
+		{name: "truncated word run", data: []byte{0x41, 0, 1}, count: 2, wantErr: true},
+		{name: "run exceeds declared count", data: []byte{2, 1, 2, 3}, count: 2, wantErr: true},
+		{name: "truncated control", data: nil, count: 1, wantErr: true},
+		{name: "negative count", data: nil, count: -1, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, used, err := decodeGvarPackedDeltas(tc.data, tc.count)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("decode deltas error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if err != nil {
+				return
+			}
+			if used != tc.wantUsed || !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("decoded deltas = %v, consumed %d; want %v, %d", got, used, tc.want, tc.wantUsed)
+			}
+		})
+	}
+}
