@@ -1,3 +1,18 @@
+## Stage 92 — Keep the IgnoreMarks ligature fixture's horizontal metrics structurally valid (2026-12-28)
+
+- [x] Trace the reported `invalid horizontal metrics` failure to the nested IgnoreMarks fixture in `TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution`.
+- [x] Align the fixture's `hhea.numberOfHMetrics` with its five-glyph `maxp` count and five full `hmtx` records.
+- [x] Preserve strict production validation; correct only the inconsistent synthetic font fixture.
+- [x] Keep the correction in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — fixture header/table consistency correction committed; local full-suite validation pending.
+
+**Acceptance:** The IgnoreMarks extension-wrapped ligature regression reaches GSUB execution with a structurally valid horizontal metrics table, preserves the mark cluster, and passes the user's full local suite. CI is ignored.
+
+---
+
 ## Stage 91 — Keep parsed GVAR IUP interpolation isolated to each contour (2026-12-28)
 
 - [x] Add a public simple-glyph variation regression with two adjacent contours and a shared sparse point stream selecting one point in each contour.
