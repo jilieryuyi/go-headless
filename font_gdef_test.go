@@ -2613,3 +2613,46 @@ func TestGPOSContextFormat3CoverageOffsetsCannotOverlapLookupRecords(t *testing.
 		}
 	})
 }
+
+
+func TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary(t *testing.T) {
+	makeData := func() []byte {
+		data := make([]byte, 38)
+		binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat
+		binary.BigEndian.PutUint16(data[2:], 1)  // BacktrackGlyphCount
+		binary.BigEndian.PutUint16(data[4:], 20) // Backtrack Coverage
+		binary.BigEndian.PutUint16(data[6:], 1)  // InputGlyphCount
+		binary.BigEndian.PutUint16(data[8:], 26) // Input Coverage
+		binary.BigEndian.PutUint16(data[10:], 1) // LookaheadGlyphCount
+		binary.BigEndian.PutUint16(data[12:], 32) // Lookahead Coverage
+		binary.BigEndian.PutUint16(data[14:], 1) // PosCount
+		binary.BigEndian.PutUint16(data[16:], 0) // SequenceIndex
+		binary.BigEndian.PutUint16(data[18:], 0) // LookupListIndex
+		for i, glyph := range []uint16{2, 3, 4} {
+			off := 20 + i*6
+			binary.BigEndian.PutUint16(data[off:], 1) // Coverage Format 1
+			binary.BigEndian.PutUint16(data[off+2:], 1)
+			binary.BigEndian.PutUint16(data[off+4:], glyph)
+		}
+		return data
+	}
+	for _, tc := range []struct {
+		name       string
+		offsetByte int
+	}{
+		{name: "backtrack", offsetByte: 4},
+		{name: "input", offsetByte: 8},
+		{name: "lookahead", offsetByte: 12},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeData()
+			if _, err := parseOpenTypeChainContextPositionFormat3(data, 8, 1); err != nil {
+				t.Fatalf("valid ChainContextPos format 3: %v", err)
+			}
+			binary.BigEndian.PutUint16(data[tc.offsetByte:], 16)
+			if _, err := parseOpenTypeChainContextPositionFormat3(data, 8, 1); err == nil {
+				t.Fatalf("ChainContextPos accepted %s Coverage overlapping PosLookupRecords", tc.name)
+			}
+		})
+	}
+}
