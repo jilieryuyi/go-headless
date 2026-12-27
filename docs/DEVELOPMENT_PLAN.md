@@ -7051,7 +7051,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused paired-bracket regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 - [ ] Fix any mismatch in bracket resolution or run ordering without weakening source-provenance assertions.
 
-**Status:** REGRESSION COMMITTED; user validation pending.
+**Status:** REGRESSION COMMITTED; user validation pending. Commits: `aba17228a750716b3d2c1450f08fae60bbf77f2a` (test), `0ad03a059dfaf18558ca0794e811fbac283bdfad` (UTF-8 source-offset correction).
 
 **Scope:** This test targets the UAX #9 paired-bracket rule in an LTR paragraph containing a Hebrew RTL sequence enclosed in parentheses. It validates the current resolved cluster directions and visual sequence; glyph mirroring remains a shaping/rendering concern and is not asserted by this test.
 
