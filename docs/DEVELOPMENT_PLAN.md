@@ -5771,3 +5771,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Made the relocated LookupList[2] bytes explicit by copying the original lookup record from GSUB offset 112 to its post-insertion location 116, and added a fixture assertion that the relocated lookup type is SingleSubst (type 1) before invoking the parser.
 - **Commit:** `0e169975438fc75b547bd1b06c777ccabecad7bc`.
 - **Next diagnostic:** If the same parser error persists, determine whether the parser receives a different GSUB slice/table length or whether its LookupList base differs from the fixture's assumed offset. Do not weaken reserved lookup-type validation. Run the focused test first, then the full local suite.
+
+
+## GSUB same-Lookup ExtensionSubst execution semantics — 2026-12-27
+
+- **Status:** IN_PROGRESS; corrected the invalid execution expectation; local focused/full test results are still required.
+- **Root cause:** The test incorrectly expected two ExtensionSubst subtables belonging to one Lookup to execute as a sequential transformation pipeline (glyph 0 -> 1 -> 2). A Lookup evaluates its subtables in order and uses the first applicable subtable for the current glyph; the output of one subtable is not fed into the next subtable of that same Lookup.
+- **Change:** Replaced the invalid chained-output assertion with two execution cases against the same parsed Lookup: glyph 0 must be transformed by the first wrapped subtable to glyph 1; glyph 1 must skip the first subtable and be transformed by the second wrapped subtable to glyph 2. The parsed-subtable count and ordering assertions remain intact.
+- **Commit:** `e11722ad6354f11f66a03d8bc95c7584651bbe77`.
+- **Validation:** Not run in this connector-only environment. Run the focused test and then `go test ./... -json -timeout=300s` locally. Do not mark complete until the user reports both pass.
