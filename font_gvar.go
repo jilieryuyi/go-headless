@@ -779,3 +779,75 @@ func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
 	}
 	return coordinates
 }
+
+
+// applyGvarTupleVariationsToOutline applies the weighted tuple deltas to a
+// decoded simple outline. Phantom-point deltas are intentionally returned
+// separately by expandGvarTupleDeltas and are not folded into contour points.
+func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGvarTupleVariation, coordinates []float64) (GlyphOutline, [4]GlyphPoint, error) {
+	var phantom [4]GlyphPoint
+	var flat []GlyphPoint
+	ends := make([]int, 0, len(outline.Contours))
+	for _, contour := range outline.Contours {
+		if len(contour) == 0 {
+			return GlyphOutline{}, phantom, errors.New("goheadless: empty contour in gvar outline")
+		}
+		if len(flat) > maxGlyphOutlinePoints-len(contour) {
+			return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point budget exceeded")
+		}
+		flat = append(flat, contour...)
+		ends = append(ends, len(flat))
+	}
+	if len(flat)+4 > maxGvarDecodedValues || len(flat)+4 > int(^uint16(0))+1 {
+		return GlyphOutline{}, phantom, errors.New("goheadless: gvar outline point domain exceeds limit")
+	}
+	accumX := make([]float64, len(flat)+4)
+	accumY := make([]float64, len(flat)+4)
+	for tupleIndex := range tuples {
+		tuple := &tuples[tupleIndex]
+		scalar, err := tuple.scalarAt(coordinates)
+		if err != nil {
+			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d scalar: %w", tupleIndex, err)
+		}
+		if scalar == 0 {
+			continue
+		}
+		deltas, err := expandGvarTupleDeltas(flat, ends, tuple)
+		if err != nil {
+			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+		}
+		for point, delta := range deltas {
+			accumX[point] += float64(delta.X) * scalar
+			accumY[point] += float64(delta.Y) * scalar
+		}
+	}
+	result := GlyphOutline{Contours: make([][]GlyphPoint, len(outline.Contours))}
+	pointIndex := 0
+	for contourIndex, contour := range outline.Contours {
+		result.Contours[contourIndex] = make([]GlyphPoint, len(contour))
+		for i, point := range contour {
+			dx, dy := math.Round(accumX[pointIndex]), math.Round(accumY[pointIndex])
+			if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
+				dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
+				return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar outline delta exceeds safe range")
+			}
+			x, y := int64(point.X)+int64(dx), int64(point.Y)+int64(dy)
+			if x > 1<<30 || x < -(1<<30) || y > 1<<30 || y < -(1<<30) {
+				return GlyphOutline{}, phantom, errors.New("goheadless: varied glyph coordinate exceeds safe range")
+			}
+			point.X, point.Y = int(x), int(y)
+			result.Contours[contourIndex][i] = point
+			pointIndex++
+		}
+	}
+	for i := range phantom {
+		index := len(flat) + i
+		dx, dy := math.Round(accumX[index]), math.Round(accumY[index])
+		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
+			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
+			return GlyphOutline{}, phantom, errors.New("goheadless: accumulated gvar phantom delta exceeds safe range")
+		}
+		phantom[i] = GlyphPoint{X: int(dx), Y: int(dy)}
+	}
+	return result, phantom, nil
+}
