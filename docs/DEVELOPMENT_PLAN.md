@@ -6734,3 +6734,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST EXPECTATION FIX COMMITTED TO MAIN; validation pending. Commit: 7624da78359fd1331fe8e515129494d644ac93bc.
 
 **Next:** Confirm this focused regression and full suite pass. Then continue the GSUB Format 2 audit with explicit tests for ClassDef Format 1 implicit Class 0 outside its StartGlyph/Count range and Format 2 sparse ranges, preserving Coverage-only selection of the first input glyph.
+
+
+## GSUB Stage 3946 — isolate zero-range ClassDef expansion regression — 2026-12-27
+
+- [x] Re-inspect the repeated failure against the committed test and parser; the reported one-element glyph set is produced by one of the three non-Coverage class positions, but the prior shared assertion did not identify which one.
+- [x] Split the assertion diagnostics by backtrack, input-tail, and lookahead so the next local run identifies the exact ClassDef role and actual glyph count.
+- [x] Keep parser behavior unchanged until the failing role is identified; avoid masking a real Format 2 decoding defect with a weaker assertion.
+- [ ] Re-run `go test ./... -json -timeout=300s` and report the newly identified failing role.
+
+**Status:** DIAGNOSTIC TEST CHANGE COMMITTED TO MAIN; validation pending. Commit: 0d4af8f1a966929fdb0470b5de467a7f4a721891.
+
+**Next:** Use the named assertion output to trace the specific ClassDef offset and implicit Class 0 expansion, then correct the parser or fixture and add a focused regression.
