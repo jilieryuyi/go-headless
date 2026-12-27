@@ -168,3 +168,13 @@
 **Prior validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the initial single-font baseline and dependency updates. The later expansion to 12 family variants requires a fresh local run. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
 
 **Acceptance:** The baseline real-font regression and fixture provenance are committed; follow-up licensed fonts exercise implemented GSUB/GPOS features with documented expected glyph output and positioning; focused tests and the full local suite pass.
+
+## Stage 4j — Preserve repeated GPOS FeatureRecord identity (2026-12-27)
+
+- [x] Extend the existing GPOS FeatureList regression fixture to assert that a LangSys selecting the first of two equal, sorted `kern` records returns feature index `0`.
+- [x] Reuse the same fixture to select the second equal-tag record and assert that selection returns index `1`; repeated FeatureTags do not collapse distinct Feature tables.
+- [x] Keep the test in the existing `font_test.go` module test file; no new test file.
+- [ ] Await user-local targeted and full test results; do not infer test success from repository writes.
+
+**Status:** IN_PROGRESS — regression coverage committed; local execution is pending. CI is excluded.
+
