@@ -36734,3 +36734,35 @@ func FuzzOpenTypeDeviceTableSizeMatchesDecoder(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeCoverageSizeMatchesDecoder verifies that Coverage size
+// preflight agrees with the bounded Coverage decoder on structural acceptance.
+func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 1, 0, 3},
+		{0, 1, 0, 3, 0, 1, 0, 4, 0, 9},
+		{0, 2, 0, 1, 0, 2, 0, 0, 0, 0},
+		{0, 2, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 0},
+		{0, 2, 0xff, 0xff},
+		{0, 3, 0, 0},
+		nil,
+	} {
+		f.Add(seed, uint16(16))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		_, decodeErr := parseOpenTypeCoverageAt(data, 0, glyphCount)
+		size, sizeErr := openTypeCoverageTableSize(data)
+		if decodeErr == nil {
+			if sizeErr != nil {
+				t.Fatalf("Coverage decoder accepted data rejected by size preflight: %x: %v", data, sizeErr)
+			}
+			if size < 4 || size > len(data) {
+				t.Fatalf("accepted Coverage has invalid encoded size %d for %d bytes: %x", size, len(data), data)
+			}
+		}
+		if sizeErr == nil && size > len(data) {
+			t.Fatalf("Coverage preflight accepted out-of-bounds extent %d for %d bytes: %x", size, len(data), data)
+		}
+	})
+}
+
