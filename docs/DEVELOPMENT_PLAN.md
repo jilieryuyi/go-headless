@@ -4,9 +4,9 @@
 - [x] Retain the existing format/version/offset validation cases and ensure each invalid reference is rejected during parsing.
 - [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`2dadbcab`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — all four VVAR map slots now have explicit invalid outer/inner reference regressions; user-local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — all four VVAR map slots reject nonexistent outer/inner references; the user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Every VVAR DeltaSetIndexMap slot rejects references to nonexistent outer or inner ItemVariationData sets; valid maps remain accepted; the user's full local suite passes. CI is ignored.
 
