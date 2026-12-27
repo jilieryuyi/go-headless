@@ -7920,3 +7920,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `062d60120b941fa5279869a70484577bf39462e4`.
 
 **Next:** After validation, extend the same exact-target and full-run traversal contract to MarkToLigature, MarkToMark, and CursivePos referenced lookups; then add failure-atomicity coverage for attachment and cursive anchor resolution.
+
+## Font shaping Stage 4052 — Contextual MarkToLigature, MarkToMark, and CursivePos target scoping — 2026-12-27
+
+- [x] Add contextual referenced MarkToLigature coverage: retain the full run for ligature-base/component lookup while attaching only the selected SequenceIndex mark.
+- [x] Add contextual referenced MarkToMark coverage: resolve the preceding Mark2 anchor while modifying only the selected Mark1 target.
+- [x] Add contextual referenced CursivePos coverage: resolve the target glyph's following entry partner while leaving adjacent non-target pairs untouched.
+- [x] Keep all three regressions in the existing `font_test.go` module test file.
+- [ ] Run the focused `TestGPOSContextualReferencedAttachmentLookupsScopeSequenceTarget` regression.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. The user-reported full-suite pass preceded this increment and is not treated as validation of these new tests. No production behavior change was required by the initial exact-target audit; the tests lock down the existing scoped-dispatch contract before the next attachment atomicity increment. CI results are excluded.
