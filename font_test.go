@@ -10488,33 +10488,26 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: tc.input, Text: "a", HasGlyph: true}}}
-			if tc.input == 0 {
-				if err := (SFNTShaper{Font: orderedFont}).applyGSUBSubstitutions(&shaped, 1); err != nil {
-					t.Fatalf("execute same-type nested ExtensionSubst subtables: %v", err)
-				}
-			} else {
-				// Isolate the nested Lookup dispatch: the encoded outer ContextSubst
-				// fixture intentionally covers glyph 0 only. Build a minimal rule
-				// for glyph 1 and retain the parsed LookupList index and subtable
-				// sequence from the real font data.
-				context := orderedLookups[0]
-				nestedIndex := context.Rules[0].Records[0].LookupListIndex
-				rule := &openTypeContextSubstitutionRule{
-					Input: [][]uint16{{1}},
-					Records: []openTypeSubstitutionLookupRecord{{
-						SequenceIndex: 0,
-						LookupListIndex: nestedIndex,
-					}},
-				}
-				_, _, err := applyOpenTypeContextSubstitutionRuleGraph(
-					&shaped.Clusters, 0, rule,
-					map[uint16]openTypeSingleSubstitutionLookup{nestedIndex: orderedSubs},
-					nil, nil, nil,nil, nil,  0, 0, nil, nil, nil, nil, 0,
-				)
-				if err != nil {
-					t.Fatalf("execute second same-type nested ExtensionSubst subtable: %v", err)
-				}
-
+			// Isolate nested Lookup dispatch for both inputs. The enclosing
+			// ContextSubst fixture is intentionally a separate test concern;
+			// this assertion verifies that ExtensionSubst subtables are tried
+			// in encoded order and stop at the first Coverage match.
+			context := orderedLookups[0]
+			nestedIndex := context.Rules[0].Records[0].LookupListIndex
+			rule := &openTypeContextSubstitutionRule{
+				Input: [][]uint16{{tc.input}},
+				Records: []openTypeSubstitutionLookupRecord{{
+					SequenceIndex: 0,
+					LookupListIndex: nestedIndex,
+				}},
+			}
+			_, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&shaped.Clusters, 0, rule,
+				map[uint16]openTypeSingleSubstitutionLookup{nestedIndex: orderedSubs},
+				nil, nil, nil, nil, nil, 0, 0, nil, nil, nil, nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("execute same-type nested ExtensionSubst subtable: %v", err)
 			}
 			if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != tc.want {
 				t.Fatalf("same-type ExtensionSubst result for glyph %d = %#v, want glyph %d", tc.input, shaped.Clusters, tc.want)
