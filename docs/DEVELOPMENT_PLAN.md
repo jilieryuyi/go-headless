@@ -8105,7 +8105,7 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 
 **Status:** FIX COMMITTED TO `main`; LOCAL RE-VALIDATION PENDING. Commit: `b1b3369fcac9dbde3853f2902425b07e28ee1877`. No production-code change was needed; the failure was an incorrect test fixture, not a LookupFlag implementation defect.
 
-**Next:** Re-run the full suite to validate the corrected fixture and Stage 4060 together. Then proceed with nested PairPos VariationIndex rollback and successful composition coverage. CI results are excluded.
+**Validation closure:** The user reports `go test ./... -json -timeout=300s` passing after this fixture correction, validating the corrected Stage 4058 fixture and Stage 4060 together. The next increment is Stage 4061 below. CI results are excluded.
 
 
 ## Font shaping Stage 4061 — Nested PairPos VariationIndex rollback — 2026-12-27
