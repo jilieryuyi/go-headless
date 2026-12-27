@@ -27456,3 +27456,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Inspect the four omitted failures from the user's seven-failure run after the visible MarkToMark failures are resolved.
 
 **Status:** IMPLEMENTED — EXPLICIT CHILD-ORIGIN SNAPSHOT AND NON-NIL OVERFLOW FIXTURE COMMITTED; LOCAL VALIDATION PENDING. Commits: `83fbcb4`, `e3668dc`. CI is excluded.
+
+
+## Font Stage 4055 — Correct MarkToMark replacement semantics (2026-12-27)
+
+- [x] Resolve the real DejaVu Sans and GDEF discrepancy: MarkToMark replaces the child's earlier MarkToBase placement; it must use the positioned parent origin plus anchor delta, without adding the child's stale offset.
+- [x] Update the nested contextual MarkToMark filtering regression to expect replacement semantics while preserving the filtered intermediate mark and child advance.
+- [x] Keep the non-finite regression meaningful by overflowing the parent-origin plus parent-anchor addition, rather than relying on the child's prior offset.
+- [ ] Obtain user-reported full local validation for the previously single failing real-font test and the complete suite.
+
+**Status:** IMPLEMENTED — MARKTOMARK REPLACEMENT SEMANTICS AND TARGETED REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. Commits: `6c94e70`, `ae78c3f`, `1855c72`. CI is excluded.
