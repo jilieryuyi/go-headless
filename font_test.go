@@ -23112,10 +23112,10 @@ func TestOpenTypeMultipleSubstitutionCoverageFormat2(t *testing.T) {
 	// Format 2 range record. Its available byte range must stop at Coverage.
 	overlap := make([]byte, 24)
 	put16(overlap, 0, 1)
-	put16(overlap, 2, 14) // Coverage begins after the Sequence count.
+	put16(overlap, 2, 14) // Coverage begins before the Sequence's declared payload ends.
 	put16(overlap, 4, 1)
 	put16(overlap, 6, 8)
-	put16(overlap, 8, 2) // Two outputs need six bytes, but only four precede Coverage.
+	put16(overlap, 8, 3) // Three outputs need eight bytes, but only six precede Coverage.
 	put16(overlap, 10, 3)
 	put16(overlap, 12, 4)
 	put16(overlap, 14, 2) // Coverage Format 2.
