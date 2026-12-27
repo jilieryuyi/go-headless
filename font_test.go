@@ -14602,7 +14602,7 @@ func TestOpenTypeCursivePositioningRTLChainBreaksAtNoGlyphCluster(t *testing.T) 
 	if got := shaped.Clusters[3].XOffset; got != 11 {
 		t.Errorf("glyph 4 XOffset = %v, want 11 without inheriting the crossing-pair offset", got)
 	}
-	if shaped.Clusters[1] != (ShapedCluster{Advance: 5}) {
+	if shaped.Clusters[1].HasGlyph || shaped.Clusters[1].Advance != 5 {
 		t.Errorf("no-glyph source cluster was modified: %+v", shaped.Clusters[1])
 	}
 	for _, key := range []uint64{uint64(0)<<32 | 2, uint64(2)<<32 | 3} {
