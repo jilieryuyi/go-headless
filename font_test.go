@@ -35545,6 +35545,8 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		{0, 1, 0, 0, 0, 16, 0, 2, 0, 0, 0, 26, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		// An empty ItemVariationData subtable begins exactly at VariationRegionList end.
 		{0, 1, 0, 0, 0, 12, 0, 1, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// ItemVariationData precedes the VariationRegionList in physical storage.
+		{0, 1, 0, 0, 0, 18, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	} {
 		f.Add(seed)
 	}
@@ -35670,5 +35672,46 @@ func TestItemVariationStoreItemDataRangesAcceptRegionAdjacentSubtable(t *testing
 	}
 	if ranges[0].start != 16 || ranges[0].end != 22 {
 		t.Fatalf("unexpected adjacent subtable range: %+v", ranges[0])
+	}
+}
+
+
+func TestItemVariationStoreExtentIncludesRegionListAfterItemData(t *testing.T) {
+	// The empty ItemVariationData subtable occupies [12,18), followed by
+	// the empty VariationRegionList at [18,22). Offset-table order and
+	// physical structure order therefore differ.
+	data := []byte{
+		0, 1, 0, 0, 0, 18, 0, 1,
+		0, 0, 0, 12,
+		0, 0, 0, 0, 0, 0, // Empty ItemVariationData at offset 12.
+		0, 0, 0, 0, // Empty VariationRegionList at offset 18.
+	}
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode store with trailing VariationRegionList: %v", err)
+	}
+	if len(store.Data) != 1 || len(store.Data[0].Regions) != 0 {
+		t.Fatalf("decoded store = %#v; want one empty ItemVariationData subtable", store)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe ItemVariationData range: %v", err)
+	}
+	if len(ranges) != 1 || ranges[0].start != 12 || ranges[0].end != 18 {
+		t.Fatalf("ItemVariationData ranges = %+v; want [12,18)", ranges)
+	}
+	regionStart, regionEnd, err := itemVariationStoreRegionListRange(data)
+	if err != nil {
+		t.Fatalf("probe trailing VariationRegionList range: %v", err)
+	}
+	if regionStart != 18 || regionEnd != 22 {
+		t.Fatalf("VariationRegionList range = [%d,%d); want [18,22)", regionStart, regionEnd)
+	}
+	extent, err := itemVariationStoreEncodedLength(data)
+	if err != nil {
+		t.Fatalf("calculate encoded store extent: %v", err)
+	}
+	if extent != 22 {
+		t.Fatalf("encoded store extent = %d; want 22", extent)
 	}
 }
