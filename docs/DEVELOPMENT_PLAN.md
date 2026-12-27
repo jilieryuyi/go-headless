@@ -6404,3 +6404,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — the reported compile-time “not enough arguments” call sites are updated; local Go compilation remains unverified in this environment.
 
 **Commits:** `4c354e6` (production call site), `0e77764` (font test call sites).
+
+
+## GSUB Stage 3921 — Repair nested ChainContextSubst regression fixture — 2026-12-27
+
+- [x] Correct the nested SingleSubst fixture assignment to use the declared `openTypeSingleSubstitutionLookup` slice-of-maps shape.
+- [x] Preserve the nested ChainContextSubst graph arguments in both execution and cycle-rollback cases.
+- [x] Re-audit all `applyOpenTypeContextSubstitutionRuleGraph` call sites in `font_test.go`; the current `main` snapshot contains 14 invocations with 16 arguments each.
+- [ ] Run `gofmt` and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — source-level call-arity audit is clean and the malformed fixture literal is corrected. Local compilation and tests have not been run in this environment.
+
+**Commit:** `a14a7e7` (nested GSUB fixture literal).
