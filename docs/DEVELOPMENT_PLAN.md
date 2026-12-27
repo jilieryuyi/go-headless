@@ -6163,3 +6163,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `691ce24` (LookupFlag filtering regression), `fa6d579` (parser support documentation).
 
 **Validation limitation:** The user's 2026-12-27 full-suite pass validates the nested Type-8 implementation and previously committed tests. The new IgnoreMarks regression was added after that report and still requires a fresh local run. No local Go test or gofmt is claimed; CI remains excluded.
+
+
+## GSUB nested-context helper signature compile regression — 2026-12-27
+
+- [x] Reconcile all direct test calls to `applyOpenTypeContextSubstitutionRuleGraph` with the added `nestedReverseChains` parameter.
+- [x] Update all 12 call sites in the existing `font_test.go` test file, inserting an explicit nil map where the test does not exercise nested Type-8 rules.
+- [x] Preserve existing nested-context maps, LookupFlag/GDEF arguments, cycle-path fixtures, and depth-guard fixtures in their original parameter positions.
+- [ ] Run `go test ./... -json -timeout=300s` and confirm the compile-stage errors are gone.
+
+**Status:** SOURCE FIX COMMITTED; USER VALIDATION PENDING.
+
+**Commits:** `88c321b` (update all direct test-helper calls).
+
+**Failure addressed:** User reported 12 compile errors in `font_test.go` after the nested reverse-chain helper signature gained the `nestedReverseChains` parameter. The fix inserts the missing argument in each affected direct call. No local Go test or gofmt is claimed; CI remains excluded.
