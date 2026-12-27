@@ -24491,3 +24491,38 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 		t.Fatalf("over-limit chain partially mutated clusters: got %#v, want %#v", clusters, before)
 	}
 }
+
+
+func TestGPOSContextualLookupIsAtomicAcrossMatchedPositions(t *testing.T) {
+	base := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 2},
+		{GlyphID: 10, HasGlyph: true, XOffset: 4},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				},
+				{
+					Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 99}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{5: {XPlacement: 19}},
+		},
+	}
+	clusters := append([]ShapedCluster(nil), base...)
+	err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+	if err == nil || !strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("later missing dependency error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(clusters, base) {
+		t.Fatalf("failed multi-position contextual lookup partially mutated clusters: got %#v, want %#v", clusters, base)
+	}
+}
