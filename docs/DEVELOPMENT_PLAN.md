@@ -1160,6 +1160,7 @@
 - [x] Fuzz arbitrary table bytes, glyph counts, and optional class-count limits through `parseOpenTypeContextClassDefinition`.
 - [x] Assert accepted expansions have exactly one class per glyph and enforce the class limit whenever a nonzero limit is supplied.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `7a728c63`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
