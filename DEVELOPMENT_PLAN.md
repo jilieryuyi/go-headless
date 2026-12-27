@@ -27285,6 +27285,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a valid ChainContextPos format 3 fixture with zero BacktrackGlyphCount and zero LookaheadGlyphCount.
 - [x] Verify the single Input Coverage is parsed and the empty groups remain empty.
 - [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
-- [ ] Run the focused optional-group and related ChainContextPos format 3 tests, then the full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** IMPLEMENTED — regression test committed as `106b6fc40990aa571324f09c6ce7c3204f32a88b`; local validation pending.
+**Status:** COMPLETED — both optional context groups may be empty while the required Input group remains valid. Test commit: `106b6fc40990aa571324f09c6ce7c3204f32a88b`.
+
+## GPOS Stage 4040 — Validate Backtrack and Lookahead empty groups independently — 2026-12-27
+
+- [x] Add a case with empty Backtrack and non-empty Input/Lookahead groups.
+- [x] Add a case with non-empty Backtrack/Input and empty Lookahead.
+- [x] Assert the surviving Coverage groups retain their respective glyph sets.
+- [x] Keep both cases in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused independent-empty-group tests and full local suite after synchronizing `main`.
+
+**Status:** IMPLEMENTED — tests committed as `c59fe00913da7abcc8b89273238c04bc40d6ce79` and corrected in `1bf3a6e8418d114d6e207c3087403b9bafd0f988`; local validation pending.
