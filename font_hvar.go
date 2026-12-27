@@ -79,6 +79,7 @@ func (m *deltaSetIndexMap) index(glyph uint16) deltaSetIndex {
 type hvarTable struct {
 	store *itemVariationStore
 	advanceMap *deltaSetIndexMap
+	lsbMap *deltaSetIndexMap
 }
 
 // itemVariationStoreEncodedLength returns the byte extent of a validated store.
@@ -199,7 +200,7 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			}
 		}
 	}
-	return &hvarTable{store: store, advanceMap: maps[0]}, nil
+	return &hvarTable{store: store, advanceMap: maps[0], lsbMap: maps[1]}, nil
 }
 
 // GlyphHorizontalMetricsWithVariations returns variation-aware horizontal
@@ -250,4 +251,43 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 		return 0, 0, errors.New("goheadless: invalid HVAR-adjusted advance width")
 	}
 	return adjusted, bearing, nil
+}
+
+// GlyphHorizontalSideBearingWithVariations returns the HVAR-adjusted left
+// side bearing in design units. Unlike the legacy int16 metric API, the
+// floating-point result preserves fractional ItemVariationStore deltas.
+// When HVAR is absent, the static bearing is returned: gvar already moves
+// the outline and phantom points together, so no additional origin shift
+// should be applied by the caller.
+func (f *FontContainer) GlyphHorizontalSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
+	_, bearing, err := f.GlyphHorizontalMetrics(glyph)
+	if err != nil {
+		return 0, err
+	}
+	hvarData, ok := f.Table("HVAR")
+	if !ok {
+		return float64(bearing), nil
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: HVAR requires valid fvar axes: %w", err)
+	}
+	coordinates, err := f.normalizedVariationCoordinatesInAxisOrder(overrides)
+	if err != nil {
+		return 0, err
+	}
+	parsed, err := parseHVARTable(hvarData, len(axes))
+	if err != nil {
+		return 0, err
+	}
+	index := parsed.lsbMap.index(glyph)
+	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: HVAR left side bearing delta: %w", err)
+	}
+	adjusted := float64(bearing) + delta
+	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < -32768 || adjusted > 32767 {
+		return 0, errors.New("goheadless: invalid HVAR-adjusted left side bearing")
+	}
+	return adjusted, nil
 }
