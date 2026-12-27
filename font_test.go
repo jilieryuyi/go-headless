@@ -1551,6 +1551,8 @@ func TestCompositeGlyphOutline(t *testing.T) {
   {GlyphID: 2, HasGlyph: true, Advance: 5},
  }}
  ligatureAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), ligatureAtomic.Clusters...)}
+ ligatureFlags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{99: true}}
+ ligatureFlagsBefore := map[int]bool{99: true}
  ligatureAtomicLookup := &gposMarkLigatureLookup{
   marks: map[uint16]gposMarkBaseRecord{
    0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
@@ -1560,10 +1562,13 @@ func TestCompositeGlyphOutline(t *testing.T) {
    1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 30, Y: 40}}}},
   },
  }
- if err := applyOpenTypeMarkToLigatureWithLookup(&ligatureAtomic, ligatureAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+ if err := applyOpenTypeMarkToLigatureWithLookup(&ligatureAtomic, ligatureAtomicLookup, ligatureFlags, 1, &gposDeviceContext{Font: f}); err == nil {
   t.Fatal("MarkToLigature accepted a later mark's invalid Anchor format-2 point")
  }
  assertUnchangedAfterAnchorError("MarkToLigature", ligatureAtomicBefore, ligatureAtomic)
+ if !reflect.DeepEqual(ligatureFlags.matchedAttachmentGlyphs, ligatureFlagsBefore) {
+  t.Fatalf("MarkToLigature committed partial lookup match state: got %v want %v", ligatureFlags.matchedAttachmentGlyphs, ligatureFlagsBefore)
+ }
 
  markMarkAtomic := ShapedText{Clusters: []ShapedCluster{
   {GlyphID: 1, HasGlyph: true},
@@ -1571,6 +1576,8 @@ func TestCompositeGlyphOutline(t *testing.T) {
   {GlyphID: 0, HasGlyph: true, Advance: 5},
  }}
  markMarkAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), markMarkAtomic.Clusters...)}
+ markMarkFlags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{98: true}}
+ markMarkFlagsBefore := map[int]bool{98: true}
  markMarkAtomicLookup := &gposMarkMarkLookup{
   marks: map[uint16]gposMarkBaseRecord{
    0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
@@ -1580,10 +1587,13 @@ func TestCompositeGlyphOutline(t *testing.T) {
    0: {{AnchorFormat: 2, PointIndex: pointIndex}},
   },
  }
- if err := applyOpenTypeMarkToMarkWithLookup(&markMarkAtomic, markMarkAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+ if err := applyOpenTypeMarkToMarkWithLookup(&markMarkAtomic, markMarkAtomicLookup, markMarkFlags, 1, &gposDeviceContext{Font: f}); err == nil {
   t.Fatal("MarkToMark accepted a parent mark's invalid Anchor format-2 point")
  }
  assertUnchangedAfterAnchorError("MarkToMark", markMarkAtomicBefore, markMarkAtomic)
+ if !reflect.DeepEqual(markMarkFlags.matchedAttachmentGlyphs, markMarkFlagsBefore) {
+  t.Fatalf("MarkToMark committed partial lookup match state: got %v want %v", markMarkFlags.matchedAttachmentGlyphs, markMarkFlagsBefore)
+ }
 
  cursiveAtomic := ShapedText{Clusters: []ShapedCluster{
   {GlyphID: 1, HasGlyph: true, Advance: 10},
