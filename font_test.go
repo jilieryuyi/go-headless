@@ -22681,3 +22681,136 @@ func TestSplitTrailingVariationSelectors(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSFNTShaperExecutesTopLevelMultipleSubstitutionAndExtensionLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	buildFont := func(extension bool) *FontContainer {
+		// MultipleSubst Format 1: glyph 1 expands to glyphs 4 and 5.
+		subtable := make([]byte, 20)
+		put16(subtable, 0, 1)  // Format 1.
+		put16(subtable, 2, 14) // Coverage offset.
+		put16(subtable, 4, 1)  // SequenceCount.
+		put16(subtable, 6, 8)  // Sequence offset.
+		put16(subtable, 8, 2)  // Two output glyphs.
+		put16(subtable, 10, 4)
+		put16(subtable, 12, 5)
+		put16(subtable, 14, 1) // Coverage Format 1.
+		put16(subtable, 16, 1)
+		put16(subtable, 18, 1) // Input glyph 1.
+
+		var lookup []byte
+		if extension {
+			lookup = make([]byte, 16+len(subtable))
+			put16(lookup, 0, 7) // ExtensionSubst.
+			put16(lookup, 4, 1)
+			put16(lookup, 6, 8)
+			put16(lookup, 8, 1) // ExtensionSubst Format 1.
+			put16(lookup, 10, 2) // Wrapped MultipleSubst.
+			put32(lookup, 12, 8)
+			copy(lookup[16:], subtable)
+		} else {
+			lookup = make([]byte, 8+len(subtable))
+			put16(lookup, 0, 2) // MultipleSubst.
+			put16(lookup, 4, 1)
+			put16(lookup, 6, 8)
+			copy(lookup[8:], subtable)
+		}
+
+		lookupList := make([]byte, 4+len(lookup))
+		put16(lookupList, 0, 1)
+		put16(lookupList, 2, 4)
+		copy(lookupList[4:], lookup)
+
+		gsub := make([]byte, 46+len(lookupList))
+		put32(gsub, 0, 0x00010000)
+		put16(gsub, 4, 10) // ScriptList.
+		put16(gsub, 6, 30) // FeatureList.
+		put16(gsub, 8, 46) // LookupList.
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "rlig")
+		put16(gsub, 36, 8)
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+		copy(gsub[46:], lookupList)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 8)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 8)
+		hmtx := make([]byte, 32)
+		for glyph := 0; glyph < 8; glyph++ {
+			put16(hmtx, glyph*4, uint16(300+glyph*10))
+		}
+
+		data := make([]byte, 0)
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, table []byte) {
+			offset := uint32(len(data))
+			data = append(data, table...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: data, tables: tables}
+	}
+
+	for _, extension := range []bool{false, true} {
+		name := "direct"
+		if extension {
+			name = "extension_wrapped"
+		}
+		t.Run(name, func(t *testing.T) {
+			font := buildFont(extension)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true, Advance: 999, BreakAfter: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true, Advance: 999},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("apply top-level MultipleSubst: %v", err)
+			}
+			if len(shaped.Clusters) != 3 {
+				t.Fatalf("expanded cluster count = %d, want 3: %#v", len(shaped.Clusters), shaped.Clusters)
+			}
+			wantGlyphs := []uint16{4, 5, 2}
+			wantTexts := []string{"a", "", "b"}
+			wantAdvances := []float64{340, 350, 320}
+			for i := range wantGlyphs {
+				got := shaped.Clusters[i]
+				if got.GlyphID != wantGlyphs[i] || got.Text != wantTexts[i] || !got.HasGlyph || got.Advance != wantAdvances[i] {
+					t.Errorf("cluster %d = %+v, want glyph=%d text=%q advance=%v", i, got, wantGlyphs[i], wantTexts[i], wantAdvances[i])
+				}
+			}
+			if shaped.Clusters[0].BreakAfter || !shaped.Clusters[1].BreakAfter || shaped.Clusters[2].BreakAfter {
+				t.Fatalf("BreakAfter propagation = [%v %v %v], want [false true false]", shaped.Clusters[0].BreakAfter, shaped.Clusters[1].BreakAfter, shaped.Clusters[2].BreakAfter)
+			}
+		})
+	}
+
+	t.Run("malformed_sequence_offset", func(t *testing.T) {
+		malformed := make([]byte, 20)
+		put16(malformed, 0, 1)
+		put16(malformed, 2, 14)
+		put16(malformed, 4, 1)
+		put16(malformed, 6, 0xffff)
+		put16(malformed, 14, 1)
+		put16(malformed, 16, 1)
+		put16(malformed, 18, 1)
+		if _, err := parseOpenTypeMultipleSubstitutionSubtable(malformed, 8); err == nil {
+			t.Fatal("expected out-of-bounds Sequence offset to be rejected")
+		}
+	})
+}
