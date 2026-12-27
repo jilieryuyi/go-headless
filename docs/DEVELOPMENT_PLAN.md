@@ -8241,6 +8241,14 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [ ] Run focused `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables`.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `e0c8d3697f45cac590b8769dff8e5857b649f724`. This verifies that first-match precedence is independent of PairPos format ordering and that a matched zero-valued ValueRecord is still a match, not a reason to fall through to a later subtable.
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. The first compile attempt exposed a fixture-builder scope error (`tc` referenced from the outer `makeFont` closure). Fixed by passing the three case-specific format/zero-value flags explicitly into the builder. Fix commit: `37b53e76ee6c46836fd679470cd10af918bc4fb4`. Test commit: `e0c8d3697f45cac590b8769dff8e5857b649f724`. This verifies that first-match precedence is independent of PairPos format ordering and that a matched zero-valued ValueRecord is still a match, not a reason to fall through to a later subtable.
 
 **Next:** Validate Stage 4069. Then cover a non-zero first Format 2 match with explicit-zero ValueRecord2 and confirm the same Lookup's later Format 1 subtable cannot restart at the consumed second glyph. CI results are excluded.
+
+
+### Stage 4069 compile-failure follow-up
+
+- [x] Resolve `undefined: tc` in the fixture builder by passing `secondSubtableFormat2`, `firstSubtableFormat2`, and `firstSubtableZeroValue` as explicit builder arguments.
+- [ ] Re-run focused test and full local test suite.
+
+The failure was a test-fixture lexical-scope error, not a production GPOS failure. Fix commit: `37b53e76ee6c46836fd679470cd10af918bc4fb4`.
