@@ -1663,3 +1663,17 @@
 **Status:** IN PROGRESS — parser change and four-slot regression coverage are committed to `main` (`4a1cbb82789188d3774d0b1632bfb65946448dba`, `68ffaa44b50bde91f680fedcb4cb294ae1acc070`). The user-reported test run exposed two fixture expectation/setup issues in the preceding VVAR change; both are corrected in `683f7586beafbfd7e7c0832870141e47bf6a7c1c`. Stage 85 still awaits a fresh full-suite run. CI is ignored.
 
 **Acceptance:** VVAR accepts valid format-0 mappings and rejects format-1 mappings in every slot; HVAR's shared format-1 support remains unaffected; full local suite passes. CI is ignored.
+
+
+## Stage 103 — Apply outline-specific vertical-origin rules (2026-12-28)
+
+- [x] Verify that TrueType vertical origins are derived from the glyph bounding-box maximum Y plus the vmtx top side bearing; a VORG table must be ignored when TrueType glyf outlines are present.
+- [x] Derive TrueType vertical origins from the glyph header and vertical metrics, including empty glyphs, while rejecting truncated or reversed bounds and out-of-range results.
+- [x] Ignore VVAR vertical-origin mapping data for TrueType outlines; retain VORG/VVAR origin processing for non-glyf outlines.
+- [x] Add a regression using a TrueType glyph, a deliberately malformed VORG table, and an explicit VVAR origin map to prove both are ignored.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 103. CI is ignored.
+
+**Status:** IN PROGRESS — implementation and regression coverage are committed directly to `main` (`ea05a18a450b438c7183e9cd22d2e9501c14c076`, `7ab2f1399bc8758ed48e9dd84f82a39a7a69aa44`, `2cfd64669b36bee7cb539ba4dd9717211d76bf15`, `100e127d77aced3e218bf6f82b8886b00fe48353`). Stage 85 remains pending a fresh full-suite run against the corrected test fixtures. CI is ignored.
+
+**Acceptance:** TrueType vertical origins use `glyf.yMax + vmtx.topSideBearing`; TrueType VORG and VVAR vertical-origin mappings do not override that result; CFF/CFF2 VORG behavior and VVAR origin mappings remain intact; full local suite passes. CI is ignored.
