@@ -6680,3 +6680,18 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - It asserts that a nonmatching attachment-class glyph is skipped during chain matching, remains in the shaped cluster stream, and does not change the SequenceIndex targeted by the nested substitution.
 - Commits: `d89bb662d41901ca52b8901259aedef01bc3ff26`, `c0a7b16d4c932f3bb81c9997285951402ad49a90`.
 - **Validation:** Pending focused and full local test runs. Do not mark this new regression resolved until it passes.
+
+## 2026-12-27 — ChainContextSubst MarkAttachmentType regression validated
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing, including `TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF`.
+- Stage 4106 is accepted based on this user-reported full-suite result.
+- The test validates a Type-6 ChainContextSubst lookup with parsed GDEF GlyphClassDef and MarkAttachClassDef; the nonmatching mark remains in the shaped cluster stream.
+- No production code change was needed.
+
+## New regression — ChainContextSubst UseMarkFilteringSet through parsed GDEF
+
+- Added `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF` to the existing `font_gdef_test.go`.
+- The fixture uses GSUB LookupFlag `UseMarkFilteringSet`, its trailing set index, GDEF 1.2 MarkGlyphSetsDef, and a GlyphClassDef that marks the intervening glyph as a Mark.
+- Set 0 contains glyph 3 while the intervening mark is glyph 2; the contextual rule should skip glyph 2, substitute only the second input glyph, and preserve the skipped mark cluster.
+- Commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture) and `b6fec4e18d9ea770eff9c029508915f64cf91c18` (offset correction).
+- **Validation:** Pending focused and full local test runs. No production code changed.
