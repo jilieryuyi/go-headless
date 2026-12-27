@@ -1,3 +1,16 @@
+## Stage 125 — Cover malformed DeltaSetIndexMap headers and entry bounds (2026-12-28)
+
+- [x] Add direct parser rejection cases for truncated headers and format-1 counts.
+- [x] Cover unsupported formats, reserved entry-format bits, and inner-bit widths larger than the packed entry.
+- [x] Cover zero counts, truncated format-0/format-1 entry arrays, and counts beyond the supported axis-map limit.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit regression coverage directly to `main` (`2a06cdcf`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed header/count/entry-boundary cases are committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** The direct avar DeltaSetIndexMap parser rejects malformed headers and truncated or excessive entry arrays without panic or partial success; full local tests pass. CI is ignored.
+
 ## Stage 124 — Cover DeltaSetIndexMap packed entry widths (2026-12-28)
 
 - [x] Add one-, two-, three-, and four-byte packed entry cases with distinct outer/inner VariationIndex values.
