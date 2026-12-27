@@ -1,3 +1,16 @@
+## Font Stage 4092 — Correct the GPOS Format 1 duplicate RuleSet regression fixture (2026-12-28)
+
+- [x] Reproduce the reported failing subtest from the committed fixture and inspect ContextPos Format 1 header/offset validation.
+- [x] Move the duplicate RuleSet targets from the first byte after the header to offset 12, keeping both targets strictly beyond the complete header while preserving the intentional alias.
+- [x] Keep the correction in the existing `font_test.go`; no production-code change and no new test file. Commit: `0400b0d7`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the corrected fixture and Stage 4091 fuzz target. CI is ignored.
+
+**Status:** FIXTURE CORRECTION COMMITTED; awaiting user-local validation. The reported failure is treated as unresolved until the corrected exact revision passes locally.
+
+**Acceptance:** ContextPos and ChainContextPos Format 1 reject duplicated RuleSet targets and duplicated rule targets; the new ContextPos Format 3 fuzz seed corpus also passes the full suite.
+
+---
+
 ## Font Stage 4091 — Fuzz non-chained GPOS ContextPos Format 3 (2026-12-28)
 
 - [x] Add `FuzzOpenTypeContextPositionFormat3` with a valid two-Coverage seed plus empty, truncated, malformed-offset, and unsupported-format seeds.
@@ -17,9 +30,9 @@
 - [x] Add direct regression coverage for duplicate PosRule/ChainPosRule offsets within a RuleSet.
 - [x] Exercise both parsers with equivalent bounded fixtures and require duplicate sibling targets to fail.
 - [x] Reuse the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `f52233a6`, `e305c10a`.
-- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirms the full suite passes (2026-12-28). CI is ignored.
+- [ ] Re-validate the duplicate sibling-offset cases after the fixture correction; the user's latest run reported `ContextPos/duplicate RuleSet offsets` failing. CI is ignored.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). ContextPos and ChainContextPos Format 1 duplicate sibling-offset cases are validated. Commits: `f52233a6`, `e305c10a`.
+**Status:** REOPENED — PRIOR PASS DID NOT COVER THE REPORTED LOCAL FAILURE. The duplicate RuleSet fixture was moved to a target offset strictly after the complete header (commit `0400b0d7`); await a fresh user-local full-suite result before closing.
 
 **Acceptance:** ContextPos and ChainContextPos Format 1 reject aliased RuleSet offsets and aliased rule offsets, while existing valid Format 1 parsing and full-suite tests remain passing.
 
