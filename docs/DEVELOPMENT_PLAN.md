@@ -6354,7 +6354,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Execute nested Type 6 matching and actions through the shared contextual graph, preserving LookupFlag/GDEF metadata and the active lookup path.
 - [x] Detect nested Type 6 cycles through the shared recursion path and preserve transaction rollback on failure.
 - [x] Add consolidated font_test.go coverage for nested Type 6 execution, cycle rejection, and rollback.
-- [ ] Add binary SFNT fixtures exercising direct and ExtensionSubst-wrapped nested Type 6 LookupList entries end-to-end.
+- [x] Add binary SFNT fixtures exercising direct and ExtensionSubst-wrapped nested Type 6 LookupList entries end-to-end.
 - [ ] Run gofmt, focused nested GSUB tests, and go test ./... -json -timeout=300s locally.
 
 **Status:** IN PROGRESS — NESTED TYPE 6 PARSING/EXECUTION AND GRAPH CYCLE TESTS COMMITTED; SFNT END-TO-END FIXTURES AND LOCAL VALIDATION REMAIN.
@@ -6362,3 +6362,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `74658cc` (nested Type 6 parsing), `b26bff2` (nested Type 6 execution and shared lookup path), `f4c62b9` (nested execution/cycle regressions).
 
 **Validation:** The user reported the baseline full suite passing before these changes. No local Go execution was available in this editing environment; the new changes remain pending local test verification.
+
+
+## GSUB Stage 3918 — SFNT ChainContextSubst Format 3 integration — 2026-12-27
+
+- [x] Add minimal binary SFNT fixtures for a top-level direct Lookup Type 6 Format 3.
+- [x] Add a top-level ExtensionSubst Type 7 fixture wrapping ChainContextSubst Type 6.
+- [x] Verify Backtrack, Input, and Lookahead coverage matching selects the intended glyph and applies the nested SingleSubst record.
+- [x] Add binary SFNT fixtures where a top-level ContextSubst references a nested ChainContextSubst lookup.
+- [x] Exercise both direct nested Type 6 and ExtensionSubst-wrapped nested Type 6 through the selected contextual lookup graph.
+- [x] Fix the nested ExtensionSubst supported-type gate to admit wrapped Type 6 lookups.
+- [ ] Add mixed LookupList ordering, ignored-mark context traversal, and malformed nested Type 6 SFNT cases.
+- [ ] Run gofmt, focused GSUB SFNT tests, and go test ./... -json -timeout=300s locally.
+
+**Status:** IN PROGRESS — DIRECT/EXTENSION TOP-LEVEL AND NESTED SFNT PATHS HAVE REGRESSION FIXTURES; BROADER EDGE CASES AND LOCAL VALIDATION REMAIN.
+
+**Commits:** `6ccb39f` (top-level direct/extension SFNT fixtures), `66274d3` (nested ExtensionSubst Type 6 allow-list fix), `815be40` (nested direct/extension SFNT fixtures).
+
+**Validation:** The user reported the full suite passing before these changes. This editing environment did not execute Go commands; the new fixtures and parser-path change remain pending local verification.
