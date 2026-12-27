@@ -35717,6 +35717,39 @@ func TestItemVariationStoreExtentIncludesRegionListAfterItemData(t *testing.T) {
 }
 
 
+func TestItemVariationStoreSupportCoordinatesRejectInvalidBoundariesAndOrdering(t *testing.T) {
+	makeStore := func(start, peak, end int16) []byte {
+		data := make([]byte, 18)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 8)
+		binary.BigEndian.PutUint16(data[8:10], 1) // One axis.
+		binary.BigEndian.PutUint16(data[10:12], 1) // One region.
+		binary.BigEndian.PutUint16(data[12:14], uint16(start))
+		binary.BigEndian.PutUint16(data[14:16], uint16(peak))
+		binary.BigEndian.PutUint16(data[16:18], uint16(end))
+		return data
+	}
+	for _, tc := range []struct {
+		name string
+		start, peak, end int16
+	}{
+		{name: "start below normalized minimum", start: -16385, peak: 0, end: 16384},
+		{name: "peak above normalized maximum", start: -16384, peak: 16385, end: 16385},
+		{name: "start exceeds peak", start: 1, peak: 0, end: 16384},
+		{name: "peak exceeds end", start: -16384, peak: 1, end: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeStore(tc.start, tc.peak, tc.end)
+			if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "invalid support coordinates") {
+				t.Fatalf("decoder error = %v, want invalid support coordinates", err)
+			}
+			if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "invalid support coordinates") {
+				t.Fatalf("extent preflight error = %v, want invalid support coordinates", err)
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreSupportCoordinatesAcceptNormalizedBoundaries(t *testing.T) {
 	// F2DOT14 support coordinates are inclusive at both normalized endpoints.
 	// Cover degenerate endpoint regions as well as a region spanning the full
