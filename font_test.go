@@ -11391,6 +11391,25 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 		t.Fatalf("multiple ligatures were not applied independently: %+v", doubled.Clusters)
 	}
 
+	// Two non-contiguous ligatures must preserve both source spans in order.
+	interleaved, err := (SFNTShaper{Font: font}).ShapeText("A\uFE0FBA\uFE0FB", TextStyle{FontSize: "10px"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ValidateShapedText("A\uFE0FBA\uFE0FB", interleaved); err != nil {
+		t.Fatalf("multiple non-contiguous ligatures changed source order: %v", err)
+	}
+	if len(interleaved.Clusters) != 6 {
+		t.Fatalf("multiple non-contiguous ligature clusters = %d, want 6: %+v", len(interleaved.Clusters), interleaved.Clusters)
+	}
+	for _, start := range []int{0, 3} {
+		if interleaved.Clusters[start].GlyphID != 3 || !interleaved.Clusters[start].HasGlyph ||
+			interleaved.Clusters[start+1].Text != "\uFE0F" || !interleaved.Clusters[start+1].LigatureSpanContinuation ||
+			interleaved.Clusters[start+2].Text != "B" || !interleaved.Clusters[start+2].LigatureSpanContinuation {
+			t.Fatalf("non-contiguous ligature at cluster %d lost its source span: %+v", start, interleaved.Clusters)
+		}
+	}
+
 	// Nonmatching glyph sequences must remain separate and keep their cmap IDs.
 	unmatched, err := (SFNTShaper{Font: font}).ShapeText("AA", TextStyle{FontSize: "10px"})
 	if err != nil {
