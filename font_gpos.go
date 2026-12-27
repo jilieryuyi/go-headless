@@ -923,8 +923,8 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 	for i := 0; i < featureCount; i++ {
 		record := data[featureOffset+2+i*6 : featureOffset+8+i*6]
 		tag := string(record[:4])
-		if i > 0 && tag <= previousFeatureTag {
-			return nil, errors.New("goheadless: GPOS FeatureRecords are not sorted by unique FeatureTag")
+		if i > 0 && tag < previousFeatureTag {
+			return nil, errors.New("goheadless: GPOS FeatureRecords are not sorted by FeatureTag")
 		}
 		previousFeatureTag = tag
 		relative := int(binary.BigEndian.Uint16(record[4:6]))
