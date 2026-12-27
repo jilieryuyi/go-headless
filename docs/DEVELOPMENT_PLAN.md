@@ -8652,11 +8652,11 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [x] Stage the shaped cluster slice before executing selected GPOS LookupList entries.
 - [x] Commit staged positioning only after every selected lookup completes successfully.
-- [ ] Add a regression with an early selected lookup that changes positioning and a later selected lookup that fails; assert the caller's original clusters remain unchanged.
-- [ ] Run the focused selected-GPOS transaction regression.
-- [ ] Run the GPOS positioning regression group.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Add a regression with an early selected lookup that changes positioning and a later selected lookup that fails; assert the caller's original clusters remain unchanged.
+- [ ] Run the focused `TestSelectedGPOSLookupsRollbackAsOnePositioningPass` regression.
+- [ ] Run the GPOS positioning regression group after adding the regression.
+- [ ] Re-run `go test ./... -json -timeout=300s` after adding the regression.
 
-**Status:** IMPLEMENTED; REGRESSION AND LOCAL VALIDATION PENDING. `SFNTShaper.applyGPOSPairAdjustments` now works on a private cluster copy and copies the result back only on success. Errors returned by contextual, attachment, cursive, SinglePos, or PairPos processing therefore cannot expose earlier selected-lookup changes. The implementation commit is `a30bbf258bea1a92f7c726c6e380a5e8d616900a`. No test result is claimed for this new change yet.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; NEW REGRESSION VALIDATION PENDING. `SFNTShaper.applyGPOSPairAdjustments` stages the complete positioning pass and only copies results to the caller after all selected LookupList entries succeed. The user reported the full suite passing after the implementation commit `a30bbf258bea1a92f7c726c6e380a5e8d616900a`. A new two-Lookup regression now checks that an early XPlacement adjustment is not exposed when a later SinglePos Lookup produces a negative advance. Regression commits: `ff9735f27e3ad73e707482df7b2113f36be086b8` and fixture correction `9a01e2e47eb72fa7c415eaffa62568ff884ac671`. The new test has not yet been run locally. CI results are excluded.
 
-**Next:** Add the multi-lookup failure regression, then run focused and full local tests. CI results remain excluded.
+**Next:** Run the focused rollback regression, the GPOS positioning test group, and the full local suite. CI results remain excluded.
