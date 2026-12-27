@@ -1106,9 +1106,13 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			// resolving those absolute targets, as the top-level parser does.
 			for _, offset := range offsets {
 				target := lookupStart + offset
-				if offset < headerEnd || target < lookupStart || target > len(data)-8 {
+				if offset < headerEnd || target < lookupStart || target > len(data) {
 					return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds")
 				}
+				// Preserve the distinction between an unreadable target and a
+				// target inside the GSUB table whose ExtensionSubst header is
+				// truncated. The latter is malformed wrapper data, not a Lookup
+				// offset error.
 				if _, _, extErr := parseOpenTypeGSUBExtensionSubtable(data[target:]); extErr != nil {
 					return nil, extErr
 				}
