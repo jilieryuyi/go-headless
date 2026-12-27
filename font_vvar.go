@@ -167,6 +167,34 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 	return adjustedAdvance, adjustedBearing, nil
 }
 
+// GlyphVerticalTopSideBearingWithVariations returns the VVAR-adjusted top
+// side bearing in design units. Unlike the legacy int16 metric API, the
+// floating-point result preserves fractional ItemVariationStore deltas.
+// VVAR's top-side-bearing map is optional and has no implicit glyph-index
+// mapping; when VVAR or that map is absent, the static vmtx bearing is returned.
+func (f *FontContainer) GlyphVerticalTopSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
+	_, bearing, err := f.GlyphVerticalMetrics(glyph)
+	if err != nil {
+		return 0, err
+	}
+	parsed, coordinates, err := f.parsedVVAR(overrides)
+	if err != nil {
+		return 0, err
+	}
+	if parsed == nil || parsed.maps[1] == nil {
+		return float64(bearing), nil
+	}
+	delta, err := parsed.delta(1, glyph, coordinates)
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: VVAR top side bearing delta: %w", err)
+	}
+	adjusted := float64(bearing) + delta
+	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < -32768 || adjusted > 32767 {
+		return 0, errors.New("goheadless: invalid VVAR-adjusted top side bearing")
+	}
+	return adjusted, nil
+}
+
 // GlyphVerticalBottomSideBearingWithVariations returns the bottom side
 // bearing in design units. Its static value is advanceHeight - topSideBearing
 // - glyphHeight; VVAR's optional BottomSideBearing map adjusts that value
