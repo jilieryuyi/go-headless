@@ -602,3 +602,15 @@
 - [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This is a test-fixture compilation correction only; production behavior is unchanged. The encoded bit pattern remains the intended out-of-range F2DOT14 value.
+
+
+## Stage 163 — Share exact F2DOT14 VariationRegion support validation (2026-12-28)
+
+- [x] Extract one raw signed-F2DOT14 validator for the normalized domain and ordered support triple.
+- [x] Use the same validator in both the ItemVariationStore extent preflight and the allocating decoder, avoiding drift between their accepted coordinate domains.
+- [x] Add a decoder regression for the lower out-of-domain encoding (-16385) in the existing `font_test.go`.
+- [x] Keep tests in the existing font test module; no new test file.
+- [x] Commit directly to `main`: implementation `f6db9ce9`; regression `8e16775e`.
+- [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The shared check operates on the encoded signed integer, so the preflight and decoder now enforce the same inclusive [-1, 1] F2DOT14 domain and start <= peak <= end ordering before converting accepted values to float64. Stage 162 and its fixture follow-up remain pending local validation until the user reports a successful full run.
