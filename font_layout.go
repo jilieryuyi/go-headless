@@ -1080,10 +1080,20 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 			haveWrappedType := false
 			for _, offset := range offsets {
 				target := lookupStart + offset
-				if offset < headerEnd || target < lookupStart || target > len(data)-8 {
+				if offset < headerEnd || target < lookupStart || target > len(data) {
 					continue
 				}
-				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:])
+				headerData := data[target:]
+				// An offset that still points inside the bounded Lookup must
+				// have its complete wrapper header before that Lookup ends.
+				// Offsets beyond the slice are retained for table-scoped
+				// ExtensionSubst records used by nested Lookup fixtures.
+				if offset < len(lookup) {
+					lookupEnd := lookupStart + len(lookup)
+					if lookupEnd > len(data) { lookupEnd = len(data) }
+					headerData = data[target:lookupEnd]
+				}
+				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(headerData)
 				if typeErr != nil {
 					continue
 				}
@@ -1117,6 +1127,10 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 					return nil, extErr
 				}
 				end := len(data)
+				if offset < len(lookup) {
+					end = lookupStart + len(lookup)
+					if end > len(data) { end = len(data) }
+				}
 				for _, next := range ordered {
 					nextTarget := lookupStart + next
 					if next > offset && nextTarget > target && nextTarget < end { end = nextTarget }
