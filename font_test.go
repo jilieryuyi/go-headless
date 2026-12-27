@@ -19816,23 +19816,26 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
 	}
 
-	// Coverage offsets may intentionally alias a shared Coverage table,
-	// regardless of which contextual position references that table.
+	// Coverage offsets may intentionally alias a shared Coverage table.
+	// Verify only the positions that share an offset; unrelated Coverages
+	// must retain their own glyphs.
 	aliasCases := []struct {
-		name   string
-		mutate func([]byte)
+		name       string
+		mutate     func([]byte)
+		positions  []int
+		wantGlyph  uint16
 	}{
 		{name: "backtrack and lookahead share coverage", mutate: func(data []byte) {
 			binary.BigEndian.PutUint16(data[14:], 22)
-		}},
+		}, positions: []int{0, 3}, wantGlyph: 3},
 		{name: "input and lookahead share coverage", mutate: func(data []byte) {
 			binary.BigEndian.PutUint16(data[14:], 28)
-		}},
+		}, positions: []int{1, 3}, wantGlyph: 4},
 		{name: "all positions share coverage", mutate: func(data []byte) {
 			for _, offsetField := range []int{4, 8, 10, 14} {
 				binary.BigEndian.PutUint16(data[offsetField:], 22)
 			}
-		}},
+		}, positions: []int{0, 1, 2, 3}, wantGlyph: 3},
 	}
 	for _, tc := range aliasCases {
 		t.Run("coverage alias "+tc.name, func(t *testing.T) {
@@ -19842,9 +19845,10 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 			if err != nil {
 				t.Fatalf("parse aliased Coverage tables: %v", err)
 			}
-			for _, coverage := range append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...) {
-				if len(coverage) != 1 || coverage[0] != 3 {
-					t.Fatalf("aliased Coverage = %#v, want [3]", coverage)
+			coverages := append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...)
+			for _, position := range tc.positions {
+				if position >= len(coverages) || len(coverages[position]) != 1 || coverages[position][0] != tc.wantGlyph {
+					t.Fatalf("aliased Coverage position %d = %#v, want [%d]", position, coverages[position], tc.wantGlyph)
 				}
 			}
 		})
