@@ -25,15 +25,16 @@
 
 - [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
 - [x] Expand the initial real-font baseline from Go Regular to 12 redistributable Go Fonts family variants, exercising the same parser/cmap/metrics/shaping/rasterization assertions across regular, bold, italic, medium, monospace, and small-caps designs.
-- [ ] Add independently licensed fixtures with GSUB/GPOS script-language selection, pair positioning, mark attachment, cursive positioning, and variable-font metrics.
+- [x] Add an independently licensed DejaVu Sans real-font fixture with GSUB/GPOS tables and a standard-ligature integration case; preserve upstream font and wrapper license notices.
+- [ ] Extend real-font coverage with independently verified GPOS pair positioning, mark attachment, cursive positioning, Script/LangSys alternatives, and variable-font metrics.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
-- [ ] Add independently verified expected glyph sequences and positioning for complex OpenType shaping cases.
-- [x] Document Go Fonts family fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
+- [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
+- [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [ ] Run focused font tests and obtain a user-reported full-suite pass after the expanded 12-font family regression.
 
 **Status:** IN_PROGRESS — 12-FONT FAMILY REGRESSION COMMITTED; VALIDATION OF THIS EXPANSION AND COMPLEX-SHAPING FIXTURES REMAIN.
 
-**Rationale:** Repository inventory found no standalone font files. The baseline has been expanded to exercise 12 redistributable Go Fonts family variants through a pinned test dependency, covering real SFNT parsing, cmap, metrics, shaping, and rasterization without checking binary fonts into the repository. It deliberately does not claim broad GSUB/GPOS conformance; independently licensed shaping fixtures are still required.
+**Rationale:** Repository inventory found no standalone font files. The baseline exercises 12 Go Fonts family variants and now adds DejaVu Sans as a real GSUB/GPOS-table fixture. The DejaVu regression checks standard-ligature shaping and source preservation without copying binary font files into the repository. It does not yet claim broad GPOS positioning or script/language conformance.
 
 **Prior validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the initial single-font baseline and dependency updates. The later expansion to 12 family variants requires a fresh local run. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
 
