@@ -469,7 +469,7 @@
 - [x] Validate sorted unique ValueTags and every ValueRecord outer/inner VariationIndex against the ItemVariationStore; preserve unknown valid tags for forward compatibility.
 - [x] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
 - [x] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
-- [x] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
+- [x] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, extended record sizes, axis mismatch, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
 - [ ] Obtain user-reported focused and full local validation; CI remains ignored.
 
 **Status:** IN_PROGRESS — MVAR 1.0 parsing, sorted record validation, normalized delta evaluation, and variation-aware horizontal global metrics are committed on main. Synthetic regressions are in the existing font_test.go; local validation is pending. CI is ignored.
