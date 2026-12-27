@@ -242,6 +242,11 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
 			target := absolute + subOffset
+			for otherIndex, otherStart := range lookupStarts {
+				if otherIndex != i && target == otherStart {
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target starts at Lookup %d record", tag, i, j, otherIndex)
+				}
+			}
 			minimumBytes := 2
 			if tag == "GSUB" && lookupType == 7 {
 				minimumBytes = 8
