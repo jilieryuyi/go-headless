@@ -186,6 +186,15 @@ func TestFontContainer(t *testing.T) {
  table[0]='Y'
  table,_=f.Table("head");if string(table)!="test"{t.Fatal("table aliases font")}
  if _,ok:=f.Table("missing");ok{t.Fatal("unexpected table")}
+ // A corrupted in-memory directory must be rejected instead of panicking.
+ f.tables["past-end"] = FontTable{Offset: 31, Length: 4}
+ if _, ok := f.Table("past-end"); ok {
+  t.Fatal("accepted table range extending beyond font data")
+ }
+ f.tables["overflow"] = FontTable{Offset: ^uint32(0), Length: ^uint32(0)}
+ if _, ok := f.Table("overflow"); ok {
+  t.Fatal("accepted overflowing table range")
+ }
  for _,bad:=range [][]byte{nil,[]byte("wOFF00000000"),data[:20]} {
   if _,err:=ParseFontContainer(bad);err==nil{t.Fatal("accepted invalid font")}
  }
