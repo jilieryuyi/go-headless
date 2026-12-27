@@ -313,6 +313,57 @@ func bidiClusterIsNumeric(text string) bool {
 	return true
 }
 
+// bidiClusterNumericSeparatorContext reports whether a single ES/CS/ET
+// cluster participates in a numeric run under the local W4/W5 context.
+// ES and CS are accepted only between matching numeric classes; ET is
+// accepted only adjacent to European numbers. Unresolved separators remain
+// neutral and must not be allowed to bridge strong-direction boundaries.
+func bidiClusterNumericSeparatorContext(clusters []visualTextCluster, index int) bool {
+	if index < 0 || index >= len(clusters) {
+		return false
+	}
+	classOf := func(text string) bidi.Class {
+		if text == "" {
+			return bidi.BN
+		}
+		class := bidi.BN
+		for _, r := range text {
+			properties, _ := bidi.LookupRune(r)
+			current := properties.Class()
+			if class == bidi.BN {
+				class = current
+			} else if class != current {
+				return bidi.BN
+			}
+		}
+		return class
+	}
+	current := classOf(clusters[index].text)
+	if current != bidi.ES && current != bidi.CS && current != bidi.ET {
+		return false
+	}
+	previous, next := bidi.BN, bidi.BN
+	if index > 0 {
+		previous = classOf(clusters[index-1].text)
+	}
+	if index+1 < len(clusters) {
+		next = classOf(clusters[index+1].text)
+	}
+	if current == bidi.ET {
+		return previous == bidi.EN || next == bidi.EN
+	}
+	return (previous == bidi.EN && next == bidi.EN) ||
+		(previous == bidi.AN && next == bidi.AN)
+}
+
+func bidiClusterIsNumericContext(clusters []visualTextCluster, index int) bool {
+	if index < 0 || index >= len(clusters) {
+		return false
+	}
+	return bidiClusterIsNumeric(clusters[index].text) ||
+		bidiClusterNumericSeparatorContext(clusters, index)
+}
+
 func bidiClusterStrongDirection(text, fallback string) string {
 	for _, r := range text {
 		class, _ := bidi.LookupRune(r)
@@ -333,7 +384,7 @@ func bidiClusterHasRTLNeighbors(clusters []visualTextCluster, index int) bool {
 			previousRTL = true
 			break
 		}
-		if clusters[i].direction == "ltr" && !bidiClusterIsNumeric(clusters[i].text) {
+		if clusters[i].direction == "ltr" && !bidiClusterIsNumericContext(clusters, i) {
 			break
 		}
 	}
@@ -405,7 +456,7 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		// by RTL strong text. Resolve this at cluster granularity rather
 		// than relying on x/text run boundaries, which expose parity only.
 		if !baseRTL && cluster.direction == "ltr" &&
-			bidiClusterIsNumeric(cluster.text) &&
+			bidiClusterIsNumericContext(clusters, i) &&
 			bidiClusterHasRTLNeighbors(clusters, i) && level < 2 {
 			level = 2
 		}
