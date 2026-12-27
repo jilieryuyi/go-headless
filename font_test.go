@@ -28895,6 +28895,37 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func TestParseMVARTableIgnoresUnknownPrivateValueTags(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	private := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "AB12", outer: 0xffff, inner: 0xffff}}, 8)
+	parsed, err := parseMVARTable(private, 1)
+	if err != nil {
+		t.Fatalf("parse unknown private MVAR ValueTag: %v", err)
+	}
+	if len(parsed.records) != 0 {
+		t.Fatalf("private MVAR records = %d, want ignored", len(parsed.records))
+	}
+	if delta, err := parsed.delta("hasc", []float64{1}); err != nil || delta != 0 {
+		t.Fatalf("unrelated metric delta = %v, %v; want 0, nil", delta, err)
+	}
+
+	invalidTags := []string{"abcd", "Ab12", "A!12", "1234"}
+	for _, tag := range invalidTags {
+		t.Run(tag, func(t *testing.T) {
+			data := makeMVARTable(store, []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: tag, outer: 0, inner: 0}}, 8)
+			if _, err := parseMVARTable(data, 1); err == nil {
+				t.Fatalf("expected unsupported non-private ValueTag %q to be rejected", tag)
+			}
+		})
+	}
+}
+
 func TestParseMVARTableAcceptsEmptyValueRecordArray(t *testing.T) {
 	// A zero-record MVAR has no ItemVariationStore and therefore a zero offset.
 	data := make([]byte, 12)
