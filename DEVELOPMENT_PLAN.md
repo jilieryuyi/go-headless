@@ -1,3 +1,15 @@
+## GSUB/GPOS — End-to-end Script and LangSys shaping regressions (2026-12-27)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes for the explicit ScriptTag/LanguageTag selector implementation.
+- [x] Add an SFNTShaper-level GSUB regression font with distinct `ccmp` and `locl` lookups under DFLT/arab ScriptRecords and default/ENG LangSys records.
+- [x] Assert the selected Script/LangSys changes the actual output glyph, not only the selected FeatureIndex.
+- [x] Cover missing-language fallback to the script's default LangSys in the shaping path.
+- [ ] Run the new focused end-to-end test and the full local test suite.
+
+**Status:** IN_PROGRESS — end-to-end regression test committed; latest test addition awaits user-local validation.
+
+---
+
 ## GSUB/GPOS — Explicit Script and LangSys selection (2026-12-27)
 
 - [x] Add four-printable-ASCII-byte validation for optional OpenType ScriptTag and LanguageTag values.
@@ -6,9 +18,9 @@
 - [x] Thread the same selection through GPOS PairPos lookup discovery.
 - [x] Explicit missing ScriptTag returns a clear error; missing LanguageTag falls back to the selected Script's default LangSys.
 - [x] Add focused selector regressions for default selection, explicit script/language, language fallback, missing scripts, and malformed tags in `font_test.go`.
-- [ ] Run focused selector/shaper tests and the full local test suite after this implementation.
+- [x] User reports the full `go test ./... -json -timeout=300s` suite passes for the selector implementation.
 
-**Status:** IN_PROGRESS — implementation and regression tests committed; user-local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 ---
 
