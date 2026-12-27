@@ -273,6 +273,7 @@ func (p *Page) LayoutWithTextShaper(shaper TextShaper) ([]*LayoutBox, error) {
 
 func collectLayoutBoxTextRuns(root *xhtml.Node, rules []cssRule, cache map[*xhtml.Node]map[string]string) []TextRun {
 	var runs []TextRun
+	nextSourceNodeID := 0
 	var visit func(*xhtml.Node)
 	visit = func(node *xhtml.Node) {
 		if node == nil {
@@ -297,6 +298,8 @@ func collectLayoutBoxTextRuns(root *xhtml.Node, rules []cssRule, cache map[*xhtm
 			}
 		}
 		if node.Type == xhtml.TextNode {
+			nextSourceNodeID++
+			sourceNodeID := nextSourceNodeID
 			if node.Parent == nil || node.Parent.Type != xhtml.ElementNode {
 				return
 			}
@@ -305,7 +308,9 @@ func collectLayoutBoxTextRuns(root *xhtml.Node, rules []cssRule, cache map[*xhtm
 			if visibility == "hidden" || visibility == "collapse" {
 				return
 			}
-			runs = append(runs, TextRun{Text: node.Data, Style: textStyleFromComputed(style)})
+			runs = append(runs, TextRun{
+				Text: node.Data, Style: textStyleFromComputed(style), SourceNodeID: sourceNodeID,
+			})
 			return
 		}
 		for child := node.FirstChild; child != nil; child = child.NextSibling {
