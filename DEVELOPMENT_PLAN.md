@@ -26706,3 +26706,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. The overflow regression now exercises a true floating-point overflow on both Anchor evaluation paths.
+
+
+## GSUB Stage 3973 — Reject non-finite GPOS CursivePos offsets
+
+- [x] Identify an execution gap: finite anchor coordinates and finite scale do not prevent the combined CursivePos origin/advance/anchor arithmetic from overflowing.
+- [x] Compute both resulting offsets before mutating the target glyph; reject NaN or infinite X/Y results.
+- [x] Add focused regressions to the existing font_test.go for horizontal and vertical overflow, including verification that failed positioning leaves the target glyph unchanged.
+- [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. CursivePos now validates the final combined offsets and avoids partial mutation on numeric failure.
