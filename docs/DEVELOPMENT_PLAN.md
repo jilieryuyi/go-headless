@@ -794,8 +794,8 @@
 - [x] Include the region reference and complete region-list extent in the LongWords fixture.
 - [x] Keep all cases in the existing `font_test.go` fuzz target; no new test file.
 - [x] Commit directly to `main`: `64162ef2`; correct the LongWords fixture extent in `35502f45`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 173.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Ordinary `go test` seed execution accepts the valid empty-row and LongWords fixtures; the range probe and full decoder agree on the resulting subtable ranges.
