@@ -914,6 +914,7 @@
 - [x] Bound shared tuple and tuple-header allocations and validate serialized-data extents; parse per-glyph records on demand rather than eagerly decoding every glyph.
 - [x] Add valid and malformed synthetic fixtures to the existing `font_test.go`; do not add a separate test file.
 - [x] Keep this stage structural only: do not claim that glyph deltas are applied to outlines until packed point/delta decoding and IUP interpolation are implemented.
+- [x] Commit the parser, bounded payload handling, synthetic regression coverage, and FontContainer companion-table checks directly to `main` (`28ac3d9a`, `e6abadfc`, `238f6c9d`, `2e73a463`, `334408f3`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN_PROGRESS — bounded directory and tuple-header parsing is committed; packed point/delta decoding, IUP interpolation, and outline application remain separate follow-up work. No variation deltas are applied by this stage.
