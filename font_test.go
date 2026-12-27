@@ -23076,3 +23076,54 @@ func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 		t.Fatalf("duplicate Sequence offset error = %v, want duplicate-offset rejection", err)
 	}
 }
+
+
+func TestOpenTypeMultipleSubstitutionCoverageFormat2(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:], value)
+	}
+
+	// One Coverage range expands to two glyphs, so Coverage cardinality
+	// matches SequenceCount even though the encoded range count is one.
+	valid := make([]byte, 28)
+	put16(valid, 0, 1)  // MultipleSubst format.
+	put16(valid, 2, 18) // Coverage offset.
+	put16(valid, 4, 2)  // SequenceCount.
+	put16(valid, 6, 10) // Sequence 0.
+	put16(valid, 8, 14) // Sequence 1.
+	put16(valid, 10, 1) // Sequence 0 output count.
+	put16(valid, 12, 3)
+	put16(valid, 14, 1) // Sequence 1 output count.
+	put16(valid, 16, 4)
+	put16(valid, 18, 2) // Coverage Format 2.
+	put16(valid, 20, 1) // One range record.
+	put16(valid, 22, 1) // Start glyph.
+	put16(valid, 24, 2) // End glyph.
+	put16(valid, 26, 0) // StartCoverageIndex.
+	got, err := parseOpenTypeMultipleSubstitutionSubtable(valid, 8)
+	if err != nil {
+		t.Fatalf("parse MultipleSubst Coverage Format 2: %v", err)
+	}
+	if len(got) != 2 || len(got[1]) != 1 || got[1][0] != 3 || len(got[2]) != 1 || got[2][0] != 4 {
+		t.Fatalf("Coverage Format 2 substitution map = %#v, want glyph 1 -> [3], glyph 2 -> [4]", got)
+	}
+
+	// The Sequence payload begins before Coverage but extends into its
+	// Format 2 range record. Its available byte range must stop at Coverage.
+	overlap := make([]byte, 24)
+	put16(overlap, 0, 1)
+	put16(overlap, 2, 14) // Coverage begins after the Sequence count.
+	put16(overlap, 4, 1)
+	put16(overlap, 6, 8)
+	put16(overlap, 8, 2) // Two outputs need six bytes, but only four precede Coverage.
+	put16(overlap, 10, 3)
+	put16(overlap, 12, 4)
+	put16(overlap, 14, 2) // Coverage Format 2.
+	put16(overlap, 16, 1) // One range record.
+	put16(overlap, 18, 1)
+	put16(overlap, 20, 2)
+	put16(overlap, 22, 0)
+	if _, err := parseOpenTypeMultipleSubstitutionSubtable(overlap, 8); err == nil || !strings.Contains(err.Error(), "invalid or truncated GSUB multiple substitution Sequence 0") {
+		t.Fatalf("Format 2 Sequence/Coverage overlap error = %v, want bounded Sequence rejection", err)
+	}
+}
