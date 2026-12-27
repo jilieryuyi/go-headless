@@ -520,3 +520,14 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now compares the known map end with the store start before interpreting overlapping map bytes as a store header. The reported test is the existing regression and must be rerun locally by the user.
 
 **Acceptance:** Map-before-store partial overlap returns the explicit `overlaps variation store` diagnostic; reverse-order overlap remains rejected; valid store-before-map layouts and malformed-map diagnostic ordering remain unchanged. Full local tests pass. CI is ignored.
+
+
+### Stage 158 follow-up — Harden avar overlap error precedence (2026-12-28)
+
+- [x] Recheck the exact regression fixture: DeltaSetIndexMap starts at byte 30, has encoded length 5, and the deliberately overlapping ItemVariationStore starts at byte 34.
+- [x] Make the map-range check use the decoded half-open interval directly (`mapOffset <= storeOffset < mapEnd`), without relying on a redundant ordering predicate.
+- [x] Preserve the overlap diagnostic in the store-extent failure path when the purported store header is actually inside the already parsed map bytes.
+- [x] Commit the defensive diagnostic fix to `main` (`bdc3b15e`).
+- [ ] User-local regression and full-suite validation pending.
+
+**Status:** IMPLEMENTED; VALIDATION PENDING. The prior commit's intended early check was present in the repository, but the user's subsequent run still reported the generic extent error. This follow-up makes the overlap classification explicit at both the early range check and the extent-error boundary. If the same output persists, first verify the local checkout includes commit `bdc3b15e` before changing parser semantics further.
