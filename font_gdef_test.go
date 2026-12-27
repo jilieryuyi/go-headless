@@ -3797,11 +3797,11 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
 		t.Fatalf("apply MarkToLigature across variation-selector continuation: %v", err)
 	}
-	inside := shaped.Clusters[3]
+	inside := shaped.Clusters[4]
 	if inside.XOffset != -475 || inside.YOffset != 34 {
-		t.Fatalf("mark after variation selector and second component offsets = (%v,%v), want (-475,34)", inside.XOffset, inside.YOffset)
+		t.Fatalf("mark after standalone variation selectors and second component offsets = (%v,%v), want (-475,34)", inside.XOffset, inside.YOffset)
 	}
-	after := shaped.Clusters[4]
+	after := shaped.Clusters[5]
 	if after.XOffset != -475 || after.YOffset != 34 {
 		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", after.XOffset, after.YOffset)
 	}
