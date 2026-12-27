@@ -905,3 +905,17 @@
 **Status:** COMPLETED — after syncing current `main`, the user reports the full local test suite passes. The previously reported overlap diagnostic was consistent with a stale or mismatched local revision; no duplicate parser change was necessary.
 
 **Acceptance:** the user's checkout is confirmed at or after `5a4c0318`; the overlap fixture returns `overlaps VariationRegionList` before index decoding; malformed region references and aggregate decoded-budget overflows remain rejected before decoded allocations; full local suite passes. CI is ignored.
+
+## Stage 70 — Establish bounded OpenType gvar structural parsing (2026-12-27)
+
+- [ ] Parse and validate the 1.0 `gvar` header against the font's `fvar` axis count and `maxp` glyph count; require TrueType `glyf`/ `loca` companions.
+- [ ] Validate short/long glyph-data offset arrays, monotonic ranges, shared-tuple extents, and non-overlapping top-level regions before decoding tuple headers.
+- [ ] Decode shared peak tuples and per-glyph tuple headers, including embedded peaks and intermediate start/end tuples; reject reserved bits and invalid shared-tuple references.
+- [ ] Bound tuple/header allocations and serialized-data extents; parse per-glyph records on demand rather than eagerly decoding every glyph.
+- [ ] Add valid and malformed synthetic fixtures to the existing `font_test.go`; do not add a separate test file.
+- [ ] Keep this stage structural only: do not claim that glyph deltas are applied to outlines until packed point/delta decoding and IUP interpolation are implemented.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — starting the first bounded `gvar` parsing layer. The implementation will retain the existing static-outline behavior until variation-delta application is complete.
+
+**Acceptance:** valid `gvar` headers and tuple descriptors are decoded lazily with checked extents; malformed offsets, reserved flags, tuple indices, and coordinate tuples are rejected without oversized allocations; the full local test suite passes. CI is ignored.
