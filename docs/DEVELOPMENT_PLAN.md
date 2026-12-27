@@ -6540,3 +6540,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** FIXES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 3ef59447b8cecffcb625162ee80d48118740dfd6 (specific Format 2 offset diagnostics), 3a23a9827bd01607663496bfd2b6befc463313bc (correct malformed Format 1 fixture expectation).
 
 **Next:** Validate the reported regression cases. Continue auditing Format 1/2/3 parser diagnostics and nested ExtensionSubst table-boundary behavior.
+
+
+## GSUB Stage 3931 — ChainContextSubst Format 1/2 offset diagnostics — 2026-12-27
+
+- [x] Split Format 1 header validation from Coverage offset validation so malformed Coverage references report the affected table rather than a generic combined error.
+- [x] Add Format 1 regression cases for an out-of-range Coverage offset and a Coverage offset into the header.
+- [x] Extend Format 2 malformed-offset coverage to independently exercise Coverage, backtrack ClassDef, input ClassDef, and lookahead ClassDef diagnostics.
+- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (go test ./... -json -timeout=300s).
+
+**Status:** IMPLEMENTATION AND REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: d42626a582fb3c92f6abc768763b011355721ea0 (Format 1 diagnostics), b57d24de5a253e3d2fe5fdf50b47e050289ac4ad (Format 1/2 malformed-offset coverage).
+
+**Next:** Continue checking offset aliasing, sibling boundaries, and malformed Coverage/ClassDef table lengths across ChainContextSubst Formats 1/2/3; then expand SFNT end-to-end fixtures where a concrete parser gap is found.
