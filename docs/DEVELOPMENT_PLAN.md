@@ -6974,3 +6974,22 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPLETED — implementation and regression accepted by the full user-reported Go test suite. Commits: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`, `af8f8c459346cd1c2490fc174716cc7d34e77255` (fixture boundary correction). Commits: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`, `af8f8c459346cd1c2490fc174716cc7d34e77255` (fixture boundary correction).
 
 **Acceptance:** For the same visible glyph pair across two selected LookupList entries, both first-glyph and second-glyph ValueRecord adjustments accumulate in LookupList order; consumption/match state from one Lookup must not suppress the other.
+
+
+## Text layout Stage 3995 — BiDi reordering across styled inline items — 2026-12-27
+
+- [x] Extend the existing `text_layout_test.go` module test file; do not add a new test file.
+- [x] Add a mixed LTR/RTL paragraph split across two independently styled inline items.
+- [x] Assert visual cluster order remains paragraph-wide across the style boundary.
+- [x] Assert each reordered cluster retains its original inline-item index, DOM source-node ID, and UTF-8 source-byte range.
+- [x] Assert visual fragment reconstruction preserves the alternating computed styles.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the current `main` checkout.
+- [ ] Fix any compile/runtime failures without weakening source-provenance or visual-order assertions.
+
+**Status:** IN_PROGRESS — regression committed; local validation pending. Commit: `b51945ea9d0e1e240ae4da2de3033ce1828e1d98`.
+
+**Rationale:** The BiDi pipeline concatenates shaped clusters from all fragments on a line before resolving visual order. Existing regressions exercise mixed-direction text in one inline item; this case verifies that style-run fragmentation does not split paragraph-level ordering and that reordering does not detach source provenance from its originating inline item or DOM text node. The test intentionally uses two styles so the resulting visual sequence must alternate fragments while preserving each cluster's source identity.
+
+**Validation boundary:** No local Go test or formatting command was executed in this GitHub-connected session. The user's prior full-suite pass predates this regression and does not validate it. CI results are excluded.
+
+**Next:** After the focused and full-suite run passes, continue UAX #9 coverage with isolate controls and paired-bracket behavior. Keep all text-layout regressions in the existing module test file.
