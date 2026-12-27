@@ -25350,10 +25350,10 @@ func TestOpenTypeGPOSPairValueRecordsApplyBothDeviceKindsToBothGlyphs(t *testing
 	left := &ShapedCluster{XOffset: 1, YOffset: 2, Advance: 10, YAdvance: 3}
 	right := &ShapedCluster{XOffset: 4, YOffset: 5, Advance: 7, YAdvance: 6}
 	value := gposPairAdjustment{
-		XPlacement: 2,
-		XAdvance:   1,
-		SecondYPlacement: 3,
-		SecondXAdvance:   4,
+		XPlacement:               2,
+		XAdvance:                 1,
+		SecondYPlacement:         3,
+		SecondXAdvance:           4,
 		SecondValueRecordPresent: true,
 		Devices: [8]*gposDeviceTable{
 			variation, nil, pixel, nil,
