@@ -8997,9 +8997,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Configure GPOS SinglePos Format 1 Coverage to include both glyph 2 and substituted glyph 4.
 - [x] Set the GPOS LookupFlag UseMarkFilteringSet and include the trailing MarkFilteringSet index in the Lookup header.
 - [x] Assert the parsed GPOS lookup skips glyph 2 but applies XAdvance +25 to glyph 4, preserving the mark cluster.
-- [ ] Run `TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF` on the synchronized latest `main`.
-- [ ] Run `go test ./... -json -timeout=300s` after the GPOS UseMarkFilteringSet regression is added.
+- [x] Run `TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF` on the synchronized latest `main` (covered by the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after the GPOS UseMarkFilteringSet regression was added (user reports all tests passed).
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `60280662651cf940e1f13b7d0a13546afa04e4d3` (initial fixture) and `6a3b473985f4fb11ee32e3bbe32bfd235f0d2147` (correct Lookup header offsets and mark assertion). No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commits: `60280662651cf940e1f13b7d0a13546afa04e4d3` (initial fixture) and `6a3b473985f4fb11ee32e3bbe32bfd235f0d2147` (correct Lookup header offsets and mark assertion). No production code changed.
 
 **Next:** Add parsed-GDEF MarkAttachmentType coverage to GPOS positioning and attachment traversal, then extend to contextual positioning and multiple nested lookup actions.
+
+## Font shaping Stage 4112 — GPOS MarkAttachmentType after GSUB contextual substitution
+
+- [x] Reuse the parsed SFNT/GDEF 1.0 fixture with GlyphClassDef and MarkAttachClassDef.
+- [x] Configure GPOS SinglePos Format 1 Coverage to include both intervening Mark glyph 2 and substituted glyph 4.
+- [x] Set GPOS LookupFlag MarkAttachmentType = 1 in the Lookup header.
+- [x] Assert parsed GDEF attachment class filtering skips glyph 2 while GPOS applies XAdvance +25 to glyph 4.
+- [x] Assert the filtered Mark cluster retains its glyph ID, source text, and advance.
+- [ ] Run `TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF` on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` after the GPOS MarkAttachmentType regression is added.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`. No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+
+**Next:** Extend MarkAttachmentType coverage from SinglePos filtering into MarkToBase/MarkToLigature/MarkToMark attachment traversal and contextual positioning, including multiple eligible and ineligible marks.
