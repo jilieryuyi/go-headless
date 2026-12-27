@@ -30434,9 +30434,10 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 
 	t.Run("decoded tuple uses stored region metadata", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
-			peak: []float64{0.5},
-			start: []float64{-0.5},
-			end: []float64{1},
+			peak:               []float64{0.5},
+			start:              []float64{-0.5},
+			end:                []float64{1},
+			intermediateRegion: true,
 		}
 		got, err := tuple.scalarAt([]float64{0})
 		if err != nil || math.Abs(got-0.5) > 1e-12 {
