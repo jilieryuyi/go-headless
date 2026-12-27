@@ -36072,7 +36072,7 @@ func FuzzOpenTypePositionLookupRecords(f *testing.F) {
 	}
 	f.Fuzz(func(t *testing.T, data []byte) {
 		count := len(data) / 4
-		got, err := parseOpenTypePositionLookupRecords(data[:count*4], count, 1<<16, 0xffff)
+		got, err := parseOpenTypePositionLookupRecords(data, count, 1<<16, 0xffff)
 		if err != nil {
 			return
 		}
