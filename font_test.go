@@ -11961,7 +11961,7 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 			data = append(data, make([]byte, 14)...)
 			binary.BigEndian.PutUint16(data[12:], 1)
 			binary.BigEndian.PutUint16(data[14:], 14)
-			binary.BigEndian.PutUint16(data[48:], 7)
+			binary.BigEndian.PutUint16(data[44:], 7)
 			return data
 		}},
 	} {
