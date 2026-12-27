@@ -27349,4 +27349,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
 - [ ] Run the focused MarkToMark traversal tests and full local `go test ./... -json -timeout=300s`.
 
-**Status:** TEST ADDED — current implementation already stops at the nearest participating non-Mark2 glyph; the new case explicitly covers the GDEF Mark-class barrier. Local validation pending.
+**Status:** COMPLETED — MarkToMark stops at the nearest participating non-Mark2 glyph, while LookupFlag-filtered glyphs remain skippable. User confirmed the full local test suite passed (2026-12-27).
+
+
+## GPOS Stage 4045 — Reject non-finite MarkToMark advance accumulation atomically — 2026-12-27
+
+- [x] Review MarkToMark's advance accumulation and staged application path.
+- [x] Add a regression using a non-finite parent advance and verify the Mark1 offsets remain unchanged when positioning fails.
+- [x] Keep the test in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused MarkToMark safety/traversal tests and full local `go test ./... -json -timeout=300s`.
+
+**Status:** TEST ADDED — MarkToMark validates accumulated advances before committing offsets; local validation pending.
