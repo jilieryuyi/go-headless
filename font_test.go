@@ -23720,7 +23720,8 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 		left  ShapedCluster
 		exit  *gposMarkBaseAnchor
 		entry *gposMarkBaseAnchor
-		scale float64
+		scale      float64
+		lookupFlag uint16
 	}{
 		{
 			name: "horizontal overflow",
@@ -23757,11 +23758,22 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 			entry: &gposMarkBaseAnchor{},
 			scale: 1,
 		},
+		{
+			name: "RTL vertical anchor alignment overflow",
+			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1},
+			exit: &gposMarkBaseAnchor{Y: -math.MaxFloat64},
+			entry: &gposMarkBaseAnchor{Y: math.MaxFloat64},
+			scale: 1,
+			lookupFlag: 0x0001,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			shaped := ShapedText{Clusters: []ShapedCluster{tc.left, {GlyphID: 2, HasGlyph: true, XOffset: 17, YOffset: 19}}}
+			if tc.lookupFlag&0x0001 != 0 {
+				shaped.Clusters[1].YOffset = math.MaxFloat64
+			}
 			before := shaped.Clusters[1]
-			flags := &gposPairLookup{matchedCursivePairs: make(map[uint64]bool)}
+			flags := &gposPairLookup{lookupFlag: tc.lookupFlag, matchedCursivePairs: make(map[uint64]bool)}
 			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
 				1: {Exit: tc.exit},
 					2: {Entry: tc.entry},
