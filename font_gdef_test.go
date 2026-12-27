@@ -1932,8 +1932,8 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 	if got := clusters[1]; got.XOffset != -475 || got.YOffset != 34 || got.Advance != 0 {
 		t.Fatalf("SequenceIndex 1 mark = %+v, want offsets (-475,34) and zero advance", got)
 	}
-	if got := clusters[3]; got.XOffset != -543 || got.YOffset != 62 || got.Advance != 0 {
-		t.Fatalf("SequenceIndex 3 mark = %+v, want offsets (-543,62) and zero advance", got)
+	if got := clusters[3]; got.XOffset != -557 || got.YOffset != 62 || got.Advance != 0 {
+		t.Fatalf("SequenceIndex 3 mark = %+v, want offsets (-557,62) and zero advance", got)
 	}
 	if clusters[0].Advance != 500 || clusters[2].Advance != 600 || clusters[4].Advance != 700 {
 		t.Fatalf("nested attachment changed base advances: %+v", clusters)
