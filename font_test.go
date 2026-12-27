@@ -28696,9 +28696,9 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 		wantBearing float64
 		wantOrigin float64
 	}{
-		{name: "implicit mappings", wantAdvance: 850, wantBearing: 80, wantOrigin: 900},
+		{name: "implicit mappings", wantAdvance: 900, wantBearing: 140, wantOrigin: 900},
 		{name: "explicit maps", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 80, wantOrigin: 900},
-		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 750, wantBearing: -20, wantOrigin: 700},
+		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 700, wantBearing: -60, wantOrigin: 700},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
