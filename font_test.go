@@ -18382,6 +18382,45 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 	})
 }
 
+func TestOpenTypeItemVariationStorePreservesOffsetTableOrder(t *testing.T) {
+	// The physical subtables are stored in the opposite order from their
+	// entries in the ItemVariationData offset array. Decoded Data must retain
+	// the logical offset-table indices, not the physical sort order.
+	data := make([]byte, 40)
+	binary.BigEndian.PutUint16(data[0:], 1)  // ItemVariationStore format.
+	binary.BigEndian.PutUint32(data[2:], 16) // VariationRegionList.
+	binary.BigEndian.PutUint16(data[6:], 2)  // Two ItemVariationData entries.
+	binary.BigEndian.PutUint32(data[8:], 30) // Logical entry 0 is physically second.
+	binary.BigEndian.PutUint32(data[12:], 20) // Logical entry 1 is physically first.
+
+	binary.BigEndian.PutUint16(data[16:], 0) // Zero axes.
+	binary.BigEndian.PutUint16(data[18:], 1) // One region.
+
+	writeSubtable := func(offset int, delta int16) {
+		binary.BigEndian.PutUint16(data[offset:], 1)   // One delta row.
+		binary.BigEndian.PutUint16(data[offset+2:], 1) // One 16-bit delta.
+		binary.BigEndian.PutUint16(data[offset+4:], 1) // One region index.
+		binary.BigEndian.PutUint16(data[offset+6:], 0)
+		binary.BigEndian.PutUint16(data[offset+8:], uint16(delta))
+	}
+	writeSubtable(20, -1111)
+	writeSubtable(30, 2222)
+
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("parse reversed physical ItemVariationData order: %v", err)
+	}
+	if len(store.Data) != 2 {
+		t.Fatalf("decoded ItemVariationData count = %d, want 2", len(store.Data))
+	}
+	if got, want := store.Data[0].Deltas[0], []int32{2222}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("logical ItemVariationData[0] deltas = %v, want %v", got, want)
+	}
+	if got, want := store.Data[1].Deltas[0], []int32{-1111}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("logical ItemVariationData[1] deltas = %v, want %v", got, want)
+	}
+}
+
 func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	cases := []struct {
 		name string
