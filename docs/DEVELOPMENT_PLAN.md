@@ -5,6 +5,7 @@
 - [x] Publish the Runtime owner's idle execution marker before replying to a completed top-level request, preventing a caller-visible stale executing state after timer callback recovery.
 - [x] Update the existing GPOS LangSys regression to cover a legal named/default alias; keep tests in font_test.go and javascript_test.go.
 - [x] Extend the existing simple-glyph regression table to accept one-to-three zero alignment bytes and reject nonzero or four-byte suffixes; no new test file.
+- [x] Add a regression for multiple named LangSys records aliasing the same immutable table, in the existing `font_test.go`.
 - [ ] Obtain user-reported focused and full-suite local validation for this fix batch.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION AND REGRESSION UPDATE PREPARED; LOCAL VALIDATION PENDING.
