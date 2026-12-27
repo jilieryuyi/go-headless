@@ -1,3 +1,18 @@
+## Stage 60 — Expand VariationRegion scalar boundary coverage (2026-12-27)
+
+- [x] Preserve the corrected one-sided boundary case from Stage 59 and the independent zero-straddling-axis ignore case.
+- [x] Add explicit positive-start and negative-end boundary cases to the existing `TestOpenTypeVariationRegionScalarAndDeltaEvaluation`.
+- [x] Add degenerate point-support cases: the exact peak has scalar 1, while a coordinate outside the point support has scalar 0.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main` (`3545612a`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN_PROGRESS — edge-case tests committed; full-suite local validation is pending.
+
+**Acceptance:** VariationRegion scalar evaluation is covered at both support boundaries, within interpolation ranges, at degenerate point supports, outside support, and for ignored zero-peak / zero-straddling axes. Full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 59 — Align variation-region boundary fixture with ignored-axis semantics (2026-12-27)
 
 - [x] Recheck the reported fvar 1.1 failure against current `main`: `font_variations.go` already accepts minor versions when the major version is 1 (Stage 58, commit `365e6189`). The reported error therefore comes from a local checkout predating that commit.
