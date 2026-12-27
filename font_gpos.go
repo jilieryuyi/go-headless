@@ -3757,6 +3757,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 		return nil, errors.New("goheadless: invalid GPOS ChainContextPos format 1 header or Coverage offset")
 	}
 	setOffsets := make([]int, 0, ruleSetCount)
+	seenRuleSetOffsets := make(map[int]struct{}, ruleSetCount)
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset == 0 {
@@ -3765,6 +3766,10 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
 			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosRuleSet offset out of bounds")
 		}
+		if _, exists := seenRuleSetOffsets[offset]; exists {
+			return nil, errors.New("goheadless: duplicate GPOS ChainContextPos ChainPosRuleSet offset")
+		}
+		seenRuleSetOffsets[offset] = struct{}{}
 		setOffsets = append(setOffsets, offset)
 	}
 	siblings := append(append([]int(nil), setOffsets...), coverageOffset)
