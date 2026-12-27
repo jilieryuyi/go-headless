@@ -278,7 +278,10 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				minimumBytes = 8
 			}
 			if target < absolute || target > len(lookupData)-minimumBytes {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
+				return nil, fmt.Errorf(
+					"goheadless: invalid %s table: lookup %d subtable %d offset out of bounds (lookup start %d, relative offset %d, target %d, LookupList bound %d, minimum bytes %d)",
+					tag, i, j, absolute, subOffset, target, len(lookupData), minimumBytes,
+				)
 			}
 			// Subtable payloads are addressed relative to their owning Lookup,
 			// but OpenType permits payload storage to overlap the byte interval
