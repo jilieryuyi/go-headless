@@ -19784,7 +19784,7 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 		{name: "sequence index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:], 2) }},
 		{name: "lookup index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[20:], 1) }},
 		{name: "truncated lookup record", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[16:], 2) }},
-		{name: "coverage glyph out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[24:], 8) }},
+		{name: "coverage glyph out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[26:], 8) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := makeSubtable()
