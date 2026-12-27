@@ -1,3 +1,15 @@
+## Stage 112 — Harden VVAR header and variation-axis validation coverage (2026-12-28)
+
+- [x] Extend the existing VVAR parser regression with truncated-header lengths from the empty input through a one-byte-short 24-byte header.
+- [x] Verify that ItemVariationStore axis counts below and above the font's fvar axis count are rejected with an axis-count diagnostic.
+- [x] Keep the cases in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`94529c01`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parser boundary and axis-count regressions are committed; user-local full-suite validation is pending. CI is ignored.
+
+**Acceptance:** All truncated VVAR headers are rejected before offset reads, mismatched ItemVariationStore/fvar axis counts are rejected explicitly, and the user's full local suite passes. CI is ignored.
+
 ## Stage 111 — Validate every VVAR delta-map reference slot (2026-12-28)
 
 - [x] Extend the existing VVAR malformed-table regression to exercise invalid outer and inner delta-set references in all four VVAR map slots: advance height, top side bearing, bottom side bearing, and vertical origin.
