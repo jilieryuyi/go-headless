@@ -37330,8 +37330,31 @@ func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 	})
 }
 
+func TestOpenTypeChainContextPositionFormat3AllowsCrossSectionSharedCoverage(t *testing.T) {
+	data := []byte{0, 3, 0, 1, 0, 16, 0, 1, 0, 16, 0, 1, 0, 16, 0, 0, 0, 1, 0, 1, 0, 5}
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected cross-section shared Coverage offset: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Backtrack) != 1 ||
+		len(rules[0].Input) != 1 || len(rules[0].Lookahead) != 1 {
+		t.Fatalf("unexpected ChainContextPos Format 3 shared Coverage sections: %+v", rules)
+	}
+	for name, section := range map[string][][]uint16{
+		"backtrack": rules[0].Backtrack,
+		"input": rules[0].Input,
+		"lookahead": rules[0].Lookahead,
+	} {
+		if !reflect.DeepEqual(section[0], []uint16{5}) {
+			t.Fatalf("%s shared Coverage = %v, want [5]", name, section[0])
+		}
+	}
+}
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
+		// Backtrack, Input, and Lookahead legally share one Coverage table.
+		{0, 3, 0, 1, 0, 16, 0, 1, 0, 16, 0, 1, 0, 16, 0, 0, 0, 1, 0, 1, 0, 5},
 		// Two input positions legally share one Coverage table.
 		{0, 3, 0, 0, 0, 2, 0, 14, 0, 14, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5},
 		nil,
