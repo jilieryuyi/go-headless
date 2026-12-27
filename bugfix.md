@@ -6832,3 +6832,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Corrected Stage 4118's filtered-mark and child-mark advance expectations to 500, matching the hmtx metrics loaded by the SFNT shaping path. The filtered mark's glyph identity and offsets (7, 8) remain required to stay unchanged; the child retains its anchor-derived offsets (18, 38).
 - Changes committed in `font_gdef_test.go` as `ddd48616f639b9945148d694ada3cd2e67274a53`.
 - Focused regressions and the full `go test ./... -json -timeout=300s` run remain pending. No production code changed; CI results are excluded.
+
+
+## 2026-12-27 — ContextPos/ChainContextPos fixture offset follow-up
+
+- Re-examining the two user-reported MarkToBase failures showed the shared fixture builder is used with two different contextual payload sizes: ContextPos Format 3 is 18 bytes, while ChainContextPos Format 3 is 38 bytes. The Stage 4117 ContextPos test had mistakenly reused the 38-byte ChainContextPos arithmetic, which overwrote anchor bytes and caused `unsupported GPOS Anchor format`.
+- Removed both hand-computed absolute MarkToBase offsets. `buildContextualMarkToBaseGPOS` now accepts an optional target base glyph and writes it directly into the fixture's BaseCoverage before assembling the GPOS LookupList. Both GSUB→ContextPos and GSUB→ChainContextPos tests use this path, eliminating offset arithmetic tied to lookup payload size.
+- The user's MarkToMark failure prints values matching the current committed assertion (`Advance == 500`, offsets `(7,8)`, expected glyph/text). This is inconsistent with a failure of that exact predicate and suggests the test process may be using a different/stale checkout or source revision. The previous fixture commit `ddd48616` and this follow-up `708835b5` must be present locally before rerunning; do not weaken the assertion.
+- Commit: `708835b52a7f4f4130c6a19c55c24543b66de31f` (`test(font): target contextual mark base fixture by glyph`).
+- Validation: pending synchronized local focused regressions and full suite. No production code changed. CI results are excluded.
