@@ -30159,7 +30159,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		if len(glyph.tuples) != 2 || glyph.tuples[0].dataSize != 3 || glyph.tuples[1].dataSize != 6 {
 			t.Fatalf("tuple headers = %+v; want payload sizes 3 and 6", glyph.tuples)
 		}
-		decoded, err := glyph.decodeTupleVariations(5)
+		decoded, err := glyph.decodeTupleVariations(1)
 		if err != nil {
 			t.Fatalf("decode parsed tuple payloads: %v", err)
 		}
