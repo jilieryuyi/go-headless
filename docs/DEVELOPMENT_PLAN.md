@@ -1,3 +1,15 @@
+## Stage 227 — Reject ChainContextPos Format 2 Coverage/ClassDef aliases (2026-12-28)
+
+- [x] Add a shared fixture that is valid when interpreted as either Coverage format 1 or ClassDef format 1, isolating offset aliasing from malformed child data.
+- [x] Add table-driven regression coverage for Coverage aliasing Backtrack, Input, and Lookahead ClassDef offsets.
+- [x] Add all three malformed cases to the existing `FuzzOpenTypeChainContextPositionFormat2` seed corpus.
+- [x] Keep all coverage in `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation and fix any production parser gap exposed by the regression.
+
+**Status:** IN_PROGRESS — regression and fuzz seeds committed to `main`; awaiting local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 2 rejects a Coverage offset that aliases any one of its three ClassDef child tables, even when the aliased bytes are independently valid under both table formats.
+
 
 ## Stage 197 — Fuzz GPOS PairPos format 2 class-matrix parsing (2026-12-28)
 
@@ -1543,10 +1555,10 @@
 - [x] Add a direct regression test for identical Coverage and ClassDef child offsets.
 - [x] Add the malformed header to the existing `FuzzOpenTypeContextPositionFormat2` seed corpus.
 - [x] Keep the test and seed in the existing `font_test.go`; no new test file.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed the complete suite passed on 2026-12-28.
 
 - [x] Commit directly to `main`: `02168d95`.
 
-**Status:** IN_PROGRESS — ContextPos Coverage/ClassDef alias regression and fuzz seed committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ContextPos Format 2 rejects a Coverage offset that aliases its ClassDef child table, and the malformed case is exercised by the existing fuzz target.
