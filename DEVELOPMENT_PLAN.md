@@ -1,3 +1,20 @@
+## GSUB validation and Script/LangSys implementation plan (2026-12-27)
+
+- [x] User reports full `go test ./... -json -timeout=300s` passes on the current `main` baseline.
+- [x] Confirm GSUB default feature selection includes `ccmp`, `locl`, `rlig`, `liga`, required features, and explicitly requested alternates.
+- [x] Confirm GPOS currently has its own default feature selector and uses a different supported-feature set; do not merge selectors by assuming GSUB and GPOS feature policies are identical.
+- [ ] Add validated `ScriptTag` and `LanguageTag` options to `SFNTShaper`, preserving zero-value defaults.
+- [ ] Select the requested ScriptRecord, with documented fallback behavior when it is absent; preserve strict directory validation and avoid silently selecting an unrelated script.
+- [ ] Select the requested LangSysRecord, while retaining the default LangSys when no language is configured; define and test behavior when the requested language is absent.
+- [ ] Thread the same script/language selection through every active GSUB path (context, ligature, and nested lookup discovery) and GPOS parsing.
+- [ ] Keep GSUB and GPOS feature-tag policies independent; required LangSys features remain mandatory in both tables.
+- [ ] Add regression coverage for DFLT/latn defaults, explicit script, explicit language, missing script/language fallback, malformed tags, and required-feature handling.
+- [ ] Run focused font tests and the full local test suite after implementation.
+
+**Status:** PLANNED — selector call chains inspected; implementation not yet started. User-reported full-suite pass applies to the current committed baseline only.
+
+---
+
 ## GSUB follow-up — Default shaping feature validation (2026-12-27)
 
 - [x] User reports `go test ./... -json -timeout=300s` passes after adding default `ccmp` and `locl` selection.
