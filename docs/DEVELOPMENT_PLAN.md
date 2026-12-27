@@ -1,3 +1,18 @@
+## Stage 101 — Preserve IUP interpolation precision for adjacent extreme integer coordinates (2026-12-28)
+
+- [x] Identify precision loss caused by converting absolute extreme integer coordinates to `float64` before subtraction: adjacent values can collapse to the same floating-point number.
+- [x] Compute nonnegative coordinate distances in the unsigned integer domain before converting those distances to `float64`, avoiding both signed overflow and loss of small differences near integer limits.
+- [x] Add positive- and negative-limit adjacent-coordinate regressions to the existing `TestOpenTypeGvarIUPContourInterpolation` table.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit implementation and tests directly to `main` (`443a16d3`, `9d53adf4`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — IUP now calculates the numerator and denominator from unsigned coordinate differences, then converts the distances to `float64`. New cases interpolate the midpoint between adjacent values near both `minInt` and `maxInt`, where converting the absolute coordinates first would lose their difference. Await full local validation. CI is ignored.
+
+**Acceptance:** IUP interpolation avoids signed overflow and retains representable adjacent-coordinate differences at both integer limits; existing interpolation and rounding behavior remains unchanged. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 100 — Prevent integer overflow in GVAR IUP interpolation ratios (2026-12-28)
 
 - [x] Identify and remove integer subtraction before conversion to floating point in the IUP interpolation ratio.
@@ -5,9 +20,9 @@
 - [x] Add a regression to the existing `TestOpenTypeGvarIUPContourInterpolation` using the platform's minimum and maximum `int` coordinates.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit implementation and test directly to `main` (`2d30d0ee`, `679d626c`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — interpolation now calculates `(float64(x)-float64(x1))/(float64(x2)-float64(x1))` rather than subtracting integer coordinates first. The regression verifies midpoint interpolation between `minInt` and `maxInt` remains 5 for endpoint deltas 0 and 10. Await full local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the original signed-integer-overflow fix and the min/max coordinate regression passed the user's full local suite. A separate follow-up (Stage 101) now addresses precision loss when adjacent extreme integers are converted to `float64`. CI is ignored.
 
 **Acceptance:** IUP interpolation ratios remain finite and correct for all representable `int` coordinates without signed integer overflow; ordinary contour interpolation behavior remains unchanged. The user's full local suite passes. CI is ignored.
 
