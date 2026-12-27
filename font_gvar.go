@@ -535,7 +535,12 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 		decoded[i] = entry
 	}
 	if dataPos != len(g.serializedData) {
-		return nil, fmt.Errorf("goheadless: gvar glyph variation data has %d trailing serialized bytes", len(g.serializedData)-dataPos)
+		trailing := g.serializedData[dataPos:]
+		// Glyph variation data records may be padded to the next two-byte
+		// boundary; no tuple payload may consume or hide arbitrary trailing data.
+		if len(trailing) != 1 || trailing[0] != 0 {
+			return nil, fmt.Errorf("goheadless: gvar glyph variation data has %d trailing serialized bytes", len(trailing))
+		}
 	}
 	return decoded, nil
 }
