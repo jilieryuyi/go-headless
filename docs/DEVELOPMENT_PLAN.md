@@ -257,3 +257,17 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — end-to-end tests now assert HVAR advance width 440 and VVAR advance height 840 for compact and LONG_WORDS negative deltas, through both implicit and explicit maps. The initial user build exposed a test call using the wrong VVAR helper signature; corrected it to pass map index and glyph ID, and corrected expected base metrics for glyph 1. Awaiting user-local revalidation.
 
 **Acceptance:** Both public metric APIs apply signed deltas without truncation or unsigned conversion and preserve implicit/explicit map semantics; complete local tests pass. CI is ignored.
+
+## Stage 140 — Verify signed MVAR delta widths through the public font metrics API (2026-12-28)
+
+- [x] Add compact and LONG_WORDS ItemVariationStore fixtures with negative signed columns.
+- [x] Exercise `FontMetricsWithVariations` so MVAR deltas are verified after variation-coordinate normalization and metric application.
+- [x] Use repeated region references to prove both signed columns contribute to the final ascent adjustment.
+- [x] Reuse `font_test.go` and the existing MVAR font/table helpers; do not add a test file.
+- [x] Commit the regression directly to `main`.
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the new public-API regression expects the base ascent 800 to receive the compact or LONG_WORDS signed delta sum (-40 + -20), producing 740. Stage 139 remains pending user-local validation as well.
+
+**Acceptance:** MVAR compact and LONG_WORDS signed values survive parsing, normalized coordinate evaluation, and public font-metric application; full local tests pass. CI is ignored.
+
