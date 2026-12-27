@@ -430,12 +430,13 @@ func TestTextStyleFromComputedPreservesDirection(t *testing.T) {
 
 func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "AبBتC"
+	text := "Aب12שC"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
 		{Text: "ب", Advance: 4},
-		{Text: "B", Advance: 4},
-		{Text: "ت", Advance: 4},
+		{Text: "1", Advance: 4},
+		{Text: "2", Advance: 4},
+		{Text: "ש", Advance: 4},
 		{Text: "C", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
@@ -449,12 +450,12 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 		gotText += fragment.Text
 		for _, span := range fragment.SourceSpans { gotStarts = append(gotStarts, span.StartByte) }
 	}
-	wantStarts := []int{0, 5, 3, 1, 7}
+	wantStarts := []int{0, 5, 3, 4, 1, 7}
 	if !reflect.DeepEqual(gotStarts, wantStarts) {
 		t.Fatalf("visual source order = %v, want %v (visual text %q)", gotStarts, wantStarts, gotText)
 	}
-	if gotText != "AتBبC" || lines[0].Width != 20 {
-		t.Fatalf("visual line = %q width %v, want AتBبC and width 20", gotText, lines[0].Width)
+	if gotText != "Aש12بC" || lines[0].Width != 24 {
+		t.Fatalf("visual line = %q width %v, want Aש12بC and width 24", gotText, lines[0].Width)
 	}
 	if lines[0].Fragments[0].SourceSpans[0].SourceRanges[0].SourceStartByte != 0 ||
 		lines[0].Fragments[0].SourceSpans[1].SourceRanges[0].SourceStartByte != 5 {
@@ -501,13 +502,13 @@ func TestBuildTextLinesKeepsCombiningClusterAtomicDuringBidiReordering(t *testin
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
 	if err != nil { t.Fatal(err) }
-	if len(lines) != 1 || len(lines[0].Fragments) != 3 {
-		t.Fatalf("bidi combining line = %#v, want three directional fragments", lines)
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 || lines[0].Fragments[0].Text != text {
+		t.Fatalf("bidi combining line = %#v, want one fragment retaining logical display text", lines)
 	}
-	if got := lines[0].Fragments[1].Text; got != "ب\u0651" {
-		t.Fatalf("combining cluster text = %q, want original atomic cluster", got)
+	if len(lines[0].Fragments[0].SourceSpans) != 3 {
+		t.Fatalf("combining source spans = %#v, want three atomic clusters", lines[0].Fragments[0].SourceSpans)
 	}
-	span := lines[0].Fragments[1].SourceSpans[0]
+	span := lines[0].Fragments[0].SourceSpans[1]
 	if span.StartByte != 1 || span.EndByte != 5 || span.Text != "ب\u0651" {
 		t.Fatalf("combining cluster source span = %#v, want original byte range [1,5)", span)
 	}
