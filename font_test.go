@@ -19990,6 +19990,56 @@ func TestApplyOpenTypeContextSequenceIndexRemapsAfterMultipleExpansion(t *testin
 	}
 }
 
+
+func TestApplyOpenTypeChainContextSequenceIndexRemapsAfterMultipleExpansion(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 3, Text: "x", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 4, Text: "y", HasGlyph: true},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{{
+			Backtrack: [][]uint16{{3}},
+			Input:     [][]uint16{{1}, {2}},
+			Lookahead: [][]uint16{{4}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 7},
+				{SequenceIndex: 1, LookupListIndex: 8},
+			},
+		}},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			7: {{1: []uint16{10, 11}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8: {{2: 9}},
+		},
+	}
+
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 1, lookup.ChainRules[0], lookup, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ChainContextSubst with expanding nested MultipleSubst: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst rule did not match")
+	}
+	want := []uint16{3, 10, 11, 9, 4}
+	if len(clusters) != len(want) {
+		t.Fatalf("ChainContextSubst expansion produced %d clusters, want %d: %#v", len(clusters), len(want), clusters)
+	}
+	for i, glyph := range want {
+		if clusters[i].GlyphID != glyph {
+			t.Fatalf("ChainContextSubst glyphs = %#v, want %v", clusters, want)
+		}
+	}
+	if clusters[1].Text != "a" || clusters[2].Text != "" || clusters[3].Text != "b" {
+		t.Fatalf("ChainContextSubst text mapping = %#v, want [a, empty, b] at expanded inputs", clusters)
+	}
+}
+
 func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true},
