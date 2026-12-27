@@ -570,10 +570,14 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 			math.IsNaN(coord) || math.IsInf(coord, 0) || coord < -1 || coord > 1 {
 			return 0, fmt.Errorf("goheadless: invalid gvar coordinate on axis %d", axis)
 		}
+		// A zero peak means this axis has no effect on the tuple scalar.
+		if p == 0 {
+			continue
+		}
 		if intermediate {
 			lo, hi := start[axis], end[axis]
 			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
-				lo < -1 || hi > 1 || lo > p || p > hi {
+				lo < -1 || hi > 1 || lo > p || p > hi || (lo < 0 && hi > 0) {
 				return 0, fmt.Errorf("goheadless: invalid gvar intermediate region on axis %d", axis)
 			}
 			if coord < lo || coord > hi {
@@ -583,37 +587,29 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 			case coord == p:
 				// At the peak, this axis contributes a factor of one.
 			case coord < p:
-				if p == lo {
-					return 0, nil
+				if p != lo {
+					scalar *= (coord - lo) / (p - lo)
 				}
-				scalar *= (coord - lo) / (p - lo)
 			default:
-				if hi == p {
-					return 0, nil
+				if hi != p {
+					scalar *= (hi - coord) / (hi - p)
 				}
-				scalar *= (hi - coord) / (hi - p)
 			}
 		} else {
-			if p == 0 {
+			if coord == p {
 				continue
 			}
-			if coord == 0 || (coord < 0) != (p < 0) {
+			if coord == 0 || coord < math.Min(0, p) || coord > math.Max(0, p) {
 				return 0, nil
 			}
-			factor := math.Abs(coord / p)
-			if factor > 1 {
-				factor = 1
-			}
-			scalar *= factor
+			scalar *= coord / p
 		}
 		if scalar == 0 {
 			return 0, nil
 		}
 	}
-	if scalar < 0 {
-		scalar = 0
-	} else if scalar > 1 {
-		scalar = 1
+	if scalar < 0 || scalar > 1 || math.IsNaN(scalar) || math.IsInf(scalar, 0) {
+		return 0, errors.New("goheadless: invalid computed gvar tuple scalar")
 	}
 	return scalar, nil
 }
