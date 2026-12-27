@@ -83,6 +83,7 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		{name: "signed 16-bit long delta boundaries", flags: []byte{0x31, 0x01}, coordinates: []byte{0x80, 0x00, 0x7f, 0xff}, want: GlyphPoint{-32768, 32767, true}},
 		{name: "repeated positive short-vector flag", flags: []byte{0x3b, 0x01}, coordinates: []byte{12, 8}, wantFirst: GlyphPoint{12, 0, true}, checkFirst: true, want: GlyphPoint{20, 0, true}},
 		{name: "overlap simple flag on first repeated flag record", flags: []byte{0x79, 0x01}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
+		{name: "overlap simple flag on later point", flags: []byte{0x31, 0x71}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
 		{name: "same-coordinate flags encode zero deltas", flags: []byte{0x31, 0x31}, coordinates: nil, want: GlyphPoint{0, 0, true}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
