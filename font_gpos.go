@@ -3636,6 +3636,7 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil {
 		return nil, err
 	}
+	sort.Ints(siblings)
 	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil {
@@ -3806,6 +3807,7 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil {
 		return nil, err
 	}
+	sort.Ints(siblings)
 	coverageEnd := contextualSiblingEnd(coverageOffset, siblings, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil {
@@ -3972,6 +3974,8 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 			}
 		}
 		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
+		ruleBoundaries := append([]int(nil), ruleOffsets...)
+		sort.Ints(ruleBoundaries)
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, setEnd)
 			position := ruleOffset
