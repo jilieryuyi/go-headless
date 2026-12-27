@@ -30729,3 +30729,32 @@ func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testin
 		t.Fatalf("varied outline = %#v, want one contour %#v", outline.Contours, want)
 	}
 }
+
+
+func TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables(t *testing.T) {
+	horizontal := buildGvarPhantomMetricsTestFont()
+	hvarOffset := uint32(len(horizontal.data))
+	hvar := makeHVARTable(makeHVARItemVariationStore(100, 200), nil)
+	horizontal.data = append(horizontal.data, hvar...)
+	horizontal.tables["HVAR"] = FontTable{Offset: hvarOffset, Length: uint32(len(hvar))}
+	advance, bearing, err := horizontal.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("HVAR metrics alongside gvar: %v", err)
+	}
+	if advance != 600 || bearing != 10 {
+		t.Fatalf("HVAR-preferred metrics = (%v, %d), want (600, 10)", advance, bearing)
+	}
+
+	vertical := buildGvarPhantomMetricsTestFont()
+	vvarOffset := uint32(len(vertical.data))
+	vvar := makeVVARTable(makeHVARItemVariationStore(100, 200), [4][]byte{})
+	vertical.data = append(vertical.data, vvar...)
+	vertical.tables["VVAR"] = FontTable{Offset: vvarOffset, Length: uint32(len(vvar))}
+	verticalAdvance, verticalBearing, err := vertical.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("VVAR metrics alongside gvar: %v", err)
+	}
+	if verticalAdvance != 1000 || verticalBearing != 30 {
+		t.Fatalf("VVAR-preferred metrics = (%v, %v), want (1000, 30)", verticalAdvance, verticalBearing)
+	}
+}
