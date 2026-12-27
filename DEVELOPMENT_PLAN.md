@@ -27839,3 +27839,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `2854c84`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The parser builds rules by iterating the original LigatureSet offset array, while using a sorted copy only to calculate bounded sibling payload ranges. The runtime tries rules in stored order. This regression locks down that distinction. CI is ignored.
+
+
+## GSUB Stage 4074 — Verify multi-glyph ReverseChain context order (2026-12-28)
+
+- [x] Add a Type 8 execution regression with two backtrack Coverages and two lookahead Coverages.
+- [x] Assert nearest-first backtrack and forward lookahead ordering match the encoded context.
+- [x] Assert reversing either context sequence prevents substitution, guarding against accidental iteration reversal.
+- [x] Keep all cases in the existing `font_test.go`; no production changes, new test file, or dependency.
+- [ ] Obtain user-local focused and full-suite validation for commit `68953ab`. The preceding pass report validated Stage 4073, not this new regression. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING. Runtime inspection confirms the implementation walks backtrack coverages from the immediately preceding visible glyph outward and lookahead coverages forward. Existing coverage exercised only one Coverage on each side; this stage locks down ordering when multiple context glyphs are present. CI is ignored.
