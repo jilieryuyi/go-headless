@@ -26971,11 +26971,11 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## Text Layout Stage 3995 — Map visual x-coordinates to logical text source positions
 
-- [ ] Add a stable text-hit result carrying the normalized inline item index, logical UTF-8 byte offset, and original DOM source ranges.
-- [ ] Hit-test the visual cluster advance intervals after BiDi ordering and alignment, including zero-advance clusters and positions outside the line content.
-- [ ] Resolve the leading/trailing logical edge using the cluster's direction so RTL visual left/right maps to the correct logical byte boundary.
-- [ ] Preserve source-node byte offsets for collapsed whitespace and non-contiguous ligature provenance; never infer a DOM offset from visual fragment concatenation.
-- [ ] Add tests for LTR and RTL midpoint selection, mixed-direction reordered spans, zero-width clusters, outside-edge clamping, and multiple source ranges.
-- [ ] Run focused hit-test tests and full `go test ./... -json -timeout=300s`.
+- [x] Add `TextHit` carrying normalized inline item index, logical UTF-8 byte offset, and original DOM source ranges.
+- [x] Hit-test visual cluster advance intervals after BiDi ordering and alignment, including zero-advance clusters and positions outside line content.
+- [x] Resolve leading/trailing logical edges using each cluster's direction so RTL visual left/right maps to the correct logical byte boundary.
+- [x] Preserve source-node byte offsets for collapsed whitespace and multi-node cluster provenance; never infer a DOM offset from visual fragment concatenation.
+- [x] Add tests for LTR/RTL edge selection, mixed-direction visual spans, zero-width clusters, outside-edge clamping, empty lines, and multiple source ranges.
+- [ ] Run focused hit-test tests and full `go test ./... -json -timeout=300s` on the current main checkout.
 
-**Status:** TODO — selected as the next dependency for browser pointer hit testing, caret placement, and text selection. This stage maps to cluster boundaries only; intra-cluster caret stops and ligature caret tables remain separate work.
+**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commit: `737ae99b4a490879b50777e43ce246c80935dc32` (hit-test API), `5ff2d1d48c3df7885297176e4cbb5fe5683bd2c4` (regressions). The API returns cluster-edge positions only; intra-cluster caret stops and ligature caret tables remain separate work.
