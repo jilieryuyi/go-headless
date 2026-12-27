@@ -6124,10 +6124,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a direct nested Type 3 Lookup fixture with no ExtensionSubst wrapper.
 - [x] Reuse the existing ContextSubst-only root selection and confirm the nested AlternateSet maps input glyph 0 to its first alternate glyph 1.
-- [ ] Run `go test ./... -run 'TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Run the direct and ExtensionSubst-wrapped nested AlternateSubst regressions plus `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** SOURCE TEST COMMITTED; USER VALIDATION PENDING.
+**Status:** IMPLEMENTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commit:** `84b2420` (`test: cover direct nested GSUB AlternateSubst`).
 
-**Validation note:** The user's 2026-12-27 full-suite pass validates the previously added ExtensionSubst-wrapped nested AlternateSubst test. The direct Type 3 test was added after that report and has not yet been run by the user. No local Go test or gofmt is claimed; CI remains excluded.
+**Validation note:** The user's 2026-12-27 full-suite pass validates the previously added ExtensionSubst-wrapped nested AlternateSubst test. The direct Type 3 test was included before the user's subsequent full-suite pass. No local Go test or gofmt is claimed; CI remains excluded.
+
+
+## GSUB contextual nested ReverseChainSingleSubst Type 8 — 2026-12-27
+
+- [x] Permit Type 8 in the contextual nested ExtensionSubst supported-type gate.
+- [x] Parse each nested Type-8 subtable with the existing bounded ReverseChainSingleSubst Format 1 parser.
+- [x] Store parsed nested reverse-chain rules by LookupList index without recursively expanding unrelated lookup data.
+- [x] Execute the nested Type-8 action at its ContextSubst SequenceIndex, checking backtrack/lookahead against the current glyph stream and honoring the nested lookup's own LookupFlag/GDEF filtering.
+- [x] Preserve the target cluster and sequence-index mapping because ReverseChainSingleSubst changes one glyph without inserting or removing clusters.
+- [x] Add parser/execution-helper regression coverage for a successful backtrack+lookahead match and a rejected context mismatch.
+- [ ] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution|TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
+
+**Commits:** `f46b709` (nested Type-8 parsing), `3a86136` (nested Type-8 execution), `e7cafd3` (focused reverse-chain regression).
+
+**Validation limitation:** The user's 2026-12-27 full-suite pass validates the previously committed direct and ExtensionSubst-wrapped nested Type-3 regressions. The new Type-8 changes and focused test have not yet been run by the user. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
