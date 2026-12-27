@@ -36888,6 +36888,65 @@ func FuzzOpenTypeCursiveCoverage(f *testing.F) {
 // FuzzOpenTypeMarkAttachmentTables checks that the three GPOS mark-attachment
 // parsers remain bounded and that every accepted lookup preserves its declared
 // class and coverage cardinalities under arbitrary table bytes.
+
+func FuzzOpenTypeCursivePositioningParser(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 6, 0, 0},
+		{0, 1, 0, 10, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 3},
+		{0, 1, 0, 10, 0, 1, 0, 16, 0, 0, 0, 1, 0, 1, 0, 3, 0, 1, 0, 0, 0, 0},
+		{0, 1, 0, 10, 0, 1, 0, 16, 0, 0, 0, 2, 0, 1, 0, 3, 0, 1, 0, 0, 0, 0, 0, 4},
+		{0, 1, 0, 0xff, 0xff, 0xff},
+		{0, 2, 0, 6, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(32))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		lookup, err := parseOpenTypeCursivePositioning(data, glyphCount)
+		if err != nil {
+			return
+		}
+		if lookup == nil {
+			t.Fatal("CursivePos parser accepted input but returned a nil lookup")
+		}
+		for glyph, record := range lookup.records {
+			if glyph >= glyphCount {
+				t.Fatalf("accepted CursivePos glyph %d beyond glyph count %d: %x", glyph, glyphCount, data)
+			}
+			for name, anchor := range map[string]*gposMarkBaseAnchor{"entry": record.Entry, "exit": record.Exit} {
+				if anchor == nil {
+					continue
+				}
+				if anchor.AnchorFormat < 1 || anchor.AnchorFormat > 3 {
+					t.Fatalf("accepted %s anchor with unsupported format %d: %x", name, anchor.AnchorFormat, data)
+				}
+				if anchor.XDevice != nil && anchor.XDevice.Format != 0x8000 && (anchor.XDevice.Format < 1 || anchor.XDevice.Format > 3) {
+					t.Fatalf("accepted %s X device with invalid format %d: %x", name, anchor.XDevice.Format, data)
+				}
+				if anchor.YDevice != nil && anchor.YDevice.Format != 0x8000 && (anchor.YDevice.Format < 1 || anchor.YDevice.Format > 3) {
+					t.Fatalf("accepted %s Y device with invalid format %d: %x", name, anchor.YDevice.Format, data)
+				}
+			}
+		}
+		again, err := parseOpenTypeCursivePositioning(data, glyphCount)
+		if err != nil {
+			t.Fatalf("accepted CursivePos input failed on repeat parse: %x: %v", data, err)
+		}
+		if len(again.records) != len(lookup.records) {
+			t.Fatalf("CursivePos record count changed on repeat parse: %d vs %d", len(lookup.records), len(again.records))
+		}
+		for glyph, record := range lookup.records {
+			repeated, ok := again.records[glyph]
+			if !ok || record.Entry != nil != (repeated.Entry != nil) || record.Exit != nil != (repeated.Exit != nil) {
+				t.Fatalf("CursivePos record changed on repeat parse for glyph %d: %x", glyph, data)
+			}
+		}
+	})
+}
+
+
 func FuzzOpenTypeMarkAttachmentTables(f *testing.F) {
 	for _, seed := range [][]byte{
 		nil,
