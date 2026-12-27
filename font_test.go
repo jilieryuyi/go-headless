@@ -20471,7 +20471,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "ClassDef payload crosses next sibling boundary", mutate: func(b []byte) { put16(b, 56, 4) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "input ClassDef glyph range out of bounds", mutate: func(b []byte) { put16(b, 54, 15) }, want: "input ClassDef"},
-		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
+		
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
 		{name: "ClassRule offset overlaps ClassSet header", mutate: func(b []byte) { put16(b, 18, 2) }, want: "ClassRule 0 offset out of bounds"},
@@ -20542,6 +20542,87 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			_, parseErr := parseOpenTypeChainContextSubstitutionFormat2(malformed, 16, 4)
 			if parseErr == nil || !strings.Contains(parseErr.Error(), "input ClassDef") {
 				t.Fatalf("malformed ClassDef Format 2 error = %v, want input ClassDef range error", parseErr)
+			}
+		})
+
+	}
+
+	// ClassDef Format 2 may contain zero range records: every glyph then
+	// belongs to the implicit Class 0. Empty referenced classes are also
+	// valid (though they can never match a glyph), so parsing must preserve
+	// the empty set rather than reject the rule.
+	zeroRanges := append([]byte(nil), data...)
+	for _, offset := range []int{44, 52, 62} {
+		put16(zeroRanges, offset, 2) // ClassDef Format 2.
+		put16(zeroRanges, offset+2, 0) // No ClassRangeRecords.
+	}
+	put16(zeroRanges, 12, 16) // ClassSet 0 contains the rule.
+	put16(zeroRanges, 14, 0)  // ClassSet 1 is absent.
+	put16(zeroRanges, 22, 0)  // Backtrack Class 0.
+	put16(zeroRanges, 26, 0)  // Input tail Class 0.
+	put16(zeroRanges, 30, 0)  // Lookahead Class 0.
+	zeroRules, zeroErr := parseOpenTypeChainContextSubstitutionFormat2(zeroRanges, 16, 4)
+	if zeroErr != nil {
+		t.Fatalf("zero-range ClassDef tables were rejected: %v", zeroErr)
+	}
+	if len(zeroRules) != 1 || len(zeroRules[0].Backtrack) != 1 ||
+		len(zeroRules[0].Input) != 2 || len(zeroRules[0].Lookahead) != 1 {
+		t.Fatalf("zero-range ClassDef rule dimensions = %#v", zeroRules)
+	}
+	for _, glyphs := range [][]uint16{zeroRules[0].Backtrack[0], zeroRules[0].Input[0], zeroRules[0].Input[1], zeroRules[0].Lookahead[0]} {
+		if len(glyphs) != 16 || glyphs[0] != 0 || glyphs[15] != 15 {
+			t.Fatalf("zero-range ClassDef did not expand implicit Class 0 across glyph domain: %#v", glyphs)
+		}
+	}
+
+	for _, tc := range []struct {
+		name string
+		classDefOffset int
+		classIDOffset int
+	}{
+		{name: "empty backtrack class reference", classDefOffset: 44, classIDOffset: 22},
+		{name: "empty input class reference", classDefOffset: 52, classIDOffset: 26},
+		{name: "empty lookahead class reference", classDefOffset: 62, classIDOffset: 30},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			emptyClass := append([]byte(nil), data...)
+			if tc.classDefOffset == 44 {
+				emptyClass = append(emptyClass, make([]byte, 2)...)
+				copy(emptyClass[54:62], emptyClass[52:60])
+				copy(emptyClass[64:72], emptyClass[62:70])
+				put16(emptyClass, 6, 54)
+				put16(emptyClass, 8, 64)
+			} else if tc.classDefOffset == 52 {
+				emptyClass = append(emptyClass, make([]byte, 2)...)
+				copy(emptyClass[64:72], emptyClass[62:70])
+				put16(emptyClass, 8, 64)
+			} else {
+				emptyClass = append(emptyClass, make([]byte, 10)...)
+			}
+			put16(emptyClass, tc.classDefOffset, 2)
+			put16(emptyClass, tc.classDefOffset+2, 1)
+			put16(emptyClass, tc.classDefOffset+4, 0)
+			put16(emptyClass, tc.classDefOffset+6, 15)
+			put16(emptyClass, tc.classDefOffset+8, 1) // Every glyph is Class 1; Class 0 is empty.
+			put16(emptyClass, tc.classIDOffset, 0)
+			parsed, parseErr := parseOpenTypeChainContextSubstitutionFormat2(emptyClass, 16, 4)
+			if parseErr != nil {
+				t.Fatalf("valid reference to empty implicit Class 0 was rejected: %v", parseErr)
+			}
+			if len(parsed) != 1 {
+				t.Fatalf("parsed rules = %d, want 1", len(parsed))
+			}
+			var referenced []uint16
+			switch tc.classIDOffset {
+			case 22:
+				referenced = parsed[0].Backtrack[0]
+			case 26:
+				referenced = parsed[0].Input[1]
+			case 30:
+				referenced = parsed[0].Lookahead[0]
+			}
+			if len(referenced) != 0 {
+				t.Fatalf("referenced empty Class 0 expanded to %#v, want empty set", referenced)
 			}
 		})
 	}
