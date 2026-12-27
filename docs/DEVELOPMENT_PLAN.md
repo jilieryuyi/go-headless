@@ -861,7 +861,7 @@
 - [x] Preserve post-decode axis-count and delta-set reference checks, and perform final range-overlap checks after the store extent is known.
 - [x] Add HVAR and VVAR regressions where both the map and store are malformed, asserting that the map error is reported first.
 - [x] Keep implementation in `font_hvar.go` / `font_vvar.go` and tests in existing `font_test.go`; no new test files.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing HVAR/VVAR map pre-validation.
 
