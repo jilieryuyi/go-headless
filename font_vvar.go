@@ -8,7 +8,18 @@ import (
 	"sort"
 )
 
-type vvarStorageRange struct {\n\tstart, end uint64\n\tkind uint8\n}\n\ntype vvarTable struct {
+type vvarStorageRange struct {
+	start, end uint64
+	kind uint8
+}
+
+const (
+	vvarRangeHeader uint8 = iota
+	vvarRangeStore
+	vvarRangeMap
+)
+
+type vvarTable struct {
 	store *itemVariationStore
 	maps [4]*deltaSetIndexMap
 }
@@ -55,8 +66,7 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if storeOffset < 24 || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore offset")
 	}
-	type byteRange struct{ start, end uint64 }
-	ranges := []byteRange{{start: 0, end: 24}}
+	ranges := []vvarStorageRange{{start: 0, end: 24, kind: vvarRangeHeader}}
 	var maps [4]*deltaSetIndexMap
 	for i, offset := range mapOffsets {
 		if offset == 0 {
