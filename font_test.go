@@ -37050,6 +37050,77 @@ func TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases(t *te
 	}
 }
 
+func buildOpenTypeChainContextPositionFormat2CoveragePartialOverlapSeed(alias int) []byte {
+	data := make([]byte, 44)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+	classOffsets := [3]uint16{28, 32, 36}
+	classOffsets[alias] = uint16(16 + alias*2) // Starts inside Coverage.
+	binary.BigEndian.PutUint16(data[4:], classOffsets[0])
+	binary.BigEndian.PutUint16(data[6:], classOffsets[1])
+	binary.BigEndian.PutUint16(data[8:], classOffsets[2])
+	// Four glyphs require twelve bytes, so each earlier ClassDef offset
+	// cuts through the Coverage payload rather than exactly aliasing it.
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], 4)
+	for i, glyph := range []uint16{1, 2, 3, 4} {
+		binary.BigEndian.PutUint16(data[16+i*2:], glyph)
+	}
+	return data
+}
+
+func buildOpenTypeChainContextPositionFormat2ClassDefPartialOverlapSeed(pair int) []byte {
+	data := make([]byte, 48)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+	offsets := [3]uint16{20, 28, 40}
+	switch pair {
+	case 0: // Backtrack overlaps Input.
+		offsets = [3]uint16{20, 24, 40}
+	case 1: // Input overlaps Lookahead.
+		offsets = [3]uint16{20, 28, 32}
+	case 2: // Backtrack overlaps Lookahead.
+		offsets = [3]uint16{20, 40, 24}
+	default:
+		panic("invalid ClassDef overlap pair")
+	}
+	for i, offset := range offsets {
+		binary.BigEndian.PutUint16(data[4+i*2:], offset)
+	}
+	binary.BigEndian.PutUint16(data[12:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(data[14:], 1)
+	binary.BigEndian.PutUint16(data[16:], 1)
+	for i, offset := range offsets {
+		binary.BigEndian.PutUint16(data[offset:], 1) // ClassDef format 1.
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
+		count := uint16(1)
+		if (pair == 0 && i == 0) || (pair == 1 && i == 1) || (pair == 2 && i == 0) {
+			count = 3 // Extends across the next sibling's start.
+		}
+		binary.BigEndian.PutUint16(data[offset+4:], count)
+	}
+	return data
+}
+
+func TestOpenTypeChainContextPositionFormat2RejectsPartiallyOverlappingChildTables(t *testing.T) {
+	for alias, name := range []string{"backtrack", "input", "lookahead"} {
+		t.Run("coverage-"+name, func(t *testing.T) {
+			data := buildOpenTypeChainContextPositionFormat2CoveragePartialOverlapSeed(alias)
+			if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+				t.Fatalf("ChainContextPos Format 2 accepted Coverage partially overlapping %s ClassDef", name)
+			}
+		})
+	}
+	for pair, name := range []string{"backtrack-input", "input-lookahead", "backtrack-lookahead"} {
+		t.Run("classdef-"+name, func(t *testing.T) {
+			data := buildOpenTypeChainContextPositionFormat2ClassDefPartialOverlapSeed(pair)
+			if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+				t.Fatalf("ChainContextPos Format 2 accepted partially overlapping %s ClassDefs", name)
+			}
+		})
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
 		// Coverage and ClassDef offsets alias the same child table.
@@ -37106,6 +37177,14 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 
 func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
+		// Coverage partially overlaps each ClassDef child rather than aliasing it.
+		buildOpenTypeChainContextPositionFormat2CoveragePartialOverlapSeed(0),
+		buildOpenTypeChainContextPositionFormat2CoveragePartialOverlapSeed(1),
+		buildOpenTypeChainContextPositionFormat2CoveragePartialOverlapSeed(2),
+		// ClassDef child tables partially overlap in every sibling pairing.
+		buildOpenTypeChainContextPositionFormat2ClassDefPartialOverlapSeed(0),
+		buildOpenTypeChainContextPositionFormat2ClassDefPartialOverlapSeed(1),
+		buildOpenTypeChainContextPositionFormat2ClassDefPartialOverlapSeed(2),
 		// Coverage aliases each of the three ClassDef child tables.
 		buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(0),
 		buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(1),
