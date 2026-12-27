@@ -7007,3 +7007,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Scope:** This is a test-only compile correction. No assertion was removed or weakened; the unused index was not part of the test's expected behavior. The previously added Stage 3995 regression remains in place and still requires a passing focused and full-suite run.
 
 **Next:** Validate the full text-layout test file. Only after the complete suite passes should Stage 3995 be marked complete and UAX #9 isolate/bracket coverage begin.
+
+
+## Text layout Stage 3997 — Align source-span regression with resolved BiDi direction — 2026-12-27
+
+- [x] Trace the reported DeepEqual failure to the newly populated `TextSourceSpan.Direction` field; source text, byte ranges, visual positions, and advances already match.
+- [x] Update the existing ligature/merged-inline-items regression to expect the resolved `ltr` direction for all four clusters in its LTR paragraph.
+- [x] Preserve assertions for ligature continuation clusters, zero-advance spans, merged fragment width, and original inline-item byte ranges.
+- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+
+**Status:** TEST EXPECTATION FIX COMMITTED TO MAIN; user validation pending. Commit: `f22ece22af252c969125c9241ceaa30493c092bb`.
+
+**Diagnosis:** The implementation now records resolved per-cluster BiDi direction on each source span. The failing test's expected structs omitted that field, so Go's deep equality compared an empty string against the actual `ltr`. The fix updates only the expected metadata; it does not weaken the source mapping or shaping assertions.
+
+**Validation boundary:** No local Go test was executed in this GitHub-connected session. Do not mark this stage complete until the user reports the focused and full-suite results. CI results are excluded.
+
+**Next:** Continue validating the text-layout regressions; once the full suite passes, resume UAX #9 isolate-control and paired-bracket coverage.
