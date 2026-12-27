@@ -2398,7 +2398,11 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 				continue
 			}
 			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark || gposGlyphHasMarkClass(flags, candidate.GlyphID) {
-				continue
+				// An unfiltered intervening mark is still present in this
+				// lookup's glyph stream. MarkToBase must not attach through it;
+				// only marks excluded by this lookup's own LookupFlag were
+				// skipped by the check above.
+				break
 			}
 			if _, isBase := lookup.bases[candidate.GlyphID]; isBase {
 				baseIndex = j
