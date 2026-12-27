@@ -9001,6 +9001,45 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 	})
 }
 
+func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
+	rule := &openTypeReverseChainSingleSubstitutionRule{
+		Backtrack: [][]uint16{{4}},
+		Input: map[uint16]uint16{5: 9},
+		Lookahead: [][]uint16{{6}},
+	}
+	t.Run("matches nearest-first backtrack and forward lookahead", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
+		if clusters[1].GlyphID != 9 { t.Fatalf("target glyph = %d, want 9", clusters[1].GlyphID) }
+	})
+	t.Run("lookup flag ignored marks do not satisfy or block context", func(t *testing.T) {
+		gdef := &gposGlyphDefinition{glyphClasses: make([]uint16, 16)}
+		gdef.glyphClasses[7] = 3
+		clusters := []ShapedCluster{
+			{GlyphID: 4, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		filter := gsubLookupFilter{lookupFlag: 0x0008, glyphDefinition: gdef}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, filter)
+		if clusters[1].GlyphID != 9 { t.Fatalf("target glyph with ignored mark = %d, want 9", clusters[1].GlyphID) }
+	})
+	t.Run("nonmatching context leaves glyph unchanged", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true},
+		}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, []*openTypeReverseChainSingleSubstitutionRule{rule}, gsubLookupFilter{})
+		if clusters[1].GlyphID != 5 { t.Fatalf("nonmatching target glyph = %d, want 5", clusters[1].GlyphID) }
+	})
+}
+
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	format1 := []byte{0, 1, 0, 8, 0, 2, 0, 0, 0, 1, 0, 1, 0, 5}
 	got, err := parseOpenTypeSingleSubstitutionSubtable(format1, 16)
