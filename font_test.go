@@ -36930,7 +36930,7 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {		// Two PosClassSet entries alias the same bounded class set.
-		{0, 2, 0, 20, 0, 26, 0, 2, 0, 12, 0, 12, 0, 1, 0, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0},
+		{0, 2, 0, 20, 0, 26, 0, 2, 0, 12, 0, 12, 0, 1, 0, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0},
 		// Two PosClassRule entries alias the same bounded rule payload.
 		{0, 2, 0, 20, 0, 26, 0, 1, 0, 10, 0, 2, 0, 6, 0, 6, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0},
 
@@ -36982,7 +36982,7 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {		// Two PosClassSet entr
 
 
 func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {		// Two ChainPosClassSet entries alias the same bounded class set.
-		{0, 2, 0, 28, 0, 34, 0, 40, 0, 46, 0, 2, 0, 16, 0, 16, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
+		{0, 2, 0, 28, 0, 34, 0, 40, 0, 46, 0, 2, 0, 16, 0, 16, 0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
 		// Two ChainPosClassRule entries alias the same bounded rule payload.
 		{0, 2, 0, 30, 0, 36, 0, 42, 0, 48, 0, 1, 0, 14, 0, 2, 0, 6, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0},
 
