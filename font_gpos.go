@@ -2148,12 +2148,18 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 }
 
 func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil || lookup == nil { return nil }
+	if shaped == nil || lookup == nil {
+		return nil
+	}
 	var deviceContext *gposDeviceContext
-	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
+	if len(deviceContexts) > 0 {
+		deviceContext = deviceContexts[0]
+	}
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
-		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
+		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
+			continue
+		}
 		if !mark.HasGlyph || (flags != nil && gposLookupIgnoresGlyph(*flags, mark.GlyphID)) {
 			continue
 		}
@@ -2187,19 +2193,30 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 			continue
 		}
 
-		// The mark origin follows the advances of the base and any
-		// intervening marks. Offset it back to the base origin before
-		// aligning the two anchor coordinates.
+		// Compute the complete attachment into locals. A malformed offset must
+		// not partially update the mark or consume its one-time attachment slot.
 		precedingAdvance := 0.0
 		for j := baseIndex; j < i; j++ {
 			precedingAdvance += shaped.Clusters[j].Advance
 		}
 		baseAnchor := baseAnchors[markRecord.Class]
-		baseX, baseY, err := effectiveGPOSAnchorPosition(baseAnchor, deviceContext, scale); if err != nil { return err }
-		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale); if err != nil { return err }
-		mark.XOffset += baseX-markX - precedingAdvance
-		mark.YOffset += baseY-markY
-		if flags != nil && flags.matchedAttachmentGlyphs != nil { flags.matchedAttachmentGlyphs[i] = true }
+		baseX, baseY, err := effectiveGPOSAnchorPosition(baseAnchor, deviceContext, scale)
+		if err != nil {
+			return err
+		}
+		markX, markY, err := effectiveGPOSAnchorPosition(&markRecord.Anchor, deviceContext, scale)
+		if err != nil {
+			return err
+		}
+		newXOffset := mark.XOffset + baseX - markX - precedingAdvance
+		newYOffset := mark.YOffset + baseY - markY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return err
+		}
+		if flags != nil && flags.matchedAttachmentGlyphs != nil {
+			flags.matchedAttachmentGlyphs[i] = true
+		}
+		mark.XOffset, mark.YOffset = newXOffset, newYOffset
 	}
 	return nil
 }
