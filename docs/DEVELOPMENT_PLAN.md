@@ -5,9 +5,9 @@
 - [x] Confirm the existing `font_test.go` regression `TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS/GPOS_aliased_language_records_retain_each_tag` exercises ENG/FRA aliases selecting Feature 1 independently, plus default and absent-language fallback to Feature 0.
 - [x] Extend that same regression to run `validateOpenTypeScriptList` over the aliased GPOS Script/LangSys fixture before testing independent ENG/FRA selection; keep the coverage in the existing `font_test.go`.
 - [x] Reconcile the reported failure: the aliased-LangSys fixture incorrectly advertised a default LangSys while the failing expectation requires no default fallback. The selector correctly returned Feature 0 for the present default table; the fixture now sets `defaultLangSysOffset` to zero and expects no features for the empty/unmatched language.
-- [ ] Obtain user-reported focused and full local validation.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed after correcting the fixture.
 
-**Status:** IN_PROGRESS — CURRENT `main` ALREADY CONTAINS BOTH THE ALIAS-PRESERVING IMPLEMENTATION AND THE NAMED-ALIAS REGRESSION. THE FAILURE WAS A TEST-FIXTURE/EXPECTATION MISMATCH, NOT A SELECTOR DEFECT. THE FIXED FIXTURE NOW MODELS AN ABSENT DEFAULT LANGSYS. CI is ignored.
+**Status:** COMPLETED — ENG and FRA aliases independently select the shared LangSys feature list; the fixture verifies absent-default behavior; the user's full local suite passes. CI is ignored.
 
 **Acceptance:** ENG and FRA aliases independently select the shared LangSys feature list; default and missing-language fallback remain correct; malformed overlapping LangSys ranges and unsorted/duplicate tags remain rejected; focused and full local tests pass.
  
