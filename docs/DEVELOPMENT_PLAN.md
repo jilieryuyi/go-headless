@@ -1,3 +1,18 @@
+## Stage 87 — Correct shared GVAR sparse point run encoding (2026-12-28)
+
+- [x] Trace the reported composite-outline failure to the packed point-number stream in the Stage 85 fixture.
+- [x] Encode the two-point run with an explicit run control byte and delta values, matching the GVAR packed-point format.
+- [x] Increase the glyph variation payload allocation to account for the additional run-control byte without changing tuple payload sizes.
+- [x] Keep the regression correction in `font_test.go`; no production parser behavior change.
+- [x] Commit directly to `main` (`f4db72ee`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed test-fixture encoding is corrected and committed; local full-suite validation is pending.
+
+**Acceptance:** The shared point stream decodes to sparse indices `[0,1]` and the composite multi-tuple outline regression passes alongside the full local suite. CI is ignored.
+
+---
+
 ## Stage 86 — Accumulate parsed GVAR phantom tuples in horizontal and vertical metrics (2026-12-28)
 
 - [x] Extend the existing variation-aware glyph metrics tests with a parsed GVAR glyph record containing two embedded-peak tuples.
