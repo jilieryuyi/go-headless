@@ -11202,6 +11202,7 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(fvar[8:], 1)
 	binary.BigEndian.PutUint16(fvar[10:], 20)
 	copy(fvar[16:20], "wght")
+	binary.BigEndian.PutUint16(fvar[34:], 256)
 	binary.BigEndian.PutUint32(fvar[20:], uint32(100<<16))
 	binary.BigEndian.PutUint32(fvar[24:], uint32(400<<16))
 	binary.BigEndian.PutUint32(fvar[28:], uint32(900<<16))
@@ -11756,6 +11757,15 @@ func TestFontVariationAxesAndCoordinateNormalization(t *testing.T) {
 	}
 	if len(sharedAxes) != 1 || sharedAxes[0].Tag != "wght" || sharedAxes[0].NameID != 256 {
 		t.Fatalf("shared variation fixture axes = %+v; want wght with name ID 256", sharedAxes)
+	}
+	twoAxisAxes, err := buildTwoAxisAvar2TestFont().VariationAxes()
+	if err != nil {
+		t.Fatalf("parse shared two-axis avar2 fixture axes: %v", err)
+	}
+	if len(twoAxisAxes) != 2 ||
+		twoAxisAxes[0].Tag != "wght" || twoAxisAxes[0].NameID != 256 ||
+		twoAxisAxes[1].Tag != "wdth" || twoAxisAxes[1].NameID != 257 {
+		t.Fatalf("shared two-axis avar2 fixture axes = %+v; want wght/256 and wdth/257", twoAxisAxes)
 	}
 	makeFont := func(fvar []byte) *FontContainer {
 		if fvar == nil {
@@ -20236,6 +20246,7 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint32(fvar[24:], uint32(400<<16))
 	binary.BigEndian.PutUint32(fvar[28:], uint32(900<<16))
 	copy(fvar[36:40], "wdth")
+	binary.BigEndian.PutUint16(fvar[54:], 257)
 	binary.BigEndian.PutUint32(fvar[40:], uint32(50<<16))
 	binary.BigEndian.PutUint32(fvar[44:], uint32(100<<16))
 	binary.BigEndian.PutUint32(fvar[48:], uint32(200<<16))
@@ -24172,10 +24183,12 @@ func buildTwoAxisAvar2TestFont() *FontContainer {
 	put16(fvar, 8, 2)
 	put16(fvar, 10, 20)
 	copy(fvar[16:20], "wght")
+	put16(fvar, 34, 256)
 	put32(fvar, 20, 0)
 	put32(fvar, 24, uint32(100<<16))
 	put32(fvar, 28, uint32(200<<16))
 	copy(fvar[36:40], "wdth")
+	put16(fvar, 54, 257)
 	put32(fvar, 40, 0)
 	put32(fvar, 44, uint32(100<<16))
 	put32(fvar, 48, uint32(200<<16))
