@@ -89,6 +89,52 @@ func (f *FontContainer) simpleGlyphOutlineAndPhantomAtVariation(glyph uint16, ov
 	return varied, phantom, nil
 }
 
+// glyphOutlineAndPhantomAtVariation returns the base and varied outline plus
+// the four gvar phantom-point deltas for either a simple or composite glyph.
+// Composite phantom deltas use the component pseudo-point count as their base.
+func (f *FontContainer) glyphOutlineAndPhantomAtVariation(glyph uint16, overrides map[string]float64) (GlyphOutline, GlyphOutline, [4]GlyphPoint, error) {
+	var phantom [4]GlyphPoint
+	data, err := f.glyphData(glyph)
+	if err != nil {
+		return GlyphOutline{}, GlyphOutline{}, phantom, err
+	}
+	if len(data) == 0 || int16(binary.BigEndian.Uint16(data)) >= 0 {
+		base, baseErr := f.SimpleGlyphOutline(glyph)
+		if baseErr != nil {
+			return GlyphOutline{}, GlyphOutline{}, phantom, baseErr
+		}
+		varied, phantom, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+		if variationErr != nil {
+			return GlyphOutline{}, GlyphOutline{}, [4]GlyphPoint{}, variationErr
+		}
+		return base, varied, phantom, nil
+	}
+	if len(data) < 10 || int16(binary.BigEndian.Uint16(data)) != -1 {
+		return GlyphOutline{}, GlyphOutline{}, phantom, errors.New("goheadless: invalid glyph type for variation metrics")
+	}
+	components, err := parseCompositeGlyphComponents(data)
+	if err != nil {
+		return GlyphOutline{}, GlyphOutline{}, phantom, err
+	}
+	base, err := f.GlyphOutline(glyph)
+	if err != nil {
+		return GlyphOutline{}, GlyphOutline{}, phantom, err
+	}
+	varied, err := f.GlyphOutlineAtVariation(glyph, overrides)
+	if err != nil {
+		return GlyphOutline{}, GlyphOutline{}, phantom, err
+	}
+	deltas, err := f.compositeGlyphVariationDeltas(glyph, len(components.components), overrides)
+	if err != nil {
+		return GlyphOutline{}, GlyphOutline{}, phantom, err
+	}
+	if len(deltas) != len(components.components)+4 {
+		return GlyphOutline{}, GlyphOutline{}, phantom, errors.New("goheadless: invalid composite gvar phantom-point domain")
+	}
+	copy(phantom[:], deltas[len(deltas)-4:])
+	return base, varied, phantom, nil
+}
+
 func (f *FontContainer) SimpleGlyphOutline(glyph uint16) (GlyphOutline,error) {
  if err:=f.validateGlyphLocations();err!=nil{return GlyphOutline{},err}
  return f.simpleGlyphOutline(glyph, &glyphOutlineBudget{})
