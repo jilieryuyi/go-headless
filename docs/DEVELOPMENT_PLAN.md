@@ -1,3 +1,15 @@
+## Stage 110 — Enforce VVAR top side bearing int16 result boundaries (2026-12-28)
+
+- [x] Extend the existing `font_test.go` coverage for the public VVAR top-side-bearing API with exact upper/lower int16 boundary cases.
+- [x] Add adjacent out-of-range cases on both sides and assert that the API returns an error instead of exposing an invalid design-unit metric.
+- [x] Keep all cases in the existing VVAR metric test module; no new test file and no production-code change.
+- [x] Commit directly to `main` (`80cbe55a`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — boundary regression coverage is committed; user-local full-suite validation is pending. CI is ignored.
+
+**Acceptance:** Results exactly at -32768 and 32767 remain valid; results immediately outside that range are rejected; the user's full local suite passes. CI is ignored.
+
 ## Stage 109 — Expose VVAR top side bearing variations (2026-12-28)
 
 - [x] Add `GlyphVerticalTopSideBearingWithVariations` to expose the VVAR TopSideBearing DeltaSetIndexMap (map slot 1) as a focused public metric API.
