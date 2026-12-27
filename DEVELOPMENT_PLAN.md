@@ -26683,6 +26683,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Identify an execution inconsistency: GPOS ValueRecords reject Device/VariationIndex evaluation without a positioning context, while Anchor format 3 silently skipped its X/Y Device references.
 - [x] Reject Anchor Device and VariationIndex references when no GPOS device context is supplied; retain ordinary design-unit anchor behavior when no Device references exist.
 - [x] Add focused regressions to the existing font_test.go for X/Y pixel Device and X/Y VariationIndex references without context, plus the plain-anchor compatibility case.
-- [ ] Run focused TestOpenTypeGPOSAnchorDeviceRequiresPositioningContext and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User-run full validation: the user reports `go test ./... -json -timeout=300s` passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Anchor Device adjustments can no longer disappear silently when their required PPEM/variation context is absent.
+**Status:** COMPLETE (100%). Missing Anchor Device positioning context now fails explicitly instead of silently dropping adjustments. The user reports the full test suite passes.
+
+
+## GSUB Stage 3971 — Reject non-finite GPOS Anchor scaling and results
+
+- [x] Identify missing numerical guards in Anchor evaluation: unlike ValueRecord evaluation, Anchor scaling could accept NaN/Infinity and return non-finite positions.
+- [x] Reject non-finite scale inputs and reject non-finite final X/Y anchor coordinates after Device/VariationIndex adjustment.
+- [x] Add regressions to the existing font_test.go for NaN, positive/negative infinity, and finite scale overflow.
+- [ ] Run focused TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Anchor positions now enforce finite numeric outputs consistently with GPOS ValueRecord execution.
