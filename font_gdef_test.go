@@ -1588,15 +1588,11 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		binary.BigEndian.PutUint16(sub[38:], 6)
 		binary.BigEndian.PutUint16(sub[40:], 1)
 		binary.BigEndian.PutUint16(sub[42:], 4)
-		binary.BigEndian.PutUint16(sub[44:], 2)
-		binary.BigEndian.PutUint16(sub[46:], 30)
-		binary.BigEndian.PutUint16(sub[48:], 40)
+		binary.BigEndian.PutUint16(sub[44:], 1) // One ligature component.
+		binary.BigEndian.PutUint16(sub[46:], 6) // Component anchor.
 		binary.BigEndian.PutUint16(sub[50:], 1)
-		binary.BigEndian.PutUint16(sub[52:], 50)
-		binary.BigEndian.PutUint16(sub[54:], 60)
-		binary.BigEndian.PutUint16(sub[56:], 1)
-		binary.BigEndian.PutUint16(sub[58:], 70)
-		binary.BigEndian.PutUint16(sub[60:], 80)
+		binary.BigEndian.PutUint16(sub[52:], 30)
+		binary.BigEndian.PutUint16(sub[54:], 40)
 
 		shaped := ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
