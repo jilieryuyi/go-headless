@@ -7625,3 +7625,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run: go test ./... -json -timeout=300s; address all remaining failures.
 
 **Status:** FIXTURE BYTE CORRECTION COMMITTED TO main; local validation pending. Commit: b821d79974602c12ca3de7299ff2e40dc3e90c7c.
+
+## Font shaping Stage 4039 — GPOS PairPos Format 2 disjoint Coverage Format 2 ranges — 2026-12-27
+
+- [x] Extend the existing selected GPOS PairPos Format 2 regression to use two disjoint Coverage Format 2 ranges (glyph 3 and glyph 5).
+- [x] Give both covered glyphs the same non-zero ClassDef1 class and verify the class-pair matrix resolves the correct adjustment for each range's coverage index.
+- [x] Preserve the two-subtable first-match assertion independently for each covered pair occurrence.
+- [x] Keep the test in the existing `font_test.go`; no new test file.
+- [ ] Run the focused `TestSelectedGPOSPairPositionFormat2CoverageFormat2` test.
+- [ ] Run `go test ./... -json -timeout=300s` after this test-only extension.
+
+**Status:** IN_PROGRESS — REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Commit: `d97af9c26f342eb1dc6c9ffdf07f56b26d0e1b01`.
+
+**Validation update:** The user reported the full suite passing immediately before this increment. That result validates the preceding GSUB disjoint Coverage Format 2 and Script/LangSys shaping changes, but does not validate this newly extended GPOS fixture. No local Go command was executed in this environment. CI results are excluded.
