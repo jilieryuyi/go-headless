@@ -3,7 +3,7 @@ module github.com/jilieryuyi/go-headless
 go 1.23.0
 
 require (
-	github.com/go-fonts/dejavu v0.3.4
+	github.com/go-fonts/dejavu v0.3.2
 	golang.org/x/image v0.24.0
 	golang.org/x/net v0.38.0
 	golang.org/x/text v0.23.0
