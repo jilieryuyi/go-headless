@@ -7562,3 +7562,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Re-run the focused GPOS test and full local suite.
 
 **Status:** FIX COMMITTED TO `main`; validation pending. Commit: `2d292bb707a6776f4f629882c7458461d4b90b7c`.
+
+## GSUB/Runtime Stage 3928 — Restore full font test suite and isolate remaining failures — 2026-12-27
+
+- [x] Restore the complete `font_test.go` from the immediately preceding full-file revision after detecting that a prior contents update had replaced it with only a partial fixture fragment.
+- [x] Reapply the intended GPOS fixture metrics tables (`head`, `hhea`, `maxp`, `hmtx`) to the restored full test file.
+- [x] Add direct assertions to the GSUB Script/LangSys regression for both selected FeatureList indices and selected LookupList indices, so a subsequent local run distinguishes selection errors from execution errors.
+- [x] Preserve the original GSUB test matrix and the GPOS Script/LangSys end-to-end test.
+- [ ] Run the focused GSUB Script/LangSys test and inspect whether the new feature-index or lookup-index assertion fails.
+- [ ] Run the timer panic regression against the latest `runtime_owner.go` on `main`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** RESTORATION AND DIAGNOSTIC REGRESSION COMMITTED TO `main`; local validation pending. Commits: `9b89c569aeb7e5a20c0d995e2caaaacf2115df26` (restore full test file and GPOS metrics fixture), `45b74c95faf8bdb59ddc4b2690227cfd25217d1a` (GSUB selection diagnostics).
+
+**Important correction:** A previous GitHub file update unintentionally replaced the large `font_test.go` with a partial response fragment. This stage restores the complete file (approximately 1 MB) from its preceding full revision, then reapplies the intended GPOS metrics fixture. The restored file retains the existing tests, including the GSUB and GPOS Script/LangSys regressions. This was a repository-editing error, not a Go test failure, and is recorded explicitly rather than hidden.
+
+**Failure analysis:** The two reported GSUB cases both expect FeatureList index 1 / LookupList index 1 but shape to glyph 2 (the index-0 substitution). The new assertions first verify the selected feature and lookup independently. If those pass but the final glyph assertion fails, the defect is downstream in GSUB execution-plan construction or application. The timer owner implementation on current `main` already wraps timer dispatch with an unconditional `executing.Store(false)` defer; compare the user's local HEAD with current `main` before changing that path again.
+
+**Validation boundary:** No local Go tests were executed here. CI results are excluded.
