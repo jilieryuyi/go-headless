@@ -1,3 +1,18 @@
+## Stage 104 — Cover multi-byte DeltaSetIndexMap index packing (2026-12-28)
+
+- [x] Extend the existing `TestParseDeltaSetIndexMapFormatsAndFallback` table with two-, three-, and four-byte packed entries.
+- [x] Verify outer/inner index separation at 8-, 12-, and 16-bit inner-index widths, including nonzero outer indices.
+- [x] Retain the existing out-of-range glyph assertion for each new encoding so the final map entry fallback is checked across entry widths.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`3c2aa5c4`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser regression coverage now exercises packed 2-, 3-, and 4-byte DeltaSetIndexMap entries and checks final-entry fallback for glyph IDs beyond each encoded map. Awaiting user-local full-suite validation.
+
+**Acceptance:** DeltaSetIndexMap parsing preserves outer and inner indices for all supported packed entry widths, and out-of-range glyph IDs continue to use the final encoded entry. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 103 — Correct vertical-origin regression fixtures for TrueType and VORG paths (2026-12-28)
 
 - [x] Trace the initial malformed simple-glyph fixture and replace the ambiguous empty-contour record with a complete one-point contour, explicit instruction length, coordinate stream, and short-loca offset.
