@@ -996,7 +996,11 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 		// Exact range aliases are safe; partial overlaps remain malformed.
 		if ranges[i].start < ranges[i-1].end &&
 			(ranges[i].start != ranges[i-1].start || ranges[i].end != ranges[i-1].end) {
-			return nil, fmt.Errorf("goheadless: overlapping GSUB ChainContextSubst format 2 %s and %s", ranges[i-1].name, ranges[i].name)
+			return nil, fmt.Errorf(
+				"goheadless: overlapping GSUB ChainContextSubst format 2 %s [%d,%d) and %s [%d,%d)",
+				ranges[i-1].name, ranges[i-1].start, ranges[i-1].end,
+				ranges[i].name, ranges[i].start, ranges[i].end,
+			)
 		}
 	}
 	parseChainClassDef := func(offset int) ([]uint16, error) {
