@@ -27381,3 +27381,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused CursivePos filtering tests and full local `go test ./... -json -timeout=300s`.
 
 **Status:** TEST ADDED — both GDEF filtering paths share the existing lookup neighbor-selection logic; local validation pending.
+
+
+## GPOS Stage 4048 — Fix DejaVu Sans integration-test redeclaration (2026-12-27)
+
+- [x] Trace the reported compile failure to the MarkToMark section redeclaring `markScale` and `anchorContext` in the same test-function scope after the MarkToLigature assertions had already initialized them.
+- [x] Reuse the existing test-local scale and GPOS device context; remove only the duplicate short declarations, preserving the MarkToMark integration assertions.
+- [x] Keep the correction in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-reported focused and full local test validation after synchronizing to this `main` commit.
+
+**Status:** IMPLEMENTED — COMPILE-TIME REDECLARATION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `6f9b721fe14b576da0c6761bbd5a0878e510a32d`. CI is excluded.
