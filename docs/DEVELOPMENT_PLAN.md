@@ -23,6 +23,13 @@
 
 ## Stage 4a — Establish a reproducible real-font shaping baseline (IN_PROGRESS)
 
+- [x] Fix simple-glyph OVERLAP_SIMPLE validation so a repeated first encoded flag record is not rejected merely because it expands across multiple points.
+- [x] Add a focused regression to the existing `TestSimpleGlyphOutlineSignedCoordinateDeltas` table; no new test file.
+- [ ] Obtain user-reported focused and full-suite validation after the outline flag fix.
+
+**Latest failure addressed:** User-reported Go Fonts mono, mono-bold, and mono-bold-italic rasterization failures reported `simple glyph ... invalid glyph outline`. The decoder had checked the expanded point list rather than the encoded flag-record position for OVERLAP_SIMPLE (bit 6), incorrectly rejecting a valid repeat run beginning at the first point. The check remains strict for later encoded flag records and reserved bit 7.
+
+
 - [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
 - [x] Expand the initial real-font baseline from Go Regular to 12 redistributable Go Fonts family variants, exercising the same parser/cmap/metrics/shaping/rasterization assertions across regular, bold, italic, medium, monospace, and small-caps designs.
 - [x] Add an independently licensed DejaVu Sans real-font fixture with GSUB/GPOS tables and a standard-ligature integration case; preserve upstream font and wrapper license notices.
