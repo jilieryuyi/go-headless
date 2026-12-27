@@ -849,7 +849,7 @@
 - [x] Build the known-record map only after the store has passed structural validation; private-use records do not consume map entries.
 - [x] Add a regression combining an unsupported public ValueTag with a malformed store and assert the metadata error is returned first.
 - [x] Keep implementation in `font_mvar.go` and regression coverage in the existing `font_test.go`; no new test files.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing early MVAR ValueTag validation.
 
