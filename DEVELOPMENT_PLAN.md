@@ -26832,6 +26832,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Suppress break opportunities on the first component and all interior continuation clusters of a non-contiguous ligature.
 - [x] Preserve the original final component's `BreakAfter` on the final source cluster in the span.
 - [x] Add a regression assertion proving a ligature spanning a glyphless variation selector has exactly one break opportunity, after the final source component.
+- [x] Extend the end-to-end SFNT fixture to shape two consecutive non-contiguous ligatures and validate both source spans remain in order.
 - [ ] Run focused ligature/line-layout tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. Previous full-suite pass confirms Stages 3982–3983; this stage adds new line-break behavior and still requires a fresh user test run.
