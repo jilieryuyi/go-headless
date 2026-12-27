@@ -7200,3 +7200,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The previous expected visible order `BAא` incorrectly reversed the two Latin characters inside an LTR isolate. The observed `ABא` is consistent with the LRI direction; this failure did not establish an implementation defect. The expected source-span order was also corrected to match the visual sequence.
 
 **Validation boundary:** No Go tests were run in this GitHub-connected session. The corrected regression and the broader isolate suite still require user-side execution. CI results are excluded.
+
+## Text layout Stage 4007 — Trust UAX #9 visual run order from x/text — 2026-12-27
+
+- [x] Verify the `golang.org/x/text/unicode/bidi` v0.23.0 contract: `Paragraph.Order()` computes visual run order, and each `Run.Pos()` retains its logical source position.
+- [x] Remove the project's second custom run-level reordering pass; preserve the order returned by `Paragraph.Order()`.
+- [x] Keep the existing unmatched LRI/RLI, nested-isolate, paired-bracket, visual-order, direction, and source-byte-offset regressions in `text_layout_test.go`.
+- [ ] Run `TestBuildTextLinesHandlesUnmatchedIsolateInitiators` and the complete `go test ./... -json -timeout=300s` suite on the synchronized `main` checkout.
+- [ ] Resolve any remaining behavioral mismatch without weakening source provenance or direction assertions.
+
+**Status:** IMPLEMENTATION COMMITTED; local validation pending. Commit: `e44a53723873f719130f8f384183916d1640a295`.
+
+**Rationale:** The previous `bidiVisualRunOrder` inferred levels from run direction and paragraph direction, then reordered runs that were already returned in UAX #9 visual order by `Paragraph.Order()`. That second pass was not standards-based and could reverse or misplace isolate runs. The helper now preserves the library's visual run sequence; per-run RTL cluster reversal and logical source-position mapping remain unchanged.
+
+**Validation boundary:** No local Go test was executed in this GitHub-connected session. The user's reported unmatched-LRI failure is the motivating regression, not a passing validation result. The existing regression already checks visible order, visual source-byte offsets, and LRI content direction. CI results are excluded.
