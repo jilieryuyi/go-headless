@@ -2243,6 +2243,16 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 		if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
 			return errors.New("goheadless: GPOS CursivePos received a non-finite source offset")
 		}
+		// The right glyph's origin includes every intervening cluster's
+		// advance, including glyphs skipped by LookupFlag and clusters without
+		// glyph output. Preserve that pen displacement when attaching across
+		// filtered glyphs instead of collapsing the skipped advances to zero.
+		for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
+			leftPenX += shaped.Clusters[skipped].Advance
+			if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
+				return errors.New("goheadless: GPOS CursivePos intervening advance overflow")
+			}
+		}
 		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale)
 		if err != nil {
 			return err
