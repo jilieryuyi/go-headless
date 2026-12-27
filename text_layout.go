@@ -162,7 +162,7 @@ func bidiVisualRunOrder(runs []bidi.Run, baseRTL bool) []int {
 	for i := range runs {
 		order[i] = i
 		if runs[i].Direction() == bidi.RightToLeft {
-			if baseRTL { levels[i] = 1 } else { levels[i] = 1 }
+			levels[i] = 1
 		} else if baseRTL {
 			levels[i] = 2
 		} else if i > 0 && i+1 < len(runs) &&
