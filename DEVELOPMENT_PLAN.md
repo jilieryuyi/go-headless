@@ -26736,3 +26736,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. All three GPOS mark attachment paths now validate final offsets before committing changes.
+
+
+## GSUB Stage 3976 — Correct the CursivePos vertical-overflow regression fixture
+
+- [x] Trace the reported acceptance to the test fixture: adding a small finite anchor delta (1) to `math.MaxFloat64` rounds back to the same finite value, so the case did not overflow.
+- [x] Give the vertical case a finite anchor position of `math.MaxFloat64` by applying a finite `math.MaxFloat64` scale to a Y anchor of 1; adding it to the existing `math.MaxFloat64` Y offset now exercises real overflow.
+- [x] Keep the horizontal case unchanged and pass the per-case scale explicitly.
+- [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. This corrects the regression fixture; the CursivePos production guard remains in place.
