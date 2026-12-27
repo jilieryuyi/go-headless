@@ -5,6 +5,7 @@
 - [x] Resolve GSUB subtable offsets against the enclosing LookupList region when subtable bytes follow Lookup records; reject targets inside other Lookup records and keep non-GSUB bounds unchanged.
 - [x] Reuse existing regressions in font_test.go for misplaced OVERLAP_SIMPLE, named/default LangSys aliasing, and the DejaVu Sans real-font GSUB ligature path.
 - [ ] Obtain user-reported focused and full-suite local validation for this fix batch.
+- [ ] Re-run validation from the current `main` commit `2d0cf88`; the latest reported GPOS duplicate-offset error and GSUB `targetHeaderError` diagnostic are absent from the committed source, indicating the test checkout may not include the fixes yet. Capture the five omitted failures from that same checkout.
 
 **Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
 
