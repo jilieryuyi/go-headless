@@ -12388,7 +12388,7 @@ func TestOpenTypePairPositionFormat1RejectsSiblingOverlap(t *testing.T) {
 
 
 func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *testing.T) {
-	data := make([]byte, 42)
+	data := make([]byte, 44)
 	binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
 	binary.BigEndian.PutUint16(data[2:], 24) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x0044) // first XAdvanceDevice
@@ -12398,20 +12398,20 @@ func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *t
 	binary.BigEndian.PutUint16(data[12:], 1) // one pair
 	binary.BigEndian.PutUint16(data[14:], 4) // second glyph
 	binary.BigEndian.PutUint16(data[16:], 1) // first XAdvance
-	binary.BigEndian.PutUint16(data[18:], 30) // first VariationIndex offset
+	binary.BigEndian.PutUint16(data[18:], 32) // first VariationIndex offset
 	binary.BigEndian.PutUint16(data[20:], 2) // second YPlacement
-	binary.BigEndian.PutUint16(data[22:], 36) // second VariationIndex offset
+	binary.BigEndian.PutUint16(data[22:], 38) // second VariationIndex offset
 	// Coverage format 1 contains first glyph 3.
 	binary.BigEndian.PutUint16(data[24:], 1)
 	binary.BigEndian.PutUint16(data[26:], 1)
 	binary.BigEndian.PutUint16(data[28:], 3)
 	// VariationIndex tables: first (outer=0, inner=0), second (outer=0, inner=0).
-	binary.BigEndian.PutUint16(data[30:], 0)
 	binary.BigEndian.PutUint16(data[32:], 0)
-	binary.BigEndian.PutUint16(data[34:], 0x8000)
-	binary.BigEndian.PutUint16(data[36:], 0)
+	binary.BigEndian.PutUint16(data[34:], 0)
+	binary.BigEndian.PutUint16(data[36:], 0x8000)
 	binary.BigEndian.PutUint16(data[38:], 0)
-	binary.BigEndian.PutUint16(data[40:], 0x8000)
+	binary.BigEndian.PutUint16(data[40:], 0)
+	binary.BigEndian.PutUint16(data[42:], 0x8000)
 
 	pairs, err := parseOpenTypePairPositionFormat1(data, 8)
 	if err != nil {
@@ -12481,7 +12481,7 @@ func TestOpenTypePairPositionFormat1VariationIndexReferenceBounds(t *testing.T) 
 	}
 
 	t.Run("shared VariationIndex table", func(t *testing.T) {
-		data := build(30, 30, 36)
+		data := build(32, 32, 38)
 		pairs, err := parseOpenTypePairPositionFormat1(data, 8)
 		if err != nil {
 			t.Fatalf("parse shared VariationIndex reference: %v", err)
@@ -12496,13 +12496,13 @@ func TestOpenTypePairPositionFormat1VariationIndexReferenceBounds(t *testing.T) 
 	})
 
 	t.Run("truncated six-byte VariationIndex record", func(t *testing.T) {
-		if _, err := parseOpenTypePairPositionFormat1(build(37, 0, 42), 8); err == nil {
+		if _, err := parseOpenTypePairPositionFormat1(build(39, 0, 44), 8); err == nil {
 			t.Fatal("accepted a VariationIndex reference with only five bytes remaining")
 		}
 	})
 
 	t.Run("VariationIndex record crosses next sibling boundary", func(t *testing.T) {
-		if _, err := parseOpenTypePairPositionFormat1(build(30, 34, 42), 8); err == nil {
+		if _, err := parseOpenTypePairPositionFormat1(build(32, 36, 44), 8); err == nil {
 			t.Fatal("accepted a VariationIndex record truncated by the next Device sibling")
 		}
 	})
