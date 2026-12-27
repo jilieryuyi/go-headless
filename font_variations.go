@@ -11,6 +11,10 @@ const (
 	fvarHeaderSize = 16
 	fvarAxisSize   = 20
 	maxFvarAxes    = 64
+
+	// Bound decoded ItemVariationStore allocations independently of the
+	// encoded table size. Empty delta rows still allocate slice headers.
+	maxItemVariationStoreDecodedValues = 1 << 20
 )
 
 // FontVariationAxis describes one axis from the OpenType fvar table.
@@ -555,6 +559,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		index    int
 	}
 	dataRanges := make([]variationDataRange, 0, dataCount)
+	var decodedValues uint64
 	cursor := regionStart + 4
 	for regionIndex := 0; regionIndex < regionCount; regionIndex++ {
 		region := variationRegion{Axes: make([]variationRegionAxis, axisCount)}
@@ -589,6 +594,14 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if indicesEnd > uint64(len(data)) {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData region indices")
 		}
+		// Account for all slices and decoded delta cells before allocating.
+		// This also bounds pathological tables with many empty delta rows,
+		// whose [][]int32 headers can be much larger than their encoded data.
+		itemValues := uint64(itemCount) + uint64(regionIndexCount) + uint64(itemCount)*uint64(regionIndexCount)
+		if itemValues > uint64(maxItemVariationStoreDecodedValues) || decodedValues > uint64(maxItemVariationStoreDecodedValues)-itemValues {
+			return nil, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
+		}
+		decodedValues += itemValues
 		entry := itemVariationData{RegionIndices: make([]uint16, regionIndexCount), Deltas: make([][]int32, itemCount)}
 		for j := 0; j < regionIndexCount; j++ {
 			index := binary.BigEndian.Uint16(data[pos+6+j*2 : pos+8+j*2])
