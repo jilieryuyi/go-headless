@@ -19800,12 +19800,42 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 	if _, err := parseOpenTypeChainContextSubstitutionFormat3([]byte{0, 3, 0, 0}, 8, 1); err == nil {
 		t.Fatal("accepted truncated ChainContextSubst Format 3 header")
 	}
-	// Coverage offsets may intentionally alias a shared Coverage table.
-	aliased := makeSubtable()
-	binary.BigEndian.PutUint16(aliased[8:], 22) // Input Coverage 0 aliases backtrack Coverage.
-	parsedAlias, err := parseOpenTypeChainContextSubstitutionFormat3(aliased, 8, 1)
-	if err != nil { t.Fatalf("parse aliased Coverage tables: %v", err) }
-	if parsedAlias.Backtrack[0][0] != parsedAlias.Input[0][0] { t.Fatalf("aliased Coverage values differ: backtrack %#v input %#v", parsedAlias.Backtrack, parsedAlias.Input) }
+	// Coverage offsets may intentionally alias a shared Coverage table,
+	// regardless of which contextual position references that table.
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+		}{
+			{
+				name: "backtrack and lookahead share coverage",
+				mutate: func(data []byte) { binary.BigEndian.PutUint16(data[14:], 22) },
+			},
+			{
+				name: "input and lookahead share coverage",
+				mutate: func(data []byte) { binary.BigEndian.PutUint16(data[14:], 28) },
+			},
+			{
+				name: "all positions share coverage",
+				mutate: func(data []byte) {
+					for _, offsetField := range []int{4, 8, 10, 14} {
+						binary.BigEndian.PutUint16(data[offsetField:], 22)
+					}
+				},
+			},
+		} {
+			t.Run("coverage alias "+tc.name, func(t *testing.T) {
+				aliased := makeSubtable()
+				tc.mutate(aliased)
+				parsedAlias, err := parseOpenTypeChainContextSubstitutionFormat3(aliased, 8, 1)
+				if err != nil { t.Fatalf("parse aliased Coverage tables: %v", err) }
+				for _, coverage := range append(append(parsedAlias.Backtrack, parsedAlias.Input...), parsedAlias.Lookahead...) {
+					if len(coverage) != 1 || coverage[0] != 3 {
+						t.Fatalf("aliased Coverage = %#v, want [3]", coverage)
+					}
+				}
+			})
+		}
+	}
 }
 
 func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
