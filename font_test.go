@@ -35541,6 +35541,8 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		{0, 1, 0, 0, 0, 18, 0, 1, 0, 0, 0, 12, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0},
 		// LongWords encoding with one int32 delta and one referenced region.
 		{0, 1, 0, 0, 0, 24, 0, 1, 0, 0, 0, 12, 0, 1, 0x80, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1},
+		// Two valid empty subtables whose offset-table order is opposite physical order.
+		{0, 1, 0, 0, 0, 16, 0, 2, 0, 0, 0, 26, 0, 0, 0, 20, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 	} {
 		f.Add(seed)
 	}
@@ -35599,4 +35601,30 @@ func TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubta
 			t.Fatalf("expected early VariationRegionList overlap rejection, got %v", err)
 		}
 	})
+}
+
+
+func TestItemVariationStoreItemDataRangesSortPhysicalOrderIndependentlyOfOffsets(t *testing.T) {
+	data := []byte{
+		0, 1, 0, 0, 0, 16, 0, 2,
+		0, 0, 0, 26, // First offset points to the later physical subtable.
+		0, 0, 0, 20, // Second offset points to the earlier physical subtable.
+		0, 0, 0, 0, // Empty VariationRegionList.
+		0, 0, 0, 0, 0, 0, // Physical subtable at offset 20.
+		0, 0, 0, 0, 0, 0, // Physical subtable at offset 26.
+	}
+	store, err := parseOpenTypeItemVariationStore(data)
+	if err != nil {
+		t.Fatalf("decode out-of-order ItemVariationData offsets: %v", err)
+	}
+	ranges, err := itemVariationStoreItemDataRanges(data)
+	if err != nil {
+		t.Fatalf("probe out-of-order ItemVariationData offsets: %v", err)
+	}
+	if len(store.Data) != 2 || len(ranges) != 2 {
+		t.Fatalf("decoded subtables=%d, probed ranges=%d; want 2 each", len(store.Data), len(ranges))
+	}
+	if ranges[0].start != 20 || ranges[1].start != 26 {
+		t.Fatalf("physical ranges are not sorted: %+v", ranges)
+	}
 }
