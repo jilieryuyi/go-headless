@@ -1,12 +1,28 @@
+## Stage 3xzx — Verify Anchor format 2 through real MarkToBase attachment and harden glyph ownership (2026-12-27)
+
+- [ ] Resolve the base glyph before evaluating its Anchor format 2 point, avoiding reliance on an unrelated package-scope identifier.
+- [ ] Add an end-to-end MarkToBase positioning regression using a format-2 base anchor and the existing composite outline fixture.
+- [ ] Assert the final mark offsets equal the selected transformed outline point minus the mark anchor and intervening advance.
+- [ ] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Run focused MarkToBase/composite outline tests and `go test ./... -json -timeout=300s`.
+
+**Status:** PLANNED; IMPLEMENTATION NOT STARTED.
+
+**Rationale:** The current regression validates the point resolver directly. A positioning-level test is still needed to prove that the MarkToBase attachment path passes the actual base glyph ID into the resolver and uses the resolved point in the final offsets. The implementation should bind the base cluster before resolving its anchor, making glyph ownership explicit and preventing accidental lookup against a package-level name. CI is excluded.
+
+**Acceptance:** A parsed or constructed MarkToBase lookup with an Anchor format 2 base anchor positions a mark using the selected base glyph's transformed outline point; out-of-range indices propagate an error without partially mutating shaped clusters.
+
+---
+
 ## Stage 3xzy — Add reusable TrueType outline point access for GPOS Anchor format 2 (2026-12-27)
 
 - [x] Add `FontContainer.GlyphOutlinePoint` to resolve a glyph's flattened outline point by index through the existing bounded composite expansion and component-transform path.
 - [x] Preserve TrueType point numbering across contours and transformed composite components; reject indices outside the expanded point array.
 - [x] Extend the existing `TestCompositeGlyphOutline` in `font_test.go`; no test file was added.
 - [x] Integrate Anchor format 2 resolution into MarkToBase, MarkToLigature, MarkToMark, and both LTR/RTL CursivePos positioning paths, while preserving format 1/3 handling.
-- [ ] Run focused outline/GPOS tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Receive user-reported successful `go test ./... -json -timeout=300s` for the committed outline-point and GPOS integration.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Evidence:** Added `FontContainer.GlyphOutlinePoint`, which uses `GlyphOutline` and therefore inherits its cycle, recursion, component-count, maxp, and coordinate bounds. GPOS device context now carries the owning font. Anchor format 2 resolves the point against the glyph that owns each anchor (base/mark/ligature/parent/cursive glyph), then applies scale and any Anchor Device deltas. Existing coordinate anchors still use their stored X/Y. Regressions cover flattened composite point ordering, out-of-range rejection, and GPOS Anchor format 2 resolving against a transformed composite point. Commits: `cb9d030e40bae26b123a7cb54e8f4a0038cf322c`, `51c13e103380deb4e1b7205328c9484f7300ef1f`, `bbbaca4cda9ac7e1a386711958186662147eb537`, `6a09901d260d94f6a61fb01d650e31a953a417d6`, and `c5d6184aef7fbfa7b8b045b2b84ecd4ae6bda025`. CI is excluded.
 
