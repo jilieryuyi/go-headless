@@ -3443,24 +3443,42 @@ func parseOpenTypeChainContextPositionFormat3(data []byte, glyphCount, lookupCou
 
 func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount uint16) ([][]uint16, error) {
 	result := make([][]uint16, len(offsets))
-	if len(offsets) == 0 { return result, nil }
+	if len(offsets) == 0 {
+		return result, nil
+	}
 	ordered := append([]int(nil), offsets...)
 	sort.Ints(ordered)
 	// Multiple contextual positions may legally reference the same Coverage
-	// table. Keep duplicate offsets in the input order, but derive each table's
-	// extent from the next distinct sibling offset.
-	for i, offset := range offsets {
+	// table. Collapse duplicate boundaries so lookup and decoding are bounded
+	// by the number of distinct child tables rather than offsetCount squared.
+	distinct := ordered[:0]
+	for _, offset := range ordered {
+		if len(distinct) == 0 || distinct[len(distinct)-1] != offset {
+			distinct = append(distinct, offset)
+		}
+	}
+	decoded := make(map[int][]uint16, len(distinct))
+	for index, offset := range distinct {
 		end := len(data)
-		for _, next := range ordered {
-			if next > offset { end = next; break }
+		if index+1 < len(distinct) {
+			end = distinct[index+1]
 		}
 		if offset < 0 || offset > end-4 {
 			return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
 		}
 		coverage, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
-		if err != nil { return nil, err }
+		if err != nil {
+			return nil, err
+		}
 		if len(coverage) == 0 {
 			return nil, errors.New("goheadless: GPOS contextual Coverage is empty")
+		}
+		decoded[offset] = coverage
+	}
+	for i, offset := range offsets {
+		coverage, ok := decoded[offset]
+		if !ok {
+			return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
 		}
 		result[i] = coverage
 	}
