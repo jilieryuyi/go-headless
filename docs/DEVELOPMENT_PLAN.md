@@ -8565,8 +8565,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify a GDEF Base glyph at the PosLookupRecord target is skipped by the referenced lookup.
 - [x] Verify an unclassified glyph remains eligible and reaches the nested SinglePos adjustment.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused nested LookupFlag regression and contextual GPOS test group.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run the focused nested LookupFlag regression and contextual GPOS test group.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout (user-reported full-suite pass).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user reports `go test ./... -json -timeout=300s` passes after the Stage 4088 commits on `main`. The nested LookupFlag target filter and both Base/unclassified target cases are covered. CI results are excluded.
 
