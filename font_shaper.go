@@ -460,6 +460,18 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	for _, operation := range plan {
 		switch operation.LookupType {
+		case 1:
+			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
+			for i := range shaped.Clusters {
+				cluster := &shaped.Clusters[i]
+				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) { continue }
+				for _, subtable := range operation.SingleSubtables {
+					if replacement, ok := subtable[cluster.GlyphID]; ok {
+						cluster.GlyphID = replacement
+						break
+					}
+				}
+			}
 		case 2:
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
 			for position := 0; position < len(shaped.Clusters); position++ {
