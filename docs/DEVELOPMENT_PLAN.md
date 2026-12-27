@@ -1035,9 +1035,12 @@
 - [x] Add a bounded composite point-domain expander for component pseudo-points plus four phantom points; validate all-points lengths, sparse point ordering/ranges, component limits, and packed point-domain limits. Keep sparse component pseudo-points untouched rather than applying contour IUP.
 - [x] Add weighted tuple accumulation with one final rounding pass for the complete component-plus-phantom domain; retain the point-domain result so callers can apply component offsets and metrics consistently.
 - [x] Add a translation helper that applies component pseudo-point deltas after XY offset scaling/grid rounding or after point-attachment translation, in parent coordinates; keep sparse component points out of contour IUP.
-- [ ] Wire the weighted tuple deltas into actual composite outline expansion and validate the precise OpenType ordering for scaled/unscaled offsets and point attachment.
-- [ ] Preserve nested component variation, point-to-point attachment, scaled/unscaled offsets, grid rounding, and USE_MY_METRICS behavior.
-- [ ] Route varied composite outline generation and horizontal/vertical phantom metrics through the same tuple result without changing the existing non-variation GlyphOutline behavior.
+- [x] Wire the weighted tuple deltas into recursive composite outline expansion through a new `GlyphOutlineAtVariation` entry point; apply each component pseudo-point delta after base XY offset scaling/grid rounding or after point-attachment translation.
+- [ ] Add end-to-end synthetic variable-font fixtures for component deltas, nested composites, point attachment, and phantom metrics; validate exact OpenType ordering.
+- [x] Propagate variation coordinates recursively to child glyphs; preserve point-to-point attachment, scaled/unscaled offsets, and grid rounding while applying the parent component delta.
+- [ ] Verify USE_MY_METRICS and nested composite phantom metric behavior.
+- [x] Add `GlyphOutlineAtVariation`; simple child glyphs use the existing simple-outline variation path, while composite glyphs use the component-plus-phantom tuple domain. Existing `GlyphOutline` explicitly retains the non-variation path.
+- [ ] Expose/route accumulated horizontal and vertical phantom metrics for composite glyphs and verify `USE_MY_METRICS`.
 - [x] Add focused unit coverage to the existing `font_test.go` for sparse component/phantom indices, no-IUP behavior, all-points weighted accumulation, invalid point indices, duplicate indices, and component budget rejection; no new test file.
 - [x] Add parser tests to the existing `font_test.go` for multiple component records, non-uniform transforms, signed XY offsets, unsigned point-attachment indices, instruction payloads, and malformed/truncated records; no new test file.
 - [x] Add focused offset-rule tests to the existing `font_test.go` for unscaled/scaled offsets, grid rounding, and point-attachment translations; no new test file.
