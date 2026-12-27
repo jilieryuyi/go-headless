@@ -18062,7 +18062,7 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 		binary.BigEndian.PutUint16(data[16:], 1) // One axis.
 		binary.BigEndian.PutUint16(data[18:], 2) // Two regions.
 		// Region 0: full negative-to-positive support.
-		binary.BigEndian.PutUint16(data[20:], uint16(int16(-16384)))
+		binary.BigEndian.PutUint16(data[20:], 0xc000) // F2DOT14 -1.0.
 		binary.BigEndian.PutUint16(data[22:], 0)
 		binary.BigEndian.PutUint16(data[24:], 16384)
 		// Region 1: positive-side support.
