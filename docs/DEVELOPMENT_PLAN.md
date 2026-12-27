@@ -9040,13 +9040,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add focused execution-level MarkToLigature coverage with the same eligible/ineligible mark sequence and component anchor selection.
 - [x] Add focused execution-level MarkToMark coverage proving a filtered intermediate mark is skipped when locating the parent mark.
 - [x] Assert filtered marks retain glyph IDs, source text, offsets, and advances; assert eligible mark anchor offsets.
-- [ ] Add parsed-SFNT GPOS MarkToBase coverage with GDEF GlyphClassDef and MarkAttachClassDef.
-- [ ] Add parsed-SFNT MarkToLigature and MarkToMark coverage, reusing fixture helpers in `font_gdef_test.go`.
+- [x] Run the execution-level traversal regression and `go test ./... -json -timeout=300s`; user reports all tests passed (2026-12-27).
+- [x] Add a parsed-SFNT GPOS MarkToMark fixture with GDEF GlyphClassDef and MarkAttachClassDef, covering an ineligible intermediate mark between an eligible parent and child.
+- [ ] Add parsed-SFNT GPOS MarkToBase and MarkToLigature fixtures with GDEF GlyphClassDef and MarkAttachClassDef.
 - [ ] Exercise contextual GPOS nested positioning actions under MarkAttachmentType filtering, including backtrack/lookahead where supported.
-- [ ] Run the new focused regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Run the new parsed-SFNT MarkToMark regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 
-**Status:** IN PROGRESS — EXECUTION-LEVEL REGRESSIONS COMMITTED; PARSED-SFNT AND USER VALIDATION PENDING. Test commit: `27488be2a039b3cfc13664dd07dacebca776a283`. No production code changed in this increment. The user's preceding full-suite pass validates the previously committed GPOS SinglePos MarkAttachmentType regression, but does not validate this newly added traversal test; do not mark this stage complete until the new test and full suite pass.
+**Status:** IN PROGRESS — EXECUTION-LEVEL REGRESSIONS USER-VALIDATED; PARSED-SFNT MARKTOMARK FIXTURE COMMITTED, VALIDATION PENDING. Test commits: `27488be2a039b3cfc13664dd07dacebca776a283` (execution-level traversal) and `56df309f8bf514837efb8ddd79b495875bf33f2a` / `6d15dcbf9267d15f75a8bd05b8936dd571c6a1d5` (parsed-SFNT MarkToMark fixture and corrected GDEF layout). No production code changed.
 
-**Progress:** The three attachment executors already consult GDEF LookupFlag filtering. New consolidated tests now exercise that behavior at the candidate-search level: MarkToBase and MarkToLigature must cross a filtered mark to reach the base/ligature, and MarkToMark must cross a filtered intermediate mark to find its eligible parent. Multiple eligible marks are checked for their resulting anchor offsets.
+**Progress:** The user reports the full suite passed after the execution-level traversal tests were added, so those regressions are now accepted. A new parsed-SFNT fixture routes GPOS MarkToMark through the real LookupList/GDEF parsing path and checks that a mismatched intermediate mark remains unchanged while the child attaches to the eligible parent. The new parsed fixture was added after the user's reported pass and still requires focused and full-suite validation.
 
 **Acceptance:** Parsed-SFNT GDEF MarkAttachmentType filtering selects only matching marks across MarkToBase, MarkToLigature, MarkToMark, and contextual positioning; skipped marks remain present and unchanged, and all local tests pass.
