@@ -14,6 +14,19 @@ type TextFragment struct {
 	Width  float64
 	Ascent float64
 	Descent float64
+	// SourceSpans maps each shaped cluster back to its UTF-8 byte range in
+	// the originating InlineTextItem. X is relative to the containing line.
+	SourceSpans []TextSourceSpan
+}
+
+// TextSourceSpan maps one indivisible shaped cluster to its normalized inline
+// source item and byte range. X is line-relative; Width is the cluster advance.
+type TextSourceSpan struct {
+	InlineItemIndex int
+	StartByte       int
+	EndByte         int
+	X               float64
+	Width           float64
 }
 
 // TextLine is one completed inline line. Baseline is measured from the line's
@@ -35,6 +48,9 @@ type measuredTextCluster struct {
 	ascent float64
 	descent float64
 	lineHeight float64
+	inlineItemIndex int
+	sourceStartByte int
+	sourceEndByte int
 }
 
 type textLineBuilder struct {
@@ -74,14 +90,25 @@ func (b *textLineBuilder) emit(count int) {
 		if item.lineHeight > line.Height { line.Height = item.lineHeight }
 		n := len(line.Fragments)
 		if n > 0 && line.Fragments[n-1].Style == item.style {
-			line.Fragments[n-1].Text += item.cluster.Text
-			line.Fragments[n-1].Width += item.cluster.Advance
-			if item.ascent > line.Fragments[n-1].Ascent { line.Fragments[n-1].Ascent = item.ascent }
-			if item.descent > line.Fragments[n-1].Descent { line.Fragments[n-1].Descent = item.descent }
+			fragment := &line.Fragments[n-1]
+			fragment.Text += item.cluster.Text
+			fragment.SourceSpans = append(fragment.SourceSpans, TextSourceSpan{
+				InlineItemIndex: item.inlineItemIndex,
+				StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
+				X: fragment.Width, Width: item.cluster.Advance,
+			})
+			fragment.Width += item.cluster.Advance
+			if item.ascent > fragment.Ascent { fragment.Ascent = item.ascent }
+			if item.descent > fragment.Descent { fragment.Descent = item.descent }
 		} else {
 			line.Fragments = append(line.Fragments, TextFragment{
 				Text: item.cluster.Text, Style: item.style, Width: item.cluster.Advance,
 				Ascent: item.ascent, Descent: item.descent,
+				SourceSpans: []TextSourceSpan{{
+					InlineItemIndex: item.inlineItemIndex,
+					StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
+					Width: item.cluster.Advance,
+				}},
 			})
 		}
 	}
@@ -97,8 +124,12 @@ func (b *textLineBuilder) emit(count int) {
 	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
 	x := 0.0
 	for i := range line.Fragments {
-		line.Fragments[i].X = x
-		x += line.Fragments[i].Width
+		fragment := &line.Fragments[i]
+		fragment.X = x
+		for spanIndex := range fragment.SourceSpans {
+			fragment.SourceSpans[spanIndex].X += x
+		}
+		x += fragment.Width
 	}
 	b.lines = append(b.lines, line)
 	b.y += line.Height
@@ -180,13 +211,17 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 			if err != nil {
 				return nil, fmt.Errorf("goheadless: resolve line-height for inline item %d: %w", itemIndex, err)
 			}
+			sourceOffset := 0
 			for _, cluster := range shaped.Clusters {
 				if !item.AllowSoftWrap {
 					cluster.BreakAfter = false
 				}
+				sourceStart := sourceOffset
+				sourceOffset += len(cluster.Text)
 				builder.add(measuredTextCluster{
 					cluster: cluster, style: item.Style, ascent: shaped.Ascent,
 					descent: shaped.Descent, lineHeight: lineHeight,
+					inlineItemIndex: itemIndex, sourceStartByte: sourceStart, sourceEndByte: sourceOffset,
 				})
 			}
 		default:
