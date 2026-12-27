@@ -1,3 +1,18 @@
+## Stage 193 — Fuzz GPOS contextual PositionLookupRecords (2026-12-28)
+
+- [x] Add `FuzzOpenTypePositionLookupRecords` in the existing `font_test.go`.
+- [x] Seed empty records, valid sequence/lookup pairs, maximum sequence index, invalid lookup index, and truncated trailing bytes.
+- [x] Assert accepted arrays decode exactly one record per four-byte entry and preserve both indices.
+- [x] Assert accepted SequenceIndex and LookupListIndex values remain within their supplied bounds.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `61183344`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary contextual lookup-record bytes cannot panic the decoder; accepted records have exact array sizing and in-range sequence/lookup references. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePositionLookupRecords`. CI is ignored.
+
+
 ## Stage 192 — Fuzz GPOS Coverage extent preflight (2026-12-28)
 
 - [x] Add `FuzzOpenTypeCoverageTableSize` in the existing `font_test.go`.
@@ -5,9 +20,9 @@
 - [x] Assert accepted preflight results match the exact format-dependent record extent and remain within the supplied input.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `bce00da0`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact bounded record-array size. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
 
