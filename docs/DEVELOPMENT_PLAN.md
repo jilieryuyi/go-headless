@@ -9294,3 +9294,24 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** FIX COMMITTED; VALIDATION PENDING. Commit: `bbaf5d975e9f308febb24dd63591a2d191ca18e9`. Root cause: explicit stop/context branches called `closePendingHostCompletions` before returning, but the owner registers its cleanup defer after the finalizer defer, so normal LIFO unwinding intentionally executes cleanup before the finalizer's drain. The inline drain bypassed that ordering, explaining both the missing cleanup call while discard was blocked and the failure to start cleanup after parent cancellation. The finalizer still drains before closing `done`, so Close callers continue waiting for all discard callbacks. No local tests were run in this editing environment. CI results are excluded.
 
 **Acceptance:** Cleanup handler starts and runs exactly once before pending discard callbacks; discard panic does not skip later discards; concurrent Close callers remain blocked until cleanup and discard draining finish; `done` closes only after both phases complete.
+
+
+## Font shaping Stage 4127 — Standalone supplementary variation selectors are zero-width component continuations
+
+- [x] Treat a source-only cluster containing only Unicode variation selectors (BMP or supplementary) as a non-component continuation during MarkToLigature component matching.
+- [x] Extend the existing focused regression so marks are asserted on the actual mark clusters after the inserted standalone selector clusters.
+- [ ] Run the focused MarkToLigature variation-selector regression and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Commits: `322d8eb367c19e4f23ffa5059107f778d0a8ceb0` (selector-only helper), `f80c1527675194f92d7c2237805b15eda98bfca8` (skip selector-only source clusters during component matching), and `aa5e23d28fbb963ab6cba7b3e0797ebca906bb9e` (correct mark-cluster assertions). Root cause: the previous matcher compared a standalone selector string with the next ligature component and did not recognize it as a zero-component continuation; additionally, the newly inserted selector cluster shifted the mark indices but the test still asserted the old indices. No local tests were run in this editing environment. CI results are excluded.
+
+**Acceptance:** Standalone U+FE0F and U+E0100 each advance zero ligature components; the following `i` advances exactly one; marks on and after the span attach to the second component anchor; source text and continuation metadata remain unchanged.
+
+## Runtime owner Stage 3613 — Run cleanup on every shutdown exit branch before draining completions
+
+- [x] Recheck every stop/context-cancellation return in the owner loop, including the post-request handoff race.
+- [x] Explicitly invoke the idempotent cleanup handler before each shutdown return; retain the deferred cleanup fallback and finalizer-owned completion drain.
+- [ ] Run both concurrent Close/discard regressions, the parent-cancellation panic-drain regression, the reentrant discard regression, and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; VALIDATION PENDING. Commit: `0fe43fc77e75ef32096a1464a3f13c3ad329d9dc`. The previous change relied solely on the cleanup defer, but the reported failures show the shutdown paths were reaching finalization without the expected cleanup side effect. This revision makes cleanup explicit at each shutdown return point, while preserving the deferred idempotent fallback. The finalizer still drains pending completions only after cleanup returns and closes `done` last. No local tests were run in this editing environment. CI results are excluded.
+
+**Acceptance:** Cleanup executes exactly once for explicit Close and parent cancellation, before any queued discard callback; cleanup panic is contained; all pending discards run; concurrent Close callers wait until `done` closes.
