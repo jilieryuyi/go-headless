@@ -1075,7 +1075,6 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 				for i := range sets {
 					classID := binary.BigEndian.Uint16(ruleData[pos+i*2:])
 					sets[i] = expandClass(classes, classID)
-					if len(sets[i]) == 0 { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassRule references empty %s class %d", label, classID) }
 				}
 				pos += count*2
 				return sets, nil
@@ -1090,7 +1089,6 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 			for i := range inputTail {
 				classID := binary.BigEndian.Uint16(ruleData[pos+i*2:])
 				inputTail[i] = expandClass(inputClasses, classID)
-				if len(inputTail[i]) == 0 { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassRule references empty input class %d", classID) }
 			}
 			pos += len(inputTail)*2
 			lookahead, parseErr := readClasses("lookahead", 0, lookaheadClasses)
