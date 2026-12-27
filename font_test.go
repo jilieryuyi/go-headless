@@ -12341,6 +12341,19 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
+	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
+	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
+	beforeLeft, beforeRight := *left, *right
+	value := gposPairAdjustment{XPlacement: 5, XAdvance: -1, SecondXPlacement: 1}
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, nil); err == nil {
+		t.Fatal("accepted overflowing second PairPos ValueRecord")
+	}
+	if *left != beforeLeft || *right != beforeRight {
+		t.Fatalf("failed PairPos partially mutated clusters: left=%+v right=%+v", *left, *right)
+	}
+}
+
 func TestOpenTypeGPOSValueRecordRejectsIntermediateOverflow(t *testing.T) {
 	cluster := &ShapedCluster{XOffset: 7, YOffset: -3, Advance: 11, YAdvance: 2}
 	before := *cluster
