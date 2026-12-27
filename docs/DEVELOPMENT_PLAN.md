@@ -3,11 +3,11 @@
 - [x] Add a regression proving MarkFilteringSet takes precedence over a conflicting MarkAttachmentType value.
 - [x] Add a regression proving IgnoreMarks takes precedence over both MarkFilteringSet and MarkAttachmentType.
 - [x] Verify resulting RTL pair identities, horizontal positions including skipped-mark advances, and cross-stream offsets.
-- [ ] Run the focused regression and full suite after synchronization.
+- [x] User reported `go test ./... -json -timeout=300s` passed with this regression included.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
-**Evidence:** Added `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence` to the existing `font_test.go` suite. The included-mark case expects two pairs across the mark; the IgnoreMarks case expects one pair that skips the mark while retaining its advance. Commit: `8bb2c78561b228c584931933e4b4b42d36904ed1`. The test has not yet been run locally. CI is excluded.
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence` to the existing `font_test.go` suite. The included-mark case expects two pairs across the mark; the IgnoreMarks case expects one pair that skips the mark while retaining its advance. Test commit: `8bb2c78561b228c584931933e4b4b42d36904ed1`. User-reported full-suite pass received on 2026-12-27. CI is excluded.
 
 ---
 
@@ -28,11 +28,11 @@
 
 - [x] Replace out-of-range floating-point anchor literals with valid signed 16-bit design-unit coordinates.
 - [x] Use a finite scale that keeps each scaled anchor finite while making the RTL anchor difference overflow, preserving the intended failure condition.
-- [ ] Run `go test ./... -json -timeout=300s` after this fixture correction; the RTL chain tests and corrected overflow fixture remain unvalidated locally.
+- [x] User reported `go test ./... -json -timeout=300s` passed after this fixture correction.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED.
 
-**Evidence:** The user-reported compile error showed that `gposMarkBaseAnchor.X/Y` are `int16`, so `±math.MaxFloat64` cannot be used in anchor literals. Updated the existing `TestOpenTypeCursivePositioningRejectsNonFiniteOffsets` case to use Y coordinates `-32768` and `32767` with scale `math.MaxFloat64 / 32768`. This retains finite, representable design-unit inputs and exercises overflow in the computed RTL cross-stream alignment. Commit: `468812a59e944bc4d732afa2085bfe7b0652c18f`. No test execution is claimed. CI remains excluded from development decisions. A subsequent user run reported the same diagnostic at lines 23842–23843; however, fetching `main` at the current revision shows those exact lines are comments and the anchor literals at lines 23845–23846 are valid `int16` values. A repository-wide scan of `font_test.go` found no `gposMarkBaseAnchor` literal initialized with `math.MaxFloat64`. This strongly indicates the local checkout did not compile the corrected `font_test.go` revision (or a local edit is overriding it); no additional source change is justified until the checkout is synchronized and the actual compiler output is rechecked.
+**Evidence:** The user-reported compile error showed that `gposMarkBaseAnchor.X/Y` are `int16`, so `±math.MaxFloat64` cannot be used in anchor literals. Updated the existing `TestOpenTypeCursivePositioningRejectsNonFiniteOffsets` case to use Y coordinates `-32768` and `32767` with scale `math.MaxFloat64 / 32768`. This retains finite, representable design-unit inputs and exercises overflow in the computed RTL cross-stream alignment. Commit: `468812a59e944bc4d732afa2085bfe7b0652c18f`. User-reported full-suite pass received on 2026-12-27 after this fixture correction. CI remains excluded from development decisions. A subsequent user run reported the same diagnostic at lines 23842–23843; however, fetching `main` at the current revision shows those exact lines are comments and the anchor literals at lines 23845–23846 are valid `int16` values. A repository-wide scan of `font_test.go` found no `gposMarkBaseAnchor` literal initialized with `math.MaxFloat64`. This strongly indicates the local checkout did not compile the corrected `font_test.go` revision (or a local edit is overriding it); no additional source change is justified until the checkout is synchronized and the actual compiler output is rechecked.
 
 ---
 
