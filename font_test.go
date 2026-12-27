@@ -19738,7 +19738,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 
 func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 	makeFont := func(secondValueFormat uint16, secondAdvance int16, ignoreMarks bool) *FontContainer {
-		gpos := make([]byte, 146)
+		gpos := make([]byte, 180)
 		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 		binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
@@ -19777,7 +19777,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 				binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
 				binary.BigEndian.PutUint16(gpos[start+8:], 30) // ClassDef1
-				binary.BigEndian.PutUint16(gpos[start+10:], 38) // ClassDef2
+				binary.BigEndian.PutUint16(gpos[start+10:], 40) // ClassDef2
 				binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
 				binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
 				binary.BigEndian.PutUint16(gpos[start+22:], uint16(firstAdvance)) // class pair (1,1)
@@ -19788,10 +19788,12 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				binary.BigEndian.PutUint16(gpos[start+32:], 3) // A and B
 				binary.BigEndian.PutUint16(gpos[start+34:], 2)
 				binary.BigEndian.PutUint16(gpos[start+36:], 1)
-				binary.BigEndian.PutUint16(gpos[start+38:], 1) // ClassDef2 format 1
-				binary.BigEndian.PutUint16(gpos[start+40:], 4) // B and C
-				binary.BigEndian.PutUint16(gpos[start+42:], 2)
-				binary.BigEndian.PutUint16(gpos[start+44:], 1)
+				binary.BigEndian.PutUint16(gpos[start+38:], 1) // second ClassDef1 glyph class
+				binary.BigEndian.PutUint16(gpos[start+40:], 1) // ClassDef2 format 1
+				binary.BigEndian.PutUint16(gpos[start+42:], 4) // B and C
+				binary.BigEndian.PutUint16(gpos[start+44:], 2)
+				binary.BigEndian.PutUint16(gpos[start+46:], 1)
+				binary.BigEndian.PutUint16(gpos[start+48:], 1)
 				return
 			}
 			coverageOffset := uint16(18)
