@@ -27305,3 +27305,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused ordering test and full local suite after synchronizing `main`.
 
 **Status:** IMPLEMENTED — parser regression test committed as `d2e6a5af261bf930f9bdde0ce47a546e740fa13d`; local validation pending.
+
+## GPOS regression fix — Respect visible intervening marks in nested MarkToBase (2026-12-27)
+
+- [x] Trace the failing nested ContextPos -> MarkToBase path and confirm that the attachment lookup receives its own LookupFlag.
+- [x] Correct MarkToBase backward candidate traversal: skip marks excluded by this lookup's LookupFlag, but stop at an unfiltered intervening mark instead of attaching through it.
+- [x] Preserve the existing regression matrix covering both lookups filtering, only the context lookup filtering, and only the nested attachment lookup filtering; no new test file.
+- [ ] User-local focused regression and full `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — production fix committed to `main` as `d94db9d`. Local test execution is not available through the GitHub repository connection; do not mark complete until the user confirms the focused and full-suite runs.
