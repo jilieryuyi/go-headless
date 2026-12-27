@@ -6300,10 +6300,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a direct parser regression where the 32-bit ExtensionSubst offset points to exactly the final two bytes of the bounded wrapper.
 - [x] Assert that the parser accepts the boundary and returns the exact two-byte payload without widening the slice.
 - [x] Keep the regression beside the one-byte-truncated target case in the existing ExtensionSubst test.
-- [ ] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s` after this addition.
+- [x] Run the focused ExtensionSubst test and `go test ./... -json -timeout=300s` after this addition; the user reported the full suite passing on 2026-12-27.
 
-**Status:** REGRESSION TEST COMMITTED; VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 **Commit:** `d258b72` (`test: cover exact GSUB extension payload boundary`).
 
 **Coverage intent:** Pair the prior rejection case (one byte remains) with the exact minimum accepted boundary (two bytes remain), guarding both sides of the parser's `len(data)-2` offset check. No production code changed.
+
+
+## GSUB Stage 3915 — ChainContextSubst Format 3 parser foundation — 2026-12-27
+
+- [x] Add a bounded parser for Lookup Type 6 ChainContextSubst Format 3.
+- [x] Parse backtrack, input, and lookahead Coverage arrays with offsets relative to the subtable.
+- [x] Preserve encoded SubstLookupRecord order and validate sequence/lookup indices.
+- [x] Reject truncated headers/records, invalid counts, offsets into the header, empty or malformed Coverages, and out-of-range glyph references.
+- [x] Keep parser regressions in the existing `font_test.go` module test file.
+- [ ] Integrate Type 6 parsing into selected top-level GSUB lookups and ExtensionSubst dispatch.
+- [ ] Add execution matching for backtrack/input/lookahead sequences, including LookupFlag filtering and nested lookup records.
+- [ ] Run the focused parser/integration tests and `go test ./... -json -timeout=300s` before marking the stage complete.
+
+**Status:** IN_PROGRESS — FORMAT 3 PARSER FOUNDATION COMMITTED; SFNT SELECTION AND EXECUTION REMAIN.
+
+**Commits:** `7d417f7` (parser), `057e2e9` (parser regressions), `030af71` (parser cleanup), `66dec10` (coverage boundary assertion).
+
+**Next:** Integrate Type 6 Format 3 with the existing ordered GSUB execution plan. Preserve backtrack order as encoded (nearest glyph first), enforce context matching across ignored glyphs according to LookupFlag, and keep test coverage consolidated in `font_test.go`.
