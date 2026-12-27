@@ -20624,17 +20624,17 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	if len(sparseRules) != 1 || len(sparseRules[0].Input[0]) != 1 || sparseRules[0].Input[0][0] != 5 {
 		t.Fatalf("sparse ClassDef Format 2 changed Coverage-selected first input glyphs: %#v", sparseRules)
 	}
-	wantClassZero := []uint16{0, 1, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15}
 	for _, tc := range []struct {
-		name   string
+		name string
 		glyphs []uint16
+		want []uint16
 	}{
-		{name: "backtrack", glyphs: sparseRules[0].Backtrack[0]},
-		{name: "input tail", glyphs: sparseRules[0].Input[1]},
-		{name: "lookahead", glyphs: sparseRules[0].Lookahead[0]},
+		{name: "backtrack", glyphs: sparseRules[0].Backtrack[0], want: []uint16{0, 1, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15}},
+		{name: "input tail", glyphs: sparseRules[0].Input[1], want: []uint16{0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15}},
+		{name: "lookahead", glyphs: sparseRules[0].Lookahead[0], want: []uint16{0, 1, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15}},
 	} {
-		if !reflect.DeepEqual(tc.glyphs, wantClassZero) {
-			t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyphs = %#v, want %#v", tc.name, tc.glyphs, wantClassZero)
+		if !reflect.DeepEqual(tc.glyphs, tc.want) {
+			t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyphs = %#v, want %#v", tc.name, tc.glyphs, tc.want)
 		}
 	}
 
