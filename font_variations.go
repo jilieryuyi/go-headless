@@ -534,6 +534,14 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	if err := parseAxisIndexMap(); err != nil {
 		return err
 	}
+	// When the map physically precedes the store, its complete encoded
+	// extent is already known. Reject an overlap before interpreting bytes
+	// inside the map as an ItemVariationStore header; otherwise the extent
+	// helper can mask the more precise sibling-overlap diagnostic.
+	if axisIndexMapOffset != 0 && varStoreOffset != 0 &&
+		axisIndexMapOffset < varStoreOffset && varStoreOffset < axisMapEnd {
+		return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
+	}
 	if varStoreOffset != 0 {
 		storeData = table[int(varStoreOffset):]
 		// Measure the store's encoded extent without allocating decoded
