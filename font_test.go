@@ -30827,18 +30827,33 @@ func TestFontMetricsWithMVAROS2RejectsSignedOverflow(t *testing.T) {
 }
 
 func TestFontMetricsWithMVAROS2RejectsUnsignedOverflow(t *testing.T) {
-	store := makeHVARItemVariationStore(100)
-	records := []struct {
+	for _, tc := range []struct {
+		name string
 		tag string
-		outer, inner uint16
-	}{{tag: "hcla", outer: 0, inner: 0}}
-	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
-	os2, _ := font.Table("OS/2")
-	binary.BigEndian.PutUint16(os2[74:76], 65530)
-	offset := font.tables["OS/2"].Offset
-	copy(font.data[offset:offset+uint32(len(os2))], os2)
-	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
-		t.Fatal("expected MVAR-adjusted Windows ascent overflow to be rejected")
+		offset int
+		base uint16
+		delta int16
+	}{
+		{name: "Windows ascent positive overflow", tag: "hcla", offset: 74, base: 65535, delta: 1},
+		{name: "Windows ascent negative underflow", tag: "hcla", offset: 74, base: 0, delta: -1},
+		{name: "Windows descent positive overflow", tag: "hcld", offset: 76, base: 65535, delta: 1},
+		{name: "Windows descent negative underflow", tag: "hcld", offset: 76, base: 0, delta: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeHVARItemVariationStore(tc.delta)
+			records := []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: tc.tag, outer: 0, inner: 0}}
+			font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+			os2, _ := font.Table("OS/2")
+			binary.BigEndian.PutUint16(os2[tc.offset:tc.offset+2], tc.base)
+			offset := font.tables["OS/2"].Offset
+			copy(font.data[offset:offset+uint32(len(os2))], os2)
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+				t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject unsigned 16-bit overflow", tc.tag, tc.base, tc.delta)
+			}
+		})
 	}
 }
 
