@@ -26395,3 +26395,23 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
 
 **Status:** IN PROGRESS (0%). No implementation or test pass is claimed for Stage 3953 yet.
+
+
+## GSUB Stage 3953 — top-level MultipleSubst audit and coverage
+
+- [x] Audit selected top-level Lookup Type 2 parsing, including direct and ExtensionSubst-wrapped subtables, Format 1 Sequence offsets, glyph mapping, and malformed bounds.
+- [x] Audit top-level Type 2 execution for ordered feature selection, LookupList ordering, LookupFlag/GDEF filtering, text ownership, BreakAfter propagation, and metric recomputation after expansion.
+- [x] Confirm existing end-to-end coverage in `font_test.go`: nested ExtensionSubst-wrapped MultipleSubst expansion; direct Type 2 expansion; preservation of source text and BreakAfter on the final output glyph; malformed Sequence offset, truncated output array, empty Sequence, and out-of-range output glyph handling.
+- [x] Confirm contextual MultipleSubst expansion remaps later SequenceIndex targets and preserves source metadata when later nested operations consume expansion descendants.
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+
+**Status:** COMPLETE (100%). Audit found the required Type 2 parser, execution path, direct/wrapped end-to-end tests, malformed-input tests, and contextual remapping coverage already present. No duplicate tests or production changes were needed in this stage.
+
+## GSUB Stage 3954 — AlternateSubst (Lookup Type 3) audit and coverage
+
+- [ ] Audit selected top-level Type 3 parsing for Format 1 AlternateSet offsets, Coverage-to-AlternateSet cardinality, glyph ID bounds, and ExtensionSubst wrapping.
+- [ ] Audit deterministic alternate selection policy, LookupList ordering, subtable first-match precedence, LookupFlag/GDEF filtering, and behavior when a selected AlternateSet is empty or malformed.
+- [ ] Add or strengthen consolidated tests in existing `font_test.go` for direct and ExtensionSubst-wrapped Type 3 execution, multiple alternates, malformed offsets/counts, and filtering.
+- [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
+
+**Status:** IN PROGRESS (0%). No new Type 3 implementation or test pass is claimed for Stage 3954 yet.
