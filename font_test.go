@@ -18104,6 +18104,65 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 	})
 }
 
+// TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions covers legal
+// zero-column and zero-row ItemVariationData subtables without manufacturing
+// phantom deltas or rejecting an otherwise valid empty store entry.
+func TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions(t *testing.T) {
+	t.Run("rows with no region indices", func(t *testing.T) {
+		// Zero axes and regions, followed by two empty delta rows.
+		data := make([]byte, 28)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 12)
+		binary.BigEndian.PutUint16(data[6:], 1)
+		binary.BigEndian.PutUint32(data[8:], 16)
+		binary.BigEndian.PutUint16(data[14:], 2) // Two rows.
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse zero-column ItemVariationData: %v", err)
+		}
+		if len(store.Data) != 1 || len(store.Data[0].Deltas) != 2 ||
+			len(store.Data[0].Deltas[0]) != 0 || len(store.Data[0].Deltas[1]) != 0 {
+			t.Fatalf("zero-column ItemVariationData = %+v, want two empty rows", store.Data)
+		}
+		delta, err := store.evaluateDelta(0, 1, nil)
+		if err != nil {
+			t.Fatalf("evaluate zero-column delta row: %v", err)
+		}
+		if delta != 0 {
+			t.Fatalf("zero-column delta = %v, want 0", delta)
+		}
+	})
+
+	t.Run("region indices with no rows", func(t *testing.T) {
+		// One zero-axis region and an ItemVariationData record with no rows.
+		data := make([]byte, 28)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 12)
+		binary.BigEndian.PutUint16(data[6:], 1)
+		binary.BigEndian.PutUint32(data[8:], 16)
+		binary.BigEndian.PutUint16(data[14:], 0) // Zero rows.
+		binary.BigEndian.PutUint16(data[16:], 1) // One region index.
+		binary.BigEndian.PutUint16(data[18:], 0) // Region zero.
+		// The empty VariationRegionList ends at byte 16. Move the
+		// ItemVariationData record after it and update the offset.
+		binary.BigEndian.PutUint32(data[8:], 20)
+		binary.BigEndian.PutUint16(data[18:], 0)
+		binary.BigEndian.PutUint16(data[20:], 0)
+		binary.BigEndian.PutUint16(data[22:], 1)
+		binary.BigEndian.PutUint16(data[24:], 0)
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse zero-row ItemVariationData: %v", err)
+		}
+		if len(store.Data) != 1 || len(store.Data[0].Deltas) != 0 {
+			t.Fatalf("zero-row ItemVariationData = %+v, want no rows", store.Data)
+		}
+		if _, err := store.evaluateDelta(0, 0, nil); err == nil {
+			t.Fatal("zero-row ItemVariationData unexpectedly exposed an inner delta")
+		}
+	})
+}
+
 func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 	valid := make([]byte, 36)
 	binary.BigEndian.PutUint16(valid[0:], 1)
