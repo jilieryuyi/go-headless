@@ -27828,3 +27828,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `3148755`.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Source audit confirms selected Type 4 subtable rules are appended in encoded subtable order and the runtime applies the first matching rule. The new end-to-end cases lock down both first-match precedence and fall-through behavior. CI is ignored.
+
+
+## GSUB Stage 4073 — Preserve encoded LigatureSet record precedence (2026-12-28)
+
+- [x] Add a LigatureSubst Format 1 fixture whose single LigatureSet contains two records with the same component sequence and distinct output glyphs.
+- [x] Assert parsing retains the original LigatureSet record order even though physical offsets are independently sorted for payload-boundary validation.
+- [x] Execute the parsed rules and assert the first encoded matching record wins.
+- [x] Keep the regression in the existing `font_test.go`; no production change, new test file, or dependency.
+- [ ] Obtain user-local focused and full-suite validation for commit `2854c84`. The preceding full-suite pass validated Stage 4072, not this newly added case. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING. The parser builds rules by iterating the original LigatureSet offset array, while using a sorted copy only to calculate bounded sibling payload ranges. The runtime tries rules in stored order. This regression locks down that distinction. CI is ignored.
