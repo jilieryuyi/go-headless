@@ -2485,12 +2485,22 @@ func TestPointMatchedCompositeGlyph(t *testing.T) {
    t.Fatalf("zero-padded composite outline=%+v err=%v", outline, outlineErr)
   }
  })
+ t.Run("three zero composite padding bytes", func(t *testing.T) {
+  padded := withPadding([]byte{0, 0, 0})
+  paddedFont, parseErr := ParseFontContainer(padded)
+  if parseErr != nil {
+   t.Fatalf("parse three-byte zero-padded composite fixture: %v", parseErr)
+  }
+  if outline, outlineErr := paddedFont.GlyphOutline(1); outlineErr != nil || len(outline.Contours) != 2 {
+   t.Fatalf("three-byte zero-padded composite outline=%+v err=%v", outline, outlineErr)
+  }
+ })
  for _, tc := range []struct {
   name string
   padding []byte
  }{
   {name: "non-zero composite padding", padding: []byte{0x7f}},
-  {name: "multiple composite padding bytes", padding: []byte{0, 0}},
+  {name: "excessive composite padding", padding: []byte{0, 0, 0, 0}},
  } {
   t.Run(tc.name, func(t *testing.T) {
    malformed := withPadding(tc.padding)
