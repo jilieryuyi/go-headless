@@ -30669,7 +30669,7 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 		font.data = append(font.data, data...)
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
-	glyph := make([]byte, 18)
+	glyph := make([]byte, 17)
 	binary.BigEndian.PutUint16(glyph[0:2], 1) // one contour
 	binary.BigEndian.PutUint16(glyph[2:4], 10)
 	binary.BigEndian.PutUint16(glyph[4:6], 0)
@@ -30678,8 +30678,7 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 	binary.BigEndian.PutUint16(glyph[10:12], 2) // three points
 	binary.BigEndian.PutUint16(glyph[12:14], 0) // no instructions
 	glyph[14], glyph[15], glyph[16] = 0x33, 0x33, 0x33
-	glyph[17] = 10 // x delta stream needs two more bytes; the remaining bytes are appended below
-	glyph = append(glyph, 10, 10)
+	glyph = append(glyph, 10, 10, 10)
 	// Keep the glyph record even-sized for short loca offsets.
 	glyph = append(glyph, 0)
 	head := make([]byte, 54)
