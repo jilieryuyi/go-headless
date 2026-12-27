@@ -456,8 +456,22 @@
 - [x] Add variation-aware vertical metric and vertical-origin APIs while preserving GlyphVerticalMetrics and GlyphVerticalOriginY static behavior.
 - [x] Apply VVAR advance-height and top-side-bearing deltas to vertical glyph metrics; apply vertical-origin deltas to VORG-based origins. Parse and validate the bottom-side-bearing map for consumers with glyph bounds.
 - [x] Add synthetic VVAR regressions in the existing font_test.go for positive/negative deltas, explicit/implicit maps, final-entry fallback, origin adjustment, malformed offsets and indices, and no-VVAR compatibility. Do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed after VVAR implementation and regression tests were committed.
 
-**Status:** IN_PROGRESS — VVAR 1.0 parsing, all four map validations, variation-aware vertical metrics, and VORG vertical-origin adjustment are committed on main. Synthetic regressions are in the existing font_test.go; local validation is pending. CI is ignored.
+**Status:** COMPLETED — VVAR 1.0 parsing, all four map validations, variation-aware vertical metrics, and VORG vertical-origin adjustment are covered by synthetic regressions; the user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** VVAR variation deltas are evaluated at fvar/avar-normalized coordinates; vertical advance, top side bearing, and VORG vertical origin are adjusted correctly; all four VVAR maps are structurally validated; existing static vertical metric APIs and fonts without VVAR remain unchanged. CI is ignored.
+
+
+### Stage 40 — Apply MVAR global font metric variations (2026-12-27)
+
+- [ ] Parse MVAR 1.0 header, value-record array, and ItemVariationStore with strict version, reserved-field, record-size/count, offset, and extent validation.
+- [ ] Validate sorted unique ValueTags and every ValueRecord outer/inner VariationIndex against the ItemVariationStore; preserve unknown valid tags for forward compatibility.
+- [ ] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
+- [ ] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
+- [ ] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
+- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — HVAR/VVAR variation-store parsing and fvar/avar normalization provide shared infrastructure. No MVAR implementation is claimed yet.
+
+**Acceptance:** MVAR global horizontal metrics reflect normalized variation coordinates; unknown valid records remain parseable; malformed records and references are rejected; Metrics and fonts without MVAR retain static behavior. CI is ignored.
