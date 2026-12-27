@@ -8421,6 +8421,13 @@ func TestOpenTypeLayoutDirectoryValidation(t *testing.T) {
 				t.Fatalf("accepted reserved lookup type %d", reservedType)
 			}
 		})
+		t.Run(tag+" rejects zero lookup type", func(t *testing.T) {
+			data := makeValid(tag)
+			binary.BigEndian.PutUint16(data[18:], 0)
+			if _, err := makeFont(tag, data).parseOpenTypeLayoutTable(tag); err == nil {
+				t.Fatal("accepted reserved lookup type 0")
+			}
+		})
 		t.Run(tag+" accepts highest defined lookup type", func(t *testing.T) {
 			data := makeValid(tag)
 			maxType := uint16(8)
