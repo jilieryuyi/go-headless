@@ -280,6 +280,20 @@
 - [x] Extend the existing DejaVu Sans real-font test to require a selected Latin GPOS A/V PairPos adjustment with a non-zero first-glyph XAdvance.
 - [x] Compare the shaped A advance against hmtx, legacy kern, and the selected GPOS XAdvance contributions, proving that PairPos is applied during full shaping.
 - [x] Keep the regression in the existing font_test.go file; no new test file.
-- [ ] Await the user's focused and full local test results; adjust the assertion or implementation only from concrete output.
+- [x] User-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — real-font GPOS behavior regression committed; local validation pending. CI is ignored.
+**Status:** COMPLETED — real-font PairPos is verified through the final shaped advance; full local suite passed. CI is ignored.
+
+**Acceptance:** A/V GPOS PairPos is not only parsed but demonstrably contributes its non-zero XAdvance to the shaped first glyph; the focused integration test and full local suite pass.
+
+### Stage 4s — Extend real-font GPOS coverage to mark attachment
+
+- [ ] Inspect the pinned DejaVu Sans GPOS MarkToBase feature records and identify a real base/mark glyph pair with non-zero anchor displacement.
+- [ ] Add a real-font regression to the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go`, asserting parsed MarkToBase data and the resulting mark offsets; do not create a new test file.
+- [ ] Verify the complete shaping path for a base-plus-combining-mark sequence, including source-text preservation and stable cluster count.
+- [ ] Keep GDEF LookupFlag filtering and mark-to-base anchor semantics intact; if DejaVu Sans does not provide a suitable fixture, select another independently licensed font with documented provenance instead of weakening assertions.
+- [ ] Obtain user-reported focused and full local validation.
+
+**Status:** TODO — real-font PairPos integration is complete; real-font mark attachment is the next conformance gap. CI is ignored.
+
+**Acceptance:** At least one independently licensed real font proves that a selected MarkToBase lookup is parsed and applied to a combining mark with the expected non-zero anchor displacement; source text and cluster integrity remain valid.
