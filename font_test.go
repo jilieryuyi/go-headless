@@ -33924,3 +33924,26 @@ func TestFontContainerParsedGvarRejectsFvarAxisCountMismatch(t *testing.T) {
 		t.Fatalf("gvar/fvar axis-count mismatch error = %v, want explicit cross-table mismatch", err)
 	}
 }
+
+
+func TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows(t *testing.T) {
+	// Keep the ItemVariationStore structurally valid but expose only one
+	// delta row. Glyph 1 is valid in the font fixture, yet its implicit
+	// (outer=0, inner=glyphID) mapping must not silently resolve.
+	store := makeHVARItemVariationStore(100, 200)
+	binary.BigEndian.PutUint16(store[22:24], 1)
+
+	t.Run("HVAR", func(t *testing.T) {
+		font := buildHVARMetricsTestFont(makeHVARTable(store, nil))
+		if _, _, err := font.GlyphHorizontalMetricsWithVariations(1, map[string]float64{"wght": 150}); err == nil || !strings.Contains(err.Error(), "HVAR advance width delta") {
+			t.Fatalf("HVAR implicit advance mapping error = %v, want missing delta-row error", err)
+		}
+	})
+
+	t.Run("VVAR", func(t *testing.T) {
+		font := buildVVARMetricsTestFont(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}))
+		if _, _, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150}); err == nil || !strings.Contains(err.Error(), "VVAR") {
+			t.Fatalf("VVAR implicit advance mapping error = %v, want missing delta-row error", err)
+		}
+	})
+}
