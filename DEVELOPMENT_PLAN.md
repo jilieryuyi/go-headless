@@ -1,3 +1,14 @@
+## GSUB follow-up — Disjoint Coverage Format 2 ranges (2026-12-27)
+
+- [x] Correct the parser GoDoc to describe support for both Coverage Format 1 and Format 2.
+- [x] Add a regression test for multiple disjoint Coverage Format 2 ranges and globally increasing StartCoverageIndex values; reuse `font_test.go`.
+- [ ] Run `go test ./... -run 'TestOpenTypeMultipleSubstitutionCoverageFormat2' -count=1` and the full `go test ./... -json -timeout=300s` locally.
+- [ ] Reconcile the reported local failure with the committed `main` fixture before changing parser behavior; the current remote fixture uses a one-glyph malformed overlap range and a two-glyph valid range.
+
+**Status:** IN_PROGRESS — implementation/test added remotely; local execution is still required before completion.
+
+---
+
 ## Regression fix — Make contextual mark-filter fixture flags consistent (2026-12-27)
 
 - [x] Correct the visible-glyph matcher fixture to combine IgnoreBaseGlyphs, IgnoreLigatures, and UseMarkFilteringSet without IgnoreMarks.
