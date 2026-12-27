@@ -125,6 +125,10 @@ func TestBuildTextLinesMergesAdjacentSameStyleFragments(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if len(lines) != 1 || !reflect.DeepEqual(lines[0].Fragments, []TextFragment{{
 		Text: "ab", Style: style, X: 0, Width: 7, Ascent: 8, Descent: 2,
+		SourceSpans: []TextSourceSpan{
+			{InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 3},
+			{InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 3, Width: 4},
+		},
 	}}) {
 		t.Fatalf("merged lines = %#v", lines)
 	}
@@ -206,5 +210,45 @@ func TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether(t *testing.T
 		if len(lines[1].Fragments) != 1 || lines[1].Fragments[0].Text != " C" || lines[1].Width != 10 {
 			t.Fatalf("maxWidth=%v trailing line = %#v, want the following source text", maxWidth, lines[1])
 		}
+	}
+}
+
+
+func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	items := []InlineTextItem{
+		{Kind: InlineTextContent, Text: "A\uFE0FB", Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextContent, Text: "C", Style: style, AllowSoftWrap: true},
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"A\uFE0FB": {
+			Clusters: []ShapedCluster{
+				{Text: "A", Advance: 10, HasGlyph: true},
+				{Text: "\uFE0F", HasGlyph: false, LigatureSpanContinuation: true},
+				{Text: "B", HasGlyph: false, LigatureSpanContinuation: true},
+			},
+			Ascent: 8, Descent: 2,
+		},
+		"C": {Clusters: []ShapedCluster{{Text: "C", Advance: 5, HasGlyph: true}}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 {
+		t.Fatalf("lines = %#v, want one merged fragment", lines)
+	}
+	fragment := lines[0].Fragments[0]
+	if fragment.Text != "A\uFE0FBC" || fragment.Width != 15 {
+		t.Fatalf("fragment = %#v, want source text and 15px advance", fragment)
+	}
+	want := []TextSourceSpan{
+		{InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 10},
+		{InlineItemIndex: 0, StartByte: 1, EndByte: 4, X: 10, Width: 0},
+		{InlineItemIndex: 0, StartByte: 4, EndByte: 5, X: 10, Width: 0},
+		{InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 10, Width: 5},
+	}
+	if !reflect.DeepEqual(fragment.SourceSpans, want) {
+		t.Fatalf("source spans = %#v, want %#v", fragment.SourceSpans, want)
 	}
 }
