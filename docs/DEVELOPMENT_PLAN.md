@@ -6380,3 +6380,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `6ccb39f` (top-level direct/extension SFNT fixtures), `66274d3` (nested ExtensionSubst Type 6 allow-list fix), `815be40` (nested direct/extension SFNT fixtures).
 
 **Validation:** The user reported the full suite passing before these changes. This editing environment did not execute Go commands; the new fixtures and parser-path change remain pending local verification.
+
+
+## GSUB Stage 3919 — Context graph signature synchronization — 2026-12-27
+
+- [x] Pass the nested ChainContextSubst lookup map through the top-level contextual-substitution executor.
+- [x] Update all direct test calls to the contextual graph helper for its expanded argument list.
+- [x] Audit every helper invocation in `font_shaper.go` and `font_test.go` for the current 16-argument signature.
+- [ ] Run gofmt and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — compile-blocking stale call sites have been synchronized in the production caller and consolidated font tests. The user-reported compiler errors are addressed in source; local Go compilation has not been run in this environment.
+
+**Commits:** `32b99bc` (production caller), `17afbec` (test call sites).
