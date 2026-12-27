@@ -678,3 +678,15 @@
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR/VVAR now classify maps embedded in ItemVariationData as structural overlaps before map decoding. The probe does not decode or allocate delta rows; it uses encoded row dimensions to determine the physical range. Stage 164's MVAR diagnostic follow-up and Stages 165–166 also remain pending local validation.
+
+
+### Stage 167 follow-up — Preserve map-first and MVAR extent diagnostics (2026-12-28)
+
+- [x] Reproduce HVAR/VVAR regressions where a physically earlier malformed DeltaSetIndexMap was masked by a malformed later ItemVariationStore.
+- [x] Decode only maps whose offsets precede the Store before probing Store internals; retain early overlap checks for maps embedded in the Store itself and cached reuse in the normal map pass.
+- [x] Remove MVAR's redundant RegionIndex header probe. The shared `itemVariationStoreEncodedLength` preflight already checks missing RegionIndex references and reports malformed Store formats through the established extent diagnostic.
+- [x] Reuse the existing `TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables`, `TestParseVVARTableRejectsMalformedTables`, and `TestParseMVARTableRejectsMalformedTables` cases; no new test file.
+- [x] Commit directly to `main`: HVAR `5c628fe9`; VVAR `01418b6c`; MVAR `6fead912`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — physical ordering now determines preflight order for map-before-store siblings, while map-inside-store overlap checks still precede map decoding. MVAR uses one authoritative extent pass for both physical bounds and RegionIndex validation.
