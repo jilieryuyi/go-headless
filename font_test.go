@@ -18279,6 +18279,27 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 }
 
 
+	t.Run("zero-row subtable still validates region references", func(t *testing.T) {
+		data := make([]byte, 36)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], 16)
+		binary.BigEndian.PutUint16(data[6:], 1)
+		binary.BigEndian.PutUint32(data[8:], 26)
+		binary.BigEndian.PutUint16(data[16:], 1) // One axis.
+		binary.BigEndian.PutUint16(data[18:], 1) // One region.
+		binary.BigEndian.PutUint16(data[20:], 0) // Degenerate zero-peak support.
+		binary.BigEndian.PutUint16(data[22:], 0)
+		binary.BigEndian.PutUint16(data[24:], 0)
+		binary.BigEndian.PutUint16(data[26:], 0) // Zero delta rows.
+		binary.BigEndian.PutUint16(data[28:], 0)
+		binary.BigEndian.PutUint16(data[30:], 1) // One region reference.
+		binary.BigEndian.PutUint16(data[32:], 1) // Invalid: only region zero exists.
+
+		if _, err := parseOpenTypeItemVariationStore(data); err == nil || !strings.Contains(err.Error(), "references missing region") {
+			t.Fatalf("zero-row invalid region reference error = %v, want preflight missing-region rejection", err)
+		}
+	})
+
 func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 	t.Run("data overlaps region list", func(t *testing.T) {
 		data := make([]byte, 36)
