@@ -5,9 +5,10 @@
 - [x] Assert the child Frame's actual Document title, paragraph text, and root ID remain unchanged after those writes.
 - [x] Keep the implementation read-only and avoid exposing child Runtime values or host DOM pointers; no new test file and no production change.
 - [x] Commit the regression directly to main (bf4ffa6c).
+- [x] Fix the reported compile error: reuse the existing `value` and `err` variables for the second `page.Eval` assignment (`:=` to `=`), committed as 75d2668b.
 - [ ] Obtain user-local focused iframe facade and full-suite validation for this exact revision. CI is ignored.
 
-**Status:** IN_PROGRESS — read-only isolation regression committed; local validation pending.
+**Status:** IN_PROGRESS — compile error fixed and committed; focused/full local validation pending.
 
 ---
 
