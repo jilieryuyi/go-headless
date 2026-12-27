@@ -813,3 +813,16 @@
 **Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
 
 **Acceptance:** The lightweight range probe rejects physical aliases and cross-region overlaps before callers interpret or classify the ranges; valid disjoint subtable layouts remain accepted.
+
+
+## Stage 175 — Reject partial ItemVariationData header intrusion before decoding dimensions (2026-12-28)
+
+- [x] Move the VariationRegionList overlap check ahead of all ItemVariationData header field reads in the lightweight range probe.
+- [x] Reject a six-byte header that begins inside the VariationRegionList before aliased region bytes can be interpreted as item counts or row dimensions.
+- [x] Strengthen the existing overlap regression assertion to require the early-overlap diagnostic; keep coverage in `font_test.go`.
+- [x] Commit directly to `main`: `c40386ef` (implementation), `e9887e73` (regression assertion).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 174–175.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** Any ItemVariationData header that intrudes into the VariationRegionList is rejected before its bytes are decoded as subtable dimensions.
