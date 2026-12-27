@@ -9907,25 +9907,28 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 					t.Fatalf("execute same-type nested ExtensionSubst subtables: %v", err)
 				}
 			} else {
-				// The fixture's outer ContextSubst Coverage contains glyph 0.
-				// Extend only this execution copy to glyph 1 so this case
-				// actually reaches the second nested ExtensionSubst subtable.
+				// Isolate the nested Lookup dispatch: the encoded outer ContextSubst
+				// fixture intentionally covers glyph 0 only. Build a minimal rule
+				// for glyph 1 and retain the parsed LookupList index and subtable
+				// sequence from the real font data.
 				context := orderedLookups[0]
-				rule := *context.Rules[0]
-				rule.Input = make([][]uint16, len(context.Rules[0].Input))
-				for i := range context.Rules[0].Input {
-					rule.Input[i] = append([]uint16(nil), context.Rules[0].Input[i]...)
+				nestedIndex := context.Rules[0].Records[0].LookupListIndex
+				rule := &openTypeContextSubstitutionRule{
+					Input: [][]uint16{{1}},
+					Records: []openTypeSubstitutionLookupRecord{{
+						SequenceIndex: 0,
+						LookupListIndex: nestedIndex,
+					}},
 				}
-				rule.Input[0] = append(rule.Input[0], 1)
 				_, _, err := applyOpenTypeContextSubstitutionRuleGraph(
-					&shaped.Clusters, 0, &rule, context.Substitutions, context.Multiples,
-					context.Ligatures, context.NestedContexts, context.LookupFlag,
-					context.MarkFilteringSet, context.GlyphDefinition, context.NestedLookupFlags,
-					context.NestedMarkFilteringSets, nil, 0,
+					&shaped.Clusters, 0, rule,
+					map[uint16]openTypeSingleSubstitutionLookup{nestedIndex: orderedSubs},
+					nil, nil, nil, 0, 0, nil, nil, nil, nil, 0,
 				)
 				if err != nil {
 					t.Fatalf("execute second same-type nested ExtensionSubst subtable: %v", err)
 				}
+
 			}
 			if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != tc.want {
 				t.Fatalf("same-type ExtensionSubst result for glyph %d = %#v, want glyph %d", tc.input, shaped.Clusters, tc.want)
