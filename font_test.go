@@ -9151,6 +9151,16 @@ func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
 			t.Fatal("accepted ExtensionSubst target with only one remaining byte")
 		}
 	})
+	t.Run("accept extension target at exact two-byte boundary", func(t *testing.T) {
+		data := []byte{0, 1, 0, 1, 0, 0, 0, 8, 0xaa, 0xbb}
+		wrappedType, payload, err := parseOpenTypeGSUBExtensionSubtable(data)
+		if err != nil {
+			t.Fatalf("parse exact-boundary ExtensionSubst target: %v", err)
+		}
+		if wrappedType != 1 || len(payload) != 2 || payload[0] != 0xaa || payload[1] != 0xbb {
+			t.Fatalf("exact-boundary ExtensionSubst result = type %d payload %v, want type 1 and [170 187]", wrappedType, payload)
+		}
+	})
 	t.Run("reject recursive extension wrapper", func(t *testing.T) {
 		data := []byte{0, 1, 0, 7, 0, 0, 0, 8, 0, 1}
 		if _, _, err := parseOpenTypeGSUBExtensionSubtable(data); err == nil {
