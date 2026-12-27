@@ -1,14 +1,14 @@
 ## Stage 103 — Correct vertical-origin regression fixtures for TrueType and VORG paths (2026-12-28)
 
-- [x] Trace the malformed simple-glyph failure to a synthetic ten-byte glyf record that omitted the mandatory instruction-length field; expand it to twelve bytes and encode a zero instruction length.
+- [x] Trace the initial malformed simple-glyph fixture and replace the ambiguous empty-contour record with a complete one-point contour, explicit instruction length, coordinate stream, and short-loca offset.
 - [x] Trace the optional-VVAR-map failure to a test fixture that retained a zero-length `glyf` table while asserting the CFF/VORG default origin; remove the temporary TrueType outline tables after the bottom-side-bearing assertion so the origin check exercises the intended VORG path.
 - [x] Preserve production validation and the distinction between TrueType glyf-derived origins and CFF VORG-derived origins.
 - [x] Keep both regressions in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — both failures are traced to inconsistent synthetic font fixtures; test data is corrected without weakening production parsing or changing optional VVAR map semantics.
+**Status:** IN_PROGRESS — the optional-map/VORG fixture is corrected; the first TrueType fixture adjustment did not resolve the user's rerun, so the outline fixture is strengthened to a complete one-point glyph. Production parsing remains unchanged.
 
-**Acceptance:** The TrueType fixture contains a structurally valid simple-glyph record; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes. CI is ignored.
+**Acceptance:** The TrueType fixture contains a structurally valid one-point simple-glyph record with yMax represented by its decoded point; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes. CI is ignored.
 
 ---
 
