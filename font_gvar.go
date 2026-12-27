@@ -544,3 +544,81 @@ func (g *gvarGlyphVariationData) decodeTupleVariations(pointCount int) ([]decode
 	}
 	return decoded, nil
 }
+
+// evaluateGvarTupleScalar computes the support scalar for one tuple at the
+// font's normalized axis coordinates. For ordinary tuples, each nonzero peak
+// axis contributes a same-sign linear factor capped at one. Intermediate
+// tuples use the explicit start/peak/end support region.
+func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermediate bool) (float64, error) {
+	axisCount := len(peak)
+	if axisCount == 0 || len(coordinates) != axisCount {
+		return 0, errors.New("goheadless: gvar tuple axis count mismatch")
+	}
+	if intermediate && (len(start) != axisCount || len(end) != axisCount) {
+		return 0, errors.New("goheadless: gvar intermediate tuple region axis count mismatch")
+	}
+	if !intermediate && (len(start) != 0 || len(end) != 0) {
+		return 0, errors.New("goheadless: ordinary gvar tuple has intermediate coordinates")
+	}
+	scalar := 1.0
+	for axis := 0; axis < axisCount; axis++ {
+		p := peak[axis]
+		coord := coordinates[axis]
+		if math.IsNaN(p) || math.IsInf(p, 0) || p < -1 || p > 1 ||
+			math.IsNaN(coord) || math.IsInf(coord, 0) || coord < -1 || coord > 1 {
+			return 0, fmt.Errorf("goheadless: invalid gvar coordinate on axis %d", axis)
+		}
+		if intermediate {
+			lo, hi := start[axis], end[axis]
+			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
+				lo < -1 || hi > 1 || lo > p || p > hi {
+				return 0, fmt.Errorf("goheadless: invalid gvar intermediate region on axis %d", axis)
+			}
+			if coord < lo || coord > hi {
+				return 0, nil
+			}
+			switch {
+			case coord == p:
+				// At the peak, this axis contributes a factor of one.
+			case coord < p:
+				if p == lo {
+					return 0, nil
+				}
+				scalar *= (coord - lo) / (p - lo)
+			default:
+				if hi == p {
+					return 0, nil
+				}
+				scalar *= (hi - coord) / (hi - p)
+			}
+		} else {
+			if p == 0 {
+				continue
+			}
+			if coord == 0 || (coord < 0) != (p < 0) {
+				return 0, nil
+			}
+			factor := math.Abs(coord / p)
+			if factor > 1 {
+				factor = 1
+			}
+			scalar *= factor
+		}
+		if scalar == 0 {
+			return 0, nil
+		}
+	}
+	if scalar < 0 {
+		scalar = 0
+	} else if scalar > 1 {
+		scalar = 1
+	}
+	return scalar, nil
+}
+
+func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64, error) {
+	if tuple == nil {
+		return 0, errors.New("goheadless: nil decoded gvar tuple")
+	}
+	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, len(tuple.start) != 0 || len(tuple.end) != 0)
+}
