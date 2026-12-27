@@ -24702,3 +24702,111 @@ func TestGPOSContextualReferencedMarkToBaseScopesAttachmentToSequenceTarget(t *t
 		t.Fatalf("base glyph was modified by referenced lookup: %+v", clusters[0])
 	}
 }
+
+// TestGPOSContextualReferencedAttachmentLookupsScopeSequenceTarget verifies
+// that MarkToLigature, MarkToMark, and CursivePos dependencies retain access
+// to neighboring glyphs without modifying positions outside their target.
+func TestGPOSContextualReferencedAttachmentLookupsScopeSequenceTarget(t *testing.T) {
+	t.Run("MarkToLigature", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 8, LigatureComponents: []string{"a"}},
+			{GlyphID: 9, HasGlyph: true},
+			{GlyphID: 9, HasGlyph: true},
+		}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				9: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				7: {Components: [][]*gposMarkBaseAnchor{{{X: 10, Y: 20}}}},
+			},
+			classCount: 1,
+		}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, contextual: []gposContextRule{{
+				Input: [][]uint16{{7}, {9}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}}},
+			{lookupListIndex: 1, markLigature: lookup},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply contextual MarkToLigature: %v", err)
+		}
+		if got := clusters[1]; got.XOffset != -1 || got.YOffset != 16 {
+			t.Fatalf("target mark offset = (%v,%v), want (-1,16)", got.XOffset, got.YOffset)
+		}
+		if got := clusters[2]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("non-target mark was attached: %+v", got)
+		}
+		if got := clusters[0]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("ligature base was modified: %+v", got)
+		}
+	})
+
+	t.Run("MarkToMark", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 2, HasGlyph: true},
+		}
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				1: {{X: 10, Y: 20}},
+			},
+			classCount: 1,
+		}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}}},
+			{lookupListIndex: 1, markMark: lookup},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply contextual MarkToMark: %v", err)
+		}
+		if got := clusters[1]; got.XOffset != -1 || got.YOffset != 16 {
+			t.Fatalf("target mark offset = (%v,%v), want (-1,16)", got.XOffset, got.YOffset)
+		}
+		if got := clusters[2]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("non-target mark was attached: %+v", got)
+		}
+		if got := clusters[0]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("parent mark was modified: %+v", got)
+		}
+	})
+
+	t.Run("CursivePos", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 4},
+			{GlyphID: 2, HasGlyph: true, Advance: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 4},
+		}
+		lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			2: {Exit: &gposMarkBaseAnchor{X: 5, Y: 3}},
+			3: {Entry: &gposMarkBaseAnchor{X: 2, Y: 1}},
+		}}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}}},
+			{lookupListIndex: 1, cursive: lookup},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply contextual CursivePos: %v", err)
+		}
+		if got := clusters[2]; got.XOffset != 7 || got.YOffset != 3 {
+			t.Fatalf("target cursive successor offset = (%v,%v), want (7,3)", got.XOffset, got.YOffset)
+		}
+		if got := clusters[0]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("preceding glyph was modified by non-target cursive pair: %+v", got)
+		}
+		if got := clusters[1]; got.XOffset != 0 || got.YOffset != 0 {
+			t.Fatalf("cursive source glyph was modified: %+v", got)
+		}
+	})
+}
