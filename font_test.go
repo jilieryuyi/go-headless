@@ -9431,7 +9431,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		5: {{7: 8}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, remapRule, remapSubstitutions, nil, remapLigatures, nil,nil, 
+		&clusters, 0, remapRule, remapSubstitutions, nil, remapLigatures, nil,nil, nil, 
 		0x0008, 0, gdef, map[uint16]uint16{4: 0x0008, 5: 0x0008}, nil, nil, 0,
 	)
 	if err != nil {
@@ -9469,7 +9469,7 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 		7: {5: {{OutputGlyph: 15, Components: []uint16{6}}}},
 	}
 	matched, removed, err = applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, multipleRule, nil, nil, multipleLigatures, nil,nil, 
+		&clusters, 0, multipleRule, nil, nil, multipleLigatures, nil,nil, nil, 
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9524,7 +9524,7 @@ func TestApplyOpenTypeNestedContextMultipleLigatureRemovalRemapping(t *testing.T
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 1, outerRule, substitutions, nil, ligatures,
-		map[uint16][]*openTypeContextSubstitutionRule{8: {innerRule}},nil, 
+		map[uint16][]*openTypeContextSubstitutionRule{8: {innerRule}},nil, nil, 
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9575,7 +9575,7 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 		5: {{5: 9}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, rule, substitutions, multiples, nil, nil,nil, 
+		&clusters, 0, rule, substitutions, multiples, nil, nil,nil, nil, 
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9607,7 +9607,7 @@ func TestApplyOpenTypeContextMultipleSubstRemapsLaterSequenceIndex(t *testing.T)
 		6: {7: {{OutputGlyph: 9, Components: []uint16{8}}}},
 	}
 	matched, removed, err = applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, partialRule, nil, partialMultiples, partialLigatures, nil,nil, 
+		&clusters, 0, partialRule, nil, partialMultiples, partialLigatures, nil,nil, nil, 
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -9646,7 +9646,7 @@ func TestApplyOpenTypeContextConsumedSequenceIndexRemapsToLigature(t *testing.T)
 		6: {{10: 11}},
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, rule, substitutions, nil, ligatures, nil,nil, 
+		&clusters, 0, rule, substitutions, nil, ligatures, nil,nil, nil, 
 		0, 0, nil, nil, nil, nil, 0,
 	)
 	if err != nil {
@@ -10508,7 +10508,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 				_, _, err := applyOpenTypeContextSubstitutionRuleGraph(
 					&shaped.Clusters, 0, rule,
 					map[uint16]openTypeSingleSubstitutionLookup{nestedIndex: orderedSubs},
-					nil, nil, nil,nil,  0, 0, nil, nil, nil, nil, 0,
+					nil, nil, nil,nil, nil,  0, 0, nil, nil, nil, nil, 0,
 				)
 				if err != nil {
 					t.Fatalf("execute second same-type nested ExtensionSubst subtable: %v", err)
@@ -10665,7 +10665,7 @@ func TestOpenTypeGSUBNestedLookupSiblingReuseExecutesInOrder(t *testing.T) {
 		t.Fatalf("enter root lookup: %v", err)
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
-		&clusters, 0, rootRule, substitutions, nil, nil, nestedContexts,nil, 
+		&clusters, 0, rootRule, substitutions, nil, nil, nestedContexts,nil, nil, 
 		0, 0, nil, nil, nil, &path, 0,
 	)
 	leaveRoot()
@@ -19349,7 +19349,7 @@ func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T
 				map[uint16]openTypeSingleSubstitutionLookup{1: []map[uint16]uint16{{1: 10}}},
 				nil,
 				nil,
-				map[uint16][]*openTypeContextSubstitutionRule{7: {nested}},nil, 
+				map[uint16][]*openTypeContextSubstitutionRule{7: {nested}},nil, nil, 
 
 				0, 0, nil, nil, nil, tc.path, tc.depth,
 			)
