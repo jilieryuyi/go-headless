@@ -8898,3 +8898,17 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING. Commit: `59f1b2a9c1eb2369d50c8f88eb39347af1fe4c01`. This is a dedicated parsed-GDEF MarkAttachClassDef integration regression; it is kept separate from the broader font test module because it validates the GDEF table's attachment-class fixture and its SFNT/GSUB integration boundary. The user-reported full-suite pass predates this test and is not evidence that the new regression has executed. No CI result was consulted.
 
 **Next:** Add the corresponding real-table MarkAttachmentType fixture to ChainContextSubst, then verify the GSUB-to-GPOS handoff preserves filtered mark clusters and positions the intended glyphs.
+
+## Regression follow-up Stage 4105 — Repair GDEF mark-filter fixture bounds and async script budget fast path
+
+- [x] Correct the GSUB UseMarkFilteringSet SFNT fixture so inserting the trailing MarkFilteringSet index also shifts the following LookupList entry by two bytes; preserve the full first-Lookup subtable extent.
+- [x] Revalidate aggregate script-source budget in the fetch-and-commit fast path used when concurrent async results are already drained.
+- [x] Keep the fixes narrowly scoped: no test deletion, no weakened assertions, and no CI-based decisions.
+- [ ] Run `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` locally.
+- [ ] Run `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` locally, including repeated execution to check determinism.
+- [ ] Run `go test ./... -json -timeout=300s` locally on the synchronized `main` checkout.
+- [ ] If all focused and full tests pass, update Stage 4104 and this stage to COMPLETED with the local verification result.
+
+**Status:** FIXES COMMITTED; LOCAL VALIDATION PENDING. The GDEF fixture previously shifted the contextual subtable but left the second Lookup at its old LookupList offset, shortening the first Lookup's bounded data and truncating its second Coverage table. The async budget failure occurred when all async completions had been drained: the `asyncRemaining == 0` fast path called `fetchAndCommit`, which previously relied only on the independent child fetch budget and skipped aggregate script-source revalidation. Commits: `3c58d633f6f40943ca537971c3368471ce9de6c7` (GSUB fixture) and `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c` (script budget guard). CI results are excluded.
+
+**Next:** Validate both reported regressions locally. Once green, continue with real-table MarkAttachmentType coverage in ChainContextSubst and the GSUB→GPOS handoff.
