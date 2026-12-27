@@ -8700,3 +8700,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Commit:** `36a98ae8512ce8368759c72792d6675c901f700d` (`test: cover GPOS after reverse-chain GSUB`).
 
 **Next:** After focused and full-suite validation, extend cross-pipeline coverage to contextual GSUB output and GPOS lookup filtering.
+
+
+## Stage 4096 follow-up — repair synthetic SFNT metrics fixture
+
+- [x] Fix `TestSFNTShaperAppliesGPOSAfterGSUBSubstitution` fixture to include structurally valid `head`, `hhea`, `maxp`, and `hmtx` tables.
+- [x] Set `hhea.numberOfHMetrics` to 8 and provide eight long horizontal metrics, matching `maxp.numGlyphs`.
+- [ ] Re-run the focused regression and `go test ./... -json -timeout=300s` locally.
+
+**Failure analysis:** The synthetic font contained only a 20-byte `head` and a `maxp` table. It omitted `hhea` and `hmtx`, so the production GSUB path correctly rejected it with `goheadless: invalid hhea table`. This was a test-fixture defect, not a GSUB/GPOS implementation failure.
+
+**Status:** FIX COMMITTED; LOCAL VALIDATION PENDING. Do not mark Stage 4096 complete until the user reruns the focused and full local test commands.
+**Commit:** `47affca04e48ff416c0b4c74a9c56faf591d612c` (`test: provide valid horizontal metrics in GSUB fixture`).
