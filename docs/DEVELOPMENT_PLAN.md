@@ -7896,3 +7896,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `6633a6bce4f8927dce62cc1521c148dc93f198f8`. Stage 4048/4049 focused and full-suite validation is also still pending; do not infer their status from the earlier Stage 4047 pass.
 
 **Next:** After all pending tests pass, continue with contextual referenced MarkBase/MarkLigature/MarkMark and Cursive lookup behavior, ensuring exact target scoping, LookupFlag filtering, and whole-Lookup atomicity.
+
+
+### GPOS contextual validation closure — Stages 4048–4050 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Validate execution of every contextual PosLookupRecord, including repeated SequenceIndex targets.
+- [x] Validate referenced LookupFlag IgnoreMarks filtering and continuation to later records.
+- [x] Validate mixed referenced PairPos and SinglePos composition, including both PairPos ValueRecords.
+
+**Status:** COMPLETED — accepted based on the user's successful full-suite result. Regression commits: `384bd04272ad979c02e6e8a5fc939fd2ae80ef85`, `1c1b493908a488b5341ad87283b0f0a3485719fc`, `6633a6bce4f8927dce62cc1521c148dc93f198f8`. CI results are excluded.
+
+## Font shaping Stage 4051 — Contextual referenced MarkToBase target scoping
+
+- [x] Add a contextual PosLookupRecord regression that invokes a referenced MarkToBase lookup at SequenceIndex 1.
+- [x] Verify the referenced lookup can inspect the preceding base glyph and its anchor while attaching only the exact target mark.
+- [x] Verify a second matching mark outside the PosLookupRecord target remains unchanged.
+- [x] Verify the base glyph itself remains unchanged.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSContextualReferencedMarkToBaseScopesAttachmentToSequenceTarget`.
+- [ ] Run full `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `062d60120b941fa5279869a70484577bf39462e4`.
+
+**Next:** After validation, extend the same exact-target and full-run traversal contract to MarkToLigature, MarkToMark, and CursivePos referenced lookups; then add failure-atomicity coverage for attachment and cursive anchor resolution.
