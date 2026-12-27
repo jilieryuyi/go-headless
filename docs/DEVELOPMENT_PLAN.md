@@ -1,3 +1,15 @@
+## Stage 4c — Correct simple-glyph flag placement and GSUB subtable bounds (2026-12-27)
+
+- [x] Enforce that OVERLAP_SIMPLE appears only on the first encoded simple-glyph flag byte; retain reserved-bit rejection and repeated-flag handling.
+- [x] Allow GPOS LangSys records to alias one validated immutable LangSys table while preserving sorted unique language tags and physical overlap checks.
+- [x] Resolve GSUB subtable offsets against the enclosing LookupList region when subtable bytes follow Lookup records; reject targets inside other Lookup records and keep non-GSUB bounds unchanged.
+- [x] Reuse existing regressions in font_test.go for misplaced OVERLAP_SIMPLE, named/default LangSys aliasing, and the DejaVu Sans real-font GSUB ligature path.
+- [ ] Obtain user-reported focused and full-suite local validation for this fix batch.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Acceptance:** Both simple-glyph APIs reject misplaced OVERLAP_SIMPLE; GPOS accepts legal LangSys aliases without accepting overlapping tables; DejaVu Sans GSUB shapes "office" without false Lookup-boundary rejection. CI is excluded.
+
 ## Stage 4b — Correct real-font padding, LangSys aliasing, and timer recovery (2026-12-27)
 
 - [x] Accept bounded zero-filled alignment bytes at the end of simple glyf records while continuing to reject nonzero or oversized suffixes.
