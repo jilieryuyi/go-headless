@@ -21233,3 +21233,116 @@ func TestSFNTShaperExecutesTopLevelSingleSubstitutionAndExtensionLookup(t *testi
 		}
 	}
 }
+
+
+func TestSFNTShaperExecutesTopLevelAlternateSubstitutionAndExtensionLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// AlternateSubst Format 1: glyph 1 has two choices; this implementation
+	// deterministically chooses the first encoded alternate (4).
+	directSubtable := make([]byte, 20)
+	put16(directSubtable, 0, 1)  // Format 1.
+	put16(directSubtable, 2, 14) // Coverage follows AlternateSet.
+	put16(directSubtable, 4, 1)  // One AlternateSet.
+	put16(directSubtable, 6, 8)  // AlternateSet offset.
+	put16(directSubtable, 8, 2)  // Two alternate glyphs.
+	put16(directSubtable, 10, 4)
+	put16(directSubtable, 12, 5)
+	put16(directSubtable, 14, 1) // Coverage Format 1.
+	put16(directSubtable, 16, 1)
+	put16(directSubtable, 18, 1) // Input glyph 1.
+
+	directLookup := make([]byte, 8+len(directSubtable))
+	put16(directLookup, 0, 3) // Lookup Type 3.
+	put16(directLookup, 4, 1)
+	put16(directLookup, 6, 8)
+	copy(directLookup[8:], directSubtable)
+
+	// ExtensionSubst wraps AlternateSubst: glyph 2 -> first alternate 6.
+	wrappedSubtable := make([]byte, 20)
+	put16(wrappedSubtable, 0, 1)
+	put16(wrappedSubtable, 2, 14)
+	put16(wrappedSubtable, 4, 1)
+	put16(wrappedSubtable, 6, 8)
+	put16(wrappedSubtable, 8, 2)
+	put16(wrappedSubtable, 10, 6)
+	put16(wrappedSubtable, 12, 7)
+	put16(wrappedSubtable, 14, 1)
+	put16(wrappedSubtable, 16, 1)
+	put16(wrappedSubtable, 18, 2)
+	extensionLookup := make([]byte, 16+len(wrappedSubtable))
+	put16(extensionLookup, 0, 7) // Lookup Type 7.
+	put16(extensionLookup, 4, 1)
+	put16(extensionLookup, 6, 8)
+	put16(extensionLookup, 8, 1) // ExtensionSubst Format 1.
+	put16(extensionLookup, 10, 3) // Wrapped AlternateSubst Type 3.
+	put32(extensionLookup, 12, 8)
+	copy(extensionLookup[16:], wrappedSubtable)
+
+	lookupList := make([]byte, 6+len(directLookup)+len(extensionLookup))
+	put16(lookupList, 0, 2)
+	put16(lookupList, 2, 6)
+	put16(lookupList, 4, uint16(6+len(directLookup)))
+	copy(lookupList[6:], directLookup)
+	copy(lookupList[6+len(directLookup):], extensionLookup)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10) // ScriptList.
+	put16(gsub, 6, 30) // FeatureList.
+	put16(gsub, 8, 46) // LookupList.
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 2)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 1)
+	copy(gsub[46:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for i := 0; i < 8; i++ {
+		put16(hmtx, i*4, 500)
+	}
+
+	fontData := make([]byte, 0)
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply top-level AlternateSubst and ExtensionSubst: %v", err)
+	}
+	want := []uint16{4, 6, 3}
+	for i, glyph := range want {
+		if shaped.Clusters[i].GlyphID != glyph {
+			t.Fatalf("top-level AlternateSubst glyphs = %#v, want %v", shaped.Clusters, want)
+		}
+	}
+}
