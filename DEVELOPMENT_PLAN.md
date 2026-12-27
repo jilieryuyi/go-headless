@@ -27359,4 +27359,4 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the test in the existing `font_gdef_test.go`; no new test file.
 - [ ] Run the focused MarkToMark safety/traversal tests and full local `go test ./... -json -timeout=300s`.
 
-**Status:** TEST ADDED — MarkToMark validates accumulated advances before committing offsets; local validation pending.
+**Status:** COMPLETED — the non-finite advance regression is present; user confirmed the full local test suite passed (2026-12-27).
