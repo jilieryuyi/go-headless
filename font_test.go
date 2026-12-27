@@ -26538,3 +26538,162 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 		t.Fatalf("post-ReverseChain GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters)
 	}
 }
+
+
+// TestSFNTShaperAppliesGPOSAfterContextSubstitution verifies that a selected
+// ContextSubst lookup's nested SingleSubst output is consumed by the later
+// selected GPOS lookup, including the post-GSUB metric recomputation.
+func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// GSUB 1.0: Lookup 0 is selected by rlig and matches glyph 0.
+	// Its ContextSubst Format 3 action invokes Lookup 2, a SingleSubst
+	// mapping glyph 0 -> glyph 1. Lookup 1 is deliberately unselected.
+	gsub := make([]byte, 134)
+	put16(gsub, 0, 1)
+	put16(gsub, 4, 10) // ScriptList.
+	put16(gsub, 6, 30) // FeatureList.
+	put16(gsub, 8, 46) // LookupList.
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 42, 1) // Select only root ContextSubst lookup 0.
+	put16(gsub, 44, 0)
+	put16(gsub, 46, 3)
+	put16(gsub, 48, 8)
+	put16(gsub, 50, 34)
+	put16(gsub, 52, 66)
+
+	// Lookup 0: ContextSubst Format 3, glyph 0 invokes lookup 2.
+	put16(gsub, 54, 5)
+	put16(gsub, 58, 1)
+	put16(gsub, 60, 8)
+	put16(gsub, 62, 3)
+	put16(gsub, 64, 1)
+	put16(gsub, 66, 1)
+	put16(gsub, 68, 12)
+	put16(gsub, 70, 0)
+	put16(gsub, 72, 2)
+	put16(gsub, 74, 1)
+	put16(gsub, 76, 1)
+	put16(gsub, 78, 0)
+
+	// Lookup 1 is an unselected, valid SingleSubst placeholder.
+	put16(gsub, 80, 1)
+	put16(gsub, 84, 1)
+	put16(gsub, 86, 8)
+	put16(gsub, 88, 2)
+	put16(gsub, 90, 8)
+	put16(gsub, 92, 1)
+	put16(gsub, 94, 1)
+	put16(gsub, 96, 1)
+	put16(gsub, 98, 0)
+
+	// Lookup 2: SingleSubst Format 2, glyph 0 -> glyph 1.
+	put16(gsub, 112, 1)
+	put16(gsub, 116, 1)
+	put16(gsub, 118, 8)
+	put16(gsub, 120, 2)
+	put16(gsub, 122, 8)
+	put16(gsub, 124, 1)
+	put16(gsub, 126, 1)
+	put16(gsub, 128, 1)
+	put16(gsub, 130, 1)
+	put16(gsub, 132, 0)
+
+	// GPOS SinglePos Format 1: substituted glyph 1 receives XAdvance +25.
+	// The layout helper uses the same compact DFLT/default LangSys structure.
+	buildLayout := func(tag string, lookupType uint16, subtable []byte) []byte {
+		const scriptList, featureList, lookupList = 10, 32, 50
+		lookupOffset := lookupList + 4
+		subtableOffset := lookupOffset + 8
+		data := make([]byte, subtableOffset+len(subtable))
+		put16(data, 0, 1)
+		put16(data, 2, 0)
+		put16(data, 4, scriptList)
+		put16(data, 6, featureList)
+		put16(data, 8, lookupList)
+		put16(data, scriptList, 1)
+		copy(data[scriptList+2:], "DFLT")
+		put16(data, scriptList+6, 8)
+		put16(data, 18, 4)
+		put16(data, 24, 0xffff)
+		put16(data, 26, 1)
+		put16(data, 28, 0)
+		put16(data, featureList, 1)
+		copy(data[featureList+2:], tag)
+		put16(data, featureList+6, 10)
+		put16(data, 42, 0)
+		put16(data, 44, 1)
+		put16(data, 46, 0)
+		put16(data, lookupList, 1)
+		put16(data, lookupList+2, 4)
+		put16(data, lookupOffset, lookupType)
+		put16(data, lookupOffset+4, 1)
+		put16(data, lookupOffset+6, 8)
+		copy(data[subtableOffset:], subtable)
+		return data
+	}
+	gposSubtable := make([]byte, 14)
+	put16(gposSubtable, 0, 1)
+	put16(gposSubtable, 2, 8)
+	put16(gposSubtable, 4, 4)
+	put16(gposSubtable, 6, 25)
+	put16(gposSubtable, 8, 1)
+	put16(gposSubtable, 10, 1)
+	put16(gposSubtable, 12, 1) // Coverage contains substituted glyph 1.
+	gpos := buildLayout("kern", 1, gposSubtable)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for glyph := 0; glyph < 8; glyph++ {
+		put16(hmtx, glyph*4, 500)
+	}
+	fontData := make([]byte, 0, len(gsub)+len(gpos)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+	shaper := SFNTShaper{Font: font}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text: "a", GlyphID: 0, HasGlyph: true, Advance: 100},
+	}}
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply contextual GSUB substitution: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("ContextSubst output = %#v, want substituted glyph 1", shaped.Clusters)
+	}
+	if got := shaped.Clusters[0].Advance; got != 500 {
+		t.Fatalf("post-ContextSubst advance = %v, want glyph 1 metric 500; cluster=%+v", got, shaped.Clusters[0])
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply GPOS after ContextSubst: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 525 {
+		t.Fatalf("post-ContextSubst GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[0])
+	}
+}
