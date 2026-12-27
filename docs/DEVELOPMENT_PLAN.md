@@ -9036,12 +9036,17 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 ## Font shaping Stage 4113 — GPOS MarkAttachmentType on mark attachment traversal
 
-- [ ] Add parsed-SFNT GPOS MarkToBase coverage with GDEF GlyphClassDef and MarkAttachClassDef; verify a mark with a nonmatching attachment class is skipped while a matching mark attaches to its base.
-- [ ] Add equivalent MarkToLigature and MarkToMark coverage, reusing shared fixture builders within `font_gdef_test.go` rather than creating one test file per lookup type.
-- [ ] Include multiple eligible and ineligible marks and assert glyph IDs, source clusters, advances, and attachment offsets remain correct.
+- [x] Add focused execution-level MarkToBase coverage proving a nonmatching mark is skipped while multiple eligible marks attach to the nearest base.
+- [x] Add focused execution-level MarkToLigature coverage with the same eligible/ineligible mark sequence and component anchor selection.
+- [x] Add focused execution-level MarkToMark coverage proving a filtered intermediate mark is skipped when locating the parent mark.
+- [x] Assert filtered marks retain glyph IDs, source text, offsets, and advances; assert eligible mark anchor offsets.
+- [ ] Add parsed-SFNT GPOS MarkToBase coverage with GDEF GlyphClassDef and MarkAttachClassDef.
+- [ ] Add parsed-SFNT MarkToLigature and MarkToMark coverage, reusing fixture helpers in `font_gdef_test.go`.
 - [ ] Exercise contextual GPOS nested positioning actions under MarkAttachmentType filtering, including backtrack/lookahead where supported.
-- [ ] Run the focused regressions and `go test ./... -json -timeout=300s` on the synchronized `main` checkout (user-reported results).
+- [ ] Run the new focused regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 
-**Status:** TODO — NEXT PRIORITY. This extends the already validated parsed-GDEF SinglePos filtering path into actual mark attachment traversal, where filtering affects candidate selection and anchor positioning rather than only per-glyph positioning application.
+**Status:** IN PROGRESS — EXECUTION-LEVEL REGRESSIONS COMMITTED; PARSED-SFNT AND USER VALIDATION PENDING. Test commit: `27488be2a039b3cfc13664dd07dacebca776a283`. No production code changed in this increment. The user's preceding full-suite pass validates the previously committed GPOS SinglePos MarkAttachmentType regression, but does not validate this newly added traversal test; do not mark this stage complete until the new test and full suite pass.
 
-**Acceptance:** MarkAttachmentType filtering selects only marks whose GDEF attachment class matches the Lookup flag across MarkToBase, MarkToLigature, MarkToMark, and contextual positioning; skipped marks remain present and unchanged, and all local tests pass.
+**Progress:** The three attachment executors already consult GDEF LookupFlag filtering. New consolidated tests now exercise that behavior at the candidate-search level: MarkToBase and MarkToLigature must cross a filtered mark to reach the base/ligature, and MarkToMark must cross a filtered intermediate mark to find its eligible parent. Multiple eligible marks are checked for their resulting anchor offsets.
+
+**Acceptance:** Parsed-SFNT GDEF MarkAttachmentType filtering selects only matching marks across MarkToBase, MarkToLigature, MarkToMark, and contextual positioning; skipped marks remain present and unchanged, and all local tests pass.
