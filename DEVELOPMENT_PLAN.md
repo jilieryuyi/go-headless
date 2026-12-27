@@ -28208,8 +28208,22 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert deferred cleanup removes the lookup from the active path and permits a subsequent entry.
 - [x] Assert the original shaped clusters remain unchanged after the failed nested action.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — nested ChainContext error-path cleanup regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). ChainContext errors release the active lookup-path entry and preserve the original clusters. CI is ignored.
 
 **Acceptance:** Errors returned from nested ChainContext actions cannot leak active lookup-path state or leave partial cluster mutations behind.
+
+
+## GSUB Stage 4084 — Unwind every nested ChainContext lookup on descendant failure (2026-12-28)
+
+- [x] Exercise an outer ChainContext lookup that invokes a second ChainContext lookup.
+- [x] Trigger a deterministic contextual sequence-index error in the descendant lookup.
+- [x] Assert both outer and descendant lookup indices are removed from the active recursion path and can be entered again.
+- [x] Assert the failed nested operation leaves the original shaped clusters unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — descendant-failure recursion-unwind regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** A failure several levels into nested ChainContext execution must unwind every active lookup-path entry and preserve transactional cluster state.
