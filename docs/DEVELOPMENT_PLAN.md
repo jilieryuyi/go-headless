@@ -1,3 +1,18 @@
+## Stage 97 — Exercise accumulation of multiple parsed intermediate-region tuples on composite glyphs (2026-12-28)
+
+- [ ] Extend the existing composite GVAR fixture to encode at least two independent embedded-peak intermediate-region tuples for the same composite glyph.
+- [ ] Give the tuples distinct component pseudo-point X/Y deltas and distinct support regions so the test proves per-tuple scalar evaluation and accumulation rather than merely summing raw deltas.
+- [ ] Exercise coordinates where only the first tuple is active, only the second tuple is active, both are partially active, and both are at their peaks.
+- [ ] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
+- [ ] Keep coverage in the existing `font_test.go`; do not add a test file.
+- [ ] Validate with the user's local `go test ./... -json -timeout=300s` result. CI is ignored.
+
+**Status:** TODO — the existing suite covers multiple ordinary/shared-point tuples and a single parsed intermediate-region composite tuple, but does not yet prove independent intermediate support evaluation and accumulation across multiple composite tuples.
+
+**Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 96 — Verify composite GVAR intermediate-region peak and boundary behavior (2026-12-28)
 
 - [x] Extend the parsed composite intermediate-tuple regression to cover coordinates below the region, at both boundaries, at the peak, and above the region.
@@ -5,9 +20,9 @@
 - [x] Assert full component pseudo-point deltas at the peak and the expected half-deltas at an interior coordinate.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — composite intermediate-region peak and boundary cases are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — composite intermediate-region peak, interior interpolation, and inactive lower/upper boundaries are covered through the public composite-outline API. The user reported that `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Parsed GVAR intermediate regions are inactive below/above the interval and at both endpoints, apply the full tuple at the peak, and apply the expected interpolated scalar inside the interval. The user's full local suite passes. CI is ignored.
 
