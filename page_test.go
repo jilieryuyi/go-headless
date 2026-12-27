@@ -10750,13 +10750,20 @@ func TestPageAppendAndPrependMoveChildrenOnce(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 	if err := page.Navigate(context.Background(), server.URL); err != nil { t.Fatal(err) }
-	changes := 0
-	page.OnChange(func(*Document) { changes++ })
+	var changes atomic.Int32
+	page.OnChange(func(*Document) { changes.Add(1) })
 	doc := page.Document()
 	left, right := doc.GetElementByID("left"), doc.GetElementByID("right")
 	if err := right.AppendChild(doc.GetElementByID("a")); err != nil { t.Fatal(err) }
 	if err := right.PrependChild(doc.GetElementByID("b")); err != nil { t.Fatal(err) }
-	if changes != 2 { t.Fatalf("OnChange calls for two moves = %d, want 2", changes) }
+	// Page.OnChange delivery is deferred while the parser Runtime owner is
+	// active, so observe the documented eventual notifications without racing
+	// the callback goroutine or assuming synchronous delivery.
+	deadline := time.Now().Add(time.Second)
+	for changes.Load() != 2 && time.Now().Before(deadline) {
+		time.Sleep(time.Millisecond)
+	}
+	if got := changes.Load(); got != 2 { t.Fatalf("OnChange calls for two moves = %d, want 2", got) }
 	if doc.GetElementByID("a").node.Parent != right.node || doc.GetElementByID("b").node.Parent != right.node {
 		t.Fatal("moved nodes do not belong to right parent")
 	}
