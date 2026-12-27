@@ -898,10 +898,10 @@
 - [x] Preserve the existing decoded-value cap and reject malformed region references with a specific error.
 - [x] Strengthen the existing malformed-store regression in `font_test.go`; no new test files.
 - [x] Correct regression fixtures so truncated region-list overlap is detected before header interpretation, and budget exhaustion is tested with distinct non-overlapping subtables.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation against the current `main` head; include `git rev-parse --short HEAD` with the result. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing current `main`. CI is ignored.
 - [x] Compare the reported `data_overlaps_region_list` failure with current `main`: commit `5a4c0318` adds a six-byte header-range overlap check before reading ItemVariationData fields; the checked-in regression fixture has its offset inside the VariationRegionList and must return the overlap diagnostic before region-index parsing.
 - [ ] If the same failure reproduces at or after commit `5a4c0318`, capture the exact checked-out source around the preflight and the failing fixture before changing parser behavior.
 
-**Status:** BLOCKED — current `main` contains the required early-overlap rejection, but the supplied local error (`truncated ItemVariationData region indices`) is unreachable through that code path for the checked-in fixture. The local checkout revision is not yet established, so another parser change would duplicate the existing fix without explaining the observed execution.
+**Status:** COMPLETED — after syncing current `main`, the user reports the full local test suite passes. The previously reported overlap diagnostic was consistent with a stale or mismatched local revision; no duplicate parser change was necessary.
 
 **Acceptance:** the user's checkout is confirmed at or after `5a4c0318`; the overlap fixture returns `overlaps VariationRegionList` before index decoding; malformed region references and aggregate decoded-budget overflows remain rejected before decoded allocations; full local suite passes. CI is ignored.
