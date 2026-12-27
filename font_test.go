@@ -25101,6 +25101,30 @@ func TestParseOpenTypeDeltaSetIndexMapEntryWidthsAndTrailingBytes(t *testing.T) 
 	}
 }
 
+func TestParseOpenTypeDeltaSetIndexMapRejectsMalformedHeadersAndEntries(t *testing.T) {
+	cases := []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated header", data: []byte{0, 0, 0}},
+		{name: "unsupported format", data: []byte{2, 0, 0, 1, 0}},
+		{name: "reserved entry format bits", data: []byte{0, 0xc0, 0, 1, 0}},
+		{name: "inner bits exceed entry width", data: []byte{0, 0x0f, 0, 1, 0}},
+		{name: "zero entry count", data: []byte{0, 0, 0, 0}},
+		{name: "truncated format one count", data: []byte{1, 0, 0, 0}},
+		{name: "truncated format zero entries", data: []byte{0, 0, 0, 1}},
+		{name: "truncated format one entries", data: []byte{1, 0, 0, 0, 0, 1}},
+		{name: "entry count exceeds axis limit", data: []byte{0, 0, 0x04, 0x01}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if indices, size, err := parseOpenTypeDeltaSetIndexMap(tc.data); err == nil {
+				t.Fatalf("malformed map unexpectedly parsed as %#v with size %d", indices, size)
+			}
+		})
+	}
+}
+
 func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
 	cases := []struct {
 		name string
