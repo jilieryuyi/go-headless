@@ -268,20 +268,21 @@ func TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF(t *testing.T)
 	binary.BigEndian.PutUint16(gsub[52:], 0x0010) // UseMarkFilteringSet.
 	binary.BigEndian.PutUint16(gsub[54:], 1)
 	binary.BigEndian.PutUint16(gsub[56:], 10)
-	binary.BigEndian.PutUint16(gsub[88:], 3) // ChainContextSubst format 3.
-	binary.BigEndian.PutUint16(gsub[88:], 0) // No backtrack glyphs.
-	binary.BigEndian.PutUint16(gsub[88:], 2) // Two input glyphs.
-	binary.BigEndian.PutUint16(gsub[88:], 18)
-	binary.BigEndian.PutUint16(gsub[88:], 24)
-	binary.BigEndian.PutUint16(gsub[88:], 0) // No lookahead glyphs.
-	binary.BigEndian.PutUint16(gsub[88:], 1) // One nested substitution.
-	binary.BigEndian.PutUint16(gsub[88:], 1) // Apply to second input glyph.
-	binary.BigEndian.PutUint16(gsub[88:], 1) // Nested lookup 1.
-	binary.BigEndian.PutUint16(gsub[88:], 1) // First Coverage: glyph 0.
-	binary.BigEndian.PutUint16(gsub[88:], 1)
-	binary.BigEndian.PutUint16(gsub[88:], 0)
-	binary.BigEndian.PutUint16(gsub[88:], 1) // Second Coverage: glyph 1.
-	binary.BigEndian.PutUint16(gsub[88:], 1)
+	binary.BigEndian.PutUint16(gsub[58:], 0) // MarkFilteringSet index 0.
+	binary.BigEndian.PutUint16(gsub[60:], 3) // ChainContextSubst format 3.
+	binary.BigEndian.PutUint16(gsub[62:], 0) // No backtrack glyphs.
+	binary.BigEndian.PutUint16(gsub[64:], 2) // Two input glyphs.
+	binary.BigEndian.PutUint16(gsub[66:], 18)
+	binary.BigEndian.PutUint16(gsub[68:], 24)
+	binary.BigEndian.PutUint16(gsub[70:], 0) // No lookahead glyphs.
+	binary.BigEndian.PutUint16(gsub[72:], 1) // One nested substitution.
+	binary.BigEndian.PutUint16(gsub[74:], 1) // Apply to second input glyph.
+	binary.BigEndian.PutUint16(gsub[76:], 1) // Nested lookup 1.
+	binary.BigEndian.PutUint16(gsub[78:], 1) // First Coverage: glyph 0.
+	binary.BigEndian.PutUint16(gsub[80:], 1)
+	binary.BigEndian.PutUint16(gsub[82:], 0)
+	binary.BigEndian.PutUint16(gsub[84:], 1) // Second Coverage: glyph 1.
+	binary.BigEndian.PutUint16(gsub[86:], 1)
 	binary.BigEndian.PutUint16(gsub[88:], 1)
 	// The nested Lookup starts at byte 90, immediately after the Chain
 	// Context Lookup. Its SingleSubst Coverage is relative to byte 98.
