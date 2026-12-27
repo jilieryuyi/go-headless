@@ -1288,6 +1288,40 @@ func TestBuildTextLinesHonorsRightToLeftOverrideAndPDF(t *testing.T) {
 	}
 }
 
+func TestBidiVisualClusterOrderPersistsNestedOverrideDirections(t *testing.T) {
+	texts := []string{"A", "\\u202e", "B", "\\u202d", "C", "\\u202c", "D", "\\u202c", "E"}
+	clusters := make([]visualTextCluster, len(texts))
+	for i, text := range texts {
+		direction := "ltr"
+		if text == "C" {
+			direction = "rtl" // LRO must replace the original Unicode direction.
+		}
+		clusters[i] = visualTextCluster{
+			text: text, direction: direction,
+			span: TextSourceSpan{Text: text, Direction: direction},
+		}
+	}
+
+	bidiVisualClusterOrder(clusters, false, make([]int, len(clusters)))
+
+	want := map[string]string{
+		"B": "rtl", // RLO
+		"C": "ltr", // nested LRO
+		"D": "rtl", // PDF restores the enclosing RLO
+		"E": "ltr", // the second PDF restores paragraph direction
+	}
+	for _, cluster := range clusters {
+		if direction, ok := want[cluster.text]; ok {
+			if cluster.direction != direction {
+				t.Errorf("cluster %q direction = %q, want %q", cluster.text, cluster.direction, direction)
+			}
+			if cluster.span.Direction != direction {
+				t.Errorf("cluster %q source-span direction = %q, want %q", cluster.text, cluster.span.Direction, direction)
+			}
+		}
+	}
+}
+
 func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 	cases := []struct {
 		name string
