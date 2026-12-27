@@ -838,6 +838,7 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 	if recordCount > (len(data)-pos)/4 {
 		return nil, errors.New("goheadless: truncated GSUB ChainContextSubst SubstLookupRecord array")
 	}
+	coverageDataStart := pos + recordCount*4
 	rule := &openTypeChainContextSubstitutionRule{
 		Backtrack: make([][]uint16, backtrackCount),
 		Input: make([][]uint16, inputCount),
@@ -849,7 +850,7 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 	allOffsets = append(allOffsets, inputOffsets...)
 	allOffsets = append(allOffsets, lookaheadOffsets...)
 	for i, offset := range allOffsets {
-		if offset < pos || offset > len(data)-4 {
+		if offset < coverageDataStart || offset > len(data)-4 {
 			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst Coverage %d offset out of bounds", i)
 		}
 	}
