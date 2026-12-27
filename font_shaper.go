@@ -9,7 +9,8 @@ import (
 )
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
-// metrics. It supports selected DFLT/latn rlig/liga type-4 substitutions,
+// metrics. It supports selected DFLT/latn rlig/liga substitutions and explicitly
+// requested aalt/salt/ssXX/cvXX alternate substitutions,
 // coordinate-driven GSUB FeatureVariations, legacy kerning plus GPOS SinglePos, PairPos, MarkToBase, MarkToLigature, and MarkToMark positioning. Bidi,
 // full grapheme shaping, and font fallback are not yet implemented.
 type SFNTShaper struct {
@@ -19,6 +20,9 @@ type SFNTShaper struct {
 	// VariationCoordinates supplies design-space fvar axis values for shaping.
 	// Missing axes use their fvar defaults; unknown axes are rejected.
 	VariationCoordinates map[string]float64
+	// AlternateFeatureTags requests OpenType alternate features such as aalt, salt, ss01, or cv01.
+	// Alternates are not enabled implicitly; the first encoded alternate is selected for rendering.
+	AlternateFeatureTags []string
 }
 
 func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
@@ -363,19 +367,18 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 	return clusters, 0, false
 }
 
-// applyGSUBSubstitutions executes selected type-4 and type-5 GSUB lookups in
+// applyGSUBSubstitutions executes selected GSUB lookups in
 // LookupList order, then recomputes metrics and legacy kerning once.
 func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) error {
 	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
-	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates)
+	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(s.VariationCoordinates, s.AlternateFeatureTags...)
 	if err != nil { return err }
-	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(s.VariationCoordinates)
+	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(s.VariationCoordinates, s.AlternateFeatureTags...)
 	if err != nil { return err }
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	for _, operation := range plan {
 		switch operation.LookupType {
 		case 3:
-			// This renderer has no user-facing alternate-selection API yet.
 			// Choose the first encoded alternate deterministically, and honor
 			// Lookup subtable precedence by stopping at the first Coverage hit.
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
