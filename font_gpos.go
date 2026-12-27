@@ -2339,11 +2339,11 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	}
 	if rightToLeft {
 		// Resolve horizontal origins from left to right after the reverse
-		// cross-stream pass. Carry a cursive adjustment into the next pair
-		// only when the two pairs share an adjacent glyph boundary. A
-		// LookupFlag-skipped glyph (or a no-glyph source cluster) contributes
-		// its advance to the pair that crosses it, but breaks horizontal
-		// attachment propagation into the following pair.
+		// cross-stream pass. Each pair computes an absolute XOffset from the
+		// source glyph's pre-lookup origin; generated offsets from an earlier
+		// pair must not be accumulated a second time. Skipped glyphs and
+		// no-glyph source clusters still contribute their advances to the
+		// pair that crosses them.
 		originalXOffsets := make([]float64, len(shaped.Clusters))
 		for i := range shaped.Clusters {
 			originalXOffsets[i] = shaped.Clusters[i].XOffset
