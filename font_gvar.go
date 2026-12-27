@@ -758,12 +758,12 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d scalar: %w", tupleIndex, err)
 		}
-		if scalar == 0 {
-			continue
-		}
 		deltas, err := expandGvarCompositeTupleDeltas(componentCount, tuple)
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
+		}
+		if scalar == 0 {
+			continue
 		}
 		for point, delta := range deltas {
 			accumX[point] += float64(delta.X) * scalar
@@ -893,12 +893,12 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d scalar: %w", tupleIndex, err)
 		}
-		if scalar == 0 {
-			continue
-		}
 		deltas, err := expandGvarTupleDeltas(flat, ends, tuple)
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+		}
+		if scalar == 0 {
+			continue
 		}
 		for point, delta := range deltas {
 			accumX[point] += float64(delta.X) * scalar
