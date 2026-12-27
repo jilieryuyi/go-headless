@@ -1,3 +1,16 @@
+## Stage 3xxx — Restore GPOS cursive offset validation call sites (2026-12-27)
+
+- [x] Reconcile all three stale single-argument calls in `applyOpenTypeCursivePositioningWithLookupInPlace` with the shared two-axis `validateGPOSMarkOffsets(x, y)` contract.
+- [x] Preserve axis semantics: horizontal-only validation passes `(newXOffset, 0)`; vertical-only validation passes `(0, newYOffset)`.
+- [ ] Run `go test ./... -json -timeout=300s` locally and confirm the package compiles and the complete suite passes.
+- [ ] If the full suite exposes a regression, fix it in the existing GPOS test module and rerun the suite.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** User-reported package compilation failure identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commit `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2`. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
+
+---
+
 
 
 **Additional regression expansion (2026-12-27):** Expanded `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` to exercise a mark before the retained continuation (first component), a mark after it but still inside the span (second component), and a mark after the span (final-component fallback). Commit: `da29b6db59785fd5ed396e9335da50c5980ecdf2`. This is committed but not locally executed; focused and full-suite validation remain pending.
