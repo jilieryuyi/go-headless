@@ -29835,6 +29835,24 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	if _, err := parseVVARTable(invalidReference, 1); err == nil {
 		t.Fatal("expected VVAR map reference to a missing inner delta set to be rejected")
 	}
+
+	for mapIndex := 0; mapIndex < 4; mapIndex++ {
+		for _, tc := range []struct {
+			name string
+			mapping []byte
+		}{
+			{name: "missing outer index", mapping: []byte{0, 0, 0, 1, 2}},
+			{name: "missing inner index", mapping: []byte{0, 7, 0, 1, 255}},
+		} {
+			t.Run(fmt.Sprintf("reject %s in map %d", tc.name, mapIndex), func(t *testing.T) {
+				var maps [4][]byte
+				maps[mapIndex] = tc.mapping
+				if _, err := parseVVARTable(makeVVARTable(store, maps), 1); err == nil {
+					t.Fatalf("accepted VVAR map %d reference to a missing delta set", mapIndex)
+				}
+			})
+		}
+	}
 }
 
 func installCompositeVerticalMetricsTestTables(font *FontContainer) {
