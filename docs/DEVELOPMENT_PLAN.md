@@ -5957,14 +5957,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Execute ReverseChainSingleSubst right-to-left, matching nearest-first backtrack and forward lookahead coverages.
 - [x] Apply the existing GDEF LookupFlag filtering semantics while matching backtrack/lookahead; ignored marks are skipped.
 - [x] Add focused executor tests in existing `font_test.go` for context matching, mismatch, and ignored-mark filtering.
-- [x] Add an end-to-end synthetic SFNT fixture in existing `font_test.go` proving selected `rlig` → ExtensionSubst Type 8 → `SFNTShaper` execution.
+- [x] Add a synthetic SFNT fixture proving selected `rlig` → ExtensionSubst Type 8 → shaping execution.
+- [x] Route the fixture through the public `SFNTShaper.ShapeText` API with a real cmap mapping instead of calling the internal substitution method directly.
 - [x] Add malformed ExtensionSubst offset and recursive-wrapper regressions.
-- [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite after the latest commits.
+- [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite after the latest public-API fixture change.
 
-**Status:** IN_PROGRESS — DIRECT AND EXTENSION-WRAPPED TYPE 8 RESOLUTION/EXECUTION IMPLEMENTED; POST-CHANGE TEST VALIDATION REMAINS.
+**Status:** IN_PROGRESS — DIRECT AND EXTENSION-WRAPPED TYPE 8 RESOLUTION/EXECUTION IMPLEMENTED; PUBLIC `ShapeText` FIXTURE ADDED; POST-CHANGE TEST VALIDATION REMAINS.
 
-**Implementation this turn:** Added ExtensionSubst format-1 unwrapping for Type 8 while bounding payloads to their enclosing extension subtable; reject invalid nested extension types and out-of-range offsets. The selected Feature/LookupList path now recognizes direct Type 8 and ExtensionSubst-wrapped Type 8. Added a synthetic SFNT test that selects `rlig`, resolves a Type 8 extension lookup, executes it through `SFNTShaper.applyGSUBSubstitutions`, and verifies the output glyph and recomputed advance. Added malformed extension offset and recursive-wrapper tests. LookupList ordering and GDEF filtering remain preserved.
+**Implementation this turn:** Added ExtensionSubst format-1 unwrapping for Type 8 while bounding payloads to their enclosing extension subtable; reject invalid nested extension types and out-of-range offsets. The selected Feature/LookupList path recognizes direct Type 8 and ExtensionSubst-wrapped Type 8. Upgraded the synthetic SFNT fixture to include a cmap and call the public `SFNTShaper.ShapeText` API, verifying that the selected `rlig` Feature executes the wrapped Type 8 substitution and recomputes the expected scaled advance. Added malformed extension offset and recursive-wrapper tests. LookupList ordering and GDEF filtering remain preserved.
 
-**Validation:** The user reported `go test ./... -json -timeout=300s` passing before the ExtensionSubst and end-to-end fixture additions in this turn. This connector-only session cannot execute Go tests; the latest changes still require a fresh focused and full-suite run. Do not mark Type 8 complete until that run passes.
+**Validation:** The user reported `go test ./... -json -timeout=300s` passing before the public `ShapeText` fixture change in this turn. This connector-only session cannot execute Go tests; rerun the focused Type 8 test and full suite to validate the latest fixture. Do not mark Type 8 complete until that run passes.
 
-**Next:** Run `go test ./... -json -timeout=300s`; fix any fixture or integration regressions. Once green, inspect Type 8 semantics against spec (including cluster/ignored-glyph behavior), then continue with the next unsupported GSUB lookup family.
+**Next:** Run focused Type 8 tests and `go test ./... -json -timeout=300s`; fix any cmap fixture or integration regressions. Once green, close Stage 3913 and begin Stage 3914: GSUB AlternateSubst (Lookup Type 3), including deterministic alternate selection policy and ExtensionSubst handling.
+
+## GSUB Stage 3914 — AlternateSubst Lookup Type 3 parser and execution — 2026-12-27
+
+- [ ] Review the OpenType GSUB Lookup Type 3 Format 1 specification and choose/document a deterministic alternate-selection policy for this renderer (default to the first encoded alternate unless an explicit variation/feature policy exists).
+- [ ] Parse AlternateSet offsets and alternate glyph arrays with strict subtable-local bounds, Coverage cardinality checks, nonempty-set validation, and glyph ID validation.
+- [ ] Resolve selected default-feature Type 3 lookups, including ExtensionSubst-wrapped Type 3, while preserving LookupList order and LookupFlag/GDEF metadata.
+- [ ] Execute AlternateSubst through the shared GSUB execution plan without changing source cluster count or text ownership.
+- [ ] Add parser, malformed-offset, extension-wrapper, LookupList-order, and public SFNTShaper.ShapeText regressions in existing font_test.go.
+- [ ] Run focused Type 3 tests and go test ./... -json -timeout=300s.
+
+**Status:** TODO — Type 3 AlternateSubst is not yet integrated into the selected GSUB execution pipeline.
+
+**Dependency:** Close Stage 3913 after the latest public ShapeText regression passes.
