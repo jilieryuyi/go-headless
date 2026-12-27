@@ -890,6 +890,183 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 	return rule, nil
 }
 
+// parseOpenTypeChainContextSubstitutionFormat2 parses GSUB ChainContextSubst Format 2.
+// Class-based rules are expanded into glyph sets for the shared chain matcher.
+func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, lookupCount uint16) ([]*openTypeChainContextSubstitutionRule, error) {
+	if glyphCount == 0 || len(data) < 12 || binary.BigEndian.Uint16(data[:2]) != 2 {
+		return nil, errors.New("goheadless: invalid GSUB ChainContextSubst format 2 subtable")
+	}
+	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	backtrackOffset := int(binary.BigEndian.Uint16(data[4:6]))
+	inputOffset := int(binary.BigEndian.Uint16(data[6:8]))
+	lookaheadOffset := int(binary.BigEndian.Uint16(data[8:10]))
+	classSetCount := int(binary.BigEndian.Uint16(data[10:12]))
+	headerEnd := 12 + classSetCount*2
+	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 ||
+		backtrackOffset < headerEnd || backtrackOffset > len(data)-4 ||
+		inputOffset < headerEnd || inputOffset > len(data)-4 ||
+		lookaheadOffset < headerEnd || lookaheadOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB ChainContextSubst format 2 header or table offset out of bounds")
+	}
+	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst format 2 Coverage: %w", err)
+	}
+	coverageLength := 4 + len(coverage)*2
+	switch binary.BigEndian.Uint16(data[coverageOffset:]) {
+	case 1:
+	case 2:
+		coverageLength = 4 + int(binary.BigEndian.Uint16(data[coverageOffset+2:]))*6
+	default:
+		return nil, errors.New("goheadless: unsupported GSUB ChainContextSubst format 2 Coverage format")
+	}
+	if coverageLength > len(data)-coverageOffset {
+		return nil, errors.New("goheadless: truncated GSUB ChainContextSubst format 2 Coverage")
+	}
+	classDefLength := func(offset int) (int, error) {
+		if offset < 0 || offset > len(data)-4 {
+			return 0, errors.New("ClassDef offset out of bounds")
+		}
+		table := data[offset:]
+		switch binary.BigEndian.Uint16(table[:2]) {
+		case 1:
+			if len(table) < 6 { return 0, errors.New("truncated ClassDef format 1") }
+			count := int(binary.BigEndian.Uint16(table[4:6]))
+			if count > (len(table)-6)/2 { return 0, errors.New("truncated ClassDef format 1 values") }
+			return 6 + count*2, nil
+		case 2:
+			count := int(binary.BigEndian.Uint16(table[2:4]))
+			if count > (len(table)-4)/6 { return 0, errors.New("truncated ClassDef format 2 ranges") }
+			return 4 + count*6, nil
+		default:
+			return 0, errors.New("unsupported ClassDef format")
+		}
+	}
+	backtrackLength, err := classDefLength(backtrackOffset)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst backtrack ClassDef: %w", err) }
+	inputLength, err := classDefLength(inputOffset)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst input ClassDef: %w", err) }
+	lookaheadLength, err := classDefLength(lookaheadOffset)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst lookahead ClassDef: %w", err) }
+	type tableRange struct { start, end int; name string }
+	ranges := []tableRange{
+		{coverageOffset, coverageOffset+coverageLength, "Coverage"},
+		{backtrackOffset, backtrackOffset+backtrackLength, "backtrack ClassDef"},
+		{inputOffset, inputOffset+inputLength, "input ClassDef"},
+		{lookaheadOffset, lookaheadOffset+lookaheadLength, "lookahead ClassDef"},
+	}
+	sort.Slice(ranges, func(i,j int) bool { return ranges[i].start < ranges[j].start })
+	for i := 1; i < len(ranges); i++ {
+		if ranges[i].start < ranges[i-1].end {
+			return nil, fmt.Errorf("goheadless: overlapping GSUB ChainContextSubst format 2 %s and %s", ranges[i-1].name, ranges[i].name)
+		}
+	}
+	backtrackClasses, err := parseOpenTypeClassDefinition(data, backtrackOffset, glyphCount, 0xffff)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst backtrack ClassDef: %w", err) }
+	inputClasses, err := parseOpenTypeClassDefinition(data, inputOffset, glyphCount, uint16(classSetCount))
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst input ClassDef: %w", err) }
+	lookaheadClasses, err := parseOpenTypeClassDefinition(data, lookaheadOffset, glyphCount, 0xffff)
+	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst lookahead ClassDef: %w", err) }
+	classSetOffsets := make([]int, classSetCount)
+	orderedSets := make([]int, 0, classSetCount)
+	for i := range classSetOffsets {
+		offset := int(binary.BigEndian.Uint16(data[12+i*2:]))
+		if offset == 0 { continue }
+		if offset < headerEnd || offset > len(data)-2 {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassSet %d offset out of bounds", i)
+		}
+		for _, table := range ranges {
+			if offset >= table.start && offset < table.end {
+				return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassSet %d overlaps %s", i, table.name)
+			}
+		}
+		classSetOffsets[i] = offset
+		orderedSets = append(orderedSets, offset)
+	}
+	sort.Ints(orderedSets)
+	for i := 1; i < len(orderedSets); i++ {
+		if orderedSets[i] == orderedSets[i-1] { return nil, errors.New("goheadless: duplicate GSUB ChainContextSubst ClassSet offset") }
+	}
+	expandClass := func(classes []uint16, classID uint16) []uint16 {
+		glyphs := make([]uint16, 0)
+		for glyph, class := range classes { if class == classID { glyphs = append(glyphs, uint16(glyph)) } }
+		return glyphs
+	}
+	rules := make([]*openTypeChainContextSubstitutionRule, 0)
+	for setIndex, setOffset := range classSetOffsets {
+		if setOffset == 0 { continue }
+		setEnd := len(data)
+		for _, next := range orderedSets { if next > setOffset && next < setEnd { setEnd = next } }
+		for _, table := range ranges { if table.start > setOffset && table.start < setEnd { setEnd = table.start } }
+		setData := data[setOffset:setEnd]
+		if len(setData) < 2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d", setIndex) }
+		ruleCount := int(binary.BigEndian.Uint16(setData[:2]))
+		if ruleCount > (len(setData)-2)/2 { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst ClassSet %d rule count", setIndex) }
+		header := 2 + ruleCount*2
+		offsets := make([]int, ruleCount)
+		ordered := make([]int, 0, ruleCount)
+		for i := range offsets {
+			offset := int(binary.BigEndian.Uint16(setData[2+i*2:]))
+			if offset < header || offset > len(setData)-2 { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassSet %d ClassRule %d offset out of bounds", setIndex, i) }
+			offsets[i] = offset
+			ordered = append(ordered, offset)
+		}
+		sort.Ints(ordered)
+		for i := 1; i < len(ordered); i++ {
+			if ordered[i] == ordered[i-1] { return nil, fmt.Errorf("goheadless: duplicate GSUB ChainContextSubst ClassRule offset") }
+		}
+		firstGlyphs := make([]uint16, 0)
+		for _, glyph := range coverage { if inputClasses[glyph] == uint16(setIndex) { firstGlyphs = append(firstGlyphs, glyph) } }
+		if len(firstGlyphs) == 0 { continue }
+		for ruleIndex, offset := range offsets {
+			end := len(setData)
+			for _, next := range ordered { if next > offset && next < end { end = next } }
+			ruleData := setData[offset:end]
+			pos := 0
+			readClasses := func(label string, minimum int, classes []uint16) ([][]uint16, error) {
+				if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d %s count", setIndex, ruleIndex, label) }
+				count := int(binary.BigEndian.Uint16(ruleData[pos:]))
+				pos += 2
+				if count < minimum || count > (len(ruleData)-pos)/2 { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst ClassSet %d ClassRule %d %s count", setIndex, ruleIndex, label) }
+				sets := make([][]uint16, count)
+				for i := range sets {
+					classID := binary.BigEndian.Uint16(ruleData[pos+i*2:])
+					sets[i] = expandClass(classes, classID)
+					if len(sets[i]) == 0 { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassRule references empty %s class %d", label, classID) }
+				}
+				pos += count*2
+				return sets, nil
+			}
+			backtrack, parseErr := readClasses("backtrack", 0, backtrackClasses)
+			if parseErr != nil { return nil, parseErr }
+			inputTail, parseErr := readClasses("input", 0, inputClasses)
+			if parseErr != nil { return nil, parseErr }
+			lookahead, parseErr := readClasses("lookahead", 0, lookaheadClasses)
+			if parseErr != nil { return nil, parseErr }
+			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d SubstLookupRecord count", setIndex, ruleIndex) }
+			recordCount := int(binary.BigEndian.Uint16(ruleData[pos:]))
+			pos += 2
+			if recordCount > (len(ruleData)-pos)/4 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d SubstLookupRecord array", setIndex, ruleIndex) }
+			rule := &openTypeChainContextSubstitutionRule{
+				Backtrack: backtrack, Input: make([][]uint16, 1+len(inputTail)),
+				Lookahead: lookahead, Records: make([]openTypeSubstitutionLookupRecord, recordCount),
+			}
+			rule.Input[0] = firstGlyphs
+			copy(rule.Input[1:], inputTail)
+			for i := range rule.Records {
+				at := pos+i*4
+				sequenceIndex := binary.BigEndian.Uint16(ruleData[at:])
+				lookupIndex := binary.BigEndian.Uint16(ruleData[at+2:])
+				if int(sequenceIndex) >= len(rule.Input) { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst SubstLookupRecord %d sequence index out of range", i) }
+				if lookupIndex >= lookupCount { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst SubstLookupRecord %d lookup index out of range", i) }
+				rule.Records[i] = openTypeSubstitutionLookupRecord{SequenceIndex: sequenceIndex, LookupListIndex: lookupIndex}
+			}
+			rules = append(rules, rule)
+		}
+	}
+	return rules, nil
+}
+
 // parseOpenTypeChainContextSubstitutionFormat1 parses GSUB ChainContextSubst Format 1.
 func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, lookupCount uint16) ([]*openTypeChainContextSubstitutionRule, error) {
 	if glyphCount == 0 || len(data) < 6 || binary.BigEndian.Uint16(data[:2]) != 1 {
@@ -1860,6 +2037,8 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				switch binary.BigEndian.Uint16(subtable) {
 				case 1:
 					chainRules, parseErr = parseOpenTypeChainContextSubstitutionFormat1(subtable, metrics.GlyphCount, uint16(lookupCount))
+				case 2:
+					chainRules, parseErr = parseOpenTypeChainContextSubstitutionFormat2(subtable, metrics.GlyphCount, uint16(lookupCount))
 				case 3:
 					var rule *openTypeChainContextSubstitutionRule
 					rule, parseErr = parseOpenTypeChainContextSubstitutionFormat3(subtable, metrics.GlyphCount, uint16(lookupCount))
@@ -2037,6 +2216,8 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 					switch binary.BigEndian.Uint16(nestedSubtable) {
 					case 1:
 						nestedRules, parseErr = parseOpenTypeChainContextSubstitutionFormat1(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+					case 2:
+						nestedRules, parseErr = parseOpenTypeChainContextSubstitutionFormat2(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
 					case 3:
 						var rule *openTypeChainContextSubstitutionRule
 						rule, parseErr = parseOpenTypeChainContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
