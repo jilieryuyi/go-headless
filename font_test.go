@@ -29541,6 +29541,53 @@ func buildOS2MVARTestFont(version uint16, tableLength int, mvar []byte) *FontCon
 	return font
 }
 
+// TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics verifies OS/2
+// USE_TYPO_METRICS selection and the MVAR deltas consumed by line layout.
+func TestSFNTShaperUsesMVARAdjustedTypographicLineMetrics(t *testing.T) {
+ store := makeHVARItemVariationStore(100, -60, 40)
+ records := []struct {
+  tag string
+  outer, inner uint16
+ }{
+  {tag: "hasc", outer: 0, inner: 0},
+  {tag: "hdsc", outer: 0, inner: 1},
+  {tag: "hlgp", outer: 0, inner: 2},
+ }
+ mvar := makeMVARTable(store, records, 8)
+ style := TextStyle{FontSize: "100px"}
+
+ t.Run("flag selects MVAR-adjusted typographic metrics", func(t *testing.T) {
+  font := buildOS2MVARTestFont(4, 96, mvar)
+  os2Offset := font.tables["OS/2"].Offset
+  binary.BigEndian.PutUint16(font.data[os2Offset+62:os2Offset+64], 0x0080)
+  shaped, err := (SFNTShaper{
+   Font: font, VariationCoordinates: map[string]float64{"wght": 150},
+  }).ShapeText("", style)
+  if err != nil { t.Fatalf("shape with typographic metrics: %v", err) }
+  if shaped.Ascent != 75 || shaped.Descent != 33 || shaped.LineGap != 7 {
+   t.Fatalf("MVAR typographic line metrics = (%v, %v, %v), want (75, 33, 7)", shaped.Ascent, shaped.Descent, shaped.LineGap)
+  }
+ })
+
+ t.Run("unset flag preserves hhea metrics", func(t *testing.T) {
+  font := buildOS2MVARTestFont(4, 96, mvar)
+  shaped, err := (SFNTShaper{
+   Font: font, VariationCoordinates: map[string]float64{"wght": 150},
+  }).ShapeText("", style)
+  if err != nil { t.Fatalf("shape with hhea metrics: %v", err) }
+  if shaped.Ascent != 80 || shaped.Descent != 20 || shaped.LineGap != 2 {
+   t.Fatalf("hhea line metrics = (%v, %v, %v), want (80, 20, 2)", shaped.Ascent, shaped.Descent, shaped.LineGap)
+  }
+ })
+
+ t.Run("truncated version four selector is rejected", func(t *testing.T) {
+  font := buildOS2MVARTestFont(4, 63, nil)
+  if _, err := (SFNTShaper{Font: font}).ShapeText("", style); err == nil {
+   t.Fatal("expected truncated OS/2 USE_TYPO_METRICS selector to be rejected")
+  }
+ })
+}
+
 func TestFontMetricsWithMVAROS2(t *testing.T) {
 	store := makeHVARItemVariationStore(100, -60, 40, 200, 20, -20, 10, 30, -10, 40)
 	records := []struct {
