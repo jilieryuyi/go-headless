@@ -27578,7 +27578,7 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 }
 
 
-// TestSFNTShaperGoRegularRealFont exercises the parser, cmap, horizontal
+// TestSFNTShaperGoFontFamilyRealFonts exercises the parser, cmap, horizontal
 // metrics, shaper, and rasterizer against the redistributable Go Regular font.
 // The fixture is supplied by golang.org/x/image; it is not copied into this
 // repository and is used only by tests.
