@@ -7994,3 +7994,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `ae1ff8966ae62cc7d67fede95cd70432da6e217c`. The user's successful full-suite result preceded this new regression and is not treated as its validation.
 
 **Next:** After validation, audit LookupFlag filtering consistency for referenced SinglePos, PairPos, attachment, and CursivePos lookups. Add focused regressions where ignored marks intervene between eligible glyphs, and verify device/variation errors consistently propagate without partial mutation.
+
+### Multi-match contextual GPOS atomicity validation closure — Stage 4055 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the Stage 4055 regression commit.
+- [x] Accept the regression proving a later contextual match failure rolls back adjustments from an earlier successful match in the same Lookup.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Regression commit: `ae1ff8966ae62cc7d67fede95cd70432da6e217c`. CI results are excluded.
+
+## Font shaping Stage 4056 — GPOS LookupFlag consistency across referenced lookup types — 2026-12-27
+
+- [x] Add PairPos coverage proving IgnoreMarks skips an intervening mark and still pairs the eligible glyphs on either side.
+- [x] Add CursivePos coverage proving IgnoreMarks skips an intervening mark when selecting the next cursive pair.
+- [x] Add MarkToBase coverage proving an ignored mark used as the PosLookupRecord target is not attached.
+- [x] Keep the regressions in the existing `font_test.go` file; retain the existing SinglePos IgnoreMarks regression.
+- [ ] Run focused `TestGPOSReferencedLookupsApplyLookupFlagAcrossGlyphTypes`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `261badbbc57127ae9d50050cae531edc97f09a1f`. The user's successful full-suite result predates these new tests and is not treated as their validation.
+
+**Next:** Extend LookupFlag coverage to MarkToLigature, MarkToMark, and MarkAttachmentType/UseMarkFilteringSet precedence. Then audit Device/VariationIndex error propagation and overflow atomicity across all GPOS value-record and attachment paths.
