@@ -212,7 +212,7 @@
 - [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed after the expanded 12-font family regression.
 
-**Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS. The unsupported DejaVu Sans Arabic CursivePos test has been removed. Selected-GPOS CursivePos tests cover LTR/RTL and direct/ExtensionPos paths; local validation is pending. A Page.OnChange move test now accounts for deferred callback delivery without a data race. Script/LangSys alternatives and variable-font metrics remain.
+**Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS. The exact `office` output sequence (o, ffi ligature, c, e) is now asserted. The user reports the full local suite passes after this assertion. Selected-GPOS CursivePos tests cover LTR/RTL and direct/ExtensionPos paths. Script/LangSys alternatives, automatic Unicode-script selection, and variable-font real-font metrics remain.
 
 **Rationale:** Repository inventory found no standalone font files. The baseline exercises 12 Go Fonts family variants and now adds DejaVu Sans as a real GSUB/GPOS-table fixture. The DejaVu regression checks standard-ligature shaping and source preservation without copying binary font files into the repository. It does not yet claim broad GPOS positioning or script/language conformance.
 
@@ -481,7 +481,7 @@
 - [x] Parse MVAR 1.0 header, value-record array, and ItemVariationStore with strict version, reserved-field, record-size/count, offset, and extent validation.
 - [x] Validate sorted unique ValueTags and every ValueRecord outer/inner VariationIndex against the ItemVariationStore; preserve unknown valid tags for forward compatibility.
 - [x] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
-- [x] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
+- [x] Add FontMetricsWithVariations while preserving Metrics; apply `hasc`, `hdsc`, and `hlgp` to OS/2 typographic ascender, descender, and line gap with signed-range validation (not hhea-derived horizontal metrics).
 - [x] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, extended record sizes, axis mismatch, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
 - [x] Obtain user-reported focused and full local validation: go test ./... -json -timeout=300s passed after MVAR implementation and regression tests were committed. CI remains ignored.
 
@@ -491,7 +491,7 @@
 
 ### Stage 41 — Apply MVAR deltas to OS/2 global metrics (2026-12-27)
 
-- [x] Extend the variation-aware global metrics result with OS/2 typographic ascender/descender/line gap and Windows ascent/descent, applying tasc, tdsc, tlgp, wasc, and wdsc.
+- [x] Extend the variation-aware global metrics result with OS/2 typographic ascender/descender/line gap and Windows ascent/descent, applying the standard `hasc`, `hdsc`, `hlgp`, `hcla`, and `hcld` tags.
 - [x] Apply xhgt and cpht to OS/2 version 2+ x-height and cap-height fields, preserving whether those optional metrics are present.
 - [x] Validate OS/2 version-dependent lengths and signed/unsigned metric ranges; leave the static Metrics API and original font tables unchanged.
 - [x] Add synthetic MVAR/OS2 coverage in existing font_test.go for positive/negative deltas, absent OS/2, older OS/2 versions, malformed lengths, and range overflow. Do not add a new test file.
