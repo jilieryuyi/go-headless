@@ -35309,3 +35309,67 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 		}
 	}
 }
+
+
+func TestVariationMetricTablesRejectMapsEmbeddedInItemVariationData(t *testing.T) {
+	makeTable := func(kind, placement string, malformedMap bool) []byte {
+		headerSize := 20
+		if kind == "VVAR" {
+			headerSize = 24
+		}
+		storeOffset := headerSize
+		const regionOffset = 16
+		const itemDataOffset = 26
+		data := make([]byte, itemDataOffset+10)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[4:], uint32(storeOffset))
+		mapOffset := storeOffset + itemDataOffset + 8
+		if placement == "item-data-header" {
+			mapOffset = storeOffset + itemDataOffset + 1
+		} else if placement == "item-data-indices" {
+			mapOffset = storeOffset + itemDataOffset + 7
+		}
+		binary.BigEndian.PutUint32(data[8:], uint32(mapOffset))
+		binary.BigEndian.PutUint16(data[storeOffset:], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[storeOffset+2:], regionOffset)
+		binary.BigEndian.PutUint16(data[storeOffset+6:], 1)
+		binary.BigEndian.PutUint32(data[storeOffset+8:], itemDataOffset)
+		binary.BigEndian.PutUint16(data[storeOffset+regionOffset:], 1)
+		binary.BigEndian.PutUint16(data[storeOffset+regionOffset+2:], 1)
+		binary.BigEndian.PutUint16(data[storeOffset+regionOffset+4:], 0)
+		binary.BigEndian.PutUint16(data[storeOffset+regionOffset+6:], 8192)
+		binary.BigEndian.PutUint16(data[storeOffset+regionOffset+8:], 16384)
+		binary.BigEndian.PutUint16(data[storeOffset+itemDataOffset:], 1)
+		binary.BigEndian.PutUint16(data[storeOffset+itemDataOffset+2:], 1)
+		binary.BigEndian.PutUint16(data[storeOffset+itemDataOffset+4:], 1)
+		binary.BigEndian.PutUint16(data[storeOffset+itemDataOffset+6:], 0)
+		binary.BigEndian.PutUint16(data[storeOffset+itemDataOffset+8:], 1)
+		copy(data[mapOffset:], []byte{0, 0, 0, 1, 0})
+		if malformedMap {
+			data[mapOffset] = 2
+		}
+		return data
+	}
+	for _, kind := range []string{"HVAR", "VVAR"} {
+		for _, placement := range []string{"item-data-header", "item-data-indices", "item-data-rows"} {
+			for _, malformedMap := range []bool{false, true} {
+				name := kind + "/" + placement + "/valid-map"
+				if malformedMap {
+					name = kind + "/" + placement + "/malformed-map"
+				}
+				t.Run(name, func(t *testing.T) {
+					data := makeTable(kind, placement, malformedMap)
+					var err error
+					if kind == "HVAR" {
+						_, err = parseHVARTable(data, 1)
+					} else {
+						_, err = parseVVARTable(data, 1)
+					}
+					if err == nil || !strings.Contains(err.Error(), "overlap") {
+						t.Fatalf("%s ItemVariationData overlap error = %v, want early overlap rejection", kind, err)
+					}
+				})
+			}
+		}
+	}
+}
