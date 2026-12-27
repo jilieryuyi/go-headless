@@ -241,6 +241,6 @@
 - [ ] Run focused and full local tests; ignore CI.
 - [ ] Commit regression tests and plan directly to `main`.
 
-**Status:** IN_PROGRESS — added HVAR and VVAR parser/evaluator regressions for compact and LONG_WORDS signed-width rows, including negative boundary values (`font_test.go`, commit `651de7a5`). User-local focused and full-suite validation are pending.
+**Status:** IN PROGRESS — the same missing RegionIndex-array fixture defect was corrected in the HVAR/VVAR integration fixture (commit `87c01f5e`). Awaiting focused and full local revalidation.
 
 **Acceptance:** HVAR and VVAR produce the expected signed metric adjustments for both compact and LONG_WORDS rows, preserving map-index semantics; full local tests pass. CI is ignored.
