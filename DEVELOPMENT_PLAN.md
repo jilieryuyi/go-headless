@@ -27817,3 +27817,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Obtain user-reported focused and full-suite validation — user reported `go test ./... -json -timeout=300s` passes on 2026-12-28. CI is ignored.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Implementation and regression coverage are committed (`e1f888c`, `7f1df81`); the user confirmed `go test ./... -json -timeout=300s` passes on the current `main`. CI is ignored.
+
+
+## GSUB Stage 4072 — Verify top-level LigatureSubst subtable precedence (2026-12-28)
+
+- [x] Add an end-to-end Type 4 Lookup fixture with two direct LigatureSubst subtables covering the same first glyph and matching the same component sequence.
+- [x] Assert the first matching subtable's ligature output wins over the later subtable's different output glyph.
+- [x] Add a fallback case proving a later subtable is still tried when the earlier subtable's LigatureSet has no matching component sequence.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused and full-suite validation for commit `3148755`; the user's pass report preceded this test commit and does not validate the newly added cases.
+
+**Status:** REGRESSION COMMITTED — VALIDATION PENDING. Source audit confirms selected Type 4 subtable rules are appended in encoded subtable order and the runtime applies the first matching rule. The new end-to-end cases lock down both first-match precedence and fall-through behavior. CI is ignored.
