@@ -9,10 +9,11 @@ import (
 )
 
 // SFNTShaper maps Unicode scalars through a single font's cmap and horizontal
-// metrics. It supports selected DFLT/latn rlig/liga substitutions and explicitly
-// requested aalt/salt/ssXX/cvXX alternate substitutions,
-// coordinate-driven GSUB FeatureVariations, legacy kerning plus GPOS SinglePos, PairPos, MarkToBase, MarkToLigature, and MarkToMark positioning. Bidi,
-// full grapheme shaping, and font fallback are not yet implemented.
+// metrics. It selects default GSUB ccmp/locl/rlig/liga features plus explicitly
+// requested aalt/salt/ssXX/cvXX alternates, supports coordinate-driven GSUB
+// FeatureVariations, and applies legacy kerning plus supported GPOS positioning.
+// Bidi, full grapheme shaping, script/language selection, and font fallback are
+// not yet implemented.
 type SFNTShaper struct {
 	Font *FontContainer
 	// DevicePPEM selects classic GPOS Device-table pixel adjustments; zero disables them.
