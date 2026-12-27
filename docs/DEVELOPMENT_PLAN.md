@@ -8605,20 +8605,20 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [x] Correct the rollback fixture's off-by-one LookupList chain: the fork now occurs at depth 31, its successful SinglePos child runs at depth 32, and the second ContextPos child attempts depth 33.
 - [x] Keep the rollback assertion around the complete top-level lookup.
-- [ ] Re-run `TestGPOSContextualLookupRecursionDepthBoundary`.
-- [ ] Re-run the full Go test suite.
+- [x] Re-run `TestGPOSContextualLookupRecursionDepthBoundary`.
+- [x] Re-run the full Go test suite.
 
-**Status:** FIXTURE CORRECTED; LOCAL VALIDATION PENDING. The previous fixture forked one level too early, so its deepest nested reference reached depth 32 and correctly returned no error. This was a test-construction defect, not evidence that the depth guard failed.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user confirmed the complete suite passes after correcting the fixture's recursion depth. The test-only off-by-one was the cause of the prior nil-error result. CI results are excluded.
 
 
 ### Stage 4090 follow-up — Isolate nested overflow dispatch
 
 - [x] Invoke the contextual lookup-at-position executor directly in the rollback fixture, matching the existing recursion-boundary tests and removing outer cursor iteration from the regression's scope.
 - [x] Preserve the two-record ordering: a depth-32 SinglePos adjustment followed by a nested ContextPos reference that must enter depth 33.
-- [ ] Verify the focused recursion-depth test locally.
-- [ ] Verify the full test suite locally.
+- [x] Verify the focused recursion-depth test locally.
+- [x] Verify the full test suite locally.
 
-**Status:** TEST PATH NARROWED; LOCAL VALIDATION PENDING. The reported nil error indicates that the nested fixture did not exercise the intended failing dispatch through the wrapper path. The direct executor call isolates contextual recursion and transactional staging; it is not considered fixed until the user reruns the regression.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user confirmed `go test ./... -json -timeout=300s` passes with the direct contextual executor entry and the nested depth-33 rollback case. CI results are excluded.
 
 
 ## Font shaping Stage 4091 — Malformed nested GPOS sibling records and atomic rollback
