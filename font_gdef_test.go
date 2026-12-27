@@ -3843,4 +3843,52 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 	if combined.Clusters[1].Text != "i\uFE0F\U000E0100" || len(combined.Clusters[1].LigatureComponents) != 0 {
 		t.Fatalf("combined variation-selector source metadata changed: %+v", combined.Clusters[1])
 	}
+
+	// A single source-only continuation can preserve multiple flattened
+	// components. Each component may carry its own trailing selector; both
+	// selectors must be ignored for matching without collapsing either
+	// component or changing the source metadata.
+	multi := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fij", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i", "j"},
+		},
+		{
+			Text: "i\uFE0Fj\U000E0100", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i\uFE0F", "j\U000E0100"},
+		},
+		{
+			GlyphID: 3, Text: "acute-inside-multi-component-span", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-after-multi-component-span", HasGlyph: true,
+		},
+	}}
+	multiLookup := &gposMarkLigatureLookup{
+		marks: lookup.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			5: {Components: [][]*gposMarkBaseAnchor{
+				{{X: 10, Y: 20}},
+				{{X: 30, Y: 40}},
+				{{X: 50, Y: 60}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyOpenTypeMarkToLigature(&multi, multiLookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature across multi-component selector continuation: %v", err)
+	}
+	for _, index := range []int{2, 3} {
+		if multi.Clusters[index].XOffset != -455 || multi.Clusters[index].YOffset != 54 {
+			t.Fatalf("multi-component selector mark at cluster %d offsets = (%v,%v), want (-455,54)",
+				index, multi.Clusters[index].XOffset, multi.Clusters[index].YOffset)
+		}
+	}
+	if multi.Clusters[1].Text != "i\uFE0Fj\U000E0100" ||
+		len(multi.Clusters[1].LigatureComponents) != 2 ||
+		multi.Clusters[1].LigatureComponents[0] != "i\uFE0F" ||
+		multi.Clusters[1].LigatureComponents[1] != "j\U000E0100" {
+		t.Fatalf("multi-component selector continuation metadata changed: %+v", multi.Clusters[1])
+	}
 }
