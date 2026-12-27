@@ -270,6 +270,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 	appliedCompletions := make(map[uint64]struct{})
 	var highestCompletionID uint64
 	for {
+		// The owner loop is idle between top-level tasks. Normalize the marker
+		// before selecting the next task so a recovered host callback can never
+		// leak a stale executing state into a later request.
+		o.executing.Store(false)
 		// Give shutdown priority over every queued event. A plain select may
 		// choose a ready completion even when stop is already closed; checking
 		// shutdown first guarantees queued completions are drained through the
@@ -329,12 +333,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				// after a recovered timer callback panic.
 				func() {
 					o.executing.Store(true)
-					defer o.executing.Store(false)
+					// Release the interrupt watcher on every exit path, then clear
+					// Runtime interruption before publishing the owner as idle.
+					defer func() {
+						close(timerFinished)
+						<-timerWatcherFinished
+						cancelTimer()
+						runtime.ClearInterrupt()
+						o.executing.Store(false)
+					}()
 					_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
-					close(timerFinished)
-					<-timerWatcherFinished
-					cancelTimer()
-					runtime.ClearInterrupt()
 				}()
 			}
 		case completion := <-o.completions:
