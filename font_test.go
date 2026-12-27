@@ -25425,7 +25425,7 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 		featureListOffset = 30
 		lookupListOffset  = 46
 		chainLookup       = lookupListOffset + 6
-		singleLookup      = chainLookup + 82
+		singleLookup      = chainLookup + 74
 	)
 	gpos := make([]byte, singleLookup+22)
 	put16(gpos, 0, 1)
@@ -25451,7 +25451,7 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	// SinglePos dependency reached through a PosLookupRecord.
 	put16(gpos, lookupListOffset, 2)
 	put16(gpos, lookupListOffset+2, 6)
-	put16(gpos, lookupListOffset+4, 82)
+	put16(gpos, lookupListOffset+4, 80)
 	put16(gpos, chainLookup, 8)
 	put16(gpos, chainLookup+4, 1)
 	put16(gpos, chainLookup+6, 8)
