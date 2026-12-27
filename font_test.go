@@ -12345,8 +12345,11 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
 	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
 	beforeLeft, beforeRight := *left, *right
-	value := gposPairAdjustment{XPlacement: 5, XAdvance: -1, SecondXPlacement: 1}
-	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, nil); err == nil {
+	value := gposPairAdjustment{XAdvance: -1, SecondXPlacement: 1}
+	// Scale the second placement to MaxFloat64 so adding it to the finite
+	// MaxFloat64 starting offset genuinely overflows (adding 1 would round
+	// back to MaxFloat64 and would not exercise the overflow path).
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, math.MaxFloat64, nil); err == nil {
 		t.Fatal("accepted overflowing second PairPos ValueRecord")
 	}
 	if left.XOffset != beforeLeft.XOffset || left.YOffset != beforeLeft.YOffset || left.Advance != beforeLeft.Advance || left.YAdvance != beforeLeft.YAdvance || right.XOffset != beforeRight.XOffset || right.YOffset != beforeRight.YOffset || right.Advance != beforeRight.Advance || right.YAdvance != beforeRight.YAdvance {
@@ -12363,7 +12366,7 @@ func TestOpenTypeGPOSPairMatchFailureDoesNotCommitLookupState(t *testing.T) {
 	consumedGlyphs := map[int]bool{}
 	const pairKey uint64 = 0x0000000200000003
 	value := gposPairAdjustment{XPlacement: 2, SecondXPlacement: 1, SecondValueRecordPresent: true}
-	consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, 1, nil, pairKey, 3, matchedPairs, matchedPairConsumesSecond, consumedGlyphs)
+	consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, math.MaxFloat64, nil, pairKey, 3, matchedPairs, matchedPairConsumesSecond, consumedGlyphs)
 	if err == nil {
 		t.Fatal("accepted overflowing second ValueRecord")
 	}
