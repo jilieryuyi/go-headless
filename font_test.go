@@ -27748,22 +27748,49 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		t.Fatalf("map DejaVu Sans i glyph: %v", err)
 	}
 	foundFFI := false
-	for _, lookup := range selectedLigatures {
+	var expectedFFIGlyph uint16
+	var ffiLookup *openTypeGSUBLigatureLookup
+	for lookupIndex := range selectedLigatures {
+		lookup := &selectedLigatures[lookupIndex]
 		if lookup.LookupIndex != 18 || lookup.LookupType != 4 {
 			continue
 		}
+		ffiLookup = lookup
 		for _, rule := range lookup.Rules[fGlyph] {
 			if len(rule.Components) == 2 && rule.Components[0] == fGlyph && rule.Components[1] == iGlyph {
 				foundFFI = true
+				expectedFFIGlyph = rule.OutputGlyph
 			}
 		}
 	}
-	if !foundFFI {
+	if !foundFFI || ffiLookup == nil {
 		var selected []int
 		for _, lookup := range selectedLigatures {
 			selected = append(selected, lookup.LookupIndex)
 		}
 		t.Fatalf("DejaVu Sans latn did not expose expected f-f-i rule: f=%d i=%d selected lookups=%v", fGlyph, iGlyph, selected)
+	}
+
+	// Exercise the parsed real-font ligature lookup directly before the full
+	// execution plan. This separates lookup decoding/matching from interactions
+	// with other selected GSUB operations.
+	initialClusters := make([]ShapedCluster, 0, len([]rune(sample)))
+	for _, r := range sample {
+		glyph, glyphErr := font.GlyphIndex(r)
+		if glyphErr != nil {
+			t.Fatalf("map DejaVu Sans %q glyph: %v", r, glyphErr)
+		}
+		initialClusters = append(initialClusters, ShapedCluster{Text: string(r), GlyphID: glyph, HasGlyph: true})
+	}
+	filter := gsubLookupFilter{lookupFlag: ffiLookup.LookupFlag, markFilteringSet: ffiLookup.MarkFilteringSet, glyphDefinition: ffiLookup.GlyphDefinition}
+	directClusters, _, directMatched := applyOpenTypeNestedLigatureFiltered(initialClusters, 1, ffiLookup.Rules, filter)
+	if !directMatched {
+		glyphs := make([]uint16, 0, len(initialClusters))
+		for _, cluster := range initialClusters { glyphs = append(glyphs, cluster.GlyphID) }
+		t.Fatalf("DejaVu Sans lookup 18 parsed the f-f-i rule but did not match the office glyph stream: glyphs=%v", glyphs)
+	}
+	if len(directClusters) != len(initialClusters)-2 || directClusters[1].GlyphID != expectedFFIGlyph {
+		t.Fatalf("DejaVu Sans direct f-f-i lookup result = %+v; want one ligature glyph %d and four total clusters", directClusters, expectedFFIGlyph)
 	}
 
 	// Parse the selected Latin GPOS lookups independently so a real-font

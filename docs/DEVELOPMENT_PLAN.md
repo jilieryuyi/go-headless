@@ -264,3 +264,13 @@
 - [ ] Await focused DejaVu Sans and full local test results before marking real-font compatibility complete.
 
 **Status:** IN_PROGRESS — parser correction and focused real-font regression committed; local validation pending. CI is ignored.
+
+
+### Stage 4q — Isolate DejaVu Sans GSUB ligature execution
+
+- [x] Add a direct real-font execution assertion for the selected Lookup 18 f-f-i ligature before the full GSUB execution plan.
+- [x] Keep the fixture in the existing DejaVu Sans test in font_test.go; no new test file.
+- [ ] Use the next local test result to distinguish a ligature matcher/LookupFlag issue from interference or ordering in the complete GSUB execution plan.
+- [ ] Fix the identified execution-path defect and verify the full office shaping result.
+
+**Status:** IN_PROGRESS — diagnostic regression committed; local test validation pending. CI is ignored.
