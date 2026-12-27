@@ -1,3 +1,16 @@
+## Stage 54 — Repair MVAR test-font fvar metadata after name-ID validation (2026-12-27)
+
+- [x] Read the current plan and trace the reported MVAR failures through the shared `buildMVARMetricsTestFont` fixture helper.
+- [x] Confirm the failures are caused by the helper inheriting an intentionally minimal HVAR/avar fixture whose `wght` axis has reserved name ID 0, which the Stage 52 parser correctly rejects.
+- [x] Give the MVAR fixture its own standards-valid one-axis fvar table (`wght`, name ID 256) without weakening production validation or changing the shared generic fixture.
+- [x] Commit the focused fixture correction directly to `main` (`4fe82b9`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; inspect any remaining failures from the reported batch. CI is ignored.
+
+**Status:** IN_PROGRESS — shared MVAR fixture metadata corrected and committed; local full-suite validation is pending.
+
+**Acceptance:** MVAR metric regressions use valid fvar axis metadata; strict rejection of reserved fvar name IDs remains covered; the full local test suite passes. CI is ignored.
+
+---
 ## Stage 53 follow-up — Fix fvar instance-size identifier scope (2026-12-27)
 
 - [x] Reproduce the reported compile-stage issue by inspecting the `VariationAxes` declaration/use sites.
