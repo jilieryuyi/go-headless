@@ -908,14 +908,16 @@
 
 ## Stage 70 — Establish bounded OpenType gvar structural parsing (2026-12-27)
 
-- [ ] Parse and validate the 1.0 `gvar` header against the font's `fvar` axis count and `maxp` glyph count; require TrueType `glyf`/ `loca` companions.
-- [ ] Validate short/long glyph-data offset arrays, monotonic ranges, shared-tuple extents, and non-overlapping top-level regions before decoding tuple headers.
-- [ ] Decode shared peak tuples and per-glyph tuple headers, including embedded peaks and intermediate start/end tuples; reject reserved bits and invalid shared-tuple references.
-- [ ] Bound tuple/header allocations and serialized-data extents; parse per-glyph records on demand rather than eagerly decoding every glyph.
-- [ ] Add valid and malformed synthetic fixtures to the existing `font_test.go`; do not add a separate test file.
-- [ ] Keep this stage structural only: do not claim that glyph deltas are applied to outlines until packed point/delta decoding and IUP interpolation are implemented.
+- [x] Parse and validate the 1.0 `gvar` header against the font's `fvar` axis count and `maxp` glyph count; add a FontContainer validation path that also requires TrueType `glyf`/`loca` companions.
+- [x] Validate short/long glyph-data offset arrays, monotonic ranges, shared-tuple extents, and non-overlapping top-level regions before decoding tuple headers.
+- [x] Decode shared peak tuples and per-glyph tuple headers, including embedded peaks and intermediate start/end tuples; reject reserved bits and invalid shared-tuple references.
+- [x] Bound shared tuple and tuple-header allocations and validate serialized-data extents; parse per-glyph records on demand rather than eagerly decoding every glyph.
+- [x] Add valid and malformed synthetic fixtures to the existing `font_test.go`; do not add a separate test file.
+- [x] Keep this stage structural only: do not claim that glyph deltas are applied to outlines until packed point/delta decoding and IUP interpolation are implemented.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — starting the first bounded `gvar` parsing layer. The implementation will retain the existing static-outline behavior until variation-delta application is complete.
+**Status:** IN_PROGRESS — bounded directory and tuple-header parsing is committed; packed point/delta decoding, IUP interpolation, and outline application remain separate follow-up work. No variation deltas are applied by this stage.
+
+**Specification reference:** [OpenType gvar table](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar) and [common tuple variation formats](https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats).
 
 **Acceptance:** valid `gvar` headers and tuple descriptors are decoded lazily with checked extents; malformed offsets, reserved flags, tuple indices, and coordinate tuples are rejected without oversized allocations; the full local test suite passes. CI is ignored.
