@@ -28051,10 +28051,15 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		}
 	}
 	markScale := 20 / float64(fontMetrics.UnitsPerEm)
-	ligatureBaseX := float64(selectedComponentAnchor.X) * markScale
-	ligatureBaseY := float64(selectedComponentAnchor.Y) * markScale
-	ligatureMarkX := float64(selectedMarkRecord.Anchor.X) * markScale
-	ligatureMarkY := float64(selectedMarkRecord.Anchor.Y) * markScale
+	anchorContext := &gposDeviceContext{Font: font}
+	ligatureBaseX, ligatureBaseY, anchorErr := effectiveGPOSAnchorPositionForGlyph(selectedComponentAnchor, anchorContext, markScale, selectedLigatureGlyph)
+	if anchorErr != nil {
+		t.Fatalf("resolve DejaVu Sans MarkToLigature component anchor: %v", anchorErr)
+	}
+	ligatureMarkX, ligatureMarkY, anchorErr := effectiveGPOSAnchorPositionForGlyph(&selectedMarkRecord.Anchor, anchorContext, markScale, selectedMarkGlyph)
+	if anchorErr != nil {
+		t.Fatalf("resolve DejaVu Sans MarkToLigature mark anchor: %v", anchorErr)
+	}
 	expectedLigatureMarkX := ligatureBaseX - ligatureMarkX - ligatureCluster.Advance
 	expectedLigatureMarkY := ligatureBaseY - ligatureMarkY
 	if expectedLigatureMarkX == 0 && expectedLigatureMarkY == 0 {
