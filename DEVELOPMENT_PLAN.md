@@ -26792,10 +26792,22 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3981 — Design source-ordered representation for non-contiguous ligature spans
 
-- [x] Review downstream consumers: `ValidateShapedText` concatenates every non-empty cluster `Text` in slice order; `BuildTextLines` also emits each cluster's `Text` in slice order and sums its advance. GPOS visible-glyph traversal skips no-glyph clusters, while MarkToLigature uses `LigatureComponents` as component metadata.
+- [x] Review downstream consumers: `ValidateShapedText` concatenates every non-empty cluster `Text` in slice order; `BuildTextLines` also emits each cluster's `Text` in slice order and sums its advance. GPOS PairPos skips no-glyph clusters, while MarkToLigature currently stops at the first no-glyph cluster when searching backward for its ligature base.
 - [x] Establish that weakening validation or moving interstitial source text into the merged cluster would corrupt source order; deleting the intervening cluster would also lose its independent source position.
-- [x] Select a minimally invasive candidate: for non-contiguous ligatures only, keep the output glyph on the first source component cluster, preserve all intervening clusters in place, and emit zero-advance, no-glyph source-continuation clusters for later consumed components. Keep `LigatureComponents` on the glyph-bearing cluster for GPOS component attachment.
-- [ ] Validate this candidate against line breaking, GPOS PairPos/mark traversal, contextual GSUB removal-index remapping, and existing tests before implementing it.
-- [ ] Add focused regressions for a glyphless variation selector and a LookupFlag-ignored mark between ligature components, including `ValidateShapedText` and source-order reconstruction.
+- [x] Select a candidate: for non-contiguous ligatures only, retain source text in original cluster order, keep the output glyph and `LigatureComponents` on the first component cluster, and represent later consumed component text as zero-advance no-glyph continuation clusters.
+- [x] User reported a full-suite pass after the initial diagnostic assertion was added. Review found its expected input literal was over-escaped, so that run did not prove the intended exact Unicode source-order comparison.
+- [x] Correct the regression's Go string literal so it now compares against the actual U+FE0F sequence in `a + VS + b`.
+- [ ] Re-run the focused regression and full `go test ./... -json -timeout=300s` after the corrected assertion; user confirmation pending.
 
-**Status:** DESIGN CANDIDATE IDENTIFIED — IMPLEMENTATION NOT STARTED. The proposed continuation-cluster approach preserves the existing text reconstruction contract while retaining one glyph-bearing ligature cluster, but requires downstream compatibility checks first.
+**Status:** DESIGN CANDIDATE — REGRESSION CORRECTED, VALIDATION PENDING. The continuation-cluster idea still needs a way to preserve MarkToLigature base discovery across source-continuation and interstitial glyphless clusters.
+
+
+## GSUB Stage 3982 — Preserve GPOS mark attachment across non-contiguous ligature source spans
+
+- [ ] Inspect MarkToLigature, MarkToBase, MarkToMark, PairPos, contextual GSUB, and line-break consumers for their assumptions about no-glyph clusters and cluster adjacency.
+- [ ] Define explicit metadata that distinguishes a source-continuation cluster belonging to a ligature span from an unrelated glyphless cluster; avoid globally skipping glyphless clusters during mark-base search.
+- [ ] Add a regression where a mark follows a non-contiguous ligature whose components span a glyphless selector, and verify the intended ligature component anchor remains discoverable.
+- [ ] Implement source-ordered continuation clusters only after the metadata and consumer behavior are defined; preserve LookupFlag semantics and source reconstruction.
+- [ ] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** COMPATIBILITY AUDIT REQUIRED. The current MarkToLigature search stops at a no-glyph cluster, so a naive continuation-cluster implementation would break attachment discovery.
