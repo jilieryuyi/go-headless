@@ -26809,9 +26809,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add `LigatureSpanContinuation` metadata to identify clusters retained inside a non-contiguous ligature's source span without globally changing no-glyph traversal.
 - [x] Update MarkToBase and MarkToLigature base searches to cross only explicitly marked ligature-span continuation clusters; unrelated no-glyph clusters remain boundaries.
 - [x] Add GPOS regression coverage proving MarkToLigature can find the ligature through marked continuations and cannot cross an unrelated glyphless cluster.
-- [ ] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] Run focused GSUB/GPOS tests and full `go test ./... -json -timeout=300s`; user reported the full suite passed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The GPOS traversal is narrowly scoped by explicit continuation metadata; ordinary glyphless-cluster boundaries remain unchanged. Focused tests cover both attachment types and negative boundary cases.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The GPOS traversal is narrowly scoped by explicit continuation metadata; ordinary glyphless-cluster boundaries remain unchanged. Focused tests cover both attachment types and negative boundary cases.
 
 ## GSUB Stage 3983 — Preserve source order for non-contiguous ligature substitutions
 
@@ -26821,6 +26821,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep contextual GSUB SequenceIndex remapping for compact contiguous ligatures; non-contiguous ligatures remove no clusters and therefore require no index remapping.
 - [x] Update helper-level and selected-Lookup integration tests to validate exact source-text reconstruction for a variation selector between components.
 - [x] Update ignored-mark regression to verify source text remains ordered and the ignored mark glyph is preserved.
-- [ ] Run focused tests for contiguous/non-contiguous GSUB ligatures, GPOS MarkToLigature span traversal, and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] Run focused tests for contiguous/non-contiguous GSUB ligatures, GPOS MarkToLigature span traversal, and full `go test ./... -json -timeout=300s`; user reported the full suite passed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Non-contiguous ligatures now preserve the source cluster sequence while retaining one glyph-bearing ligature cluster and component metadata.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Non-contiguous ligatures preserve the source cluster sequence while retaining one glyph-bearing ligature cluster and component metadata.
+
+
+## GSUB Stage 3984 — Keep line-break opportunities outside non-contiguous ligature spans
+
+- [x] Audit the line-layout contract: source-only continuation clusters remain in text order and carry no glyph advance; `BreakAfter` is evaluated per cluster.
+- [x] Suppress break opportunities on the first component and all interior continuation clusters of a non-contiguous ligature.
+- [x] Preserve the original final component's `BreakAfter` on the final source cluster in the span.
+- [x] Add a regression assertion proving a ligature spanning a glyphless variation selector has exactly one break opportunity, after the final source component.
+- [ ] Run focused ligature/line-layout tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Previous full-suite pass confirms Stages 3982–3983; this stage adds new line-break behavior and still requires a fresh user test run.
