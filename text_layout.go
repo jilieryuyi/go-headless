@@ -255,7 +255,6 @@ type visualTextCluster struct {
 	direction string
 }
 
-
 func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	var clusters []visualTextCluster
 	var logicalText strings.Builder
