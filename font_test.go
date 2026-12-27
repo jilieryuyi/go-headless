@@ -25390,39 +25390,62 @@ func TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState(t *testin
 		}},
 	}
 	validFirstValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
-	invalidSecondValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 1, InnerIndex: 0}
-	value := gposPairAdjustment{
-		XPlacement:               3,
-		XAdvance:                 2,
-		SecondValueRecordPresent: true,
-		SecondXPlacement:         5,
-		Devices: [8]*gposDeviceTable{
-			validFirstValueDevice, nil, nil, nil,
-			invalidSecondValueDevice,
+	for _, tc := range []struct {
+		name       string
+		second     *gposDeviceTable
+		coordinates []float64
+	}{
+		{
+			name:        "second ValueRecord outer index out of range",
+			second:      &gposDeviceTable{VariationIndex: true, OuterIndex: 1, InnerIndex: 0},
+			coordinates: []float64{0.25},
 		},
-	}
-	left := &ShapedCluster{GlyphID: 10, HasGlyph: true, XOffset: 2, Advance: 8}
-	right := &ShapedCluster{GlyphID: 11, HasGlyph: true, XOffset: 4, Advance: 7}
-	beforeLeft, beforeRight := *left, *right
-	pairKey := uint64(0)<<32 | uint64(1)
-	matchedPairs := make(map[uint64]bool)
-	matchedConsumesSecond := make(map[uint64]bool)
-	consumedGlyphs := make(map[int]bool)
+		{
+			name:        "second ValueRecord inner index out of range",
+			second:      &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1},
+			coordinates: []float64{0.25},
+		},
+		{
+			name:        "second ValueRecord coordinate axis count mismatch",
+			second:      &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
+			coordinates: nil,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			value := gposPairAdjustment{
+				XPlacement:               3,
+				XAdvance:                 2,
+				SecondValueRecordPresent: true,
+				SecondXPlacement:         5,
+				Devices: [8]*gposDeviceTable{
+					validFirstValueDevice, nil, nil, nil,
+					tc.second,
+				},
+			}
+			left := &ShapedCluster{GlyphID: 10, HasGlyph: true, XOffset: 2, Advance: 8}
+			right := &ShapedCluster{GlyphID: 11, HasGlyph: true, XOffset: 4, Advance: 7}
+			beforeLeft, beforeRight := *left, *right
+			pairKey := uint64(1)
+			matchedPairs := make(map[uint64]bool)
+			matchedConsumesSecond := make(map[uint64]bool)
+			consumedGlyphs := make(map[int]bool)
 
-	_, err := applyOpenTypeGPOSPairMatch(
-		left, right, value, 2,
-		&gposDeviceContext{Store: store, Coordinates: []float64{0.25}},
-		pairKey, 1, matchedPairs, matchedConsumesSecond, consumedGlyphs,
-	)
-	if err == nil {
-		t.Fatal("expected second ValueRecord VariationIndex to fail after first ValueRecord resolved")
-	}
-	if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
-		t.Fatalf("failed PairPos VariationIndex transaction modified glyphs: left=%+v right=%+v", *left, *right)
-	}
-	if len(matchedPairs) != 0 || len(matchedConsumesSecond) != 0 || len(consumedGlyphs) != 0 {
-		t.Fatalf("failed PairPos VariationIndex transaction committed Lookup state: matched=%v consumes=%v consumed=%v",
-			matchedPairs, matchedConsumesSecond, consumedGlyphs)
+			_, err := applyOpenTypeGPOSPairMatch(
+				left, right, value, 2,
+				&gposDeviceContext{Store: store, Coordinates: tc.coordinates},
+				pairKey, 1, matchedPairs, matchedConsumesSecond, consumedGlyphs,
+			)
+			if err == nil {
+				t.Fatal("expected second ValueRecord VariationIndex resolution to fail after first ValueRecord resolved")
+			}
+			if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
+				t.Fatalf("failed PairPos VariationIndex transaction modified glyphs: left=%+v right=%+v", *left, *right)
+			}
+			if len(matchedPairs) != 0 || len(matchedConsumesSecond) != 0 || len(consumedGlyphs) != 0 {
+				t.Fatalf("failed PairPos VariationIndex transaction committed Lookup state: matched=%v consumes=%v consumed=%v",
+					matchedPairs, matchedConsumesSecond, consumedGlyphs)
+			}
+		})
 	}
 }
 
