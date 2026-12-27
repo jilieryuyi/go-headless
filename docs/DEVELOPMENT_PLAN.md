@@ -1161,9 +1161,9 @@
 - [x] Assert accepted expansions have exactly one class per glyph and enforce the class limit whenever a nonzero limit is supplied.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `7a728c63`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary contextual ClassDef format 1/2 data cannot panic the bounded parser; accepted glyph expansions preserve cardinality and any caller-supplied class limit. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeContextClassDefinition`. CI is ignored.
 
@@ -1175,9 +1175,9 @@
 - [x] Verify VariationIndex remains a six-byte index pair and ordinary Device extents agree with decoded delta count and bit width.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `79b5f0d6`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Any Device table accepted by the allocating decoder has a matching, in-bounds size preflight result; packed delta and VariationIndex extents remain consistent. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeDeviceTableSizeMatchesDecoder`. CI is ignored.
 
