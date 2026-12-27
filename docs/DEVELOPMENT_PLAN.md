@@ -118,7 +118,7 @@
 - [x] Accept axis records at least as large as the currently defined 20-byte prefix and skip declared extension bytes.
 - [x] Accept instance records at least as large as the defined coordinate prefix; parse the optional PostScript name ID when present and skip later extension bytes.
 - [x] Add a future-minor-version fixture with extended axis and instance records to the existing `font_test.go`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the packed point/delta decoder commits. CI is ignored.
 
 **Status:** IN_PROGRESS — parser and regression updates are committed directly to `main`; local validation is pending.
 
@@ -932,6 +932,6 @@
 - [x] Keep tuple-to-outline application and IUP interpolation out of scope until tuple payload boundaries and point domains are wired end-to-end.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — packed point and delta primitives are committed; tuple payload integration and IUP/outline application remain follow-up work.
+**Status:** COMPLETED — packed point and delta primitives are committed and the user-local full suite passed; tuple payload integration and IUP/outline application remain follow-up work.
 
 **Acceptance:** packed point lists and delta runs decode deterministically with bounded allocations, exact consumed-byte reporting, and rejection of truncated or out-of-range streams; the full local suite passes. CI is ignored.
