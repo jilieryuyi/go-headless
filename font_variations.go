@@ -53,7 +53,9 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	if axisCount == 0 || axisCount > maxFvarAxes {
 		return nil, fmt.Errorf("goheadless: invalid fvar axis count %d", axisCount)
 	}
-	if axisSize != fvarAxisSize {
+	// Minor-version revisions may append fields to variation records.
+	// Read the fields defined by this version and skip any declared tail bytes.
+	if axisSize < fvarAxisSize {
 		return nil, fmt.Errorf("goheadless: invalid fvar axis record size %d", axisSize)
 	}
 	if axesOffset < fvarHeaderSize || axesOffset > len(table) {
@@ -65,7 +67,7 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	}
 	if instanceCount > 0 {
 		minimumInstanceSize := 4 + axisCount*4
-		if instanceSize != minimumInstanceSize && instanceSize != minimumInstanceSize+2 {
+		if instanceSize < minimumInstanceSize {
 			return nil, fmt.Errorf("goheadless: invalid fvar instance record size %d", instanceSize)
 		}
 		if instanceCount > (len(table)-axesEnd)/instanceSize {
@@ -123,7 +125,7 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 		if flags := binary.BigEndian.Uint16(record[2:4]); flags != 0 {
 			return nil, fmt.Errorf("goheadless: fvar instance %d has nonzero reserved flags", i)
 		}
-		if instanceSize == minimumInstanceSize+2 {
+		if instanceSize >= minimumInstanceSize+2 {
 			postScriptNameID := binary.BigEndian.Uint16(record[minimumInstanceSize : minimumInstanceSize+2])
 			if postScriptNameID != 6 && postScriptNameID != 0xffff && (postScriptNameID <= 255 || postScriptNameID >= 32768) {
 				return nil, fmt.Errorf("goheadless: fvar instance %d has invalid PostScript name ID %d", i, postScriptNameID)
