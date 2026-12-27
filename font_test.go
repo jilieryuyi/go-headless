@@ -30915,17 +30915,31 @@ func TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent(t *testing.T) {
 
 
 func TestFontMetricsWithMVARVerticalMetricsRejectsOverflow(t *testing.T) {
-	store := makeHVARItemVariationStore(100)
-	records := []struct {
+	for _, tc := range []struct {
+		name string
 		tag string
-		outer, inner uint16
-	}{{tag: "vasc", outer: 0, inner: 0}}
-	vhea := make([]byte, 36)
-	binary.BigEndian.PutUint32(vhea[:4], 0x00010000)
-	binary.BigEndian.PutUint16(vhea[4:6], 32760)
-	font := buildVHEAMVARTestFont(vhea, makeMVARTable(store, records, 8))
-	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
-		t.Fatal("expected MVAR-adjusted vertical ascender overflow to be rejected")
+		offset int
+		base int16
+		delta int16
+	}{
+		{name: "vertical ascender positive overflow", tag: "vasc", offset: 4, base: 32767, delta: 1},
+		{name: "vertical descender negative overflow", tag: "vdsc", offset: 6, base: -32768, delta: -1},
+		{name: "vertical line gap positive overflow", tag: "vlgp", offset: 8, base: 32767, delta: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeHVARItemVariationStore(tc.delta)
+			records := []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: tc.tag, outer: 0, inner: 0}}
+			vhea := make([]byte, 36)
+			binary.BigEndian.PutUint32(vhea[:4], 0x00010000)
+			binary.BigEndian.PutUint16(vhea[tc.offset:tc.offset+2], uint16(tc.base))
+			font := buildVHEAMVARTestFont(vhea, makeMVARTable(store, records, 8))
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+				t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, tc.base, tc.delta)
+			}
+		})
 	}
 }
 
