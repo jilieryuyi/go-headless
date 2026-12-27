@@ -34736,3 +34736,65 @@ func TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs(t *testing.T) {
 		})
 	}
 }
+
+func TestFontMetricsWithMVARAppliesSignedDeltaWidths(t *testing.T) {
+	makeStore := func(longWords bool) []byte {
+		const itemDataOffset = 32
+		rowBytes := 3
+		wordDeltaCount := uint16(1)
+		if longWords {
+			rowBytes = 6
+			wordDeltaCount = 0x8001
+		}
+		store := make([]byte, itemDataOffset+10+rowBytes)
+		binary.BigEndian.PutUint16(store[0:2], 1)
+		binary.BigEndian.PutUint32(store[2:6], 12)
+		binary.BigEndian.PutUint16(store[6:8], 1)
+		binary.BigEndian.PutUint32(store[8:12], itemDataOffset)
+		binary.BigEndian.PutUint16(store[12:14], 1) // One axis.
+		binary.BigEndian.PutUint16(store[14:16], 1) // One region.
+		binary.BigEndian.PutUint16(store[16:18], 0)
+		binary.BigEndian.PutUint16(store[18:20], 16384)
+		binary.BigEndian.PutUint16(store[20:22], 16384)
+		binary.BigEndian.PutUint16(store[itemDataOffset:itemDataOffset+2], 1)
+		binary.BigEndian.PutUint16(store[itemDataOffset+2:itemDataOffset+4], wordDeltaCount)
+		binary.BigEndian.PutUint16(store[itemDataOffset+4:itemDataOffset+6], 2)
+		// Two columns intentionally reference the same region. Both signed
+		// values must be decoded and accumulated by the public MVAR path.
+		binary.BigEndian.PutUint16(store[itemDataOffset+6:itemDataOffset+8], 0)
+		binary.BigEndian.PutUint16(store[itemDataOffset+8:itemDataOffset+10], 0)
+		deltaOffset := itemDataOffset + 10
+		if longWords {
+			binary.BigEndian.PutUint32(store[deltaOffset:deltaOffset+4], uint32(int32(-40)))
+			binary.BigEndian.PutUint16(store[deltaOffset+4:deltaOffset+6], uint16(int16(-20)))
+		} else {
+			binary.BigEndian.PutUint16(store[deltaOffset:deltaOffset+2], uint16(int16(-40)))
+			store[deltaOffset+2] = uint8(int8(-20))
+		}
+		return store
+	}
+
+	for _, tc := range []struct {
+		name string
+		longWords bool
+	}{
+		{name: "compact signed 16-bit and 8-bit"},
+		{name: "LONG_WORDS signed 32-bit and 16-bit", longWords: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			mvar := makeMVARTable(makeStore(tc.longWords), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "hasc", outer: 0, inner: 0}}, 8)
+			font := buildMVARMetricsTestFont(mvar)
+			got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("variation-aware font metrics: %v", err)
+			}
+			if got.Ascent != 740 {
+				t.Fatalf("MVAR-adjusted ascent = %v; want 740 (800 - 40 - 20)", got.Ascent)
+			}
+		})
+	}
+}
+
