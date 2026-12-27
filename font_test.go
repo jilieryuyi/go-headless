@@ -26055,4 +26055,15 @@ func TestSelectedGPOSLookupsRollbackAsOnePositioningPass(t *testing.T) {
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("later selected Lookup leaked earlier positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
 	}
+
+	// When both selected lookups succeed, their adjustments must accumulate
+	// and be committed together rather than being treated as alternatives.
+	successful := ShapedText{Clusters: []ShapedCluster{{GlyphID: 3, HasGlyph: true, Advance: 30, XOffset: 2, YOffset: 4}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&successful, 1); err != nil {
+		t.Fatalf("apply successful selected GPOS lookups: %v", err)
+	}
+	got := successful.Clusters[0]
+	if got.XOffset != 7 || got.Advance != 10 || got.YOffset != 4 {
+		t.Fatalf("successful selected GPOS adjustments = %+v, want XOffset=7 Advance=10 YOffset=4", got)
+	}
 }
