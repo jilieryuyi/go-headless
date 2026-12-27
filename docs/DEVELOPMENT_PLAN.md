@@ -225,7 +225,7 @@
 - [x] Run focused and full local tests; ignore CI.
 - [x] Commit tests and plan directly to `main`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — signed-width MVAR regression fixtures were corrected to include their RegionIndex arrays and proper delta offsets (`87c01f5e`). Awaiting user confirmation after rerunning the local suite. CI is ignored.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the MVAR fixture now places ItemVariationData at an explicitly four-byte-aligned offset after the VariationRegionList, with all region indices and delta payload offsets derived from that base (`10dfc871`). Awaiting focused and full local revalidation.
 
 **Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
@@ -241,6 +241,6 @@
 - [ ] Run focused and full local tests; ignore CI.
 - [ ] Commit regression tests and plan directly to `main`.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — corrected both ItemVariationData fixture layouts (`87c01f5e`) and extended the regression to exercise implicit and explicit HVAR/VVAR advance-map resolution (`4fa0bb65`). Awaiting focused and full local revalidation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR/VVAR compact and LONG_WORDS fixtures now use an explicitly four-byte-aligned ItemVariationData offset and derive region-index/delta offsets from it (`10dfc871`); explicit and implicit map cases remain covered. Awaiting focused and full local revalidation.
 
 **Acceptance:** HVAR and VVAR produce the expected signed metric adjustments for both compact and LONG_WORDS rows, preserving map-index semantics; full local tests pass. CI is ignored.
