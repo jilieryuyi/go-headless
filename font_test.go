@@ -14,6 +14,17 @@ import (
 	"testing"
 
 	"golang.org/x/image/font/gofont/goregular"
+	gobold "golang.org/x/image/font/gofont/gobold"
+	gobolditalic "golang.org/x/image/font/gofont/gobolditalic"
+	goitalic "golang.org/x/image/font/gofont/goitalic"
+	gomedium "golang.org/x/image/font/gofont/gomedium"
+	gomediumitalic "golang.org/x/image/font/gofont/gomediumitalic"
+	gomono "golang.org/x/image/font/gofont/gomono"
+	gomonobold "golang.org/x/image/font/gofont/gomonobold"
+	gomonobolditalic "golang.org/x/image/font/gofont/gomonobolditalic"
+	gomonoitalic "golang.org/x/image/font/gofont/gomonoitalic"
+	gosmallcaps "golang.org/x/image/font/gofont/gosmallcaps"
+	gosmallcapsitalic "golang.org/x/image/font/gofont/gosmallcapsitalic"
 )
 
 
@@ -27572,68 +27583,90 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 // The fixture is supplied by golang.org/x/image; it is not copied into this
 // repository and is used only by tests.
 func TestSFNTShaperGoRegularRealFont(t *testing.T) {
-	font, err := ParseFontContainer(goregular.TTF)
-	if err != nil {
-		t.Fatalf("parse Go Regular font: %v", err)
-	}
-	metrics, err := font.Metrics()
-	if err != nil {
-		t.Fatalf("read Go Regular metrics: %v", err)
-	}
-	if metrics.UnitsPerEm == 0 || metrics.GlyphCount < 100 {
-		t.Fatalf("unexpected Go Regular metrics: %+v", metrics)
+	fixtures := []struct {
+		name string
+		data []byte
+	}{
+		{name: "regular", data: goregular.TTF},
+		{name: "bold", data: gobold.TTF},
+		{name: "bold-italic", data: gobolditalic.TTF},
+		{name: "italic", data: goitalic.TTF},
+		{name: "medium", data: gomedium.TTF},
+		{name: "medium-italic", data: gomediumitalic.TTF},
+		{name: "mono", data: gomono.TTF},
+		{name: "mono-bold", data: gomonobold.TTF},
+		{name: "mono-bold-italic", data: gomonobolditalic.TTF},
+		{name: "mono-italic", data: gomonoitalic.TTF},
+		{name: "small-caps", data: gosmallcaps.TTF},
+		{name: "small-caps-italic", data: gosmallcapsitalic.TTF},
 	}
 
 	const sample = "Go AV"
-	for _, r := range sample {
-		glyph, err := font.GlyphIndex(r)
-		if err != nil {
-			t.Fatalf("map %U through Go Regular cmap: %v", r, err)
-		}
-		if glyph == 0 {
-			t.Fatalf("Go Regular cmap maps %U to .notdef", r)
-		}
-		advance, _, err := font.GlyphHorizontalMetrics(glyph)
-		if err != nil {
-			t.Fatalf("read Go Regular metrics for %U (glyph %d): %v", r, glyph, err)
-		}
-		if advance == 0 {
-			t.Errorf("Go Regular glyph for %U has zero horizontal advance", r)
-		}
-	}
-
 	style := TextStyle{FontSize: "20px"}
-	shaped, err := (SFNTShaper{Font: font}).ShapeText(sample, style)
-	if err != nil {
-		t.Fatalf("shape Go Regular sample: %v", err)
-	}
-	if len(shaped.Clusters) != len([]rune(sample)) {
-		t.Fatalf("shaped %q into %d clusters; want %d", sample, len(shaped.Clusters), len([]rune(sample)))
-	}
-	scale := 20 / float64(metrics.UnitsPerEm)
-	for i, r := range []rune(sample) {
-		cluster := shaped.Clusters[i]
-		glyph, glyphErr := font.GlyphIndex(r)
-		if glyphErr != nil {
-			t.Fatalf("map expected glyph for %U: %v", r, glyphErr)
-		}
-		advance, _, metricErr := font.GlyphHorizontalMetrics(glyph)
-		if metricErr != nil {
-			t.Fatalf("read expected advance for %U: %v", r, metricErr)
-		}
-		if !cluster.HasGlyph || cluster.GlyphID != glyph {
-			t.Errorf("cluster %d for %U = %+v; want glyph %d", i, r, cluster, glyph)
-		}
-		if math.Abs(cluster.Advance-float64(advance)*scale) > 1e-9 {
-			t.Errorf("cluster %d advance = %g; want %g from real hmtx", i, cluster.Advance, float64(advance)*scale)
-		}
-	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			font, err := ParseFontContainer(fixture.data)
+			if err != nil {
+				t.Fatalf("parse Go font: %v", err)
+			}
+			metrics, err := font.Metrics()
+			if err != nil {
+				t.Fatalf("read Go font metrics: %v", err)
+			}
+			if metrics.UnitsPerEm == 0 || metrics.GlyphCount < 100 {
+				t.Fatalf("unexpected Go font metrics: %+v", metrics)
+			}
 
-	mask, err := (SFNTRasterizer{Font: font}).RasterizeText("Go", style)
-	if err != nil {
-		t.Fatalf("rasterize Go Regular outlines: %v", err)
-	}
-	if mask == nil || mask.Bounds().Empty() {
-		t.Fatalf("Go Regular rasterization returned an empty mask: %v", mask)
+			for _, r := range sample {
+				glyph, err := font.GlyphIndex(r)
+				if err != nil {
+					t.Fatalf("map %U through Go font cmap: %v", r, err)
+				}
+				if glyph == 0 {
+					t.Fatalf("Go font cmap maps %U to .notdef", r)
+				}
+				advance, _, err := font.GlyphHorizontalMetrics(glyph)
+				if err != nil {
+					t.Fatalf("read Go font metrics for %U (glyph %d): %v", r, glyph, err)
+				}
+				if advance == 0 {
+					t.Errorf("Go font glyph for %U has zero horizontal advance", r)
+				}
+			}
+
+			shaped, err := (SFNTShaper{Font: font}).ShapeText(sample, style)
+			if err != nil {
+				t.Fatalf("shape Go font sample: %v", err)
+			}
+			if len(shaped.Clusters) != len([]rune(sample)) {
+				t.Fatalf("shaped %q into %d clusters; want %d", sample, len(shaped.Clusters), len([]rune(sample)))
+			}
+			scale := 20 / float64(metrics.UnitsPerEm)
+			for i, r := range []rune(sample) {
+				cluster := shaped.Clusters[i]
+				glyph, glyphErr := font.GlyphIndex(r)
+				if glyphErr != nil {
+					t.Fatalf("map expected glyph for %U: %v", r, glyphErr)
+				}
+				advance, _, metricErr := font.GlyphHorizontalMetrics(glyph)
+				if metricErr != nil {
+					t.Fatalf("read expected advance for %U: %v", r, metricErr)
+				}
+				if !cluster.HasGlyph || cluster.GlyphID != glyph {
+					t.Errorf("cluster %d for %U = %+v; want glyph %d", i, r, cluster, glyph)
+				}
+				if math.Abs(cluster.Advance-float64(advance)*scale) > 1e-9 {
+					t.Errorf("cluster %d advance = %g; want %g from real hmtx", i, cluster.Advance, float64(advance)*scale)
+				}
+			}
+
+			mask, err := (SFNTRasterizer{Font: font}).RasterizeText("Go", style)
+			if err != nil {
+				t.Fatalf("rasterize Go font outlines: %v", err)
+			}
+			if mask == nil || mask.Bounds().Empty() {
+				t.Fatalf("Go font rasterization returned an empty mask: %v", mask)
+			}
+		})
 	}
 }
