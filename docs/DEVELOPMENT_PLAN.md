@@ -5,7 +5,7 @@
 - [x] Add a regression in the existing `font_test.go` with the selected Feature order deliberately listing MarkToMark before MarkToBase; assert that the child mark includes the parent's completed base-anchor displacement.
 - [x] Revisit the previous child-offset accumulation change after contextual and real-font regressions showed that MarkToMark must replace the child's old placement rather than add it a second time.
 - [x] Restore parent-origin-based MarkToMark positioning; retain finite checks for the parent origin, anchor additions/subtractions, and advance adjustment.
-- [x] Update the filtered-intermediate and overflow regressions in the existing `font_test.go` to verify replacement semantics and a genuine parent-origin/anchor overflow.
+- [x] Update the filtered-intermediate and overflow regressions in the existing `font_test.go`, plus contextual and real-font expectations in the existing `font_gdef_test.go`, to verify replacement semantics and a genuine parent-origin/anchor overflow.
 - [ ] Obtain user-local focused and full-suite validation for the corrected replacement semantics and inspect any remaining contextual/real-font failures.
 - [ ] Review contextual PosLookupRecord interactions separately if local tests expose a remaining ordering dependency.
 
