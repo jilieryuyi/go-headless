@@ -36595,11 +36595,6 @@ func FuzzOpenTypePairPositionFormat1(f *testing.F) {
 			if first >= glyphCount || second >= glyphCount {
 				t.Fatalf("accepted PairPos key (%d,%d) outside glyphCount %d", first, second, glyphCount)
 			}
-			if value.SecondValueRecordPresent && value.SecondXPlacement == 0 &&
-				value.SecondYPlacement == 0 && value.SecondXAdvance == 0 && value.SecondYAdvance == 0 {
-				// A present all-zero second ValueRecord is valid; this branch
-				// intentionally documents that presence is independent of value.
-			}
 		}
 	})
 }
