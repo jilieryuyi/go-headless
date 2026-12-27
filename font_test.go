@@ -17516,7 +17516,7 @@ func TestSelectedGPOSSinglePositionFormat1UsesFirstMatchingSubtable(t *testing.T
 }
 
 func TestSelectedGPOSPairPositionFormat2MultipleLookupsAccumulate(t *testing.T) {
-	gpos := make([]byte, 200)
+	gpos := make([]byte, 188)
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10)
 	binary.BigEndian.PutUint16(gpos[6:], 32)
