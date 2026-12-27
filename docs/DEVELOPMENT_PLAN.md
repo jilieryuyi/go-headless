@@ -1377,3 +1377,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both GPOS Format 1 fuzz targets include bounded inputs where RuleSet and Coverage offsets alias, and parser acceptance invariants continue to reject malformed target layouts.
+
+## Stage 214 — Fuzz partially overlapping GPOS Format 1 RuleSet extents (2026-12-28)
+
+- [x] Add a bounded ContextPos Format 1 seed with distinct RuleSet starts where the first RuleSet offset array is truncated by the next sibling start.
+- [x] Add the same partial-overlap seed to ChainContextPos Format 1 fuzz coverage.
+- [x] Preserve explicit duplicate-offset and RuleSet/Coverage-alias seeds from prior stages.
+- [x] Keep the corpus additions in the existing `font_test.go`; no new test files and no production parser change.
+- [x] Commit directly to `main`: `923f080c`.
+- [ ] Obtain user-local full-suite validation.
+
+**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 1 parsers are fuzzed with non-identical RuleSet offsets whose declared sibling extents overlap; malformed truncated RuleSet offset arrays must be rejected.
