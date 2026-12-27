@@ -1381,3 +1381,34 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 		})
 	}
 }
+
+func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
+	clusters := []visualTextCluster{
+		{text: "A", direction: "ltr"},
+		{text: "ب", direction: "rtl"},
+		{text: "1", direction: "ltr"},
+		{text: "٢", direction: "ltr"},
+		{text: "ש", direction: "rtl"},
+		{text: "C", direction: "ltr"},
+	}
+	for _, index := range []int{2, 3} {
+		if !bidiClusterIsNumeric(clusters[index].text) {
+			t.Errorf("cluster %q was not recognized as numeric", clusters[index].text)
+		}
+		if !bidiClusterHasRTLNeighbors(clusters, index) {
+			t.Errorf("numeric cluster %q did not inherit its surrounding RTL context", clusters[index].text)
+		}
+	}
+	if bidiClusterIsNumeric("1a") || bidiClusterIsNumeric("١.") {
+		t.Fatal("mixed or punctuation-containing cluster was incorrectly classified as numeric")
+	}
+	blocked := []visualTextCluster{
+		{text: "ب", direction: "rtl"},
+		{text: "A", direction: "ltr"},
+		{text: "1", direction: "ltr"},
+		{text: "ש", direction: "rtl"},
+	}
+	if bidiClusterHasRTLNeighbors(blocked, 2) {
+		t.Fatal("numeric cluster crossed an intervening LTR strong cluster")
+	}
+}
