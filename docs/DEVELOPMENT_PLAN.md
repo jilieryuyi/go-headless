@@ -354,6 +354,16 @@
 - [x] The test checks that a later MarkToMark replaces earlier placement, while a later SinglePos adds to the already-resolved MarkToMark origin.
 - [x] User reported `go test ./... -json -timeout=300s` passed after the repeated-SequenceIndex order regression.
 - [x] Added cycle, maximum-depth, and late-missing-lookup rollback regressions in the existing font_gdef_test.go; no new test file.
-- [ ] Await user-local focused and full-suite validation for the new guard regressions. CI results remain ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after cycle, depth-limit, and late-failure rollback guard regressions were added. CI results remain ignored.
 
 **Status:** IN_PROGRESS — order regression committed; local validation pending.
+
+
+### Stage 4v follow-up — nested contextual LookupFlag and source-index preservation
+
+- [x] Add a three-level dispatch regression: outer ContextPos → nested ContextPos → SinglePos.
+- [x] Verify the inner LookupFlag filters an intermediate mark while backtrack matching and SequenceIndex dispatch retain original cluster indices.
+- [x] Verify the inner LookupFlag is independently applied to the referenced start glyph; a filtered start becomes a clean non-match.
+- [ ] Await user-local focused and full-suite validation. CI results remain ignored.
+
+**Status:** IN_PROGRESS — nested flag/index regressions committed; local validation pending.
