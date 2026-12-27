@@ -384,12 +384,12 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 	}
 	for index := 0; index < 10 && result.HasGaspMetrics && index < len(result.GaspRanges)-1; index++ {
 		tag := fmt.Sprintf("gsp%d", index)
+		if _, exists := parsed.records[tag]; !exists {
+			continue
+		}
 		delta, deltaErr := parsed.delta(tag, coordinates)
 		if deltaErr != nil {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", tag, deltaErr)
-		}
-		if _, exists := parsed.records[tag]; !exists {
-			continue
 		}
 		adjusted := result.GaspRanges[index].RangeMaxPPEM + delta
 		if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < 0 || adjusted >= 65535 {
