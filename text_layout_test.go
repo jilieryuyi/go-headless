@@ -514,3 +514,91 @@ func TestBuildTextLinesKeepsCombiningClusterAtomicDuringBidiReordering(t *testin
 	}
 }
 
+func TestTextLineHitTestMapsVisualLTRAndRTLClusterEdgesToLogicalOffsets(t *testing.T) {
+	line := TextLine{Fragments: []TextFragment{
+		{Style: TextStyle{Direction: "ltr"}, SourceSpans: []TextSourceSpan{
+			{Text: "A", InlineItemIndex: 2, StartByte: 4, EndByte: 5, X: 0, Width: 10,
+				SourceRanges: []InlineTextSourceRange{{SourceNodeID: 11, SourceStartByte: 20, SourceEndByte: 21, TextStartByte: 4, TextEndByte: 5}}},
+		}},
+		{Style: TextStyle{Direction: "rtl"}, SourceSpans: []TextSourceSpan{
+			{Text: "ب", InlineItemIndex: 3, StartByte: 0, EndByte: 2, X: 10, Width: 10,
+				SourceRanges: []InlineTextSourceRange{{SourceNodeID: 12, SourceStartByte: 30, SourceEndByte: 32, TextStartByte: 0, TextEndByte: 2}}},
+		}},
+	}}
+	cases := []struct {
+		name string
+		x float64
+		item int
+		byteOffset int
+		sourceNode int
+		sourceByte int
+		trailing bool
+	}{
+		{name: "ltr leading", x: 2, item: 2, byteOffset: 4, sourceNode: 11, sourceByte: 20},
+		{name: "ltr trailing", x: 8, item: 2, byteOffset: 5, sourceNode: 11, sourceByte: 21, trailing: true},
+		{name: "rtl visual left is logical trailing", x: 11, item: 3, byteOffset: 2, sourceNode: 12, sourceByte: 32, trailing: true},
+		{name: "rtl visual right is logical leading", x: 18, item: 3, byteOffset: 0, sourceNode: 12, sourceByte: 30},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			hit, ok := line.HitTest(tc.x)
+			if !ok { t.Fatal("HitTest returned no hit") }
+			if hit.InlineItemIndex != tc.item || hit.ByteOffset != tc.byteOffset ||
+				hit.SourceNodeID != tc.sourceNode || hit.SourceByteOffset != tc.sourceByte ||
+				hit.Trailing != tc.trailing {
+				t.Fatalf("HitTest(%v) = %#v, want item=%d byte=%d source=%d:%d trailing=%v",
+					tc.x, hit, tc.item, tc.byteOffset, tc.sourceNode, tc.sourceByte, tc.trailing)
+			}
+		})
+	}
+}
+
+func TestTextLineHitTestUsesVisualOrderAndClampsOutsideLine(t *testing.T) {
+	line := TextLine{Fragments: []TextFragment{
+		{Style: TextStyle{Direction: "ltr"}, SourceSpans: []TextSourceSpan{
+			{Text: "A", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 5},
+			{Text: "ب", InlineItemIndex: 0, StartByte: 1, EndByte: 3, X: 5, Width: 5},
+			{Text: "B", InlineItemIndex: 0, StartByte: 3, EndByte: 4, X: 10, Width: 5},
+		}},
+	}}
+	for _, tc := range []struct{name string; x float64; want int}{
+		{name: "before first", x: -100, want: 0},
+		{name: "inside visual RTL", x: 6, want: 3},
+		{name: "after last", x: 100, want: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			hit, ok := line.HitTest(tc.x)
+			if !ok || hit.ByteOffset != tc.want {
+				t.Fatalf("HitTest(%v) = %#v, %v; want byte %d", tc.x, hit, ok, tc.want)
+			}
+		})
+	}
+}
+
+func TestTextLineHitTestHandlesZeroAdvanceAndCollapsedSourceRanges(t *testing.T) {
+	line := TextLine{Fragments: []TextFragment{{
+		Style: TextStyle{Direction: "ltr"},
+		SourceSpans: []TextSourceSpan{
+			{Text: " ", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 0, Width: 0,
+				SourceRanges: []InlineTextSourceRange{
+					{SourceNodeID: 21, SourceStartByte: 4, SourceEndByte: 5, TextStartByte: 0, TextEndByte: 1},
+					{SourceNodeID: 22, SourceStartByte: 9, SourceEndByte: 10, TextStartByte: 0, TextEndByte: 1},
+				}},
+		},
+	}}}
+	leading, ok := line.HitTest(-1)
+	if !ok || leading.ByteOffset != 0 || leading.SourceNodeID != 21 || leading.SourceByteOffset != 4 || len(leading.SourceRanges) != 2 {
+		t.Fatalf("zero-advance leading hit = %#v, %v", leading, ok)
+	}
+	trailing, ok := line.HitTest(1)
+	if !ok || trailing.ByteOffset != 1 || trailing.SourceNodeID != 22 || trailing.SourceByteOffset != 10 {
+		t.Fatalf("zero-advance trailing hit = %#v, %v", trailing, ok)
+	}
+}
+
+func TestTextLineHitTestReturnsFalseForEmptyLine(t *testing.T) {
+	if hit, ok := (TextLine{}).HitTest(10); ok {
+		t.Fatalf("empty line hit = %#v, want no hit", hit)
+	}
+}
+
