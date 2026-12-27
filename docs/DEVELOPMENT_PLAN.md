@@ -8761,7 +8761,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Keep the regression in the existing `font_test.go`; do not add another test file.
 - [x] Run the focused ContextSubst→GPOS regression and full local suite on the latest commit (user confirms the complete local suite passes).
 
-**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. The user reported the complete local suite passing on the preceding Stage 4096 fix. This new contextual cross-pipeline test is not covered by that earlier run. No production behavior was changed because the selected ContextSubst executor already routes nested substitutions through the common GSUB execution plan. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). The selected ContextSubst→GPOS regression, including the feature-selection and parsed-root-lookup diagnostic assertions, is validated by the user's full-suite result. No production behavior was changed because the selected ContextSubst executor already routes nested substitutions through the common GSUB execution plan. CI results are excluded.
 
 **Next:** After local acceptance, add equivalent ChainContextSubst→GPOS coverage (including backtrack/input/lookahead matching and nested lookup dispatch), then expand lookup-flag filtering cases across the GSUB→GPOS boundary.
 
