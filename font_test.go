@@ -28070,4 +28070,96 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		math.Abs(attachedMark.YOffset-expectedLigatureMarkY) > 1e-8 {
 		t.Fatalf("DejaVu Sans MarkToLigature offsets = (%g,%g); want (%g,%g) for ligature glyph %d mark glyph %d", attachedMark.XOffset, attachedMark.YOffset, expectedLigatureMarkX, expectedLigatureMarkY, selectedLigatureGlyph, selectedMarkGlyph)
 	}
+
+	// Discover a real selected MarkToMark pair from DejaVu Sans and exercise
+	// stacked combining marks through the full shaping pipeline.
+	var markToMarkLookup *gposMarkMarkLookup
+	var markToMarkParentGlyph, markToMarkChildGlyph uint16
+	var markToMarkParentRune, markToMarkChildRune rune
+	var markToMarkParentAnchor, markToMarkChildAnchor *gposMarkBaseAnchor
+	for _, lookup := range gposLookups {
+		if !lookup.featureSelected || lookup.markMark == nil {
+			continue
+		}
+		for childGlyph, childRecord := range lookup.markMark.marks {
+			if int(childRecord.Class) >= lookup.markMark.classCount {
+				continue
+			}
+			childAnchor := &childRecord.Anchor
+			childRune := rune(0)
+			for candidate := rune(0x0300); candidate <= 0x036f; candidate++ {
+				glyphID, glyphErr := font.GlyphIndex(candidate)
+				if glyphErr == nil && glyphID == childGlyph {
+					childRune = candidate
+					break
+				}
+			}
+			if childRune == 0 {
+				continue
+			}
+			for parentGlyph, anchors := range lookup.markMark.mark2 {
+				if int(childRecord.Class) >= len(anchors) || anchors[childRecord.Class] == nil {
+					continue
+				}
+				parentRune := rune(0)
+				for candidate := rune(0x0300); candidate <= 0x036f; candidate++ {
+					glyphID, glyphErr := font.GlyphIndex(candidate)
+					if glyphErr == nil && glyphID == parentGlyph {
+						parentRune = candidate
+						break
+					}
+				}
+				if parentRune == 0 || parentRune == childRune {
+					continue
+				}
+				markToMarkLookup = lookup.markMark
+				markToMarkParentGlyph, markToMarkChildGlyph = parentGlyph, childGlyph
+				markToMarkParentRune, markToMarkChildRune = parentRune, childRune
+				markToMarkParentAnchor, markToMarkChildAnchor = anchors[childRecord.Class], childAnchor
+				break
+			}
+			if markToMarkLookup != nil {
+				break
+			}
+		}
+		if markToMarkLookup != nil {
+			break
+		}
+	}
+	if markToMarkLookup == nil {
+		t.Fatal("DejaVu Sans selected Latin GPOS lookups have no cmap-addressable MarkToMark parent/child pair with matching anchors")
+	}
+	stackedMarkSource := "a" + string(markToMarkParentRune) + string(markToMarkChildRune)
+	stackedMarkShaped, err := shaper.ShapeText(stackedMarkSource, style)
+	if err != nil {
+		t.Fatalf("shape DejaVu Sans stacked marks %q: %v", stackedMarkSource, err)
+	}
+	if err := ValidateShapedText(stackedMarkSource, stackedMarkShaped); err != nil {
+		t.Fatalf("validate DejaVu Sans MarkToMark shaping: %v", err)
+	}
+	if len(stackedMarkShaped.Clusters) != 3 ||
+		!stackedMarkShaped.Clusters[1].HasGlyph || stackedMarkShaped.Clusters[1].GlyphID != markToMarkParentGlyph ||
+		!stackedMarkShaped.Clusters[2].HasGlyph || stackedMarkShaped.Clusters[2].GlyphID != markToMarkChildGlyph {
+		t.Fatalf("DejaVu Sans stacked-mark clusters = %+v; want base plus MarkToMark glyphs %d and %d", stackedMarkShaped.Clusters, markToMarkParentGlyph, markToMarkChildGlyph)
+	}
+	markToMarkParent := stackedMarkShaped.Clusters[1]
+	markToMarkChild := stackedMarkShaped.Clusters[2]
+	parentAnchorX, parentAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkParentAnchor, anchorContext, markScale, markToMarkParentGlyph)
+	if anchorErr != nil {
+		t.Fatalf("resolve DejaVu Sans MarkToMark parent anchor: %v", anchorErr)
+	}
+	childAnchorX, childAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkChildAnchor, anchorContext, markScale, markToMarkChildGlyph)
+	if anchorErr != nil {
+		t.Fatalf("resolve DejaVu Sans MarkToMark child anchor: %v", anchorErr)
+	}
+	precedingMarkAdvance := markToMarkParent.Advance
+	expectedStackedMarkX := markToMarkParent.XOffset + parentAnchorX - childAnchorX - precedingMarkAdvance
+	expectedStackedMarkY := markToMarkParent.YOffset + parentAnchorY - childAnchorY
+	if expectedStackedMarkX == 0 && expectedStackedMarkY == 0 {
+		t.Fatal("DejaVu Sans MarkToMark anchors produce no displacement")
+	}
+	if math.Abs(markToMarkChild.XOffset-expectedStackedMarkX) > 1e-8 ||
+		math.Abs(markToMarkChild.YOffset-expectedStackedMarkY) > 1e-8 {
+		t.Fatalf("DejaVu Sans MarkToMark offsets = (%g,%g); want (%g,%g) for parent glyph %d child glyph %d", markToMarkChild.XOffset, markToMarkChild.YOffset, expectedStackedMarkX, expectedStackedMarkY, markToMarkParentGlyph, markToMarkChildGlyph)
+	}
 }
