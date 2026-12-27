@@ -1,3 +1,18 @@
+## Stage 83 — Verify parsed GVAR payloads exclude short-offset alignment padding (2026-12-28)
+
+- [x] Add a case to the existing `TestOpenTypeGvarStructuralParsing` that builds an odd-length glyph variation record using short offsets.
+- [x] Assert the table's required zero alignment byte is retained only as record padding and is not consumed as tuple data.
+- [x] Decode a complete five-point domain (one outline point plus four phantom points) and verify exact X/Y deltas.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`1c41b6dd`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed short-offset alignment-padding coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** An odd-length short-offset glyph record is padded to an even boundary; the zero pad remains outside the declared tuple payload, while the tuple decoder consumes exactly its seven declared bytes and returns the expected five X/Y deltas. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 82 — Decode independently sized GVAR tuple payloads end to end (2026-12-28)
 
 - [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with a parsed glyph containing two tuple headers and differently sized serialized payloads.
@@ -5,9 +20,9 @@
 - [x] Assert each tuple receives only its own X/Y deltas and point domain; retain the short-offset alignment-padding check.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`f79df562`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — end-to-end parsed multi-tuple payload coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after end-to-end parsed multi-tuple payload coverage was committed. CI is ignored.
 
 **Acceptance:** Parsed tuple payload boundaries remain independent through decoding; the first tuple's implicit all-points stream and the second tuple's private-point stream produce their exact independent deltas; legal glyph-record alignment padding remains accepted; the user's full local suite passes. CI is ignored.
 
