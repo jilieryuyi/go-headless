@@ -7733,3 +7733,33 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused and full local tests after the new matcher regression.
 
 **Status:** PARTIALLY IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Test commit: `ac3d7e5db19b57c87ba5e92aa1781a85be6d9b4c`. Stage 4042's parser regression also remains unvalidated; the earlier user-reported full-suite pass predates both additions.
+
+
+### Stage 4042 validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the disjoint Coverage Format 2 parser and matcher regressions were committed.
+- [x] Close ChainContextPos Format 3 parsing, coverage-index ordering, and shared-offset validation.
+
+**Status:** COMPLETED — accepted based on the user's successful full-suite result. Parser test commit: `69dbe6796db7d0b849bfd9a3d838ba48a9d1ffb2`.
+
+### Stage 4043 implementation update — nested GPOS lookup execution
+
+- [x] Reuse the parsed disjoint ChainContextPos Format 3 rule in the contextual matcher.
+- [x] Verify a positive match and independent mismatch behavior across Backtrack, both Input positions, and Lookahead.
+- [x] Execute the PosLookupRecord's referenced SinglePos lookup at SequenceIndex 1 and verify only the second input glyph (glyph 15) receives XPlacement.
+- [x] Verify every context mismatch leaves all cluster positioning offsets unchanged.
+- [x] Keep all regressions in the existing `font_test.go`.
+- [ ] Run focused `TestOpenTypeContextualPositioningFormat3Parsers`.
+- [ ] Run `go test ./... -json -timeout=300s` after the nested execution addition.
+
+**Status:** IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Execution regression commit: `365db93e2fca7033f06ef72fce5957418d589051` (correctly placed follow-up to `65248170eccedc06c9d4d7ea7e2ea4104b24967f`). The user's successful full-suite report validates the earlier parser and matcher increments, but predates this nested execution regression.
+
+## Font shaping Stage 4044 — GPOS ChainContextPos Format 3 binary-to-execution integration
+
+- [ ] Build a minimal GPOS table fixture with a real LookupList containing the chained contextual parent lookup and referenced SinglePos lookup.
+- [ ] Parse selected GPOS lookups through the public/internal font table pipeline and execute the contextual record end to end.
+- [ ] Verify feature-selected parent and non-feature-selected referenced lookup handling, preserving exact LookupList indices.
+- [ ] Verify malformed referenced lookup and out-of-range record behavior remain atomic.
+- [ ] Keep tests in `font_test.go` and run focused plus full local tests.
+
+**Status:** TODO — next integration-level increment after Stage 4043 validation.
