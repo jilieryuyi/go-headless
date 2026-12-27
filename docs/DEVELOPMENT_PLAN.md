@@ -9585,3 +9585,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Test commit: 17c134a58181f28a0bc430096530419447e38c8e. The full-suite pass recorded in Stage 4142 was reported by the user and applies to the previous main tip; this new test requires a fresh run. CI results are excluded.
 
 **Acceptance:** RIGHT_TO_LEFT and IgnoreMarks operate together without mutating skipped marks, dropping their advance, or moving the final connected glyph off its baseline.
+
+
+## Stage 3xxx — Resolve repeated stale RTL pair-key test report (2026-12-27)
+
+- [x] Re-fetch the current `main` test source and verify the corrected zero-based pair-key assertions are present.
+- [x] Compare the repeated user-reported failing key (`0x200000003`) with the current source's expected keys (`0x000000001` and `0x0000000100000002`).
+- [ ] Re-run the test only after confirming the local checkout contains commit `3acf836ad36624352fd1d8bb1c0981ceaf118c2c` or a descendant.
+
+**Status:** SOURCE FIX VERIFIED ON REMOTE MAIN — LOCAL CHECKOUT SYNCHRONIZATION UNCONFIRMED.
+
+**Evidence:** The repeated failure message `RTL CursivePos pair 200000003 was not marked as matched` is the exact second key from the old assertion (`uint64(2)<<32 | 3`). The current remote `font_test.go` at content SHA `36805c6cf507c50fe2fae9b9f6e21dcca0c76485` instead asserts zero-based cluster keys `uint64(0)<<32 | 1` and `uint64(1)<<32 | 2`, with an explanatory comment. Therefore this report is consistent with execution of the pre-fix test source; it does not demonstrate a remaining failure in the current remote test. Do not change production matching logic or weaken the regression based on this stale diagnostic. CI is not used.
