@@ -22542,4 +22542,12 @@ func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 	if len(removed) != 1 || removed[0] != 2 {
 		t.Fatalf("removed source positions = %v, want [2]", removed)
 	}
+
+	// This helper-level case exposes a separate source-order limitation:
+	// merging the visible A/B text ahead of the retained selector changes
+	// the cluster text stream from A+VS+B to AB+VS. Keep this explicit until
+	// the cluster model can represent a non-contiguous ligature source span.
+	if err := ValidateShapedText("a\\uFE0Fb", ShapedText{Clusters: updated}); err == nil {
+		t.Fatal("expected source-order validation to reject ligature text moved ahead of the intervening glyphless selector")
+	}
 }
