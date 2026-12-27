@@ -1350,3 +1350,17 @@
 **Status:** FIXTURE CORRECTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** The regression fixture is fully backed by its allocated byte slice, reaches the intended parser guard, and still requires the explicit duplicate RuleSet error.
+
+
+## Stage 212 — Seed aliased RuleSet regression inputs in GPOS Format 1 fuzzers (2026-12-28)
+
+- [x] Add the exact 32-byte duplicate-RuleSet-offset fixture to the existing ContextPos Format 1 fuzz corpus.
+- [x] Add the same structurally valid alias fixture to the ChainContextPos Format 1 fuzz corpus.
+- [x] Preserve the parser's existing rejection behavior and deterministic invariants; no production parser changes.
+- [x] Keep both seeds in the existing font_test.go; do not create additional test files.
+- [x] Commit directly to main: 7bc2edd3.
+- [ ] Obtain user-local targeted and full-suite validation.
+
+**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 1 fuzz targets continuously exercise duplicate nonzero RuleSet offsets with a fully bounded Coverage table; malformed aliases must be rejected by their respective parser guards.
