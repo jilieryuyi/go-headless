@@ -26976,6 +26976,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Resolve leading/trailing logical edges using each cluster's direction so RTL visual left/right maps to the correct logical byte boundary.
 - [x] Preserve source-node byte offsets for collapsed whitespace and multi-node cluster provenance; never infer a DOM offset from visual fragment concatenation.
 - [x] Add tests for LTR/RTL edge selection, mixed-direction visual spans, zero-width clusters, outside-edge clamping, empty lines, and multiple source ranges.
-- [ ] Run focused hit-test tests and full `go test ./... -json -timeout=300s` on the current main checkout.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the current main checkout (2026-12-27).
 
-**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `737ae99b4a490879b50777e43ce246c80935dc32` (hit-test API), `5ff2d1d48c3df7885297176e4cbb5fe5683bd2c4` (regressions), `8e197b8936c7529cdc4960a867cd17bc9ed5606f` and `a365f4513cb1ceaa2b72e8e58022474ac65530d4` (correct test fixtures for new source-span text and DOM provenance). Follow-up commit `fb355fe85a54d84c1905ed93eb71e7e162f93f57` replaces broad deep-equality comparison with explicit fragment/source-span checks and verifies all six BiDi source mappings without unchecked indexing. The API returns cluster-edge positions only; intra-cluster caret stops and ligature caret tables remain separate work.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Commits: `737ae99b4a490879b50777e43ce246c80935dc32` (hit-test API), `5ff2d1d48c3df7885297176e4cbb5fe5683bd2c4` (regressions), `8e197b8936c7529cdc4960a867cd17bc9ed5606f` and `a365f4513cb1ceaa2b72e8e58022474ac65530d4` (correct test fixtures for new source-span text and DOM provenance). Follow-up commit `fb355fe85a54d84c1905ed93eb71e7e162f93f57` replaces broad deep-equality comparison with explicit fragment/source-span checks and verifies all six BiDi source mappings without unchecked indexing. The API returns cluster-edge positions only; intra-cluster caret stops and ligature caret tables remain separate work.
+
+## Text Layout Stage 3996 — Preserve resolved bidi run direction for caret hit testing
+
+- [x] Add a resolved direction field to each `TextSourceSpan`; distinguish a cluster's bidi run direction from the paragraph's CSS base direction.
+- [x] Assign the direction from the Unicode bidi paragraph's resolved run, including the single-run path where no visual reordering is needed.
+- [x] Make `TextLine.HitTest` prefer the resolved cluster direction when mapping visual left/right to logical leading/trailing edges; retain a compatibility fallback for manually constructed spans without direction metadata.
+- [x] Extend mixed-script coverage to assert per-cluster resolved direction and add a numeric-only run inside an RTL paragraph to cover weak characters inheriting LTR run behavior.
+- [ ] Run focused mixed-bidi and hit-test regressions plus full `go test ./... -json -timeout=300s` on the current main checkout.
+
+**Progress:** Implementation and regressions are committed; user validation pending. Commits: `597b45e0368fd47ea5c6d06055bedb70739bd1ba` (resolved run direction on source spans and hit testing), `da70099a5c98d034ecdfd76fa117b48e226da963` (mixed-direction assertions), and `3969389b23e22f3969dde78363df262a4ab1aef9` (numeric run in RTL paragraph). This makes hit-testing use the resolved bidi run rather than inferring direction from each cluster's first strong character or falling back to paragraph direction for digits. It does not add caret stops inside ligatures/grapheme clusters or claim full UAX #9 embedding/isolate support.
