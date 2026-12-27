@@ -1592,6 +1592,18 @@ func (p *Page) executeDocumentScripts(ctx context.Context, doc *Document, baseUR
 		resolved := baseURL.ResolveReference(reference)
 		fetched, err := p.fetchScriptResource(execCtx, resolved, scriptBudget, int64(remainingSourceBytes))
 		if err != nil { return "", "", nil, err }
+		if fetched == nil || fetched.resource == nil {
+			return "", "", nil, fmt.Errorf("%w: required script fetch returned an incomplete resource", errScriptCommitInfrastructure)
+		}
+		// This fast path is used when no concurrent async results remain (or
+		// the fetcher does not opt into concurrency). Revalidate against the
+		// aggregate source already executed/committed before publishing the
+		// newly fetched resource; the child fetch budget alone cannot account
+		// for bytes consumed by independently budgeted async scripts.
+		remainingAggregateBytes := maxTotalScriptBytes - aggregateSourceBytes()
+		if len(fetched.resource.Body) > remainingAggregateBytes {
+			return "", "", nil, fmt.Errorf("%w: aggregate script source budget exceeded before script commit", errResourceBudgetExceeded)
+		}
 		source, finalURL, err := p.commitFetchedScriptResource(execCtx, fetched, navigationSeq, candidate)
 		return source, finalURL, resolved, err
 	}
