@@ -27070,6 +27070,6 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add a consolidated end-to-end regression in the existing font_test.go with Lookup Type 2 followed by Lookup Type 1.
 - [x] Verify the first lookup expands glyph 1 into glyphs 4 and 5, and the later lookup transforms only glyph 4 into glyph 6.
 - [x] Verify final cluster count and source-text ownership remain stable across the cross-lookup transformation.
-- [ ] Run the focused lookup-order regression and full go test ./... -json -timeout=300s locally.
+- [x] User reported the full go test ./... -json -timeout=300s suite passed on the current main checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; user-local validation pending. This specifically distinguishes the intended behavior: replacements are not reprocessed by the same MultipleSubst lookup invocation, but are visible to subsequent LookupList entries. Test remains in font_test.go; no new test file. Commit: bbf95dcbfc3a37f71c095eba04c4101a8037d56c.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). This specifically distinguishes the intended behavior: replacements are not reprocessed by the same MultipleSubst lookup invocation, but are visible to subsequent LookupList entries. Test remains in font_test.go; no new test file. Commit: bbf95dcbfc3a37f71c095eba04c4101a8037d56c.
