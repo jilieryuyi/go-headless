@@ -7996,7 +7996,7 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
 	// glyphData requires the complete 54-byte head table, including
-	// indexToLocFormat. Install a valid short-loca-compatible head fixture.
+	// indexToLocFormat. Install a valid long-loca-compatible head fixture.
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
 	binary.BigEndian.PutUint16(head[50:52], 1) // long loca format
