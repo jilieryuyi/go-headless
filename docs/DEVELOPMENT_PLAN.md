@@ -5,9 +5,9 @@
 - [x] Add parser-level regressions for both invalid half-crossing cases and both legal zero-boundary cases.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit implementation and tests directly to `main` (`52b5761a`, `00260950`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — malformed intermediate regions are now rejected as soon as glyph tuple headers are parsed, consistently with `evaluateGvarTupleScalar`. Legal zero boundaries remain accepted. Await full local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — malformed intermediate regions are rejected as soon as glyph tuple headers are parsed, consistently with `evaluateGvarTupleScalar`; legal zero boundaries remain accepted. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Parser and scalar evaluator agree on all intermediate-region peak-sign constraints; invalid records fail during parsing rather than later outline evaluation, and legal zero boundaries remain supported. The user's full local suite passes. CI is ignored.
 
