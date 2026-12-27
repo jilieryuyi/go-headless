@@ -4,11 +4,13 @@
 - [x] Trace the failing fixture's actual ValueRecords and ItemVariationStore deltas: xhgt/cpht correctly adjust x-height/cap-height, and hcla/hcld correctly adjust Windows clipping ascent/descent.
 - [x] Identify the fixture defect: it expected TypoAscent/TypoDescent/TypoLineGap to change but omitted their specified MVAR tags tasc/tdsc/tlgp. The production mapping already applies those tags to the OS/2 typographic metrics.
 - [x] Add the three missing sorted ValueRecords to the existing TestFontMetricsWithMVAROS2 fixture, reusing the existing ItemVariationStore delta rows and keeping all coverage in font_test.go.
+- [x] Trace the complete failure after the fixture update: production already applied tasc/tdsc/tlgp, but isKnownMVARValueTag omitted them and rejected these standard tags.
+- [x] Register tasc/tdsc/tlgp as standard MVAR ValueTags and extend TestMVARStandardValueTagRegistry in the existing font_test.go.
 - [ ] Obtain user-reported focused and full local validation: go test ./... -json -timeout=300s.
 
-**Status:** IN_PROGRESS — fixture correction committed to main; awaiting local validation. No production behavior was changed because the failure was caused by mismatched test tags, not an implementation defect. CI is ignored.
+**Status:** IN_PROGRESS — fixture, production tag registry, and standard-tag regression coverage are committed to main; awaiting local validation. CI is ignored.
 
-**Acceptance:** OS/2 typographic metrics are varied by tasc/tdsc/tlgp; clipping metrics remain varied by hcla/hcld; x-height/cap-height remain varied by xhgt/cpht; focused and full local tests pass.
+**Acceptance:** OS/2 typographic metrics are varied by tasc/tdsc/tlgp; parser recognizes all three as standard tags; clipping metrics remain varied by hcla/hcld; x-height/cap-height remain varied by xhgt/cpht; focused and full local tests pass.
 
 ---
 
