@@ -808,9 +808,9 @@
 - [x] Sort derived physical ranges and reject duplicate or partially overlapping ItemVariationData subtables in the lightweight range probe itself.
 - [x] Add focused regression coverage for duplicate subtable offsets and a subtable starting inside the VariationRegionList in the existing `font_test.go`.
 - [x] Commit directly to `main`: `91d765f8` (implementation), `74827c49` (tests).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 174.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The lightweight range probe rejects physical aliases and cross-region overlaps before callers interpret or classify the ranges; valid disjoint subtable layouts remain accepted.
 
@@ -821,8 +821,8 @@
 - [x] Reject a six-byte header that begins inside the VariationRegionList before aliased region bytes can be interpreted as item counts or row dimensions.
 - [x] Strengthen the existing overlap regression assertion to require the early-overlap diagnostic; keep coverage in `font_test.go`.
 - [x] Commit directly to `main`: `c40386ef` (implementation), `e9887e73` (regression assertion).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 174–175.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 174–175 — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Any ItemVariationData header that intrudes into the VariationRegionList is rejected before its bytes are decoded as subtable dimensions.
