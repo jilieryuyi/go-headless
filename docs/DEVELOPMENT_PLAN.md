@@ -9110,9 +9110,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT ChainContextPos → MarkToBase integration regression using the existing compact contextual fixture builder.
 - [x] Assert non-empty backtrack and lookahead coverages around the eligible mark, including a filtered intermediate mark skipped by MarkAttachmentType.
 - [x] Assert the nested MarkToBase lookup attaches the eligible mark to the GSUB-produced base and preserves the filtered mark's glyph identity, source text, offsets, and advance.
-- [ ] Run the focused `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF` regression.
-- [ ] Run `go test ./... -json -timeout=300s` after this new test is committed.
+- [x] Validate with `go test ./... -json -timeout=300s`; user reports all tests passed on 2026-12-27.
 
-**Status:** REGRESSION COMMITTED; VALIDATION PENDING. The new fixture uses ChainContextPos Format 3 with the substituted base glyph 4 as nearest backtrack, mark glyph 3 as input, and glyph 0 as lookahead. The contextual lookup applies MarkAttachmentType 1 so the intervening mark glyph 2 (attachment class 2) is ignored. Its nested MarkToBase lookup targets glyph 3 and resolves the parent to the substituted glyph 4. The fixture builder now selects the ChainContextPos-specific coverage triplet for lookup type 8 while preserving the original ContextPos coverage triplet for lookup type 7. The user's full-suite pass reported at the start of this increment validates Stage 4116 only; this new regression remains pending. No production code changed. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). The fixture uses ChainContextPos Format 3 with substituted base glyph 4 as nearest backtrack, mark glyph 3 as input, and glyph 0 as lookahead. The contextual lookup applies MarkAttachmentType 1, skips intervening mark glyph 2 (attachment class 2), and invokes nested MarkToBase to attach glyph 3 to glyph 4. The full-suite result was supplied by the user and was not executed in this editing environment. No production code changed. CI results are excluded.
 
-**Next:** Once validated, extend the GSUB→GPOS cross-pipeline matrix to MarkToLigature and MarkToMark, including component selection and mark-to-mark parent traversal.
+**Next:** Extend GSUB→GPOS integration to MarkToMark parent traversal and MarkToLigature component selection.
+
+
+## Font shaping Stage 4118 — GSUB ChainContextSubst output consumed by GPOS MarkToMark
+
+- [x] Reuse the parsed-SFNT ChainContextSubst fixture to substitute a base/input glyph into a mark glyph before GPOS.
+- [x] Add a parsed-SFNT MarkToMark integration test with the GSUB-produced mark as the parent mark.
+- [x] Preserve an intervening mark with a nonmatching MarkAttachmentType and verify parent traversal skips it.
+- [x] Assert the child mark receives the expected parent-anchor plus child-anchor adjustment while the filtered mark remains unchanged.
+- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression.
+- [ ] Run `go test ./... -json -timeout=300s` after this new regression is committed.
+
+**Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The original MarkToMark fixture's expected child offsets remain (18, 38), with filtered mark identity, text, offsets, and advance unchanged. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
+
+**Next:** Validate this regression, then cover GSUB output consumed by MarkToLigature, including component selection and skipped-mark behavior.

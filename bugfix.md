@@ -6799,3 +6799,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Updated Stage 4116's focused/full-suite validation checklist to COMPLETED based on that user-reported run.
 - Added `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF` in the existing `font_gdef_test.go` module test file. It exercises parsed ChainContextPos Format 3 with explicit backtrack/input/lookahead coverages and a nested MarkToBase lookup; the substituted base is the backtrack glyph, the eligible mark is the input, and the filtered intermediate mark is skipped by GDEF MarkAttachmentType.
 - Focused and full-suite validation of the new Stage 4117 regression remain pending. No production code changed; no CI results were consulted.
+
+
+## 2026-12-27 — GSUB→GPOS ChainContextPos MarkToBase validated
+
+- User reports `go test ./... -json -timeout=300s` passes on the latest `main`.
+- Marked Stage 4117 focused/full-suite validation complete based on the user's report.
+- The validated test is `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF`; it combines parsed GSUB ChainContextSubst with GPOS ChainContextPos → MarkToBase, explicit backtrack/input/lookahead coverages, and GDEF MarkAttachmentType filtering.
+- Added `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` to the existing `font_gdef_test.go` module test file. It composes the parsed GSUB substitution with MarkToMark parent traversal and verifies that a filtered intermediate mark is preserved. This new regression is pending focused/full-suite validation.
+- No production code changed; CI results were not consulted.
