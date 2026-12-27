@@ -21,17 +21,17 @@
 
 # Next phase — OpenType shaping conformance and real-font integration
 
-## Stage 4a — Establish a reproducible real-font shaping baseline (TODO)
+## Stage 4a — Establish a reproducible real-font shaping baseline (IN_PROGRESS)
 
-- [ ] Inventory existing font fixtures and their redistribution licenses; prefer fixtures already present in the repository.
-- [ ] Define a compact set of real-font shaping cases covering script/language selection, GSUB substitutions, GPOS pair positioning, mark attachment, cursive positioning, and variable-font metrics where supported.
-- [ ] Add integration assertions to the existing font-focused test modules; do not create per-feature test files.
-- [ ] Compare expected glyph sequences and positioning against documented font-table behavior or independently verified reference output.
-- [ ] Document fixture provenance, supported shaping scope, and known limitations.
+- [x] Inventory existing font fixtures and their redistribution licenses: no standalone TTF/OTF/WOFF fixtures were present in the repository tree; selected upstream Go Regular from `golang.org/x/image/font/gofont/goregular` with its BSD-style font notice.
+- [ ] Expand the corpus beyond the initial Go Regular cmap/metrics/outline baseline to licensed fonts that exercise GSUB/GPOS script-language selection, pair positioning, mark attachment, cursive positioning, and variable-font metrics.
+- [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
+- [ ] Add independently verified expected glyph sequences and positioning for complex OpenType shaping cases.
+- [x] Document Go Regular fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
 - [ ] Run focused font tests and receive a user-reported successful `go test ./... -json -timeout=300s` result.
 
-**Status:** TODO — NEXT PRIORITY AFTER THE SYNTHETIC OPENTYPE REGRESSION SERIES.
+**Status:** IN_PROGRESS — INITIAL REAL-FONT BASELINE IMPLEMENTED; COMPLEX-SHAPING FIXTURES REMAIN.
 
-**Rationale:** Recent work substantially expanded synthetic GSUB/GPOS coverage, including contextual lookups, filtering flags, composite outline anchors, and transactional failure behavior. The next quality step is to validate interactions using real font files so parser fixtures do not become the only evidence of shaping correctness.
+**Rationale:** Repository inventory found no standalone font files. The initial baseline now uses the Go project's redistributable Go Regular font through a pinned test dependency, exercising real SFNT parsing, cmap, metrics, shaping, and rasterization without checking a binary font into the repository. It deliberately does not claim GSUB/GPOS conformance; a broader licensed corpus is still required.
 
-**Acceptance:** A small, license-safe, reproducible real-font corpus exercises the implemented shaping pipeline end-to-end; expected glyph output and positioning are documented, focused tests are stable, and the full local suite passes. CI remains excluded from development decisions.
+**Acceptance:** The baseline real-font regression and fixture provenance are committed; follow-up licensed fonts exercise implemented GSUB/GPOS features with documented expected glyph output and positioning; focused tests and the full local suite pass. CI remains excluded from development decisions.
