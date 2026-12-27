@@ -1189,9 +1189,9 @@
 - [x] Assert decoder acceptance implies preflight acceptance and an in-bounds encoded extent; preflight success must never claim an extent beyond the input.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `27de1ce0`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Coverage format 1/2 decoding and its allocation-light size probe remain structurally consistent for arbitrary bounded input and glyph-count limits. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageSizeMatchesDecoder`. CI is ignored.
 
@@ -1204,9 +1204,9 @@
 - [x] Assert accepted lookups have nonzero class counts, in-range glyph/class assignments, and class-sized anchor/component arrays.
 - [x] Keep the target in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `8ed9df26`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — implementation committed; local validation pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary MarkToBase, MarkToLigature, and MarkToMark table bytes cannot panic the parsers; every accepted lookup preserves glyph bounds, class bounds, and declared anchor-array cardinality. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeMarkAttachmentTables`. CI is ignored.
 
@@ -1218,9 +1218,9 @@
 - [x] Add focused regression cases for missing Format 1 glyph data, missing Format 2 records, maximal Format 2 count, and a partial range record in the existing `font_test.go`.
 - [x] Keep tests in the existing font test module; no new test file.
 - [x] Commit directly to `main`: implementation `93cefb97`; regression tests `2f80b61a`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Coverage preflight never accepts an extent beyond the supplied byte slice for either supported format; truncated record arrays fail before extent calculation, and the regression seed `0002ffff` is rejected.
 
@@ -1232,8 +1232,8 @@
 - [x] Reparse accepted input and assert deterministic acceptance, while retaining the preflight/decoder size parity and in-bounds assertions.
 - [x] Keep all cases in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `92336249`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Fuzzed Coverage Format 1/2 tables that are accepted by the decoder always produce strictly increasing, in-range glyph IDs; malformed Format 2 range ordering and Coverage index continuity are rejected deterministically. Stage 202 preflight bounds fix remains independently awaiting local validation.
