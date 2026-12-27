@@ -37299,6 +37299,36 @@ func TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T)
 	}
 }
 
+func TestOpenTypeChainContextCoverageFormat3HandlesManySharedOffsets(t *testing.T) {
+	const inputCount = 2048
+	headerEnd := 2 + 2 + 2 + inputCount*2 + 2 + 2
+	data := make([]byte, headerEnd+6)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], 0) // No backtrack glyphs.
+	binary.BigEndian.PutUint16(data[4:], inputCount)
+	for i := 0; i < inputCount; i++ {
+		binary.BigEndian.PutUint16(data[6+i*2:], uint16(headerEnd))
+	}
+	binary.BigEndian.PutUint16(data[6+inputCount*2:], 0) // No lookahead glyphs.
+	binary.BigEndian.PutUint16(data[8+inputCount*2:], 0) // No positioning records.
+	binary.BigEndian.PutUint16(data[headerEnd:], 1)
+	binary.BigEndian.PutUint16(data[headerEnd+2:], 1)
+	binary.BigEndian.PutUint16(data[headerEnd+4:], 5)
+
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected %d references to one Coverage table: %v", inputCount, err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != inputCount {
+		t.Fatalf("decoded %d shared input coverages, want %d", len(rules[0].Input), inputCount)
+	}
+	for i, coverage := range rules[0].Input {
+		if !reflect.DeepEqual(coverage, []uint16{5}) {
+			t.Fatalf("shared ChainContext Coverage %d = %v, want [5]", i, coverage)
+		}
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T) {
 	data := []byte{0, 3, 0, 0, 0, 2, 0, 14, 0, 14, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5}
 	rules, err := parseOpenTypeChainContextPositionFormat3(data, 64, 8)
