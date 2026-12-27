@@ -3807,4 +3807,36 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		len(shaped.Clusters[2].LigatureComponents) != 1 || shaped.Clusters[2].LigatureComponents[0] != "i" {
 		t.Fatalf("source-only continuation metadata changed during mark attachment: %+v", shaped.Clusters[1:3])
 	}
+
+	// A variation selector may also be carried in the same source cluster as
+	// its base character. It must be stripped for component matching, while
+	// the source text itself remains intact.
+	combined := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fi", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i"},
+		},
+		{
+			Text: "i\\uFE0F", LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-inside-combined-selector-span", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-after-combined-selector-span", HasGlyph: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&combined, lookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature across combined variation-selector source: %v", err)
+	}
+	for _, index := range []int{2, 3} {
+		if combined.Clusters[index].XOffset != -475 || combined.Clusters[index].YOffset != 34 {
+			t.Fatalf("mark at cluster %d with combined variation-selector source offsets = (%v,%v), want (-475,34)",
+				index, combined.Clusters[index].XOffset, combined.Clusters[index].YOffset)
+		}
+	}
+	if combined.Clusters[1].Text != "i\\uFE0F" || len(combined.Clusters[1].LigatureComponents) != 0 {
+		t.Fatalf("combined variation-selector source metadata changed: %+v", combined.Clusters[1])
+	}
 }
