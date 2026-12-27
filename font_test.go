@@ -30763,6 +30763,8 @@ func buildCompositeGvarMetricSourceTestFont() *FontContainer {
 	maxp := make([]byte, 32)
 	binary.BigEndian.PutUint32(maxp[0:4], 0x00010000)
 	binary.BigEndian.PutUint16(maxp[4:6], 5)
+	binary.BigEndian.PutUint16(maxp[10:12], 6) // maxCompositePoints
+	binary.BigEndian.PutUint16(maxp[12:14], 2) // maxCompositeContours
 	binary.BigEndian.PutUint16(maxp[28:30], 2) // maxComponentElements
 	binary.BigEndian.PutUint16(maxp[30:32], 4) // maxComponentDepth
 	hhea := make([]byte, 36)
