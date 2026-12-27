@@ -6663,3 +6663,18 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Previous +2 byte relocation was insufficient. Added two explicit padding bytes before the second Lookup, changed its LookupList offset to 44, and moved its payload to byte 88.
 - Commit: `a84dc209abd7f5a015a89fab2722fe77e83ed503`.
 - Validation remains pending. Keep this issue open until `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` passes.
+
+## 2026-12-27 — GDEF MarkFilteringSet fixture and async aggregate budget accepted
+
+- **Validation:** User reports `go test ./... -json -timeout=300s` completed with all tests passing after the final GDEF fixture adjustment.
+- **GDEF fixture:** The LookupList offset/padding correction for `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` is accepted based on that full-suite run. The earlier Coverage truncation failure is no longer present.
+- **Async aggregate budget:** `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` is no longer among the reported failures and is covered by the all-pass full-suite result.
+- **Status:** The regressions from this report are closed based on user-reported local verification. Relevant fix commits: `a84dc209abd7f5a015a89fab2722fe77e83ed503`, `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c`.
+
+## New regression — ChainContextSubst MarkAttachmentType through parsed GDEF
+
+- Added `TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF` in the existing `font_gdef_test.go` module test file.
+- The test builds a Type-6 ChainContextSubst Format 3 lookup with a nested SingleSubst lookup and a parsed GDEF MarkAttachClassDef.
+- It asserts that a nonmatching attachment-class glyph is skipped during chain matching, remains in the shaped cluster stream, and does not change the SequenceIndex targeted by the nested substitution.
+- Commits: `d89bb662d41901ca52b8901259aedef01bc3ff26`, `c0a7b16d4c932f3bb81c9997285951402ad49a90`.
+- **Validation:** Pending focused and full local test runs. Do not mark this new regression resolved until it passes.
