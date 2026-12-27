@@ -24566,3 +24566,41 @@ func TestGPOSContextualLookupExecutesEveryPositionRecord(t *testing.T) {
 		t.Fatalf("second input XOffset = %v, want %v (SequenceIndex 1 record must apply)", got, want)
 	}
 }
+
+
+// TestGPOSContextualReferencedLookupHonorsIgnoreMarks verifies that a
+// referenced positioning lookup applies its own LookupFlag to the exact
+// PosLookupRecord target, without preventing later records from running.
+func TestGPOSContextualReferencedLookupHonorsIgnoreMarks(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: make([]uint16, 6), hasGlyphClassDef: true}
+	gdef.glyphClasses[5] = 3 // Mark glyph.
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 2}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag: 0x0008, // IgnoreMarks.
+			glyphDefinition: gdef,
+			single: map[uint16]gposPairAdjustment{5: {XPlacement: 9}},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{5: {XPlacement: 4}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual lookup: %v", err)
+	}
+	if got, want := clusters[0].XOffset, float64(6); got != want {
+		t.Fatalf("mark target XOffset = %v, want %v: IgnoreMarks lookup must be skipped while later record applies", got, want)
+	}
+}
