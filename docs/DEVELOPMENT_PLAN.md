@@ -1762,7 +1762,7 @@
 - [x] Add rejection cases for overlapping ranges, discontinuous StartCoverageIndex, descending ranges, out-of-font glyphs, and truncated range arrays.
 - [x] Keep all cases in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `e8e7a232` (test and plan; validation remains pending).
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
@@ -1776,9 +1776,21 @@
 - [x] For every accepted input, verify bounded range records, strict glyph ordering, glyph-count bounds, exact expansion cardinality, and deterministic repeat parsing.
 - [x] Keep fuzz coverage in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `1683ca6a` (fuzz target and plan; validation remains pending).
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
+
+**Acceptance:** Every accepted Coverage Format 2 table expands to an ordered, in-range glyph sequence whose cardinality and deterministic output agree with the encoded range records and StartCoverageIndex values.
+
+## Stage 243 — Fuzz OpenType Coverage Format 1 semantic invariants (2026-12-28)
+
+- [x] Add a dedicated Format 1 fuzz target alongside the existing Format 2 semantic fuzz target.
+- [x] Seed empty and populated glyph arrays, valid sorted entries, duplicate entries, descending entries, and out-of-range glyphs.
+- [x] For every accepted input, verify exact encoded count, glyph-by-glyph preservation, strict ordering, glyph-count bounds, and deterministic repeat parsing.
+- [x] Keep fuzz coverage in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — Format 2 semantic fuzz invariants added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — Format 1 semantic fuzz invariants added; awaiting user-local full-suite validation. CI is ignored.
 
-**Acceptance:** Every accepted Coverage Format 2 table expands to an ordered, in-range glyph sequence whose cardinality and deterministic output agree with the encoded range records and StartCoverageIndex values.
+**Acceptance:** Every accepted Coverage Format 1 table returns exactly its encoded glyph array, with strictly increasing in-range glyph IDs and deterministic repeated decoding.

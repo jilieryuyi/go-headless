@@ -36101,6 +36101,57 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 // reports the exact required size for supported formats. Callers enforce bounds.
 // FuzzOpenTypeCoverageFormat2 validates accepted range expansion and
 // deterministic output for arbitrary Coverage Format 2 tables.
+// FuzzOpenTypeCoverageFormat1 validates exact glyph-array semantics,
+// strict ordering, bounds, and deterministic decoding for Coverage Format 1.
+func FuzzOpenTypeCoverageFormat1(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 0},
+		{0, 1, 0, 1, 0, 0},
+		{0, 1, 0, 3, 0, 1, 0, 4, 0, 9},
+		{0, 1, 0, 3, 0, 2, 0, 2, 0, 5},
+		{0, 1, 0, 2, 0, 7, 0, 3},
+		{0, 1, 0, 1, 0, 8},
+		nil,
+	} {
+		f.Add(seed, uint16(16))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		if len(data) < 2 || binary.BigEndian.Uint16(data[:2]) != 1 {
+			return
+		}
+		glyphs, err := parseOpenTypeCoverage(data, glyphCount)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 {
+			t.Fatalf("accepted truncated Coverage Format 1 header: %x", data)
+		}
+		count := int(binary.BigEndian.Uint16(data[2:4]))
+		if count > (len(data)-4)/2 {
+			t.Fatalf("accepted truncated Coverage Format 1 glyph array: %x", data)
+		}
+		if len(glyphs) != count {
+			t.Fatalf("decoded %d glyphs, want encoded count %d: %x", len(glyphs), count, data)
+		}
+		for i, glyph := range glyphs {
+			encoded := binary.BigEndian.Uint16(data[4+i*2:])
+			if glyph != encoded {
+				t.Fatalf("glyph[%d]=%d, want encoded glyph %d: %x", i, glyph, encoded, data)
+			}
+			if glyph >= glyphCount {
+				t.Fatalf("accepted glyph %d outside glyphCount %d: %x", glyph, glyphCount, data)
+			}
+			if i > 0 && glyph <= glyphs[i-1] {
+				t.Fatalf("accepted non-increasing glyph array %v: %x", glyphs, data)
+			}
+		}
+		again, err := parseOpenTypeCoverage(data, glyphCount)
+		if err != nil || !reflect.DeepEqual(glyphs, again) {
+			t.Fatalf("Coverage Format 1 parsing is not deterministic: first=%v second=%v err=%v data=%x", glyphs, again, err, data)
+		}
+	})
+}
+
 func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 	for _, seed := range [][]byte{
 		{0, 2, 0, 1, 0, 2, 0, 3, 0, 0},
