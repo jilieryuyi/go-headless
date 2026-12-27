@@ -28131,11 +28131,8 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			break
 		}
 	}
-	// Reuse the font metrics already loaded for this test; keep the
-	// MarkToMark anchor helpers in the outer scope, independent of the
-	// optional MarkToLigature fixture branch above.
-	markScale := 20 / float64(fontMetrics.UnitsPerEm)
-	anchorContext := &gposDeviceContext{Font: font}
+	// Reuse the scale and device context already initialized for the
+	// preceding real-font MarkToLigature assertions.
 	if markToMarkLookup == nil {
 		t.Log("DejaVu Sans Latin fixture has no cmap-addressable MarkToMark parent/child pair; synthetic MarkToMark coverage remains authoritative")
 	} else {
