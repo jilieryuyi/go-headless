@@ -30571,7 +30571,7 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 		{name: "positive half rounds away from zero", coordinates: []int{0, 2, 4}, deltas: []int32{0, 0, 1}, touched: []bool{true, false, true}, want: []int32{0, 1, 1}},
 		{name: "negative half rounds away from zero", coordinates: []int{0, 2, 4}, deltas: []int32{0, 0, -1}, touched: []bool{true, false, true}, want: []int32{0, -1, -1}},
 		{name: "all points touched preserve supplied deltas", coordinates: []int{0, 5, 10}, deltas: []int32{-3, 0, 8}, touched: []bool{true, true, true}, want: []int32{-3, 0, 8}},
-		{name: "empty contour", coordinates: []int{}, deltas: []int32{}, touched: []bool{}, want: []int32{}},
+		{name: "empty contour", coordinates: []int{}, deltas: []int32{}, touched: []bool{}, want: nil},
 		{name: "mismatched lengths", coordinates: []int{0, 5}, deltas: []int32{0}, touched: []bool{true, false}, wantErr: true},
 	}
 	for _, tc := range tests {
