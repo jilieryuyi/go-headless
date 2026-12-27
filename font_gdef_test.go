@@ -2688,3 +2688,28 @@ func TestGPOSChainContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
 		}
 	}
 }
+
+
+func TestGPOSContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
+	data := make([]byte, 16)
+	binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat
+	binary.BigEndian.PutUint16(data[2:], 2)  // GlyphCount.
+	binary.BigEndian.PutUint16(data[4:], 0)  // PosCount.
+	binary.BigEndian.PutUint16(data[6:], 10) // First input Coverage.
+	binary.BigEndian.PutUint16(data[8:], 10) // Second input shares it.
+	binary.BigEndian.PutUint16(data[10:], 1) // Coverage Format 1.
+	binary.BigEndian.PutUint16(data[12:], 1) // One glyph.
+	binary.BigEndian.PutUint16(data[14:], 7)
+	rules, err := parseOpenTypeContextPositionFormat3(data, 8, 0)
+	if err != nil {
+		t.Fatalf("parse ContextPos with shared Coverage offset: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != 2 {
+		t.Fatalf("shared ContextPos Coverage groups = %+v, want two inputs", rules)
+	}
+	for i, coverage := range rules[0].Input {
+		if len(coverage) != 1 || coverage[0] != 7 {
+			t.Errorf("input Coverage[%d] = %v, want [7]", i, coverage)
+		}
+	}
+}
