@@ -12349,7 +12349,7 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, nil); err == nil {
 		t.Fatal("accepted overflowing second PairPos ValueRecord")
 	}
-	if *left != beforeLeft || *right != beforeRight {
+	if left.XOffset != beforeLeft.XOffset || left.YOffset != beforeLeft.YOffset || left.Advance != beforeLeft.Advance || left.YAdvance != beforeLeft.YAdvance || right.XOffset != beforeRight.XOffset || right.YOffset != beforeRight.YOffset || right.Advance != beforeRight.Advance || right.YAdvance != beforeRight.YAdvance {
 		t.Fatalf("failed PairPos partially mutated clusters: left=%+v right=%+v", *left, *right)
 	}
 }
