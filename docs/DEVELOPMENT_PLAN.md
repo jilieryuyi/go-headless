@@ -6011,3 +6011,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `d221721` (`fix: bound GSUB extension payloads by absolute table offsets`).
 
 **Next:** Verify the targeted nested ExtensionSubst regression and full suite. Do not begin AlternateSubst Type 3 until the current Type 8/ExtensionSubst path is green.
+
+
+## GSUB Stage 3913 validation and Stage 3914 progress — 2026-12-27
+
+- [x] Record the user's full-suite report: `go test ./... -json -timeout=300s` passed on the synchronized `main` checkout after the nested ExtensionSubst absolute-target bounds correction.
+- [x] Close Stage 3913's Type 8 direct/ExtensionSubst execution work as user-validated; the pass is user-reported, not a command executed in this editing environment.
+- [x] Add a bounded GSUB AlternateSubst Format 1 parser. Coverage and AlternateSet payloads are isolated by sibling offsets; Coverage cardinality, nonempty sets, truncated arrays, duplicate offsets, and output glyph ranges are validated.
+- [x] Resolve selected direct Type 3 lookups and ExtensionSubst-wrapped Type 3 lookups while retaining LookupList indices and LookupFlag/GDEF filtering metadata.
+- [x] Add Type 3 execution to the shared GSUB LookupList execution plan. The deterministic renderer policy selects the first encoded alternate; it does not change source text or cluster count.
+- [x] Add grouped parser and SFNT-pipeline regressions in the existing `font_test.go`, including direct and ExtensionSubst-wrapped Type 3, multiple alternate choices, malformed AlternateSets, unchanged source ownership, and final metrics.
+- [ ] Run focused AlternateSubst tests and `go test ./... -json -timeout=300s` after these Type 3 changes.
+- [ ] Review the new test fixture against the current parser and fix any local compile/runtime failures before marking this stage complete.
+
+**Stage 3913 status:** COMPLETED — USER-REPORTED FULL-SUITE PASS on the pre-Stage-3914 implementation. The user explicitly reports the full command passing after the nested ExtensionSubst bounds work. This is not a local execution claim for the current Type 3 changes.
+
+**Stage 3914 status:** IN_PROGRESS — parser, selected lookup integration, execution policy, and grouped regressions committed to `main`; post-change local validation remains pending. Commits: `211fa21` (parser and selected lookup integration), `ff50ee0` (execution), `a937af5` (regressions), `99a87f2` (ExtensionSubst fixture bounds correction).
+
+**Implementation notes:** AlternateSubst Format 1 maps each Coverage glyph to an ordered AlternateSet. The current renderer has no public alternate-selection control, so it consistently chooses AlternateSet[0]. When a Lookup contains multiple subtables, the first subtable whose Coverage matches wins. Direct and ExtensionSubst-wrapped Type 3 use the same execution operation, preserving LookupList order and lookup filtering. No alternate glyph is applied unless it is within `maxp.numGlyphs`.
+
+**Validation limitation:** This GitHub-connected editing environment has no local repository checkout or Go toolchain. No `go test`, `go vet`, or formatting command was executed here. The newly added Type 3 tests must be run on the synchronized `main` checkout before Stage 3914 is marked COMPLETED. CI results remain excluded.
