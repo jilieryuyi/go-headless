@@ -8885,3 +8885,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST COVERAGE COMMITTED; LOCAL VALIDATION PENDING. These graph-level cases verify LookupFlag isolation between parent and nested Type-6 contextual lookups in both directions. No production code changed and no new test file was added. Commit: 95773b741132aba2fb4f141bf3a042bcbc9aa0da. CI results are excluded.
 
 **Next:** Add real GSUB/GDEF table fixtures for UseMarkFilteringSet and MarkAttachmentType on Type-6 lookups, then verify GPOS positions the substituted glyph while preserving filtered mark clusters.
+
+
+## Font shaping Stage 4103 — GSUB UseMarkFilteringSet through parsed SFNT tables
+
+- [x] Extend the existing `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` test in `font_test.go`; no new test file.
+- [x] Build a GSUB contextual lookup carrying LookupFlag `UseMarkFilteringSet` and its trailing MarkFilteringSet index field.
+- [x] Build a GDEF 1.2 table containing a GlyphClassDef and a MarkGlyphSetsDef Coverage table.
+- [x] Exercise the production SFNT table parsing and GSUB execution path with a mark glyph outside the selected set.
+- [x] Assert the non-member mark is skipped for contextual matching but remains unchanged in the shaped cluster stream.
+- [ ] Run the focused `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` regression on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized latest `main`.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. This moves MarkFilteringSet coverage beyond graph-level structs and verifies the GDEF 1.2 MarkGlyphSetsDef parser, GSUB LookupFlag/trailing MarkFilteringSet field, contextual lookup selection, and output cluster preservation together. The fixture deliberately places mark glyph 2 outside set 0 (which contains glyph 3), so the contextual rule must match across the ignored mark and substitute glyph 1 to glyph 4. No production code changed and no test file was added. Test commit: `311429c19b47de92b93e9d4c4226a8629b063c78`. CI results are excluded.
+
+**Next:** Add the corresponding real-table MarkAttachmentType fixture, then cover both GDEF filtering modes through ChainContextSubst and the GSUB→GPOS handoff. Keep Stage 4101/4102 validation pending until the corrected graph-level tests and full suite are run on the synchronized checkout.
