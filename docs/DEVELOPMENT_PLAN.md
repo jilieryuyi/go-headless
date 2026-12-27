@@ -9163,7 +9163,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Acceptance:** Parsed contextual GSUB output is consumed by parsed GPOS MarkToLigature, source/component metadata survives, final-component anchor selection is correct for marks after the compact ligature, and GDEF-filtered marks remain unchanged.
 
 
-## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
+**Follow-up compile fix (2026-12-27):** The user's full-suite run caught an `int`→`uint16` compile error in the Stage 4119 GSUB lookup-list fixture (`put16` third argument). Corrected the computed LookupList offset with an explicit `uint16(...)` conversion in commit `88280489d8360635841d72adcea3e9d5f6bdc9fc`. This fixes the reported compiler diagnostic; a fresh full-suite result is still required to validate the Stage 4120 code and test.\n\n## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
 
 - [x] Use source-only continuation clusters retained by non-contiguous LigatureSubst to identify which source component precedes an interstitial mark.
 - [x] Select the corresponding LigatureAttach component anchor for a mark that remains inside the ligature source span.
