@@ -27413,3 +27413,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full local test validation after synchronizing to this `main` commit.
 
 **Status:** IMPLEMENTED — TEST SCOPE/COMPILATION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `18df6acd2bd2b036497225eea36406d03b4b7aaf`. CI is excluded.
+
+
+## Font Stage 4051 — Replace prior MarkToBase placement when applying MarkToMark (2026-12-27)
+
+- [x] Trace the real DejaVu Sans X-offset discrepancy to MarkToMark adding the child's existing XOffset/YOffset on top of the parent attachment, even though the child had already received an earlier MarkToBase placement.
+- [x] Compute the Mark1 final origin from the positioned Mark2 parent plus the parent/child anchor delta and intervening advances; do not retain the child's superseded prior attachment offset.
+- [x] Extend the existing filtered-intermediate MarkToMark regression with a non-zero prior child offset and assert the resulting anchor placement remains exact.
+- [x] Keep changes in existing `font_gpos.go` and `font_test.go`; no new test file.
+- [ ] Obtain user-reported full local test validation after synchronizing to the latest `main`.
+
+**Status:** IMPLEMENTED — MARKTOMARK CHILD-PLACEMENT REPLACEMENT FIX COMMITTED; LOCAL VALIDATION PENDING. Commits: `57fb62d`, `7ee93ae`. CI is excluded.
