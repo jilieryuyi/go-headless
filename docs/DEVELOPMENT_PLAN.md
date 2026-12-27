@@ -1,12 +1,24 @@
+## Stage 115 — Restrict exact VVAR storage aliasing to metric maps (2026-12-28)
+
+- [ ] Distinguish VVAR header, ItemVariationStore, and DeltaSetIndexMap storage ranges during overlap validation.
+- [ ] Permit exact range sharing only between DeltaSetIndexMap slots; reject any map/store or map/header alias, even if the byte ranges are identical.
+- [ ] Add focused regression coverage in the existing `font_test.go`; do not add a new test file.
+- [ ] Commit implementation, tests, and plan updates directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — reviewing VVAR overlap validation for accidental cross-structure alias acceptance. CI is ignored.
+
+**Acceptance:** Only identical map-to-map storage ranges are shareable; all cross-structure overlap is rejected; the user's full local suite passes. CI is ignored.
+
 ## Stage 114 — Reject partial overlap between VVAR map storage ranges (2026-12-28)
 
 - [x] Add a negative regression with two individually valid DeltaSetIndexMaps whose encoded byte ranges partially overlap.
 - [x] Ensure the parser reports the VVAR storage-overlap error rather than accepting ambiguous shared bytes.
 - [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`1abf7cf7`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — partial-overlap rejection regression is committed; user-local full-suite validation is pending. Stage 113's shared-storage positive regression also remains pending the user's next full-suite report. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — partially overlapping map ranges are rejected while exact shared map storage remains accepted; the user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Exact identical map ranges remain valid, partially overlapping map ranges are rejected, and the user's full local suite passes. CI is ignored.
 
@@ -16,9 +28,9 @@
 - [x] Verify parsing retains all four logical map slots and their entries when the encoded storage range is exactly shared.
 - [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`59cf2768`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — exact shared-storage compatibility regression is committed; user-local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — all four VVAR map slots can share one exact encoded range; the user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** VVAR permits multiple metric-map offsets to reuse one identical encoded map range without treating it as an illegal partial overlap; all map slots remain available; the user's full local suite passes. CI is ignored.
 
