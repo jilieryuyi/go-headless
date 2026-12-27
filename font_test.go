@@ -30094,11 +30094,6 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 				start := int(binary.BigEndian.Uint32(data[16:]))
 				binary.BigEndian.PutUint16(data[start+6:], 0)
 			}, axes: 1, glyphs: 1},
-			{name: "intermediate region is reversed", mutate: func(data []byte) {
-				glyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 16384, 0)
-				replacement := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
-				copy(data, replacement)
-			}, axes: 1, glyphs: 1},
 			{name: "tuple headers exceed data offset", mutate: func(data []byte) {
 				start := int(binary.BigEndian.Uint32(data[16:]))
 				binary.BigEndian.PutUint16(data[start+2:], 6)
@@ -30128,6 +30123,18 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 					t.Fatal("malformed gvar fixture was accepted")
 				}
 			})
+		}
+	})
+
+	t.Run("intermediate region is reversed", func(t *testing.T) {
+		glyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 16384, 0)
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse gvar directory: %v", err)
+		}
+		if _, err := parsed.glyphVariationData(0); err == nil {
+			t.Fatal("reversed intermediate tuple region was accepted")
 		}
 	})
 
