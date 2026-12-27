@@ -36766,3 +36766,82 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 	})
 }
 
+
+
+// FuzzOpenTypeMarkAttachmentTables checks that the three GPOS mark-attachment
+// parsers remain bounded and that every accepted lookup preserves its declared
+// class and coverage cardinalities under arbitrary table bytes.
+func FuzzOpenTypeMarkAttachmentTables(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{},
+		{0, 1, 0, 12, 0, 14, 0, 1, 0, 16, 0, 20},
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+	} {
+		f.Add(seed, uint16(16))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		base, baseErr := parseOpenTypeMarkToBasePositioning(data, glyphCount)
+		if baseErr == nil {
+			if base == nil || base.classCount == 0 {
+				t.Fatalf("accepted MarkToBase has nil lookup or zero class count")
+			}
+			for glyph, mark := range base.marks {
+				if glyph >= glyphCount || mark.Class >= base.classCount {
+					t.Fatalf("MarkToBase mark glyph/class out of range: glyph=%d class=%d glyphCount=%d classCount=%d",
+						glyph, mark.Class, glyphCount, base.classCount)
+				}
+			}
+			for glyph, anchors := range base.bases {
+				if glyph >= glyphCount || len(anchors) != int(base.classCount) {
+					t.Fatalf("MarkToBase base glyph %d has %d anchors; classCount=%d",
+						glyph, len(anchors), base.classCount)
+				}
+			}
+		}
+
+		ligature, ligatureErr := parseOpenTypeMarkToLigaturePositioning(data, glyphCount)
+		if ligatureErr == nil {
+			if ligature == nil || ligature.classCount == 0 {
+				t.Fatalf("accepted MarkToLigature has nil lookup or zero class count")
+			}
+			for glyph, mark := range ligature.marks {
+				if glyph >= glyphCount || mark.Class >= ligature.classCount {
+					t.Fatalf("MarkToLigature mark glyph/class out of range: glyph=%d class=%d glyphCount=%d classCount=%d",
+						glyph, mark.Class, glyphCount, ligature.classCount)
+				}
+			}
+			for glyph, attachment := range ligature.ligatures {
+				if glyph >= glyphCount || len(attachment.Components) == 0 {
+					t.Fatalf("MarkToLigature glyph %d has no components", glyph)
+				}
+				for component, anchors := range attachment.Components {
+					if len(anchors) != int(ligature.classCount) {
+						t.Fatalf("MarkToLigature glyph %d component %d has %d anchors; classCount=%d",
+							glyph, component, len(anchors), ligature.classCount)
+					}
+				}
+			}
+		}
+
+		markMark, markMarkErr := parseOpenTypeMarkToMarkPositioning(data, glyphCount)
+		if markMarkErr == nil {
+			if markMark == nil || markMark.classCount == 0 {
+				t.Fatalf("accepted MarkToMark has nil lookup or zero class count")
+			}
+			for glyph, mark := range markMark.marks {
+				if glyph >= glyphCount || mark.Class >= markMark.classCount {
+					t.Fatalf("MarkToMark mark glyph/class out of range: glyph=%d class=%d glyphCount=%d classCount=%d",
+						glyph, mark.Class, glyphCount, markMark.classCount)
+				}
+			}
+			for glyph, anchors := range markMark.mark2 {
+				if glyph >= glyphCount || len(anchors) != int(markMark.classCount) {
+					t.Fatalf("MarkToMark glyph %d has %d anchors; classCount=%d",
+						glyph, len(anchors), markMark.classCount)
+				}
+			}
+		}
+	})
+}
