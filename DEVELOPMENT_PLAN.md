@@ -26524,8 +26524,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [ ] Enumerate every GSUB lookup type and subtable format recognized, partially supported, explicitly rejected, or skipped by feature selection.
 - [ ] Verify unsupported selected lookup behavior is consistent and cannot silently corrupt shaping.
-- [ ] Audit ExtensionSubst wrapping of unsupported and malformed targets.
-- [ ] Add consolidated tests only for uncovered explicit-failure or skip behavior in existing `font_test.go`.
-- [ ] Run focused tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] Audit ExtensionSubst wrapping of unsupported and malformed targets: the top-level parser previously checked the mixed wrapped-lookup-type invariant only after filtering unsupported-but-valid target types, allowing a mixed supported/unsupported ExtensionSubst Lookup to pass silently. The invariant is now checked for every valid wrapper before support filtering.
+- [x] Add regression coverage to existing `font_test.go` for both mixed-type orderings (unsupported Type 5 before Type 1, and Type 1 before unsupported Type 5), asserting an error and no glyph mutation.
+- [ ] Run focused GSUB/ExtensionSubst tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
-**Status:** IN PROGRESS (0%). This stage inventories actual support boundaries; no claim of complete GSUB protocol coverage is made.
+**Progress:** 40%. Production fix and focused regression cases are committed. Remaining work is the full support/format inventory, a broader consistency audit of unsupported selected lookups, and user-local test confirmation. No claim of full OpenType GSUB conformance is made.
