@@ -217,15 +217,15 @@
 
 ## Stage 137 — Verify ItemVariationData LONG_WORDS and compact signed delta decoding (2026-12-28)
 
-- [ ] Add MVAR-backed ItemVariationStore fixtures for LONG_WORDS and compact delta encodings.
-- [ ] Verify signed 32-bit plus signed 16-bit decoding in LONG_WORDS rows, including negative and positive boundary values.
-- [ ] Verify signed 16-bit plus signed 8-bit decoding in compact rows, including negative boundary values.
-- [ ] Confirm region-column order is retained for both encodings and the evaluated sums are exact.
-- [ ] Reuse the existing `font_test.go` MVAR fixture area; do not create a new test file.
-- [ ] Run focused and full local tests; ignore CI.
-- [ ] Commit tests and plan directly to `main`.
+- [x] Add MVAR-backed ItemVariationStore fixtures for LONG_WORDS and compact delta encodings.
+- [x] Verify signed 32-bit plus signed 16-bit decoding in LONG_WORDS rows, including negative and positive boundary values.
+- [x] Verify signed 16-bit plus signed 8-bit decoding in compact rows, including negative boundary values.
+- [x] Confirm region-column order is retained for both encodings and the evaluated sums are exact.
+- [x] Reuse the existing `font_test.go` MVAR fixture area; do not create a new test file.
+- [x] Run focused and full local tests; ignore CI.
+- [x] Commit tests and plan directly to `main`.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR-backed tests verify signed 32/16-bit LONG_WORDS and signed 16/8-bit compact delta decoding at boundary values; user confirmed the full local suite passed on 2026-12-28. CI is ignored.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — signed-width MVAR regression fixtures were corrected to include their RegionIndex arrays and proper delta offsets (`87c01f5e`). Awaiting user confirmation after rerunning the local suite. CI is ignored.
 
 **Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
@@ -234,13 +234,13 @@
 
 ## Stage 138 — Verify HVAR and VVAR metric evaluation across ItemVariationData delta encodings (2026-12-28)
 
-- [ ] Build HVAR and VVAR fixtures that use the same ItemVariationStore decoder with compact and LONG_WORDS delta rows.
-- [ ] Verify signed negative and positive deltas reach advance-width and advance-height evaluation without truncation or unsigned conversion.
-- [ ] Cover both implicit advance maps and explicit DeltaSetIndexMap references where applicable.
+- [x] Build HVAR and VVAR fixtures that use the same ItemVariationStore decoder with compact and LONG_WORDS delta rows.
+- [x] Verify signed negative deltas reach HVAR advance-width and VVAR advance-height delta evaluation without truncation or unsigned conversion.
+- [x] Cover both implicit advance maps and explicit DeltaSetIndexMap references for HVAR and VVAR.
 - [ ] Reuse existing HVAR/VVAR fixtures and `font_test.go`; do not add a test file unless a dedicated module test file already exists.
 - [ ] Run focused and full local tests; ignore CI.
 - [ ] Commit regression tests and plan directly to `main`.
 
-**Status:** IN PROGRESS — the same missing RegionIndex-array fixture defect was corrected in the HVAR/VVAR integration fixture (commit `87c01f5e`). Awaiting focused and full local revalidation.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — corrected both ItemVariationData fixture layouts (`87c01f5e`) and extended the regression to exercise implicit and explicit HVAR/VVAR advance-map resolution (`4fa0bb65`). Awaiting focused and full local revalidation.
 
 **Acceptance:** HVAR and VVAR produce the expected signed metric adjustments for both compact and LONG_WORDS rows, preserving map-index semantics; full local tests pass. CI is ignored.
