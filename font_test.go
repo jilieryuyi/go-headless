@@ -12387,6 +12387,69 @@ func TestOpenTypePairPositionFormat1RejectsSiblingOverlap(t *testing.T) {
 }
 
 
+func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *testing.T) {
+	data := make([]byte, 40)
+	binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
+	binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(data[8:], 1) // one PairSet
+	binary.BigEndian.PutUint16(data[10:], 12) // PairSet offset
+	binary.BigEndian.PutUint16(data[12:], 1) // one pair
+	binary.BigEndian.PutUint16(data[14:], 4) // second glyph
+	binary.BigEndian.PutUint16(data[16:], 1) // first XAdvance
+	binary.BigEndian.PutUint16(data[18:], 2) // second YPlacement
+	binary.BigEndian.PutUint16(data[20:], 28) // first VariationIndex offset
+	binary.BigEndian.PutUint16(data[22:], 34) // second VariationIndex offset
+	binary.BigEndian.PutUint16(data[24:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(data[26:], 1)
+	binary.BigEndian.PutUint16(data[28:], 3)
+	// VariationIndex tables: first (outer=0, inner=0), second (outer=0, inner=0).
+	binary.BigEndian.PutUint16(data[28:], 0)
+	binary.BigEndian.PutUint16(data[30:], 0)
+	binary.BigEndian.PutUint16(data[32:], 0x8000)
+	binary.BigEndian.PutUint16(data[34:], 0)
+	binary.BigEndian.PutUint16(data[36:], 0)
+	binary.BigEndian.PutUint16(data[38:], 0x8000)
+
+	pairs, err := parseOpenTypePairPositionFormat1(data, 8)
+	if err != nil {
+		t.Fatalf("parse PairPos format 1 VariationIndex references: %v", err)
+	}
+	value, ok := pairs[uint32(3)<<16|4]
+	if !ok {
+		t.Fatal("PairPos pair (3,4) missing")
+	}
+	for slot, device := range map[int]*gposDeviceTable{2: value.Devices[2], 5: value.Devices[5]} {
+		if device == nil || !device.VariationIndex || device.OuterIndex != 0 || device.InnerIndex != 0 {
+			t.Fatalf("ValueRecord Device slot %d = %+v, want VariationIndex (0,0)", slot, device)
+		}
+	}
+
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{6}},
+		}},
+	}
+	left := &ShapedCluster{GlyphID: 3, HasGlyph: true}
+	right := &ShapedCluster{GlyphID: 4, HasGlyph: true}
+	if err := applyOpenTypeGPOSPairValueRecords(
+		left, right, value, 2,
+		&gposDeviceContext{Store: store, Coordinates: []float64{0.25}},
+	); err != nil {
+		t.Fatalf("execute parsed PairPos VariationIndex references: %v", err)
+	}
+	if left.Advance != 8 || right.YOffset != 10 {
+		t.Fatalf("parsed PairPos VariationIndex effects = first advance %v, second y offset %v; want 8 and 10",
+			left.Advance, right.YOffset)
+	}
+}
+
 func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	data := make([]byte, 58)
 	binary.BigEndian.PutUint16(data[0:], 2)
