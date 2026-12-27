@@ -1,13 +1,13 @@
 ## Stage 97 — Exercise accumulation of multiple parsed intermediate-region tuples on composite glyphs (2026-12-28)
 
-- [ ] Extend the existing composite GVAR fixture to encode at least two independent embedded-peak intermediate-region tuples for the same composite glyph.
-- [ ] Give the tuples distinct component pseudo-point X/Y deltas and distinct support regions so the test proves per-tuple scalar evaluation and accumulation rather than merely summing raw deltas.
-- [ ] Exercise coordinates where only the first tuple is active, only the second tuple is active, both are partially active, and both are at their peaks.
-- [ ] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
-- [ ] Keep coverage in the existing `font_test.go`; do not add a test file.
-- [ ] Validate with the user's local `go test ./... -json -timeout=300s` result. CI is ignored.
+- [x] Extend the existing composite GVAR fixture to encode two independent embedded-peak intermediate-region tuples for the same composite glyph.
+- [x] Give the tuples distinct component pseudo-point X/Y deltas and distinct support regions so the regression exercises independent tuple scalar evaluation and accumulation.
+- [x] Add coordinate cases for inactive support, one partially active tuple, overlapping partially active tuples, and the second tuple's peak.
+- [x] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — the existing suite covers multiple ordinary/shared-point tuples and a single parsed intermediate-region composite tuple, but does not yet prove independent intermediate support evaluation and accumulation across multiple composite tuples.
+**Status:** IN PROGRESS — the end-to-end regression is committed to `main` (`d33db451`, with initial fixture in `3a063dc1`); user-local full-suite validation is pending. CI is ignored.
 
 **Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
 
