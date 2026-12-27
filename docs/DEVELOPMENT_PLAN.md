@@ -6,7 +6,7 @@
 - [x] Fuzz class counts, ValueFormat masks, Coverage/ClassDef offsets, and arbitrary bytes through the bounded parser.
 - [x] Assert every accepted lookup has a matrix sized exactly class1Count × class2Count and in-range class assignments.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
-- [x] Commit directly to `main`.
+- [x] Commit directly to `main`: `d1f45d1d`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
