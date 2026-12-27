@@ -9477,14 +9477,15 @@ func TestApplyOpenTypeContextNestedLigature(t *testing.T) {
 	if err != nil {
 		t.Fatalf("execute contextual ligature with later SequenceIndex: %v", err)
 	}
-	if !matched || len(removed) != 1 || removed[0] != 2 {
-		t.Fatalf("contextual match/removals = %v/%v, want true/[2]", matched, removed)
+	if !matched || len(removed) != 0 {
+		t.Fatalf("contextual match/removals = %v/%v, want true/[] because non-contiguous ligatures retain source clusters", matched, removed)
 	}
-	if len(clusters) != 3 || clusters[0].GlyphID != 9 || clusters[1].GlyphID != 2 || clusters[2].GlyphID != 8 {
-		t.Fatalf("SequenceIndex remap after ignored-mark ligature = %#v, want [ligature mark substituted-third-input]", clusters)
+	if len(clusters) != 4 || clusters[0].GlyphID != 9 || clusters[1].GlyphID != 2 ||
+		clusters[2].HasGlyph || !clusters[2].LigatureSpanContinuation || clusters[3].GlyphID != 8 {
+		t.Fatalf("SequenceIndex stability after ignored-mark ligature = %#v, want [ligature mark source-only-component substituted-third-input]", clusters)
 	}
-	if clusters[1].Text != "\u0301" || clusters[2].Text != "x" {
-		t.Fatalf("ignored mark or later input text was not preserved: %#v", clusters)
+	if clusters[1].Text != "\u0301" || clusters[2].Text != "i" || clusters[3].Text != "x" {
+		t.Fatalf("ignored mark, consumed source component, or later input text was not preserved: %#v", clusters)
 	}
 
 	// Two ordered nested ligature actions must each remap later contextual
