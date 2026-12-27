@@ -8865,9 +8865,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Assert MarkFilteringSet-excluded marks retain their glyph IDs and source text after nested substitution.
 - [x] Cover MarkAttachmentType: marks with the selected attachment class are skipped, while marks with a different class remain visible and prevent a false match.
 - [x] Assert filtered attachment-class marks remain in the cluster stream.
-- [ ] Run the focused ChainContextSubst graph test on latest main.
+- [x] Run the focused ChainContextSubst graph test on latest main (user's full-suite pass confirms it passes).
+- [x] Run go test ./... -json -timeout=300s on latest main (user reports all tests passed).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Graph-level GSUB tests exercise UseMarkFilteringSet membership and MarkAttachmentType filtering with GDEF glyph classes, MarkGlyphSets, and MarkAttachClassDef data, and assert filtered mark clusters remain intact. No production code changed and no new test file was added. Test commit: 0da163f09ac1ea34f2cb60c3c56f82057451392c. CI results are excluded.
+
+**Next:** Validate that parent and nested Type-6 contextual lookups use independent LookupFlags, then add font-table integration coverage for GDEF filtering and the GSUB→GPOS handoff.
+
+
+## Font shaping Stage 4102 — nested ChainContextSubst LookupFlag independence
+
+- [x] Extend the existing TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph test; no new test file.
+- [x] Verify a parent ContextSubst with IgnoreMarks can skip an intervening mark while its nested ChainContextSubst, with LookupFlag zero, still sees and matches a mark in its own backtrack context.
+- [x] Verify a nested ChainContextSubst with IgnoreMarks skips its own mark in lookahead while the parent ContextSubst remains unfiltered.
+- [x] Assert nested substitution targets the intended SequenceIndex and filtered mark clusters remain unchanged.
+- [ ] Run the focused TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph test on latest main.
 - [ ] Run go test ./... -json -timeout=300s on latest main.
 
-**Status:** TEST COVERAGE COMMITTED; LOCAL VALIDATION PENDING. These are graph-level GSUB tests exercising the real lookup filtering predicate with GDEF glyph classes, MarkGlyphSets, and MarkAttachClassDef data. No production code changed and no new test file was added. Commit: 0da163f09ac1ea34f2cb60c3c56f82057451392c. CI results are excluded.
+**Status:** TEST COVERAGE COMMITTED; LOCAL VALIDATION PENDING. These graph-level cases verify LookupFlag isolation between parent and nested Type-6 contextual lookups in both directions. No production code changed and no new test file was added. Commit: 95773b741132aba2fb4f141bf3a042bcbc9aa0da. CI results are excluded.
 
-**Next:** Validate nested lookup flag independence in Type 6 contextual actions, then add a font-table integration fixture for UseMarkFilteringSet/MarkAttachmentType and verify GPOS processes the substituted visible glyph without altering filtered mark clusters.
+**Next:** Add real GSUB/GDEF table fixtures for UseMarkFilteringSet and MarkAttachmentType on Type-6 lookups, then verify GPOS positions the substituted glyph while preserving filtered mark clusters.
