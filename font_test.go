@@ -26681,6 +26681,20 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{Text: "a", GlyphID: 0, HasGlyph: true, Advance: 100},
 	}}
+	selectedFeatures, err := selectOpenTypeDefaultFeaturesForScriptLanguage(gsub, 10, 30, "GSUB", "", "")
+	if err != nil {
+		t.Fatalf("select synthetic GSUB features: %v", err)
+	}
+	if len(selectedFeatures) != 1 || selectedFeatures[0] != 0 {
+		t.Fatalf("synthetic GSUB selected feature indices = %v, want [0] (rlig)", selectedFeatures)
+	}
+	selectedContexts, err := font.parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(nil, "", "")
+	if err != nil {
+		t.Fatalf("parse selected synthetic ContextSubst lookup: %v", err)
+	}
+	if len(selectedContexts) != 1 {
+		t.Fatalf("parsed selected ContextSubst lookups = %#v, want exactly root lookup 0", selectedContexts)
+	}
 	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
 		t.Fatalf("apply contextual GSUB substitution: %v", err)
 	}
