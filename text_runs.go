@@ -28,6 +28,10 @@ type TextRun struct {
 	Text      string
 	Style     TextStyle
 	HardBreak bool
+	// SourceNodeID identifies the DOM text node within the current document
+	// snapshot. SourceStartByte is the byte offset of Text within node.Data.
+	SourceNodeID   int
+	SourceStartByte int
 }
 
 func textStyleFromComputed(style map[string]string) TextStyle {
@@ -56,6 +60,7 @@ func (d *Document) TextRuns() []TextRun {
 	rules := collectCSSRules(d)
 	cache := make(map[*xhtml.Node]map[string]string)
 	var runs []TextRun
+	nextSourceNodeID := 0
 	var visit func(*xhtml.Node, bool)
 	visit = func(node *xhtml.Node, hidden bool) {
 		if node == nil {
@@ -81,6 +86,8 @@ func (d *Document) TextRuns() []TextRun {
 			hidden = false
 		}
 		if node.Type == xhtml.TextNode {
+			nextSourceNodeID++
+			sourceNodeID := nextSourceNodeID
 			if node.Data == "" || hidden || node.Parent == nil || node.Parent.Type != xhtml.ElementNode || (strings.EqualFold(node.Parent.Data, "html") && strings.TrimSpace(node.Data) == "") {
 				return
 			}
@@ -90,6 +97,7 @@ func (d *Document) TextRuns() []TextRun {
 				return
 			}
 			text := node.Data
+			sourceStartByte := 0
 			if strings.EqualFold(node.Parent.Data, "body") {
 				whiteSpace := strings.ToLower(strings.TrimSpace(style["white-space"]))
 				if whiteSpace == "" || whiteSpace == "normal" || whiteSpace == "nowrap" {
@@ -97,12 +105,17 @@ func (d *Document) TextRuns() []TextRun {
 					// around the body into its leading/trailing text nodes. Under
 					// collapsing white-space modes these edge segment breaks do
 					// not contribute rendered text.
+					original := text
 					text = strings.TrimLeft(text, "\r\n\f")
+					sourceStartByte = len(original) - len(text)
 					text = strings.TrimRight(text, "\r\n\f")
 				}
 			}
 			if text != "" {
-				runs = append(runs, TextRun{Text: text, Style: textStyleFromComputed(style)})
+				runs = append(runs, TextRun{
+					Text: text, Style: textStyleFromComputed(style),
+					SourceNodeID: sourceNodeID, SourceStartByte: sourceStartByte,
+				})
 			}
 			return
 		}
