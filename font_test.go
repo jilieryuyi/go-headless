@@ -25755,6 +25755,40 @@ func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing
 	}
 }
 
+
+func TestGPOSContextualSiblingRecordsReuseNestedLookupState(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute sibling references to the same nested lookup: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 10 {
+		t.Fatalf("repeated nested lookup XOffset = %v, want 10 (both sibling records must execute)", got)
+	}
+}
+
 func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 	makeContextLookup := func(index, dependency int) gposPairLookup {
 		return gposPairLookup{
