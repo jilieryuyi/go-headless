@@ -1,3 +1,15 @@
+## VVAR — Expose bottom-side-bearing variation metrics (2026-12-28)
+
+- [x] Reuse the existing VVAR slot-2 BottomSideBearing DeltaSetIndexMap and parsed variation-store evaluator.
+- [x] Add `GlyphVerticalBottomSideBearingWithVariations`, deriving the static metric from advance height, top side bearing, and glyf header height, then applying the optional VVAR bottom-side-bearing delta directly.
+- [x] Add regression cases in the existing `font_test.go` for static metrics, NULL maps, explicit maps, and fractional deltas; no new test file.
+- [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
+- [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
+
+**Status:** IN_PROGRESS — VVAR bottom-side-bearing API and focused regression coverage are committed. Full-suite validation is pending. Commits: `464da10`, `cecf08d`.
+
+---
+
 
 ## HVAR — Retain and expose right-side-bearing variation data (2026-12-28)
 
