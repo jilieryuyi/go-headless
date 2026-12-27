@@ -18918,3 +18918,115 @@ func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T
 		})
 	}
 }
+
+
+func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// The selected rlig feature activates Lookup 0 (ContextSubst Format 2).
+	// Its class rule matches glyphs [0, 1], then invokes Lookup 1 on sequence
+	// position 1 to substitute glyph 1 -> 3.
+	gsub := make([]byte, 124)
+	binary.BigEndian.PutUint32(gsub, 0x00010000)
+	put16(gsub, 4, 10)  // ScriptList
+	put16(gsub, 6, 30)  // FeatureList
+	put16(gsub, 8, 46)  // LookupList
+
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 20, 0)
+	put16(gsub, 22, 0)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 38, 0)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+
+	put16(gsub, 46, 2)
+	put16(gsub, 48, 8)
+	put16(gsub, 50, 56)
+
+	// Lookup 0: ContextSubst Format 2.
+	put16(gsub, 54, 5)
+	put16(gsub, 56, 0)
+	put16(gsub, 58, 1)
+	put16(gsub, 60, 8)
+	sub := gsub[62:102]
+	put16(sub, 0, 2)
+	put16(sub, 2, 34) // Coverage
+	put16(sub, 4, 24) // ClassDef
+	put16(sub, 6, 1)  // ClassSetCount
+	put16(sub, 8, 10) // ClassSet[0]
+	put16(sub, 10, 1) // ClassRuleCount
+	put16(sub, 12, 4) // ClassRule offset
+	put16(sub, 14, 2) // InputGlyphCount
+	put16(sub, 16, 1) // SubstLookupRecordCount
+	put16(sub, 18, 1) // Second input class
+	put16(sub, 20, 1) // SequenceIndex
+	put16(sub, 22, 1) // LookupListIndex
+	put16(sub, 24, 1) // ClassDef Format 1
+	put16(sub, 26, 0) // StartGlyph
+	put16(sub, 28, 2) // GlyphCount
+	put16(sub, 30, 0) // Glyph 0 -> class 0
+	put16(sub, 32, 1) // Glyph 1 -> class 1
+	put16(sub, 34, 1) // Coverage Format 1
+	put16(sub, 36, 1)
+	put16(sub, 38, 0)
+
+	// Lookup 1: SingleSubst Format 2, glyph 1 -> glyph 3.
+	put16(gsub, 102, 1)
+	put16(gsub, 104, 0)
+	put16(gsub, 106, 1)
+	put16(gsub, 108, 8)
+	put16(gsub, 110, 2)
+	put16(gsub, 112, 8)
+	put16(gsub, 114, 1)
+	put16(gsub, 116, 3)
+	put16(gsub, 118, 1)
+	put16(gsub, 120, 1)
+	put16(gsub, 122, 1)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 4)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 4)
+	hmtx := make([]byte, 16)
+	for i, advance := range []uint16{500, 400, 450, 700} {
+		put16(hmtx, i*4, advance)
+	}
+	fontData := make([]byte, 0, len(gsub)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 1, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply selected Format 2 contextual lookup: %v", err)
+	}
+	if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 0 || shaped.Clusters[1].GlyphID != 3 {
+		t.Fatalf("Format 2 SFNT shaping result = %#v, want glyphs [0 3]", shaped.Clusters)
+	}
+}
