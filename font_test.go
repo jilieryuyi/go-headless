@@ -28527,7 +28527,11 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			testStore := tc.store\n\t\t\tif testStore == nil { testStore = store }\n\t\t\tfont := buildHVARMetricsTestFont(makeHVARTable(testStore, tc.mapping))
+			testStore := tc.store
+			if testStore == nil {
+				testStore = store
+			}
+			font := buildHVARMetricsTestFont(makeHVARTable(testStore, tc.mapping))
 			got, bearing, err := font.GlyphHorizontalMetricsWithVariations(tc.glyph, map[string]float64{"wght": tc.coordinate})
 			if err != nil {
 				t.Fatalf("HVAR metrics: %v", err)
@@ -28553,9 +28557,8 @@ func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 		{name: "store offset into header", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[4:8], 8) }},
 		{name: "map offset into store", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], 20) }},
 		{name: "truncated map", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], uint32(len(data)-2)) }},
-		{name: "invalid map entry format", mutate: func(data []byte) {
-			binary.BigEndian.PutUint32(data[8:12], uint32(len(data)))
-			data = append(data, 0, 0xc0, 0, 1, 0)
+		{name: "map offset past end", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[8:12], uint32(len(data)-1))
 		}},
 	}
 	for _, tc := range cases {
@@ -28584,3 +28587,41 @@ func TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR(t
 		t.Fatalf("metrics without HVAR = (%v, %d), want (%d, %d)", variedAdvance, variedBearing, staticAdvance, staticBearing)
 	}
 }
+
+func TestParseDeltaSetIndexMapFormatsAndFallback(t *testing.T) {
+	cases := []struct {
+		name string
+		data []byte
+		want deltaSetIndex
+	}{
+		{name: "format zero", data: []byte{0, 0, 0, 2, 0, 1}, want: deltaSetIndex{outer: 0, inner: 1}},
+		{name: "format one", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: deltaSetIndex{outer: 0, inner: 1}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			mapping, size, err := parseDeltaSetIndexMap(tc.data)
+			if err != nil {
+				t.Fatalf("parse map: %v", err)
+			}
+			if size != len(tc.data) {
+				t.Fatalf("map size = %d, want %d", size, len(tc.data))
+			}
+			if got := mapping.index(1); got != tc.want {
+				t.Fatalf("mapped index = %+v, want %+v", got, tc.want)
+			}
+			if got := mapping.index(9); got != tc.want {
+				t.Fatalf("out-of-range glyph did not repeat final map entry: %+v, want %+v", got, tc.want)
+			}
+		})
+	}
+	for _, data := range [][]byte{
+		{0, 0x0f, 0, 1, 0}, // inner index needs more bits than the entry width
+		{0, 0xc0, 0, 1, 0}, // reserved entry-format bits
+		{2, 0, 0, 1, 0}, // unknown map format
+	} {
+		if _, _, err := parseDeltaSetIndexMap(data); err == nil {
+			t.Fatalf("expected malformed DeltaSetIndexMap %v to be rejected", data)
+		}
+	}
+}
+
