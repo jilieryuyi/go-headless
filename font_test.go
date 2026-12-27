@@ -29099,6 +29099,9 @@ func TestFontMetricsWithMVAROS2(t *testing.T) {
 		{tag: "hcld", outer: 0, inner: 8},
 		{tag: "hdsc", outer: 0, inner: 1},
 		{tag: "hlgp", outer: 0, inner: 2},
+		{tag: "tasc", outer: 0, inner: 4},
+		{tag: "tdsc", outer: 0, inner: 5},
+		{tag: "tlgp", outer: 0, inner: 6},
 		{tag: "xhgt", outer: 0, inner: 3},
 	}
 	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
