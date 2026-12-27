@@ -34484,7 +34484,9 @@ func TestParseMVARTableDecodesItemVariationDataDeltaWidths(t *testing.T) {
 			rowBytes = 6
 			wordDeltaCount |= 0x8000
 		}
-		store := make([]byte, 34+rowBytes)
+		// The two-byte RegionIndex array follows the six-byte
+		// ItemVariationData header and precedes all delta columns.
+		store := make([]byte, 38+rowBytes)
 		binary.BigEndian.PutUint16(store[0:2], 1) // ItemVariationStore format.
 		binary.BigEndian.PutUint32(store[2:6], 12) // VariationRegionList offset.
 		binary.BigEndian.PutUint16(store[6:8], 1) // One ItemVariationData.
@@ -34500,12 +34502,14 @@ func TestParseMVARTableDecodesItemVariationDataDeltaWidths(t *testing.T) {
 		binary.BigEndian.PutUint16(store[28:30], 1) // One delta row.
 		binary.BigEndian.PutUint16(store[30:32], wordDeltaCount)
 		binary.BigEndian.PutUint16(store[32:34], 2) // Two region columns.
+		binary.BigEndian.PutUint16(store[34:36], 0)
+		binary.BigEndian.PutUint16(store[36:38], 1)
 		if longWords {
-			binary.BigEndian.PutUint32(store[34:38], firstDelta)
-			binary.BigEndian.PutUint16(store[38:40], uint16(secondDelta))
+			binary.BigEndian.PutUint32(store[38:42], firstDelta)
+			binary.BigEndian.PutUint16(store[42:44], uint16(secondDelta))
 		} else {
-			binary.BigEndian.PutUint16(store[34:36], uint16(firstDelta))
-			store[36] = byte(secondDelta)
+			binary.BigEndian.PutUint16(store[38:40], uint16(firstDelta))
+			store[40] = byte(secondDelta)
 		}
 		return makeMVARTable(store, []struct {
 			tag string
@@ -34557,7 +34561,8 @@ func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
 			rowBytes = 6
 			wordDeltaCount |= 0x8000
 		}
-		store := make([]byte, 34+rowBytes)
+		// Reserve the RegionIndex array before the compact/long-word deltas.
+		store := make([]byte, 38+rowBytes)
 		binary.BigEndian.PutUint16(store[0:2], 1)
 		binary.BigEndian.PutUint32(store[2:6], 12)
 		binary.BigEndian.PutUint16(store[6:8], 1)
@@ -34572,12 +34577,14 @@ func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
 		binary.BigEndian.PutUint16(store[28:30], 1)
 		binary.BigEndian.PutUint16(store[30:32], wordDeltaCount)
 		binary.BigEndian.PutUint16(store[32:34], 2)
+		binary.BigEndian.PutUint16(store[34:36], 0)
+		binary.BigEndian.PutUint16(store[36:38], 1)
 		if longWords {
-			binary.BigEndian.PutUint32(store[34:38], 0x80000000)
-			binary.BigEndian.PutUint16(store[38:40], 32767)
+			binary.BigEndian.PutUint32(store[38:42], 0x80000000)
+			binary.BigEndian.PutUint16(store[42:44], 32767)
 		} else {
-			binary.BigEndian.PutUint16(store[34:36], 0x8000)
-			store[36] = 0x80
+			binary.BigEndian.PutUint16(store[38:40], 0x8000)
+			store[40] = 0x80
 		}
 		return store
 	}
