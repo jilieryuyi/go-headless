@@ -30827,15 +30827,16 @@ func buildEmptyCompositeGvarMetricSourceTestFont() *FontContainer {
 	if err != nil {
 		panic(err)
 	}
-	empty := make([]byte, 10)
+	empty := make([]byte, 12)
 	copy(empty[2:10], glyph0[2:10])
+	// Zero-contour simple glyphs still carry the two-byte instruction length.
 	glyf := append([]byte(nil), glyph0...)
 	glyf = append(glyf, empty...)
 	glyf = append(glyf, glyph2...)
 	glyf = append(glyf, glyph3...)
 	glyf = append(glyf, glyph4...)
 	loca := make([]byte, 12)
-	for i, offset := range []uint16{0, 10, 15, 28, 37, 46} {
+	for i, offset := range []uint16{0, 10, 16, 29, 38, 47} {
 		binary.BigEndian.PutUint16(loca[i*2:], offset)
 	}
 	appendTable := func(tag string, data []byte) {
