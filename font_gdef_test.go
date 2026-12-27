@@ -4420,3 +4420,29 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 		})
 	}
 }
+
+
+// TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances verifies that
+// source clusters without glyph output still contribute to the pen position
+// when CursivePos connects the surrounding glyphs.
+func TestApplyOpenTypeCursiveIncludesNonGlyphClusterAdvances(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5},
+		{Text: "\u0301", HasGlyph: false, Advance: 11, XOffset: 7, YOffset: 9},
+		{GlyphID: 3, HasGlyph: true, Advance: 7, XOffset: 1, YOffset: 2},
+	}}
+	beforeIntermediate := shaped.Clusters[1]
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+		3: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+	}}
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, nil, 1); err != nil {
+		t.Fatalf("apply CursivePos across non-glyph cluster: %v", err)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != 23 || got.YOffset != 16 {
+		t.Fatalf("CursivePos did not preserve non-glyph cluster advance: %+v", got)
+	}
+	if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeIntermediate) {
+		t.Fatalf("CursivePos changed non-glyph cluster: got %+v, want %+v", got, beforeIntermediate)
+	}
+}
