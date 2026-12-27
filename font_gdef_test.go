@@ -2212,9 +2212,13 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ..
 		binary.BigEndian.PutUint16(contextual[14:], 1)
 		binary.BigEndian.PutUint16(contextual[16:], 3)
 	} else {
-		// ChainContextPos format 3: nearest-first backtrack glyph 1,
-		// input glyph 3, lookahead glyph 4, then nested lookup record.
+		// ChainContextPos format 3: nearest-first backtrack uses the
+		// post-GSUB base glyph, followed by input glyph 3 and lookahead 4.
 		contextual = make([]byte, 38)
+		backtrackGlyph := uint16(1)
+		if len(baseGlyph) > 0 {
+			backtrackGlyph = baseGlyph[0]
+		}
 		binary.BigEndian.PutUint16(contextual[0:], 3)
 		binary.BigEndian.PutUint16(contextual[2:], 1)
 		binary.BigEndian.PutUint16(contextual[4:], 20)
@@ -2225,7 +2229,7 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ..
 		binary.BigEndian.PutUint16(contextual[14:], 1)
 		binary.BigEndian.PutUint16(contextual[16:], 0)
 		binary.BigEndian.PutUint16(contextual[18:], 1)
-		for i, glyph := range []uint16{1, 3, 4} {
+		for i, glyph := range []uint16{backtrackGlyph, 3, 4} {
 			offset := 20 + i*6
 			binary.BigEndian.PutUint16(contextual[offset:], 1)
 			binary.BigEndian.PutUint16(contextual[offset+2:], 1)
@@ -3326,7 +3330,7 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
 	}
 	child := shaped.Clusters[3]
-	if child.XOffset != 18 || child.YOffset != 38 || child.Advance != 500 {
-		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and metric advance 500", child)
+	if child.XOffset != -482 || child.YOffset != 38 || child.Advance != 500 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (-482,38) and metric advance 500", child)
 	}
 }
