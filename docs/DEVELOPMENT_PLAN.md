@@ -9496,3 +9496,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** DIAGNOSTICS COMMITTED; LOCAL VALIDATION PENDING. Test commit: 091e410bd66f444fd83eb88be3295c0ab6f5c5c5. The latest reported actual value is already `(23,16)`; that value satisfies the current committed assertions. Therefore a failure with that actual value means the executed assertion/source differs from current `main`, or a different test binary/source copy is being run. This is not evidence of a remaining CursivePos calculation defect. CI results are excluded.
 
 **Acceptance:** A future failure explicitly reports both actual and expected anchor offsets, and the test is run from a checkout containing the committed assertion.
+
+
+## Font shaping Stage 4142 — GPOS CursivePos RIGHT_TO_LEFT attachment
+
+- [x] Implement LookupFlag bit `0x0001` handling for CursivePos cross-stream placement.
+- [x] Resolve RTL cursive chains from the final eligible glyph backwards so the final glyph retains its original cross-stream baseline.
+- [x] Add a three-glyph regression covering baseline preservation, backward propagation, and matched-pair tracking in the existing GDEF test file.
+- [ ] Run the focused RTL/LTR CursivePos tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Code commit: 19ba61f4f4a6f8a0ad03d3da7aeb04f89b9702b0. Test commit: 3d523e830f6df23ae5241a9b9b9228d05f87def1. The implementation follows the OpenType GPOS rule that with RIGHT_TO_LEFT set, the final glyph in a connected sequence retains its cross-stream baseline and preceding glyphs are adjusted. The flag is not treated as a text-direction detector. CI results are excluded.
+
+**Acceptance:** RTL CursivePos preserves the final glyph's initial Y offset and propagates anchor alignment backwards through a connected sequence; existing LTR and LookupFlag filtering behavior remains covered.
