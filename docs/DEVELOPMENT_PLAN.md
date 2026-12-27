@@ -5,9 +5,9 @@
 - [x] Verify decoded deltas retain their signed values and region-column order.
 - [x] Keep both cases in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`6deb8bd4`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — mixed-width signed-delta regression coverage is committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ordinary and `LONG_WORDS` mixed-width signed delta decoding is covered, and the user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both ItemVariationData row encodings decode signed values at each width without changing region order, and the user's full local suite passes. CI is ignored.
 
