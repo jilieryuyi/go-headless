@@ -2737,3 +2737,67 @@ func TestGPOSChainContextFormat3AllowsEmptyBacktrackAndLookahead(t *testing.T) {
 		t.Fatalf("input Coverage = %v, want [9]", got)
 	}
 }
+
+
+func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t *testing.T) {
+	makeData := func(emptyBacktrack bool) []byte {
+		data := make([]byte, 26)
+		put16 := func(offset int, value uint16) {
+			binary.BigEndian.PutUint16(data[offset:offset+2], value)
+		}
+		put16(0, 3)
+		if emptyBacktrack {
+			put16(2, 0)
+			put16(4, 1)
+			put16(6, 14) // Input Coverage.
+			put16(8, 1)
+			put16(10, 20) // Lookahead Coverage.
+		} else {
+			put16(2, 1)
+			put16(4, 14) // Backtrack Coverage.
+			put16(6, 1)
+			put16(8, 20) // Input Coverage.
+			put16(10, 0)
+		}
+		put16(12, 0) // No PosLookupRecords.
+		for i, glyph := range []uint16{3, 5} {
+			base := 14 + i*6
+			put16(base, 1) // Coverage Format 1.
+			put16(base+2, 1)
+			put16(base+4, glyph)
+		}
+		return data
+	}
+	for _, tc := range []struct {
+		name          string
+		emptyBacktrack bool
+		wantBack       int
+		wantLookahead  int
+	}{
+		{name: "empty_backtrack", emptyBacktrack: true, wantBack: 0, wantLookahead: 1},
+		{name: "empty_lookahead", emptyBacktrack: false, wantBack: 1, wantLookahead: 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rules, err := parseOpenTypeChainContextPositionFormat3(makeData(tc.emptyBacktrack), 16, 0)
+			if err != nil {
+				t.Fatalf("parse ChainContextPos with %s: %v", tc.name, err)
+			}
+			if len(rules) != 1 || len(rules[0].Backtrack) != tc.wantBack || len(rules[0].Input) != 1 || len(rules[0].Lookahead) != tc.wantLookahead {
+				t.Fatalf("context groups = %+v, want backtrack=%d input=1 lookahead=%d", rules, tc.wantBack, tc.wantLookahead)
+			}
+			if got := rules[0].Input[0]; len(got) != 1 || got[0] != 5 {
+				t.Fatalf("input Coverage = %v, want [5]", got)
+			}
+			if tc.wantBack == 1 {
+				if got := rules[0].Backtrack[0]; len(got) != 1 || got[0] != 3 {
+					t.Fatalf("backtrack Coverage = %v, want [3]", got)
+				}
+			}
+			if tc.wantLookahead == 1 {
+				if got := rules[0].Lookahead[0]; len(got) != 1 || got[0] != 3 {
+					t.Fatalf("lookahead Coverage = %v, want [3]", got)
+				}
+			}
+		})
+	}
+}
