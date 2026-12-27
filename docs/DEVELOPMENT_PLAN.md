@@ -418,14 +418,16 @@
 **Acceptance:** MVAR-adjusted GASP ranges remain strictly increasing after all per-range deltas are applied; complete local tests pass. CI is ignored.
 
 
-## Stage 152 — Map MVAR caret slope ValueTags to their specified fields (2026-12-28)
+## Stage 152 — Correct MVAR caret boundary fixtures against the OpenType specification (2026-12-28)
 
-- [x] Trace the eight local failures to the MVAR caret slope ValueTag-to-field mapping.
-- [x] Correct horizontal and vertical mappings: `hcrn`/`vcrn` adjust caret slope rise; `hcrs`/`vcrs` adjust caret slope run.
-- [x] Preserve signed int16 range validation after applying each delta.
+- [x] Verify the six caret ValueTag mappings against the OpenType MVAR, hhea, and vhea specifications.
+- [x] Restore production mappings: `hcrs`/`vcrs` target caret slope rise; `hcrn`/`vcrn` target caret slope run; `hcof`/`vcof` target caret offset.
+- [x] Correct the existing signed-overflow test fixture offsets so each tag adjusts the actual field it specifies.
+- [x] Preserve signed int16 range validation and all positive-overflow/negative-underflow cases.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit production mapping correction directly to `main` (`c9321e99`) and fixture correction (`f2b44ab2`).
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
-- [x] Commit the production fix directly to `main` (`64829add`); reuse the existing `font_test.go` regression and add no test file.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the caret slope rise/run ValueTags were applied to the opposite fields. The corrected mapping aligns MVAR tags with the hhea/vhea caretSlopeRise and caretSlopeRun fields. User-local test confirmation is pending.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — specification review showed the previous Stage 152 mapping swap was incorrect. Production code now follows the published OpenType tag definitions, and the boundary fixture now pairs each tag with the correct hhea/vhea field offset. The earlier commits `64829add` and `76a5836e` are superseded by the corrective commits.
 
-**Acceptance:** All six caret MVAR ValueTags target their corresponding hhea/vhea fields, and signed int16 overflow/underflow is rejected for both rise and run; full local tests pass. CI is ignored.
+**Acceptance:** Each caret ValueTag adjusts its specified hhea/vhea field; signed int16 overflow/underflow is rejected at the intended field for both horizontal and vertical metrics; complete local tests pass. CI is ignored.
