@@ -591,7 +591,7 @@
 - [x] Commit directly to `main`: production `3bcd83ec`; regression `8ef33b98`.
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The extent helper now rejects invalid region references and excessive decoded-value expansion itself, matching the full parser's allocation guard before HVAR/VVAR/MVAR/avar callers use its result to validate sibling structures.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full `go test ./... -json -timeout=300s` suite passes on 2026-12-28. The extent helper rejects invalid region references and excessive decoded-value expansion before callers validate sibling structures.
 
 
 ### Stage 162 follow-up — Correct signed F2DOT14 test fixture constant (2026-12-28)
@@ -601,7 +601,7 @@
 - [x] Commit directly to `main`: `dafd8820`.
 - [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This is a test-fixture compilation correction only; production behavior is unchanged. The encoded bit pattern remains the intended out-of-range F2DOT14 value.
+**Status:** COMPLETED AND LOCALLY VALIDATED — included in the user's successful full-suite run on 2026-12-28. This was a test-fixture compilation correction; production behavior is unchanged.
 
 
 ## Stage 163 — Share exact F2DOT14 VariationRegion support validation (2026-12-28)
@@ -613,7 +613,7 @@
 - [x] Commit directly to `main`: implementation `f6db9ce9`; regression `8e16775e`.
 - [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The shared check operates on the encoded signed integer, so the preflight and decoder now enforce the same inclusive [-1, 1] F2DOT14 domain and start <= peak <= end ordering before converting accepted values to float64. Stage 162 and its fixture follow-up remain pending local validation until the user reports a successful full run.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passes on 2026-12-28. The shared raw-integer check keeps the preflight and decoder aligned on the inclusive [-1, 1] F2DOT14 domain and support-triple ordering.
 
 
 ## Stage 164 — Preserve variation-store diagnostics and detect map/region overlap before payload validation (2026-12-28)
@@ -625,4 +625,18 @@
 - [x] Commit implementation directly to `main`: shared range helper `56bc811b` / formatting `1fe6d905`; MVAR diagnostic preservation `41db40be`, compatibility `fa6dc6bb`; HVAR overlap preflight `88fcbe06`, compatibility `387c797a`; VVAR overlap preflight `3aea7c12`, compatibility `8a57ad1e`.
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Follow-up after user regression feedback: the overlap-only region range probe no longer applies semantic max-axis/max-region limits before overlap classification (commit `ca26e062`), and MVAR now runs an allocation-free, bounded RegionIndex preflight before general extent validation (commits `f090f2bc`, `cebced82`). These changes directly address the reported precedence/diagnostic failures. Existing regression cases remain in `font_test.go`; no test file was added.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passes on 2026-12-28 after the three reported regressions were fixed. MVAR preserves the RegionIndex diagnostic, and HVAR/VVAR detect map/region overlap before full Store decoding. No test file was added.
+
+
+## Stage 165 — Reject HVAR/VVAR maps embedded in VariationRegionList before map decoding (2026-12-28)
+
+- [x] Move the lightweight VariationRegionList range probe ahead of HVAR/VVAR DeltaSetIndexMap decoding.
+- [x] Reject any map offset beginning inside the declared region-list range before interpreting aliased region bytes as map format/count fields.
+- [x] Retain the post-decode range check for maps that begin before the VariationRegionList but extend into it.
+- [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` in `font_test.go` with malformed-map payload variants for both HVAR and VVAR; no new test file.
+- [x] Commit production changes directly to `main`: HVAR `b22a828a`; VVAR `762bb77f`. Regression tests: `b904ada2`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now classifies map offsets inside the declared VariationRegionList as structural overlaps before map decoding can return a misleading unsupported-format or malformed-map error. Maps starting before the region list are still decoded to determine their physical end, then checked for partial overlap.
+
+**Acceptance:** HVAR and VVAR reject both valid-looking and malformed DeltaSetIndexMap bytes embedded in the VariationRegionList with an overlap diagnostic; non-overlapping maps and maps that merely precede the region list retain existing parsing behavior. Full local tests pass.
