@@ -6658,9 +6658,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add malformed Format 2 cases placing a ClassSet offset inside the Coverage payload.
 - [x] Add corresponding ClassSet overlap cases for backtrack, input, and lookahead ClassDef payloads.
-- [ ] Run the focused Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run the focused Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`); user confirmed the full suite passes after the Coverage alias test fix.
 
-**Status:** Format 3 test block now compiles far enough to execute. The user's latest run exposed incorrect test expectations: alias cases compared every Coverage against the aliased glyph, including unrelated non-aliased positions. Corrected the test to assert only the positions sharing each offset, with bounds-safe diagnostics. Commits: 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d. Stage 3940 awaits a fresh full-suite run.
+**Status:** Format 3 test block now compiles far enough to execute. The user's latest run exposed incorrect test expectations: alias cases compared every Coverage against the aliased glyph, including unrelated non-aliased positions. Corrected the test to assert only the positions sharing each offset, with bounds-safe diagnostics. Commits: 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d. Stage 3940 validated — USER-CONFIRMED FULL-SUITE PASS (2026-12-27), including the Format 3 alias tests after the independent-slice flattening fix.
 
 **Validation boundary:** The latest user-reported run compiled and executed the Format 3 alias subtests, with two assertion failures caused by incorrect expectations. The latest rerun still failed because the test flattened nested Coverage slices with append onto an existing slice, allowing Go to reuse and overwrite a backing array; this corrupted the test's observed Coverage values. Replaced that expression with a separately allocated destination slice before appending each group. Fix commit: b8aaaafc22f90768e154f4c7396b7b215afa3d0b. A passing rerun has not yet been reported. No local Go command was run in this environment; CI is excluded.
 
@@ -6672,10 +6672,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add malformed input coverage for a ClassDef Format 2 range whose start glyph exceeds its end glyph.
 - [x] Add malformed input coverage for a ClassDef Format 2 range that exceeds the font glyph domain.
 - [x] Add a two-record ClassDef Format 2 fixture with overlapping glyph ranges, relocating the following sibling ClassDef so the parser sees a complete bounded payload.
-- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`); user confirmed the full suite passes.
 
 **Status:** TEST CHANGES COMMITTED TO main; awaiting user-reported local validation. Commits: ba5943e4318d75d33ff9291e9217af0cc1448e1d, b0e676ed985a11eb64a58c85fc970a738fc4c190, fb06a9a7ae5ba1ff93aa756da2ccdd1e2754b330.
 
-**Validation boundary:** These are regression tests for existing parser validation paths; production parser code was not changed. No local Go command was run in this environment; CI is excluded.
+**Validation boundary:** These are regression tests for existing parser validation paths; production parser code was not changed. The full-suite pass is user-reported; no local Go command was run in this environment, and CI is excluded.
 
-**Next:** After the user reports a passing run, inspect whether ClassDef Format 2 zero-range tables and empty-class references have the intended OpenType semantics, then continue ClassRule record-array boundary coverage.
+**Next:** Continue ClassRule SubstLookupRecord array sibling-boundary coverage; Stage 3942 adds a dedicated truncation case.
+
+
+## GSUB Stage 3942 — ChainContextSubst Format 2 ClassRule record-array sibling boundary — 2026-12-27
+
+- [x] Add a two-ClassRule fixture where the first Rule declares a SubstLookupRecord but its four-byte record payload would cross the next Rule's offset boundary.
+- [x] Assert the parser reports a truncated SubstLookupRecord array at the first Rule boundary, rather than reading bytes from its sibling Rule.
+- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** TEST COMMITTED TO MAIN; awaiting user-reported local validation. Commit: 05e1f7ecdb61bd9e856bbaf4aa1dbf2a3a11865e.
+
+**Validation boundary:** This is a regression test for the parser's existing bounded Rule slice; production code was not changed. No local Go command was run; CI is excluded.
+
+**Next:** If this passes, audit whether ClassDef Format 2 zero-range tables are valid and whether references to empty classes are correctly rejected according to OpenType semantics. Then continue record-array boundary cases for ChainContextSubst Format 1 only if they cover a distinct parser path.
