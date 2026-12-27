@@ -242,10 +242,33 @@ func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrid
 	if err != nil {
 		return 0, err
 	}
-	// VVAR vertical-origin mappings are defined for CFF2 outlines. TrueType
-	// origins come from the varied glyph outline and top side bearing instead.
+	// VVAR vertical-origin mappings are not used for TrueType outlines.
+	// Their instance origin is derived from the varied outline's yMax and
+	// the top side bearing obtained from gvar phantom points.
 	if _, hasGlyf := f.Table("glyf"); hasGlyf {
-		return float64(origin), nil
+		_, topBearing, metricErr := f.GlyphVerticalMetricsWithVariations(glyph, overrides)
+		if metricErr != nil {
+			return 0, metricErr
+		}
+		outline, outlineErr := f.GlyphOutlineAtVariation(glyph, overrides)
+		if outlineErr != nil {
+			return 0, outlineErr
+		}
+		var yMax float64
+		hasBounds := false
+		for _, contour := range outline.Contours {
+			for _, point := range contour {
+				if !hasBounds || float64(point.Y) > yMax {
+					yMax = float64(point.Y)
+					hasBounds = true
+				}
+			}
+		}
+		adjusted := yMax + topBearing
+		if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) {
+			return 0, errors.New("goheadless: invalid gvar-adjusted vertical origin")
+		}
+		return adjusted, nil
 	}
 	parsed, coordinates, err := f.parsedVVAR(overrides)
 	if err != nil || parsed == nil {
