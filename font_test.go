@@ -20589,6 +20589,55 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		}
 	}
 
+	// Sparse ClassDef Format 2 ranges assign only their explicit glyphs
+	// to nonzero classes; all gaps and glyphs outside the ranges stay Class 0.
+	sparseRanges := append([]byte(nil), data...)
+	sparseRanges = append(sparseRanges, make([]byte, 48)...)
+	for i, offset := range []int{70, 86, 102} {
+		put16(sparseRanges, []int{4, 6, 8}[i], uint16(offset))
+		put16(sparseRanges, offset, 2) // ClassDef Format 2.
+		put16(sparseRanges, offset+2, 2) // Two sparse ClassRangeRecords.
+		firstStart, firstEnd, firstClass := uint16(2), uint16(3), uint16(1)
+		secondStart, secondEnd, secondClass := uint16(7), uint16(8), uint16(2)
+		if i == 1 {
+			// Coverage glyph 5 must remain in input class 1; glyph 9
+			// exercises a second nonzero range and its surrounding gaps.
+			firstStart, firstEnd, firstClass = 5, 5, 1
+			secondStart, secondEnd, secondClass = 9, 9, 2
+		}
+		put16(sparseRanges, offset+4, firstStart)
+		put16(sparseRanges, offset+6, firstEnd)
+		put16(sparseRanges, offset+8, firstClass)
+		put16(sparseRanges, offset+10, secondStart)
+		put16(sparseRanges, offset+12, secondEnd)
+		put16(sparseRanges, offset+14, secondClass)
+	}
+	put16(sparseRanges, 12, 16) // ClassSet 0 contains the rule.
+	put16(sparseRanges, 14, 0)  // ClassSet 1 is absent.
+	put16(sparseRanges, 22, 0)  // Backtrack Class 0.
+	put16(sparseRanges, 26, 0)  // Input tail Class 0.
+	put16(sparseRanges, 30, 0)  // Lookahead Class 0.
+	sparseRules, sparseErr := parseOpenTypeChainContextSubstitutionFormat2(sparseRanges, 16, 4)
+	if sparseErr != nil {
+		t.Fatalf("sparse ClassDef Format 2 tables were rejected: %v", sparseErr)
+	}
+	if len(sparseRules) != 1 || len(sparseRules[0].Input[0]) != 1 || sparseRules[0].Input[0][0] != 5 {
+		t.Fatalf("sparse ClassDef Format 2 changed Coverage-selected first input glyphs: %#v", sparseRules)
+	}
+	wantClassZero := []uint16{0, 1, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15}
+	for _, tc := range []struct {
+		name   string
+		glyphs []uint16
+	}{
+		{name: "backtrack", glyphs: sparseRules[0].Backtrack[0]},
+		{name: "input tail", glyphs: sparseRules[0].Input[1]},
+		{name: "lookahead", glyphs: sparseRules[0].Lookahead[0]},
+	} {
+		if !reflect.DeepEqual(tc.glyphs, wantClassZero) {
+			t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyphs = %#v, want %#v", tc.name, tc.glyphs, wantClassZero)
+		}
+	}
+
 	// ClassDef Format 1 with a zero-length glyph array also assigns
 	// implicit Class 0 to the entire glyph domain, regardless of StartGlyph.
 	format1ImplicitZero := append([]byte(nil), data...)
