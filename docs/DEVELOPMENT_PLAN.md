@@ -6662,7 +6662,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** Format 3 test block now compiles far enough to execute. The user's latest run exposed incorrect test expectations: alias cases compared every Coverage against the aliased glyph, including unrelated non-aliased positions. Corrected the test to assert only the positions sharing each offset, with bounds-safe diagnostics. Commits: 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d. Stage 3940 awaits a fresh full-suite run.
 
-**Validation boundary:** The latest user-reported run compiled and executed the Format 3 alias subtests, with two assertion failures caused by incorrect expectations. The expectations were corrected in commits 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d; a passing rerun has not yet been reported. No local Go command was run in this environment; CI is excluded.
+**Validation boundary:** The latest user-reported run compiled and executed the Format 3 alias subtests, with two assertion failures caused by incorrect expectations. The latest rerun still failed because the test flattened nested Coverage slices with append onto an existing slice, allowing Go to reuse and overwrite a backing array; this corrupted the test's observed Coverage values. Replaced that expression with a separately allocated destination slice before appending each group. Fix commit: b8aaaafc22f90768e154f4c7396b7b215afa3d0b. A passing rerun has not yet been reported. No local Go command was run in this environment; CI is excluded.
 
 **Next:** After validation, inspect ClassDef Format 2 range edge cases and ClassRule payload/record boundaries for a distinct defect.
 
