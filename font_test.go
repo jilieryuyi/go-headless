@@ -22178,3 +22178,33 @@ func TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions(t *testing
 		})
 	}
 }
+
+
+func TestOpenTypeGPOSAnchorDeviceRequiresPositioningContext(t *testing.T) {
+	plain := &gposMarkBaseAnchor{X: 3, Y: -2}
+	x, y, err := effectiveGPOSAnchorPosition(plain, nil, 2)
+	if err != nil {
+		t.Fatalf("plain anchor without Device tables: %v", err)
+	}
+	if x != 6 || y != -4 {
+		t.Fatalf("plain anchor position = (%v,%v), want (6,-4)", x, y)
+	}
+
+	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	for _, tc := range []struct {
+		name   string
+		anchor *gposMarkBaseAnchor
+	}{
+		{name: "X Device", anchor: &gposMarkBaseAnchor{X: 3, Y: -2, XDevice: device}},
+		{name: "Y Device", anchor: &gposMarkBaseAnchor{X: 3, Y: -2, YDevice: device}},
+		{name: "X VariationIndex", anchor: &gposMarkBaseAnchor{X: 3, Y: -2, XDevice: variation}},
+		{name: "Y VariationIndex", anchor: &gposMarkBaseAnchor{X: 3, Y: -2, YDevice: variation}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, _, err := effectiveGPOSAnchorPosition(tc.anchor, nil, 2); err == nil {
+				t.Fatal("accepted Anchor Device/VariationIndex without positioning context")
+			}
+		})
+	}
+}
