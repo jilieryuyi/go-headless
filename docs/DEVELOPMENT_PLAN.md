@@ -6746,3 +6746,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** DIAGNOSTIC TEST CHANGE COMMITTED TO MAIN; validation pending. Commit: 0d4af8f1a966929fdb0470b5de467a7f4a721891.
 
 **Next:** Use the named assertion output to trace the specific ClassDef offset and implicit Class 0 expansion, then correct the parser or fixture and add a focused regression.
+
+
+## GSUB Stage 3946 — zero-range ClassDef diagnostic regression verified — 2026-12-27
+
+- [x] Record the user's successful `go test ./... -json -timeout=300s` result for the diagnostic test revision committed in `0d4af8f1a966929fdb0470b5de467a7f4a721891`.
+- [x] Confirm that the focused Format 2 regression and full Go test suite pass according to the user's local run.
+- [x] Preserve the named backtrack/input-tail/lookahead diagnostics for future failures.
+
+**Status:** COMPLETE — full test suite reported passing by user on 2026-12-27.
+
+**Next:** Add positive Format 1 and sparse Format 2 ClassDef coverage tests, including implicit Class 0 outside explicit ranges, while keeping Coverage responsible for the first input glyph.
