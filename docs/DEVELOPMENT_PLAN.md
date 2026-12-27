@@ -5762,3 +5762,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Updated the existing `font_test.go` fixture to set LookupList[2]'s relative offset to 70 after the four-byte insertion. No production parser behavior was weakened or changed.
 - **Commit:** `259c231efeb8629bf620d67acb34ee6f2fbfd3ca`.
 - **Acceptance:** Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s`. Mark complete only after the local results pass.
+
+
+## GSUB ordered ExtensionSubst fixture: verify relocated LookupList record — 2026-12-27
+
+- **Status:** IN_PROGRESS; previous offset-only correction did not resolve the reported local failure.
+- **New evidence:** The user reran the same focused failure after commit `259c231`; therefore the earlier assumption that changing the relative offset alone fixed the synthetic fixture was not validated and must not be treated as complete.
+- **Change:** Made the relocated LookupList[2] bytes explicit by copying the original lookup record from GSUB offset 112 to its post-insertion location 116, and added a fixture assertion that the relocated lookup type is SingleSubst (type 1) before invoking the parser.
+- **Commit:** `0e169975438fc75b547bd1b06c777ccabecad7bc`.
+- **Next diagnostic:** If the same parser error persists, determine whether the parser receives a different GSUB slice/table length or whether its LookupList base differs from the fixture's assumed offset. Do not weaken reserved lookup-type validation. Run the focused test first, then the full local suite.
