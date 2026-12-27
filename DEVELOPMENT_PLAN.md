@@ -26847,3 +26847,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — VALIDATION PENDING. Commits: `eda5f4ce97715c74c9dac654ead579062bb4439f` (initial test), `8f85f576fdb308f720c09181d48543e3c0f38380` (correct actual U+FE0F fixture literal). This closes the gap between GSUB's per-cluster BreakAfter assertions and the actual TextLineBuilder wrapping behavior.
 
 **Next:** Validate Stage 3985. If green, continue the source-span audit at the rendering boundary: verify display-list text, glyph placement, hit-testing/caret mapping and line fragment aggregation preserve source-order text while drawing only the ligature glyph once.
+
+
+## Text Rendering Stage 3986 — Preserve non-contiguous ligature spans in display-list commands
+
+- [x] Trace the text pipeline from `BuildTextLines` through `InlineFlowGroup` and `appendInlineGroupPaintCommands`; display-list text commands are emitted per line fragment.
+- [x] Confirm `PaintCommand.Text` receives the source-ordered fragment text and the matching style/baseline/width, while the caller-supplied `TextRasterizer` is responsible for using the same shaping/font selection as the `TextShaper`.
+- [x] Add a regression to the existing `display_list_test.go` verifying that a non-contiguous ligature source span is emitted as one text command, followed by trailing text on the next line, with ordered baselines and preserved fragment widths.
+- [ ] Run `TestDisplayListPreservesNonContiguousLigatureSourceSpan`, the Stage 3985 line-builder regression, and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Commit: `d73efec74fb23c7831bd88454eaf265dcc611df1`. The display-list contract preserves source text and line geometry; glyph-mask rasterization remains delegated to the supplied matching `TextRasterizer`.
+
+**Next:** Validate Stages 3985–3986 together. Then inspect whether caret/hit-test APIs exist for shaped text; if absent, define a bounded source-offset-to-cluster mapping before implementing cursor placement or selection.
