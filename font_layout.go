@@ -185,6 +185,14 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				if typeErr != nil {
 					continue
 				}
+				// Validate the extension payload offset against the enclosing
+				// GSUB table before the Lookup-local subtable boundary check.
+				// This preserves the more specific ExtensionSubst diagnostic
+				// for a readable wrapper whose payload offset is malformed.
+				extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
+				if extensionOffset < 8 || extensionOffset > uint64(len(data)-target-2) {
+					return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
+				}
 				if !haveWrappedType {
 					wrappedType = candidate
 					haveWrappedType = true
