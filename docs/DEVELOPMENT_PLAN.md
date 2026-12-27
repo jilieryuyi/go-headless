@@ -398,8 +398,21 @@
 - [x] Use a valid version 3 `post` table and full normalized `wght=200` evaluation.
 - [x] Reuse `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`5fc431a4`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both post underline fields now have signed lower- and upper-bound regression cases. Stages 148 and 149 were locally validated by the user's complete test-suite confirmation on 2026-12-28.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — both post underline fields now have signed lower- and upper-bound regression cases. Stages 148, 149, and 150 were locally validated by the user's complete test-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range post underline position and thickness values without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 151 — Reject interacting GASP MVAR deltas that reorder adjacent ranges (2026-12-28)
+
+- [x] Add a public-API regression applying two independent MVAR targets (`gsp0` and `gsp1`) to adjacent GASP thresholds.
+- [x] Cover both strict reordering and equality after adjustment; equality must also be rejected because thresholds must remain strictly increasing.
+- [x] Exercise fractional normalized `wght=150` deltas through `FontMetricsWithVariations`.
+- [x] Reuse `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`bfe136f8`, fixture correction `21addd84`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — independent valid GASP range adjustments are now tested together for cross-range ordering violations. Stage 150 was locally validated by the user's full-suite confirmation on 2026-12-28.
+
+**Acceptance:** MVAR-adjusted GASP ranges remain strictly increasing after all per-range deltas are applied; complete local tests pass. CI is ignored.
