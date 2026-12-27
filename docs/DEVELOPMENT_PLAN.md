@@ -8252,3 +8252,18 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [ ] Re-run focused test and full local test suite.
 
 The failure was a test-fixture lexical-scope error, not a production GPOS failure. Fix commit: `37b53e76ee6c46836fd679470cd10af918bc4fb4`.
+
+## Font shaping Stage 4070 — Repair mixed PairPos fixture bounds and isolate timer-panic state regression — 2026-12-27
+
+- [x] Move the second PairPos subtable in the mixed Format 1/Format 2 integration fixture so the first Format 2 subtable's Coverage and both ClassDef tables occupy non-overlapping sibling regions.
+- [x] Update the Lookup-relative subtable offset consistently with the moved fixture payload.
+- [x] Preserve the intended Format 1-null-ValueRecord2 and Format 2-zero-valued-first-match scenarios; production GPOS parsing/application behavior is unchanged.
+- [x] Stabilize the timer callback panic regression by waiting for the timer-hook wake callback to finish before the timer becomes due, preventing a legitimate queued wake task from racing the post-request idle-state assertion.
+- [x] Keep both regressions in their existing module test files.
+- [ ] Run focused GPOS PairPos cursor regression.
+- [ ] Run focused Runtime-owner timer panic regression.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** FIXES COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commits: `ccabd09a1325e2914884ffb964ca310a54027327` (PairPos fixture sibling-boundary correction) and `941e7469bd7d6d6f3af1bdef9ae1d78a5513d3de` (timer panic test synchronization). The two GPOS failures were malformed synthetic fixture layout: the first Format 2 ClassDef2 extended through byte 123 while the next subtable began at byte 120. The next subtable now begins at byte 130, and its Lookup-relative offset is updated accordingly. The timer test's initial wake notification could remain queued when the immediate timer fired; the test now observes that wake completion before allowing the timer to become due. No production behavior was changed in this stage. CI results are excluded.
+
+**Next:** Validate Stage 4070. Then continue GPOS contextual/PairPos mixed-format and Device/VariationIndex edge-case coverage, choosing the next missing specification behavior based on local test results. CI results are excluded.
