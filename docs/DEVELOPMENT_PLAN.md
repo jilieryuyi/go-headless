@@ -1,3 +1,18 @@
+## Stage 68 — Validate every axis in inactive gvar tuple scalars (2026-12-28)
+
+- [x] Identify early returns in `evaluateGvarTupleScalar` that stopped validation after an earlier axis made the tuple inactive.
+- [x] Preserve a zero scalar while continuing to validate every later axis's peak, normalized coordinate, and intermediate support region.
+- [x] Add multi-axis regressions for an inactive first axis followed by a non-finite coordinate, invalid peak, or reversed intermediate region.
+- [x] Keep all regressions in the existing `TestOpenTypeGvarTupleScalarEvaluation` in `font_test.go`; no new test file.
+- [x] Commit production and test changes directly to `main` (`c6171021`, `894add1a`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — scalar evaluation now validates all axes even after support becomes zero; local validation is pending.
+
+**Acceptance:** A tuple remains inactive if any axis lies outside support, but invalid values or malformed regions on any other axis are still rejected. Valid multi-axis scalar results remain unchanged; the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 67 — Avoid expanding inactive gvar tuples (2026-12-28)
 
 - [x] Revisit Stage 66's zero-scalar validation path: expanding a simple tuple ran full IUP interpolation and allocated the complete delta domain even though the tuple contributes nothing.
