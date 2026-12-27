@@ -9412,8 +9412,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a GDEF glyph-class helper so class-3 marks are recognized independently of the current lookup's MarkCoverage.
 - [x] Update both base/ligature attachment searches to skip intervening GDEF marks while retaining their advances in pen displacement.
 - [x] Add focused regressions to font_gdef_test.go for an uncovered GDEF mark between the base/ligature and the target mark.
-- [ ] Run `go test . -run '^(TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks|TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks)$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** PRODUCTION FIX AND REGRESSIONS COMMITTED; VALIDATION PENDING. Production commit: 73edb770f3c5b90861427623ba6e8c81ed5da3cf; regression commit: 7e0434fe83e554dce297b3d2f24565854f4f3388. The Stage 4134 full-suite pass was reported before these changes and does not validate Stage 4135. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: 73edb770f3c5b90861427623ba6e8c81ed5da3cf; regression commit: 7e0434fe83e554dce297b3d2f24565854f4f3388. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** MarkToBase and MarkToLigature parent search steps over any intervening glyph classified as Mark by GDEF, even if that glyph is absent from this lookup's MarkCoverage. The skipped glyph's advance remains included in the attachment displacement.
