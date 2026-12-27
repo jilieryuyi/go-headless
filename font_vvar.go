@@ -155,6 +155,50 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 	return adjustedAdvance, adjustedBearing, nil
 }
 
+// GlyphVerticalBottomSideBearingWithVariations returns the bottom side
+// bearing in design units. Its static value is advanceHeight - topSideBearing
+// - glyphHeight; VVAR's optional BottomSideBearing map adjusts that value
+// directly without moving the outline or changing vertical positioning.
+func (f *FontContainer) GlyphVerticalBottomSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
+	advance, topBearing, err := f.GlyphVerticalMetrics(glyph)
+	if err != nil {
+		return 0, err
+	}
+	glyphData, err := f.glyphData(glyph)
+	if err != nil {
+		return 0, err
+	}
+	var glyphHeight int64
+	if len(glyphData) != 0 {
+		if len(glyphData) < 10 {
+			return 0, errors.New("goheadless: truncated glyph header for bottom side bearing")
+		}
+		yMin := int64(int16(binary.BigEndian.Uint16(glyphData[4:6])))
+		yMax := int64(int16(binary.BigEndian.Uint16(glyphData[8:10])))
+		if yMax < yMin {
+			return 0, errors.New("goheadless: invalid glyph bounds for bottom side bearing")
+		}
+		glyphHeight = yMax - yMin
+	}
+	result := float64(advance) - float64(topBearing) - float64(glyphHeight)
+	parsed, coordinates, err := f.parsedVVAR(overrides)
+	if err != nil {
+		return 0, err
+	}
+	if parsed == nil || parsed.maps[2] == nil {
+		return result, nil
+	}
+	delta, err := parsed.delta(2, glyph, coordinates)
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: VVAR bottom side bearing delta: %w", err)
+	}
+	result += delta
+	if math.IsNaN(result) || math.IsInf(result, 0) {
+		return 0, errors.New("goheadless: invalid VVAR-adjusted bottom side bearing")
+	}
+	return result, nil
+}
+
 // GlyphVerticalOriginYWithVariations returns the VORG origin adjusted by the
 // VVAR VerticalOrigin DeltaSetIndexMap when that map is present.
 func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
