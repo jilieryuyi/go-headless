@@ -7033,10 +7033,28 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused isolate regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 - [ ] Correct any mismatch in isolate-control run assignment or visual cluster ordering without weakening source-provenance assertions.
 
-**Status:** REGRESSION COMMITTED; user validation pending. Commits: `dd52334fb30eb187f439ee6225fb3cd85fc05676` (initial test), `ab539c1ef59db11f72d09cd5a0c6a1d90a43d28c` (UTF-8 byte-offset fixture correction), `01d3d89914e070f9037a108ae46c86baa97d8b06` (correct Unicode escape encoding).
+**Status:** COMPLETE — user reported `go test ./... -json -timeout=300s` passed on 2026-12-27. The focused isolate regression is included in that full-suite run. Commits: `dd52334fb30eb187f439ee6225fb3cd85fc05676` (initial test), `ab539c1ef59db11f72d09cd5a0c6a1d90a43d28c` (UTF-8 byte-offset fixture correction), `01d3d89914e070f9037a108ae46c86baa97d8b06` (correct Unicode escape encoding).
 
 **Scope:** This stage adds a focused mixed-direction isolate case with zero-advance RLI/PDI control clusters. It checks visual order and verifies that the reordered Hebrew clusters still point to their original byte ranges. It does not claim full UAX #9 isolate conformance; nested isolates, FSI/LRI, and bracket interactions remain open.
 
 **Validation boundary:** No local Go test was executed in this GitHub-connected session. Stage 3998 remains pending until the focused test and full suite pass on the user's checkout. CI results are excluded.
 
 **Next:** After validation, extend the same test module with paired-bracket direction resolution and nested isolate cases.
+
+
+## Text layout Stage 3999 — Cover paired-bracket resolution in mixed-direction text — 2026-12-27
+
+- [x] Add a paired-parenthesis regression to the existing `text_layout_test.go` module test file.
+- [x] Assert the bracket pair remains in logical pairing order around a visually reordered RTL run in an LTR paragraph.
+- [x] Assert the paired brackets resolve to LTR while the enclosed Hebrew clusters resolve to RTL.
+- [x] Assert all visual clusters preserve their original UTF-8 source byte offsets.
+- [ ] Run the focused paired-bracket regression and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [ ] Fix any mismatch in bracket resolution or run ordering without weakening source-provenance assertions.
+
+**Status:** REGRESSION COMMITTED; user validation pending.
+
+**Scope:** This test targets the UAX #9 paired-bracket rule in an LTR paragraph containing a Hebrew RTL sequence enclosed in parentheses. It validates the current resolved cluster directions and visual sequence; glyph mirroring remains a shaping/rendering concern and is not asserted by this test.
+
+**Validation boundary:** No local Go test was executed in this GitHub-connected session. Stage 3999 remains pending until the focused test and full suite pass on the user's checkout. CI results are excluded.
+
+**Next:** After validation, expand bracket coverage to nested pairs and RTL paragraphs, then add FSI/LRI and nested isolate regressions.
