@@ -6237,3 +6237,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `a3bd040` (`test: harden GSUB reverse-chain offset regressions`).
 
 **Scope:** Test-only coverage for parser bounds validation. No production behavior or test-file count changed. The user's reported full-suite pass validates the preceding right-to-left execution-order regression, not these newly added malformed-offset cases.
+
+
+## GSUB ReverseChain right-to-left test placement compile fix — 2026-12-27
+
+- [x] Move the right-to-left overlapping-substitution subtest back inside `TestApplyOpenTypeReverseChainSingleSubstitution`.
+- [x] Keep the parent test function's closing brace after the subtest, eliminating the package-level `expected declaration, found t` compiler error.
+- [x] Preserve the existing fixture and expected right-to-left result `[5, 8]`.
+- [ ] Run the focused ReverseChain tests and `go test ./... -json -timeout=300s` after this source fix.
+
+**Status:** COMPILE FIX COMMITTED; VALIDATION PENDING.
+
+**Commit:** `a382eba` (`fix: keep reverse-chain ordering test inside function`).
+
+**Root cause:** The parent ReverseChain test function was closed before its newly added ordering subtest, leaving a `t.Run` statement at package scope. The subtest is now nested within the intended test function. No local Go test result is claimed.
