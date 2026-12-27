@@ -1,3 +1,17 @@
+## Stage 192 — Fuzz GPOS Coverage extent preflight (2026-12-28)
+
+- [x] Add `FuzzOpenTypeCoverageTableSize` in the existing `font_test.go`.
+- [x] Seed Coverage formats 1 and 2, empty and populated tables, unsupported formats, and truncated headers/record arrays.
+- [x] Assert accepted preflight results match the exact format-dependent record extent and remain within the supplied input.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `bce00da0`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact bounded record-array size. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
+
+
 ## Stage 191 — Fuzz versioned GDEF and MarkGlyphSets parsing (2026-12-28)
 
 - [x] Add `FuzzOpenTypeGDEF` for GDEF 1.0–1.3 headers, child offsets, and version-gated fields.
@@ -6,9 +20,9 @@
 - [x] Assert accepted MarkGlyphSets results match the declared count and each expanded Coverage list is strictly sorted.
 - [x] Keep both fuzz targets in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `73b4951c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary GDEF and MarkGlyphSetsDef bytes cannot panic their parsers; accepted versioned structures and expanded glyph sets satisfy the format invariants. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeGDEF` and `go test -run=^$ -fuzz=FuzzOpenTypeGDEFMarkGlyphSets`. CI is ignored.
 
@@ -20,9 +34,9 @@
 - [x] Assert decoded format/coordinates and format-specific point/device field invariants for every accepted input.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `cc58a64b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary bounded Anchor input cannot panic the parser; accepted Anchor formats expose only their corresponding fields, and nonzero format-3 Device offsets resolve to parsed child tables. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeAnchorData`. CI is ignored.
 
