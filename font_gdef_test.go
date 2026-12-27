@@ -2,6 +2,7 @@ package goheadless
 
 import (
 	"encoding/binary"
+	"math"
 	"testing"
 )
 
@@ -4098,5 +4099,29 @@ func TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset(t *testing.
 	mark := shaped.Clusters[1]
 	if mark.XOffset != -41 || mark.YOffset != 33 {
 		t.Fatalf("MarkToLigature offsets = (%v,%v), want (-41,33) including ligature positioning", mark.XOffset, mark.YOffset)
+	}
+}
+
+
+func TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation(t *testing.T) {
+	lookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: math.Inf(1), XOffset: 12, YOffset: -4},
+		{GlyphID: 3, HasGlyph: true, XOffset: 2, YOffset: 3},
+	}}
+	if err := applyOpenTypeMarkToBaseWithLookup(&shaped, lookup, nil, 1); err == nil {
+		t.Fatal("expected non-finite MarkToBase advance to be rejected")
+	}
+	mark := shaped.Clusters[1]
+	if mark.XOffset != 2 || mark.YOffset != 3 {
+		t.Fatalf("failed MarkToBase partially mutated mark offsets to (%v,%v)", mark.XOffset, mark.YOffset)
 	}
 }
