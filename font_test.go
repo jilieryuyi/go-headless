@@ -12692,6 +12692,79 @@ func TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation(t *testing.
 	}
 }
 
+func TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero(t *testing.T) {
+	// The matrix is class1-major: (0,0), (0,1), (1,0), (1,1).
+	// Sparse ClassDef format 2 tables assign only glyph 3 on side one
+	// and glyph 6 on side two; all omitted glyphs must remain class zero.
+	const coverageOffset = 32
+	const class1Offset = 40
+	const class2Offset = 50
+	data := make([]byte, 60)
+	binary.BigEndian.PutUint16(data[0:], 2) // PairPos format 2
+	binary.BigEndian.PutUint16(data[2:], coverageOffset)
+	binary.BigEndian.PutUint16(data[4:], 0x0004) // first XAdvance
+	binary.BigEndian.PutUint16(data[6:], 0x0002) // second YPlacement
+	binary.BigEndian.PutUint16(data[8:], class1Offset)
+	binary.BigEndian.PutUint16(data[10:], class2Offset)
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+
+	// Distinct values make every matrix cell observable.
+	values := [][2]int16{{10, 1}, {20, 2}, {30, 3}, {40, 4}}
+	for cell, value := range values {
+		offset := 16 + cell*4
+		binary.BigEndian.PutUint16(data[offset:], uint16(value[0]))
+		binary.BigEndian.PutUint16(data[offset+2:], uint16(value[1]))
+	}
+
+	// Coverage includes both first-side glyphs, 3 and 4.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 2)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 3)
+	binary.BigEndian.PutUint16(data[coverageOffset+6:], 4)
+
+	// ClassDef1 format 2: only glyph 3 is class 1; glyph 4 defaults to 0.
+	binary.BigEndian.PutUint16(data[class1Offset:], 2)
+	binary.BigEndian.PutUint16(data[class1Offset+2:], 1)
+	binary.BigEndian.PutUint16(data[class1Offset+4:], 3)
+	binary.BigEndian.PutUint16(data[class1Offset+6:], 3)
+	binary.BigEndian.PutUint16(data[class1Offset+8:], 1)
+
+	// ClassDef2 format 2: only glyph 6 is class 1; glyph 5 defaults to 0.
+	binary.BigEndian.PutUint16(data[class2Offset:], 2)
+	binary.BigEndian.PutUint16(data[class2Offset+2:], 1)
+	binary.BigEndian.PutUint16(data[class2Offset+4:], 6)
+	binary.BigEndian.PutUint16(data[class2Offset+6:], 6)
+	binary.BigEndian.PutUint16(data[class2Offset+8:], 1)
+
+	lookup, err := parseOpenTypePairPositionFormat2(data, 12)
+	if err != nil {
+		t.Fatalf("parse sparse PairPos format 2 ClassDefs: %v", err)
+	}
+	cases := []struct {
+		first, second uint16
+		advance, yPlacement float64
+	}{
+		{3, 5, 30, 3}, // class (1,0)
+		{4, 6, 20, 2}, // class (0,1)
+		{4, 5, 10, 1}, // class (0,0), both defaults
+		{3, 6, 40, 4}, // class (1,1)
+	}
+	for _, tc := range cases {
+		adjustment, ok := lookup.adjustment(tc.first, tc.second)
+		if !ok {
+			t.Fatalf("sparse class pair (%d,%d) was not found", tc.first, tc.second)
+		}
+		if adjustment.XAdvance != tc.advance || adjustment.SecondYPlacement != tc.yPlacement {
+			t.Fatalf("sparse class pair (%d,%d) = first advance %v, second y placement %v; want %v and %v",
+				tc.first, tc.second, adjustment.XAdvance, adjustment.SecondYPlacement, tc.advance, tc.yPlacement)
+		}
+	}
+	if _, ok := lookup.adjustment(7, 5); ok {
+		t.Fatal("sparse ClassDef default class incorrectly bypassed first-glyph Coverage")
+	}
+}
+
 func TestOpenTypePairPositionFormat2VariationIndexReferenceBounds(t *testing.T) {
 	build := func(firstOffset, secondOffset, size int) []byte {
 		data := make([]byte, size)

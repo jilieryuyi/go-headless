@@ -8421,3 +8421,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** TEST EXPECTATION FIX COMMITTED; LOCAL VALIDATION PENDING. The reported mismatch is consistent with the Variation Region interpolation weight; no production GPOS code was changed. Do not mark this stage validated until the user reruns the tests. CI results are excluded.
+
+
+## Font shaping Stage 4078 — PairPos Format 2 sparse ClassDef and class-zero defaults
+
+- [x] Add a sparse ClassDef format 2 fixture for both sides of a 2×2 PairPos class matrix.
+- [x] Verify omitted glyphs resolve to class zero on each side.
+- [x] Verify all four matrix cells are selected correctly, including both-default class (0,0).
+- [x] Verify first-glyph Coverage remains mandatory even when its omitted ClassDef entry defaults to class zero.
+- [ ] Run focused `TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero`.
+- [ ] Run the Format 2 VariationIndex and class-matrix regression group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This stage adds coverage in the existing `font_test.go`; production code is unchanged. The previous report still showed the pre-fix “want 12 and 12” assertion; the current `main` source has the corrected 6/6 expectation, so synchronize before validating. CI results are excluded.
+
+**Next:** Add malformed sparse ClassDef cases for overlapping ranges, invalid class IDs, and out-of-range glyph ranges; preserve valid neighboring ranges and default class-zero behavior. CI results are excluded.
