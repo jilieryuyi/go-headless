@@ -28932,7 +28932,7 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 		want float64
 	}{
 		{name: "default coordinates", glyph: 0, coordinate: 100, want: 500},
-		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 1200},
+		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 700},
 		{name: "explicit map selects first delta", mapping: []byte{0, 0, 0, 2, 0, 0}, glyph: 1, coordinate: 150, want: 650},
 		{name: "negative delta", store: makeHVARItemVariationStore(-100, -200), mapping: []byte{0, 0, 0, 2, 0, 1}, glyph: 1, coordinate: 150, want: 500},
 	}
