@@ -690,7 +690,7 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 				deltas[point] = d2
 			default:
 				ratio := float64(x-x1) / float64(x2-x1)
-				deltas[point] = int32(math.Round(float64(d1) + ratio*float64(d2-d1)))
+				deltas[point] = int32(math.Round(float64(d1) + ratio*(float64(d2)-float64(d1))))
 			}
 		}
 	}
