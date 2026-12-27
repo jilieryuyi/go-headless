@@ -18045,6 +18045,46 @@ func TestItemVariationStoreEncodedLengthDeltaWidthLayouts(t *testing.T) {
 	}
 }
 
+func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
+	valid := makeHVARItemVariationStore(100)
+	cases := []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{name: "truncated header", data: append([]byte(nil), valid[:7]...), want: "truncated ItemVariationStore"},
+		{name: "truncated region list", data: append([]byte(nil), valid[:21]...), want: "truncated VariationRegionList"},
+		{name: "invalid region offset", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint32(data[2:6], uint32(len(data)-3))
+			return data
+		}(), want: "invalid ItemVariationStore extent"},
+		{name: "invalid data offset", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint32(data[8:12], uint32(len(data)-5))
+			return data
+		}(), want: "invalid ItemVariationData extent"},
+		{name: "invalid word count", data: func() []byte {
+			data := append([]byte(nil), valid...)
+			binary.BigEndian.PutUint16(data[24:26], 2)
+			return data
+		}(), want: "invalid ItemVariationData word count"},
+		{name: "truncated indices", data: func() []byte {
+			data := append([]byte(nil), valid[:31]...)
+			binary.BigEndian.PutUint16(data[26:28], 2)
+			return data
+		}(), want: "truncated ItemVariationData indices"},
+		{name: "truncated rows", data: append([]byte(nil), valid[:31]...), want: "truncated ItemVariationData rows"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := itemVariationStoreEncodedLength(tc.data); err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("extent error = %v, want message containing %q", err, tc.want)
+			}
+		})
+	}
+}
+
 func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T) {
 	store := makeHVARItemVariationStore(100, -25)
 	want := len(store)
