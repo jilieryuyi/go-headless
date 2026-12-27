@@ -16907,6 +16907,12 @@ func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t
 			wantError: "MarkFilteringSet index 0 out of range",
 		},
 		{
+			name: "referenced child requires missing GlyphClassDef after earlier child applies",
+			childFlags: []uint16{0, 0x0002},
+			childGDEFs: []*gposGlyphDefinition{nil, nil},
+			wantError: "require a GDEF GlyphClassDef",
+		},
+		{
 			name: "referenced child requires missing MarkAttachClassDef after earlier child applies",
 			childFlags: []uint16{0, 0x0100},
 			childGDEFs: []*gposGlyphDefinition{nil, nil},
