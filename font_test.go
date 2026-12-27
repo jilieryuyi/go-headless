@@ -22661,3 +22661,24 @@ func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 		t.Fatalf("non-contiguous ligature changed source order: %v", err)
 	}
 }
+
+
+func TestSplitTrailingVariationSelectors(t *testing.T) {
+	tests := []struct {
+		name, input, wantBase, wantSelectors string
+	}{
+		{name: "plain text", input: "AB", wantBase: "AB"},
+		{name: "BMP selector", input: "A\uFE0F", wantBase: "A", wantSelectors: "\uFE0F"},
+		{name: "supplementary selector", input: "A\U000E0100", wantBase: "A", wantSelectors: "\U000E0100"},
+		{name: "multiple trailing selectors", input: "A\uFE0F\U000E0100", wantBase: "A", wantSelectors: "\uFE0F\U000E0100"},
+		{name: "standalone selector", input: "\uFE0F", wantBase: "\uFE0F"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			base, selectors := splitTrailingVariationSelectors(tc.input)
+			if base != tc.wantBase || strings.Join(selectors, "") != tc.wantSelectors {
+				t.Fatalf("splitTrailingVariationSelectors(%q) = (%q, %q), want (%q, %q)", tc.input, base, strings.Join(selectors, ""), tc.wantBase, tc.wantSelectors)
+			}
+		})
+	}
+}
