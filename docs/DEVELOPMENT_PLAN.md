@@ -1,4 +1,7 @@
 ## Stage 4c
+- [x] Correct signed-delta alignment fixtures to encode the second point's X/Y long deltas as four big-endian bytes before testing 0–4 trailing bytes.
+- [x] Resolve ordinary contextual GSUB subtable offsets against the parent GSUB table, allowing payloads interleaved beyond the owning Lookup's bounded record slice.
+
 - [x] Remove the remaining GSUB execution-time rejection based solely on another Lookup's physical byte interval; retain LookupList bounds and format-specific parsing.
 - [x] Correct the trailing-glyph regression fixture to leave exactly four unconsumed zero bytes after decoding both X and Y coordinate streams (10 bytes total in this two-point fixture).
 
