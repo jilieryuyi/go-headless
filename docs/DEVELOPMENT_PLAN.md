@@ -139,8 +139,19 @@
 - [x] Verify VVAR's required implicit advance-height map rejects the same missing row; optional maps remain unaffected.
 - [x] Keep both regressions in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`a58d048d`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — implicit HVAR/VVAR advance-map missing-row behavior is covered end to end; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR and VVAR reject missing implicit advance delta rows; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** Both tables reject missing implicit advance delta rows without accepting malformed references or changing optional-map semantics; complete local tests pass. CI is ignored.
+## Stage 131 — Complete HVAR/FVAR axis-count mismatch coverage (2026-12-28)
+
+- [x] Extend the existing HVAR malformed-table regression to check both too-few and too-many FVAR axis counts.
+- [x] Assert `parseHVARTable` reports the axis-count mismatch explicitly for both cases.
+- [x] Reuse the existing `font_test.go` test; no new test file and no production-code change.
+- [x] Commit directly to `main` (`2df7e759`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — HVAR now has direct axis-count mismatch coverage alongside the existing VVAR/MVAR checks and GVAR/FVAR integration coverage; full local validation is pending. CI is ignored.
+
+**Acceptance:** HVAR rejects ItemVariationStore axis counts that disagree with FVAR for both lower and higher counts; complete local tests pass. CI is ignored.
