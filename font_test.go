@@ -19772,6 +19772,28 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[72:], 56)
 
 		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
+			if start == 120 && tc.secondSubtableFormat2 {
+				binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
+				binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
+				binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
+				binary.BigEndian.PutUint16(gpos[start+8:], 30) // ClassDef1
+				binary.BigEndian.PutUint16(gpos[start+10:], 38) // ClassDef2
+				binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
+				binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
+				binary.BigEndian.PutUint16(gpos[start+22:], uint16(firstAdvance)) // class pair (1,1)
+				binary.BigEndian.PutUint16(gpos[start+24:], 1) // Coverage format 1
+				binary.BigEndian.PutUint16(gpos[start+26:], 2)
+				binary.BigEndian.PutUint16(gpos[start+28:], 3)
+				binary.BigEndian.PutUint16(gpos[start+30:], 1) // ClassDef1 format 1
+				binary.BigEndian.PutUint16(gpos[start+32:], 3) // A and B
+				binary.BigEndian.PutUint16(gpos[start+34:], 2)
+				binary.BigEndian.PutUint16(gpos[start+36:], 1)
+				binary.BigEndian.PutUint16(gpos[start+38:], 1) // ClassDef2 format 1
+				binary.BigEndian.PutUint16(gpos[start+40:], 4) // B and C
+				binary.BigEndian.PutUint16(gpos[start+42:], 2)
+				binary.BigEndian.PutUint16(gpos[start+44:], 1)
+				return
+			}
 			coverageOffset := uint16(18)
 			if secondValueFormat != 0 {
 				coverageOffset = 20
@@ -19835,12 +19857,14 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		name               string
 		secondValueFormat  uint16
 		secondAdvance     int16
+		secondSubtableFormat2 bool
 		ignoreMarks        bool
 		wantAdvances       []float64
 	}{
 		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, secondAdvance: -1, wantAdvances: []float64{90, 99, 100}},
 		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, secondAdvance: 0, wantAdvances: []float64{90, 80, 100}},
 		{name: "explicit zero ValueRecord2 still consumes middle glyph", secondValueFormat: 4, secondAdvance: 0, wantAdvances: []float64{90, 100, 100}},
+		{name: "Format1 null ValueRecord2 wins over matching Format2 subtable then allows B/C", secondValueFormat: 0, secondAdvance: 0, secondSubtableFormat2: true, wantAdvances: []float64{90, 80, 100}},
 		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, secondAdvance: -1, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
