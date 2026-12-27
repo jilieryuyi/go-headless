@@ -1,3 +1,18 @@
+## Stage 93 — Apply parsed GVAR intermediate-region tuples through the simple-outline API (2026-12-28)
+
+- [x] Add an end-to-end simple-glyph regression whose parsed GVAR tuple embeds a peak coordinate and explicit intermediate start/end coordinates.
+- [x] Exercise the tuple at its lower region boundary (zero scalar) and at an interior coordinate (one-half scalar).
+- [x] Verify the weighted X/Y deltas reach the expected outline points while the four phantom-point entries remain unaffected.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`108cbd3b`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed intermediate-region tuple integration coverage is committed; user-local full-suite validation is pending.
+
+**Acceptance:** The parsed intermediate tuple contributes zero at its start boundary and applies the exact interpolated scalar at an interior normalized coordinate; the simple outline receives the expected rounded point deltas and the user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 92 — Keep the IgnoreMarks ligature fixture's horizontal metrics structurally valid (2026-12-28)
 
 - [x] Trace the reported `invalid horizontal metrics` failure to the nested IgnoreMarks fixture in `TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution`.
