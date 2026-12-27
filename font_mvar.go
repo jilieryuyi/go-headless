@@ -367,8 +367,8 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		{tag: "tasc", target: &result.TypoAscent, min: -32768, max: 32767},
 		{tag: "tdsc", target: &result.TypoDescent, min: -32768, max: 32767},
 		{tag: "tlgp", target: &result.TypoLineGap, min: -32768, max: 32767},
-		{tag: "wasc", target: &result.WinAscent, min: 0, max: 65535},
-		{tag: "wdsc", target: &result.WinDescent, min: 0, max: 65535},
+		{tag: "hcla", target: &result.WinAscent, min: 0, max: 65535},
+		{tag: "hcld", target: &result.WinDescent, min: 0, max: 65535},
 	} {
 		if !result.HasOS2Metrics {
 			break
