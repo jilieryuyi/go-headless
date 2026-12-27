@@ -81,11 +81,8 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		}
 	}
 
-	for runIndex, run := range runs {
+	for _, run := range runs {
 		sourceNodeID := run.SourceNodeID
-		if sourceNodeID == 0 {
-			sourceNodeID = runIndex + 1
-		}
 		mode := run.Style.WhiteSpace
 		if mode == "" {
 			mode = "normal"
