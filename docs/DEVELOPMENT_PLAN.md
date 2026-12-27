@@ -10,6 +10,8 @@
 
 **Evidence:** Reported failure was `cluster 2 XOffset = 6, want 17`. The RTL loop previously committed horizontal offsets while traversing pairs right-to-left; a later adjustment to the preceding glyph did not propagate to the already-positioned successor. Commit: `f32253b40272d562eac22a0c4d9c084b6f64242f`. The fix retains the reverse Y pass and adds a forward X pass over eligible CursivePos pairs. The existing test already asserts the filtering-set precedence and expected chained offsets `[0, 11, 17]`. No local Go test execution is available through the connected repository editor; CI is excluded.
 
+**Follow-up hardening:** The forward X pass is restricted to pairs successfully matched during this invocation. This preserves first-subtable-wins behavior when `matchedCursivePairs` already contains matches from an earlier subtable. Commit: `e0f5cbad2e16dddc560575165885a83d4408874d`.
+
 **Acceptance:** RTL CursivePos chains preserve the expected cumulative X offsets while retaining reverse-order Y attachment, including when LookupFlag excludes intervening glyphs.
 
 ---
