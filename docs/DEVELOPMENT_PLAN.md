@@ -9360,8 +9360,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Detect flattened component metadata whose concatenated source differs from the continuation cluster's original Text.
 - [x] Invalidate the complete MarkToLigature component mapping rather than selecting an anchor from stale metadata.
 - [x] Add a regression to the existing MarkToLigature variation-selector test; assert no mark attachment occurs and source/metadata remain unchanged.
-- [ ] Run the focused TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent and go test ./... -json -timeout=300s.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: b15b8b17c093b69474a834a675b4fab6969ca2e3; regression commit: a08dcd9d2087e4706de1590914b760ade03283c2. The Stage 4130 full-suite pass was reported before these changes and does not validate Stage 4131. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: b15b8b17c093b69474a834a675b4fab6969ca2e3; regression commit: a08dcd9d2087e4706de1590914b760ade03283c2. The Stage 4130 full-suite pass was reported before these changes and does not validate Stage 4131. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** For every source-only continuation with flattened component metadata, concatenating the preserved component strings must exactly equal the continuation cluster's original Text before those components can advance the ligature component index. Mismatches leave marks unattached and preserve source metadata; valid BMP/supplementary variation-selector cases continue to match.
