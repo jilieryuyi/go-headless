@@ -45,17 +45,19 @@ with measured positions and resolved line heights.
 
 ## Real-font integration baseline
 
-The font test module uses Go Regular from `golang.org/x/image/font/gofont/goregular`
-as a reproducible real TrueType fixture. The font was created for the Go project
-by Bigelow & Holmes and is distributed under a BSD-style license; the upstream
-font distribution's notice and disclaimer remain part of the dependency.
-The fixture is consumed directly from the Go module in tests, avoiding a
-duplicated binary asset in this repository.
+The font test module uses the Go Fonts family from
+`golang.org/x/image/font/gofont` as reproducible real TrueType fixtures.
+The family includes regular, bold, italic, medium, monospace, and small-caps
+variants. The fonts were created for the Go project by Bigelow & Holmes and
+are distributed under a BSD-style license; the upstream font distribution's
+notice and disclaimer remain part of the dependency. Tests consume fixtures
+directly from the Go module, avoiding duplicated binary font assets here.
 
-The integration regression verifies SFNT directory parsing, font metrics,
-Unicode cmap mapping, hmtx advances, `SFNTShaper.ShapeText` cluster/glyph
-consistency, and non-empty outline rasterization. This is a real-font baseline,
-not yet an OpenType complex-shaping conformance corpus: Go Regular does not
-provide coverage for all GSUB/GPOS script, language, mark, cursive, or variable
-font behaviors. Those cases remain explicit follow-up work and must use
-independently licensed fixtures with documented provenance.
+The table-driven integration regression runs the same assertions against 12
+family variants. It verifies SFNT directory parsing, font metrics, Unicode
+cmap mapping, hmtx advances, `SFNTShaper.ShapeText` cluster/glyph consistency,
+and non-empty outline rasterization. This is a real-font family baseline, not
+yet an OpenType complex-shaping conformance corpus: these fixtures do not
+establish coverage for all GSUB/GPOS script, language, mark, cursive, or
+variable-font behaviors. Those cases remain explicit follow-up work and must
+use independently licensed fixtures with documented provenance.
