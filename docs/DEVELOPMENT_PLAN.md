@@ -7474,12 +7474,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Apply W5-style adjacency checks for ET next to EN clusters.
 - [x] Keep unmatched separators neutral so they cannot bridge RTL strong-direction boundaries.
 - [x] Add focused helper regressions for hyphen, comma, Arabic-Indic separators, percent/currency symbols, mismatched numeric classes, and unmatched punctuation.
-- [ ] Run `TestBidiNumericSeparatorContextUsesWeakTypeRules`.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run `TestBidiNumericSeparatorContextUsesWeakTypeRules` (included in the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` (user reports all tests passed).
 - [ ] Add end-to-end visual-order and source-offset cases for numeric punctuation in both LTR and RTL paragraphs.
 
-**Status:** IMPLEMENTATION AND FOCUSED REGRESSIONS ADDED; validation pending. Source commit: 78a8b72f9e3810e4dddf78c1aaffca8c427570b0. Test commit: 909cc6ac81df3e33126168e017ec31825081fb02.
+**Status:** IMPLEMENTATION AND FOCUSED REGRESSIONS VALIDATED by the user's full-suite pass. Source commit: 78a8b72f9e3810e4dddf78c1aaffca8c427570b0. Test commit: 909cc6ac81df3e33126168e017ec31825081fb02.
 
 **Scope note:** This is deliberately a local cluster-context approximation of W4/W5, not a claim of full UAX #9 weak-type conformance. Multi-separator chains and complete weak-type resolution remain open until end-to-end tests and conformance data justify broader changes.
 
 **Validation boundary:** No Go tests were executed in this session. CI results are excluded.
+
+
+## Text layout Stage 4024 — Preserve numeric punctuation run in RTL paragraph — 2026-12-27
+
+- [x] Add an end-to-end `BuildTextLines` regression for a European-number sequence with a comma between Hebrew strong-RTL characters in an RTL paragraph.
+- [x] Assert the digit-separator-digit sequence remains in LTR internal order while the surrounding Hebrew text reorders.
+- [x] Assert visual source-byte offsets remain mapped to the original logical UTF-8 positions.
+- [x] Assert the numeric sequence's digits and comma expose LTR direction metadata.
+- [ ] Run `TestBuildTextLinesKeepsNumericSeparatorRunLTRInsideRTLParagraph`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit will be recorded after the code and test updates are committed.
+
+**Validation boundary:** The prior Stage 4023 helper implementation is validated by the user's full-suite pass. This newly added end-to-end expectation has not yet been run. CI results are excluded.
