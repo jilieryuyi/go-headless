@@ -1,3 +1,14 @@
+## Stage 4h — Accept repeated sorted GPOS FeatureTags (2026-12-27)
+
+- [x] Inspect the pinned DejaVu Sans v0.3.2 GPOS FeatureList: it contains sorted records with repeated `kern`, `mark`, and `mkmk` tags (9 records total).
+- [x] Correct `selectOpenTypePositioningFeaturesForScriptLanguage` to reject descending FeatureTags while permitting equal adjacent tags; uniqueness is not a FeatureList ordering requirement.
+- [x] Update the existing GPOS FeatureList regression test to accept repeated sorted tags while retaining rejection of descending tags, shared Feature table offsets, invalid offsets, and overlapping Feature payloads.
+- [ ] Wait for user local full-suite validation; investigate any new real-font failure without weakening unrelated structural checks.
+
+**Status:** IN_PROGRESS — GPOS FEATURE TAG ORDERING FIX COMMITTED; AWAITING LOCAL VALIDATION.
+
+**Acceptance:** DejaVu Sans shaping passes FeatureList validation; descending FeatureTags and malformed Feature table ranges remain rejected. CI is excluded.
+
 ## Stage 4g — Verify source revision and isolate DejaVu Sans GPOS absolute offset (2026-12-27)
 
 - [x] Re-fetch current `main` and verify the regression test source now accepts later-point OVERLAP_SIMPLE and uses a genuine partial ClassDef overlap fixture. The repeated user failure messages still describe the superseded test assertions, so the local checkout/reported run is not testing the latest committed test source.
