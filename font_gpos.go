@@ -1756,7 +1756,11 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			if candidate.LigatureSpanContinuation { continue }
 			if !candidate.HasGlyph { break }
 			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
-			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark || gposGlyphHasMarkClass(flags, candidate.GlyphID) {
+				// A mark visible to this lookup blocks attachment through it.
+				// Marks excluded by this lookup's own LookupFlag were skipped above.
+				break
+			}
 			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
 			break
 		}
