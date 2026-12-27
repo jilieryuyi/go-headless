@@ -19729,7 +19729,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 			2: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
 		}}
 		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, missing, flags, 1); err != nil { t.Fatal(err) }
-		pairKey := uint64(0)<<32 | uint64(1)
+		pairKey := uint64(1)
 		if flags.matchedCursivePairs[pairKey] { t.Fatal("missing cursive exit anchor was recorded as a match") }
 		if err := applyOpenTypeCursivePositioningWithLookup(&shaped, valid, flags, 1); err != nil { t.Fatal(err) }
 		if shaped.Clusters[1].XOffset != 12 || shaped.Clusters[1].YOffset != 16 { t.Fatalf("valid fallback did not position cursive pair: %+v", shaped.Clusters[1]) }
@@ -25392,8 +25392,8 @@ func TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState(t *testin
 	validFirstValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalidSecondValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 1, InnerIndex: 0}
 	value := gposPairAdjustment{
-		XPlacement: 3,
-		XAdvance:   2,
+		XPlacement:               3,
+		XAdvance:                 2,
 		SecondValueRecordPresent: true,
 		SecondXPlacement:         5,
 		Devices: [8]*gposDeviceTable{
