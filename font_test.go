@@ -24810,3 +24810,103 @@ func TestGPOSContextualReferencedAttachmentLookupsScopeSequenceTarget(t *testing
 		}
 	})
 }
+
+func TestGPOSAttachmentLookupsAreFailureAtomic(t *testing.T) {
+	badVariationAnchor := gposMarkBaseAnchor{
+		XDevice: &gposDeviceTable{VariationIndex: true},
+	}
+	assertUnchanged := func(t *testing.T, before, after []ShapedCluster) {
+		t.Helper()
+		if !reflect.DeepEqual(after, before) {
+			t.Fatalf("failed GPOS lookup partially modified clusters:\nbefore: %#v\nafter:  %#v", before, after)
+		}
+	}
+
+	t.Run("MarkToBase", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 8},
+			{GlyphID: 9, HasGlyph: true},
+			{GlyphID: 10, HasGlyph: true},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		lookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				9: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1}},
+				10: {Class: 0, Anchor: badVariationAnchor},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{7: {{X: 10}}},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, 1); err == nil {
+			t.Fatal("expected missing ItemVariationStore error")
+		}
+		assertUnchanged(t, before, shaped.Clusters)
+	})
+
+	t.Run("MarkToLigature", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 8, LigatureComponents: []string{"a"}},
+			{GlyphID: 9, HasGlyph: true},
+			{GlyphID: 10, HasGlyph: true},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				9: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1}},
+				10: {Class: 0, Anchor: badVariationAnchor},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				7: {Components: [][]*gposMarkBaseAnchor{{{X: 10}}}},
+			},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 1); err == nil {
+			t.Fatal("expected missing ItemVariationStore error")
+		}
+		assertUnchanged(t, before, shaped.Clusters)
+	})
+
+	t.Run("MarkToMark", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8},
+			{GlyphID: 2, HasGlyph: true, Advance: 4},
+			{GlyphID: 3, HasGlyph: true},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1}},
+				3: {Class: 0, Anchor: badVariationAnchor},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				1: {{X: 10}},
+				2: {{X: 6}},
+			},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 1); err == nil {
+			t.Fatal("expected missing ItemVariationStore error")
+		}
+		assertUnchanged(t, before, shaped.Clusters)
+	})
+
+	t.Run("CursivePos", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 4},
+			{GlyphID: 2, HasGlyph: true, Advance: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 4},
+			{GlyphID: 4, HasGlyph: true, Advance: 4},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{X: 5}},
+			2: {Entry: &gposMarkBaseAnchor{X: 2}},
+			3: {Exit: &gposMarkBaseAnchor{X: 7}},
+			4: {Entry: &badVariationAnchor},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, 1); err == nil {
+			t.Fatal("expected missing ItemVariationStore error")
+		}
+		assertUnchanged(t, before, shaped.Clusters)
+	})
+}
