@@ -1008,8 +1008,14 @@ func openTypeCoverageTableSize(data []byte) (int, error) {
 	count := int(binary.BigEndian.Uint16(data[2:4]))
 	switch binary.BigEndian.Uint16(data[:2]) {
 	case 1:
+		if count > (len(data)-4)/2 {
+			return 0, errors.New("goheadless: truncated GPOS Coverage format 1 glyph array")
+		}
 		return 4 + count*2, nil
 	case 2:
+		if count > (len(data)-4)/6 {
+			return 0, errors.New("goheadless: truncated GPOS Coverage format 2 range records")
+		}
 		return 4 + count*6, nil
 	default:
 		return 0, errors.New("goheadless: unsupported GPOS Coverage format")
