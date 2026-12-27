@@ -6969,8 +6969,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Extend the existing Format 2 multi-Lookup fixture so both selected Lookups carry explicit ValueRecord1 and ValueRecord2 adjustments for the same glyph pair.
 - [x] Assert both Lookup entries independently contribute to the first and second glyph advances, even though each ValueRecord2 consumes the second glyph within its own Lookup.
-- [ ] Run the focused PairPos multi-Lookup regression and the full Go test suite on the current main checkout.
+- [x] User reported full `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** TEST COMMITTED TO MAIN; user validation pending. Commits: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`, `af8f8c459346cd1c2490fc174716cc7d34e77255` (fixture boundary correction).
+**Status:** COMPLETED — implementation and regression accepted by the full user-reported Go test suite. Commits: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`, `af8f8c459346cd1c2490fc174716cc7d34e77255` (fixture boundary correction). Commits: `656fb217a515e1aec5b77d8b10f61554cfa9c86d`, `af8f8c459346cd1c2490fc174716cc7d34e77255` (fixture boundary correction).
 
 **Acceptance:** For the same visible glyph pair across two selected LookupList entries, both first-glyph and second-glyph ValueRecord adjustments accumulate in LookupList order; consumption/match state from one Lookup must not suppress the other.
