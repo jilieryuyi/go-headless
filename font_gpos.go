@@ -2204,10 +2204,33 @@ func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLook
 }
 
 func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil { return nil }
+	if shaped == nil {
+		return nil
+	}
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
-	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	// Match bookkeeping is part of the operation's observable state. Stage it
+	// alongside glyph positions so a later pair failure cannot leave earlier
+	// pairs marked as applied while the shaped clusters are rolled back.
+	var stagedFlags *gposPairLookup
+	if flags != nil {
+		flagCopy := *flags
+		stagedFlags = &flagCopy
+		if flags.matchedCursivePairs != nil {
+			flagCopy.matchedCursivePairs = make(map[uint64]bool, len(flags.matchedCursivePairs))
+			for key, matched := range flags.matchedCursivePairs {
+				flagCopy.matchedCursivePairs[key] = matched
+			}
+		}
+	}
+	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil {
+		return err
+	}
 	copy(shaped.Clusters, staged.Clusters)
+	if flags != nil && flags.matchedCursivePairs != nil && stagedFlags != nil {
+		for key, matched := range stagedFlags.matchedCursivePairs {
+			flags.matchedCursivePairs[key] = matched
+		}
+	}
 	return nil
 }
 
