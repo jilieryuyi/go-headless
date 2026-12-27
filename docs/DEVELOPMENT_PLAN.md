@@ -1,3 +1,16 @@
+## Stage 4y — Fix DejaVu Sans real-font test variable redeclaration (2026-12-27)
+
+- [x] Re-read the current `main` plan and the complete `TestSFNTShaperDejaVuSansGSUBRealFont` scope.
+- [x] Trace the compile failure to the second `markScale :=` declaration: `markScale` was already declared for the preceding MarkToBase assertions in the same test function.
+- [x] Change the later declaration to assignment (`markScale =`), preserving the recalculation from the MarkToLigature anchor metrics without introducing a shadow or changing the expected scale.
+- [x] Commit the focused test-source correction directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any subsequent failure without relying on CI.
+
+**Status:** IN_PROGRESS — the reported Go compile-time redeclaration is corrected and committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** The package compiles; the DejaVu Sans GSUB/GPOS real-font regression and full local test suite pass.
+---
+
 ## Stage 4x — Correct OS/2 typographic MVAR tag semantics (2026-12-27)
 
 - [x] Re-read the current MVAR parser and OS/2 metric application paths.
