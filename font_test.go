@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/go-fonts/dejavu/dejavusans"
 	"golang.org/x/image/font/gofont/goregular"
 	gobold "golang.org/x/image/font/gofont/gobold"
 	gobolditalic "golang.org/x/image/font/gofont/gobolditalic"
@@ -27668,5 +27669,43 @@ func TestSFNTShaperGoRegularRealFont(t *testing.T) {
 				t.Fatalf("Go font rasterization returned an empty mask: %v", mask)
 			}
 		})
+	}
+}
+
+
+// TestSFNTShaperDejaVuSansGSUBRealFont exercises a real font with OpenType
+// substitution tables, rather than relying only on synthetic table fixtures.
+func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
+	font, err := ParseFontContainer(dejavusans.TTF)
+	if err != nil {
+		t.Fatalf("parse DejaVu Sans: %v", err)
+	}
+	for _, tag := range []string{"GSUB", "GPOS"} {
+		if _, ok := font.Table(tag); !ok {
+			t.Fatalf("DejaVu Sans is missing its %s table", tag)
+		}
+	}
+
+	style := TextStyle{FontSize: "20px"}
+	const sample = "office"
+	shaped, err := (SFNTShaper{Font: font}).ShapeText(sample, style)
+	if err != nil {
+		t.Fatalf("shape DejaVu Sans %q: %v", sample, err)
+	}
+	if err := ValidateShapedText(sample, shaped); err != nil {
+		t.Fatalf("validate DejaVu Sans shaping: %v", err)
+	}
+	if len(shaped.Clusters) >= len([]rune(sample)) {
+		t.Fatalf("DejaVu Sans GSUB did not form an expected standard ligature for %q: got %d clusters", sample, len(shaped.Clusters))
+	}
+	var combinedText strings.Builder
+	for _, cluster := range shaped.Clusters {
+		combinedText.WriteString(cluster.Text)
+		if !cluster.HasGlyph {
+			t.Errorf("DejaVu Sans produced a glyph-less cluster for %q", cluster.Text)
+		}
+	}
+	if combinedText.String() != sample {
+		t.Fatalf("DejaVu Sans shaping changed source text: got %q, want %q", combinedText.String(), sample)
 	}
 }
