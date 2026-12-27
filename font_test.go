@@ -24958,3 +24958,60 @@ func TestGPOSContextualReferencedLookupChainIsFailureAtomic(t *testing.T) {
 		t.Fatalf("failed contextual lookup chain partially committed earlier SinglePos adjustment:\nbefore: %#v\nafter:  %#v", before, clusters)
 	}
 }
+
+func TestGPOSContextualMultipleMatchesAreFailureAtomic(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 8},
+		{GlyphID: 2, HasGlyph: true, XOffset: 2},
+		{GlyphID: 1, HasGlyph: true, Advance: 8},
+		{GlyphID: 3, HasGlyph: true, XOffset: 5, YOffset: 6},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input: [][]uint16{{2}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+					},
+				},
+				{
+					Input: [][]uint16{{3}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 2},
+					},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{
+				2: {XPlacement: 19, YPlacement: -7},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{
+						XDevice: &gposDeviceTable{VariationIndex: true},
+					}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{X: 11, Y: 13}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+	if err == nil {
+		t.Fatal("expected later contextual match to fail resolving MarkToBase VariationIndex")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed later contextual match retained earlier match adjustments:\nbefore: %#v\nafter:  %#v", before, clusters)
+	}
+}
