@@ -5994,3 +5994,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `556a3e7` (`fix: remove duplicate GSUB extension parser`).
 
 **Next:** Validate the latest `font_layout.go` and public `ShapeText` Type 8 fixture. If green, close Stage 3913 and begin Stage 3914 AlternateSubst (Lookup Type 3).
+
+
+## GSUB nested ExtensionSubst absolute-target bounds fix — 2026-12-27
+
+- [x] Trace the reported `first_wrapped_subtable` failure to the selected GSUB lookup parser rejecting an ExtensionSubst subtable offset solely because its absolute target lies beyond the byte slice bounded by the next LookupList entry.
+- [x] Keep ordinary non-extension subtable offsets strictly bounded by their Lookup record.
+- [x] Resolve ExtensionSubst offsets relative to the Lookup start, then bound each wrapper by the next extension target and the next LookupList record after that target.
+- [x] Preserve strict eight-byte wrapper-header and wrapped-payload offset validation through the shared ExtensionSubst parser.
+- [ ] Re-run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; USER VALIDATION PENDING.
+
+**Root cause:** The same-type nested ExtensionSubst fixture deliberately stores its second wrapper target after another LookupList record. The selected ligature/reverse-chain lookup parser incorrectly validated every subtable offset against the bounded Lookup slice before distinguishing Lookup Type 7. This rejected a valid absolute ExtensionSubst target before the contextual lookup-graph parser could resolve it. The correction keeps strict local bounds for ordinary lookup types and applies absolute table bounds plus sibling-target boundaries for ExtensionSubst wrappers.
+
+**Commit:** `d221721` (`fix: bound GSUB extension payloads by absolute table offsets`).
+
+**Next:** Verify the targeted nested ExtensionSubst regression and full suite. Do not begin AlternateSubst Type 3 until the current Type 8/ExtensionSubst path is green.
