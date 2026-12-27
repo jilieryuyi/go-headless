@@ -6693,5 +6693,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Added `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF` to the existing `font_gdef_test.go`.
 - The fixture uses GSUB LookupFlag `UseMarkFilteringSet`, its trailing set index, GDEF 1.2 MarkGlyphSetsDef, and a GlyphClassDef that marks the intervening glyph as a Mark.
 - Set 0 contains glyph 3 while the intervening mark is glyph 2; the contextual rule should skip glyph 2, substitute only the second input glyph, and preserve the skipped mark cluster.
-- Commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture) and `b6fec4e18d9ea770eff9c029508915f64cf91c18` (offset correction).
+- Commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture), `b6fec4e18d9ea770eff9c029508915f64cf91c18` (initial relocation), `f844aabab02b5cfe1475a2d41e587d5ff5f64f41` (remove duplicate draft), and `c8cf6ce1a24461c951544faa07c74e44109800ed` (correct per-field subtable offsets).
 - **Validation:** Pending focused and full local test runs. No production code changed.
