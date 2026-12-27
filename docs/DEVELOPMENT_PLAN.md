@@ -312,3 +312,16 @@
 **Status:** IMPLEMENTED; LOCALLY VALIDATED — public MVAR metric application now has direct boundary regressions for signed OS/2 typographic metrics. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** MVAR rejects positive and negative overflow for `hasc`, `hdsc`, and `hlgp` without wrapping or silently accepting an out-of-range result; complete local tests pass. CI is ignored.
+
+## Stage 144 — Reject signed overflow in MVAR-adjusted vertical metrics (2026-12-28)
+
+- [x] Expand vertical metric overflow coverage to all three standard MVAR targets: `vasc`, `vdsc`, and `vlgp`.
+- [x] Assert positive overflow at `math.MaxInt16` and negative overflow at `math.MinInt16` through `FontMetricsWithVariations`.
+- [x] Use per-case signed ItemVariationStore deltas and full normalized `wght=200` evaluation.
+- [x] Reuse the existing `font_test.go` vertical MVAR test and vhea fixture; no new test file or production-code change.
+- [x] Commit directly to `main` (`88e0f404`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — vertical ascender, descender, and line-gap signed boundary cases are covered through the public metrics API. Awaiting user-local test results.
+
+**Acceptance:** MVAR rejects signed overflow for all three vhea typographic metrics without wrapping; complete local tests pass. CI is ignored.
