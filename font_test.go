@@ -30605,7 +30605,7 @@ func TestOpenTypeGvarPhantomPointsAdjustVerticalMetrics(t *testing.T) {
 	}
 }
 
-func TestOpenTypeGvarPhantomMetricsPreserveBearingWithoutOutline(t *testing.T) {
+func TestOpenTypeGvarPhantomMetricsAdjustBearingWithoutOutline(t *testing.T) {
 	phantom := [4]GlyphPoint{{X: 2}, {X: 5}, {Y: 4}, {Y: -2}}
 	hAdvance, hBearing, err := applyGvarHorizontalPhantomMetrics(100, 7, GlyphOutline{}, GlyphOutline{}, phantom)
 	if err != nil {
