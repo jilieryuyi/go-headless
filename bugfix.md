@@ -6672,6 +6672,8 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** The regressions from this report are closed based on user-reported local verification. Relevant fix commits: `a84dc209abd7f5a015a89fab2722fe77e83ed503`, `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c`.
 
 ## New regression — ChainContextSubst MarkAttachmentType through parsed GDEF
+- Fixture correction: the ChainContextSubst intervening glyph is explicitly assigned GDEF GlyphClassDef value 3 (Mark), while its MarkAttachClassDef value is 2. Commit: `aafb8258030a16ae679c38946f1c05094e92125c`. Focused and full validation remains pending.
+
 
 - Added `TestSFNTShaperAppliesGSUBChainContextMarkAttachmentTypeFromGDEF` in the existing `font_gdef_test.go` module test file.
 - The test builds a Type-6 ChainContextSubst Format 3 lookup with a nested SingleSubst lookup and a parsed GDEF MarkAttachClassDef.
