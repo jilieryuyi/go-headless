@@ -1,3 +1,16 @@
+## Stage 3xxx — Cover RTL CursivePos mark attachment and filtering-set flags (2026-12-27)
+
+- [x] Add RTL CursivePos chain coverage where MarkAttachmentType excludes an intervening GDEF mark.
+- [x] Add RTL CursivePos chain coverage where UseMarkFilteringSet excludes an intervening mark outside the selected set.
+- [x] Verify excluded-mark advances still contribute to the following glyph's horizontal origin, excluded marks retain their offsets, and only eligible adjacent pairs are recorded.
+- [ ] Run the focused regressions and full suite after synchronization.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** Added table-driven subtests to the existing `font_test.go` test group. Both filtering modes exercise the same RTL backward-propagation chain and assert pair keys using zero-based cluster indexes. Commit: `67d50f659b312af7cd97e0e3c0dba7f2f428eee7`. No local test execution is claimed. CI is excluded.
+
+---
+
 ## Stage 3xxx — Correct RTL CursivePos overflow fixture to OpenType anchor range (2026-12-27)
 
 - [x] Replace out-of-range floating-point anchor literals with valid signed 16-bit design-unit coordinates.
