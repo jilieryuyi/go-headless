@@ -897,6 +897,7 @@
 - [x] Accumulate the complete decoded-value budget during the structural preflight, before any large decoded region/delta allocations.
 - [x] Preserve the existing decoded-value cap and reject malformed region references with a specific error.
 - [x] Strengthen the existing malformed-store regression in `font_test.go`; no new test files.
+- [x] Correct regression fixtures so truncated region-list overlap is detected before header interpretation, and budget exhaustion is tested with distinct non-overlapping subtables.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN_PROGRESS — region-reference and aggregate allocation-budget preflight committed directly to `main`; awaiting full local test feedback.
