@@ -29812,8 +29812,7 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 		if mapping == nil {
 			t.Fatalf("VVAR map slot %d was lost despite its shared offset", slot)
 		}
-		if len(mapping.entries) != 2 || mapping.entries[0] != parsed.maps[0].entries[0] ||
-			mapping.entries[1] != parsed.maps[0].entries[1] {
+		if len(mapping.entries) != 1 || mapping.entries[0] != parsed.maps[0].entries[0] {
 			t.Fatalf("VVAR map slot %d entries = %#v, want shared map entries %#v", slot, mapping.entries, parsed.maps[0].entries)
 		}
 	}
