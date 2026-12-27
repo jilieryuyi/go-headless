@@ -8409,3 +8409,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. The new regression is grouped in the existing `font_test.go` module test file. It does not change production parsing or execution. The preceding Stages 4074–4076 are accepted based on the user's full-suite pass report; this newly added Stage 4077 test still requires a fresh local run.
 
 **Next:** If Stage 4077 passes, extend the same matrix to sparse class definitions and zero-valued default classes, then verify malformed out-of-range class assignments are rejected without corrupting valid sibling cells. CI results are excluded.
+
+
+## Stage 4077 follow-up — 2026-12-27: correct VariationIndex interpolation expectation
+
+- [x] Trace the reported Format 2 VariationIndex failure to its test fixture: coordinate 0.25 in the [0, 0.5, 1] region has scalar 0.5.
+- [x] Correct the expected result from 12 to 6 for delta 6 at scale 2; preserve the interpolation case rather than changing production behavior.
+- [x] Keep the multi-cell matrix isolation regression in the existing font module test file.
+- [ ] Run `TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute`.
+- [ ] Run `TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation` and the Format 2 bounds/shared-reference regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST EXPECTATION FIX COMMITTED; LOCAL VALIDATION PENDING. The reported mismatch is consistent with the Variation Region interpolation weight; no production GPOS code was changed. Do not mark this stage validated until the user reruns the tests. CI results are excluded.

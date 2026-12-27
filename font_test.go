@@ -12576,8 +12576,10 @@ func TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute(t *t
 	); err != nil {
 		t.Fatalf("execute parsed PairPos format 2 VariationIndex references: %v", err)
 	}
-	if left.Advance != 12 || right.YOffset != 12 {
-		t.Fatalf("PairPos format 2 VariationIndex effects = first advance %v, second y offset %v; want 12 and 12", left.Advance, right.YOffset)
+	// The coordinate 0.25 has a 0.5 scalar in the [0, 0.5, 1]
+	// variation region, so delta 6 at scale 2 contributes 6.
+	if left.Advance != 6 || right.YOffset != 6 {
+		t.Fatalf("PairPos format 2 VariationIndex effects = first advance %v, second y offset %v; want 6 and 6", left.Advance, right.YOffset)
 	}
 }
 
