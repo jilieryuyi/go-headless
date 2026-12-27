@@ -12,49 +12,80 @@ const (
 	InlineTextHardBreak
 )
 
+// InlineTextSourceRange maps bytes in normalized item text back to the source
+// text node. Multiple ranges may map to the same normalized bytes after CSS
+// whitespace collapsing (for example, a run of spaces becoming one space).
+type InlineTextSourceRange struct {
+	SourceNodeID   int
+	SourceStartByte int
+	SourceEndByte   int
+	TextStartByte   int
+	TextEndByte     int
+}
+
 // InlineTextItem is normalized inline content with its originating computed
 // style. AllowSoftWrap is false for white-space modes that prohibit soft wraps.
+// SourceRanges retain provenance through whitespace normalization and coalescing.
 type InlineTextItem struct {
-	Kind           InlineTextItemKind
-	Text           string
-	Style          TextStyle
-	AllowSoftWrap  bool
+	Kind          InlineTextItemKind
+	Text          string
+	Style         TextStyle
+	AllowSoftWrap bool
+	SourceRanges  []InlineTextSourceRange
 }
 
 // FormatTextRuns applies the modeled CSS white-space preprocessing to DOM text
 // runs. It joins collapsible whitespace across adjacent DOM/style boundaries,
 // normalizes preserved CR/LF/FF segment breaks to hard-break items, and retains
-// source styles for emitted content. It does not perform line breaking,
-// shaping, glyph measurement, or line-box construction.
+// source styles and byte provenance for emitted content. It does not perform
+// line breaking, shaping, glyph measurement, or line-box construction.
 func FormatTextRuns(runs []TextRun) []InlineTextItem {
 	var items []InlineTextItem
 	var pendingSpace bool
 	var pendingStyle TextStyle
 	var pendingWrap bool
+	var pendingSources []InlineTextSourceRange
 	atLineStart := true
 
-	appendContent := func(text string, style TextStyle, allowWrap bool) {
+	appendContent := func(text string, style TextStyle, allowWrap bool, sources []InlineTextSourceRange) {
 		if text == "" {
 			return
 		}
 		if n := len(items); n > 0 && items[n-1].Kind == InlineTextContent &&
 			items[n-1].Style == style && items[n-1].AllowSoftWrap == allowWrap {
-			items[n-1].Text += text
-			return
+				item := &items[n-1]
+				base := len(item.Text)
+				item.Text += text
+				for _, source := range sources {
+					source.TextStartByte += base
+					source.TextEndByte += base
+					item.SourceRanges = append(item.SourceRanges, source)
+				}
+				return
 		}
 		items = append(items, InlineTextItem{
 			Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: allowWrap,
+			SourceRanges: append([]InlineTextSourceRange(nil), sources...),
 		})
 	}
 	flushSpace := func() {
 		if pendingSpace {
-			appendContent(" ", pendingStyle, pendingWrap)
+			for i := range pendingSources {
+				pendingSources[i].TextStartByte = 0
+				pendingSources[i].TextEndByte = 1
+			}
+			appendContent(" ", pendingStyle, pendingWrap, pendingSources)
 			pendingSpace = false
+			pendingSources = nil
 			atLineStart = false
 		}
 	}
 
-	for _, run := range runs {
+	for runIndex, run := range runs {
+		sourceNodeID := run.SourceNodeID
+		if sourceNodeID == 0 {
+			sourceNodeID = runIndex + 1
+		}
 		mode := run.Style.WhiteSpace
 		if mode == "" {
 			mode = "normal"
@@ -68,9 +99,14 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		allowWrap := mode != "nowrap" && mode != "pre"
 		if run.HardBreak {
 			pendingSpace = false
+			pendingSources = nil
 			atLineStart = true
 			items = append(items, InlineTextItem{
 				Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
+				SourceRanges: []InlineTextSourceRange{{
+					SourceNodeID: sourceNodeID, SourceStartByte: run.SourceStartByte,
+					SourceEndByte: run.SourceStartByte,
+				}},
 			})
 			continue
 		}
@@ -78,21 +114,27 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		collapseSpaces := collapseAll || mode == "pre-line"
 		preserveBreaks := mode == "pre" || mode == "pre-wrap" || mode == "pre-line" || mode == "break-spaces"
 
-		runes := []rune(run.Text)
-		for i := 0; i < len(runes); i++ {
-			r := runes[i]
+		for offset, r := range run.Text {
+			runeBytes := len(string(r))
+			source := InlineTextSourceRange{
+				SourceNodeID: sourceNodeID,
+				SourceStartByte: run.SourceStartByte + offset,
+				SourceEndByte: run.SourceStartByte + offset + runeBytes,
+			}
 			isSegmentBreak := r == '\n' || r == '\r' || r == '\f'
-			if r == '\r' && i+1 < len(runes) && runes[i+1] == '\n' {
-				i++
+			if r == '\r' && offset+runeBytes < len(run.Text) && run.Text[offset+runeBytes] == '\n' {
+				source.SourceEndByte++
 			}
 
 			if preserveBreaks && isSegmentBreak {
 				// CSS pre-line discards collapsible spaces at both sides of
 				// preserved segment breaks.
 				pendingSpace = false
+				pendingSources = nil
 				atLineStart = true
 				items = append(items, InlineTextItem{
 					Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
+					SourceRanges: []InlineTextSourceRange{source},
 				})
 				continue
 			}
@@ -105,6 +147,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 					pendingStyle = run.Style
 					pendingWrap = allowWrap
 				}
+				pendingSources = append(pendingSources, source)
 				continue
 			}
 			if collapseAll && isSegmentBreak {
@@ -113,10 +156,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 					pendingStyle = run.Style
 					pendingWrap = allowWrap
 				}
+				pendingSources = append(pendingSources, source)
 				continue
 			}
 			flushSpace()
-			appendContent(string(r), run.Style, allowWrap)
+			source.TextStartByte = 0
+			source.TextEndByte = runeBytes
+			appendContent(string(r), run.Style, allowWrap, []InlineTextSourceRange{source})
 			atLineStart = false
 		}
 	}
@@ -124,6 +170,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 	// inline formatting context, just as it does at a preserved line break.
 	if pendingSpace && strings.EqualFold(trimCSSWhitespace(pendingStyle.WhiteSpace), "pre-line") {
 		pendingSpace = false
+		pendingSources = nil
 	}
 	flushSpace()
 	return items
