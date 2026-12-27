@@ -37351,8 +37351,52 @@ func TestOpenTypeChainContextPositionFormat3AllowsCrossSectionSharedCoverage(t *
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOverlaps(t *testing.T) {
+	tests := []struct {
+		name    string
+		offsets [3]int // Backtrack, Input, Lookahead
+	}{
+		{name: "backtrack-input", offsets: [3]int{16, 18, 26}},
+		{name: "input-lookahead", offsets: [3]int{26, 16, 18}},
+		{name: "backtrack-lookahead", offsets: [3]int{16, 26, 18}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := make([]byte, 40)
+			binary.BigEndian.PutUint16(data[0:], 3)
+			binary.BigEndian.PutUint16(data[2:], 1)
+			binary.BigEndian.PutUint16(data[4:], uint16(tt.offsets[0]))
+			binary.BigEndian.PutUint16(data[6:], 1)
+			binary.BigEndian.PutUint16(data[8:], uint16(tt.offsets[1]))
+			binary.BigEndian.PutUint16(data[10:], 1)
+			binary.BigEndian.PutUint16(data[12:], uint16(tt.offsets[2]))
+			binary.BigEndian.PutUint16(data[14:], 0)
+
+			// Write each distinct child table in ascending offset order. The
+			// earlier table's declared extent is still cut off by its sibling.
+			ordered := append([]int(nil), tt.offsets[:]...)
+			sort.Ints(ordered)
+			last := -1
+			for _, offset := range ordered {
+				if offset == last {
+					continue
+				}
+				last = offset
+				binary.BigEndian.PutUint16(data[offset:], 1)   // Coverage format 1
+				binary.BigEndian.PutUint16(data[offset+2:], 1) // One glyph
+				binary.BigEndian.PutUint16(data[offset+4:], 5)
+			}
+			if _, err := parseOpenTypeChainContextPositionFormat3(data, 64, 8); err == nil {
+				t.Fatalf("accepted partially overlapping Coverage tables: offsets=%v data=%x", tt.offsets, data)
+			}
+		})
+	}
+}
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
+		// Distinct Backtrack/Input/Lookahead offsets with a partial Coverage overlap.
+		{0, 3, 0, 1, 0, 16, 0, 1, 0, 18, 0, 1, 0, 26, 0, 0, 0, 1, 0, 5, 0, 1, 0, 1, 0, 5, 0, 1, 0, 1, 0, 5},
 		// Backtrack, Input, and Lookahead legally share one Coverage table.
 		{0, 3, 0, 1, 0, 16, 0, 1, 0, 16, 0, 1, 0, 16, 0, 0, 0, 1, 0, 1, 0, 5},
 		// Two input positions legally share one Coverage table.
