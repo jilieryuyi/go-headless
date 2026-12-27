@@ -27680,7 +27680,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Allow the initial about:blank Document's metadata, root/body, selector, and ID snapshots to be read directly while preserving Page/frame attachment, same-origin, and generation checks.
 - [x] Keep committed child Documents on the existing Runtime-owner dispatch path; do not weaken stale-generation or cross-origin protections.
 - [x] Extend the existing iframe facade regression in page_test.go to cover empty metadata and selector/ID reads; no new test file or dependency.
-- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passes on this current `main` checkout (2026-12-28).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
@@ -27690,7 +27690,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Reassess the repeated regression: an initial about:blank Frame can carry a parser-session pointer before that session has a usable Runtime owner, so checking only session == nil is insufficient.
 - [x] Route initial about:blank Document, selector, and ID snapshots through the Runtime-independent snapshot path whenever the parser session or its owner is unavailable.
 - [x] Keep committed Documents with a live Runtime owner on the existing owner-dispatch path and retain same-origin, attachment, and generation checks.
-- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passes on this current `main` checkout (2026-12-28).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
@@ -27700,7 +27700,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Use the observed regression output to distinguish a successful initial Document snapshot from an incorrect test assumption: newDocument initializes an HTML and BODY skeleton.
 - [x] Update the existing iframe facade test to assert HTML/BODY tag names, blank title, about:blank URL, complete readyState, one HTML selector match, and a null result for a missing ID.
 - [x] Keep the production Runtime-independent snapshot implementation unchanged; this failure is an expectation mismatch, not a remaining owner-availability error.
-- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passes on this current `main` checkout (2026-12-28).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
