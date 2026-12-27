@@ -26470,4 +26470,33 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	if got := shaped.Clusters[0].Advance; got != 125 {
 		t.Fatalf("post-GSUB GPOS advance = %v, want 125; cluster=%+v", got, shaped.Clusters[0])
 	}
+
+	// Repeat the pipeline with GSUB ReverseChainSingleSubst (Lookup Type 8),
+	// proving that GPOS consumes the glyph produced by the selected lookup.
+	reverseChain := make([]byte, 18)
+	put16(reverseChain, 0, 1)  // ReverseChainSingleSubst format 1.
+	put16(reverseChain, 2, 12) // Input Coverage.
+	put16(reverseChain, 4, 0)  // BacktrackGlyphCount.
+	put16(reverseChain, 6, 0)  // LookaheadGlyphCount.
+	put16(reverseChain, 8, 1)  // GlyphCount.
+	put16(reverseChain, 10, 2) // Substitute glyph 1 -> glyph 2.
+	put16(reverseChain, 12, 1) // Coverage format 1.
+	put16(reverseChain, 14, 1) // One covered glyph.
+	put16(reverseChain, 16, 1) // Input glyph 1.
+	appendTable("GSUB", buildLayout("ccmp", 8, reverseChain))
+	shaped = ShapedText{Clusters: []ShapedCluster{
+		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 100},
+	}}
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GSUB ReverseChain substitution: %v", err)
+	}
+	if got := shaped.Clusters[0].GlyphID; got != 2 {
+		t.Fatalf("ReverseChain GSUB glyph = %d, want substituted glyph 2", got)
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply GPOS after ReverseChain GSUB: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 125 {
+		t.Fatalf("post-ReverseChain GPOS advance = %v, want 125; cluster=%+v", got, shaped.Clusters)
+	}
 }
