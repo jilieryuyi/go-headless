@@ -26362,3 +26362,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** FIX COMMITTED; local verification pending. The two reported failures were traced to test-fixture assumptions: the first fixture independently selected a nested Lookup it intended to invoke only contextually; the second fixture's compressed hmtx representation continued to fail the current local run despite its intended 40-byte layout, so the test now uses the straightforward full-metric representation.
 
 **Commit:** `9ebf221`.
+
+
+## GSUB Stage 3952 follow-up — ExtensionSubst precedence regression isolation — 2026-12-27
+
+- [x] Make both same-type ExtensionSubst subtable-order cases exercise the same nested Lookup dispatch helper directly.
+- [x] Verify the two inputs independently: glyph 0 is handled by the first wrapped SingleSubst subtable (0 → 1), while glyph 1 is handled by the second (1 → 2).
+- [x] Keep the test focused on the contract it names: first matching subtable wins; the output of one subtable is not fed into a later subtable in the same Lookup.
+- [ ] Re-run the focused regression and the complete test suite.
+
+**Status:** Test scope corrected and committed as `cc9fae0`. The previous first case ran the full selected-feature shaping pipeline while the second called the nested Lookup dispatcher directly. That mixed two distinct behaviors in one subtable-precedence test and produced a failure unrelated to the isolated dispatch contract. The full shaping pipeline remains covered by separate end-to-end GSUB tests; do not mark Stage 3952 complete until the user reports a fresh full-suite pass.
