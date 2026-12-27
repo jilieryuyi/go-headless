@@ -7342,3 +7342,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST ASSERTIONS COMMITTED; validation pending. Commit: `4f118f2`.
 
 **Scope:** This stage does not claim complete UAX #9 neutral resolution. It protects the intended fallback behavior while the next conformance work targets weak and neutral character resolution.
+
+
+## Text layout Stage 4016 — Preserve LRO/RLO override semantics during cluster reordering — 2026-12-27
+
+- [x] Reproduce the user's regression: `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` produced `ABCD` instead of `ACBD`.
+- [x] Trace the regression to Stage 4014's Unicode-class direction resolution overwriting the explicit RLO direction on strong LTR clusters.
+- [x] Track the active LRO/RLO override in the explicit embedding stack.
+- [x] Apply the active override to each cluster's visual direction and source-span direction before resolving its L2 level.
+- [x] Preserve inherited override state through nested LRE/RLE embeddings and restore the previous state when PDF pops the stack.
+- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and related explicit embedding/override tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- [ ] Add complementary LRO and nested override regression coverage after the targeted fix is validated.
+
+**Status:** FIX COMMITTED; local validation pending. Commit: `6a177f2`.
+
+**Root cause:** Unicode BiDi class lookup correctly identifies the underlying strong character as LTR or RTL, but LRO/RLO controls intentionally override that class within their scope. The cluster-level correction had no override state, so it changed RLO-contained Latin clusters back to LTR before L2 reordering. The explicit embedding stack now carries the active override and applies it after Unicode class classification; PDF restores the enclosing override state by popping the stack.
+
+**Validation boundary:** The fix is committed to `main`; no local Go test execution is available in this session. CI results are excluded.
