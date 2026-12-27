@@ -9020,6 +9020,27 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 			t.Fatal("accepted backtrack Coverage truncated by its next sibling")
 		}
 	})
+	t.Run("rejects input Coverage truncated by its next sibling", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[6:], 21) // Backtrack Coverage begins before input Coverage is complete.
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted input Coverage truncated by the backtrack sibling")
+		}
+	})
+	t.Run("rejects truncated lookahead Coverage", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[10:], 30) // Only four bytes remain for a six-byte Coverage.
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted lookahead Coverage truncated at the subtable boundary")
+		}
+	})
+	t.Run("rejects Coverage glyph outside font", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[32:], 16) // Backtrack Coverage glyph.
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted out-of-range glyph in reverse-chain context Coverage")
+		}
+	})
 }
 
 func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
