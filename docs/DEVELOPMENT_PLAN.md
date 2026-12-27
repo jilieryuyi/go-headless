@@ -9399,8 +9399,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Validate the cumulative advance after each cluster before applying mark-anchor arithmetic.
 - [x] Return a specific MarkToBase advance-accumulation error for non-finite values.
 - [x] Add a regression in the existing font_gdef_test.go module using a non-finite base advance and assert the public wrapper leaves mark offsets unchanged on failure.
-- [ ] Run `go test . -run '^TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Run `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: 524f2a3ea9b340b2e4a73d50ede555529e5ae818; regression commit: 4f48254af65f2054579a69bff0926c0a14035b63. The Stage 4133 full-suite pass was reported before these changes and does not validate Stage 4134. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: 524f2a3ea9b340b2e4a73d50ede555529e5ae818; regression commit: 4f48254af65f2054579a69bff0926c0a14035b63. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** MarkToBase rejects non-finite cumulative pen advances before changing the target mark. The wrapper's staged update semantics ensure failed attachment is atomic.
