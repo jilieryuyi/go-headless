@@ -391,7 +391,7 @@ func decodeGvarPackedDeltas(data []byte, count int) (deltas []int16, consumed in
 		consumed++
 		runCount := int(control&0x3f) + 1
 		if runCount > count-decoded {
-			return nil, 0, false, errors.New("goheadless: gvar packed delta run exceeds declared count")
+			return nil, 0, errors.New("goheadless: gvar packed delta run exceeds declared count")
 		}
 		switch {
 		case control&0x80 != 0:
