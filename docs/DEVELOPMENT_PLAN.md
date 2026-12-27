@@ -7839,3 +7839,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Implementation commits:** `7560fd32b05b3377e5b130d8a3b09f0a2633bce9` (atomicity fix), `01e986c1f160c7d9f21fca7fbb23def73892aabf` (regression), `b1bc5de4cb098cfc9cc1fc26703a33f42f045553` (compile fix).
 
 **Status:** COMPILE FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. The reported failure was a compile-time test-helper type mismatch, not a failing runtime test. The latest full-suite pass predates Stage 4047. CI results are excluded.
+
+
+### Stage 4047 validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the compile-safe test-helper correction.
+- [x] Close whole-run contextual GPOS atomicity, direct/indirect cycle handling, recursion-boundary behavior, and the corrected `uint16` LookupListIndex fixtures.
+
+**Status:** COMPLETED — user-reported full-suite validation accepted. Implementation and compile-fix commits: `7560fd32b05b3377e5b130d8a3b09f0a2633bce9`, `01e986c1f160c7d9f21fca7fbb23def73892aabf`, `b1bc5de4cb098cfc9cc1fc26703a33f42f045553`. CI results are excluded.
+
+## Font shaping Stage 4048 — Execute every GPOS contextual PosLookupRecord
+
+- [x] Add a contextual rule with multiple PosLookupRecords targeting the same input SequenceIndex and verify every referenced SinglePos adjustment accumulates.
+- [x] Add a later record targeting a different input SequenceIndex and verify that target is also positioned.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused `TestGPOSContextualLookupExecutesEveryPositionRecord` regression.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `384bd04272ad979c02e6e8a5fc939fd2ae80ef85`. The Stage 4047 full-suite pass predates this new test and does not validate Stage 4048.
+
+**Next:** After validation, continue contextual GPOS integration coverage for mixed referenced lookup types and LookupFlag-filtered target glyphs, while preserving record order and atomic failure behavior.
