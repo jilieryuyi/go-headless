@@ -34605,7 +34605,7 @@ func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
 			}
 			hvarDelta, err := hvar.store.evaluateDelta(0, 0, []float64{1})
 			if err != nil || hvarDelta != tc.want {
-				t.Fatalf("HVAR advance delta = %v, %v; want %v", hvarDelta, err, tc.want)
+				t.Fatalf("HVAR implicit advance delta = %v, %v; want %v", hvarDelta, err, tc.want)
 			}
 
 			vvar, err := parseVVARTable(makeVVARTable(store, [4][]byte{nil, nil, nil, nil}), 1)
@@ -34614,7 +34614,36 @@ func TestHVARVVARItemVariationStoresDecodeSignedDeltaWidths(t *testing.T) {
 			}
 			vvarDelta, err := vvar.delta(0, 0, []float64{1})
 			if err != nil || vvarDelta != tc.want {
-				t.Fatalf("VVAR advance-height delta = %v, %v; want %v", vvarDelta, err, tc.want)
+				t.Fatalf("VVAR implicit advance-height delta = %v, %v; want %v", vvarDelta, err, tc.want)
+			}
+
+			// An explicit advance map must select the same signed delta row
+			// without changing its decoded value. Both glyphs map to (0, 0).
+			mapping := []byte{0, 0, 0, 2, 0, 0, 0, 0}
+			mappedHVAR, err := parseHVARTable(makeHVARTable(store, mapping), 1)
+			if err != nil {
+				t.Fatalf("parse HVAR explicit advance map: %v", err)
+			}
+			mappedHVARIndex := mappedHVAR.advanceMap.index(1)
+			if mappedHVARIndex != (deltaSetIndex{outer: 0, inner: 0}) {
+				t.Fatalf("HVAR explicit advance map index = %+v, want (0, 0)", mappedHVARIndex)
+			}
+			mappedHVARDelta, err := mappedHVAR.store.evaluateDelta(mappedHVARIndex.outer, mappedHVARIndex.inner, []float64{1})
+			if err != nil || mappedHVARDelta != tc.want {
+				t.Fatalf("HVAR explicit advance delta = %v, %v; want %v", mappedHVARDelta, err, tc.want)
+			}
+
+			mappedVVAR, err := parseVVARTable(makeVVARTable(store, [4][]byte{mapping, nil, nil, nil}), 1)
+			if err != nil {
+				t.Fatalf("parse VVAR explicit advance map: %v", err)
+			}
+			mappedVVARIndex := mappedVVAR.maps[0].index(1)
+			if mappedVVARIndex != (deltaSetIndex{outer: 0, inner: 0}) {
+				t.Fatalf("VVAR explicit advance map index = %+v, want (0, 0)", mappedVVARIndex)
+			}
+			mappedVVARDelta, err := mappedVVAR.delta(mappedVVARIndex.outer, mappedVVARIndex.inner, []float64{1})
+			if err != nil || mappedVVARDelta != tc.want {
+				t.Fatalf("VVAR explicit advance-height delta = %v, %v; want %v", mappedVVARDelta, err, tc.want)
 			}
 		})
 	}
