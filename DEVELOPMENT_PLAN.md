@@ -1,6 +1,6 @@
 ## HVAR left-side-bearing deltas through shaping and rasterization (2026-12-28)
 
-- [ ] Extend the parsed HVAR representation to retain the LSB DeltaSetIndexMap (map slot 1) alongside the advance map; preserve its implicit glyph-index mapping when the map offset is zero.
+- [ ] Extend the parsed HVAR representation to retain the LSB DeltaSetIndexMap (map slot 1) alongside the advance map; treat a NULL LSB map as no side-bearing variation data (only the advance-width map has implicit glyph-index mapping).
 - [ ] Expose a variation-aware horizontal side-bearing query in design units without changing the existing `GlyphHorizontalMetricsWithVariations` signature or rounding fractional HVAR deltas.
 - [ ] During final post-GSUB metric assignment, apply the HVAR LSB delta as a glyph-origin X offset using the same normalized variation coordinates and font-size scale; do not double-apply gvar phantom-point behavior when HVAR is absent.
 - [ ] Make `SFNTRasterizer` include each shaped cluster's XOffset when placing its outline, so HVAR side-bearing changes affect actual raster coverage.
