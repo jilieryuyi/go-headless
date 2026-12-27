@@ -7859,3 +7859,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `384bd04272ad979c02e6e8a5fc939fd2ae80ef85`. The Stage 4047 full-suite pass predates this new test and does not validate Stage 4048.
 
 **Next:** After validation, continue contextual GPOS integration coverage for mixed referenced lookup types and LookupFlag-filtered target glyphs, while preserving record order and atomic failure behavior.
+
+
+### Stage 4048 implementation update — all PosLookupRecords
+
+- [x] Add a regression proving that multiple records targeting the same SequenceIndex accumulate their SinglePos adjustments in record order.
+- [x] Verify a later record targeting another SequenceIndex also executes.
+- [x] Keep the regression in `font_test.go`.
+- [ ] Run focused and full local tests.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `384bd04272ad979c02e6e8a5fc939fd2ae80ef85`.
+
+## Font shaping Stage 4049 — GPOS contextual dependency LookupFlag filtering
+
+- [x] Add a regression where a referenced SinglePos lookup uses IgnoreMarks and its PosLookupRecord target is a GDEF-classified mark glyph.
+- [x] Verify the flagged lookup is skipped for that target and a subsequent record still applies its adjustment.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSContextualReferencedLookupHonorsIgnoreMarks`.
+- [ ] Run focused `TestGPOSContextualLookupExecutesEveryPositionRecord`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `1c1b493908a488b5341ad87283b0f0a3485719fc`. The user's previous full-suite pass predates both Stage 4048 and Stage 4049 tests.
+
+**Next:** Once validated, extend referenced lookup execution to mixed SinglePos/PairPos and attachment lookup types, checking exact target scope and atomicity.
