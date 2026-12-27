@@ -8712,3 +8712,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Status:** FIX COMMITTED; LOCAL VALIDATION PENDING. Do not mark Stage 4096 complete until the user reruns the focused and full local test commands.
 **Commit:** `47affca04e48ff416c0b4c74a9c56faf591d612c` (`test: provide valid horizontal metrics in GSUB fixture`).
+
+
+## Stage 4096 diagnostic follow-up — assert fixture metrics before GSUB
+
+- [x] Add a fixture-boundary assertion that `hhea` exists and has at least the 10 bytes required by `FontContainer.Metrics`.
+- [x] Call `FontContainer.Metrics` before invoking GSUB, so the failure is reported at the fixture boundary rather than being misattributed to the GSUB pipeline.
+- [ ] User must synchronize the latest `main` and rerun the focused test plus the full suite.
+
+**Diagnostic note:** The committed fixture already appends a 36-byte `hhea` table, and `Metrics` only requires 10 bytes. Therefore the repeated identical `invalid hhea table` result is inconsistent with the current committed fixture. The new preflight assertion will distinguish an unsynchronized local checkout or table-construction issue from a later shaping-path failure. No production validation was weakened.
+**Commit:** `3972c3ccfb911eb1a5d994c6267eb13ebe30d413`. Local validation remains pending.
