@@ -37141,6 +37141,33 @@ func TestOpenTypeChainContextPositionFormat2HandlesManyClassSets(t *testing.T) {
 
 // TestOpenTypeChainContextPositionFormat2PreservesSparseHighClassSet verifies
 // zero offsets and a populated class set at the highest class ID.
+func TestContextualSiblingEndFindsNextSortedBoundary(t *testing.T) {
+	boundaries := []int{12, 24, 48, 96}
+	tests := []struct {
+		name     string
+		offset   int
+		fallback int
+		want     int
+	}{
+		{name: "before first", offset: 0, fallback: 128, want: 12},
+		{name: "between boundaries", offset: 24, fallback: 128, want: 48},
+		{name: "at last", offset: 96, fallback: 128, want: 128},
+		{name: "fallback precedes next boundary", offset: 24, fallback: 40, want: 40},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := contextualSiblingEnd(tt.offset, boundaries, tt.fallback)
+			if got != tt.want {
+				t.Fatalf("contextualSiblingEnd(%d, %v, %d) = %d, want %d",
+					tt.offset, boundaries, tt.fallback, got, tt.want)
+			}
+		})
+	}
+	if got := contextualSiblingEnd(24, nil, 40); got != 40 {
+		t.Fatalf("contextualSiblingEnd with no siblings = %d, want 40", got)
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat2PreservesSparseHighClassSet(t *testing.T) {
 	const classSetCount = 1024
 	const populatedClass = classSetCount - 1

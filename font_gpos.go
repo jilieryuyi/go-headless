@@ -3533,6 +3533,7 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	}
 	allOffsets := append(append([]int(nil), setOffsets...), coverageOffset)
 	if err := validateOpenTypeContextSiblingOffsets(allOffsets); err != nil { return nil, err }
+	sort.Ints(allOffsets)
 	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
 	if err != nil { return nil, err }
@@ -3541,10 +3542,12 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	}
 	if err := validateOpenTypeContextSiblingOffsets(setOffsets); err != nil { return nil, err }
 	var rules []gposContextRule
+	setBoundaries := append(append([]int(nil), setOffsets...), coverageOffset)
+	sort.Ints(setBoundaries)
 	for i := 0; i < ruleSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset == 0 { continue }
-		end := contextualSiblingEnd(offset, append(append([]int(nil), setOffsets...), coverageOffset), len(data))
+		end := contextualSiblingEnd(offset, setBoundaries, len(data))
 		if offset > end-2 { return nil, errors.New("goheadless: truncated GPOS ContextPos RuleSet") }
 		count := int(binary.BigEndian.Uint16(data[offset:]))
 		if count > (end-offset-2)/2 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule offsets") }
@@ -3556,8 +3559,10 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 			}
 		}
 		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
+		ruleBoundaries := append([]int(nil), ruleOffsets...)
+		sort.Ints(ruleBoundaries)
 		for _, ruleOffset := range ruleOffsets {
-			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, end)
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
 			if ruleOffset > ruleEnd-4 { return nil, errors.New("goheadless: truncated GPOS ContextPos PosRule") }
 			glyphs := int(binary.BigEndian.Uint16(data[ruleOffset:]))
 			recordCount := int(binary.BigEndian.Uint16(data[ruleOffset+2:]))
@@ -3589,10 +3594,15 @@ func validateOpenTypeContextSiblingOffsets(offsets []int) error {
 	return nil
 }
 
+// contextualSiblingEnd finds the next child-table boundary in a sorted
+// sibling-offset slice. Callers sort each boundary set once before parsing
+// siblings so repeated lookups remain logarithmic instead of rescanning it.
 func contextualSiblingEnd(offset int, siblings []int, fallback int) int {
-	end:=fallback
-	for _,next:=range siblings { if next>offset && next<end { end=next } }
-	return end
+	index := sort.Search(len(siblings), func(i int) bool { return siblings[i] > offset })
+	if index < len(siblings) && siblings[index] < fallback {
+		return siblings[index]
+	}
+	return fallback
 }
 
 
@@ -3676,8 +3686,10 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil {
 			return nil, err
 		}
+		ruleBoundaries := append([]int(nil), ruleOffsets...)
+		sort.Ints(ruleBoundaries)
 		for _, ruleOffset := range ruleOffsets {
-			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, end)
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
 			if ruleOffset > ruleEnd-4 {
 				return nil, errors.New("goheadless: truncated GPOS ContextPos PosClassRule")
 			}
@@ -3827,8 +3839,10 @@ func parseOpenTypeChainContextPositionFormat1(data []byte, glyphCount, lookupCou
 		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil {
 			return nil, err
 		}
+		ruleBoundaries := append([]int(nil), ruleOffsets...)
+		sort.Ints(ruleBoundaries)
 		for _, ruleOffset := range ruleOffsets {
-			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, setEnd)
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, setEnd)
 			position := ruleOffset
 			readGlyphs := func(label string) ([]uint16, error) {
 				if position > ruleEnd-2 {
@@ -3916,6 +3930,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	}
 	siblings := append(append([]int(nil), setOffsets...), offsets...)
 	if err := validateOpenTypeContextSiblingOffsets(siblings); err != nil { return nil, err }
+	sort.Ints(siblings)
 	readClassDef := func(offset int) ([]uint16, error) {
 		end := contextualSiblingEnd(offset, siblings, len(data))
 		return parseOpenTypeContextClassDefinition(data[offset:end], glyphCount, 0xffff)
@@ -3958,7 +3973,7 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 		}
 		if err := validateOpenTypeContextSiblingOffsets(ruleOffsets); err != nil { return nil, err }
 		for _, ruleOffset := range ruleOffsets {
-			ruleEnd := contextualSiblingEnd(ruleOffset, ruleOffsets, setEnd)
+			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, setEnd)
 			position := ruleOffset
 			readClasses := func(label string) ([]uint16, error) {
 				if position > ruleEnd-2 { return nil, fmt.Errorf("goheadless: truncated GPOS ChainContextPos %s class count", label) }

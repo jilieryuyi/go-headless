@@ -1,12 +1,24 @@
+## Stage 237 — Bound contextual child-table boundary lookup cost (2026-12-28)
+
+- [x] Replace repeated linear sibling-offset scans with binary search over sorted child-table boundaries.
+- [x] Sort each parent boundary set once while preserving original rule-offset iteration order.
+- [x] Add direct regression coverage for before-first, between, after-last, fallback-limited, and empty boundary sets.
+- [x] Keep tests in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — bounded lookup implementation and regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Repeated contextual child-table boundary resolution scales logarithmically per lookup rather than rescanning every sibling offset, without changing decoded rule order or table bounds.
+
 ## Stage 236 — Preserve sparse high-index ChainContextPos Format 2 classes (2026-12-28)
 
 - [x] Add a 1,024-class-set fixture with only the highest class set populated.
 - [x] Verify zero class-set offsets remain valid and the highest input ClassDef class maps to its Coverage glyph.
 - [x] Assert the decoded rule preserves input glyphs and empty Backtrack/Lookahead/record sections.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Sparse ChainContextPos Format 2 class-set arrays retain correct high class IDs and do not confuse absent class sets with malformed offsets.
 
