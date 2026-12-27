@@ -21705,3 +21705,107 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 		t.Fatalf("ExtensionSubst ligature result = %#v, want glyph 3, text fi, components [f i], BreakAfter", got)
 	}
 }
+
+
+// buildAvarNormalizationTestFont creates a one-axis variable font with an
+// optional avar 1.0 segment map.
+func buildAvarNormalizationTestFont(avar []byte) *FontContainer {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	put32 := func(data []byte, offset int, value uint32) {
+		binary.BigEndian.PutUint32(data[offset:offset+4], value)
+	}
+	fvar := make([]byte, 36)
+	put16(fvar, 0, 1)
+	put16(fvar, 2, 0)
+	put16(fvar, 4, 16)
+	put16(fvar, 6, 2)
+	put16(fvar, 8, 1)
+	put16(fvar, 10, 20)
+	copy(fvar[16:20], "wght")
+	put32(fvar, 20, uint32(int32(0)))
+	put32(fvar, 24, uint32(int32(100 << 16)))
+	put32(fvar, 28, uint32(int32(200 << 16)))
+	fontData := make([]byte, 0, len(fvar)+len(avar))
+	tables := make(map[string]FontTable, 2)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("fvar", fvar)
+	if avar != nil {
+		appendTable("avar", avar)
+	}
+	return &FontContainer{data: fontData, tables: tables}
+}
+
+func makeAvarSegmentMap(points ...[2]int16) []byte {
+	data := make([]byte, 10+len(points)*4)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint16(data[4:6], 0)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint16(data[8:10], uint16(len(points)))
+	for i, point := range points {
+		binary.BigEndian.PutUint16(data[10+i*4:12+i*4], uint16(point[0]))
+		binary.BigEndian.PutUint16(data[12+i*4:14+i*4], uint16(point[1]))
+	}
+	return data
+}
+
+func TestNormalizeVariationCoordinatesAppliesAvarSegmentMap(t *testing.T) {
+	avar := makeAvarSegmentMap(
+		[2]int16{-16384, -16384},
+		[2]int16{0, 0},
+		[2]int16{8192, 12288},
+		[2]int16{16384, 16384},
+	)
+	font := buildAvarNormalizationTestFont(avar)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("normalize avar coordinate: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.75) > 1e-9 {
+		t.Fatalf("avar-mapped wght coordinate = %v, want 0.75", got)
+	}
+}
+
+func TestNormalizeVariationCoordinatesUsesIdentityWithoutAvar(t *testing.T) {
+	font := buildAvarNormalizationTestFont(nil)
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("normalize coordinate without avar: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.5) > 1e-9 {
+		t.Fatalf("identity-mapped wght coordinate = %v, want 0.5", got)
+	}
+}
+
+func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
+	validEndpoints := [][2]int16{
+		{-16384, -16384},
+		{0, 0},
+		{16384, 16384},
+	}
+	cases := []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated header", data: []byte{0, 1}},
+		{name: "missing origin", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{16384, 16384})},
+		{name: "unordered input", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{8192, 8192}, [2]int16{0, 0}, [2]int16{16384, 16384})},
+		{name: "non-monotonic output", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{0, 0}, [2]int16{8192, 4096}, [2]int16{16384, 16384})},
+		{name: "missing endpoint", data: makeAvarSegmentMap([2]int16{0, 0}, [2]int16{16384, 16384})},
+	}
+	_ = validEndpoints
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildAvarNormalizationTestFont(tc.data)
+			if _, err := font.NormalizeVariationCoordinates(nil); err == nil {
+				t.Fatal("expected malformed avar table to be rejected")
+			}
+		})
+	}
+}

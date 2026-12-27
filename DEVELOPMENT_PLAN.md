@@ -26580,4 +26580,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Keep all regression additions in existing `font_test.go`; do not add test files or claim unsupported variation behavior.
 - [ ] Run focused variation/FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
-**Status:** IN PROGRESS (20%). Initial audit confirms `NormalizeVariationCoordinates` performs piecewise-linear fvar min/default/max normalization and clamps explicit coordinates, but no `avar` table parser or segment-map application exists anywhere in the font package. Consequently GSUB/GPOS FeatureVariations and ItemVariationStore consumers currently receive pre-avar coordinates when a font contains `avar`. This is a concrete standards-coverage gap; the next implementation increment must add validated avar mapping (or explicitly reject unsupported versions) before variation-dependent shaping can claim correct coordinates.
+**Status:** IN PROGRESS (20%). Initial audit identified that `NormalizeVariationCoordinates` normalized fvar values but did not apply `avar`; implementation is now underway in Stage 3963.
+
+
+## GSUB Stage 3963 — OpenType avar 1.0 coordinate mapping
+
+- [x] Implement avar 1.0 header, axis-count, segment-map bounds, F2DOT14 range, ordering, endpoint and origin validation.
+- [x] Apply piecewise-linear avar mappings after fvar normalization so GSUB/GPOS FeatureVariations and ItemVariationStore consumers share the same mapped coordinates.
+- [x] Preserve identity coordinates when avar is absent and reject unsupported avar versions or malformed maps.
+- [x] Add regression coverage to the existing `font_test.go` for mapped coordinates, absent-table identity behavior, and malformed segment maps.
+- [ ] Run focused variation tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. The implementation and regressions are committed to the working change set, but no local Go toolchain/checkout is available in this editing environment. The user's next full-suite result is required before marking this stage complete. CI is excluded.

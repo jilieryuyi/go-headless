@@ -173,7 +173,104 @@ func (f *FontContainer) NormalizeVariationCoordinates(overrides map[string]float
 			return nil, fmt.Errorf("goheadless: non-finite coordinate for axis %q", tag)
 		}
 	}
+	if err := f.applyAvarSegmentMaps(normalized, axes); err != nil {
+		return nil, err
+	}
 	return normalized, nil
+}
+
+// avarSegmentPoint is one F2DOT14 input/output coordinate pair.
+type avarSegmentPoint struct {
+	from float64
+	to   float64
+}
+
+// applyAvarSegmentMaps applies the OpenType avar 1.0 segment maps after fvar
+// normalization. Fonts without avar retain the identity mapping.
+func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes []FontVariationAxis) error {
+	table, ok := f.Table("avar")
+	if !ok {
+		return nil
+	}
+	if len(table) < 8 {
+		return fmt.Errorf("goheadless: truncated avar header")
+	}
+	major := binary.BigEndian.Uint16(table[0:2])
+	minor := binary.BigEndian.Uint16(table[2:4])
+	if major != 1 || minor != 0 {
+		return fmt.Errorf("goheadless: unsupported avar version %d.%d", major, minor)
+	}
+	if reserved := binary.BigEndian.Uint16(table[4:6]); reserved != 0 {
+		return fmt.Errorf("goheadless: invalid avar reserved field")
+	}
+	axisCount := int(binary.BigEndian.Uint16(table[6:8]))
+	if axisCount != len(axes) {
+		return fmt.Errorf("goheadless: avar axis count %d does not match fvar axis count %d", axisCount, len(axes))
+	}
+	cursor := 8
+	maps := make([][]avarSegmentPoint, axisCount)
+	for axisIndex, axis := range axes {
+		if cursor > len(table)-2 {
+			return fmt.Errorf("goheadless: truncated avar segment map for axis %q", axis.Tag)
+		}
+		pointCount := int(binary.BigEndian.Uint16(table[cursor : cursor+2]))
+		cursor += 2
+		if pointCount < 3 || pointCount > 4096 {
+			return fmt.Errorf("goheadless: invalid avar segment map point count %d for axis %q", pointCount, axis.Tag)
+		}
+		if pointCount > (len(table)-cursor)/4 {
+			return fmt.Errorf("goheadless: truncated avar segment map for axis %q", axis.Tag)
+		}
+		points := make([]avarSegmentPoint, pointCount)
+		for i := 0; i < pointCount; i++ {
+			from := float64(int16(binary.BigEndian.Uint16(table[cursor:cursor+2]))) / 16384
+			to := float64(int16(binary.BigEndian.Uint16(table[cursor+2:cursor+4]))) / 16384
+			cursor += 4
+			if from < -1 || from > 1 || to < -1 || to > 1 {
+				return fmt.Errorf("goheadless: avar coordinate outside [-1,1] for axis %q", axis.Tag)
+			}
+			if i > 0 && (from <= points[i-1].from || to < points[i-1].to) {
+				return fmt.Errorf("goheadless: unordered avar segment map for axis %q", axis.Tag)
+			}
+			points[i] = avarSegmentPoint{from: from, to: to}
+		}
+		if points[0] != (avarSegmentPoint{from: -1, to: -1}) ||
+			points[pointCount-1] != (avarSegmentPoint{from: 1, to: 1}) {
+			return fmt.Errorf("goheadless: avar segment map for axis %q is missing required endpoints", axis.Tag)
+		}
+		zeroFound := false
+		for _, point := range points {
+			if point.from == 0 {
+				zeroFound = point.to == 0
+				break
+			}
+		}
+		if !zeroFound {
+			return fmt.Errorf("goheadless: avar segment map for axis %q is missing identity origin", axis.Tag)
+		}
+		maps[axisIndex] = points
+	}
+	if cursor != len(table) {
+		return fmt.Errorf("goheadless: unexpected trailing avar table data")
+	}
+	for axisIndex, axis := range axes {
+		coordinate, ok := normalized[axis.Tag]
+		if !ok {
+			return fmt.Errorf("goheadless: missing normalized coordinate for avar axis %q", axis.Tag)
+		}
+		points := maps[axisIndex]
+		mapped := points[len(points)-1].to
+		for i := 1; i < len(points); i++ {
+			if coordinate <= points[i].from {
+				left, right := points[i-1], points[i]
+				ratio := (coordinate - left.from) / (right.from - left.from)
+				mapped = left.to + ratio*(right.to-left.to)
+				break
+			}
+		}
+		normalized[axis.Tag] = mapped
+	}
+	return nil
 }
 
 
