@@ -1939,3 +1939,57 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 		t.Fatalf("nested attachment changed base advances: %+v", clusters)
 	}
 }
+
+
+// TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering verifies a
+// parsed-rule execution path where a contextual record invokes MarkToMark at
+// the child mark while its own LookupFlag skips an intermediate mark.
+func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor {
+		return &gposMarkBaseAnchor{X: x, Y: y}
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:      []uint16{0, 1, 3, 3, 3},
+		markAttachClasses: []uint16{0, 0, 2, 1, 1},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
+		{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, Text: "child-mark", HasGlyph: true, XOffset: 1, YOffset: 2},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			glyphDefinition: gdef,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{4}, {2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 2, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag:      0x0100,
+			glyphDefinition: gdef,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: *anchor(2, 3)},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					4: {anchor(4, 6)},
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual nested MarkToMark: %v", err)
+	}
+	if got := clusters[1]; got.GlyphID != 2 || got.Text != "filtered-intermediate-mark" ||
+		got.XOffset != 7 || got.YOffset != 8 {
+		t.Fatalf("nested MarkToMark changed filtered intermediate mark: %+v", got)
+	}
+	if got := clusters[2]; got.XOffset != 13 || got.YOffset != 25 || got.Advance != 0 {
+		t.Fatalf("nested MarkToMark child = %+v, want offsets (13,25) and unchanged advance", got)
+	}
+}
