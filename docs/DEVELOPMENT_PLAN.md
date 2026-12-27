@@ -6863,3 +6863,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST COMMITTED TO MAIN; validation pending. Commit: `f21645865b1afae5ad48d1fc0cce2b611c6723ab`.
 
 **Next:** Validate Stage 3950. If green, test SequenceIndex remapping through ExtensionSubst-wrapped contextual lookups and verify wrapper lookup type consistency; if red, fix the first failure before proceeding.
+
+
+## GPOS Stage 3978 — Reject non-finite MarkToBase attachment results and preserve atomicity
+
+- [x] Validate computed MarkToBase X/Y offsets with the shared finite-coordinate validator before mutating the shaped mark.
+- [x] Set the matched-attachment flag only after the complete new position passes validation.
+- [x] Add horizontal and vertical overflow regressions that assert both the mark and attachment bookkeeping remain unchanged on error.
+- [x] Restore an explicit finite-input CursivePos vertical-overflow regression alongside the non-finite-source case, covering overflow in the computed result rather than relying only on infinity input.
+- [ ] Run focused GPOS positioning regressions and the full local suite (go test ./... -json -timeout=300s); user confirmation pending.
+
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. The current report's vertical_overflow case differs from the latest remote test source, which had been changed to vertical non-finite source offset; the new finite-input regression restores direct coverage of computed vertical overflow. MarkToBase previously mutated the mark without checking its computed result, unlike MarkToLigature and MarkToMark.
