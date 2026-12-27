@@ -30842,3 +30842,59 @@ func TestOpenTypeGvarTupleApplicationRejectsFinalCoordinateOverflow(t *testing.T
 		t.Fatal("expected final coordinate overflow to be rejected")
 	}
 }
+
+func TestOpenTypeGvarCompositeTupleDeltasDoNotUseIUP(t *testing.T) {
+	tuple := decodedGvarTupleVariation{
+		peak: []float64{1},
+		points: []uint16{0, 5},
+		xDeltas: []int16{7, 11},
+		yDeltas: []int16{-3, 13},
+	}
+	got, err := expandGvarCompositeTupleDeltas(2, &tuple)
+	if err != nil {
+		t.Fatalf("expand sparse composite tuple: %v", err)
+	}
+	want := []GlyphPoint{{X: 7, Y: -3}, {}, {}, {}, {}, {X: 11, Y: 13}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("sparse composite deltas = %#v, want %#v", got, want)
+	}
+}
+
+func TestOpenTypeGvarCompositeTupleApplicationAccumulatesComponentsAndPhantoms(t *testing.T) {
+	tuples := []decodedGvarTupleVariation{
+		{peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 0, 0, 0, 2, 4},
+			yDeltas: []int16{-1, 0, 0, 0, -2, -4}},
+		{peak: []float64{0.5}, allPoints: true,
+			xDeltas: []int16{1, 0, 0, 0, 2, 4},
+			yDeltas: []int16{-1, 0, 0, 0, -2, -4}},
+	}
+	got, err := applyGvarCompositeTupleVariations(2, tuples, []float64{0.25})
+	if err != nil {
+		t.Fatalf("apply composite tuple deltas: %v", err)
+	}
+	want := []GlyphPoint{{X: 1, Y: -1}, {}, {}, {}, {X: 1, Y: -1}, {X: 2, Y: -2}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("composite varied point domain = %#v, want %#v", got, want)
+	}
+}
+
+func TestOpenTypeGvarCompositeTupleDeltasRejectInvalidDomains(t *testing.T) {
+	tests := []struct {
+		name string
+		count int
+		tuple decodedGvarTupleVariation
+	}{
+		{name: "point outside component and phantom domain", count: 1, tuple: decodedGvarTupleVariation{points: []uint16{5}, xDeltas: []int16{1}, yDeltas: []int16{1}}},
+		{name: "duplicate sparse point", count: 1, tuple: decodedGvarTupleVariation{points: []uint16{0, 0}, xDeltas: []int16{1, 1}, yDeltas: []int16{1, 1}}},
+		{name: "all points length mismatch", count: 1, tuple: decodedGvarTupleVariation{allPoints: true, xDeltas: []int16{1}, yDeltas: []int16{1}}},
+		{name: "component budget", count: maxGlyphOutlineComponents + 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if _, err := expandGvarCompositeTupleDeltas(tt.count, &tt.tuple); err == nil {
+				t.Fatal("expected invalid composite gvar point domain to be rejected")
+			}
+		})
+	}
+}
