@@ -3817,7 +3817,7 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 			LigatureComponents: []string{"f", "i"},
 		},
 		{
-			Text: "i\\uFE0F", LigatureSpanContinuation: true,
+			Text: "i\uFE0F\U000E0100", LigatureSpanContinuation: true,
 		},
 		{
 			GlyphID: 3, Text: "acute-inside-combined-selector-span", HasGlyph: true,
@@ -3836,7 +3836,7 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 				index, combined.Clusters[index].XOffset, combined.Clusters[index].YOffset)
 		}
 	}
-	if combined.Clusters[1].Text != "i\\uFE0F" || len(combined.Clusters[1].LigatureComponents) != 0 {
+	if combined.Clusters[1].Text != "i\uFE0F\U000E0100" || len(combined.Clusters[1].LigatureComponents) != 0 {
 		t.Fatalf("combined variation-selector source metadata changed: %+v", combined.Clusters[1])
 	}
 }
