@@ -26547,6 +26547,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Verify base Feature lookup references and FeatureVariations replacement Feature references are checked before feature selection and execution-plan construction; malformed references cannot be hidden by an inactive or later-matching variation record.
 - [x] Audit lookup deduplication and ordering: selected base/alternate Feature lookup indices are deduplicated and normalized to LookupList order by both GSUB parser paths; the execution plan then stable-sorts cross-family entries by LookupList index.
 - [x] Add a regression in existing `font_test.go` for an alternate Feature that references Lookup 0 while the LookupList is empty; assert the layout parser rejects the out-of-range reference.
-- [ ] User-run focused FeatureVariations/GSUB selection tests and full `go test ./... -json -timeout=300s`; record results.
+- [x] User-reported full validation after the alternate-Feature LookupList boundary regression: `go test ./... -json -timeout=300s` — all tests passed.
 
-**Progress:** 80%. Validation paths are audited and the missing alternate-Feature-to-LookupList boundary regression is committed. Awaiting user-local test confirmation for this new case. No conformance claim is implied.
+**Progress:** 100%. FeatureVariations replacement references, selected LookupList bounds, and ordering/deduplication audits are complete with user-confirmed full test success. No conformance claim is implied.
+
+
+## GSUB Stage 3960 — End-to-end FeatureVariations substitution execution coverage
+
+- [x] Add an end-to-end GSUB selection regression proving an unconditional FeatureVariations record replaces a base Feature's SingleSubst Lookup 0 with alternate Lookup 1.
+- [ ] Verify the selected alternate lookup is not only parsed but also applied by the SFNT shaping pipeline, while the base lookup remains inactive.
+- [ ] Add a non-matching variation condition case proving the base Feature lookup remains selected when the FeatureVariation condition does not match.
+- [ ] Add malformed alternate lookup reference and malformed alternate subtable cases at the shaper boundary where missing coverage is found; retain existing parser validation tests.
+- [ ] Run focused GSUB FeatureVariations/shaping tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Progress:** 20%. A parser-level GSUB FeatureVariations replacement regression is committed. Remaining work verifies shaping behavior and non-matching conditions. No full OpenType conformance claim is implied.
