@@ -571,6 +571,7 @@
 - [x] Add an explicit regression for duplicate ValueTags, which must fail the strict binary-order requirement.
 - [x] Add registry tests covering all standardized tags currently supported and private-use classification boundaries.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+- [x] Correct legacy metric fixtures: remove the obsolete unknown `zzzz` record and replace unsupported `tasc`/`tdsc`/`tlgp` fixture entries with no synthetic records; preserve unused delta rows required by the existing index layout.
 
 **Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation.
 
