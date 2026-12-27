@@ -3142,6 +3142,43 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 			shaped.Clusters[0].GlyphID, shaped.Clusters[1].GlyphID,
 			shaped.Clusters[2].GlyphID, shaped.Clusters[3].GlyphID, shaped.Clusters[4].GlyphID)
 	}
+	// Diagnose the parsed ContextPos path before exercising the public
+	// positioning pass: verify feature selection, rule matching, and the
+	// referenced MarkToBase lookup independently.
+	parsedLookups, err := shaper.Font.parseSelectedGPOSPairLookupsForScriptLanguage(nil, "", "")
+	if err != nil {
+		t.Fatalf("parse selected contextual GPOS lookups: %v", err)
+	}
+	var contextLookup, attachmentLookup *gposPairLookup
+	for i := range parsedLookups {
+		switch parsedLookups[i].lookupListIndex {
+		case 0:
+			contextLookup = &parsedLookups[i]
+		case 1:
+			attachmentLookup = &parsedLookups[i]
+		}
+	}
+	if contextLookup == nil || !contextLookup.featureSelected || len(contextLookup.chainedContextual) != 1 {
+		t.Fatalf("parsed ContextPos lookup = %+v, want selected lookup 0 with one ChainContextPos rule", contextLookup)
+	}
+	if attachmentLookup == nil || attachmentLookup.markBase == nil {
+		t.Fatalf("parsed referenced lookup = %+v, want MarkToBase lookup 1", attachmentLookup)
+	}
+	if gposLookupIgnoresGlyph(*contextLookup, shaped.Clusters[3].GlyphID) ||
+		gposLookupIgnoresGlyph(*attachmentLookup, shaped.Clusters[3].GlyphID) {
+		t.Fatalf("eligible mark glyph %d was unexpectedly filtered by contextual or attachment lookup", shaped.Clusters[3].GlyphID)
+	}
+	inputIndices, matched := matchOpenTypeContextRuleWithLookup(shaped.Clusters, 3, contextLookup.chainedContextual[0], contextLookup)
+	if !matched || len(inputIndices) != 1 || inputIndices[0] != 3 {
+		t.Fatalf("ChainContextPos rule did not match eligible mark at cluster 3: input=%v matched=%v rule=%+v", inputIndices, matched, contextLookup.chainedContextual[0])
+	}
+	contextualOnly := ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyGPOSContextualLookup(contextualOnly.Clusters, parsedLookups, 0, 1); err != nil {
+		t.Fatalf("apply parsed contextual lookup directly: %v", err)
+	}
+	if got := contextualOnly.Clusters[3]; got.XOffset != -475 || got.YOffset != 34 {
+		t.Fatalf("direct contextual PosLookupRecord result = %+v, want offsets (-475,34)", got)
+	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply parsed ChainContextPos -> MarkToBase after GSUB: %v", err)
 	}
