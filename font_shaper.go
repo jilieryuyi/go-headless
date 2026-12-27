@@ -409,16 +409,8 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 
 		lastPosition := matchedPositions[len(matchedPositions)-1]
 		contiguous := lastPosition-start+1 == len(matchedPositions)
-		hasEmbeddedSelectors := false
-		for _, position := range matchedPositions {
-			_, selectors := splitTrailingVariationSelectors(clusters[position].Text)
-			if len(selectors) != 0 {
-				hasEmbeddedSelectors = true
-				break
-			}
-		}
 		updated := append([]ShapedCluster(nil), clusters...)
-		if contiguous && !hasEmbeddedSelectors {
+		if contiguous {
 			// A contiguous ligature can keep the compact historical shape:
 			// concatenating its component text does not reorder source text.
 			var source strings.Builder
@@ -446,62 +438,81 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 			return compacted, matchedPositions[1:], true
 		}
 
-		// For a non-contiguous ligature, keep every source cluster in order.
-		// Some input clusters (notably a base plus variation selector) contain
-		// multiple source scalars. Split trailing selectors into glyphless
-		// continuation clusters so the GSUB result retains their source offsets.
-		// Interstitial glyphs ignored by the lookup remain drawable.
+		// For a non-contiguous ligature, keep every source cluster in place.
+		// Only the first component carries the resulting glyph; later consumed
+		// glyphs become source-only continuation clusters. Interstitial clusters
+		// remain in order and are tagged as belonging to this ligature span.
+		// A line break is legal only after the complete ligature source span.
 		finalBreakAfter := clusters[lastPosition].BreakAfter
-		matchedSet := make(map[int]struct{}, len(matchedPositions))
+		merged.BreakAfter = false
+		updated[start] = merged
+		for i := start + 1; i <= lastPosition; i++ {
+			updated[i].LigatureSpanContinuation = true
+			updated[i].BreakAfter = false
+		}
+		updated[lastPosition].BreakAfter = finalBreakAfter
 		for _, position := range matchedPositions[1:] {
-			matchedSet[position] = struct{}{}
+			continuation := updated[position]
+			continuation.GlyphID = 0
+			continuation.HasGlyph = false
+			continuation.Advance = 0
+			continuation.XOffset = 0
+			continuation.YOffset = 0
+			continuation.YAdvance = 0
+			continuation.LigatureComponents = nil
+			continuation.LigatureSpanContinuation = true
+			updated[position] = continuation
 		}
-		expanded := make([]ShapedCluster, 0, lastPosition-start+2)
-		for position := start; position <= lastPosition; position++ {
-			original := clusters[position]
-			baseText, selectors := splitTrailingVariationSelectors(original.Text)
-			cluster := original
-			cluster.Text = baseText
-			cluster.BreakAfter = false
-			if position == start {
-				cluster.GlyphID = rule.OutputGlyph
-				cluster.HasGlyph = true
-				cluster.Advance = 0
-				cluster.LigatureComponents = append([]string(nil), merged.LigatureComponents...)
-				cluster.LigatureSpanContinuation = false
-			} else {
-				cluster.LigatureSpanContinuation = true
-				if _, consumed := matchedSet[position]; consumed {
-					cluster.GlyphID = 0
-					cluster.HasGlyph = false
-					cluster.Advance = 0
-					cluster.XOffset = 0
-					cluster.YOffset = 0
-					cluster.YAdvance = 0
-					cluster.LigatureComponents = nil
-				}
-			}
-			expanded = append(expanded, cluster)
-			for _, selector := range selectors {
-				expanded = append(expanded, ShapedCluster{
-					Text: selector, LigatureSpanContinuation: true,
-				})
-			}
-		}
-		if len(expanded) == 0 {
-			return clusters, nil, false
-		}
-		expanded[len(expanded)-1].BreakAfter = finalBreakAfter
-		result := make([]ShapedCluster, 0, len(clusters)+len(expanded)-(lastPosition-start+1))
-		result = append(result, clusters[:start]...)
-		result = append(result, expanded...)
-		result = append(result, clusters[lastPosition+1:]...)
-		// Source clusters are preserved (and selector scalars are expanded),
-		// so contextual SequenceIndex values continue to address the original
-		// glyph-bearing and interstitial clusters without removal remapping.
-		return result, nil, true
+		// No source clusters are removed, so contextual SequenceIndex values
+		// remain stable for non-contiguous ligatures.
+		return updated, nil, true
 	}
 	return clusters, nil, false
+}
+
+// expandLigatureVariationSelectorClusters restores source-only selector and
+// component clusters after the complete GSUB LookupList has executed. Deferring
+// this expansion keeps contextual SequenceIndex coordinates stable while nested
+// lookups are still being applied.
+func expandLigatureVariationSelectorClusters(clusters []ShapedCluster) []ShapedCluster {
+	var expanded []ShapedCluster
+	for _, cluster := range clusters {
+		components := cluster.LigatureComponents
+		if len(components) < 2 || strings.Join(components, "") != cluster.Text {
+			expanded = append(expanded, cluster)
+			continue
+		}
+		hasSelectors := false
+		for _, component := range components {
+			_, selectors := splitTrailingVariationSelectors(component)
+			if len(selectors) != 0 {
+				hasSelectors = true
+				break
+			}
+		}
+		if !hasSelectors {
+			expanded = append(expanded, cluster)
+			continue
+		}
+		finalBreakAfter := cluster.BreakAfter
+		for i, component := range components {
+			baseText, selectors := splitTrailingVariationSelectors(component)
+			continuation := ShapedCluster{Text: baseText, LigatureSpanContinuation: i > 0}
+			if i == 0 {
+				continuation = cluster
+				continuation.Text = baseText
+				continuation.BreakAfter = false
+			}
+			expanded = append(expanded, continuation)
+			for _, selector := range selectors {
+				expanded = append(expanded, ShapedCluster{Text: selector, LigatureSpanContinuation: true})
+			}
+		}
+		if len(expanded) != 0 {
+			expanded[len(expanded)-1].BreakAfter = finalBreakAfter
+		}
+	}
+	return expanded
 }
 
 // splitTrailingVariationSelectors separates a cluster's trailing Unicode
@@ -670,6 +681,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			}
 		}
 	}
+	shaped.Clusters = expandLigatureVariationSelectorClusters(shaped.Clusters)
 	var previous uint16
 	previousCluster := -1
 	for i := range shaped.Clusters {
