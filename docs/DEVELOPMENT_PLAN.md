@@ -6529,3 +6529,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Next:** Verify the new parser cases locally. Then add end-to-end SFNT fixtures for both class-based and glyph-based ChainContextSubst and continue reviewing Format 1/2 parser boundary behavior. User reported the previous main revision passed the full test suite before this Stage 3929 work; this new revision has not yet been locally tested.
 
 - [x] Fix test compilation: define the `put16` fixture writer locally in both Format 1 and Format 2 parser tests instead of relying on a nonexistent package-level helper. Commit: cc152401f4da4fdfba38b13cd81d2e6dd1da2d69.
+
+
+## GSUB Stage 3930 — malformed ChainContextSubst diagnostics — 2026-12-27
+
+- [x] Report the specific Format 2 Coverage/ClassDef table whose offset is outside the subtable, instead of collapsing all invalid table offsets into a generic header error.
+- [x] Correct the nested ExtensionSubst malformed ChainContextSubst regression assertion: the fixture wraps a Format 1 payload with an invalid RuleSet offset, so it must assert the Format 1 RuleSet diagnostic rather than a Format 3 format-mismatch diagnostic.
+- [ ] Verify the two reported regression tests and run the full local test suite (go test ./... -json -timeout=300s).
+
+**Status:** FIXES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: 3ef59447b8cecffcb625162ee80d48118740dfd6 (specific Format 2 offset diagnostics), 3a23a9827bd01607663496bfd2b6befc463313bc (correct malformed Format 1 fixture expectation).
+
+**Next:** Validate the reported regression cases. Continue auditing Format 1/2/3 parser diagnostics and nested ExtensionSubst table-boundary behavior.
