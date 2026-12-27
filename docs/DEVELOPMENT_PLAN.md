@@ -1181,3 +1181,17 @@
 
 **Acceptance:** Any Device table accepted by the allocating decoder has a matching, in-bounds size preflight result; packed delta and VariationIndex extents remain consistent. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeDeviceTableSizeMatchesDecoder`. CI is ignored.
 
+## Stage 201 — Fuzz GPOS Coverage size-preflight and decoder parity (2026-12-28)
+
+- [x] Add `FuzzOpenTypeCoverageSizeMatchesDecoder` to the existing `font_test.go`.
+- [x] Seed Coverage formats 1/2, valid and malformed range records, empty coverage, unsupported formats, and truncated headers.
+- [x] Fuzz arbitrary Coverage bytes and glyph-count bounds through `parseOpenTypeCoverageAt` and `openTypeCoverageTableSize`.
+- [x] Assert decoder acceptance implies preflight acceptance and an in-bounds encoded extent; preflight success must never claim an extent beyond the input.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `27de1ce0`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Coverage format 1/2 decoding and its allocation-light size probe remain structurally consistent for arbitrary bounded input and glyph-count limits. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageSizeMatchesDecoder`. CI is ignored.
+
