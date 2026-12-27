@@ -27776,3 +27776,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
 
 **Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `2fcaa7e`. CI is ignored.
+
+
+## Font Stage 4068 — Correct ordinary mixed-width second-row fixture (2026-12-28)
+
+- [x] Trace the reported decoded values `[32640, 0]` to the fixture bytes `7f 80 00`, which encode exactly those values as an int16 followed by an int8.
+- [x] Correct the second-row bytes to `7f ff 80`, which encode the intended `[32767, -128]` values without changing parser behavior.
+- [x] Keep the correction in the existing font_test.go; no new test file or dependency.
+- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+
+**Status:** TEST FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `c0b7549`. CI is ignored.
