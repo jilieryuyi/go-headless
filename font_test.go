@@ -25200,7 +25200,8 @@ func TestGPOSMarkAttachmentLookupFlagFilteringAndPrecedence(t *testing.T) {
 }
 
 func TestGPOSLookupFlagIgnoresBaseAndLigatureGlyphs(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 2, 3, 1}}
+	// GDEF class 4 is a component glyph and must not be treated as a base.
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 2, 3, 4}}
 	flags := gposPairLookup{glyphDefinition: gdef}
 
 	t.Run("IgnoreBaseGlyphs skips only class one", func(t *testing.T) {
