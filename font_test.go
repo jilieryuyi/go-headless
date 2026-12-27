@@ -26741,10 +26741,13 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	put16(chainGSUB, 96, 1)
 	put16(chainGSUB, 100, 1)
 	put16(chainGSUB, 102, 8)
-	put16(chainGSUB, 104, 1)
+	put16(chainGSUB, 104, 2)
 	put16(chainGSUB, 106, 8)
 	put16(chainGSUB, 108, 1)
 	put16(chainGSUB, 110, 1)
+	put16(chainGSUB, 112, 1) // Coverage Format 1.
+	put16(chainGSUB, 114, 1) // One covered glyph.
+	put16(chainGSUB, 116, 1) // Glyph 1.
 	// Lookup 2: SingleSubst Format 2, glyph 0 -> glyph 1.
 	put16(chainGSUB, 128, 1)
 	put16(chainGSUB, 132, 1)
