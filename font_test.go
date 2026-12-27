@@ -9406,11 +9406,17 @@ func TestApplyOpenTypeNestedLigaturePreservesIgnoredMark(t *testing.T) {
 	}
 	rules := map[uint16][]openTypeLigatureRule{0: {{OutputGlyph: 3, Components: []uint16{1}}}}
 	updated, removed, matched := applyOpenTypeNestedLigatureFiltered(clusters, 0, rules, gsubLookupFilter{lookupFlag: 0x0008, glyphDefinition: gdef})
-	if !matched || len(removed) != 1 || len(updated) != 2 {
+	if !matched || len(removed) != 0 || len(updated) != 3 {
 		t.Fatalf("filtered ligature result = %#v removed=%v matched=%v", updated, removed, matched)
 	}
-	if updated[0].GlyphID != 3 || updated[1].GlyphID != 2 || updated[1].Text != "\u0301" {
-		t.Fatalf("ligature did not preserve ignored mark cluster: %#v", updated)
+	if updated[0].GlyphID != 3 || !updated[0].HasGlyph ||
+		updated[1].GlyphID != 2 || !updated[1].HasGlyph || updated[1].Text != "\u0301" ||
+		!updated[1].LigatureSpanContinuation ||
+		updated[2].HasGlyph || updated[2].Text != "i" || !updated[2].LigatureSpanContinuation {
+		t.Fatalf("ligature did not preserve ignored mark and component source clusters: %#v", updated)
+	}
+	if err := ValidateShapedText("f\u0301i", ShapedText{Clusters: updated}); err != nil {
+		t.Fatalf("ligature changed ignored-mark source order: %v", err)
 	}
 }
 
@@ -11365,11 +11371,15 @@ func TestSFNTShaperAppliesGSUBLigature(t *testing.T) {
 	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&acrossGlyphless, 1); err != nil {
 		t.Fatalf("apply selected GSUB liga Lookup across glyphless cluster: %v", err)
 	}
-	if len(acrossGlyphless.Clusters) != 2 ||
+	if len(acrossGlyphless.Clusters) != 3 ||
 		acrossGlyphless.Clusters[0].GlyphID != 3 || !acrossGlyphless.Clusters[0].HasGlyph ||
-		acrossGlyphless.Clusters[0].Text != "AB" ||
-		acrossGlyphless.Clusters[1].Text != "\uFE0F" || acrossGlyphless.Clusters[1].HasGlyph {
-		t.Fatalf("selected GSUB Lookup result across glyphless cluster = %+v, want ligature glyph 3 plus preserved glyphless selector", acrossGlyphless.Clusters)
+		acrossGlyphless.Clusters[0].Text != "A" ||
+		acrossGlyphless.Clusters[1].Text != "\uFE0F" || acrossGlyphless.Clusters[1].HasGlyph || !acrossGlyphless.Clusters[1].LigatureSpanContinuation ||
+		acrossGlyphless.Clusters[2].Text != "B" || acrossGlyphless.Clusters[2].HasGlyph || !acrossGlyphless.Clusters[2].LigatureSpanContinuation {
+		t.Fatalf("selected GSUB Lookup result across glyphless cluster = %+v, want source-ordered ligature and continuation clusters", acrossGlyphless.Clusters)
+	}
+	if err := ValidateShapedText("A\uFE0FB", acrossGlyphless); err != nil {
+		t.Fatalf("selected GSUB Lookup changed source order: %v", err)
 	}
 
 	// The same lookup can substitute at multiple independent positions.
@@ -22534,20 +22544,16 @@ func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
 	if !matched {
 		t.Fatal("expected GSUB ligature to match across a glyphless cluster")
 	}
-	if len(updated) != 2 || updated[0].GlyphID != 3 || !updated[0].HasGlyph ||
-		updated[0].Text != "ab" || len(updated[0].LigatureComponents) != 2 ||
-		updated[1].Text != "\uFE0F" || updated[1].HasGlyph {
-		t.Fatalf("GSUB ligature result = %+v, want merged glyph 'ab' followed by preserved glyphless selector", updated)
+	if len(updated) != 3 || updated[0].GlyphID != 3 || !updated[0].HasGlyph ||
+		updated[0].Text != "a" || len(updated[0].LigatureComponents) != 2 ||
+		updated[1].Text != "\uFE0F" || updated[1].HasGlyph || !updated[1].LigatureSpanContinuation ||
+		updated[2].Text != "b" || updated[2].HasGlyph || !updated[2].LigatureSpanContinuation {
+		t.Fatalf("GSUB ligature result = %+v, want source-ordered glyph and continuation clusters", updated)
 	}
-	if len(removed) != 1 || removed[0] != 2 {
-		t.Fatalf("removed source positions = %v, want [2]", removed)
+	if len(removed) != 0 {
+		t.Fatalf("removed source positions = %v, want no removed clusters", removed)
 	}
-
-	// This helper-level case exposes a separate source-order limitation:
-	// merging the visible A/B text ahead of the retained selector changes
-	// the cluster text stream from A+VS+B to AB+VS. Keep this explicit until
-	// the cluster model can represent a non-contiguous ligature source span.
-	if err := ValidateShapedText("a\uFE0Fb", ShapedText{Clusters: updated}); err == nil {
-		t.Fatal("expected source-order validation to reject ligature text moved ahead of the intervening glyphless selector")
+	if err := ValidateShapedText("a\uFE0Fb", ShapedText{Clusters: updated}); err != nil {
+		t.Fatalf("non-contiguous ligature changed source order: %v", err)
 	}
 }
