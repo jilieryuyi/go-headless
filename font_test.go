@@ -8216,10 +8216,11 @@ func TestOpenTypeLayoutRecordTagOrdering(t *testing.T) {
 			if _, err := validateOpenTypeFeatureList(makeFeatureList("kern", "liga"), 0, 0, tag); err != nil {
 				t.Fatalf("rejected ascending FeatureTags: %v", err)
 			}
-			for _, tags := range [][2]string{{"liga", "kern"}, {"kern", "kern"}} {
-				if _, err := validateOpenTypeFeatureList(makeFeatureList(tags[0], tags[1]), 0, 0, tag); err == nil {
-					t.Fatalf("accepted non-increasing FeatureTags %q, %q", tags[0], tags[1])
-				}
+			if _, err := validateOpenTypeFeatureList(makeFeatureList("kern", "kern"), 0, 0, tag); err != nil {
+				t.Fatalf("rejected repeated but sorted FeatureTags: %v", err)
+			}
+			if _, err := validateOpenTypeFeatureList(makeFeatureList("liga", "kern"), 0, 0, tag); err == nil {
+				t.Fatal("accepted descending FeatureTags")
 			}
 		})
 		t.Run(tag+" ScriptList tag order", func(t *testing.T) {
