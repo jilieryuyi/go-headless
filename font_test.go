@@ -31169,11 +31169,11 @@ func TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow(t *testing.T) {
 		fieldOffset int
 	}{
 		{name: "horizontal offset", tag: "hcof", table: "hhea", fieldOffset: 22},
-		{name: "horizontal rise", tag: "hcrn", table: "hhea", fieldOffset: 18},
-		{name: "horizontal run", tag: "hcrs", table: "hhea", fieldOffset: 20},
+		{name: "horizontal rise", tag: "hcrs", table: "hhea", fieldOffset: 18},
+		{name: "horizontal run", tag: "hcrn", table: "hhea", fieldOffset: 20},
 		{name: "vertical offset", tag: "vcof", table: "vhea", fieldOffset: 22},
-		{name: "vertical rise", tag: "vcrn", table: "vhea", fieldOffset: 18},
-		{name: "vertical run", tag: "vcrs", table: "vhea", fieldOffset: 20},
+		{name: "vertical rise", tag: "vcrs", table: "vhea", fieldOffset: 18},
+		{name: "vertical run", tag: "vcrn", table: "vhea", fieldOffset: 20},
 	} {
 		for _, boundary := range []struct {
 			name string
