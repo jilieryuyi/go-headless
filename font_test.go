@@ -28817,14 +28817,16 @@ func buildMVARMetricsTestFont(mvar []byte) *FontContainer {
 }
 
 func TestFontMetricsWithMVAR(t *testing.T) {
-	store := makeHVARItemVariationStore(100, -60, 40, 200)
+	// Keep the OS/2 clipping ValueRecords' original inner indices valid even
+	// when the fixture font intentionally omits the OS/2 table.
+	store := makeHVARItemVariationStore(100, -60, 40, 200, 0, 0, 0, 0, 0)
 	records := []struct {
 		tag string
 		outer, inner uint16
 	}{
 		{tag: "hasc", outer: 0, inner: 0},
-		{tag: "hcla", outer: 0, inner: 2},
-		{tag: "hcld", outer: 0, inner: 3},
+		{tag: "hcla", outer: 0, inner: 7},
+		{tag: "hcld", outer: 0, inner: 8},
 		{tag: "hdsc", outer: 0, inner: 1},
 		{tag: "hlgp", outer: 0, inner: 2},
 		{tag: "zzzz", outer: 0, inner: 3},
