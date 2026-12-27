@@ -26715,7 +26715,10 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	// Repeat the same pipeline with ChainContextSubst Format 3 (Lookup Type 6).
 	// The rule has one input glyph and no backtrack/lookahead; its nested
 	// SingleSubst lookup maps glyph 0 to glyph 1 before GPOS is applied.
-	chainGSUB := make([]byte, 150)
+	// Repeat with ChainContextSubst Format 3 (Lookup Type 6). The rule
+	// requires a preceding backtrack glyph, the input glyph, and a following
+	// lookahead glyph before invoking its nested SingleSubst action.
+	chainGSUB := make([]byte, 166)
 	put16(chainGSUB, 0, 1)
 	put16(chainGSUB, 4, 10)
 	put16(chainGSUB, 6, 30)
@@ -26730,70 +26733,81 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	put16(chainGSUB, 30, 1)
 	copy(chainGSUB[32:36], "rlig")
 	put16(chainGSUB, 36, 8)
-	put16(chainGSUB, 40, 1) // Feature lookup count.
-	put16(chainGSUB, 42, 0) // Select only root ChainContextSubst lookup 0.
-	put16(chainGSUB, 46, 3) // LookupList count.
+	put16(chainGSUB, 40, 1)
+	put16(chainGSUB, 42, 0)
+	put16(chainGSUB, 46, 3)
 	put16(chainGSUB, 48, 8)
-	put16(chainGSUB, 50, 50) // Lookup 1 starts after the ChainContext subtable.
-	put16(chainGSUB, 52, 82) // Lookup 2 is the nested SingleSubst action.
+	put16(chainGSUB, 50, 66) // Lookup 1 starts after the contextual subtable.
+	put16(chainGSUB, 52, 98) // Lookup 2 is the nested SingleSubst action.
+
 	// Lookup 0: ChainContextSubst Format 3.
 	put16(chainGSUB, 54, 6)
 	put16(chainGSUB, 58, 1)
 	put16(chainGSUB, 60, 8)
 	put16(chainGSUB, 62, 3)
-	put16(chainGSUB, 64, 0)  // BacktrackGlyphCount.
-	put16(chainGSUB, 66, 1)  // InputGlyphCount.
-	put16(chainGSUB, 68, 18) // Input coverage offset.
-	put16(chainGSUB, 70, 0)  // LookaheadGlyphCount.
-	put16(chainGSUB, 72, 1)  // ChainPosLookupRecordCount.
-	put16(chainGSUB, 74, 0)  // SequenceIndex.
-	put16(chainGSUB, 76, 2)  // LookupListIndex.
-	put16(chainGSUB, 80, 1)  // Input Coverage Format 1.
-	put16(chainGSUB, 82, 1)  // One covered glyph.
-	put16(chainGSUB, 84, 0)  // Input glyph 0.
+	put16(chainGSUB, 64, 1)  // BacktrackGlyphCount.
+	put16(chainGSUB, 66, 24) // Backtrack coverage: glyph 2.
+	put16(chainGSUB, 68, 1)  // InputGlyphCount.
+	put16(chainGSUB, 70, 32) // Input coverage: glyph 0.
+	put16(chainGSUB, 72, 1)  // LookaheadGlyphCount.
+	put16(chainGSUB, 74, 40) // Lookahead coverage: glyph 3.
+	put16(chainGSUB, 76, 1)  // ChainSubstLookupRecordCount.
+	put16(chainGSUB, 78, 0)  // SequenceIndex: input glyph.
+	put16(chainGSUB, 80, 2)  // LookupListIndex: nested SingleSubst lookup.
+	for offset, glyph := range map[int]uint16{86: 2, 94: 0, 102: 3} {
+		put16(chainGSUB, offset, 1)   // Coverage Format 1.
+		put16(chainGSUB, offset+2, 1) // One covered glyph.
+		put16(chainGSUB, offset+4, glyph)
+	}
+
 	// Lookup 1 is an unselected, valid SingleSubst placeholder.
-	put16(chainGSUB, 96, 1)
-	put16(chainGSUB, 100, 1)
-	put16(chainGSUB, 102, 8)
-	put16(chainGSUB, 104, 2)
-	put16(chainGSUB, 106, 8)
-	put16(chainGSUB, 108, 1)
-	put16(chainGSUB, 110, 1)
-	put16(chainGSUB, 112, 1) // Coverage Format 1.
-	put16(chainGSUB, 114, 1) // One covered glyph.
-	put16(chainGSUB, 116, 1) // Glyph 1.
-	// Lookup 2: SingleSubst Format 2, glyph 0 -> glyph 1.
+	put16(chainGSUB, 112, 1)
+	put16(chainGSUB, 116, 1)
+	put16(chainGSUB, 118, 8)
+	put16(chainGSUB, 120, 2)
+	put16(chainGSUB, 122, 8)
+	put16(chainGSUB, 124, 1)
+	put16(chainGSUB, 126, 1)
 	put16(chainGSUB, 128, 1)
-	put16(chainGSUB, 132, 1)
-	put16(chainGSUB, 134, 8)
-	put16(chainGSUB, 136, 2)
-	put16(chainGSUB, 138, 8)
-	put16(chainGSUB, 140, 1)
-	put16(chainGSUB, 142, 1)
+	put16(chainGSUB, 130, 1)
+	put16(chainGSUB, 132, 1) // Coverage Format 1.
+	put16(chainGSUB, 134, 1)
+	put16(chainGSUB, 136, 1)
+
+	// Lookup 2: SingleSubst Format 2, glyph 0 -> glyph 1.
 	put16(chainGSUB, 144, 1)
-	put16(chainGSUB, 146, 1)
-	put16(chainGSUB, 148, 0)
+	put16(chainGSUB, 148, 1)
+	put16(chainGSUB, 150, 8)
+	put16(chainGSUB, 152, 2)
+	put16(chainGSUB, 154, 8)
+	put16(chainGSUB, 156, 1)
+	put16(chainGSUB, 158, 1)
+	put16(chainGSUB, 160, 1)
+	put16(chainGSUB, 162, 1)
+	put16(chainGSUB, 164, 0)
 	appendTable("GSUB", chainGSUB)
 	font.data = fontData // appendTable may reallocate the backing slice.
 	if _, ok := font.Table("GSUB"); !ok {
 		t.Fatal("replacement ChainContextSubst GSUB table is outside the synthetic font data")
 	}
 	shaped = ShapedText{Clusters: []ShapedCluster{
+		{Text: "b", GlyphID: 2, HasGlyph: true, Advance: 100},
 		{Text: "a", GlyphID: 0, HasGlyph: true, Advance: 100},
+		{Text: "c", GlyphID: 3, HasGlyph: true, Advance: 100},
 	}}
 	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
 		t.Fatalf("apply ChainContextSubst substitution: %v", err)
 	}
-	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 1 {
-		t.Fatalf("ChainContextSubst output = %#v, want substituted glyph 1", shaped.Clusters)
+	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 2 || shaped.Clusters[1].GlyphID != 1 || shaped.Clusters[2].GlyphID != 3 {
+		t.Fatalf("ChainContextSubst backtrack/input/lookahead output = %#v, want glyph sequence [2 1 3]", shaped.Clusters)
 	}
-	if got := shaped.Clusters[0].Advance; got != 500 {
-		t.Fatalf("post-ChainContextSubst advance = %v, want glyph 1 metric 500; cluster=%+v", got, shaped.Clusters[0])
+	if got := shaped.Clusters[1].Advance; got != 500 {
+		t.Fatalf("post-ChainContextSubst advance = %v, want glyph 1 metric 500; cluster=%+v", got, shaped.Clusters[1])
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply GPOS after ChainContextSubst: %v", err)
 	}
-	if got := shaped.Clusters[0].Advance; got != 525 {
-		t.Fatalf("post-ChainContextSubst GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[0])
+	if got := shaped.Clusters[1].Advance; got != 525 {
+		t.Fatalf("post-ChainContextSubst GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[1])
 	}
 }
