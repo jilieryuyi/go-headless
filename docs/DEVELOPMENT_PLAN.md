@@ -8121,3 +8121,19 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`. The user's latest full-suite pass validates the preceding GDEF fixture correction and Stage 4060, but predates this new regression.
 
 **Next:** Validate Stage 4061. Then add a positive nested PairPos composition case with nonzero initial placement/advance values, followed by an audit of PairPos lookup-local match and second-glyph consumption state across repeated contextual invocations. CI results are excluded.
+
+
+## Font shaping Stage 4062 — Successful nested PairPos composition — 2026-12-27
+
+- [x] Add a contextual PosLookupRecord regression that invokes a PairPos lookup on a two-glyph input.
+- [x] Exercise both ValueRecords with nonzero initial offsets, horizontal advances, and vertical advances.
+- [x] Verify scale is applied to both records and all eight resulting positioning coordinates are composed correctly.
+- [x] Verify the contextual cursor advances to the final matched input glyph.
+- [x] Verify recursion tracking is empty after successful completion.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSNestedPairPosComposesBothValueRecords`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
+
+**Next:** Audit repeated contextual invocations and per-lookup state. In particular, verify that a successful nested PairPos at one matched position does not suppress a later independent match, and that second-glyph consumption remains scoped to its originating PairPos traversal. CI results are excluded.
