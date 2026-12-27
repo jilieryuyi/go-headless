@@ -6656,3 +6656,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Commit:** `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c`.
 
 **Validation:** Fixes are committed to `main`; local focused and full-suite execution remains pending. Do not mark these bug fixes resolved until the supplied focused tests and `go test ./... -json -timeout=300s` pass locally. CI is not part of validation.
+
+### Follow-up 2026-12-27 — GDEF UseMarkFilteringSet fixture still failing
+
+- Latest user run lists only `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`; the async aggregate-budget test is absent from the failures and is treated as passing in that run.
+- Previous +2 byte relocation was insufficient. Added two explicit padding bytes before the second Lookup, changed its LookupList offset to 44, and moved its payload to byte 88.
+- Commit: `a84dc209abd7f5a015a89fab2722fe77e83ed503`.
+- Validation remains pending. Keep this issue open until `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` passes.
