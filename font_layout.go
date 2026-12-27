@@ -1039,8 +1039,9 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 			}
 			backtrack, parseErr := readClasses("backtrack", 0, backtrackClasses)
 			if parseErr != nil { return nil, parseErr }
-			inputTail, parseErr := readClasses("input", 0, inputClasses)
+			inputClassCount, parseErr := readClasses("input", 1, inputClasses)
 			if parseErr != nil { return nil, parseErr }
+			inputTail := inputClassCount[1:]
 			lookahead, parseErr := readClasses("lookahead", 0, lookaheadClasses)
 			if parseErr != nil { return nil, parseErr }
 			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d SubstLookupRecord count", setIndex, ruleIndex) }
@@ -1149,8 +1150,9 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 			}
 			backtrack, parseErr := readGlyphs("backtrack", 0)
 			if parseErr != nil { return nil, parseErr }
-			inputTail, parseErr := readGlyphs("input", 0)
+			inputCount, parseErr := readGlyphs("input", 1)
 			if parseErr != nil { return nil, parseErr }
+			inputTail := inputCount
 			lookahead, parseErr := readGlyphs("lookahead", 0)
 			if parseErr != nil { return nil, parseErr }
 			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst RuleSet %d Rule %d SubstLookupRecord count", setIndex, ruleIndex) }
