@@ -3472,6 +3472,9 @@ func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDevice
 		if anchor.XDevice != nil || anchor.YDevice != nil {
 			return 0, 0, errors.New("goheadless: GPOS Anchor Device requires a positioning device context")
 		}
+		if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+			return 0, 0, errors.New("goheadless: GPOS Anchor produced a non-finite position")
+		}
 		return x, y, nil
 	}
 	for _, adjustment := range []struct { device *gposDeviceTable; target *float64 }{{anchor.XDevice, &x}, {anchor.YDevice, &y}} {
