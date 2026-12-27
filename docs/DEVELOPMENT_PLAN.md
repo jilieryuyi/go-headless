@@ -9141,4 +9141,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add staged diagnostics to the failing parsed ChainContextPos → MarkToBase integration regression: assert selected contextual lookup, parsed referenced MarkToBase lookup, GDEF attachment eligibility, contextual rule match at the post-GSUB mark, and direct PosLookupRecord execution before the full positioning pass.
 - [x] Make the direct contextual diagnostic use the same `gposDeviceContext` and normalized variation coordinates as `applyGPOSPairAdjustments`, so it can rule out a difference caused by the production device/variation context.
 - [x] Correct the ChainContextPos fixture's lookahead Coverage to match the actual post-GSUB run; keep the base glyph in backtrack and use the actual trailing glyph as lookahead.
-- [ ] Re-run the ContextPos, ChainContextPos, direct MarkToMark traversal, and parsed MarkToMark GSUB→GPOS regressions from synchronized latest `main`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
+- [x] Re-run the ContextPos, ChainContextPos, direct MarkToMark traversal, and parsed MarkToMark GSUB→GPOS regressions from synchronized latest `main`, then run `go test ./... -json -timeout=300s`; the user reports the complete suite passing on 2026-12-27.
+
+
+## Font shaping Stage 4119 — GSUB-produced ligature consumed by MarkToLigature
+
+- [ ] Add a parsed-SFNT integration fixture where a GSUB contextual substitution produces a ligature glyph that is then selected by GPOS MarkToLigature.
+- [ ] Cover component selection when marks belong to different ligature components; assert each mark uses the corresponding component anchor.
+- [ ] Preserve GDEF MarkAttachmentType filtering while finding the ligature parent and selecting the component.
+- [ ] Keep the integration assertions in the existing consolidated font/GDEF test file; avoid a new test file.
+- [ ] Run the focused new regression, then `go test ./... -json -timeout=300s`.
+
+**Status:** PLANNED. Stage 4117/4118 regressions are now validated by the user's latest full-suite pass. The next increment targets the remaining GSUB→GPOS attachment interaction: a GSUB-produced ligature glyph must be recognized by MarkToLigature, and mark-to-component association must remain correct when filtered marks intervene. No CI dependency.
