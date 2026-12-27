@@ -114,7 +114,11 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 		collapseSpaces := collapseAll || mode == "pre-line"
 		preserveBreaks := mode == "pre" || mode == "pre-wrap" || mode == "pre-line" || mode == "break-spaces"
 
+		skipNextLF := -1
 		for offset, r := range run.Text {
+			if offset == skipNextLF {
+				continue
+			}
 			runeBytes := len(string(r))
 			source := InlineTextSourceRange{
 				SourceNodeID: sourceNodeID,
@@ -124,6 +128,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			isSegmentBreak := r == '\n' || r == '\r' || r == '\f'
 			if r == '\r' && offset+runeBytes < len(run.Text) && run.Text[offset+runeBytes] == '\n' {
 				source.SourceEndByte++
+				skipNextLF = offset + runeBytes
 			}
 
 			if preserveBreaks && isSegmentBreak {
