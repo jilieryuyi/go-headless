@@ -8619,3 +8619,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Verify the full test suite locally.
 
 **Status:** TEST PATH NARROWED; LOCAL VALIDATION PENDING. The reported nil error indicates that the nested fixture did not exercise the intended failing dispatch through the wrapper path. The direct executor call isolates contextual recursion and transactional staging; it is not considered fixed until the user reruns the regression.
+
+
+## Font shaping Stage 4091 — Malformed nested GPOS sibling records and atomic rollback
+
+- [x] Add a contextual rule whose first PosLookupRecord successfully applies SinglePos before a later sibling references a missing LookupList index.
+- [x] Add a contextual rule whose first sibling applies successfully before a later sibling uses an out-of-range SequenceIndex.
+- [x] Assert both malformed cases return specific errors and leave the caller's complete cluster slice unchanged.
+- [x] Keep the regressions in the existing `font_test.go` module test file.
+- [ ] Run the focused malformed-sibling regression.
+- [ ] Run the contextual GPOS regression group.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. These cases target malformed PosLookupRecord dispatch after a valid earlier sibling and verify that rule-level staging prevents partial positioning from escaping. CI results are excluded.
