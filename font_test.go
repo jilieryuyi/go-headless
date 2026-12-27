@@ -23367,3 +23367,99 @@ func TestOpenTypeMultipleSubstitutionCoverageFormat2SupportsDisjointRanges(t *te
 		}
 	}
 }
+
+
+func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
+	buildLayout := func(firstFeature, secondFeature string) []byte {
+		data := make([]byte, 122)
+		put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
+		// ScriptList with sorted DFLT and arab records.
+		put16(0, 2)
+		copy(data[2:6], "DFLT")
+		put16(6, 14)
+		copy(data[8:12], "arab")
+		put16(12, 40)
+		// DFLT Script: default LangSys selects feature 0; ENG selects feature 1.
+		put16(14, 10)
+		put16(16, 1)
+		copy(data[18:22], "ENG ")
+		put16(22, 18)
+		put16(24, 0)
+		put16(26, 0xffff)
+		put16(28, 1)
+		put16(30, 0)
+		put16(32, 0)
+		put16(34, 0xffff)
+		put16(36, 1)
+		put16(38, 1)
+		// arab Script: default selects feature 1; ENG selects feature 0.
+		put16(40, 10)
+		put16(42, 1)
+		copy(data[44:48], "ENG ")
+		put16(48, 18)
+		put16(50, 0)
+		put16(52, 0xffff)
+		put16(54, 1)
+		put16(56, 1)
+		put16(58, 0)
+		put16(60, 0xffff)
+		put16(62, 1)
+		put16(64, 0)
+		// FeatureList: two distinct, empty Feature tables.
+		put16(100, 2)
+		copy(data[102:106], firstFeature)
+		put16(106, 14)
+		copy(data[108:112], secondFeature)
+		put16(112, 18)
+		put16(114, 0)
+		put16(116, 0)
+		put16(118, 0)
+		put16(120, 0)
+		return data
+	}
+
+	t.Run("GSUB explicit script and language", func(t *testing.T) {
+		data := buildLayout("ccmp", "locl")
+		for _, tc := range []struct {
+			name, script, language string
+			want []int
+		}{
+			{name: "default script and default language", want: []int{0}},
+			{name: "explicit language", script: "DFLT", language: "ENG ", want: []int{1}},
+			{name: "missing language falls back to default", script: "DFLT", language: "FRA ", want: []int{0}},
+			{name: "explicit script", script: "arab", want: []int{1}},
+			{name: "explicit script and language", script: "arab", language: "ENG ", want: []int{0}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				got, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, 0, 100, "GSUB", tc.script, tc.language)
+				if err != nil { t.Fatalf("select features: %v", err) }
+				if !reflect.DeepEqual(got, tc.want) { t.Fatalf("selected features = %v, want %v", got, tc.want) }
+			})
+		}
+		if _, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, 0, 100, "GSUB", "cyrl", ""); err == nil || !strings.Contains(err.Error(), "requested ScriptTag") {
+			t.Fatalf("missing explicit ScriptTag error = %v", err)
+		}
+	})
+
+	t.Run("GPOS explicit script and language", func(t *testing.T) {
+		data := buildLayout("kern", "mark")
+		got, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "DFLT", "ENG ")
+		if err != nil { t.Fatalf("select GPOS features: %v", err) }
+		if !reflect.DeepEqual(got, []int{1}) { t.Fatalf("selected GPOS features = %v, want [1]", got) }
+		got, err = selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "arab", "FRA ")
+		if err != nil { t.Fatalf("select GPOS default fallback: %v", err) }
+		if !reflect.DeepEqual(got, []int{1}) { t.Fatalf("GPOS fallback features = %v, want [1]", got) }
+		if _, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "cyrl", ""); err == nil || !strings.Contains(err.Error(), "requested ScriptTag") {
+			t.Fatalf("missing GPOS ScriptTag error = %v", err)
+		}
+	})
+
+	t.Run("invalid tags", func(t *testing.T) {
+		if err := validateOpenTypeScriptLanguageTags("lat", "ENG "); err == nil {
+			t.Fatal("expected short ScriptTag to be rejected")
+		}
+		if err := validateOpenTypeScriptLanguageTags("latn", "EN\x00 "); err == nil {
+			t.Fatal("expected non-printable LanguageTag byte to be rejected")
+		}
+	})
+}
