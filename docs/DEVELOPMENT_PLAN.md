@@ -6,7 +6,7 @@
 - [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — multi-axis intermediate scalar product, asymmetric interpolation, and per-axis boundary cases are committed to `main` (`264e8e37`); user-local validation is pending. CI is ignored.
+**Status:** IN PROGRESS — the latest user run isolated one invalid asymmetric-region fixture: axis 1 crossed zero with a nonzero peak, which OpenType forbids. The test now uses an upper bound of zero while retaining asymmetric per-axis interpolation (`16be6517`). Production validation remains unchanged; rerun the full local suite before closing this stage. CI is ignored.
 
 **Acceptance:** Multi-axis intermediate tuple scalars multiply each axis's independently evaluated support scalar; a zero scalar on any axis deactivates the tuple; malformed dimensions and coordinates continue to be rejected. The user's full local suite passes. CI is ignored.
 
@@ -19,10 +19,10 @@
 - [x] Add coordinate cases for inactive support, one partially active tuple, overlapping partially active tuples, and the second tuple's peak.
 - [x] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the latest full-suite report contains no Stage 97 failure; the sole remaining failure is isolated to Stage 98. CI is ignored.
 - [x] Correct the synthetic composite glyph record: its tuple headers begin immediately after the four-byte glyph-variation header; place the serialized payload at the exact declared offset.
 
-**Status:** IN PROGRESS — the previous fixture adjustment did not resolve the reported shared-tuple-index error. The composite record is now assembled sequentially from its four-byte fixed header, two complete tuple headers, and their payloads; the invalid aggregate-size write has been removed (`f2bdc810`). This revised fixture has not yet been validated by the user's local full suite. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the latest user full-suite run reports only the Stage 98 asymmetric scalar test failure and no Stage 97 composite multi-tuple failures. The record fixture was corrected to append its two complete tuple headers and payloads sequentially (`f2bdc810`). CI is ignored.
 
 **Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
 
