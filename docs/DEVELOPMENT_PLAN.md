@@ -6757,3 +6757,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPLETE — full test suite reported passing by user on 2026-12-27.
 
 **Next:** Add positive Format 1 and sparse Format 2 ClassDef coverage tests, including implicit Class 0 outside explicit ranges, while keeping Coverage responsible for the first input glyph.
+
+
+## GSUB Stage 3947 — ClassDef Format 1 implicit Class 0 — 2026-12-27
+
+- [x] Add a positive ChainContextSubst Format 2 regression using ClassDef Format 1 with zero class-value entries.
+- [x] Vary StartGlyph across backtrack, input, and lookahead ClassDefs to verify that glyphs outside the explicit value array still resolve to implicit Class 0.
+- [x] Verify Class 0 expands across the glyph domain for backtrack, input-tail, and lookahead references.
+- [x] Verify Input[0] remains restricted to the Coverage-selected glyph despite the input ClassDef's implicit Class 0.
+- [ ] Run focused and full Go test suites.
+
+**Status:** TEST COMMITTED TO MAIN; validation pending. Commit: d137a9688bf3bf1cd5518fad9e8e53f1d7a4c691.
+
+**Next:** Add sparse ClassDef Format 2 positive coverage proving explicit nonzero ranges are excluded from Class 0 expansion, and retain glyph-domain / sorted-range validation.
