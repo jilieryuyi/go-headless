@@ -978,3 +978,97 @@ func TestBuildTextLinesResolvesPairedBracketsInRTLParagraph(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTextLinesResolvesFSIIsolateDirection(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\\u2068אב\\u2069B"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\\u2068", Advance: 0},
+		{Text: "א", Advance: 4},
+		{Text: "ב", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "B", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+
+	var visualText string
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	wantText := "A\\u2068בא\\u2069B"
+	if visualText != wantText {
+		t.Fatalf("FSI visual text = %q, want %q", visualText, wantText)
+	}
+	wantStarts := []int{0, 1, 6, 4, 8, 11}
+	if len(spans) != len(wantStarts) {
+		t.Fatalf("FSI visual spans = %#v, want %d clusters", spans, len(wantStarts))
+	}
+	for i, span := range spans {
+		if span.StartByte != wantStarts[i] {
+			t.Errorf("FSI visual span %d (%q) starts at byte %d, want %d", i, span.Text, span.StartByte, wantStarts[i])
+		}
+		if (span.Text == "א" || span.Text == "ב") && span.Direction != "rtl" {
+			t.Errorf("FSI Hebrew cluster %q direction = %q, want rtl", span.Text, span.Direction)
+		}
+	}
+}
+
+func TestBuildTextLinesKeepsLRIContentLTRInsideRTLParagraph(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
+	text := "א\\u2066AB\\u2069ב"
+	clusters := []ShapedCluster{
+		{Text: "א", Advance: 4},
+		{Text: "\\u2066", Advance: 0},
+		{Text: "A", Advance: 4},
+		{Text: "B", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "ב", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+
+	var visualText string
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	wantText := "ב\\u2069AB\\u2066א"
+	if visualText != wantText {
+		t.Fatalf("LRI visual text = %q, want %q", visualText, wantText)
+	}
+	wantStarts := []int{10, 7, 5, 6, 2, 0}
+	if len(spans) != len(wantStarts) {
+		t.Fatalf("LRI visual spans = %#v, want %d clusters", spans, len(wantStarts))
+	}
+	for i, span := range spans {
+		if span.StartByte != wantStarts[i] {
+			t.Errorf("LRI visual span %d (%q) starts at byte %d, want %d", i, span.Text, span.StartByte, wantStarts[i])
+		}
+		if (span.Text == "A" || span.Text == "B") && span.Direction != "ltr" {
+			t.Errorf("LRI content cluster %q direction = %q, want ltr", span.Text, span.Direction)
+		}
+	}
+}
