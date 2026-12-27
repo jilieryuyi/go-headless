@@ -459,6 +459,10 @@ func (lookup gposPairLookup) adjustment(first, second uint16) (gposPairAdjustmen
 }
 
 func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float64) ([]gposPairLookup, error) {
+	return f.parseSelectedGPOSPairLookupsForScriptLanguage(overrides, "", "")
+}
+
+func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides map[string]float64, scriptTag, languageTag string) ([]gposPairLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GPOS")
 	if err != nil {
 		if _, ok := f.Table("GPOS"); !ok {
@@ -478,7 +482,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookups(overrides map[string]float6
 			return nil, err
 		}
 	}
-	featureIndices, err := selectOpenTypePositioningFeatures(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset))
+	featureIndices, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, int(layout.ScriptListOffset), int(layout.FeatureListOffset), scriptTag, languageTag)
 	if err != nil {
 		return nil, err
 	}
@@ -744,6 +748,11 @@ func openTypePositioningFeatureLookupIndices(feature []byte) ([]int, error) {
 }
 
 func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset int) ([]int, error) {
+	return selectOpenTypePositioningFeaturesForScriptLanguage(data, scriptOffset, featureOffset, "", "")
+}
+
+func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffset, featureOffset int, requestedScriptTag, requestedLanguageTag string) ([]int, error) {
+	if err := validateOpenTypeScriptLanguageTags(requestedScriptTag, requestedLanguageTag); err != nil { return nil, err }
 	if scriptOffset < 0 || scriptOffset > len(data)-2 || featureOffset < 0 || featureOffset > len(data)-2 {
 		return nil, errors.New("goheadless: invalid GPOS ScriptList or FeatureList offset")
 	}
@@ -775,12 +784,13 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 		scriptOffsets[relative] = true
 	}
 	selectedScript := -1
-	for _, wanted := range []string{"DFLT", "latn"} {
+	wantedScripts := []string{requestedScriptTag}
+	if requestedScriptTag == "" { wantedScripts = []string{"DFLT", "latn"} }
+	for _, wanted := range wantedScripts {
+		if wanted == "" { continue }
 		for i := 0; i < scriptCount; i++ {
 			record := data[scriptOffset+2+i*6 : scriptOffset+8+i*6]
-			if string(record[:4]) != wanted {
-				continue
-			}
+			if string(record[:4]) != wanted { continue }
 			relative := int(binary.BigEndian.Uint16(record[4:6]))
 			if relative < scriptRecordsEnd || relative > len(data)-scriptOffset-4 {
 				return nil, errors.New("goheadless: selected GPOS Script offset is invalid or truncated")
@@ -788,9 +798,10 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 			selectedScript = scriptOffset + relative
 			break
 		}
-		if selectedScript >= 0 {
-			break
-		}
+		if selectedScript >= 0 { break }
+	}
+	if requestedScriptTag != "" && selectedScript < 0 {
+		return nil, fmt.Errorf("goheadless: GPOS requested ScriptTag %q is not present", requestedScriptTag)
 	}
 	if selectedScript < 0 {
 		return nil, nil
@@ -861,10 +872,14 @@ func selectOpenTypePositioningFeatures(data []byte, scriptOffset, featureOffset 
 			}
 		}
 	}
-	if defaultOffset == 0 {
-		return nil, nil
+	selectedLangOffset := defaultOffset
+	if requestedLanguageTag != "" {
+		for _, entry := range ranges {
+			if entry.tag == requestedLanguageTag { selectedLangOffset = entry.start; break }
+		}
 	}
-	lang := script[defaultOffset:]
+	if selectedLangOffset == 0 { return nil, nil }
+	lang := script[selectedLangOffset:]
 	lookupOrder := binary.BigEndian.Uint16(lang[:2])
 	if lookupOrder != 0 {
 		return nil, fmt.Errorf("goheadless: selected GPOS LangSys lookupOrder is nonzero (%d at byte offset %d)", lookupOrder, selectedScript+defaultOffset)
@@ -1516,7 +1531,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
 	}
-	lookups, err := s.Font.parseSelectedGPOSPairLookups(s.VariationCoordinates)
+	lookups, err := s.Font.parseSelectedGPOSPairLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag)
 	if err != nil {
 		return err
 	}
