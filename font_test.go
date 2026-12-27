@@ -20491,7 +20491,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		name   string
 		mutate func([]byte) []byte
 	}{
-		{name: "Format 2 ClassDef range start exceeds end", mutate: func(b []byte) {
+		{name: "Format 2 ClassDef range start exceeds end", mutate: func(b []byte) []byte {
 			put16(b, 52, 2) // Input ClassDef Format 2.
 			put16(b, 54, 1)
 			put16(b, 56, 7)
@@ -20499,7 +20499,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			put16(b, 60, 2)
 			return b
 		}},
-		{name: "Format 2 ClassDef range exceeds glyph domain", mutate: func(b []byte) {
+		{name: "Format 2 ClassDef range exceeds glyph domain", mutate: func(b []byte) []byte {
 			put16(b, 52, 2)
 			put16(b, 54, 1)
 			put16(b, 56, 15)
@@ -20507,7 +20507,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 			put16(b, 60, 2)
 			return b
 		}},
-		{name: "Format 2 ClassDef ranges overlap", mutate: func(b []byte) {
+		{name: "Format 2 ClassDef ranges overlap", mutate: func(b []byte) []byte {
 			// Expand the input ClassDef to two ranges and move the following
 			// lookahead ClassDef so the complete malformed payload is bounded.
 			b = append(b, make([]byte, 6)...)
