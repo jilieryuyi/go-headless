@@ -998,9 +998,9 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 	return result, nil
 }
 
-// parseOpenTypeSinglePositioning parses SinglePos formats 1 and 2.
-// Device/VariationIndex offsets are retained as structurally sized fields but
-// their ppem/variation-dependent deltas are not evaluated by this shaper path.
+// parseOpenTypeSinglePositioning parses SinglePos formats 1 and 2, including
+// bounded Device/VariationIndex references in each ValueRecord. The shaper
+// evaluates those adjustments later using DevicePPEM and the GDEF variation store.
 func openTypeCoverageTableSize(data []byte) (int, error) {
 	if len(data) < 4 {
 		return 0, errors.New("goheadless: truncated GPOS Coverage header")
@@ -1162,9 +1162,10 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 	return result, nil
 }
 
-// parseOpenTypePairPositionFormat1 parses PairPos Format 1 and retains the
-// first four scalar fields of each ValueRecord. All glyph IDs and record
-// boundaries are checked before a pair is exposed to the shaper.
+// parseOpenTypePairPositionFormat1 parses PairPos Format 1 and retains both
+// ValueRecords, including bounded Device/VariationIndex references. All glyph
+// IDs, pair ordering, and referenced table boundaries are checked before a pair
+// is exposed to the shaper.
 func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint32]gposPairAdjustment, error) {
 	result := make(map[uint32]gposPairAdjustment)
 	if len(data) < 10 || binary.BigEndian.Uint16(data[:2]) != 1 {
