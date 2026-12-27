@@ -445,3 +445,17 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED — the latest user-confirmed full-suite run passes with the specification-compliant horizontal and vertical caret mappings.
 
 **Acceptance:** Local source matches `origin/main`, horizontal and vertical caret MVAR adjustments target the specified fields, and the full local test suite passes. CI is ignored.
+
+## Stage 154 — Reject the reserved VariationRegionList regionCount bit (2026-12-28)
+
+- [x] Audit ItemVariationStore region-count validation against the OpenType common table formats specification.
+- [x] Reject `regionCount >= 32768` in the decoded parser; the high bit is reserved and the valid count must be less than 32768.
+- [x] Apply the same reserved-bit check in `itemVariationStoreEncodedLength` so preflight extent calculation and full decoding agree.
+- [x] Add a compact, structurally complete zero-axis fixture with `regionCount = 0x8000` and assert both paths reject it.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: production parser/helper `ebb608cc`; regression `7fd5d677`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the previous upper-bound check accepted exactly 32768 regions, despite the specification reserving the high bit of `regionCount`. Both full parsing and encoded-length preflight now reject that value consistently.
+
+**Acceptance:** Values with the reserved high bit set are rejected by both ItemVariationStore decoding and encoded-length calculation, while all valid region counts continue to parse; full local tests pass. CI is ignored.
