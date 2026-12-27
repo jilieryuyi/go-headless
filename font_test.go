@@ -21798,7 +21798,7 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
 		{name: "truncated header", data: []byte{0, 1}},
 		{name: "missing origin", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{16384, 16384})},
 		{name: "unordered input", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{8192, 8192}, [2]int16{0, 0}, [2]int16{16384, 16384})},
-		{name: "non-monotonic output", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{0, 0}, [2]int16{8192, 4096}, [2]int16{16384, 16384})},
+		{name: "non-monotonic output", data: makeAvarSegmentMap([2]int16{-16384, -16384}, [2]int16{0, 0}, [2]int16{8192, -4096}, [2]int16{16384, 16384})},
 		{name: "missing endpoint", data: makeAvarSegmentMap([2]int16{0, 0}, [2]int16{16384, 16384})},
 	}
 	for _, tc := range cases {

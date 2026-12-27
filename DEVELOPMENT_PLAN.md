@@ -26604,3 +26604,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused avar tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
 **Status:** IMPLEMENTED — VALIDATION PENDING. This increment adds avar 2.0 cross-axis deltas; no claim is made for all possible DeltaSetIndexMap encodings until broader validation is complete.
+
+
+## GSUB Stage 3964 follow-up — malformed avar monotonicity fixture
+
+- [x] Investigate user-reported `TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps/non-monotonic_output` failure.
+- [x] Correct the fixture: its intermediate output coordinate was +4096, which is actually monotonic after the origin; change it to -4096 so the test genuinely exercises a decreasing output segment.
+- [x] Keep the regression in the existing `font_test.go`; implementation validation remains based on the next user-run test result.
+- [ ] Re-run focused malformed avar tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** FIXTURE CORRECTED — VALIDATION PENDING. The reported failure was caused by a wrongly constructed test vector, not by a demonstrated regression in the avar monotonicity check.
