@@ -8919,6 +8919,61 @@ func TestOpenTypeContextSubstitutionFormat3Parser(t *testing.T) {
 			t.Fatalf("unexpected SubstLookupRecords: %#v", rule.Records)
 		}
 	})
+	t.Run("disjoint Coverage Format 2 ranges match every input position", func(t *testing.T) {
+		data := make([]byte, 40)
+		binary.BigEndian.PutUint16(data[0:], 3)  // ContextSubst Format 3.
+		binary.BigEndian.PutUint16(data[2:], 2)  // Two input positions.
+		binary.BigEndian.PutUint16(data[4:], 1)  // One nested substitution action.
+		binary.BigEndian.PutUint16(data[6:], 14) // First Coverage.
+		binary.BigEndian.PutUint16(data[8:], 30) // Second Coverage.
+		binary.BigEndian.PutUint16(data[10:], 1) // Apply at SequenceIndex 1.
+		binary.BigEndian.PutUint16(data[12:], 2) // LookupListIndex 2.
+
+		// First input Coverage: glyphs 1-2 and 5, with a gap between ranges.
+		binary.BigEndian.PutUint16(data[14:], 2) // Coverage Format 2.
+		binary.BigEndian.PutUint16(data[16:], 2) // Two ranges.
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 2)
+		binary.BigEndian.PutUint16(data[22:], 0) // Coverage index for glyphs 1-2.
+		binary.BigEndian.PutUint16(data[24:], 5)
+		binary.BigEndian.PutUint16(data[26:], 5)
+		binary.BigEndian.PutUint16(data[28:], 2) // Coverage index continues across ranges.
+
+		// Second input Coverage: glyphs 7-8.
+		binary.BigEndian.PutUint16(data[30:], 2) // Coverage Format 2.
+		binary.BigEndian.PutUint16(data[32:], 1)
+		binary.BigEndian.PutUint16(data[34:], 7)
+		binary.BigEndian.PutUint16(data[36:], 8)
+		binary.BigEndian.PutUint16(data[38:], 0)
+
+		rule, err := parseOpenTypeContextSubstitutionFormat3(data, 10, 4)
+		if err != nil {
+			t.Fatalf("parse disjoint Coverage Format 2 context: %v", err)
+		}
+		if !reflect.DeepEqual(rule.Input, [][]uint16{{1, 2, 5}, {7, 8}}) {
+			t.Fatalf("parsed input coverages = %#v, want [[1 2 5] [7 8]]", rule.Input)
+		}
+		clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}, {GlyphID: 8, HasGlyph: true}}
+		if !applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, map[uint16]openTypeSingleSubstitutionLookup{2: {{8: 80}}}, nil) {
+			t.Fatal("expected glyphs in both Coverage tables to match")
+		}
+		if clusters[0].GlyphID != 5 || clusters[1].GlyphID != 80 {
+			t.Fatalf("context substitution result = [%d %d], want [5 80]", clusters[0].GlyphID, clusters[1].GlyphID)
+		}
+
+		for _, unmatched := range [][]ShapedCluster{
+			{{GlyphID: 4, HasGlyph: true}, {GlyphID: 8, HasGlyph: true}},
+			{{GlyphID: 5, HasGlyph: true}, {GlyphID: 9, HasGlyph: true}},
+		} {
+			before := append([]ShapedCluster(nil), unmatched...)
+			if applyOpenTypeContextSubstitutionRule(&unmatched, 0, rule, map[uint16]openTypeSingleSubstitutionLookup{2: {{8: 80}}}, nil) {
+				t.Fatalf("context unexpectedly matched outside one input Coverage: %#v", before)
+			}
+			if !reflect.DeepEqual(unmatched, before) {
+				t.Fatalf("unmatched context modified glyphs: before=%#v after=%#v", before, unmatched)
+			}
+		}
+	})
 	t.Run("shared Coverage offsets", func(t *testing.T) {
 		data := makeContext()
 		binary.BigEndian.PutUint16(data[8:], 14)
