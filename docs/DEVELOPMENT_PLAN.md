@@ -7793,3 +7793,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Keep tests grouped in `font_test.go`; run focused and full local tests.
 
 **Status:** TODO — next hardening increment after Stage 4044 validation.
+
+
+### Stage 4044 compile-blocker repair — 2026-12-27
+
+- [x] Fix the missing closing brace in the existing `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark` loop, which caused the parser to report the next test declaration as `expected '('`.
+- [x] Keep the repair localized to `font_test.go`; no production GPOS behavior changed.
+- [ ] Re-run the focused Stage 4044 binary-to-execution integration test.
+- [ ] Re-run the complete `go test ./... -json -timeout=300s` suite.
+
+**Status:** SYNTAX FIX COMMITTED; Stage 4044 runtime validation remains pending. Fix commit: `7b83826f519b85dee2cbc3363e3efa0dbd31837b`.
