@@ -6,9 +6,9 @@
 - [x] Remove unsupported pseudo-standard `tasc`/`tdsc`/`tlgp` tags from the registry and tests.
 - [x] Update the existing MVAR regressions: fonts without OS/2 retain unchanged hhea metrics; OS/2 typographic metrics vary through the documented tags.
 - [x] Extend malformed-tag coverage to explicitly reject the nonstandard lowercase spellings `tasc`, `tdsc`, and `tlgp`.
-- [ ] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s`.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — specification-correct mapping and regressions committed to main; awaiting local validation. CI is ignored.
+**Status:** COMPLETED — standard MVAR tag semantics now match the OpenType specification; production mapping, registry, and regressions are committed to main; the user reports the full local suite passes. CI is ignored.
 ---
 
 ## Stage 4w — Reconcile GPOS aliased LangSys regression report (2026-12-27)
