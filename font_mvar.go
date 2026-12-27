@@ -22,7 +22,7 @@ type mvarTable struct {
 // parseMVARTable parses the MVAR 1.0 value records and ItemVariationStore.
 func isKnownMVARValueTag(tag string) bool {
 	switch tag {
-	case "hasc", "hdsc", "hlgp", "hcla", "hcld",
+	case "hasc", "hdsc", "hlgp", "tasc", "tdsc", "tlgp", "hcla", "hcld",
 		"vasc", "vdsc", "vlgp",
 		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
 		"xhgt", "cpht",
