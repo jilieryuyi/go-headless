@@ -546,8 +546,20 @@
 - [x] Require a nonzero `valueRecordSize`; require the full eight-byte ValueRecord layout only when records are present.
 - [x] Make absent ValueRecords evaluate as zero deltas while still rejecting a missing ItemVariationStore when a record actually references one.
 - [x] Add parser regressions for valid empty tables, nonzero store offsets with zero records, zero store offsets with records, and variation-aware metrics using an empty MVAR; keep tests in existing `font_test.go`.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27. CI remains ignored.
+
+**Status:** COMPLETED — valid zero-record MVAR tables are accepted without an ItemVariationStore and leave metrics unchanged; invalid offset combinations are rejected; ordinary MVAR records continue to require and evaluate a valid store. The user reports the full local suite passes. CI is ignored.
+
+
+### Stage 47 — Honor MVAR private-use ValueTags (2026-12-27)
+
+- [x] Enumerate the standardized OpenType MVAR ValueTags implemented by the metrics pipeline.
+- [x] Ignore unknown private-use tags matching the required four-byte syntax: first character A–Z, remaining characters A–Z or 0–9.
+- [x] Reject unknown non-private tags and malformed private-use tag syntax rather than interpreting them as standardized metrics.
+- [x] Skip delta-set index validation for ignored private-use records, whose semantics and variation data are not consumed by this implementation; continue validating every recognized standardized record.
+- [x] Add regression tests for ignored private-use tags with sentinel indices and rejection of malformed/non-private unknown tags in existing `font_test.go`.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
 **Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation.
 
-**Acceptance:** A valid zero-record MVAR table is accepted without an ItemVariationStore and leaves all metrics unchanged; invalid offset combinations are rejected; ordinary MVAR records continue to require and evaluate a valid store. CI is ignored.
+**Acceptance:** Standardized MVAR tags continue to resolve and validate delta sets; unknown private-use tags are ignored per the OpenType specification; unknown non-private tags are rejected. CI is ignored.
