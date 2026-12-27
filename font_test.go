@@ -30748,9 +30748,19 @@ func TestGlyphMetricsWithHVARAndVVARPreferDedicatedVariationTables(t *testing.T)
 
 	vertical := buildGvarPhantomMetricsTestFont()
 	vvarOffset := uint32(len(vertical.data))
-	vvar := makeVVARTable(makeHVARItemVariationStore(100, 0), [4][]byte{nil, {0, 0, 0, 1, 1}})
+	vvar := makeVVARTable(makeHVARItemVariationStore(100, 0), [4][]byte{nil, {0, 0x10, 0, 1, 0, 1}})
 	vertical.data = append(vertical.data, vvar...)
 	vertical.tables["VVAR"] = FontTable{Offset: vvarOffset, Length: uint32(len(vvar))}
+	parsedVVAR, coordinates, err := vertical.parsedVVAR(map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("parse VVAR metrics fixture: %v", err)
+	}
+	if got := parsedVVAR.maps[1].index(0); got != (deltaSetIndex{outer: 0, inner: 1}) {
+		t.Fatalf("VVAR top-side-bearing map = (%d, %d), want (0, 1)", got.outer, got.inner)
+	}
+	if got, err := parsedVVAR.delta(1, 0, coordinates); err != nil || got != 0 {
+		t.Fatalf("VVAR top-side-bearing delta = %v, %v; want 0, nil", got, err)
+	}
 	verticalAdvance, verticalBearing, err := vertical.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 200})
 	if err != nil {
 		t.Fatalf("VVAR metrics alongside gvar: %v", err)
