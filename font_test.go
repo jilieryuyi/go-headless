@@ -17922,6 +17922,28 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 			t.Fatal("expected ItemVariationData/VariationRegionList overlap to be rejected")
 		}
 	})
+	t.Run("large unsorted non-overlapping data offsets", func(t *testing.T) {
+		const count = 4096
+		headerEnd := 8 + count*4
+		regionStart := headerEnd
+		dataStart := regionStart + 4
+		data := make([]byte, dataStart+count*6)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint32(data[2:], uint32(regionStart))
+		binary.BigEndian.PutUint16(data[6:], count)
+		binary.BigEndian.PutUint16(data[regionStart:], 0) // axis count
+		binary.BigEndian.PutUint16(data[regionStart+2:], 0) // region count
+		for i := 0; i < count; i++ {
+			physicalOffset := dataStart + i*6
+			// Reverse the offset table order while keeping physical ranges
+			// disjoint. Each entry is a valid empty ItemVariationData.
+			tableIndex := count - 1 - i
+			binary.BigEndian.PutUint32(data[8+tableIndex*4:], uint32(physicalOffset))
+		}
+		if _, err := parseOpenTypeItemVariationStore(data); err != nil {
+			t.Fatalf("valid unsorted ItemVariationData offsets: %v", err)
+		}
+	})
 	t.Run("data subtables overlap", func(t *testing.T) {
 		data := make([]byte, 50)
 		binary.BigEndian.PutUint16(data[0:], 1)
