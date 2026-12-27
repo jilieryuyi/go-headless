@@ -26991,13 +26991,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Commits: `597b45e0368fd47ea5c6d06055bedb70739bd1ba` (resolved run direction on source spans and hit testing), `da70099a5c98d034ecdfd76fa117b48e226da963` (mixed-direction assertions), and `3969389b23e22f3969dde78363df262a4ab1aef9` (numeric run in RTL paragraph). Follow-up `3e13b850c666a674cc1b75e3b884f32b9e46d7cf` keeps empty source spans from shifting the single-run direction-to-cluster mapping. This makes hit-testing use the resolved bidi run rather than inferring direction from each cluster's first strong character or falling back to paragraph direction for digits. It does not add caret stops inside ligatures/grapheme clusters or claim full UAX #9 embedding/isolate support.
 ## Text Interaction Stage 3997 — Map logical cluster boundaries back to visual caret x-coordinates
 
-- [ ] Add a reverse mapping from normalized inline item index plus UTF-8 byte boundary to the line-relative visual caret x-coordinate.
-- [ ] Resolve logical leading/trailing boundaries using each span's resolved bidi run direction; account for line alignment and visual reordering already reflected in span geometry.
-- [ ] Keep the contract cluster-boundary-only: reject offsets inside a shaped cluster rather than inventing grapheme/ligature caret stops.
-- [ ] Add LTR, RTL, mixed-direction visual order, and invalid/interior offset regressions in the existing text layout test file.
+- [x] Add a reverse mapping from normalized inline item index plus UTF-8 byte boundary to the line-relative visual caret x-coordinate through `TextLine.CaretX`.
+- [x] Resolve logical leading/trailing boundaries using each span's resolved bidi run direction; use the visual span geometry after line alignment and bidi reordering.
+- [x] Keep the contract cluster-boundary-only: reject offsets inside a shaped cluster rather than inventing grapheme/ligature caret stops.
+- [x] Add LTR, RTL, mixed-direction affinity, and invalid/interior offset regressions in the existing text layout test file.
 - [ ] Run focused caret/hit-test regressions and full `go test ./... -json -timeout=300s` locally.
 
-**Progress:** Planned next step after Stage 3996 validation. This is the inverse of `TextLine.HitTest`: it supports placing a caret from a known logical source boundary without claiming intra-cluster caret geometry.
+**Progress:** IMPLEMENTED; local validation pending. The inverse mapping is present as `TextLine.CaretX`. A new end-to-end regression builds a centered mixed-direction line and checks that caret coordinates include the line alignment offset, preserve distinct visual positions for the two affinities at bidi boundaries, and reject an interior UTF-8 byte offset.
 
 ## Text layout Stage 4026 — Keep numeric runs contiguous across bidi separators in both paragraph directions — 2026-12-27
 
@@ -27025,3 +27025,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Commits:** `e6c1698a636e1cc2763b63525118ac75eff00a90` (timer execution-state cleanup), `0742a7da1e8d92a06d0f3b7574760a4d93032619` (UTF-8 source offset expectation).
 
 **Validation boundary:** The user reported two failing tests before these changes. No post-change local test result is available in this session. CI results are excluded.
+
+
+## Text Interaction Stage 4028 — Validate caret geometry after line alignment and mixed-direction shaping — 2026-12-27
+
+- [x] Exercise `CaretX` through `BuildTextLines` rather than only hand-built spans.
+- [x] Verify centered line offset is included in returned visual caret coordinates.
+- [x] Verify logical leading/trailing affinity at LTR/RTL boundaries maps to distinct visual positions.
+- [x] Verify an interior UTF-8 byte offset inside a multibyte shaped cluster is rejected.
+- [ ] Run the focused caret regression and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED; local validation pending. Test added to the existing `text_layout_test.go`; no new test file. Commit: `1811edbd122eef7d0b776dceafca9839e2a8ce75`.
+
+**Validation boundary:** The latest user-reported failure still displays the old expected byte offset of 6, while current `main` contains the corrected expected offset of 5. The local checkout must be synchronized before interpreting that report as a current-main regression. CI results are excluded.
