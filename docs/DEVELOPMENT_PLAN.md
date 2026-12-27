@@ -6600,3 +6600,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION FIXTURES REBUILT AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: abc349a10e8db557326869e9b7e34cd517ebc80d.
 
 **Next:** Verify duplicate-offset cases and Stage 3933 Format 3 coverage-boundary cases; then continue auditing nested sibling boundaries.
+
+
+## GSUB Stage 3936 — nested Rule payload sibling-boundary regressions — 2026-12-27
+
+- [x] Add a Format 1 case where a Rule offset leaves only the backtrack-count word before the following Coverage table; require a truncated-input-count error rather than reading into Coverage bytes.
+- [x] Add the corresponding Format 2 ClassRule case at the ClassSet-to-Coverage boundary.
+- [x] Preserve the parser's existing bounded slices; these cases exercise the boundary enforcement directly without changing production code.
+- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** BOUNDARY REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 3e69b3875fda58a8c5b38d65e7de82d00fe002ff.
+
+**Next:** Verify Stages 3933–3936 together. If the duplicate-offset cases still fail, inspect the exact checked-out source revision and test binary inputs before changing parser logic; then continue sibling-boundary coverage for Format 2 ClassDef tables and Format 3 Coverage tables.
