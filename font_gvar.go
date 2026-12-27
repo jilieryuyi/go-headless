@@ -851,3 +851,67 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 	}
 	return result, phantom, nil
 }
+
+
+// glyphOutlineBounds returns the extrema of the stored outline points. TrueType
+// glyph header bounds are point bounds (including off-curve control points),
+// so scanning every decoded point matches the bounds used by phantom metrics.
+func glyphOutlineBounds(outline GlyphOutline) (minX, maxX, minY, maxY int, ok bool) {
+	for _, contour := range outline.Contours {
+		for _, point := range contour {
+			if !ok {
+				minX, maxX, minY, maxY = point.X, point.X, point.Y, point.Y
+				ok = true
+				continue
+			}
+			if point.X < minX { minX = point.X }
+			if point.X > maxX { maxX = point.X }
+			if point.Y < minY { minY = point.Y }
+			if point.Y > maxY { maxY = point.Y }
+		}
+	}
+	return
+}
+
+// applyGvarHorizontalPhantomMetrics derives varied horizontal metrics from
+// pp1/pp2. The advance is pp2-pp1; the left bearing is xMin-pp1.
+func applyGvarHorizontalPhantomMetrics(advance float64, bearing int16, base, varied GlyphOutline, phantom [4]GlyphPoint) (float64, int16, error) {
+	adjustedAdvance := advance + float64(phantom[1].X-phantom[0].X)
+	adjustedBearing := float64(bearing)
+	_, _, _, _, hasBaseBounds := glyphOutlineBounds(base)
+	if hasBaseBounds {
+		baseMinX, _, _, _, _ := glyphOutlineBounds(base)
+		variedMinX, _, _, _, hasVariedBounds := glyphOutlineBounds(varied)
+		if !hasVariedBounds {
+			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
+		}
+		adjustedBearing += float64(variedMinX-baseMinX-phantom[0].X)
+	}
+	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
+		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
+		adjustedBearing < -32768 || adjustedBearing > 32767 {
+		return 0, 0, errors.New("goheadless: invalid gvar-adjusted horizontal metrics")
+	}
+	return adjustedAdvance, int16(math.Round(adjustedBearing)), nil
+}
+
+// applyGvarVerticalPhantomMetrics derives varied vertical metrics from
+// pp3/pp4. The advance height is pp3-pp4; the top bearing is pp3-yMax.
+func applyGvarVerticalPhantomMetrics(advance, bearing float64, base, varied GlyphOutline, phantom [4]GlyphPoint) (float64, float64, error) {
+	adjustedAdvance := advance + float64(phantom[2].Y-phantom[3].Y)
+	adjustedBearing := bearing
+	_, _, _, baseMaxY, hasBaseBounds := glyphOutlineBounds(base)
+	if hasBaseBounds {
+		_, _, _, variedMaxY, hasVariedBounds := glyphOutlineBounds(varied)
+		if !hasVariedBounds {
+			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
+		}
+		adjustedBearing += float64(phantom[2].Y - (variedMaxY - baseMaxY))
+	}
+	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
+		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
+		adjustedBearing < -32768 || adjustedBearing > 32767 {
+		return 0, 0, errors.New("goheadless: invalid gvar-adjusted vertical metrics")
+	}
+	return adjustedAdvance, adjustedBearing, nil
+}
