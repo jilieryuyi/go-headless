@@ -1643,10 +1643,10 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				contextLookup.Multiples[lookupIndex] = parsed
 			case 1:
 				parsed := make(openTypeSingleSubstitutionLookup, 0, len(nestedSubtables))
-				for _, nestedSubtable := range nestedSubtables {
+				for subtableIndex, nestedSubtable := range nestedSubtables {
 					substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(nestedSubtable, metrics.GlyphCount)
 					if parseErr != nil {
-						return nil, parseErr
+						return nil, fmt.Errorf("goheadless: invalid GSUB nested lookup %d SingleSubst subtable %d (length %d): %w", index, subtableIndex, len(nestedSubtable), parseErr)
 					}
 					parsed = append(parsed, substitutions)
 				}
