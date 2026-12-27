@@ -71,12 +71,27 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 		return nil, errors.New("goheadless: invalid MVAR value record array")
 	}
 	recordsEnd := uint64(12 + recordSize*recordCount)
-	records := make(map[string]mvarValueRecord, recordCount)
 	if recordCount == 0 {
 		if storeOffset != 0 {
 			return nil, errors.New("goheadless: MVAR ItemVariationStore offset must be zero without value records")
 		}
-		return &mvarTable{records: records}, nil
+		return &mvarTable{records: make(map[string]mvarValueRecord)}, nil
+	}
+	// Validate the complete ValueTag sequence before parsing the potentially
+	// much larger ItemVariationStore. Malformed metadata must not force the
+	// decoder to allocate and traverse an otherwise valid variation store.
+	var previous []byte
+	for i := 0; i < recordCount; i++ {
+		start := 12 + i*recordSize
+		tagBytes := data[start : start+4]
+		if previous != nil && bytes.Compare(previous, tagBytes) >= 0 {
+			return nil, errors.New("goheadless: MVAR ValueTags are not strictly sorted")
+		}
+		previous = append(previous[:0], tagBytes...)
+		tag := string(tagBytes)
+		if !isKnownMVARValueTag(tag) && !isPrivateMVARValueTag(tag) {
+			return nil, fmt.Errorf("goheadless: unsupported MVAR ValueTag %q", tag)
+		}
 	}
 	if storeOffset == 0 || storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore offset")
@@ -95,21 +110,13 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
 		return nil, errors.New("goheadless: overlapping or truncated MVAR structures")
 	}
-	var previous []byte
+	records := make(map[string]mvarValueRecord)
 	for i := 0; i < recordCount; i++ {
 		start := 12 + i*recordSize
 		record := data[start : start+recordSize]
-		tagBytes := record[:4]
-		if previous != nil && bytes.Compare(previous, tagBytes) >= 0 {
-			return nil, errors.New("goheadless: MVAR ValueTags are not strictly sorted")
-		}
-		previous = append(previous[:0], tagBytes...)
-		tag := string(tagBytes)
+		tag := string(record[:4])
 		if !isKnownMVARValueTag(tag) {
-			if isPrivateMVARValueTag(tag) {
-				continue
-			}
-			return nil, fmt.Errorf("goheadless: unsupported MVAR ValueTag %q", tag)
+			continue
 		}
 		value := mvarValueRecord{
 			tag: tag,
