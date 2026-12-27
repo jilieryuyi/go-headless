@@ -26713,9 +26713,7 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	}
 
 	// Repeat the same pipeline with ChainContextSubst Format 3 (Lookup Type 6).
-	// The rule has one input glyph and no backtrack/lookahead; its nested
-	// SingleSubst lookup maps glyph 0 to glyph 1 before GPOS is applied.
-	// Repeat with ChainContextSubst Format 3 (Lookup Type 6). The rule
+	// The rule
 	// requires a preceding backtrack glyph, the input glyph, and a following
 	// lookahead glyph before invoking its nested SingleSubst action.
 	chainGSUB := make([]byte, 166)
