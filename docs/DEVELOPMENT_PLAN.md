@@ -1800,6 +1800,7 @@
 - [x] Add positive Format 1 cases for empty, single-glyph, and multiple ordered glyph arrays.
 - [x] Add rejection cases for duplicate IDs, descending IDs, glyph IDs equal to glyphCount, truncated arrays, and truncated headers.
 - [x] Keep the table-driven regression in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit implementation directly to `main`: `d56d982d` (regression matrix and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
