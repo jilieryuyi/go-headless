@@ -320,8 +320,8 @@
 - [x] Use per-case signed ItemVariationStore deltas and full normalized `wght=200` evaluation.
 - [x] Reuse the existing `font_test.go` vertical MVAR test and vhea fixture; no new test file or production-code change.
 - [x] Commit directly to `main` (`88e0f404`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — vertical ascender, descender, and line-gap signed boundary cases are covered through the public metrics API. Awaiting user-local test results.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — vertical ascender, descender, and line-gap signed boundary cases are covered through the public metrics API. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** MVAR rejects signed overflow for all three vhea typographic metrics without wrapping; complete local tests pass. CI is ignored.
