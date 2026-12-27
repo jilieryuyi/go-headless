@@ -8794,3 +8794,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Next:** Accept these cross-pipeline regressions only after the user confirms focused and full local test success; then expand ChainContextSubst coverage to non-empty backtrack/input/lookahead sequences.
 
+## Stage 4097/4098 follow-up — instrument contextual lookup selection boundary
+
+- [x] Record the user's repeated failure after the prior Feature offset correction; do not mark the fixture accepted.
+- [x] Add an explicit assertion that the synthetic DFLT LangSys selects Feature index 0 (`rlig`).
+- [x] Add an explicit assertion that the selected-feature graph parses exactly one root ContextSubst lookup before the shaper executes it.
+- [ ] Re-run the focused `TestSFNTShaperAppliesGPOSAfterContextSubstitution` test and report which new boundary assertion fails, if any.
+- [ ] Re-run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
+
+**Diagnostic status:** The prior explanation identified and corrected an actual Feature table serialization error, but the user's repeated identical GlyphID 0 failure proves that correction was insufficient. The current test now separates Feature selection from ContextSubst lookup parsing/execution: a failure in the new feature assertion points to the ScriptList/LangSys/FeatureList fixture; a failure in the selected-context assertion points to LookupList or contextual subtable parsing; if both pass but the glyph remains 0, the remaining defect is in contextual match/nested lookup execution. No production code has been changed in this follow-up.
+
+**Status:** DIAGNOSTIC ASSERTIONS COMMITTED; LOCAL VALIDATION PENDING. Commit: `c3a07279624377a418f356f769cf718c6ede2fe3`. CI results remain excluded.
+
