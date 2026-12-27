@@ -16104,7 +16104,9 @@ func TestOpenTypeMarkToLigatureCrossesExplicitSourceContinuations(t *testing.T) 
 		if shaped.Clusters[3].XOffset != 0 || shaped.Clusters[3].YOffset != 0 {
 			t.Fatalf("mark crossed unrelated glyphless cluster: offset=(%v,%v)", shaped.Clusters[3].XOffset, shaped.Clusters[3].YOffset)
 		}
-	})	t.Run("MarkToBase crosses only marked continuation clusters", func(t *testing.T) {
+	})
+
+	t.Run("MarkToBase crosses only marked continuation clusters", func(t *testing.T) {
 		baseLookup := &gposMarkBaseLookup{
 			marks: map[uint16]gposMarkBaseRecord{9: {Class: 0, Anchor: markAnchor}},
 			bases: map[uint16][]*gposMarkBaseAnchor{7: {baseAnchor}},
