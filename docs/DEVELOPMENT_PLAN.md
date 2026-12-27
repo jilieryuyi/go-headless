@@ -753,8 +753,21 @@
 - [x] Assert that decoder-accepted inputs are accepted by preflight and that successful extents remain within the supplied byte slice.
 - [x] Keep the target in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `a4a53b83`; correct fixture offsets and F2DOT14 coordinates in `da179291`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this increment.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28. CI is ignored.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. The user-confirmed full-suite run covers the Stage 170 fuzz seeds.
+
+**Acceptance:** The fuzz seed corpus passes under ordinary `go test`; fuzzing does not expose a panic or a case where the full decoder accepts a store rejected by the extent preflight.
+
+
+## Stage 171 — Require bidirectional ItemVariationStore preflight agreement (2026-12-28)
+
+- [x] Strengthen the existing Store fuzz target to assert both directions: preflight acceptance must imply decoder acceptance, and decoder acceptance must imply preflight acceptance.
+- [x] Retain the encoded-extent bounds assertion and all existing seeds.
+- [x] Keep the assertion in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `c3bce155`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the strengthened fuzz target.
 
 **Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
 
-**Acceptance:** The fuzz seed corpus passes under ordinary `go test`; fuzzing does not expose a panic or a case where the full decoder accepts a store rejected by the extent preflight.
+**Acceptance:** The fuzz corpus demonstrates equivalent structural acceptance between the Store extent preflight and full decoder; no parser-accepted or preflight-accepted mismatch remains.
