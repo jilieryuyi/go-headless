@@ -6817,3 +6817,10 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Rebuilt `font_gdef_test.go` from the clean Stage 4116 baseline and retained only the genuinely new Stage 4117 ChainContextPos → MarkToBase and Stage 4118 GSUB → MarkToMark integration tests. The existing ChainContextPos fixture helper in the clean baseline already supports lookup type 8.
 - Verified the resulting source has no duplicate top-level Test/Benchmark/Example declarations before committing. This is a structural source check only; no Go compiler or tests were run in this environment.
 - Stage 4118 remains validation-pending until the user reruns the focused test and full suite.
+
+## 2026-12-27 — GPOS contextual attachment regression fixture corrections
+
+- User-reported full-suite failures identified two test-fixture/assertion issues; no production shaping defect was established by these failures.
+- Stage 4117: the ChainContextPos fixture has a 38-byte contextual subtable (one backtrack, one input, one lookahead, and one PosLookupRecord). The MarkToBase subtable offset calculation incorrectly used the 18-byte ContextPos fixture size, so the test rewrote bytes before the actual MarkToBase BaseCoverage. Corrected the calculation to use the 38-byte ChainContextPos payload; the BaseCoverage glyph replacement now addresses the intended coverage record.
+- Stage 4118: the filtered Mark cluster's X/Y offsets remained unchanged (7, 8), as required. Its Advance is populated from the font's hmtx metrics during the SFNT shaping pipeline; the fixture provides advance 500 for every glyph. Corrected the assertion from 0 to 500 rather than treating metric initialization as a GPOS mutation.
+- **Validation:** Pending user rerun of the two focused regressions and `go test ./... -json -timeout=300s`. No production code changed. CI results are excluded.

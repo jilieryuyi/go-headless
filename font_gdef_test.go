@@ -1304,7 +1304,7 @@ func TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal(t *testing.T) {
 		}
 		filtered := shaped.Clusters[1]
 		if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
-			filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 0 {
+			filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 500 {
 			t.Fatalf("filtered intermediate mark was changed or consumed: %+v", filtered)
 		}
 		child := shaped.Clusters[2]
@@ -2942,7 +2942,7 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF(t *testing.T) {
 	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
 	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
 	gpos := buildContextualMarkToBaseGPOS(t, 7)
-	markBaseSubtable := 44 + 6 + (8 + 18) + 8
+	markBaseSubtable := 44 + 6 + (8 + 38) + 8
 	put16(gpos, markBaseSubtable+24, 4)
 
 	head := make([]byte, 54)
