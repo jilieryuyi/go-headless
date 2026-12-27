@@ -1,0 +1,308 @@
+package goheadless
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math"
+)
+
+const (
+	gvarHeaderSize = 20
+	maxGvarTupleCount = 4095
+	maxGvarDecodedValues = 1 << 20
+
+	gvarFlagLongOffsets = 0x0001
+	gvarTupleCountMask = 0x0fff
+	gvarSharedPointNumbers = 0x8000
+	gvarTupleEmbeddedPeak = 0x8000
+	gvarTupleIntermediateRegion = 0x4000
+	gvarTuplePrivatePointNumbers = 0x2000
+	gvarTupleReserved = 0x1000
+)
+
+// gvarTable is a bounded view of a TrueType glyph-variation table. Glyph
+// records are decoded on demand so a font with many glyphs does not require
+// allocating one descriptor slice per glyph during table validation.
+type gvarTable struct {
+	data              []byte
+	axisCount         int
+	sharedTuples      [][]float64
+	glyphDataOffset   uint64
+	glyphDataOffsets  []uint32
+}
+
+// gvarTupleVariationHeader describes one tuple's variation region and the
+// byte range of its serialized point/delta payload.
+type gvarTupleVariationHeader struct {
+	dataSize             uint16
+	tupleIndex           uint16
+	peak                 []float64
+	start                []float64
+	end                  []float64
+	embeddedPeak         bool
+	intermediateRegion   bool
+	privatePointNumbers  bool
+}
+
+// gvarGlyphVariationData is the parsed descriptor for one glyph. The packed
+// point numbers and delta runs remain encoded in serializedData; a later
+// processing stage will decode and apply them to outline points.
+type gvarGlyphVariationData struct {
+	sharedPointNumbers bool
+	tuples             []gvarTupleVariationHeader
+	serializedData     []byte
+}
+
+// parseGvarTable validates the gvar directory and shared tuples. The expected
+// counts come from fvar and maxp and are checked before any decoded allocation.
+func parseGvarTable(data []byte, expectedAxisCount, expectedGlyphCount int) (*gvarTable, error) {
+	if len(data) < gvarHeaderSize {
+		return nil, errors.New("goheadless: truncated gvar header")
+	}
+	if binary.BigEndian.Uint16(data[0:2]) != 1 || binary.BigEndian.Uint16(data[2:4]) != 0 {
+		return nil, errors.New("goheadless: unsupported gvar version")
+	}
+
+	axisCount := int(binary.BigEndian.Uint16(data[4:6]))
+	sharedTupleCount := int(binary.BigEndian.Uint16(data[6:8]))
+	sharedTuplesOffset := uint64(binary.BigEndian.Uint32(data[8:12]))
+	glyphCount := int(binary.BigEndian.Uint16(data[12:14]))
+	flags := binary.BigEndian.Uint16(data[14:16])
+	glyphDataOffset := uint64(binary.BigEndian.Uint32(data[16:20]))
+
+	if expectedAxisCount <= 0 || expectedAxisCount > maxFvarAxes || axisCount != expectedAxisCount {
+		return nil, fmt.Errorf("goheadless: gvar axis count %d does not match fvar axis count %d", axisCount, expectedAxisCount)
+	}
+	if expectedGlyphCount <= 0 || expectedGlyphCount > 1<<16-1 || glyphCount != expectedGlyphCount {
+		return nil, fmt.Errorf("goheadless: gvar glyph count %d does not match maxp glyph count %d", glyphCount, expectedGlyphCount)
+	}
+	if flags & ^uint16(gvarFlagLongOffsets) != 0 {
+		return nil, errors.New("goheadless: invalid gvar reserved flags")
+	}
+
+	offsetSize := 2
+	if flags&gvarFlagLongOffsets != 0 {
+		offsetSize = 4
+	}
+	offsetCount := glyphCount + 1
+	if offsetCount > (len(data)-gvarHeaderSize)/offsetSize {
+		return nil, errors.New("goheadless: truncated gvar glyph variation offsets")
+	}
+	offsetsStart := gvarHeaderSize
+	offsetsEnd := offsetsStart + offsetCount*offsetSize
+	if glyphDataOffset < uint64(offsetsEnd) || glyphDataOffset > uint64(len(data)) {
+		return nil, errors.New("goheadless: invalid gvar glyph variation data offset")
+	}
+
+	decodedSharedValues := uint64(sharedTupleCount) * uint64(axisCount)
+	if decodedSharedValues > maxGvarDecodedValues {
+		return nil, errors.New("goheadless: gvar shared tuple allocation budget exceeded")
+	}
+	var sharedTuplesEnd uint64
+	if sharedTupleCount > 0 {
+		sharedBytes := decodedSharedValues * 2
+		if sharedTuplesOffset < uint64(offsetsEnd) ||
+			sharedTuplesOffset > uint64(len(data)) ||
+			sharedBytes > uint64(len(data))-sharedTuplesOffset {
+			return nil, errors.New("goheadless: invalid gvar shared tuple extent")
+		}
+		sharedTuplesEnd = sharedTuplesOffset + sharedBytes
+		if sharedTuplesEnd > glyphDataOffset {
+			return nil, errors.New("goheadless: overlapping gvar shared tuples and glyph variation data")
+		}
+	} else if sharedTuplesOffset != 0 &&
+		(sharedTuplesOffset < uint64(offsetsEnd) || sharedTuplesOffset > glyphDataOffset) {
+		return nil, errors.New("goheadless: invalid empty gvar shared tuple offset")
+	}
+
+	table := &gvarTable{
+		data:             data,
+		axisCount:        axisCount,
+		glyphDataOffset:  glyphDataOffset,
+		glyphDataOffsets: make([]uint32, offsetCount),
+	}
+	if sharedTupleCount > 0 {
+		table.sharedTuples = make([][]float64, sharedTupleCount)
+		pos := int(sharedTuplesOffset)
+		for tupleIndex := range table.sharedTuples {
+			tuple := make([]float64, axisCount)
+			for axis := range tuple {
+				value := int16(binary.BigEndian.Uint16(data[pos:]))
+				pos += 2
+				coordinate := float64(value) / 16384
+				if coordinate < -1 || coordinate > 1 {
+					return nil, fmt.Errorf("goheadless: gvar shared tuple %d axis %d is outside [-1, 1]", tupleIndex, axis)
+				}
+				tuple[axis] = coordinate
+			}
+			table.sharedTuples[tupleIndex] = tuple
+		}
+	}
+
+	var previousOffset uint32
+	for i := 0; i < offsetCount; i++ {
+		var offset uint32
+		if offsetSize == 2 {
+			offset = uint32(binary.BigEndian.Uint16(data[offsetsStart+i*2:])) * 2
+		} else {
+			offset = binary.BigEndian.Uint32(data[offsetsStart+i*4:])
+		}
+		if i == 0 && offset != 0 {
+			return nil, errors.New("goheadless: first gvar glyph variation offset is not zero")
+		}
+		if i > 0 && offset < previousOffset {
+			return nil, errors.New("goheadless: gvar glyph variation offsets are not monotonic")
+		}
+		if uint64(offset) > uint64(len(data))-glyphDataOffset {
+			return nil, fmt.Errorf("goheadless: gvar glyph variation offset %d is out of range", i)
+		}
+		table.glyphDataOffsets[i] = offset
+		previousOffset = offset
+	}
+	return table, nil
+}
+
+// glyphVariationData parses one glyph's tuple headers without eagerly
+// decoding its packed point numbers or delta payload.
+func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, error) {
+	if g == nil || int(glyph)+1 >= len(g.glyphDataOffsets) {
+		return nil, errors.New("goheadless: invalid gvar glyph index")
+	}
+	start := g.glyphDataOffset + uint64(g.glyphDataOffsets[glyph])
+	end := g.glyphDataOffset + uint64(g.glyphDataOffsets[int(glyph)+1])
+	if start > end || end > uint64(len(g.data)) {
+		return nil, errors.New("goheadless: invalid gvar glyph data range")
+	}
+	if start == end {
+		return &gvarGlyphVariationData{}, nil
+	}
+	data := g.data[int(start):int(end)]
+	if len(data) < 4 {
+		return nil, errors.New("goheadless: truncated gvar glyph variation data header")
+	}
+
+	packedCount := binary.BigEndian.Uint16(data[0:2])
+	if packedCount&0x7000 != 0 {
+		return nil, errors.New("goheadless: invalid gvar tuple variation count flags")
+	}
+	tupleCount := int(packedCount & gvarTupleCountMask)
+	if tupleCount == 0 || tupleCount > maxGvarTupleCount {
+		return nil, errors.New("goheadless: invalid gvar tuple variation count")
+	}
+	dataOffset := int(binary.BigEndian.Uint16(data[2:4]))
+	if dataOffset < 4 || dataOffset > len(data) {
+		return nil, errors.New("goheadless: invalid gvar serialized data offset")
+	}
+	if uint64(tupleCount)*uint64(g.axisCount+2) > maxGvarDecodedValues {
+		return nil, errors.New("goheadless: gvar tuple header allocation budget exceeded")
+	}
+
+	result := &gvarGlyphVariationData{
+		sharedPointNumbers: packedCount&gvarSharedPointNumbers != 0,
+		tuples:             make([]gvarTupleVariationHeader, tupleCount),
+	}
+	pos := 4
+	var serializedBytes uint64
+	for tupleIndex := range result.tuples {
+		if pos+4 > dataOffset {
+			return nil, errors.New("goheadless: truncated gvar tuple variation header")
+		}
+		tuple := &result.tuples[tupleIndex]
+		tuple.dataSize = binary.BigEndian.Uint16(data[pos : pos+2])
+		tuple.tupleIndex = binary.BigEndian.Uint16(data[pos+2 : pos+4])
+		pos += 4
+		if tuple.tupleIndex&gvarTupleReserved != 0 {
+			return nil, fmt.Errorf("goheadless: gvar tuple %d has reserved tuple-index flag", tupleIndex)
+		}
+		tuple.embeddedPeak = tuple.tupleIndex&gvarTupleEmbeddedPeak != 0
+		tuple.intermediateRegion = tuple.tupleIndex&gvarTupleIntermediateRegion != 0
+		tuple.privatePointNumbers = tuple.tupleIndex&gvarTuplePrivatePointNumbers != 0
+
+		if tuple.embeddedPeak {
+			var err error
+			tuple.peak, pos, err = readGvarTupleCoordinates(data, pos, dataOffset, g.axisCount)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: gvar tuple %d peak: %w", tupleIndex, err)
+			}
+		} else {
+			sharedIndex := int(tuple.tupleIndex & gvarTupleCountMask)
+			if sharedIndex >= len(g.sharedTuples) {
+				return nil, fmt.Errorf("goheadless: gvar tuple %d references missing shared tuple %d", tupleIndex, sharedIndex)
+			}
+			tuple.peak = append([]float64(nil), g.sharedTuples[sharedIndex]...)
+		}
+		if tuple.intermediateRegion {
+			var err error
+			tuple.start, pos, err = readGvarTupleCoordinates(data, pos, dataOffset, g.axisCount)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: gvar tuple %d start: %w", tupleIndex, err)
+			}
+			tuple.end, pos, err = readGvarTupleCoordinates(data, pos, dataOffset, g.axisCount)
+			if err != nil {
+				return nil, fmt.Errorf("goheadless: gvar tuple %d end: %w", tupleIndex, err)
+			}
+			for axis := 0; axis < g.axisCount; axis++ {
+				if tuple.start[axis] > tuple.peak[axis] || tuple.peak[axis] > tuple.end[axis] {
+					return nil, fmt.Errorf("goheadless: gvar tuple %d has invalid intermediate region on axis %d", tupleIndex, axis)
+				}
+			}
+		}
+		serializedBytes += uint64(tuple.dataSize)
+	}
+	if pos > dataOffset {
+		return nil, errors.New("goheadless: gvar tuple headers exceed serialized data offset")
+	}
+	if serializedBytes > uint64(len(data)-dataOffset) {
+		return nil, errors.New("goheadless: truncated gvar serialized tuple data")
+	}
+	result.serializedData = data[dataOffset : dataOffset+int(serializedBytes)]
+	return result, nil
+}
+
+func readGvarTupleCoordinates(data []byte, pos, limit, axisCount int) ([]float64, int, error) {
+	if pos < 0 || limit < pos || axisCount < 0 || axisCount > (limit-pos)/2 {
+		return nil, pos, errors.New("truncated tuple coordinates")
+	}
+	coordinates := make([]float64, axisCount)
+	for axis := range coordinates {
+		value := int16(binary.BigEndian.Uint16(data[pos:]))
+		pos += 2
+		coordinate := float64(value) / 16384
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return nil, pos, fmt.Errorf("axis %d coordinate is outside [-1, 1]", axis)
+		}
+		coordinates[axis] = coordinate
+	}
+	return coordinates, pos, nil
+}
+
+// parsedGvar validates the optional gvar table against this font's fvar,
+// maxp, glyf and loca tables. It does not apply tuple deltas to outlines.
+func (f *FontContainer) parsedGvar() (*gvarTable, error) {
+	if f == nil {
+		return nil, errors.New("goheadless: nil font")
+	}
+	data, ok := f.Table("gvar")
+	if !ok {
+		return nil, nil
+	}
+	if _, ok := f.Table("glyf"); !ok {
+		return nil, errors.New("goheadless: gvar requires a glyf table")
+	}
+	if _, ok := f.Table("loca"); !ok {
+		return nil, errors.New("goheadless: gvar requires a loca table")
+	}
+	if err := f.validateGlyphLocations(); err != nil {
+		return nil, fmt.Errorf("goheadless: gvar requires valid glyph locations: %w", err)
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: gvar requires valid fvar axes: %w", err)
+	}
+	metrics, err := f.Metrics()
+	if err != nil {
+		return nil, err
+	}
+	return parseGvarTable(data, len(axes), int(metrics.GlyphCount))
+}
