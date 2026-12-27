@@ -22839,13 +22839,16 @@ func TestSFNTShaperAppliesLaterLookupToMultipleSubstitutionOutputs(t *testing.T)
 	copy(lookup0[8:], multiple)
 
 	// Lookup 1: SingleSubst maps the first output glyph 4 -> 6.
-	single := make([]byte, 14)
+	single := make([]byte, 16)
 	put16(single, 0, 1) // SingleSubst Format 1.
 	put16(single, 2, 8) // Coverage offset.
 	put16(single, 4, 2) // DeltaGlyphID.
 	put16(single, 8, 1)  // Coverage Format 1.
 	put16(single, 10, 1) // One covered glyph.
 	put16(single, 12, 4) // Covered glyph 4.
+	// Keep a trailing word so the Coverage payload remains fully bounded
+	// when the fixture is sliced at the containing lookup boundary.
+	put16(single, 14, 0)
 	lookup1 := make([]byte, 8+len(single))
 	put16(lookup1, 0, 1)
 	put16(lookup1, 4, 1)
@@ -22918,20 +22921,21 @@ func TestSFNTShaperMultipleSubstitutionHonorsIgnoreMarks(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
 	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
 
-	subtable := make([]byte, 26)
+	subtable := make([]byte, 28)
 	put16(subtable, 0, 1)  // MultipleSubst Format 1.
-	put16(subtable, 2, 18) // Coverage offset.
+	put16(subtable, 2, 20) // Coverage offset.
 	put16(subtable, 4, 2)  // Two Sequence tables.
-	put16(subtable, 6, 8)
-	put16(subtable, 8, 1)
-	put16(subtable, 10, 4) // Glyph 1 -> [4].
-	put16(subtable, 12, 2)
-	put16(subtable, 14, 6)
-	put16(subtable, 16, 7) // Glyph 5 -> [6, 7], must be ignored.
-	put16(subtable, 18, 1) // Coverage Format 1.
-	put16(subtable, 20, 2)
-	put16(subtable, 22, 1)
-	put16(subtable, 24, 5)
+	put16(subtable, 6, 10) // Sequence 0 starts after the offset array.
+	put16(subtable, 8, 14) // Sequence 1 follows Sequence 0.
+	put16(subtable, 10, 1)
+	put16(subtable, 12, 4) // Glyph 1 -> [4].
+	put16(subtable, 14, 2)
+	put16(subtable, 16, 6)
+	put16(subtable, 18, 7) // Glyph 5 -> [6, 7], must be ignored.
+	put16(subtable, 20, 1) // Coverage Format 1.
+	put16(subtable, 22, 2)
+	put16(subtable, 24, 1)
+	put16(subtable, 26, 5)
 
 	lookup := make([]byte, 8+len(subtable))
 	put16(lookup, 0, 2)
