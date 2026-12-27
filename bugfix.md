@@ -6808,3 +6808,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The validated test is `TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF`; it combines parsed GSUB ChainContextSubst with GPOS ChainContextPos → MarkToBase, explicit backtrack/input/lookahead coverages, and GDEF MarkAttachmentType filtering.
 - Added `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` to the existing `font_gdef_test.go` module test file. It composes the parsed GSUB substitution with MarkToMark parent traversal and verifies that a filtered intermediate mark is preserved. This new regression is pending focused/full-suite validation.
 - No production code changed; CI results were not consulted.
+
+
+## 2026-12-27 — duplicate test declarations in font_gdef_test.go
+
+- User reported a package-level compile failure: 24 test/helper declarations were duplicated in the latter portion of `font_gdef_test.go`, so Go rejected the package before running tests.
+- Root cause: an earlier test-file update appended a duplicated copy of the existing GDEF/GPOS test block. This was a source-file assembly error, not a runtime shaping failure.
+- Rebuilt `font_gdef_test.go` from the clean Stage 4116 baseline and retained only the genuinely new Stage 4117 ChainContextPos → MarkToBase and Stage 4118 GSUB → MarkToMark integration tests. The existing ChainContextPos fixture helper in the clean baseline already supports lookup type 8.
+- Verified the resulting source has no duplicate top-level Test/Benchmark/Example declarations before committing. This is a structural source check only; no Go compiler or tests were run in this environment.
+- Stage 4118 remains validation-pending until the user reruns the focused test and full suite.
