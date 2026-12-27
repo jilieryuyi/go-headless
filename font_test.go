@@ -19835,7 +19835,6 @@ func TestOpenTypeChainContextSubstitutionFormat3Parser(t *testing.T) {
 				}
 			})
 		}
-	}
 }
 
 func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
