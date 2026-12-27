@@ -18129,6 +18129,33 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 			t.Fatalf("LONG_WORDS boundary deltas = %v, want [-2147483648 32767]", got)
 		}
 	})
+	t.Run("ordinary multiple rows advance mixed-width cursor", func(t *testing.T) {
+		data := buildStore(1, []byte{0xfb, 0x2e}, []byte{0xf4})
+		binary.BigEndian.PutUint16(data[32:], 2) // Two rows.
+		copy(data[45:], []byte{0x7f, 0x80, 0x00}) // 32767, -128.
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse ordinary multiple mixed-width rows: %v", err)
+		}
+		want := [][]int32{{-1234, -12}, {32767, -128}}
+		if !reflect.DeepEqual(store.Data[0].Deltas, want) {
+			t.Fatalf("ordinary mixed-width rows = %v, want %v", store.Data[0].Deltas, want)
+		}
+	})
+
+	t.Run("LONG_WORDS multiple rows advance mixed-width cursor", func(t *testing.T) {
+		data := buildStore(0x8001, []byte{0xff, 0xfe, 0xee, 0x90}, []byte{0xfb, 0x2e})
+		binary.BigEndian.PutUint16(data[32:], 2) // Two rows.
+		data = append(data, 0x7f, 0xff, 0xff, 0xff, 0x80, 0x00) // Max int32, min int16.
+		store, err := parseOpenTypeItemVariationStore(data)
+		if err != nil {
+			t.Fatalf("parse LONG_WORDS multiple mixed-width rows: %v", err)
+		}
+		want := [][]int32{{-70000, -1234}, {2147483647, -32768}}
+		if !reflect.DeepEqual(store.Data[0].Deltas, want) {
+			t.Fatalf("LONG_WORDS mixed-width rows = %v, want %v", store.Data[0].Deltas, want)
+		}
+	})
 }
 
 // TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions covers legal
