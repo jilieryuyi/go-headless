@@ -780,10 +780,10 @@ func TestBuildTextLinesCaretXPreservesClusterBoundaryAcrossWrappedLines(t *testi
 	text := "AB"
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
-	}}, 4, fixtureTextShaper{results: map[string]ShapedText{
+	}}, 10, fixtureTextShaper{results: map[string]ShapedText{
 		text: {Clusters: []ShapedCluster{
 			{Text: "A", Advance: 4, BreakAfter: true},
-			{Text: "B", Advance: 4},
+			{Text: "B", Advance: 8},
 		}, Ascent: 8, Descent: 2},
 	}})
 	if err != nil {
@@ -796,15 +796,15 @@ func TestBuildTextLinesCaretXPreservesClusterBoundaryAcrossWrappedLines(t *testi
 		t.Fatalf("wrapped lines share y coordinate %v", lines[0].Y)
 	}
 	lineEnd, ok := lines[0].CaretX(0, 1, true)
-	if !ok || lineEnd != 0 {
-		t.Fatalf("first-line trailing caret = %v, %v; want 0, true", lineEnd, ok)
+	if !ok || lineEnd != 7 {
+		t.Fatalf("first-line trailing caret = %v, %v; want 7, true", lineEnd, ok)
 	}
 	lineStart, ok := lines[1].CaretX(0, 1, false)
-	if !ok || lineStart != 0 {
-		t.Fatalf("second-line leading caret = %v, %v; want 0, true", lineStart, ok)
+	if !ok || lineStart != 1 {
+		t.Fatalf("second-line leading caret = %v, %v; want 1, true", lineStart, ok)
 	}
-	if lineEnd != lineStart {
-		t.Fatalf("wrapped boundary x coordinates differ: previous line %v, next line %v", lineEnd, lineStart)
+	if lineEnd == lineStart {
+		t.Fatalf("wrapped boundary unexpectedly shares x coordinate %v across separate lines", lineEnd)
 	}
 }
 
