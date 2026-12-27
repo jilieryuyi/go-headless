@@ -33,7 +33,7 @@
 - [x] Keep the fvar major version strict at 1 while accepting minor revisions, relying on the declared axis/instance record sizes to skip extension bytes.
 - [x] Retain malformed major-version rejection in `TestFontVariationAxesRejectMalformedFvarTables`; the extended-record test already exercises the 1.1 compatibility path.
 - [x] Commit parser correction directly to `main` (`365e6189`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** IN_PROGRESS — parser version gate corrected; local full-suite validation is pending.
 
@@ -875,6 +875,18 @@
 - [x] Keep implementation in `font_variations.go` and regression coverage in existing `font_test.go`; no new test files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — avar 2.0 map pre-validation and regression committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing avar 2.0 map pre-validation.
 
 **Acceptance:** malformed avar 2.0 maps are rejected before ItemVariationStore decoding; both legal physical layouts and overlap checks remain supported; full local suite passes. CI is ignored.
+
+## Stage 68 — Preflight ItemVariationData extents before decoded allocations (2026-12-27)
+
+- [x] Preflight every ItemVariationData offset, header, region-index array, and delta-row byte extent before allocating VariationRegion axis slices or delta rows.
+- [x] Reject ItemVariationData ranges that overlap the VariationRegionList or another ItemVariationData subtable before decoding.
+- [x] Keep O(n log n) range validation and preserve unsorted-but-disjoint physical subtable layouts.
+- [x] Strengthen existing overlap regressions to assert the specific preflight overlap errors; keep all tests in `font_test.go`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — ItemVariationData range preflight and regression assertions committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** malformed overlapping/truncated data subtables are rejected before decoded region/delta allocations; valid out-of-order non-overlapping subtables and decoded-value budgets remain supported; full local suite passes. CI is ignored.
