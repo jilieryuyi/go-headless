@@ -18,6 +18,17 @@
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The packed outer/inner index decoding and last-entry glyph fallback assertions are covered in the existing `font_test.go`; no new test file or dependency was added.
 
+## Font Stage 4082 — Fuzz DeltaSetIndexMap glyph-index lookup semantics (2026-12-28)
+
+- [x] Extend the existing DeltaSetIndexMap preflight/decoder fuzz target to inspect every successfully decoded map's first entry, final addressable glyph entry, and out-of-range fallback.
+- [x] Cover the maximum uint16 glyph ID without confusing it with the final encoded entry when a map contains more than 65,536 entries.
+- [x] Keep the property checks in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local focused fuzz-seed and full-suite validation for this exact `main` revision. CI is ignored.
+
+**Status:** IN PROGRESS — fuzz assertions are committed; awaiting user-local validation. The previous full-suite pass predates this test-only increment.
+
+**Acceptance:** Every map accepted by the decoder has at least one entry; addressable encoded glyph IDs return their corresponding entries; glyph IDs beyond the encoded map return its final entry; maximum uint16 handling remains correct for both short and oversized maps.
+
 ---
 
 ## Current increment — Reject partially overlapping HVAR/VVAR map headers before decoding (2026-12-28)
