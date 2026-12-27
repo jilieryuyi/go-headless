@@ -10056,6 +10056,54 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB MultipleSubst result = %#v, want glyphs [1 2] with text/break metadata on final glyph", multipleShaped.Clusters)
 	}
 
+	// A nested ExtensionSubst may wrap AlternateSubst. It is reachable
+	// only through the ContextSubst action (the root feature deliberately
+	// selects Lookup 0 alone), and chooses the first encoded alternate.
+	alternateData := make([]byte, len(extensionData)+multipleGSUBGrowth)
+	copy(alternateData[:len(gsub)], extensionData[:len(gsub)])
+	copy(alternateData[len(gsub)+multipleGSUBGrowth:], extensionData[len(gsub):])
+	alternateGSUB := alternateData[:len(gsub)+multipleGSUBGrowth]
+	put16(alternateGSUB, 40, 1) // Root feature selects only contextual Lookup 0.
+	put16(alternateGSUB, 52, 82) // Relocate nested Lookup 2 to byte 128.
+	put16(alternateGSUB, 90, 3)  // Nested ExtensionSubst wraps AlternateSubst.
+	put16(alternateGSUB, 96, 1)  // AlternateSubst Format 1.
+	put16(alternateGSUB, 98, 14) // Coverage follows AlternateSet.
+	put16(alternateGSUB, 100, 1) // One AlternateSet.
+	put16(alternateGSUB, 102, 8) // AlternateSet offset.
+	put16(alternateGSUB, 104, 1) // One alternate.
+	put16(alternateGSUB, 106, 1) // First alternate glyph 1.
+	put16(alternateGSUB, 110, 1) // Coverage Format 1.
+	put16(alternateGSUB, 112, 1) // One covered glyph.
+	put16(alternateGSUB, 114, 0) // Input glyph 0.
+	put16(alternateGSUB, 128, 1) // Relocated nested Lookup 2: SingleSubst.
+	put16(alternateGSUB, 130, 0)
+	put16(alternateGSUB, 132, 1)
+	put16(alternateGSUB, 134, 8)
+	put16(alternateGSUB, 136, 2)
+	put16(alternateGSUB, 138, 8)
+	put16(alternateGSUB, 140, 1)
+	put16(alternateGSUB, 142, 1)
+	put16(alternateGSUB, 144, 1)
+	put16(alternateGSUB, 146, 1)
+	put16(alternateGSUB, 148, 0)
+	alternateTables := make(map[string]FontTable, len(font.tables))
+	for tag, table := range font.tables {
+		if tag == "GSUB" {
+			table.Length = uint32(len(alternateGSUB))
+		} else if table.Offset >= uint32(len(gsub)) {
+			table.Offset += multipleGSUBGrowth
+		}
+		alternateTables[tag] = table
+	}
+	alternateFont := &FontContainer{data: alternateData, tables: alternateTables}
+	alternateShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: alternateFont}).applyGSUBSubstitutions(&alternateShaped, 1); err != nil {
+		t.Fatalf("execute nested GSUB ExtensionSubst AlternateSubst: %v", err)
+	}
+	if len(alternateShaped.Clusters) != 1 || alternateShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("nested GSUB ExtensionSubst AlternateSubst result = %#v, want glyph 1", alternateShaped.Clusters)
+	}
+
 	// Lookup Type 2 must also execute directly, without ExtensionSubst wrapping.
 	directMultipleData := append([]byte(nil), extensionData...)
 	directMultipleGSUB := directMultipleData[:len(gsub)]
@@ -10315,8 +10363,8 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		},
 		{
 			name: "unsupported wrapped lookup rejected",
-			mutate: func(data []byte) { put16(data, 90, 3) },
-			wantError: "wraps unsupported lookup type 3",
+			mutate: func(data []byte) { put16(data, 90, 6) },
+			wantError: "GSUB ExtensionSubst wraps unsupported lookup type 6",
 		},
 	} {
 		t.Run("nested ExtensionSubst "+tc.name, func(t *testing.T) {
