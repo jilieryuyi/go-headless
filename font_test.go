@@ -17561,7 +17561,7 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 4}, // Eligible Mark2 parent.
 		{GlyphID: 2, HasGlyph: true},             // Excluded by MarkFilteringSet.
-		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: -3}, // Earlier MarkToBase placement is part of the accumulated origin.
+		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: -3}, // Existing placement must be replaced by MarkToMark.
 	}}
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
@@ -17581,8 +17581,8 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 		t.Fatal(err)
 	}
 	child := shaped.Clusters[2]
-	if child.XOffset != 12 || child.YOffset != 15 {
-		t.Fatalf("Mark1 offset = (%v,%v), want (12,15)", child.XOffset, child.YOffset)
+	if child.XOffset != 5 || child.YOffset != 18 {
+		t.Fatalf("Mark1 offset = (%v,%v), want (5,18) with prior placement replaced", child.XOffset, child.YOffset)
 	}
 	if shaped.Clusters[0].Advance != 4 || child.Advance != 0 {
 		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
@@ -24413,17 +24413,17 @@ func TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets(t *testing.T) {
 	t.Run("MarkToMark", func(t *testing.T) {
 		shaped := ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true, XOffset: math.MaxFloat64},
-			{GlyphID: 2, HasGlyph: true, XOffset: math.MaxFloat64},
+			{GlyphID: 2, HasGlyph: true, XOffset: 17},
 		}}
 		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
 		lookup := &gposMarkMarkLookup{
 			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0}},
 			mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 1}}},
 		}
-		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, lookup, flags, 1); err == nil {
-			t.Fatal("accepted overflowing MarkToMark offset")
+		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, lookup, flags, math.MaxFloat64); err == nil {
+			t.Fatal("accepted overflowing MarkToMark anchor addition")
 		}
-		if shaped.Clusters[1].XOffset != math.MaxFloat64 || flags.matchedAttachmentGlyphs[1] {
+		if shaped.Clusters[1].XOffset != 17 || flags.matchedAttachmentGlyphs[1] {
 			t.Fatalf("failed MarkToMark partially mutated mark: %+v", shaped.Clusters[1])
 		}
 	})
