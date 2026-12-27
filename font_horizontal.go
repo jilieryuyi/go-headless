@@ -145,8 +145,13 @@ func (f *FontContainer) compositeMetricGlyphWithBudget(glyph uint16, active map[
 		}
 		if flags&0x0100 != 0 { return 0, errors.New("goheadless: invalid composite metrics: instructions flag before final component") }
 	}
-	if len(data)-pos > 1 || (pos < len(data) && data[pos] != 0) {
+	if len(data)-pos > 3 {
 		return 0, errors.New("goheadless: invalid composite metrics: invalid trailing data")
+	}
+	for _, padding := range data[pos:] {
+		if padding != 0 {
+			return 0, errors.New("goheadless: invalid composite metrics: invalid trailing data")
+		}
 	}
 	if !hasSelected { return glyph, nil }
 	return selected, nil
