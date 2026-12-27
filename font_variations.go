@@ -501,6 +501,7 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	tailEnd := uint64(cursor + 8)
 	var axisIndices []variationIndex
 	var axisMapEnd uint64
+	axisMapParsed := false
 	if axisIndexMapOffset != 0 && (axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4)) {
 		return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
 	}
@@ -510,7 +511,7 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	var storeData []byte
 	var storeEnd uint64
 	parseAxisIndexMap := func() error {
-		if axisIndexMapOffset == 0 || len(axisIndices) != 0 {
+		if axisIndexMapOffset == 0 || axisMapParsed {
 			return nil
 		}
 		entries, mapLength, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
@@ -519,11 +520,12 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		}
 		axisIndices = entries
 		axisMapEnd = axisIndexMapOffset + uint64(mapLength)
+		axisMapParsed = true
 		return nil
 	}
-	// Decode the small axis-index map before measuring the store, regardless
-	// of physical order. Besides validating the map independently, this keeps
-	// malformed-map diagnostics deterministic when both structures are bad.
+	// Decode and validate the map before inspecting any ItemVariationStore
+	// bytes. This ordering is intentional even when the store precedes the
+	// map physically, so malformed sibling diagnostics remain deterministic.
 	if err := parseAxisIndexMap(); err != nil {
 		return err
 	}
