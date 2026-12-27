@@ -1,3 +1,16 @@
+## Stage 231 — Reject cross-section partial Coverage overlaps in ChainContextPos Format 3 (2026-12-28)
+
+- [x] Add Backtrack/Input, Input/Lookahead, and Backtrack/Lookahead partial-overlap layouts with distinct offsets.
+- [x] Verify each malformed layout is rejected by the bounded sibling Coverage parser.
+- [x] Add a representative malformed cross-section layout to the existing ChainContextPos Format 3 fuzz corpus.
+- [x] Keep regression and fuzz coverage in `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `730d64b5` (tests), `4d493c6b` (import and seed fixture correction).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — cross-section overlap regressions and fuzz seed committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 rejects partial overlaps between Coverage tables regardless of whether the affected siblings belong to the same or different contextual sections.
+
 ## Stage 230 — Cover cross-section shared Coverage references in ChainContextPos Format 3 (2026-12-28)
 
 - [x] Add a chained Format 3 fixture where Backtrack, Input, and Lookahead all reference the same Coverage table.
