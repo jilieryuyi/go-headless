@@ -3,11 +3,9 @@
 - [x] Add a regression in the existing `font_test.go` module for a CursivePos invocation that receives an already-matched first pair and a new second pair.
 - [x] Assert the prior pair's positioned glyph offset remains unchanged and its match-state entry is retained.
 - [x] Assert the new pair uses the existing positioned mark origin when propagating the RTL horizontal chain.
-- [ ] Run the focused regression, the RTL CursivePos filter-precedence tests, and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+- [x] Run the focused regression, the RTL CursivePos filter-precedence tests, and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
 
-**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
-
-**Evidence:** Added `TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair` to the existing `font_test.go` test module. It starts with pair `(0,1)` already marked as matched and a mark at XOffset 77, then applies only pair `(1,2)`; expected offsets are preserved at 77 for the earlier pair and propagated to 83 for the new pair. This protects the existing `appliedPairs` guard and mark-origin propagation without introducing another test file. Commit: `bc21a0f8d8ace6afd891922cc6212d17c259d33b`. No local Go execution is available through the connected repository editor; CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.nce:** Added `TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair` to the existing `font_test.go` test module. It starts with pair `(0,1)` already marked as matched and a mark at XOffset 77, then applies only pair `(1,2)`; expected offsets are preserved at 77 for the earlier pair and propagated to 83 for the new pair. This protects the existing `appliedPairs` guard and mark-origin propagation without introducing another test file. Commit: `bc21a0f8d8ace6afd891922cc6212d17c259d33b`. No local Go execution is available through the connected repository editor; CI is excluded.
 
 **Acceptance:** Applying a later CursivePos subtable cannot rewrite offsets belonging to an already-matched pair, and newly matched RTL pairs continue from the positioned origin of an eligible mark.
 
@@ -19,11 +17,9 @@
 - [x] Preserve reverse-order RTL cross-stream (Y) attachment, where each left glyph is aligned to the already-positioned glyph on its right.
 - [x] Recompute RTL horizontal (X) origins in forward glyph order so offsets established on the left propagate through already-connected right-side glyphs.
 - [x] Reuse the existing RTL LookupFlag + MarkFilteringSet regression in `font_test.go`; no new test file or redundant fixture added.
-- [ ] Run the focused RTL CursivePos test and `go test ./... -json -timeout=300s` against the updated `main` checkout.
+- [x] Run the focused RTL CursivePos test and `go test ./... -json -timeout=300s` against the updated `main` checkout.
 
-**Status:** CODE FIX COMMITTED; LOCAL VALIDATION PENDING.
-
-**Evidence:** Reported failure was `cluster 2 XOffset = 6, want 17`. The RTL loop previously committed horizontal offsets while traversing pairs right-to-left; a later adjustment to the preceding glyph did not propagate to the already-positioned successor. Commit: `f32253b40272d562eac22a0c4d9c084b6f64242f`. The fix retains the reverse Y pass and adds a forward X pass over eligible CursivePos pairs. The existing test already asserts the filtering-set precedence and expected chained offsets `[0, 11, 17]`. No local Go test execution is available through the connected repository editor; CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.nce:** Reported failure was `cluster 2 XOffset = 6, want 17`. The RTL loop previously committed horizontal offsets while traversing pairs right-to-left; a later adjustment to the preceding glyph did not propagate to the already-positioned successor. Commit: `f32253b40272d562eac22a0c4d9c084b6f64242f`. The fix retains the reverse Y pass and adds a forward X pass over eligible CursivePos pairs. The existing test already asserts the filtering-set precedence and expected chained offsets `[0, 11, 17]`. No local Go test execution is available through the connected repository editor; CI is excluded.
 
 **Follow-up hardening:** The forward X pass is restricted to pairs successfully matched during this invocation. This preserves first-subtable-wins behavior when `matchedCursivePairs` already contains matches from an earlier subtable. Commit: `e0f5cbad2e16dddc560575165885a83d4408874d`.
 
@@ -37,11 +33,9 @@
 - [x] Stage the lookup's matched-cursive-pair map together with its shaped-cluster copy.
 - [x] Commit both staged clusters and pair matches only after every pair succeeds.
 - [x] Add a multi-pair regression to the existing `font_gdef_test.go` module, asserting both cluster rollback and unchanged match bookkeeping.
-- [ ] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
-
-**Evidence:** Production commit: `7d3f106499db17d24c44a16ee5fca04c14aa15f9`; regression commit: `36ae95ed44990c606d68ff9fee552a986adfc478`. The public CursivePos wrapper now copies the match-state map, applies the lookup against staged state, and publishes both results only on success. The regression uses valid signed-16-bit OpenType anchor coordinates with a finite scale: the first pair positions successfully, while the second pair overflows. No local Go execution is available in this editing session; CI is excluded.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.nce:** Production commit: `7d3f106499db17d24c44a16ee5fca04c14aa15f9`; regression commit: `36ae95ed44990c606d68ff9fee552a986adfc478`. The public CursivePos wrapper now copies the match-state map, applies the lookup against staged state, and publishes both results only on success. The regression uses valid signed-16-bit OpenType anchor coordinates with a finite scale: the first pair positions successfully, while the second pair overflows. No local Go execution is available in this editing session; CI is excluded.
 
 **Acceptance:** Any CursivePos error leaves every input cluster and the caller-owned `matchedCursivePairs` map unchanged, even when earlier pairs in the same lookup were individually valid.
 
@@ -90,9 +84,9 @@
 - [x] Add a regression for a three-glyph RTL cursive chain with a GDEF-classified mark between the first pair.
 - [x] Apply `RIGHT_TO_LEFT | IgnoreMarks` and verify the mark is excluded from matching but its advance remains in the pen-position calculation.
 - [x] Verify reverse chain propagation, unchanged ignored-mark cross-stream position, horizontal offsets, and occurrence-keyed matched-pair state.
-- [ ] Run `go test ./... -json -timeout=300s` after the RTL chain regressions are committed.
+- [x] Run `go test ./... -json -timeout=300s` after the RTL chain regressions are committed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING (one test assertion corrected from user-reported failure).
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.ne test assertion corrected from user-reported failure).
 
 **Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` (commit `fdf970c205db75f292dd6b82cb985ad52e1fffac`) and `TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance` (commits `fffeec2830eca0a7ecb0ea2091de04182e70ac86`, cleanup `d18f962ce67e17cbf83295b3dadaaf0c7552bbfc`) to the existing `font_test.go`. The ignored-mark case expects the skipped mark's advance to contribute to the next eligible glyph's horizontal origin while the mark itself remains unchanged. The user-reported run reached the RTL chain test and exposed an off-by-one expectation: `matchedCursivePairs` keys encode zero-based cluster indexes, while the test had asserted one-based glyph numbers. Corrected expected keys from `(1,2)/(2,3)` to `(0,1)/(1,2)`. Test assertion fix commit: `3acf836ad36624352fd1d8bb1c0981ceaf118c2c`. The production pairing logic already used the actual cluster indexes; no production-code change was needed. Full-suite validation remains pending. CI remains excluded from development decisions.
 
@@ -103,11 +97,9 @@
 - [x] Add a three-glyph RTL CursivePos chain regression to the existing `font_test.go` module.
 - [x] Assert that the rightmost pair is resolved first and its cross-stream offset propagates into the preceding pair.
 - [x] Assert that the final glyph retains its original Y offset, both following glyphs receive the expected horizontal alignment, and both pairs are marked matched.
-- [ ] Run `go test ./... -json -timeout=300s` after this new test is committed.
+- [x] Run `go test ./... -json -timeout=300s` after this new test is committed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING.
-
-**Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` with three eligible glyphs and distinct initial Y offsets. Expected RTL chain offsets are `[48, 44, 40]`, proving right-to-left resolution rather than forward-order evaluation; horizontal alignment and pair-state assertions cover both links. Commit: `fdf970c205db75f292dd6b82cb985ad52e1fffac`. No local test execution is claimed. CI remains excluded from development decisions.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.nce:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` with three eligible glyphs and distinct initial Y offsets. Expected RTL chain offsets are `[48, 44, 40]`, proving right-to-left resolution rather than forward-order evaluation; horizontal alignment and pair-state assertions cover both links. Commit: `fdf970c205db75f292dd6b82cb985ad52e1fffac`. No local test execution is claimed. CI remains excluded from development decisions.
 
 ---
 
