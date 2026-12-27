@@ -4,7 +4,7 @@
 - [x] Measure the parsed ItemVariationStore's encoded extent with the shared validated extent helper.
 - [x] Reject an axis-index map whose offset begins inside the ItemVariationStore before attempting to parse the bytes as a map.
 - [x] Reject map/store interval overlap regardless of which structure begins first; preserve support for null optional offsets.
-- [x] Extend the existing avar 2.0 overlap regression in font_test.go to cover reverse-order overlap without creating a new test file.
+- [x] Extend the existing avar 2.0 regression in font_test.go to cover overlap in both offset orderings and confirm a valid store-before-map layout remains accepted.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any new failure before marking complete. CI is ignored.
 
 **Status:** IN_PROGRESS — parser and reverse-order overlap regression are committed to `main`; full local validation is pending.
