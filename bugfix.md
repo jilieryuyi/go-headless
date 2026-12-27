@@ -6636,3 +6636,23 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Fix:** Build a 54-byte `head`, 36-byte `hhea` with `numberOfHMetrics=8`, `maxp.numGlyphs=8`, and eight long metrics in `hmtx`. This keeps the production validation intact and repairs only the fixture.
 - **Validation:** Not run in this environment. Focused and full local test runs remain required.
 - **Commit:** `47affca04e48ff416c0b4c74a9c56faf591d612c`.
+
+## 2026-12-27 — GSUB MarkFilteringSet fixture and async script aggregate-budget regressions
+
+### BUGFIX-GSUB-MARK-FILTER-LOOKUP-OFFSET
+
+- **Symptom:** `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` failed while parsing the second ContextSubst Coverage with a truncated glyph array.
+- **Root cause:** The fixture inserted the trailing `MarkFilteringSet` index and moved the contextual subtable by two bytes, but did not move the following LookupList entry. The first Lookup was therefore bounded two bytes too early.
+- **Fix:** Increase the second LookupList offset from 40 to 42 and move the second Lookup payload by two bytes. Keep all subtable-relative offsets unchanged.
+- **Regression:** Existing `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`.
+- **Commit:** `3c58d633f6f40943ca537971c3368471ce9de6c7`.
+
+### BUGFIX-ASYNC-SCRIPT-BUDGET-DRAINED-FAST-PATH
+
+- **Symptom:** `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch` observed the deferred script in `candidate.loadedResources` even though four async scripts had already consumed the aggregate source budget.
+- **Root cause:** When all async results had been drained, `fetchRequiredAndPump` delegated to `fetchAndCommit`. That fast path used its child fetch budget but did not revalidate against source bytes already consumed by async scripts.
+- **Fix:** Before committing any resource in `fetchAndCommit`, validate its body length against the remaining aggregate script-source budget. Reject over-budget responses before candidate resource mutation.
+- **Regression:** Existing `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`.
+- **Commit:** `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c`.
+
+**Validation:** Fixes are committed to `main`; local focused and full-suite execution remains pending. Do not mark these bug fixes resolved until the supplied focused tests and `go test ./... -json -timeout=300s` pass locally. CI is not part of validation.
