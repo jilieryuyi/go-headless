@@ -1372,8 +1372,8 @@
 - [x] Exercise the parser's explicit RuleSet-versus-Coverage target rejection without changing production parsing.
 - [x] Keep all regression corpus changes in the existing `font_test.go`; no new test files.
 - [x] Commit directly to `main`: `f108c891`.
-- [ ] Obtain user-local full-suite validation.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both GPOS Format 1 fuzz targets include bounded inputs where RuleSet and Coverage offsets alias, and parser acceptance invariants continue to reject malformed target layouts.
