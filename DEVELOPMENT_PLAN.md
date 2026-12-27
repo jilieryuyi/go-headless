@@ -28194,8 +28194,22 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert a matching ChainContextSubst succeeds at that boundary.
 - [x] Assert the lookup is removed from the active recursion path after successful return and can be entered again.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — last-valid-depth and active-path cleanup regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The last permitted depth succeeds, and successful ChainContext execution releases its active lookup-path entry. CI is ignored.
 
 **Acceptance:** The GSUB nested lookup depth limit is an exclusive upper bound: depth limit minus one succeeds, and successful ChainContext execution always releases its active lookup-path entry.
+
+
+## GSUB Stage 4083 — Release nested ChainContext path after execution errors (2026-12-28)
+
+- [x] Trigger a deterministic nested contextual sequence-index error after the ChainContext lookup has entered the active recursion path.
+- [x] Assert the failed operation returns the expected error and does not report a match.
+- [x] Assert deferred cleanup removes the lookup from the active path and permits a subsequent entry.
+- [x] Assert the original shaped clusters remain unchanged after the failed nested action.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — nested ChainContext error-path cleanup regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** Errors returned from nested ChainContext actions cannot leak active lookup-path state or leave partial cluster mutations behind.
