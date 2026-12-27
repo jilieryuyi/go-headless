@@ -27009,3 +27009,19 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED; local validation pending. The change closes an asymmetric neighbor-scan gap and removes the LTR-paragraph-only guard from numeric-level inference. No new test file was created.
 
 **Validation boundary:** The user-reported full-suite pass predates these Stage 4026 changes. CI results are excluded.
+
+
+## Runtime owner / text layout Stage 4027 — Clear timer execution state after recovered panic and correct RTL source mapping — 2026-12-27
+
+- [x] Reproduce the timer-state failure from the user's report against the current owner-loop callback boundary.
+- [x] Treat timer dispatch as a top-level owner task: set the execution marker before invoking the callback and defer an unconditional clear until callback and interrupt-watcher cleanup finish. Do not restore a possibly stale prior `true` value.
+- [x] Keep panic containment at the owner boundary so a host timer callback panic does not terminate the owner goroutine.
+- [x] Correct the RTL numeric-separator regression's expected source byte for the final Hebrew cluster from 6 to 5; UTF-8 source mapping remains in original logical byte coordinates.
+- [x] Reuse `javascript_test.go` and `text_layout_test.go`; no new test files.
+- [ ] Run the two focused regressions and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IMPLEMENTED; local validation pending. The timer execution marker is now cleared by a defer across the complete top-level timer dispatch/cleanup scope. The BiDi change corrects a test expectation only; the actual source byte offset is 5 for the final two-byte Hebrew rune in `"א1,2ב"`.
+
+**Commits:** `e6c1698a636e1cc2763b63525118ac75eff00a90` (timer execution-state cleanup), `0742a7da1e8d92a06d0f3b7574760a4d93032619` (UTF-8 source offset expectation).
+
+**Validation boundary:** The user reported two failing tests before these changes. No post-change local test result is available in this session. CI results are excluded.
