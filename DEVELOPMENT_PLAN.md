@@ -1,12 +1,26 @@
+## Font Stage 4097 — Expand contextual GPOS execution-path flag parity coverage (2026-12-28)
+
+- [ ] Audit every contextual positioning execution entry point that can receive synthetic or nested lookup graphs without SFNT parsing.
+- [ ] Add table-driven regressions for parent and referenced-child lookups with missing GDEF GlyphClassDef, missing MarkAttachClassDef, invalid MarkFilteringSet, reserved bits, and valid metadata.
+- [ ] Assert failures are atomic: no partial positioning changes and no leaked active contextual-execution keys.
+- [ ] Reuse the existing `font_test.go`; no new test file or dependency.
+- [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
+
+**Status:** TODO — follow-up to the newly added parser/executor validation parity fuzz target. The goal is to prove the actual nested execution graph enforces the same GDEF dependencies, not only that the two validation helpers agree.
+
+**Acceptance:** All contextual GPOS execution entry points reject invalid LookupFlag/GDEF combinations before mutation, valid combinations still execute, and failure leaves clusters and active-lookup bookkeeping unchanged.
+
+---
+
 ## Font Stage 4096 — Resolve stale local test revision before further parser changes (2026-12-28)
 
 - [x] Recheck the remote `main` branch head after the latest user test report.
 - [x] Confirm the reported legacy test function name is absent from current `font_test.go`.
 - [x] Confirm the renamed `TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets` test is present on remote `main`.
-- [ ] User synchronizes the local checkout to the exact remote `main` HEAD and reruns the full test command.
-- [ ] Resume parser changes only if the renamed regression test fails on that exact revision. CI is ignored.
+- [x] Receive user report that `go test ./... -json -timeout=300s` passes (2026-12-28); no parser failure was reported on this run.
+- [x] Keep parser changes gated on a reproducible failure from the renamed regression test; CI is ignored.
 
-**Status:** REMOTE/LOCAL REVISION MISMATCH CONFIRMED FROM TEST IDENTIFIER. No production parser change is justified by this stale test output.
+**Status:** USER-REPORTED FULL-SUITE PASS (2026-12-28). The earlier stale test identifier is no longer an active reported failure. The exact local HEAD was not included in the report, so revision identity is not independently verified; no speculative parser change was made.
 
 **Local synchronization:**
 ```bash
