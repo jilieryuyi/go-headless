@@ -20784,7 +20784,8 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[8:], 60)  // LookupList
 	binary.BigEndian.PutUint32(gpos[10:], 286) // FeatureVariations
 
-	// DFLT Script with a default LangSys selecting Feature 0 and Feature 1.
+	// DFLT Script with a default LangSys selecting Feature 1 before Feature 0.
+	// Lookup execution must still follow LookupList order, not LangSys order.
 	binary.BigEndian.PutUint16(gpos[14:], 1)
 	copy(gpos[16:20], "DFLT")
 	binary.BigEndian.PutUint16(gpos[20:], 8)
@@ -20793,8 +20794,8 @@ func TestSelectedGPOSFeatureVariationsCombineMultipleFeatureLookups(t *testing.T
 	binary.BigEndian.PutUint16(gpos[30:], 0)
 	binary.BigEndian.PutUint16(gpos[32:], 0xffff)
 	binary.BigEndian.PutUint16(gpos[34:], 2)
-	binary.BigEndian.PutUint16(gpos[36:], 0)
-	binary.BigEndian.PutUint16(gpos[38:], 1)
+	binary.BigEndian.PutUint16(gpos[36:], 1)
+	binary.BigEndian.PutUint16(gpos[38:], 0)
 
 	// Three lookups: the base Features share an empty CursivePos lookup and
 	// the replacement Features select two SinglePos lookups.
