@@ -200,7 +200,7 @@ func (f *FontContainer) GlyphVerticalBottomSideBearingWithVariations(glyph uint1
 		_, _, minY, maxY, hasBounds := glyphOutlineBounds(variedOutline)
 		variedHeight := 0.0
 		if hasBounds {
-			variedHeight = float64(maxY - minY)
+			variedHeight = float64(maxY) - float64(minY)
 		}
 		result = variedAdvance - variedBearing - variedHeight
 		if math.IsNaN(result) || math.IsInf(result, 0) {
