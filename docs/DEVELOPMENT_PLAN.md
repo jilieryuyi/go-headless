@@ -834,7 +834,7 @@
 
 - [x] Extend the ItemVariationStore decoded-value accounting to include the top-level region records, each region's axis slice, and the Data/range bookkeeping slices before allocating them.
 - [x] Reuse the existing 1,048,576-value cap so the same resource policy covers both delta rows and VariationRegion dimensions.
-- [x] Add a regression with 16,000 regions and 64 axes (a valid-size encoded region list whose decoded axis slices exceed the budget) to prove rejection occurs before allocation.
+- [x] Add a regression with 16,132 regions and 64 axes (a valid-size encoded region list whose decoded axis slices exceed the budget) to prove rejection occurs before allocation.
 - [x] Keep code in `font_variations.go` and tests in `font_test.go`; no new test files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
