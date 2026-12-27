@@ -28091,6 +28091,25 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 
 		}
 
+	// MarkToMark assertions are outside the optional MarkToLigature fixture
+	// scope, so initialize their independent expected-anchor context here.
+	markToMarkMetrics, metricsErr := font.Metrics()
+	if metricsErr != nil {
+		t.Fatalf("read DejaVu Sans metrics for MarkToMark: %v", metricsErr)
+	}
+	markToMarkScale := 20 / float64(markToMarkMetrics.UnitsPerEm)
+	markToMarkCoordinates, coordinateErr := font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
+	if coordinateErr != nil {
+		t.Fatalf("normalize DejaVu Sans MarkToMark variation coordinates: %v", coordinateErr)
+	}
+	markToMarkAnchorContext := &gposDeviceContext{Font: font, PPEM: shaper.DevicePPEM, Coordinates: markToMarkCoordinates}
+	for _, lookup := range gposLookups {
+		if lookup.glyphDefinition != nil && lookup.glyphDefinition.variationStore != nil {
+			markToMarkAnchorContext.Store = lookup.glyphDefinition.variationStore
+			break
+		}
+	}
+
 // Discover a real selected MarkToMark pair from DejaVu Sans and exercise
 	// stacked combining marks through the full shaping pipeline.
 	var markToMarkLookup *gposMarkMarkLookup
@@ -28166,11 +28185,11 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	}
 	markToMarkParent := stackedMarkShaped.Clusters[1]
 	markToMarkChild := stackedMarkShaped.Clusters[2]
-	parentAnchorX, parentAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkParentAnchor, anchorContext, markScale, markToMarkParentGlyph)
+	parentAnchorX, parentAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkParentAnchor, markToMarkAnchorContext, markToMarkScale, markToMarkParentGlyph)
 	if anchorErr != nil {
 		t.Fatalf("resolve DejaVu Sans MarkToMark parent anchor: %v", anchorErr)
 	}
-	childAnchorX, childAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkChildAnchor, anchorContext, markScale, markToMarkChildGlyph)
+	childAnchorX, childAnchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(markToMarkChildAnchor, markToMarkAnchorContext, markToMarkScale, markToMarkChildGlyph)
 	if anchorErr != nil {
 		t.Fatalf("resolve DejaVu Sans MarkToMark child anchor: %v", anchorErr)
 	}
