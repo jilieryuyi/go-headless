@@ -1060,7 +1060,6 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 		}
 		firstGlyphs := make([]uint16, 0)
 		for _, glyph := range coverage { if inputClasses[glyph] == uint16(setIndex) { firstGlyphs = append(firstGlyphs, glyph) } }
-		if len(firstGlyphs) == 0 { continue }
 		for ruleIndex, offset := range offsets {
 			end := len(setData)
 			for _, next := range ordered { if next > offset && next < end { end = next } }
@@ -1113,7 +1112,9 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 				if lookupIndex >= lookupCount { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst SubstLookupRecord %d lookup index out of range", i) }
 				rule.Records[i] = openTypeSubstitutionLookupRecord{SequenceIndex: sequenceIndex, LookupListIndex: lookupIndex}
 			}
-			rules = append(rules, rule)
+			if len(firstGlyphs) != 0 {
+				rules = append(rules, rule)
+			}
 		}
 	}
 	return rules, nil
