@@ -6952,3 +6952,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused PairPos atomicity tests and the full Go test suite.
 
 **Status:** TEST FIX COMMITTED TO MAIN; local validation pending.
+
+
+## GPOS Stage 3987 — Fix PairPos state helper integration compile errors
+
+- [x] Remove an accidental unused map parameter from the PairPos state helper signature and align its test call.
+- [x] Reuse the per-Lookup consumed-glyph map initialized at the start of the PairPos loop instead of redeclaring it in the same scope.
+- [ ] Run focused PairPos atomicity tests and the full Go test suite.
+
+**Status:** COMPILE FIX COMMITTED TO MAIN; local validation pending.
