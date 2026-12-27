@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"sort"
+	"strconv"
 )
 
 // openTypeLayoutTable is the validated common directory shared by GSUB and
@@ -261,7 +262,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 					otherEnd = orderedLookupStarts[k+1]
 				}
 				if target >= otherStart && target < otherEnd {
-					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target %d points into Lookup %d record", tag, i, j, target, k)
+					return nil, errors.New("goheadless: invalid " + tag + " table: lookup " + strconv.Itoa(i) + " subtable " + strconv.Itoa(j) + " target " + strconv.Itoa(target) + " points into Lookup " + strconv.Itoa(k) + " record")
 				}
 			}
 			subtableStarts[j] = subOffset
