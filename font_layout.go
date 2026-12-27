@@ -906,7 +906,9 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 	coverageLength := 4 + len(coverage)*2
 	switch binary.BigEndian.Uint16(data[coverageOffset:]) {
 	case 1:
-	case 2: coverageLength = 4 + len(coverage)*6
+	case 2:
+		if coverageOffset > len(data)-4 { return nil, errors.New("goheadless: truncated GSUB ChainContextSubst format 1 Coverage header") }
+		coverageLength = 4 + int(binary.BigEndian.Uint16(data[coverageOffset+2:]))*6
 	default: return nil, errors.New("goheadless: unsupported GSUB ChainContextSubst format 1 Coverage format")
 	}
 	if coverageLength > len(data)-coverageOffset || len(coverage) != setCount {
