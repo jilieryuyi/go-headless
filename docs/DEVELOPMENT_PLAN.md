@@ -8683,7 +8683,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the focused `TestSFNTShaperAppliesGPOSAfterGSUBSubstitution` regression.
 - [ ] Run `go test ./... -json -timeout=300s` after adding the cross-pipeline regression.
 
-**Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `acd6551799cea2a2e668ff318a528f5118a78fae` (regression) and `ba82b93aa9b563b30a466721328618ed6ff6059f` (FeatureTable offset correction). The test explicitly executes the same GSUB-then-GPOS sequence used by `ShapeText`: GSUB maps glyph 1 to glyph 2, then GPOS applies XAdvance +25 only to glyph 2. Starting from advance 100, the expected final advance is 125. CI results are excluded.
+**Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `acd6551799cea2a2e668ff318a528f5118a78fae` (regression) and `ba82b93aa9b563b30a466721328618ed6ff6059f` (FeatureTable offset correction). The test explicitly executes the same GSUB-then-GPOS sequence used by `ShapeText`: GSUB maps glyph 1 to glyph 2, then GPOS applies XAdvance +25 only to glyph 2. The original fixture expectation was later corrected: GSUB recomputes the substituted glyph's advance to 500 from hmtx, then GPOS adds 25, so the expected final advance is 525. CI results are excluded.
 
 
 ## Font shaping Stage 4096 — GPOS consumes ReverseChain GSUB output
@@ -8691,7 +8691,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Extend the existing GSUB→GPOS cross-pipeline regression with a selected ReverseChainSingleSubst (Lookup Type 8) case.
 - [x] Reuse the existing synthetic-font builder and existing `font_test.go` module test; no test file was added.
 - [x] Verify ReverseChain GSUB maps glyph 1 to glyph 2 before the selected GPOS SinglePos lookup runs.
-- [x] Verify GPOS applies XAdvance +25 to the substituted glyph, producing advance 125.
+- [x] Verify GPOS applies XAdvance +25 to the substituted glyph, producing advance 525 after GSUB metric recomputation.
 - [ ] Run the focused cross-pipeline test and ReverseChain parser/execution regression group.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
@@ -8701,6 +8701,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 **Next:** After focused and full-suite validation, extend cross-pipeline coverage to contextual GSUB output and GPOS lookup filtering.
 
+
+
+**Historical expectation correction:** The earlier 125-unit expectation incorrectly retained the manually seeded advance of 100. The current committed fixture and assertions use the recomputed 500-unit glyph metric plus the 25-unit GPOS delta, yielding 525. This correction is reflected in the Stage 4096 follow-ups below.
 
 ## Stage 4096 follow-up — repair synthetic SFNT metrics fixture
 
