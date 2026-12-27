@@ -23121,7 +23121,7 @@ func TestOpenTypeMultipleSubstitutionCoverageFormat2(t *testing.T) {
 	put16(overlap, 14, 2) // Coverage Format 2.
 	put16(overlap, 16, 1) // One range record.
 	put16(overlap, 18, 1)
-	put16(overlap, 20, 2)
+	put16(overlap, 20, 1) // Keep expanded Coverage cardinality equal to SequenceCount.
 	put16(overlap, 22, 0)
 	if _, err := parseOpenTypeMultipleSubstitutionSubtable(overlap, 8); err == nil || !strings.Contains(err.Error(), "invalid or truncated GSUB multiple substitution Sequence 0") {
 		t.Fatalf("Format 2 Sequence/Coverage overlap error = %v, want bounded Sequence rejection", err)
