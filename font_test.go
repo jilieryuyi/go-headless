@@ -16141,6 +16141,13 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		}
 	})
 
+	t.Run("named LangSys records may share an offset", func(t *testing.T) {
+		data := makeLangSysScript("ENG ", "FRA ", 32, 32)
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 64); err != nil {
+			t.Fatalf("rejected named GPOS LangSysRecords sharing one immutable table: %v", err)
+		}
+	})
+
 	t.Run("LangSys tables overlap rejected", func(t *testing.T) {
 		data := makeLangSysScript("ENG ", "FRA ", 20, 40)
 		// Extend the default LangSys through byte 31 so its body overlaps
