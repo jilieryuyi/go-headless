@@ -459,3 +459,18 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED — the previous upper-bound check accepted exactly 32768 regions, despite the specification reserving the high bit of `regionCount`. Both full parsing and encoded-length preflight now reject that value consistently; the user confirmed the complete local test suite passes.
 
 **Acceptance:** Values with the reserved high bit set are rejected by both ItemVariationStore decoding and encoded-length calculation, while all valid region counts continue to parse; full local tests pass. CI is ignored.
+
+## Stage 155 — Harden ItemVariationStore encoded-extent preflight (2026-12-28)
+
+- [x] Align the lightweight extent calculator with the full parser's format and offset validation.
+- [x] Reject unsupported ItemVariationStore formats, region-list offsets into the header/offset array, and ItemVariationData offsets into the header.
+- [x] Reject ItemVariationData extents that overlap the VariationRegionList or another ItemVariationData subtable, including exact duplicate offsets.
+- [x] Apply axis-count limits and preserve the reserved region-count-bit validation from Stage 154.
+- [x] Add focused malformed-layout cases to the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: production `317cd53e`; regression tests `b434a1d1`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the extent calculator is used by the avar 2.0 parser before the full ItemVariationStore decode. It now rejects malformed physical layouts itself instead of returning an extent for data whose offsets point into the header, region list, or another subtable. The full decoder retains its independent checks.
+
+**Acceptance:** Extent preflight and full parsing agree on supported format, dimensions, and non-overlapping physical ranges; malformed offsets are rejected before sibling-table overlap decisions can rely on an invalid extent. Full local tests pass. CI is ignored.
+
