@@ -1380,8 +1380,8 @@
 
 ## Stage 214 — Fuzz partially overlapping GPOS Format 1 RuleSet extents (2026-12-28)
 
-- [x] Add a bounded ContextPos Format 1 seed with distinct RuleSet starts where the first RuleSet offset array is truncated by the next sibling start.
-- [x] Add the same partial-overlap seed to ChainContextPos Format 1 fuzz coverage.
+- [x] Correct the bounded ContextPos Format 1 seed so the first RuleSet declares more RuleSet offsets than fit before the next sibling start.
+- [x] Correct the equivalent ChainContextPos Format 1 seed to exercise the same sibling-boundary truncation.
 - [x] Preserve explicit duplicate-offset and RuleSet/Coverage-alias seeds from prior stages.
 - [x] Keep the corpus additions in the existing `font_test.go`; no new test files and no production parser change.
 - [x] Commit directly to `main`: `923f080c`.
@@ -1390,3 +1390,16 @@
 **Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Both Format 1 parsers are fuzzed with non-identical RuleSet offsets whose declared sibling extents overlap; malformed truncated RuleSet offset arrays must be rejected.
+
+## Stage 215 — Fuzz overlapping GPOS Format 1 rule payloads (2026-12-28)
+
+- [x] Add a ContextPos Format 1 seed with two distinct PosRule offsets where the first rule's declared glyph payload crosses the next rule boundary.
+- [x] Add a ChainContextPos Format 1 seed with two distinct ChainPosRule offsets where the first rule's input glyph array crosses the next rule boundary.
+- [x] Keep the malformed rule-boundary seeds in the existing `font_test.go` fuzz targets.
+- [x] Correct Stage 214's Format 1 seeds to ensure the declared RuleSet offset array genuinely crosses the next sibling boundary.
+- [x] Commit directly to `main`: `145af98d`, `388d5185`.
+- [ ] Obtain user-local targeted and full-suite validation.
+
+**Status:** FUZZ FIXTURES UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 1 parsers receive bounded fixtures with non-identical rule offsets but overlapping declared payload extents, and reject reads that would cross the next sibling boundary.
