@@ -7974,3 +7974,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `7a26c69da35ee144386fdbcb9f12fb894e40d323`. The user's successful full-suite result preceded this new regression and is not treated as its validation.
 
 **Next:** After validation, test rollback across multiple matched positions within one contextual Lookup, including a successful early match followed by a later failing match. Then audit LookupFlag filtering consistency and device/variation error propagation across all attachment lookup types.
+
+### Contextual PosLookupRecord chain validation closure — Stage 4054 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the Stage 4054 regression commit.
+- [x] Accept the regression proving a later referenced MarkToBase failure rolls back an earlier referenced SinglePos adjustment in the same matched contextual rule.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Regression commit: `7a26c69da35ee144386fdbcb9f12fb894e40d323`. CI results are excluded.
+
+## Font shaping Stage 4055 — Atomicity across multiple contextual matches — 2026-12-27
+
+- [x] Add two distinct contextual rules in one Lookup, with the first matching an early glyph and applying SinglePos.
+- [x] Make a later match invoke MarkToBase with an unresolved VariationIndex to force an error after the earlier match has succeeded on the staged run.
+- [x] Assert the complete original cluster run is unchanged when the later match fails.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run focused `TestGPOSContextualMultipleMatchesAreFailureAtomic`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `ae1ff8966ae62cc7d67fede95cd70432da6e217c`. The user's successful full-suite result preceded this new regression and is not treated as its validation.
+
+**Next:** After validation, audit LookupFlag filtering consistency for referenced SinglePos, PairPos, attachment, and CursivePos lookups. Add focused regressions where ignored marks intervene between eligible glyphs, and verify device/variation errors consistently propagate without partial mutation.
