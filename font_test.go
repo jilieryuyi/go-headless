@@ -29678,6 +29678,11 @@ func TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow(t *testing.T) {
 func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeHVARTable(store, nil)
+	for _, axisCount := range []int{0, 2} {
+		if _, err := parseHVARTable(valid, axisCount); err == nil || !strings.Contains(err.Error(), "axis count") {
+			t.Fatalf("HVAR axis count %d error = %v, want explicit fvar mismatch", axisCount, err)
+		}
+	}
 	mapBeforeStore := makeHVARTable(store, []byte{0, 0, 0, 1, 0})
 	mapOffset := int(binary.BigEndian.Uint32(mapBeforeStore[8:12]))
 	binary.BigEndian.PutUint16(mapBeforeStore[mapOffset+2:], 0)
