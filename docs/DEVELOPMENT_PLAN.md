@@ -1,3 +1,18 @@
+## Stage 89 — Harden composite shared GVAR point-run fixture after local failure (2026-12-28)
+
+- [x] Revisit the reported `gvar packed point run exceeds declared count` failure in the composite shared-point regression.
+- [x] Encode the two sparse point indices using an explicit two-value word run (`0x81`) so the fixture unambiguously carries both run count and two-byte delta values.
+- [x] Add an in-test decoder assertion proving the exact encoded stream consumes six bytes and resolves to point indices `[0,1]`.
+- [x] Keep the correction and assertion in `font_test.go`; no new test file and no production parser behavior change.
+- [x] Commit directly to `main` (`8446c279`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — fixture now uses an explicit word run and checks its decoded point domain before exercising the composite outline API; full local validation is pending.
+
+**Acceptance:** The fixture's exact shared point stream decodes to `[0,1]` without overrun, and the composite shared-point multi-tuple outline test passes as part of the user's full local suite. CI is ignored.
+
+---
+
 ## Stage 88 — Apply parsed shared-point GVAR tuples to simple glyph outlines (2026-12-28)
 
 - [x] Extend the existing simple-glyph variation tests with a parsed glyph record containing two embedded-peak tuples and one shared sparse point-number stream.
