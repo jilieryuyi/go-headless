@@ -876,7 +876,7 @@ func glyphOutlineBounds(outline GlyphOutline) (minX, maxX, minY, maxY int, ok bo
 // applyGvarHorizontalPhantomMetrics derives varied horizontal metrics from
 // pp1/pp2. The advance is pp2-pp1; the left bearing is xMin-pp1.
 func applyGvarHorizontalPhantomMetrics(advance float64, bearing int16, base, varied GlyphOutline, phantom [4]GlyphPoint) (float64, int16, error) {
-	adjustedAdvance := advance + float64(phantom[1].X-phantom[0].X)
+	adjustedAdvance := advance + float64(phantom[1].X) - float64(phantom[0].X)
 	adjustedBearing := float64(bearing)
 	_, _, _, _, hasBaseBounds := glyphOutlineBounds(base)
 	if hasBaseBounds {
@@ -885,7 +885,7 @@ func applyGvarHorizontalPhantomMetrics(advance float64, bearing int16, base, var
 		if !hasVariedBounds {
 			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
 		}
-		adjustedBearing += float64(variedMinX-baseMinX-phantom[0].X)
+		adjustedBearing += float64(variedMinX) - float64(baseMinX) - float64(phantom[0].X)
 	}
 	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
 		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
@@ -898,7 +898,7 @@ func applyGvarHorizontalPhantomMetrics(advance float64, bearing int16, base, var
 // applyGvarVerticalPhantomMetrics derives varied vertical metrics from
 // pp3/pp4. The advance height is pp3-pp4; the top bearing is pp3-yMax.
 func applyGvarVerticalPhantomMetrics(advance, bearing float64, base, varied GlyphOutline, phantom [4]GlyphPoint) (float64, float64, error) {
-	adjustedAdvance := advance + float64(phantom[2].Y-phantom[3].Y)
+	adjustedAdvance := advance + float64(phantom[2].Y) - float64(phantom[3].Y)
 	adjustedBearing := bearing
 	_, _, _, baseMaxY, hasBaseBounds := glyphOutlineBounds(base)
 	if hasBaseBounds {
@@ -906,7 +906,7 @@ func applyGvarVerticalPhantomMetrics(advance, bearing float64, base, varied Glyp
 		if !hasVariedBounds {
 			return 0, 0, errors.New("goheadless: varied glyph lost all outline points")
 		}
-		adjustedBearing += float64(phantom[2].Y - (variedMaxY - baseMaxY))
+		adjustedBearing += float64(phantom[2].Y) - (float64(variedMaxY) - float64(baseMaxY))
 	}
 	if math.IsNaN(adjustedAdvance) || math.IsInf(adjustedAdvance, 0) || adjustedAdvance < 0 ||
 		math.IsNaN(adjustedBearing) || math.IsInf(adjustedBearing, 0) ||
