@@ -28826,6 +28826,13 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeHVARTable(store, nil)
+	mapBeforeStore := makeHVARTable(store, []byte{0, 0, 0, 1, 0})
+	mapOffset := int(binary.BigEndian.Uint32(mapBeforeStore[8:12]))
+	binary.BigEndian.PutUint16(mapBeforeStore[mapOffset+2:], 0)
+	binary.BigEndian.PutUint16(mapBeforeStore[20:], 2)
+	if _, err := parseHVARTable(mapBeforeStore, 1); err == nil || !strings.Contains(err.Error(), "DeltaSetIndexMap") {
+		t.Fatalf("HVAR should reject malformed map before decoding malformed store, got %v", err)
+	}
 	cases := []struct {
 		name string
 		mutate func([]byte)
@@ -29001,6 +29008,13 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
+	mapBeforeStore := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 0, 0, 1, 0}})
+	mapOffset := int(binary.BigEndian.Uint32(mapBeforeStore[20:24]))
+	binary.BigEndian.PutUint16(mapBeforeStore[mapOffset+2:], 0)
+	binary.BigEndian.PutUint16(mapBeforeStore[24:], 2)
+	if _, err := parseVVARTable(mapBeforeStore, 1); err == nil || !strings.Contains(err.Error(), "DeltaSetIndexMap") {
+		t.Fatalf("VVAR should reject malformed map before decoding malformed store, got %v", err)
+	}
 	cases := []struct {
 		name string
 		mutate func([]byte)
