@@ -24526,3 +24526,43 @@ func TestGPOSContextualLookupIsAtomicAcrossMatchedPositions(t *testing.T) {
 		t.Fatalf("failed multi-position contextual lookup partially mutated clusters: got %#v, want %#v", clusters, base)
 	}
 }
+
+
+// TestGPOSContextualLookupExecutesEveryPositionRecord verifies that multiple
+// PosLookupRecords targeting the same input glyph all contribute, and that a
+// later record targeting another input glyph is not skipped.
+func TestGPOSContextualLookupExecutesEveryPositionRecord(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 2},
+		{GlyphID: 10, HasGlyph: true, XOffset: 1},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {10}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 2},
+					{SequenceIndex: 1, LookupListIndex: 3},
+				},
+			}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 3}}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{5: {XPlacement: 7, YPlacement: 4}}},
+		{lookupListIndex: 3, single: map[uint16]gposPairAdjustment{10: {XPlacement: 11}}},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual lookup: %v", err)
+	}
+	if got, want := clusters[0].XOffset, float64(12); got != want {
+		t.Fatalf("first input XOffset = %v, want %v (both SequenceIndex 0 records must apply)", got, want)
+	}
+	if got, want := clusters[0].YOffset, float64(4); got != want {
+		t.Fatalf("first input YOffset = %v, want %v", got, want)
+	}
+	if got, want := clusters[1].XOffset, float64(12); got != want {
+		t.Fatalf("second input XOffset = %v, want %v (SequenceIndex 1 record must apply)", got, want)
+	}
+}
