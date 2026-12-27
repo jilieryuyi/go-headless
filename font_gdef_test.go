@@ -4263,3 +4263,37 @@ func TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph(t *testing.
 		t.Fatalf("MarkToMark crossed participating non-Mark glyph: offsets = (%v,%v), want unchanged (7,8)", mark.XOffset, mark.YOffset)
 	}
 }
+
+
+// TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark verifies that
+// MarkToMark does not attach through a visible GDEF mark outside Mark2
+// Coverage, even when an earlier glyph is a valid Mark2 parent.
+func TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark(t *testing.T) {
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 0, 0, 3, 3},
+		},
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100, XOffset: 10, YOffset: 20},
+		// This visible mark is not in Mark2 Coverage and must block traversal.
+		{GlyphID: 5, HasGlyph: true, Advance: 20, XOffset: 7, YOffset: 8},
+		{GlyphID: 3, HasGlyph: true, XOffset: 1, YOffset: 2},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToMark with uncovered visible GDEF mark: %v", err)
+	}
+	mark := shaped.Clusters[2]
+	if mark.XOffset != 1 || mark.YOffset != 2 {
+		t.Fatalf("MarkToMark crossed uncovered visible GDEF mark: offsets = (%v,%v), want unchanged (1,2)", mark.XOffset, mark.YOffset)
+	}
+}
