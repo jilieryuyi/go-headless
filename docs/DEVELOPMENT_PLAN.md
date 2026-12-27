@@ -5,7 +5,7 @@
 - [x] Add a regression in the existing `font_test.go` with the selected Feature order deliberately listing MarkToMark before MarkToBase; assert that the child mark includes the parent's completed base-anchor displacement.
 - [x] Fix the MarkToMark origin composition exposed by the user's 7-failure report: preserve the child's existing placement (including earlier MarkToBase positioning), then add the parent origin and anchor delta with finite-value checks after each arithmetic stage.
 - [x] Confirm the three reported failures share this cause: the real GDEF/GSUB fixture differs by the child's original (1,2) offset; the filtered-intermediate fixture differs by its original (7,-3) offset; the overflow fixture now exercises the previously omitted child-offset addition.
-- [ ] Obtain user-local focused and full-suite validation; correct any remaining regressions before completion.
+- [ ] Obtain user-local focused and full-suite validation against latest `main` commit `786adf62ca6404fde4856d12e0221951de6ec39c`. The repeated reported values (filtered case still omits child `(7,-3)`, GDEF case omits child `(1,2)`, and MaxFloat64+MaxFloat64 is accepted) exactly match the pre-`ca50f5e` implementation; current remote source contains the corrected accumulation and finite checks. Confirm the test checkout includes that commit before treating these as live regressions.
 - [ ] Review contextual PosLookupRecord interactions separately if local tests expose a remaining ordering dependency.
 
 **Status:** IN_PROGRESS — dependency-phase implementation, regression, and child-origin correction committed to `main`; local validation pending. CI is ignored.
