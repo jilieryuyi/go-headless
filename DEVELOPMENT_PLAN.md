@@ -5,10 +5,10 @@
 - [x] Preserve the distinction between glyph metrics and glyph-origin positioning: do not inject side-bearing values into GSUB/GPOS offsets or shift TrueType outlines a second time.
 - [x] Add focused explicit-map, NULL-map fallback, fractional-delta regressions to existing `font_test.go`; no new test file.
 - [x] Add positive and negative int16 overflow regressions for HVAR-adjusted side bearings in the same `font_test.go` module test file; commit `eaabacc5`.
-- [ ] Run the focused HVAR side-bearing and `go test ./... -json -timeout=300s` tests on this exact revision. The user's latest full-suite pass predates these changes.
-- [ ] If validation exposes a failure, fix implementation or fixture without weakening the assertions; record user-reported validation before proceeding.
+- [x] Run the focused HVAR side-bearing regressions and `go test ./... -json -timeout=300s` on this exact revision; user reports the complete suite passes (2026-12-28).
+- [x] Close the HVAR side-bearing metrics increment after the user-reported full-suite pass; positive/negative int16 overflow, explicit/NULL mapping, and fractional-delta cases are covered.
 
-**Status:** IN_PROGRESS — HVAR side-bearing query and regressions committed; exact-revision local validation pending. Commits: `a6f6de3`, `4ddf4fc`, `96868a1`, `82c428f`, `1c09874`, `5c75694`, `9578630`, `270e032`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. Commits: `a6f6de3`, `4ddf4fc`, `96868a1`, `82c428f`, `1c09874`, `5c75694`, `9578630`, `270e032`, `eaabacc5`.
 
 ---
 
