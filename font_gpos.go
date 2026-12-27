@@ -1693,6 +1693,7 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 		baseIndex := -1
 		for j := i-1; j >= 0; j-- {
 			candidate := &shaped.Clusters[j]
+			if candidate.LigatureSpanContinuation { continue }
 			if !candidate.HasGlyph { break }
 			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
 			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
@@ -2246,6 +2247,9 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 		baseIndex := -1
 		for j := i - 1; j >= 0; j-- {
 			candidate := &shaped.Clusters[j]
+			if candidate.LigatureSpanContinuation {
+				continue
+			}
 			if !candidate.HasGlyph {
 				break
 			}
