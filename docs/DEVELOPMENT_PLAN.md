@@ -4,7 +4,7 @@
 - [x] Use two embedded-peak tuples with independent endpoint X/Y deltas, requiring IUP interpolation for the omitted middle point in each tuple.
 - [x] Assert the public simple-outline variation API returns the accumulated endpoint and interpolated middle coordinates.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
-- [x] Commit directly to `main` (`1b910fbd`).
+- [x] Commit directly to `main` (`1b910fbd`); correct the midpoint expectation to `26` after tracing per-tuple IUP rounding (`254e721b`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — parsed shared-point multi-tuple IUP integration coverage is committed; local full-suite validation is pending.
