@@ -427,7 +427,7 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 		unlock()
 		return nil, errors.New("goheadless: child Document query generation is stale")
 	}
-	if session == nil && target.initialAboutBlank {
+	if target.initialAboutBlank && (session == nil || session.owner == nil) {
 		matches := doc.QuerySelectorAll(selector)
 		snapshots := make([]FrameElementSnapshot, 0, len(matches))
 		for _, element := range matches {
@@ -523,7 +523,7 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot generation is stale")
 	}
-	if session == nil && target.initialAboutBlank {
+	if target.initialAboutBlank && (session == nil || session.owner == nil) {
 		snapshot := FrameDocumentSnapshot{Title: doc.Title(), URL: target.url, ReadyState: "complete"}
 		makeElement := func(tag string) *FrameElementSnapshot {
 			elements := doc.GetElementsByTagName(tag)
@@ -606,7 +606,7 @@ func (w *WindowProxy) GetElementByIDSnapshot(ctx context.Context, caller *Window
 		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup generation is stale")
 	}
-	if session == nil && target.initialAboutBlank {
+	if target.initialAboutBlank && (session == nil || session.owner == nil) {
 		element := doc.GetElementByID(id)
 		if element == nil || element.node == nil {
 			unlock()

@@ -27683,3 +27683,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+
+
+## Iframe Stage 4059 — Treat ownerless parser sessions as initial about:blank (2026-12-28)
+
+- [x] Reassess the repeated regression: an initial about:blank Frame can carry a parser-session pointer before that session has a usable Runtime owner, so checking only session == nil is insufficient.
+- [x] Route initial about:blank Document, selector, and ID snapshots through the Runtime-independent snapshot path whenever the parser session or its owner is unavailable.
+- [x] Keep committed Documents with a live Runtime owner on the existing owner-dispatch path and retain same-origin, attachment, and generation checks.
+- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
