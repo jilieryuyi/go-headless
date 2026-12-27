@@ -388,34 +388,22 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	varStoreOffset := uint64(binary.BigEndian.Uint32(table[cursor+4 : cursor+8]))
 	tailEnd := uint64(cursor + 8)
 	var axisIndices []variationIndex
-	parseAxisIndexMap := func() error {
-		if axisIndexMapOffset == 0 {
-			return nil
-		}
-		entries, _, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
-		if err != nil {
-			return err
-		}
-		axisIndices = entries
-		return nil
-	}
+	var axisMapEnd uint64
 	if axisIndexMapOffset != 0 && (axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4)) {
 		return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
 	}
 	if varStoreOffset != 0 && (varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8)) {
 		return fmt.Errorf("goheadless: avar variation store offset out of bounds")
 	}
-	// When the map precedes the store, decode its complete extent first so
-	// the store offset cannot silently point into the map's final entry.
-	if axisIndexMapOffset != 0 && varStoreOffset != 0 && axisIndexMapOffset < varStoreOffset {
+	// Validate the map before decoding the potentially much larger store,
+	// regardless of which structure appears first in the table.
+	if axisIndexMapOffset != 0 {
 		entries, mapLength, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
 		if err != nil {
 			return err
 		}
 		axisIndices = entries
-		if axisIndexMapOffset+uint64(mapLength) > varStoreOffset {
-			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
-		}
+		axisMapEnd = axisIndexMapOffset + uint64(mapLength)
 	}
 	var store *itemVariationStore
 	var storeEnd uint64
@@ -434,15 +422,8 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		if int(store.AxisCount) != len(axes) {
 			return fmt.Errorf("goheadless: avar variation store axis count %d does not match fvar axis count %d", store.AxisCount, len(axes))
 		}
-		// When the store precedes the map, reject a map offset into the
-		// store before interpreting its interior bytes as a map header.
-		if axisIndexMapOffset != 0 && axisIndexMapOffset >= varStoreOffset && axisIndexMapOffset < storeEnd {
+		if axisIndexMapOffset != 0 && axisIndexMapOffset < storeEnd && varStoreOffset < axisMapEnd {
 			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
-		}
-	}
-	if axisIndexMapOffset != 0 && len(axisIndices) == 0 {
-		if err := parseAxisIndexMap(); err != nil {
-			return err
 		}
 	}
 	if varStoreOffset == 0 {
