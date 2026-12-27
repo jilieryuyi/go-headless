@@ -188,6 +188,16 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			return nil, errors.New("goheadless: overlapping HVAR header, ItemVariationStore, or DeltaSetIndexMap")
 		}
 	}
+	for mapIndex, mapping := range maps {
+		if mapping == nil {
+			continue
+		}
+		for entryIndex, index := range mapping.entries {
+			if int(index.outer) >= len(store.Data) || int(index.inner) >= len(store.Data[index.outer].Deltas) {
+				return nil, fmt.Errorf("goheadless: HVAR DeltaSetIndexMap %d entry %d references missing delta set (%d, %d)", mapIndex, entryIndex, index.outer, index.inner)
+			}
+		}
+	}
 	return &hvarTable{store: store, advanceMap: maps[0]}, nil
 }
 
