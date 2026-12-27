@@ -27774,7 +27774,13 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		t.Fatalf("validate DejaVu Sans shaping: %v", err)
 	}
 	if len(shaped.Clusters) >= len([]rune(sample)) {
-		t.Fatalf("DejaVu Sans GSUB did not form an expected standard ligature for %q: got %d clusters", sample, len(shaped.Clusters))
+		glyphs := make([]uint16, 0, len(shaped.Clusters))
+		for _, cluster := range shaped.Clusters {
+			if cluster.HasGlyph {
+				glyphs = append(glyphs, cluster.GlyphID)
+			}
+		}
+		t.Fatalf("DejaVu Sans GSUB did not form an expected standard ligature for %q: got %d clusters, glyph IDs %v (f=%d i=%d)", sample, len(shaped.Clusters), glyphs, fGlyph, iGlyph)
 	}
 	var combinedText strings.Builder
 	for _, cluster := range shaped.Clusters {
