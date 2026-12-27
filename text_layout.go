@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"math"
 	"strings"
+
+	"golang.org/x/text/unicode/bidi"
 )
 
 // TextFragment is a measured, positioned run fragment within a line.
@@ -25,6 +27,9 @@ type TextFragment struct {
 // the cluster's horizontal advance. Glyph offsets are separate from the pen
 // origin so hit testing can use advance geometry without confusing ink bounds.
 type TextSourceSpan struct {
+	// Text is the original shaped cluster text; it stays attached to source
+	// provenance when the line is reordered for visual bidi layout.
+	Text string
 	InlineItemIndex int
 	StartByte       int
 	EndByte         int
@@ -141,6 +146,133 @@ func (b *textLineBuilder) lastBreak() int {
 	return 0
 }
 
+type visualTextCluster struct {
+	text string
+	style TextStyle
+	span TextSourceSpan
+	ascent float64
+	descent float64
+}
+
+func bidiVisualRunOrder(runs []bidi.Run, baseRTL bool) []int {
+	order := make([]int, len(runs))
+	levels := make([]int, len(runs))
+	maxLevel := 0
+	minOdd := -1
+	for i := range runs {
+		order[i] = i
+		if runs[i].Direction() == bidi.RightToLeft {
+			if baseRTL { levels[i] = 1 } else { levels[i] = 1 }
+		} else if baseRTL {
+			levels[i] = 2
+		} else if i > 0 && i+1 < len(runs) &&
+			runs[i-1].Direction() == bidi.RightToLeft &&
+			runs[i+1].Direction() == bidi.RightToLeft {
+			levels[i] = 2
+		}
+		if levels[i] > maxLevel { maxLevel = levels[i] }
+		if levels[i]%2 == 1 && (minOdd < 0 || levels[i] < minOdd) { minOdd = levels[i] }
+	}
+	if minOdd < 0 { return order }
+	for level := maxLevel; level >= minOdd; level-- {
+		for start := 0; start < len(order); {
+			if levels[order[start]] < level { start++; continue }
+			end := start + 1
+			for end < len(order) && levels[order[end]] >= level { end++ }
+			for left, right := start, end-1; left < right; left, right = left+1, right-1 {
+				order[left], order[right] = order[right], order[left]
+			}
+			start = end
+		}
+	}
+	return order
+}
+
+func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
+	var clusters []visualTextCluster
+	var logicalText strings.Builder
+	baseDirection := ""
+	for _, fragment := range fragments {
+		if baseDirection == "" { baseDirection = fragment.Style.Direction }
+		for _, span := range fragment.SourceSpans {
+			text := span.Text
+			if text == "" { continue }
+			clusters = append(clusters, visualTextCluster{
+				text: text, style: fragment.Style, span: span,
+				ascent: fragment.Ascent, descent: fragment.Descent,
+			})
+			logicalText.WriteString(text)
+		}
+	}
+	if len(clusters) < 2 { return fragments }
+	text := logicalText.String()
+	baseRTL := strings.EqualFold(strings.TrimSpace(baseDirection), "rtl")
+	if strong := cssFirstStrongInText(text); strong != "" {
+		baseRTL = strong == "rtl"
+	}
+	paragraph := bidi.Paragraph{}
+	options := []bidi.Option{}
+	if baseRTL { options = append(options, bidi.DefaultDirection(bidi.RightToLeft)) } else {
+		options = append(options, bidi.DefaultDirection(bidi.LeftToRight))
+	}
+	if _, err := paragraph.SetString(text, options...); err != nil { return fragments }
+	ordering, err := paragraph.Order()
+	if err != nil || ordering.NumRuns() < 2 { return fragments }
+	runs := make([]bidi.Run, ordering.NumRuns())
+	for i := range runs { runs[i] = ordering.Run(i) }
+	runeRun := make([]int, len([]rune(text)))
+	for runIndex := range runs {
+		start, end := runs[runIndex].Pos()
+		for runeIndex := start; runeIndex <= end && runeIndex < len(runeRun); runeIndex++ {
+			if runeIndex >= 0 { runeRun[runeIndex] = runIndex }
+		}
+	}
+	clustersByRun := make([][]visualTextCluster, len(runs))
+	runeOffset := 0
+	for _, cluster := range clusters {
+		runeCount := len([]rune(cluster.text))
+		if runeCount == 0 { continue }
+		runIndex := runeRun[runeOffset]
+		if runIndex < 0 || runIndex >= len(runs) { return fragments }
+		clustersByRun[runIndex] = append(clustersByRun[runIndex], cluster)
+		runeOffset += runeCount
+	}
+	var visual []visualTextCluster
+	for _, runIndex := range bidiVisualRunOrder(runs, baseRTL) {
+		runClusters := clustersByRun[runIndex]
+		if runs[runIndex].Direction() == bidi.RightToLeft {
+			for left, right := 0, len(runClusters)-1; left < right; left, right = left+1, right-1 {
+				runClusters[left], runClusters[right] = runClusters[right], runClusters[left]
+			}
+		}
+		visual = append(visual, runClusters...)
+	}
+	if len(visual) != len(clusters) { return fragments }
+	var result []TextFragment
+	for _, cluster := range visual {
+		n := len(result)
+		if n > 0 && result[n-1].Style == cluster.style {
+			fragment := &result[n-1]
+			span := cluster.span
+			span.X = fragment.Width
+			fragment.Text += cluster.text
+			fragment.Width += span.Width
+			fragment.SourceSpans = append(fragment.SourceSpans, span)
+			if cluster.ascent > fragment.Ascent { fragment.Ascent = cluster.ascent }
+			if cluster.descent > fragment.Descent { fragment.Descent = cluster.descent }
+		} else {
+			span := cluster.span
+			span.X = 0
+			result = append(result, TextFragment{
+				Text: cluster.text, Style: cluster.style, Width: span.Width,
+				Ascent: cluster.ascent, Descent: cluster.descent,
+				SourceSpans: []TextSourceSpan{span},
+			})
+		}
+	}
+	return result
+}
+
 func (b *textLineBuilder) emit(count int) {
 	if count < 0 || count > len(b.current) {
 		count = len(b.current)
@@ -157,6 +289,7 @@ func (b *textLineBuilder) emit(count int) {
 			fragment := &line.Fragments[n-1]
 			fragment.Text += item.cluster.Text
 			fragment.SourceSpans = append(fragment.SourceSpans, TextSourceSpan{
+				Text: item.cluster.Text,
 				InlineItemIndex: item.inlineItemIndex,
 				StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 				X: fragment.Width, Width: item.cluster.Advance,
@@ -172,6 +305,7 @@ func (b *textLineBuilder) emit(count int) {
 				Text: item.cluster.Text, Style: item.style, Width: item.cluster.Advance,
 				Ascent: item.ascent, Descent: item.descent,
 				SourceSpans: []TextSourceSpan{{
+					Text: item.cluster.Text,
 					InlineItemIndex: item.inlineItemIndex,
 					StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 					Width: item.cluster.Advance,
@@ -192,6 +326,7 @@ func (b *textLineBuilder) emit(count int) {
 	}
 	b.emptyMetrics = nil
 	line.Baseline = (line.Height-line.Ascent-line.Descent)/2 + line.Ascent
+	line.Fragments = reorderTextFragmentsForBidi(line.Fragments)
 	if count > 0 {
 		line.OffsetX = textLineAlignmentOffset(b.current[0].style, line.Width, b.maxWidth)
 	}
