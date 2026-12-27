@@ -8740,7 +8740,7 @@ func TestOpenTypeContextSubstitutionFormat2Parser(t *testing.T) {
 		binary.BigEndian.PutUint16(data[32:], 0) // Glyph 0 -> class 0
 		binary.BigEndian.PutUint16(data[34:], 1) // Glyph 1 -> class 1
 		binary.BigEndian.PutUint16(data[36:], 1) // Coverage Format 1
-		binary.BigEndian.PutUint16(data[36:], 1) // Coverage glyph count
+		binary.BigEndian.PutUint16(data[38:], 1) // Coverage glyph count
 		binary.BigEndian.PutUint16(data[40:], 0) // First glyph
 		return data
 	}
@@ -19039,8 +19039,8 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 	put16(sub, 30, 2) // GlyphCount
 	put16(sub, 32, 0) // Glyph 0 -> class 0
 	put16(sub, 34, 1) // Glyph 1 -> class 1
-	put16(sub, 38, 1) // Coverage Format 1
-	put16(sub, 36, 1)
+	put16(sub, 36, 1) // Coverage Format 1
+	put16(sub, 38, 1) // Coverage glyph count
 	put16(sub, 40, 0)
 
 	// Lookup 1: SingleSubst Format 2, glyph 1 -> glyph 3.
@@ -19051,10 +19051,10 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 	put16(gsub, 112, 2)
 	put16(gsub, 114, 8)
 	put16(gsub, 116, 1)
-	put16(gsub, 118, 3)
-	put16(gsub, 124, 1)
-	put16(gsub, 120, 1)
-	put16(gsub, 122, 1)
+	put16(gsub, 118, 1) // Substitute count
+	put16(gsub, 120, 3) // Substitute glyph
+	put16(gsub, 122, 1) // Coverage Format 1
+	put16(gsub, 124, 1) // Coverage glyph 1
 
 	head := make([]byte, 54)
 	put16(head, 18, 1000)
