@@ -1449,9 +1449,9 @@
 - [x] Seed zero counts, valid boundary indices, invalid SequenceIndex/LookupListIndex values, maximum uint16 indices, and truncated records.
 - [x] Assert accepted records remain in range and repeated parsing is deterministic.
 - [x] Keep coverage in `font_test.go`; no new test file.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
-- [ ] Commit the completed, validated stage directly to `main`.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+- [x] Commit the completed stage directly to `main`: `2ad2a721` (test) and `397c745d` (plan).
 
-**Status:** IN_PROGRESS — fuzz target added; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The shared PosLookupRecord validator rejects every sequence index outside the matched input and every lookup index outside LookupList, without accepting truncated records or producing nondeterministic output.
