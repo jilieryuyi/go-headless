@@ -4178,3 +4178,33 @@ func TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks(t *testing.T) {
 		t.Fatalf("MarkToLigature XOffset = %v, want -75 after skipping uncovered mark and preserving its advance", got)
 	}
 }
+
+
+func TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph(t *testing.T) {
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{glyphDefinition: &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 0, 0, 3, 3, 1},
+	}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+		// This base glyph participates in the lookup and therefore separates
+		// the earlier Mark2 from the target Mark1.
+		{GlyphID: 5, HasGlyph: true, Advance: 20},
+		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: 8},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToMark with intervening participating base: %v", err)
+	}
+	mark := shaped.Clusters[2]
+	if mark.XOffset != 7 || mark.YOffset != 8 {
+		t.Fatalf("MarkToMark crossed participating non-Mark glyph: offsets = (%v,%v), want unchanged (7,8)", mark.XOffset, mark.YOffset)
+	}
+}
