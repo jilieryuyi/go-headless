@@ -6722,3 +6722,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IMPLEMENTATION AND REGRESSION TEST COMMITTED TO MAIN; validation pending. Commits: f6aae7dfa26756e8fbc24832978889bc301ab7a7 (parser validation), 690c193d72159d3962b31a26704e12b283a23200 (regression test).
 
 **Next:** After local validation, continue the GSUB Format 2 semantic audit: verify ClassSet indexing for covered glyphs across ClassDef Formats 1 and 2, including null ClassSet entries and sparse non-covered classes. Then inspect adjacent GSUB lookup types for any independently demonstrated coverage/class-domain gaps.
+
+
+## GSUB Stage 3945 — correct zero-range ClassDef regression expectations — 2026-12-27
+
+- [x] Diagnose the reported failure: the parser correctly keeps the first input position restricted to Coverage; that position is not expanded from the input ClassDef.
+- [x] Correct the regression assertion to expect Coverage glyph 5 at Input[0], while independently checking that Class 0 expands to the complete glyph domain in backtrack, input-tail, and lookahead positions.
+- [x] Keep the zero-range ClassDef parser implementation unchanged; the failure was an over-broad test expectation, not a parser defect.
+- [ ] Re-run `go test ./... -json -timeout=300s` and the focused `TestParseOpenTypeChainContextSubstitutionFormat2`.
+
+**Status:** TEST EXPECTATION FIX COMMITTED TO MAIN; validation pending. Commit: 7624da78359fd1331fe8e515129494d644ac93bc.
+
+**Next:** Confirm this focused regression and full suite pass. Then continue the GSUB Format 2 audit with explicit tests for ClassDef Format 1 implicit Class 0 outside its StartGlyph/Count range and Format 2 sparse ranges, preserving Coverage-only selection of the first input glyph.
