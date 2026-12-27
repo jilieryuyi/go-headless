@@ -29010,3 +29010,74 @@ func TestFontMetricsWithMVAROS2RejectsUnsignedOverflow(t *testing.T) {
 		t.Fatal("expected MVAR-adjusted Windows ascent overflow to be rejected")
 	}
 }
+
+
+func buildVHEAMVARTestFont(vhea []byte, mvar []byte) *FontContainer {
+	font := buildMVARMetricsTestFont(mvar)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, vhea...)
+	font.tables["vhea"] = FontTable{Offset: offset, Length: uint32(len(vhea))}
+	return font
+}
+
+func TestFontMetricsWithMVARVerticalMetrics(t *testing.T) {
+	store := makeHVARItemVariationStore(100, -60, 40)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "vasc", outer: 0, inner: 0},
+		{tag: "vdsc", outer: 0, inner: 1},
+		{tag: "vlgp", outer: 0, inner: 2},
+	}
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint32(vhea[:4], 0x00010000)
+	binary.BigEndian.PutUint16(vhea[4:6], 900)
+	binary.BigEndian.PutUint16(vhea[6:8], 0xfed4) // -300
+	binary.BigEndian.PutUint16(vhea[8:10], 40)
+	font := buildVHEAMVARTestFont(vhea, makeMVARTable(store, records, 8))
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("vertical MVAR metrics: %v", err)
+	}
+	if !got.HasVerticalMetrics || got.VerticalAscent != 950 || got.VerticalDescent != -330 || got.VerticalLineGap != 60 {
+		t.Fatalf("vertical MVAR metrics = %+v", got)
+	}
+}
+
+func TestFontMetricsWithMVARVerticalMetricsMalformedAndAbsent(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "vasc", outer: 0, inner: 0}}
+	mvar := makeMVARTable(store, records, 8)
+
+	withoutVHEA := buildMVARMetricsTestFont(mvar)
+	got, err := withoutVHEA.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("metrics without vhea: %v", err)
+	}
+	if got.HasVerticalMetrics {
+		t.Fatalf("vertical metrics unexpectedly available without vhea: %+v", got)
+	}
+
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated", data: make([]byte, 35)},
+		{name: "unsupported version", data: func() []byte {
+			data := make([]byte, 36)
+			binary.BigEndian.PutUint32(data[:4], 0x00020000)
+			return data
+		}()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildVHEAMVARTestFont(tc.data, mvar)
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected malformed vhea metrics to be rejected")
+			}
+		})
+	}
+}
