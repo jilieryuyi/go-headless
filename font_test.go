@@ -8751,6 +8751,13 @@ func TestOpenTypeContextSubstitutionFormat1Parser(t *testing.T) {
 		if len(rule.Records) != 1 || rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
 			t.Fatalf("parsed SubstLookupRecords = %#v", rule.Records)
 		}
+		clusters := []ShapedCluster{{GlyphID: 3, HasGlyph: true}, {GlyphID: 7, HasGlyph: true}}
+		if !applyOpenTypeContextSubstitutionRule(&clusters, 0, rule, map[uint16]openTypeSingleSubstitutionLookup{2: {{7: 9}}}, nil) {
+			t.Fatal("normalized Format 1 rule did not match its glyph sequence")
+		}
+		if clusters[1].GlyphID != 9 {
+			t.Fatalf("nested lookup output glyph = %d, want 9", clusters[1].GlyphID)
+		}
 	})
 
 	t.Run("rejects malformed offsets, glyphs, and lookup records", func(t *testing.T) {
