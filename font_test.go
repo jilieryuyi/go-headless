@@ -34384,3 +34384,42 @@ func TestOpenTypeContextExecutesNestedReverseChainRulesInOrder(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeContextExecutesNestedChainContextRulesInOrder(t *testing.T) {
+	contextRule := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	run := func(rules []*openTypeChainContextSubstitutionRule) ([]ShapedCluster, bool, error) {
+		clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}, {GlyphID: 3, HasGlyph: true}}
+		nested := map[uint16][]*openTypeChainContextSubstitutionRule{7: rules}
+		substitutions := map[uint16]openTypeSingleSubstitutionLookup{8: {{1: 9}, {1: 10}}}
+		path := openTypeGSUBNestedLookupPath{}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 1, contextRule, substitutions, nil, nil, nil, nil, nested,
+			0, 0, nil, map[uint16]uint16{}, map[uint16]uint16{}, &path, 0,
+		)
+		return clusters, matched, err
+	}
+	t.Run("first matching nested rule wins", func(t *testing.T) {
+		rules := []*openTypeChainContextSubstitutionRule{
+			{Backtrack: [][]uint16{{2}}, Input: [][]uint16{{1}}, Lookahead: [][]uint16{{3}}, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}}},
+			{Backtrack: [][]uint16{{2}}, Input: [][]uint16{{1}}, Lookahead: [][]uint16{{3}}, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}}},
+		}
+		clusters, matched, err := run(rules)
+		if err != nil || !matched || clusters[1].GlyphID != 9 {
+			t.Fatalf("nested ChainContext precedence: clusters=%#v matched=%v err=%v; want glyph 9", clusters, matched, err)
+		}
+	})
+	t.Run("later nested rule runs after earlier context mismatch", func(t *testing.T) {
+		rules := []*openTypeChainContextSubstitutionRule{
+			{Backtrack: [][]uint16{{4}}, Input: [][]uint16{{1}}, Lookahead: [][]uint16{{3}}, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}}},
+			{Backtrack: [][]uint16{{2}}, Input: [][]uint16{{1}}, Lookahead: [][]uint16{{3}}, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}}},
+		}
+		clusters, matched, err := run(rules)
+		if err != nil || !matched || clusters[1].GlyphID != 9 {
+			t.Fatalf("nested ChainContext fallback: clusters=%#v matched=%v err=%v; want glyph 9", clusters, matched, err)
+		}
+	})
+}
