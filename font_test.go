@@ -25241,10 +25241,10 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 			language string
 			want []int
 		}{
-			{language: "", want: nil},
+			{language: "", want: []int{0}}, // default LangSys selects dist
 			{language: "ENG ", want: []int{1}},
 			{language: "FRA ", want: []int{1}},
-			{language: "DEU ", want: nil},
+			{language: "DEU ", want: []int{0}}, // absent language falls back to default
 		} {
 			got, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 50, "DFLT", tc.language)
 			if err != nil { t.Fatalf("language %q: %v", tc.language, err) }
