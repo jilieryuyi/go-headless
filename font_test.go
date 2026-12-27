@@ -19239,3 +19239,168 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 		t.Fatalf("Format 2 SFNT shaping result = %#v, want glyphs [0 3]", shaped.Clusters)
 	}
 }
+
+
+func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	makeAlternateSubtable := func() []byte {
+		// Coverage [1,2] maps to AlternateSets [3] and [4,5].
+		data := make([]byte, 30)
+		put16(data, 0, 1)  // AlternateSubst Format 1
+		put16(data, 2, 22) // Coverage
+		put16(data, 4, 2)  // AlternateSetCount
+		put16(data, 6, 10) // AlternateSet[0]
+		put16(data, 8, 14) // AlternateSet[1]
+		put16(data, 10, 1)
+		put16(data, 12, 3)
+		put16(data, 14, 2)
+		put16(data, 16, 4)
+		put16(data, 18, 5)
+		put16(data, 22, 1) // Coverage Format 1
+		put16(data, 24, 2)
+		put16(data, 26, 1)
+		put16(data, 28, 2)
+		return data
+	}
+
+	parsed, err := parseOpenTypeAlternateSubstitutionSubtable(makeAlternateSubtable(), 6)
+	if err != nil {
+		t.Fatalf("parse AlternateSubst Format 1: %v", err)
+	}
+	if len(parsed) != 2 || len(parsed[1]) != 1 || parsed[1][0] != 3 ||
+		len(parsed[2]) != 2 || parsed[2][0] != 4 || parsed[2][1] != 5 {
+		t.Fatalf("parsed alternate sets = %#v, want 1->[3], 2->[4 5]", parsed)
+	}
+
+	for _, tc := range []struct {
+		name   string
+		mutate func([]byte)
+		want   string
+	}{
+		{
+			name: "coverage and alternate set count mismatch",
+			mutate: func(data []byte) { put16(data, 24, 1) },
+			want: "Coverage and AlternateSet counts differ",
+		},
+		{
+			name: "empty alternate set",
+			mutate: func(data []byte) { put16(data, 10, 0) },
+			want: "invalid or truncated GSUB AlternateSet 0",
+		},
+		{
+			name: "truncated alternate glyph array",
+			mutate: func(data []byte) { put16(data, 10, 3) },
+			want: "invalid or truncated GSUB AlternateSet 0",
+		},
+		{
+			name: "alternate glyph out of range",
+			mutate: func(data []byte) { put16(data, 12, 6) },
+			want: "GSUB AlternateSet 0 glyph 6 out of range",
+		},
+		{
+			name: "duplicate structure offsets",
+			mutate: func(data []byte) { put16(data, 8, 10) },
+			want: "duplicate GSUB alternate substitution structure offset",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := makeAlternateSubtable()
+			tc.mutate(data)
+			if _, parseErr := parseOpenTypeAlternateSubstitutionSubtable(data, 6); parseErr == nil || !strings.Contains(parseErr.Error(), tc.want) {
+				t.Fatalf("malformed AlternateSubst error = %v, want %q", parseErr, tc.want)
+			}
+		})
+	}
+
+	makeFont := func(extensionWrapped bool) *FontContainer {
+		alternate := makeAlternateSubtable()
+		gsub := make([]byte, 58+len(alternate))
+		binary.BigEndian.PutUint32(gsub, 0x00010000)
+		put16(gsub, 4, 10) // ScriptList
+		put16(gsub, 6, 30) // FeatureList
+		put16(gsub, 8, 46) // LookupList
+
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4) // Script default LangSys
+		put16(gsub, 22, 0) // LookupOrder
+		put16(gsub, 24, 0xffff)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "rlig")
+		put16(gsub, 36, 8) // Feature table at 38
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+
+		put16(gsub, 46, 1) // LookupList count
+		put16(gsub, 48, 4) // Lookup 0 at 50
+		if extensionWrapped {
+			put16(gsub, 50, 7) // ExtensionSubst
+		} else {
+			put16(gsub, 50, 3) // AlternateSubst
+		}
+		put16(gsub, 52, 0)
+		put16(gsub, 54, 1)
+		put16(gsub, 56, 8)
+		if extensionWrapped {
+			put16(gsub, 58, 1) // ExtensionSubst Format 1
+			put16(gsub, 60, 3) // Wrapped AlternateSubst
+			binary.BigEndian.PutUint32(gsub[62:66], 8)
+			copy(gsub[66:], alternate)
+		} else {
+			copy(gsub[58:], alternate)
+		}
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 6)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 6)
+		hmtx := make([]byte, 24)
+		for i := 0; i < 6; i++ {
+			put16(hmtx, i*4, 500)
+		}
+		fontData := make([]byte, 0, len(gsub)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, table []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, table...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+
+	for _, extensionWrapped := range []bool{false, true} {
+		name := "direct"
+		if extensionWrapped {
+			name = "ExtensionSubst wrapped"
+		}
+		t.Run(name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: makeFont(extensionWrapped)}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("apply selected AlternateSubst lookup: %v", err)
+			}
+			if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 3 || shaped.Clusters[1].GlyphID != 4 {
+				t.Fatalf("AlternateSubst result = %#v, want glyphs [3 4] with unchanged cluster count", shaped.Clusters)
+			}
+			if shaped.Clusters[0].Text != "a" || shaped.Clusters[1].Text != "b" ||
+				shaped.Clusters[0].Advance != 500 || shaped.Clusters[1].Advance != 500 {
+				t.Fatalf("AlternateSubst changed source ownership or final metrics: %#v", shaped.Clusters)
+			}
+		})
+	}
+}
