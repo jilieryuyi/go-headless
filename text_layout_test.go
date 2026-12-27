@@ -871,7 +871,7 @@ func TestBuildTextLinesResolvesPairedBracketsAroundRTLRun(t *testing.T) {
 	if visualText != "A(בא)B" {
 		t.Fatalf("paired-bracket visual text = %q, want %q", visualText, "A(בא)B")
 	}
-	wantStarts := []int{0, 1, 5, 3, 7, 8}
+	wantStarts := []int{0, 1, 4, 2, 6, 7}
 	wantDirections := []string{"ltr", "ltr", "rtl", "rtl", "ltr", "ltr"}
 	if len(spans) != len(wantStarts) {
 		t.Fatalf("paired-bracket spans = %#v, want %d clusters", spans, len(wantStarts))
