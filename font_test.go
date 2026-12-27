@@ -32421,7 +32421,7 @@ func TestGlyphVerticalBottomSideBearingWithVariations(t *testing.T) {
 		offset = uint32(len(font.data))
 		font.data = append(font.data, glyf...)
 		font.tables["glyf"] = FontTable{Offset: offset, Length: uint32(len(glyf))}
-		loca := []byte{0, 0, 0, 10, 0, 20}
+		loca := []byte{0, 0, 0, 5, 0, 10}
 		offset = uint32(len(font.data))
 		font.data = append(font.data, loca...)
 		font.tables["loca"] = FontTable{Offset: offset, Length: uint32(len(loca))}
