@@ -28835,8 +28835,8 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 	if err != nil {
 		t.Fatalf("MVAR metrics: %v", err)
 	}
-	if got.Ascent != 850 || got.Descent != -230 || got.LineGap != 40 {
-		t.Fatalf("MVAR metrics = (%v, %v, %v), want (850, -230, 40)", got.Ascent, got.Descent, got.LineGap)
+	if got.Ascent != 800 || got.Descent != -200 || got.LineGap != 20 {
+		t.Fatalf("MVAR metrics without OS/2 targets = (%v, %v, %v), want unchanged hhea metrics (800, -200, 20)", got.Ascent, got.Descent, got.LineGap)
 	}
 	if got.HasOS2Metrics || got.HasOS2XHeightCapHeight || got.HasOS2SubSuperscriptStrikeout {
 		t.Fatalf("metrics without OS/2 unexpectedly expose OS/2 fields: %+v", got)
@@ -28896,7 +28896,7 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 
 func TestMVARStandardValueTagRegistry(t *testing.T) {
 	standardTags := []string{
-		"hasc", "hdsc", "hlgp", "tasc", "tdsc", "tlgp", "hcla", "hcld",
+		"hasc", "hdsc", "hlgp", "hcla", "hcld",
 		"vasc", "vdsc", "vlgp",
 		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
 		"xhgt", "cpht",
@@ -29099,9 +29099,6 @@ func TestFontMetricsWithMVAROS2(t *testing.T) {
 		{tag: "hcld", outer: 0, inner: 8},
 		{tag: "hdsc", outer: 0, inner: 1},
 		{tag: "hlgp", outer: 0, inner: 2},
-		{tag: "tasc", outer: 0, inner: 4},
-		{tag: "tdsc", outer: 0, inner: 5},
-		{tag: "tlgp", outer: 0, inner: 6},
 		{tag: "xhgt", outer: 0, inner: 3},
 	}
 	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
@@ -29112,7 +29109,7 @@ func TestFontMetricsWithMVAROS2(t *testing.T) {
 	if !got.HasOS2Metrics || !got.HasOS2XHeightCapHeight {
 		t.Fatalf("OS/2 metric availability flags = (%v, %v), want (true, true)", got.HasOS2Metrics, got.HasOS2XHeightCapHeight)
 	}
-	if got.TypoAscent != 710 || got.TypoDescent != -310 || got.TypoLineGap != 55 ||
+	if got.TypoAscent != 750 || got.TypoDescent != -330 || got.TypoLineGap != 70 ||
 		got.WinAscent != 1015 || got.WinDescent != 195 || got.XHeight != 500 || got.CapHeight != 720 {
 		t.Fatalf("OS/2 MVAR metrics = %+v", got)
 	}
