@@ -1685,6 +1685,15 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 						return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, targetType)
 					}
 				}
+				// The contextual executor has a deliberately narrower nested
+				// lookup graph than the top-level shaper. Reject valid GSUB
+				// lookup types that are not implemented here at the wrapper
+				// boundary, preserving the diagnostic that identifies the
+				// unsupported ExtensionSubst payload rather than reporting a
+				// generic unsupported nested lookup later.
+				if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
+					return nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d in contextual nested lookup %d", wrappedType, index)
+				}
 				wrappedSubtables := make([][]byte, 0, len(nestedSubtables))
 				for subtableIndex, extensionSubtable := range nestedSubtables {
 					_, target, extensionErr := parseOpenTypeGSUBExtensionSubtable(extensionSubtable)
