@@ -1116,6 +1116,15 @@ func variationRegionScalar(region variationRegion, coordinates []float64) (float
 		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
 			return 0, fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", i)
 		}
+		if math.IsNaN(axis.Start) || math.IsInf(axis.Start, 0) ||
+			math.IsNaN(axis.Peak) || math.IsInf(axis.Peak, 0) ||
+			math.IsNaN(axis.End) || math.IsInf(axis.End, 0) ||
+			axis.Start < -1 || axis.Start > 1 ||
+			axis.Peak < -1 || axis.Peak > 1 ||
+			axis.End < -1 || axis.End > 1 ||
+			axis.Start > axis.Peak || axis.Peak > axis.End {
+			return 0, fmt.Errorf("goheadless: invalid variation support coordinates at axis %d", i)
+		}
 		// A non-zero peak cannot describe a support region whose start
 		// and end straddle the normalized origin. OpenType treats that axis
 		// definition as invalid for scalar evaluation and ignores the axis,
