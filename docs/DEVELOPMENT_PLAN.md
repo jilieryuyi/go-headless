@@ -556,3 +556,15 @@
 - [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI remains ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. This addresses the reverse-order diagnostic regression where bytes inside the ItemVariationStore were incorrectly parsed as a DeltaSetIndexMap and produced an invalid entry-count error.
+
+
+## Stage 161 — Validate VariationRegion support coordinates during extent preflight (2026-12-28)
+
+- [x] Extend `itemVariationStoreEncodedLength` to validate each encoded F2DOT14 support triple while measuring the VariationRegionList extent.
+- [x] Reject start/peak/end values outside [-1, +1] and non-monotonic support triples before the full parser allocates per-region axis slices.
+- [x] Preserve the full decoder's independent validation as defense in depth.
+- [x] Add out-of-range, peak-before-start, and end-before-peak regressions to the existing `font_test.go` extent test.
+- [x] No new test file; commit directly to `main`: production `661d7b17`, regression `7d7514d6`.
+- [ ] User-local focused and full `go test ./... -json -timeout=300s` validation pending; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The lightweight extent pass now rejects semantically malformed VariationRegion coordinates before HVAR/VVAR/MVAR/avar callers proceed to full ItemVariationStore decoding and its region/delta allocations.
