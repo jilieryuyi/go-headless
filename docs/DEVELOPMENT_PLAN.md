@@ -860,9 +860,9 @@
 - [x] Require the full decoder, lightweight range probe, region-list range probe, and extent preflight to agree for every decoder-accepted fuzz input.
 - [x] Keep the stronger invariant in the existing `font_test.go`; no additional test file.
 - [x] Commit directly to `main`: `1272aa48`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 178.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The preflight extent is exact, not merely in-bounds: it ends at the greatest physical end of the VariationRegionList and ItemVariationData subtables, independent of offset-table order.
 
@@ -876,8 +876,22 @@
 - [x] Add the reversed physical-layout fixture to the existing ItemVariationStore range fuzz corpus.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file.
 - [x] Commit regression coverage directly to `main`: `fd26d1f8`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 178–179.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 178–179 — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** A valid Store remains accepted when ItemVariationData precedes the VariationRegionList physically, and the encoded extent includes whichever structure ends last; the complete local test suite passes.
+
+
+## Stage 180 — Verify ItemVariationStore dimension-limit boundaries (2026-12-28)
+
+- [x] Add a maximum-allowed axis-count fixture and verify both the full decoder and encoded-length preflight accept it.
+- [x] Add a maximum-permitted region-count fixture and verify both paths accept it without exceeding the decoded-value budget.
+- [x] Verify the first excessive axis-count and region-count values are rejected consistently by the decoder and preflight.
+- [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `c78eda0b`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 180.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** The configured ItemVariationStore dimension limits have explicit inclusive/exclusive boundary coverage; maximum permitted inputs remain accepted, the first excessive values are rejected, and the complete local test suite passes.
