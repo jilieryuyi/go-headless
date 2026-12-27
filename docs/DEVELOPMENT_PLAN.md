@@ -1223,3 +1223,17 @@
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Coverage preflight never accepts an extent beyond the supplied byte slice for either supported format; truncated record arrays fail before extent calculation, and the regression seed `0002ffff` is rejected.
+
+
+## Stage 203 — Fuzz OpenType Coverage decoder ordering invariants (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target with Format 2 seeds for valid multi-range coverage, discontinuous Coverage indices, reversed/overlapping ranges, and index gaps.
+- [x] For every accepted Coverage table, assert decoded glyph IDs are below the supplied glyph count and strictly increasing.
+- [x] Reparse accepted input and assert deterministic acceptance, while retaining the preflight/decoder size parity and in-bounds assertions.
+- [x] Keep all cases in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `92336249`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Fuzzed Coverage Format 1/2 tables that are accepted by the decoder always produce strictly increasing, in-range glyph IDs; malformed Format 2 range ordering and Coverage index continuity are rejected deterministically. Stage 202 preflight bounds fix remains independently awaiting local validation.
