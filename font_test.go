@@ -22501,3 +22501,27 @@ func TestNextGPOSLookupGlyphSkipsGlyphlessClusters(t *testing.T) {
 		}
 	}
 }
+
+
+func TestOpenTypeGSUBLigatureSkipsGlyphlessClusters(t *testing.T) {
+	clusters := []ShapedCluster{
+		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 5},
+		{Text: "\uFE0F", HasGlyph: false},
+		{Text: "b", GlyphID: 2, HasGlyph: true, Advance: 6},
+	}
+	rules := map[uint16][]openTypeLigatureRule{
+		1: {{Components: []uint16{2}, OutputGlyph: 3}},
+	}
+	updated, removed, matched := applyOpenTypeNestedLigatureFiltered(clusters, 0, rules, gsubLookupFilter{})
+	if !matched {
+		t.Fatal("expected GSUB ligature to match across a glyphless cluster")
+	}
+	if len(updated) != 2 || updated[0].GlyphID != 3 || !updated[0].HasGlyph ||
+		updated[0].Text != "ab" || len(updated[0].LigatureComponents) != 2 ||
+		updated[1].Text != "\uFE0F" || updated[1].HasGlyph {
+		t.Fatalf("GSUB ligature result = %+v, want merged glyph 'ab' followed by preserved glyphless selector", updated)
+	}
+	if len(removed) != 1 || removed[0] != 2 {
+		t.Fatalf("removed source positions = %v, want [2]", removed)
+	}
+}
