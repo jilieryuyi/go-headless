@@ -1,3 +1,17 @@
+## Stage 103 — Correct vertical-origin regression fixtures for TrueType and VORG paths (2026-12-28)
+
+- [x] Trace the malformed simple-glyph failure to a synthetic ten-byte glyf record that omitted the mandatory instruction-length field; expand it to twelve bytes and encode a zero instruction length.
+- [x] Trace the optional-VVAR-map failure to a test fixture that retained a zero-length `glyf` table while asserting the CFF/VORG default origin; remove the temporary TrueType outline tables after the bottom-side-bearing assertion so the origin check exercises the intended VORG path.
+- [x] Preserve production validation and the distinction between TrueType glyf-derived origins and CFF VORG-derived origins.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — both failures are traced to inconsistent synthetic font fixtures; test data is corrected without weakening production parsing or changing optional VVAR map semantics.
+
+**Acceptance:** The TrueType fixture contains a structurally valid simple-glyph record; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 102 — Align parsed GVAR intermediate-region validation with scalar evaluation (2026-12-28)
 
 - [x] Find the parser/evaluator validation mismatch: tuple headers rejected only intervals strictly crossing zero, while scalar evaluation also rejects a positive peak with a negative start or a negative peak with a positive end when the opposite endpoint equals zero.
