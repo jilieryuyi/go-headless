@@ -12354,6 +12354,30 @@ func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSPairMatchFailureDoesNotCommitLookupState(t *testing.T) {
+	left := &ShapedCluster{XOffset: 3, Advance: 20}
+	right := &ShapedCluster{XOffset: math.MaxFloat64, Advance: 10}
+	beforeLeft, beforeRight := *left, *right
+	matchedPairs := map[uint64]bool{}
+	matchedPairConsumesSecond := map[uint64]bool{}
+	consumedGlyphs := map[int]bool{}
+	const pairKey uint64 = 0x0000000200000003
+	value := gposPairAdjustment{XPlacement: 2, SecondXPlacement: 1, SecondValueRecordPresent: true}
+	consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, 1, nil, pairKey, 3, matchedPairs, matchedPairConsumesSecond, consumedGlyphs)
+	if err == nil {
+		t.Fatal("accepted overflowing second ValueRecord")
+	}
+	if consumesSecond {
+		t.Fatal("failed PairPos reported second-glyph consumption")
+	}
+	if matchedPairs[pairKey] || matchedPairConsumesSecond[pairKey] || consumedGlyphs[3] {
+		t.Fatalf("failed PairPos committed Lookup state: matched=%v consumes=%v consumed=%v", matchedPairs, matchedPairConsumesSecond, consumedGlyphs)
+	}
+	if left.XOffset != beforeLeft.XOffset || left.Advance != beforeLeft.Advance || right.XOffset != beforeRight.XOffset || right.Advance != beforeRight.Advance {
+		t.Fatalf("failed PairPos mutated clusters: left=%+v right=%+v", *left, *right)
+	}
+}
+
 func TestOpenTypeGPOSValueRecordRejectsIntermediateOverflow(t *testing.T) {
 	cluster := &ShapedCluster{XOffset: 7, YOffset: -3, Advance: 11, YAdvance: 2}
 	before := *cluster
