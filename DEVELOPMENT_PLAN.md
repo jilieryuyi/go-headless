@@ -26543,10 +26543,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3959 — FeatureVariations and selected Lookup reference integrity
 
-- [ ] Audit FeatureVariations alternate Feature tables against the actual LookupList count, including replacement Feature offsets and lookup-index arrays.
-- [ ] Verify selected base and alternate Feature lookup indices are validated before execution-plan construction and cannot silently refer outside the LookupList.
-- [ ] Audit lookup deduplication and LookupList ordering when multiple active Features and FeatureVariation substitutions contribute overlapping lookup indices.
-- [ ] Add only missing regression coverage in existing `font_test.go`; preserve existing tests and avoid duplicate fixtures.
-- [ ] Run focused FeatureVariations/GSUB selection tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] Audit FeatureVariations alternate Feature tables against the actual LookupList count: the shared layout-directory validator passes the real LookupList count into `validateOpenTypeFeatureVariations`, which validates each alternate Feature lookup index.
+- [x] Verify base Feature lookup references and FeatureVariations replacement Feature references are checked before feature selection and execution-plan construction; malformed references cannot be hidden by an inactive or later-matching variation record.
+- [x] Audit lookup deduplication and ordering: selected base/alternate Feature lookup indices are deduplicated and normalized to LookupList order by both GSUB parser paths; the execution plan then stable-sorts cross-family entries by LookupList index.
+- [x] Add a regression in existing `font_test.go` for an alternate Feature that references Lookup 0 while the LookupList is empty; assert the layout parser rejects the out-of-range reference.
+- [ ] User-run focused FeatureVariations/GSUB selection tests and full `go test ./... -json -timeout=300s`; record results.
 
-**Status:** IN PROGRESS (0%). The next audit targets the boundary between FeatureVariations replacement Features and selected LookupList entries; no conformance claim is implied.
+**Progress:** 80%. Validation paths are audited and the missing alternate-Feature-to-LookupList boundary regression is committed. Awaiting user-local test confirmation for this new case. No conformance claim is implied.
