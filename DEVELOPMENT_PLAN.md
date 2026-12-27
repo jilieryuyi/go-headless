@@ -3,7 +3,7 @@
 - [x] Reconcile the reported Store-header/malformed-map failures with the current `main`: the in-Store starting-offset case was fixed, but a map beginning immediately before the Store could still have its malformed header decoded before range ownership was established.
 - [x] Add a shared, allocation-free DeltaSetIndexMap extent preflight and use it in both HVAR and VVAR.
 - [x] Reject map headers or encoded map payloads that cross the ItemVariationStore boundary before interpreting map entries.
-- [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` table-driven test with a map starting two bytes before the Store, for both valid and malformed map bytes; no new test file.
+- [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` table-driven test with a map header starting two bytes before the Store (valid and malformed bytes) and a valid map whose entry payload starts at the Store boundary; no new test file.
 - [ ] Obtain user-local focused variation-table overlap tests and `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
 
 **Status:** IN_PROGRESS — implementation, regression coverage, and plan update committed; local execution is unavailable in this environment, so user-local validation is pending.
