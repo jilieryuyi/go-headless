@@ -792,3 +792,15 @@
 **Status:** COMPLETED — forward-compatible MVAR record sizing, minor-version handling, duplicate-tag rejection, and standard/private tag registry regressions pass the user's full local suite.
 
 **Acceptance:** MVAR major version 1 tables with compatible minor-version extensions parse without misreading ValueRecords; malformed duplicate tags are rejected; all currently implemented standard tags remain classified as standard. CI is ignored.
+
+## Stage 61 — Reconcile zero-straddling VariationRegion boundary report (2026-12-27)
+
+- [x] Compare the reported failing tuple `Start=-1, Peak=0.5, End=1, coordinate=1` with the current `variationRegionScalar` rule introduced in Stage 57.
+- [x] Confirm that a non-zero-peak support whose start/end straddle zero is intentionally ignored for that axis, so its scalar contribution is 1 even at either endpoint; the reported expected value 0 is inconsistent with this rule.
+- [x] Preserve production behavior and add an explicit end-boundary regression beside the existing zero-coordinate ignored-axis case in `TestOpenTypeVariationRegionScalarAndDeltaEvaluation`.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN_PROGRESS — clarified the fixture/specification conflict and committed explicit ignored-axis endpoint coverage; awaiting user-local full-suite validation.
+
+**Acceptance:** zero-straddling non-zero-peak axes contribute scalar 1 at interior and boundary coordinates; valid one-sided support boundaries still contribute zero; the full local test suite passes.
