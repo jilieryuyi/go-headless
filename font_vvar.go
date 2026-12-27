@@ -39,6 +39,15 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		mapping *deltaSetIndexMap
 		size int
 	}
+	// Reject maps embedded in the fixed ItemVariationStore header or its
+	// ItemVariationData offset array before interpreting those bytes as maps.
+	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
+	storeHeaderEnd := storeOffset + 8 + storeDataCount*4
+	for i, offset := range mapOffsets {
+		if offset != 0 && offset >= storeOffset && offset < storeHeaderEnd {
+			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
+		}
+	}
 	decodedMaps := make(map[uint64]decodedMap, 4)
 	// If the Store signature itself is malformed, its extent cannot be used
 	// to classify later sibling offsets. Decode those maps first so a bad map
@@ -62,15 +71,6 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		maps[i] = mapping
 		decodedMaps[offset] = decodedMap{mapping: mapping, size: size}
 		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
-	}
-	// Reject maps embedded in the fixed ItemVariationStore header or its
-	// ItemVariationData offset array before interpreting those bytes as maps.
-	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
-	storeHeaderEnd := storeOffset + 8 + storeDataCount*4
-	for i, offset := range mapOffsets {
-		if offset != 0 && offset >= storeOffset && offset < storeHeaderEnd {
-			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
-		}
 	}
 	// Classify map offsets already inside the declared region payload before
 	// interpreting aliased coordinate bytes as a DeltaSetIndexMap header.
