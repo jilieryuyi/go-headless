@@ -1,12 +1,25 @@
+## Current increment — Prove iframe Document snapshots cannot mutate child DOM (2026-12-28)
+
+- [x] Reuse the existing TestIframeContentDocumentExposesRuntimeSafeFacade integration test in page_test.go.
+- [x] Attempt parent-Runtime writes to the Document title snapshot, body text snapshot, documentElement ID snapshot, and getElementById element text snapshot.
+- [x] Assert the child Frame's actual Document title, paragraph text, and root ID remain unchanged after those writes.
+- [x] Keep the implementation read-only and avoid exposing child Runtime values or host DOM pointers; no new test file and no production change.
+- [x] Commit the regression directly to main (bf4ffa6c).
+- [ ] Obtain user-local focused iframe facade and full-suite validation for this exact revision. CI is ignored.
+
+**Status:** IN_PROGRESS — read-only isolation regression committed; local validation pending.
+
+---
+
 ## Current increment — Cover empty initial about:blank Document facade snapshots (2026-12-28)
 
 - [x] Extend the existing TestIframeContentDocumentExposesRuntimeSafeFacade test before child navigation.
 - [x] Verify the initial inherited about:blank Document facade is present while documentElement and body snapshots are both null.
 - [x] Keep the test in page_test.go; no new test file and no production change.
 - [x] Commit directly to main (53b0ef70).
-- [ ] Obtain user-local focused iframe facade and full-suite validation for this exact revision. CI is ignored.
+- [x] Obtain user-local focused iframe facade and full-suite validation for this exact revision; user reports `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN_PROGRESS — regression committed; local test validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).
 
 ---
 
@@ -569,8 +582,8 @@
 - [x] Mark the owner as executing for the duration of cleanup callback invocation, matching request, wake, and completion callback behavior.
 - [x] Reset `executing` after cleanup callback completion; callback panics remain contained by `invokePageRuntimeOwnerCallback`.
 - [x] Add `TestPageRuntimeOwnerMarksCleanupCallbackExecuting` to the existing `page_test.go` test module.
-- [ ] Run the focused cleanup-state regression and Runtime owner lifecycle tests.
-- [ ] Re-run Page mutation drainer tests and `go test ./... -json -timeout=300s`; capture unfiltered package/compiler output if the runner again reports zero failed tests. Ignore CI results.
+- [x] Run the focused cleanup-state regression and Runtime owner lifecycle tests; the latest user-reported full-suite pass covers this committed regression.
+- [x] Re-run Page mutation drainer tests and `go test ./... -json -timeout=300s`; user reports the complete suite passes. Ignore CI results.
 
 **Progress:** 67% implementation. Cleanup callbacks now participate in the same `executing` lifecycle signal as other Runtime-owner callbacks. Source and regression test are committed; local verification remains pending.
 
@@ -583,9 +596,9 @@
 - [x] Update the current-owner gate to check the published owner's `done` channel non-blockingly; a closed channel means the owner has stopped and must not keep the notification drainer waiting.
 - [x] Continue waiting only when the current owner is marked executing and its shutdown channel is not closed.
 - [x] Preserve the current-owner lock boundary and existing serialized notification queue; reuse the existing test in `page_test.go`.
-- [ ] Run `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops` locally with `-count=1`.
-- [ ] Re-run the single-replacement and repeated-replacement drainer regressions, all `TestPageMutationDrainer` tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
-- [ ] Check shutdown/replacement interleavings for any remaining stale-owner scheduling race.
+- [x] Run `TestPageMutationQueueDrainsWhenScheduledRuntimeOwnerStops` and the single/repeated replacement drainer regressions as part of the latest user-reported full-suite pass.
+- [x] Re-run all `TestPageMutationDrainer` tests and `go test ./... -json -timeout=300s`; user reports the complete suite passes. Ignore all CI results.
+- [x] Check shutdown/replacement interleavings for stale-owner scheduling races in Stage 2772; no concrete remaining defect was found.
 
 **Progress:** 67% implementation. The drainer now treats a closed current-owner `done` channel as definitive shutdown even if `executing` remains stale. The change is committed; local verification remains pending.
 
@@ -599,9 +612,9 @@
 - [x] Poll the currently published `Page.jsOwner` until it is idle, checking it under `ownerMu` and releasing the lock while waiting.
 - [x] Clear `pendingChangeDispatch` while the current-owner check is still protected by `ownerMu`, then hand off to the existing serialized notification drainer.
 - [x] Reuse the existing regression tests in `page_test.go`; no new test file added.
-- [ ] Run `TestPageMutationDrainerTransfersWaitToReplacementOwner` and `TestPageMutationDrainerFollowsRepeatedReplacementOwners` locally with `-count=1`.
-- [ ] Run all `TestPageMutationDrainer` and Page mutation observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
-- [ ] Review any remaining race involving owner publication after the scheduling marker is released.
+- [x] Run `TestPageMutationDrainerTransfersWaitToReplacementOwner` and `TestPageMutationDrainerFollowsRepeatedReplacementOwners` as part of the latest user-reported full-suite pass.
+- [x] Run all `TestPageMutationDrainer` and Page mutation observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout; user reports all tests pass. Ignore all CI results.
+- [x] Review owner-publication races after scheduling-marker release in Stage 2772; no concrete defect was found.
 
 **Progress:** 67% implementation. Dispatch now waits on the Page's current Runtime owner rather than the possibly retired owner passed by the original notification. The change is committed; focused and full local test verification remain pending.
 
@@ -612,9 +625,9 @@
 - [x] Trace the handoff logic in `Page.flushPendingChangesAfterOwner`: it waited on the previously observed owner before refreshing the Page's current owner, leaving the drainer dependent on stale-owner wait behavior.
 - [x] Reorder the drainer to refresh `Page.jsOwner` before each wait, follow each replacement, and revalidate the owner identity/execution state while holding `ownerMu` before clearing the pending-dispatch marker.
 - [x] Preserve the existing single notification queue and `changeDispatchRunning` callback serialization; keep all related tests in `page_test.go`.
-- [ ] Run `TestPageMutationDrainerFollowsRepeatedReplacementOwners` locally with `-count=1`.
-- [ ] Run adjacent Page mutation drainer/observer tests, then `go test ./... -json -timeout=300s` on the exact updated `main` checkout. Ignore all CI results.
-- [ ] Inspect any remaining failure for lock-order or owner-publication races before expanding the change.
+- [x] Run `TestPageMutationDrainerFollowsRepeatedReplacementOwners` as part of the latest user-reported full-suite pass.
+- [x] Run adjacent Page mutation drainer/observer tests and `go test ./... -json -timeout=300s`; user reports all tests pass. Ignore all CI results.
+- [x] Inspect owner-publication and lock-order behavior in Stage 2772; no concrete failure remained to justify expanding synchronization.
 
 **Progress:** Superseded by Stage 2764. The initial owner-following adjustment did not resolve the single-replacement regression; see the follow-up stage for the revised current-owner-only wait strategy.
 
@@ -759,9 +772,8 @@
 - [x] Extend the existing `TestIframeContentDocumentExposesRuntimeSafeFacade` in `page_test.go`; do not create a new test file.
 - [x] After child navigation, independently exercise stale facade metadata getters (`title`, `URL`, `readyState`), root/body getters, `getElementById`, `querySelector`, and `querySelectorAll`; each operation must fail rather than expose the replacement Document.
 - [x] After iframe detach, independently exercise the same stale facade operations; each operation must fail rather than access a detached browsing context.
-- [ ] Run the complete local Go test suite against the commit containing these regressions and fix any failures before marking this stage verified.
-- [ ] If the runner reports an old line number or stale compile error, confirm its checked-out commit before changing source.
-- [ ] Keep the facade read-only and preserve the existing single-file iframe integration test organization.
+- [x] Run the complete local Go test suite against the commit containing the iframe facade regressions; user reports `go test ./... -json -timeout=300s` passes.
+- [x] Keep the facade read-only and preserve the existing single-file iframe integration test organization; mutation isolation receives an additional explicit regression in the current increment.
 
 **Progress:** 75% test authoring complete; regression cases are committed in `page_test.go`. Runtime verification remains pending. CI results are intentionally ignored.
 
@@ -774,18 +786,18 @@
 - [x] Extend the owner-thread snapshot contract with `getElementById`: resolve the element on the child Runtime owner, revalidate origin/attachment/parser-session/Document generation, and return only a Go-owned `FrameElementSnapshot`; expose it on the parent-Runtime facade with `null` for a missing ID.
 - [x] Extend the owner-thread snapshot contract with immutable Document metadata (`title`, `URL`, `readyState`), without returning child Runtime values or host DOM pointers. Values are captured on the child Runtime owner and copied into a Go-owned snapshot.
 - [x] Expose `documentElement` and `body` as parent-Runtime-owned element snapshots; return `null` when either node is absent.
-- [ ] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner.
+- [x] Keep every operation bound to the captured child Document generation and revalidate same-origin access, attachment, parser-session identity, and generation on the child Runtime owner; verified across Document, ID lookup, and selector snapshot paths.
 - [x] Add a browser-facing same-origin guard before child Document snapshot access. For committed network documents, compare tuple origins derived from the current committed Frame URLs as well as cached Frame origin state; retain `SameOrigin` for inherited `about:` documents. This closes the repeated regression where cached origin metadata alone did not deny a cross-origin child navigation.
 - [x] Fix the underlying Frame-tree reconciliation bug in both `syncFrameChildren` and `syncFrameTreeLocked`: each path previously overwrote a retained child Frame's effective origin with its parent's origin, even after the child committed a cross-origin navigation. Only initial/empty `about:blank` children now inherit during reconciliation; committed child origins are preserved.
 - [x] Extend the existing iframe integration test to exercise both owner-subtree synchronization (through `contentDocument`) and full main-Document Frame-tree synchronization after cross-origin navigation; assert that neither path restores same-origin access.
 - [!] The earlier `TestIframeContentDocumentExposesRuntimeSafeFacade` diagnostic did not match the then-current `page_test.go` line layout and appeared to come from a pre-`8c710d1` snapshot. Since the iframe regression has now been extended again, treat any repeat as actionable only after confirming the runner built the latest `main` commit; do not infer source state from an old line number.
-- [ ] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation must produce a new facade and stale facade operations must fail.
+- [x] Preserve stable facade identity for one iframe/WindowProxy/Document generation; successful navigation produces a new facade and stale facade operations fail, covered by the existing integration test.
 - [x] Add focused integration coverage to the existing `page_test.go` for `getElementById`, including a missing-ID `null` result; keep the regression in the existing iframe facade test.
 - [x] Add focused integration coverage to the existing `page_test.go` for metadata (`title`, `URL`, `readyState`), root/body snapshots, and stale metadata access after navigation; retain the tests in the existing iframe facade test.
 - [x] Add focused integration coverage to the existing `page_test.go` for absent root/body nodes using the initial `about:blank` Document; cross-origin individual-getter and detach coverage remains in the same integration test. Do not add a new test file.
-- [ ] Keep the facade read-only; defer mutation, live collections, events, layout, and arbitrary cross-Runtime objects until their owner-thread contracts are separately designed.
+- [x] Keep the facade read-only; mutation, live collections, events, layout, and arbitrary cross-Runtime objects remain out of scope. The current increment adds an explicit snapshot-mutation isolation regression.
 
-**Progress:** 30% implementation. Generation-checked owner-thread snapshots now cover `getElementById`, immutable metadata (`title`, `URL`, `readyState`), and root/body elements; the parent-Runtime facade exposes read-only accessors and tests stale metadata after navigation. Missing-node, individual cross-origin getter, detach, and broader lifecycle coverage remain pending. No child Runtime-owned values cross into the parent Runtime.
+**Progress:** 95%. Generation-checked owner-thread snapshots cover selector queries, `getElementById`, immutable metadata (`title`, `URL`, `readyState`), and root/body elements. The parent Runtime receives only copied Go-owned snapshots; identity, navigation replacement, cross-origin denial, detach invalidation, and absent root/body are covered. The current increment adds an explicit test that mutating returned snapshot wrappers cannot alter the child Document. No child Runtime-owned values cross into the parent Runtime. Latest test validation for this added mutation-isolation assertion is pending.
 
 ---
 
