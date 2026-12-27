@@ -25881,3 +25881,58 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 		}
 	})
 }
+
+func TestGPOSContextualLookupRejectsMalformedSiblingRecordsAtomically(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		second     gposLookupRecord
+		wantError  string
+	}{
+		{
+			name:      "missing LookupList index after successful sibling",
+			second:    gposLookupRecord{SequenceIndex: 0, LookupListIndex: 99},
+			wantError: "LookupList index 99 was not parsed",
+		},
+		{
+			name:      "out-of-range SequenceIndex after successful sibling",
+			second:    gposLookupRecord{SequenceIndex: 1, LookupListIndex: 2},
+			wantError: "SequenceIndex 1 exceeds matched input",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3}}
+			before := append([]ShapedCluster(nil), clusters...)
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{10}},
+						Records: []gposLookupRecord{
+							{SequenceIndex: 0, LookupListIndex: 1},
+							tc.second,
+						},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					single: map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
+				},
+				{
+					lookupListIndex: 2,
+					single: map[uint16]gposPairAdjustment{10: {XPlacement: 101}},
+				},
+			}
+			_, _, err := applyGPOSContextualLookupAt(
+				clusters, lookups, 0, 0, 1,
+				make(map[gposContextualExecutionKey]bool), 0,
+			)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("malformed sibling error = %v, want %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("malformed sibling partially committed earlier positioning:\nbefore: %#v\nafter:  %#v", before, clusters)
+			}
+		})
+	}
+}
+
