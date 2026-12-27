@@ -1,3 +1,19 @@
+## Stage 65 — Expand gvar IUP interpolation boundary coverage (2026-12-28)
+
+- [x] Audit `iupInterpolateContourDeltas` and its existing table-driven regression cases.
+- [x] Cover coincident reference coordinates with untouched points on either side, including the exact-coordinate tie rule.
+- [x] Verify positive and negative half-unit interpolation rounds away from zero.
+- [x] Verify an all-touched contour preserves every explicit delta and an empty contour is accepted.
+- [x] Keep the regression cases in the existing `TestOpenTypeGvarIUPContourInterpolation`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`f9c1ae71`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — IUP boundary regressions are committed; local validation is pending.
+
+**Acceptance:** Coincident-reference interpolation selects the correct endpoint delta based on coordinate side, exact ties retain the documented lower-side delta, half values round away from zero for both signs, all-touched and empty contours behave correctly, and the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 64 — Expand packed gvar delta boundary coverage (2026-12-28)
 
 - [x] Review the existing packed-delta decoder's three run forms: signed byte, signed word, and zero runs.
@@ -66,7 +82,7 @@
 - [x] Add degenerate point-support cases: the exact peak has scalar 1, while a coordinate outside the point support has scalar 0.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main` (`3545612a`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
 **Status:** IN_PROGRESS — edge-case tests committed; full-suite local validation is pending.
 
@@ -80,7 +96,7 @@
 - [x] Recheck the GPOS FeatureVariations fixture: current `main` writes `wght` name ID 256 and `wdth` name ID 257 and asserts both before parsing (commits `ca41b7c6` and `abe63dfb`). The reported line mapping predates that assertion, indicating the local test file is also stale.
 - [x] Correct the variation-region boundary test: its boundary case previously reused a zero-straddling axis that is intentionally ignored, so its expected scalar of zero contradicted the implementation. Use a valid one-sided support region for the boundary assertion; retain the separate zero-straddling ignored-axis case.
 - [x] Commit the test correction directly to `main` (`06f4fbc7`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
 **Status:** IN_PROGRESS — source and fixture corrections are committed; full-suite local validation is pending.
 
