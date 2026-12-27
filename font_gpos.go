@@ -1774,7 +1774,7 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 					// component instead of routing it through the multi-
 					// component metadata path.
 					sourceText, _ := splitTrailingVariationSelectors(candidate.Text)
-					if sourceText != "" && componentIndex+1 < len(base.LigatureComponents) {
+					if sourceText != "" && !isOnlyUnicodeVariationSelectors(sourceText) && componentIndex+1 < len(base.LigatureComponents) {
 						nextText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
 						if sourceText == nextText {
 							componentIndex++
