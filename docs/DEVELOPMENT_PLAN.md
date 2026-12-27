@@ -442,8 +442,22 @@
 - [x] Reuse fvar/avar normalization and the existing ItemVariationStore delta evaluator; validate axis-count agreement, map formats and entry widths, every explicit map entry's outer/inner index bounds, offsets, table extents, and overlapping HVAR structures before applying a delta.
 - [x] Add `GlyphHorizontalMetricsWithVariations` while preserving the static `GlyphHorizontalMetrics` contract; route initial glyph advances and post-GSUB metric recomputation through the variation-aware API.
 - [x] Add synthetic HVAR tests to the existing `font_test.go` for default coordinates, positive/negative deltas, explicit/implicit mappings, format 0/1 maps, repeated final map entries, out-of-range indices, malformed offsets/entry formats, and unchanged static-font behavior. Extend the existing GSUB→GPOS pipeline regression to verify HVAR-adjusted advances after both SingleSubst and ReverseChainSingleSubst. No new test file.
-- [ ] Obtain user-reported focused and full local validation after these changes; CI remains ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed after the HVAR implementation and regression tests were committed.
 
-**Status:** IN_PROGRESS — HVAR parsing, variation-aware horizontal metrics, and shaping integration are committed on `main`. Regression coverage is committed in the existing `font_test.go`; the latest full-suite pass predates these HVAR changes, so local validation is still pending. CI is ignored.
+**Status:** COMPLETED — HVAR parsing, variation-aware horizontal metrics, and initial/post-GSUB shaping integration are covered by synthetic regressions; the user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** HVAR advance-width deltas affect initial and post-GSUB shaped advances at requested normalized coordinates; explicit and implicit mapping behavior and malformed-table rejection are covered; fonts without HVAR and the existing static metrics API remain unchanged; focused and full local tests pass. CI is ignored.
+
+
+### Stage 4z — Apply VVAR vertical metric variations (2026-12-27)
+
+- [ ] Parse VVAR 1.0's ItemVariationStore and AdvanceHeight, TopSideBearing, BottomSideBearing, and VerticalOrigin DeltaSetIndexMaps; reuse the bounded DeltaSetIndexMap and ItemVariationStore helpers introduced for HVAR.
+- [ ] Validate VVAR offsets, table extents, axis count, map encodings, all explicit delta-set references, and overlapping structures before applying any variation.
+- [ ] Add variation-aware vertical metric and vertical-origin APIs while preserving GlyphVerticalMetrics and GlyphVerticalOriginY static behavior.
+- [ ] Apply VVAR advance-height and top-side-bearing deltas to vertical glyph metrics; apply vertical-origin deltas to VORG-based origins. Keep bottom-side-bearing mapping parsed and validated for consumers with glyph bounds.
+- [ ] Add synthetic VVAR regressions in the existing font_test.go for positive/negative deltas, explicit/implicit maps, map fallback, origin adjustment, malformed offsets and indices, and no-VVAR compatibility. Do not add a new test file.
+- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — HVAR's shared parsers and vertical vhea/vmtx/VORG readers provide the required foundation. No VVAR production implementation is claimed yet.
+
+**Acceptance:** VVAR variation deltas are evaluated at fvar/avar-normalized coordinates; vertical advance, top side bearing, and VORG vertical origin are adjusted correctly; all four VVAR maps are structurally validated; existing static vertical metric APIs and fonts without VVAR remain unchanged. CI is ignored.
