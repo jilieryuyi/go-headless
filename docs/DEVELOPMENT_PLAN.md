@@ -6891,7 +6891,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Validate the intermediate exit-anchor addition before subtracting the right entry anchor.
 - [ ] Validate the final right-glyph offset and preserve pair bookkeeping/state on failure.
 - [ ] Add finite-input overflow regressions for horizontal and vertical arithmetic stages in the consolidated font test file.
-- [ ] Run focused CursivePos regressions and the full Go test suite.
+- [x] Run focused CursivePos regressions and the full Go test suite; user reported all tests passed on 2026-12-27.
 
 **Status:** IN PROGRESS. Stages 3978 and 3979 are validated by the user's report that go test ./... -json -timeout=300s passed. Continue broadening GPOS positioning arithmetic validation.
 
@@ -6904,4 +6904,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add finite-input horizontal and vertical exit-anchor overflow regressions in the consolidated font test file.
 - [ ] Run focused CursivePos regressions and the full Go test suite.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. All calculations are staged in locals; the right glyph and matched-pair state are updated only after every intermediate and final coordinate is finite.
+**Status:** COMPLETE — implementation and regression tests committed to main; user-reported full suite passed on 2026-12-27. All calculations are staged in locals; the right glyph and matched-pair state are updated only after every intermediate and final coordinate is finite.
+
+
+## GPOS Stage 3981 — Harden MarkToLigature and MarkToMark arithmetic
+
+- [x] Validate MarkToLigature advance accumulation and each anchor/advance arithmetic stage before mutating the mark.
+- [x] Validate MarkToMark parent-offset addition, parent-anchor addition, mark-anchor subtraction, and advance adjustment independently.
+- [ ] Add focused regressions for intermediate overflow and atomic state preservation.
+- [ ] Run focused mark-attachment tests and the full Go test suite.
+
+**Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
