@@ -10928,6 +10928,22 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if len(fallbackShaped.Clusters) != 1 || fallbackShaped.Clusters[0].GlyphID != 2 {
 		t.Fatalf("non-matching variation shaped result = %#v, want base glyph 2", fallbackShaped.Clusters)
 	}
+
+	invalidAlternateReferenceData := append([]byte(nil), fontData...)
+	binary.BigEndian.PutUint16(invalidAlternateReferenceData[154:], 2) // LookupList has only indices 0 and 1.
+	invalidAlternateReferenceFont := &FontContainer{data: invalidAlternateReferenceData, tables: tables}
+	invalidReferenceShape := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: invalidAlternateReferenceFont}).applyGSUBSubstitutions(&invalidReferenceShape, 1); err == nil {
+		t.Fatal("accepted out-of-range alternate Feature lookup reference during shaping")
+	}
+
+	malformedAlternateSubtableData := append([]byte(nil), fontData...)
+	binary.BigEndian.PutUint16(malformedAlternateSubtableData[100:], 99) // Unsupported SingleSubst format.
+	malformedAlternateSubtableFont := &FontContainer{data: malformedAlternateSubtableData, tables: tables}
+	malformedShape := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: malformedAlternateSubtableFont}).applyGSUBSubstitutions(&malformedShape, 1); err == nil {
+		t.Fatal("accepted malformed alternate SingleSubst subtable during shaping")
+	}
 }
 
 func TestBuildOpenTypeGSUBExecutionPlanPreservesCrossTypeLookupOrder(t *testing.T) {
