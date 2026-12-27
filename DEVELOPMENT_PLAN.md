@@ -1,11 +1,24 @@
+## GSUB follow-up — Required feature selection and default shaping features (2026-12-27)
+
+- [x] User reports full `go test ./... -json -timeout=300s` passes after the required-feature selector correction.
+- [x] Ensure `LangSys.RequiredFeatureIndex` is selected regardless of its FeatureTag; preserve required-first order and deduplication.
+- [x] Add regression coverage for unknown required tags, duplicate required/optional references, and invalid required indices.
+- [x] Add default GSUB selection for `ccmp` and `locl`, retaining `rlig`, `liga`, and explicit alternate features.
+- [x] Add a focused test proving all four standard shaping features are selected in LangSys order.
+- [ ] Run focused GSUB feature-selection tests and the full local test suite after the default-feature expansion.
+
+**Status:** IN_PROGRESS — changes committed; local validation pending.
+
+---
+
 ## GSUB follow-up — Required LangSys feature selection (2026-12-27)
 
 - [x] Mark the disjoint Coverage Format 2 regression increment validated after the user's full-suite pass.
 - [x] Correct GSUB feature selection so `RequiredFeatureIndex` bypasses the optional-feature tag allow-list while preserving required-first order and deduplication.
 - [x] Add focused GSUB selector regressions for an unknown required tag, duplicate required/optional references, and out-of-range required indices; reuse `font_test.go`.
-- [ ] Run focused GSUB feature-selection tests and `go test ./... -json -timeout=300s` locally.
+- [x] User-reported full `go test ./... -json -timeout=300s` passes after this increment.
 
-**Status:** IN_PROGRESS — implementation and regression tests committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 ---
 
