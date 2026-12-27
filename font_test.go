@@ -20015,8 +20015,7 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat3Lookup(t *testing.T) {
 		put16(gsub, 36, 8)
 		put16(gsub, 40, 1)
 		put16(gsub, 42, 0)
-		put16(gsub, 46, 2)
-		copy(gsub[48:], lookupList)
+		copy(gsub[46:], lookupList) // LookupList already includes its count and offsets.
 
 		head := make([]byte, 54)
 		put16(head, 18, 1000)
@@ -20153,8 +20152,7 @@ func TestSFNTShaperExecutesNestedChainContextSubstitutionLookup(t *testing.T) {
 		put16(gsub, 36, 8)
 		put16(gsub, 40, 1)
 		put16(gsub, 42, 0)
-		put16(gsub, 46, 3)
-		copy(gsub[48:], lookupList)
+		copy(gsub[46:], lookupList) // LookupList already includes its count and offsets.
 
 		head := make([]byte, 54)
 		put16(head, 18, 1000)
