@@ -1088,9 +1088,9 @@
 - [x] Add a transformed, scaled-offset, and grid-rounded XY case verifying the component variation delta is applied after base transform/rounding; retain the static `GlyphOutline` regression assertion.
 - [x] Add public-entry rejection tests for out-of-range component glyph references, recursive cycles, maxp component-element limits, and expanded-point limits. A malformed serialized gvar tuple-domain case remains a follow-up.
 - [x] Keep all tests in the existing `font_test.go`; no test file added.
-- [ ] Re-run user-local `go test ./... -json -timeout=300s` after explicitly aligning `head.indexToLocFormat` with the short-loca fixtures. CI is ignored.
+- [x] User confirmed the full local `go test ./... -json -timeout=300s` suite passed after explicitly aligning `head.indexToLocFormat` with both short-loca fixtures. CI is ignored.
 
-**Status:** IN PROGRESS — the nonzero component-delta and nested-composite coverage has passed previously. The latest user run exposed two fixture-only defects in the additional point-attachment and transformed-offset cases: the two failures persisted after those corrections, showing the fixtures still relied on an implicit `head.indexToLocFormat` while constructing short-format `loca` offsets. Both composite variation fixtures now explicitly install a head table with `indexToLocFormat=0` before reading or mutating glyph data. This aligns `glyphData` offset decoding with the short `loca` arrays; the F2Dot14 scale remains positive `0x7fff`. Await fresh local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passed after both composite variation fixtures explicitly installed a head table with `indexToLocFormat=0`, matching their short-format loca offsets. Nonzero component deltas, nested composites, point attachment ordering, transformed/scaled/grid-rounded offsets, and malformed expansion limits are covered. The F2Dot14 scale fixture remains positive `0x7fff`. Commits: `47fcbbcd`, `7e67a23d`, `3fb15c62`. CI is ignored.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
 
@@ -1113,9 +1113,10 @@
 
 - [x] Construct a valid composite variation record with a private sparse point index outside the component-plus-four-phantom domain.
 - [x] Exercise the malformed record through the public `GlyphOutlineAtVariation` API rather than only testing the low-level decoder.
-- [ ] Add malformed shared-point and tuple-payload truncation cases at the composite public API boundary where they can be isolated without duplicating parser-only coverage.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Add a malformed shared sparse-point stream through `GlyphOutlineAtVariation`, referencing index 9 outside the six-entry component-plus-phantom domain.
+- [x] Add a tuple payload truncated between its X and Y delta streams through the same public API; keep the glyph record and tuple header otherwise in bounds.
+- [x] Obtain user-local full-suite validation for the private sparse-point domain regression; user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. The newly added shared-point and truncated-payload cases await validation. CI is ignored.
 
-**Status:** IN PROGRESS — added a synthetic two-component composite whose legal GVAR point domain is six entries (two component pseudo-points plus four phantom points), while its serialized private sparse-point stream references index nine. The public variation-aware outline API must reject this malformed domain. Existing decoder tests already cover shared point streams, duplicate/out-of-range points, truncated payloads, and trailing bytes; the remaining work is to ensure representative malformed serialized records are rejected through the composite public entry point.
+**Status:** IN PROGRESS — the user has validated the private sparse-point public-API rejection test. Additional public-API regressions now cover an out-of-domain shared sparse-point index and a tuple payload truncated between X and Y deltas. These additions are committed but await the next full local test run. Existing decoder-level tests continue to cover duplicate indices, packed-stream truncation, and trailing bytes.
 
 **Acceptance:** malformed composite tuple point indices and truncated tuple streams return errors without partial outlines or panic; valid sparse/all-points tuples preserve the component-plus-phantom indexing; full local suite passes. CI is ignored.
