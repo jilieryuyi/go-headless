@@ -1364,3 +1364,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 1 fuzz targets continuously exercise duplicate nonzero RuleSet offsets with a fully bounded Coverage table; malformed aliases must be rejected by their respective parser guards.
+
+## Stage 213 — Fuzz GPOS Format 1 RuleSet/Coverage target aliasing (2026-12-28)
+
+- [x] Add a bounded 32-byte Format 1 seed whose nonzero RuleSet offsets alias the Coverage target to `FuzzOpenTypeContextPositionFormat1`.
+- [x] Add the same alias seed to `FuzzOpenTypeChainContextPositionFormat1`.
+- [x] Exercise the parser's explicit RuleSet-versus-Coverage target rejection without changing production parsing.
+- [x] Keep all regression corpus changes in the existing `font_test.go`; no new test files.
+- [x] Commit directly to `main`: `f108c891`.
+- [ ] Obtain user-local full-suite validation.
+
+**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both GPOS Format 1 fuzz targets include bounded inputs where RuleSet and Coverage offsets alias, and parser acceptance invariants continue to reject malformed target layouts.
