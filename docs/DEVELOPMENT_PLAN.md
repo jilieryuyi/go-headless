@@ -8983,9 +8983,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Configure GPOS SinglePos Format 1 Coverage to include both the intervening Mark glyph 2 and the substituted visible glyph 4.
 - [x] Set GPOS LookupFlag IgnoreMarks and rely on parsed GDEF GlyphClassDef to classify glyph 2 as Mark.
 - [x] Assert GPOS skips glyph 2 (its glyph ID, source text, and advance remain intact) while applying XAdvance +25 to glyph 4.
-- [ ] Run `TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF` on the synchronized latest `main`.
-- [ ] Run `go test ./... -json -timeout=300s` after the GPOS IgnoreMarks regression is added.
+- [x] Run `TestSFNTShaperGPOSIgnoreMarksAfterGSUBChainContextFromGDEF` on the synchronized latest `main` (covered by the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after the GPOS IgnoreMarks regression was added (user reports all tests passed).
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `100d3c9129659423b1f3bb28271804d85bfff870`. No production code changed. Do not mark it passed until the focused and full tests are reported successful.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commit: `100d3c9129659423b1f3bb28271804d85bfff870`. No production code changed.
 
 **Next:** Add a parsed GPOS UseMarkFilteringSet regression with a GDEF 1.2 MarkGlyphSetsDef, then exercise MarkAttachmentType on GPOS attachment traversal and contextual positioning.
+
+## Font shaping Stage 4111 — GPOS UseMarkFilteringSet after GSUB contextual substitution
+
+- [x] Reuse the parsed-SFNT GSUB ChainContextSubst + nested SingleSubst pipeline, producing glyph 4.
+- [x] Supply parsed GDEF 1.2 MarkGlyphSetsDef with set 0 containing glyph 3 and classify glyph 2 as Mark outside that set.
+- [x] Configure GPOS SinglePos Format 1 Coverage to include both glyph 2 and substituted glyph 4.
+- [x] Set the GPOS LookupFlag UseMarkFilteringSet and include the trailing MarkFilteringSet index in the Lookup header.
+- [x] Assert the parsed GPOS lookup skips glyph 2 but applies XAdvance +25 to glyph 4, preserving the mark cluster.
+- [ ] Run `TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF` on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` after the GPOS UseMarkFilteringSet regression is added.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `60280662651cf940e1f13b7d0a13546afa04e4d3` (initial fixture) and `6a3b473985f4fb11ee32e3bbe32bfd235f0d2147` (correct Lookup header offsets and mark assertion). No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+
+**Next:** Add parsed-GDEF MarkAttachmentType coverage to GPOS positioning and attachment traversal, then extend to contextual positioning and multiple nested lookup actions.
