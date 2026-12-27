@@ -8176,9 +8176,24 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify applying the parsed pair match consumes the second glyph and commits the pair-consumption state.
 - [x] Verify both glyphs' positioning values remain unchanged for zero adjustments.
 - [x] Keep both format cases in the existing `font_test.go`.
-- [ ] Run focused `TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph`.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `4b165ed2c39cc1f85f2f0fef5d33192d8b1409fb`. This distinguishes an explicitly present all-zero ValueRecord2 from a null ValueFormat2; presence is semantically significant because PairPos consumes the second glyph even when its adjustments are zero.
+**Status:** COMPLETED — user reports the latest `go test ./... -json -timeout=300s` passed, validating Stage 4065. Test commit: `4b165ed2c39cc1f85f2f0fef5d33192d8b1409fb`. This distinguishes an explicitly present all-zero ValueRecord2 from a null ValueFormat2; presence is semantically significant because PairPos consumes the second glyph even when its adjustments are zero.
 
 **Next:** Validate Stage 4065. Then audit PairPos lookup traversal when ValueFormat2 is null versus explicitly present but zero across multiple subtables and repeated adjacent pairs. CI results are excluded.
+
+
+## Font shaping Stage 4066 — Zero-valued ValueRecord2 consumption across PairPos subtables — 2026-12-27
+
+- [x] Extend the selected PairPos Format 1 multi-subtable cursor fixture.
+- [x] Add an explicit nonzero ValueFormat2 whose second ValueRecord is present but all-zero.
+- [x] Verify the first A/B match consumes B even though B's ValueRecord2 causes no adjustment.
+- [x] Verify the later B/C subtable cannot restart at consumed B and apply its competing first-record adjustment.
+- [x] Preserve the contrasting null ValueFormat2 case, where B may begin a later B/C pair.
+- [ ] Run focused `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `aa1142a03a78e01ef9860f5c697517bb1e4327f9`. This integration-level regression connects Stage 4065's parser/helper semantics to the real selected-Lookup traversal and verifies that zero-valued ValueRecord2 presence still controls cursor advancement across sibling subtables.
+
+**Next:** Validate Stage 4066. Then extend the same null-versus-zero distinction to PairPos Format 2 and check that a separate Lookup starts with independent consumption state. CI results are excluded.
