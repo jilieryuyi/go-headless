@@ -1746,6 +1746,7 @@
 - [x] Make the first child declare more range records than fit before the next child's offset.
 - [x] Verify the parser rejects the truncated first child instead of borrowing bytes from its valid neighbor.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit implementation directly to `main`: `9a390706` (test and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
