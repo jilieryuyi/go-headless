@@ -363,9 +363,13 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		if axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4) {
 			return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
 		}
-		entries, _, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
+		entries, mapLength, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
 		if err != nil {
 			return err
+		}
+		mapEnd := axisIndexMapOffset + uint64(mapLength)
+		if varStoreOffset != 0 && axisIndexMapOffset < varStoreOffset && mapEnd > varStoreOffset {
+			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
 		}
 		axisIndices = entries
 	}

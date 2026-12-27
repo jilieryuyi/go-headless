@@ -26641,6 +26641,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Verify avar 2.0's nullable offsets and processing semantics against the OpenType/HarfBuzz implementation notes.
 - [x] Add a regression for a null `varStoreOffset`: preserve valid per-axis segment mapping and skip cross-axis deltas.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [x] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`; user reports all tests pass.
+
+**Status:** COMPLETE (100%). Null `varStoreOffset` retains v1 segment mapping and skips cross-axis deltas; covered by a passing full-suite run.
+
+
+## GSUB Stage 3967 — reject overlapping avar 2.0 substructures
+
+- [x] Use the parsed DeltaSetIndexMap byte length to determine its exact occupied range.
+- [x] Reject an axis index map that begins before the ItemVariationStore but extends into its header/data.
+- [x] Add a malformed-table regression in the existing `font_test.go`.
 - [ ] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`.
 
-**Status:** TEST ADDED — VALIDATION PENDING. The null-store case follows the nullable-offset behavior in the avar 2.0 header and should retain stage-2 segment mapping.
+**Status:** IMPLEMENTED — VALIDATION PENDING. This prevents malformed offsets from making the DeltaSetIndexMap parser consume bytes belonging to the variation store.
