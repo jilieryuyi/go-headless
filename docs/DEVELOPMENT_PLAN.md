@@ -474,3 +474,18 @@
 
 **Acceptance:** Extent preflight and full parsing agree on supported format, dimensions, and non-overlapping physical ranges; malformed offsets are rejected before sibling-table overlap decisions can rely on an invalid extent. Full local tests pass. CI is ignored.
 
+## Stage 156 — Preflight HVAR/VVAR sibling overlaps before ItemVariationStore decoding (2026-12-28)
+
+- [x] Reorder HVAR parsing so the lightweight ItemVariationStore extent pass runs before the full region/delta decoder.
+- [x] Validate HVAR header, store, and DeltaSetIndexMap physical ranges before allocating decoded ItemVariationStore structures.
+- [x] Apply the same preflight ordering to VVAR, preserving its format-0-only DeltaSetIndexMap rule.
+- [x] Add adversarial HVAR and VVAR fixtures where a valid one-entry map is embedded in a large VariationRegionList whose decoded-value budget would otherwise fail first.
+- [x] Assert both parsers report the physical overlap before attempting full ItemVariationStore decoding.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR and VVAR previously decoded the potentially large ItemVariationStore before checking whether their sibling DeltaSetIndexMaps physically overlapped it. The parsers now calculate the encoded store extent and validate all sibling ranges first, preventing malformed cross-table layouts from triggering decoded allocations before rejection.
+
+**Acceptance:** HVAR/VVAR header, store, and map overlaps are rejected before full ItemVariationStore decoding; valid non-overlapping maps and stores retain existing behavior. Full local tests pass. CI is ignored.
+
