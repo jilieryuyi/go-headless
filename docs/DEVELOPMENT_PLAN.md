@@ -3,7 +3,7 @@
 - [x] Move `itemVariationStoreEncodedLength` from the HVAR-specific source file into `font_variations.go`, where HVAR, VVAR, and MVAR can share the utility.
 - [x] Clarify that the helper computes the encoded extent of a validated ItemVariationStore rather than an HVAR-specific structure.
 - [x] Preserve all existing HVAR, VVAR, and MVAR extent checks and error behavior; no new test file.
-- [x] Commit the source relocation directly to `main` (`960f0474`, `81933f25`).
+- [x] Commit the source relocation directly to `main` (`960f0474`, `81933f25`, `5e4087ab`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — shared extent helper relocation is implemented; local full-suite validation is pending. CI is ignored.
