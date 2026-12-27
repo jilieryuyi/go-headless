@@ -56,7 +56,7 @@ func (d *Document) LayoutWithTextShaper(viewportWidth, viewportHeight int, shape
 				addAutoFlowHeight(box, delta, rules, cache)
 			}
 		}
-		return layoutInlineFlowGroups(box, rules, cache, shaper)
+		return layoutInlineFlowGroups(d, box, rules, cache, shaper)
 	}
 	for i, box := range boxes {
 		oldHeight := box.Content.Height
@@ -101,7 +101,7 @@ func addAutoFlowHeight(box *LayoutBox, delta float64, rules []cssRule, cache map
 // This is the bounded inline/block integration supported by the current
 // block-flow model; floats, positioned descendants, bidi reordering, atomic
 // inline placement, and full CSS line-box strut rules remain out of scope.
-func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.Node]map[string]string, shaper TextShaper) error {
+func layoutInlineFlowGroups(doc *Document, box *LayoutBox, rules []cssRule, cache map[*xhtml.Node]map[string]string, shaper TextShaper) error {
 	children := flattenedLayoutChildren(box.sourceNode, rules)
 	if len(children) == 0 {
 		return nil
@@ -193,7 +193,7 @@ func layoutInlineFlowGroups(box *LayoutBox, rules []cssRule, cache map[*xhtml.No
 				blockChildIndex++
 				continue
 			}
-			pending = append(pending, collectLayoutBoxTextRuns(child, rules, cache)...)
+			pending = append(pending, collectLayoutBoxTextRuns(doc, child, rules, cache)...)
 			continue
 		}
 		if err := flush(); err != nil {
@@ -271,9 +271,8 @@ func (p *Page) LayoutWithTextShaper(shaper TextShaper) ([]*LayoutBox, error) {
 	)
 }
 
-func collectLayoutBoxTextRuns(root *xhtml.Node, rules []cssRule, cache map[*xhtml.Node]map[string]string) []TextRun {
+func collectLayoutBoxTextRuns(doc *Document, root *xhtml.Node, rules []cssRule, cache map[*xhtml.Node]map[string]string) []TextRun {
 	var runs []TextRun
-	nextSourceNodeID := 0
 	var visit func(*xhtml.Node)
 	visit = func(node *xhtml.Node) {
 		if node == nil {
@@ -298,8 +297,7 @@ func collectLayoutBoxTextRuns(root *xhtml.Node, rules []cssRule, cache map[*xhtm
 			}
 		}
 		if node.Type == xhtml.TextNode {
-			nextSourceNodeID++
-			sourceNodeID := nextSourceNodeID
+			sourceNodeID := doc.textSourceNodeID(node)
 			if node.Parent == nil || node.Parent.Type != xhtml.ElementNode {
 				return
 			}
