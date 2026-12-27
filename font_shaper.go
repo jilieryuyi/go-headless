@@ -731,7 +731,13 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 		if !cluster.HasGlyph { cluster.Advance = 0; continue }
 		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
 		if metricErr != nil { return metricErr }
+		baseAdvance, baseBearing, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+		if metricErr != nil { return metricErr }
+		variedBearing, metricErr := s.Font.GlyphHorizontalSideBearingWithVariations(cluster.GlyphID, s.VariationCoordinates)
+		if metricErr != nil { return metricErr }
 		cluster.Advance = float64(advance)*scale
+		cluster.XOffset += (variedBearing-float64(baseBearing))*scale
+		_ = baseAdvance // advance is obtained from the variation-aware metric path above.
 		if previousCluster >= 0 {
 			kern, kernErr := s.Font.Kerning(previous, cluster.GlyphID)
 			if kernErr != nil { return kernErr }
