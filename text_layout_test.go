@@ -175,3 +175,36 @@ func TestBuildTextLinesShapesAdjacentInlineItemsAsIndependentRuns(t *testing.T) 
 		t.Fatalf("merged fragment width = %v, want 13", lines[0].Fragments[0].Width)
 	}
 }
+
+
+func TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"A\\uFE0FB C": {
+			Clusters: []ShapedCluster{
+				{Text: "A", Advance: 10, HasGlyph: true, BreakAfter: false},
+				{Text: "\\uFE0F", HasGlyph: false, LigatureSpanContinuation: true, BreakAfter: false},
+				{Text: "B", HasGlyph: false, LigatureSpanContinuation: true, BreakAfter: true},
+				{Text: " C", Advance: 10, HasGlyph: true, BreakAfter: false},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	for _, maxWidth := range []float64{10, 5} {
+		lines, err := BuildTextLines([]InlineTextItem{{
+			Kind: InlineTextContent, Text: "A\\uFE0FB C", Style: style, AllowSoftWrap: true,
+		}}, maxWidth, shaper)
+		if err != nil {
+			t.Fatalf("BuildTextLines(maxWidth=%v): %v", maxWidth, err)
+		}
+		if len(lines) != 2 {
+			t.Fatalf("maxWidth=%v produced %d lines, want 2: %#v", maxWidth, len(lines), lines)
+		}
+		if len(lines[0].Fragments) != 1 || lines[0].Fragments[0].Text != "A\\uFE0FB" || lines[0].Width != 10 {
+			t.Fatalf("maxWidth=%v split or changed the non-contiguous ligature source span: first line %#v", maxWidth, lines[0])
+		}
+		if len(lines[1].Fragments) != 1 || lines[1].Fragments[0].Text != " C" || lines[1].Width != 10 {
+			t.Fatalf("maxWidth=%v trailing line = %#v, want the following source text", maxWidth, lines[1])
+		}
+	}
+}
