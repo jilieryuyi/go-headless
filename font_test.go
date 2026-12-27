@@ -1535,6 +1535,72 @@ func TestCompositeGlyphOutline(t *testing.T) {
   t.Fatalf("failed format-2 positioning partially mutated mark: got %+v want %+v", unchanged.Clusters[1], beforeInvalid)
  }
 
+ // The public wrappers stage all cluster changes. If a later attachment
+ // encounters an invalid format-2 point, earlier successful attachments must
+ // not leak into the caller's ShapedText.
+ assertUnchangedAfterAnchorError := func(name string, before, after ShapedText) {
+  t.Helper()
+  if !reflect.DeepEqual(after, before) {
+   t.Fatalf("%s partially committed clusters after an Anchor format-2 error:\nbefore: %+v\nafter:  %+v", name, before.Clusters, after.Clusters)
+  }
+ }
+
+ ligatureAtomic := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true, LigatureComponents: []string{"a"}},
+  {GlyphID: 0, HasGlyph: true, Advance: 5},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ ligatureAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), ligatureAtomic.Clusters...)}
+ ligatureAtomicLookup := &gposMarkLigatureLookup{
+  marks: map[uint16]gposMarkBaseRecord{
+   0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+   2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
+  },
+  ligatures: map[uint16]gposMarkLigatureAttach{
+   1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 30, Y: 40}}}},
+  },
+ }
+ if err := applyOpenTypeMarkToLigatureWithLookup(&ligatureAtomic, ligatureAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+  t.Fatal("MarkToLigature accepted a later mark's invalid Anchor format-2 point")
+ }
+ assertUnchangedAfterAnchorError("MarkToLigature", ligatureAtomicBefore, ligatureAtomic)
+
+ markMarkAtomic := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true},
+  {GlyphID: 0, HasGlyph: true, Advance: 5},
+  {GlyphID: 0, HasGlyph: true, Advance: 5},
+ }}
+ markMarkAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), markMarkAtomic.Clusters...)}
+ markMarkAtomicLookup := &gposMarkMarkLookup{
+  marks: map[uint16]gposMarkBaseRecord{
+   0: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+  },
+  mark2: map[uint16][]*gposMarkBaseAnchor{
+   1: {{AnchorFormat: 1, X: 30, Y: 40}},
+   0: {pointAnchor},
+  },
+ }
+ if err := applyOpenTypeMarkToMarkWithLookup(&markMarkAtomic, markMarkAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+  t.Fatal("MarkToMark accepted a parent mark's invalid Anchor format-2 point")
+ }
+ assertUnchangedAfterAnchorError("MarkToMark", markMarkAtomicBefore, markMarkAtomic)
+
+ cursiveAtomic := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true, Advance: 10},
+  {GlyphID: 2, HasGlyph: true, Advance: 10},
+  {GlyphID: 0, HasGlyph: true, Advance: 10},
+ }}
+ cursiveAtomicBefore := ShapedText{Clusters: append([]ShapedCluster(nil), cursiveAtomic.Clusters...)}
+ cursiveAtomicLookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+  1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 20, Y: 10}},
+  2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 4}, Exit: pointAnchor},
+  0: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 2}},
+ }}
+ if err := applyOpenTypeCursivePositioningWithLookup(&cursiveAtomic, cursiveAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+  t.Fatal("CursivePos accepted a later pair's invalid Anchor format-2 point")
+ }
+ assertUnchangedAfterAnchorError("CursivePos", cursiveAtomicBefore, cursiveAtomic)
+
  // MarkToLigature format-2 component anchors belong to the matched
  // ligature glyph, not to the attached mark glyph.
  ligatureLookup := &gposMarkLigatureLookup{
