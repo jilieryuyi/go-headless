@@ -524,6 +524,30 @@ func TestBuildTextLinesReordersRTLParagraphWithoutReversingClusterText(t *testin
 	}
 }
 
+
+func TestBuildTextLinesResolvesDigitRunDirectionInsideRTLParagraph(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
+	text := "12"
+	clusters := []ShapedCluster{{Text: "1", Advance: 4}, {Text: "2", Advance: 4}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments { spans = append(spans, fragment.SourceSpans...) }
+	if len(spans) != 2 { t.Fatalf("digit source spans = %#v, want two", spans) }
+	for i, span := range spans {
+		if span.Direction != "ltr" {
+			t.Errorf("digit cluster %q direction = %q, want resolved LTR run direction", span.Text, span.Direction)
+		}
+	}
+	hit, ok := lines[0].HitTest(spans[0].X + spans[0].Width*0.75)
+	if !ok || hit.ByteOffset != spans[0].EndByte {
+		t.Fatalf("hit within resolved LTR digit run = %#v, %v; want trailing byte %d", hit, ok, spans[0].EndByte)
+	}
+}
+
 func TestBuildTextLinesKeepsCombiningClusterAtomicDuringBidiReordering(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
 	text := "Aب\u0651C"
