@@ -482,7 +482,7 @@
 - [x] Add adversarial HVAR and VVAR fixtures where a valid one-entry map is embedded in a large VariationRegionList whose decoded-value budget would otherwise fail first.
 - [x] Assert both parsers report the physical overlap before attempting full ItemVariationStore decoding.
 - [x] Reuse `font_test.go`; no new test file.
-- [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`.
+- [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`, budget-boundary fixture adjustment `222ea826`.
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR and VVAR previously decoded the potentially large ItemVariationStore before checking whether their sibling DeltaSetIndexMaps physically overlapped it. The parsers now calculate the encoded store extent and validate all sibling ranges first, preventing malformed cross-table layouts from triggering decoded allocations before rejection.
