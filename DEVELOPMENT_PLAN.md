@@ -26556,8 +26556,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Add a parser-level GSUB selection regression proving an unconditional FeatureVariations record replaces a base Feature's SingleSubst Lookup 0 with alternate Lookup 1.
 - [x] Add a shaping-pipeline regression that applies the selected alternate SingleSubst lookup to an input cluster, confirms the base lookup remains inactive, and verifies the final glyph advance is recomputed from the alternate glyph's metrics.
-- [ ] Add a non-matching variation condition case proving the base Feature lookup remains selected when the FeatureVariation condition does not match.
+- [x] Add a non-matching `wght` ConditionSet regression proving the base Feature Lookup 0 remains selected and executes when the default normalized axis coordinate falls outside the variation interval.
 - [ ] Add malformed alternate lookup reference and malformed alternate subtable cases at the shaper boundary where missing coverage is found; retain existing parser validation tests.
 - [ ] Run focused GSUB FeatureVariations/shaping tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
-**Progress:** 40%. Both parser selection and shaping-pipeline replacement behavior now have regression coverage. The shaping test was added after the user's latest full-test report and still needs local execution confirmation. No full OpenType conformance claim is implied.
+**Progress:** 60%. Parser replacement, actual alternate glyph shaping/advance recomputation, and non-matching `wght` fallback now have regression coverage. These new shaping and fallback assertions were added after the user's latest full-test report and still need local execution confirmation. No full OpenType conformance claim is implied.
