@@ -29296,6 +29296,9 @@ func TestParseDeltaSetIndexMapFormatsAndFallback(t *testing.T) {
 	}{
 		{name: "format zero", data: []byte{0, 0, 0, 2, 0, 1}, want: deltaSetIndex{outer: 0, inner: 1}},
 		{name: "format one", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: deltaSetIndex{outer: 0, inner: 1}},
+		{name: "two-byte entry separates outer and inner indices", data: []byte{0, 0x17, 0, 1, 0x12, 0x34}, want: deltaSetIndex{outer: 0x12, inner: 0x34}},
+		{name: "three-byte entry preserves twelve-bit inner index", data: []byte{0, 0x2b, 0, 1, 0x12, 0x34, 0x56}, want: deltaSetIndex{outer: 0x123, inner: 0x456}},
+		{name: "four-byte entry preserves sixteen-bit indices", data: []byte{0, 0x3f, 0, 1, 0x12, 0x34, 0x56, 0x78}, want: deltaSetIndex{outer: 0x1234, inner: 0x5678}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
