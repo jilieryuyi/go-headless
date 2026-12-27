@@ -1,3 +1,16 @@
+## Stage 53 — Support forward-compatible fvar record extensions (2026-12-27)
+
+- [x] Audit the fvar parser's declared axis and instance record-size handling.
+- [x] Accept axis records at least as large as the currently defined 20-byte prefix and skip declared extension bytes.
+- [x] Accept instance records at least as large as the defined coordinate prefix; parse the optional PostScript name ID when present and skip later extension bytes.
+- [x] Add a future-minor-version fixture with extended axis and instance records to the existing `font_test.go`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser and regression updates are committed directly to `main`; local validation is pending.
+
+**Acceptance:** Valid extended fvar records are accepted without misreading their extension bytes; truncated known prefixes remain rejected; full local tests pass. CI is ignored.
+---
+
 ## Stage 52 — Validate fvar variation name IDs (2026-12-27)
 
 - [x] Re-read the OpenType fvar axis and instance name-ID requirements.
