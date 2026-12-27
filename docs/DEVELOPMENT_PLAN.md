@@ -225,8 +225,22 @@
 - [ ] Run focused and full local tests; ignore CI.
 - [ ] Commit tests and plan directly to `main`.
 
-**Status:** IN_PROGRESS — added MVAR-backed LONG_WORDS and compact signed-width boundary fixtures in `font_test.go` (commits `d69a5a78`, `01d6b911`). User-local focused and full-suite validation are pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR-backed tests verify signed 32/16-bit LONG_WORDS and signed 16/8-bit compact delta decoding at boundary values; user confirmed the full local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
 **Acceptance:** ItemVariationData preserves the positional association between each RegionIndex and its delta column regardless of region ordering; invalid references fail explicitly; full local tests pass. CI is ignored.
+
+
+## Stage 138 — Verify HVAR and VVAR metric evaluation across ItemVariationData delta encodings (2026-12-28)
+
+- [ ] Build HVAR and VVAR fixtures that use the same ItemVariationStore decoder with compact and LONG_WORDS delta rows.
+- [ ] Verify signed negative and positive deltas reach advance-width and advance-height evaluation without truncation or unsigned conversion.
+- [ ] Cover both implicit advance maps and explicit DeltaSetIndexMap references where applicable.
+- [ ] Reuse existing HVAR/VVAR fixtures and `font_test.go`; do not add a test file unless a dedicated module test file already exists.
+- [ ] Run focused and full local tests; ignore CI.
+- [ ] Commit regression tests and plan directly to `main`.
+
+**Status:** TODO — end-to-end consumer coverage for the shared ItemVariationData signed-width decoder.
+
+**Acceptance:** HVAR and VVAR produce the expected signed metric adjustments for both compact and LONG_WORDS rows, preserving map-index semantics; full local tests pass. CI is ignored.
