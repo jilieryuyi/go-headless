@@ -244,3 +244,12 @@
 - [ ] Fix the underlying parser/bounds calculation with a regression assertion in the existing font_test.go; keep the GSUB ffi failure as a separate follow-up once GPOS parsing proceeds.
 
 **Status:** IN_PROGRESS — diagnostic commit pushed; local test validation pending. CI remains ignored.
+
+
+### Stage 4n follow-up — remove stale local variable
+
+- [x] Confirmed the Go real-font test already constructs SFNTShaper inline at ShapeText, leaving the earlier local `shaper` declaration unused.
+- [x] Removed that stale declaration from the existing font_test.go; no test behavior or production code changed.
+- [ ] Await user-local full-suite compile/test feedback. GPOS offset diagnosis from Stage 4o remains pending independently.
+
+**Status:** IN_PROGRESS — compile hygiene correction committed; local validation pending. CI ignored.
