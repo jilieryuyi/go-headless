@@ -36583,6 +36583,48 @@ func FuzzValidateOpenTypeLookupFlagAgainstOracle(f *testing.F) {
 	})
 }
 
+func FuzzGPOSContextualLookupExecutionFlagMatchesParserValidation(f *testing.F) {
+	for _, seed := range []struct {
+		flag, setIndex uint16
+		gdefMode byte
+	}{
+		{0, 0, 0},
+		{0x0002, 0, 0}, // Missing GlyphClassDef.
+		{0x0008, 0, 1}, // Available GlyphClassDef.
+		{0x0010, 0, 0}, // Missing GDEF MarkGlyphSet.
+		{0x0010, 1, 2}, // Out-of-range MarkGlyphSet.
+		{0x0100, 0, 3}, // Missing MarkAttachClassDef.
+		{0x0100, 0, 4}, // Available MarkAttachClassDef.
+		{0x0020, 0, 7}, // Reserved bit.
+	} {
+		f.Add(seed.flag, seed.setIndex, seed.gdefMode)
+	}
+	f.Fuzz(func(t *testing.T, flag, setIndex uint16, rawGDEF byte) {
+		var gdef *gposGlyphDefinition
+		if rawGDEF&0x80 == 0 {
+			gdef = &gposGlyphDefinition{
+				hasGlyphClassDef: rawGDEF&1 != 0,
+				hasMarkAttachClassDef: rawGDEF&2 != 0,
+			}
+			setCount := int((rawGDEF >> 2) & 3)
+			gdef.markGlyphSets = make([][]uint16, setCount)
+			for i := range gdef.markGlyphSets {
+				gdef.markGlyphSets[i] = []uint16{uint16(i)}
+			}
+		}
+		parserErr := validateOpenTypeLookupFlag("GPOS", flag, setIndex, gdef)
+		executionErr := validateGPOSLookupExecutionFlag(gposPairLookup{
+			lookupFlag: flag,
+			markFilteringSet: setIndex,
+			glyphDefinition: gdef,
+		})
+		if (parserErr == nil) != (executionErr == nil) {
+			t.Fatalf("parser/executor LookupFlag support diverged: flag=%#04x set=%d gdef=%#v parserErr=%v executionErr=%v",
+				flag, setIndex, gdef, parserErr, executionErr)
+		}
+	})
+}
+
 func FuzzGDEFMarkGlyphSetContainsMatchesLinearOracle(f *testing.F) {
 	for _, seed := range [][]byte{
 		{},
