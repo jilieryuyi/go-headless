@@ -177,3 +177,15 @@
 **Status:** IN PROGRESS — valid shared VariationIndex references across distinct MVAR ValueTags now have direct parse-and-evaluate coverage; full local validation is pending. CI is ignored.
 
 **Acceptance:** Multiple distinct MVAR ValueRecords may reuse one valid delta set without being discarded or mis-evaluated; invalid references remain rejected by existing coverage; complete local tests pass. CI is ignored.
+## Stage 134 — Verify MVAR records across distinct outer delta-set indices (2026-12-28)
+
+- [x] Construct an ItemVariationStore with two ItemVariationData subtables and distinct delta rows.
+- [x] Add sorted MVAR ValueRecords that reference `(outer=0, inner=1)` and `(outer=1, inner=0)`.
+- [x] Verify each ValueRecord resolves and evaluates the expected delta from its own outer subtable.
+- [x] Reuse the existing `font_test.go` file; no new test file and no production-code change.
+- [x] Commit directly to `main` (`d976e453`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — MVAR now has direct coverage for both shared delta-set references and distinct outer ItemVariationData references; full local validation is pending. CI is ignored.
+
+**Acceptance:** MVAR ValueRecords resolve the correct delta row across multiple outer indices without cross-subtable confusion; complete local tests pass. CI is ignored.
