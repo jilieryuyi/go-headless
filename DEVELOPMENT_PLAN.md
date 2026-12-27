@@ -27063,3 +27063,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Test changes are consolidated in font_test.go; no new test file. Commit: f8902a117e9d7310dba3c023158406586026c07a.
 
 **Audit note:** The existing parser already checks Sequence-array bounds, Coverage cardinality, non-empty Sequence payloads, and output glyph IDs. The execution path advances past inserted outputs so a single MultipleSubst lookup does not reprocess its own replacements. This stage adds end-to-end coverage for the previously untested top-level dispatch and metadata contract; it does not claim complete GSUB Type 2 conformance.
+
+
+## GSUB Stage 4031 — Verify later LookupList entries process MultipleSubst outputs — 2026-12-27
+
+- [x] Add a consolidated end-to-end regression in the existing font_test.go with Lookup Type 2 followed by Lookup Type 1.
+- [x] Verify the first lookup expands glyph 1 into glyphs 4 and 5, and the later lookup transforms only glyph 4 into glyph 6.
+- [x] Verify final cluster count and source-text ownership remain stable across the cross-lookup transformation.
+- [ ] Run the focused lookup-order regression and full go test ./... -json -timeout=300s locally.
+
+**Status:** IMPLEMENTED; user-local validation pending. This specifically distinguishes the intended behavior: replacements are not reprocessed by the same MultipleSubst lookup invocation, but are visible to subsequent LookupList entries. Test remains in font_test.go; no new test file. Commit: bbf95dcbfc3a37f71c095eba04c4101a8037d56c.
