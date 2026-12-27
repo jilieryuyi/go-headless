@@ -23127,3 +23127,103 @@ func TestOpenTypeMultipleSubstitutionCoverageFormat2(t *testing.T) {
 		t.Fatalf("Format 2 Sequence/Coverage overlap error = %v, want bounded Sequence rejection", err)
 	}
 }
+
+
+func TestSFNTShaperMultipleSubstitutionCoverageFormat2(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// Two adjacent input glyphs are covered by one Format 2 range. Each
+	// glyph has its own Sequence record and expands to two output glyphs.
+	multiple := make([]byte, 32)
+	put16(multiple, 0, 1)
+	put16(multiple, 2, 22) // Coverage follows both Sequence records.
+	put16(multiple, 4, 2)
+	put16(multiple, 6, 10)
+	put16(multiple, 8, 16)
+	put16(multiple, 10, 2)
+	put16(multiple, 12, 4)
+	put16(multiple, 14, 5)
+	put16(multiple, 16, 2)
+	put16(multiple, 18, 6)
+	put16(multiple, 20, 7)
+	put16(multiple, 22, 2) // Coverage Format 2.
+	put16(multiple, 24, 1) // One range record covers two glyphs.
+	put16(multiple, 26, 1)
+	put16(multiple, 28, 2)
+	put16(multiple, 30, 0)
+
+	lookup := make([]byte, 8+len(multiple))
+	put16(lookup, 0, 2) // GSUB Lookup Type 2.
+	put16(lookup, 4, 1)
+	put16(lookup, 6, 8)
+	copy(lookup[8:], multiple)
+
+	lookupList := make([]byte, 4+len(lookup))
+	put16(lookupList, 0, 1)
+	put16(lookupList, 2, 4)
+	copy(lookupList[4:], lookup)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 46)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 0)
+	copy(gsub[46:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for glyph := 0; glyph < 8; glyph++ {
+		put16(hmtx, glyph*4, uint16(300+glyph*10))
+	}
+
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: &FontContainer{data: fontData, tables: tables}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply MultipleSubst with Coverage Format 2: %v", err)
+	}
+	if len(shaped.Clusters) != 4 {
+		t.Fatalf("Coverage Format 2 expanded cluster count = %d, want 4: %#v", len(shaped.Clusters), shaped.Clusters)
+	}
+	wantGlyphs := []uint16{4, 5, 6, 7}
+	for i, want := range wantGlyphs {
+		if shaped.Clusters[i].GlyphID != want {
+			t.Fatalf("Coverage Format 2 output glyph[%d] = %d, want %d; clusters=%#v", i, shaped.Clusters[i].GlyphID, want, shaped.Clusters)
+		}
+	}
+	if shaped.Clusters[0].Text != "a" || shaped.Clusters[1].Text != "" || shaped.Clusters[2].Text != "b" || shaped.Clusters[3].Text != "" {
+		t.Fatalf("Coverage Format 2 source ownership = %#v, want [a, empty, b, empty]", shaped.Clusters)
+	}
+}
