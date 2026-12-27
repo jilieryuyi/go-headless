@@ -7511,3 +7511,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit will be recorded after update.
 
 **Validation boundary:** Stage 4024's RTL paragraph regression remains pending local validation because no result for that new test has been supplied yet. The helper-level Stage 4023 tests are validated by the user's reported full-suite pass. CI results are excluded.
+
+## GSUB Stage 3925 — Correct Script/LangSys shaping fixture bounds — 2026-12-27
+
+- [x] Reproduce the panic in `TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups`: the second SingleSubst fixture writes through byte 145 while the allocated GSUB buffer ended at byte 143.
+- [x] Increase the fixture extent to include both complete 18-byte Lookup records and their 10-byte SingleSubst subtables (`lookupListOffset + 46`).
+- [x] Preserve all five DFLT/arab default/named-language and missing-language fallback assertions in the existing `font_test.go`.
+- [ ] Re-run `TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups` locally.
+- [ ] Re-run `go test ./... -json -timeout=300s` locally.
+
+**Status:** FIX COMMITTED; validation pending the user's next local run. Commits: `7aa37e80887afe562ebdee0e6bfa2576cb577249` (fixture extent correction), `9a9e6d244d1a8ac562a7f63872deacab94e2ded4` (failure/correction ledger note).
+
+**Root cause:** The second lookup's final 16-bit write targets bytes [144,146), but the test fixture allocation ended at byte 144. The GSUB selection and shaping assertions were not the source of this panic. The fixture now allocates through byte 147, retaining the complete lookup/subtable layout.
+
+**Validation boundary:** The corrected source is present on `main`; this environment cannot execute Go tests. Do not mark the stage completed until the focused test and full local suite pass. CI results are excluded.
