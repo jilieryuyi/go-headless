@@ -75,37 +75,6 @@ func (m *deltaSetIndexMap) index(glyph uint16) deltaSetIndex {
 	return m.entries[i]
 }
 
-type hvarStorageRange struct {
-	start, end uint64
-	kind uint8
-}
-
-const (
-	hvarRangeHeader uint8 = iota
-	hvarRangeStore
-	hvarRangeMap
-)
-
-// validateHVARStorageRanges permits exact storage sharing only between map
-// slots. The header, ItemVariationStore, and DeltaSetIndexMap are distinct
-// structures and must never alias one another.
-func validateHVARStorageRanges(ranges []hvarStorageRange) error {
-	for i := range ranges {
-		for j := i + 1; j < len(ranges); j++ {
-			left, right := ranges[i], ranges[j]
-			if left.start >= right.end || right.start >= left.end {
-				continue
-			}
-			identicalMapStorage := left.start == right.start &&
-				left.end == right.end && left.kind == hvarRangeMap && right.kind == hvarRangeMap
-			if !identicalMapStorage {
-				return errors.New("goheadless: overlapping HVAR header, ItemVariationStore, or DeltaSetIndexMap")
-			}
-		}
-	}
-	return nil
-}
-
 type hvarTable struct {
 	store *itemVariationStore
 	advanceMap *deltaSetIndexMap
@@ -185,7 +154,7 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	if storeOffset < 20 || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid HVAR ItemVariationStore offset")
 	}
-	ranges := []hvarStorageRange{{start: 0, end: 20, kind: hvarRangeHeader}}
+	ranges := []variationStorageRange{{start: 0, end: 20, kind: variationRangeHeader}}
 	var maps [3]*deltaSetIndexMap
 	for i, offset := range mapOffsets {
 		if offset == 0 {
@@ -199,7 +168,7 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d: %w", i, mapErr)
 		}
 		maps[i] = mapping
-		ranges = append(ranges, hvarStorageRange{start: offset, end: offset + uint64(size), kind: hvarRangeMap})
+		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
 	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
 	if err != nil {
@@ -212,8 +181,8 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
 		return nil, errors.New("goheadless: invalid HVAR ItemVariationStore extent")
 	}
-	ranges = append(ranges, hvarStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: hvarRangeStore})
-	if err := validateHVARStorageRanges(ranges); err != nil {
+	ranges = append(ranges, variationStorageRange{start: storeOffset, end: storeOffset + uint64(storeLength), kind: variationRangeStore})
+	if err := validateVariationStorageRanges("HVAR", ranges); err != nil {
 		return nil, err
 	}
 	for mapIndex, mapping := range maps {
