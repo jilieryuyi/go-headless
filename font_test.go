@@ -17259,7 +17259,7 @@ func TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph(t *testing.T) {
 }
 
 func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3, 3, 1}}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3, 3, 1}, hasGlyphClassDef: true}
 	newLookups := func(nestedFlag uint16) []gposPairLookup {
 		return []gposPairLookup{
 			{
