@@ -8003,7 +8003,7 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 	appendTable("loca", loca)
 	glyf := make([]byte, 10)
 	binary.BigEndian.PutUint16(glyf[2:4], 0) // xMin
-	binary.BigEndian.PutUint16(glyf[4:6], uint16(int16(-20)))
+	binary.BigEndian.PutUint16(glyf[4:6], 0xffec) // yMin = -20
 	binary.BigEndian.PutUint16(glyf[6:8], 100)
 	binary.BigEndian.PutUint16(glyf[8:10], 700)
 	appendTable("glyf", glyf)
