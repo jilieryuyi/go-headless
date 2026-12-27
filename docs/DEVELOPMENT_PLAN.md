@@ -1,3 +1,15 @@
+## Stage 114 — Reject partial overlap between VVAR map storage ranges (2026-12-28)
+
+- [x] Add a negative regression with two individually valid DeltaSetIndexMaps whose encoded byte ranges partially overlap.
+- [x] Ensure the parser reports the VVAR storage-overlap error rather than accepting ambiguous shared bytes.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`1abf7cf7`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — partial-overlap rejection regression is committed; user-local full-suite validation is pending. Stage 113's shared-storage positive regression also remains pending the user's next full-suite report. CI is ignored.
+
+**Acceptance:** Exact identical map ranges remain valid, partially overlapping map ranges are rejected, and the user's full local suite passes. CI is ignored.
+
 ## Stage 113 — Preserve shared VVAR DeltaSetIndexMap storage (2026-12-28)
 
 - [x] Add a positive parser regression where all four VVAR metric-map offsets reference the same encoded DeltaSetIndexMap bytes.
