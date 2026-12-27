@@ -442,10 +442,15 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 		// Only the first component carries the resulting glyph; later consumed
 		// glyphs become source-only continuation clusters. Interstitial clusters
 		// remain in order and are tagged as belonging to this ligature span.
+		// A line break is legal only after the complete ligature source span.
+		finalBreakAfter := clusters[lastPosition].BreakAfter
+		merged.BreakAfter = false
 		updated[start] = merged
 		for i := start + 1; i <= lastPosition; i++ {
 			updated[i].LigatureSpanContinuation = true
+			updated[i].BreakAfter = false
 		}
+		updated[lastPosition].BreakAfter = finalBreakAfter
 		for _, position := range matchedPositions[1:] {
 			continuation := updated[position]
 			continuation.GlyphID = 0
