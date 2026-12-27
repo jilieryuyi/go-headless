@@ -6874,3 +6874,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run focused GPOS positioning regressions and the full local suite (go test ./... -json -timeout=300s); user confirmation pending.
 
 **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; LOCAL VALIDATION PENDING. The current report's vertical_overflow case differs from the latest remote test source, which had been changed to vertical non-finite source offset; the new finite-input regression restores direct coverage of computed vertical overflow. MarkToBase previously mutated the mark without checking its computed result, unlike MarkToLigature and MarkToMark.
+
+
+## GPOS Stage 3979 — Diagnose and harden MarkToBase overflow rejection
+
+- [x] Validate MarkToBase offsets immediately after base-anchor addition, after mark-anchor subtraction, and after advance adjustment, returning stage-specific errors.
+- [x] Make the regression fixture's anchor slice construction explicit and remove attachment-flag behavior from the arithmetic regression so it isolates positioning math.
+- [ ] Run focused GPOS MarkToBase tests and full local suite; awaiting user-run result.
+
+**Status:** HARDENING AND TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. The prior final-coordinate check remained in place but the user's run still accepted the test case. This change makes each arithmetic stage independently reject non-finite values and simplifies the regression fixture to isolate the actual MarkToBase calculation.
