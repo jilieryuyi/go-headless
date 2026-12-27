@@ -28375,6 +28375,9 @@ func TestSFNTShaperDejaVuSansArabicCursiveRealFont(t *testing.T) {
 	if selected == nil {
 		t.Fatal("DejaVu Sans Arabic GPOS has no selected CursivePos exit/entry glyph pair")
 	}
+	if selected.lookupFlag&0x0001 == 0 {
+		t.Fatalf("DejaVu Sans Arabic CursivePos lookup flags = %#04x; want RIGHT_TO_LEFT", selected.lookupFlag)
+	}
 	leftAdvance, _, err := font.GlyphHorizontalMetrics(leftGlyph)
 	if err != nil {
 		t.Fatalf("read Arabic cursive source advance: %v", err)
@@ -28387,6 +28390,7 @@ func TestSFNTShaperDejaVuSansArabicCursiveRealFont(t *testing.T) {
 	exit := selected.cursive.records[leftGlyph].Exit
 	entry := selected.cursive.records[rightGlyph].Entry
 	wantX := (float64(leftAdvance) + float64(exit.X) - float64(entry.X)) * scale
+	wantLeftY := (float64(entry.Y) - float64(exit.Y)) * scale
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{Text: string(leftRune), GlyphID: leftGlyph, HasGlyph: true, Advance: float64(leftAdvance) * scale},
 		{Text: string(rightRune), GlyphID: rightGlyph, HasGlyph: true},
@@ -28399,6 +28403,10 @@ func TestSFNTShaperDejaVuSansArabicCursiveRealFont(t *testing.T) {
 	if math.Abs(shaped.Clusters[1].XOffset-wantX) > 1e-8 {
 		t.Fatalf("Arabic CursivePos pair U+%04X/U+%04X second XOffset = %g; want %g from real exit/entry anchors",
 			leftRune, rightRune, shaped.Clusters[1].XOffset, wantX)
+	}
+	if math.Abs(shaped.Clusters[0].YOffset-wantLeftY) > 1e-8 || shaped.Clusters[1].YOffset != 0 {
+		t.Fatalf("Arabic RTL CursivePos pair U+%04X/U+%04X YOffsets = (%g,%g); want (%g,0) from RTL cross-stream anchor alignment",
+			leftRune, rightRune, shaped.Clusters[0].YOffset, shaped.Clusters[1].YOffset, wantLeftY)
 	}
 }
 
