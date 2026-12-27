@@ -5,9 +5,9 @@
 - [x] Assert the varied composite outline against independently varied child outlines with the expected combined component translations.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`8e0b69d6`; shared point fixture correction in `3f766f01`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parsed multi-tuple composite outline integration coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after parsed shared-point composite-outline coverage was committed. CI is ignored.
 
 **Acceptance:** The parser reads a shared sparse point stream once; both tuples reuse the same component pseudo-points, their independent X/Y deltas accumulate, and the final composite outline matches the expected component placements. The user's full local suite passes. CI is ignored.
 
