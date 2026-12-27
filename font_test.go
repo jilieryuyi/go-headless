@@ -20633,8 +20633,13 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "input tail", glyphs: sparseRules[0].Input[1], want: []uint16{0, 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13, 14, 15}},
 		{name: "lookahead", glyphs: sparseRules[0].Lookahead[0], want: []uint16{0, 1, 4, 5, 6, 9, 10, 11, 12, 13, 14, 15}},
 	} {
-		if !reflect.DeepEqual(tc.glyphs, tc.want) {
-			t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyphs = %#v, want %#v", tc.name, tc.glyphs, tc.want)
+		if len(tc.glyphs) != len(tc.want) {
+			t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyph count = %d, want %d (%#v)", tc.name, len(tc.glyphs), len(tc.want), tc.glyphs)
+		}
+		for i := range tc.want {
+			if tc.glyphs[i] != tc.want[i] {
+				t.Fatalf("sparse ClassDef Format 2 %s Class 0 glyphs = %#v, want %#v", tc.name, tc.glyphs, tc.want)
+			}
 		}
 	}
 
