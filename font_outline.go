@@ -101,15 +101,13 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
  flags:=make([]byte,0,points)
  for len(flags)<points {
   if pos>=len(b){return out,bad};flag:=b[pos];pos++
-  // OVERLAP_SIMPLE is valid only on the first encoded flag byte of a glyph.
-  // Bit 7 is reserved and must always be zero.
-  if flag&0x80!=0 || (flag&0x40!=0 && len(flags)!=0){return out,bad}
+  // OVERLAP_SIMPLE (bit 6) is advisory metadata. Real-world fonts can
+  // carry it on later point flags, so preserve interoperability by accepting
+  // it throughout the point stream. Bit 7 remains reserved.
+  if flag&0x80!=0{return out,bad}
   repeat:=1
   if flag&8!=0{if pos>=len(b){return out,bad};repeat+=int(b[pos]);pos++}
   if repeat>points-len(flags){return out,bad}
-  // OVERLAP_SIMPLE describes the glyph and is permitted on the first
-  // encoded flag record. A repeat run expands that record to multiple
-  // points; those expanded copies do not make the encoded flag misplaced.
   for k:=0;k<repeat;k++{flags=append(flags,flag)}
  }
  pts:=make([]GlyphPoint,points)
