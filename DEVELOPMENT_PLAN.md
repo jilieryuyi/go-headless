@@ -1,3 +1,15 @@
+## GPOS — Execute selected feature lookups in LookupList order (2026-12-28)
+
+- [x] Trace selected GPOS Feature lookup collection and confirm it preserved LangSys Feature order, which can differ from LookupList order.
+- [x] Sort the directly selected GPOS lookup indices before parsing/execution; preserve contextual dependencies appended during lookup discovery.
+- [x] Reverse the two Feature indices in the existing FeatureVariations integration fixture while retaining the expected LookupList order and combined positioning result.
+- [ ] Run the focused GPOS FeatureVariations/lookup-order regressions and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] If validation fails, inspect lookup ordering and contextual dependency handling without weakening assertions.
+
+**Status:** IN_PROGRESS — selected GPOS lookups now normalize to LookupList order; regression fixture deliberately selects Features in reverse order. Commits: `e6601c2`, `9a6d46d`.
+
+---
+
 ## HVAR left-side-bearing variation metrics API (2026-12-28)
 
 - [x] Extend the parsed HVAR representation to retain the LSB DeltaSetIndexMap (map slot 1) alongside the advance map; a NULL LSB map correctly means no side-bearing variation data (only the advance-width map has implicit glyph-index mapping).
