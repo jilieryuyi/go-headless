@@ -33838,3 +33838,37 @@ func TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposi
 	}
 }
 
+
+
+func TestDeltaSetIndexMapVariationIndexUint16Boundaries(t *testing.T) {
+	// A four-byte packed entry with one inner-index bit can encode an outer
+	// index larger than the uint16 VariationIndex representation.
+	outerOverflow := []byte{0, 0x30, 0, 1, 0x00, 0x02, 0x00, 0x00}
+	// With sixteen inner-index bits, the largest representable pair is
+	// (65535, 65535), encoded by the all-ones four-byte value.
+	maximumIndex := []byte{0, 0x3f, 0, 1, 0xff, 0xff, 0xff, 0xff}
+
+	if indices, size, err := parseOpenTypeDeltaSetIndexMap(outerOverflow); err == nil {
+		t.Fatalf("avar map accepted overflowing outer index: %#v (size %d)", indices, size)
+	}
+	indices, size, err := parseOpenTypeDeltaSetIndexMap(maximumIndex)
+	if err != nil {
+		t.Fatalf("avar map rejected maximum uint16 VariationIndex pair: %v", err)
+	}
+	if size != len(maximumIndex) || len(indices) != 1 ||
+		indices[0] != (variationIndex{outer: 0xffff, inner: 0xffff}) {
+		t.Fatalf("avar map maximum pair = %#v, size %d; want (65535, 65535), size %d", indices, size, len(maximumIndex))
+	}
+
+	if mapping, size, err := parseDeltaSetIndexMap(outerOverflow); err == nil {
+		t.Fatalf("HVAR map accepted overflowing outer index: %#v (size %d)", mapping.entries, size)
+	}
+	mapping, size, err := parseDeltaSetIndexMap(maximumIndex)
+	if err != nil {
+		t.Fatalf("HVAR map rejected maximum uint16 VariationIndex pair: %v", err)
+	}
+	if size != len(maximumIndex) || len(mapping.entries) != 1 ||
+		mapping.entries[0] != (deltaSetIndex{outer: 0xffff, inner: 0xffff}) {
+		t.Fatalf("HVAR map maximum pair = %#v, size %d; want (65535, 65535), size %d", mapping.entries, size, len(maximumIndex))
+	}
+}
