@@ -10104,6 +10104,34 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("nested GSUB ExtensionSubst AlternateSubst result = %#v, want glyph 1", alternateShaped.Clusters)
 	}
 
+	// The same contextual graph must also support a direct Type-3 Lookup,
+	// without an ExtensionSubst wrapper. Keep the nested Lookup at byte 128
+	// so its record boundary remains independent of the AlternateSubst data.
+	directAlternateData := append([]byte(nil), alternateData...)
+	directAlternateGSUB := directAlternateData[:len(gsub)+multipleGSUBGrowth]
+	put16(directAlternateGSUB, 80, 3) // Nested Lookup 1 is AlternateSubst directly.
+	put16(directAlternateGSUB, 86, 8) // Its subtable begins at byte 88.
+	for i := 88; i < 116; i++ {
+		directAlternateGSUB[i] = 0
+	}
+	put16(directAlternateGSUB, 88, 1)  // AlternateSubst Format 1.
+	put16(directAlternateGSUB, 90, 14) // Coverage follows AlternateSet.
+	put16(directAlternateGSUB, 92, 1)  // One AlternateSet.
+	put16(directAlternateGSUB, 94, 8)  // AlternateSet offset.
+	put16(directAlternateGSUB, 96, 1)  // One alternate.
+	put16(directAlternateGSUB, 98, 1)  // First alternate glyph 1.
+	put16(directAlternateGSUB, 102, 1) // Coverage Format 1.
+	put16(directAlternateGSUB, 104, 1) // One covered glyph.
+	put16(directAlternateGSUB, 106, 0) // Input glyph 0.
+	directAlternateFont := &FontContainer{data: directAlternateData, tables: alternateTables}
+	directAlternateShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: directAlternateFont}).applyGSUBSubstitutions(&directAlternateShaped, 1); err != nil {
+		t.Fatalf("execute direct nested GSUB AlternateSubst: %v", err)
+	}
+	if len(directAlternateShaped.Clusters) != 1 || directAlternateShaped.Clusters[0].GlyphID != 1 {
+		t.Fatalf("direct nested GSUB AlternateSubst result = %#v, want glyph 1", directAlternateShaped.Clusters)
+	}
+
 	// Lookup Type 2 must also execute directly, without ExtensionSubst wrapping.
 	directMultipleData := append([]byte(nil), extensionData...)
 	directMultipleGSUB := directMultipleData[:len(gsub)]
