@@ -8520,7 +8520,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Run the focused ChainContextPos Format 1 integration test.
 - [ ] Re-run focused and full-suite tests after correcting negative-case state isolation.
 
-**Status:** TEST FIX REQUIRED. The reported failure was caused by reusing the positive-match XOffset in each negative case; every cluster must be reset before each negative execution. The implementation matcher was not implicated by this assertion. CI results are excluded.
+**Status:** INVESTIGATION REQUIRED. The reset is present in the committed test, but the same negative backtrack assertion still reports a newly applied adjustment. Added direct parsed-rule and matcher assertions to isolate whether the defect is in rule decoding/matching or the SFNTShaper dispatch path. Do not mark complete until the user-reported full suite passes. CI results are excluded.
 
 ## Font shaping Stage 4085 — ChainContextPos Format 2 class-based end-to-end execution
 
@@ -8533,7 +8533,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. This fixture exercises the class-based chained contextual path end-to-end through SFNTShaper. CI results are excluded.
+**Status:** INVESTIGATION REQUIRED. The negative backtrack case still reports a newly applied adjustment despite resetting all cluster offsets. Added direct parsed-rule and matcher assertions to isolate class expansion/matching from the shaper dispatch path. CI results are excluded.
 
 ## Font shaping Stage 4086 — ChainContextPos Format 3 coverage rejection
 

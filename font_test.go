@@ -25403,6 +25403,30 @@ func TestSelectedGPOSChainContextFormat1ExecutesReferencedSinglePosLookup(t *tes
 	appendTable("maxp", maxp)
 	font := &FontContainer{data: fontData, tables: tables}
 
+	// Inspect the parsed rule and matcher independently from the full shaper
+	// pipeline so a failure distinguishes parsing/matching from dispatch.
+	parsedLookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse selected chained contextual lookups: %v", err)
+	}
+	var parentLookup *gposPairLookup
+	for index := range parsedLookups {
+		if parsedLookups[index].lookupListIndex == 0 {
+			parentLookup = &parsedLookups[index]
+			break
+		}
+	}
+	if parentLookup == nil || len(parentLookup.chainedContextual) != 1 {
+		t.Fatalf("parsed parent chained rules = %+v, want one rule", parentLookup)
+	}
+	if len(parentLookup.chainedContextual[0].Backtrack) != 1 {
+		t.Fatalf("parsed Format 1 backtrack = %+v, want one constraint", parentLookup.chainedContextual[0].Backtrack)
+	}
+	probe := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 10, HasGlyph: true}, {GlyphID: 15, HasGlyph: true}, {GlyphID: 19, HasGlyph: true}}
+	if _, matched := matchOpenTypeContextRuleWithLookup(probe, 1, parentLookup.chainedContextual[0], parentLookup); matched {
+		t.Fatalf("Format 1 backtrack mismatch unexpectedly matched parsed rule: %+v", parentLookup.chainedContextual[0])
+	}
+
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},  // Backtrack.
 		{GlyphID: 10, HasGlyph: true}, // Coverage / first input.
@@ -25560,6 +25584,30 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
 	font := &FontContainer{data: fontData, tables: tables}
+
+	// Inspect the parsed rule and matcher independently from the full shaper
+	// pipeline so a failure distinguishes parsing/matching from dispatch.
+	parsedLookups, err := font.parseSelectedGPOSPairLookups(nil)
+	if err != nil {
+		t.Fatalf("parse selected chained contextual lookups: %v", err)
+	}
+	var parentLookup *gposPairLookup
+	for index := range parsedLookups {
+		if parsedLookups[index].lookupListIndex == 0 {
+			parentLookup = &parsedLookups[index]
+			break
+		}
+	}
+	if parentLookup == nil || len(parentLookup.chainedContextual) != 1 {
+		t.Fatalf("parsed parent chained rules = %+v, want one rule", parentLookup)
+	}
+	if len(parentLookup.chainedContextual[0].Backtrack) != 1 {
+		t.Fatalf("parsed Format 2 backtrack = %+v, want one constraint", parentLookup.chainedContextual[0].Backtrack)
+	}
+	probe := []ShapedCluster{{GlyphID: 6, HasGlyph: true}, {GlyphID: 10, HasGlyph: true}, {GlyphID: 15, HasGlyph: true}, {GlyphID: 19, HasGlyph: true}}
+	if _, matched := matchOpenTypeContextRuleWithLookup(probe, 1, parentLookup.chainedContextual[0], parentLookup); matched {
+		t.Fatalf("Format 2 backtrack mismatch unexpectedly matched parsed rule: %+v", parentLookup.chainedContextual[0])
+	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},  // Backtrack class 1.
