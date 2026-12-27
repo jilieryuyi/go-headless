@@ -4,7 +4,7 @@
 - [x] Trace the optional-VVAR-map failure to a test fixture that retained a zero-length `glyf` table while asserting the CFF/VORG default origin; remove the temporary TrueType outline tables after the bottom-side-bearing assertion so the origin check exercises the intended VORG path.
 - [x] Preserve production validation and the distinction between TrueType glyf-derived origins and CFF VORG-derived origins.
 - [x] Make variation-aware TrueType origin calculation fall back to the validated glyf header yMax when the varied outline has no enumerable contour points.
-- [x] Retain the valid `head` table in the VORG-only test path while removing only `glyf` and `loca`.
+- [x] Reuse the original valid `head` table supplied by the shared VVAR fixture; remove the redundant test-local `head` replacement and remove only `glyf` and `loca`.
 - [x] Keep both regressions in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
