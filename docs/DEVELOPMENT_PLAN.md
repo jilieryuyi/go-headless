@@ -6141,10 +6141,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Execute the nested Type-8 action at its ContextSubst SequenceIndex, checking backtrack/lookahead against the current glyph stream and honoring the nested lookup's own LookupFlag/GDEF filtering.
 - [x] Preserve the target cluster and sequence-index mapping because ReverseChainSingleSubst changes one glyph without inserting or removing clusters.
 - [x] Add parser/execution-helper regression coverage for a successful backtrack+lookahead match and a rejected context mismatch.
+- [x] Add an end-to-end ContextSubst graph fixture that invokes a nested Type-8 Lookup and verifies the target glyph is substituted.
 - [ ] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution|TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder' -count=1 -v` and `go test ./... -json -timeout=300s`.
 
 **Status:** IMPLEMENTED IN SOURCE; USER VALIDATION PENDING.
 
-**Commits:** `f46b709` (nested Type-8 parsing), `3a86136` (nested Type-8 execution), `e7cafd3` (focused reverse-chain regression).
+**Commits:** `f46b709` (nested Type-8 parsing), `3a86136` (nested Type-8 execution), `e7cafd3` (focused reverse-chain regression), `3ada763` (nested ContextSubst graph integration regression).
 
 **Validation limitation:** The user's 2026-12-27 full-suite pass validates the previously committed direct and ExtensionSubst-wrapped nested Type-3 regressions. The new Type-8 changes and focused test have not yet been run by the user. No local Go test, gofmt, or vet result is claimed; CI remains excluded.
