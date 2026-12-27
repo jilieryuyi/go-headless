@@ -2656,3 +2656,35 @@ func TestGPOSChainContextFormat3AllCoverageGroupsRespectRecordBoundary(t *testin
 		})
 	}
 }
+
+
+func TestGPOSChainContextFormat3AllowsSharedCoverageOffset(t *testing.T) {
+	data := make([]byte, 26)
+	binary.BigEndian.PutUint16(data[0:], 3)  // PosFormat
+	binary.BigEndian.PutUint16(data[2:], 1)  // BacktrackGlyphCount
+	binary.BigEndian.PutUint16(data[4:], 20) // Shared Coverage.
+	binary.BigEndian.PutUint16(data[6:], 1)  // InputGlyphCount
+	binary.BigEndian.PutUint16(data[8:], 20) // Same Coverage offset.
+	binary.BigEndian.PutUint16(data[10:], 1) // LookaheadGlyphCount
+	binary.BigEndian.PutUint16(data[12:], 20) // Same Coverage offset.
+	binary.BigEndian.PutUint16(data[14:], 0) // PosCount.
+	binary.BigEndian.PutUint16(data[20:], 1) // Coverage Format 1.
+	binary.BigEndian.PutUint16(data[22:], 1) // One glyph.
+	binary.BigEndian.PutUint16(data[24:], 7)
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 8, 0)
+	if err != nil {
+		t.Fatalf("parse ChainContextPos with shared Coverage offset: %v", err)
+	}
+	if len(rules) != 1 || len(rules[0].Backtrack) != 1 || len(rules[0].Input) != 1 || len(rules[0].Lookahead) != 1 {
+		t.Fatalf("shared Coverage rule groups = %+v, want one Coverage in each group", rules)
+	}
+	for name, coverage := range map[string][]uint16{
+		"backtrack": rules[0].Backtrack[0],
+		"input": rules[0].Input[0],
+		"lookahead": rules[0].Lookahead[0],
+	} {
+		if len(coverage) != 1 || coverage[0] != 7 {
+			t.Errorf("%s shared Coverage = %v, want [7]", name, coverage)
+		}
+	}
+}
