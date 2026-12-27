@@ -23,6 +23,32 @@ type compositeGlyphComponent struct {
 // XY offset rules and the gvar component pseudo-point delta. For point-attached
 // components the caller supplies the attachment-derived base translation; the
 // gvar delta is still an additive translation in the parent coordinate space.
+// compositeGlyphVariationDeltas decodes the component pseudo-point and
+// phantom-point variation domain for one composite glyph. The first
+// componentCount entries correspond exactly to serialized component order.
+func (f *FontContainer) compositeGlyphVariationDeltas(glyph uint16, componentCount int, overrides map[string]float64) ([]GlyphPoint, error) {
+	if componentCount < 0 || componentCount > maxGlyphOutlineComponents {
+		return nil, fmt.Errorf("goheadless: composite gvar component count exceeds limit")
+	}
+	pointCount := componentCount + 4
+	zero := func() []GlyphPoint { return make([]GlyphPoint, pointCount) }
+	axes, err := f.VariationAxes()
+	if err != nil { return nil, err }
+	normalized, err := f.NormalizeVariationCoordinates(overrides)
+	if err != nil { return nil, err }
+	table, err := f.parsedGvar()
+	if err != nil { return nil, err }
+	if table == nil { return zero(), nil }
+	coordinates := make([]float64, len(axes))
+	for i, axis := range axes { coordinates[i] = normalized[axis.Tag] }
+	glyphData, err := table.glyphVariationData(glyph)
+	if err != nil { return nil, err }
+	if len(glyphData.tuples) == 0 { return zero(), nil }
+	tuples, err := glyphData.decodeTupleVariations(pointCount)
+	if err != nil { return nil, err }
+	return applyGvarCompositeTupleVariations(componentCount, tuples, coordinates)
+}
+
 func (component compositeGlyphComponent) variedOffset(dx, dy float64, delta GlyphPoint) (float64, float64) {
 	if component.argsAreXY {
 		if component.flags&0x800 != 0 {
@@ -242,12 +268,10 @@ func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth
   default:return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: transformed coordinate out of range")
   }
   if flags&0x1800==0x1800{return GlyphOutline{},fmt.Errorf("goheadless: invalid composite glyph: conflicting scaled and unscaled offset flags")}
-  // Offset scaling and grid rounding apply only to XY arguments. For point
-  // attachment these flags are ignored, as specified by the glyf table.
-  if flags&2!=0 {
-   if flags&0x800!=0{dx,dy=a*dx+c*dy,matrixB*dx+d*dy}
-   if flags&4!=0{dx=math.Round(dx);dy=math.Round(dy)}
-  }
+  componentRecord := compositeGlyphComponent{flags: flags, glyph: id, argsAreXY: flags&2 != 0, a: a, b: matrixB, c: c, d: d}
+  // Keep base and variable component placement on one code path. A zero
+  // pseudo-point delta preserves the existing non-variation outline result.
+  dx, dy = componentRecord.variedOffset(dx, dy, GlyphPoint{})
   child,err:=f.glyphOutline(id,active,depth+1,budget);if err!=nil{return GlyphOutline{},fmt.Errorf("goheadless: composite component glyph %d: %w",id,err)}
   if flags&2==0{
    pointAt:=func(o GlyphOutline,n int)(GlyphPoint,bool){for _,c:=range o.Contours{if n<len(c){return c[n],true};n-=len(c)};return GlyphPoint{},false}
