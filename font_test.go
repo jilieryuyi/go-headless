@@ -17924,7 +17924,7 @@ func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 	})
 	t.Run("region axis allocation budget", func(t *testing.T) {
 		const axisCount = 64
-		const regionCount = 16000
+		const regionCount = 16132
 		headerEnd := 8
 		regionStart := headerEnd
 		data := make([]byte, regionStart+4+axisCount*regionCount*6)
