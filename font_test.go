@@ -30401,7 +30401,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		want         float64
 		wantErr      bool
 	}{
-		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.75, 1}, want: 0.5},
+		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.25, 1}, want: 0.25},
 		{name: "ordinary coordinate within peak range", peak: []float64{0.25}, coordinates: []float64{0.125}, want: 0.5},
 		{name: "ordinary coordinate beyond peak range", peak: []float64{0.25}, coordinates: []float64{0.9}, want: 0},
 		{name: "ordinary opposite sign", peak: []float64{0.5}, coordinates: []float64{-0.5}, want: 0},
@@ -30437,7 +30437,7 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 	t.Run("decoded tuple uses stored region metadata", func(t *testing.T) {
 		tuple := &decodedGvarTupleVariation{
 			peak:               []float64{0.5},
-			start:              []float64{-0.5},
+			start:              []float64{0.25},
 			end:                []float64{1},
 			intermediateRegion: true,
 		}
