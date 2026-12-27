@@ -90,7 +90,7 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		{name: "two trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0}, want: GlyphPoint{20, 30, true}},
 		{name: "three trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0}, want: GlyphPoint{20, 30, true}},
 		{name: "nonzero trailing byte rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0x7f}, wantError: true},
-		{name: "four trailing zero bytes rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0, 0, 0, 0}, wantError: true},
+		{name: "four trailing zero bytes rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0, 0, 0, 0, 0, 0}, wantError: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			outline, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0)

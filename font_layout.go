@@ -250,28 +250,10 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			if target < absolute || target > len(lookupData)-minimumBytes {
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
-			// Lookup records contain only their fixed header, subtable-offset
-			// array, and optional MarkFilteringSet word. Subtable payloads may
-			// legitimately be interleaved after those record bytes, so the
-			// interval up to the next Lookup start is not wholly record data.
-			for k, otherStart := range lookupStarts {
-				if otherStart == absolute || otherStart > len(lookupData)-6 {
-					continue
-				}
-				otherFlag := binary.BigEndian.Uint16(lookupData[otherStart+2:])
-				otherCount := int(binary.BigEndian.Uint16(lookupData[otherStart+4:]))
-				otherExtra := 0
-				if otherFlag&0x0010 != 0 {
-					otherExtra = 2
-				}
-				otherRecordEnd := otherStart + 6 + 2*otherCount + otherExtra
-				if otherRecordEnd > len(lookupData) {
-					otherRecordEnd = len(lookupData)
-				}
-				if target >= otherStart && target < otherRecordEnd {
-					return nil, errors.New("goheadless: invalid " + tag + " table: lookup " + strconv.Itoa(i) + " subtable " + strconv.Itoa(j) + " target " + strconv.Itoa(target) + " points into Lookup " + strconv.Itoa(k) + " record")
-				}
-			}
+			// Subtable payloads are addressed relative to their owning Lookup,
+			// but OpenType permits payload storage to overlap the byte interval
+			// occupied by another Lookup's record. The LookupList bounds above
+			// and the subtable parser provide the relevant safety checks.
 
 			subtableStarts[j] = subOffset
 		}
@@ -2658,18 +2640,9 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 			if target < start || target > len(data)-minimumBytes {
 				return nil, errors.New("goheadless: selected GSUB subtable target out of bounds")
 			}
-			for k, otherStart := range sortedStarts {
-				if otherStart == start {
-					continue
-				}
-				otherEnd := len(data)
-				if k+1 < len(sortedStarts) {
-					otherEnd = sortedStarts[k+1]
-				}
-				if target >= otherStart && target < otherEnd {
-					return nil, fmt.Errorf("goheadless: selected GSUB subtable points into Lookup %d record", k)
-				}
-			}
+			// Do not reject targets merely because their bytes fall within
+			// another Lookup's physical interval: subtable payloads may be
+			// shared or interleaved. Their own format parsers validate content.
 		}
 		ordered := append([]int(nil), subOffsets...)
 		sort.Ints(ordered)
