@@ -67,7 +67,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
    clusterText+=string(runes[i+1])
    i++
   }
-  advance,_,err:=s.Font.GlyphHorizontalMetrics(glyph); if err!=nil{return ShapedText{},err}
+  advance,_,err:=s.Font.GlyphHorizontalMetricsWithVariations(glyph, s.VariationCoordinates); if err!=nil{return ShapedText{},err}
   if prevCluster>=0 {
    kern,err:=s.Font.Kerning(prev,glyph); if err!=nil{return ShapedText{},err}
    previous:=&out.Clusters[prevCluster]
@@ -715,7 +715,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 	for i := range shaped.Clusters {
 		cluster := &shaped.Clusters[i]
 		if !cluster.HasGlyph { cluster.Advance = 0; continue }
-		advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
 		if metricErr != nil { return metricErr }
 		cluster.Advance = float64(advance)*scale
 		if previousCluster >= 0 {
@@ -844,7 +844,7 @@ func (s SFNTShaper) applyGSUBContextSubstitutions(shaped *ShapedText, scale floa
 	for i := range shaped.Clusters {
 		cluster := &shaped.Clusters[i]
 		if !cluster.HasGlyph { cluster.Advance = 0; continue }
-		advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+		advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
 		if metricErr != nil { return metricErr }
 		cluster.Advance = float64(advance)*scale
 		if previousCluster >= 0 {
@@ -977,7 +977,7 @@ func (s SFNTShaper) applyGSUBLigatures(shaped *ShapedText, scale float64) error 
    cluster.Advance = 0
    continue
   }
-  advance, _, metricErr := s.Font.GlyphHorizontalMetrics(cluster.GlyphID)
+  advance, _, metricErr := s.Font.GlyphHorizontalMetricsWithVariations(cluster.GlyphID, s.VariationCoordinates)
   if metricErr != nil {
    return metricErr
   }
