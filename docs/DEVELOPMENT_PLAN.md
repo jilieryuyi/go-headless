@@ -1293,3 +1293,17 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary ExtensionPos wrapper bytes cannot panic the parser; accepted target offsets remain within the wrapper and resolve to a deterministic subtable slice. Stage 206 SinglePos parser fuzz remains independently awaiting user-local validation.
+
+
+## Stage 208 — Fuzz GPOS ChainContextPos Format 3 parser invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeChainContextPositionFormat3` to the existing `font_test.go` for chained contextual positioning Format 3.
+- [x] Seed valid minimal coverage structures, backtrack/input/lookahead sections, lookup records, zero input counts, truncated arrays, unsupported formats, and maximal counts.
+- [x] For accepted rules, assert nonempty input, nonempty sorted/in-range Coverage glyphs, valid sequence/lookup indices, section cardinality, and deterministic repeat parsing.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `da4441d0`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary chained ContextPos Format 3 input cannot panic the parser; accepted backtrack/input/lookahead coverages and PosLookupRecords preserve bounds, ordering, and deterministic structure.
