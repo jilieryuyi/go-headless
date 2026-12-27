@@ -10408,6 +10408,33 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("mixed ExtensionSubst lookup mutated glyphs: %#v", mixedExtensionShaped.Clusters)
 	}
 
+	// The lookup-type invariant also covers valid but unsupported wrapped
+	// types. Neither ordering may let an unsupported wrapper hide a mismatch.
+	for _, tc := range []struct {
+		name        string
+		firstType   uint16
+		secondType  uint16
+	}{
+		{name: "unsupported first", firstType: 5, secondType: 1},
+		{name: "unsupported second", firstType: 1, secondType: 5},
+	} {
+		t.Run("mixed ExtensionSubst "+tc.name, func(t *testing.T) {
+			data := append([]byte(nil), mixedExtensionData...)
+			gsubData := data[:len(gsub)+14]
+			put16(gsubData, 94, tc.firstType)
+			put16(gsubData, 140, tc.secondType)
+			font := &FontContainer{data: data, tables: mixedTables}
+			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
+			err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1)
+			if err == nil || !strings.Contains(err.Error(), "inconsistent GSUB ExtensionSubst lookup types") {
+				t.Fatalf("mixed wrapped types (%d, %d) error = %v, want inconsistent wrapped type rejection", tc.firstType, tc.secondType, err)
+			}
+			if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 0 {
+				t.Fatalf("mixed unsupported ExtensionSubst lookup mutated glyphs: %#v", shaped.Clusters)
+			}
+		})
+	}
+
 	// A valid first extension followed by a malformed second extension must
 	// fail the whole lookup before the contextual action mutates the run.
 	mixedMalformedData := append([]byte(nil), mixedExtensionData...)
