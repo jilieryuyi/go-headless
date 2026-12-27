@@ -26578,9 +26578,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Implement and audit avar 1.0 segment-map application (identity when absent, required endpoints/origin, ordered input/output coordinates, F2DOT14 bounds, and malformed-map rejection) before ConditionTable Format 1 evaluation.
 - [x] Verify GSUB and GPOS FeatureVariations share the same mapped-coordinate API; add a regression for the mapped map result and the axis-ordered coordinates consumed by GPOS ItemVariationStore.
 - [x] Keep all regression additions in existing `font_test.go`; no new test file was added and no unsupported variation behavior is claimed.
-- [ ] Run focused variation/FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] User-reported full validation on main: `go test ./... -json -timeout=300s` — all tests passed.
 
-**Status:** IN PROGRESS (80%). The shared normalization path now applies avar and is covered by Stage 3963 regressions; user-run focused and full-suite validation remains pending.
+**Status:** COMPLETE (100%). fvar normalization, avar 1.0 segment mapping, and the shared GSUB/GPOS coordinate path are implemented and user-validated.
 
 
 ## GSUB Stage 3963 — OpenType avar 1.0 coordinate mapping
@@ -26589,6 +26589,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Apply piecewise-linear avar mappings after fvar normalization so GSUB/GPOS FeatureVariations and ItemVariationStore consumers share the same mapped coordinates.
 - [x] Preserve identity coordinates when avar is absent and reject unsupported avar versions or malformed maps.
 - [x] Add regression coverage to the existing `font_test.go` for mapped coordinates, absent-table identity behavior, and malformed segment maps.
-- [ ] Run focused variation tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] User-reported full validation on main: `go test ./... -json -timeout=300s` — all tests passed.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. The implementation and regressions are committed to the working change set, but no local Go toolchain/checkout is available in this editing environment. The user's next full-suite result is required before marking this stage complete. CI is excluded.
+**Status:** COMPLETE (100%). avar 1.0 mapping, malformed-table rejection, and normalized axis-order regression are committed and user-validated.
+
+
+## GSUB Stage 3964 — OpenType avar 2.0 cross-axis coordinate mapping
+
+- [x] Confirm avar 2.0 extends the v1 segment-map payload with axisIndexMap and ItemVariationStore offsets; the latter computes cross-axis deltas after v1 segment mapping.
+- [x] Reuse the existing ItemVariationStore parser/evaluator rather than duplicate variation-region interpolation.
+- [x] Parse DeltaSetIndexMap format 0/1 entries, decode outer/inner indices, and support the implicit (0, axisIndex) mapping when axisIndexMapOffset is zero.
+- [x] Apply avar 2.0 deltas in F2DOT14 units after segment mapping and clamp final normalized coordinates to [-1, 1].
+- [x] Add positive same-axis and true cross-axis regression cases, implicit-map behavior, DeltaSetIndexMap format 0/1 decoding, final-coordinate clamping, and malformed-table cases to existing `font_test.go`.
+- [ ] Run focused avar tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. This increment adds avar 2.0 cross-axis deltas; no claim is made for all possible DeltaSetIndexMap encodings until broader validation is complete.

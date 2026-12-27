@@ -21810,3 +21810,235 @@ func TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps(t *testing.T) {
 		})
 	}
 }
+
+
+func makeAvar2ItemVariationStore(delta int16) []byte {
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint32(data[2:6], 12)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], 22)
+	binary.BigEndian.PutUint16(data[12:14], 1) // axisCount
+	binary.BigEndian.PutUint16(data[14:16], 1) // regionCount
+	binary.BigEndian.PutUint16(data[16:18], 0) // start
+	binary.BigEndian.PutUint16(data[18:20], 16384) // peak
+	binary.BigEndian.PutUint16(data[20:22], 16384) // end
+	binary.BigEndian.PutUint16(data[22:24], 1) // itemCount
+	binary.BigEndian.PutUint16(data[24:26], 1) // wordDeltaCount
+	binary.BigEndian.PutUint16(data[26:28], 1) // regionIndexCount
+	binary.BigEndian.PutUint16(data[28:30], 0) // region index
+	binary.BigEndian.PutUint16(data[30:32], uint16(delta))
+	return data
+}
+
+func makeAvar2Table(delta int16, includeAxisIndexMap bool) []byte {
+	segmentMaps := makeAvarSegmentMap(
+		[2]int16{-16384, -16384},
+		[2]int16{0, 0},
+		[2]int16{16384, 16384},
+	)[8:]
+	axisMap := []byte(nil)
+	if includeAxisIndexMap {
+		axisMap = []byte{0, 0, 0, 1, 0} // format 0, one-byte entries, one (0,0) index
+	}
+	store := makeAvar2ItemVariationStore(delta)
+	tailOffset := 8 + len(segmentMaps)
+	axisMapOffset := uint32(0)
+	storeOffset := uint32(tailOffset + 8)
+	if includeAxisIndexMap {
+		axisMapOffset = uint32(tailOffset + 8)
+		storeOffset += uint32(len(axisMap))
+	}
+	data := make([]byte, tailOffset+8+len(axisMap)+len(store))
+	binary.BigEndian.PutUint16(data[0:2], 2)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint16(data[4:6], 0)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	copy(data[8:tailOffset], segmentMaps)
+	binary.BigEndian.PutUint32(data[tailOffset:tailOffset+4], axisMapOffset)
+	binary.BigEndian.PutUint32(data[tailOffset+4:tailOffset+8], storeOffset)
+	if includeAxisIndexMap {
+		copy(data[axisMapOffset:], axisMap)
+	}
+	copy(data[storeOffset:], store)
+	return data
+}
+
+func TestNormalizeVariationCoordinatesAppliesAvar2CrossAxisDelta(t *testing.T) {
+	font := buildAvarNormalizationTestFont(makeAvar2Table(8192, true))
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinate: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("avar 2.0 mapped wght coordinate = %v, want 0.375", got)
+	}
+}
+
+func TestNormalizeVariationCoordinatesAvar2UsesImplicitAxisIndexMap(t *testing.T) {
+	font := buildAvarNormalizationTestFont(makeAvar2Table(8192, false))
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 125})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinate with implicit map: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("implicit-map avar 2.0 coordinate = %v, want 0.375", got)
+	}
+}
+
+func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
+	valid := makeAvar2Table(8192, true)
+	cases := []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "truncated offsets", mutate: func(data []byte) { data = data[:len(data)-1] }},
+		{name: "axis map offset before tail", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[22:26], 8) }},
+		{name: "variation store axis count mismatch", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[35+12:35+14], 2) }},
+		{name: "unsupported delta map format", mutate: func(data []byte) { data[30] = 2 }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := append([]byte(nil), valid...)
+			switch tc.name {
+			case "truncated offsets":
+				data = data[:29]
+			case "axis map offset before tail":
+				tc.mutate(data)
+			case "variation store axis count mismatch":
+				tc.mutate(data)
+			case "unsupported delta map format":
+				tc.mutate(data)
+			}
+			font := buildAvarNormalizationTestFont(data)
+			if _, err := font.NormalizeVariationCoordinates(nil); err == nil {
+				t.Fatal("expected malformed avar 2.0 table to be rejected")
+			}
+		})
+	}
+}
+
+
+func buildTwoAxisAvar2TestFont() *FontContainer {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	put32 := func(data []byte, offset int, value uint32) {
+		binary.BigEndian.PutUint32(data[offset:offset+4], value)
+	}
+	fvar := make([]byte, 56)
+	put16(fvar, 0, 1)
+	put16(fvar, 2, 0)
+	put16(fvar, 4, 16)
+	put16(fvar, 6, 2)
+	put16(fvar, 8, 2)
+	put16(fvar, 10, 20)
+	copy(fvar[16:20], "wght")
+	put32(fvar, 20, 0)
+	put32(fvar, 24, uint32(100<<16))
+	put32(fvar, 28, uint32(200<<16))
+	copy(fvar[36:40], "wdth")
+	put32(fvar, 40, 0)
+	put32(fvar, 44, uint32(100<<16))
+	put32(fvar, 48, uint32(200<<16))
+
+	segmentMap := makeAvarSegmentMap(
+		[2]int16{-16384, -16384},
+		[2]int16{0, 0},
+		[2]int16{16384, 16384},
+	)[8:]
+	tailOffset := 8 + 2*len(segmentMap)
+	axisMap := []byte{0, 0, 0, 2, 0, 1} // axis 0 -> (0,0), axis 1 -> (0,1)
+	store := make([]byte, 40)
+	put16(store, 0, 1)
+	put32(store, 2, 12)
+	put16(store, 6, 1)
+	put32(store, 8, 28)
+	put16(store, 12, 2) // two variation axes
+	put16(store, 14, 1) // one support region
+	// Axis 0 does not participate in the region.
+	put16(store, 16, 0)
+	put16(store, 18, 0)
+	put16(store, 20, 0)
+	// Axis 1 controls the region over [0, 1].
+	put16(store, 22, 0)
+	put16(store, 24, 16384)
+	put16(store, 26, 16384)
+	put16(store, 28, 2) // two delta sets, one per axis
+	put16(store, 30, 1) // one word delta
+	put16(store, 32, 1) // one region index
+	put16(store, 34, 0)
+	put16(store, 36, 8192) // axis 0 receives +0.5 in the region
+	put16(store, 38, 0)    // axis 1 receives no delta
+
+	axisMapOffset := uint32(tailOffset + 8)
+	storeOffset := axisMapOffset + uint32(len(axisMap))
+	avar := make([]byte, int(storeOffset)+len(store))
+	put16(avar, 0, 2)
+	put16(avar, 2, 0)
+	put16(avar, 4, 0)
+	put16(avar, 6, 2)
+	copy(avar[8:8+len(segmentMap)], segmentMap)
+	copy(avar[8+len(segmentMap):tailOffset], segmentMap)
+	put32(avar, tailOffset, axisMapOffset)
+	put32(avar, tailOffset+4, storeOffset)
+	copy(avar[axisMapOffset:], axisMap)
+	copy(avar[storeOffset:], store)
+
+	fontData := append(append([]byte(nil), fvar...), avar...)
+	tables := map[string]FontTable{
+		"fvar": {Offset: 0, Length: uint32(len(fvar))},
+		"avar": {Offset: uint32(len(fvar)), Length: uint32(len(avar))},
+	}
+	return &FontContainer{data: fontData, tables: tables}
+}
+
+func TestNormalizeVariationCoordinatesAvar2UsesOtherAxisAsRegionInput(t *testing.T) {
+	font := buildTwoAxisAvar2TestFont()
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 125,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("normalize cross-axis avar 2.0 coordinates: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("cross-axis mapped wght coordinate = %v, want 0.375", got)
+	}
+	if got := coordinates["wdth"]; math.Abs(got-0.25) > 1e-9 {
+		t.Fatalf("cross-axis mapped wdth coordinate = %v, want 0.25", got)
+	}
+}
+
+
+func TestParseOpenTypeDeltaSetIndexMapFormats(t *testing.T) {
+	cases := []struct {
+		name string
+		data []byte
+	}{
+		{name: "format 0", data: []byte{0, 0, 0, 1, 0}},
+		{name: "format 1", data: []byte{1, 0, 0, 0, 0, 1, 0}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			indices, size, err := parseOpenTypeDeltaSetIndexMap(tc.data)
+			if err != nil {
+				t.Fatalf("parse DeltaSetIndexMap: %v", err)
+			}
+			if size != len(tc.data) || len(indices) != 1 || indices[0] != (variationIndex{}) {
+				t.Fatalf("parsed map = %#v, size %d; want one zero index consuming %d bytes", indices, size, len(tc.data))
+			}
+		})
+	}
+}
+
+func TestNormalizeVariationCoordinatesClampsAvar2FinalCoordinate(t *testing.T) {
+	font := buildAvarNormalizationTestFont(makeAvar2Table(32767, true))
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{"wght": 175})
+	if err != nil {
+		t.Fatalf("normalize clamped avar 2.0 coordinate: %v", err)
+	}
+	if got := coordinates["wght"]; got != 1 {
+		t.Fatalf("avar 2.0 final coordinate = %v, want clamped 1", got)
+	}
+}

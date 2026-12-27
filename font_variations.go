@@ -186,31 +186,99 @@ type avarSegmentPoint struct {
 	to   float64
 }
 
-// applyAvarSegmentMaps applies the OpenType avar 1.0 segment maps after fvar
-// normalization. Fonts without avar retain the identity mapping.
+// variationIndex identifies one delta set in an ItemVariationStore.
+type variationIndex struct {
+	outer uint16
+	inner uint16
+}
+
+// parseOpenTypeDeltaSetIndexMap parses a DeltaSetIndexMap and returns its
+// decoded entries and encoded size. The map is bounded by the caller's table.
+func parseOpenTypeDeltaSetIndexMap(data []byte) ([]variationIndex, int, error) {
+	if len(data) < 4 {
+		return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map")
+	}
+	format := data[0]
+	entryFormat := data[1]
+	if format > 1 || entryFormat&0xc0 != 0 {
+		return nil, 0, fmt.Errorf("goheadless: unsupported avar axis index map format")
+	}
+	entrySize := int((entryFormat>>4)&0x03) + 1
+	innerBits := uint(entryFormat&0x0f) + 1
+	if innerBits > uint(entrySize*8) {
+		return nil, 0, fmt.Errorf("goheadless: invalid avar axis index map inner bit count")
+	}
+	var count uint64
+	headerSize := 4
+	if format == 0 {
+		count = uint64(binary.BigEndian.Uint16(data[2:4]))
+	} else {
+		if len(data) < 6 {
+			return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map count")
+		}
+		count = uint64(binary.BigEndian.Uint32(data[2:6]))
+		headerSize = 6
+	}
+	if count == 0 || count > maxFvarAxes {
+		return nil, 0, fmt.Errorf("goheadless: invalid avar axis index map entry count %d", count)
+	}
+	if count > uint64((len(data)-headerSize)/entrySize) {
+		return nil, 0, fmt.Errorf("goheadless: truncated avar axis index map entries")
+	}
+	entries := make([]variationIndex, int(count))
+	var mask uint32
+	if innerBits == 32 {
+		mask = ^uint32(0)
+	} else {
+		mask = (uint32(1) << innerBits) - 1
+	}
+	for i := range entries {
+		var packed uint32
+		for j := 0; j < entrySize; j++ {
+			packed = packed<<8 | uint32(data[headerSize+i*entrySize+j])
+		}
+		outer := packed >> innerBits
+		inner := packed & mask
+		if outer > 65535 || inner > 65535 {
+			return nil, 0, fmt.Errorf("goheadless: avar axis index map entry %d exceeds VariationIndex range", i)
+		}
+		entries[i] = variationIndex{outer: uint16(outer), inner: uint16(inner)}
+	}
+	return entries, headerSize + int(count)*entrySize, nil
+}
+
+// applyAvarSegmentMaps applies avar segment maps and, for version 2.0,
+// cross-axis variation deltas. Fonts without avar retain identity coordinates.
+// applyAvarSegmentMaps applies avar segment maps and, for version 2.0,
+// cross-axis variation deltas. Fonts without avar retain identity coordinates.
 func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes []FontVariationAxis) error {
 	table, ok := f.Table("avar")
 	if !ok {
 		return nil
+	}
+	if len(axes) == 0 {
+		return fmt.Errorf("goheadless: avar table requires fvar variation axes")
 	}
 	if len(table) < 8 {
 		return fmt.Errorf("goheadless: truncated avar header")
 	}
 	major := binary.BigEndian.Uint16(table[0:2])
 	minor := binary.BigEndian.Uint16(table[2:4])
-	if major != 1 || minor != 0 {
+	if (major != 1 && major != 2) || minor != 0 {
 		return fmt.Errorf("goheadless: unsupported avar version %d.%d", major, minor)
 	}
 	if reserved := binary.BigEndian.Uint16(table[4:6]); reserved != 0 {
 		return fmt.Errorf("goheadless: invalid avar reserved field")
 	}
-	axisCount := int(binary.BigEndian.Uint16(table[6:8]))
-	if axisCount != len(axes) {
-		return fmt.Errorf("goheadless: avar axis count %d does not match fvar axis count %d", axisCount, len(axes))
+	segmentMapCount := int(binary.BigEndian.Uint16(table[6:8]))
+	if (major == 1 && segmentMapCount != len(axes)) ||
+		(major == 2 && segmentMapCount != 0 && segmentMapCount != len(axes)) {
+		return fmt.Errorf("goheadless: avar axis segment map count %d does not match fvar axis count %d", segmentMapCount, len(axes))
 	}
 	cursor := 8
-	maps := make([][]avarSegmentPoint, axisCount)
-	for axisIndex, axis := range axes {
+	maps := make([][]avarSegmentPoint, segmentMapCount)
+	for axisIndex := 0; axisIndex < segmentMapCount; axisIndex++ {
+		axis := axes[axisIndex]
 		if cursor > len(table)-2 {
 			return fmt.Errorf("goheadless: truncated avar segment map for axis %q", axis.Tag)
 		}
@@ -251,23 +319,90 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 		}
 		maps[axisIndex] = points
 	}
-	if cursor != len(table) {
-		return fmt.Errorf("goheadless: unexpected trailing avar table data")
+	if segmentMapCount != 0 {
+		for axisIndex, axis := range axes {
+			coordinate, ok := normalized[axis.Tag]
+			if !ok {
+				return fmt.Errorf("goheadless: missing normalized coordinate for avar axis %q", axis.Tag)
+			}
+			points := maps[axisIndex]
+			mapped := points[len(points)-1].to
+			for i := 1; i < len(points); i++ {
+				if coordinate <= points[i].from {
+					left, right := points[i-1], points[i]
+					ratio := (coordinate - left.from) / (right.from - left.from)
+					mapped = left.to + ratio*(right.to-left.to)
+					break
+				}
+			}
+			normalized[axis.Tag] = mapped
+		}
 	}
-	for axisIndex, axis := range axes {
+	if major == 1 {
+		if cursor != len(table) {
+			return fmt.Errorf("goheadless: unexpected trailing avar table data")
+		}
+		return nil
+	}
+	if cursor > len(table)-8 {
+		return fmt.Errorf("goheadless: truncated avar 2.0 offsets")
+	}
+	axisIndexMapOffset := uint64(binary.BigEndian.Uint32(table[cursor : cursor+4]))
+	varStoreOffset := uint64(binary.BigEndian.Uint32(table[cursor+4 : cursor+8]))
+	tailEnd := uint64(cursor + 8)
+	var axisIndices []variationIndex
+	if axisIndexMapOffset != 0 {
+		if axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4) {
+			return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
+		}
+		entries, _, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
+		if err != nil {
+			return err
+		}
+		axisIndices = entries
+	}
+	if varStoreOffset == 0 {
+		return nil
+	}
+	if varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8) {
+		return fmt.Errorf("goheadless: avar variation store offset out of bounds")
+	}
+	if axisIndexMapOffset != 0 && axisIndexMapOffset == varStoreOffset {
+		return fmt.Errorf("goheadless: avar axis index map and variation store share an offset")
+	}
+	store, err := parseOpenTypeItemVariationStore(table[int(varStoreOffset):])
+	if err != nil {
+		return fmt.Errorf("goheadless: invalid avar variation store: %w", err)
+	}
+	if int(store.AxisCount) != len(axes) {
+		return fmt.Errorf("goheadless: avar variation store axis count %d does not match fvar axis count %d", store.AxisCount, len(axes))
+	}
+	coordinates := make([]float64, len(axes))
+	for i, axis := range axes {
 		coordinate, ok := normalized[axis.Tag]
 		if !ok {
 			return fmt.Errorf("goheadless: missing normalized coordinate for avar axis %q", axis.Tag)
 		}
-		points := maps[axisIndex]
-		mapped := points[len(points)-1].to
-		for i := 1; i < len(points); i++ {
-			if coordinate <= points[i].from {
-				left, right := points[i-1], points[i]
-				ratio := (coordinate - left.from) / (right.from - left.from)
-				mapped = left.to + ratio*(right.to-left.to)
-				break
+		coordinates[i] = coordinate
+	}
+	for axisIndex, axis := range axes {
+		index := variationIndex{outer: 0, inner: uint16(axisIndex)}
+		if len(axisIndices) != 0 {
+			mapIndex := axisIndex
+			if mapIndex >= len(axisIndices) {
+				mapIndex = len(axisIndices) - 1
 			}
+			index = axisIndices[mapIndex]
+		}
+		delta, err := store.evaluateDelta(index.outer, index.inner, coordinates)
+		if err != nil {
+			return fmt.Errorf("goheadless: avar axis %q variation delta: %w", axis.Tag, err)
+		}
+		mapped := normalized[axis.Tag] + delta/16384
+		if mapped < -1 {
+			mapped = -1
+		} else if mapped > 1 {
+			mapped = 1
 		}
 		normalized[axis.Tag] = mapped
 	}
