@@ -9353,3 +9353,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: b7bf7e5dda3b92da6a4c7cdc7780bd9096b1a603; test commits: 10080a897281283057aacfdd8acfaef0a69e08c0 and 8673986653cbadd29ff1d0dd3d835e88271c8990. The user reports the full-suite pass after these changes. Tests were run by the user; this editing environment did not execute Go tests. CI results are excluded.
 
 **Acceptance:** A mismatch or overrun in any source-only continuation invalidates the entire component mapping for that mark; no stale or partially advanced component index is used; valid adjacent and multi-component selector-bearing continuations continue to resolve correctly; original source text and metadata remain unchanged.
+
+
+## Font shaping Stage 4131 — Validate flattened continuation metadata against source text
+
+- [x] Detect flattened component metadata whose concatenated source differs from the continuation cluster's original Text.
+- [x] Invalidate the complete MarkToLigature component mapping rather than selecting an anchor from stale metadata.
+- [x] Add a regression to the existing MarkToLigature variation-selector test; assert no mark attachment occurs and source/metadata remain unchanged.
+- [ ] Run the focused TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent and go test ./... -json -timeout=300s.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: b15b8b17c093b69474a834a675b4fab6969ca2e3; regression commit: a08dcd9d2087e4706de1590914b760ade03283c2. The Stage 4130 full-suite pass was reported before these changes and does not validate Stage 4131. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** For every source-only continuation with flattened component metadata, concatenating the preserved component strings must exactly equal the continuation cluster's original Text before those components can advance the ligature component index. Mismatches leave marks unattached and preserve source metadata; valid BMP/supplementary variation-selector cases continue to match.
