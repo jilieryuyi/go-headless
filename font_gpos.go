@@ -1790,6 +1790,17 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 					componentIndex++
 					continue
 				}
+				// Flattened component metadata must still describe the exact
+				// source text carried by this continuation cluster. Otherwise
+				// stale metadata could select an unrelated ligature component.
+				var sourceComponentsText string
+				for _, sourceComponent := range components {
+					sourceComponentsText += sourceComponent
+				}
+				if sourceComponentsText != candidate.Text {
+					componentMappingValid = false
+					break
+				}
 				nextIndex := componentIndex
 				for _, sourceComponent := range components {
 					if nextIndex+1 >= len(base.LigatureComponents) {
