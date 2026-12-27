@@ -256,10 +256,10 @@ func TestBuildTextLinesMapsSourceByteSpansAcrossLigatureAndMergedItems(t *testin
 		t.Fatalf("fragment = %#v, want source text and 15px advance", fragment)
 	}
 	want := []TextSourceSpan{
-		{Text: "A", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 10},
-		{Text: "\uFE0F", InlineItemIndex: 0, StartByte: 1, EndByte: 4, X: 10, Width: 0},
-		{Text: "B", InlineItemIndex: 0, StartByte: 4, EndByte: 5, X: 10, Width: 0},
-		{Text: "C", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 10, Width: 5},
+		{Text: "A", Direction: "ltr", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 10},
+		{Text: "\uFE0F", Direction: "ltr", InlineItemIndex: 0, StartByte: 1, EndByte: 4, X: 10, Width: 0},
+		{Text: "B", Direction: "ltr", InlineItemIndex: 0, StartByte: 4, EndByte: 5, X: 10, Width: 0},
+		{Text: "C", Direction: "ltr", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 10, Width: 5},
 	}
 	if !reflect.DeepEqual(fragment.SourceSpans, want) {
 		t.Fatalf("source spans = %#v, want %#v", fragment.SourceSpans, want)
