@@ -7395,6 +7395,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert that RLO changes cluster and source-span direction to RTL.
 - [x] Assert that nested LRO changes both direction fields to LTR, even when the underlying cluster was initially RTL.
 - [x] Assert that the first PDF restores the enclosing RLO and the second PDF restores paragraph LTR.
+- [x] Verify the test fixture contains actual Unicode formatting controls (not literal backslash escape text).
 - [ ] Run `TestBidiVisualClusterOrderPersistsNestedOverrideDirections`.
 - [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and the full `go test ./... -json -timeout=300s` suite.
 - [ ] If these pass, add end-to-end LRO coverage and continue Unicode BiDi weak/neutral resolution conformance.
