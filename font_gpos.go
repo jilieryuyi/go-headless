@@ -3464,6 +3464,9 @@ type gposDeviceContext struct {
 // deltas after scaling the base design-unit coordinates.
 func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64) (float64, float64, error) {
 	if anchor == nil { return 0, 0, nil }
+	if math.IsNaN(scale) || math.IsInf(scale, 0) {
+		return 0, 0, errors.New("goheadless: GPOS Anchor scale must be finite")
+	}
 	x, y := float64(anchor.X)*scale, float64(anchor.Y)*scale
 	if context == nil {
 		if anchor.XDevice != nil || anchor.YDevice != nil {
@@ -3475,6 +3478,9 @@ func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDevice
 		value, err := evaluateOpenTypeDeviceAdjustment(adjustment.device, context.PPEM, context.Store, context.Coordinates)
 		if err != nil { return 0, 0, err }
 		if value.Variation { *adjustment.target += value.Delta * scale } else { *adjustment.target += value.Delta }
+	}
+	if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+		return 0, 0, errors.New("goheadless: GPOS Anchor produced a non-finite position")
 	}
 	return x, y, nil
 }
