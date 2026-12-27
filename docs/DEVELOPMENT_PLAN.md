@@ -8325,9 +8325,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Resolve both parsed references against an ItemVariationStore with a non-default normalized coordinate.
 - [x] Verify base design-unit adjustments and VariationIndex deltas are scaled and applied to the correct glyph coordinates.
 - [x] Keep the regression in the existing `font_test.go` OpenType GPOS parser test section.
-- [ ] Run focused `TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute` (included in the user's passing full-suite run).
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Fixture commit: `d396372020043e62460dd06a827898d6f6f9c319`; corrected binary offsets commit: `9c4daee78fa7c8e88f5f0ffda8e339354c80be49`. This is an end-to-end parser-to-adjustment regression for PairPos Format 1: binary Device offsets are parsed as VariationIndex records, retained in both ValueRecords, then resolved through GDEF's ItemVariationStore during pair adjustment. No production implementation changed. CI results are excluded.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, validating the binary-parser-to-ItemVariationStore execution path. Fixture commit: `d396372020043e62460dd06a827898d6f6f9c319`; corrected binary offsets commit: `9c4daee78fa7c8e88f5f0ffda8e339354c80be49`. This is an end-to-end parser-to-adjustment regression for PairPos Format 1: binary Device offsets are parsed as VariationIndex records, retained in both ValueRecords, then resolved through GDEF's ItemVariationStore during pair adjustment. No production implementation changed. CI results are excluded.
 
 **Next:** Validate Stage 4074. Then add malformed binary VariationIndex reference coverage at the PairPos parser boundary, including truncated six-byte records, shared references, and references crossing sibling table boundaries. CI results are excluded.
+
+## Font shaping Stage 4075 — PairPos Format 1 VariationIndex reference boundary matrix — 2026-12-27
+
+- [x] Verify that both ValueRecords may legally share one VariationIndex table reference.
+- [x] Reject a VariationIndex offset with fewer than the required six bytes remaining.
+- [x] Reject a VariationIndex table truncated by the next Device/VariationIndex sibling boundary.
+- [x] Keep all parser-boundary cases in the existing `font_test.go` GPOS parser section.
+- [ ] Run focused `TestOpenTypePairPositionFormat1VariationIndexReferenceBounds`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `d2d842f2eef26f21eb650383c936cf9c331c4362`. This adds three parser-boundary cases without changing production parsing: legal shared references are retained for both ValueRecords, while a five-byte truncated record and a record cut off by the next sibling are rejected. CI results are excluded.
+
+**Next:** Validate Stage 4075. Then extend the same binary-level coverage to PairPos Format 2 VariationIndex offsets, including shared class-matrix references and sibling boundaries. CI results are excluded.
