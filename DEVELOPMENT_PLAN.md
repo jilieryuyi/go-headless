@@ -28223,8 +28223,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the failed nested operation leaves the original shaped clusters unchanged.
 - [x] Fix the ChainContext wrapper to return `matched=false` when nested execution returns an error.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Enforce the invariant at both boundaries: the shared contextual executor clears its named match/removal results on any returned error, and the ChainContext wrapper explicitly returns `matched=false` when its helper reports an error.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
 
-**Status:** IN PROGRESS — user-local validation exposed that the ChainContext wrapper returned `matched=true` even when its shared contextual executor returned an error. The wrapper now propagates the executor's match result and returns `matched=false` on error; awaiting user-local full-suite validation of the fix. CI is ignored.
+**Status:** IN PROGRESS — the first wrapper-level correction did not resolve the reported result. The error/match invariant is now normalized at the shared executor's named return boundary as well as the ChainContext wrapper; awaiting user-local full-suite validation. CI is ignored.
 
 **Acceptance:** A failure several levels into nested ChainContext execution must unwind every active lookup-path entry and preserve transactional cluster state.
