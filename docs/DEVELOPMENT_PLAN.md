@@ -431,3 +431,17 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — specification review showed the previous Stage 152 mapping swap was incorrect. Production code now follows the published OpenType tag definitions, and the boundary fixture now pairs each tag with the correct hhea/vhea field offset. The latest user-provided failure output still reports the superseded fixture pairing (`vcrn` as vertical rise and `vcrs` as vertical run), whereas the current `main` version of `font_test.go` pairs `vcrs` with offset 18 (rise) and `vcrn` with offset 20 (run). This indicates the tested local worktree does not yet contain the latest committed fixture; synchronize with `origin/main` before interpreting those failures as current-source regressions. The earlier commits `64829add` and `76a5836e` are superseded by the corrective commits.
 
 **Acceptance:** Each caret ValueTag adjusts its specified hhea/vhea field; signed int16 overflow/underflow is rejected at the intended field for both horizontal and vertical metrics; complete local tests pass. CI is ignored.
+
+
+## Stage 153 — Make MVAR caret tag semantics explicit in the implementation (2026-12-28)
+
+- [x] Re-check the reported horizontal caret values against the OpenType MVAR and hhea specifications.
+- [x] Verify current `main` maps `hcrs` to `caretSlopeRise` and `hcrn` to `caretSlopeRun`; the vertical mappings follow the same suffix convention.
+- [x] Add source comments adjacent to both mapping tables to prevent a future reversal.
+- [x] Keep the existing end-to-end regression in `font_test.go`; no additional test file.
+- [x] Commit directly to `main` (`3a93657e`).
+- [ ] Re-run the focused MVAR caret test and full `go test ./... -json -timeout=300s` against the latest `origin/main`; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the user's observed values (`rise=-9`, `run=17`) correspond exactly to the earlier reversed tag mapping, while current `main` maps the tags according to the OpenType specification and the existing regression expects `rise=16`, `run=-8`. This points to a local worktree that still contains the superseded mapping. The comments make the required semantics conspicuous at the production mapping sites.
+
+**Acceptance:** Local source matches `origin/main`, horizontal and vertical caret MVAR adjustments target the specified fields, and the full local test suite passes. CI is ignored.
