@@ -20262,6 +20262,14 @@ func TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 			"fvar": {Offset: fvarOffset, Length: 56},
 		},
 	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		t.Fatalf("parse GPOS FeatureVariations fvar axes: %v", err)
+	}
+	if len(axes) != 2 || axes[0].Tag != "wght" || axes[0].NameID != 256 ||
+		axes[1].Tag != "wdth" || axes[1].NameID != 257 {
+		t.Fatalf("GPOS FeatureVariations fvar axes = %+v; want wght/256 and wdth/257", axes)
+	}
 	baseFeature, err := openTypeFeatureTable(gpos, 42, 0)
 	if err != nil {
 		t.Fatalf("read base GPOS Feature: %v", err)
