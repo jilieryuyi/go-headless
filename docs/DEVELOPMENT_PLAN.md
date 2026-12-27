@@ -1455,3 +1455,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The shared PosLookupRecord validator rejects every sequence index outside the matched input and every lookup index outside LookupList, without accepting truncated records or producing nondeterministic output.
+
+
+## Stage 220 — Fuzz duplicate nested GPOS Format 2 class-rule offsets (2026-12-28)
+
+- [x] Add a ContextPos Format 2 seed whose two PosClassRule offsets alias the same bounded rule payload.
+- [x] Add a ChainContextPos Format 2 seed whose two ChainPosClassRule offsets alias the same bounded rule payload.
+- [x] Keep both malformed seeds in the existing Format 2 fuzz targets in `font_test.go`; no new test files.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — targeted fuzz seeds added; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 2 parsers reject duplicate nested class-rule targets while preserving the existing parser behavior for valid class-based contextual positioning.
