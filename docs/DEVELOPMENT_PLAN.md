@@ -1,12 +1,24 @@
+## Stage 117 — Unify HVAR and VVAR storage-range validation (2026-12-28)
+
+- [x] Replace duplicated HVAR/VVAR storage-range types and overlap loops with one shared validator in `font_variations.go`.
+- [x] Preserve table-specific diagnostics while enforcing identical map-to-map aliases as the only permitted overlap.
+- [x] Consolidate HVAR/VVAR validator unit cases in the existing `font_test.go`; retain parser-level regressions for partially overlapping VVAR maps.
+- [x] Commit implementation and tests directly to `main` (`1079a17f`, `56c05f0f`, `a2c475d2`, `1fc650e6`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — common storage-range validation is implemented and committed. The full local test run is pending; CI is ignored.
+
+**Acceptance:** HVAR and VVAR use the same pairwise overlap policy; exact aliases are accepted only between map slots; table-specific error messages remain identifiable; parser behavior and existing metric APIs remain unchanged; full local tests pass. CI is ignored.
+
 ## Stage 116 — Restrict exact HVAR storage aliasing to metric maps (2026-12-28)
 
 - [x] Replace adjacent-range sorting with pairwise overlap validation for the HVAR header, ItemVariationStore, and three DeltaSetIndexMap slots.
 - [x] Permit exact shared storage only between map slots; reject exact cross-structure aliases, partial map overlaps, and nested overlaps.
 - [x] Add focused range-validation regressions to the existing `font_test.go`; no new test file.
 - [x] Commit implementation and regression coverage directly to `main` (`241a2015`, `96d83a26`, `5f283a91`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — HVAR now follows the same strict storage-ownership rule as VVAR. The implementation and tests are committed to `main`; local test validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR permits exact aliases only between map slots and rejects all other overlapping structure pairs. The user confirmed the complete local test suite passed after this implementation. CI is ignored.
 
 **Acceptance:** Exact aliases are accepted only for HVAR map-to-map sharing; every other overlapping pair is rejected; existing HVAR implicit/explicit mapping and metric behavior remains unchanged; the full user-local test suite passes. CI is ignored.
 
