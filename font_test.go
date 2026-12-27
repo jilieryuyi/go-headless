@@ -29792,6 +29792,33 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	}
 }
 
+func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	data := makeVVARTable(store, [4][]byte{mapping, mapping, mapping, mapping})
+
+	// DeltaSetIndexMap offsets are independent references. Multiple VVAR
+	// metrics may legally reuse the exact same encoded map table.
+	firstOffset := binary.BigEndian.Uint32(data[8:12])
+	for slot := 1; slot < 4; slot++ {
+		binary.BigEndian.PutUint32(data[8+slot*4:12+slot*4], firstOffset)
+	}
+
+	parsed, err := parseVVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse VVAR with shared map storage: %v", err)
+	}
+	for slot, mapping := range parsed.maps {
+		if mapping == nil {
+			t.Fatalf("VVAR map slot %d was lost despite its shared offset", slot)
+		}
+		if len(mapping.entries) != 2 || mapping.entries[0] != parsed.maps[0].entries[0] ||
+			mapping.entries[1] != parsed.maps[0].entries[1] {
+			t.Fatalf("VVAR map slot %d entries = %#v, want shared map entries %#v", slot, mapping.entries, parsed.maps[0].entries)
+		}
+	}
+}
+
 func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
