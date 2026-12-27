@@ -17723,18 +17723,16 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 		t.Fatalf("parsed subtable entries = %+v, want two subtables from Lookup 0", lookups)
 	}
 	for i, want := range []int16{-30, 99} {
-		for _, firstGlyph := range []uint16{3, 5} {
-			value, ok := lookups[i].adjustment(firstGlyph, 4)
-			if !ok || value.XAdvance != want {
-				t.Fatalf("subtable %d adjustment for (%d,4) = %+v, matched=%v; want XAdvance %d", i, firstGlyph, value, ok, want)
-			}
+		value, ok := lookups[i].adjustment(3, 4)
+		if !ok || value.XAdvance != want {
+			t.Fatalf("subtable %d adjustment = %+v, matched=%v; want XAdvance %d", i, value, ok, want)
 		}
 	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 3, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
-		{GlyphID: 5, HasGlyph: true, Advance: 100},
+		{GlyphID: 3, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
@@ -17742,7 +17740,7 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 	}
 	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[1].Advance != 100 ||
 		shaped.Clusters[2].Advance != 70 || shaped.Clusters[3].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence across disjoint coverage ranges", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
+		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
 	}
 }
 
@@ -17772,7 +17770,7 @@ func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[42:], 1)
 	binary.BigEndian.PutUint16(gpos[44:], 0)
 
-	// Lookup 0 contains two ordered PairPos subtables at offsets 10 and 56.
+	// Lookup 0 contains two ordered PairPos subtables at offsets 10 and 70.
 	binary.BigEndian.PutUint16(gpos[58:], 1)
 	binary.BigEndian.PutUint16(gpos[60:], 6)
 	binary.BigEndian.PutUint16(gpos[64:], 2)
@@ -17839,16 +17837,18 @@ func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
 		t.Fatalf("parsed subtable entries = %+v, want two subtables from Lookup 0", lookups)
 	}
 	for i, want := range []int16{-30, 99} {
-		value, ok := lookups[i].adjustment(3, 4)
-		if !ok || value.XAdvance != want {
-			t.Fatalf("subtable %d adjustment = %+v, matched=%v; want XAdvance %d", i, value, ok, want)
+		for _, firstGlyph := range []uint16{3, 5} {
+			value, ok := lookups[i].adjustment(firstGlyph, 4)
+			if !ok || value.XAdvance != want {
+				t.Fatalf("subtable %d adjustment for (%d,4) = %+v, matched=%v; want XAdvance %d", i, firstGlyph, value, ok, want)
+			}
 		}
 	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 3, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
-		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 5, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
@@ -17856,7 +17856,7 @@ func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
 	}
 	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[1].Advance != 100 ||
 		shaped.Clusters[2].Advance != 70 || shaped.Clusters[3].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
+		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence across disjoint coverage ranges", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
 	}
 }
 
