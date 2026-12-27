@@ -1,12 +1,12 @@
 ## GSUB/GPOS — End-to-end Script and LangSys shaping regressions (2026-12-27)
 
-- [x] User reports `go test ./... -json -timeout=300s` passes for the explicit ScriptTag/LanguageTag selector implementation.
 - [x] Add an SFNTShaper-level GSUB regression font with distinct `ccmp` and `locl` lookups under DFLT/arab ScriptRecords and default/ENG LangSys records.
 - [x] Assert the selected Script/LangSys changes the actual output glyph, not only the selected FeatureIndex.
 - [x] Cover missing-language fallback to the script's default LangSys in the shaping path.
-- [ ] Re-run the focused end-to-end test and full local suite after fixing the missing test import.
+- [x] Retain the paired GPOS end-to-end regression proving selected Script/LangSys changes the actual PairPos advance.
+- [x] User reports `go test ./... -json -timeout=300s` passes on the updated `main` tree (2026-12-27).
 
-**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression. The `reflect` import was present on remote `main`, but the same local error was reported again; removed all `reflect` references from that test to eliminate the dependency. The user-reported panic was caused by an undersized synthetic GSUB LookupList fixture: each SingleSubst Lookup occupies 20 bytes, not 18. Corrected the second lookup offset and total fixture length; validation pending.
+**Status:** COMPLETED — implementation, GSUB/GPOS end-to-end regressions, and user-reported full-suite validation are complete. The earlier missing-import and malformed-fixture reports were resolved in the subsequent committed revision; no further selector changes are pending in this increment.
 
 ---
 
