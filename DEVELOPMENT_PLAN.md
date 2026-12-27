@@ -27240,3 +27240,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused ContextPos/ChainContextPos multi-record tests and the full local suite after synchronizing `main`.
 
 **Status:** IN PROGRESS — fixture correction committed as `b93fe88d9653d6cdd185d37042c9ab44e79cf6d1`; user-side test validation is pending.
+
+
+## GPOS Stage 4035 — Guard ContextPos format 3 Coverage/PosLookupRecord boundaries — 2026-12-27
+
+- [x] Add a valid ContextPos format 3 parser fixture with one Coverage and one PosLookupRecord.
+- [x] Add a valid ChainContextPos format 3 parser fixture with one input Coverage and one PosLookupRecord.
+- [x] Mutate each Coverage offset to point inside its PosLookupRecord array and assert strict rejection.
+- [x] Keep the regressions in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run focused GPOS format 3 tests and the full local suite after synchronizing `main`.
+
+**Status:** IN PROGRESS — tests committed as `d15324491eeb3bd5817a2ec9844ec9248510d6e0`; local validation pending.
