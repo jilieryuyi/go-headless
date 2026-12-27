@@ -1479,6 +1479,8 @@
 
 - [x] Commit directly to `main`: initial fuzz fixtures `e275e13f`; child-table fixture correction `936cd758` and final offset/layout correction `900b7058`.
 
-**Status:** IN_PROGRESS — structurally corrected duplicate class-set alias fixtures committed; awaiting user-local validation. CI is ignored.
+- [x] Fix seed insertion syntax after the compiler reported `expected 1 expression`: move all four byte-slice fixtures inside their respective `seeds` declarations; commit `7602a496`.
+
+**Status:** IN_PROGRESS — compile-time fixture placement corrected; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject class-set offset aliasing at the parent table level, in addition to duplicate rule offsets within a class set.
