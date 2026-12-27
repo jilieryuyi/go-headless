@@ -19336,7 +19336,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		put16(gsub, 28, 0)
 
 		put16(gsub, 30, 1)
-		copy(gsub[32:36], "rlig")
+		copy(gsub[32:36], "salt")
 		put16(gsub, 36, 8) // Feature table at 38
 		put16(gsub, 40, 1)
 		put16(gsub, 42, 0)
@@ -19385,6 +19385,10 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		return &FontContainer{data: fontData, tables: tables}
 	}
 
+	if _, err := selectOpenTypeDefaultFeatures(make([]byte, 0), 0, 0, "GSUB", "bad!"); err == nil || !strings.Contains(err.Error(), "unsupported GSUB alternate feature tag") {
+		t.Fatalf("invalid alternate feature tag error = %v", err)
+	}
+
 	for _, extensionWrapped := range []bool{false, true} {
 		name := "direct"
 		if extensionWrapped {
@@ -19395,7 +19399,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 				{GlyphID: 1, Text: "a", HasGlyph: true},
 				{GlyphID: 2, Text: "b", HasGlyph: true},
 			}}
-			if err := (SFNTShaper{Font: makeFont(extensionWrapped)}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+			if err := (SFNTShaper{Font: makeFont(extensionWrapped), AlternateFeatureTags: []string{"salt"}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
 				t.Fatalf("apply selected AlternateSubst lookup: %v", err)
 			}
 			if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 3 || shaped.Clusters[1].GlyphID != 4 {
