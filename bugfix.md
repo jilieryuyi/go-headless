@@ -6824,3 +6824,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Stage 4117: the ChainContextPos fixture has a 38-byte contextual subtable (one backtrack, one input, one lookahead, and one PosLookupRecord). The MarkToBase subtable offset calculation incorrectly used the 18-byte ContextPos fixture size, so the test rewrote bytes before the actual MarkToBase BaseCoverage. Corrected the calculation to use the 38-byte ChainContextPos payload; the BaseCoverage glyph replacement now addresses the intended coverage record.
 - Stage 4118: the filtered Mark cluster's X/Y offsets remained unchanged (7, 8), as required. Its Advance is populated from the font's hmtx metrics during the SFNT shaping pipeline; the fixture provides advance 500 for every glyph. Corrected the assertion from 0 to 500 rather than treating metric initialization as a GPOS mutation.
 - **Validation:** Pending user rerun of the two focused regressions and `go test ./... -json -timeout=300s`. No production code changed. CI results are excluded.
+
+
+## 2026-12-27 — GSUB→GPOS attachment fixture corrections committed
+
+- Corrected Stage 4117's ChainContextPos MarkToBase fixture to locate the MarkToBase subtable after the full 38-byte ChainContextPos Format 3 payload; the BaseCoverage rewrite now targets the intended glyph record.
+- Corrected Stage 4118's filtered-mark and child-mark advance expectations to 500, matching the hmtx metrics loaded by the SFNT shaping path. The filtered mark's glyph identity and offsets (7, 8) remain required to stay unchanged; the child retains its anchor-derived offsets (18, 38).
+- Changes committed in `font_gdef_test.go` as `ddd48616f639b9945148d694ada3cd2e67274a53`.
+- Focused regressions and the full `go test ./... -json -timeout=300s` run remain pending. No production code changed; CI results are excluded.
