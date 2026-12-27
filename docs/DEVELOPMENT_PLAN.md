@@ -7599,3 +7599,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused regression and full `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** TEST ADDED TO `main`; LOCAL VALIDATION PENDING. Test commit: `b2e46be7532f4489352a5497be107e4daba15b51`. No Go tests were executed by the assistant in this environment.
+
+
+## Font shaping Stage 4037 — Correct Script/LangSys regression fixtures and isolate GSUB lookup mapping — 2026-12-27
+
+- [x] Correct the GPOS end-to-end fixture's FeatureList order to the OpenType-required ascending tag order (`dist`, then `kern`).
+- [x] Remap the DFLT and `arab` default/named LangSys feature indices so each case still selects the intended PairPos lookup after sorting the FeatureList.
+- [x] Add independent GSUB fixture assertions for parsed top-level offsets, the selected FeatureRecord's lookup index, and the LookupList-relative offset. These assertions distinguish malformed fixture bytes from a selected-lookup parser defect.
+- [ ] Run `TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups` and `TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups` on the synchronized local checkout.
+- [ ] Inspect the new GSUB fixture diagnostics. If they pass but the selected lookup remains index 0, fix the GSUB Feature-to-Lookup resolution path rather than weakening the expected result.
+- [ ] Re-run `go test ./... -json -timeout=300s`; review all seven reported failures, not only the three retained in the user's log.
+
+**Failure evidence:** The GPOS fixture encoded FeatureRecords as `kern`, `dist`, violating the mandatory sorted FeatureList order; its LangSys feature indices also need remapping after sorting. The GSUB feature-selection assertion reports FeatureList index 1 as selected, but the selected lookup parser returns LookupList index 0 instead of the fixture's expected index 1. This discrepancy remains under diagnosis; no production GSUB behavior has been changed without a reproducer.
+
+**Status:** FIXTURE CORRECTION AND ADDITIONAL GSUB DIAGNOSTICS COMMITTED TO `main`; local validation pending. Test commit: `e276bc271e0c7670707dced265443a99f0c78a6b`. No Go tests were executed here.
