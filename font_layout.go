@@ -988,47 +988,6 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 
 // parseOpenTypeClassDefinition expands an OpenType ClassDef table into a
 // glyph-indexed class array. Glyphs not explicitly assigned belong to class 0.
-func parseOpenTypeClassDefinition(data []byte, glyphCount uint16) ([]uint16, error) {
-	if glyphCount == 0 || len(data) < 4 {
-		return nil, errors.New("goheadless: invalid OpenType ClassDef table")
-	}
-	classes := make([]uint16, int(glyphCount))
-	switch binary.BigEndian.Uint16(data[:2]) {
-	case 1:
-		if len(data) < 6 {
-			return nil, errors.New("goheadless: truncated OpenType ClassDef format 1")
-		}
-		start := int(binary.BigEndian.Uint16(data[2:4]))
-		count := int(binary.BigEndian.Uint16(data[4:6]))
-		if start > int(glyphCount) || count > int(glyphCount)-start || count > (len(data)-6)/2 {
-			return nil, errors.New("goheadless: OpenType ClassDef format 1 glyph range out of bounds")
-		}
-		for i := 0; i < count; i++ {
-			classes[start+i] = binary.BigEndian.Uint16(data[6+i*2:])
-		}
-	case 2:
-		count := int(binary.BigEndian.Uint16(data[2:4]))
-		if count > (len(data)-4)/6 {
-			return nil, errors.New("goheadless: truncated OpenType ClassDef format 2 range records")
-		}
-		var previousEnd int = -1
-		for i := 0; i < count; i++ {
-			at := 4+i*6
-			start := int(binary.BigEndian.Uint16(data[at:]))
-			end := int(binary.BigEndian.Uint16(data[at+2:]))
-			class := binary.BigEndian.Uint16(data[at+4:])
-			if start > end || end >= int(glyphCount) || start <= previousEnd {
-				return nil, errors.New("goheadless: invalid or overlapping OpenType ClassDef format 2 range")
-			}
-			for glyph := start; glyph <= end; glyph++ { classes[glyph] = class }
-			previousEnd = end
-		}
-	default:
-		return nil, errors.New("goheadless: unsupported OpenType ClassDef format")
-	}
-	return classes, nil
-}
-
 // parseOpenTypeContextSubstitutionFormat2 parses GSUB ContextSubst Format 2.
 // Class-based input sets are expanded into glyph sets for the shared executor.
 func parseOpenTypeContextSubstitutionFormat2(data []byte, glyphCount, lookupCount uint16) ([]*openTypeContextSubstitutionRule, error) {
@@ -1051,7 +1010,7 @@ func parseOpenTypeContextSubstitutionFormat2(data []byte, glyphCount, lookupCoun
 	default: return nil, errors.New("goheadless: unsupported GSUB ContextSubst format 2 Coverage format")
 	}
 	if coverageLength > len(data)-coverageOffset { return nil, errors.New("goheadless: truncated GSUB ContextSubst format 2 Coverage") }
-	classDef, err := parseOpenTypeClassDefinition(data[classDefOffset:], glyphCount)
+	classDef, err := parseOpenTypeClassDefinition(data, classDefOffset, glyphCount, uint16(classSetCount))
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst ClassDef: %w", err) }
 	classSetOffsets := make([]int, classSetCount)
 	orderedSets := make([]int, 0, classSetCount)
