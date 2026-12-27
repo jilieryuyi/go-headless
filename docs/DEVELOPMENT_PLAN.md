@@ -352,6 +352,8 @@
 - [x] Confirmed contextual matching returns original cluster indices after LookupFlag filtering, and PosLookupRecords are dispatched in their encoded array order.
 - [x] Added an order-sensitive regression in the existing font_gdef_test.go: two records target the same SequenceIndex, with SinglePos and MarkToMark producing distinct results when reversed.
 - [x] The test checks that a later MarkToMark replaces earlier placement, while a later SinglePos adds to the already-resolved MarkToMark origin.
-- [ ] Await user-local focused and full-suite validation; review atomic rollback and nested-context cycle boundaries remains open. CI results remain ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the repeated-SequenceIndex order regression.
+- [x] Added cycle, maximum-depth, and late-missing-lookup rollback regressions in the existing font_gdef_test.go; no new test file.
+- [ ] Await user-local focused and full-suite validation for the new guard regressions. CI results remain ignored.
 
 **Status:** IN_PROGRESS — order regression committed; local validation pending.
