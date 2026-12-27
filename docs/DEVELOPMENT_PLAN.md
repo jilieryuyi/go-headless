@@ -1209,3 +1209,17 @@
 **Status:** IN_PROGRESS — implementation committed; local validation pending. CI is ignored.
 
 **Acceptance:** Arbitrary MarkToBase, MarkToLigature, and MarkToMark table bytes cannot panic the parsers; every accepted lookup preserves glyph bounds, class bounds, and declared anchor-array cardinality. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeMarkAttachmentTables`. CI is ignored.
+
+
+## Stage 202 — Reject truncated OpenType Coverage extents (2026-12-28)
+
+- [x] Fix `openTypeCoverageTableSize` so Format 1 glyph counts and Format 2 range counts are checked against the bytes remaining after the four-byte header before calculating an extent.
+- [x] Return deterministic truncation errors instead of reporting a computed size beyond the supplied slice; this addresses the reported seed `0002ffff`.
+- [x] Add focused regression cases for missing Format 1 glyph data, missing Format 2 records, maximal Format 2 count, and a partial range record in the existing `font_test.go`.
+- [x] Keep tests in the existing font test module; no new test file.
+- [x] Commit directly to `main`: implementation `93cefb97`; regression tests `2f80b61a`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Coverage preflight never accepts an extent beyond the supplied byte slice for either supported format; truncated record arrays fail before extent calculation, and the regression seed `0002ffff` is rejected.
