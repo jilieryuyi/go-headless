@@ -1,3 +1,17 @@
+## Stage 188 — Fuzz OpenType DeltaSetIndexMap decoding (2026-12-28)
+
+- [x] Add a Go fuzz target for `parseOpenTypeDeltaSetIndexMap` in the existing `font_test.go`.
+- [x] Seed all supported packed-entry widths, both map formats, malformed headers, reserved bits, unsupported formats, and truncated payloads.
+- [x] For every accepted input, assert exact encoded extent, bounded input consumption, and agreement between decoded entry count and the encoded count.
+- [x] Keep the coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `ab0c99a4`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary byte inputs cannot panic the OpenType DeltaSetIndexMap decoder; every successful decode reports the exact map extent and a non-empty entry list matching the encoded count. Standard test execution runs all fuzz seeds; extended fuzz exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeDeltaSetIndexMap`. CI is ignored.
+
+
 ## Stage 125 — Cover malformed DeltaSetIndexMap headers and entry bounds (2026-12-28)
 
 - [x] Add direct parser rejection cases for truncated headers and format-1 counts.
