@@ -17959,6 +17959,7 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 		{name: "positive interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}, coordinate: 0.5, want: 0.5},
 		{name: "negative interpolation", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: -0.5, End: 0}}}, coordinate: -0.625, want: 0.75},
 		{name: "region boundary", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 1, want: 0},
+		{name: "nonzero peak with zero-straddling support is ignored", region: variationRegion{Axes: []variationRegionAxis{{Start: -1, Peak: 0.5, End: 1}}}, coordinate: 0, want: 1},
 	}
 	for _, tc := range cases {
 		axis := tc.region.Axes[0]
