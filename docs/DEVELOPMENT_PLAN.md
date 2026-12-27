@@ -917,9 +917,9 @@
 - [x] Require both the allocating ItemVariationStore decoder and encoded-length preflight to reject every malformed fixture with the support-coordinate diagnostic.
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `e61bd56f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The decoder and preflight consistently reject support coordinates outside the normalized F2DOT14 domain and any violation of start ≤ peak ≤ end, while Stage 181's exact inclusive endpoints remain accepted.
 
@@ -930,8 +930,21 @@
 - [x] Verify negative infinity, positive infinity, and NaN are rejected with the normalized-coordinate diagnostic.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `19b918f2`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. Stage 182 remains implemented but awaiting its own user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Runtime VariationRegion scalar evaluation accepts only finite normalized coordinates in the inclusive [-1, +1] interval; the first representable values outside either endpoint and all non-finite values are rejected.
+
+
+## Stage 184 — Validate ItemVariationData delta-row shape before evaluation (2026-12-28)
+
+- [x] Add a defensive invariant check in `evaluateDelta`: the selected delta row must contain exactly one value for each RegionIndex.
+- [x] Return a descriptive error for both short and overlong in-memory rows instead of risking an out-of-range panic or silently ignoring extra values.
+- [x] Add short-row and long-row regression cases to the existing `font_test.go`; no new test file.
+- [x] Commit production and regression changes directly to `main`: `9f885274`, `2a7fbf36`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Evaluation rejects malformed delta-row cardinality deterministically and never indexes a row before verifying its shape.
