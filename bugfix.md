@@ -6695,3 +6695,18 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Set 0 contains glyph 3 while the intervening mark is glyph 2; the contextual rule should skip glyph 2, substitute only the second input glyph, and preserve the skipped mark cluster.
 - Commits: `6a72e780822810a36e23abc6939c374085e199ad` (initial fixture), `b6fec4e18d9ea770eff9c029508915f64cf91c18` (initial relocation), `f844aabab02b5cfe1475a2d41e587d5ff5f64f41` (remove duplicate draft), and `c8cf6ce1a24461c951544faa07c74e44109800ed` (correct per-field subtable offsets).
 - **Validation:** Pending focused and full local test runs. No production code changed.
+
+## 2026-12-27 — ChainContextSubst UseMarkFilteringSet regression accepted
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing, including `TestSFNTShaperAppliesGSUBChainContextMarkFilteringSetFromGDEF`.
+- Stage 4107 is accepted based on this user-reported full-suite result.
+- The test covers a real parsed GDEF 1.2 MarkGlyphSetsDef, the trailing GSUB MarkFilteringSet index, and preservation of a mark cluster outside the selected set.
+- No production code change was needed.
+
+## New regression — GSUB→GPOS after GDEF-filtered ChainContextSubst
+
+- Added `TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF` in `font_gdef_test.go`.
+- The synthetic SFNT includes a Type-6 ChainContextSubst Format 3 lookup using GDEF 1.2 UseMarkFilteringSet, a nested SingleSubst mapping the second input glyph to glyph 4, and a GPOS SinglePos lookup whose Coverage contains only glyph 4.
+- Assertions require the substituted glyph to receive XAdvance +25 after its base metric is recomputed, while the skipped mark retains its glyph ID, source text, and unmodified advance.
+- Commits: `acdb59f2c2e970782d82a42c612f74d7e0ab8c7d` (handoff regression) and `7a34d75943a96ed8a81376995155402efe581b67` (GPOS layout offset correction).
+- **Validation:** Pending focused and full local test runs. No production code changed.
