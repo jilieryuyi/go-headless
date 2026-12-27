@@ -26762,7 +26762,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Inspect the PairPos visible-glyph traversal helper and confirm that clusters without a glyph are skipped rather than treated as PairPos participants.
 - [x] Add a focused regression to the existing `font_test.go` covering leading positions, interspersed glyphless clusters, the final glyph, and end-of-run behavior.
-- [ ] Run the focused regression and full `go test ./... -json -timeout=300s`; user confirmation pending.
-- [ ] Review shaping-run construction to establish whether glyphless clusters are transparent to PairPos or whether any run-boundary metadata must stop cross-boundary matching.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed with the focused helper regression.
+- [x] Extend the selected PairPos format 2 integration fixture with a standalone glyphless variation selector between the two visible glyphs; verify that both selected Lookups still adjust the visible pair and leave the glyphless cluster untouched.
+- [x] Review shaping-run construction: `ShapeText` builds one ordered cluster stream, and standalone variation selectors are retained as glyphless clusters rather than creating separate shaping runs. PairPos intentionally skips them when finding adjacent visible glyphs.
 
-**Status:** IN PROGRESS. The helper-level regression is committed; execution and the higher-level shaping-run contract remain to be verified.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. PairPos matching is verified at helper and selected-lookup integration levels across an intervening glyphless cluster.
+
+
+## GSUB Stage 3979 — Verify ligature matching across glyphless clusters
+
+- [x] Audit the filtered GSUB ligature matcher and confirm it skips glyphless clusters when matching input components while preserving those clusters in the output stream.
+- [x] Add a regression to the existing `font_test.go` that matches a two-component ligature across an intervening standalone variation selector, checks the merged glyph/text/component metadata, and verifies that only the consumed glyph position is removed.
+- [ ] Run the focused `TestOpenTypeGSUBLigatureSkipsGlyphlessClusters` regression and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [ ] If the focused test passes, add equivalent selected-GSUB Lookup integration coverage to verify the production execution path, not only the matcher helper.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. The filtered matcher already has the intended visible-glyph traversal; the regression now locks down its preservation/removal semantics.
