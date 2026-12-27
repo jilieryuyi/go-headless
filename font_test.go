@@ -35485,11 +35485,11 @@ func FuzzItemVariationStoreExtentPreflightMatchesDecoder(f *testing.F) {
 	f.Add([]byte{
 		0, 1, 0, 0, 0, 8, 0, 0,
 		0, 1, 0, 1,
-		0, 0, 0x20, 0x40, 0x40, 0,
+		0, 0, 0x20, 0, 0x40, 0,
 	})
 	f.Add([]byte{
 		0, 1, 0, 0, 0, 8, 0, 1,
-		0, 0, 0, 16,
+		0, 0, 0, 22,
 		0, 1, 0, 1,
 		0, 0, 0x20, 0x40, 0x40, 0,
 		0, 1, 0, 1, 0, 1, 0, 0, 0, 7,
