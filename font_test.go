@@ -35750,6 +35750,66 @@ func FuzzDeltaSetIndexMapPreflightMatchesDecoder(f *testing.F) {
 }
 
 
+// FuzzOpenTypeDeltaSetIndexMap exercises the GPOS/OpenType DeltaSetIndexMap
+// decoder with arbitrary bytes. Successful decodes must report the exact
+// encoded extent, retain a non-empty bounded entry list, and leave any
+// following sibling bytes outside the map.
+func FuzzOpenTypeDeltaSetIndexMap(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0x03, 0, 1, 0xa5},
+		{0, 0x17, 0, 1, 0x12, 0x34},
+		{0, 0x2b, 0, 1, 0x12, 0x34, 0x56},
+		{0, 0x3f, 0, 1, 0x12, 0x34, 0x56, 0x78},
+		{1, 0x3f, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78},
+		{0, 0xc0, 0, 1, 0},
+		{0, 0, 0, 1},
+		{1, 0, 0, 0},
+		{2, 0, 0, 1, 0},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		indices, encodedSize, err := parseOpenTypeDeltaSetIndexMap(data)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 {
+			t.Fatalf("decoder accepted a map shorter than its header: data=%x size=%d", data, encodedSize)
+		}
+		format := data[0]
+		headerSize := 4
+		entryCount := int(binary.BigEndian.Uint16(data[2:4]))
+		switch format {
+		case 0:
+		case 1:
+			if len(data) < 6 {
+				t.Fatalf("decoder accepted a truncated format-1 header: data=%x size=%d", data, encodedSize)
+			}
+			headerSize = 6
+			entryCount32 := binary.BigEndian.Uint32(data[2:6])
+			if uint64(entryCount32) > uint64(len(data)) {
+				t.Fatalf("decoder accepted an entry count larger than its input: count=%d data=%x", entryCount32, data)
+			}
+			entryCount = int(entryCount32)
+		default:
+			t.Fatalf("decoder accepted unsupported map format %d: data=%x", format, data)
+		}
+		entrySize := int((data[1]>>4)&0x03) + 1
+		wantSize := headerSize + entryCount*entrySize
+		if encodedSize != wantSize {
+			t.Fatalf("encoded size=%d, want exact header+entries size %d (format=%d count=%d entrySize=%d): data=%x",
+				encodedSize, wantSize, format, entryCount, entrySize, data)
+		}
+		if encodedSize > len(data) {
+			t.Fatalf("encoded size=%d exceeds input length=%d: data=%x", encodedSize, len(data), data)
+		}
+		if len(indices) != entryCount || len(indices) == 0 {
+			t.Fatalf("decoded %d indices for encoded entry count %d: data=%x", len(indices), entryCount, data)
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
