@@ -21703,6 +21703,77 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if !matched { t.Fatal("outer context rule did not match") }
 	if clusters[2].GlyphID != 9 { t.Fatalf("nested chain substitution glyph = %d, want 9", clusters[2].GlyphID) }
 
+	// Parent and nested contextual lookups have independent LookupFlags.
+	t.Run("parent IgnoreMarks does not leak into nested lookup", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true}, // mark skipped by the parent only
+			{GlyphID: 4, HasGlyph: true},
+		}
+		outer := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{2}, {4}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 7}},
+		}
+		nested := &openTypeChainContextSubstitutionRule{
+			Backtrack: [][]uint16{{3}},
+			Input: [][]uint16{{4}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+		}
+		gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 1, 3, 1}}
+		flags := map[uint16]uint16{7: 0, 8: 0}
+		sets := map[uint16]uint16{}
+		var path openTypeGSUBNestedLookupPath
+		leave, err := path.enter(2, 0)
+		if err != nil { t.Fatal(err) }
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 1, outer, map[uint16]openTypeSingleSubstitutionLookup{8: {{4: 9}}},
+			nil, nil, nil, nil, map[uint16][]*openTypeChainContextSubstitutionRule{7: {nested}},
+			0x0008, 0, gdef, flags, sets, &path, 0,
+		)
+		leave()
+		if err != nil { t.Fatalf("apply parent IgnoreMarks contextual lookup: %v", err) }
+		if !matched || clusters[3].GlyphID != 9 {
+			t.Fatalf("nested lookup inherited parent IgnoreMarks: matched=%v clusters=%#v", matched, clusters)
+		}
+	})
+
+	t.Run("nested IgnoreMarks does not leak into parent lookup", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true}, // mark skipped by nested lookup only
+			{GlyphID: 5, HasGlyph: true},
+		}
+		outer := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{2}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+		}
+		nested := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{2}},
+			Lookahead: [][]uint16{{5}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+		}
+		gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 1, 3, 1, 1}}
+		flags := map[uint16]uint16{7: 0x0008, 8: 0}
+		sets := map[uint16]uint16{}
+		var path openTypeGSUBNestedLookupPath
+		leave, err := path.enter(2, 0)
+		if err != nil { t.Fatal(err) }
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, outer, map[uint16]openTypeSingleSubstitutionLookup{8: {{2: 9}}},
+			nil, nil, nil, nil, map[uint16][]*openTypeChainContextSubstitutionRule{7: {nested}},
+			0, 0, gdef, flags, sets, &path, 0,
+		)
+		leave()
+		if err != nil { t.Fatalf("apply nested IgnoreMarks contextual lookup: %v", err) }
+		if !matched || clusters[0].GlyphID != 9 {
+			t.Fatalf("nested IgnoreMarks did not independently skip mark: matched=%v clusters=%#v", matched, clusters)
+		}
+		if clusters[1].GlyphID != 3 {
+			t.Fatalf("nested IgnoreMarks removed or changed mark cluster: %#v", clusters)
+		}
+	})
+
 	// A nested Type-6 cycle must be rejected and the outer transaction rolled back.
 	clusters = []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}, {GlyphID: 3, HasGlyph: true}}
 	cyclic := &openTypeChainContextSubstitutionRule{
