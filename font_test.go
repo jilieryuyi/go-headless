@@ -37019,6 +37019,35 @@ func TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions(t *te
 	}
 }
 
+func buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(alias int) []byte {
+	data := make([]byte, 36)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+	classOffsets := [3]uint16{20, 24, 28}
+	classOffsets[alias] = 12 // Deliberately alias Coverage.
+	binary.BigEndian.PutUint16(data[4:], classOffsets[0])
+	binary.BigEndian.PutUint16(data[6:], classOffsets[1])
+	binary.BigEndian.PutUint16(data[8:], classOffsets[2])
+	binary.BigEndian.PutUint16(data[10:], 0) // No class sets.
+	// This byte sequence is valid both as Coverage format 1 (one glyph)
+	// and ClassDef format 1 (one glyph assigned to class zero).
+	copy(data[12:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
+	copy(data[20:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
+	copy(data[28:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
+	return data
+}
+
+func TestOpenTypeChainContextPositionFormat2RejectsCoverageClassDefAliases(t *testing.T) {
+	for alias, name := range []string{"backtrack", "input", "lookahead"} {
+		t.Run(name, func(t *testing.T) {
+			data := buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(alias)
+			if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+				t.Fatalf("ChainContextPos Format 2 accepted Coverage/%s ClassDef offset alias", name)
+			}
+		})
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
 		// Coverage and ClassDef offsets alias the same child table.
@@ -37075,6 +37104,10 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 
 func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
+		// Coverage aliases each of the three ClassDef child tables.
+		buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(0),
+		buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(1),
+		buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(2),
 		// Backtrack and Input ClassDef offsets alias.
 		{0, 2, 0, 12, 0, 18, 0, 18, 0, 30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		// Input and Lookahead ClassDef offsets alias.
