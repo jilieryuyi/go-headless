@@ -2023,16 +2023,28 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 		if flags != nil && flags.matchedCursivePairs != nil && flags.matchedCursivePairs[pairKey] { continue }
 		exit,ok:=lookup.records[left.GlyphID]; if !ok || exit.Exit==nil { continue }
 		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
-		if err := validateGPOSMarkOffsets(left.XOffset+left.Advance, left.YOffset); err != nil {
+		leftPenX := left.XOffset + left.Advance
+		leftPenY := left.YOffset
+		if err := validateGPOSMarkOffsets(leftPenX, leftPenY); err != nil {
 			return errors.New("goheadless: GPOS CursivePos received a non-finite source offset")
 		}
-		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale); if err != nil { return err }
-		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale); if err != nil { return err }
-		newXOffset := left.XOffset + left.Advance + exitX - entryX
-		newYOffset := left.YOffset + exitY - entryY
-		if math.IsNaN(newXOffset) || math.IsInf(newXOffset, 0) ||
-			math.IsNaN(newYOffset) || math.IsInf(newYOffset, 0) {
-			return errors.New("goheadless: GPOS CursivePos produced a non-finite offset")
+		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale)
+		if err != nil {
+			return err
+		}
+		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale)
+		if err != nil {
+			return err
+		}
+		newXOffset := leftPenX + exitX
+		newYOffset := leftPenY + exitY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS CursivePos exit-anchor addition overflow")
+		}
+		newXOffset -= entryX
+		newYOffset -= entryY
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS CursivePos entry-anchor subtraction overflow")
 		}
 		if flags != nil && flags.matchedCursivePairs != nil { flags.matchedCursivePairs[pairKey] = true }
 		right.XOffset = newXOffset
