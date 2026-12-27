@@ -26631,6 +26631,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Cross-check DeltaSetIndexMap logical-index behavior against the OpenType common table formats specification.
 - [x] Add a two-axis regression where mapCount is smaller than axisCount; verify later axis indices reuse the final mapping entry.
 - [x] Keep the regression in the existing `font_test.go`; retain the implementation's last-entry fallback behavior.
+- [x] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`; user reports all tests pass.
+
+**Status:** COMPLETE (100%). The short-map last-entry fallback behavior is now covered and user-validated.
+
+
+## GSUB Stage 3966 — avar 2.0 nullable variation-store behavior
+
+- [x] Verify avar 2.0's nullable offsets and processing semantics against the OpenType/HarfBuzz implementation notes.
+- [x] Add a regression for a null `varStoreOffset`: preserve valid per-axis segment mapping and skip cross-axis deltas.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
 - [ ] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`.
 
-**Status:** TEST ADDED — VALIDATION PENDING. The expected fallback behavior is specified by OpenType; final acceptance awaits the user's local test run.
+**Status:** TEST ADDED — VALIDATION PENDING. The null-store case follows the nullable-offset behavior in the avar 2.0 header and should retain stage-2 segment mapping.
