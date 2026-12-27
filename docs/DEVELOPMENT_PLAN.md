@@ -301,7 +301,7 @@
 
 ### Stage 4t — Verify real-font GPOS MarkToLigature attachment
 
-- [x] Inspect DejaVu Sans selected Latin GPOS MarkToLigature lookups and dynamically identify a compatible GSUB ligature, component anchor, and combining mark from the font's own cmap and lookup data.
+- [x] Add runtime discovery of a compatible GSUB ligature, selected Latin MarkToLigature lookup, component anchor, and combining mark from the font's own cmap and lookup data; actual fixture availability is gated by the new local test.
 - [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape the discovered ligature followed by its covered combining mark.
 - [x] Resolve Anchor formats through the production anchor-position helper and independently calculate the final-component offsets, including the ligature advance.
 - [x] Verify the output glyph sequence, source-text integrity, exact ligature component metadata, and non-zero attachment displacement; no new test file.
