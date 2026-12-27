@@ -1732,6 +1732,7 @@
 - [x] Reference the higher-offset child before the lower-offset child across Backtrack, Input, and Lookahead.
 - [x] Assert exact decoded glyphs at every section position, proving child extents stop at the immediately adjacent sibling boundary.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit implementation directly to `main`: `d45217ef` (test and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
