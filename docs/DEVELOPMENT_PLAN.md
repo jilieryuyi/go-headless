@@ -1,3 +1,14 @@
+## Stage 53 follow-up — Fix fvar instance-size identifier scope (2026-12-27)
+
+- [x] Reproduce the reported compile-stage issue by inspecting the `VariationAxes` declaration/use sites.
+- [x] Give the table-level minimum instance prefix a dedicated name and compute the PostScript-name offset within the instance-validation loop, eliminating cross-block identifier coupling.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — compile fix committed directly to `main`; awaiting user-local full-suite feedback.
+
+**Acceptance:** `font_variations.go` compiles and the full local test suite passes. CI is ignored.
+---
+
 ## Stage 53 — Support forward-compatible fvar record extensions (2026-12-27)
 
 - [x] Audit the fvar parser's declared axis and instance record-size handling.
