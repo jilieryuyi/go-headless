@@ -3429,7 +3429,7 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	lookupList := make([]byte, 2+4+8+len(context)+8+len(ligature))
 	put16(lookupList, 0, 2)
 	put16(lookupList, 2, 6)
-	put16(lookupList, 4, 6+8+len(context))
+	put16(lookupList, 4, uint16(6+8+len(context)))
 	put16(lookupList, 6, 5) // ContextSubst.
 	put16(lookupList, 8, 0)
 	put16(lookupList, 10, 1)
