@@ -1512,3 +1512,15 @@
 
 **Acceptance:** Both Format 2 parsers reject class-set child offsets that alias a distinct Coverage/ClassDef sibling table, not only duplicate offsets within the same child-table category.
 
+## Stage 224 — Reject aliased ChainContextPos Format 2 ClassDef siblings (2026-12-28)
+
+- [x] Add a direct ChainContextPos Format 2 regression test where BacktrackClassDef and InputClassDef share the same child offset.
+- [x] Verify rejection happens at sibling-offset validation before any aliased child table is decoded.
+- [x] Keep the test in the existing `font_test.go`; no new test file.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+
+- [x] Commit directly to `main`: `a0c731db`.
+
+**Status:** IN_PROGRESS — ClassDef sibling alias regression test committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 2 rejects duplicate offsets among its Backtrack, Input, and Lookahead ClassDef child tables.
