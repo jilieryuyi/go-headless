@@ -25567,3 +25567,88 @@ func TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData(t *te
 		}
 	})
 }
+
+
+// TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph verifies that
+// ValueFormat2 presence, rather than nonzero adjustment values, controls
+// PairPos second-glyph consumption for both PairPos formats.
+func TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph(t *testing.T) {
+	format1 := make([]byte, 24)
+	binary.BigEndian.PutUint16(format1[0:], 1) // PairPos format 1
+	binary.BigEndian.PutUint16(format1[2:], 18) // Coverage
+	binary.BigEndian.PutUint16(format1[6:], 1) // ValueFormat2: XPlacement
+	binary.BigEndian.PutUint16(format1[8:], 1) // PairSetCount
+	binary.BigEndian.PutUint16(format1[10:], 12)
+	binary.BigEndian.PutUint16(format1[12:], 1) // PairValueCount
+	binary.BigEndian.PutUint16(format1[14:], 4) // second glyph
+	// The ValueRecord2 XPlacement is explicitly present and zero.
+	binary.BigEndian.PutUint16(format1[18:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(format1[20:], 1)
+	binary.BigEndian.PutUint16(format1[22:], 3)
+
+	format2 := make([]byte, 36)
+	binary.BigEndian.PutUint16(format2[0:], 2) // PairPos format 2
+	binary.BigEndian.PutUint16(format2[2:], 18) // Coverage
+	binary.BigEndian.PutUint16(format2[6:], 1) // ValueFormat2: XPlacement
+	binary.BigEndian.PutUint16(format2[8:], 24) // ClassDef1
+	binary.BigEndian.PutUint16(format2[10:], 30) // ClassDef2
+	binary.BigEndian.PutUint16(format2[12:], 1) // Class1Count
+	binary.BigEndian.PutUint16(format2[14:], 1) // Class2Count
+	// The single class-matrix ValueRecord2 is explicitly present and zero.
+	binary.BigEndian.PutUint16(format2[18:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(format2[20:], 1)
+	binary.BigEndian.PutUint16(format2[22:], 3)
+	binary.BigEndian.PutUint16(format2[24:], 1) // empty ClassDef1 format 1
+	binary.BigEndian.PutUint16(format2[30:], 1) // empty ClassDef2 format 1
+
+	check := func(t *testing.T, value gposPairAdjustment) {
+		t.Helper()
+		if !value.SecondValueRecordPresent {
+			t.Fatal("explicit zero ValueRecord2 was not retained as present")
+		}
+		if value.XPlacement != 0 || value.YPlacement != 0 || value.XAdvance != 0 || value.YAdvance != 0 ||
+			value.SecondXPlacement != 0 || value.SecondYPlacement != 0 || value.SecondXAdvance != 0 || value.SecondYAdvance != 0 {
+			t.Fatalf("zero ValueRecords produced nonzero adjustment: %+v", value)
+		}
+		left := &ShapedCluster{GlyphID: 3, HasGlyph: true}
+		right := &ShapedCluster{GlyphID: 4, HasGlyph: true}
+		matchedPairs := map[uint64]bool{}
+		matchedPairConsumesSecond := map[uint64]bool{}
+		consumedGlyphs := map[int]bool{}
+		const pairKey uint64 = 0x0000000300000004
+		consumes, err := applyOpenTypeGPOSPairMatch(left, right, value, 1, nil, pairKey, 1, matchedPairs, matchedPairConsumesSecond, consumedGlyphs)
+		if err != nil {
+			t.Fatalf("apply zero-valued PairPos records: %v", err)
+		}
+		if !consumes || !matchedPairs[pairKey] || !matchedPairConsumesSecond[pairKey] || !consumedGlyphs[1] {
+			t.Fatalf("zero ValueRecord2 did not consume second glyph: consumes=%v matched=%v pairConsumes=%v consumed=%v", consumes, matchedPairs[pairKey], matchedPairConsumesSecond[pairKey], consumedGlyphs[1])
+		}
+		if left.XOffset != 0 || left.YOffset != 0 || left.Advance != 0 || left.YAdvance != 0 ||
+			right.XOffset != 0 || right.YOffset != 0 || right.Advance != 0 || right.YAdvance != 0 {
+			t.Fatalf("zero ValueRecords changed glyph positioning: left=%+v right=%+v", *left, *right)
+		}
+	}
+
+	t.Run("PairPos format 1", func(t *testing.T) {
+		pairs, err := parseOpenTypePairPositionFormat1(format1, 8)
+		if err != nil {
+			t.Fatalf("parse PairPos format 1 with zero ValueRecord2: %v", err)
+		}
+		value, ok := pairs[uint32(3)<<16|4]
+		if !ok {
+			t.Fatal("PairPos format 1 pair (3,4) missing")
+		}
+		check(t, value)
+	})
+	t.Run("PairPos format 2", func(t *testing.T) {
+		lookup, err := parseOpenTypePairPositionFormat2(format2, 8)
+		if err != nil {
+			t.Fatalf("parse PairPos format 2 with zero ValueRecord2: %v", err)
+		}
+		value, ok := lookup.adjustment(3, 4)
+		if !ok {
+			t.Fatal("PairPos format 2 class pair (3,4) missing")
+		}
+		check(t, value)
+	})
+}
