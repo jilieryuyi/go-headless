@@ -9365,3 +9365,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: b15b8b17c093b69474a834a675b4fab6969ca2e3; regression commit: a08dcd9d2087e4706de1590914b760ade03283c2. The Stage 4130 full-suite pass was reported before these changes and does not validate Stage 4131. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** For every source-only continuation with flattened component metadata, concatenating the preserved component strings must exactly equal the continuation cluster's original Text before those components can advance the ligature component index. Mismatches leave marks unattached and preserve source metadata; valid BMP/supplementary variation-selector cases continue to match.
+
+
+## Font shaping Stage 4132 — Include lookup-filtered glyph advances in MarkToMark attachment
+
+- [x] Reproduce MarkToMark attachment where MarkAttachmentType filtering skips an intervening mark but that glyph still has nonzero advance.
+- [x] Accumulate advances for every cluster from the selected Mark2 parent up to (but excluding) the current Mark1 glyph, including lookup-filtered glyphs.
+- [x] Validate each accumulated advance and return a specific overflow error before mutating the target mark.
+- [x] Add a regression to the existing font_gdef_test.go module verifying filtered parent discovery, full advance compensation, and no mutation of the skipped mark.
+- [ ] Run `go test . -run '^TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: 3bf45190efe0009a2da328644f42ad01fd56eb5e; test commits: e5236e168c9176e5c29760b3951bbfadafb9c822 and cc797ac4025c5ec39e810cda971c881b16e8b0cf. The Stage 4131 full-suite pass was reported before these changes and does not validate Stage 4132. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** A MarkToMark lookup may skip glyphs according to GDEF LookupFlag when locating the parent, but all skipped glyph advances between that parent and the target mark remain part of the pen displacement. The resulting attachment offset compensates for the complete span without changing ignored glyphs.
