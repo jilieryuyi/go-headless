@@ -1039,9 +1039,17 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 			}
 			backtrack, parseErr := readClasses("backtrack", 0, backtrackClasses)
 			if parseErr != nil { return nil, parseErr }
-			inputClassCount, parseErr := readClasses("input", 1, inputClasses)
-			if parseErr != nil { return nil, parseErr }
-			inputTail := inputClassCount[1:]
+			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d input count", setIndex, ruleIndex) }
+			inputGlyphCount := int(binary.BigEndian.Uint16(ruleData[pos:]))
+			pos += 2
+			if inputGlyphCount < 1 || inputGlyphCount-1 > (len(ruleData)-pos)/2 { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst ClassSet %d ClassRule %d input count", setIndex, ruleIndex) }
+			inputTail := make([][]uint16, inputGlyphCount-1)
+			for i := range inputTail {
+				classID := binary.BigEndian.Uint16(ruleData[pos+i*2:])
+				inputTail[i] = expandClass(inputClasses, classID)
+				if len(inputTail[i]) == 0 { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst ClassRule references empty input class %d", classID) }
+			}
+			pos += len(inputTail)*2
 			lookahead, parseErr := readClasses("lookahead", 0, lookaheadClasses)
 			if parseErr != nil { return nil, parseErr }
 			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d ClassRule %d SubstLookupRecord count", setIndex, ruleIndex) }
@@ -1150,9 +1158,16 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 			}
 			backtrack, parseErr := readGlyphs("backtrack", 0)
 			if parseErr != nil { return nil, parseErr }
-			inputCount, parseErr := readGlyphs("input", 1)
-			if parseErr != nil { return nil, parseErr }
-			inputTail := inputCount
+			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst RuleSet %d Rule %d input count", setIndex, ruleIndex) }
+			inputGlyphCount := int(binary.BigEndian.Uint16(ruleData[pos:]))
+			pos += 2
+			if inputGlyphCount < 1 || inputGlyphCount-1 > (len(ruleData)-pos)/2 { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst RuleSet %d Rule %d input count", setIndex, ruleIndex) }
+			inputTail := make([]uint16, inputGlyphCount-1)
+			for i := range inputTail {
+				inputTail[i] = binary.BigEndian.Uint16(ruleData[pos+i*2:])
+				if inputTail[i] >= glyphCount { return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst RuleSet %d Rule %d input glyph out of range", setIndex, ruleIndex) }
+			}
+			pos += len(inputTail)*2
 			lookahead, parseErr := readGlyphs("lookahead", 0)
 			if parseErr != nil { return nil, parseErr }
 			if pos > len(ruleData)-2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst RuleSet %d Rule %d SubstLookupRecord count", setIndex, ruleIndex) }
