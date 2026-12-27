@@ -9278,8 +9278,19 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [x] Extend the existing MarkToLigature continuation regression with a standalone supplementary variation selector U+E0100 between the BMP selector U+FE0F and the next source component.
 - [x] Assert both selector-only clusters remain source-only continuations and the following `i` component retains its original component metadata.
-- [ ] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` test and `go test ./... -json -timeout=300s`.
+- [x] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` test and the full suite; the user's full-suite run reported only two unrelated Runtime owner failures, so this font regression passed.
 
-**Status:** REGRESSION COMMITTED; VALIDATION PENDING. Test commit: `3ca01526e336ad1ebc276101a3c76eda0c7b8970`. This closes a gap in Stage 4122/4124: the prior standalone-selector case covered BMP U+FE0F, while U+E0100 had only been covered when attached to a base character in the same cluster. The new case verifies a standalone supplementary selector also contributes zero ligature components. No production code was changed. The preceding user-reported full-suite pass predates this test addition. CI results are excluded.
+**Status:** COMPLETED — INCLUDED IN USER-REPORTED FULL-SUITE RUN (2026-12-27); the only reported failures were unrelated Runtime owner tests. Test commit: `3ca01526e336ad1ebc276101a3c76eda0c7b8970`. This closes a gap in Stage 4122/4124: the prior standalone-selector case covered BMP U+FE0F, while U+E0100 had only been covered when attached to a base character in the same cluster. The new case verifies a standalone supplementary selector also contributes zero ligature components. No production code was changed. The preceding user-reported full-suite pass predates this test addition. CI results are excluded.
 
 **Acceptance:** Both standalone BMP and supplementary variation-selector continuations contribute zero components; the following source continuation advances exactly one component; mark anchors remain at the second component; source text and metadata are unchanged.
+
+
+## Runtime owner Stage 3612 — Preserve cleanup-before-discard ordering on shutdown
+
+- [x] Trace both concurrent Close regressions to the explicit shutdown precheck draining completions before the registered cleanup defer ran.
+- [x] Remove the premature inline drains from stop and parent-cancellation exits; let the defer stack run cleanup first, then the outer finalizer drains pending completions and closes `done`.
+- [ ] Run `TestPageRuntimeOwnerConcurrentCloseWaitsForPendingDiscardDrain`, `TestPageRuntimeOwnerConcurrentCloseWaitsForCombinedParentCancellationPanicDrain`, the reentrant shutdown-discard regression, and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; VALIDATION PENDING. Commit: `bbaf5d975e9f308febb24dd63591a2d191ca18e9`. Root cause: explicit stop/context branches called `closePendingHostCompletions` before returning, but the owner registers its cleanup defer after the finalizer defer, so normal LIFO unwinding intentionally executes cleanup before the finalizer's drain. The inline drain bypassed that ordering, explaining both the missing cleanup call while discard was blocked and the failure to start cleanup after parent cancellation. The finalizer still drains before closing `done`, so Close callers continue waiting for all discard callbacks. No local tests were run in this editing environment. CI results are excluded.
+
+**Acceptance:** Cleanup handler starts and runs exactly once before pending discard callbacks; discard panic does not skip later discards; concurrent Close callers remain blocked until cleanup and discard draining finish; `done` closes only after both phases complete.
