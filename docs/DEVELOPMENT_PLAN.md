@@ -1,3 +1,19 @@
+## Stage 3xxy — Correct RTL CursivePos chained horizontal propagation (2026-12-27)
+
+- [x] Reproduce the reported failure in `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType`.
+- [x] Preserve reverse-order RTL cross-stream (Y) attachment, where each left glyph is aligned to the already-positioned glyph on its right.
+- [x] Recompute RTL horizontal (X) origins in forward glyph order so offsets established on the left propagate through already-connected right-side glyphs.
+- [x] Reuse the existing RTL LookupFlag + MarkFilteringSet regression in `font_test.go`; no new test file or redundant fixture added.
+- [ ] Run the focused RTL CursivePos test and `go test ./... -json -timeout=300s` against the updated `main` checkout.
+
+**Status:** CODE FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+**Evidence:** Reported failure was `cluster 2 XOffset = 6, want 17`. The RTL loop previously committed horizontal offsets while traversing pairs right-to-left; a later adjustment to the preceding glyph did not propagate to the already-positioned successor. Commit: `f32253b40272d562eac22a0c4d9c084b6f64242f`. The fix retains the reverse Y pass and adds a forward X pass over eligible CursivePos pairs. The existing test already asserts the filtering-set precedence and expected chained offsets `[0, 11, 17]`. No local Go test execution is available through the connected repository editor; CI is excluded.
+
+**Acceptance:** RTL CursivePos chains preserve the expected cumulative X offsets while retaining reverse-order Y attachment, including when LookupFlag excludes intervening glyphs.
+
+---
+
 ## Stage 3xxx — Make CursivePos cluster and match-state updates atomic (2026-12-27)
 
 - [x] Reproduce the partial-state hazard: an early CursivePos pair can succeed before a later pair returns an overflow error.
