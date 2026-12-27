@@ -9076,7 +9076,7 @@ func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
 	put16(cmap, 30, 0)
 	put16(cmap, 32, 0x61) // startCode: 'a'.
 	put16(cmap, 34, 0xffff)
-	put16(cmap, 36, uint16(1-0x61)) // 'a' -> glyph 1.
+	put16(cmap, 36, uint16(0x10000+1-0x61)) // 'a' -> glyph 1.
 	put16(cmap, 38, 1)
 	put16(cmap, 40, 0)
 	put16(cmap, 42, 0)
