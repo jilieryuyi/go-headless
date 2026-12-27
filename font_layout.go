@@ -1496,6 +1496,7 @@ type openTypeMultipleSubstitutionLookup []map[uint16][]uint16
 type openTypeContextSubstitutionLookup struct {
 	LookupIndex int
 	Rules         []*openTypeContextSubstitutionRule
+	ChainRules    []*openTypeChainContextSubstitutionRule
 	Substitutions map[uint16]openTypeSingleSubstitutionLookup
 	Multiples map[uint16]openTypeMultipleSubstitutionLookup
 	Ligatures     map[uint16]map[uint16][]openTypeLigatureRule
@@ -1705,13 +1706,25 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 	for _, selectedIndex := range selected {
 		lookup, kind, lookupFlag, lookupErr := lookupData(selectedIndex)
 		if lookupErr != nil { return nil, lookupErr }
-		if kind != 5 { continue }
+		if kind != 5 && kind != 6 && kind != 7 { continue }
 		lookupCountForHeader := int(binary.BigEndian.Uint16(lookup[4:]))
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, lookupCountForHeader)
 		if markSetErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB contextual lookup: %w", markSetErr) }
 		if flagErr := validateOpenTypeLookupFlag("GSUB", lookupFlag, markFilteringSet, glyphDefinition); flagErr != nil { return nil, flagErr }
 		subtables, subErr := parseSubtables(lookup, kind, starts[selectedIndex])
 		if subErr != nil { return nil, subErr }
+		effectiveKind := kind
+		if kind == 7 {
+			var wrapped uint16
+			for i, wrapper := range subtables {
+				candidate, _, extensionErr := parseOpenTypeGSUBExtensionSubtable(wrapper)
+				if extensionErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB contextual ExtensionSubst lookup %d subtable %d: %w", selectedIndex, i, extensionErr) }
+				if i == 0 { wrapped = candidate } else if candidate != wrapped { return nil, errors.New("goheadless: inconsistent GSUB ExtensionSubst lookup types") }
+				subtables[i] = wrapper[int(binary.BigEndian.Uint32(wrapper[4:8])):]
+			}
+			effectiveKind = wrapped
+		}
+		if effectiveKind != 5 && effectiveKind != 6 { continue }
 		contextLookup := openTypeContextSubstitutionLookup{
 			LookupIndex: selectedIndex,
 			Substitutions: make(map[uint16]openTypeSingleSubstitutionLookup),
@@ -1725,7 +1738,14 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 		pending := make([]uint16, 0)
 		for _, subtable := range subtables {
 			if len(subtable) < 2 {
-				return nil, errors.New("goheadless: truncated GSUB ContextSubst subtable")
+				return nil, errors.New("goheadless: truncated GSUB contextual substitution subtable")
+			}
+			if effectiveKind == 6 {
+				rule, parseErr := parseOpenTypeChainContextSubstitutionFormat3(subtable, metrics.GlyphCount, uint16(lookupCount))
+				if parseErr != nil { return nil, parseErr }
+				contextLookup.ChainRules = append(contextLookup.ChainRules, rule)
+				for _, record := range rule.Records { pending = append(pending, record.LookupListIndex) }
+				continue
 			}
 			var rules []*openTypeContextSubstitutionRule
 			var parseErr error
@@ -1919,7 +1939,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, AlternateSubst 3, LigatureSubst 4, ContextSubst 5, ReverseChainSingleSubst 8)", index, nestedKind)
 			}
 		}
-		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
+		if len(contextLookup.Rules) > 0 || len(contextLookup.ChainRules) > 0 { result = append(result, contextLookup) }
 	}
 	return result, nil
 }
@@ -2009,7 +2029,7 @@ func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup
 	plan := make([]openTypeGSUBExecutionLookup, 0, len(contexts)+len(ligatures))
 	for i := range contexts {
 		lookup := &contexts[i]
-		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: 5, Context: lookup, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
+		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: func() uint16 { if len(lookup.ChainRules) > 0 { return 6 }; return 5 }(), Context: lookup, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
 	}
 	for _, lookup := range ligatures {
 		lookupType := lookup.LookupType
