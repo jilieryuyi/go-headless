@@ -1,3 +1,18 @@
+## Stage 191 — Fuzz versioned GDEF and MarkGlyphSets parsing (2026-12-28)
+
+- [x] Add `FuzzOpenTypeGDEF` for GDEF 1.0–1.3 headers, child offsets, and version-gated fields.
+- [x] Add `FuzzOpenTypeGDEFMarkGlyphSets` for MarkGlyphSetsDef counts, 32-bit Coverage offsets, duplicate/truncated offsets, and Coverage expansion.
+- [x] Assert accepted GDEF versions expose only fields available in that version.
+- [x] Assert accepted MarkGlyphSets results match the declared count and each expanded Coverage list is strictly sorted.
+- [x] Keep both fuzz targets in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `73b4951c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary GDEF and MarkGlyphSetsDef bytes cannot panic their parsers; accepted versioned structures and expanded glyph sets satisfy the format invariants. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeGDEF` and `go test -run=^$ -fuzz=FuzzOpenTypeGDEFMarkGlyphSets`. CI is ignored.
+
+
 ## Stage 190 — Fuzz GPOS Anchor and nested Device offsets (2026-12-28)
 
 - [x] Add `FuzzOpenTypeAnchorData` in the existing `font_test.go`.
