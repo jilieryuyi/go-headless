@@ -7998,15 +7998,22 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
 	appendTable("head", head)
-	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies twelve bytes
-	binary.BigEndian.PutUint16(loca[4:6], 6)
+	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies eighteen bytes
+	binary.BigEndian.PutUint16(loca[4:6], 9)
 	appendTable("loca", loca)
-	glyf := make([]byte, 12)
+	// Use a one-point simple glyph so both the outline decoder and the
+	// variation-aware origin path exercise a complete, non-empty record.
+	glyf := make([]byte, 18)
+	binary.BigEndian.PutUint16(glyf[0:2], 1) // one contour
 	binary.BigEndian.PutUint16(glyf[2:4], 0) // xMin
 	binary.BigEndian.PutUint16(glyf[4:6], 0xffec) // yMin = -20
 	binary.BigEndian.PutUint16(glyf[6:8], 100)
 	binary.BigEndian.PutUint16(glyf[8:10], 700)
-	binary.BigEndian.PutUint16(glyf[10:12], 0) // zero instruction bytes
+	binary.BigEndian.PutUint16(glyf[10:12], 0) // endpoint index
+	binary.BigEndian.PutUint16(glyf[12:14], 0) // zero instruction bytes
+	glyf[14] = 0x11 // on-curve; x coordinate unchanged
+	binary.BigEndian.PutUint16(glyf[15:17], 700) // y coordinate delta
+	// Byte 17 is zero alignment padding.
 	appendTable("glyf", glyf)
 	// Even a malformed VORG table must be ignored for TrueType outlines.
 	appendTable("VORG", []byte{0xff})
