@@ -23882,6 +23882,10 @@ func buildAvarNormalizationTestFont(avar []byte) *FontContainer {
 	put32(fvar, 20, uint32(int32(0)))
 	put32(fvar, 24, uint32(int32(100 << 16)))
 	put32(fvar, 28, uint32(int32(200 << 16)))
+	// Axis name IDs are required to reference the user-defined name-ID
+	// range. Keep the shared avar/HVAR/VVAR fixture valid for every
+	// variation-aware metrics path.
+	put16(fvar, 34, 256)
 	fontData := make([]byte, 0, len(fvar)+len(avar))
 	tables := make(map[string]FontTable, 2)
 	appendTable := func(tag string, data []byte) {
