@@ -1,3 +1,17 @@
+## Stage 69 — Preserve zero scalar semantics across multi-axis gvar regions (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table with ordinary and intermediate multi-axis cases where an early axis makes the tuple inactive.
+- [x] Assert the complete-axis validation change continues to return a valid zero scalar for well-formed later axes.
+- [x] Keep coverage in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`c0049608`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — valid inactive multi-axis cases are covered; local validation is pending.
+
+**Acceptance:** Ordinary and intermediate tuples remain inactive when any axis is outside support, without skipping validation of remaining axes; well-formed multi-axis inputs still return scalar zero. The user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 68 — Validate every axis in inactive gvar tuple scalars (2026-12-28)
 
 - [x] Identify early returns in `evaluateGvarTupleScalar` that stopped validation after an earlier axis made the tuple inactive.
@@ -99,7 +113,7 @@
 - [x] Commit the fixture correction directly to `main` (`72ac9588`).
 - [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the malformed fixture encoding is corrected and committed; full-suite local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete local test suite passes on 2026-12-28. The corrected fixture is committed on `main`; CI is ignored.
 
 **Acceptance:** The shared sparse-point stream decodes one point at index zero; the tuple consumes exactly its four-byte X/Y delta payload; the composite outline shifts only component zero by (+5,+2); malformed/truncated shared-point streams remain rejected; the user's full local test suite passes. CI is ignored.
 
