@@ -1022,8 +1022,8 @@
 - [x] Add direct assertions that the parsed VVAR TSB map selects (0,1) and that evaluating that mapped delta at the requested normalized coordinates returns zero. These assertions distinguish fixture/offset decoding from the metric-precedence path.
 - [x] Keep the diagnostic assertions in the existing font_test.go; no new test file.
 - [x] Commit directly to main (8ad91058).
-- [ ] Obtain user-local full-suite output. If the direct map assertions fail, fix the VVAR map encoding/parser path; if they pass while the final bearing remains 130, fix the VVAR metric application path. CI is ignored.
+- [x] User confirmed local `go test ./... -json -timeout=300s` passes against the updated main commit. The explicit map and zero-delta assertions, plus final VVAR metrics assertion, all pass. CI results remain ignored.
 
-**Status:** IN_PROGRESS — the regression now has explicit map-decoding and delta-evaluation checkpoints; the user's next local run will identify which layer still produces the nonzero TSB delta.
+**Status:** COMPLETED — local full-suite validation passed.
 
 **Acceptance:** Parsed VVAR TSB mapping is exactly (outer=0, inner=1), its evaluated delta is zero, VVAR returns the unchanged 30-unit bearing while applying the +100 advance delta, and the full local suite passes. CI is ignored.
