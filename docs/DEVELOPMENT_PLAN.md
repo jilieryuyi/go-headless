@@ -8518,9 +8518,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify the target input glyph alone receives the referenced adjustment.
 - [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead glyphs.
 - [x] Run the focused ChainContextPos Format 1 integration test.
-- [ ] Re-run focused and full-suite tests after correcting negative-case state isolation.
+- [x] Re-run focused and full-suite tests after correcting negative-case state isolation.
 
-**Status:** INVESTIGATION REQUIRED. The reset is present in the committed test, but the same negative backtrack assertion still reports a newly applied adjustment. Added direct parsed-rule and matcher assertions to isolate whether the defect is in rule decoding/matching or the SFNTShaper dispatch path. Do not mark complete until the user-reported full suite passes. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS on commit `e58b11cd11b19a8b15fe30f2904d063664d168c7`. The user confirmed `go test ./... -json -timeout=300s` passes, including the direct parsed-rule/matcher diagnostics. CI results are excluded.
 
 ## Font shaping Stage 4085 — ChainContextPos Format 2 class-based end-to-end execution
 
@@ -8529,20 +8529,32 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Exercise SequenceIndex dispatch to a non-selected SinglePos dependency.
 - [x] Assert only the intended input glyph receives the referenced adjustment.
 - [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead classes.
-- [ ] Run the focused ChainContextPos Format 2 integration test.
-- [ ] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
-- [ ] Run `go test ./... -json -timeout=300s`.
+- [x] Run the focused ChainContextPos Format 2 integration test.
+- [x] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
 
-**Status:** INVESTIGATION REQUIRED. The negative backtrack case still reports a newly applied adjustment despite resetting all cluster offsets. Added direct parsed-rule and matcher assertions to isolate class expansion/matching from the shaper dispatch path. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS on commit `e58b11cd11b19a8b15fe30f2904d063664d168c7`. The class-based negative-match checks and direct matcher diagnostics are included in the passing run. CI results are excluded.
 
 ## Font shaping Stage 4086 — ChainContextPos Format 3 coverage rejection
 
 - [x] Extend the selected Format 3 SFNTShaper fixture with negative backtrack, first-input, second-input, and lookahead coverage cases.
 - [x] Reset all positioning state before each negative execution to keep cases independent.
-- [ ] Run the focused ChainContextPos Format 3 integration test.
-- [ ] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
+- [x] Run the focused ChainContextPos Format 3 integration test.
+- [x] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS on commit `e58b11cd11b19a8b15fe30f2904d063664d168c7`. All four Format 3 coverage mismatch cases are included in the passing run. CI results are excluded.
+
+## Font shaping Stage 4087 — Nested contextual GPOS lookup dispatch and cycle rejection
+
+- [x] Add a nested ContextPos → ContextPos → SinglePos dispatch regression.
+- [x] Verify SequenceIndex is preserved at each nested dispatch level.
+- [x] Add a same-lookup/same-position cycle rejection regression.
+- [x] Assert cyclic execution does not partially modify the caller's cluster state.
+- [ ] Run the focused nested contextual lookup test.
+- [ ] Run the contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The new cases verify that each chained coverage boundary rejects the rule without dispatching its referenced SinglePos adjustment. CI results are excluded.
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The test exercises nested referenced lookup dispatch and the active-stack cycle guard. CI results are excluded.
 
-**Next:** Audit contextual lookup recursion, nested lookup dispatch, and LookupFlag boundary behavior.
+**Next:** Add nested LookupFlag filtering cases, then exercise the recursion depth limit at the boundary.

@@ -27079,3 +27079,70 @@ func TestGPOSPairPosZeroValueFormat2StillConsumesSecondGlyph(t *testing.T) {
 		check(t, value)
 	})
 }
+
+// TestGPOSNestedContextualLookupDispatch exercises a ContextPos lookup that
+// dispatches to another ContextPos lookup, which in turn dispatches to a
+// non-selected SinglePos dependency. It also verifies same-position cycles
+// are rejected instead of recursing indefinitely.
+func TestGPOSNestedContextualLookupDispatch(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 15, HasGlyph: true},
+		{GlyphID: 19, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}, {15}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{15}, {19}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{
+				15: {XPlacement: 23},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute nested contextual lookup chain: %v", err)
+	}
+	if clusters[1].XOffset != 23 || clusters[0].XOffset != 0 || clusters[2].XOffset != 0 {
+		t.Fatalf("nested contextual positioning offsets = [%v %v %v], want [0 23 0]",
+			clusters[0].XOffset, clusters[1].XOffset, clusters[2].XOffset)
+	}
+
+	cycleLookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{10}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+			}},
+		},
+	}
+	cycleClusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+	err := applyGPOSContextualLookup(cycleClusters, cycleLookups, 0, 1)
+	if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+		t.Fatalf("cyclic contextual lookup error = %v, want cycle rejection", err)
+	}
+	if cycleClusters[0].XOffset != 0 {
+		t.Fatalf("cyclic contextual lookup partially changed cluster: %+v", cycleClusters[0])
+	}
+}
+
