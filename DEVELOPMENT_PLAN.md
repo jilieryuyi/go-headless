@@ -27130,6 +27130,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 **Status:** IMPLEMENTED — REGRESSION FIXED, REVALIDATION PENDING (2026-12-27). Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc`. The parser regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. A follow-up run exposed that the malformed-overlap fixture itself expanded Coverage to two glyphs while declaring one Sequence, so the parser correctly rejected the cardinality mismatch before reaching the intended overlap assertion. Commit `a5a0611a0f7aedd78d4de6c66bfc2c52660b016c` changes the fixture to a one-glyph range, allowing the intended Sequence/Coverage boundary check to be exercised. The corrective fixture needs a fresh focused and full-suite run.
 
+A subsequent user run reported the same cardinality mismatch after this fix. The committed diff `a5a0611a0f7aedd78d4de6c66bfc2c52660b016c` confirms the remote `main` fixture now writes `endGlyph=1` at byte offset 20 (instead of 2); with Format 2 at offset 14, rangeCount=1, startGlyph=1, endGlyph=1, startCoverageIndex=0, expanded Coverage cardinality is exactly one and matches SequenceCount. The repeated error therefore does not match the current committed fixture; verify the local checkout is on the updated `main` before changing parser logic.
+
 ## GSUB Stage 4035 — End-to-end MultipleSubst Coverage Format 2 shaping — 2026-12-27
 
 - [x] Add a complete DFLT/rlig GSUB Lookup Type 2 fixture with Coverage Format 2 covering two adjacent input glyphs.
