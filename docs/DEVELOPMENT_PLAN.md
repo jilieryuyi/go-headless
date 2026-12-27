@@ -9315,3 +9315,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Commit: `0fe43fc77e75ef32096a1464a3f13c3ad329d9dc`. The latest user-reported full-suite pass contains no remaining Runtime owner failures. Cleanup is explicitly invoked at each shutdown exit, with deferred cleanup retained as an idempotent fallback; completion drain remains in the outer finalizer. Tests were not executed in this editing environment. CI results are excluded. Commit: `0fe43fc77e75ef32096a1464a3f13c3ad329d9dc`. The previous change relied solely on the cleanup defer, but the reported failures show the shutdown paths were reaching finalization without the expected cleanup side effect. This revision makes cleanup explicit at each shutdown return point, while preserving the deferred idempotent fallback. The finalizer still drains pending completions only after cleanup returns and closes `done` last. No local tests were run in this editing environment. CI results are excluded.
 
 **Acceptance:** Cleanup executes exactly once for explicit Close and parent cancellation, before any queued discard callback; cleanup panic is contained; all pending discards run; concurrent Close callers wait until `done` closes.
+
+
+## Font shaping Stage 4128 — Multi-component selector-bearing source continuation
+
+- [x] Extend the existing MarkToLigature variation-selector regression with one source-only continuation carrying two flattened component strings.
+- [x] Put a BMP selector on the first source component and a supplementary selector on the second, then verify both are ignored only for component comparison.
+- [x] Assert marks inside and after the non-contiguous ligature span select the third component anchor.
+- [x] Assert the original source text and both component metadata strings remain unchanged.
+- [ ] Run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s`.
+
+**Status:** REGRESSION COMMITTED; VALIDATION PENDING. Test commit: `68a278b6003a5dec464d6db207195457059d3efb`. This extends coverage beyond the single-component source-text fallback path to the flattened multi-component metadata path. The expected third-component anchor yields offsets `(-455,54)` after the ligature advance and mark-anchor subtraction. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** A source-only continuation carrying multiple components advances the ligature component index once per metadata component, strips trailing BMP/supplementary variation selectors only for matching, preserves source text and metadata, and attaches subsequent marks to the final represented component.
