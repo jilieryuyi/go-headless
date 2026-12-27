@@ -25196,6 +25196,56 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 		}
 	})
 
+	t.Run("GPOS aliased language records retain each tag", func(t *testing.T) {
+		// DFLT default selects dist (feature 0). ENG and FRA both alias
+		// the same named LangSys, which selects kern (feature 1).
+		data := make([]byte, 76)
+		put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
+		put16(0, 1)
+		copy(data[2:6], "DFLT")
+		put16(6, 8)
+		put16(8, 16) // default LangSys
+		put16(10, 2)
+		copy(data[12:16], "ENG ")
+		put16(16, 24)
+		copy(data[18:22], "FRA ")
+		put16(22, 24) // FRA aliases ENG's LangSys
+		// Default LangSys at Script+16 selects Feature 0.
+		put16(24, 0)
+		put16(26, 0xffff)
+		put16(28, 1)
+		put16(30, 0)
+		// Shared ENG/FRA LangSys at Script+24 selects Feature 1.
+		put16(32, 0)
+		put16(34, 0xffff)
+		put16(36, 1)
+		put16(38, 1)
+		// FeatureList at 50: dist then kern.
+		put16(50, 2)
+		copy(data[52:56], "dist")
+		put16(56, 14)
+		copy(data[58:62], "kern")
+		put16(62, 18)
+		put16(64, 0)
+		put16(66, 0)
+		put16(68, 0)
+		put16(70, 0)
+		for _, tc := range []struct {
+			language string
+			want []int
+		}{
+			{language: "", want: nil},
+			{language: "ENG ", want: []int{1}},
+			{language: "FRA ", want: []int{1}},
+			{language: "DEU ", want: nil},
+		} {
+			got, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 50, "DFLT", tc.language)
+			if err != nil { t.Fatalf("language %q: %v", tc.language, err) }
+			if len(got) != len(tc.want) || (len(got) > 0 && got[0] != tc.want[0]) {
+				t.Errorf("language %q selected features = %v, want %v", tc.language, got, tc.want)
+			}
+		}
+	})
 	t.Run("invalid tags", func(t *testing.T) {
 		if err := validateOpenTypeScriptLanguageTags("lat", "ENG "); err == nil {
 			t.Fatal("expected short ScriptTag to be rejected")
