@@ -1394,10 +1394,10 @@
 ## Stage 215 — Fuzz overlapping GPOS Format 1 rule payloads (2026-12-28)
 
 - [x] Add a ContextPos Format 1 seed with two distinct PosRule offsets where the first rule's declared glyph payload crosses the next rule boundary.
-- [x] Add a ChainContextPos Format 1 seed with two distinct ChainPosRule offsets where the first rule's input glyph array crosses the next rule boundary.
+- [x] Add a ChainContextPos Format 1 seed with two distinct ChainPosRule offsets where the first rule's input glyph array crosses the next rule boundary; encode the backtrack count as zero so the input-array boundary is reached.
 - [x] Keep the malformed rule-boundary seeds in the existing `font_test.go` fuzz targets.
 - [x] Correct Stage 214's Format 1 seeds to ensure the declared RuleSet offset array genuinely crosses the next sibling boundary.
-- [x] Commit directly to `main`: `145af98d`, `388d5185`.
+- [x] Commit directly to `main`: `145af98d`, `388d5185`, `5566f15f`.
 - [ ] Obtain user-local targeted and full-suite validation.
 
 **Status:** FUZZ FIXTURES UPDATED; awaiting user-local validation. CI is ignored.
