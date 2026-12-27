@@ -5815,3 +5815,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Failure cause:** The nested ExtensionSubst parser validated the wrapper header against `data[target:]` before computing the subtable's actual end. A malformed four-byte wrapper could therefore read bytes from the following Lookup and report an unrelated unsupported format instead of a truncated header.
 - **Correction:** Compute the subtable end first, respecting the bounded Lookup end and the next subtable offset, then pass only `data[target:end]` to `parseOpenTypeGSUBExtensionSubtable`. This prevents adjacent Lookup bytes from completing a truncated wrapper header.
 - **Validation:** Not run in this environment. Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and the full suite locally.
+
+
+## GSUB nested ExtensionSubst cross-Lookup boundary correction — 2026-12-27
+
+- **Status:** Code correction committed; local validation pending.
+- **Failure cause:** The previous bounded-slice fix only applied the current Lookup end when the ExtensionSubst offset was inside that Lookup slice. The nested fixture intentionally stores the extension target beyond that slice, so the parser still used the rest of the GSUB table and could consume bytes from the next Lookup.
+- **Correction:** Both wrapper-header preflight and final subtable slicing now stop at the nearest LookupList entry after the absolute ExtensionSubst target, regardless of whether the target lies inside or beyond the current Lookup slice. The existing next-subtable offset remains an additional bound.
+- **Validation:** Not run here. Re-run the focused ExtensionSubst test and the full suite locally.
