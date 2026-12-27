@@ -30441,6 +30441,55 @@ func TestParseMVARTableAllowsValueRecordsToShareDeltaSet(t *testing.T) {
 	}
 }
 
+func TestParseMVARTableResolvesDistinctOuterDeltaSets(t *testing.T) {
+	// Two ItemVariationData subtables exercise outer indices 0 and 1.
+	// Each contains two rows over the same single variation region.
+	store := make([]byte, 50)
+	binary.BigEndian.PutUint16(store[0:2], 1) // ItemVariationStore format.
+	binary.BigEndian.PutUint32(store[2:6], 16) // VariationRegionList offset.
+	binary.BigEndian.PutUint16(store[6:8], 2) // Two ItemVariationData subtables.
+	binary.BigEndian.PutUint32(store[8:12], 26)
+	binary.BigEndian.PutUint32(store[12:16], 38)
+	binary.BigEndian.PutUint16(store[16:18], 1) // One axis.
+	binary.BigEndian.PutUint16(store[18:20], 1) // One region.
+	binary.BigEndian.PutUint16(store[20:22], 0) // Start.
+	binary.BigEndian.PutUint16(store[22:24], 16384) // Peak.
+	binary.BigEndian.PutUint16(store[24:26], 16384) // End.
+	for i, values := range [][]int16{{100, 150}, {200, 250}} {
+		start := 26 + i*12
+		binary.BigEndian.PutUint16(store[start:start+2], 2) // Two rows.
+		binary.BigEndian.PutUint16(store[start+2:start+4], 1) // One word delta.
+		binary.BigEndian.PutUint16(store[start+4:start+6], 1) // One region index.
+		binary.BigEndian.PutUint16(store[start+6:start+8], 0)
+		binary.BigEndian.PutUint16(store[start+8:start+10], uint16(values[0]))
+		binary.BigEndian.PutUint16(store[start+10:start+12], uint16(values[1]))
+	}
+
+	data := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "hasc", outer: 0, inner: 1},
+		{tag: "hdsc", outer: 1, inner: 0},
+	}, 8)
+	parsed, err := parseMVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse MVAR with distinct outer indices: %v", err)
+	}
+	for _, tc := range []struct {
+		tag string
+		want float64
+	}{
+		{tag: "hasc", want: 150},
+		{tag: "hdsc", want: 200},
+	} {
+		got, err := parsed.delta(tc.tag, []float64{1})
+		if err != nil || got != tc.want {
+			t.Errorf("MVAR %q delta = %v, %v; want %v, nil", tc.tag, got, err, tc.want)
+		}
+	}
+}
+
 func TestParseMVARTableRejectsDuplicateValueTags(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	data := makeMVARTable(store, []struct {
