@@ -952,13 +952,13 @@
 
 ## Stage 73 — Evaluate gvar tuple variation scalars (2026-12-28)
 
-- [ ] Implement normalized-coordinate scalar evaluation for ordinary peak tuples, including zero-peak axes and sign/magnitude interpolation.
-- [ ] Implement intermediate-region scalar evaluation using start/peak/end coordinates and strict dimensional/range validation.
-- [ ] Reject non-finite or out-of-range normalized coordinates and malformed tuple coordinate metadata.
-- [ ] Add multi-axis, positive/negative, zero-peak, intermediate-boundary, and malformed-input tests to existing `font_test.go`; do not add a new test file.
+- [x] Implement normalized-coordinate scalar evaluation for ordinary peak tuples, including zero-peak axes and sign/magnitude interpolation.
+- [x] Implement intermediate-region scalar evaluation using start/peak/end coordinates and strict dimensional/range validation.
+- [x] Reject non-finite or out-of-range normalized coordinates and malformed tuple coordinate metadata.
+- [x] Add multi-axis, positive/negative, zero-peak, intermediate-boundary, and malformed-input tests to existing `font_test.go`; do not add a new test file.
 - [ ] Keep sparse-point IUP interpolation and glyph outline mutation out of scope until scalar behavior is independently validated.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — Stage 72 packed payload fixture has been corrected on `main` but still awaits local rerun; scalar evaluation proceeds as a separate additive layer.
+**Status:** IMPLEMENTED — ordinary and intermediate tuple scalar evaluation is committed with regression coverage; Stage 72 packed payload fixture was corrected on `main` and still awaits local rerun.
 
 **Acceptance:** tuple scalars match OpenType peak and intermediate-region rules across axes, remain in [0,1], and reject malformed coordinates; full local suite passes. CI is ignored.
