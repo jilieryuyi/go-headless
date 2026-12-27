@@ -943,8 +943,21 @@
 - [x] Return a descriptive error for both short and overlong in-memory rows instead of risking an out-of-range panic or silently ignoring extra values.
 - [x] Add short-row and long-row regression cases to the existing `font_test.go`; no new test file.
 - [x] Commit production and regression changes directly to `main`: `9f885274`, `2a7fbf36`.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+
+**Acceptance:** Evaluation rejects malformed delta-row cardinality deterministically and never indexes a row before verifying its shape.
+
+
+## Stage 185 — Cover invalid ItemVariationStore region references during evaluation (2026-12-28)
+
+- [x] Add a direct-evaluation case for a RegionIndex outside the store's region list and assert the explicit out-of-range diagnostic.
+- [x] Add a direct-evaluation case where the referenced region's axis vector does not match the store coordinate dimension and assert the dimension-mismatch diagnostic.
+- [x] Keep both cases alongside existing variation evaluation tests in `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `9b7af7a3`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
-**Acceptance:** Evaluation rejects malformed delta-row cardinality deterministically and never indexes a row before verifying its shape.
+**Acceptance:** Direct ItemVariationStore evaluation rejects invalid region references and malformed referenced-region dimensions with deterministic errors, without panicking.
