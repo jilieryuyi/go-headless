@@ -361,36 +361,52 @@ func (f *FontContainer) applyAvarSegmentMaps(normalized map[string]float64, axes
 	axisIndexMapOffset := uint64(binary.BigEndian.Uint32(table[cursor : cursor+4]))
 	varStoreOffset := uint64(binary.BigEndian.Uint32(table[cursor+4 : cursor+8]))
 	tailEnd := uint64(cursor + 8)
-	var axisIndices []variationIndex
-	if axisIndexMapOffset != 0 {
-		if axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4) {
-			return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
+	var (
+		axisIndices []variationIndex
+		mapEnd uint64
+		store *itemVariationStore
+		storeEnd uint64
+	)
+	if axisIndexMapOffset != 0 && (axisIndexMapOffset < tailEnd || axisIndexMapOffset > uint64(len(table)-4)) {
+		return fmt.Errorf("goheadless: avar axis index map offset out of bounds")
+	}
+	if varStoreOffset != 0 {
+		if varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8) {
+			return fmt.Errorf("goheadless: avar variation store offset out of bounds")
 		}
+		storeData := table[int(varStoreOffset):]
+		var err error
+		store, err = parseOpenTypeItemVariationStore(storeData)
+		if err != nil {
+			return fmt.Errorf("goheadless: invalid avar variation store: %w", err)
+		}
+		storeLength, lengthErr := itemVariationStoreEncodedLength(storeData)
+		if lengthErr != nil || storeLength < 8 || uint64(storeLength) > uint64(len(table))-varStoreOffset {
+			return fmt.Errorf("goheadless: invalid avar variation store extent")
+		}
+		storeEnd = varStoreOffset + uint64(storeLength)
+		if int(store.AxisCount) != len(axes) {
+			return fmt.Errorf("goheadless: avar variation store axis count %d does not match fvar axis count %d", store.AxisCount, len(axes))
+		}
+		// Detect a map that begins inside the store before interpreting bytes
+		// from the middle of the store as a DeltaSetIndexMap header.
+		if axisIndexMapOffset != 0 && axisIndexMapOffset >= varStoreOffset && axisIndexMapOffset < storeEnd {
+			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
+		}
+	}
+	if axisIndexMapOffset != 0 {
 		entries, mapLength, err := parseOpenTypeDeltaSetIndexMap(table[int(axisIndexMapOffset):])
 		if err != nil {
 			return err
 		}
-		mapEnd := axisIndexMapOffset + uint64(mapLength)
-		if varStoreOffset != 0 && axisIndexMapOffset < varStoreOffset && mapEnd > varStoreOffset {
+		mapEnd = axisIndexMapOffset + uint64(mapLength)
+		if varStoreOffset != 0 && axisIndexMapOffset < storeEnd && mapEnd > varStoreOffset {
 			return fmt.Errorf("goheadless: avar axis index map overlaps variation store")
 		}
 		axisIndices = entries
 	}
 	if varStoreOffset == 0 {
 		return nil
-	}
-	if varStoreOffset < tailEnd || varStoreOffset > uint64(len(table)-8) {
-		return fmt.Errorf("goheadless: avar variation store offset out of bounds")
-	}
-	if axisIndexMapOffset != 0 && axisIndexMapOffset == varStoreOffset {
-		return fmt.Errorf("goheadless: avar axis index map and variation store share an offset")
-	}
-	store, err := parseOpenTypeItemVariationStore(table[int(varStoreOffset):])
-	if err != nil {
-		return fmt.Errorf("goheadless: invalid avar variation store: %w", err)
-	}
-	if int(store.AxisCount) != len(axes) {
-		return fmt.Errorf("goheadless: avar variation store axis count %d does not match fvar axis count %d", store.AxisCount, len(axes))
 	}
 	coordinates := make([]float64, len(axes))
 	for i, axis := range axes {
