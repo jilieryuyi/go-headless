@@ -26833,6 +26833,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Preserve the original final component's `BreakAfter` on the final source cluster in the span.
 - [x] Add a regression assertion proving a ligature spanning a glyphless variation selector has exactly one break opportunity, after the final source component.
 - [x] Extend the end-to-end SFNT fixture to shape two consecutive non-contiguous ligatures and validate both source spans remain in order.
-- [ ] Run focused ligature/line-layout tests and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the line-break boundary implementation and consecutive non-contiguous ligature regression were added.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. Previous full-suite pass confirms Stages 3982–3983; this stage adds new line-break behavior and still requires a fresh user test run.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The ligature source span exposes a single soft-wrap opportunity only after its final source cluster; the SFNT integration fixture covers consecutive spans.
+
+## Text Layout Stage 3985 — Verify line-builder wrapping across non-contiguous ligature spans
+
+- [x] Add an integration regression to the existing `text_layout_test.go` module test file using a shaped non-contiguous ligature span with a glyph-bearing first cluster and zero-advance source continuations.
+- [x] Verify the line builder keeps the complete source span on one line and places following text on the next line when wrapping is required.
+- [x] Cover both a width equal to the ligature advance and a narrower width where the unbreakable ligature span itself overflows.
+- [ ] Run the focused `TestBuildTextLinesKeepsNonContiguousLigatureSourceSpanTogether` regression and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. Commit: `eda5f4ce97715c74c9dac654ead579062bb4439f`. This closes the gap between GSUB's per-cluster BreakAfter assertions and the actual TextLineBuilder wrapping behavior.
+
+**Next:** Validate Stage 3985. If green, continue the source-span audit at the rendering boundary: verify display-list text, glyph placement, hit-testing/caret mapping and line fragment aggregation preserve source-order text while drawing only the ligature glyph once.
