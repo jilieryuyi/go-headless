@@ -242,6 +242,11 @@ func (f *FontContainer) GlyphVerticalOriginYWithVariations(glyph uint16, overrid
 	if err != nil {
 		return 0, err
 	}
+	// VVAR vertical-origin mappings are defined for CFF2 outlines. TrueType
+	// origins come from the varied glyph outline and top side bearing instead.
+	if _, hasGlyf := f.Table("glyf"); hasGlyf {
+		return float64(origin), nil
+	}
 	parsed, coordinates, err := f.parsedVVAR(overrides)
 	if err != nil || parsed == nil {
 		return float64(origin), err
