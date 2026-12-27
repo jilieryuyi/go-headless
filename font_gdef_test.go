@@ -4297,3 +4297,30 @@ func TestApplyOpenTypeMarkToMarkStopsAtUncoveredVisibleGDEFMark(t *testing.T) {
 		t.Fatalf("MarkToMark crossed uncovered visible GDEF mark: offsets = (%v,%v), want unchanged (1,2)", mark.XOffset, mark.YOffset)
 	}
 }
+
+
+// TestApplyOpenTypeMarkToMarkRejectsNonFiniteAdvanceWithoutMutation verifies
+// that an invalid parent/ignored-glyph advance cannot partially reposition a
+// Mark1 glyph.
+func TestApplyOpenTypeMarkToMarkRejectsNonFiniteAdvanceWithoutMutation(t *testing.T) {
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: math.Inf(1), XOffset: 12, YOffset: -4},
+		{GlyphID: 3, HasGlyph: true, XOffset: 2, YOffset: 3},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookup(&shaped, lookup, nil, 1); err == nil {
+		t.Fatal("expected non-finite MarkToMark advance to be rejected")
+	}
+	mark := shaped.Clusters[1]
+	if mark.XOffset != 2 || mark.YOffset != 3 {
+		t.Fatalf("failed MarkToMark partially mutated mark offsets to (%v,%v)", mark.XOffset, mark.YOffset)
+	}
+}
