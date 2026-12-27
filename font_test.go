@@ -30706,21 +30706,21 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 
 func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
-	horizontalAdvance, horizontalBearing, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 150})
+	horizontalAdvance, horizontalBearing, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 200})
 	if err != nil {
 		t.Fatalf("horizontal metrics from gvar phantom points: %v", err)
 	}
 	if horizontalAdvance != 505 || horizontalBearing != 9 {
 		t.Fatalf("gvar horizontal metrics = (%v, %d), want (505, 9)", horizontalAdvance, horizontalBearing)
 	}
-	verticalAdvance, verticalBearing, err := font.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 150})
+	verticalAdvance, verticalBearing, err := font.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 200})
 	if err != nil {
 		t.Fatalf("vertical metrics from gvar phantom points: %v", err)
 	}
 	if verticalAdvance != 908 || verticalBearing != 32 {
 		t.Fatalf("gvar vertical metrics = (%v, %v), want (908, 32)", verticalAdvance, verticalBearing)
 	}
-	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 150})
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 200})
 	if err != nil {
 		t.Fatalf("varied outline from same gvar fixture: %v", err)
 	}
