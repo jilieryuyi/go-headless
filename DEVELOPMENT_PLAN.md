@@ -27434,3 +27434,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full local test validation and confirm the selected fixture pair tracks the actual final attachment lookup.
 
 **Status:** IMPLEMENTED — REAL-FONT LOOKUP-SELECTION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `0aaab36`. CI is excluded.
+
+
+## Font Stage 4053 — Correct MarkToMark offset accumulation and composite glyph padding (2026-12-27)
+
+- [x] Reconcile the GDEF MarkToMark regression with the real-font path: MarkToMark applies its anchor delta to the child's existing placement as well as the positioned parent; restore accumulation of both origins.
+- [x] Update the existing filtered-intermediate MarkToMark test to assert that prior child placement is retained and combined with the parent attachment.
+- [x] Fix the overflowing MarkToMark regression through the restored child-plus-parent offset addition; staged application still prevents partial mutation on error.
+- [x] Accept up to three zero trailing bytes for composite glyph records, covering four-byte glyf record alignment; reject non-zero trailing bytes and four-or-more padding bytes.
+- [x] Apply the same padding rule to composite outline parsing and USE_MY_METRICS traversal, and extend the existing composite-padding test in `font_test.go`.
+- [ ] Obtain user-reported full local validation, including the remaining five previously omitted failures.
+
+**Status:** IMPLEMENTED — MARK ATTACHMENT ACCUMULATION AND COMPOSITE ALIGNMENT FIXES COMMITTED; LOCAL VALIDATION PENDING. Commits: `08be132`, `7323f0d`, `1784fa8`, `7c43680`, `8b328fa`. CI is excluded.
