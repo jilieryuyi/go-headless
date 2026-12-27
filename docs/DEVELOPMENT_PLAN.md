@@ -293,20 +293,20 @@
 - [x] Derive expected X/Y offsets from the real base and mark anchors plus the base advance, and compare them with the complete `ShapeText` result.
 - [x] Verify source-text preservation, the two-cluster base/mark sequence, and a non-zero anchor displacement.
 - [x] Preserve existing GDEF LookupFlag filtering and MarkToBase execution semantics; the regression checks the real feature-selected lookup rather than bypassing filtering.
-- [ ] Obtain user-reported focused and full local validation for commit `c753df3`.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed after commit `c753df3`.
 
-**Status:** IN_PROGRESS — real-font MarkToBase integration regression committed; local validation of the new regression is pending. The previously reported full-suite pass predates this test change. CI is ignored.
+**Status:** COMPLETED — real-font MarkToBase integration regression passed the user's full local test suite. CI is ignored.
 
 **Acceptance:** DejaVu Sans proves that a selected MarkToBase lookup is parsed and applied to a combining mark with independently derived, non-zero anchor displacement; source text and cluster integrity remain valid, and focused plus full local tests pass.
 
 ### Stage 4t — Verify real-font GPOS MarkToLigature attachment
 
-- [ ] Inspect DejaVu Sans selected Latin GPOS MarkToLigature lookups and identify a ligature glyph with component anchor data plus a combining mark covered by the same lookup.
-- [ ] Add a regression to the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` that exercises a real GSUB ligature followed by a combining mark and verifies component-specific MarkToLigature offsets.
-- [ ] Derive expected offsets from the selected component anchor and mark anchor, accounting for the ligature's source-component metadata.
-- [ ] Preserve source text, ligature component boundaries, and GDEF filtering; do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation.
+- [x] Inspect DejaVu Sans selected Latin GPOS MarkToLigature lookups and dynamically identify a compatible GSUB ligature, component anchor, and combining mark from the font's own cmap and lookup data.
+- [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape the discovered ligature followed by its covered combining mark.
+- [x] Resolve Anchor formats through the production anchor-position helper and independently calculate the final-component offsets, including the ligature advance.
+- [x] Verify the output glyph sequence, source-text integrity, exact ligature component metadata, and non-zero attachment displacement; no new test file.
+- [ ] Obtain user-reported focused and full local validation for commits `a4f1b16` and `deffcd1`.
 
-**Status:** TODO — begin after Stage 4s is locally validated. CI is ignored.
+**Status:** IN_PROGRESS — real-font MarkToLigature regression committed; local validation is pending. CI is ignored.
 
 **Acceptance:** A real font demonstrates that a selected MarkToLigature lookup attaches a combining mark to the correct ligature component with the expected non-zero displacement while preserving source clusters.
