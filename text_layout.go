@@ -126,6 +126,7 @@ func (b *textLineBuilder) emit(count int) {
 				InlineItemIndex: item.inlineItemIndex,
 				StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 				X: fragment.Width, Width: item.cluster.Advance,
+				SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 			})
 			fragment.Width += item.cluster.Advance
 			if item.ascent > fragment.Ascent { fragment.Ascent = item.ascent }
@@ -138,6 +139,7 @@ func (b *textLineBuilder) emit(count int) {
 					InlineItemIndex: item.inlineItemIndex,
 					StartByte: item.sourceStartByte, EndByte: item.sourceEndByte,
 					Width: item.cluster.Advance,
+					SourceRanges: sourceRangesForTextSpan(item.inlineItem, item.sourceStartByte, item.sourceEndByte),
 				}},
 			})
 		}
