@@ -1560,6 +1560,13 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	coordinates, coordinateErr := s.Font.normalizedVariationCoordinatesInAxisOrder(s.VariationCoordinates)
 	if coordinateErr != nil { return coordinateErr }
 	deviceContext.Coordinates = coordinates
+
+	// A positioning pass is atomic across selected LookupList entries. Keep
+	// every successful earlier lookup private until all later lookups succeed.
+	original := shaped
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	shaped = staged
+
 	processedContextLookups := make(map[int]bool)
 	// OpenType Lookup subtables are alternatives: for a given glyph pair,
 	// only the first subtable in a Lookup that matches may contribute an
@@ -1694,6 +1701,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			}
 		}
 	}
+	copy(original.Clusters, staged.Clusters)
 	return nil
 }
 
