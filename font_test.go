@@ -39228,3 +39228,31 @@ func TestOpenTypeGSUBNestedChainContextDepthLimitIsAtomic(t *testing.T) {
 		t.Fatalf("clusters changed after depth-limit rejection: got %#v, want %#v", clusters, original)
 	}
 }
+
+
+func TestOpenTypeGSUBNestedChainContextAcceptsLastValidDepthAndReleasesPath(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+	rule := &openTypeChainContextSubstitutionRule{Input: [][]uint16{{1}}}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 7,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+	}
+	path := &openTypeGSUBNestedLookupPath{}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, rule, lookup, path, maxOpenTypeGSUBNestedLookupDepth-1,
+	)
+	if err != nil {
+		t.Fatalf("last valid nested depth unexpectedly failed: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContext lookup did not match at the last valid depth")
+	}
+	if _, active := path.active[uint16(lookup.LookupIndex)]; active {
+		t.Fatal("ChainContext lookup remained active after successful execution")
+	}
+	leave, err := path.enter(uint16(lookup.LookupIndex), 0)
+	if err != nil {
+		t.Fatalf("lookup path was not reusable after successful return: %v", err)
+	}
+	leave()
+}
