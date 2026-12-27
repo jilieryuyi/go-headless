@@ -17551,7 +17551,7 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 4}, // Eligible Mark2 parent.
 		{GlyphID: 2, HasGlyph: true},             // Excluded by MarkFilteringSet.
-		{GlyphID: 3, HasGlyph: true},             // Eligible Mark1 child.
+		{GlyphID: 3, HasGlyph: true, XOffset: 7, YOffset: -3}, // Earlier MarkToBase placement must be replaced.
 	}}
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
