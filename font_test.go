@@ -30698,6 +30698,35 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("intermediate region peak sign constraints", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			coordinates []int16
+			wantErr     bool
+		}{
+			{name: "positive peak rejects negative start with zero end", coordinates: []int16{8192, -8192, 0}, wantErr: true},
+			{name: "negative peak rejects positive end with zero start", coordinates: []int16{-8192, 0, 8192}, wantErr: true},
+			{name: "positive peak accepts zero start", coordinates: []int16{8192, 0, 16384}},
+			{name: "negative peak accepts zero end", coordinates: []int16{-8192, -16384, 0}},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				glyph := makeGvarStructuralTestGlyphData(
+					gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, tc.coordinates...,
+				)
+				data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
+				parsed, err := parseGvarTable(data, 1, 1)
+				if err != nil {
+					t.Fatalf("parse gvar directory: %v", err)
+				}
+				_, err = parsed.glyphVariationData(0)
+				if (err != nil) != tc.wantErr {
+					t.Fatalf("parse intermediate region error = %v, wantErr %v", err, tc.wantErr)
+				}
+			})
+		}
+	})
+
 	t.Run("intermediate region is reversed", func(t *testing.T) {
 		glyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 16384, 0)
 		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
