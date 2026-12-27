@@ -654,3 +654,15 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — map offsets within the ItemVariationStore fixed header or offset array are rejected before aliased bytes can be interpreted as a DeltaSetIndexMap. Stage 165's region-list overlap checks remain in place.
 
 **Acceptance:** HVAR/VVAR reject maps overlapping the fixed Store header, ItemVariationData offset array, and VariationRegionList before map decoding can mask the structural error. Valid map/store layouts remain accepted. Full local tests pass.
+
+
+### Stage 164 follow-up — Preserve malformed MVAR Store extent diagnostics (2026-12-28)
+
+- [x] Reproduce the regression in `TestParseMVARTableRejectsMalformedTables`: an unsupported ItemVariationStore format was intercepted by the RegionIndex diagnostic preflight and reported as a generic invalid header.
+- [x] Keep the early RegionIndex preflight only for its specific `references missing region` diagnostic.
+- [x] Allow all other preflight failures to flow into `itemVariationStoreEncodedLength`, which owns the consistent `invalid MVAR ItemVariationStore extent` classification.
+- [x] Preserve the existing out-of-range RegionIndex end-to-end regression in `TestParseMVARTablePreservesRegionIndexDeltaColumnOrder`; no new test file.
+- [x] Commit directly to `main`: `b76d1949`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — malformed Store headers once again receive the established extent diagnostic, while out-of-range RegionIndex references retain their specific actionable error.
