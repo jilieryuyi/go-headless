@@ -30274,3 +30274,102 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
+	t.Run("shared points feed multiple tuples", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			sharedPointNumbers: true,
+			serializedData: []byte{
+				2, 1, 0, 2, // points 0 and 2
+				1, 1, 2, 0x81, // X: 1,2; Y: 0,0
+				1, 0xff, 0xfe, 0x81, // X: -1,-2; Y: 0,0
+			},
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: 4, peak: []float64{1}},
+				{dataSize: 4, peak: []float64{0.5}},
+			},
+		}
+		got, err := glyph.decodeTupleVariations(8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 2 {
+			t.Fatalf("decoded %d tuples; want 2", len(got))
+		}
+		for i, wantX := range [][]int16{{1, 2}, {-1, -2}} {
+			if got[i].allPoints || !reflect.DeepEqual(got[i].points, []uint16{0, 2}) {
+				t.Fatalf("tuple %d point domain = %v (all=%v)", i, got[i].points, got[i].allPoints)
+			}
+			if !reflect.DeepEqual(got[i].xDeltas, wantX) || !reflect.DeepEqual(got[i].yDeltas, []int16{0, 0}) {
+				t.Fatalf("tuple %d deltas = X %v Y %v", i, got[i].xDeltas, got[i].yDeltas)
+			}
+		}
+	})
+
+	t.Run("private points and signed deltas", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{1, 0, 2, 0, 5, 0, 0xfd},
+			tuples: []gvarTupleVariationHeader{
+				{dataSize: 7, privatePointNumbers: true, peak: []float64{1}},
+			},
+		}
+		got, err := glyph.decodeTupleVariations(6)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || got[0].allPoints || !reflect.DeepEqual(got[0].points, []uint16{2}) ||
+			!reflect.DeepEqual(got[0].xDeltas, []int16{5}) || !reflect.DeepEqual(got[0].yDeltas, []int16{-3}) {
+			t.Fatalf("decoded private tuple = %+v", got)
+		}
+	})
+
+	t.Run("implicit all points", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{2, 1, 2, 0x81, 0x81},
+			tuples: []gvarTupleVariationHeader{{dataSize: 5, peak: []float64{1}}},
+		}
+		got, err := glyph.decodeTupleVariations(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || !got[0].allPoints || len(got[0].points) != 0 ||
+			!reflect.DeepEqual(got[0].xDeltas, []int16{1, 2}) ||
+			!reflect.DeepEqual(got[0].yDeltas, []int16{0, 0}) {
+			t.Fatalf("decoded all-points tuple = %+v", got)
+		}
+	})
+
+	t.Run("private all-points sentinel", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{0, 1, 7, 0x81, 0x81},
+			tuples: []gvarTupleVariationHeader{{dataSize: 5, privatePointNumbers: true}},
+		}
+		got, err := glyph.decodeTupleVariations(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || !got[0].allPoints ||
+			!reflect.DeepEqual(got[0].xDeltas, []int16{7}) ||
+			!reflect.DeepEqual(got[0].yDeltas, []int16{0}) {
+			t.Fatalf("decoded private all-points tuple = %+v", got)
+		}
+	})
+
+	for _, tc := range []struct {
+		name string
+		glyph *gvarGlyphVariationData
+		pointCount int
+	}{
+		{name: "shared point stream truncated", glyph: &gvarGlyphVariationData{sharedPointNumbers: true, serializedData: []byte{1}}, pointCount: 4},
+		{name: "private point outside domain", glyph: &gvarGlyphVariationData{serializedData: []byte{1, 0, 4}, tuples: []gvarTupleVariationHeader{{dataSize: 3, privatePointNumbers: true}}}, pointCount: 4},
+		{name: "tuple payload truncated", glyph: &gvarGlyphVariationData{serializedData: []byte{1, 0}, tuples: []gvarTupleVariationHeader{{dataSize: 2}}}, pointCount: 1},
+		{name: "tuple payload has trailing bytes", glyph: &gvarGlyphVariationData{serializedData: []byte{0x81, 0x81, 0xaa}, tuples: []gvarTupleVariationHeader{{dataSize: 3}}}, pointCount: 1},
+		{name: "tuple data size exceeds serialized extent", glyph: &gvarGlyphVariationData{serializedData: []byte{0}, tuples: []gvarTupleVariationHeader{{dataSize: 1}}}, pointCount: 1},
+	} {
+		t.Run("malformed/"+tc.name, func(t *testing.T) {
+			if _, err := tc.glyph.decodeTupleVariations(tc.pointCount); err == nil {
+				t.Fatal("accepted malformed tuple variation payload")
+			}
+		})
+	}
+}
