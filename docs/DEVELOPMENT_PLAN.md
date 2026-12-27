@@ -640,3 +640,17 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the parser now classifies map offsets inside the declared VariationRegionList as structural overlaps before map decoding can return a misleading unsupported-format or malformed-map error. Maps starting before the region list are still decoded to determine their physical end, then checked for partial overlap.
 
 **Acceptance:** HVAR and VVAR reject both valid-looking and malformed DeltaSetIndexMap bytes embedded in the VariationRegionList with an overlap diagnostic; non-overlapping maps and maps that merely precede the region list retain existing parsing behavior. Full local tests pass.
+
+
+## Stage 166 — Reject HVAR/VVAR maps embedded in the ItemVariationStore header (2026-12-28)
+
+- [x] Preflight HVAR/VVAR map offsets against the fixed eight-byte ItemVariationStore header and its ItemVariationData offset array before map decoding.
+- [x] Reuse the same structural-overlap diagnostic as region-list overlap checks.
+- [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` cases for both valid-looking and malformed maps placed inside the store header.
+- [x] Keep all regression coverage in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: HVAR `c03b50fb`; VVAR `63319a21`; regression `880d6b4d`.
+- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — map offsets within the ItemVariationStore fixed header or offset array are rejected before aliased bytes can be interpreted as a DeltaSetIndexMap. Stage 165's region-list overlap checks remain in place.
+
+**Acceptance:** HVAR/VVAR reject maps overlapping the fixed Store header, ItemVariationData offset array, and VariationRegionList before map decoding can mask the structural error. Valid map/store layouts remain accepted. Full local tests pass.
