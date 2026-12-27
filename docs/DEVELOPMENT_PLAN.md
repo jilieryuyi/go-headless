@@ -7,9 +7,9 @@
 - [x] Stage and commit MarkToLigature/MarkToMark occurrence-match maps only after successful positioning.
 - [x] Assert failed lookups preserve caller-owned attachment match maps, including existing entries.
 - [x] Keep all tests in the existing `font_test.go`; no new test file.
-- [ ] Run focused composite/GPOS tests and `go test ./... -json -timeout=300s`.
+- [x] User-reported full local validation: `go test ./... -json -timeout=300s` passed.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION TESTS COMMITTED; USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Evidence:** The tests exercise the public staging wrappers, not only their in-place helpers, and use a composite-font fixture whose cyclic glyph reliably rejects outline-point resolution. Each case stages one successful attachment before provoking a later Anchor format-2 failure, then compares the entire original shaped result with its pre-call snapshot. Implementation commit: `8f1791934cb5eb023717a93b4edf374fccd088fb`; initial regression commit: `4c29e5b9ae8b40d0d6d69eace46cb5473e796102`; follow-up match-state assertions: `f50b2bd8e86e5ca34ce0f14f19954c2f196cbf7f`. CI is excluded.
 
