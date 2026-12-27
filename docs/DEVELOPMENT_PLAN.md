@@ -211,6 +211,7 @@
 - [x] Strengthen the DejaVu Sans real-font ligature integration case to assert the exact full shaped glyph sequence (o, f-f-i ligature, c, e), using the parsed real-font ligature output glyph as the independent expected value.
 - [x] Strengthen the DejaVu Sans real-font PairPos integration case to validate the shaped text and exact A/V glyph identity before asserting the first glyph's final GPOS-adjusted advance.
 - [x] Assert real DejaVu Sans MarkToBase attachment leaves the base glyph's hmtx advance and origin offsets unchanged while positioning the combining mark.
+- [x] Extend the optional real DejaVu Sans MarkToLigature case to assert the ligature's hmtx advance/origin remain unchanged and the attached mark retains its hmtx advance.
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with MarkToBase base-glyph hmtx/zero-offset assertions.
 - [x] Verify the second DejaVu Sans A/V glyph retains its unadjusted hmtx advance and zero positioning offsets, preventing first-glyph PairPos adjustments from leaking to the second glyph.
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with the second A/V glyph hmtx/zero-offset assertions.
