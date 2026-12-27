@@ -26561,3 +26561,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User-reported full validation on `main` after the assertion correction: `go test ./... -json -timeout=300s` — all tests passed.
 
 **Progress:** 100%. Parser replacement, alternate glyph shaping/advance recomputation, non-matching `wght` fallback, malformed alternate Feature/SingleSubst rejection, and the corrected glyph-mapping assertion are covered. The user reports the complete suite passes on the corrected `main` revision. No full OpenType conformance claim is implied. No full OpenType conformance claim is implied.
+
+## GSUB Stage 3961 — FeatureVariations selection and alternate Feature application audit
+
+- [ ] Trace both GSUB selected-lookup parser paths from Script/LangSys feature selection through normalized variation coordinates, first-matching FeatureVariationRecord selection, alternate Feature lookup extraction, and LookupList ordering.
+- [ ] Verify first-match priority, non-matching-record continuation, and malformed later-record rejection are consistent between the shared selector and both GSUB parser paths; reuse existing selector regressions where they already prove the behavior.
+- [ ] Audit alternate Feature table parsing for FeatureParams preservation, lookup-count bounds, duplicate/order handling, and exact FeatureList index replacement semantics.
+- [ ] Add only a missing GSUB end-to-end regression if the existing selector and parser tests do not cover an identified behavior gap; keep tests in existing `font_test.go`.
+- [ ] Run focused GSUB FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IN PROGRESS (0%). Initial source review confirms the selector validates the complete FeatureVariations structure before choosing the first matching record, and existing tests cover first-match selection, malformed later records, multi-feature replacement, and zero substitution offsets. The two GSUB parser paths still require a side-by-side audit. No full OpenType conformance claim is implied.
