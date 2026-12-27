@@ -1,3 +1,15 @@
+## Stage 4i — Resolve stale GPOS FeatureTag failure report (2026-12-27)
+
+- [x] Re-read current `main`: `font_gpos.go` now permits equal adjacent FeatureTags and reports the distinct error `GPOS FeatureRecords are not sorted by FeatureTag` only for descending tags.
+- [x] Re-read current `main` generic FeatureList validation in `font_layout.go`: it also rejects only descending tags, not repeated tags.
+- [x] Confirm the reported exact error string `GPOS FeatureRecords are not sorted by unique FeatureTag` is absent from both current GPOS feature-selection and generic FeatureList validation implementations.
+- [ ] Obtain the user's exact `git rev-parse HEAD` and confirm it includes commit `1bae9022` (and the follow-up test/plan commits) before making further parser changes.
+- [ ] If the user is on the current revision and the same obsolete error is still emitted, locate the remaining call path or vendored/generated duplicate using the exact full error string and stack context.
+
+**Status:** IN_PROGRESS — CURRENT MAIN HAS THE REPEATED-TAG FIX; USER TEST OUTPUT STILL REPORTS A REMOVED ERROR STRING, INDICATING A REVISION/PATH MISMATCH.
+
+**Acceptance:** Test output comes from current `main`; DejaVu Sans passes GPOS FeatureList validation; descending FeatureTags remain rejected. CI is excluded.
+
 ## Stage 4h — Accept repeated sorted GPOS FeatureTags (2026-12-27)
 
 - [x] Inspect the pinned DejaVu Sans v0.3.2 GPOS FeatureList: it contains sorted records with repeated `kern`, `mark`, and `mkmk` tags (9 records total).
