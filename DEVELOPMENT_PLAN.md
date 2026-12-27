@@ -10,6 +10,8 @@
 
 **Status:** IN_PROGRESS — compile error fixed and committed; focused/full local validation pending.
 
+**Repeated diagnostic reconciliation (2026-12-28):** The user again reported `page_test.go:1445:13 no new variables on left side of :=`. This diagnostic does not match current `main`: at line 1445, the second `page.Eval` is `value, err = page.Eval(...)`, committed in `75d2668bd2eab93ce83883fece6830726b4cd0c4`. The current branch head is `0c7332bfc6a0c7ef5283e337ed3da08d8a3145e7`. Do not make another source change based on this stale/mismatched line report; first confirm the local checkout commit and inspect `git show HEAD:page_test.go` around line 1445.
+
 ---
 
 ## Current increment — Cover empty initial about:blank Document facade snapshots (2026-12-28)
