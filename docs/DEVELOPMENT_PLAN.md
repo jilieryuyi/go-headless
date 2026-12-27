@@ -47,7 +47,7 @@
 
 - [x] Add `FuzzOpenTypeCoverageTableSize` in the existing `font_test.go`.
 - [x] Seed Coverage formats 1 and 2, empty and populated tables, unsupported formats, and truncated headers/record arrays.
-- [x] Assert accepted preflight results match the exact format-dependent record extent and remain within the supplied input.
+- [x] Assert accepted preflight results match the exact format-dependent required extent; input bounds are enforced by callers.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `bce00da0`.
 - [x] Revalidate after correcting the fuzz invariant: the helper reports required extent; callers enforce available-byte bounds.
@@ -55,7 +55,7 @@
 
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
-**Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact bounded record-array size. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
+**Acceptance:** Arbitrary Coverage bytes cannot panic the extent preflight; accepted format/count pairs produce the exact required record-array size, while callers separately enforce available-byte bounds. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageTableSize`. CI is ignored.
 
 
 ## Stage 191 — Fuzz versioned GDEF and MarkGlyphSets parsing (2026-12-28)
