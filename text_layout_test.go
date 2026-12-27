@@ -300,3 +300,43 @@ func TestBuildTextLinesMapsCollapsedWhitespaceBackToDOMSourceNodes(t *testing.T)
 		t.Fatalf("B source mapping = %#v", spans[2].SourceRanges)
 	}
 }
+
+
+func TestBuildTextLinesKeepsGlyphOffsetsSeparateFromPenGeometry(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px"}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"ab": {
+			Clusters: []ShapedCluster{
+				{Text: "a", Advance: 6, XOffset: -1.25, YOffset: 2.5, YAdvance: 0.5},
+				{Text: "b", Advance: 4, XOffset: 0.75, YOffset: -1.5, YAdvance: -0.25},
+			},
+			Ascent: 8, Descent: 2,
+		},
+	}}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: "ab", Style: style, AllowSoftWrap: true,
+	}}, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 || len(lines[0].Fragments) != 1 {
+		t.Fatalf("lines = %#v, want one line and fragment", lines)
+	}
+	spans := lines[0].Fragments[0].SourceSpans
+	if len(spans) != 2 {
+		t.Fatalf("source spans = %#v, want two clusters", spans)
+	}
+	if spans[0].X != 0 || spans[0].Width != 6 ||
+		spans[0].GlyphXOffset != -1.25 || spans[0].GlyphYOffset != 2.5 ||
+		spans[0].VerticalAdvance != 0.5 {
+		t.Fatalf("first source geometry = %#v", spans[0])
+	}
+	if spans[1].X != 6 || spans[1].Width != 4 ||
+		spans[1].GlyphXOffset != 0.75 || spans[1].GlyphYOffset != -1.5 ||
+		spans[1].VerticalAdvance != -0.25 {
+		t.Fatalf("second source geometry = %#v", spans[1])
+	}
+	if lines[0].Width != 10 {
+		t.Fatalf("line width = %v, want 10px pen advance independent of glyph offsets", lines[0].Width)
+	}
+}
