@@ -1416,3 +1416,15 @@
 **Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** ContextPos and ChainContextPos Format 1 fuzz targets cover PosLookupRecord count/payload truncation at the next rule's boundary; malformed record extents are rejected without reading sibling data.
+
+## Stage 217 — Fuzz duplicate nested GPOS Format 1 rule offsets (2026-12-28)
+
+- [x] Add a ContextPos Format 1 seed with two RuleSet entries resolving to the same PosRule target.
+- [x] Add a ChainContextPos Format 1 seed with two RuleSet entries resolving to the same ChainPosRule target.
+- [x] Keep both malformed nested-offset seeds in the existing `font_test.go` fuzz targets.
+- [x] Commit directly to `main`: `50ed2f5e`.
+- [ ] Obtain user-local full-suite validation for Stages 216 and 217.
+
+**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both Format 1 parsers continuously receive duplicate nested rule offsets within a validly bounded RuleSet and reject ambiguous sibling targets.
