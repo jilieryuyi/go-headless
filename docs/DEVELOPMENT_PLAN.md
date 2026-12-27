@@ -6476,3 +6476,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST EXPECTATION UPDATED; LOCAL VALIDATION PENDING. Commit: f8af1a3500bf3f23e0fb24267be6fd91c49dbbe7.
 
 **Next:** Verify the focused regression and full suite. If they pass, continue with top-level mixed GSUB LookupList ordering and malformed nested Type-6 rollback coverage.
+
+## GSUB Stage 3927 — ChainContextSubst format coverage audit — 2026-12-27
+
+- [x] Audit both selected top-level contextual lookup parsing and reachable nested lookup parsing for GSUB Lookup Type 6.
+- [x] Confirm both paths currently dispatch only ChainContextSubst Format 3; Formats 1 and 2 are not yet normalized into the shared chain-rule execution model.
+- [x] Confirm the shared execution representation already supports ordered Backtrack, Input, Lookahead glyph sets and SubstLookupRecords, so Format 1/2 support can reuse the existing matcher and nested-lookup executor.
+- [ ] Implement Format 1 ChainSubRuleSet parsing, including coverage-to-rule-set cardinality, relative offsets, sibling bounds, glyph-range checks, and SubstLookupRecord validation.
+- [ ] Implement Format 2 ChainSubClassSet parsing, including all three ClassDef tables, coverage-constrained first-glyph expansion, class expansion for backtrack/input/lookahead, and malformed class/offset rejection.
+- [ ] Route both top-level and nested Type-6 lookup parsing through a format dispatcher while retaining Format 3 behavior.
+- [ ] Add grouped font_test.go coverage for direct and ExtensionSubst-wrapped Formats 1/2, nested Lookup execution, invalid offsets/classes, and no-mutation rollback.
+- [ ] Run focused GSUB tests and full go test ./... -json -timeout=300s locally.
+
+**Status:** AUDIT COMPLETE; IMPLEMENTATION NOT STARTED. This is a concrete protocol-coverage gap, not a regression in the currently supported Format 3 path. The current parser's Format-3-only dispatch is at the selected Type-6 and nested Type-6 parsing sites in font_layout.go.
+
+**Next:** Implement Format 1 first and validate it before adding Format 2; do not change Format 3 behavior or loosen existing table bounds.
