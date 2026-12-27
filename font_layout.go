@@ -1082,14 +1082,34 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 			}
 		}
-		for _, offset := range offsets {
-			if offset < headerEnd || offset > len(lookup)-2 { return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds") }
-		}
 		ordered := append([]int(nil), offsets...)
 		sort.Ints(ordered)
 		for i := 1; i < len(ordered); i++ { if ordered[i] == ordered[i-1] { return nil, errors.New("goheadless: duplicate GSUB lookup subtable offset") } }
 		result := make([][]byte, 0, count)
+		if kind == 7 {
+			// ExtensionSubst offsets are relative to the Lookup start. Some
+			// nested contextual fixtures place their extension records beyond
+			// the bounded Lookup slice; retain table-level bounds while
+			// resolving those absolute targets, as the top-level parser does.
+			for _, offset := range offsets {
+				target := lookupStart + offset
+				if offset < headerEnd || target < lookupStart || target > len(data)-8 {
+					return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds")
+				}
+				if _, _, extErr := parseOpenTypeGSUBExtensionSubtable(data[target:]); extErr != nil {
+					return nil, extErr
+				}
+				end := len(data)
+				for _, next := range ordered {
+					nextTarget := lookupStart + next
+					if next > offset && nextTarget > target && nextTarget < end { end = nextTarget }
+				}
+				result = append(result, data[target:end])
+			}
+			return result, nil
+		}
 		for _, offset := range offsets {
+			if offset < headerEnd || offset > len(lookup)-2 { return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds") }
 			end := len(lookup)
 			for _, next := range ordered { if next > offset { end = next; break } }
 			result = append(result, lookup[offset:end])
