@@ -26859,3 +26859,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — VALIDATION PENDING. Commit: `d73efec74fb23c7831bd88454eaf265dcc611df1`. The display-list contract preserves source text and line geometry; glyph-mask rasterization remains delegated to the supplied matching `TextRasterizer`.
 
 **Next:** Validate Stages 3985–3986 together. Then inspect whether caret/hit-test APIs exist for shaped text; if absent, define a bounded source-offset-to-cluster mapping before implementing cursor placement or selection.
+
+
+## Rendering API Stage 3987 — Clarify text fragment and rasterizer contracts
+
+- [x] Compare the public `PaintText` documentation with `appendInlineGroupPaintCommands`, which emits one command per line fragment rather than per shaped cluster.
+- [x] Correct the `PaintText` comment to state that a command can combine multiple same-style source clusters.
+- [x] Correct the `TextRasterizer` contract to describe fragment-level input and baseline-relative mask bounds, while retaining the requirement that rasterization use the same shaping/font selection as the `TextShaper`.
+- [ ] Run `go test ./... -json -timeout=300s` together with pending Stages 3985–3986.
+
+**Status:** DOCUMENTATION IMPLEMENTED — VALIDATION PENDING. Commits: `484ea4b2195976a1bab705f749d8b1877b6a8779`, `dfad770fd6ca3b0cccc13660cb6b70cc7be5053a`. No runtime behavior or public method signatures changed.
+
+**Next:** Validate Stages 3985–3987. Then inspect the text interaction surface for source-offset/caret mapping; avoid adding selection APIs until the cluster-to-source mapping and glyph placement contracts are explicit.
