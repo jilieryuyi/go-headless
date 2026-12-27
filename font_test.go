@@ -25332,6 +25332,52 @@ func TestGPOSLookupFlagRequiresMatchingGDEFDefinitions(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSPairValueRecordsApplyBothDeviceKindsToBothGlyphs(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{6}},
+		}},
+	}
+	pixel := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{2}}
+	variation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := &gposDeviceContext{PPEM: 12, Store: store, Coordinates: []float64{0.25}}
+
+	left := &ShapedCluster{XOffset: 1, YOffset: 2, Advance: 10, YAdvance: 3}
+	right := &ShapedCluster{XOffset: 4, YOffset: 5, Advance: 7, YAdvance: 6}
+	value := gposPairAdjustment{
+		XPlacement: 2,
+		XAdvance:   1,
+		SecondYPlacement: 3,
+		SecondXAdvance:   4,
+		SecondValueRecordPresent: true,
+		Devices: [8]*gposDeviceTable{
+			variation, nil, pixel, nil,
+			nil, pixel, variation, nil,
+		},
+	}
+
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 2, context); err != nil {
+		t.Fatalf("apply PairPos ValueRecords with Device and VariationIndex adjustments: %v", err)
+	}
+
+	// VariationIndex deltas are design-unit adjustments and follow the
+	// positioning scale; pixel Device deltas are already in pixels and do not.
+	if left.XOffset != 11 || left.Advance != 14 {
+		t.Fatalf("first glyph positioning = offset %v advance %v, want 11 and 14", left.XOffset, left.Advance)
+	}
+	if right.YOffset != 13 || right.Advance != 21 {
+		t.Fatalf("second glyph positioning = y offset %v advance %v, want 13 and 21", right.YOffset, right.Advance)
+	}
+	if left.YOffset != 2 || left.YAdvance != 3 || right.XOffset != 4 || right.YAdvance != 6 {
+		t.Fatalf("unadjusted coordinates changed unexpectedly: left=%+v right=%+v", left, right)
+	}
+}
+
 func TestOpenTypeGPOSPairValueRecordsAreAtomicAcrossBothGlyphs(t *testing.T) {
 	left := &ShapedCluster{XOffset: 2, YOffset: 3, Advance: 8, YAdvance: 1}
 	right := &ShapedCluster{XOffset: 5, YOffset: 6, Advance: 7, YAdvance: 2}
