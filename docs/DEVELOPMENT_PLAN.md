@@ -5910,3 +5910,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Resume GSUB Type 8 SFNT execution integration after the full suite is green.
 
 **Status:** TEST FIXTURES CORRECTED AND COMMITTED; LOCAL VALIDATION PENDING. The production ClassDef parser correctly rejects class values greater than or equal to ClassSetCount. The original fixture was invalid OpenType data; relaxing production validation would have hidden a malformed font table rather than fixed the tests.
+
+
+## GSUB Stage 3911 — Diagnose persistent Format 2 ClassDef rejection — 2026-12-27
+
+- [x] Re-fetch the current `main` fixtures and production parser after the repeated failures; confirm both fixtures declare ClassSetCount=2 and ClassDef values [0, 1].
+- [x] Improve the shared ClassDef bounds error to include the offending class value and declared class count, so the next test run distinguishes a fixture-offset error from a parser contract error.
+- [ ] Re-run both failing Format 2 tests and the full suite; use the diagnostic values to make the minimal correction.
+- [ ] Do not weaken ClassDef range validation or proceed with Type 8 execution until the Format 2 regression is green.
+
+**Status:** DIAGNOSTIC COMMIT PUSHED; LOCAL VALIDATION PENDING. The current remote fixtures visibly encode ClassSetCount=2 and ClassDef Format 1 values 0 and 1. The repeated error is inconsistent with those bytes if the parser receives the expected subtable base and offsets, so the next run must expose the actual class value and class count at the point of rejection.
