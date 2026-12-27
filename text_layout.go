@@ -43,6 +43,71 @@ type TextSourceSpan struct {
 	SourceRanges []InlineTextSourceRange
 }
 
+// TextHit identifies the logical source boundary nearest a visual x-coordinate.
+// SourceRanges retains every DOM text-node contribution to a normalized cluster.
+type TextHit struct {
+	InlineItemIndex int
+	ByteOffset int
+	SourceNodeID int
+	SourceByteOffset int
+	Trailing bool
+	SourceRanges []InlineTextSourceRange
+}
+
+// HitTest maps a line-relative x-coordinate to the nearest shaped-cluster edge.
+// It operates on visual cluster geometry but returns logical UTF-8 byte offsets.
+// Positions outside the line clamp to the nearest cluster edge; clusters remain
+// indivisible, so ligature-internal caret stops are intentionally not synthesized.
+func (line TextLine) HitTest(x float64) (TextHit, bool) {
+	var selected *TextSourceSpan
+	var selectedStyle TextStyle
+	bestDistance := math.Inf(1)
+	for fragmentIndex := range line.Fragments {
+		fragment := &line.Fragments[fragmentIndex]
+		for spanIndex := range fragment.SourceSpans {
+			span := &fragment.SourceSpans[spanIndex]
+			left := span.X
+			right := span.X + span.Width
+			if right < left { left, right = right, left }
+			distance := 0.0
+			if x < left { distance = left - x } else if x > right { distance = x - right }
+			if selected == nil || distance < bestDistance {
+				selected = span
+				selectedStyle = fragment.Style
+				bestDistance = distance
+			}
+		}
+	}
+	if selected == nil { return TextHit{}, false }
+	span := selected
+	midpoint := span.X + span.Width/2
+	rtl := cssFirstStrongInText(span.Text) == "rtl"
+	if cssFirstStrongInText(span.Text) == "" {
+		rtl = strings.EqualFold(strings.TrimSpace(selectedStyle.Direction), "rtl")
+	}
+	trailing := x >= midpoint
+	if rtl { trailing = !trailing }
+	offset := span.StartByte
+	if trailing { offset = span.EndByte }
+	hit := TextHit{
+		InlineItemIndex: span.InlineItemIndex,
+		ByteOffset: offset,
+		Trailing: trailing,
+		SourceRanges: append([]InlineTextSourceRange(nil), span.SourceRanges...),
+	}
+	if len(hit.SourceRanges) > 0 {
+		source := hit.SourceRanges[0]
+		if trailing { source = hit.SourceRanges[len(hit.SourceRanges)-1] }
+		hit.SourceNodeID = source.SourceNodeID
+		hit.SourceByteOffset = source.SourceStartByte
+		if trailing { hit.SourceByteOffset = source.SourceEndByte }
+		if source.SourceEndByte-source.SourceStartByte == source.TextEndByte-source.TextStartByte {
+			hit.SourceByteOffset = source.SourceStartByte + offset - source.TextStartByte
+		}
+	}
+	return hit, true
+}
+
 // TextLine is one completed inline line. Baseline is measured from the line's
 // top edge. Width is the sum of fragment advances; Height includes resolved
 // line-height leading and never falls below the maximum font ascent+descent.
