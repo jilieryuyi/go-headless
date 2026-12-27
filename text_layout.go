@@ -501,7 +501,7 @@ func bidiExplicitOverrideDirections(clusters []visualTextCluster) map[int]string
 				stack = append(stack, overrideState{override: "ltr"})
 			case '\u202e':
 				stack = append(stack, overrideState{override: "rtl"})
-			case '\u202c:
+			case '\u202c':
 				if len(stack) > 1 && !stack[len(stack)-1].isolate {
 					stack = stack[:len(stack)-1]
 				}
