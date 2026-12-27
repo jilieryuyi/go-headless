@@ -1,3 +1,15 @@
+## Stage 4d — Restore real-font glyph compatibility and tighten GSUB record validation (2026-12-27)
+
+- [x] Accept OVERLAP_SIMPLE (bit 6) on later encoded point flags; preserve rejection of reserved bit 7.
+- [x] Reject GSUB subtable targets that enter a sibling Lookup's actual header, subtable-offset array, or MarkFilteringSet field while preserving legal payload interleaving.
+- [x] Permit exact immutable Coverage/ClassDef range aliases in ChainContextSubst Format 2; continue rejecting partial overlaps.
+- [ ] Obtain focused and full-suite user-reported local validation for all three regressions.
+- [ ] If the DejaVu Sans ChainContextSubst case still fails, inspect its actual ClassDef offsets and refine alias/overlap handling without weakening partial-overlap checks.
+
+**Status:** IN_PROGRESS — THREE IMPLEMENTATION FIXES COMMITTED; LOCAL VALIDATION PENDING.
+
+**Acceptance:** The later-point OVERLAP_SIMPLE fixture decodes; malformed GSUB subtable offsets into sibling Lookup records are rejected; DejaVu Sans "office" shaping accepts valid shared ClassDef data while malformed partial overlaps remain rejected. CI is excluded.
+
 ## Stage 4c
 - [x] Separate simple-glyph alignment padding tests from long-delta decoding by using explicit positive short-vector flags; cover one through four trailing bytes without ambiguous coordinate-stream prefixes.
 - [x] Reject GSUB subtable offsets that land exactly on a sibling Lookup record start, while continuing to permit legitimate interleaved payloads elsewhere in Lookup record byte ranges.
@@ -16,7 +28,7 @@
 - [x] Fix the GSUB Lookup-record diagnostic format argument mismatch reported by `go test` vet/build checks; include both the target offset and owning Lookup index.
  — Correct simple-glyph flag placement and GSUB subtable bounds (2026-12-27)
 
-- [x] Enforce that OVERLAP_SIMPLE appears only on the first encoded simple-glyph flag byte; retain reserved-bit rejection and repeated-flag handling.
+- [x] Accept advisory OVERLAP_SIMPLE metadata on later encoded simple-glyph point flags; continue rejecting reserved bit 7 and malformed repeat runs.
 - [x] Allow GPOS LangSys records to alias one validated immutable LangSys table while preserving sorted unique language tags and physical overlap checks.
 - [x] Resolve GSUB subtable offsets against the enclosing LookupList region when subtable bytes follow Lookup records; reject targets inside other Lookup records and keep non-GSUB bounds unchanged.
 - [x] Reuse existing regressions in font_test.go for misplaced OVERLAP_SIMPLE, named/default LangSys aliasing, and the DejaVu Sans real-font GSUB ligature path.
