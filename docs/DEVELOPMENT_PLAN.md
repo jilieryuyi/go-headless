@@ -7620,7 +7620,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Preserve the complete `font_test.go` file and verify its package header and full-file length before editing.
 - [x] Write LookupList index 1 at byte offset 100 for the second (`locl`) FeatureTable.
 - [x] Retain independent assertions that validate selected FeatureList index, FeatureTable lookup index, LookupList offsets, and the final selected lookup.
-- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups
+- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups.
+- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups.
+- [ ] Run `go test ./... -json -timeout=300s`; address all remaining failures.
+
+**Status:** FIXTURE BYTE CORRECTION COMMITTED TO `main`; local validation pending. Commit: `b821d79974602c12ca3de7299ff2e40dc3e90c7c`.
+ -count=1 -v`.
+- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups
+ -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`; address all remaining failures.
+
+**Status:** FIXTURE BYTE CORRECTION COMMITTED TO `main`; local validation pending. Commit: `b821d79974602c12ca3de7299ff2e40dc3e90c7c`.
+ -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`; address all remaining failures.
+
+**Status:** FIXTURE BYTE CORRECTION COMMITTED TO `main`; local validation pending. Commit: `b821d79974602c12ca3de7299ff2e40dc3e90c7c`.
  -count=1 -v`.
 - [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups
  -count=1 -v`.
