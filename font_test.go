@@ -1501,6 +1501,39 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if anchorX != float64(anchorPoint.X) || anchorY != float64(anchorPoint.Y) {
   t.Fatalf("resolved GPOS point anchor = (%v,%v); want (%d,%d)", anchorX, anchorY, anchorPoint.X, anchorPoint.Y)
  }
+ // Exercise the complete MarkToBase attachment path with a format-2 base
+ // anchor. The base is the composite glyph, so the expected offsets must use
+ // its transformed outline point rather than the Anchor table's X/Y fields.
+ markToBase := &gposMarkBaseLookup{
+  marks: map[uint16]gposMarkBaseRecord{
+   2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+  },
+  bases: map[uint16][]*gposMarkBaseAnchor{1: {pointAnchor}},
+ }
+ attached := ShapedText{Clusters: []ShapedCluster{
+  {GlyphID: 1, HasGlyph: true, Advance: 0},
+  {GlyphID: 2, HasGlyph: true, Advance: 5},
+ }}
+ if err := applyOpenTypeMarkToBaseWithLookupInPlace(&attached, markToBase, nil, 1, &gposDeviceContext{Font: f}); err != nil {
+  t.Fatalf("apply MarkToBase with composite Anchor format 2: %v", err)
+ }
+ wantX, wantY := float64(anchorPoint.X-3), float64(anchorPoint.Y-4)
+ if attached.Clusters[1].XOffset != wantX || attached.Clusters[1].YOffset != wantY {
+  t.Fatalf("MarkToBase format-2 offsets = (%v,%v); want (%v,%v)", attached.Clusters[1].XOffset, attached.Clusters[1].YOffset, wantX, wantY)
+ }
+ // An invalid point reference must fail before modifying the mark.
+ invalidLookup := &gposMarkBaseLookup{
+  marks: markToBase.marks,
+  bases: map[uint16][]*gposMarkBaseAnchor{1: {{AnchorFormat: 2, PointIndex: pointIndex}}},
+ }
+ unchanged := ShapedText{Clusters: append([]ShapedCluster(nil), attached.Clusters...)}
+ beforeInvalid := unchanged.Clusters[1]
+ if err := applyOpenTypeMarkToBaseWithLookupInPlace(&unchanged, invalidLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
+  t.Fatal("accepted out-of-range MarkToBase format-2 point index")
+ }
+ if unchanged.Clusters[1] != beforeInvalid {
+  t.Fatalf("failed format-2 positioning partially mutated mark: got %+v want %+v", unchanged.Clusters[1], beforeInvalid)
+ }
  var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
   entry:=data[12+16*i:]
