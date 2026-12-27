@@ -9059,11 +9059,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 ## Font shaping Stage 4114 — contextual GPOS attachment lookup breadth
 
 - [ ] Extend parsed-SFNT ContextPos and ChainContextPos fixtures to nested MarkToLigature and MarkToMark positioning, reusing the existing GDEF MarkAttachmentType fixture builders where possible.
-- [ ] Cover multiple PosLookupRecords targeting distinct input SequenceIndex values in one contextual rule; assert lookup order and independent LookupFlag behavior.
-- [ ] Preserve filtered mark clusters and verify component/parent-anchor selection and final offsets.
-- [ ] Keep all additions in the existing font test module files; do not create one test file per lookup format.
-- [ ] Run focused contextual attachment tests and the full local suite; record user-reported results separately from locally executed validation.
+- [x] Add execution-level coverage for multiple PosLookupRecords targeting distinct input SequenceIndex values in one contextual rule, with independent nested MarkAttachmentType flags and separate base/mark anchor pairs. Test: `TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences`.
+- [ ] Extend the multi-record fixture to parsed-SFNT ContextPos/ChainContextPos and assert record order with observable cumulative adjustments.
+- [ ] Preserve filtered mark clusters and verify component/parent-anchor selection and final offsets for MarkToLigature and MarkToMark.
+- [x] Keep additions in existing font module test files; no per-feature test file created.
+- [ ] Run focused contextual attachment tests and the full local suite after these new changes; record user-reported results separately from locally executed validation.
 
-**Status:** TODO.
+**Status:** IN PROGRESS.
+
+**Progress:** Execution-level SequenceIndex dispatch coverage is committed. The user reported a full-suite pass before this round's new test was added; that result is retained as the previous baseline and does not count as validation of the new test. Commits: `3bbd68f5d3e4ae888e83e7a99871db080702656e`, `503bc69a6a02e7724b8f4271df54e6df0efafc78`.
 
 **Acceptance:** Parsed-SFNT ContextPos/ChainContextPos can dispatch nested MarkToBase, MarkToLigature, and MarkToMark attachment lookups in sequence, with correct GDEF filtering, target glyph selection, anchor resolution, and unchanged skipped clusters.
