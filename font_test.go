@@ -12341,6 +12341,28 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSValueRecordRejectsIntermediateOverflow(t *testing.T) {
+	cluster := &ShapedCluster{XOffset: 7, YOffset: -3, Advance: 11, YAdvance: 2}
+	before := *cluster
+	value := gposPairAdjustment{XPlacement: 2}
+	if err := applyOpenTypeGPOSValueRecord(cluster, value, math.MaxFloat64, nil); err == nil {
+		t.Fatal("accepted overflowing scaled ValueRecord placement")
+	}
+	if *cluster != before {
+		t.Fatalf("failed ValueRecord partially mutated cluster: got %+v, want %+v", *cluster, before)
+	}
+
+	cluster = &ShapedCluster{XOffset: math.MaxFloat64, Advance: 1}
+	before = *cluster
+	value = gposPairAdjustment{XPlacement: 1}
+	if err := applyOpenTypeGPOSValueRecord(cluster, value, 1, nil); err == nil {
+		t.Fatal("accepted overflowing ValueRecord accumulation")
+	}
+	if *cluster != before {
+		t.Fatalf("failed ValueRecord accumulation partially mutated cluster: got %+v, want %+v", *cluster, before)
+	}
+}
+
 func TestOpenTypePairPositionFormat2(t *testing.T) {
 	data := make([]byte, 166)
 	binary.BigEndian.PutUint16(data[0:], 2)
