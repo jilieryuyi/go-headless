@@ -8271,3 +8271,19 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Fixture-boundary follow-up:** A second review found that the Format 2 Coverage Format 1 array still overlapped ClassDef1 when it contained two glyphs. The fixture now encodes a single covered first glyph (the `firstGlyph` argument), so the Coverage ends exactly at the ClassDef1 offset. This also ensures the second Format 2 subtable covers glyph B in the B/C cursor scenario. Follow-up commit: `e9b0e85847f46c0f800f4f206fce458c13b790d2`. Local focused and full-suite validation remain pending.
 
 **Next:** Validate Stage 4070. Then continue GPOS contextual/PairPos mixed-format and Device/VariationIndex edge-case coverage, choosing the next missing specification behavior based on local test results. CI results are excluded.
+
+## Font shaping Stage 4071 — PairPos Device and VariationIndex execution across both ValueRecords — 2026-12-27
+
+- [x] Add a paired ValueRecord execution regression using one ItemVariationStore and one pixel Device table.
+- [x] Exercise VariationIndex on the first glyph's XPlacement and second glyph's XAdvance.
+- [x] Exercise pixel Device deltas on the first glyph's XAdvance and second glyph's YPlacement.
+- [x] Verify design-unit VariationIndex deltas are multiplied by positioning scale while pixel Device deltas are not.
+- [x] Verify both glyphs receive the expected base, Device, and VariationIndex adjustments through the shared PairPos executor.
+- [x] Verify unrelated positioning coordinates remain unchanged.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run focused `TestOpenTypeGPOSPairValueRecordsApplyBothDeviceKindsToBothGlyphs`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `d465833968d43358a90ba7858744db5ef83c5e8d`. This adds direct paired-execution coverage for the Device/VariationIndex slot mapping across both ValueRecords. It verifies the unit distinction: pixel Device deltas are already pixel-space values and are not multiplied by the positioning scale, while VariationIndex deltas are design-unit values and are scaled. No production implementation was changed. Stage 4070's local validation also remains pending; CI results are excluded.
+
+**Next:** Validate Stages 4070–4071. Then add selected-Lookup integration coverage proving that a VariationIndex failure in the second glyph's ValueRecord leaves both glyphs and PairPos consumption state unchanged, followed by malformed VariationIndex index and coordinate edge cases. CI results are excluded.
