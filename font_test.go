@@ -17872,7 +17872,7 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 	binary.BigEndian.PutUint16(gpos[64:], 2)
 	binary.BigEndian.PutUint16(gpos[68:], 2)
 	binary.BigEndian.PutUint16(gpos[70:], 10)
-	binary.BigEndian.PutUint16(gpos[72:], 56)
+	binary.BigEndian.PutUint16(gpos[72:], 66)
 
 	writePairSubtable := func(start int, adjustment int16) {
 		// Keep the fixture self-sizing: each PairPos subtable occupies 50 bytes,
@@ -19772,7 +19772,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[72:], 56)
 
 		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
-			if (start == 120 && secondSubtableFormat2) || (start == 74 && firstSubtableFormat2) {
+			if (start == 130 && secondSubtableFormat2) || (start == 74 && firstSubtableFormat2) {
 				binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 				binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 				binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
@@ -19831,7 +19831,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		}
 		writePairSubtable(74, 3, firstRight, -10, secondAdvance)
 		if firstSubtableFormat2 { secondLeft, secondRight = 3, 4 }
-		writePairSubtable(120, secondLeft, secondRight, -20, secondAdvance)
+		writePairSubtable(130, secondLeft, secondRight, -20, secondAdvance)
 
 		fontData := make([]byte, len(gpos)+20+10+6+20)
 		copy(fontData, gpos)
