@@ -4028,9 +4028,12 @@ func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 		classCount: 1,
 	}
 	flags := &gposPairLookup{
-		lookupFlag: 0x0008, // IgnoreMarks
+		// MarkAttachmentType 1 ignores the intervening mark (class 2) but
+		// allows the target mark (class 1) to participate in the lookup.
+		lookupFlag: 0x0100,
 		glyphDefinition: &gposGlyphDefinition{
-			glyphClasses: []uint16{0, 0, 0, 3, 0, 0, 0, 0, 0, 3},
+			glyphClasses:      []uint16{0, 0, 0, 3, 0, 0, 0, 0, 0, 3},
+			markAttachClasses: []uint16{0, 0, 0, 1, 0, 0, 0, 0, 0, 2},
 		},
 	}
 	shaped := ShapedText{Clusters: []ShapedCluster{
