@@ -979,9 +979,9 @@
 - [x] Keep HVAR/VVAR authoritative when present; add end-to-end synthetic glyf/gvar coverage for both fallback and dedicated-table precedence.
 - [x] Validate tuple accumulation-before-rounding, positive/negative half-unit rounding, phantom-only empty glyphs, and final-coordinate overflow rejection in focused regression tests.
 - [x] Apply pp1/pp3 bearing deltas to empty glyphs using their zero-sized origin bounds; reject a variation that changes outline emptiness.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28 after the GVAR phantom-metric overflow and VVAR mapping regression fixes. CI is ignored.
 
-**Status:** PARTIALLY IMPLEMENTED — contour-local interpolation is wired into bounded tuple expansion and tuple deltas are scalar-weighted, accumulated, rounded, and applied to a copied simple-glyph outline through `SimpleGlyphOutlineAtVariation`. The same tuple application now returns all four accumulated phantom-point deltas. When HVAR/VVAR is absent, the horizontal metric API derives advance width from pp2−pp1 and left side bearing from the varied xMin/pp1; the vertical metric API derives advance height from pp3−pp4 and top side bearing from pp3/varied yMax. HVAR and VVAR remain authoritative when present. Focused helper tests and an end-to-end synthetic TrueType font fixture cover both metric directions, varied outline points, empty-outline behavior, invalid metric ranges, and HVAR/VVAR precedence. Focused edge coverage now verifies accumulation before rounding, symmetric positive/negative half-unit rounding, phantom-only empty glyphs, empty-glyph bearing changes, and final-coordinate overflow rejection. Remaining work is broader cross-font/OpenType reference comparison and user-local full-suite validation. CI results are ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contour-local interpolation is wired into bounded tuple expansion and tuple deltas are scalar-weighted, accumulated, rounded, and applied to a copied simple-glyph outline through `SimpleGlyphOutlineAtVariation`. The same tuple application now returns all four accumulated phantom-point deltas. When HVAR/VVAR is absent, the horizontal metric API derives advance width from pp2−pp1 and left side bearing from the varied xMin/pp1; the vertical metric API derives advance height from pp3−pp4 and top side bearing from pp3/varied yMax. HVAR and VVAR remain authoritative when present. Focused helper tests and an end-to-end synthetic TrueType font fixture cover both metric directions, varied outline points, empty-outline behavior, invalid metric ranges, and HVAR/VVAR precedence. Focused edge coverage now verifies accumulation before rounding, symmetric positive/negative half-unit rounding, phantom-only empty glyphs, empty-glyph bearing changes, and final-coordinate overflow rejection. Remaining work is broader cross-font/OpenType reference comparison and composite-glyph GVAR application, tracked as the next stage. CI results are ignored.
 
 **Acceptance:** sparse tuple deltas are expanded independently per contour and per axis, phantom points are handled outside contour interpolation, malformed input is rejected, and end-to-end variable glyph outlines match expected deltas; full local suite passes. CI is ignored.
 
@@ -1027,3 +1027,18 @@
 **Status:** COMPLETED — local full-suite validation passed.
 
 **Acceptance:** Parsed VVAR TSB mapping is exactly (outer=0, inner=1), its evaluated delta is zero, VVAR returns the unchanged 30-unit bearing while applying the +100 advance delta, and the full local suite passes. CI is ignored.
+
+
+## Stage 75 — Apply gvar tuple deltas to composite glyph components (2026-12-28)
+
+- [ ] Model composite glyph component records independently from final flattened outline contours, preserving component order, transform, XY arguments or point attachment, and instruction boundaries.
+- [ ] Decode each composite glyph's gvar point domain as component pseudo-points plus four phantom points; enforce component-count, point-index, tuple, and decoded-value budgets before allocation.
+- [ ] Apply weighted tuple deltas to component translations using the OpenType composite-glyph point rules; do not run contour IUP interpolation across component pseudo-points.
+- [ ] Preserve nested component variation, point-to-point attachment, scaled/unscaled offsets, grid rounding, and USE_MY_METRICS behavior.
+- [ ] Route varied composite outline generation and horizontal/vertical phantom metrics through the same tuple result without changing the existing non-variation GlyphOutline behavior.
+- [ ] Add synthetic composite gvar fixtures to existing `font_test.go`, including sparse/all-points component deltas, nested components, point attachment, phantom-only deltas, malformed point indices, and overflow; do not add a test file.
+- [ ] Validate against OpenType reference behavior and obtain user-local `go test ./... -json -timeout=300s` output. CI is ignored.
+
+**Status:** PLANNED — simple-glyph gvar application is implemented and locally validated. Composite glyphs are currently expanded by `GlyphOutline` but are not varied by the simple-glyph variation pipeline; component pseudo-point semantics require a separate bounded decoding/application path.
+
+**Acceptance:** composite component offsets and phantom metrics reflect the requested normalized coordinates; nested components and point attachment remain correct; malformed data is rejected within budgets; existing non-variable composite output remains unchanged; full local suite passes. CI is ignored.
