@@ -4125,3 +4125,56 @@ func TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation(t *testin
 		t.Fatalf("failed MarkToBase partially mutated mark offsets to (%v,%v)", mark.XOffset, mark.YOffset)
 	}
 }
+
+
+func TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks(t *testing.T) {
+	lookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{glyphDefinition: &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 0, 0, 3, 1, 3},
+	}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+		{GlyphID: 5, HasGlyph: true, Advance: 20},
+		{GlyphID: 3, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToBase across uncovered GDEF mark: %v", err)
+	}
+	if got := shaped.Clusters[2].XOffset; got != -75 {
+		t.Fatalf("MarkToBase XOffset = %v, want -75 after skipping uncovered mark and preserving its advance", got)
+	}
+}
+
+func TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks(t *testing.T) {
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			4: {Components: [][]*gposMarkBaseAnchor{{{X: 50, Y: 40}}}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{glyphDefinition: &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 0, 0, 3, 2, 3},
+	}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100, LigatureComponents: []string{"fi"}},
+		{GlyphID: 5, HasGlyph: true, Advance: 20},
+		{GlyphID: 3, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToLigature across uncovered GDEF mark: %v", err)
+	}
+	if got := shaped.Clusters[2].XOffset; got != -75 {
+		t.Fatalf("MarkToLigature XOffset = %v, want -75 after skipping uncovered mark and preserving its advance", got)
+	}
+}
