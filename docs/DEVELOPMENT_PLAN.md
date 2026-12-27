@@ -411,3 +411,11 @@
 - [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
 
 **Status:** IN_PROGRESS — reserved named-instance flag validation and regression committed; local validation pending.
+
+### Stage 4w correction — Fix default LangSys expectations in alias regression
+
+- [x] Trace the reported [0] result to the regression fixture: its default LangSys explicitly contains FeatureIndex 0, so expecting an empty selection was incorrect.
+- [x] Correct the empty-language and missing-DEU expectations to [0]; retain ENG/FRA expectations of [1] to verify shared named-LangSys alias selection.
+- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — regression expectations corrected; implementation unchanged pending validation.
