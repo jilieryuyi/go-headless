@@ -32858,14 +32858,19 @@ func TestGlyphOutlineAtVariationAccumulatesParsedIntermediateGvarTuplesOnComposi
 		[]int8{-2, 6, 0, 0, 0, 0},
 		0x3000, 0x2000, 0x4000, // .5 -> .75 -> 1
 	)
-	composite := make([]byte, 26+len(first)-10+len(second)-10)
+	// The glyph variation data header is four bytes; tuple headers follow
+	// immediately at offset 4 (not offset 6).
+	const tupleHeadersOffset = 4
+	const tupleHeaderSize = 10
+	serializedOffset := tupleHeadersOffset + 2*tupleHeaderSize
+	composite := make([]byte, serializedOffset+len(first)-10+len(second)-10)
 	binary.BigEndian.PutUint16(composite[0:2], 2)
-	binary.BigEndian.PutUint16(composite[2:4], 26)
+	binary.BigEndian.PutUint16(composite[2:4], uint16(serializedOffset))
 	binary.BigEndian.PutUint16(composite[4:6], uint16(len(first)-10+len(second)-10))
-	copy(composite[6:16], first[:10])
-	copy(composite[16:26], second[:10])
-	copy(composite[26:26+len(first)-10], first[10:])
-	copy(composite[26+len(first)-10:], second[10:])
+	copy(composite[tupleHeadersOffset:tupleHeadersOffset+tupleHeaderSize], first[:tupleHeaderSize])
+	copy(composite[tupleHeadersOffset+tupleHeaderSize:serializedOffset], second[:tupleHeaderSize])
+	copy(composite[serializedOffset:serializedOffset+len(first)-10], first[10:])
+	copy(composite[serializedOffset+len(first)-10:], second[10:])
 
 	glyphs := [][]byte{
 		makeGvarAllPointsMetricTuple([]int8{2, 0, 5, 3, 8, 0, 0}, []int8{1, 1, 5, 0, 0, 7, -1}),
