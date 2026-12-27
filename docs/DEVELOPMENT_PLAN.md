@@ -8,9 +8,10 @@
 - [x] Update the filtered-intermediate and overflow regressions in the existing `font_test.go`, plus contextual and real-font expectations in the existing `font_gdef_test.go`, to verify replacement semantics and a genuine parent-origin/anchor overflow.
 - [x] User reports `go test ./... -json -timeout=300s` passes on 2026-12-27 after the corrected replacement semantics.
 - [x] Add a regression in the existing `font_test.go`: a contextual PosLookupRecord first applies MarkToBase to the parent mark, then MarkToMark to its child; assert the child offset is computed from the resolved parent origin.
-- [ ] Obtain user-local focused and full-suite validation for the new contextual attachment regression; correct execution only if the regression exposes a defect.
+- [x] User reported `go test ./... -json -timeout=300s` passed after the contextual MarkToBase → MarkToMark parent-origin regression.
+- [ ] Obtain user-local focused and full-suite validation for the additional contextual MarkToLigature → MarkToMark regression.
 
-**Status:** IN_PROGRESS — dependency-phase implementation and corrected MarkToMark replacement semantics passed the user's previous full local suite. The contextual parent/child integration regression is now committed; validation of this new test is pending. CI is ignored.
+**Status:** IN_PROGRESS — contextual MarkToBase → MarkToMark ordering regression passed the user's full local suite. A second regression now covers MarkToLigature → MarkToMark and awaits local validation. CI is ignored.
 
 **Acceptance:** A child mark receives the already-computed parent MarkToBase/MarkToLigature offset regardless of selected Feature record order; existing lookup filtering, anchor validation, and atomicity behavior remain intact; focused and full local tests pass.
 
@@ -333,7 +334,7 @@
 - [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape a base followed by two combining marks through the full pipeline when the fixture exists; no new test file.
 - [x] Independently resolve parent/child anchor coordinates and verify the child mark offset includes the parent's already-computed offset and intervening advance.
 - [x] Make the real-font subcase conditional when DejaVu Sans Latin lacks a cmap-addressable MarkToMark pair; retain strict assertions if one is found.
-- [ ] Obtain user-reported focused and full local validation after the MarkToMark duplicate short-declaration fix `1fe9f4f` and composite zero-padding fix commits `11ebe79`, `c7891af`, and `f86ecd9`.
+- [x] User-reported `go test ./... -json -timeout=300s` passed after the MarkToMark duplicate short-declaration fix `1fe9f4f` and composite zero-padding fixes `11ebe79`, `c7891af`, and `f86ecd9`.
 
 **Status:** IN_PROGRESS — MarkToMark real-font discovery and conditional end-to-end coverage committed; fixed the MarkToMark class-count comparison and lifted its anchor context/scale above the fixture conditional in `b1470d6` to make them visible throughout the remaining test body; fixed composite metric/outline parsing to accept up to three zero alignment bytes after component payloads, added padded composite metric fixtures (`11ebe79`, `c7891af`, `f86ecd9`), and removed a duplicate `fontMetrics, metricsErr :=` declaration in the MarkToMark section by reusing the test's existing font metrics (`1fe9f4f`); local validation is pending. CI is ignored.
 
@@ -359,6 +360,15 @@
 
 **Status:** IN_PROGRESS — order regression committed; local validation pending.
 
+
+### Stage 4v follow-up — contextual MarkToLigature parent dependency
+
+- [x] Add an ordered PosLookupRecord regression that attaches a parent mark to the final ligature component, then attaches a child mark to that resolved parent.
+- [x] Derive expected offsets independently from the ligature component anchor, mark anchors, and ligature advance.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local focused and full-suite validation.
+
+**Status:** IN_PROGRESS — contextual MarkToLigature → MarkToMark regression committed; validation pending.
 
 ### Stage 4v follow-up — nested contextual LookupFlag and source-index preservation
 
