@@ -35182,6 +35182,41 @@ func TestItemVariationStoreRejectsReservedRegionCountBit(t *testing.T) {
 	}
 }
 
+func TestItemVariationStoreEncodedLengthValidatesRegionReferencesAndDecodedBudget(t *testing.T) {
+	t.Run("reject missing region reference", func(t *testing.T) {
+		data := makeHVARItemVariationStore(100)
+		binary.BigEndian.PutUint16(data[28:30], 1)
+		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "references missing region") {
+			t.Fatalf("extent error = %v, want missing-region reference rejection", err)
+		}
+	})
+
+	t.Run("reject decoded value budget before materialization", func(t *testing.T) {
+		const itemCount = 65535
+		const regionIndexCount = 65535
+		const subtableOffset = 22
+		indicesBytes := regionIndexCount * 2
+		rowBytes := itemCount
+		data := make([]byte, subtableOffset+6+indicesBytes+rowBytes)
+		binary.BigEndian.PutUint16(data[0:2], itemVariationStoreFormat)
+		binary.BigEndian.PutUint32(data[2:6], 12)
+		binary.BigEndian.PutUint16(data[6:8], 1)
+		binary.BigEndian.PutUint32(data[8:12], subtableOffset)
+		binary.BigEndian.PutUint16(data[12:14], 1)
+		binary.BigEndian.PutUint16(data[14:16], 1)
+		binary.BigEndian.PutUint16(data[16:18], 0)
+		binary.BigEndian.PutUint16(data[18:20], 16384)
+		binary.BigEndian.PutUint16(data[20:22], 16384)
+		binary.BigEndian.PutUint16(data[subtableOffset:subtableOffset+2], itemCount)
+		binary.BigEndian.PutUint16(data[subtableOffset+2:subtableOffset+4], 0)
+		binary.BigEndian.PutUint16(data[subtableOffset+4:subtableOffset+6], regionIndexCount)
+		// The zero-filled region indices all reference the sole valid region.
+		if _, err := itemVariationStoreEncodedLength(data); err == nil || !strings.Contains(err.Error(), "decoded value budget") {
+			t.Fatalf("extent error = %v, want decoded-value budget rejection", err)
+		}
+	})
+}
+
 func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.T) {
 	makeStore := func() []byte {
 		data := make([]byte, 32)
