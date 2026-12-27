@@ -27756,3 +27756,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-local focused and full-suite validation after synchronizing to this main commit. CI is ignored.
 
 **Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `a8a4ff9`. CI is ignored.
+
+
+## Font Stage 4066 — Verify mixed-width ItemVariationData row cursor advancement (2026-12-28)
+
+- [x] Extend the existing mixed-width regression to decode two ordinary word/byte rows and assert the second row begins at the exact byte after the first.
+- [x] Add the equivalent two-row LONG_WORDS case, covering int32/int16 cursor advancement and signed boundary values in the second row.
+- [x] Keep coverage in font_test.go; no production change, new test file, or dependency.
+- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+
+**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `656f911`. CI is ignored.
