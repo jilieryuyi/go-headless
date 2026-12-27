@@ -30,9 +30,9 @@
 - [x] Validate the major version as 1 while retaining forward-compatible minor versions; `recordSize` controls how newer ValueRecord tails are skipped.
 - [x] Preserve the existing extended-record regression, which exercises a future minor version and larger ValueRecord layout.
 - [x] Diagnose the reported `unsupported MVAR version 1.1` failure against the current `main`: it came from the strict parser present before commit `2459a3c`; verify the current parser no longer rejects minor versions.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation with commit `2459a3c` or later checked out. CI is ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27 with the compatibility correction present.
 
-**Status:** IN_PROGRESS — current `main` contains the minor-version compatibility fix (`2459a3c`); the reported failure is from a checkout that still has the earlier strict parser. Waiting for a full local run against the corrected commit. CI is ignored.
+**Status:** COMPLETED — the user reports the full local suite passes with the MVAR minor-version compatibility correction present. CI is ignored.
 
 **Acceptance:** Unsupported major versions are rejected; newer minor versions with compatible record layouts remain readable; full local tests pass. CI is ignored.
 ---
