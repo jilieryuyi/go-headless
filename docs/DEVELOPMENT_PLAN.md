@@ -6843,3 +6843,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST COMMITTED TO MAIN; validation pending. Commit: `f6f4dce1e8e5675e7ba2e58e3700c3ab58ef83c4`.
 
 **Next:** Validate Stage 3949. If green, cover the same expansion/remapping path through ChainContextSubst and ExtensionSubst wrappers; if red, fix the first reported failure before broadening coverage.
+
+
+## GSUB Stage 3949 — ContextSubst SequenceIndex expansion validation — 2026-12-27
+
+- [x] User reported `go test ./... -json -timeout=300s` passed.
+- [x] Mark the ContextSubst nested MultipleSubst expansion/remapping regression as validated.
+
+**Status:** COMPLETE — user-reported full test suite passed on 2026-12-27.
+
+## GSUB Stage 3950 — ChainContextSubst SequenceIndex expansion/remapping — 2026-12-27
+
+- [x] Add a ChainContextSubst regression with explicit backtrack, two input positions, and lookahead.
+- [x] Expand the first input through a nested MultipleSubst.
+- [x] Assert the later SequenceIndex action still targets the original second input glyph after expansion.
+- [x] Assert output glyph order and source-text mapping.
+- [ ] Run the focused regression and full Go test suite.
+
+**Status:** TEST COMMITTED TO MAIN; validation pending. Commit: `f21645865b1afae5ad48d1fc0cce2b611c6723ab`.
+
+**Next:** Validate Stage 3950. If green, test SequenceIndex remapping through ExtensionSubst-wrapped contextual lookups and verify wrapper lookup type consistency; if red, fix the first failure before proceeding.
