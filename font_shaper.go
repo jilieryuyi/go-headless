@@ -468,7 +468,14 @@ func applyOpenTypeNestedLigatureFiltered(clusters []ShapedCluster, start int, ru
 			continuation.XOffset = 0
 			continuation.YOffset = 0
 			continuation.YAdvance = 0
-			continuation.LigatureComponents = nil
+			// Retain the consumed source cluster's flattened component mapping.
+			// A nested ligature can represent multiple outer components even
+			// though it occupies only one source cluster.
+			if len(continuation.LigatureComponents) == 0 && continuation.Text != "" {
+				continuation.LigatureComponents = []string{continuation.Text}
+			} else {
+				continuation.LigatureComponents = append([]string(nil), continuation.LigatureComponents...)
+			}
 			continuation.LigatureSpanContinuation = true
 			updated[position] = continuation
 		}
