@@ -1,3 +1,17 @@
+## Stage 98 — Cover multi-axis intermediate GVAR tuple scalar products (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeGvarTupleScalarEvaluation` table with two-axis intermediate regions whose per-axis support intervals differ.
+- [x] Verify that the tuple scalar is the product of the independently interpolated axis scalars.
+- [x] Verify that either axis at its lower or upper intermediate boundary makes the complete tuple inactive.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — multi-axis intermediate scalar product, asymmetric interpolation, and per-axis boundary cases are committed to `main` (`264e8e37`); user-local validation is pending. CI is ignored.
+
+**Acceptance:** Multi-axis intermediate tuple scalars multiply each axis's independently evaluated support scalar; a zero scalar on any axis deactivates the tuple; malformed dimensions and coordinates continue to be rejected. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 97 — Exercise accumulation of multiple parsed intermediate-region tuples on composite glyphs (2026-12-28)
 
 - [x] Extend the existing composite GVAR fixture to encode two independent embedded-peak intermediate-region tuples for the same composite glyph.
@@ -5,9 +19,9 @@
 - [x] Add coordinate cases for inactive support, one partially active tuple, overlapping partially active tuples, and the second tuple's peak.
 - [x] Verify accumulated component placement through the public `GlyphOutlineAtVariation` API against independently varied child outlines.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — the end-to-end regression is committed to `main` (`d33db451`, with initial fixture in `3a063dc1`); user-local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — two independently supported intermediate tuples are parsed for one composite glyph, their partial/peak contributions are accumulated in component pseudo-point space, and the resulting outline is compared with independently varied child outlines. The user reported the full local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
 
