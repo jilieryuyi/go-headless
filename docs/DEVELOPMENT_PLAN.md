@@ -7663,3 +7663,33 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 
 **Implementation update:** Added the regression to the existing `font_test.go` parser test group. The fixture uses two disjoint ranges in the first input Coverage (1–2 and 5, with Coverage indices 0 and 2) and a second Coverage (7–8). It exercises the nested lookup at SequenceIndex 1, then verifies that a mismatch at either input position leaves the glyph sequence unchanged. Commits: `a24a1543084b71e036e2ef4ef7985d7cf9977603` (regression), `807b90897e203bf5ff4a2dcc0873a5180f8027e9` (reflect import). Status remains IN_PROGRESS pending the user's local focused and full-suite validation.
+
+
+### Stage 4040 validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Close the ContextSubst Format 3 disjoint Coverage Format 2 regression stage.
+
+**Status:** COMPLETED — accepted based on the user's successful full-suite result.
+
+## Font shaping Stage 4041 — GSUB ChainContextSubst Format 3 disjoint Coverage Format 2 — 2026-12-27
+
+- [x] Extend the existing `font_test.go` chain-context parser/execution group with disjoint Coverage Format 2 ranges in Backtrack, both Input positions, and Lookahead.
+- [x] Verify coverage-index continuity across the two ranges for all four context positions.
+- [x] Verify the nested substitution at SequenceIndex 1 executes for a complete matching context.
+- [x] Verify a mismatch at each individual context position prevents substitution and leaves the glyph stream unchanged.
+- [x] Keep the regression in `font_test.go`; no new test file.
+- [ ] Run focused `TestApplyOpenTypeChainContextSubstitutionFormat3DisjointCoverages`.
+- [ ] Run `go test ./... -json -timeout=300s` after this increment.
+
+**Status:** IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Test commit: `3c8895f90a7aa2f833926a3cbd5f74a9e9e213b8`. The previous full-suite result predates this test and is not evidence for this increment.
+
+## Font shaping Stage 4042 — GPOS ChainContextPos Format 3 disjoint Coverage Format 2 — 2026-12-27
+
+- [ ] Extend the existing GPOS ChainContextPos Format 3 parser regression with disjoint Coverage Format 2 ranges across Backtrack, Input, and Lookahead.
+- [ ] Verify correct range decoding, Coverage index ordering, and positional mapping in the normalized `gposContextRule`.
+- [ ] Include shared-offset coverage where useful to protect sibling-boundary handling.
+- [ ] Keep tests in the existing `font_test.go`.
+- [ ] Run the focused parser regression and full local test suite.
+
+**Status:** TODO — next planned GPOS contextual-positioning coverage increment.
