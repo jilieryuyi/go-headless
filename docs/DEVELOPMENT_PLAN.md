@@ -279,9 +279,9 @@
 - [x] Assert the combined signed delta (-60) is applied to both base bearings without unsigned conversion.
 - [x] Reuse the existing `font_test.go` file and metric fixture builders; do not add a test file.
 - [x] Commit the regression directly to `main`.
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — compact and LONG_WORDS encodings are tested through `GlyphHorizontalSideBearingWithVariations` (20 - 60 = -40) and `GlyphVerticalTopSideBearingWithVariations` (40 - 60 = -20). Stage 139 and Stage 140 were locally validated by the user's latest full-suite pass.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — compact and LONG_WORDS encodings are tested through `GlyphHorizontalSideBearingWithVariations` (20 - 60 = -40) and `GlyphVerticalTopSideBearingWithVariations` (40 - 60 = -20). Stage 139–143 are covered by the user's latest full-suite pass.
 
 **Acceptance:** Signed HVAR LSB and VVAR TSB deltas survive parsing, explicit map selection, normalized coordinate evaluation, and public API application; full local tests pass. CI is ignored.
 
@@ -296,7 +296,7 @@
 - [x] Commit the correction directly to `main` (`ff6a7f56`).
 - [ ] Obtain user-local focused and full test validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the two reported failures were caused by asserting the hhea ascent for an MVAR ValueTag that targets OS/2. The fixture and assertions now model the specified metric target. Awaiting the next user-local test result; no claim of test success is made.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — the two reported failures were caused by asserting the hhea ascent for an MVAR ValueTag that targets OS/2. The fixture and assertions now model the specified metric target. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** Both compact and LONG_WORDS signed delta encodings adjust OS/2 `sTypoAscender` from 800 to 740, while hhea ascent remains 800; the focused test and complete local suite pass. CI is ignored.
 
@@ -307,8 +307,8 @@
 - [x] Assert `FontMetricsWithVariations` rejects each adjusted value outside the signed 16-bit metric range.
 - [x] Reuse `font_test.go` and existing OS/2/MVAR fixture builders; no new test file and no production-code change.
 - [x] Commit the regression directly to `main` (`9f162879`, full-axis evaluation correction `1348d78e`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — public MVAR metric application now has direct boundary regressions for signed OS/2 typographic metrics. No test result is claimed until user-local validation is received.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — public MVAR metric application now has direct boundary regressions for signed OS/2 typographic metrics. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** MVAR rejects positive and negative overflow for `hasc`, `hdsc`, and `hlgp` without wrapping or silently accepting an out-of-range result; complete local tests pass. CI is ignored.
