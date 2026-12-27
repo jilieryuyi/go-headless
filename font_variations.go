@@ -639,6 +639,14 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	if int(innerIndex) >= len(data.Deltas) {
 		return 0, fmt.Errorf("goheadless: VariationIndex inner index %d out of range", innerIndex)
 	}
+	if len(coordinates) != int(store.AxisCount) {
+		return 0, fmt.Errorf("goheadless: variation coordinate count %d does not match ItemVariationStore axis count %d", len(coordinates), store.AxisCount)
+	}
+	for axisIndex, coordinate := range coordinates {
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return 0, fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", axisIndex)
+		}
+	}
 	var result float64
 	for i, regionIndex := range data.RegionIndices {
 		if int(regionIndex) >= len(store.Regions) {
