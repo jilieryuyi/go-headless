@@ -1,3 +1,18 @@
+## Stage 84 — Decode parsed shared GVAR point numbers across multiple tuples (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeGvarStructuralParsing` with a glyph record using the shared-point-numbers flag and two embedded-peak tuple headers.
+- [x] Encode one shared sparse point-number stream followed by two independently sized X/Y delta payloads.
+- [x] Assert both decoded tuples reuse the same ordered point domain while retaining their distinct positive and negative X deltas.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`4f991a4b`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed shared-point multi-tuple coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** Shared point numbers are decoded once from the glyph-level stream and reused by each tuple; each tuple's declared payload remains isolated and decodes its own signed X/Y deltas; the user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 83 — Verify parsed GVAR payloads exclude short-offset alignment padding (2026-12-28)
 
 - [x] Add a case to the existing `TestOpenTypeGvarStructuralParsing` that builds an odd-length glyph variation record using short offsets.
@@ -5,9 +20,9 @@
 - [x] Decode a complete five-point domain (one outline point plus four phantom points) and verify exact X/Y deltas.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`93569d2d`; fixture correction included).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parsed short-offset alignment-padding coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after parsed short-offset alignment-padding coverage was committed. CI is ignored.
 
 **Acceptance:** An odd-length short-offset glyph record is padded to an even boundary; the zero pad remains outside the declared tuple payload, while the tuple decoder consumes exactly its seven declared bytes and returns the expected five X/Y deltas. The user's full local suite passes. CI is ignored.
 
