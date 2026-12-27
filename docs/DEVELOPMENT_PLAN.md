@@ -7255,7 +7255,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the LRI-in-RTL, nested-isolate, unmatched-LRI/RLI, explicit-override focused tests and `go test ./... -json -timeout=300s`.
 - [ ] Validate cluster-level reconstruction against Unicode BiDi test data; the x/text public API does not expose full resolved embedding levels, so this reconstruction remains a compatibility layer requiring broader conformance checks.
 
-**Status:** IMPLEMENTATION COMMITTED; user-side validation pending. Commits: `b60c850` (cluster-level isolate-aware reordering), `830c8c4` (explicit embedding stack support).
+**Status:** IMPLEMENTATION AND REGRESSION COVERAGE VALIDATED by the user's full-suite pass. Commits: `b60c850` (cluster-level isolate-aware reordering), `830c8c4` (explicit embedding stack support).
 
 **Root cause:** `x/text/unicode/bidi.calculateOrdering` groups adjacent characters by resolved level parity, not by their full embedding level. A single run may therefore contain an isolate initiator, isolate content, and trailing parent text when their parity matches. The previous run-based heuristic could not reconstruct those boundaries, and its single-run fast path skipped visual reordering. The new path assigns each shaped cluster an embedding floor from the isolate/explicit-embedding stack, combines it with x/text's resolved direction parity, then applies L2 to cluster order. Source byte spans are carried with the clusters and are not regenerated.
 
@@ -7378,9 +7378,9 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Trace the reported failure after visual order was corrected: RLO text appeared in the expected visual order, but its exported source-span directions remained LTR.
 - [x] Persist the active LRO/RLO direction override back into the source cluster slice consumed by fragment reconstruction.
 - [x] Keep the fix inside the existing cluster reorder pipeline; do not introduce another test file or duplicate direction state.
-- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and verify both the visual order and B/C source-span directions.
-- [ ] Run the full `go test ./... -json -timeout=300s` suite.
-- [ ] Add LRO, nested override, and PDF restoration cases once this regression passes.
+- [x] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and verify both the visual order and B/C source-span directions (included in the user's later full-suite pass).
+- [x] Run the full `go test ./... -json -timeout=300s` suite (user reports all tests passed).
+- [x] Add LRO, nested override, and PDF restoration cases.
 
 **Status:** IMPLEMENTATION COMMITTED; user-side validation pending. Commit: 6a2009b6939a434293fdba8af8731ee68ff3442f.
 
@@ -7396,11 +7396,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert that nested LRO changes both direction fields to LTR, even when the underlying cluster was initially RTL.
 - [x] Assert that the first PDF restores the enclosing RLO and the second PDF restores paragraph LTR.
 - [x] Verify the test fixture contains actual Unicode formatting controls (not literal backslash escape text).
-- [ ] Run `TestBidiVisualClusterOrderPersistsNestedOverrideDirections`.
-- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and the full `go test ./... -json -timeout=300s` suite.
-- [ ] If these pass, add end-to-end LRO coverage and continue Unicode BiDi weak/neutral resolution conformance.
+- [x] Run `TestBidiVisualClusterOrderPersistsNestedOverrideDirections`.
+- [x] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and the full `go test ./... -json -timeout=300s` suite (user reports all tests passed).
+- [x] Add end-to-end LRO coverage.
 
-**Status:** REGRESSION TEST COMMITTED; local validation pending. Commit: d9c03a6d98cd7ea905a39fef4c8c33776ba22b3d.
+**Status:** REGRESSION TESTS VALIDATED by the user's full-suite pass. Commit: d9c03a6d98cd7ea905a39fef4c8c33776ba22b3d.
 
 **Coverage note:** The new helper-level test isolates override-stack direction propagation and confirms both the working cluster and exported source-span metadata. It deliberately complements rather than replaces the existing end-to-end RLO/PDF layout test, which also checks visual order and source byte positions.
 
@@ -7430,10 +7430,24 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Assert the overridden Hebrew spans expose LTR direction metadata.
 - [x] Assert the post-PDF Hebrew character returns to RTL under the paragraph's normal BiDi resolution.
 - [x] Assert visible text order and original UTF-8 source-byte offsets remain stable.
-- [ ] Run `TestBuildTextLinesHonorsLeftToRightOverrideAndPDF`.
-- [ ] Run `go test ./... -json -timeout=300s` after adding the new regression.
-- [ ] If this passes, broaden weak/neutral resolution coverage (numeric separators, paired brackets, and neutral sequences) against Unicode BiDi test data.
+- [x] Run `TestBuildTextLinesHonorsLeftToRightOverrideAndPDF` (included in the user's full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after adding the new regression (user reports all tests passed).
+- [x] Begin broadening weak/neutral resolution coverage with an end-to-end neutral-sequence regression.
 
-**Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit: 796d5760b8fde02b27a47de9d7fc52643ce3fa37. The user's reported full-suite pass validates the preceding Stage 4019 implementation, but does not include this newly added LRO test.
+**Status:** END-TO-END LRO REGRESSION VALIDATED by the user's full-suite pass. Test commit: 796d5760b8fde02b27a47de9d7fc52643ce3fa37. The user's reported full-suite pass validates the preceding Stage 4019 implementation, but does not include this newly added LRO test.
 
 **Validation boundary:** This environment cannot execute Go tests. The new fixture's visual order and byte offsets remain expected values until confirmed by the user's local test run. CI results are excluded.
+
+
+## Text layout Stage 4021 — Resolve neutral punctuation between RTL strong characters — 2026-12-27
+
+- [x] Add an end-to-end `BuildTextLines` regression for an em dash between two Hebrew strong-RTL characters in an LTR paragraph.
+- [x] Assert that the neutral punctuation resolves with the surrounding RTL context.
+- [x] Assert visual reordering and original UTF-8 source-byte offsets for all visible clusters.
+- [ ] Run `TestBuildTextLinesResolvesNeutralSequenceBetweenRTLStrongCharacters`.
+- [ ] Run `go test ./... -json -timeout=300s` after adding the new regression.
+- [ ] Expand weak-type coverage for numeric separators (ES/CS/ET), paired brackets, and neutrals against Unicode BiDi conformance data.
+
+**Status:** REGRESSION ADDED; validation pending. Test commit: dda87e1f1fe6657ccc29df463534ac0b026b5ea6. The user's reported full-suite pass validates the preceding LRO/PDF and RLO/PDF work, but predates this new neutral-sequence test.
+
+**Validation boundary:** This environment cannot execute Go tests. The expected neutral punctuation direction, visual order, and byte offsets must be confirmed by the user's local test run. CI results are excluded.
