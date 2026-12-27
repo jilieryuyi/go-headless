@@ -29281,3 +29281,154 @@ func TestFontMetricsWithMVARAcceptsPostVersion25(t *testing.T) {
 		t.Fatalf("post 2.5 underline metrics = %+v", got)
 	}
 }
+
+
+func buildGaspMVARTestFont(gasp, mvar []byte) *FontContainer {
+	font := buildMVARMetricsTestFont(mvar)
+	if gasp != nil {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, gasp...)
+		font.tables["gasp"] = FontTable{Offset: offset, Length: uint32(len(gasp))}
+	}
+	return font
+}
+
+func makeGaspTestTable(version uint16, ranges ...[2]uint16) []byte {
+	data := make([]byte, 4+len(ranges)*4)
+	binary.BigEndian.PutUint16(data[0:2], version)
+	binary.BigEndian.PutUint16(data[2:4], uint16(len(ranges)))
+	for i, item := range ranges {
+		binary.BigEndian.PutUint16(data[4+i*4:6+i*4], item[0])
+		binary.BigEndian.PutUint16(data[6+i*4:8+i*4], item[1])
+	}
+	return data
+}
+
+func TestFontMetricsWithMVARGaspRanges(t *testing.T) {
+	store := makeHVARItemVariationStore(11, 4, -6, 8, 10, -12, 14, 16, -18, 20)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "gsp0", outer: 0, inner: 0},
+		{tag: "gsp1", outer: 0, inner: 1},
+		{tag: "gsp2", outer: 0, inner: 2},
+		{tag: "gsp3", outer: 0, inner: 3},
+		{tag: "gsp4", outer: 0, inner: 4},
+		{tag: "gsp5", outer: 0, inner: 5},
+		{tag: "gsp6", outer: 0, inner: 6},
+		{tag: "gsp7", outer: 0, inner: 7},
+		{tag: "gsp8", outer: 0, inner: 8},
+		{tag: "gsp9", outer: 0, inner: 9},
+	}
+	ranges := make([][2]uint16, 11)
+	for i := 0; i < 10; i++ {
+		ranges[i] = [2]uint16{uint16((i + 1) * 10), uint16(i % 4)}
+	}
+	ranges[10] = [2]uint16{0xffff, 0x000f}
+	font := buildGaspMVARTestFont(makeGaspTestTable(1, ranges...), makeMVARTable(store, records, 8))
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("GASP MVAR metrics: %v", err)
+	}
+	if !got.HasGaspMetrics || got.GaspVersion != 1 || len(got.GaspRanges) != 11 {
+		t.Fatalf("GASP metrics metadata = %+v", got)
+	}
+	wantDeltas := []float64{5.5, 2, -3, 4, 5, -6, 7, 8, -9, 10}
+	for i, delta := range wantDeltas {
+		want := float64((i+1)*10) + delta
+		if got.GaspRanges[i].RangeMaxPPEM != want {
+			t.Fatalf("GASP range %d max PPEM = %v, want %v", i, got.GaspRanges[i].RangeMaxPPEM, want)
+		}
+		if got.GaspRanges[i].Behavior != uint16(i%4) {
+			t.Fatalf("GASP range %d behavior = %#x, want %#x", i, got.GaspRanges[i].Behavior, i%4)
+		}
+	}
+	if got.GaspRanges[10].RangeMaxPPEM != 65535 || got.GaspRanges[10].Behavior != 0x000f {
+		t.Fatalf("GASP final sentinel was adjusted: %+v", got.GaspRanges[10])
+	}
+}
+
+func TestFontMetricsWithMVARGaspRejectsInvalidTargetsAndRanges(t *testing.T) {
+	tests := []struct {
+		name string
+		gasp []byte
+		mvar []byte
+	}{
+		{
+			name: "MVAR tag without gasp table",
+			mvar: makeMVARTable(makeHVARItemVariationStore(10), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "gsp0"}}, 8),
+		},
+		{
+			name: "MVAR tag targets final sentinel",
+			gasp: makeGaspTestTable(1, [2]uint16{10, 1}, [2]uint16{0xffff, 0x000f}),
+			mvar: makeMVARTable(makeHVARItemVariationStore(10, 10), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "gsp1"}}, 8),
+		},
+		{
+			name: "adjusted threshold overflows uint16 domain",
+			gasp: makeGaspTestTable(1, [2]uint16{65530, 1}, [2]uint16{0xffff, 0x000f}),
+			mvar: makeMVARTable(makeHVARItemVariationStore(20), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "gsp0"}}, 8),
+		},
+		{
+			name: "adjusted thresholds are not increasing",
+			gasp: makeGaspTestTable(1, [2]uint16{10, 1}, [2]uint16{20, 2}, [2]uint16{0xffff, 0x000f}),
+			mvar: makeMVARTable(makeHVARItemVariationStore(30), []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: "gsp0"}}, 8),
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildGaspMVARTestFont(tc.gasp, tc.mvar)
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected invalid GASP MVAR target or adjusted range to be rejected")
+			}
+		})
+	}
+}
+
+func TestParseGaspVariationRangesRejectsMalformedTables(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated header", data: []byte{0, 1, 0}},
+		{name: "unsupported version", data: makeGaspTestTable(2, [2]uint16{0xffff, 0})},
+		{name: "empty range array", data: []byte{0, 1, 0, 0}},
+		{name: "truncated range array", data: []byte{0, 1, 0, 1, 0, 10}},
+		{name: "unsorted ranges", data: makeGaspTestTable(1, [2]uint16{20, 1}, [2]uint16{10, 1}, [2]uint16{0xffff, 0})},
+		{name: "missing final sentinel", data: makeGaspTestTable(1, [2]uint16{10, 1}, [2]uint16{20, 1})},
+		{name: "reserved behavior flags", data: makeGaspTestTable(0, [2]uint16{0xffff, 4})},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, _, err := parseGaspVariationRanges(tc.data); err == nil {
+				t.Fatal("expected malformed gasp table to be rejected")
+			}
+		})
+	}
+}
+
+func TestFontMetricsWithGaspWithoutMVAR(t *testing.T) {
+	gasp := makeGaspTestTable(0, [2]uint16{8, 3}, [2]uint16{0xffff, 1})
+	font := buildGaspMVARTestFont(gasp, nil)
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("static GASP metrics: %v", err)
+	}
+	if !got.HasGaspMetrics || got.GaspVersion != 0 || len(got.GaspRanges) != 2 ||
+		got.GaspRanges[0].RangeMaxPPEM != 8 || got.GaspRanges[0].Behavior != 3 ||
+		got.GaspRanges[1].RangeMaxPPEM != 65535 {
+		t.Fatalf("static GASP ranges changed without MVAR: %+v", got)
+	}
+}
