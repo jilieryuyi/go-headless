@@ -26505,6 +26505,11 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	put16(reverseChain, 14, 1) // One covered glyph.
 	put16(reverseChain, 16, 1) // Input glyph 1.
 	appendTable("GSUB", buildLayout("ccmp", 8, reverseChain))
+	// appendTable may reallocate fontData; refresh the slice header retained by font.
+	font.data = fontData
+	if _, ok := font.Table("GSUB"); !ok {
+		t.Fatal("replacement GSUB table is outside the synthetic font data")
+	}
 	shaped = ShapedText{Clusters: []ShapedCluster{
 		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 100},
 	}}
