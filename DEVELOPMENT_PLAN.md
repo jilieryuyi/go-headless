@@ -4,9 +4,9 @@
 - [x] Add a shared, allocation-free DeltaSetIndexMap extent preflight and use it in both HVAR and VVAR.
 - [x] Reject map headers or encoded map payloads that cross the ItemVariationStore boundary before interpreting map entries.
 - [x] Extend the existing `TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode` table-driven test with a map header starting two bytes before the Store (valid and malformed bytes) and a valid map whose entry payload starts at the Store boundary; no new test file.
-- [ ] Obtain user-local focused variation-table overlap tests and `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit; user reports all tests pass (2026-12-28). CI is ignored.
 
-**Status:** IN_PROGRESS — implementation, regression coverage, and plan update committed; local execution is unavailable in this environment, so user-local validation is pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Shared extent preflight, HVAR/VVAR overlap rejection, and cross-boundary regression coverage are committed (`b058b496`, `e44e5243`).
 
 ---
 
@@ -18,9 +18,9 @@
 - [x] Keep the implementation read-only and avoid exposing child Runtime values or host DOM pointers; no new test file and no production change.
 - [x] Commit the regression directly to main (bf4ffa6c).
 - [x] Fix the reported compile error: reuse the existing `value` and `err` variables for the second `page.Eval` assignment (`:=` to `=`), committed as 75d2668b.
-- [ ] Obtain user-local focused iframe facade and full-suite validation for this exact revision. CI is ignored.
+- [x] Obtain user-local full-suite validation on the current `main`; user reports `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN_PROGRESS — compile error fixed and committed; focused/full local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The facade mutation-isolation regression and compile correction are included in the current passing full-suite checkout.
 
 **Repeated diagnostic reconciliation (2026-12-28):** The user again reported `page_test.go:1445:13 no new variables on left side of :=`. This diagnostic does not match current `main`: at line 1445, the second `page.Eval` is `value, err = page.Eval(...)`, committed in `75d2668bd2eab93ce83883fece6830726b4cd0c4`. The current branch head is `0c7332bfc6a0c7ef5283e337ed3da08d8a3145e7`. Do not make another source change based on this stale/mismatched line report; first confirm the local checkout commit and inspect `git show HEAD:page_test.go` around line 1445.
 
@@ -27891,6 +27891,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the first matching nested ChainContext rule wins when multiple rules match.
 - [x] Assert a later nested rule executes its distinct referenced lookup when an earlier rule's backtrack context does not match.
 - [x] Keep integration cases in the existing `font_test.go`; no production changes, new test file, or dependency.
-- [ ] Obtain user-local focused and full-suite validation for commit `230cfc9`. The preceding pass report validated Stage 4076, not this new regression. CI is ignored.
+- [x] Obtain user-local full-suite validation on current `main`; user reports `go test ./... -json -timeout=300s` passes (2026-12-28), covering this regression. CI is ignored.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING. The nested ChainContext executor iterates rules in encoded order and stops after the first match. These tests distinguish both precedence and fallback by using separate referenced substitution lookups. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested ChainContext executor iterates rules in encoded order and stops after the first match. The passing suite covers both precedence and fallback using separate referenced substitution lookups. CI is ignored.
