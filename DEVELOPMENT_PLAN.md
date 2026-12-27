@@ -27693,3 +27693,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+
+
+## Iframe Stage 4060 — Assert the initialized initial about:blank Document skeleton (2026-12-28)
+
+- [x] Use the observed regression output to distinguish a successful initial Document snapshot from an incorrect test assumption: newDocument initializes an HTML and BODY skeleton.
+- [x] Update the existing iframe facade test to assert HTML/BODY tag names, blank title, about:blank URL, complete readyState, one HTML selector match, and a null result for a missing ID.
+- [x] Keep the production Runtime-independent snapshot implementation unchanged; this failure is an expectation mismatch, not a remaining owner-availability error.
+- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+
+**Status:** TEST EXPECTATION CORRECTED — LOCAL VALIDATION PENDING. CI is ignored.

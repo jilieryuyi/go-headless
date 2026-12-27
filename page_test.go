@@ -1427,13 +1427,13 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	children := page.MainFrame().Children()
 	if len(children) != 1 { t.Fatalf("child frame count = %d, want 1", len(children)) }
 	child := children[0]
-	// The initial about:blank Document is valid but has no parsed root/body nodes.
+	// The initial about:blank Document is initialized with the standard HTML/body skeleton.
 	value, err := page.Eval(context.Background(), `(() => {
 		const initial = document.getElementById("child").contentDocument;
 		return JSON.stringify([
 			initial !== null,
-			initial.documentElement === null,
-			initial.body === null,
+			initial.documentElement === null ? null : initial.documentElement.tagName,
+			initial.body === null ? null : initial.body.tagName,
 			initial.title,
 			initial.URL,
 			initial.readyState,
@@ -1442,8 +1442,8 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		]);
 	})()`)
 	if err != nil { t.Fatalf("read initial about:blank Document facade: %v", err) }
-	if got := fmt.Sprint(value); got != `[true,true,true,"","about:blank","complete",0,true]` {
-		t.Fatalf("initial about:blank Document snapshots = %s, want [true,true,true,\"\",\"about:blank\",\"complete\",0,true]", got)
+	if got := fmt.Sprint(value); got != `[true,"HTML","BODY","","about:blank","complete",1,true]` {
+		t.Fatalf("initial about:blank Document snapshots = %s, want [true,\"HTML\",\"BODY\",\"\",\"about:blank\",\"complete\",1,true]", got)
 	}
 	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
 
