@@ -946,6 +946,6 @@
 - [x] Add shared/private/all-points, multiple-tuple, signed-delta, truncation, out-of-domain and trailing-payload regressions to existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — tuple payload decoding is implemented and covered by focused fixtures; user-local validation is pending. Tuple scalar evaluation, IUP interpolation, and outline application remain separate stages.
+**Status:** IMPLEMENTED — shared/private/all-points tuple payload decoding, exact per-tuple X/Y delta boundaries, aggregate allocation limits, and alignment-padding handling are committed with regression coverage; user-local validation is pending. Tuple scalar evaluation, IUP interpolation, and outline application remain separate stages.
 
 **Acceptance:** each tuple returns its exact point domain and X/Y deltas without crossing tuple boundaries; malformed or over-budget payloads are rejected; the full local test suite passes. CI is ignored.
