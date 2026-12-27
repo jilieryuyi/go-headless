@@ -29819,6 +29819,21 @@ func TestParseVVARTableAllowsMetricMapsToShareStorage(t *testing.T) {
 	}
 }
 
+func TestParseVVARTableRejectsPartiallyOverlappingMapStorage(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	// The first map occupies ten bytes. The second map begins six bytes
+	// into it, where the remaining bytes also form a valid six-byte map.
+	firstMap := []byte{0, 0, 0, 3, 0, 1, 0, 0, 0, 1}
+	secondMap := []byte{0, 0, 0, 1, 0, 1}
+	data := makeVVARTable(store, [4][]byte{firstMap, secondMap, nil, nil})
+	firstOffset := binary.BigEndian.Uint32(data[8:12])
+	binary.BigEndian.PutUint32(data[12:16], firstOffset+6)
+
+	if _, err := parseVVARTable(data, 1); err == nil || !strings.Contains(err.Error(), "overlapping VVAR") {
+		t.Fatalf("partially overlapping VVAR map storage error = %v, want overlap error", err)
+	}
+}
+
 func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
