@@ -36957,6 +36957,16 @@ func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *t
 	}
 }
 
+func TestOpenTypeContextPositionFormat2RejectsAliasedCoverageAndClassDef(t *testing.T) {
+	data := make([]byte, 16)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 8) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 8) // ClassDef aliases Coverage.
+	if _, err := parseOpenTypeContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ContextPos Format 2 accepted aliased Coverage and ClassDef offsets")
+	}
+}
+
 func TestOpenTypeContextPositionFormat2RejectsClassSetClassDefAlias(t *testing.T) {
 	data := make([]byte, 24)
 	binary.BigEndian.PutUint16(data[0:], 2)
@@ -37011,6 +37021,8 @@ func TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions(t *te
 
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
+		// Coverage and ClassDef offsets alias the same child table.
+		{0, 2, 0, 8, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		// Two PosClassSet entries alias the same bounded class set.
 		{0, 2, 0, 20, 0, 26, 0, 2, 0, 12, 0, 12, 0, 1, 0, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0},
 		// Two PosClassRule entries alias the same bounded rule payload.
