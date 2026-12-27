@@ -84,6 +84,13 @@ func (v *vvarTable) delta(mapIndex int, glyph uint16, coordinates []float64) (fl
 	if v == nil || v.store == nil || mapIndex < 0 || mapIndex >= len(v.maps) {
 		return 0, errors.New("goheadless: invalid VVAR delta request")
 	}
+	// Advance-height variation data is required by VVAR and uses the
+	// glyph ID as an implicit delta-set index when its map is absent.
+	// Side-bearing and vertical-origin variation data are optional; when
+	// their maps are absent there is no implicit mapping and no delta.
+	if v.maps[mapIndex] == nil && mapIndex != 0 {
+		return 0, nil
+	}
 	index := v.maps[mapIndex].index(glyph)
 	return v.store.evaluateDelta(index.outer, index.inner, coordinates)
 }
