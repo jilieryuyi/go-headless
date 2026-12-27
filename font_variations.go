@@ -22,6 +22,9 @@ func itemVariationStoreEncodedLength(data []byte) (int, error) {
 	regionStart := int(regionOffset)
 	axisCount := uint64(binary.BigEndian.Uint16(data[regionStart : regionStart+2]))
 	regionCount := uint64(binary.BigEndian.Uint16(data[regionStart+2 : regionStart+4]))
+	if regionCount >= uint64(maxVariationRegions) {
+		return 0, fmt.Errorf("goheadless: invalid VariationRegionList region count")
+	}
 	regionEnd := uint64(regionStart+4) + axisCount*regionCount*6
 	if regionEnd > uint64(len(data)) {
 		return 0, fmt.Errorf("goheadless: truncated VariationRegionList")
@@ -642,7 +645,7 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 	regionStart := int(regionOffset)
 	axisCount := int(binary.BigEndian.Uint16(data[regionStart:regionStart+2]))
 	regionCount := int(binary.BigEndian.Uint16(data[regionStart+2:regionStart+4]))
-	if axisCount > maxVariationAxes || regionCount > maxVariationRegions {
+	if axisCount > maxVariationAxes || regionCount >= maxVariationRegions {
 		return nil, fmt.Errorf("goheadless: ItemVariationStore dimensions exceed limits")
 	}
 	// Bound the top-level region/axis and subtable-header allocations as
