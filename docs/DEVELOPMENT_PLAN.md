@@ -438,12 +438,12 @@
 
 ### Stage 4y — Apply HVAR advance-width deltas during shaping (2026-12-27)
 
-- [ ] Add bounded parsing for the OpenType HVAR 1.0 header, ItemVariationStore, and optional AdvanceWidth DeltaSetIndexMap; preserve the implicit glyph-index mapping when the advance map is absent.
-- [ ] Reuse the existing fvar/avar normalization and ItemVariationStore delta evaluator; validate axis counts, map formats/entry widths, index bounds, offsets, and table overlap before applying any delta.
-- [ ] Add a variation-aware horizontal-metrics API while preserving the existing static-metrics API contract; use the variation-aware path in initial glyph setup and post-GSUB metric recomputation.
-- [ ] Add synthetic HVAR tests to the existing `font_test.go` for default coordinates, positive/negative deltas, explicit and implicit mappings, out-of-range indices, malformed offsets, and unchanged static-font behavior. Do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+- [x] Add bounded parsing for the OpenType HVAR 1.0 header, ItemVariationStore, and optional AdvanceWidth DeltaSetIndexMap; preserve implicit glyph-index mapping when the advance map is absent. Parse formats 0/1, repeat the final map entry for glyphs beyond mapCount, and allow exact shared map aliases while rejecting partial overlap.
+- [x] Reuse fvar/avar normalization and the existing ItemVariationStore delta evaluator; validate axis-count agreement, map formats and entry widths, delta-set index bounds, offsets, table extents, and overlapping HVAR structures before applying a delta.
+- [x] Add `GlyphHorizontalMetricsWithVariations` while preserving the static `GlyphHorizontalMetrics` contract; route initial glyph advances and post-GSUB metric recomputation through the variation-aware API.
+- [x] Add synthetic HVAR tests to the existing `font_test.go` for default coordinates, positive/negative deltas, explicit/implicit mappings, format 0/1 maps, repeated final map entries, out-of-range indices, malformed offsets/entry formats, and unchanged static-font behavior. Extend the existing GSUB→GPOS pipeline regression to verify HVAR-adjusted advances after both SingleSubst and ReverseChainSingleSubst. No new test file.
+- [ ] Obtain user-reported focused and full local validation after these changes; CI remains ignored.
 
-**Status:** IN_PROGRESS — scope selected after confirming that the current shaping pipeline exposes `VariationCoordinates` and evaluates GPOS FeatureVariations, but horizontal advances still come directly from static `hmtx` metrics. The existing ItemVariationStore evaluator and fvar/avar normalization provide reusable foundations. No HVAR implementation is claimed yet.
+**Status:** IN_PROGRESS — HVAR parsing, variation-aware horizontal metrics, and shaping integration are committed on `main`. Regression coverage is committed in the existing `font_test.go`; the latest full-suite pass predates these HVAR changes, so local validation is still pending. CI is ignored.
 
-**Acceptance:** HVAR advance-width deltas affect shaped advances at the requested normalized coordinates, including after GSUB glyph substitutions; fonts without HVAR and calls using the existing static metrics API remain unchanged; malformed HVAR data is rejected atomically. CI is ignored.
+**Acceptance:** HVAR advance-width deltas affect initial and post-GSUB shaped advances at requested normalized coordinates; explicit and implicit mapping behavior and malformed-table rejection are covered; fonts without HVAR and the existing static metrics API remain unchanged; focused and full local tests pass. CI is ignored.
