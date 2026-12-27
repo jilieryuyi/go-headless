@@ -624,3 +624,75 @@ func (tuple *decodedGvarTupleVariation) scalarAt(coordinates []float64) (float64
 	}
 	return evaluateGvarTupleScalar(tuple.peak, tuple.start, tuple.end, coordinates, tuple.intermediateRegion)
 }
+
+
+// iupInterpolateContourDeltas fills untouched point deltas in one contour.
+// coordinates, deltas, and touched are parallel slices in contour order. The
+// caller invokes this independently for X and Y and never across contour
+// boundaries. The input deltas at touched points are preserved.
+func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bool) error {
+	if len(coordinates) != len(deltas) || len(deltas) != len(touched) {
+		return errors.New("goheadless: inconsistent gvar IUP contour lengths")
+	}
+	pointCount := len(coordinates)
+	if pointCount == 0 {
+		return nil
+	}
+	refs := make([]int, 0, pointCount)
+	for i, isTouched := range touched {
+		if isTouched {
+			refs = append(refs, i)
+		}
+	}
+	switch len(refs) {
+	case 0:
+		for i := range deltas {
+			deltas[i] = 0
+		}
+		return nil
+	case 1:
+		value := deltas[refs[0]]
+		for i := range deltas {
+			if !touched[i] {
+				deltas[i] = value
+			}
+		}
+		return nil
+	}
+
+	// Interpolate each cyclic interval between consecutive touched points.
+	// This naturally handles contours whose first or last point is untouched.
+	for refIndex, start := range refs {
+		end := refs[(refIndex+1)%len(refs)]
+		x1, x2 := coordinates[start], coordinates[end]
+		d1, d2 := deltas[start], deltas[end]
+		if x1 > x2 {
+			x1, x2 = x2, x1
+			d1, d2 = d2, d1
+		}
+		for point := (start + 1) % pointCount; point != end; point = (point + 1) % pointCount {
+			if touched[point] {
+				continue
+			}
+			x := coordinates[point]
+			switch {
+			case x1 == x2:
+				// With coincident reference coordinates, retain the
+				// corresponding endpoint delta on each side of the tie.
+				if x <= x1 {
+					deltas[point] = d1
+				} else {
+					deltas[point] = d2
+				}
+			case x <= x1:
+				deltas[point] = d1
+			case x >= x2:
+				deltas[point] = d2
+			default:
+				ratio := float64(x-x1) / float64(x2-x1)
+				deltas[point] = int32(math.Round(float64(d1) + ratio*float64(d2-d1)))
+			}
+		}
+	}
+	return nil
+}
