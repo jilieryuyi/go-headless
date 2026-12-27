@@ -27847,6 +27847,6 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert nearest-first backtrack and forward lookahead ordering match the encoded context.
 - [x] Assert reversing either context sequence prevents substitution, guarding against accidental iteration reversal.
 - [x] Keep all cases in the existing `font_test.go`; no production changes, new test file, or dependency.
-- [ ] Obtain user-local focused and full-suite validation for commit `68953ab`. The preceding pass report validated Stage 4073, not this new regression. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passes on the current `main`, including commit `68953ab`.
 
-**Status:** REGRESSION COMMITTED — VALIDATION PENDING. Runtime inspection confirms the implementation walks backtrack coverages from the immediately preceding visible glyph outward and lookahead coverages forward. Existing coverage exercised only one Coverage on each side; this stage locks down ordering when multiple context glyphs are present. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Runtime inspection confirms the implementation walks backtrack coverages from the immediately preceding visible glyph outward and lookahead coverages forward. Existing coverage exercised only one Coverage on each side; this stage locks down ordering when multiple context glyphs are present. CI is ignored.
