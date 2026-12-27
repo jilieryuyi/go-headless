@@ -11896,6 +11896,7 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		binary.BigEndian.PutUint32(data[20:], uint32(int32(100*65536)))
 		binary.BigEndian.PutUint32(data[24:], uint32(int32(400*65536)))
 		binary.BigEndian.PutUint32(data[28:], uint32(int32(900*65536)))
+		binary.BigEndian.PutUint16(data[34:], 256)
 		return data
 	}
 	for _, tc := range []struct {
@@ -11912,6 +11913,7 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 		{name: "truncated axis record", mutate: func(data []byte) []byte { return data[:35] }},
 		{name: "invalid axis range", mutate: func(data []byte) []byte { binary.BigEndian.PutUint32(data[20:], uint32(int32(500*65536))); return data }},
 		{name: "reserved axis flags", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[32:], 2); return data }},
+		{name: "reserved axis name ID", mutate: func(data []byte) []byte { binary.BigEndian.PutUint16(data[34:], 255); return data }},
 		{name: "non-printable axis tag", mutate: func(data []byte) []byte { data[16] = 0; return data }},
 		{name: "duplicate axis tags", mutate: func(data []byte) []byte {
 			data = append(data, make([]byte, 20)...)
@@ -11946,6 +11948,20 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 			binary.BigEndian.PutUint16(data[12:], 1)
 			binary.BigEndian.PutUint16(data[14:], 10)
 			binary.BigEndian.PutUint16(data[38:], 1)
+			return data
+		}},
+		{name: "reserved instance subfamily name ID", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 10)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 10)
+			binary.BigEndian.PutUint16(data[36:], 3)
+			return data
+		}},
+		{name: "reserved instance PostScript name ID", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 14)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 14)
+			binary.BigEndian.PutUint16(data[48:], 7)
 			return data
 		}},
 	} {
