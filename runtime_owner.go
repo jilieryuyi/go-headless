@@ -280,12 +280,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		// shutdown discard path once the current owner callback returns.
 		select {
 		case <-o.stop:
-			// Return through the normal defer stack: cleanup must finish before
-			// pending completions are discarded and owner termination is
-			// published. The outer finalizer drains completions after the
-			// cleanup defer has run.
+			// Explicitly run cleanup before the finalizer drains pending
+			// completions. Keep the deferred cleanup as an idempotent fallback
+			// for other exit paths.
+			cleanup()
 			return
 		case <-ctx.Done():
+			cleanup()
 			return
 		default:
 		}
@@ -416,8 +417,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				runtime.ClearInterrupt()
 			}
 		case <-ctx.Done():
+			cleanup()
 			return
 		case <-o.stop:
+			cleanup()
 			return
 		case <-o.wake:
 			wakeCtx, cancelWake := context.WithTimeout(ctx, scriptExecutionLimit)
@@ -457,6 +460,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				} else {
 					request.result <- pageRuntimeOwnerResult{err: errPageRuntimeOwnerClosed}
 				}
+				cleanup()
 				return
 			default:
 			}
