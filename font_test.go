@@ -13015,6 +13015,69 @@ func TestOpenTypePairPositionFormat2(t *testing.T) {
 	}
 }
 
+func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T) {
+	build := func(records ...[3]uint16) []byte {
+		data := make([]byte, 4+len(records)*6)
+		binary.BigEndian.PutUint16(data[0:], 2)
+		binary.BigEndian.PutUint16(data[2:], uint16(len(records)))
+		for i, record := range records {
+			offset := 4 + i*6
+			binary.BigEndian.PutUint16(data[offset:], record[0])
+			binary.BigEndian.PutUint16(data[offset+2:], record[1])
+			binary.BigEndian.PutUint16(data[offset+4:], record[2])
+		}
+		return data
+	}
+	tests := []struct {
+		name string
+		data []byte
+		glyphCount, classCount uint16
+	}{
+		{
+			name: "reversed glyph range",
+			data: build([3]uint16{5, 4, 1}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "glyph range exceeds glyph count",
+			data: build([3]uint16{8, 10, 1}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "class ID equals class count",
+			data: build([3]uint16{3, 4, 2}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "class ID exceeds class count",
+			data: build([3]uint16{3, 4, 7}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "overlapping sparse ranges",
+			data: build([3]uint16{2, 5, 1}, [3]uint16{5, 7, 0}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "descending sparse ranges",
+			data: build([3]uint16{6, 7, 1}, [3]uint16{2, 3, 0}),
+			glyphCount: 10, classCount: 2,
+		},
+		{
+			name: "truncated range record",
+			data: append(build([3]uint16{2, 3, 1}), 0),
+			glyphCount: 10, classCount: 2,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := parseOpenTypeClassDefinition(tc.data, 0, tc.glyphCount, tc.classCount); err == nil {
+				t.Fatalf("accepted malformed sparse ClassDef: %x", tc.data)
+			}
+		})
+	}
+}
+
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
 	data := []byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1}
 	if _, err := parseOpenTypeClassDefinition(data, 0, 10, 2); err == nil {

@@ -8433,6 +8433,22 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the Format 2 VariationIndex and class-matrix regression group.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This stage adds coverage in the existing `font_test.go`; production code is unchanged. The previous report still showed the pre-fix “want 12 and 12” assertion; the current `main` source has the corrected 6/6 expectation, so synchronize before validating. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user reports `go test ./... -json -timeout=300s` passes on the synchronized checkout, validating this sparse ClassDef/default-class regression together with the preceding committed GPOS tests. The full suite was not executed in this editing environment. CI results are excluded.
 
 **Next:** Add malformed sparse ClassDef cases for overlapping ranges, invalid class IDs, and out-of-range glyph ranges; preserve valid neighboring ranges and default class-zero behavior. CI results are excluded.
+
+
+## Font shaping Stage 4079 — malformed sparse ClassDef Format 2 ranges
+
+- [x] Add table-driven malformed ClassDef Format 2 cases in the existing font test file.
+- [x] Reject reversed glyph ranges and ranges extending beyond the glyph count.
+- [x] Reject class IDs equal to or greater than ClassCount.
+- [x] Reject overlapping and descending ClassRangeRecords.
+- [x] Reject truncated ClassRangeRecords.
+- [ ] Run focused `TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges`.
+- [ ] Run existing ClassDef/PairPos Format 2 regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Existing parser validation is exercised without changing production behavior. The prior Stage 4078 sparse-default tests and preceding GPOS work are accepted based on the user's latest full-suite pass report. CI results are excluded.
+
+**Next:** After malformed-range tests pass, extend PairPos Format 2 validation to ensure malformed ClassDef side tables fail cleanly at the PairPos boundary and do not expose partially initialized class matrices. CI results are excluded.
