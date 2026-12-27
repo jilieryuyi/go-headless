@@ -21346,3 +21346,97 @@ func TestSFNTShaperExecutesTopLevelAlternateSubstitutionAndExtensionLookup(t *te
 		}
 	}
 }
+
+
+func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// LigatureSubst Format 1: glyph 1 + glyph 2 -> glyph 3.
+	ligature := make([]byte, 24)
+	put16(ligature, 0, 1)
+	put16(ligature, 2, 18)
+	put16(ligature, 4, 1)
+	put16(ligature, 6, 8)
+	put16(ligature, 8, 1)
+	put16(ligature, 10, 4)
+	put16(ligature, 12, 3)
+	put16(ligature, 14, 2)
+	put16(ligature, 16, 2)
+	put16(ligature, 18, 1)
+	put16(ligature, 20, 1)
+	put16(ligature, 22, 1)
+
+	extensionLookup := make([]byte, 16+len(ligature))
+	put16(extensionLookup, 0, 7) // ExtensionSubst lookup.
+	put16(extensionLookup, 4, 1)
+	put16(extensionLookup, 6, 8)
+	put16(extensionLookup, 8, 1) // ExtensionSubst Format 1.
+	put16(extensionLookup, 10, 4) // Wrapped LigatureSubst.
+	put32(extensionLookup, 12, 8)
+	copy(extensionLookup[16:], ligature)
+
+	lookupList := make([]byte, 2+2+len(extensionLookup))
+	put16(lookupList, 0, 1)
+	put16(lookupList, 2, 4)
+	copy(lookupList[4:], extensionLookup)
+
+	gsub := make([]byte, 44+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10) // ScriptList.
+	put16(gsub, 6, 30) // FeatureList.
+	put16(gsub, 8, 44) // LookupList.
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	copy(gsub[44:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 4)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 4)
+	hmtx := make([]byte, 16)
+	for i := 0; i < 4; i++ {
+		put16(hmtx, i*4, uint16(400+i*100))
+	}
+
+	fontData := make([]byte, 0)
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "f", HasGlyph: true, Advance: 500},
+		{GlyphID: 2, Text: "i", HasGlyph: true, Advance: 600, BreakAfter: true},
+	}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply ExtensionSubst-wrapped top-level LigatureSubst: %v", err)
+	}
+	if len(shaped.Clusters) != 1 {
+		t.Fatalf("ligature cluster count = %d, want 1: %#v", len(shaped.Clusters), shaped.Clusters)
+	}
+	got := shaped.Clusters[0]
+	if got.GlyphID != 3 || got.Text != "fi" || !got.BreakAfter || len(got.LigatureComponents) != 2 || got.LigatureComponents[0] != "f" || got.LigatureComponents[1] != "i" {
+		t.Fatalf("ExtensionSubst ligature result = %#v, want glyph 3, text fi, components [f i], BreakAfter", got)
+	}
+}
