@@ -1439,8 +1439,8 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
 // type-5 lookups from the active default features. It supports ContextSubst
-// formats 1, 2, and 3 and iteratively parses the reachable nested type-1 SingleSubst,
-// type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
+// formats 1, 2, and 3 and iteratively parses reachable nested type-1 SingleSubst,
+// type-2 MultipleSubst, type-3 AlternateSubst, type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
 // traverses nested type-5 edges with cycle and depth guards.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64, alternateFeatureTags ...string) ([]openTypeContextSubstitutionLookup, error) {
 	layout, err := f.parseOpenTypeLayoutTable("GSUB")
@@ -1791,10 +1791,7 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				}
 				contextLookup.NestedContexts[lookupIndex] = parsed
 			default:
-				if nestedKind == 3 {
-					return nil, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type 3 in contextual nested lookup %d", index)
-				}
-				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
+				return nil, fmt.Errorf("goheadless: GSUB contextual nested lookup %d has unsupported type %d (supported: SingleSubst 1, MultipleSubst 2, AlternateSubst 3, LigatureSubst 4, ContextSubst 5)", index, nestedKind)
 			}
 		}
 		if len(contextLookup.Rules) > 0 { result = append(result, contextLookup) }
