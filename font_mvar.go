@@ -55,8 +55,10 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if len(data) < 12 {
 		return nil, errors.New("goheadless: truncated MVAR header")
 	}
-	if binary.BigEndian.Uint16(data[0:2]) != 1 {
-		return nil, errors.New("goheadless: unsupported MVAR major version")
+	major := binary.BigEndian.Uint16(data[0:2])
+	minor := binary.BigEndian.Uint16(data[2:4])
+	if major != 1 || minor != 0 {
+		return nil, fmt.Errorf("goheadless: unsupported MVAR version %d.%d", major, minor)
 	}
 	if binary.BigEndian.Uint16(data[4:6]) != 0 {
 		return nil, errors.New("goheadless: nonzero MVAR reserved field")
