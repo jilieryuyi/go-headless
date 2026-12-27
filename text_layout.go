@@ -385,6 +385,11 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		if active.override != "" {
 			cluster.direction = active.override
 			cluster.span.Direction = active.override
+			// The caller consumes the reordered clusters from this slice after
+			// this function returns. Persist the override on the source cluster;
+			// otherwise only the local copy used for L2 gets the corrected
+			// direction and SourceSpan metadata remains stale.
+			clusters[i] = cluster
 		}
 		// The bidi package exposes run direction but not the resolved
 		// embedding level. resolvedLevels carries bounded cluster-context
