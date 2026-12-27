@@ -801,9 +801,9 @@
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
 
-**Status:** IN_PROGRESS — clarified the fixture/specification conflict and committed explicit ignored-axis endpoint coverage; awaiting user-local full-suite validation.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the boundary regression commit.
 
-**Acceptance:** zero-straddling non-zero-peak axes contribute scalar 1 at interior and boundary coordinates; valid one-sided support boundaries still contribute zero; the full local test suite passes.
+**Acceptance:** zero-straddling non-zero-peak axes contribute scalar 1 at interior and boundary coordinates; valid one-sided support boundaries still contribute zero; full local suite passed per user feedback.
 
 ## Stage 62 — Bound ItemVariationData overlap validation cost (2026-12-27)
 
