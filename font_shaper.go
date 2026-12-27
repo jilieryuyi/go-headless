@@ -1,6 +1,7 @@
 package goheadless
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"math"
