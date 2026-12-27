@@ -30287,11 +30287,19 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	}
 	formatOneMap := []byte{1, 0, 0, 0, 0, 1, 0, 0}
 	for mapIndex := 0; mapIndex < 4; mapIndex++ {
-		t.Run(fmt.Sprintf("reject format-one map %d", mapIndex), func(t *testing.T) {
+		t.Run(fmt.Sprintf("accept format-one map %d", mapIndex), func(t *testing.T) {
 			var maps [4][]byte
 			maps[mapIndex] = formatOneMap
-			if _, err := parseVVARTable(makeVVARTable(store, maps), 1); err == nil {
-				t.Fatalf("accepted VVAR DeltaSetIndexMap format 1 at map index %d", mapIndex)
+			parsed, err := parseVVARTable(makeVVARTable(store, maps), 1)
+			if err != nil {
+				t.Fatalf("rejected valid VVAR DeltaSetIndexMap format 1 at map index %d: %v", mapIndex, err)
+			}
+			if parsed.maps[mapIndex] == nil {
+				t.Fatalf("VVAR format-one map %d was not retained", mapIndex)
+			}
+			want := deltaSetIndex{outer: 0, inner: 0}
+			if got := parsed.maps[mapIndex].index(0); got != want {
+				t.Fatalf("VVAR format-one map %d entry = %#v, want %#v", mapIndex, got, want)
 			}
 		})
 	}
