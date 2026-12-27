@@ -112,6 +112,24 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 		size int
 	}
 	decodedMaps := make(map[uint64]decodedMap, 3)
+	// Decode sibling maps that physically precede the ItemVariationStore
+	// before probing the store. This preserves the map's actionable format
+	// diagnostic when the later Store is independently malformed.
+	for i, offset := range mapOffsets {
+		if offset == 0 || offset >= storeOffset {
+			continue
+		}
+		if offset < 20 || offset > uint64(len(data)-4) {
+			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d offset", i)
+		}
+		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
+		if mapErr != nil {
+			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d: %w", i, mapErr)
+		}
+		maps[i] = mapping
+		decodedMaps[offset] = decodedMap{mapping: mapping, size: size}
+		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
+	}
 	// Reject maps embedded in the fixed ItemVariationStore header or its
 	// ItemVariationData offset array before interpreting those bytes as maps.
 	storeDataCount := uint64(binary.BigEndian.Uint16(data[int(storeOffset)+6 : int(storeOffset)+8]))
