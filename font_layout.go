@@ -236,34 +236,30 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		for j := 0; j < subtableCount; j++ {
 			subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 			if subOffset < 6+2*subtableCount+extra {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds (offset=%d headerEnd=%d lookupStart=%d lookupLength=%d tableLength=%d)", tag, i, j, subOffset, 6+2*subtableCount+extra, absolute, len(lookup), len(data))
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset precedes its header end", tag, i, j)
 			}
-			if subOffset > len(lookup)-2 {
-				// ExtensionSubst records use offsets relative to their Lookup,
-				// but their bytes may extend beyond the Lookup's bounded slice
-				// in a table whose next Lookup follows immediately. Accept this
-				// only when the absolute wrapper and its payload are both valid
-				// within the enclosing GSUB table.
-				if tag == "GSUB" {
-					target := absolute + subOffset
-					if target >= absolute && target <= len(data)-8 {
-						// A contextual Lookup may contain a nested ExtensionSubst
-						// record in this table-scope fixture. Identify the record
-						// by its own format/type header rather than assuming the
-						// enclosing Lookup is itself type 7.
-						if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:]); typeErr == nil {
-							extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
-							if extensionOffset >= 8 && extensionOffset <= uint64(len(data)-target-2) {
-								subtableStarts[j] = subOffset
-								continue
-							}
-							return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
-						}
-					}
+			target := absolute + subOffset
+			minimumBytes := 2
+			if tag == "GSUB" && lookupType == 7 {
+				minimumBytes = 8
+			}
+			if target < absolute || target > len(lookupData)-minimumBytes {
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target is outside the LookupList region", tag, i, j)
+			}
+			// A Lookup's subtable offsets are relative to its own start, but
+			// subtable bytes may be stored after later Lookup records. They
+			// must not, however, point into another Lookup record's header/body.
+			for k, otherStart := range orderedLookupStarts {
+				if otherStart == absolute {
+					continue
 				}
-				target := absolute + subOffset
-				_, targetErr := parseOpenTypeGSUBExtensionSubtableType(data[max(0, min(target, len(data))):])
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds (offset=%d lookupStart=%d lookupLength=%d target=%d tableLength=%d targetHeaderError=%v)", tag, i, j, subOffset, absolute, len(lookup), target, len(data), targetErr)
+				otherEnd := len(lookupData)
+				if k+1 < len(orderedLookupStarts) {
+					otherEnd = orderedLookupStarts[k+1]
+				}
+				if target >= otherStart && target < otherEnd {
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d points into Lookup %d record", tag, i, j, target, k)
+				}
 			}
 			subtableStarts[j] = subOffset
 		}
@@ -2640,13 +2636,27 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 		for i := range subOffsets {
 			subOffsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
 			if subOffsets[i] < headerEnd {
-				return nil, errors.New("goheadless: selected GSUB subtable offset out of bounds")
+				return nil, errors.New("goheadless: selected GSUB subtable offset precedes lookup header")
 			}
-			if lookupType != 7 && subOffsets[i] > len(lookup)-2 {
-				return nil, errors.New("goheadless: selected GSUB subtable offset out of bounds")
+			target := start + subOffsets[i]
+			minimumBytes := 2
+			if lookupType == 7 {
+				minimumBytes = 8
 			}
-			if lookupType == 7 && (subOffsets[i] > len(data)-start-8) {
-				return nil, errors.New("goheadless: selected GSUB extension subtable offset out of bounds")
+			if target < start || target > len(data)-minimumBytes {
+				return nil, errors.New("goheadless: selected GSUB subtable target out of bounds")
+			}
+			for k, otherStart := range sortedStarts {
+				if otherStart == start {
+					continue
+				}
+				otherEnd := len(data)
+				if k+1 < len(sortedStarts) {
+					otherEnd = sortedStarts[k+1]
+				}
+				if target >= otherStart && target < otherEnd {
+					return nil, fmt.Errorf("goheadless: selected GSUB subtable points into Lookup %d record", k)
+				}
 			}
 		}
 		ordered := append([]int(nil), subOffsets...)
@@ -2705,14 +2715,20 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(
 					continue
 				}
 			} else {
-				subEnd := len(lookup)
-				for _, next := range ordered {
-					if next > subOffset {
-						subEnd = next
-						break
+				target := start + subOffset
+				subEnd := len(data)
+				for _, nextStart := range sortedStarts {
+					if nextStart > target && nextStart < subEnd {
+						subEnd = nextStart
 					}
 				}
-				subtable = lookup[subOffset:subEnd]
+				for _, next := range ordered {
+					nextTarget := start + next
+					if next > subOffset && nextTarget > target && nextTarget < subEnd {
+						subEnd = nextTarget
+					}
+				}
+				subtable = data[target:subEnd]
 			}
 			if effectiveType == 1 {
 				substitutions, parseErr := parseOpenTypeSingleSubstitutionSubtable(subtable, metrics.GlyphCount)
