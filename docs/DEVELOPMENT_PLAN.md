@@ -873,7 +873,7 @@
 - [x] Preserve both map-before-store and store-before-map layouts, including complete extent overlap rejection after the store extent is known.
 - [x] Add a regression combining an invalid axis map with a malformed store in the store-before-map layout and assert that the map error is reported first.
 - [x] Keep implementation in `font_variations.go` and regression coverage in existing `font_test.go`; no new test files.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passed after syncing this stage. CI is ignored.
 
 **Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing avar 2.0 map pre-validation.
 
