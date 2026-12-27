@@ -5,9 +5,10 @@
 - [x] Keep the regression beside existing variation-table tests in `font_test.go`; no new test file or dependency.
 - [x] Correct the invalid-inner-index fixture to encode a one-byte entry with a nine-bit inner index (`0x08`); the previous `0x10` encoded a valid two-byte entry with a one-bit inner index.
 - [x] Make the allocating `parseDeltaSetIndexMap` decoder call the allocation-free encoded-length preflight first, so both paths share identical format, width, count, and truncation validation rather than maintaining duplicate checks.
+- [x] Extend the same table-driven test to assert that the decoder and allocation-free preflight accept/reject every fixture identically and report the same checked extent.
 - [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
 
-**Status:** IN_PROGRESS — parser/preflight validation is now centralized in `deltaSetIndexMapEncodedLength`; decoding allocates only after the preflight succeeds and returns its checked encoded extent. The supplied local diagnostic still does not match the current `main` source; awaiting validation from the exact commit.
+**Status:** IN_PROGRESS — decoder and preflight now share one validation path, with paired valid/invalid regression assertions in the existing `font_test.go`. The supplied local diagnostic still does not match the current `main` source; awaiting validation from the exact commit.
 
 ---
 

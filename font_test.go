@@ -35276,9 +35276,13 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := deltaSetIndexMapEncodedLength(tc.data)
+			parsed, parsedLength, parseErr := parseDeltaSetIndexMap(tc.data)
 			if tc.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
-					t.Fatalf("encoded length = %d, error = %v; want error containing %q", got, err, tc.wantErr)
+					t.Fatalf("preflight encoded length = %d, error = %v; want error containing %q", got, err, tc.wantErr)
+				}
+				if parseErr == nil || !strings.Contains(parseErr.Error(), tc.wantErr) {
+					t.Fatalf("decoder result = %#v, length = %d, error = %v; want error containing %q", parsed, parsedLength, parseErr, tc.wantErr)
 				}
 				return
 			}
@@ -35287,6 +35291,12 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 			}
 			if got != tc.want {
 				t.Fatalf("encoded length = %d, want %d", got, tc.want)
+			}
+			if parseErr != nil {
+				t.Fatalf("decode map: %v", parseErr)
+			}
+			if parsed == nil || len(parsed.entries) == 0 || parsedLength != got {
+				t.Fatalf("decoded map = %#v, length = %d; want non-empty map and length %d", parsed, parsedLength, got)
 			}
 		})
 	}
