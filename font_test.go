@@ -12388,9 +12388,9 @@ func TestOpenTypePairPositionFormat1RejectsSiblingOverlap(t *testing.T) {
 
 
 func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *testing.T) {
-	data := make([]byte, 40)
+	data := make([]byte, 42)
 	binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
-	binary.BigEndian.PutUint16(data[2:], 20) // Coverage
+	binary.BigEndian.PutUint16(data[2:], 24) // Coverage
 	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
 	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
 	binary.BigEndian.PutUint16(data[8:], 1) // one PairSet
@@ -12398,19 +12398,20 @@ func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *t
 	binary.BigEndian.PutUint16(data[12:], 1) // one pair
 	binary.BigEndian.PutUint16(data[14:], 4) // second glyph
 	binary.BigEndian.PutUint16(data[16:], 1) // first XAdvance
-	binary.BigEndian.PutUint16(data[18:], 2) // second YPlacement
-	binary.BigEndian.PutUint16(data[20:], 28) // first VariationIndex offset
-	binary.BigEndian.PutUint16(data[22:], 34) // second VariationIndex offset
-	binary.BigEndian.PutUint16(data[24:], 1) // Coverage format 1
+	binary.BigEndian.PutUint16(data[18:], 30) // first VariationIndex offset
+	binary.BigEndian.PutUint16(data[20:], 2) // second YPlacement
+	binary.BigEndian.PutUint16(data[22:], 36) // second VariationIndex offset
+	// Coverage format 1 contains first glyph 3.
+	binary.BigEndian.PutUint16(data[24:], 1)
 	binary.BigEndian.PutUint16(data[26:], 1)
 	binary.BigEndian.PutUint16(data[28:], 3)
 	// VariationIndex tables: first (outer=0, inner=0), second (outer=0, inner=0).
-	binary.BigEndian.PutUint16(data[28:], 0)
 	binary.BigEndian.PutUint16(data[30:], 0)
-	binary.BigEndian.PutUint16(data[32:], 0x8000)
-	binary.BigEndian.PutUint16(data[34:], 0)
+	binary.BigEndian.PutUint16(data[32:], 0)
+	binary.BigEndian.PutUint16(data[34:], 0x8000)
 	binary.BigEndian.PutUint16(data[36:], 0)
-	binary.BigEndian.PutUint16(data[38:], 0x8000)
+	binary.BigEndian.PutUint16(data[38:], 0)
+	binary.BigEndian.PutUint16(data[40:], 0x8000)
 
 	pairs, err := parseOpenTypePairPositionFormat1(data, 8)
 	if err != nil {
