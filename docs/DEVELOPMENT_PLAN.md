@@ -2,7 +2,7 @@
 
 - [ ] Reproduce and validate the reported `TestPageOnChangeObservesDOMMutations` failure with the user's local full-suite run.
 - [x] Update the regression test to account for the documented deferred-delivery path when a Runtime-owner callback is active; use an atomic counter and bounded wait so the test remains race-safe and still requires both mutation notifications.
-- [ ] User local full-suite validation (`go test ./... -json -timeout=300s`).
+- [x] User local full-suite validation (`go test ./... -json -timeout=300s`) — user reported all tests passed on 2026-12-28.
 - Status: IN_PROGRESS — implementation/test adjustment committed; awaiting local validation.
 - Commit: `6e1b1c85` (test adjustment).
 
@@ -13,9 +13,9 @@
 - [x] Keep unitsPerEm valid and leave production glyph-location validation unchanged.
 - [x] Keep both fixes in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main` (`a5860b0e`, `9b4efcaa`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — both fixtures now install complete 54-byte head tables and explicit long-format loca arrays; the TrueType outline uses byte offsets directly and the empty-outline VVAR fixture uses three zero offsets. Awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — both TrueType fixtures use complete 54-byte head tables and explicit long-format loca arrays; production glyph-location validation remains unchanged. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The static and variation-aware TrueType vertical-origin test and the optional-VVAR-map bottom-side-bearing test pass without weakening `head` or `loca` validation. The user's full local suite passes. CI is ignored.
 
@@ -28,9 +28,9 @@
 - [x] Retain the existing out-of-range glyph assertion for each new encoding so the final map entry fallback is checked across entry widths.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`3c2aa5c4`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — parser regression coverage now exercises packed 2-, 3-, and 4-byte DeltaSetIndexMap entries and checks final-entry fallback for glyph IDs beyond each encoded map. Awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — DeltaSetIndexMap coverage now verifies two-, three-, and four-byte packed entries, outer/inner index widths, and final-entry fallback. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** DeltaSetIndexMap parsing preserves outer and inner indices for all supported packed entry widths, and out-of-range glyph IDs continue to use the final encoded entry. The user's full local suite passes. CI is ignored.
 
