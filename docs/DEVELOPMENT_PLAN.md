@@ -9446,3 +9446,17 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** BOTH REPORTED COMPILE ERRORS FIXED AND COMMITTED; LOCAL VALIDATION PENDING. Initial test commit: 769f50790f7c1fcb0995ebfc6bd3291cdbea0615; follow-up test commit: abb710afc19938042c153085b29ccc51e753558d. The first user report still showed the pre-fix `beforeIgnored` comparison and also exposed the second invalid `beforeFiltered` comparison. Both are now checked with `reflect.DeepEqual`; a source scan confirms no remaining whole-cluster `got != before...` comparisons in this file. This environment does not have a local repository checkout or Go execution workspace, so the Go commands have not been run here. CI results are excluded.
 
 **Acceptance:** `font_gdef_test.go` compiles; the ignored CursivePos mark is compared across all fields, including slice-backed metadata, and the focused plus full local test suites pass.
+
+
+
+## Font shaping Stage 4138 — Preserve skipped advances in CursivePos attachment
+
+- [x] Review CursivePos neighbor selection when LookupFlag filters intervening marks or when non-glyph clusters occur between participating glyphs.
+- [x] Include the advances of all intervening clusters in the pen displacement used to align the right glyph's EntryAnchor with the left glyph's ExitAnchor.
+- [x] Validate the accumulated pen displacement for non-finite values/overflow before mutating the target glyph.
+- [x] Update the existing GDEF CursivePos regressions to use a non-zero ignored-mark advance and assert the resulting offset includes that advance.
+- [ ] Run the focused CursivePos tests and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION EXPECTATIONS COMMITTED; LOCAL VALIDATION PENDING. Production commit: 207f020c44dc83e4d3a75db855753fe37a786b46; regression commit: eafdb0c9352065d6f2c2d9c3a1215df4b7e852b4. The previous user report still showed the old `got != beforeFiltered` expression, but the current remote `main` file at commit 69d2b91262c2d2609ee94aa122b01e114b30c4cc already contains `reflect.DeepEqual`; this follow-up behavior fix is independent of that stale local compile report. Tests have not been executed in this editing environment. CI results are excluded.
+
+**Acceptance:** For a CursivePos pair separated by filtered glyphs or non-glyph clusters, the target glyph's pen origin includes every intervening cluster advance. Anchor alignment remains atomic and rejects non-finite accumulated displacement before changing offsets.
