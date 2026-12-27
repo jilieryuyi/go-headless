@@ -6753,3 +6753,17 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Assertions require the Mark cluster to retain glyph ID, text, and advance, while substituted glyph 4 receives XAdvance +25.
 - Commits: `60280662651cf940e1f13b7d0a13546afa04e4d3` (initial fixture) and `6a3b473985f4fb11ee32e3bbe32bfd235f0d2147` (correct Lookup header offsets and mark assertion).
 - **Validation:** Pending focused and full local test runs. No production code changed.
+
+## 2026-12-27 — GPOS UseMarkFilteringSet after GSUB contextual substitution accepted
+
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing, including `TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF`.
+- Stage 4111 is accepted. Parsed GDEF 1.2 MarkGlyphSetsDef excludes the intervening Mark from GPOS positioning while the substituted glyph 4 receives XAdvance +25.
+- No production code changed.
+
+## New regression — GPOS MarkAttachmentType after GSUB contextual substitution
+
+- Added `TestSFNTShaperGPOSMarkAttachmentTypeAfterGSUBChainContextFromGDEF` in `font_gdef_test.go`.
+- The test reuses parsed GDEF 1.0 GlyphClassDef and MarkAttachClassDef. GPOS SinglePos Coverage contains both Mark glyph 2 (attachment class 2) and substituted glyph 4; LookupFlag MarkAttachmentType = 1 must filter the Mark.
+- Assertions require the Mark's glyph ID, source text, and advance to remain intact while glyph 4 receives XAdvance +25.
+- Commit: `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`.
+- **Validation:** Pending focused and full local test runs. No production code changed.
