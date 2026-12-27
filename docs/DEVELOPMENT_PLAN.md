@@ -1694,6 +1694,7 @@
 - [x] Verify every decoded section preserves its full reference count and shared glyph payload.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Commit implementation directly to `main`: `1c2c89d6` (validation remains pending).
 - [ ] Commit the validated stage directly to `main`.
 
 **Status:** IN_PROGRESS — cross-section alias stress regression added; awaiting user-local full-suite validation. CI is ignored.
