@@ -27108,3 +27108,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep the full-suite validation status pending until the user reruns the complete test command after these corrections.
 
 **Latest failure analysis (2026-12-27):** The user's run exposed a false positive in the new Sequence/Coverage interval test. It treated every Sequence whose start preceded Coverage as overlapping because it compared the Sequence start to Coverage end without first bounding the Sequence by Coverage start. The duplicate-offset fixture also declared one covered glyph for two Sequence entries, so it failed earlier at the SequenceCount check. Both issues are corrected in commits `cd88aef8b39f82687062e55bc7ad9b59df55ed7e`, `8d6714f2f65341289753cad6eb0904bddcd53445`, and `337b6212719f9175a609a3e5c72823fbe421dec1`. The full suite has not yet been rerun locally.
+
+
+## GSUB Stage 4033 — Local checkout synchronization check — 2026-12-27
+
+- [x] Re-inspect current `main` parser: Sequence/Coverage overlap rejection now checks whether a Sequence *starts inside* the Coverage interval, while Sequence records before Coverage are bounded by Coverage start.
+- [x] Re-inspect current `main` duplicate-offset fixture: Coverage Format 1 declares two covered glyphs for two Sequence offsets, so it reaches duplicate-offset validation rather than failing the count check.
+- [ ] User must synchronize the local checkout to current `origin/main` commit `90491d41d82ffc4f549da95c7d89df485eaaebd4` and rerun the focused/full tests. The reported failure signatures match the pre-fix parser predicate and pre-fix duplicate-offset fixture, not the current contents of `main`.
+- [ ] Do not change parser semantics again until test output is produced from the synchronized commit; otherwise stale-source failures risk causing a second incorrect patch.
+
+**Status:** DIAGNOSED — REPORTED TEST RUN DOES NOT MATCH CURRENT `main` SOURCE. No parser change made in this step.
