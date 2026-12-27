@@ -19050,10 +19050,10 @@ func TestSFNTShaperExecutesContextSubstitutionFormat2Lookup(t *testing.T) {
 	put16(gsub, 110, 8)
 	put16(gsub, 112, 2)
 	put16(gsub, 114, 8)
-	put16(gsub, 116, 1)
-	put16(gsub, 118, 1) // Substitute count
-	put16(gsub, 120, 3) // Substitute glyph
-	put16(gsub, 122, 1) // Coverage Format 1
+	put16(gsub, 116, 1) // SubstituteGlyphCount
+	put16(gsub, 118, 3) // Substitute glyph
+	put16(gsub, 120, 1) // Coverage Format 1
+	put16(gsub, 122, 1) // Coverage glyph count
 	put16(gsub, 124, 1) // Coverage glyph 1
 
 	head := make([]byte, 54)
