@@ -28913,6 +28913,16 @@ func buildOS2MVARTestFont(version uint16, tableLength int, mvar []byte) *FontCon
 		binary.BigEndian.PutUint16(os2[0:2], version)
 	}
 	if len(os2) >= 78 {
+		binary.BigEndian.PutUint16(os2[10:12], 650)
+		binary.BigEndian.PutUint16(os2[12:14], 600)
+		binary.BigEndian.PutUint16(os2[14:16], 50)
+		binary.BigEndian.PutUint16(os2[16:18], 100)
+		binary.BigEndian.PutUint16(os2[18:20], 700)
+		binary.BigEndian.PutUint16(os2[20:22], 650)
+		binary.BigEndian.PutUint16(os2[22:24], 60)
+		binary.BigEndian.PutUint16(os2[24:26], 120)
+		binary.BigEndian.PutUint16(os2[26:28], 40)
+		binary.BigEndian.PutUint16(os2[28:30], 200)
 		binary.BigEndian.PutUint16(os2[68:70], 700)
 		binary.BigEndian.PutUint16(os2[70:72], 0xfed4) // -300
 		binary.BigEndian.PutUint16(os2[72:74], 50)
@@ -29095,5 +29105,56 @@ func TestFontMetricsWithMVARVerticalMetricsRejectsOverflow(t *testing.T) {
 	font := buildVHEAMVARTestFont(vhea, makeMVARTable(store, records, 8))
 	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
 		t.Fatal("expected MVAR-adjusted vertical ascender overflow to be rejected")
+	}
+}
+
+
+func TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout(t *testing.T) {
+	store := makeHVARItemVariationStore(-5, 10, -15, 20, -25, 30, -35, 40, -45, 50)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "sbxo", outer: 0, inner: 0},
+		{tag: "sbxs", outer: 0, inner: 1},
+		{tag: "sbyo", outer: 0, inner: 2},
+		{tag: "sbys", outer: 0, inner: 3},
+		{tag: "spxo", outer: 0, inner: 4},
+		{tag: "spxs", outer: 0, inner: 5},
+		{tag: "spyo", outer: 0, inner: 6},
+		{tag: "spys", outer: 0, inner: 7},
+		{tag: "stro", outer: 0, inner: 8},
+		{tag: "strs", outer: 0, inner: 9},
+	}
+	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("OS/2 sub/superscript and strikeout MVAR metrics: %v", err)
+	}
+	if !got.HasOS2SubSuperscriptStrikeout {
+		t.Fatal("OS/2 sub/superscript and strikeout metrics unexpectedly unavailable")
+	}
+	if got.SubscriptXOffset != 45 || got.SubscriptXSize != 610 ||
+		got.SubscriptYOffset != 85 || got.SubscriptYSize != 620 ||
+		got.SuperscriptXOffset != 35 || got.SuperscriptXSize != 680 ||
+		got.SuperscriptYOffset != 85 || got.SuperscriptYSize != 690 ||
+		got.StrikeoutPosition != 155 || got.StrikeoutSize != 90 {
+		t.Fatalf("OS/2 sub/superscript and strikeout MVAR metrics = %+v", got)
+	}
+}
+
+func TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "strs", outer: 0, inner: 0}}
+	font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+	os2, _ := font.Table("OS/2")
+	binary.BigEndian.PutUint16(os2[26:28], 32760)
+	offset := font.tables["OS/2"].Offset
+	copy(font.data[offset:offset+uint32(len(os2))], os2)
+	if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150}); err == nil {
+		t.Fatal("expected MVAR-adjusted OS/2 strikeout size overflow to be rejected")
 	}
 }
