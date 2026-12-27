@@ -4053,3 +4053,50 @@ func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 		t.Fatalf("ignored intervening mark was unexpectedly modified: %+v", shaped.Clusters[1])
 	}
 }
+
+
+func TestApplyOpenTypeMarkToBaseInheritsPositionedBaseOffset(t *testing.T) {
+	lookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100, XOffset: 12, YOffset: -4},
+		{GlyphID: 3, HasGlyph: true, XOffset: 2, YOffset: 3},
+	}}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(&shaped, lookup, nil, 1); err != nil {
+		t.Fatalf("apply MarkToBase with positioned base: %v", err)
+	}
+	mark := shaped.Clusters[1]
+	if mark.XOffset != -41 || mark.YOffset != 33 {
+		t.Fatalf("MarkToBase offsets = (%v,%v), want (-41,33) including base positioning", mark.XOffset, mark.YOffset)
+	}
+}
+
+func TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset(t *testing.T) {
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			4: {Components: [][]*gposMarkBaseAnchor{{{X: 50, Y: 40}}}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100, XOffset: 12, YOffset: -4, LigatureComponents: []string{"fi"}},
+		{GlyphID: 3, HasGlyph: true, XOffset: 2, YOffset: 3},
+	}}
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(&shaped, lookup, nil, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with positioned ligature: %v", err)
+	}
+	mark := shaped.Clusters[1]
+	if mark.XOffset != -41 || mark.YOffset != 33 {
+		t.Fatalf("MarkToLigature offsets = (%v,%v), want (-41,33) including ligature positioning", mark.XOffset, mark.YOffset)
+	}
+}
