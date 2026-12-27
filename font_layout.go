@@ -1083,16 +1083,16 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 				if offset < headerEnd || target < lookupStart || target > len(data) {
 					continue
 				}
-				headerData := data[target:]
-				// An offset that still points inside the bounded Lookup must
-				// have its complete wrapper header before that Lookup ends.
-				// Offsets beyond the slice are retained for table-scoped
-				// ExtensionSubst records used by nested Lookup fixtures.
-				if offset < len(lookup) {
-					lookupEnd := lookupStart + len(lookup)
-					if lookupEnd > len(data) { lookupEnd = len(data) }
-					headerData = data[target:lookupEnd]
+				headerEndOffset := len(data)
+				// Nested ExtensionSubst targets may live beyond the bounded
+				// Lookup slice. They must still stop at the next LookupList
+				// record, rather than borrowing bytes from that following Lookup.
+				for _, nextStart := range orderedStarts {
+					if nextStart > target && nextStart < headerEndOffset {
+						headerEndOffset = nextStart
+					}
 				}
+				headerData := data[target:headerEndOffset]
 				candidate, typeErr := parseOpenTypeGSUBExtensionSubtableType(headerData)
 				if typeErr != nil {
 					continue
@@ -1120,9 +1120,10 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 					return nil, errors.New("goheadless: GSUB lookup subtable offset out of bounds")
 				}
 				end := len(data)
-				if offset < len(lookup) {
-					end = lookupStart + len(lookup)
-					if end > len(data) { end = len(data) }
+				// Bound the target by the next LookupList entry even when the
+				// ExtensionSubst offset points beyond this Lookup's own slice.
+				for _, nextStart := range orderedStarts {
+					if nextStart > target && nextStart < end { end = nextStart }
 				}
 				for _, next := range ordered {
 					nextTarget := lookupStart + next
