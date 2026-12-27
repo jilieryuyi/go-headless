@@ -20264,7 +20264,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 	put16(data, 10, 4) // Rule begins after RuleSet header.
 	put16(data, 12, 1) // One backtrack glyph.
 	put16(data, 14, 4)
-	put16(data, 16, 1) // One input glyph after the Coverage glyph.
+	put16(data, 16, 2) // Two input glyphs including the Coverage glyph.
 	put16(data, 18, 6)
 	put16(data, 20, 1) // One lookahead glyph.
 	put16(data, 22, 7)
@@ -20311,6 +20311,87 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 			_, parseErr := parseOpenTypeChainContextSubstitutionFormat1(malformed, 16, 4)
 			if parseErr == nil || !strings.Contains(parseErr.Error(), tc.want) {
 				t.Fatalf("malformed Format 1 error = %v, want %q", parseErr, tc.want)
+			}
+		})
+	}
+}
+
+func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
+	data := make([]byte, 68)
+	put16(data, 0, 2)  // ChainContextSubst Format 2.
+	put16(data, 2, 36) // Coverage.
+	put16(data, 4, 42) // Backtrack ClassDef.
+	put16(data, 6, 50) // Input ClassDef.
+	put16(data, 8, 60) // Lookahead ClassDef.
+	put16(data, 10, 2) // Two ClassSets; class 0 has no rules.
+	put16(data, 12, 0)
+	put16(data, 14, 2) // ClassSet for input class 1.
+	put16(data, 16, 1) // One ChainSubClassRule.
+	put16(data, 18, 4) // Rule offset.
+	put16(data, 20, 1) // One backtrack class.
+	put16(data, 22, 1)
+	put16(data, 24, 2) // InputGlyphCount includes first covered glyph.
+	put16(data, 26, 2) // Input tail class.
+	put16(data, 28, 1) // One lookahead class.
+	put16(data, 30, 3)
+	put16(data, 32, 1) // One SubstLookupRecord.
+	put16(data, 34, 1) // SequenceIndex.
+	put16(data, 36, 2) // LookupListIndex.
+
+	put16(data, 36, 1) // Coverage Format 1.
+	put16(data, 38, 1) // One covered glyph.
+	put16(data, 40, 5) // Glyph 5 selects ClassSet 1.
+	put16(data, 42, 1) // Backtrack ClassDef Format 1.
+	put16(data, 44, 4) // Start glyph.
+	put16(data, 46, 1) // One class value.
+	put16(data, 48, 1) // Glyph 4 is class 1.
+	put16(data, 50, 1) // Input ClassDef Format 1.
+	put16(data, 52, 5) // Start glyph.
+	put16(data, 54, 2) // Two class values.
+	put16(data, 56, 1) // Glyph 5 is class 1.
+	put16(data, 58, 2) // Glyph 6 is class 2.
+	put16(data, 60, 1) // Lookahead ClassDef Format 1.
+	put16(data, 62, 7) // Start glyph.
+	put16(data, 64, 1) // One class value.
+	put16(data, 66, 3) // Glyph 7 is class 3.
+
+	rules, err := parseOpenTypeChainContextSubstitutionFormat2(data, 16, 4)
+	if err != nil {
+		t.Fatalf("parse ChainContextSubst Format 2: %v", err)
+	}
+	if len(rules) != 1 {
+		t.Fatalf("parsed rule count = %d, want 1", len(rules))
+	}
+	rule := rules[0]
+	if len(rule.Backtrack) != 1 || len(rule.Input) != 2 || len(rule.Lookahead) != 1 || len(rule.Records) != 1 {
+		t.Fatalf("parsed ChainContextSubst rule dimensions = backtrack %d, input %d, lookahead %d, records %d",
+			len(rule.Backtrack), len(rule.Input), len(rule.Lookahead), len(rule.Records))
+	}
+	if rule.Backtrack[0][0] != 4 || rule.Input[0][0] != 5 || rule.Input[1][0] != 6 || rule.Lookahead[0][0] != 7 {
+		t.Fatalf("expanded ChainContextSubst classes = backtrack %#v input %#v lookahead %#v",
+			rule.Backtrack, rule.Input, rule.Lookahead)
+	}
+	if rule.Records[0] != (openTypeSubstitutionLookupRecord{SequenceIndex: 1, LookupListIndex: 2}) {
+		t.Fatalf("parsed SubstLookupRecord = %#v", rule.Records[0])
+	}
+
+	for _, tc := range []struct {
+		name string
+		mutate func([]byte)
+		want string
+	}{
+		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
+		{name: "input class value out of range", mutate: func(b []byte) { put16(b, 56, 0xffff) }, want: "input ClassDef"},
+		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
+		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
+		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			malformed := append([]byte(nil), data...)
+			tc.mutate(malformed)
+			_, parseErr := parseOpenTypeChainContextSubstitutionFormat2(malformed, 16, 4)
+			if parseErr == nil || !strings.Contains(parseErr.Error(), tc.want) {
+				t.Fatalf("malformed Format 2 error = %v, want %q", parseErr, tc.want)
 			}
 		})
 	}
