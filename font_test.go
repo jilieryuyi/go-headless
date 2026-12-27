@@ -18719,6 +18719,43 @@ func TestOpenTypeVariationRegionScalarRejectsInvalidNormalizedCoordinates(t *tes
 	}
 }
 
+func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		regions []variationRegion
+		regionIndices []uint16
+		wantError string
+	}{
+		{
+			name: "region index out of range",
+			regions: nil,
+			regionIndices: []uint16{1},
+			wantError: "region index 1 out of range",
+		},
+		{
+			name: "region axis count mismatch",
+			regions: []variationRegion{{Axes: nil}},
+			regionIndices: []uint16{0},
+			wantError: "coordinate count 1 does not match region axis count 0",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := &itemVariationStore{
+				AxisCount: 1,
+				Regions: tc.regions,
+				Data: []itemVariationData{{
+					RegionIndices: tc.regionIndices,
+					Deltas:        [][]int32{{5}},
+				}},
+			}
+			if _, err := store.evaluateDelta(0, 0, []float64{0.5}); err == nil ||
+				!strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("evaluateDelta error = %v, want %q", err, tc.wantError)
+			}
+		})
+	}
+}
+
 func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *testing.T) {
 	region := variationRegion{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}
 	for _, tc := range []struct {
