@@ -845,6 +845,52 @@ func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 }
 
 
+func TestBuildTextLinesKeepsNumericSeparatorRunLTRInsideRTLParagraph(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "rtl", TextAlign: "left"}
+	text := "א1,2ב"
+	clusters := []ShapedCluster{
+		{Text: "א", Advance: 4},
+		{Text: "1", Advance: 4},
+		{Text: ",", Advance: 3},
+		{Text: "2", Advance: 4},
+		{Text: "ב", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	var visual strings.Builder
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visual.WriteString(fragment.Text)
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	if got, want := visual.String(), "ב1,2א"; got != want {
+		t.Fatalf("RTL numeric-separator visual order = %q, want %q", got, want)
+	}
+	wantStarts := []int{6, 2, 3, 4, 0}
+	if len(spans) != len(wantStarts) {
+		t.Fatalf("RTL numeric-separator spans = %#v, want %d clusters", spans, len(wantStarts))
+	}
+	for i, span := range spans {
+		if span.StartByte != wantStarts[i] {
+			t.Errorf("visual span %d (%q) starts at byte %d, want %d", i, span.Text, span.StartByte, wantStarts[i])
+		}
+		if span.Text == "1" || span.Text == "," || span.Text == "2" {
+			if span.Direction != "ltr" {
+				t.Errorf("numeric-run cluster %q direction = %q, want ltr", span.Text, span.Direction)
+			}
+		}
+	}
+}
+
 func TestBuildTextLinesResolvesNeutralSequenceBetweenRTLStrongCharacters(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
 	text := "A\u05d0\u2014\u05d1C"
