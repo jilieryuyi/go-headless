@@ -1,3 +1,15 @@
+## Stage 121 — Cover malformed ItemVariationStore extent boundaries (2026-12-28)
+
+- [x] Add direct negative cases for truncated headers and region lists, invalid region/data offsets, invalid word counts, and truncated indices/delta rows.
+- [x] Assert the shared helper returns the corresponding diagnostic category for each malformed extent.
+- [x] Keep all cases in the existing `font_test.go`; no new test file.
+- [x] Commit the regression directly to `main` (`03c8ffaf`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed-extent boundary coverage is committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** Each malformed encoded extent is rejected without an out-of-range read, with a diagnostic identifying the malformed structure; full local tests pass. CI is ignored.
+
 ## Stage 120 — Cover compact and long-word ItemVariationData extent layouts (2026-12-28)
 
 - [x] Add direct extent cases for byte-sized compact deltas, 32-bit long-word deltas, and an empty ItemVariationData row set.
