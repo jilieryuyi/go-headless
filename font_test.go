@@ -34423,3 +34423,54 @@ func TestOpenTypeContextExecutesNestedChainContextRulesInOrder(t *testing.T) {
 		}
 	})
 }
+
+
+func TestParseMVARTablePreservesRegionIndexDeltaColumnOrder(t *testing.T) {
+	// RegionIndex order is semantic: each encoded index selects the region
+	// whose scalar weights the delta in the same column.
+	makeStore := func(secondRegionIndex uint16) []byte {
+		store := make([]byte, 42)
+		binary.BigEndian.PutUint16(store[0:2], 1) // ItemVariationStore format.
+		binary.BigEndian.PutUint32(store[2:6], 12) // VariationRegionList offset.
+		binary.BigEndian.PutUint16(store[6:8], 1) // One ItemVariationData.
+		binary.BigEndian.PutUint32(store[8:12], 28)
+		binary.BigEndian.PutUint16(store[12:14], 1) // One axis.
+		binary.BigEndian.PutUint16(store[14:16], 2) // Two regions.
+		// Region 0 peaks at 0.5; at coordinate 0.25 its scalar is 0.5.
+		binary.BigEndian.PutUint16(store[16:18], 0)
+		binary.BigEndian.PutUint16(store[18:20], 8192)
+		binary.BigEndian.PutUint16(store[20:22], 16384)
+		// Region 1 peaks at 1; at coordinate 0.25 its scalar is 0.25.
+		binary.BigEndian.PutUint16(store[22:24], 0)
+		binary.BigEndian.PutUint16(store[24:26], 16384)
+		binary.BigEndian.PutUint16(store[26:28], 16384)
+		binary.BigEndian.PutUint16(store[28:30], 1) // One delta row.
+		binary.BigEndian.PutUint16(store[30:32], 2) // Two word deltas.
+		binary.BigEndian.PutUint16(store[32:34], 2) // Two region references.
+		binary.BigEndian.PutUint16(store[34:36], 1) // First column uses region 1.
+		binary.BigEndian.PutUint16(store[36:38], secondRegionIndex)
+		binary.BigEndian.PutUint16(store[38:40], 100) // First column delta.
+		binary.BigEndian.PutUint16(store[40:42], 200) // Second column delta.
+		return store
+	}
+	makeTable := func(store []byte) []byte {
+		return makeMVARTable(store, []struct {
+			tag string
+			outer, inner uint16
+		}{{tag: "hasc", outer: 0, inner: 0}}, 8)
+	}
+
+	parsed, err := parseMVARTable(makeTable(makeStore(0)), 1)
+	if err != nil {
+		t.Fatalf("parse MVAR with reversed region-index order: %v", err)
+	}
+	got, err := parsed.delta("hasc", []float64{0.25})
+	if err != nil || got != 125 {
+		t.Fatalf("MVAR hasc delta = %v, %v; want 125 (100*0.25 + 200*0.5)", got, err)
+	}
+
+	if _, err := parseMVARTable(makeTable(makeStore(2)), 1); err == nil ||
+		!strings.Contains(err.Error(), "region") {
+		t.Fatalf("MVAR accepted out-of-range region index: %v", err)
+	}
+}
