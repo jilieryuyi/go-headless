@@ -30200,12 +30200,14 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 
 func TestGlyphVerticalOriginWithVariationsUsesItsOwnVVARMap(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
-	mapFor := func(inner byte) []byte { return []byte{0, 0, 0, 1, inner} }
+	mapFor := func(entries ...byte) []byte {
+		return append([]byte{0, 0, 0, byte(len(entries))}, entries...)
+	}
 	font := buildVVARMetricsTestFont(makeVVARTable(store, [4][]byte{
 		mapFor(0), // Advance-height map: +50 at normalized wght=0.5.
 		nil,
 		nil,
-		mapFor(1), // Vertical-origin map: +100 at normalized wght=0.5.
+		mapFor(0, 1), // Per-glyph vertical-origin deltas: +50 and +100.
 	}))
 	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
 	if err != nil {
@@ -30214,12 +30216,14 @@ func TestGlyphVerticalOriginWithVariationsUsesItsOwnVVARMap(t *testing.T) {
 	if advance != 950 || bearing != 40 {
 		t.Fatalf("vertical metrics = (%v, %v), want (950, 40)", advance, bearing)
 	}
-	origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
-	if err != nil {
-		t.Fatalf("variation-aware vertical origin: %v", err)
-	}
-	if origin != 900 {
-		t.Fatalf("vertical origin = %v, want 900 from its independent map", origin)
+	for glyph, want := range []float64{850, 900} {
+		origin, originErr := font.GlyphVerticalOriginYWithVariations(uint16(glyph), map[string]float64{"wght": 150})
+		if originErr != nil {
+			t.Fatalf("variation-aware vertical origin for glyph %d: %v", glyph, originErr)
+		}
+		if origin != want {
+			t.Fatalf("vertical origin for glyph %d = %v, want %v from its own map entry", glyph, origin, want)
+		}
 	}
 }
 
