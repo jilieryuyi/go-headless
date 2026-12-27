@@ -5,7 +5,9 @@
 - [x] Add all three malformed cases to the existing `FuzzOpenTypeChainContextPositionFormat2` seed corpus.
 - [x] Keep all coverage in `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `9d34adee` (regression and fuzz seeds), `c630e15a` (fixture corrected so all non-aliased child tables are independently valid).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation and fix any production parser gap exposed by the regression.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Status:** IN_PROGRESS — regression and fuzz seeds committed to `main`; awaiting local validation. CI is ignored.
 
