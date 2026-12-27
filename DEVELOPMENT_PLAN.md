@@ -6,7 +6,7 @@
 - [x] Cover missing-language fallback to the script's default LangSys in the shaping path.
 - [ ] Re-run the focused end-to-end test and full local suite after fixing the missing test import.
 
-**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression. The `reflect` import was present on remote `main`, but the same local error was reported again; removed all `reflect` references from that test to eliminate the dependency. Latest local validation pending.
+**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression. The `reflect` import was present on remote `main`, but the same local error was reported again; removed all `reflect` references from that test to eliminate the dependency. The user-reported panic was caused by an undersized synthetic GSUB LookupList fixture: each SingleSubst Lookup occupies 20 bytes, not 18. Corrected the second lookup offset and total fixture length; validation pending.
 
 ---
 
