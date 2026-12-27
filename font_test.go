@@ -18135,21 +18135,15 @@ func TestOpenTypeItemVariationStoreHandlesEmptyDeltaDimensions(t *testing.T) {
 
 	t.Run("region indices with no rows", func(t *testing.T) {
 		// One zero-axis region and an ItemVariationData record with no rows.
-		data := make([]byte, 28)
+		data := make([]byte, 24)
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint32(data[2:], 12)
 		binary.BigEndian.PutUint16(data[6:], 1)
 		binary.BigEndian.PutUint32(data[8:], 16)
-		binary.BigEndian.PutUint16(data[14:], 0) // Zero rows.
-		binary.BigEndian.PutUint16(data[16:], 1) // One region index.
-		binary.BigEndian.PutUint16(data[18:], 0) // Region zero.
-		// The empty VariationRegionList ends at byte 16. Move the
-		// ItemVariationData record after it and update the offset.
-		binary.BigEndian.PutUint32(data[8:], 20)
-		binary.BigEndian.PutUint16(data[18:], 0)
-		binary.BigEndian.PutUint16(data[20:], 0)
-		binary.BigEndian.PutUint16(data[22:], 1)
-		binary.BigEndian.PutUint16(data[24:], 0)
+		binary.BigEndian.PutUint16(data[14:], 1) // One zero-axis region.
+		binary.BigEndian.PutUint16(data[20:], 1) // One region index.
+		binary.BigEndian.PutUint16(data[22:], 0) // Region zero.
+		// ItemVariationData starts immediately after the region list.
 		store, err := parseOpenTypeItemVariationStore(data)
 		if err != nil {
 			t.Fatalf("parse zero-row ItemVariationData: %v", err)
