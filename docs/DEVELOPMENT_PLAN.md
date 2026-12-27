@@ -1530,10 +1530,10 @@
 - [x] Add fuzz seeds for Backtrack/Input ClassDef offset aliasing.
 - [x] Add fuzz seeds for Input/Lookahead and Backtrack/Lookahead ClassDef offset aliasing.
 - [x] Keep all seeds in the existing `FuzzOpenTypeChainContextPositionFormat2` target in `font_test.go`.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
 
 - [x] Commit directly to `main`: `b97a15a8`.
 
-**Status:** IN_PROGRESS — three pairwise ClassDef alias fuzz seeds committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the full test suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The existing ChainContextPos Format 2 fuzz target starts with malformed seeds for each pairwise ClassDef offset alias and rejects them without panic or nondeterministic behavior.
