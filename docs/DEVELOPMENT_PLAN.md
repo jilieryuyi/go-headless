@@ -9328,3 +9328,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commit: `68a278b6003a5dec464d6db207195457059d3efb`. The regression now covers one source-only continuation carrying two flattened components, with a trailing BMP selector on the first and a supplementary selector on the second. Both following mark clusters select the third component anchor at offsets `(-455,54)`; original source text and both component metadata strings remain unchanged. The user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** A source-only continuation carrying multiple components advances the ligature component index once per metadata component, strips trailing BMP/supplementary variation selectors only for matching, preserves source text and metadata, and attaches subsequent marks to the final represented component.
+
+
+## Font shaping Stage 4129 — Adjacent selector-bearing source continuations accumulate components
+
+- [x] Extend the existing MarkToLigature variation-selector regression with two adjacent source-only continuation clusters, each carrying one flattened component.
+- [x] Put a trailing BMP selector on the first component and a trailing supplementary selector on the second; assert both marks inside and after the span select the third component anchor.
+- [x] Assert the source text and per-cluster component metadata remain unchanged.
+- [ ] Run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s`.
+
+**Status:** TEST COMMITTED; VALIDATION PENDING. Test commit: `ad80bbc165a0c2ea52bd439b738e9ce78bc8e0d8`. This extends Stage 4128 from one continuation cluster containing two flattened components to two adjacent continuation clusters containing one component each. The expected third-component anchor yields offsets `(-455,54)` for marks inside and after the span. The user-reported full-suite pass on 2026-12-27 validates Stage 4128, not this newly added Stage 4129 regression. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** Adjacent source-only continuation clusters accumulate component matches across cluster boundaries, trailing BMP and supplementary variation selectors are ignored only for matching, the third component anchor is selected, and original text/metadata are preserved.
