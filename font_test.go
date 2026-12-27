@@ -28072,8 +28072,13 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	}
 	avShaped, err := shaper.ShapeText("AV", style)
 	if err != nil { t.Fatalf("shape DejaVu Sans A/V pair: %v", err) }
-	if len(avShaped.Clusters) != 2 || !avShaped.Clusters[0].HasGlyph || !avShaped.Clusters[1].HasGlyph {
-		t.Fatalf("DejaVu Sans A/V shaping produced unexpected clusters: %+v", avShaped.Clusters)
+	if err := ValidateShapedText("AV", avShaped); err != nil {
+		t.Fatalf("validate DejaVu Sans A/V shaping: %v", err)
+	}
+	if len(avShaped.Clusters) != 2 ||
+		!avShaped.Clusters[0].HasGlyph || avShaped.Clusters[0].GlyphID != aGlyph ||
+		!avShaped.Clusters[1].HasGlyph || avShaped.Clusters[1].GlyphID != vGlyph {
+		t.Fatalf("DejaVu Sans A/V shaped glyphs = %+v; want exact glyph sequence [%d %d]", avShaped.Clusters, aGlyph, vGlyph)
 	}
 	aAdvance, _, err := font.GlyphHorizontalMetrics(aGlyph)
 	if err != nil { t.Fatalf("read DejaVu Sans A advance: %v", err) }
