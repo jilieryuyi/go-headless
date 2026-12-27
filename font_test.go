@@ -8025,6 +8025,48 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 	}
 }
 
+func TestTrueTypeVerticalOriginUsesGvarOutlineAndPhantomMetrics(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	const glyph = uint16(0)
+	coordinates := map[string]float64{"wght": 200}
+	staticOrigin, err := font.GlyphVerticalOriginY(glyph)
+	if err != nil {
+		t.Fatalf("static vertical origin: %v", err)
+	}
+	variedOutline, err := font.GlyphOutlineAtVariation(glyph, coordinates)
+	if err != nil {
+		t.Fatalf("varied glyph outline: %v", err)
+	}
+	_, variedTopBearing, err := font.GlyphVerticalMetricsWithVariations(glyph, coordinates)
+	if err != nil {
+		t.Fatalf("varied vertical metrics: %v", err)
+	}
+	var yMax float64
+	hasBounds := false
+	for _, contour := range variedOutline.Contours {
+		for _, point := range contour {
+			if !hasBounds || float64(point.Y) > yMax {
+				yMax = float64(point.Y)
+				hasBounds = true
+			}
+		}
+	}
+	if !hasBounds {
+		t.Fatal("test glyph unexpectedly has no outline bounds")
+	}
+	want := yMax + variedTopBearing
+	got, err := font.GlyphVerticalOriginYWithVariations(glyph, coordinates)
+	if err != nil {
+		t.Fatalf("variation-aware TrueType vertical origin: %v", err)
+	}
+	if got != want {
+		t.Fatalf("variation-aware vertical origin = %v, want varied yMax %v + varied top bearing %v = %v", got, yMax, variedTopBearing, want)
+	}
+	if got == float64(staticOrigin) {
+		t.Fatalf("variation-aware vertical origin remained static at %v despite varied outline/phantom metrics", got)
+	}
+}
+
 func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 	base := make([]byte, 12)
 	binary.BigEndian.PutUint16(base[0:], 1)
