@@ -26566,9 +26566,9 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	put16(gsub, 30, 1)
 	copy(gsub[32:36], "rlig")
 	put16(gsub, 36, 8)
-	put16(gsub, 42, 1) // Select only root ContextSubst lookup 0.
-	put16(gsub, 44, 0)
-	put16(gsub, 46, 3)
+	put16(gsub, 40, 1) // Feature lookup count.
+	put16(gsub, 42, 0) // Select only root ContextSubst lookup 0.
+	put16(gsub, 46, 3) // LookupList count.
 	put16(gsub, 48, 8)
 	put16(gsub, 50, 34)
 	put16(gsub, 52, 66)
@@ -26716,9 +26716,9 @@ func TestSFNTShaperAppliesGPOSAfterContextSubstitution(t *testing.T) {
 	put16(chainGSUB, 30, 1)
 	copy(chainGSUB[32:36], "rlig")
 	put16(chainGSUB, 36, 8)
-	put16(chainGSUB, 42, 1)
-	put16(chainGSUB, 44, 0)
-	put16(chainGSUB, 46, 3)
+	put16(chainGSUB, 40, 1) // Feature lookup count.
+	put16(chainGSUB, 42, 0) // Select only root ChainContextSubst lookup 0.
+	put16(chainGSUB, 46, 3) // LookupList count.
 	put16(chainGSUB, 48, 8)
 	put16(chainGSUB, 50, 50) // Lookup 1 starts after the ChainContext subtable.
 	put16(chainGSUB, 52, 82) // Lookup 2 is the nested SingleSubst action.
