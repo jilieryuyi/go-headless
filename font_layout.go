@@ -1789,7 +1789,7 @@ func parseOpenTypeReverseChainSingleSubstitutionSubtable(data []byte, glyphCount
 	return rule, nil
 }
 
-// parseOpenTypeMultipleSubstitutionSubtable parses GSUB MultipleSubst Format 1.
+// parseOpenTypeMultipleSubstitutionSubtable parses GSUB MultipleSubst Format 1 with Coverage Format 1 or 2.
 // Sequence offsets and Coverage offsets are relative to the subtable start.
 func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (map[uint16][]uint16, error) {
 	if glyphCount == 0 || len(data) < 6 || binary.BigEndian.Uint16(data[0:2]) != 1 {
