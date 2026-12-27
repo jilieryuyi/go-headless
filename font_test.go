@@ -20589,6 +20589,48 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		}
 	}
 
+	// ClassDef Format 1 with a zero-length glyph array also assigns
+	// implicit Class 0 to the entire glyph domain, regardless of StartGlyph.
+	format1ImplicitZero := append([]byte(nil), data...)
+	for _, tc := range []struct {
+		name        string
+		offset      int
+		startGlyph  uint16
+		classID     uint16
+	}{
+		{name: "backtrack", offset: 44, startGlyph: 12, classID: 0},
+		{name: "input", offset: 52, startGlyph: 13, classID: 0},
+		{name: "lookahead", offset: 62, startGlyph: 14, classID: 0},
+	} {
+		put16(format1ImplicitZero, tc.offset, 1) // ClassDef Format 1.
+		put16(format1ImplicitZero, tc.offset+2, tc.startGlyph)
+		put16(format1ImplicitZero, tc.offset+4, 0) // No explicit class values.
+	}
+	put16(format1ImplicitZero, 12, 16) // ClassSet 0 contains the rule.
+	put16(format1ImplicitZero, 14, 0)  // ClassSet 1 is absent.
+	put16(format1ImplicitZero, 22, 0)  // Backtrack Class 0.
+	put16(format1ImplicitZero, 26, 0)  // Input tail Class 0.
+	put16(format1ImplicitZero, 30, 0)  // Lookahead Class 0.
+	format1Rules, format1Err := parseOpenTypeChainContextSubstitutionFormat2(format1ImplicitZero, 16, 4)
+	if format1Err != nil {
+		t.Fatalf("zero-value ClassDef Format 1 tables were rejected: %v", format1Err)
+	}
+	if len(format1Rules) != 1 || len(format1Rules[0].Input[0]) != 1 || format1Rules[0].Input[0][0] != 5 {
+		t.Fatalf("ClassDef Format 1 changed Coverage-selected first input glyphs: %#v", format1Rules)
+	}
+	for _, tc := range []struct {
+		name   string
+		glyphs []uint16
+	}{
+		{name: "backtrack", glyphs: format1Rules[0].Backtrack[0]},
+		{name: "input tail", glyphs: format1Rules[0].Input[1]},
+		{name: "lookahead", glyphs: format1Rules[0].Lookahead[0]},
+	} {
+		if len(tc.glyphs) != 16 || tc.glyphs[0] != 0 || tc.glyphs[15] != 15 {
+			t.Fatalf("zero-value ClassDef Format 1 %s did not expand implicit Class 0: %#v", tc.name, tc.glyphs)
+		}
+	}
+
 	for _, tc := range []struct {
 		name string
 		classDefOffset int
