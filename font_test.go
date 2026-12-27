@@ -19316,7 +19316,11 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 
 	makeFont := func(extensionWrapped bool) *FontContainer {
 		alternate := makeAlternateSubtable()
-		gsub := make([]byte, 58+len(alternate))
+		gsubLength := 58 + len(alternate)
+		if extensionWrapped {
+			gsubLength = 66 + len(alternate)
+		}
+		gsub := make([]byte, gsubLength)
 		binary.BigEndian.PutUint32(gsub, 0x00010000)
 		put16(gsub, 4, 10) // ScriptList
 		put16(gsub, 6, 30) // FeatureList
