@@ -504,10 +504,35 @@
 - [x] Parse the ten corresponding signed OS/2 fields from the existing validated version-0+ OS/2 header without changing static APIs or source table bytes.
 - [x] Apply MVAR tags `sbxs`, `sbys`, `sbxo`, `sbyo`, `spxs`, `spys`, `spxo`, `spyo`, `strs`, and `stro` only when OS/2 metrics are present; reject non-finite or signed-16-bit overflow results.
 - [x] Add positive/negative delta coverage and strikeout signed-overflow coverage to the existing `font_test.go`; do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+- [x] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation. This editing environment does not execute the Go test suite. CI is ignored.
+**Status:** COMPLETED — all ten OS/2 subscript, superscript, and strikeout MVAR tags are applied in normalized variation space; signed-range overflow is rejected; static metrics and fonts without OS/2 remain unchanged. The user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** All ten MVAR tags adjust the corresponding OS/2 fields in normalized variation space; signed-range overflow is rejected; static metrics and fonts without OS/2 remain unchanged; focused and full local tests pass. CI is ignored.
+
+### Stage 44 — Complete MVAR caret and underline metrics; correct clipping tags (2026-12-27)
+
+- [x] Expose and parse hhea caret slope rise/run and offset, and apply `hcrs`, `hcrn`, and `hcof` when hhea is present.
+- [x] Expose and parse vhea caret slope rise/run and offset, and apply `vcrs`, `vcrn`, and `vcof` when vhea is present.
+- [x] Parse post underline position/thickness and apply `undo` and `unds` when post is present.
+- [x] Correct Windows clipping metric tags from non-standard `wasc`/`wdsc` to the OpenType-defined `hcla`/`hcld`; update sorted MVAR fixtures and overflow coverage.
+- [x] Add positive/negative caret and underline regressions plus malformed hhea/post table tests in existing `font_test.go`.
+- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+
+**Status:** IN_PROGRESS — implementation and tests committed directly to `main`; awaiting user-local validation. The preceding full-suite pass predates these changes. CI is ignored.
+
+**Acceptance:** All six caret tags and both underline tags update their corresponding hhea/vhea/post metrics; malformed tables and signed-range overflow are rejected; OS/2 clipping values use standard hcla/hcld tags; static APIs remain unchanged. CI is ignored.
+
+### Stage 45 — Apply remaining MVAR gasp range variations
+
+- [ ] Parse and expose the gasp table's supported rangeMaxPPEM entries with strict version, count, ordering, and extent validation.
+- [ ] Apply MVAR tags `gsp0` through `gsp9` to corresponding existing gasp entries without altering gasp behavior when no matching record exists.
+- [ ] Define behavior for MVAR records targeting absent gasp entries and reject adjusted range values outside uint16 bounds.
+- [ ] Add synthetic positive/negative, absent-entry, malformed-table, and overflow regressions in existing `font_test.go`; no new test file.
+- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+
+**Status:** TODO — depends on Stage 44 validation and uses the existing MVAR delta evaluator.
+
+**Acceptance:** Existing gasp ranges reflect normalized MVAR deltas; range ordering and uint16 constraints remain valid; fonts without gasp retain static behavior; malformed tables are rejected. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
