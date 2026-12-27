@@ -1,0 +1,227 @@
+package goheadless
+
+import (
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math"
+	"sort"
+)
+
+type deltaSetIndex struct {
+	outer uint16
+	inner uint16
+}
+
+type deltaSetIndexMap struct {
+	entries []deltaSetIndex
+}
+
+// parseDeltaSetIndexMap parses OpenType DeltaSetIndexMap formats 0 and 1.
+// Entries beyond the encoded map use the final entry, as specified by OpenType.
+func parseDeltaSetIndexMap(data []byte) (*deltaSetIndexMap, int, error) {
+	if len(data) < 4 {
+		return nil, 0, errors.New("goheadless: truncated DeltaSetIndexMap")
+	}
+	format, entryFormat := data[0], data[1]
+	if format > 1 || entryFormat&0xc0 != 0 {
+		return nil, 0, errors.New("goheadless: unsupported DeltaSetIndexMap format or reserved bits")
+	}
+	entrySize := int((entryFormat>>4)&0x03) + 1
+	innerBits := int(entryFormat&0x0f) + 1
+	if innerBits > entrySize*8 {
+		return nil, 0, errors.New("goheadless: invalid DeltaSetIndexMap inner index bit count")
+	}
+	pos := 2
+	var count uint64
+	if format == 0 {
+		count = uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
+		pos += 2
+	} else {
+		if len(data) < 6 {
+			return nil, 0, errors.New("goheadless: truncated DeltaSetIndexMap format 1 count")
+		}
+		count = uint64(binary.BigEndian.Uint32(data[pos : pos+4]))
+		pos += 4
+	}
+	if count == 0 || count > 1<<16 || count > uint64((len(data)-pos)/entrySize) {
+		return nil, 0, errors.New("goheadless: invalid DeltaSetIndexMap entry count")
+	}
+	mapping := &deltaSetIndexMap{entries: make([]deltaSetIndex, int(count))}
+	mask := uint64(1<<innerBits) - 1
+	for i := range mapping.entries {
+		var packed uint64
+		for j := 0; j < entrySize; j++ {
+			packed = packed<<8 | uint64(data[pos])
+			pos++
+		}
+		inner := packed & mask
+		outer := packed >> innerBits
+		if outer > math.MaxUint16 || inner > math.MaxUint16 {
+			return nil, 0, errors.New("goheadless: DeltaSetIndexMap index exceeds supported range")
+		}
+		mapping.entries[i] = deltaSetIndex{outer: uint16(outer), inner: uint16(inner)}
+	}
+	return mapping, pos, nil
+}
+
+func (m *deltaSetIndexMap) index(glyph uint16) deltaSetIndex {
+	if m == nil {
+		return deltaSetIndex{outer: 0, inner: glyph}
+	}
+	i := int(glyph)
+	if i >= len(m.entries) {
+		i = len(m.entries) - 1
+	}
+	return m.entries[i]
+}
+
+type hvarTable struct {
+	store *itemVariationStore
+	advanceMap *deltaSetIndexMap
+}
+
+// itemVariationStoreEncodedLength returns the byte extent of a validated store.
+// parseOpenTypeItemVariationStore performs the authoritative structural checks;
+// this helper is used to prevent HVAR's sibling maps from aliasing the store.
+func itemVariationStoreEncodedLength(data []byte) (int, error) {
+	if len(data) < 8 {
+		return 0, errors.New("goheadless: truncated ItemVariationStore")
+	}
+	headerEnd := 8 + int(binary.BigEndian.Uint16(data[6:8]))*4
+	regionOffset := uint64(binary.BigEndian.Uint32(data[2:6]))
+	if headerEnd > len(data) || regionOffset > uint64(len(data)-4) {
+		return 0, errors.New("goheadless: invalid ItemVariationStore extent")
+	}
+	regionStart := int(regionOffset)
+	axisCount := uint64(binary.BigEndian.Uint16(data[regionStart : regionStart+2]))
+	regionCount := uint64(binary.BigEndian.Uint16(data[regionStart+2 : regionStart+4]))
+	regionEnd := uint64(regionStart+4) + axisCount*regionCount*6
+	if regionEnd > uint64(len(data)) {
+		return 0, errors.New("goheadless: truncated VariationRegionList")
+	}
+	end := regionEnd
+	dataCount := int(binary.BigEndian.Uint16(data[6:8]))
+	for i := 0; i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset > uint64(len(data)-6) {
+			return 0, errors.New("goheadless: invalid ItemVariationData extent")
+		}
+		pos := int(offset)
+		itemCount := uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
+		wordRaw := binary.BigEndian.Uint16(data[pos+2 : pos+4])
+		wordCount := uint64(wordRaw & 0x7fff)
+		regionIndices := uint64(binary.BigEndian.Uint16(data[pos+4 : pos+6]))
+		if wordCount > regionIndices {
+			return 0, errors.New("goheadless: invalid ItemVariationData word count")
+		}
+		pos += 6
+		indexBytes := regionIndices * 2
+		if indexBytes > uint64(len(data)-pos) {
+			return 0, errors.New("goheadless: truncated ItemVariationData indices")
+		}
+		pos += int(indexBytes)
+		rowBytes := wordCount*2 + (regionIndices-wordCount)
+		if wordRaw&0x8000 != 0 {
+			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
+		}
+		total := itemCount * rowBytes
+		if total > uint64(len(data)-pos) {
+			return 0, errors.New("goheadless: truncated ItemVariationData rows")
+		}
+		dataEnd := uint64(pos) + total
+		if dataEnd > end {
+			end = dataEnd
+		}
+	}
+	return int(end), nil
+}
+
+func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
+	if len(data) < 20 {
+		return nil, errors.New("goheadless: truncated HVAR header")
+	}
+	if binary.BigEndian.Uint16(data[:2]) != 1 || binary.BigEndian.Uint16(data[2:4]) != 0 {
+		return nil, errors.New("goheadless: unsupported HVAR version")
+	}
+	storeOffset := uint64(binary.BigEndian.Uint32(data[4:8]))
+	mapOffsets := []uint64{
+		uint64(binary.BigEndian.Uint32(data[8:12])),
+		uint64(binary.BigEndian.Uint32(data[12:16])),
+		uint64(binary.BigEndian.Uint32(data[16:20])),
+	}
+	if storeOffset < 20 || storeOffset > uint64(len(data)-8) {
+		return nil, errors.New("goheadless: invalid HVAR ItemVariationStore offset")
+	}
+	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid HVAR ItemVariationStore: %w", err)
+	}
+	if int(store.AxisCount) != axisCount {
+		return nil, fmt.Errorf("goheadless: HVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
+	}
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid HVAR ItemVariationStore extent")
+	}
+	type byteRange struct{ start, end uint64 }
+	ranges := []byteRange{{start: 0, end: 20}, {start: storeOffset, end: storeOffset + uint64(storeLength)}}
+	var maps [3]*deltaSetIndexMap
+	for i, offset := range mapOffsets {
+		if offset == 0 {
+			continue
+		}
+		if offset < 20 || offset > uint64(len(data)-4) {
+			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d offset", i)
+		}
+		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
+		if mapErr != nil {
+			return nil, fmt.Errorf("goheadless: invalid HVAR DeltaSetIndexMap %d: %w", i, mapErr)
+		}
+		maps[i] = mapping
+		ranges = append(ranges, byteRange{start: offset, end: offset + uint64(size)})
+	}
+	sort.Slice(ranges, func(i, j int) bool { return ranges[i].start < ranges[j].start })
+	for i := 1; i < len(ranges); i++ {
+		if ranges[i].start < ranges[i-1].end {
+			return nil, errors.New("goheadless: overlapping HVAR header, ItemVariationStore, or DeltaSetIndexMap")
+		}
+	}
+	return &hvarTable{store: store, advanceMap: maps[0]}, nil
+}
+
+// GlyphHorizontalMetricsWithVariations returns the HVAR-adjusted advance width
+// and the static left side bearing in design units. The legacy method remains
+// unchanged for callers that explicitly request unvaried hmtx metrics.
+func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overrides map[string]float64) (float64, int16, error) {
+	advance, bearing, err := f.GlyphHorizontalMetrics(glyph)
+	if err != nil {
+		return 0, 0, err
+	}
+	hvarData, hasHVAR := f.Table("HVAR")
+	if !hasHVAR {
+		return float64(advance), bearing, nil
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return 0, 0, fmt.Errorf("goheadless: HVAR requires valid fvar axes: %w", err)
+	}
+	coordinates, err := f.normalizedVariationCoordinatesInAxisOrder(overrides)
+	if err != nil {
+		return 0, 0, err
+	}
+	parsed, err := parseHVARTable(hvarData, len(axes))
+	if err != nil {
+		return 0, 0, err
+	}
+	index := parsed.advanceMap.index(glyph)
+	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	if err != nil {
+		return 0, 0, fmt.Errorf("goheadless: HVAR advance width delta: %w", err)
+	}
+	adjusted := float64(advance) + delta
+	if math.IsNaN(adjusted) || math.IsInf(adjusted, 0) || adjusted < 0 {
+		return 0, 0, errors.New("goheadless: invalid HVAR-adjusted advance width")
+	}
+	return adjusted, bearing, nil
+}
