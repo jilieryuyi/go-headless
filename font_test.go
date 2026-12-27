@@ -28028,11 +28028,11 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	}
 	// Match the positioning pass's complete device/variation context when
 	// independently deriving expected anchor coordinates below.
-	fontMetrics, metricsErr = font.Metrics()
+	fontMetricsForAnchors, metricsErr := font.Metrics()
 	if metricsErr != nil {
 		t.Fatalf("read DejaVu Sans metrics for mark attachment: %v", metricsErr)
 	}
-	markScale := 20 / float64(fontMetrics.UnitsPerEm)
+	markScale := 20 / float64(fontMetricsForAnchors.UnitsPerEm)
 	markCoordinates, coordinateErr := font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
 	if coordinateErr != nil {
 		t.Fatalf("normalize DejaVu Sans variation coordinates: %v", coordinateErr)
