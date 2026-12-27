@@ -1,3 +1,17 @@
+## Stage 55 — Repair shared fvar metadata for HVAR/VVAR fixtures (2026-12-27)
+
+- [x] Trace the VVAR failures to `buildVVARMetricsTestFont` inheriting the generic HVAR/avar fixture with reserved axis name ID 0.
+- [x] Correct the shared `buildAvarNormalizationTestFont` fixture to assign the `wght` axis a valid user-defined name ID (256), covering downstream HVAR and VVAR variation paths without relaxing parser validation.
+- [x] Keep the correction in the existing `font_test.go`; do not add a test file.
+- [x] Commit the shared fixture correction directly to `main` (`5be555e`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation and inspect any remaining failures. CI is ignored.
+
+**Status:** IN_PROGRESS — shared fvar fixture corrected and committed; local full-suite validation is pending.
+
+**Acceptance:** Generic avar/HVAR/VVAR test fonts use valid fvar axis name IDs; reserved IDs remain rejected by production parsing; all local tests pass. CI is ignored.
+
+---
+
 ## Stage 54 — Repair MVAR test-font fvar metadata after name-ID validation (2026-12-27)
 
 - [x] Read the current plan and trace the reported MVAR failures through the shared `buildMVARMetricsTestFont` fixture helper.
