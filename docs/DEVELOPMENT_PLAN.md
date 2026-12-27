@@ -7141,3 +7141,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Validation boundary:** These new unmatched-initiator cases have not been executed in this GitHub-connected session. The user's reported full-suite pass predates this stage. CI results are excluded.
 
 **Next:** Validate paragraph-boundary reset with consecutive paragraphs, then compare mixed-direction visual order and embedding levels against UAX #9 conformance fixtures.
+
+## Text layout Stage 4005 — Correct isolate control test fixtures — 2026-12-27
+
+- [x] Trace the FSI byte-offset failures to test strings containing escaped literal text instead of Unicode isolate code points.
+- [x] Replace double-escaped RLI/LRI/FSI/PDI sequences with actual Go Unicode escape sequences throughout the isolate regressions.
+- [x] Preserve strict visual-order and source-byte-offset assertions; do not weaken them to accommodate malformed fixtures.
+- [ ] Re-run the FSI/LRI focused regressions and `go test ./... -json -timeout=300s`.
+- [ ] Resolve any remaining actual visual-order mismatch exposed by the corrected Unicode fixtures.
+
+**Status:** FIX COMMITTED; local validation pending. Test commit: `8a02daccfccc2bbb8ff4b6f1a08a7ae104bab8ce`.
+
+**Root cause:** The test source used Go literals such as `"\\u2068"`, which represent six ordinary ASCII characters rather than the FSI code point. Consequently, the tests did not exercise isolate processing, and their byte-offset expectations were based on the wrong string. The same escaping defect affected the LRI, nested-isolate, unmatched-PDI and unmatched-initiator fixtures.
+
+**Validation boundary:** The user's reported run exposed two failures before this correction. The corrected Unicode fixtures have not yet been executed locally. Do not mark Stages 4002–4004 validated until the user reruns the focused and full-suite tests.
+
+**Next:** Verify actual FSI/LRI visual order, then validate nested and unmatched isolate handling using real Unicode controls.
