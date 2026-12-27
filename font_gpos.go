@@ -249,17 +249,6 @@ func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLoo
 	return -1
 }
 
-// gposGlyphHasMarkClass reports the GDEF glyph class independently of
-// whether a glyph appears in the current lookup's MarkCoverage. MarkToBase
-// and MarkToLigature must step over intervening marks this lookup does not
-// itself position.
-func gposGlyphHasMarkClass(flags *gposPairLookup, glyph uint16) bool {
-	if flags == nil || flags.glyphDefinition == nil || int(glyph) >= len(flags.glyphDefinition.glyphClasses) {
-		return false
-	}
-	return flags.glyphDefinition.glyphClasses[glyph] == 3
-}
-
 // validateGPOSLookupFlag checks the reserved LookupFlag bits and resolves the
 // MarkFilteringSet reference against the GDEF table associated with the font.
 func validateOpenTypeLookupFlag(tag string, flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
@@ -1756,7 +1745,7 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 			if candidate.LigatureSpanContinuation { continue }
 			if !candidate.HasGlyph { break }
 			if flags != nil && gposLookupIgnoresGlyph(*flags, candidate.GlyphID) { continue }
-			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark || gposGlyphHasMarkClass(flags, candidate.GlyphID) { continue }
+			if _, anotherMark := lookup.marks[candidate.GlyphID]; anotherMark { continue }
 			if _, ok := lookup.ligatures[candidate.GlyphID]; ok { baseIndex = j; break }
 			break
 		}
