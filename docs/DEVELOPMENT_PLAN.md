@@ -5,9 +5,9 @@
 - [x] Assert both decoded tuples reuse the same ordered point domain while retaining their distinct positive and negative X deltas.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`4f991a4b`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parsed shared-point multi-tuple coverage is committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after parsed shared-point multi-tuple coverage was committed. CI is ignored.
 
 **Acceptance:** Shared point numbers are decoded once from the glyph-level stream and reused by each tuple; each tuple's declared payload remains isolated and decodes its own signed X/Y deltas; the user's full local suite passes. CI is ignored.
 
