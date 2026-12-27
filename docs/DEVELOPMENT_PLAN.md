@@ -7243,3 +7243,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The x/text `Ordering` API documentation says it holds visual ordering, but the implementation's run grouping retains source-order positions. The earlier change removed the project's L2 run-sequence reversal, causing RTL runs to stay in logical order. The restored helper reconstructs bounded run levels from base direction and resolved run directions; this is an interim model and must be tested against nested isolates and explicit overrides.
 
 **Validation boundary:** The user's seven-failure report is the evidence motivating this correction. No post-correction local test output is available yet. CI results are excluded.
+
+## Text layout Stage 4010 — Reconstruct isolate embedding levels at cluster granularity — 2026-12-27
+
+- [x] Trace the repeated seven failures to run-parity grouping: `x/text` `calculateOrdering` merges adjacent code points with equal level parity, so isolate controls and their contents can share runs and `Run.Direction()` cannot represent the isolate embedding level.
+- [x] Remove the single-run early return that bypassed isolate visual reordering entirely.
+- [x] Add cluster-level embedding-floor reconstruction for LRI, RLI, and FSI, using x/text's resolved run direction for level parity.
+- [x] Apply UAX #9 L2 reversal to shaped clusters while retaining each cluster's source span and resolved direction.
+- [x] Handle PDI by restoring the parent isolate level and discard nested embeddings opened inside the isolate.
+- [x] Track LRE, RLE, LRO, RLO, and PDF embedding stack controls alongside isolates.
+- [ ] Run the LRI-in-RTL, nested-isolate, unmatched-LRI/RLI, explicit-override focused tests and `go test ./... -json -timeout=300s`.
+- [ ] Validate cluster-level reconstruction against Unicode BiDi test data; the x/text public API does not expose full resolved embedding levels, so this reconstruction remains a compatibility layer requiring broader conformance checks.
+
+**Status:** IMPLEMENTATION COMMITTED; user-side validation pending. Commits: `b60c850` (cluster-level isolate-aware reordering), `830c8c4` (explicit embedding stack support).
+
+**Root cause:** `x/text/unicode/bidi.calculateOrdering` groups adjacent characters by resolved level parity, not by their full embedding level. A single run may therefore contain an isolate initiator, isolate content, and trailing parent text when their parity matches. The previous run-based heuristic could not reconstruct those boundaries, and its single-run fast path skipped visual reordering. The new path assigns each shaped cluster an embedding floor from the isolate/explicit-embedding stack, combines it with x/text's resolved direction parity, then applies L2 to cluster order. Source byte spans are carried with the clusters and are not regenerated.
+
+**Validation boundary:** The user's latest report confirms the run-level correction still failed all seven tests. The cluster-level implementation has not yet been executed locally; no passing result is claimed. CI results are excluded.
