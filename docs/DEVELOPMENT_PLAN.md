@@ -1,3 +1,15 @@
+## Stage 113 — Preserve shared VVAR DeltaSetIndexMap storage (2026-12-28)
+
+- [x] Add a positive parser regression where all four VVAR metric-map offsets reference the same encoded DeltaSetIndexMap bytes.
+- [x] Verify parsing retains all four logical map slots and their entries when the encoded storage range is exactly shared.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`59cf2768`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — exact shared-storage compatibility regression is committed; user-local full-suite validation is pending. CI is ignored.
+
+**Acceptance:** VVAR permits multiple metric-map offsets to reuse one identical encoded map range without treating it as an illegal partial overlap; all map slots remain available; the user's full local suite passes. CI is ignored.
+
 ## Stage 112 — Harden VVAR header and variation-axis validation coverage (2026-12-28)
 
 - [x] Extend the existing VVAR parser regression with truncated-header lengths from the empty input through a one-byte-short 24-byte header.
