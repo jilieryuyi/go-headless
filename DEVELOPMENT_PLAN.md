@@ -26877,11 +26877,12 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 - [x] Trace both reported failures to the shared non-contiguous ligature representation: source clusters must remain in order, consumed component glyphs become source-only continuations, and contextual SequenceIndex positions remain stable when no physical cluster is removed.
 - [x] Update the nested contextual ligature regression to assert preserved component text and an unchanged later SequenceIndex target instead of expecting a removed cluster.
-- [x] Split trailing BMP and supplementary variation selectors out of a matched base cluster only when a ligature spans that cluster, preserving the existing base-plus-selector cluster behavior when no ligature is applied.
+- [x] Defer trailing BMP and supplementary variation-selector expansion until the complete GSUB LookupList has executed; this preserves contextual SequenceIndex coordinates while nested lookups are still running.
+- [x] Expand only matched ligature component source text into glyphless selector/component continuations, preserving the existing base-plus-selector cluster behavior when no ligature is applied.
 - [x] Keep standalone selector clusters intact; preserve ignored interstitial glyphs and mark all source-only ligature continuations consistently.
 - [x] Extend font tests for variation-selector splitting, including BMP, supplementary, multiple trailing selectors, and standalone selectors.
 - [ ] Run `TestApplyOpenTypeContextNestedLigature`, `TestSFNTShaperAppliesGSUBLigature`, `TestOpenTypeGSUBLigatureSkipsGlyphlessClusters`, `TestSplitTrailingVariationSelectors`, then full `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `7d0f7ca3670b8f756e875615935961950156172f`, `20627d8daec8060f3b906e131735950115832c25`, `379a2d3a758b67ed8b8d7aca1701a6e5f3694db9`, `500c218685f51727f01f08d3293878705dc96b7d`, `8ed0e52fc8af5a941f8e77bbc3c296cf35346b0e`. This stage addresses both user-reported failures without deleting source text or weakening the GSUB assertions.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `7d0f7ca3670b8f756e875615935961950156172f`, `20627d8daec8060f3b906e131735950115832c25`, `379a2d3a758b67ed8b8d7aca1701a6e5f3694db9`, `500c218685f51727f01f08d3293878705dc96b7d`, `8ed0e52fc8af5a941f8e77bbc3c296cf35346b0e`, `41dbb11e52882111146f11ebba75b860a8f2da89` (deferred expansion until the LookupList completes). This stage addresses both user-reported failures without deleting source text or weakening the GSUB assertions.
 
 **Next:** Validate Stage 3988 locally. If green, revisit Stages 3985–3987 integration checks, then continue the text source-offset/caret mapping audit. No CI results are part of this plan's acceptance criteria.
