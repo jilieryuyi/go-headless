@@ -1,3 +1,14 @@
+## HVAR overflow regression fixture correction (2026-12-28)
+
+- [x] Trace the two reported overflow failures to the test fixture: `FontContainer.Table` returns a defensive copy, so mutating the returned hmtx slice did not modify the font's backing table.
+- [x] Update the existing `font_test.go` test to mutate the validated hmtx backing range directly, preserving both positive and negative overflow assertions.
+- [ ] Re-run `TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow` and `go test ./... -json -timeout=300s` on this exact revision.
+- [ ] Validate the GPOS LookupList-order change from commits `e6601c2` and `9a6d46d` in the same full-suite run.
+
+**Status:** IN_PROGRESS — corrected the fixture mutation; implementation's int16 bounds check was already present. Commit: `2d0ef60`.
+
+---
+
 ## GPOS — Execute selected feature lookups in LookupList order (2026-12-28)
 
 - [x] Trace selected GPOS Feature lookup collection and confirm it preserved LangSys Feature order, which can differ from LookupList order.
