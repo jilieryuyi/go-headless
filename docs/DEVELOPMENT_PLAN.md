@@ -1688,6 +1688,9 @@
 - [x] Keep coverage in `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 104. CI is ignored.
 
-**Status:** IN PROGRESS — implementation and regression are committed directly to `main` (`64eff2f1d060fdd1f3967e07583859085a600a01`, `b7d2b9947dabadde02c104020c81eea9f4f53cb6`). CI is ignored.
+- [x] Update the earlier absent-VVAR-map regression to compare against the TrueType base origin returned by `GlyphVerticalOriginY`; the prior hard-coded VORG value (800) was invalid once Stage 103 correctly made glyf outlines authoritative (base origin 40 for this empty glyph).
+- [ ] Re-run user-local `go test ./... -json -timeout=300s` after this fixture correction and Stage 104. CI is ignored.
+
+**Status:** IN PROGRESS — implementation and regression are committed directly to `main` (`64eff2f1d060fdd1f3967e07583859085a600a01`, `b7d2b9947dabadde02c104020c81eea9f4f53cb6`). The user-reported failure was a stale Stage 84 assertion expecting VORG=800 on a TrueType glyf font; the test now compares the variation-aware result against the static TrueType base origin. The correction is committed in `6e9c06815b3e9a7d8002d974a279c3fd13b6eeb1`. CI is ignored.
 
 **Acceptance:** For TrueType instances, the reported vertical origin equals varied outline `yMax` plus varied top side bearing; static origins remain unchanged; VVAR origin maps are ignored; CFF/CFF2 behavior remains unchanged; full local suite passes. CI is ignored.
