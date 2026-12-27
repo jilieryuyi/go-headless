@@ -856,17 +856,13 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 		end   int
 	}
 	ranges := make([]langSysRange, 0, langSysCount+1)
-	seenOffsets := make(map[int]bool, langSysCount+1)
 	validateLangSys := func(tag string, offset int) error {
 		if offset < scriptHeaderEnd || offset > len(script)-6 {
 			return fmt.Errorf("goheadless: GPOS LangSysRecord %q has an invalid or truncated offset", tag)
 		}
 		// Multiple language records may legally alias the same immutable
-		// LangSys table. Validate and record each physical table only once.
-		if seenOffsets[offset] {
-			return nil
-		}
-		seenOffsets[offset] = true
+		// LangSys table. Keep every record's tag so explicit language
+		// selection can resolve aliases independently.
 		lang := script[offset:]
 		if lookupOrder := binary.BigEndian.Uint16(lang[:2]); lookupOrder != 0 {
 			return fmt.Errorf("goheadless: GPOS LangSysRecord %q lookupOrder is nonzero (%d at byte offset %d)", tag, lookupOrder, selectedScript+offset)
@@ -899,6 +895,10 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 	}
 	for i := range ranges {
 		for j := i + 1; j < len(ranges); j++ {
+			// Equal ranges are legal aliases; partial or nested overlap is not.
+			if ranges[i].start == ranges[j].start && ranges[i].end == ranges[j].end {
+				continue
+			}
 			if ranges[i].start < ranges[j].end && ranges[j].start < ranges[i].end {
 				return nil, fmt.Errorf("goheadless: GPOS LangSys tables %q and %q overlap", ranges[i].tag, ranges[j].tag)
 			}
