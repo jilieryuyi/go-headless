@@ -46,7 +46,7 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  // the typographic metrics rather than hhea; FontMetricsWithVariations
  // applies MVAR hasc/hdsc/hlgp deltas in the same user-space instance.
  if os2,ok:=s.Font.Table("OS/2"); ok && len(os2)>=2 && binary.BigEndian.Uint16(os2[:2])>=4 {
-  if len(os2)<64 { return ShapedText{},errors.New("goheadless: truncated OS/2 USE_TYPO_METRICS selection") }
+  if len(os2)<96 { return ShapedText{},errors.New("goheadless: truncated OS/2 version 4 metrics") }
   if binary.BigEndian.Uint16(os2[62:64])&0x0080!=0 {
    variableMetrics,metricErr:=s.Font.FontMetricsWithVariations(s.VariationCoordinates)
    if metricErr!=nil{return ShapedText{},metricErr}
