@@ -36809,6 +36809,75 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+
+func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
+	seeds := [][]byte{
+		nil,
+		{},
+		{0, 3, 0, 0, 0, 1, 0, 12, 0, 0, 0, 0, 0, 1, 0, 1, 0, 5},
+		{0, 3, 0, 1, 0, 12, 0, 1, 0, 18, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 7},
+		{0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0},
+		{0, 3, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 2, 0, 0, 0, 1, 0, 12, 0, 0, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(64), uint16(8))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, lookupCount uint16) {
+		rules, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, lookupCount)
+		if err != nil {
+			return
+		}
+		if len(rules) != 1 {
+			t.Fatalf("accepted ChainContextPos format 3 returned %d rules, want 1: %x", len(rules), data)
+		}
+		rule := rules[0]
+		if len(rule.Input) == 0 {
+			t.Fatalf("accepted ChainContextPos rule has no input coverages: %x", data)
+		}
+		for section, coverages := range map[string][][]uint16{
+			"backtrack": rule.Backtrack, "input": rule.Input, "lookahead": rule.Lookahead,
+		} {
+			for i, coverage := range coverages {
+				if len(coverage) == 0 {
+					t.Fatalf("accepted empty %s coverage %d: %x", section, i, data)
+				}
+				for j, glyph := range coverage {
+					if glyph >= glyphCount || j > 0 && glyph <= coverage[j-1] {
+						t.Fatalf("invalid accepted %s coverage %d glyph sequence at %d: %x", section, i, j, data)
+					}
+				}
+			}
+		}
+		for _, record := range rule.Records {
+			if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
+				t.Fatalf("accepted ChainContextPos lookup record out of range: %+v input=%d lookupCount=%d data=%x",
+					record, len(rule.Input), lookupCount, data)
+			}
+		}
+		again, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, lookupCount)
+		if err != nil || len(again) != len(rules) {
+			t.Fatalf("accepted ChainContextPos input failed repeat parse: %x: %v", data, err)
+		}
+		repeated := again[0]
+		if len(repeated.Backtrack) != len(rule.Backtrack) || len(repeated.Input) != len(rule.Input) ||
+			len(repeated.Lookahead) != len(rule.Lookahead) || len(repeated.Records) != len(rule.Records) {
+			t.Fatalf("ChainContextPos section cardinality changed on repeat parse: %x", data)
+		}
+		for _, section := range [][2][][]uint16{{rule.Backtrack, repeated.Backtrack}, {rule.Input, repeated.Input}, {rule.Lookahead, repeated.Lookahead}} {
+			for i := range section[0] {
+				if !reflect.DeepEqual(section[0][i], section[1][i]) {
+					t.Fatalf("ChainContextPos coverage changed on repeat parse: %x", data)
+				}
+			}
+		}
+		if !reflect.DeepEqual(rule.Records, repeated.Records) {
+			t.Fatalf("ChainContextPos lookup records changed on repeat parse: %x", data)
+		}
+	})
+}
+
+
 func FuzzOpenTypeExtensionPositioningSubtable(f *testing.F) {
 	for _, seed := range [][]byte{
 		nil,
