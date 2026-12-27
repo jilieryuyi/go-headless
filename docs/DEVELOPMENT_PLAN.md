@@ -7290,4 +7290,23 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Root cause:** The cluster-level implementation combined the isolate stack with only a binary direction parity. For an LTR paragraph containing RTL text, numbers, and another RTL run, the numbers have an even embedding level (commonly level 2) despite being LTR. Treating them as level 0 split the L2 reversal into isolated RTL clusters, leaving the logical order unchanged. The correction carries each cluster's resolved run index and infers level 2 for LTR runs enclosed by RTL runs; in RTL paragraphs, LTR runs are assigned the expected even embedding level.
 
-**Validation boundary:** The two latest failures are the mixed-direction single-item and cross-style-item regressions. This change is committed but has not been executed locally here. CI results are excluded.
+**Validation boundary:** The initial run-adjacency inference was insufficient for the reported mixed-direction failures. It is superseded by Stage 4013's cluster-context inference. No local passing result is claimed. CI results are excluded.
+
+
+## Text layout Stage 4013 — Infer numeric levels from adjacent strong clusters — 2026-12-27
+
+- [x] Revisit the run-level inference after identifying that x/text exposes direction parity rather than full embedding levels, and that run grouping is not a reliable proxy for numeric cluster context.
+- [x] Detect digit-only shaped clusters, including non-ASCII decimal digits.
+- [x] Assign the common even level 2 to numeric LTR clusters enclosed by nearest RTL strong clusters in an LTR paragraph.
+- [x] Stop context scanning at intervening non-numeric LTR strong clusters.
+- [x] Preserve the cluster's source span and inline-item metadata through L2 reordering.
+- [x] Add focused helper regression coverage in the existing `text_layout_test.go` file.
+- [ ] Run `TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors` and both reported mixed-BiDi layout tests.
+- [ ] Re-run isolate, unmatched-control, override, and full `go test ./... -json -timeout=300s` suites.
+- [ ] Continue Unicode BiDi conformance coverage for numeric separators, neutrals, paired brackets, and nested embeddings.
+
+**Status:** FIX AND REGRESSION TEST COMMITTED; local validation pending. Commits: `b8d3a37`, `ca1a1a6`.
+
+**Implementation note:** Numeric context is now resolved per shaped cluster, independent of run segmentation and style boundaries. This is intentionally a bounded recovery for digit-only clusters between RTL strong text, not a complete replacement for UAX #9 weak/neutral resolution.
+
+**Validation boundary:** No local Go test run is available in this session. The user should run the focused and full local test commands before this stage is marked complete. CI results are excluded.
