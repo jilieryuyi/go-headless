@@ -25846,28 +25846,28 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			return gposLookupRecord{SequenceIndex: 0, LookupListIndex: index}
 		}
 
-		// Lookup 30 is reached at depth 31. Its first record successfully
+		// Lookup 31 is reached at depth 31. Its first record successfully
 		// applies SinglePos at depth 32; its second reaches ContextPos at
 		// depth 32, whose child reference exceeds the limit at depth 33.
 		lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+3)
-		for index := 0; index < maxGPOSContextualLookupDepth-2; index++ {
+		for index := 0; index < maxGPOSContextualLookupDepth-1; index++ {
 			lookups[index] = makeContext(index, makeRecord(uint16(index+1)))
 		}
-		lookups[maxGPOSContextualLookupDepth-2] = makeContext(
-			maxGPOSContextualLookupDepth-2,
-			makeRecord(uint16(maxGPOSContextualLookupDepth-1)),
+		lookups[maxGPOSContextualLookupDepth-1] = makeContext(
+			maxGPOSContextualLookupDepth-1,
 			makeRecord(uint16(maxGPOSContextualLookupDepth)),
-		)
-		lookups[maxGPOSContextualLookupDepth-1] = gposPairLookup{
-			lookupListIndex: maxGPOSContextualLookupDepth - 1,
-			single: map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
-		}
-		lookups[maxGPOSContextualLookupDepth] = makeContext(
-			maxGPOSContextualLookupDepth,
 			makeRecord(uint16(maxGPOSContextualLookupDepth+1)),
 		)
-		lookups[maxGPOSContextualLookupDepth+1] = gposPairLookup{
-			lookupListIndex: maxGPOSContextualLookupDepth + 1,
+		lookups[maxGPOSContextualLookupDepth] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth,
+			single: map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
+		}
+		lookups[maxGPOSContextualLookupDepth+1] = makeContext(
+			maxGPOSContextualLookupDepth+1,
+			makeRecord(uint16(maxGPOSContextualLookupDepth+2)),
+		)
+		lookups[maxGPOSContextualLookupDepth+2] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth+2,
 			single: map[uint16]gposPairAdjustment{10: {XPlacement: 101}},
 		}
 		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3}}
