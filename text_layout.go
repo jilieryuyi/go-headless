@@ -27,6 +27,9 @@ type TextSourceSpan struct {
 	EndByte         int
 	X               float64
 	Width           float64
+	// SourceRanges resolve this normalized cluster range to original DOM
+	// text-node byte ranges. Collapsed whitespace may have multiple origins.
+	SourceRanges []InlineTextSourceRange
 }
 
 // TextLine is one completed inline line. Baseline is measured from the line's
@@ -49,8 +52,35 @@ type measuredTextCluster struct {
 	descent float64
 	lineHeight float64
 	inlineItemIndex int
+	inlineItem InlineTextItem
 	sourceStartByte int
 	sourceEndByte int
+}
+
+func sourceRangesForTextSpan(item InlineTextItem, startByte, endByte int) []InlineTextSourceRange {
+	var result []InlineTextSourceRange
+	for _, source := range item.SourceRanges {
+		start := startByte
+		if source.TextStartByte > start {
+			start = source.TextStartByte
+		}
+		end := endByte
+		if source.TextEndByte < end {
+			end = source.TextEndByte
+		}
+		if start >= end {
+			continue
+		}
+		mapped := source
+		if source.TextEndByte-source.TextStartByte == source.SourceEndByte-source.SourceStartByte {
+			mapped.SourceStartByte += start - source.TextStartByte
+			mapped.SourceEndByte = source.SourceStartByte + end - source.TextStartByte
+		}
+		mapped.TextStartByte = start
+		mapped.TextEndByte = end
+		result = append(result, mapped)
+	}
+	return result
 }
 
 type textLineBuilder struct {
@@ -221,7 +251,7 @@ func BuildTextLines(items []InlineTextItem, maxWidth float64, shaper TextShaper)
 				builder.add(measuredTextCluster{
 					cluster: cluster, style: item.Style, ascent: shaped.Ascent,
 					descent: shaped.Descent, lineHeight: lineHeight,
-					inlineItemIndex: itemIndex, sourceStartByte: sourceStart, sourceEndByte: sourceOffset,
+					inlineItemIndex: itemIndex, inlineItem: item, sourceStartByte: sourceStart, sourceEndByte: sourceOffset,
 				})
 			}
 		default:
