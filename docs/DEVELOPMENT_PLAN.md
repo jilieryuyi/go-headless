@@ -3,7 +3,8 @@
 - [x] Trace the VVAR failures to `buildVVARMetricsTestFont` inheriting the generic HVAR/avar fixture with reserved axis name ID 0.
 - [x] Correct the shared `buildAvarNormalizationTestFont` fixture to assign the `wght` axis a valid user-defined name ID (256), covering downstream HVAR and VVAR variation paths without relaxing parser validation.
 - [x] Keep the correction in the existing `font_test.go`; do not add a test file.
-- [x] Commit the shared fixture correction directly to `main` (`5be555e`).
+- [x] Add a direct regression assertion to `TestFontVariationAxesAndCoordinateNormalization` that the shared fixture exposes exactly one `wght` axis with name ID 256.
+- [x] Commit the shared fixture correction directly to `main` (`5be555e`) and its regression assertion (`d2d4e24`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation and inspect any remaining failures. CI is ignored.
 
 **Status:** IN_PROGRESS — shared fvar fixture corrected and committed; local full-suite validation is pending.
