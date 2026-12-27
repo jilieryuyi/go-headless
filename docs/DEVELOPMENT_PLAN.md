@@ -470,8 +470,20 @@
 - [x] Reuse fvar/avar coordinate normalization and the shared ItemVariationStore delta evaluator.
 - [x] Add FontMetricsWithVariations while preserving Metrics; apply hasc, hdsc, and hlgp deltas to horizontal ascent, descent, and line gap with signed-range validation.
 - [x] Add synthetic MVAR regressions in existing font_test.go for positive/negative deltas, unknown tags, multiple value records, extended record sizes, axis mismatch, invalid indices/offsets/record sizes, and fonts without MVAR. Do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+- [x] Obtain user-reported focused and full local validation: go test ./... -json -timeout=300s passed after MVAR implementation and regression tests were committed. CI remains ignored.
 
-**Status:** IN_PROGRESS — MVAR 1.0 parsing, sorted record validation, normalized delta evaluation, and variation-aware horizontal global metrics are committed on main. Synthetic regressions are in the existing font_test.go; local validation is pending. CI is ignored.
+**Status:** COMPLETED — MVAR 1.0 parsing, sorted record validation, normalized delta evaluation, and variation-aware horizontal global metrics are covered by synthetic regressions; the user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** MVAR global horizontal metrics reflect normalized variation coordinates; unknown valid records remain parseable; malformed records and references are rejected; Metrics and fonts without MVAR retain static behavior. CI is ignored.
+
+### Stage 41 — Apply MVAR deltas to OS/2 global metrics (2026-12-27)
+
+- [ ] Extend the variation-aware global metrics result with OS/2 typographic ascender/descender/line gap and Windows ascent/descent, applying tasc, tdsc, tlgp, wasc, and wdsc.
+- [ ] Apply xhgt and cpht to OS/2 version 2+ x-height and cap-height fields, preserving whether those optional metrics are present.
+- [ ] Validate OS/2 version-dependent lengths and signed/unsigned metric ranges; leave the static Metrics API and original font tables unchanged.
+- [ ] Add synthetic MVAR/OS2 coverage in existing font_test.go for positive/negative deltas, absent OS/2, older OS/2 versions, malformed lengths, and range overflow. Do not add a new test file.
+- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+
+**Status:** IN_PROGRESS — Stage 40 is validated by the user's full-suite pass. Stage 41 extends the variation-aware metrics API to additional standardized MVAR global metric tags without changing static APIs. CI is ignored.
+
+**Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
