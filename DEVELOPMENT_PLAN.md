@@ -27097,20 +27097,21 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Bound each Sequence record by the next Sequence offset rather than the end of the containing subtable.
 - [x] Compute the encoded Coverage record extent for Coverage Format 1 and Format 2.
 - [x] Reject Sequence records that overlap Coverage and duplicate Sequence offsets.
-- [x] Add malformed-record regressions to the existing `font_test.go`; do not create a new test file.
 - [x] Cover Sequence-to-Sequence payload overlap in addition to Sequence-to-Coverage overlap and duplicate offsets.
-- [ ] Run focused MultipleSubst parser regressions and the full `go test ./... -json -timeout=300s` suite locally.
+- [x] Fix false-positive overlap detection for valid Sequence records located before Coverage.
+- [x] Correct the duplicate-offset fixture so Coverage cardinality matches SequenceCount and reaches duplicate-offset validation.
+- [x] User reported `go test ./... -json -timeout=300s` passed after synchronizing the local checkout to current `main` (2026-12-27).
 
-**Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions), `75c8a3d890c9fb17e347242c7e5d7bba58e6b0b6` (Sequence-to-Sequence overlap regression). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
-
-- [x] Fix false-positive overlap detection: Sequence records located before Coverage are valid; cap their range at Coverage start and reject only when their declared payload crosses that boundary or a Sequence starts inside Coverage.
-- [x] Correct the duplicate-offset fixture so its Coverage contains the same number of glyphs as SequenceCount and reaches the duplicate-offset validation.
-- [x] Keep the full-suite validation status pending until the user reruns the complete test command after these corrections.
-
-**Latest failure analysis (2026-12-27):** The user's run exposed a false positive in the new Sequence/Coverage interval test. It treated every Sequence whose start preceded Coverage as overlapping because it compared the Sequence start to Coverage end without first bounding the Sequence by Coverage start. The duplicate-offset fixture also declared one covered glyph for two Sequence entries, so it failed earlier at the SequenceCount check. Both issues are corrected in commits `cd88aef8b39f82687062e55bc7ad9b59df55ed7e`, `8d6714f2f65341289753cad6eb0904bddcd53445`, and `337b6212719f9175a609a3e5c72823fbe421dec1`. The full suite has not yet been rerun locally.
-
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Commits: `cd88aef8b39f82687062e55bc7ad9b59df55ed7e`, `8d6714f2f65341289753cad6eb0904bddcd53445`, `337b6212719f9175a609a3e5c72823fbe421dec1`. Tests remain consolidated in `font_test.go`.
 
 ## GSUB Stage 4033 — Local checkout synchronization check — 2026-12-27
+
+- [x] Confirm the user synchronized local checkout with the corrected `main` source.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed after synchronization.
+- [x] Close the stale-checkout diagnosis; no further parser changes were needed for the reported failures.
+
+**Status:** COMPLETED. The reported overlap and duplicate-offset failures were caused by running tests against stale local source; the corrected current `main` passes the user's full test suite.
+
 
 - [x] Re-inspect current `main` parser: Sequence/Coverage overlap rejection now checks whether a Sequence *starts inside* the Coverage interval, while Sequence records before Coverage are bounded by Coverage start.
 - [x] Re-inspect current `main` duplicate-offset fixture: Coverage Format 1 declares two covered glyphs for two Sequence offsets, so it reaches duplicate-offset validation rather than failing the count check.
@@ -27118,3 +27119,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Do not change parser semantics again until test output is produced from the synchronized commit; otherwise stale-source failures risk causing a second incorrect patch.
 
 **Status:** DIAGNOSED — REPORTED TEST RUN DOES NOT MATCH CURRENT `main` SOURCE. No parser change made in this step.
+
+## GSUB Stage 4034 — Exercise MultipleSubst with Coverage Format 2 — 2026-12-27
+
+- [ ] Add a valid MultipleSubst parser fixture whose Coverage Format 2 contains one range covering two glyphs and whose SequenceCount matches the expanded glyph cardinality.
+- [ ] Verify the parser maps both covered glyphs to their respective Sequence outputs.
+- [ ] Add a Format 2 Sequence/Coverage boundary regression to ensure range-record byte length, rather than expanded glyph count, bounds the Coverage record.
+- [ ] Keep tests in the existing `font_test.go`; do not create a new test file.
+- [ ] Await user confirmation of focused and full-suite test results.
+
+**Status:** IN PROGRESS. This stage targets a format-specific gap in MultipleSubst parser coverage; it does not change the parser's established format handling unless the regression exposes a defect.
