@@ -1418,3 +1418,14 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED — valid serialized shared-point tuple decoding is exercised end-to-end through `GlyphOutlineAtVariation`, complementing Stage 79's malformed shared-point rejection test and the existing all-points composite fixture. The user confirmed the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** valid serialized shared-point tuples map component pseudo-point indices to the correct parent-space component placement; unselected components and phantom metrics remain unaffected; malformed shared-point records continue to fail; full local suite passes. CI is ignored.
+
+## Stage 81 — Repair alternate-substitution GDEF test fixture compilation (2026-12-28)
+
+- [x] Fix the malformed `binary.BigEndian.PutUint32` invocation in `TestSFNTShaperExecutesAlternateSubstitutionLookup`; pass the destination byte slice and value, rather than an unsupported offset argument.
+- [x] Scan all `binary.BigEndian.PutUint32` calls in the existing `font_test.go` and confirm this was the sole three-argument invocation.
+- [x] Keep the repair in the existing `font_test.go`; no test file added.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after the compile fix.
+
+**Status:** IN_PROGRESS — the reported compile blocker is corrected and committed to `main` (`056b0d18855980a270286ca39d31aa1b6adb2cc5`). A source scan found no other three-argument `binary.BigEndian.PutUint32` calls. The full local test result is pending user feedback; CI is ignored.
+
+**Acceptance:** the test package compiles; alternate-substitution tests and the complete local suite pass; no existing tests are removed or weakened.
