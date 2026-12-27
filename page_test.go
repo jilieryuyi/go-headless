@@ -1433,12 +1433,17 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		return JSON.stringify([
 			initial !== null,
 			initial.documentElement === null,
-			initial.body === null
+			initial.body === null,
+			initial.title,
+			initial.URL,
+			initial.readyState,
+			initial.querySelectorAll("html").length,
+			initial.getElementById("missing") === null
 		]);
 	})()`)
 	if err != nil { t.Fatalf("read initial about:blank Document facade: %v", err) }
-	if got := fmt.Sprint(value); got != `[true,true,true]` {
-		t.Fatalf("initial about:blank Document snapshots = %s, want [true,true,true]", got)
+	if got := fmt.Sprint(value); got != `[true,true,true,"","about:blank","complete",0,true]` {
+		t.Fatalf("initial about:blank Document snapshots = %s, want [true,true,true,\"\",\"about:blank\",\"complete\",0,true]", got)
 	}
 	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
 

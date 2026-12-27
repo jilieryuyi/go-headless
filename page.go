@@ -187,6 +187,7 @@ type Frame struct {
 	resourceErrors []error
 	parserSession *parserScriptExecutionSession
 	runtimeCancel context.CancelFunc
+	initialAboutBlank bool
 	navigation   navigationController
 }
 
@@ -426,6 +427,17 @@ func (w *WindowProxy) QuerySelectorAllSnapshot(ctx context.Context, caller *Wind
 		unlock()
 		return nil, errors.New("goheadless: child Document query generation is stale")
 	}
+	if session == nil && target.initialAboutBlank {
+		matches := doc.QuerySelectorAll(selector)
+		snapshots := make([]FrameElementSnapshot, 0, len(matches))
+		for _, element := range matches {
+			if element == nil || element.node == nil { continue }
+			id, _ := element.GetAttribute("id")
+			snapshots = append(snapshots, FrameElementSnapshot{TagName: element.node.Data, ID: id, TextContent: element.TextContent()})
+		}
+		unlock()
+		return snapshots, nil
+	}
 	if session == nil || session.owner == nil {
 		unlock()
 		return nil, errors.New("goheadless: child Document Runtime owner is unavailable")
@@ -511,6 +523,20 @@ func (w *WindowProxy) DocumentSnapshot(ctx context.Context, caller *WindowProxy,
 		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document snapshot generation is stale")
 	}
+	if session == nil && target.initialAboutBlank {
+		snapshot := FrameDocumentSnapshot{Title: doc.Title(), URL: target.url, ReadyState: "complete"}
+		makeElement := func(tag string) *FrameElementSnapshot {
+			elements := doc.GetElementsByTagName(tag)
+			if len(elements) == 0 || elements[0] == nil || elements[0].node == nil { return nil }
+			e := elements[0]
+			id, _ := e.GetAttribute("id")
+			return &FrameElementSnapshot{TagName: e.node.Data, ID: id, TextContent: e.TextContent()}
+		}
+		snapshot.DocumentElement = makeElement("html")
+		snapshot.Body = makeElement("body")
+		unlock()
+		return snapshot, nil
+	}
 	if session == nil || session.owner == nil || session.bridge == nil {
 		unlock()
 		return FrameDocumentSnapshot{}, errors.New("goheadless: child Document Runtime owner is unavailable")
@@ -579,6 +605,17 @@ func (w *WindowProxy) GetElementByIDSnapshot(ctx context.Context, caller *Window
 	if doc == nil || generation == 0 || target.documentGeneration != generation {
 		unlock()
 		return FrameElementSnapshot{}, false, errors.New("goheadless: child Document lookup generation is stale")
+	}
+	if session == nil && target.initialAboutBlank {
+		element := doc.GetElementByID(id)
+		if element == nil || element.node == nil {
+			unlock()
+			return FrameElementSnapshot{}, false, nil
+		}
+		elementID, _ := element.GetAttribute("id")
+		snapshot := FrameElementSnapshot{TagName: element.node.Data, ID: elementID, TextContent: element.TextContent()}
+		unlock()
+		return snapshot, true, nil
 	}
 	if session == nil || session.owner == nil {
 		unlock()
@@ -663,7 +700,7 @@ func (p *Page) frameForOwnerElement(element *Element, parent *Frame) *Frame {
 	// wrappers whose iframe node became visible before reconciliation completed.
 	child := &Frame{
 		page: p, parent: parent, ownerElement: element,
-		document: newDocument(), url: "about:blank", origin: cloneURL(parent.origin),
+		document: newDocument(), url: "about:blank", origin: cloneURL(parent.origin), initialAboutBlank: true,
 	}
 	parent.children = append(parent.children, child)
 	return child
@@ -1413,6 +1450,7 @@ func (f *Frame) navigateChild(ctx context.Context, rawURL string) error {
 			previousRuntimeCancel = f.runtimeCancel
 			f.parserSession = parserSession
 			f.runtimeCancel = runtimeCancel
+			f.initialAboutBlank = false
 			// The generation belongs to the Frame identity, not the Document
 			// pointer. Advance it at the same commit boundary as the replacement
 			// so previously captured host facades become stale atomically.
@@ -2270,7 +2308,7 @@ func (p *Page) reconcileFrameTreeLocked(root *Frame, rootDocument *Document, rep
 		for _, element := range elements {
 			child := existing[element.node]
 			if child == nil {
-				child = &Frame{page: p, document: newDocument(), url: "about:blank"}
+				child = &Frame{page: p, document: newDocument(), url: "about:blank", initialAboutBlank: true}
 			}
 			child.page = p
 			// Keep the original Element wrapper when the iframe node is retained.
@@ -2468,7 +2506,7 @@ func (p *Page) newChildFrame(parent *Frame) (*Frame, error) {
 	if !p.containsFrameLocked(p.mainFrame, parent) {
 		return nil, errors.New("goheadless: parent frame is not attached to this page")
 	}
-	child := &Frame{page: p, parent: parent, document: newDocument(), url: "", origin: cloneURL(parent.origin)}
+	child := &Frame{page: p, parent: parent, document: newDocument(), url: "", origin: cloneURL(parent.origin), initialAboutBlank: true}
 	parent.children = append(parent.children, child)
 	return child, nil
 }

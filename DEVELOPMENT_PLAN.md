@@ -27671,3 +27671,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused contextual GPOS regression and full local `go test ./... -json -timeout=300s` on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+
+
+## Iframe Stage 4058 — Expose initial about:blank Document snapshots without a child Runtime (2026-12-28)
+
+- [x] Trace the reported failure to the initial iframe Document being created before a child Parser Runtime Session exists, while the same-origin snapshot facade required a Runtime owner for every read.
+- [x] Track the initial about:blank lifecycle explicitly on Frame creation and clear it atomically when a child navigation commits a replacement Document.
+- [x] Allow the initial about:blank Document's metadata, root/body, selector, and ID snapshots to be read directly while preserving Page/frame attachment, same-origin, and generation checks.
+- [x] Keep committed child Documents on the existing Runtime-owner dispatch path; do not weaken stale-generation or cross-origin protections.
+- [x] Extend the existing iframe facade regression in page_test.go to cover empty metadata and selector/ID reads; no new test file or dependency.
+- [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
