@@ -582,6 +582,12 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if offset < uint64(headerEnd) || offset > uint64(len(data)-6) {
 			return nil, fmt.Errorf("goheadless: invalid ItemVariationData offset %d", i)
 		}
+		// Even a truncated ItemVariationData header is an overlap when
+		// its first bytes intrude into the VariationRegionList. Detect that
+		// before interpreting region bytes as a subtable header.
+		if offset < regionEnd && offset+6 > uint64(regionStart) {
+			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
+		}
 		pos := int(offset)
 		itemCount := uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
 		wordDeltaCountRaw := binary.BigEndian.Uint16(data[pos+2 : pos+4])
