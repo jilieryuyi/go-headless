@@ -26314,12 +26314,29 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Route its first SequenceIndex action through an ExtensionSubst-wrapped MultipleSubst that expands one input glyph into two outputs.
 - [x] Route its later SequenceIndex action to a SingleSubst lookup and assert it still addresses the original second input glyph.
 - [x] Assert resulting glyph order and source-text mapping, keeping all tests in the existing `font_test.go`.
-- [ ] Run the focused Stage 3951 regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
-- [ ] If the fixture fails, fix the first parser/execution mismatch without weakening SequenceIndex or ExtensionSubst validation.
-- [ ] Add a malformed multi-subtable ExtensionSubst fixture proving all wrappers in one Lookup must declare the same wrapped lookup type, if that invariant is not already directly covered.
+- [x] Run the focused Stage 3951 regression and `go test ./... -json -timeout=300s`; user reports the complete test suite passed.
+- [x] Confirm existing ExtensionSubst tests already reject inconsistent wrapped lookup types and reject a valid-first/malformed-second wrapper before mutating glyphs; no duplicate test was added.
 
-**Progress:** 70% — the end-to-end regression is committed; local execution remains pending. The test covers extension-relative offsets for both wrappers, MultipleSubst expansion, later SequenceIndex remapping, and source-cluster preservation. The repository connector cannot execute Go tests; do not mark this stage complete until the user reports the focused and full local results.
+**Progress:** 100% — the user confirmed the full local suite passed after the extension-wrapped SequenceIndex regression was committed. Existing malformed-wrapper coverage was reused.
 
 **Commits:** `d4c3233` (regression), `65c8996` (correct ExtensionSubst-relative offsets).
 
-**Next:** Run Stage 3951 locally. If it passes, add the malformed mixed-wrapped-type fixture only if existing parser tests do not already cover it; then proceed to the next uncovered GSUB lookup behavior.
+**Next:** Implement top-level GSUB SingleSubst Lookup Type 1, including ExtensionSubst-wrapped Type 1 lookups.
+
+
+## GSUB Stage 3952 — Execute top-level SingleSubst Lookup Type 1 — 2026-12-27
+
+- [x] Extend selected top-level GSUB Lookup parsing to accept Lookup Type 1 in addition to the existing supported types.
+- [x] Parse ordered SingleSubst subtables with the existing bounded Format 1/2 parser and preserve first-Coverage-hit precedence.
+- [x] Accept ExtensionSubst wrappers whose effective lookup type is SingleSubst (Type 1).
+- [x] Carry parsed SingleSubst subtables through the GSUB execution plan without losing LookupList order or lookup filtering metadata.
+- [x] Execute Type 1 substitutions on eligible glyph clusters while honoring LookupFlag/GDEF filtering.
+- [x] Add an end-to-end SFNT regression combining direct SingleSubst Format 1 and ExtensionSubst-wrapped SingleSubst Format 2 in one selected feature.
+- [ ] Run the focused Type 1 regression and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+- [ ] Fix any local parser, fixture, or execution failure without weakening existing bounds/lookup-order checks.
+
+**Progress:** 85% — parser, execution-plan, and shaper support are committed, along with a regression that expects glyphs `[1,2,3]` to become `[3,5,3]`. Local execution remains pending; the user's latest passing full-suite report predates Stage 3952.
+
+**Commits:** `81fbd99` (Type 1 parsing and execution-plan propagation), `f336f1d` (Type 1 execution), `8fa353b` (direct and extension-wrapped regression).
+
+**Next:** Validate Stage 3952 locally. After it passes, continue with GSUB Lookup Type 7 edge cases and top-level Lookup Type 1 precedence/flag coverage, then audit any remaining unsupported GSUB lookup types.
