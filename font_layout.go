@@ -902,11 +902,21 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 	lookaheadOffset := int(binary.BigEndian.Uint16(data[8:10]))
 	classSetCount := int(binary.BigEndian.Uint16(data[10:12]))
 	headerEnd := 12 + classSetCount*2
-	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 ||
-		backtrackOffset < headerEnd || backtrackOffset > len(data)-4 ||
-		inputOffset < headerEnd || inputOffset > len(data)-4 ||
-		lookaheadOffset < headerEnd || lookaheadOffset > len(data)-4 {
-		return nil, errors.New("goheadless: GSUB ChainContextSubst format 2 header or table offset out of bounds")
+	if headerEnd > len(data) {
+		return nil, errors.New("goheadless: GSUB ChainContextSubst format 2 header out of bounds")
+	}
+	for _, table := range []struct {
+		name   string
+		offset int
+	}{
+		{name: "Coverage", offset: coverageOffset},
+		{name: "backtrack ClassDef", offset: backtrackOffset},
+		{name: "input ClassDef", offset: inputOffset},
+		{name: "lookahead ClassDef", offset: lookaheadOffset},
+	} {
+		if table.offset < headerEnd || table.offset > len(data)-4 {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst format 2 %s offset out of bounds", table.name)
+		}
 	}
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
 	if err != nil {
