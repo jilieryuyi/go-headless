@@ -36734,6 +36734,28 @@ func FuzzOpenTypeDeviceTableSizeMatchesDecoder(f *testing.F) {
 	})
 }
 
+
+
+func TestOpenTypeCoverageTableSizeRejectsTruncatedRecords(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+	}{
+		{name: "format 1 missing glyph", data: []byte{0, 1, 0, 1}},
+		{name: "format 2 missing range", data: []byte{0, 2, 0, 1}},
+		{name: "format 2 overflowing range count", data: []byte{0, 2, 0xff, 0xff}},
+		{name: "format 2 partial range", data: []byte{0, 2, 0, 1, 0, 0, 0, 0, 0}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			size, err := openTypeCoverageTableSize(tt.data)
+			if err == nil {
+				t.Fatalf("accepted truncated Coverage table with size %d: %x", size, tt.data)
+			}
+		})
+	}
+}
+
 // FuzzOpenTypeCoverageSizeMatchesDecoder verifies that Coverage size
 // preflight agrees with the bounded Coverage decoder on structural acceptance.
 func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
