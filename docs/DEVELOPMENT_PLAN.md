@@ -7525,3 +7525,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The second lookup's final 16-bit write targets bytes [144,146), but the test fixture allocation ended at byte 144. The GSUB selection and shaping assertions were not the source of this panic. The fixture now allocates through byte 147, retaining the complete lookup/subtable layout.
 
 **Validation boundary:** The corrected source is present on `main`; this environment cannot execute Go tests. Do not mark the stage completed until the focused test and full local suite pass. CI results are excluded.
+
+## GSUB Stage 3926 — Correct Script/LangSys Lookup record stride — 2026-12-27
+
+- [x] Trace the five reported subtest failures to the second Lookup's malformed fixture placement, not to Script/LangSys selection.
+- [x] Match the fixture's Lookup record stride to its actual serialized size: 8-byte Lookup header plus 12-byte SingleSubst Format 1 subtable = 20 bytes.
+- [x] Keep the declared LookupList offsets (6 and 26) and strict reserved-lookup-type validation unchanged.
+- [x] Keep the regression in the existing `font_test.go`.
+- [ ] Run the focused `TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups` test.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED TO `main`; local validation pending. Commit: `e731500c2577562c0b3d743e7aacf9cc98a1e9fe`.
+
+**Root cause:** The second Lookup is declared at LookupList-relative offset 26 (absolute byte 128), but the fixture loop wrote it at byte 126 using an 18-byte stride. The first Lookup's serialized extent is 20 bytes (8-byte header plus 12-byte subtable), so the second record must be written with a 20-byte stride. This aligns the serialized records with their declared offsets and preserves parser strictness.
+
+**Validation boundary:** No local Go test execution is available in this environment. Keep this stage IN_PROGRESS until the focused test and full local suite pass. CI results are excluded.
