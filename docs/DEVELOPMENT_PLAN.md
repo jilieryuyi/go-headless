@@ -8,7 +8,7 @@
 - [x] Keep both regressions in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — the optional-map/VORG fixture is corrected; the first TrueType fixture adjustment did not resolve the user's rerun, so the outline fixture is strengthened to a complete one-point glyph. Production parsing remains unchanged.
+**Status:** IN_PROGRESS — the TrueType origin fallback is implemented. The latest rerun still exposed an invalid head table in the VORG test fixture; the redundant test-local head-table replacement has now been removed so the shared helper's valid head table is reused. Awaiting user-local full-suite validation.
 
 **Acceptance:** The TrueType fixture contains a structurally valid one-point simple-glyph record with yMax represented by its decoded point; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes, including the TrueType variation-aware origin and VORG fallback regressions. CI is ignored.
 
