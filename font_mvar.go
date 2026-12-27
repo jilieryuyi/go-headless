@@ -212,11 +212,11 @@ type postVariationMetrics struct {
 
 func parsePostVariationMetrics(data []byte) (postVariationMetrics, error) {
 	var metrics postVariationMetrics
-	if len(data) < 12 {
-		return metrics, errors.New("goheadless: truncated post metrics")
+	if len(data) < 32 {
+		return metrics, errors.New("goheadless: truncated post table")
 	}
 	version := binary.BigEndian.Uint32(data[:4])
-	if version != 0x00010000 && version != 0x00020000 && version != 0x00030000 {
+	if version != 0x00010000 && version != 0x00020000 && version != 0x00025000 && version != 0x00030000 {
 		return metrics, errors.New("goheadless: unsupported post version")
 	}
 	metrics.underlinePosition = int16(binary.BigEndian.Uint16(data[8:10]))
