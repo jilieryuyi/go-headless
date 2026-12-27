@@ -402,3 +402,12 @@
 - [x] Full-suite validation confirms the alias handling preserves default-language fallback and does not regress existing GPOS/GSUB selection coverage; CI results remain ignored.
 
 **Status:** COMPLETED — every LangSysRecord tag is retained even when records share the same immutable LangSys bytes; exact aliases are accepted, partial/nested overlaps remain rejected, and the user's full local suite passes.
+
+### Stage 4x — Validate reserved fvar named-instance flags
+
+- [x] Inspect the OpenType fvar instance record layout and confirm that the 16-bit flags field is reserved and must be zero.
+- [x] Reject nonzero named-instance flags during VariationAxes parsing, before retaining any instance metadata.
+- [x] Add malformed-instance regression coverage to the existing TestFontVariationAxesRejectMalformedFvarTables table; no new test file.
+- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — reserved named-instance flag validation and regression committed; local validation pending.
