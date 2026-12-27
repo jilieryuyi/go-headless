@@ -20570,7 +20570,13 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		len(zeroRules[0].Input) != 2 || len(zeroRules[0].Lookahead) != 1 {
 		t.Fatalf("zero-range ClassDef rule dimensions = %#v", zeroRules)
 	}
-	for _, glyphs := range [][]uint16{zeroRules[0].Backtrack[0], zeroRules[0].Input[0], zeroRules[0].Input[1], zeroRules[0].Lookahead[0]} {
+	// The first input position is constrained by Coverage, not expanded
+	// from the input ClassDef. The remaining class references expand Class 0
+	// across the glyph domain when their ClassDef has no range records.
+	if got := zeroRules[0].Input[0]; len(got) != 1 || got[0] != 5 {
+		t.Fatalf("zero-range ClassDef changed the Coverage-selected first input glyphs: %#v", got)
+	}
+	for _, glyphs := range [][]uint16{zeroRules[0].Backtrack[0], zeroRules[0].Input[1], zeroRules[0].Lookahead[0]} {
 		if len(glyphs) != 16 || glyphs[0] != 0 || glyphs[15] != 15 {
 			t.Fatalf("zero-range ClassDef did not expand implicit Class 0 across glyph domain: %#v", glyphs)
 		}
