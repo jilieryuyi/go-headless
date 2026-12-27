@@ -126,8 +126,8 @@ func TestBuildTextLinesMergesAdjacentSameStyleFragments(t *testing.T) {
 	if len(lines) != 1 || !reflect.DeepEqual(lines[0].Fragments, []TextFragment{{
 		Text: "ab", Style: style, X: 0, Width: 7, Ascent: 8, Descent: 2,
 		SourceSpans: []TextSourceSpan{
-			{InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 3},
-			{InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 3, Width: 4},
+			{Text: "a", InlineItemIndex: 0, StartByte: 0, EndByte: 1, X: 0, Width: 3},
+			{Text: "b", InlineItemIndex: 1, StartByte: 0, EndByte: 1, X: 3, Width: 4},
 		},
 	}}) {
 		t.Fatalf("merged lines = %#v", lines)
@@ -441,6 +441,10 @@ func TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets(t *testing
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
 		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+		SourceRanges: []InlineTextSourceRange{{
+			SourceNodeID: 42, SourceStartByte: 100, SourceEndByte: 100 + len(text),
+			TextStartByte: 0, TextEndByte: len(text),
+		}},
 	}}, 100, fixtureTextShaper{results: map[string]ShapedText{text: {Clusters: clusters, Ascent: 8, Descent: 2}}})
 	if err != nil { t.Fatal(err) }
 	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
