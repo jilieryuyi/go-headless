@@ -7497,3 +7497,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit will be recorded after the code and test updates are committed.
 
 **Validation boundary:** The prior Stage 4023 helper implementation is validated by the user's full-suite pass. This newly added end-to-end expectation has not yet been run. CI results are excluded.
+
+
+## Text layout Stage 4025 — Preserve numeric punctuation run in LTR paragraph — 2026-12-27
+
+- [x] Add an end-to-end `BuildTextLines` regression for European digits and a comma between Hebrew strong-RTL characters in an LTR paragraph.
+- [x] Assert the numeric run remains in LTR internal order while the Hebrew run is visually reordered.
+- [x] Assert source-byte offsets remain tied to original UTF-8 logical positions.
+- [x] Assert digits and comma expose LTR direction metadata.
+- [ ] Run `TestBuildTextLinesKeepsNumericSeparatorRunLTRInsideLTRParagraph`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** END-TO-END REGRESSION ADDED; validation pending. Test commit will be recorded after update.
+
+**Validation boundary:** Stage 4024's RTL paragraph regression remains pending local validation because no result for that new test has been supplied yet. The helper-level Stage 4023 tests are validated by the user's reported full-suite pass. CI results are excluded.
