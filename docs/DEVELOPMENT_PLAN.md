@@ -1,4 +1,7 @@
 ## Stage 4c
+- [x] Correct GSUB overlap validation to reject only targets inside another Lookup's actual header/offset-array/MarkFilteringSet record, not its following payload region; preserve the expected `offset out of bounds` diagnostic for targets outside LookupList data.
+- [x] Correct the four-trailing-zero glyph regression fixture: include four bytes after the decoded coordinate stream (the prior fixture contained only two trailing bytes because the final point consumed four coordinate bytes).
+
 - [x] Replace the affected `fmt.Errorf` diagnostic with explicit integer-to-string construction after the same vet format-count error persisted on the next local run; this removes format-string arity from the diagnostic entirely.
 
 - [x] Fix the GSUB Lookup-record diagnostic format argument mismatch reported by `go test` vet/build checks; include both the target offset and owning Lookup index.
