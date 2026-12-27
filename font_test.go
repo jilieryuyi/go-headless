@@ -27766,6 +27766,13 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		t.Fatalf("DejaVu Sans latn did not expose expected f-f-i rule: f=%d i=%d selected lookups=%v", fGlyph, iGlyph, selected)
 	}
 
+	// Parse the selected Latin GPOS lookups independently so a real-font
+	// Lookup whose subtable payload follows a sibling Lookup is covered
+	// separately from GSUB execution.
+	if _, err := font.parseSelectedGPOSPairLookupsForScriptLanguage(nil, "latn", ""); err != nil {
+		t.Fatalf("parse selected DejaVu Sans Latin GPOS positioning: %v", err)
+	}
+
 	shaped, err := shaper.ShapeText(sample, style)
 	if err != nil {
 		t.Fatalf("shape DejaVu Sans %q: %v", sample, err)

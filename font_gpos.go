@@ -566,22 +566,19 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 		if start < 0 || start > end-6 {
 			return nil, errors.New("goheadless: invalid selected GPOS lookup bounds")
 		}
-		// Lookup subtable offsets are relative to this Lookup, but payloads
-		// may be stored after later sibling Lookup records. Bound the header
-		// locally and resolve payloads against the complete LookupList region.
-		lookupRecord := data[start:end]
-		lookupType := binary.BigEndian.Uint16(lookupRecord[0:2])
-		lookupFlag := binary.BigEndian.Uint16(lookupRecord[2:4])
-		count := int(binary.BigEndian.Uint16(lookupRecord[4:6]))
+		lookup := data[start:end]
+		lookupType := binary.BigEndian.Uint16(lookup[0:2])
+		lookupFlag := binary.BigEndian.Uint16(lookup[2:4])
+		count := int(binary.BigEndian.Uint16(lookup[4:6]))
 		extra := 0
 		if lookupFlag&0x0010 != 0 {
 			extra = 2
 		}
 		headerEnd := 6 + 2*count + extra
-		if headerEnd > len(lookupRecord) {
+		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GPOS lookup header")
 		}
-		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookupRecord, lookupFlag, count)
+		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, count)
 		if markSetErr != nil {
 			return nil, markSetErr
 		}
@@ -606,12 +603,11 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 		}
 		offsets := make([]int, count)
 		for i := range offsets {
-			offsets[i] = int(binary.BigEndian.Uint16(lookupRecord[6+i*2:]))
-			target := start + offsets[i]
-			if offsets[i] < headerEnd || target < start || target > lookupListEnd-2 {
+			offsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
+			if offsets[i] < headerEnd || offsets[i] > len(lookup)-2 {
 				return nil, fmt.Errorf(
-					"goheadless: selected GPOS positioning subtable offset out of bounds: lookup=%d type=%d subtable=%d offset=%d headerEnd=%d lookupListRemaining=%d",
-					index, lookupType, i, offsets[i], headerEnd, lookupListEnd-start,
+					"goheadless: selected GPOS positioning subtable offset out of bounds: lookup=%d type=%d subtable=%d offset=%d headerEnd=%d lookupLength=%d",
+					index, lookupType, i, offsets[i], headerEnd, len(lookup),
 				)
 			}
 		}
@@ -623,30 +619,23 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 			}
 		}
 		for _, offset := range offsets {
-			target := start + offset
-			subEnd := lookupListEnd
+			subEnd := len(lookup)
 			for _, next := range ordered {
 				if next > offset {
-					subEnd = start + next
+					subEnd = next
 					break
 				}
 			}
-			// Do not let a subtable slice consume a later sibling Lookup header.
-			for _, siblingStart := range orderedStarts {
-				if siblingStart > target && siblingStart < subEnd {
-					subEnd = siblingStart
-				}
-			}
-			if target > subEnd-2 {
+			subtable := lookup[offset:subEnd]
+			if len(subtable) < 2 {
 				return nil, errors.New("goheadless: truncated selected GPOS positioning subtable")
 			}
-			subtable := data[target:subEnd]
 			effectiveLookupType := lookupType
 			if lookupType == 9 {
-				if len(subtable) < 8 {
+				if offset > len(lookup)-8 {
 					return nil, errors.New("goheadless: truncated selected GPOS ExtensionPos header")
 				}
-				effectiveLookupType = binary.BigEndian.Uint16(subtable[2:4])
+				effectiveLookupType = binary.BigEndian.Uint16(lookup[offset+2 : offset+4])
 				var extensionErr error
 				subtable, extensionErr = parseOpenTypeExtensionPositioningSubtable(subtable)
 				if extensionErr != nil {

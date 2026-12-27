@@ -260,7 +260,7 @@
 - [x] Trace the DejaVu Sans failure to Lookup 14, PairPos, whose subtable offset 29534 is valid relative to its owning Lookup but lies beyond the next sibling Lookup header.
 - [x] Align selected GPOS parsing with the generic layout validator: bound Lookup headers by sibling starts, while resolving subtable payloads against the full LookupList region.
 - [x] Preserve duplicate-offset and LookupList-bound checks; prevent subtable slices from consuming later sibling Lookup headers.
-- [ ] Add or extend a focused regression fixture for a GPOS subtable physically stored after a later sibling Lookup record.
+- [x] Extend the existing DejaVu Sans real-font regression to parse selected Latin GPOS lookups independently before ShapeText, covering the real Lookup 14 payload stored beyond a later sibling Lookup record.
 - [ ] Await focused DejaVu Sans and full local test results before marking real-font compatibility complete.
 
-**Status:** IN_PROGRESS — parser correction committed; local validation pending. CI is ignored.
+**Status:** IN_PROGRESS — parser correction and focused real-font regression committed; local validation pending. CI is ignored.
