@@ -6765,8 +6765,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Vary StartGlyph across backtrack, input, and lookahead ClassDefs to verify that glyphs outside the explicit value array still resolve to implicit Class 0.
 - [x] Verify Class 0 expands across the glyph domain for backtrack, input-tail, and lookahead references.
 - [x] Verify Input[0] remains restricted to the Coverage-selected glyph despite the input ClassDef's implicit Class 0.
+- [x] Run focused and full Go test suites based on the user's reported successful `go test ./... -json -timeout=300s` result on 2026-12-27.
+
+**Status:** COMPLETE — Format 1 implicit Class 0 regression committed as `d137a9688bf3bf1cd5518fad9e8e53f1d7a4c691`; full suite reported passing by user.
+
+**Next:** Verify sparse ClassDef Format 2 regression coverage and continue GSUB lookup execution coverage.
+
+
+## GSUB Stage 3948 — sparse ClassDef Format 2 implicit Class 0 — 2026-12-27
+
+- [x] Add sparse Format 2 range records for backtrack, input, and lookahead ClassDefs.
+- [x] Verify glyphs assigned to explicit nonzero classes are excluded from Class 0.
+- [x] Verify gaps between ranges and glyphs outside ranges remain Class 0.
+- [x] Verify the input Coverage-selected first glyph remains the sole first-input glyph.
 - [ ] Run focused and full Go test suites.
 
-**Status:** TEST COMMITTED TO MAIN; validation pending. Commit: d137a9688bf3bf1cd5518fad9e8e53f1d7a4c691.
+**Status:** TEST COMMITTED TO MAIN; validation pending. Commits: `6f74f5086a326f2f295e967d01fd52eeacb606b5`, `a2635901bb9f239e5b1e9ae7baa7b2f5a307b2a0`.
 
-**Next:** Add sparse ClassDef Format 2 positive coverage proving explicit nonzero ranges are excluded from Class 0 expansion, and retain glyph-domain / sorted-range validation.
+**Next:** Execute the local test suite, then address any parser/test regressions before expanding GSUB lookup-order and nested-context coverage.
