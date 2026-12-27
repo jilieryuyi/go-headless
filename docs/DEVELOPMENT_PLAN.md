@@ -105,7 +105,7 @@
 
 - [x] Reproduce the reported compile-stage issue by inspecting the `VariationAxes` declaration/use sites.
 - [x] Give the table-level minimum instance prefix a dedicated name and compute the PostScript-name offset within the instance-validation loop, eliminating cross-block identifier coupling.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User reports `go test ./... -json -timeout=300s` passed after the Stage 70 parser and fixture commits. CI is ignored.
 
 **Status:** IN_PROGRESS — compile fix committed directly to `main`; awaiting user-local full-suite feedback.
 
@@ -917,7 +917,7 @@
 - [x] Commit the parser, bounded payload handling, synthetic regression coverage, and FontContainer companion-table checks directly to `main` (`28ac3d9a`, `e6abadfc`, `238f6c9d`, `2e73a463`, `334408f3`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — bounded directory and tuple-header parsing is committed; packed point/delta decoding, IUP interpolation, and outline application remain separate follow-up work. No variation deltas are applied by this stage.
+**Status:** COMPLETED — bounded directory and tuple-header parsing and FontContainer companion-table validation are committed; user-local full-suite validation passed. Packed point/delta decoding, IUP interpolation, and outline application remain follow-up work. No variation deltas are applied by this stage.
 
 **Specification reference:** [OpenType gvar table](https://learn.microsoft.com/en-us/typography/opentype/spec/gvar) and [common tuple variation formats](https://learn.microsoft.com/en-us/typography/opentype/spec/otvarcommonformats).
 
