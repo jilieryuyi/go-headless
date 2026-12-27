@@ -23039,6 +23039,26 @@ func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 		t.Fatalf("overlapping Sequence/Coverage error = %v, want overlap rejection", err)
 	}
 
+	// Sequence 0 must not consume bytes belonging to Sequence 1.
+	sequenceOverlap := make([]byte, 28)
+	put16(sequenceOverlap, 0, 1)
+	put16(sequenceOverlap, 2, 20)
+	put16(sequenceOverlap, 4, 2)
+	put16(sequenceOverlap, 6, 10)
+	put16(sequenceOverlap, 8, 16)
+	put16(sequenceOverlap, 10, 3) // Claims 3 outputs, but only 2 fit before offset 16.
+	put16(sequenceOverlap, 12, 4)
+	put16(sequenceOverlap, 14, 5)
+	put16(sequenceOverlap, 16, 1) // Sequence 1 starts here.
+	put16(sequenceOverlap, 18, 6)
+	put16(sequenceOverlap, 20, 1) // Coverage Format 1.
+	put16(sequenceOverlap, 22, 2)
+	put16(sequenceOverlap, 24, 1)
+	put16(sequenceOverlap, 26, 2)
+	if _, err := parseOpenTypeMultipleSubstitutionSubtable(sequenceOverlap, 8); err == nil || !strings.Contains(err.Error(), "invalid or truncated GSUB multiple substitution Sequence 0") {
+		t.Fatalf("overlapping Sequence payload error = %v, want Sequence 0 truncation", err)
+	}
+
 	// Two Sequence offsets must not alias the same record.
 	duplicateSequence := make([]byte, 20)
 	put16(duplicateSequence, 0, 1)
