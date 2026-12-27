@@ -4,9 +4,9 @@
 - [x] Add adjacent out-of-range cases on both sides and assert that the API returns an error instead of exposing an invalid design-unit metric.
 - [x] Keep all cases in the existing VVAR metric test module; no new test file and no production-code change.
 - [x] Commit directly to `main` (`80cbe55a`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — boundary regression coverage is committed; user-local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — exact signed-16-bit boundaries are accepted and adjacent out-of-range values are rejected. The user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Results exactly at -32768 and 32767 remain valid; results immediately outside that range are rejected; the user's full local suite passes. CI is ignored.
 
