@@ -23227,3 +23227,46 @@ func TestSFNTShaperMultipleSubstitutionCoverageFormat2(t *testing.T) {
 		t.Fatalf("Coverage Format 2 source ownership = %#v, want [a, empty, b, empty]", shaped.Clusters)
 	}
 }
+
+// TestOpenTypeMultipleSubstitutionCoverageFormat2SupportsDisjointRanges verifies
+// that Coverage Format 2 range records preserve their global coverage indices.
+func TestOpenTypeMultipleSubstitutionCoverageFormat2SupportsDisjointRanges(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:], value)
+	}
+
+	data := make([]byte, 40)
+	put16(data, 0, 1)  // MultipleSubst Format 1.
+	put16(data, 2, 24) // Coverage follows all Sequence records.
+	put16(data, 4, 3)  // Three covered input glyphs.
+	put16(data, 6, 12)
+	put16(data, 8, 16)
+	put16(data, 10, 20)
+	for i, glyph := range []uint16{4, 5, 6} {
+		offset := 12 + i*4
+		put16(data, offset, 1)
+		put16(data, offset+2, glyph)
+	}
+	put16(data, 24, 2) // Coverage Format 2.
+	put16(data, 26, 2) // Two disjoint ranges.
+	put16(data, 28, 1) // First range: glyphs 1-2.
+	put16(data, 30, 2)
+	put16(data, 32, 0) // Coverage indices 0-1.
+	put16(data, 34, 5) // Second range: glyph 5.
+	put16(data, 36, 5)
+	put16(data, 38, 2) // Coverage index continues across ranges.
+
+	got, err := parseOpenTypeMultipleSubstitutionSubtable(data, 8)
+	if err != nil {
+		t.Fatalf("parse disjoint Coverage Format 2 ranges: %v", err)
+	}
+	want := map[uint16]uint16{1: 4, 2: 5, 5: 6}
+	if len(got) != len(want) {
+		t.Fatalf("substitution map = %#v, want %d entries", got, len(want))
+	}
+	for input, output := range want {
+		if len(got[input]) != 1 || got[input][0] != output {
+			t.Errorf("glyph %d substitution = %v, want [%d]", input, got[input], output)
+		}
+	}
+}
