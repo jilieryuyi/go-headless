@@ -3000,8 +3000,8 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		// MarkToMark replaces any earlier MarkToBase placement on the
 		// child mark. Its final origin is derived from the already-positioned
 		// parent mark, not accumulated from the child's previous attachment.
-		newXOffset := parent.XOffset
-		newYOffset := parent.YOffset
+		newXOffset := mark1.XOffset + parent.XOffset
+		newYOffset := mark1.YOffset + parent.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToMark parent-offset addition overflow")
 		}
