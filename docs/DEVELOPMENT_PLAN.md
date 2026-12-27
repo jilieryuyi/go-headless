@@ -1,12 +1,24 @@
+## Stage 118 — Place shared ItemVariationStore extent logic in the variation module (2026-12-28)
+
+- [x] Move `itemVariationStoreEncodedLength` from the HVAR-specific source file into `font_variations.go`, where HVAR, VVAR, and MVAR can share the utility.
+- [x] Clarify that the helper computes the encoded extent of a validated ItemVariationStore rather than an HVAR-specific structure.
+- [x] Preserve all existing HVAR, VVAR, and MVAR extent checks and error behavior; no new test file.
+- [x] Commit the source relocation directly to `main` (`960f0474`, `81933f25`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — shared extent helper relocation is implemented; local full-suite validation is pending. CI is ignored.
+
+**Acceptance:** HVAR, VVAR, and MVAR continue using one shared ItemVariationStore extent helper; encoded extent and malformed-table behavior remain unchanged; the user's full local suite passes. CI is ignored.
+
 ## Stage 117 — Unify HVAR and VVAR storage-range validation (2026-12-28)
 
 - [x] Replace duplicated HVAR/VVAR storage-range types and overlap loops with one shared validator in `font_variations.go`.
 - [x] Preserve table-specific diagnostics while enforcing identical map-to-map aliases as the only permitted overlap.
 - [x] Consolidate HVAR/VVAR validator unit cases in the existing `font_test.go`; retain parser-level regressions for partially overlapping VVAR maps.
 - [x] Commit implementation and tests directly to `main` (`1079a17f`, `56c05f0f`, `a2c475d2`, `1fc650e6`, `cde02a74`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — common storage-range validation is implemented and committed. The full local test run is pending; CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR and VVAR share one storage-range validator; exact map-to-map aliases are the only permitted overlaps. The user confirmed the complete local test suite passed after the refactor. CI is ignored.
 
 **Acceptance:** HVAR and VVAR use the same pairwise overlap policy; exact aliases are accepted only between map slots; table-specific error messages remain identifiable; parser behavior and existing metric APIs remain unchanged; full local tests pass. CI is ignored.
 
