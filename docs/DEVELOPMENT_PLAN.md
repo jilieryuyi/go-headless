@@ -8452,3 +8452,12 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. Existing parser validation is exercised without changing production behavior. The prior Stage 4078 sparse-default tests and preceding GPOS work are accepted based on the user's latest full-suite pass report. CI results are excluded.
 
 **Next:** After malformed-range tests pass, extend PairPos Format 2 validation to ensure malformed ClassDef side tables fail cleanly at the PairPos boundary and do not expose partially initialized class matrices. CI results are excluded.
+
+
+## Stage 4079 follow-up — compile correction
+
+- [x] Match sparse PairPos expected adjustment fields to their actual `int16` representation; the previous test fixture declared them as `float64`, preventing package compilation.
+- [ ] Run the focused malformed ClassDef and sparse PairPos tests.
+- [ ] Run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPILE-TIME TEST FIX COMMITTED; LOCAL VALIDATION PENDING. No production code changed. CI results are excluded.

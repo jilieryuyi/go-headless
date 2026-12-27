@@ -12743,7 +12743,7 @@ func TestOpenTypePairPositionFormat2SparseClassDefinitionsDefaultToZero(t *testi
 	}
 	cases := []struct {
 		first, second uint16
-		advance, yPlacement float64
+		advance, yPlacement int16
 	}{
 		{3, 5, 30, 3}, // class (1,0)
 		{4, 6, 20, 2}, // class (0,1)
