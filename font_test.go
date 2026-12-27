@@ -29431,8 +29431,6 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 		font.data = append(font.data, data...)
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
-	// glyphData requires a complete head table and a defined loca format.
-	// Install a valid short-format head table for this temporary glyf fixture.
 	// glyphData requires the complete 54-byte head table, including
 	// indexToLocFormat. Install a valid short-loca-compatible head fixture.
 	head := make([]byte, 54)
