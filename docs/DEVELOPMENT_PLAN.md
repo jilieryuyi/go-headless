@@ -8653,10 +8653,21 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Stage the shaped cluster slice before executing selected GPOS LookupList entries.
 - [x] Commit staged positioning only after every selected lookup completes successfully.
 - [x] Add a regression with an early selected lookup that changes positioning and a later selected lookup that fails; assert the caller's original clusters remain unchanged.
-- [ ] Run the focused `TestSelectedGPOSLookupsRollbackAsOnePositioningPass` regression.
-- [ ] Run the GPOS positioning regression group after adding the regression.
-- [ ] Re-run `go test ./... -json -timeout=300s` after adding the regression.
+- [x] Run the focused `TestSelectedGPOSLookupsRollbackAsOnePositioningPass` regression (included in the user's successful full-suite run).
+- [x] Run the GPOS positioning regression group (user-reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after adding the regression (user-reported all tests passed).
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; NEW REGRESSION VALIDATION PENDING. `SFNTShaper.applyGPOSPairAdjustments` stages the complete positioning pass and only copies results to the caller after all selected LookupList entries succeed. The user reported the full suite passing after the implementation commit `a30bbf258bea1a92f7c726c6e380a5e8d616900a`. A new two-Lookup regression now checks both failure rollback (an early XPlacement adjustment is not exposed when a later SinglePos Lookup produces a negative advance) and successful accumulation (the XPlacement and XAdvance adjustments are both committed when both lookups succeed). Regression commits: `ff9735f27e3ad73e707482df7b2113f36be086b8`, fixture correction `9a01e2e47eb72fa7c415eaffa62568ff884ac671`, and successful-accumulation coverage `ef8cf7f0390c56dcf266e775f4fa56d8d47fbda9`. The new test has not yet been run locally. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. `SFNTShaper.applyGPOSPairAdjustments` stages the complete positioning pass and only copies results to the caller after all selected LookupList entries succeed. The two-Lookup regression covers both failure rollback (an early XPlacement adjustment is not exposed when a later SinglePos Lookup produces a negative advance) and successful accumulation (XPlacement and XAdvance are both committed when both lookups succeed). Implementation commit: `a30bbf258bea1a92f7c726c6e380a5e8d616900a`. Regression commits: `ff9735f27e3ad73e707482df7b2113f36be086b8`, fixture correction `9a01e2e47eb72fa7c415eaffa62568ff884ac671`, and successful-accumulation coverage `ef8cf7f0390c56dcf266e775f4fa56d8d47fbda9`. The user confirms `go test ./... -json -timeout=300s` passes with these additions. CI results are excluded.
 
-**Next:** Run the focused rollback regression, the GPOS positioning test group, and the full local suite. CI results remain excluded.
+**Next:** Extend failure-atomicity verification to late Device/VariationIndex resolution errors, where a later lookup fails during device-delta evaluation rather than basic ValueRecord validation.
+
+## Font shaping Stage 4094 — Atomic rollback on GPOS Device and VariationIndex failures
+
+- [ ] Build a selected multi-Lookup GPOS fixture where an early lookup applies a valid adjustment and a later lookup contains a Device or VariationIndex reference.
+- [ ] Exercise a late Device/VariationIndex resolution failure after the earlier adjustment has succeeded.
+- [ ] Assert the error is propagated and the caller's original clusters remain byte-for-byte/logically unchanged.
+- [ ] Add a success counterpart proving valid Device/VariationIndex deltas accumulate with earlier Lookup results.
+- [ ] Keep all regression coverage in the existing `font_test.go` file.
+- [ ] Run focused Device/VariationIndex atomicity tests and the full local Go test suite.
+
+**Status:** TODO — next GPOS transaction hardening increment. Stage 4093 establishes rollback for ValueRecord validation failures; this stage extends the same contract to device-table evaluation and GDEF ItemVariationStore resolution. CI results are excluded.
