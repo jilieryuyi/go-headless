@@ -1,3 +1,28 @@
+## Font Stage 4096 — Resolve stale local test revision before further parser changes (2026-12-28)
+
+- [x] Recheck the remote `main` branch head after the latest user test report.
+- [x] Confirm the reported legacy test function name is absent from current `font_test.go`.
+- [x] Confirm the renamed `TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets` test is present on remote `main`.
+- [ ] User synchronizes the local checkout to the exact remote `main` HEAD and reruns the full test command.
+- [ ] Resume parser changes only if the renamed regression test fails on that exact revision. CI is ignored.
+
+**Status:** REMOTE/LOCAL REVISION MISMATCH CONFIRMED FROM TEST IDENTIFIER. No production parser change is justified by this stale test output.
+
+**Local synchronization:**
+```bash
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+git grep -n "TestOpenTypeContextualPositioningFormat1RejectsAliasedRuleSetTargets"
+```
+
+The reported test output must name the aliased-target test. If it still names the legacy test, the local working tree or test binary is stale; do not interpret that result as validation of current `main`.
+
+**Acceptance:** A full-suite result from the exact remote HEAD, or a complete failure report from the renamed regression test.
+
+---
+
 ## Font Stage 4095 — Isolate the persistent duplicate RuleSet regression and verify rejection path (2026-12-28)
 
 - [x] Rename the regression test and its subtest suffixes so stale local test output can be distinguished from the current test revision.
