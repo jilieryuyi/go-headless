@@ -3730,9 +3730,9 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 	page, err := browser.NewPage()
 	if err != nil { t.Fatal(err) }
 
-	changes := 0
+	var changes atomic.Int32
 	page.OnChange(func(document *Document) {
-		changes++
+		changes.Add(1)
 		if document != page.Document() {
 			t.Error("OnChange received a document other than the current page document")
 		}
@@ -3741,8 +3741,17 @@ func TestPageOnChangeObservesDOMMutations(t *testing.T) {
 	element := page.Document().GetElementByID("target")
 	if err := element.SetAttribute("data-state", "ready"); err != nil { t.Fatal(err) }
 	if err := element.SetTextContent("after"); err != nil { t.Fatal(err) }
-	if changes != 2 {
-		t.Fatalf("OnChange calls = %d, want 2", changes)
+	// A DOM mutation can race a Runtime-owner callback. In that case Page
+	// notification delivery is deliberately deferred until the owner leaves
+	// its callback, so assert eventual delivery rather than assuming that both
+	// observer callbacks have run before the second mutation returns.
+	deadline := time.Now().Add(time.Second)
+	for changes.Load() != 2 && time.Now().Before(deadline) {
+		runtime.Gosched()
+		time.Sleep(time.Millisecond)
+	}
+	if got := changes.Load(); got != 2 {
+		t.Fatalf("OnChange calls = %d, want 2", got)
 	}
 }
 
