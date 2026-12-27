@@ -34110,3 +34110,116 @@ func TestHVARVVARImplicitAdvanceMappingsRejectMissingDeltaRows(t *testing.T) {
 		}
 	})
 }
+
+
+func TestSFNTShaperLigatureSubtablePrecedence(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	put32 := func(data []byte, offset int, value uint32) {
+		binary.BigEndian.PutUint32(data[offset:offset+4], value)
+	}
+	makeLigatureSubtable := func(output, component uint16) []byte {
+		data := make([]byte, 24)
+		put16(data, 0, 1)  // LigatureSubst Format 1.
+		put16(data, 2, 18) // Coverage offset.
+		put16(data, 4, 1)  // One LigatureSet.
+		put16(data, 6, 8)  // LigatureSet offset.
+		put16(data, 8, 1)  // One Ligature record.
+		put16(data, 10, 4) // Ligature record offset within the set.
+		put16(data, 12, output)
+		put16(data, 14, 2) // Two components, including the first glyph.
+		put16(data, 16, component)
+		put16(data, 18, 1) // Coverage Format 1.
+		put16(data, 20, 1) // One covered first glyph.
+		put16(data, 22, 1)
+		return data
+	}
+	makeFont := func(firstOutput, firstComponent, secondOutput, secondComponent uint16) *FontContainer {
+		first := makeLigatureSubtable(firstOutput, firstComponent)
+		second := makeLigatureSubtable(secondOutput, secondComponent)
+		lookup := make([]byte, 10+len(first)+len(second))
+		put16(lookup, 0, 4) // LigatureSubst lookup.
+		put16(lookup, 4, 2) // Two subtables.
+		put16(lookup, 6, 10)
+		put16(lookup, 8, uint16(10+len(first)))
+		copy(lookup[10:], first)
+		copy(lookup[10+len(first):], second)
+
+		lookupList := make([]byte, 4+len(lookup))
+		put16(lookupList, 0, 1)
+		put16(lookupList, 2, 4)
+		copy(lookupList[4:], lookup)
+
+		gsub := make([]byte, 44+len(lookupList))
+		put32(gsub, 0, 0x00010000)
+		put16(gsub, 4, 10) // ScriptList.
+		put16(gsub, 6, 30) // FeatureList.
+		put16(gsub, 8, 44) // LookupList.
+		put16(gsub, 10, 1)
+		copy(gsub[12:16], "DFLT")
+		put16(gsub, 16, 8)
+		put16(gsub, 18, 4)
+		put16(gsub, 24, 0xffff)
+		put16(gsub, 26, 1)
+		put16(gsub, 28, 0)
+		put16(gsub, 30, 1)
+		copy(gsub[32:36], "liga")
+		put16(gsub, 36, 8)
+		put16(gsub, 40, 1)
+		put16(gsub, 42, 0)
+		copy(gsub[44:], lookupList)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 6)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 6)
+		hmtx := make([]byte, 24)
+		for i := 0; i < 6; i++ {
+			put16(hmtx, i*4, uint16(400+i*100))
+		}
+		fontData := make([]byte, 0)
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, data...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendTable("GSUB", gsub)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		appendTable("hmtx", hmtx)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+
+	t.Run("first matching subtable wins", func(t *testing.T) {
+		font := makeFont(3, 2, 4, 2)
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "a", HasGlyph: true},
+			{GlyphID: 2, Text: "b", HasGlyph: true, BreakAfter: true},
+		}}
+		if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+			t.Fatalf("apply two-subtable LigatureSubst: %v", err)
+		}
+		if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 3 || shaped.Clusters[0].Text != "ab" {
+			t.Fatalf("LigatureSubst result = %#v, want first subtable output glyph 3 and text ab", shaped.Clusters)
+		}
+	})
+
+	t.Run("later subtable is tried when earlier rule does not match", func(t *testing.T) {
+		font := makeFont(3, 5, 4, 2)
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "a", HasGlyph: true},
+			{GlyphID: 2, Text: "b", HasGlyph: true, BreakAfter: true},
+		}}
+		if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+			t.Fatalf("apply fallback LigatureSubst subtable: %v", err)
+		}
+		if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 4 || shaped.Clusters[0].Text != "ab" {
+			t.Fatalf("LigatureSubst fallback result = %#v, want later subtable output glyph 4 and text ab", shaped.Clusters)
+		}
+	})
+}
