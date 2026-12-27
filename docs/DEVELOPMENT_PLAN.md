@@ -1,3 +1,16 @@
+## Stage 3xxx — Exercise RTL CursivePos chains across ignored marks (2026-12-27)
+
+- [x] Add a regression for a three-glyph RTL cursive chain with a GDEF-classified mark between the first pair.
+- [x] Apply `RIGHT_TO_LEFT | IgnoreMarks` and verify the mark is excluded from matching but its advance remains in the pen-position calculation.
+- [x] Verify reverse chain propagation, unchanged ignored-mark cross-stream position, horizontal offsets, and occurrence-keyed matched-pair state.
+- [ ] Run `go test ./... -json -timeout=300s` after the RTL chain regressions are committed.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward` (commit `fdf970c205db75f292dd6b82cb985ad52e1fffac`) and `TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance` (commits `fffeec2830eca0a7ecb0ea2091de04182e70ac86`, cleanup `d18f962ce67e17cbf83295b3dadaaf0c7552bbfc`) to the existing `font_test.go`. The ignored-mark case expects the skipped mark's advance to contribute to the next eligible glyph's horizontal origin while the mark itself remains unchanged. No local test execution is claimed. CI remains excluded from development decisions.
+
+---
+
 ## Stage 3xxx — Verify RTL CursivePos chain resolution order (2026-12-27)
 
 - [x] Add a three-glyph RTL CursivePos chain regression to the existing `font_test.go` module.
