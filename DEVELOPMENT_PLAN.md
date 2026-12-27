@@ -1,6 +1,6 @@
 ## Font Stage 4092 — Correct the GPOS Format 1 duplicate RuleSet regression fixture (2026-12-28)
 
-- [x] Reproduce the reported failing subtest from the committed fixture and inspect ContextPos Format 1 header/offset validation.
+- [x] Inspect the reported failing subtest and review ContextPos Format 1 header/offset validation.
 - [x] Move the duplicate RuleSet targets from the first byte after the header to offset 12, keeping both targets strictly beyond the complete header while preserving the intentional alias.
 - [x] Keep the correction in the existing `font_test.go`; no production-code change and no new test file. Commit: `0400b0d7`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the corrected fixture and Stage 4091 fuzz target. CI is ignored.
