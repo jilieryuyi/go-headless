@@ -30325,7 +30325,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("implicit all points", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{2, 1, 2, 0x81},
+			serializedData: []byte{1, 1, 2, 0x81},
 			tuples: []gvarTupleVariationHeader{{dataSize: 4, peak: []float64{1}}},
 		}
 		got, err := glyph.decodeTupleVariations(2)
@@ -30341,7 +30341,7 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 
 	t.Run("single zero alignment byte", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
-			serializedData: []byte{1, 9, 0x80, 0},
+			serializedData: []byte{0, 9, 0x80, 0},
 			tuples: []gvarTupleVariationHeader{{dataSize: 3}},
 		}
 		got, err := glyph.decodeTupleVariations(1)
