@@ -27235,25 +27235,30 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 	})
 
 	t.Run("rejects next level and rolls back staged changes", func(t *testing.T) {
-		// Lookup 32 is reached at the maximum allowed depth. Its first record
-		// mutates a staged cluster; its second record attempts depth 33.
+		// Lookup 31 is reached at depth 31. Its first record applies a
+		// SinglePos at depth 32; its second enters another ContextPos at
+		// depth 32, whose child reference attempts depth 33.
 		lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+3)
-		for index := 0; index < maxGPOSContextualLookupDepth; index++ {
+		for index := 0; index < maxGPOSContextualLookupDepth-1; index++ {
 			lookups[index] = makeContextLookup(index, makeRecord(uint16(index+1)))
 		}
-		lookups[maxGPOSContextualLookupDepth] = makeContextLookup(
-			maxGPOSContextualLookupDepth,
+		lookups[maxGPOSContextualLookupDepth-1] = makeContextLookup(
+			maxGPOSContextualLookupDepth-1,
+			makeRecord(uint16(maxGPOSContextualLookupDepth)),
 			makeRecord(uint16(maxGPOSContextualLookupDepth+1)),
-			makeRecord(uint16(maxGPOSContextualLookupDepth+2)),
 		)
-		lookups[maxGPOSContextualLookupDepth+1] = gposPairLookup{
-			lookupListIndex: maxGPOSContextualLookupDepth + 1,
+		lookups[maxGPOSContextualLookupDepth] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth,
 			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
 		}
-		lookups[maxGPOSContextualLookupDepth+2] = makeContextLookup(
-			maxGPOSContextualLookupDepth+2,
-			makeRecord(uint16(maxGPOSContextualLookupDepth+1)),
+		lookups[maxGPOSContextualLookupDepth+1] = makeContextLookup(
+			maxGPOSContextualLookupDepth+1,
+			makeRecord(uint16(maxGPOSContextualLookupDepth+2)),
 		)
+		lookups[maxGPOSContextualLookupDepth+2] = gposPairLookup{
+			lookupListIndex: maxGPOSContextualLookupDepth + 2,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 101}},
+		}
 		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3}}
 		before := append([]ShapedCluster(nil), clusters...)
 		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
