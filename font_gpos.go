@@ -1737,11 +1737,42 @@ func validateGPOSMarkOffsets(x, y float64) error {
 	return nil
 }
 
+// cloneGPOSAttachmentLookupFlags stages occurrence-level attachment matches
+// together with the cluster positions they describe. A failed later anchor
+// must not leave earlier marks marked as attached in the caller's lookup state.
+func cloneGPOSAttachmentLookupFlags(flags *gposPairLookup) *gposPairLookup {
+	if flags == nil { return nil }
+	staged := *flags
+	if flags.matchedAttachmentGlyphs != nil {
+		staged.matchedAttachmentGlyphs = make(map[int]bool, len(flags.matchedAttachmentGlyphs))
+		for index, matched := range flags.matchedAttachmentGlyphs {
+			staged.matchedAttachmentGlyphs[index] = matched
+		}
+	}
+	return &staged
+}
+
+func commitGPOSAttachmentLookupFlags(destination, staged *gposPairLookup) {
+	if destination == nil || staged == nil { return }
+	if destination.matchedAttachmentGlyphs == nil {
+		destination.matchedAttachmentGlyphs = staged.matchedAttachmentGlyphs
+		return
+	}
+	for index := range destination.matchedAttachmentGlyphs {
+		delete(destination.matchedAttachmentGlyphs, index)
+	}
+	for index, matched := range staged.matchedAttachmentGlyphs {
+		destination.matchedAttachmentGlyphs[index] = matched
+	}
+}
+
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
-	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
+	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
@@ -2907,8 +2938,10 @@ func applyOpenTypeMarkToMark(shaped *ShapedText, lookup *gposMarkMarkLookup, sca
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
-	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
+	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
