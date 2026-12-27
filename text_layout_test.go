@@ -1245,13 +1245,13 @@ func TestBuildTextLinesResetsBidiIsolatesAtParagraphBreak(t *testing.T) {
 
 func TestBuildTextLinesHonorsRightToLeftOverrideAndPDF(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	text := "A\\u202eBC\\u202cD"
+	text := "A\u202eBC\u202cD"
 	clusters := []ShapedCluster{
 		{Text: "A", Advance: 4},
-		{Text: "\\u202e", Advance: 0},
+		{Text: "\u202e", Advance: 0},
 		{Text: "B", Advance: 4},
 		{Text: "C", Advance: 4},
-		{Text: "\\u202c", Advance: 0},
+		{Text: "\u202c", Advance: 0},
 		{Text: "D", Advance: 4},
 	}
 	lines, err := BuildTextLines([]InlineTextItem{{
