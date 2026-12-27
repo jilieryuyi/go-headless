@@ -325,3 +325,16 @@
 **Status:** IMPLEMENTED; LOCALLY VALIDATED — vertical ascender, descender, and line-gap signed boundary cases are covered through the public metrics API. The user confirmed the complete local test suite passed on 2026-12-28.
 
 **Acceptance:** MVAR rejects signed overflow for all three vhea typographic metrics without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 145 — Cover unsigned MVAR OS/2 clipping metric boundaries (2026-12-28)
+
+- [x] Expand the existing unsigned OS/2 MVAR regression for both `hcla` (Windows ascent) and `hcld` (Windows descent).
+- [x] Cover positive overflow at `math.MaxUint16` and negative underflow at zero for each metric.
+- [x] Use signed ItemVariationStore deltas at full normalized `wght=200` through the public metrics API.
+- [x] Keep all cases in the existing `font_test.go` test; no new test file and no production-code change.
+- [x] Commit directly to `main` (`215ad3d5`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both unsigned Windows clipping metrics now have positive-overflow and negative-underflow regression cases. Awaiting user-local test results.
+
+**Acceptance:** MVAR rejects out-of-range unsigned OS/2 ascent/descent values without wrapping; complete local tests pass. CI is ignored.
