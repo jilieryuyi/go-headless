@@ -1,14 +1,13 @@
-## HVAR left-side-bearing deltas through shaping and rasterization (2026-12-28)
+## HVAR left-side-bearing variation metrics API (2026-12-28)
 
 - [x] Extend the parsed HVAR representation to retain the LSB DeltaSetIndexMap (map slot 1) alongside the advance map; a NULL LSB map correctly means no side-bearing variation data (only the advance-width map has implicit glyph-index mapping).
 - [x] Expose `GlyphHorizontalSideBearingWithVariations` in design units without changing the existing `GlyphHorizontalMetricsWithVariations` signature or rounding fractional HVAR deltas.
-- [x] During final post-GSUB metric assignment, apply the HVAR LSB delta as a glyph-origin X offset using the same normalized variation coordinates and font-size scale; do not double-apply gvar phantom-point behavior when HVAR is absent.
-- [x] Make `SFNTRasterizer` include each shaped cluster's XOffset when placing its outline, so HVAR side-bearing changes affect actual raster coverage.
-- [x] Add focused explicit-map, NULL-map fallback, fractional-delta, and end-to-end raster coverage regressions to existing `font_test.go`; no new test file.
-- [ ] Run the focused HVAR/shaper/rasterizer tests and `go test ./... -json -timeout=300s` on this exact revision. The user's latest full-suite pass predates these changes.
+- [x] Preserve the distinction between glyph metrics and glyph-origin positioning: do not inject side-bearing values into GSUB/GPOS offsets or shift TrueType outlines a second time.
+- [x] Add focused explicit-map, NULL-map fallback, fractional-delta regressions to existing `font_test.go`; no new test file.
+- [ ] Run the focused HVAR side-bearing and `go test ./... -json -timeout=300s` tests on this exact revision. The user's latest full-suite pass predates these changes.
 - [ ] If validation exposes a failure, fix implementation or fixture without weakening the assertions; record user-reported validation before proceeding.
 
-**Status:** IN_PROGRESS — implementation and regressions committed; exact-revision local validation pending. Commits: `a6f6de3`, `78de79b`, `242faf7`, `4ddf4fc`, `aba9854`, `7f714cb`, `96868a1`, `82c428f`.
+**Status:** IN_PROGRESS — HVAR side-bearing query and regressions committed; exact-revision local validation pending. Commits: `a6f6de3`, `4ddf4fc`, `7f714cb`, `96868a1`, `82c428f`, `1c09874`.
 
 ---
 
