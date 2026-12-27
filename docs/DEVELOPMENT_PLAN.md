@@ -7320,11 +7320,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Classify numeric clusters by Unicode bidi classes EN/AN rather than the broader Unicode digit category.
 - [x] Preserve cluster-level source spans and use the corrected direction for visual level inference.
 - [x] Extend the existing focused test to cover Arabic, Hebrew, and numeric cluster direction classification.
-- [ ] Run `TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors` and both reported mixed-BiDi layout tests.
-- [ ] Re-run isolate, unmatched-control, override, and full `go test ./... -json -timeout=300s` suites.
+- [x] Run `TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors` and both reported mixed-BiDi layout tests.
+- [x] Re-run isolate, unmatched-control, override, and full `go test ./... -json -timeout=300s` suites; the user reports the full suite passed.
 
-**Status:** FIX AND REGRESSION ASSERTIONS COMMITTED; local validation pending. Commits: `df7eeb7`, `dbca396`.
+**Status:** FIX VALIDATED BY USER-REPORTED FULL LOCAL TEST SUITE. Commits: `df7eeb7`, `dbca396`. Follow-up neutral/control fallback assertions: `4f118f2`.
 
 **Root cause refinement:** The previous numeric-level inference depended on `cluster.direction` populated from `bidi.Run.Direction()`. That value is only the parity summary of a run and can be misleading for weak numeric characters when run boundaries do not align with shaped clusters. The pipeline now resolves each cluster's strong or numeric Unicode bidi class directly, while retaining the run direction for neutrals and formatting controls.
 
-**Validation boundary:** No local Go test run is available in this session. The latest user-provided failure is the same two mixed-direction cases; this correction is committed but unverified. CI results are excluded.
+**Validation boundary:** The user reports `go test ./... -json -timeout=300s` passes after the Unicode-class correction. The additional neutral/control assertions in commit `4f118f2` were added after that reported run and still require local execution. CI results are excluded.
+
+
+## Text layout Stage 4015 — Lock down neutral and isolate direction fallback — 2026-12-27
+
+- [x] Add table-driven assertions that whitespace and common neutral punctuation retain the resolved run-direction fallback.
+- [x] Cover LRI/PDI formatting controls to ensure cluster direction classification does not treat controls as strong L/R text.
+- [x] Keep these regression checks in the existing `text_layout_test.go` module test file.
+- [ ] Run `TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors` after the additional neutral/control assertions.
+- [ ] Re-run the full `go test ./... -json -timeout=300s` suite.
+- [ ] Expand end-to-end coverage for numeric separators, paired brackets, and neutral resolution using authoritative Unicode BiDi test cases.
+
+**Status:** TEST ASSERTIONS COMMITTED; validation pending. Commit: `4f118f2`.
+
+**Scope:** This stage does not claim complete UAX #9 neutral resolution. It protects the intended fallback behavior while the next conformance work targets weak and neutral character resolution.
