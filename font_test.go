@@ -20198,3 +20198,60 @@ func TestSFNTShaperExecutesNestedChainContextSubstitutionLookup(t *testing.T) {
 		})
 	}
 }
+
+
+func TestApplyOpenTypeContextRemapsAfterNestedChainLigatureRemoval(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+	}
+	chainRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Lookahead: [][]uint16{{3}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+	}
+	outerRule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 3, LookupListIndex: 8},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 0,
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{7: {chainRule}},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			9: {1: {{OutputGlyph: 10, Components: []uint16{2}}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8: {{4: 8}},
+		},
+		NestedLookupFlags: map[uint16]uint16{7: 0, 8: 0, 9: 0},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil { t.Fatal(err) }
+	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, outerRule, lookup.Substitutions, nil, lookup.Ligatures,
+		nil, nil, lookup.NestedChainContexts, 0, 0, nil,
+		lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0,
+	)
+	leave()
+	if err != nil { t.Fatalf("execute outer ContextSubst with nested ChainContextSubst ligature: %v", err) }
+	if !matched { t.Fatal("outer ContextSubst did not match") }
+	if len(removed) != 1 || removed[0] != 1 {
+		t.Fatalf("outer removed positions = %v, want [1] in entry coordinates", removed)
+	}
+	if len(clusters) != 3 || clusters[0].GlyphID != 10 || clusters[0].Text != "ab" ||
+		clusters[1].GlyphID != 3 || clusters[1].Text != "c" ||
+		clusters[2].GlyphID != 8 || clusters[2].Text != "d" {
+		t.Fatalf("parent SequenceIndex after nested ChainContextSubst removal = %#v, want [10 3 8]", clusters)
+	}
+	if len(clusters[0].LigatureComponents) != 2 ||
+		clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" {
+		t.Fatalf("nested ChainContextSubst ligature components = %#v, want [a b]", clusters[0].LigatureComponents)
+	}
+}
