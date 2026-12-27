@@ -19888,7 +19888,7 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
 	}
 	lookup.NestedChainContexts[7] = []*openTypeChainContextSubstitutionRule{cyclic}
-	lookup.Substitutions[8] = openTypeSingleSubstitutionLookup{3: 10}
+	lookup.Substitutions[8] = openTypeSingleSubstitutionLookup{{3: 10}}
 	path = openTypeGSUBNestedLookupPath{}
 	leave, err = path.enter(2, 0)
 	if err != nil { t.Fatal(err) }
