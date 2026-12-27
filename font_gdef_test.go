@@ -3,6 +3,7 @@ package goheadless
 import (
 	"encoding/binary"
 	"math"
+	"reflect"
 	"testing"
 )
 
@@ -4353,7 +4354,7 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 	if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 21 {
 		t.Fatalf("CursivePos did not connect eligible glyphs across ignored mark: %+v", got)
 	}
-	if got := shaped.Clusters[1]; got != beforeIgnored {
+	if got := shaped.Clusters[1]; !reflect.DeepEqual(got, beforeIgnored) {
 		t.Fatalf("CursivePos changed ignored mark cluster: got %+v, want %+v", got, beforeIgnored)
 	}
 	if !flags.matchedCursivePairs[uint64(2)] {
