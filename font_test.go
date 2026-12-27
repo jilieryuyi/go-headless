@@ -23465,6 +23465,129 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 }
 
 
+
+func TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
+
+	// DFLT default selects kern (-10), DFLT/ENG selects dist (-20).
+	// arab reverses those choices. Each feature selects one PairPos lookup.
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 76
+		lookupListOffset  = 102
+	)
+	gpos := make([]byte, lookupListOffset+74)
+	put16(gpos, 0, 1) // GPOS major version
+	put16(gpos, 2, 0) // GPOS minor version
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	// ScriptList: DFLT at 24, arab at 50.
+	put16(gpos, scriptListOffset, 2)
+	copy(gpos[12:16], "DFLT")
+	put16(gpos, 16, 14)
+	copy(gpos[18:22], "arab")
+	put16(gpos, 22, 40)
+
+	// DFLT: default -> feature 0; ENG -> feature 1.
+	put16(gpos, 24, 10)
+	put16(gpos, 26, 1)
+	copy(gpos[28:32], "ENG ")
+	put16(gpos, 32, 18)
+	put16(gpos, 34, 0)
+	put16(gpos, 36, 0xffff)
+	put16(gpos, 38, 1)
+	put16(gpos, 40, 0)
+	put16(gpos, 42, 0)
+	put16(gpos, 44, 0xffff)
+	put16(gpos, 46, 1)
+	put16(gpos, 48, 1)
+
+	// arab: default -> feature 1; ENG -> feature 0.
+	put16(gpos, 50, 10)
+	put16(gpos, 52, 1)
+	copy(gpos[54:58], "ENG ")
+	put16(gpos, 58, 18)
+	put16(gpos, 60, 0)
+	put16(gpos, 62, 0xffff)
+	put16(gpos, 64, 1)
+	put16(gpos, 66, 1)
+	put16(gpos, 68, 0)
+	put16(gpos, 70, 0xffff)
+	put16(gpos, 72, 1)
+	put16(gpos, 74, 0)
+
+	// FeatureList: kern -> lookup 0; dist -> lookup 1.
+	put16(gpos, featureListOffset, 2)
+	copy(gpos[78:82], "kern")
+	put16(gpos, 82, 14)
+	copy(gpos[84:88], "dist")
+	put16(gpos, 88, 20)
+	put16(gpos, 90, 0)
+	put16(gpos, 92, 1)
+	put16(gpos, 94, 0)
+	put16(gpos, 96, 0)
+	put16(gpos, 98, 1)
+	put16(gpos, 100, 1)
+
+	// Two PairPos format 1 lookups. Each subtable adjusts glyph 3 when
+	// followed by glyph 4, with distinct XAdvance values.
+	put16(gpos, lookupListOffset, 2)
+	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+4, 40)
+	for i, adjustment := range []int16{-10, -20} {
+		lookup := lookupListOffset + 6 + i*34
+		put16(gpos, lookup, 2)    // Pair Adjustment lookup
+		put16(gpos, lookup+4, 1)  // one subtable
+		put16(gpos, lookup+6, 8)  // subtable offset
+		sub := lookup + 8
+		put16(gpos, sub, 1)       // PairPos format 1
+		put16(gpos, sub+2, 20)    // Coverage offset
+		put16(gpos, sub+4, 4)     // ValueFormat1: XAdvance
+		put16(gpos, sub+6, 0)     // ValueFormat2
+		put16(gpos, sub+8, 1)     // PairSetCount
+		put16(gpos, sub+10, 12)   // PairSet offset
+		put16(gpos, sub+12, 1)    // PairValueCount
+		put16(gpos, sub+14, 4)    // Second glyph
+		put16(gpos, sub+16, uint16(adjustment))
+		put16(gpos, sub+20, 1)    // Coverage format 1
+		put16(gpos, sub+22, 1)    // GlyphCount
+		put16(gpos, sub+24, 3)    // First glyph
+	}
+
+	font := &FontContainer{
+		data: gpos,
+		tables: map[string]FontTable{
+			"GPOS": {Offset: 0, Length: uint32(len(gpos))},
+		},
+	}
+	for _, tc := range []struct {
+		name, script, language string
+		wantAdvance float64
+	}{
+		{name: "DFLT default LangSys", wantAdvance: 90},
+		{name: "DFLT named LangSys", script: "DFLT", language: "ENG ", wantAdvance: 80},
+		{name: "arab default LangSys", script: "arab", wantAdvance: 80},
+		{name: "arab named LangSys", script: "arab", language: "ENG ", wantAdvance: 90},
+		{name: "missing language falls back", script: "DFLT", language: "FRA ", wantAdvance: 90},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 3, HasGlyph: true, Advance: 100},
+				{GlyphID: 4, HasGlyph: true, Advance: 100},
+			}}
+			shaper := SFNTShaper{Font: font, ScriptTag: tc.script, LanguageTag: tc.language}
+			if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply selected GPOS lookup: %v", err)
+			}
+			if got := shaped.Clusters[0].Advance; got != tc.wantAdvance {
+				t.Fatalf("first glyph advance = %v, want %v; clusters=%+v", got, tc.wantAdvance, shaped.Clusters)
+			}
+		})
+	}
+}
+
 func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
 	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:offset+4], value) }
