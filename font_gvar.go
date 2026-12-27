@@ -148,9 +148,6 @@ func parseGvarTable(data []byte, expectedAxisCount, expectedGlyphCount int) (*gv
 		} else {
 			offset = binary.BigEndian.Uint32(data[offsetsStart+i*4:])
 		}
-		if i == 0 && offset != 0 {
-			return nil, errors.New("goheadless: first gvar glyph variation offset is not zero")
-		}
 		if i > 0 && offset < previousOffset {
 			return nil, errors.New("goheadless: gvar glyph variation offsets are not monotonic")
 		}
@@ -194,7 +191,7 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 	if dataOffset < 4 || dataOffset > len(data) {
 		return nil, errors.New("goheadless: invalid gvar serialized data offset")
 	}
-	if uint64(tupleCount)*uint64(g.axisCount+2) > maxGvarDecodedValues {
+	if uint64(tupleCount)*(uint64(g.axisCount)*3+1) > maxGvarDecodedValues {
 		return nil, errors.New("goheadless: gvar tuple header allocation budget exceeded")
 	}
 
@@ -256,7 +253,7 @@ func (g *gvarTable) glyphVariationData(glyph uint16) (*gvarGlyphVariationData, e
 	if serializedBytes > uint64(len(data)-dataOffset) {
 		return nil, errors.New("goheadless: truncated gvar serialized tuple data")
 	}
-	result.serializedData = data[dataOffset : dataOffset+int(serializedBytes)]
+	result.serializedData = data[dataOffset:]
 	return result, nil
 }
 
