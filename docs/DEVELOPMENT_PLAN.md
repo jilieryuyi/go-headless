@@ -9460,3 +9460,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** IMPLEMENTATION AND REGRESSION EXPECTATIONS COMMITTED; LOCAL VALIDATION PENDING. Production commit: 207f020c44dc83e4d3a75db855753fe37a786b46; regression commit: eafdb0c9352065d6f2c2d9c3a1215df4b7e852b4. The previous user report still showed the old `got != beforeFiltered` expression, but the current remote `main` file at commit 69d2b91262c2d2609ee94aa122b01e114b30c4cc already contains `reflect.DeepEqual`; this follow-up behavior fix is independent of that stale local compile report. Tests have not been executed in this editing environment. CI results are excluded.
 
 **Acceptance:** For a CursivePos pair separated by filtered glyphs or non-glyph clusters, the target glyph's pen origin includes every intervening cluster advance. Anchor alignment remains atomic and rejects non-finite accumulated displacement before changing offsets.
+
+
+## Font shaping Stage 4139 — Cover CursivePos across non-glyph clusters
+
+- [x] Add a focused regression for CursivePos connecting glyphs separated by a source cluster with no glyph output and a non-zero advance.
+- [x] Assert that the intermediate cluster's advance contributes to the right glyph's EntryAnchor alignment.
+- [x] Assert that CursivePos leaves the intermediate source cluster and its metadata unchanged.
+- [ ] Run the focused CursivePos regressions and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commit: d83714d5a84185138caa28c26b8eca5ce75415d0. CI results are excluded from development decisions.
+
+**Acceptance:** A no-glyph source cluster between cursive participants contributes its advance to the target glyph's pen origin without being mutated by GPOS.
