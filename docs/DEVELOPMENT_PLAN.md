@@ -852,3 +852,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Half-open range boundaries are handled correctly: a subtable beginning exactly at VariationRegionList end is accepted, while actual overlap remains rejected.
+
+
+## Stage 178 — Assert ItemVariationStore extent equals the maximum physical structure end (2026-12-28)
+
+- [x] Strengthen the existing ItemVariationStore subtable-range fuzz target to compare the extent preflight result against the maximum of the VariationRegionList end and every decoded ItemVariationData physical range end.
+- [x] Require the full decoder, lightweight range probe, region-list range probe, and extent preflight to agree for every decoder-accepted fuzz input.
+- [x] Keep the stronger invariant in the existing `font_test.go`; no additional test file.
+- [x] Commit directly to `main`: `1272aa48`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 178.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** The preflight extent is exact, not merely in-bounds: it ends at the greatest physical end of the VariationRegionList and ItemVariationData subtables, independent of offset-table order.
