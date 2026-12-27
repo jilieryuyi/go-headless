@@ -1332,9 +1332,9 @@
 - [x] Assert non-chained rules do not unexpectedly populate backtrack/lookahead sections and repeat parsing is deterministic.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `cbf0c750`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary ContextPos Format 2 bytes cannot panic the parser; accepted class-expanded input rules preserve glyph bounds, lookup-record bounds, non-chained structure, and deterministic output.
 
@@ -1345,9 +1345,9 @@
 - [x] Correct the non-chained duplicate-RuleSet fixture allocation from 30 to 32 bytes: its Format 1 Coverage declares two glyph IDs and therefore requires an eight-byte table beginning at offset 24.
 - [x] Keep the fix in the existing font_test.go; do not weaken the explicit duplicate-offset assertion or alter production parsing.
 - [x] Commit directly to main: ce1fbece.
-- [ ] Obtain user-local targeted and full-suite validation.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FIXTURE CORRECTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The regression fixture is fully backed by its allocated byte slice, reaches the intended parser guard, and still requires the explicit duplicate RuleSet error.
 
@@ -1359,8 +1359,8 @@
 - [x] Preserve the parser's existing rejection behavior and deterministic invariants; no production parser changes.
 - [x] Keep both seeds in the existing font_test.go; do not create additional test files.
 - [x] Commit directly to main: 7bc2edd3.
-- [ ] Obtain user-local targeted and full-suite validation.
+- [x] Obtain user-local full-suite validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** FUZZ CORPUS UPDATED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Both Format 1 fuzz targets continuously exercise duplicate nonzero RuleSet offsets with a fully bounded Coverage table; malformed aliases must be rejected by their respective parser guards.
