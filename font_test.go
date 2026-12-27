@@ -28771,3 +28771,125 @@ func TestGlyphVerticalMetricsWithVariationsWithoutVVAR(t *testing.T) {
 		t.Fatalf("origin without VVAR = (%v, %v), want (800, nil)", origin, err)
 	}
 }
+
+
+func makeMVARTable(store []byte, records []struct {
+	tag string
+	outer, inner uint16
+}, recordSize int) []byte {
+	if recordSize < 8 {
+		recordSize = 8
+	}
+	storeOffset := 12 + len(records)*recordSize
+	data := make([]byte, storeOffset+len(store))
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint16(data[4:6], 0)
+	binary.BigEndian.PutUint16(data[6:8], uint16(recordSize))
+	binary.BigEndian.PutUint16(data[8:10], uint16(len(records)))
+	binary.BigEndian.PutUint16(data[10:12], uint16(storeOffset))
+	for i, item := range records {
+		start := 12 + i*recordSize
+		copy(data[start:start+4], item.tag)
+		binary.BigEndian.PutUint16(data[start+4:start+6], item.outer)
+		binary.BigEndian.PutUint16(data[start+6:start+8], item.inner)
+	}
+	copy(data[storeOffset:], store)
+	return data
+}
+
+func buildMVARMetricsTestFont(mvar []byte) *FontContainer {
+	font := buildHVARMetricsTestFont(nil)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[4:6], 800)
+	binary.BigEndian.PutUint16(hhea[6:8], uint16(int16(-200)))
+	binary.BigEndian.PutUint16(hhea[8:10], 20)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, hhea...)
+	font.tables["hhea"] = FontTable{Offset: offset, Length: uint32(len(hhea))}
+	if mvar != nil {
+		offset = uint32(len(font.data))
+		font.data = append(font.data, mvar...)
+		font.tables["MVAR"] = FontTable{Offset: offset, Length: uint32(len(mvar))}
+	}
+	return font
+}
+
+func TestFontMetricsWithMVAR(t *testing.T) {
+	store := makeHVARItemVariationStore(100, -60, 40, 200)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{
+		{tag: "hasc", outer: 0, inner: 0},
+		{tag: "hdsc", outer: 0, inner: 1},
+		{tag: "hlgp", outer: 0, inner: 2},
+		{tag: "zzzz", outer: 0, inner: 3},
+	}
+	font := buildMVARMetricsTestFont(makeMVARTable(store, records, 8))
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("MVAR metrics: %v", err)
+	}
+	if got.Ascent != 850 || got.Descent != -230 || got.LineGap != 40 {
+		t.Fatalf("MVAR metrics = (%v, %v, %v), want (850, -230, 40)", got.Ascent, got.Descent, got.LineGap)
+	}
+	static, err := font.Metrics()
+	if err != nil {
+		t.Fatalf("static metrics: %v", err)
+	}
+	if static.Ascent != 800 || static.Descent != -200 || static.LineGap != 20 {
+		t.Fatalf("static metrics changed: %+v", static)
+	}
+}
+
+func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	records := []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hasc", outer: 0, inner: 0}}
+	valid := makeMVARTable(store, records, 8)
+	cases := []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "unsupported version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[0:2], 2) }},
+		{name: "reserved field", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:6], 1) }},
+		{name: "record size too small", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:8], 7) }},
+		{name: "store offset overlaps records", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], 12) }},
+		{name: "record index out of range", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[18:20], 1) }},
+		{name: "truncated store", mutate: func(data []byte) { data = data[:len(data)-1] }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := append([]byte(nil), valid...)
+			tc.mutate(data)
+			if _, err := parseMVARTable(data, 1); err == nil {
+				t.Fatal("expected malformed MVAR table to be rejected")
+			}
+		})
+	}
+	unsorted := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hlgp"}, {tag: "hasc"}}, 8)
+	if _, err := parseMVARTable(unsorted, 1); err == nil {
+		t.Fatal("expected unsorted MVAR ValueTags to be rejected")
+	}
+}
+
+func TestFontMetricsWithVariationsWithoutMVAR(t *testing.T) {
+	font := buildMVARMetricsTestFont(nil)
+	static, err := font.Metrics()
+	if err != nil {
+		t.Fatalf("static metrics: %v", err)
+	}
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("metrics without MVAR: %v", err)
+	}
+	if got.Ascent != float64(static.Ascent) || got.Descent != float64(static.Descent) || got.LineGap != float64(static.LineGap) {
+		t.Fatalf("metrics without MVAR = %+v, want static %+v", got, static)
+	}
+}
