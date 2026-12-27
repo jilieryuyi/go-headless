@@ -26455,3 +26455,21 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-run focused and full test suites.
 
 **Status:** IMPLEMENTED; awaiting local test confirmation. New regression test commit: `6ffd43c`. No local Go test execution is available through the repository editing connector; do not claim validation until the user reports it.
+
+
+## GSUB Stage 3955 — LigatureSubst (Lookup Type 4) — validation completion — 2026-12-27
+
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+- [x] Direct Type 4 parser and shaping coverage audited; ExtensionSubst-wrapped Type 4 end-to-end regression test passed.
+
+**Status:** COMPLETE (100%). ExtensionSubst regression test is committed as `6ffd43c`.
+
+## GSUB Stage 3956 — ReverseChainSingleSubst (Lookup Type 8) audit and coverage
+
+- [ ] Audit Format 1 parser: Coverage, backtrack and lookahead Coverage offsets, substitute array cardinality, and glyph bounds.
+- [ ] Audit execution semantics: reverse traversal, backtrack/lookahead matching, lookup/subtable precedence, LookupFlag/GDEF filtering, and cluster metadata preservation.
+- [ ] Verify ExtensionSubst-wrapped Type 8 dispatch and malformed table rejection.
+- [ ] Add only missing regression coverage in existing `font_test.go`.
+- [ ] Run focused tests and full `go test ./... -json -timeout=300s`; fix failures before completion.
+
+**Status:** IN PROGRESS (0%). Audit begins in this stage; no test result is claimed yet.
