@@ -1,3 +1,16 @@
+## Stage 122 — Cover ItemVariationStore offset-table boundary validation (2026-12-28)
+
+- [x] Add a truncated ItemVariationData offset-array case to the existing parser malformed-input table.
+- [x] Add cases where the VariationRegionList or an ItemVariationData subtable points into the ItemVariationStore header/offset array.
+- [x] Assert malformed offset-table boundaries are rejected by the parser's preflight checks.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit regression coverage directly to `main` (`af1d7104`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — offset-array truncation and header-alias cases are committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** ItemVariationStore offsets cannot truncate the offset array or alias the header/offset table; malformed inputs are rejected before decoding allocations; full local tests pass. CI is ignored.
+
 ## Stage 121 — Cover malformed ItemVariationStore extent boundaries (2026-12-28)
 
 - [x] Add direct negative cases for truncated headers and region lists, invalid region/data offsets, invalid word counts, and truncated indices/delta rows.
