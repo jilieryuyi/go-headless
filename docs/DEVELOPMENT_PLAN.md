@@ -804,3 +804,15 @@
 **Status:** IN_PROGRESS — clarified the fixture/specification conflict and committed explicit ignored-axis endpoint coverage; awaiting user-local full-suite validation.
 
 **Acceptance:** zero-straddling non-zero-peak axes contribute scalar 1 at interior and boundary coordinates; valid one-sided support boundaries still contribute zero; the full local test suite passes.
+
+## Stage 62 — Bound ItemVariationData overlap validation cost (2026-12-27)
+
+- [x] Audit ItemVariationStore parsing for adversarial input complexity; found a nested scan over all previously decoded ItemVariationData ranges, yielding O(n²) comparisons for up to 65,535 subtables.
+- [x] Replace incremental pairwise overlap scans with one range sort and adjacent-interval validation, preserving overlap rejection and allowing arbitrary offset-table order.
+- [x] Add a 4,096-entry reverse-ordered, physically non-overlapping ItemVariationData regression to the existing `TestOpenTypeItemVariationStoreRejectsOverlappingSubtables` test group.
+- [x] Keep the implementation in `font_variations.go` and coverage in the existing `font_test.go`; no new files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser complexity improvement and regression committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** valid ItemVariationData subtables in arbitrary offset order are accepted; any overlapping pair remains rejected; range validation is O(n log n) rather than O(n²); full local test suite passes.
