@@ -2803,3 +2803,48 @@ func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t 
 		})
 	}
 }
+
+
+func TestGPOSChainContextFormat3PreservesBacktrackAndLookaheadOrder(t *testing.T) {
+	data := make([]byte, 50)
+	put16 := func(offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	put16(0, 3)  // PosFormat.
+	put16(2, 2)  // Two backtrack glyphs.
+	put16(4, 20) // Nearest backtrack Coverage first.
+	put16(6, 26) // Farther backtrack Coverage second.
+	put16(8, 1)  // One input glyph.
+	put16(10, 32)
+	put16(12, 2) // Two lookahead glyphs.
+	put16(14, 38) // Nearest lookahead Coverage first.
+	put16(16, 44) // Farther lookahead Coverage second.
+	put16(18, 0) // No PosLookupRecords.
+	for i, glyph := range []uint16{11, 12, 20, 21, 30} {
+		base := 20 + i*6
+		put16(base, 1) // Coverage Format 1.
+		put16(base+2, 1)
+		put16(base+4, glyph)
+	}
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, 32, 0)
+	if err != nil {
+		t.Fatalf("parse ordered ChainContextPos format 3: %v", err)
+	}
+	if len(rules) != 1 {
+		t.Fatalf("parsed rules = %d, want 1", len(rules))
+	}
+	assertGroups := func(label string, groups [][]uint16, want []uint16) {
+		t.Helper()
+		if len(groups) != len(want) {
+			t.Fatalf("%s group count = %d, want %d", label, len(groups), len(want))
+		}
+		for i, glyph := range want {
+			if len(groups[i]) != 1 || groups[i][0] != glyph {
+				t.Fatalf("%s group %d = %v, want [%d]", label, i, groups[i], glyph)
+			}
+		}
+	}
+	assertGroups("backtrack", rules[0].Backtrack, []uint16{11, 12})
+	assertGroups("input", rules[0].Input, []uint16{20})
+	assertGroups("lookahead", rules[0].Lookahead, []uint16{21, 30})
+}
