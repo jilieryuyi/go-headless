@@ -16624,6 +16624,65 @@ func TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables(t *testing.T) {
 		shaped.Clusters[2].GlyphID != 4 {
 		t.Fatalf("GDEF-filtered GSUB result = %#v, want glyphs [0 2 4] with mark preserved", shaped.Clusters)
 	}
+
+	// Rebuild the same font with GSUB UseMarkFilteringSet (LookupFlag bit 4)
+	// and a GDEF 1.2 MarkGlyphSetsDef. Glyph 2 is a mark but is deliberately
+	// outside set 0 (which contains glyph 3), so it must be ignored while the
+	// contextual rule walks the visible glyph stream.
+	filteredGSUB := make([]byte, len(gsub)+2)
+	copy(filteredGSUB[:58], gsub[:58])
+	binary.BigEndian.PutUint16(filteredGSUB[52:], 0x0010)
+	binary.BigEndian.PutUint16(filteredGSUB[56:], 10) // Subtable follows trailing MarkFilteringSet.
+	binary.BigEndian.PutUint16(filteredGSUB[58:], 0)  // MarkFilteringSet index.
+	copy(filteredGSUB[60:], gsub[58:])
+
+	filteredGDEF := make([]byte, 44)
+	binary.BigEndian.PutUint32(filteredGDEF[0:], 0x00010002) // GDEF 1.2.
+	binary.BigEndian.PutUint16(filteredGDEF[4:], 14)         // GlyphClassDef.
+	binary.BigEndian.PutUint16(filteredGDEF[12:], 30)        // MarkGlyphSetsDef.
+	binary.BigEndian.PutUint16(filteredGDEF[14:], 2)         // ClassDef format 2.
+	binary.BigEndian.PutUint16(filteredGDEF[16:], 2)         // Two ranges.
+	binary.BigEndian.PutUint16(filteredGDEF[18:], 0)
+	binary.BigEndian.PutUint16(filteredGDEF[20:], 1)
+	binary.BigEndian.PutUint16(filteredGDEF[22:], 1)
+	binary.BigEndian.PutUint16(filteredGDEF[24:], 2)
+	binary.BigEndian.PutUint16(filteredGDEF[26:], 2)
+	binary.BigEndian.PutUint16(filteredGDEF[28:], 3)
+	binary.BigEndian.PutUint16(filteredGDEF[30:], 1) // MarkGlyphSetsDef format 1.
+	binary.BigEndian.PutUint16(filteredGDEF[32:], 1) // One set.
+	binary.BigEndian.PutUint32(filteredGDEF[34:], 8)
+	binary.BigEndian.PutUint16(filteredGDEF[38:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(filteredGDEF[40:], 1)
+	binary.BigEndian.PutUint16(filteredGDEF[42:], 3) // Set contains glyph 3, not mark glyph 2.
+
+	filteredTables := make(map[string]FontTable, len(tables))
+	filteredData := make([]byte, 0, len(filteredGSUB)+len(filteredGDEF)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	appendFilteredTable := func(tag string, data []byte) {
+		offset := uint32(len(filteredData))
+		filteredData = append(filteredData, data...)
+		filteredTables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendFilteredTable("GSUB", filteredGSUB)
+	appendFilteredTable("GDEF", filteredGDEF)
+	appendFilteredTable("head", head)
+	appendFilteredTable("hhea", hhea)
+	appendFilteredTable("maxp", maxp)
+	appendFilteredTable("hmtx", hmtx)
+	filteredFont := &FontContainer{data: filteredData, tables: filteredTables}
+
+	filteredShape := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "non-member-mark", HasGlyph: true},
+		{GlyphID: 1, Text: "b", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: filteredFont}).applyGSUBSubstitutions(&filteredShape, 1); err != nil {
+		t.Fatalf("apply GSUB UseMarkFilteringSet with parsed GDEF: %v", err)
+	}
+	if len(filteredShape.Clusters) != 3 || filteredShape.Clusters[0].GlyphID != 0 ||
+		filteredShape.Clusters[1].GlyphID != 2 || filteredShape.Clusters[1].Text != "non-member-mark" ||
+		filteredShape.Clusters[2].GlyphID != 4 {
+		t.Fatalf("GDEF MarkFilteringSet result = %#v, want [0 2 4] with non-member mark preserved", filteredShape.Clusters)
+	}
 }
 
 func TestOpenTypeGPOSLookupFlagValidationUsesGDEF(t *testing.T) {
