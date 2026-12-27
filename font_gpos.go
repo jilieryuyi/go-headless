@@ -357,17 +357,36 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	// Apply to a local copy so malformed Device data or an invalid resulting
 	// advance cannot leave the caller's shaped cluster partially modified.
 	updated := *cluster
-	updated.XOffset += float64(value.XPlacement)*scale
-	updated.YOffset += float64(value.YPlacement)*scale
-	updated.Advance += float64(value.XAdvance)*scale
-	updated.YAdvance += float64(value.YAdvance)*scale
+	baseDeltas := []float64{
+		float64(value.XPlacement) * scale,
+		float64(value.YPlacement) * scale,
+		float64(value.XAdvance) * scale,
+		float64(value.YAdvance) * scale,
+	}
 	targets := []*float64{&updated.XOffset, &updated.YOffset, &updated.Advance, &updated.YAdvance}
+	for i, delta := range baseDeltas {
+		if math.IsNaN(delta) || math.IsInf(delta, 0) {
+			return errors.New("goheadless: GPOS ValueRecord scaled adjustment overflow")
+		}
+		*targets[i] += delta
+		if math.IsNaN(*targets[i]) || math.IsInf(*targets[i], 0) {
+			return errors.New("goheadless: GPOS ValueRecord base adjustment overflow")
+		}
+	}
 	for i, device := range value.Devices[:4] {
 		if device == nil { continue }
 		if context == nil { return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context") }
 		adjustment, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 		if err != nil { return err }
-		if adjustment.Variation { *targets[i] += adjustment.Delta*scale } else { *targets[i] += adjustment.Delta }
+		delta := adjustment.Delta
+		if adjustment.Variation { delta *= scale }
+		if math.IsNaN(delta) || math.IsInf(delta, 0) {
+			return errors.New("goheadless: GPOS ValueRecord Device adjustment overflow")
+		}
+		*targets[i] += delta
+		if math.IsNaN(*targets[i]) || math.IsInf(*targets[i], 0) {
+			return errors.New("goheadless: GPOS ValueRecord Device accumulation overflow")
+		}
 	}
 	if updated.Advance < 0 { return errors.New("goheadless: GPOS ValueRecord produced negative horizontal advance") }
 	for _, coordinate := range []float64{updated.XOffset, updated.YOffset, updated.Advance, updated.YAdvance} {
