@@ -20471,6 +20471,7 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "ClassDef payload crosses next sibling boundary", mutate: func(b []byte) { put16(b, 56, 4) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "input ClassDef glyph range out of bounds", mutate: func(b []byte) { put16(b, 54, 15) }, want: "input ClassDef"},
+		{name: "Coverage glyph class has no ClassSet slot", mutate: func(b []byte) { put16(b, 58, 2) }, want: "Coverage glyph 5 input class 2 exceeds ClassSetCount 2"},
 		
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 34, 2) }, want: "sequence index out of range"},
 		{name: "lookup index out of range", mutate: func(b []byte) { put16(b, 36, 9) }, want: "lookup index out of range"},
