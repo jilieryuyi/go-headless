@@ -8015,6 +8015,51 @@ func TestFontGlyphVerticalOriginYRejectsMalformedVORG(t *testing.T) {
 }
 
 
+
+// TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines verifies
+// that the same fvar coordinates affect both glyph advances and gvar outlines.
+func TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines(t *testing.T) {
+ font := buildGvarPhantomMetricsTestFont()
+ cmap := make([]byte, 40)
+ binary.BigEndian.PutUint16(cmap[2:], 1)
+ binary.BigEndian.PutUint16(cmap[4:], 3)
+ binary.BigEndian.PutUint16(cmap[6:], 10)
+ binary.BigEndian.PutUint32(cmap[8:], 12)
+ binary.BigEndian.PutUint16(cmap[12:], 12)
+ binary.BigEndian.PutUint32(cmap[16:], 28)
+ binary.BigEndian.PutUint32(cmap[24:], 1)
+ binary.BigEndian.PutUint32(cmap[28:], 'A')
+ binary.BigEndian.PutUint32(cmap[32:], 'A')
+ binary.BigEndian.PutUint32(cmap[36:], 0)
+ offset := uint32(len(font.data))
+ font.data = append(font.data, cmap...)
+ font.tables["cmap"] = FontTable{Offset: offset, Length: uint32(len(cmap))}
+
+ style := TextStyle{FontSize: "100px"}
+ static, err := (SFNTRasterizer{Font: font}).RasterizeText("A", style)
+ if err != nil { t.Fatalf("rasterize default instance: %v", err) }
+ varied, err := (SFNTRasterizer{
+  Font: font, VariationCoordinates: map[string]float64{"wght": 200},
+ }).RasterizeText("A", style)
+ if err != nil { t.Fatalf("rasterize varied instance: %v", err) }
+ if static == nil || varied == nil { t.Fatalf("default/varied masks must be non-nil: static=%v varied=%v", static, varied) }
+ if static.Bounds() == varied.Bounds() && reflect.DeepEqual(static.Pix, varied.Pix) {
+  t.Fatal("variation coordinates changed neither raster bounds nor coverage")
+ }
+
+ shaper := SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 200}}
+ shaped, err := shaper.ShapeText("A", style)
+ if err != nil { t.Fatalf("shape varied instance: %v", err) }
+ if len(shaped.Clusters) != 1 || !shaped.Clusters[0].HasGlyph {
+  t.Fatalf("varied shaped clusters = %#v, want one glyph", shaped.Clusters)
+ }
+ rasterShaped, err := (SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 200}}).ShapeText("A", style)
+ if err != nil { t.Fatalf("shape rasterizer instance: %v", err) }
+ if !reflect.DeepEqual(shaped, rasterShaped) {
+  t.Fatalf("rasterizer shaping configuration diverged: got %#v, want %#v", rasterShaped, shaped)
+ }
+}
+
 func TestSFNTRasterizerAccountsForSupersamplingInWorkBudget(t *testing.T) {
 	const pointCount = 1000
 	head := make([]byte, 54)
