@@ -30678,9 +30678,7 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 	binary.BigEndian.PutUint16(glyph[10:12], 2) // three points
 	binary.BigEndian.PutUint16(glyph[12:14], 0) // no instructions
 	glyph[14], glyph[15], glyph[16] = 0x33, 0x33, 0x33
-	glyph = append(glyph, 10, 10, 10)
-	// Keep the glyph record even-sized for short loca offsets.
-	glyph = append(glyph, 0)
+	glyph = append(glyph, 10, 10, 10) // three positive short x deltas
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:20], 1000)
 	appendTable("head", head)
