@@ -32387,6 +32387,7 @@ func TestGlyphHorizontalRightSideBearingWithVariations(t *testing.T) {
 		{name: "static without HVAR", coordinate: 150, want: 180},
 		{name: "NULL RSB map preserves static metric", hvar: makeHVARTable(store, nil), coordinate: 150, want: 180},
 		{name: "explicit RSB map adjusts derived metric", hvar: makeHVARTableWithMaps(store, [3][]byte{nil, nil, mapping}), coordinate: 150, want: 230},
+		{name: "fractional RSB delta is preserved", hvar: makeHVARTableWithMaps(store, [3][]byte{nil, nil, mapping}), coordinate: 133.3333333333333, want: 213.33333333333333},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
