@@ -516,7 +516,7 @@ func splitTrailingVariationSelectors(text string) (string, []string) {
 	for firstSelector > 0 && isUnicodeVariationSelector(runes[firstSelector-1]) {
 		firstSelector--
 	}
-	if firstSelector == len(runes) {
+	if firstSelector == 0 || firstSelector == len(runes) {
 		return text, nil
 	}
 	selectors := make([]string, 0, len(runes)-firstSelector)
