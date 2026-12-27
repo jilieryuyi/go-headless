@@ -30675,6 +30675,42 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("long offsets preserve odd-sized adjacent records", func(t *testing.T) {
+		// Offset32 entries are byte offsets. Unlike Offset16, they do not
+		// require the preceding glyph record to be padded to an even byte.
+		oddRecord := make([]byte, 11)
+		binary.BigEndian.PutUint16(oddRecord[0:], 1)
+		binary.BigEndian.PutUint16(oddRecord[2:], 10)
+		binary.BigEndian.PutUint16(oddRecord[4:], 1)
+		binary.BigEndian.PutUint16(oddRecord[6:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(oddRecord[8:], 16384)
+		oddRecord[10] = 0x7f
+		secondRecord := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 8192)
+
+		data := makeGvarStructuralTestTable(1, 2, nil, true, [][]byte{oddRecord, secondRecord})
+		parsed, err := parseGvarTable(data, 1, 2)
+		if err != nil {
+			t.Fatalf("parse long-offset gvar with odd-sized record: %v", err)
+		}
+		if got := parsed.glyphDataOffsets; !reflect.DeepEqual(got, []uint32{0, 11, 21}) {
+			t.Fatalf("long glyph data offsets = %v, want [0 11 21]", got)
+		}
+		first, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse odd-sized first glyph record: %v", err)
+		}
+		if !reflect.DeepEqual(first.serializedData, []byte{0x7f}) {
+			t.Fatalf("first record payload = %v, want [127]", first.serializedData)
+		}
+		second, err := parsed.glyphVariationData(1)
+		if err != nil {
+			t.Fatalf("parse second glyph record at odd offset: %v", err)
+		}
+		if len(second.tuples) != 1 || second.tuples[0].peak[0] != 0.5 {
+			t.Fatalf("second glyph record = %+v, want one tuple with peak 0.5", second)
+		}
+	})
+
 	t.Run("directory and tuple corruption", func(t *testing.T) {
 		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
 		valid := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{validGlyph})
