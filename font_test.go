@@ -28005,6 +28005,29 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if err := ValidateShapedText(sample, shaped); err != nil {
 		t.Fatalf("validate DejaVu Sans shaping: %v", err)
 	}
+	// Assert the complete real-font output, not just that the cluster count
+	// decreased: the f-f-i rule must produce its exact output glyph in place.
+	oGlyph, err := font.GlyphIndex('o')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans o glyph: %v", err)
+	}
+	cGlyph, err := font.GlyphIndex('c')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans c glyph: %v", err)
+	}
+	eGlyph, err := font.GlyphIndex('e')
+	if err != nil {
+		t.Fatalf("map DejaVu Sans e glyph: %v", err)
+	}
+	wantShapedGlyphs := []uint16{oGlyph, expectedFFIGlyph, cGlyph, eGlyph}
+	if len(shaped.Clusters) != len(wantShapedGlyphs) {
+		t.Fatalf("DejaVu Sans %q shaped to %d clusters, want exact o-ffi-c-e sequence (%v): %+v", sample, len(shaped.Clusters), wantShapedGlyphs, shaped.Clusters)
+	}
+	for i, wantGlyph := range wantShapedGlyphs {
+		if !shaped.Clusters[i].HasGlyph || shaped.Clusters[i].GlyphID != wantGlyph {
+			t.Fatalf("DejaVu Sans %q shaped glyph %d = %+v, want glyph %d; all clusters: %+v", sample, i, shaped.Clusters[i], wantGlyph, shaped.Clusters)
+		}
+	}
 	if len(shaped.Clusters) >= len([]rune(sample)) {
 		glyphs := make([]uint16, 0, len(shaped.Clusters))
 		for _, cluster := range shaped.Clusters {
