@@ -6339,7 +6339,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Extend the nested contextual graph to parse and execute Type 6 lookups referenced by other contextual records, including nested Type 6 records and cycle detection.
 - [ ] Run focused tests, `gofmt`, and `go test ./... -json -timeout=300s` locally before marking this stage complete.
 
-**Status:** IN_PROGRESS — TOP-LEVEL TYPE 6 SELECTION AND EXECUTION IMPLEMENTED; SFNT FIXTURES, NESTED TYPE 6 GRAPH SUPPORT, AND LOCAL VALIDATION REMAIN.
+**Status:** IN PROGRESS — TOP-LEVEL TYPE 6 SELECTION/EXECUTION AND NESTED GRAPH SUPPORT IMPLEMENTED; SFNT INTEGRATION FIXTURES NOW COMMITTED; LOCAL VALIDATION REMAINS.
 
 **Commits:** `0d1fbcb` (Type 6 selection and ExtensionSubst unwrap), `c50dd6e` (chain context matching/execution), `188e3af` (execution regressions).
 
@@ -6357,7 +6357,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add binary SFNT fixtures exercising direct and ExtensionSubst-wrapped nested Type 6 LookupList entries end-to-end.
 - [ ] Run gofmt, focused nested GSUB tests, and go test ./... -json -timeout=300s locally.
 
-**Status:** IN PROGRESS — NESTED TYPE 6 PARSING/EXECUTION AND GRAPH CYCLE TESTS COMMITTED; SFNT END-TO-END FIXTURES AND LOCAL VALIDATION REMAIN.
+**Status:** IN PROGRESS — NESTED TYPE 6 PARSING/EXECUTION, CYCLE REGRESSIONS, AND SFNT END-TO-END FIXTURES COMMITTED; LOCAL VALIDATION REMAINS.
 
 **Commits:** `74658cc` (nested Type 6 parsing), `b26bff2` (nested Type 6 execution and shared lookup path), `f4c62b9` (nested execution/cycle regressions).
 
