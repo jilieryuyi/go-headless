@@ -8207,9 +8207,25 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify Lookup 1 has independent match/consumption state and can still process B/C.
 - [x] Verify null ValueFormat2 leaves B available to the later subtable, while a separate Lookup independently applies its own positioning.
 - [x] Preserve IgnoreMarks, IgnoreLigatures, and no-glyph-cluster traversal coverage in the same fixture.
-- [ ] Run focused `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestSelectedGPOSPairPositionFormat2CursorPersistsAcrossIgnoredMarks`.
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `0dff99a0f52668a07b49d282f41080554a1b9a92`. This extends the Format 1 integration distinction to class-based PairPos Format 2 and explicitly tests Lookup-local consumption state.
+**Status:** COMPLETED — user reports the latest `go test ./... -json -timeout=300s` passed, validating Stage 4067. Test commit: `0dff99a0f52668a07b49d282f41080554a1b9a92` (fixture wrapper correction: `c67281fdd78aa411cd25f30f9d7794794f061dfd`). This extends the Format 1 integration distinction to class-based PairPos Format 2 and explicitly tests Lookup-local consumption state.
 
 **Next:** Validate Stage 4067. Then audit mixed PairPos Format 1/Format 2 subtables within one Lookup, especially when the first matching subtable has a null ValueFormat2 and a later class-based subtable could otherwise match the same glyph pair. CI results are excluded.
+
+
+## Font shaping Stage 4068 — Mixed PairPos Format 1/Format 2 subtable precedence — 2026-12-27
+
+- [x] Extend the existing Format 1 cursor fixture with a Format 2 second subtable in the same Lookup.
+- [x] Make the first Format 1 subtable match A/B while ValueFormat2 is null.
+- [x] Make the later Format 2 subtable also match A/B, proving the first matching subtable wins across different PairPos formats.
+- [x] Keep B available after the null ValueFormat2 match and verify the Format 2 subtable can then match B/C.
+- [x] Verify A receives only the Format 1 adjustment while B receives the later B/C Format 2 adjustment.
+- [x] Keep the mixed-format case in the existing `font_test.go` module test file.
+- [ ] Run focused `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commits: `d751724302da79d8347fc600c4388ef6b664156d` (mixed-format case), `3d8cf6fa98826d9230e488dfaaca079597c25487` (ClassDef bounds correction). This exercises real selected Lookup traversal across heterogeneous PairPos formats and checks both same-pair first-match suppression and the subsequent B/C cursor decision.
+
+**Next:** Validate Stage 4068. Then add the converse ordering (Format 2 first, Format 1 second) and cover a matching zero-valued first record, ensuring subtable precedence is format-agnostic. CI results are excluded.
