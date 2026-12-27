@@ -36059,6 +36059,46 @@ func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 
 // FuzzOpenTypePositionLookupRecords checks contextual lookup-record array
 // sizing and the SequenceIndex/LookupListIndex bounds on accepted records.
+// FuzzOpenTypeContextCoverageSiblings checks offset ordering, shared sibling
+// references, and the bounded parsing of contextual Coverage tables.
+func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
+	coverage := []byte{0, 1, 0, 1, 0, 2}
+	f.Add(coverage, []byte{0, 0}, uint16(8))
+	f.Add(append(append([]byte{}, coverage...), coverage...), []byte{0, 0, 0, 6}, uint16(8))
+	f.Add([]byte{0, 2, 0, 1, 0, 2, 0, 0}, []byte{0, 0}, uint16(8))
+	f.Add([]byte{}, []byte{0, 0}, uint16(8))
+	f.Add(coverage, []byte{0xff, 0xff}, uint16(8))
+	f.Fuzz(func(t *testing.T, data, rawOffsets []byte, glyphCount uint16) {
+		if len(rawOffsets)/2 > 8 {
+			rawOffsets = rawOffsets[:16]
+		}
+		offsets := make([]int, len(rawOffsets)/2)
+		for i := range offsets {
+			offsets[i] = int(binary.BigEndian.Uint16(rawOffsets[i*2:]))
+		}
+		got, err := parseOpenTypeContextCoverageSiblings(data, offsets, glyphCount)
+		if err != nil {
+			return
+		}
+		if len(got) != len(offsets) {
+			t.Fatalf("decoded %d sibling coverages, want %d", len(got), len(offsets))
+		}
+		for i, coverage := range got {
+			if len(coverage) == 0 {
+				t.Fatalf("accepted empty Coverage at sibling %d", i)
+			}
+			for j, glyph := range coverage {
+				if glyph >= glyphCount {
+					t.Fatalf("Coverage sibling %d contains glyph %d outside glyphCount %d", i, glyph, glyphCount)
+				}
+				if j > 0 && coverage[j-1] >= glyph {
+					t.Fatalf("Coverage sibling %d is not strictly increasing: %v", i, coverage)
+				}
+			}
+		}
+	})
+}
+
 func FuzzOpenTypePositionLookupRecords(f *testing.F) {
 	for _, seed := range [][]byte{
 		nil,
