@@ -574,7 +574,8 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 		if intermediate {
 			lo, hi := start[axis], end[axis]
 			if math.IsNaN(lo) || math.IsInf(lo, 0) || math.IsNaN(hi) || math.IsInf(hi, 0) ||
-				lo < -1 || hi > 1 || lo > p || p > hi || (p != 0 && lo < 0 && hi > 0) {
+				lo < -1 || hi > 1 || lo > p || p > hi ||
+				(p > 0 && lo < 0) || (p < 0 && hi > 0) {
 				return 0, fmt.Errorf("goheadless: invalid gvar intermediate region on axis %d", axis)
 			}
 		}
