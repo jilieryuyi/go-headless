@@ -28940,6 +28940,33 @@ func TestGlyphHorizontalSideBearingWithHVAR(t *testing.T) {
 	}
 }
 
+func TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow(t *testing.T) {
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	for _, tc := range []struct {
+		name string
+		bearing int16
+		deltas []int16
+	}{
+		{name: "positive overflow", bearing: 32700, deltas: []int16{100, 200}},
+		{name: "negative overflow", bearing: -32700, deltas: []int16{-100, -200}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildHVARMetricsTestFont(makeHVARTableWithMaps(
+				makeHVARItemVariationStore(tc.deltas...),
+				[3][]byte{nil, mapping, nil},
+			))
+			hmtx, ok := font.Table("hmtx")
+			if !ok || len(hmtx) != 8 {
+				t.Fatalf("HVAR fixture hmtx = (present=%t, length=%d), want present length 8", ok, len(hmtx))
+			}
+			binary.BigEndian.PutUint16(hmtx[6:8], uint16(tc.bearing))
+			if _, err := font.GlyphHorizontalSideBearingWithVariations(1, map[string]float64{"wght": 200}); err == nil {
+				t.Fatalf("accepted %s HVAR-adjusted side bearing", tc.name)
+			}
+		})
+	}
+}
+
 
 func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
