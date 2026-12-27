@@ -1,3 +1,16 @@
+## Stage 124 — Cover DeltaSetIndexMap packed entry widths (2026-12-28)
+
+- [x] Add one-, two-, three-, and four-byte packed entry cases with distinct outer/inner VariationIndex values.
+- [x] Verify each entry decodes the expected outer and inner indices across its configured bit split.
+- [x] Append unrelated trailing bytes and assert the parser-reported encoded size excludes them.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Commit regression coverage directly to `main` (`48664f22`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — packed entry-width and trailing-byte coverage is committed; full local validation is pending. CI is ignored.
+
+**Acceptance:** DeltaSetIndexMap packed entries decode correctly for all supported entry widths and report their exact encoded extent independent of trailing sibling bytes; full local tests pass. CI is ignored.
+
 ## Stage 123 — Cover multi-subtable ItemVariationStore extent calculation (2026-12-28)
 
 - [x] Add a direct fixture with two valid ItemVariationData subtables whose physical order differs from offset-table order.
