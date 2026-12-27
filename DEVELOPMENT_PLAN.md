@@ -26915,3 +26915,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `75ac446b88df597d03dd7fca4b85e75f380ca358` (normalization provenance), `c91f4068ceac864e7a77c87370084eec1ae6006e` (DOM text-node identity), `8d013b666438fd4a0ff2df221d16a1eeac1295b3` and `72f55da4ec162d81c11dca4947bfce41a4cd80aa` (layout extraction and CRLF mapping), `d314566c9cf3b25655690d0c8507aeee65b56b4c` (normalization tests), `0fea53a2c75107bfdb92291dca96f781a3540a10` and `3da33472ae9fa092e981c94af42aa740982204b0` (shaped source propagation), `a981073c45fc3c3ec36e41dcfe6a2ef514416915`, `168fe1b3a1e3053b545b559dcb613c3d977f8096`, and `814fdaed6c7a07a817234c70e01b26be265dad72` (DOM provenance tests), `dd645b351b8f80a47f3604b020308081a260b25e` (avoid synthetic node identities for standalone runs), and `83309e5310ac7320c8618200ccfb25db5c558bd5` and `3ce127787a9e106aa6041d3f132e30ee2858d11d` (keep provenance opt-in and validate positive node IDs). Numeric node IDs are scoped to one extracted document/layout snapshot; they are not persistent IDs across DOM mutations or reparses. Standalone caller-created `TextRun` values without an explicit ID retain the legacy unmapped behavior rather than receiving fabricated node identities.
 
 **Next:** Validate Stages 3989–3990. After validation, audit DOM mutation/version ownership and define a document-scoped stable node identity before exposing public hit-testing, caret, or selection APIs.
+
+
+## Text Interaction Stage 3991 — Stable document-lifetime DOM text-node identity
+
+- [x] Replace traversal-order text node numbers with a document-owned identity registry keyed by the actual DOM text-node pointer.
+- [x] Keep an existing node's ID stable across repeated extraction and insertion of earlier siblings; newly inserted text nodes receive new IDs.
+- [x] Share the same identity registry between `Document.TextRuns` and measured layout's inline text-run extraction.
+- [x] Protect lazy identity allocation with a dedicated mutex; identity is document-scoped and remains stable for the lifetime of that Document, including detach/reinsert of the same node pointer.
+- [x] Add regression tests for earlier-sibling insertion and identity agreement between text-run extraction and layout extraction.
+- [ ] Run focused text provenance regressions and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `777dc77f09ad1ee5f9262178efc5b9309788f2ef` (document identity registry), `511f5edf8f86516ca557c1e6e3fb1691e25ac942` (text extraction uses persistent IDs), `53e2716697436dfff63886e2a7e11f337d76446e` (layout extraction shares IDs), `4db9e70cca9ce1e9e1c56275e2d9555c5697dd60` (identity regressions). IDs are stable for a DOM node pointer within one Document lifetime; they are not portable across serialization, reparsing, or document replacement. The registry retains detached node pointers until the owning Document is collected, preventing accidental ID reuse during the document lifetime.
+
+**Next:** Validate Stages 3989–3991. Then define a glyph/cluster geometry contract for hit testing, accounting for ligatures, zero-advance continuation clusters, bidi ordering, and vertical writing before exposing caret APIs.
