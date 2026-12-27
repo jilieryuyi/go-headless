@@ -27230,3 +27230,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user confirmation of focused and full-suite test results.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commit: `974cb4ca7a5d0f639c7d5cec89fddc25e0b8a479`. This moves Coverage Format 2 validation beyond parser-only mapping into the selected GSUB shaping path.
+
+
+## GPOS Stage 4034 — Correct ContextPos format 3 fixture field order — 2026-12-27
+
+- [x] Trace the remaining `TestSFNTShaperGPOSContextualMultipleLookupRecords` parse failure to the ContextPos format 3 binary fixture.
+- [x] Write `PosCount` immediately after `GlyphCount`, then place the five `CoverageOffsets` at byte offset 6 and preserve the two `PosLookupRecords` at byte offset 16.
+- [x] Keep the production parser's strict bounds validation unchanged; the failure was malformed test data, not a parser defect.
+- [ ] Run the focused ContextPos/ChainContextPos multi-record tests and the full local suite after synchronizing `main`.
+
+**Status:** IN PROGRESS — fixture correction committed as `b93fe88d9653d6cdd185d37042c9ab44e79cf6d1`; user-side test validation is pending.
