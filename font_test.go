@@ -35810,6 +35810,73 @@ func FuzzOpenTypeDeltaSetIndexMap(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeDeviceTable checks the bounded GPOS Device/VariationIndex
+// decoder across arbitrary headers and packed payloads. It verifies that
+// VariationIndex records preserve their two uint16 indices and that ordinary
+// Device records produce exactly one signed delta per requested PPEM value.
+func FuzzOpenTypeDeviceTable(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 8, 0, 8, 0, 1, 0x40, 0x00},
+		{0, 8, 0, 8, 0, 2, 0x78, 0x00},
+		{0, 8, 0, 8, 0, 3, 0x80, 0x00},
+		{0x12, 0x34, 0x56, 0x78, 0x80, 0x00},
+		{0, 0, 0, 0, 0, 0},
+		{0, 8, 0, 8, 0, 4},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		got, err := parseOpenTypeDeviceTable(data)
+		if err != nil {
+			return
+		}
+		if len(data) < 6 {
+			t.Fatalf("decoder accepted a truncated Device header: data=%x", data)
+		}
+		start := binary.BigEndian.Uint16(data[0:2])
+		end := binary.BigEndian.Uint16(data[2:4])
+		format := binary.BigEndian.Uint16(data[4:6])
+		if format == 0x8000 {
+			if !got.VariationIndex || got.OuterIndex != start || got.InnerIndex != end || len(got.Deltas) != 0 {
+				t.Fatalf("VariationIndex decoded as %#v; want outer=%d inner=%d and no packed deltas (data=%x)",
+					got, start, end, data)
+			}
+			return
+		}
+		if got.VariationIndex {
+			t.Fatalf("ordinary Device format %d decoded as VariationIndex: data=%x", format, data)
+		}
+		bitsPerDelta := 0
+		switch format {
+		case 1:
+			bitsPerDelta = 2
+		case 2:
+			bitsPerDelta = 4
+		case 3:
+			bitsPerDelta = 8
+		default:
+			t.Fatalf("decoder accepted unsupported Device format %d: data=%x", format, data)
+		}
+		if start > end {
+			t.Fatalf("decoder accepted reversed PPEM range %d..%d: data=%x", start, end, data)
+		}
+		wantCount := int(end-start) + 1
+		if len(got.Deltas) != wantCount {
+			t.Fatalf("decoded %d deltas, want %d for PPEM range %d..%d: data=%x",
+				len(got.Deltas), wantCount, start, end, data)
+		}
+		minDelta := -(1 << (bitsPerDelta - 1))
+		maxDelta := (1 << (bitsPerDelta - 1)) - 1
+		for i, delta := range got.Deltas {
+			if int(delta) < minDelta || int(delta) > maxDelta {
+				t.Fatalf("delta %d = %d outside signed %d-bit range [%d,%d]: data=%x",
+					i, delta, bitsPerDelta, minDelta, maxDelta, data)
+			}
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
