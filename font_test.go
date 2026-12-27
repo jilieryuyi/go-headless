@@ -24418,7 +24418,7 @@ func TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets(t *testing.T) {
 		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
 		lookup := &gposMarkMarkLookup{
 			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0}},
-			mark2: map[uint16][]*gposMarkBaseAnchor{1: {{}}},
+			mark2: map[uint16][]*gposMarkBaseAnchor{1: {&gposMarkBaseAnchor{}}},
 		}
 		if err := applyOpenTypeMarkToMarkWithLookup(&shaped, lookup, flags, 1); err == nil {
 			t.Fatal("accepted overflowing MarkToMark offset")
