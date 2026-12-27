@@ -26564,10 +26564,20 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3961 — FeatureVariations selection and alternate Feature application audit
 
-- [ ] Trace both GSUB selected-lookup parser paths from Script/LangSys feature selection through normalized variation coordinates, first-matching FeatureVariationRecord selection, alternate Feature lookup extraction, and LookupList ordering.
-- [ ] Verify first-match priority, non-matching-record continuation, and malformed later-record rejection are consistent between the shared selector and both GSUB parser paths; reuse existing selector regressions where they already prove the behavior.
-- [ ] Audit alternate Feature table parsing for FeatureParams preservation, lookup-count bounds, duplicate/order handling, and exact FeatureList index replacement semantics.
-- [ ] Add only a missing GSUB end-to-end regression if the existing selector and parser tests do not cover an identified behavior gap; keep tests in existing `font_test.go`.
-- [ ] Run focused GSUB FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] Trace both GSUB selected-lookup parser paths from Script/LangSys feature selection through normalized variation coordinates, first-matching FeatureVariationRecord selection, alternate Feature lookup extraction, and LookupList ordering; both paths call the same selector and independently replace the exact selected FeatureList entry before deduplicating and ordering LookupList indices.
+- [x] Verify first-match priority, non-matching-record continuation, and malformed later-record rejection: existing selector tests cover first matching record wins, malformed later-record rejection, all-condition matching, and non-matching fallback; the GSUB end-to-end test covers selected alternate execution and base-feature fallback.
+- [x] Audit alternate Feature table parsing for FeatureParams preservation, lookup-count bounds, duplicate/order handling, and exact FeatureList index replacement semantics; the validator enforces strictly increasing Feature indices, in-range lookup indices, valid table offsets, and the selector copies the complete alternate Feature table (including FeatureParams) for the corresponding FeatureList index.
+- [x] No additional regression was added: the existing selector and GSUB parser/shaper tests already cover the audited behaviors, so duplicating generic selector tests would not add distinct coverage.
+- [x] User-reported full validation on the audited `main` code: `go test ./... -json -timeout=300s` — all tests passed.
 
-**Status:** IN PROGRESS (0%). Initial source review confirms the selector validates the complete FeatureVariations structure before choosing the first matching record, and existing tests cover first-match selection, malformed later records, multi-feature replacement, and zero substitution offsets. The two GSUB parser paths still require a side-by-side audit. No full OpenType conformance claim is implied.
+**Status:** COMPLETE (100%). Both GSUB parser paths share FeatureVariations selection semantics and correctly apply alternate Feature tables by FeatureList index before LookupList ordering. Existing tests already cover first-match priority, non-matching fallback, malformed later records, multiple feature replacement, FeatureParams preservation, and end-to-end alternate shaping; no duplicate test was necessary. User reports the full suite passes. No full OpenType conformance claim is implied.
+
+## GSUB Stage 3962 — Variation-axis normalization and FeatureVariations boundary audit
+
+- [ ] Trace fvar axis metadata, user coordinate overrides, default-coordinate filling, clamping/rejection policy, and normalized coordinate generation used by GSUB FeatureVariations.
+- [ ] Audit avar segment-map application (including identity/default mappings, endpoint handling, ordering, and malformed maps) against the normalized coordinates consumed by ConditionTable Format 1.
+- [ ] Verify GSUB and GPOS FeatureVariations receive equivalent normalized coordinates for the same font and override set; add a focused regression only if a real discrepancy or uncovered boundary is found.
+- [ ] Keep all regression additions in existing `font_test.go`; do not add test files or claim unsupported variation behavior.
+- [ ] Run focused variation/FeatureVariations tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IN PROGRESS (0%). This stage audits the upstream coordinate pipeline that feeds FeatureVariations; it does not assume that fvar/avar support is complete.
