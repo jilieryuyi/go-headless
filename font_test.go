@@ -31161,6 +31161,49 @@ func TestFontMetricsWithMVARCaretAndUnderline(t *testing.T) {
 }
 
 
+func TestFontMetricsWithMVARCaretMetricsRejectsSignedOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		tag string
+		table string
+		fieldOffset int
+	}{
+		{name: "horizontal offset", tag: "hcof", table: "hhea", fieldOffset: 22},
+		{name: "horizontal rise", tag: "hcrn", table: "hhea", fieldOffset: 18},
+		{name: "horizontal run", tag: "hcrs", table: "hhea", fieldOffset: 20},
+		{name: "vertical offset", tag: "vcof", table: "vhea", fieldOffset: 22},
+		{name: "vertical rise", tag: "vcrn", table: "vhea", fieldOffset: 18},
+		{name: "vertical run", tag: "vcrs", table: "vhea", fieldOffset: 20},
+	} {
+		for _, boundary := range []struct {
+			name string
+			base, delta int16
+		}{
+			{name: "positive overflow", base: 32767, delta: 1},
+			{name: "negative underflow", base: -32768, delta: -1},
+		} {
+			t.Run(tc.name+"/"+boundary.name, func(t *testing.T) {
+				store := makeHVARItemVariationStore(boundary.delta)
+				records := []struct {
+					tag string
+					outer, inner uint16
+				}{{tag: tc.tag, outer: 0, inner: 0}}
+				font := buildMVARMetricsTestFont(makeMVARTable(store, records, 8))
+				table := make([]byte, 36)
+				binary.BigEndian.PutUint32(table[:4], 0x00010000)
+				binary.BigEndian.PutUint16(table[tc.fieldOffset:tc.fieldOffset+2], uint16(boundary.base))
+				offset := uint32(len(font.data))
+				font.data = append(font.data, table...)
+				font.tables[tc.table] = FontTable{Offset: offset, Length: uint32(len(table))}
+				if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+					t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, boundary.base, boundary.delta)
+				}
+			})
+		}
+	}
+}
+
+
 func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T) {
 	mvar := makeMVARTable(makeHVARItemVariationStore(100), []struct {
 		tag string
