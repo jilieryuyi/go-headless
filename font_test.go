@@ -35320,7 +35320,7 @@ func TestVariationMetricTablesRejectMapsEmbeddedInItemVariationData(t *testing.T
 		storeOffset := headerSize
 		const regionOffset = 16
 		const itemDataOffset = 26
-		data := make([]byte, itemDataOffset+10)
+		data := make([]byte, storeOffset+itemDataOffset+10)
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint32(data[4:], uint32(storeOffset))
 		mapOffset := storeOffset + itemDataOffset + 8
