@@ -374,6 +374,23 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	for _, operation := range plan {
 		switch operation.LookupType {
+		case 3:
+			// This renderer has no user-facing alternate-selection API yet.
+			// Choose the first encoded alternate deterministically, and honor
+			// Lookup subtable precedence by stopping at the first Coverage hit.
+			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
+			for i := range shaped.Clusters {
+				cluster := &shaped.Clusters[i]
+				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) {
+					continue
+				}
+				for _, subtable := range operation.AlternateSubtables {
+					if alternates, ok := subtable[cluster.GlyphID]; ok && len(alternates) > 0 {
+						cluster.GlyphID = alternates[0]
+						break
+					}
+				}
+			}
 		case 4:
 			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
 			for start := 0; start < len(shaped.Clusters); {
