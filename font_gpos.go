@@ -2339,26 +2339,35 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	}
 	if rightToLeft {
 		// Resolve horizontal origins from left to right after the reverse
-		// cross-stream pass. In an RTL chain, positioning a glyph to the
-		// left can move a glyph that was already attached to its right.
-		// Computing X in forward order naturally carries that accumulated
-		// offset through the complete chain without changing RTL Y ownership.
+		// cross-stream pass. Carry a cursive adjustment into the next pair
+		// only when the two pairs share an adjacent glyph boundary. A
+		// LookupFlag-skipped glyph (or a no-glyph source cluster) contributes
+		// its advance to the pair that crosses it, but breaks horizontal
+		// attachment propagation into the following pair.
+		originalXOffsets := make([]float64, len(shaped.Clusters))
+		for i := range shaped.Clusters {
+			originalXOffsets[i] = shaped.Clusters[i].XOffset
+		}
+		var inheritedXOffset float64
 		for pair := 0; pair+1 < len(eligible); pair++ {
 			leftIndex, rightIndex := eligible[pair], eligible[pair+1]
 			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
 			if !appliedPairs[pairKey] {
+				inheritedXOffset = 0
 				continue
 			}
 			left, right := &shaped.Clusters[leftIndex], &shaped.Clusters[rightIndex]
 			exit, ok := lookup.records[left.GlyphID]
 			if !ok || exit.Exit == nil {
+				inheritedXOffset = 0
 				continue
 			}
 			entry, ok := lookup.records[right.GlyphID]
 			if !ok || entry.Entry == nil {
+				inheritedXOffset = 0
 				continue
 			}
-			leftPenX := left.XOffset + left.Advance
+			leftPenX := originalXOffsets[leftIndex] + inheritedXOffset + left.Advance
 			for skipped := leftIndex + 1; skipped < rightIndex; skipped++ {
 				leftPenX += shaped.Clusters[skipped].Advance
 				if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
@@ -2378,6 +2387,10 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 				return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
 			}
 			right.XOffset = newXOffset
+			inheritedXOffset = 0
+			if rightIndex == leftIndex+1 {
+				inheritedXOffset = newXOffset - originalXOffsets[rightIndex]
+			}
 		}
 	}
 	return nil
