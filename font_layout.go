@@ -248,23 +248,31 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				minimumBytes = 8
 			}
 			if target < absolute || target > len(lookupData)-minimumBytes {
-				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target is outside the LookupList region", tag, i, j)
+				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
-			// A Lookup's subtable offsets are relative to its own start, but
-			// subtable bytes may be stored after later Lookup records. They
-			// must not, however, point into another Lookup record's header/body.
-			for k, otherStart := range orderedLookupStarts {
-				if otherStart == absolute {
+			// Lookup records contain only their fixed header, subtable-offset
+			// array, and optional MarkFilteringSet word. Subtable payloads may
+			// legitimately be interleaved after those record bytes, so the
+			// interval up to the next Lookup start is not wholly record data.
+			for k, otherStart := range lookupStarts {
+				if otherStart == absolute || otherStart > len(lookupData)-6 {
 					continue
 				}
-				otherEnd := len(lookupData)
-				if k+1 < len(orderedLookupStarts) {
-					otherEnd = orderedLookupStarts[k+1]
+				otherFlag := binary.BigEndian.Uint16(lookupData[otherStart+2:])
+				otherCount := int(binary.BigEndian.Uint16(lookupData[otherStart+4:]))
+				otherExtra := 0
+				if otherFlag&0x0010 != 0 {
+					otherExtra = 2
 				}
-				if target >= otherStart && target < otherEnd {
+				otherRecordEnd := otherStart + 6 + 2*otherCount + otherExtra
+				if otherRecordEnd > len(lookupData) {
+					otherRecordEnd = len(lookupData)
+				}
+				if target >= otherStart && target < otherRecordEnd {
 					return nil, errors.New("goheadless: invalid " + tag + " table: lookup " + strconv.Itoa(i) + " subtable " + strconv.Itoa(j) + " target " + strconv.Itoa(target) + " points into Lookup " + strconv.Itoa(k) + " record")
 				}
 			}
+
 			subtableStarts[j] = subOffset
 		}
 		orderedSubtableStarts := append([]int(nil), subtableStarts...)
