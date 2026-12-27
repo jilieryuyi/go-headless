@@ -797,3 +797,48 @@ func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t 
 		t.Fatalf("visual fragments = %#v, want four visual fragments retaining alternating inline styles", lines[0].Fragments)
 	}
 }
+
+
+func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\\u2067אב\\u2069B"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\\u2067", Advance: 0},
+		{Text: "א", Advance: 4},
+		{Text: "ב", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "B", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil { t.Fatal(err) }
+	if len(lines) != 1 { t.Fatalf("lines = %#v, want one line", lines) }
+	var visualText string
+	var visualSpans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		visualSpans = append(visualSpans, fragment.SourceSpans...)
+	}
+	wantVisualText := "A\\u2067בא\\u2069B"
+	if visualText != wantVisualText {
+		t.Fatalf("RLI visual text = %q, want %q", visualText, wantVisualText)
+	}
+	wantSourceStarts := []int{0, 1, 5, 3, 7, 10}
+	if len(visualSpans) != len(wantSourceStarts) {
+		t.Fatalf("RLI visual spans = %#v, want %d clusters", visualSpans, len(wantSourceStarts))
+	}
+	for i, span := range visualSpans {
+		if span.StartByte != wantSourceStarts[i] {
+			t.Errorf("visual span %d (%q) starts at byte %d, want original source byte %d", i, span.Text, span.StartByte, wantSourceStarts[i])
+		}
+		if span.Text == "א" || span.Text == "ב" {
+			if span.Direction != "rtl" {
+				t.Errorf("isolated Hebrew cluster %q direction = %q, want rtl", span.Text, span.Direction)
+			}
+		}
+	}
+}
