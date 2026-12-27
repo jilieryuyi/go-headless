@@ -31,13 +31,15 @@
 - [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed on the synchronized `main` checkout.
 - [ ] If the full suite exposes a regression, fix it in the existing GPOS test module and rerun the suite.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commits `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2` and `5e475215477ed5c7cc4dc16f2f5ce9c810e190ee`; a follow-up verification caught and corrected the remaining LTR vertical call as well. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE VALIDATION PASSED.
+
+**Evidence:** User-reported package compilation failure identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commits `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2` and `5e475215477ed5c7cc4dc16f2f5ce9c810e190ee`; a follow-up verification caught and corrected the remaining LTR vertical call as well. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
 
 ---
 
 
 
-**Additional regression expansion (2026-12-27):** Expanded `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` to exercise a mark before the retained continuation (first component), a mark after it but still inside the span (second component), and a mark after the span (final-component fallback). Commit: `da29b6db59785fd5ed396e9335da50c5980ecdf2`. This is committed but not locally executed; focused and full-suite validation remain pending.
+**Additional regression expansion (2026-12-27):** Expanded `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` to exercise a mark before the retained continuation (first component), a mark after it but still inside the span (second component), and a mark after the span (final-component fallback). Commit: `da29b6db59785fd5ed396e9335da50c5980ecdf2`. This is committed and included in the subsequent user-reported passing full-suite run (`go test ./... -json -timeout=300s`).
 # Go-Headless Development Plan
 
 > This is the chronological execution ledger. Product scope and subsystem architecture remain defined by [Browser Architecture Roadmap](browser-architecture-roadmap.md); module contracts are described in [Architecture](architecture.md).
