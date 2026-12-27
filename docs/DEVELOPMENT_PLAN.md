@@ -1,3 +1,20 @@
+## Stage 3xzw — Fail closed for unresolved GPOS Anchor format 2 point references (2026-12-27)
+
+- [x] Preserve the Anchor format discriminator and format-2 point index when parsing bounded GPOS Anchor tables.
+- [x] Prevent format-2 anchors from being consumed as if their X/Y fields were absolute design-unit coordinates when no glyph-outline point resolver is available.
+- [x] Extend the existing `font_test.go` Anchor parser regression to assert retained metadata and explicit rejection at positioning time.
+- [ ] Run the focused Anchor/GPOS positioning tests and `go test ./... -json -timeout=300s` on the updated `main` checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Evidence:** The previous parser validated the eight-byte Anchor format-2 record but discarded its point index; downstream positioning then silently treated X/Y as an ordinary coordinate anchor. The anchor model now retains `AnchorFormat` and `PointIndex`. `effectiveGPOSAnchorPosition` returns an explicit error for format 2 until glyph-outline point resolution is implemented, avoiding silently incorrect mark/cursive placement. Format 1/3 behavior and manually constructed coordinate anchors remain unchanged. Regression coverage was added to the existing `TestOpenTypeMarkToBasePositioning` in `font_test.go`; no test file was added. Commits: `67f8df72c550f3a2d40c0b62e634b24718bfd380` and `fa8f84527e26339eb46834dc980fb7d80899fa80`. CI is excluded.
+
+**Acceptance:** Anchor format 2 point references are retained and never misinterpreted as absolute coordinates; unsupported positioning fails explicitly until a real outline-point resolver is available.
+
+**Follow-up:** Implement outline-point resolution for simple and composite glyphs, then remove the fail-closed positioning error only when point-index bounds and transformed composite point semantics are covered.
+
+---
+
 ## Stage 3xxz — Preserve pre-matched pairs during RTL CursivePos propagation (2026-12-27)
 
 - [x] Add a regression in the existing `font_test.go` module for a CursivePos invocation that receives an already-matched first pair and a new second pair.
