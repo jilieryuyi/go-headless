@@ -364,9 +364,8 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		}
 		level := stack[len(stack)-1].level
 		// The bidi package exposes run direction but not the resolved
-		// embedding level. A run's neighboring directions let us recover
-		// the common level-2 case: an even-direction run (typically digits)
-		// between two odd-direction runs in an LTR paragraph.
+		// embedding level. resolvedLevels carries bounded cluster-context
+		// inferences for cases where direction parity is insufficient.
 		if i < len(resolvedLevels) && resolvedLevels[i] > level {
 			level = resolvedLevels[i]
 		}
