@@ -8032,3 +8032,29 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] After green validation, extend coverage to MarkToLigature, MarkToMark, MarkAttachmentType, and UseMarkFilteringSet precedence.
 
 **Status:** TEST COMMIT `261badbbc57127ae9d50050cae531edc97f09a1f` remains unvalidated; the latest reported full-suite run failed in the Runtime owner timer-panic regression. CI results are excluded.
+
+### Runtime owner timer panic recovery validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the timer callback execution-state fix.
+- [x] Accept the owner-loop idle-state normalization and deferred timer watcher/interrupt cleanup.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Fix commit: `c192bf6d358f456eca788df957977dece357d9bd`. CI results are excluded.
+
+### GPOS LookupFlag cross-type validation closure — Stage 4056 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the Stage 4056 regression commit.
+- [x] Accept IgnoreMarks behavior for PairPos, CursivePos, and MarkToBase referenced lookups.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Test commit: `261badbbc57127ae9d50050cae531edc97f09a1f`. CI results are excluded.
+
+## Font shaping Stage 4057 — Mark attachment filtering and LookupFlag precedence — 2026-12-27
+
+- [x] Add MarkToLigature coverage proving a mark outside the selected MarkAttachmentType is skipped while searching for the ligature parent.
+- [x] Add MarkToMark coverage proving filtered intervening marks do not block lookup of the eligible preceding mark.
+- [x] Verify UseMarkFilteringSet takes precedence over MarkAttachmentType.
+- [x] Verify IgnoreMarks takes precedence over UseMarkFilteringSet, including for a glyph present in the selected mark set.
+- [x] Keep all regressions in the existing `font_test.go` module test file.
+
+**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `66b42236b34f9883802d72bb583beb5a471ed529`. The user's latest successful full-suite result predates this new test commit and is not treated as its validation.
+
+**Next:** After validation, expand LookupFlag cases to IgnoreBaseGlyphs/IgnoreLigatures and malformed/missing GDEF class definitions. Then audit Device/VariationIndex error propagation and arithmetic overflow rollback across all GPOS value-record and attachment paths. CI results are excluded.
