@@ -5780,3 +5780,12 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** Replaced the invalid chained-output assertion with two execution cases against the same parsed Lookup: glyph 0 must be transformed by the first wrapped subtable to glyph 1; glyph 1 must skip the first subtable and be transformed by the second wrapped subtable to glyph 2. The parsed-subtable count and ordering assertions remain intact.
 - **Commit:** `e11722ad6354f11f66a03d8bc95c7584651bbe77`.
 - **Validation:** Not run in this connector-only environment. Run the focused test and then `go test ./... -json -timeout=300s` locally. Do not mark complete until the user reports both pass.
+
+
+## GSUB same-Lookup subtable ordering: correct Stage 3898 expectation — 2026-12-27
+
+- **Status:** TEST EXPECTATION CORRECTED ON REMOTE MAIN; local checkout synchronization and test validation still pending.
+- **Correction to historical Stage 3898:** The earlier statement that two subtables within one Lookup should chain glyph 0 -> 1 -> 2 was incorrect. A GSUB Lookup tests its subtables in order and uses the first matching subtable for a given application; it does not feed the result of one matching subtable into the next subtable of that same Lookup. The correct execution regression checks glyph 0 -> 1 through the first subtable and, independently, glyph 1 -> 2 through the second subtable.
+- **Source of current reported failure:** The user's latest log still contains the obsolete failure text `want sequential glyph 0 -> 1 -> 2`. The committed remote `font_test.go` no longer contains that assertion and instead contains the two independent cases. The report therefore does not correspond to the currently committed test source.
+- **Verified remote state:** `font_test.go` at `main` contains both `first wrapped subtable` and `second wrapped subtable` cases and does not contain the obsolete assertion. The corresponding commits are `e11722ad6354f11f66a03d8bc95c7584651bbe77` (test) and `f3370e3a58fb1174e1847a56b6fc4fe78e42b236` (plan).
+- **Next action:** Fast-forward the local `main` checkout to `origin/main`, rerun the focused test and full suite, and use the new output if any. Do not modify production GSUB execution based on the obsolete assertion.
