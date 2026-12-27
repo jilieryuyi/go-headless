@@ -786,3 +786,16 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** The fuzz seed corpus passes under ordinary `go test`; no decoder-accepted ItemVariationStore is rejected by the metric-table subtable range probe, and all returned ranges are valid and disjoint.
+
+
+## Stage 173 — Expand ItemVariationStore fuzz seeds for zero-width rows and long deltas (2026-12-28)
+
+- [x] Extend the existing ItemVariationStore subtable-range fuzz corpus with a zero-row subtable, multiple zero-width rows, and LongWords delta encoding.
+- [x] Include the region reference and complete region-list extent in the LongWords fixture.
+- [x] Keep all cases in the existing `font_test.go` fuzz target; no new test file.
+- [x] Commit directly to `main`: `64162ef2`; correct the LongWords fixture extent in `35502f45`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 173.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** Ordinary `go test` seed execution accepts the valid empty-row and LongWords fixtures; the range probe and full decoder agree on the resulting subtable ranges.
