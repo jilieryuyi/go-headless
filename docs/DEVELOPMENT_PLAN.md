@@ -7803,3 +7803,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Re-run the complete `go test ./... -json -timeout=300s` suite.
 
 **Status:** SYNTAX FIX COMMITTED; Stage 4044 runtime validation remains pending. Fix commit: `7b83826f519b85dee2cbc3363e3efa0dbd31837b`.
+
+
+## Font shaping Stage 4045 — GPOS contextual dependency atomicity and multi-subtable resolution — 2026-12-27
+
+- [x] Add a regression proving that a later missing referenced LookupList entry does not leave an earlier valid SinglePos adjustment partially applied.
+- [x] Add a regression proving an out-of-range PosLookupRecord SequenceIndex fails without mutating the original shaped clusters.
+- [x] Add a regression proving a referenced LookupList entry with multiple parsed subtables retains its original index and checks later subtables when earlier ones do not match.
+- [x] Keep all additions in the existing `font_test.go` module test file.
+- [ ] Run the focused Stage 4045 regressions on the synchronized local checkout.
+- [ ] Run `go test ./... -json -timeout=300s` after this test-only hardening increment.
+
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `0fbf1ec3cc2e79cbfc31f0410ff4e53d7d8aafd9`.
+
+**Validation boundary:** The user reports that the full `go test ./... -json -timeout=300s` suite passed immediately before this increment. That confirms the prior Stage 4044 GPOS binary-to-execution integration on the user's checkout, but does not validate these newly added Stage 4045 regressions. No Go test command was executed in this environment. CI results are excluded.
+
+## Font shaping Stage 4046 — GPOS contextual dependency cycles and recursion limits
+
+- [ ] Add a binary-to-execution regression for a contextual lookup that directly or indirectly references itself.
+- [ ] Verify cyclic references fail deterministically with the contextual GPOS cycle error and do not partially mutate shaped clusters.
+- [ ] Add a bounded-depth chain regression at and beyond the configured recursion limit.
+- [ ] Keep tests in `font_test.go` and run focused plus full local tests.
+
+**Status:** TODO — next hardening increment after Stage 4045 local validation.
