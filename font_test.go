@@ -35193,8 +35193,7 @@ func TestItemVariationStoreEncodedLengthRejectsOverlappingStructures(t *testing.
 
 func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.T) {
 	const axisCount = 64
-	const regionCount = 16000
-	const storeOffset = 24
+	const regionCount = 16132
 	const regionStart = 8
 	const regionBytes = axisCount * regionCount * 6
 	makeTable := func(kind string) []byte {
