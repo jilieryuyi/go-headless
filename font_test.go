@@ -28278,7 +28278,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if metricsErr != nil {
 		t.Fatalf("read DejaVu Sans metrics for mark attachment: %v", metricsErr)
 	}
-	markToLigatureScale = 20 / float64(fontMetricsForAnchors.UnitsPerEm)
+	markToLigatureScale := 20 / float64(fontMetricsForAnchors.UnitsPerEm)
 	markCoordinates, coordinateErr := font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
 	if coordinateErr != nil {
 		t.Fatalf("normalize DejaVu Sans variation coordinates: %v", coordinateErr)
