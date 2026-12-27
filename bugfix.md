@@ -6911,6 +6911,6 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Component mapping validated each metadata entry against the ligature's component sequence but did not verify that the flattened entries faithfully represented the continuation cluster's original source text.
 - **Fix:** Concatenate the preserved flattened component strings and require an exact match with candidate.Text before advancing the component index. On mismatch, invalidate the complete mapping for that mark; do not mutate source text or metadata.
 - **Coverage:** Extended TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent in font_gdef_test.go with a source/metadata mismatch where stale metadata otherwise matches a ligature component; assert the mark remains unattached and metadata is preserved.
-- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. No local Go runtime is available in this editing environment.
 - **CI:** Ignored completely.
 - **Commits:** b15b8b17c093b69474a834a675b4fab6969ca2e3 (fix), a08dcd9d2087e4706de1590914b760ade03283c2 (regression).
