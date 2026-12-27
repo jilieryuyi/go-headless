@@ -20,15 +20,30 @@
 
 
 
+
+## Font Stage 4086 — Verify independent VVAR metric-map delta selection (2026-12-28)
+
+- [x] Build a valid ItemVariationStore with distinct delta rows and assign different rows to the four VVAR metric maps.
+- [x] Evaluate advance-height, top-side-bearing, bottom-side-bearing, and vertical-origin map slots independently.
+- [x] Assert each slot returns the delta selected by its own map rather than accidentally reusing another slot's mapping.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local full-suite validation for this regression. CI is ignored.
+
+**Status:** IN PROGRESS — independent-slot regression committed; awaiting user-local validation.
+
+**Acceptance:** Each VVAR metric slot resolves its own DeltaSetIndexMap entry and evaluates the corresponding ItemVariationStore delta.
+
+---
+
 ## Font Stage 4085 — Verify valid VVAR format-zero maps across all slots and layouts (2026-12-28)
 
 - [x] Add positive parser coverage for format-zero DeltaSetIndexMaps in all four VVAR slots.
 - [x] Exercise maps physically before and after the ItemVariationStore.
 - [x] Verify parsed entries preserve the expected outer/inner delta-set index.
 - [x] Keep tests in the existing `font_test.go`; no new test file, production dependency, or parser change.
-- [ ] Obtain user-local full-suite validation for the new regression cases. CI is ignored.
+- [x] Obtain user-local full-suite validation: user reports `go test ./... -json -timeout=300s` passes (2026-12-28) on the current `main`, including the Stage 4085 positive format-zero cases. CI is ignored.
 
-**Status:** IN PROGRESS — regression coverage committed; awaiting user-local validation.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).
 
 **Acceptance:** All four VVAR map slots accept a structurally valid format-zero map in either supported physical layout, while Stage 4084's format-one rejection remains intact.
 
