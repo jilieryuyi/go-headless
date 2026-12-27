@@ -5,9 +5,9 @@
 - [x] Cover zero counts, truncated format-0/format-1 entry arrays, and counts beyond the supported axis-map limit.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit regression coverage directly to `main` (`2a06cdcf`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — malformed header/count/entry-boundary cases are committed; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — malformed header/count/entry-boundary cases are committed and the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** The direct avar DeltaSetIndexMap parser rejects malformed headers and truncated or excessive entry arrays without panic or partial success; full local tests pass. CI is ignored.
 
@@ -92,8 +92,20 @@
 - [x] Add the maximum valid `(outer=65535, inner=65535)` four-byte entry for both decoders and verify the exact decoded values and encoded extent.
 - [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`ad42af95`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stages 125–126. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — integer-boundary regression coverage is committed; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — both DeltaSetIndexMap decoders reject overflowing outer indices and preserve the maximum uint16 pair; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** Both DeltaSetIndexMap implementations reject unrepresentable VariationIndex values and accept the maximum uint16 pair without truncation; the complete local test suite passes. CI is ignored.
+## Stage 127 — Reject out-of-range avar 2.0 VariationIndex references (2026-12-28)
+
+- [x] Add end-to-end normalization coverage for an avar 2.0 AxisIndexMap entry whose outer index is not present in the ItemVariationStore.
+- [x] Add corresponding coverage for an inner index beyond the selected ItemVariationData row count.
+- [x] Assert both malformed references fail with the specific VariationIndex bounds diagnostic rather than silently producing a coordinate.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`84a75eb5`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed avar 2.0 map references are covered through public coordinate normalization; full local validation is pending. CI is ignored.
+
+**Acceptance:** avar 2.0 normalization rejects out-of-range outer and inner VariationIndex references with actionable errors; complete local tests pass. CI is ignored.
