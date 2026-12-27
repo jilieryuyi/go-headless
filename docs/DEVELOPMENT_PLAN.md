@@ -189,3 +189,14 @@
 
 **Status:** IN_PROGRESS — fixture now selects the appropriate Latin Script explicitly; local validation is pending. CI is excluded.
 
+
+## Stage 4l — Isolate DejaVu Latin `liga` lookup selection from execution (2026-12-27)
+
+- [x] Audit the pinned DejaVu Sans binary: its `latn` default LangSys selects FeatureRecord 19 (`liga`), which references GSUB LookupList index 18 (LookupType 4).
+- [x] Inspect Lookup 18's LigatureSubst Format 1 payload: Coverage contains glyph 73 and its LigatureSet contains the three-component rule with following glyphs 73 and 76, matching the expected `f`-`f`-`i` sequence in the font's glyph map.
+- [x] Add a focused assertion to the existing real-font test that independently parses the selected Latin GSUB lookups and verifies the `f-f-i` rule is present before exercising `ShapeText`.
+- [ ] Await local test output to determine whether failure occurs in Feature/Ligature lookup selection or in the GSUB execution pipeline; use the new assertion as the boundary.
+- [ ] If the direct lookup assertion passes but shaping still returns six clusters, instrument the execution-plan operation for Lookup 18 and correct the execution path rather than changing feature selection.
+
+**Status:** IN_PROGRESS — the fixture now separates parser selection from execution; local test execution is pending. CI is excluded.
+
