@@ -6,9 +6,9 @@
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [ ] Run focused MarkToBase/composite outline tests and `go test ./... -json -timeout=300s`.
 
-**Status:** IMPLEMENTATION COMMITTED; LOCAL VALIDATION BLOCKED BY A REPORTED COMPILE ERROR; FOLLOW-UP FIX COMMITTED, VALIDATION PENDING.
+**Status:** IMPLEMENTATION COMMITTED; SECOND COMPILE ERROR REPORTED IN REGRESSION ASSERTION; FIX COMMITTED, VALIDATION PENDING.
 
-**Evidence:** MarkToBase now binds the matched base cluster before resolving its anchor, and passes that glyph's ID into the format-2 resolver. The existing composite outline fixture now exercises full MarkToBase attachment using a composite base point, verifies resulting offsets, and confirms an out-of-range point fails without changing the mark. Commits: `b92d56ff36c5dcd491eccfffe35445e8c66d9591`, `e3523e59bda8bdab5adfb6849ee1b74977b35e4b`, and follow-up compile-scope hardening `31b45865b9fd9e2e06e82efdc560d34c90a24336`. CI is excluded.
+**Evidence:** MarkToBase now binds the matched base cluster before resolving its anchor, and passes that glyph's ID into the format-2 resolver. The existing composite outline fixture now exercises full MarkToBase attachment using a composite base point, verifies resulting offsets, and confirms an out-of-range point fails without changing the mark. Commits: `b92d56ff36c5dcd491eccfffe35445e8c66d9591`, `e3523e59bda8bdab5adfb6849ee1b74977b35e4b`, and follow-up compile-scope hardening `31b45865b9fd9e2e06e82efdc560d34c90a24336`, and deep-equality assertion fix `70b12b852da1c19814b6e03297f8240735cf10a6`. CI is excluded.
 
 **Acceptance:** A parsed or constructed MarkToBase lookup with an Anchor format 2 base anchor positions a mark using the selected base glyph's transformed outline point; out-of-range indices propagate an error without partially mutating shaped clusters.
 
