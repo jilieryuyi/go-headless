@@ -29,7 +29,12 @@ type gposPairAdjustment struct {
 	SecondValueRecordPresent bool
 }
 
-type gposMarkBaseAnchor struct { X, Y int16; XDevice, YDevice *gposDeviceTable }
+type gposMarkBaseAnchor struct {
+	X, Y int16
+	AnchorFormat uint16
+	PointIndex uint16
+	XDevice, YDevice *gposDeviceTable
+}
 type gposMarkBaseRecord struct { Class uint16; Anchor gposMarkBaseAnchor }
 type gposMarkBaseLookup struct { marks map[uint16]gposMarkBaseRecord; bases map[uint16][]*gposMarkBaseAnchor; classCount uint16 }
 type gposMarkLigatureAttach struct { Components [][]*gposMarkBaseAnchor }
@@ -1992,17 +1997,19 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 	if len(anchor) < 6 {
 		return nil, errors.New("goheadless: GPOS mark attachment anchor out of bounds")
 	}
+	format := binary.BigEndian.Uint16(anchor[:2])
 	result := &gposMarkBaseAnchor{
 		X: int16(binary.BigEndian.Uint16(anchor[2:4])),
 		Y: int16(binary.BigEndian.Uint16(anchor[4:6])),
+		AnchorFormat: format,
 	}
-	format := binary.BigEndian.Uint16(anchor[:2])
 	switch format {
 	case 1:
 	case 2:
 		if len(anchor) < 8 {
 			return nil, errors.New("goheadless: truncated GPOS Anchor format 2")
 		}
+		result.PointIndex = binary.BigEndian.Uint16(anchor[6:8])
 	case 3:
 		if len(anchor) < 10 {
 			return nil, errors.New("goheadless: truncated GPOS Anchor format 3")
@@ -3932,6 +3939,9 @@ type gposDeviceContext struct {
 // deltas after scaling the base design-unit coordinates.
 func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDeviceContext, scale float64) (float64, float64, error) {
 	if anchor == nil { return 0, 0, nil }
+	if anchor.AnchorFormat == 2 {
+		return 0, 0, errors.New("goheadless: GPOS Anchor format 2 requires glyph outline point resolution")
+	}
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return 0, 0, errors.New("goheadless: GPOS Anchor scale must be finite")
 	}
