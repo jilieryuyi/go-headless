@@ -243,8 +243,6 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 			leave()
 		}
 		if chainRules, ok := nestedChainContexts[record.LookupListIndex]; ok {
-			leave, enterErr := path.enter(record.LookupListIndex, depth+1)
-			if enterErr != nil { return false, nil, enterErr }
 			nestedLookup := openTypeContextSubstitutionLookup{
 				LookupIndex: int(record.LookupListIndex), ChainRules: chainRules,
 				Substitutions: substitutions, Multiples: multiples, Ligatures: ligatures,
@@ -253,11 +251,10 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				GlyphDefinition: gdef, NestedLookupFlags: nestedFlags, NestedMarkFilteringSets: nestedMarkSets,
 			}
 			for _, nestedRule := range chainRules {
-				matched, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraph(clusters, target, nestedRule, nestedLookup)
-				if nestedErr != nil { leave(); return false, nil, nestedErr }
+				matched, nestedErr := applyOpenTypeChainContextSubstitutionRuleGraph(clusters, target, nestedRule, nestedLookup, path, depth+1)
+				if nestedErr != nil { return false, nil, nestedErr }
 				if matched { break }
 			}
-			leave()
 		}
 	}
 	return true, removedOrigins, nil
@@ -265,7 +262,7 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 // applyOpenTypeChainContextSubstitutionRuleGraph matches backtrack, input,
 // and lookahead sequences using the outer lookup's filtering flags, then applies
 // its encoded nested actions through the shared contextual execution graph.
-func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup) (bool, error) {
+func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int) (bool, error) {
 	if clusters == nil || rule == nil || start < 0 || start >= len(*clusters) || len(rule.Input) == 0 {
 		return false, nil
 	}
@@ -304,11 +301,11 @@ func applyOpenTypeChainContextSubstitutionRuleGraph(clusters *[]ShapedCluster, s
 	for i, position := range sequencePositions {
 		contextRule.Input[i] = []uint16{(*clusters)[position].GlyphID}
 	}
-	var path openTypeGSUBNestedLookupPath
-	leave, err := path.enter(uint16(lookup.LookupIndex), 0)
+	if path == nil { path = &openTypeGSUBNestedLookupPath{} }
+	leave, err := path.enter(uint16(lookup.LookupIndex), depth)
 	if err != nil { return false, err }
 	defer leave()
-	_, _, err = applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+	_, _, err = applyOpenTypeContextSubstitutionRuleGraph(clusters, start, contextRule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, path, depth)
 	return true, err
 }
 
@@ -514,7 +511,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 					leave, pathErr := path.enter(uint16(lookup.LookupIndex), 0)
 					if pathErr != nil { return pathErr }
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
-					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+					matched, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, lookup.Substitutions, lookup.Multiples, lookup.Ligatures, lookup.NestedContexts, lookup.NestedReverseChains, lookup.NestedChainContexts, lookup.LookupFlag, lookup.MarkFilteringSet, lookup.GlyphDefinition, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
 					leave()
 					if applyErr != nil { shaped.Clusters = before; return applyErr }
 					if matched { break }
@@ -526,7 +523,7 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 			for start := 0; start < len(shaped.Clusters); start++ {
 				for _, rule := range lookup.ChainRules {
 					before := append([]ShapedCluster(nil), shaped.Clusters...)
-					matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, *lookup)
+					matched, applyErr := applyOpenTypeChainContextSubstitutionRuleGraph(&shaped.Clusters, start, rule, *lookup, nil, 0)
 					if applyErr != nil { shaped.Clusters = before; return applyErr }
 					if matched { break }
 				}
