@@ -12584,7 +12584,6 @@ func TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute(t *t
 func TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation(t *testing.T) {
 	// Four class pairs each carry independent VariationIndex references in
 	// both ValueRecords. This catches matrix-index and Device-slot bleed.
-	const matrixEnd = 32
 	const coverageOffset = 32
 	const class1Offset = 40
 	const class2Offset = 50
@@ -12628,7 +12627,7 @@ func TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation(t *testing.
 	binary.BigEndian.PutUint16(data[class2Offset+8:], 1)
 
 	deltas := []int32{2, 4, 6, 8, 10, 12, 14, 16}
-	for index, delta := range deltas {
+	for index := range deltas {
 		offset := firstDeviceOffset + index*6
 		binary.BigEndian.PutUint16(data[offset:], 0) // outer index
 		binary.BigEndian.PutUint16(data[offset+2:], uint16(index))
@@ -12689,7 +12688,6 @@ func TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation(t *testing.
 				pair.first, pair.second, left, right)
 		}
 	}
-	_ = matrixEnd // documents the inline matrix extent used by the fixture
 }
 
 func TestOpenTypePairPositionFormat2VariationIndexReferenceBounds(t *testing.T) {
