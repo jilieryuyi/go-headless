@@ -22471,3 +22471,30 @@ func TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNextGPOSLookupGlyphSkipsGlyphlessClusters(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{Text: "\u200b", HasGlyph: false},
+		{GlyphID: 20, HasGlyph: true},
+		{Text: "\u00ad", HasGlyph: false},
+		{GlyphID: 30, HasGlyph: true},
+	}
+	lookup := gposPairLookup{}
+	for _, tc := range []struct {
+		start int
+		want  int
+	}{
+		{start: 0, want: 0},
+		{start: 1, want: 2},
+		{start: 2, want: 2},
+		{start: 3, want: 4},
+		{start: 4, want: 4},
+		{start: 5, want: -1},
+	} {
+		if got := nextGPOSLookupGlyph(clusters, tc.start, lookup); got != tc.want {
+			t.Errorf("nextGPOSLookupGlyph(start=%d) = %d, want %d", tc.start, got, tc.want)
+		}
+	}
+}
