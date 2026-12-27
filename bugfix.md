@@ -6903,3 +6903,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. Tests were run by the user; no local Go runtime is available in this editing environment.
 - **CI:** Ignored completely.
 - **Commits:** b7bf7e5dda3b92da6a4c7cdc7780bd9096b1a603 (fix), 10080a897281283057aacfdd8acfaef0a69e08c0 and 8673986653cbadd29ff1d0dd3d835e88271c8990 (regressions).
+
+
+## Bugfix 2150 — Stale flattened metadata could select a wrong MarkToLigature component
+
+- **Symptom:** A source-only continuation could carry Text that disagreed with its flattened LigatureComponents metadata. If the metadata happened to match the next ligature components, MarkToLigature could attach a mark to an unrelated component.
+- **Root cause:** Component mapping validated each metadata entry against the ligature's component sequence but did not verify that the flattened entries faithfully represented the continuation cluster's original source text.
+- **Fix:** Concatenate the preserved flattened component strings and require an exact match with candidate.Text before advancing the component index. On mismatch, invalidate the complete mapping for that mark; do not mutate source text or metadata.
+- **Coverage:** Extended TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent in font_gdef_test.go with a source/metadata mismatch where stale metadata otherwise matches a ligature component; assert the mark remains unattached and metadata is preserved.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **CI:** Ignored completely.
+- **Commits:** b15b8b17c093b69474a834a675b4fab6969ca2e3 (fix), a08dcd9d2087e4706de1590914b760ade03283c2 (regression).
