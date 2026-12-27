@@ -8115,10 +8115,10 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Assert neither glyph retains any adjustment after the nested failure.
 - [x] Assert the contextual lookup reports no successful match and clears its active recursion state.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run focused `TestGPOSNestedPairPosVariationFailureRollsBackParentContext`.
+- [x] Run focused `TestGPOSNestedPairPosVariationFailureRollsBackParentContext`.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`. The user's latest full-suite pass validates the preceding GDEF fixture correction and Stage 4060, but predates this new regression.
+**Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Test commit: `56df7af467ccb8211c6b6e0c487c0779e94ce554`. The user's latest full-suite pass validates the preceding GDEF fixture correction and Stage 4060, but predates this new regression.
 
 **Next:** Validate Stage 4061. Then add a positive nested PairPos composition case with nonzero initial placement/advance values, followed by an audit of PairPos lookup-local match and second-glyph consumption state across repeated contextual invocations. CI results are excluded.
 
@@ -8131,10 +8131,10 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify the contextual cursor advances to the final matched input glyph.
 - [x] Verify recursion tracking is empty after successful completion.
 - [x] Keep the regression in the existing `font_test.go`.
-- [ ] Run focused `TestGPOSNestedPairPosComposesBothValueRecords`.
+- [x] Run focused `TestGPOSNestedPairPosComposesBothValueRecords`.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
+**Status:** COMPLETED — user reports the full local test suite passed after Stages 4061–4063 were committed. Commit: `a83613c95ef32b730953e014e1c56e160eab94d8`. This test complements Stage 4061's nested VariationIndex failure/rollback case. The user's latest full-suite pass predates both new regressions and does not validate them.
 
 **Next:** Audit repeated contextual invocations and per-lookup state. In particular, verify that a successful nested PairPos at one matched position does not suppress a later independent match, and that second-glyph consumption remains scoped to its originating PairPos traversal. CI results are excluded.
 
@@ -8146,9 +8146,24 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Verify both occurrences receive independent first- and second-ValueRecord adjustments.
 - [x] Verify the second occurrence is not suppressed by state from the first occurrence.
 - [x] Keep the regression in the existing `font_test.go`.
-- [ ] Run focused `TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions`.
+- [x] Run focused `TestGPOSContextualPairPosMatchesRepeatedPairsAtDistinctPositions`.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `ecb6e56ae19889a744479f611bd9b251985db6c8`. This extends Stage 4062's successful composition test from one matched pair to repeated occurrences in a single contextual lookup traversal.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed on the latest `main`, validating Stages 4061–4063. Commit: `ecb6e56ae19889a744479f611bd9b251985db6c8`. This extends Stage 4062's successful composition test from one matched pair to repeated occurrences in a single contextual lookup traversal.
 
 **Next:** Inspect parser-to-runtime preservation of PairPos ValueRecord2 presence and lookup subtable alternatives, then audit malformed contextual PairPos data and error atomicity. CI results are excluded.
+
+
+## Font shaping Stage 4064 — PairPos Format 1 Device offset boundary validation — 2026-12-27
+
+- [x] Add a malformed Device offset into the fixed PairPos header.
+- [x] Add a Device offset exactly at the PairPos subtable end (zero bytes available).
+- [x] Add a Device offset into the PairSet sibling payload.
+- [x] Assert each malformed subtable is rejected by `parseOpenTypePairPositionFormat1`.
+- [x] Keep parser regression coverage in the existing `font_test.go`.
+- [ ] Run focused `TestOpenTypePairPositionFormat1RejectsDeviceOffsetsOutsideSiblingData`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `6f14098c1f5fb2a03fd25f2315b5807cc08ea40e`. This extends existing Device sibling overlap and truncation tests with explicit header and end-boundary offset cases.
+
+**Next:** Validate Stage 4064. Then inspect PairPos Format 1/2 ValueFormat handling for zero-format ValueRecord2 and verify that its presence/consumption semantics survive parsing and runtime selection. CI results are excluded.
