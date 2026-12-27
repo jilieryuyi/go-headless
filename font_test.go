@@ -28515,6 +28515,7 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 	tests := []struct {
 		name string
 		mapping []byte
+		store []byte
 		glyph uint16
 		coordinate float64
 		want float64
@@ -28522,11 +28523,11 @@ func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
 		{name: "default coordinates", glyph: 0, coordinate: 100, want: 500},
 		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 700},
 		{name: "explicit map selects first delta", mapping: []byte{0, 0, 0, 2, 0, 0}, glyph: 1, coordinate: 150, want: 650},
-		{name: "negative delta", mapping: []byte{0, 0, 0, 2, 0, 1}, glyph: 1, coordinate: 150, want: 700},
+		{name: "negative delta", store: makeHVARItemVariationStore(-100, -200), mapping: []byte{0, 0, 0, 2, 0, 1}, glyph: 1, coordinate: 150, want: 500},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			font := buildHVARMetricsTestFont(makeHVARTable(store, tc.mapping))
+			testStore := tc.store\n\t\t\tif testStore == nil { testStore = store }\n\t\t\tfont := buildHVARMetricsTestFont(makeHVARTable(testStore, tc.mapping))
 			got, bearing, err := font.GlyphHorizontalMetricsWithVariations(tc.glyph, map[string]float64{"wght": tc.coordinate})
 			if err != nil {
 				t.Fatalf("HVAR metrics: %v", err)
