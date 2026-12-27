@@ -336,11 +336,15 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					// Release the interrupt watcher on every exit path, then clear
 					// Runtime interruption before publishing the owner as idle.
 					defer func() {
+						// The execution marker is a lifecycle invariant, not part of
+						// best-effort timer cleanup. Register its restoration first
+						// so it still runs if watcher shutdown or interrupt cleanup
+						// itself unexpectedly panics.
+						defer o.executing.Store(false)
 						close(timerFinished)
 						<-timerWatcherFinished
 						cancelTimer()
 						runtime.ClearInterrupt()
-						o.executing.Store(false)
 					}()
 					_ = invokePageRuntimeOwnerCallback(func() { handler(runtime) })
 				}()
