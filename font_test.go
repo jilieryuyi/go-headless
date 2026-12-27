@@ -16834,6 +16834,49 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	if parentErr == nil || !strings.Contains(parentErr.Error(), "LookupFlag has reserved bits set") {
 		t.Fatalf("reserved parent contextual LookupFlag error = %v, want explicit rejection", parentErr)
 	}
+
+	// Defined filtering bits are not safe to execute when the corresponding
+	// GDEF metadata is unavailable. Synthetic lookups bypass SFNT parsing, so
+	// execution must enforce the same validation contract.
+	missingGlyphClass := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	missingGlyphClassLookups := []gposPairLookup{{
+		lookupListIndex: 4, lookupFlag: 0x0008,
+		single: map[uint16]gposPairAdjustment{10: {XPlacement: 9}},
+	}}
+	missingClassErr := applyGPOSReferencedLookupAt(missingGlyphClass, missingGlyphClassLookups, 4, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if missingClassErr == nil || !strings.Contains(missingClassErr.Error(), "require a GDEF GlyphClassDef") {
+		t.Fatalf("missing GDEF GlyphClassDef error = %v, want explicit rejection", missingClassErr)
+	}
+	if missingGlyphClass[0].XOffset != 0 || missingGlyphClass[0].Advance != 10 {
+		t.Fatalf("lookup with unavailable GlyphClassDef changed positioning: %#v", missingGlyphClass[0])
+	}
+
+	missingMarkSet := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	missingMarkSetLookups := []gposPairLookup{{
+		lookupListIndex: 5, lookupFlag: 0x0010, markFilteringSet: 0,
+		glyphDefinition: &gposGlyphDefinition{hasGlyphClassDef: true, glyphClasses: []uint16{0}},
+		single: map[uint16]gposPairAdjustment{10: {XPlacement: 11}},
+	}}
+	missingSetErr := applyGPOSReferencedLookupAt(missingMarkSet, missingMarkSetLookups, 5, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if missingSetErr == nil || !strings.Contains(missingSetErr.Error(), "MarkFilteringSet index 0 out of range") {
+		t.Fatalf("missing GDEF MarkGlyphSet error = %v, want explicit rejection", missingSetErr)
+	}
+	if missingMarkSet[0].XOffset != 0 || missingMarkSet[0].Advance != 10 {
+		t.Fatalf("lookup with unavailable MarkGlyphSet changed positioning: %#v", missingMarkSet[0])
+	}
+
+	missingParentClass := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	missingParentClassLookups := []gposPairLookup{{
+		lookupListIndex: 6, lookupFlag: 0x0002,
+		contextual: []gposContextRule{{Input: [][]uint16{{10}}}},
+	}}
+	_, _, missingParentErr := applyGPOSContextualLookupAt(missingParentClass, missingParentClassLookups, 6, 0, 1, make(map[gposContextualExecutionKey]bool), 0)
+	if missingParentErr == nil || !strings.Contains(missingParentErr.Error(), "require a GDEF GlyphClassDef") {
+		t.Fatalf("missing parent GDEF GlyphClassDef error = %v, want explicit rejection", missingParentErr)
+	}
+	if missingParentClass[0].XOffset != 0 || missingParentClass[0].Advance != 10 {
+		t.Fatalf("parent lookup with unavailable GlyphClassDef changed positioning: %#v", missingParentClass[0])
+	}
 }
 
 func TestOpenTypeGPOSContextualLookupAcceptsRightToLeftFlagForSinglePos(t *testing.T) {
