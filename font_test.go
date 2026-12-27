@@ -9001,6 +9001,94 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 	})
 }
 
+func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
+	gsub := make([]byte, 86)
+	binary.BigEndian.PutUint32(gsub, 0x00010000)
+	put16(gsub, 4, 10) // ScriptList
+	put16(gsub, 6, 30) // FeatureList
+	put16(gsub, 8, 46) // LookupList
+
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 20, 0)
+	put16(gsub, 22, 0)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+
+	put16(gsub, 46, 1) // One lookup.
+	put16(gsub, 48, 4) // Lookup starts at 50.
+	put16(gsub, 50, 7) // ExtensionSubst lookup.
+	put16(gsub, 52, 0)
+	put16(gsub, 54, 1)
+	put16(gsub, 56, 8) // Extension subtable offset.
+	put16(gsub, 58, 1) // ExtensionSubst format 1.
+	put16(gsub, 60, 8) // Wrapped ReverseChainSingleSubst.
+	binary.BigEndian.PutUint32(gsub[62:66], 8)
+	put16(gsub, 66, 1) // ReverseChainSingleSubst format 1.
+	put16(gsub, 68, 14) // Input Coverage.
+	put16(gsub, 70, 0) // No backtrack coverages.
+	put16(gsub, 72, 0) // No lookahead coverages.
+	put16(gsub, 74, 1) // One substitute.
+	put16(gsub, 76, 2) // Glyph 1 -> glyph 2.
+	put16(gsub, 80, 1) // Coverage format 1.
+	put16(gsub, 82, 1)
+	put16(gsub, 84, 1)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 4)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 4)
+	hmtx := make([]byte, 16)
+	for i, advance := range []uint16{500, 400, 450, 700} { put16(hmtx, i*4, advance) }
+	fontData := make([]byte, 0, len(gsub)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("execute selected ExtensionSubst-wrapped Type 8: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 2 {
+		t.Fatalf("ExtensionSubst Type 8 result = %#v, want glyph 2", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance != 450 {
+		t.Fatalf("ExtensionSubst Type 8 advance = %v, want 450", shaped.Clusters[0].Advance)
+	}
+
+	t.Run("reject malformed extension offset", func(t *testing.T) {
+		if _, _, err := parseOpenTypeGSUBExtensionSubtable([]byte{0, 1, 0, 8, 0, 0, 0, 0xff}); err == nil {
+			t.Fatal("accepted out-of-bounds ExtensionSubst offset")
+		}
+	})
+	t.Run("reject recursive extension wrapper", func(t *testing.T) {
+		data := []byte{0, 1, 0, 7, 0, 0, 0, 8, 0, 1}
+		if _, _, err := parseOpenTypeGSUBExtensionSubtable(data); err == nil {
+			t.Fatal("accepted ExtensionSubst wrapping another ExtensionSubst")
+		}
+	})
+}
+
 func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 	rule := &openTypeReverseChainSingleSubstitutionRule{
 		Backtrack: [][]uint16{{4}},
