@@ -6892,3 +6892,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - This validates the previously pending ContextPos/ChainContextPos MarkToBase integration, direct MarkToMark traversal, and parsed GSUB→GPOS MarkToMark regression set covered by the full suite.
 - Updated `docs/DEVELOPMENT_PLAN.md` to close the Stage 4117/4118 validation follow-up and record the next target: GSUB-produced ligature glyphs consumed by GPOS MarkToLigature, including component selection and filtered intermediate marks.
 - No production-code changes in this validation-only increment. Tests were run by the user; this editing environment did not execute Go tests. CI results are excluded.
+
+
+## Bugfix 2149 — Inconsistent MarkToLigature continuation metadata could attach to a stale component
+
+- **Symptom:** When one source-only continuation correctly advanced the component index and a later continuation failed to match the next ligature component, the matcher silently retained the earlier index and could attach the mark to the wrong anchor. It also stopped scanning once the final component was reached, potentially ignoring additional inconsistent continuation data.
+- **Root cause:** Component matching treated a failed continuation match as a no-op rather than invalidating the complete source-to-ligature component mapping; the loop condition also hid continuations after the last successfully matched component.
+- **Fix:** Scan the entire continuation span, accumulate each candidate's matches transactionally, and skip mark attachment when any non-selector continuation component is mismatched or exceeds the ligature component range. Standalone variation-selector-only and empty source continuations remain zero-component continuations.
+- **Coverage:** Extended the existing TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent in font_gdef_test.go with a valid first continuation followed by an inconsistent second continuation; assert no anchor offsets are applied and source metadata remains unchanged.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **CI:** Ignored completely.
+- **Commits:** b7bf7e5dda3b92da6a4c7cdc7780bd9096b1a603 (fix), 10080a897281283057aacfdd8acfaef0a69e08c0 (regression).
