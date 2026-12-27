@@ -30809,6 +30809,67 @@ func buildCompositeGvarMetricSourceTestFont() *FontContainer {
 	return font
 }
 
+func buildEmptyCompositeGvarMetricSourceTestFont() *FontContainer {
+	font := buildCompositeGvarMetricSourceTestFont()
+	glyph0, err := font.glyphData(0)
+	if err != nil {
+		panic(err)
+	}
+	glyph2, err := font.glyphData(2)
+	if err != nil {
+		panic(err)
+	}
+	glyph3, err := font.glyphData(3)
+	if err != nil {
+		panic(err)
+	}
+	glyph4, err := font.glyphData(4)
+	if err != nil {
+		panic(err)
+	}
+	empty := make([]byte, 10)
+	copy(empty[2:10], glyph0[2:10])
+	glyf := append([]byte(nil), glyph0...)
+	glyf = append(glyf, empty...)
+	glyf = append(glyf, glyph2...)
+	glyf = append(glyf, glyph3...)
+	glyf = append(glyf, glyph4...)
+	loca := make([]byte, 12)
+	for i, offset := range []uint16{0, 10, 15, 28, 37, 46} {
+		binary.BigEndian.PutUint16(loca[i*2:], offset)
+	}
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("glyf", glyf)
+	appendTable("loca", loca)
+	appendTable("gvar", makeGvarStructuralTestTable(1, 5, nil, false, [][]byte{
+		makeGvarAllPointsMetricTuple(
+			[]int8{2, 0, 5, 3, 8, 0, 0},
+			[]int8{1, 1, 5, 0, 0, 7, -1},
+		),
+		// Empty glyphs still have four phantom points in the gvar domain.
+		makeGvarAllPointsMetricTuple([]int8{4, 11, 0, 0}, []int8{0, 0, 0, 0}),
+		makeGvarAllPointsMetricTuple([]int8{0, 0, 20, 40, 0, 0}, []int8{0, 0, 0, 0, 0, 0}),
+		makeGvarAllPointsMetricTuple([]int8{0, 30, 60, 0, 0}, []int8{0, 0, 0, 0, 0}),
+		makeGvarAllPointsMetricTuple([]int8{0, 5, 12, 0, 0}, []int8{0, 0, 0, 0, 0}),
+	}))
+	return font
+}
+
+func TestGlyphHorizontalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph(t *testing.T) {
+	font := buildEmptyCompositeGvarMetricSourceTestFont()
+	advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(2, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("variation-aware metrics from empty USE_MY_METRICS glyph: %v", err)
+	}
+	if advance != 607 || bearing != 16 {
+		t.Fatalf("empty inherited metric glyph metrics = (%v, %d), want (607, 16)", advance, bearing)
+	}
+}
+
 func TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms(t *testing.T) {
 	font := buildCompositeGvarMetricSourceTestFont()
 	for _, tc := range []struct {
