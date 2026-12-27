@@ -780,6 +780,117 @@ type openTypeContextSubstitutionRule struct {
 	Records []openTypeSubstitutionLookupRecord
 }
 
+// openTypeChainContextSubstitutionRule stores the ordered context coverages
+// and substitution actions of a GSUB ChainContextSubst Format 3 subtable.
+type openTypeChainContextSubstitutionRule struct {
+	Backtrack [][]uint16
+	Input     [][]uint16
+	Lookahead [][]uint16
+	Records   []openTypeSubstitutionLookupRecord
+}
+
+// parseOpenTypeChainContextSubstitutionFormat3 parses GSUB Lookup Type 6,
+// ChainContextSubst Format 3. Coverage offsets are relative to the subtable;
+// repeated offsets are legal aliases, while each distinct payload is bounded
+// by the next sibling offset.
+func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, lookupCount uint16) (*openTypeChainContextSubstitutionRule, error) {
+	if glyphCount == 0 || len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != 3 {
+		return nil, errors.New("goheadless: invalid GSUB ChainContextSubst format 3 subtable")
+	}
+	pos := 2
+	readCount := func(label string, minimum int) (int, error) {
+		if pos > len(data)-2 {
+			return 0, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst %s count", label)
+		}
+		count := int(binary.BigEndian.Uint16(data[pos:]))
+		pos += 2
+		if count < minimum || count > (len(data)-pos)/2 {
+			return 0, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst %s count", label)
+		}
+		return count, nil
+	}
+	backtrackCount, err := readCount("backtrack", 0)
+	if err != nil { return nil, err }
+	backtrackOffsets := make([]int, backtrackCount)
+	for i := range backtrackOffsets {
+		backtrackOffsets[i] = int(binary.BigEndian.Uint16(data[pos:]))
+		pos += 2
+	}
+	inputCount, err := readCount("input", 1)
+	if err != nil { return nil, err }
+	inputOffsets := make([]int, inputCount)
+	for i := range inputOffsets {
+		inputOffsets[i] = int(binary.BigEndian.Uint16(data[pos:]))
+		pos += 2
+	}
+	lookaheadCount, err := readCount("lookahead", 0)
+	if err != nil { return nil, err }
+	lookaheadOffsets := make([]int, lookaheadCount)
+	for i := range lookaheadOffsets {
+		lookaheadOffsets[i] = int(binary.BigEndian.Uint16(data[pos:]))
+		pos += 2
+	}
+	if pos > len(data)-2 {
+		return nil, errors.New("goheadless: truncated GSUB ChainContextSubst SubstLookupRecord count")
+	}
+	recordCount := int(binary.BigEndian.Uint16(data[pos:]))
+	pos += 2
+	if recordCount > (len(data)-pos)/4 {
+		return nil, errors.New("goheadless: truncated GSUB ChainContextSubst SubstLookupRecord array")
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Backtrack: make([][]uint16, backtrackCount),
+		Input: make([][]uint16, inputCount),
+		Lookahead: make([][]uint16, lookaheadCount),
+		Records: make([]openTypeSubstitutionLookupRecord, recordCount),
+	}
+	allOffsets := make([]int, 0, len(backtrackOffsets)+len(inputOffsets)+len(lookaheadOffsets))
+	allOffsets = append(allOffsets, backtrackOffsets...)
+	allOffsets = append(allOffsets, inputOffsets...)
+	allOffsets = append(allOffsets, lookaheadOffsets...)
+	for i, offset := range allOffsets {
+		if offset < pos || offset > len(data)-4 {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst Coverage %d offset out of bounds", i)
+		}
+	}
+	ordered := append([]int(nil), allOffsets...)
+	sort.Ints(ordered)
+	parseCoverages := func(offsets []int, destination [][]uint16, base int, label string) error {
+		for i, offset := range offsets {
+			end := len(data)
+			for _, next := range ordered {
+				if next > offset { end = next; break }
+			}
+			coverage, parseErr := parseOpenTypeCoverage(data[offset:end], glyphCount)
+			if parseErr != nil {
+				return fmt.Errorf("goheadless: invalid GSUB ChainContextSubst %s Coverage %d: %w", label, i, parseErr)
+			}
+			if len(coverage) == 0 {
+				return fmt.Errorf("goheadless: GSUB ChainContextSubst %s Coverage %d is empty", label, i)
+			}
+			destination[i] = coverage
+			_ = base
+		}
+		return nil
+	}
+	if err := parseCoverages(backtrackOffsets, rule.Backtrack, 0, "backtrack"); err != nil { return nil, err }
+	if err := parseCoverages(inputOffsets, rule.Input, 0, "input"); err != nil { return nil, err }
+	if err := parseCoverages(lookaheadOffsets, rule.Lookahead, 0, "lookahead"); err != nil { return nil, err }
+	for i := range rule.Records {
+		at := pos + i*4
+		sequenceIndex := binary.BigEndian.Uint16(data[at:])
+		lookupIndex := binary.BigEndian.Uint16(data[at+2:])
+		if int(sequenceIndex) >= inputCount {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst SubstLookupRecord %d sequence index out of range", i)
+		}
+		if lookupIndex >= lookupCount {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst SubstLookupRecord %d lookup index out of range", i)
+		}
+		rule.Records[i] = openTypeSubstitutionLookupRecord{SequenceIndex: sequenceIndex, LookupListIndex: lookupIndex}
+	}
+	return rule, nil
+}
+
 // parseOpenTypeContextSubstitutionFormat3 parses GSUB ContextSubst Format 3.
 // Coverage offsets are relative to the subtable and may alias one another.
 // Lookup execution and glyph traversal are intentionally handled separately.
