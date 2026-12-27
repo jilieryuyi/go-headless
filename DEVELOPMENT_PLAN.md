@@ -5,7 +5,7 @@
 - [x] Update `GlyphVerticalBottomSideBearingWithVariations` to combine GVAR-adjusted advance/top bearing with the varied outline height when VVAR is absent.
 - [x] Preserve HVAR/VVAR precedence and the existing optional side-bearing-map behavior when the dedicated variation table is present.
 - [x] Add one regression to the existing `font_test.go` using the shared GVAR phantom-metrics fixture; no new test file.
-- [x] Commit production changes and regression coverage directly to `main` (`1d1d617b`, `d826d92a`, `e6921948`).
+- [x] Commit production changes and regression coverage directly to `main` (`1d1d617b`, `d826d92a`, `e6921948`, `503beb4f`, `e3fca9f7`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — GVAR-aware RSB/BSB fallback and regression coverage are committed. Full-suite local validation is pending.
