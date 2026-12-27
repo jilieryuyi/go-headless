@@ -838,6 +838,19 @@
 - [x] Keep code in `font_variations.go` and tests in `font_test.go`; no new test files.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — region/axis allocation accounting and regression committed directly to `main`; awaiting full local test feedback.
+**Status:** COMPLETED — the user reported `go test ./... -json -timeout=300s` passed after syncing the region/axis allocation budget.
 
-**Acceptance:** all ItemVariationStore-owned decoded slices are covered by a cumulative allocation budget before allocation; ordinary valid stores remain accepted; the full local test suite passes. CI is ignored.
+**Acceptance:** all ItemVariationStore-owned decoded slices are covered by a cumulative allocation budget before allocation; ordinary valid stores remain accepted; full local suite passed per user feedback. CI is ignored.
+
+## Stage 65 — Validate MVAR ValueTags before decoding the variation store (2026-12-27)
+
+- [x] Move ValueTag ordering and supported/private-tag validation ahead of ItemVariationStore parsing, avoiding expensive store decoding for malformed MVAR metadata.
+- [x] Preserve forward-compatible private-use tags and the existing strict sorted/unique ValueTag requirement.
+- [x] Build the known-record map only after the store has passed structural validation; private-use records do not consume map entries.
+- [x] Add a regression combining an unsupported public ValueTag with a malformed store and assert the metadata error is returned first.
+- [x] Keep implementation in `font_mvar.go` and regression coverage in the existing `font_test.go`; no new test files.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — early ValueTag validation and regression committed directly to `main`; awaiting full local test feedback.
+
+**Acceptance:** malformed MVAR ValueTags are rejected before ItemVariationStore decoding; valid standard/private tags and valid delta references retain their behavior; the full local test suite passes. CI is ignored.
