@@ -25284,3 +25284,40 @@ func TestGPOSLookupFlagRequiresMatchingGDEFDefinitions(t *testing.T) {
 		}
 	}
 }
+
+func TestOpenTypeGPOSPairValueRecordsAreAtomicAcrossBothGlyphs(t *testing.T) {
+	left := &ShapedCluster{XOffset: 2, YOffset: 3, Advance: 8, YAdvance: 1}
+	right := &ShapedCluster{XOffset: 5, YOffset: 6, Advance: 7, YAdvance: 2}
+	beforeLeft, beforeRight := *left, *right
+	badSecondValueDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 4, InnerIndex: 0}
+	value := gposPairAdjustment{
+		XPlacement: 11,
+		YPlacement: 12,
+		XAdvance: 2,
+		SecondValueRecordPresent: true,
+		SecondXPlacement: 13,
+		Devices: [8]*gposDeviceTable{
+			nil, nil, nil, nil,
+			badSecondValueDevice,
+		},
+	}
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, &gposDeviceContext{}); err == nil {
+		t.Fatal("expected second ValueRecord VariationIndex resolution to fail")
+	}
+	if *left != beforeLeft || *right != beforeRight {
+		t.Fatalf("failed PairPos partially modified glyphs: left=%+v right=%+v", *left, *right)
+	}
+
+	matchedPairs := make(map[uint64]bool)
+	matchedConsumesSecond := make(map[uint64]bool)
+	consumedGlyphs := make(map[int]bool)
+	if _, err := applyOpenTypeGPOSPairMatch(left, right, value, 1, &gposDeviceContext{}, 0x100000002, 2, matchedPairs, matchedConsumesSecond, consumedGlyphs); err == nil {
+		t.Fatal("expected PairPos match execution to fail")
+	}
+	if len(matchedPairs) != 0 || len(matchedConsumesSecond) != 0 || len(consumedGlyphs) != 0 {
+		t.Fatalf("failed PairPos committed lookup match state: matched=%v consumes=%v consumed=%v", matchedPairs, matchedConsumesSecond, consumedGlyphs)
+	}
+	if *left != beforeLeft || *right != beforeRight {
+		t.Fatalf("failed PairPos match modified glyphs: left=%+v right=%+v", *left, *right)
+	}
+}
