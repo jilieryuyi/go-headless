@@ -10851,8 +10851,11 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if entries[0].LookupIndex != 1 {
 		t.Fatalf("selected lookup index = %d, want alternate lookup 1 (base lookup 0 must be replaced)", entries[0].LookupIndex)
 	}
-	if got := entries[0].SingleSubtables[1]; got != 3 {
-		t.Fatalf("alternate SingleSubst output = %d, want glyph 3", got)
+	if len(entries[0].SingleSubtables) != 1 {
+		t.Fatalf("alternate SingleSubst subtable count = %d, want 1", len(entries[0].SingleSubtables))
+	}
+	if got := entries[0].SingleSubtables[0][1]; got != 3 {
+		t.Fatalf("alternate SingleSubst mapping for glyph 1 = %d, want glyph 3", got)
 	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
