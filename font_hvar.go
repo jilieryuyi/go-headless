@@ -85,58 +85,6 @@ type hvarTable struct {
 // itemVariationStoreEncodedLength returns the byte extent of a validated store.
 // parseOpenTypeItemVariationStore performs the authoritative structural checks;
 // this helper is used to prevent HVAR's sibling maps from aliasing the store.
-func itemVariationStoreEncodedLength(data []byte) (int, error) {
-	if len(data) < 8 {
-		return 0, errors.New("goheadless: truncated ItemVariationStore")
-	}
-	headerEnd := 8 + int(binary.BigEndian.Uint16(data[6:8]))*4
-	regionOffset := uint64(binary.BigEndian.Uint32(data[2:6]))
-	if headerEnd > len(data) || regionOffset > uint64(len(data)-4) {
-		return 0, errors.New("goheadless: invalid ItemVariationStore extent")
-	}
-	regionStart := int(regionOffset)
-	axisCount := uint64(binary.BigEndian.Uint16(data[regionStart : regionStart+2]))
-	regionCount := uint64(binary.BigEndian.Uint16(data[regionStart+2 : regionStart+4]))
-	regionEnd := uint64(regionStart+4) + axisCount*regionCount*6
-	if regionEnd > uint64(len(data)) {
-		return 0, errors.New("goheadless: truncated VariationRegionList")
-	}
-	end := regionEnd
-	dataCount := int(binary.BigEndian.Uint16(data[6:8]))
-	for i := 0; i < dataCount; i++ {
-		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
-		if offset > uint64(len(data)-6) {
-			return 0, errors.New("goheadless: invalid ItemVariationData extent")
-		}
-		pos := int(offset)
-		itemCount := uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
-		wordRaw := binary.BigEndian.Uint16(data[pos+2 : pos+4])
-		wordCount := uint64(wordRaw & 0x7fff)
-		regionIndices := uint64(binary.BigEndian.Uint16(data[pos+4 : pos+6]))
-		if wordCount > regionIndices {
-			return 0, errors.New("goheadless: invalid ItemVariationData word count")
-		}
-		pos += 6
-		indexBytes := regionIndices * 2
-		if indexBytes > uint64(len(data)-pos) {
-			return 0, errors.New("goheadless: truncated ItemVariationData indices")
-		}
-		pos += int(indexBytes)
-		rowBytes := wordCount*2 + (regionIndices-wordCount)
-		if wordRaw&0x8000 != 0 {
-			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
-		}
-		total := itemCount * rowBytes
-		if total > uint64(len(data)-pos) {
-			return 0, errors.New("goheadless: truncated ItemVariationData rows")
-		}
-		dataEnd := uint64(pos) + total
-		if dataEnd > end {
-			end = dataEnd
-		}
-	}
-	return int(end), nil
-}
 
 func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	if len(data) < 20 {
