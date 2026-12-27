@@ -9890,12 +9890,25 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 		t.Fatalf("same-type ExtensionSubst targets = %#v, want ordered mappings 0->1 then 1->2", orderedSubs)
 	}
 
-	orderedShaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 0, Text: "a", HasGlyph: true}}}
-	if err := (SFNTShaper{Font: orderedFont}).applyGSUBSubstitutions(&orderedShaped, 1); err != nil {
-		t.Fatalf("execute same-type nested ExtensionSubst subtables: %v", err)
-	}
-	if len(orderedShaped.Clusters) != 1 || orderedShaped.Clusters[0].GlyphID != 2 {
-		t.Fatalf("same-type ExtensionSubst execution result = %#v, want sequential glyph 0 -> 1 -> 2", orderedShaped.Clusters)
+	// A Lookup tries its subtables in order and applies the first matching
+	// subtable; it does not feed one subtable's output into the next subtable.
+	for _, tc := range []struct {
+		name string
+		input uint16
+		want uint16
+	}{
+		{name: "first wrapped subtable", input: 0, want: 1},
+		{name: "second wrapped subtable", input: 1, want: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: tc.input, Text: "a", HasGlyph: true}}}
+			if err := (SFNTShaper{Font: orderedFont}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("execute same-type nested ExtensionSubst subtables: %v", err)
+			}
+			if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != tc.want {
+				t.Fatalf("same-type ExtensionSubst result for glyph %d = %#v, want glyph %d", tc.input, shaped.Clusters, tc.want)
+			}
+		})
 	}
 
 	for _, tc := range []struct {
