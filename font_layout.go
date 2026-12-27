@@ -1241,8 +1241,8 @@ func orderedOpenTypeLookupIndices(indices []int) []int {
 // openTypeMultipleSubstitutionLookup stores MultipleSubst subtables in encoded order.
 type openTypeMultipleSubstitutionLookup []map[uint16][]uint16
 
-// openTypeContextSubstitutionLookup contains format-1 and format-3 context rules and the
-// nested lookup actions referenced by those rules.
+// openTypeContextSubstitutionLookup contains normalized ContextSubst format-1,
+// format-2, and format-3 rules plus the nested lookup actions they reference.
 type openTypeContextSubstitutionLookup struct {
 	LookupIndex int
 	Rules         []*openTypeContextSubstitutionRule
@@ -1299,7 +1299,7 @@ func parseOpenTypeGSUBExtensionSubtable(data []byte) (uint16, []byte, error) {
 
 // parseSelectedGSUBContextSubstitutionLookupsWithCoordinates selects GSUB
 // type-5 lookups from the active default features. It supports ContextSubst
-// formats 1 and 3 and iteratively parses the reachable nested type-1 SingleSubst,
+// formats 1, 2, and 3 and iteratively parses the reachable nested type-1 SingleSubst,
 // type-4 LigatureSubst, and type-5 ContextSubst lookup graph. Runtime execution
 // traverses nested type-5 edges with cycle and depth guards.
 func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinates(overrides map[string]float64) ([]openTypeContextSubstitutionLookup, error) {
