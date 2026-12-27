@@ -2365,6 +2365,7 @@ func TestGPOSContextualMultipleLookupRecordsTargetDistinctInputSequences(t *test
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{0, 1, 3, 1, 3, 1},
 		markAttachClasses: []uint16{0, 0, 1, 0, 1, 0},
+		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "base-a", HasGlyph: true, Advance: 500},
