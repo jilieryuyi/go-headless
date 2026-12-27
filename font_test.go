@@ -36929,6 +36929,34 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+func TestOpenTypeContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
+	data := make([]byte, 32)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 20) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 26) // ClassDef.
+	binary.BigEndian.PutUint16(data[6:], 2)  // ClassSetCount.
+	binary.BigEndian.PutUint16(data[8:], 12)
+	binary.BigEndian.PutUint16(data[10:], 12)
+	if _, err := parseOpenTypeContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ContextPos Format 2 accepted duplicate PosClassSet offsets")
+	}
+}
+
+func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
+	data := make([]byte, 52)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 28) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 34) // Backtrack ClassDef.
+	binary.BigEndian.PutUint16(data[6:], 40) // Input ClassDef.
+	binary.BigEndian.PutUint16(data[8:], 46) // Lookahead ClassDef.
+	binary.BigEndian.PutUint16(data[10:], 2) // ClassSetCount.
+	binary.BigEndian.PutUint16(data[12:], 16)
+	binary.BigEndian.PutUint16(data[14:], 16)
+	if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ChainContextPos Format 2 accepted duplicate ChainPosClassSet offsets")
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
 		// Two PosClassSet entries alias the same bounded class set.
