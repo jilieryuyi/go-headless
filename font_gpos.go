@@ -3038,18 +3038,14 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		anchor := anchors[markRecord.Class]
 		parentX, parentY, err := effectiveGPOSAnchorPositionForGlyph(anchor, deviceContext, scale, parent.GlyphID); if err != nil { return err }
 		markX, markY, err := effectiveGPOSAnchorPositionForGlyph(&markRecord.Anchor, deviceContext, scale, mark1.GlyphID); if err != nil { return err }
-		// The child may already have a placement from MarkToBase or an
-		// earlier positioning lookup. MarkToMark adds the parent-relative
-		// anchor displacement to that existing origin rather than discarding it.
-		newXOffset := mark1.XOffset
-		newYOffset := mark1.YOffset
+		// MarkToMark establishes the child's position from the parent's
+		// resolved origin and the two attachment anchors. The child's previous
+		// placement is replaced; carrying it forward would double-apply an
+		// earlier MarkToBase/MarkToMark adjustment.
+		newXOffset := parent.XOffset
+		newYOffset := parent.YOffset
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return errors.New("goheadless: GPOS MarkToMark child-offset addition overflow")
-		}
-		newXOffset += parent.XOffset
-		newYOffset += parent.YOffset
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return errors.New("goheadless: GPOS MarkToMark parent-offset addition overflow")
+			return errors.New("goheadless: GPOS MarkToMark parent offset is non-finite")
 		}
 		newXOffset += parentX
 		newYOffset += parentY
