@@ -26498,3 +26498,34 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
 
 **Status:** IN PROGRESS (0%). This is a conformance and gap-analysis stage, not a claim that all OpenType GSUB behavior is implemented.
+
+
+## GSUB Stage 3957 — Cross-lookup execution conformance audit — 2026-12-27
+
+- [x] Build a lookup-family matrix from the current parser/executor and committed regression tests:
+  - Type 1 SingleSubst: direct and ExtensionSubst-wrapped top-level execution; nested contextual dispatch.
+  - Type 2 MultipleSubst: direct and ExtensionSubst-wrapped top-level execution; nested contextual expansion and SequenceIndex remapping.
+  - Type 3 AlternateSubst: direct and ExtensionSubst-wrapped top-level execution; deterministic first-alternate policy.
+  - Type 4 LigatureSubst: direct and ExtensionSubst-wrapped top-level execution; nested ligature dispatch and component/source metadata preservation.
+  - Type 5 ContextSubst: selected top-level execution and nested lookup graph dispatch.
+  - Type 6 ChainContextSubst: selected top-level execution, nested graph dispatch, and nested reverse-chain behavior.
+  - Type 7 ExtensionSubst: wrapper dispatch is exercised for supported wrapped lookup families; recursive ExtensionSubst is rejected.
+  - Type 8 ReverseChainSingleSubst: direct and ExtensionSubst-wrapped execution; right-to-left traversal.
+- [x] Audit cross-family ordering: the execution plan merges selected context/chain-context and substitution lookup entries and stable-sorts by LookupList index; the interleaved ContextSubst → nested SingleSubst → LigatureSubst regression verifies a cross-family dependency that fails if families are grouped instead of ordered.
+- [x] Audit subtable precedence: top-level substitution loops stop at the first matching subtable; contextual rule execution stops at the first matching rule, while nested lookup records execute in record order.
+- [x] Audit feature selection and deduplication: selected feature lookup indices are deduplicated, normalized to LookupList order, and the execution plan preserves lookup flags, mark filtering set, and GDEF references.
+- [x] Audit nested lookup metadata: nested lookup records resolve their own flags/mark-filtering configuration; ligature collapse and multiple expansion preserve source text, BreakAfter ownership, and ligature component provenance in the covered paths.
+- [x] Audit metrics: final glyph advances and legacy kerning are recomputed after the complete GSUB execution plan rather than after each individual lookup.
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+
+**Status:** COMPLETE (100%) for the audited supported GSUB lookup families and covered execution paths. This does not claim full OpenType GSUB conformance; unsupported lookup formats/families remain explicitly out of scope and must continue to fail or be skipped according to the parser's documented policy.
+
+## GSUB Stage 3958 — Unsupported lookup/format inventory and explicit behavior
+
+- [ ] Enumerate every GSUB lookup type and subtable format recognized, partially supported, explicitly rejected, or skipped by feature selection.
+- [ ] Verify unsupported selected lookup behavior is consistent and cannot silently corrupt shaping.
+- [ ] Audit ExtensionSubst wrapping of unsupported and malformed targets.
+- [ ] Add consolidated tests only for uncovered explicit-failure or skip behavior in existing `font_test.go`.
+- [ ] Run focused tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+
+**Status:** IN PROGRESS (0%). This stage inventories actual support boundaries; no claim of complete GSUB protocol coverage is made.
