@@ -5724,3 +5724,13 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Change:** For nested lookup type 7 only, resolve each subtable offset against `lookupStart` and slice from the enclosing GSUB `data`, using the next ordered subtable target or table end as the bound. Validate each wrapper and its extension payload offset through `parseOpenTypeGSUBExtensionSubtable`. Other lookup types retain their original Lookup-local slicing and strict bounds.
 - **Commit:** `3f10b22e0d498d6bd75a63b63c0355e896245613`.
 - **Acceptance:** Re-run the focused interleaved GSUB lookup-order test, then `go test ./... -json -timeout=300s`; keep in progress until local results are confirmed.
+
+
+## Top-level GSUB ExtensionSubst Lookup-boundary acceptance — 2026-12-27
+
+- **Status:** IN_PROGRESS; code committed, local verification pending.
+- **Failure:** The same-type nested ExtensionSubst regression still failed at `parseOpenTypeLayoutTable` with `lookup 1 subtable 1 offset out of bounds`, before contextual nested parsing could reach the table-scope resolver.
+- **Root cause:** The top-level layout validator preflighted ExtensionSubst wrapper and payload bytes against the complete GSUB table, but then unconditionally rejected the same valid absolute target because its offset exceeded the bounded Lookup slice. The contextual parser changes were therefore unreachable for this fixture.
+- **Change:** In the strict top-level subtable-offset loop, retain rejection for offsets before the Lookup header and for invalid/unreadable wrappers. For GSUB type-7 records whose absolute wrapper header and 32-bit extension payload offset are both valid within the enclosing GSUB table, retain the offset and continue. Non-ExtensionSubst Lookup bounds remain strict.
+- **Commit:** `e51f88316e370144f19039282dfa16d4e8595c3e`.
+- **Acceptance:** Run `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder`, then `go test ./... -json -timeout=300s`. Keep this item IN_PROGRESS until local results are confirmed.
