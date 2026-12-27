@@ -9414,7 +9414,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add focused regressions to font_gdef_test.go for an uncovered GDEF mark between the base/ligature and the target mark.
 - [x] Run `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: 73edb770f3c5b90861427623ba6e8c81ed5da3cf; regression commit: 7e0434fe83e554dce297b3d2f24565854f4f3388. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** FIX REVISED AFTER A LOOKUP-FLAG REGRESSION. Original Stage 4135 implementation was too broad; see Bugfix 2156. Revised production commit: 60e5ab7ef443982e47fd131b3a8cefa93c254d1a; revised regression tests: fcfde0c4d7c4fcaec14c2bfc343f10f8e6b5ea29. Validation pending user execution.
 
 **Acceptance:** MarkToBase and MarkToLigature parent search steps over any intervening glyph classified as Mark by GDEF, even if that glyph is absent from this lookup's MarkCoverage. The skipped glyph's advance remains included in the attachment displacement.
 
@@ -9424,8 +9424,10 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Review MarkToMark parent selection against LookupFlag filtering and Mark2Coverage membership.
 - [x] Add a regression proving the search does not jump over an intervening glyph that participates in the lookup but is not in Mark2Coverage.
 - [x] Assert the target Mark1 retains its original offsets when the immediately preceding participating glyph is not a valid Mark2 parent.
-- [ ] Run `go test . -run '^TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+- [x] Fix the Stage 4135 over-broad GDEF-mark skipping behavior exposed by the nested-lookup regression; only glyphs ignored by the active attachment lookup's LookupFlag are skipped.
+- [x] Update MarkToBase and MarkToLigature uncovered-mark regressions to use MarkAttachmentType filtering explicitly.
+- [ ] Run focused MarkToMark, nested contextual MarkToBase, and full-suite tests.
 
-**Status:** REGRESSION GUARD COMMITTED; VALIDATION PENDING. Test commit: 239e44dc0e14a6c70de09bd5b16e45244e24d081. The Stage 4135 full-suite pass was reported before this test was added and does not validate Stage 4136. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** PRODUCTION FIX AND REGRESSION UPDATES COMMITTED; VALIDATION PENDING. MarkToMark guard commit: 239e44dc0e14a6c70de09bd5b16e45244e24d081; production correction: 60e5ab7ef443982e47fd131b3a8cefa93c254d1a; test correction: fcfde0c4d7c4fcaec14c2bfc343f10f8e6b5ea29. User-reported failure: TestGPOSContextualNestedMarkAttachmentUsesIndependentLookupFlags/context_filters_but_nested_attachment_does_not. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** MarkToMark may skip glyphs excluded by the active LookupFlag, but must not cross a participating glyph merely because it is absent from Mark2Coverage. The immediate preceding participating glyph must satisfy Mark2Coverage for attachment.
