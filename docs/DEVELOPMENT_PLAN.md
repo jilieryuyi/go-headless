@@ -731,3 +731,16 @@
 **Status:** COMPLETED — the HVAR/VVAR map-overlap preflight and MVAR diagnostic follow-ups are now recorded consistently with the subsequent successful full local test run. No production behavior changed.
 
 **Acceptance:** Historical implementation stages no longer show contradictory pending local validation when a later full-suite result already covers their commits; CI remains ignored.
+
+
+## Stage 169 — Fuzz DeltaSetIndexMap extent-preflight consistency (2026-12-28)
+
+- [x] Add a module-local Go fuzz target that compares `deltaSetIndexMapEncodedLength` with the authoritative `parseDeltaSetIndexMap` decoder.
+- [x] Seed both supported map formats, packed index widths, maximum entry width, reserved bits, and truncated headers.
+- [x] Assert that every decoder-accepted map is accepted by preflight and that both report the same encoded extent; retain decoder-only semantic rejection for packed indices outside the supported uint16 range.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `90bd08a5`.
+
+**Status:** IN_PROGRESS — implementation and regression seeds are committed. Awaiting user-local validation after this change; CI is ignored.
+
+**Acceptance:** The fuzz target passes its seed corpus under ordinary `go test` and can be extended with `go test -fuzz=FuzzDeltaSetIndexMapPreflightMatchesDecoder`; no decoder-accepted input may be rejected by the extent preflight, and encoded lengths must agree.
