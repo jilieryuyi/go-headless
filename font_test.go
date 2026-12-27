@@ -30339,6 +30339,22 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		}
 	})
 
+	t.Run("single zero alignment byte", func(t *testing.T) {
+		glyph := &gvarGlyphVariationData{
+			serializedData: []byte{1, 9, 0x80, 0},
+			tuples: []gvarTupleVariationHeader{{dataSize: 3}},
+		}
+		got, err := glyph.decodeTupleVariations(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 1 || !got[0].allPoints ||
+			!reflect.DeepEqual(got[0].xDeltas, []int16{9}) ||
+			!reflect.DeepEqual(got[0].yDeltas, []int16{0}) {
+			t.Fatalf("decoded aligned tuple = %+v", got)
+		}
+	})
+
 	t.Run("private all-points sentinel", func(t *testing.T) {
 		glyph := &gvarGlyphVariationData{
 			serializedData: []byte{0, 0, 7, 0x80},
