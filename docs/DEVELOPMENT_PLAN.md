@@ -7170,3 +7170,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** Go rejects these Unicode format controls in rune literals because they are not permitted graphic characters in that literal form. Integer code-point comparisons preserve the exact filter semantics without embedding the control characters as rune literals.
 
 **Validation boundary:** The user's latest run stopped at compilation, so no isolate behavior has yet been validated after correcting the test fixtures. CI results are excluded.
+
+## Text layout Stage 4006 — Reset isolate state at paragraph boundaries — 2026-12-27
+
+- [x] Add a regression with an unmatched RLI in the first paragraph followed by an independent LTR paragraph.
+- [x] Assert the first paragraph's unmatched isolate affects its remaining content.
+- [x] Assert the following paragraph retains LTR visual order and direction and starts source byte offsets from its own text.
+- [x] Keep the regression in the existing `text_layout_test.go` module test file.
+- [ ] Run the focused paragraph/isolate regressions and `go test ./... -json -timeout=300s` on the latest `main`.
+
+**Status:** REGRESSION COMMITTED; user validation pending. Test commits: `3e9b3f3cdce118063afbec2235cdae5fbd5d2c2b`, `d2f4daec54e24210a111a851dffd53d71b0e18af`.
+
+**Rationale:** An unmatched isolate initiator must remain active only to the end of its paragraph. The next paragraph must start with a fresh UAX #9 paragraph state; this regression checks that behavior across the existing hard-break boundary and verifies source offsets are local to the second inline text item.
+
+**Validation boundary:** The user has not yet reported a test run after the compile-safe control-filter fix. This new regression has not been executed locally. Stages 4002–4006 remain unvalidated against the corrected real-Unicode fixtures until the user reports a passing run. CI results are excluded.
+
+**Next:** Once validated, compare resolved run ordering against UAX #9 conformance fixtures and inspect whether the custom run-level reordering preserves embedding levels for nested isolates.
