@@ -3,12 +3,14 @@
 - [x] Trace the initial malformed simple-glyph fixture and replace the ambiguous empty-contour record with a complete one-point contour, explicit instruction length, coordinate stream, and short-loca offset.
 - [x] Trace the optional-VVAR-map failure to a test fixture that retained a zero-length `glyf` table while asserting the CFF/VORG default origin; remove the temporary TrueType outline tables after the bottom-side-bearing assertion so the origin check exercises the intended VORG path.
 - [x] Preserve production validation and the distinction between TrueType glyf-derived origins and CFF VORG-derived origins.
+- [x] Make variation-aware TrueType origin calculation fall back to the validated glyf header yMax when the varied outline has no enumerable contour points.
+- [x] Retain the valid `head` table in the VORG-only test path while removing only `glyf` and `loca`.
 - [x] Keep both regressions in the existing `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN_PROGRESS — the optional-map/VORG fixture is corrected; the first TrueType fixture adjustment did not resolve the user's rerun, so the outline fixture is strengthened to a complete one-point glyph. Production parsing remains unchanged.
 
-**Acceptance:** The TrueType fixture contains a structurally valid one-point simple-glyph record with yMax represented by its decoded point; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes. CI is ignored.
+**Acceptance:** The TrueType fixture contains a structurally valid one-point simple-glyph record with yMax represented by its decoded point; the optional-map test exercises the VORG/CFF path after using and removing temporary outline data for its independent bottom-side-bearing check; the user's full local suite passes, including the TrueType variation-aware origin and VORG fallback regressions. CI is ignored.
 
 ---
 
