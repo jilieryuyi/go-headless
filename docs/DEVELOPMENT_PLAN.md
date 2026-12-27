@@ -1195,3 +1195,17 @@
 
 **Acceptance:** Coverage format 1/2 decoding and its allocation-light size probe remain structurally consistent for arbitrary bounded input and glyph-count limits. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeCoverageSizeMatchesDecoder`. CI is ignored.
 
+
+
+## Stage 198 — Fuzz GPOS mark-attachment table parsers (2026-12-28)
+
+- [x] Add `FuzzOpenTypeMarkAttachmentTables` to the existing `font_test.go`, covering MarkToBase, MarkToLigature, and MarkToMark parsers with shared arbitrary table inputs.
+- [x] Seed empty, truncated, structurally plausible, and malformed headers; vary glyph counts through the fuzz input.
+- [x] Assert accepted lookups have nonzero class counts, in-range glyph/class assignments, and class-sized anchor/component arrays.
+- [x] Keep the target in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `8ed9df26`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — implementation committed; local validation pending. CI is ignored.
+
+**Acceptance:** Arbitrary MarkToBase, MarkToLigature, and MarkToMark table bytes cannot panic the parsers; every accepted lookup preserves glyph bounds, class bounds, and declared anchor-array cardinality. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeMarkAttachmentTables`. CI is ignored.
