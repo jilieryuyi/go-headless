@@ -6958,3 +6958,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27.
 - **CI:** Ignored completely.
 - **Commits:** 73edb770f3c5b90861427623ba6e8c81ed5da3cf (fix), 7e0434fe83e554dce297b3d2f24565854f4f3388 (tests).
+
+
+## Bugfix 2155 — Guard MarkToMark against crossing participating non-Mark glyphs
+
+- **Risk:** A future parent-search change that scans backward until it finds any glyph in Mark2Coverage could incorrectly attach a Mark1 across an intervening glyph that participates in the lookup.
+- **Expected behavior:** LookupFlag-excluded glyphs may be skipped; a participating glyph that is not in Mark2Coverage is a real boundary and prevents attachment to an earlier Mark2.
+- **Coverage:** Added `TestApplyOpenTypeMarkToMarkDoesNotSkipParticipatingNonMarkGlyph` to `font_gdef_test.go`. It places a participating base glyph between a covered Mark2 and the target Mark1 and asserts the target offsets remain unchanged.
+- **Status:** Regression guard committed directly to main; focused and full local validation pending user execution. No production behavior was changed in this stage.
+- **CI:** Ignored completely.
+- **Commit:** 239e44dc0e14a6c70de09bd5b16e45244e24d081.
