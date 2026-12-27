@@ -13065,7 +13065,7 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 		},
 		{
 			name: "truncated range record",
-			data: append(build([3]uint16{2, 3, 1}), 0),
+			data: []byte{0, 2, 0, 2, 0, 2, 0, 3, 0, 1, 0}, // Two records declared; second record truncated.
 			glyphCount: 10, classCount: 2,
 		},
 	}
