@@ -9113,7 +9113,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT ChainContextPos → MarkToBase integration regression using the existing compact contextual fixture builder.
 - [x] Assert non-empty backtrack and lookahead coverages around the eligible mark, including a filtered intermediate mark skipped by MarkAttachmentType.
 - [x] Assert the nested MarkToBase lookup attaches the eligible mark to the GSUB-produced base and preserves the filtered mark's glyph identity, source text, offsets, and advance.
-- [ ] Re-run the ContextPos and ChainContextPos MarkToBase regressions after the post-GSUB backtrack-coverage correction and anchor-error diagnostics.
+- [x] Re-run the ContextPos and ChainContextPos MarkToBase regressions after the post-GSUB backtrack-coverage correction and anchor-error diagnostics; user reports the full suite passes on 2026-12-27.
 
 **Status:** IMPLEMENTATION COMMITTED; VALIDATION REOPENED (2026-12-27). The ChainContextPos Format 3 fixture must use substituted base glyph 4 as nearest backtrack, mark glyph 3 as input, and glyph 4 as lookahead where configured. A follow-up found the shared builder still encoded the pre-GSUB backtrack glyph 1; this is now derived from the requested post-GSUB base glyph. The contextual lookup applies MarkAttachmentType 1, skips intervening mark glyph 2 (attachment class 2), and invokes nested MarkToBase to attach glyph 3 to glyph 4. An earlier user-reported full-suite pass is superseded by the latest user-reported failures in both MarkToBase paths. The ContextPos `unsupported GPOS Anchor format` failure is now wrapped with glyph/array-offset context to identify the malformed anchor source. Tests were not executed in this editing environment. CI results are excluded.
 
@@ -9126,8 +9126,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT MarkToMark integration test with the GSUB-produced mark as the parent mark.
 - [x] Preserve an intervening mark with a nonmatching MarkAttachmentType and verify parent traversal skips it.
 - [x] Assert the child mark receives the expected parent-anchor plus child-anchor adjustment while the filtered mark remains unchanged.
-- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after the corrected advance-relative offset expectation.
-- [ ] Run all three GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after the latest fixes.
+- [x] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after the corrected advance-relative offset expectation; covered by the user's full-suite pass on 2026-12-27.
+- [x] Run all three GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after the latest fixes; user reports all tests pass on 2026-12-27.
 
 **Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The MarkToMark application subtracts the preceding parent's 500-unit advance when converting parent-relative anchor coordinates into the child's glyph-origin offset; with anchor difference 18, the correct child XOffset is -482 (YOffset 38). The assertion is corrected accordingly. The filtered mark must retain identity, text, offsets, and advance 500. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
 
@@ -9228,3 +9228,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — regression committed and validated by the user's reported full-suite pass (2026-12-27). Test commit: `dd113ff1e170a6f6bb63642c681b33143b05115d`. This extends Stage 4122's selector-only continuation case with a combined `i + U+FE0F` source cluster. The test verifies that component matching ignores the trailing selector, preserves the original source text and metadata, and selects the second component anchor. Validation is user-reported; tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** Both standalone and trailing variation selectors leave component indexing correct; source text and metadata are preserved; focused and full local tests pass.
+
+
+### Validation closure — GSUB→GPOS attachment and non-contiguous ligature follow-ups (2026-12-27)
+
+- [x] Close Stage 4117 ContextPos/ChainContextPos → MarkToBase validation after the post-GSUB backtrack/lookahead and anchor diagnostics corrections.
+- [x] Close Stage 4118 GSUB → MarkToMark validation after the corrected advance-relative offset expectation.
+- [x] Validate the Stage 4120 repeated-component regression (commit `df8bac8c6266c31a0090128dcc721fbe210b8f89`) and the Stage 4121–4123 follow-ups through the user's reported full-suite pass.
+- [x] Correct the Stage 4123 combined-selector fixture to use actual Go Unicode escapes, and extend it with supplementary variation selector U+E0100; test commit `1e66d29bed4dfa7597d761827f7d5a7434e711c7`.
+
+**Status:** The user's reported full-suite pass on 2026-12-27 closes the earlier Stage 4117/4118 and Stage 4120–4123 committed regressions. The supplementary-selector extension was committed after that report and remains pending a fresh local test run. Validation is user-reported; no tests were executed in this editing environment. CI results are excluded.
