@@ -35475,3 +35475,43 @@ func FuzzDeltaSetIndexMapPreflightMatchesDecoder(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
+// allocation-light physical-extent pass and the full ItemVariationStore
+// decoder agree on structural acceptance. The seeds cover an empty store,
+// a region-only store, and an ItemVariationData subtable with one delta row.
+func FuzzItemVariationStoreExtentPreflightMatchesDecoder(f *testing.F) {
+	f.Add([]byte{
+		0, 1, 0, 0, 0, 8, 0, 0,
+		0, 1, 0, 1,
+		0, 0, 0x20, 0x40, 0x40, 0,
+	})
+	f.Add([]byte{
+		0, 1, 0, 0, 0, 8, 0, 1,
+		0, 0, 0, 16,
+		0, 1, 0, 1,
+		0, 0, 0x20, 0x40, 0x40, 0,
+		0, 1, 0, 1, 0, 1, 0, 0, 0, 7,
+	})
+	f.Add([]byte{})
+	f.Add([]byte{0, 1, 0, 0, 0, 0, 0, 0})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		extent, extentErr := itemVariationStoreEncodedLength(data)
+		_, decodeErr := parseOpenTypeItemVariationStore(data)
+		if decodeErr == nil {
+			if extentErr != nil {
+				t.Fatalf("decoder accepted store rejected by extent preflight: extent error=%v data=%x",
+					extentErr, data)
+			}
+			if extent < 8 || extent > len(data) {
+				t.Fatalf("accepted store has invalid encoded extent %d for %d bytes: %x",
+					extent, len(data), data)
+			}
+		}
+		if extentErr == nil && (extent < 8 || extent > len(data)) {
+			t.Fatalf("preflight returned out-of-bounds extent %d for %d bytes: %x",
+				extent, len(data), data)
+		}
+	})
+}
