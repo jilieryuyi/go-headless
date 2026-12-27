@@ -27146,3 +27146,49 @@ func TestGPOSNestedContextualLookupDispatch(t *testing.T) {
 	}
 }
 
+
+
+// TestGPOSNestedContextualLookupHonorsReferencedLookupFlag verifies that a
+// contextual PosLookupRecord applies the referenced lookup's LookupFlag to
+// its target glyph, not only to glyphs surrounding a contextual match.
+func TestGPOSNestedContextualLookupHonorsReferencedLookupFlag(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		glyphClass uint16
+		wantOffset float64
+	}{
+		{name: "IgnoreBaseGlyphs skips referenced contextual target", glyphClass: 1, wantOffset: 0},
+		{name: "unclassified target remains eligible", glyphClass: 0, wantOffset: 9},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+			classes := make([]uint16, 11)
+			classes[10] = tt.glyphClass
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag:      0x0002, // IgnoreBaseGlyphs.
+					glyphDefinition: &gposGlyphDefinition{glyphClasses: classes, hasGlyphClassDef: true},
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+					}},
+				},
+				{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 9}}},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested contextual lookup: %v", err)
+			}
+			if got := clusters[0].XOffset; got != tt.wantOffset {
+				t.Fatalf("target XOffset = %v, want %v", got, tt.wantOffset)
+			}
+		})
+	}
+}
