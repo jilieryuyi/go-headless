@@ -23060,7 +23060,7 @@ func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 	}
 
 	// Two Sequence offsets must not alias the same record.
-	duplicateSequence := make([]byte, 20)
+	duplicateSequence := make([]byte, 22)
 	put16(duplicateSequence, 0, 1)
 	put16(duplicateSequence, 2, 14)
 	put16(duplicateSequence, 4, 2)
@@ -23068,9 +23068,10 @@ func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 	put16(duplicateSequence, 8, 10)
 	put16(duplicateSequence, 10, 1)
 	put16(duplicateSequence, 12, 4)
-	put16(duplicateSequence, 14, 1)
-	put16(duplicateSequence, 16, 1)
-	put16(duplicateSequence, 18, 5)
+	put16(duplicateSequence, 14, 1) // Coverage Format 1.
+	put16(duplicateSequence, 16, 2) // Two covered glyphs match SequenceCount.
+	put16(duplicateSequence, 18, 1)
+	put16(duplicateSequence, 20, 2)
 	if _, err := parseOpenTypeMultipleSubstitutionSubtable(duplicateSequence, 8); err == nil || !strings.Contains(err.Error(), "duplicate GSUB multiple substitution Sequence offset") {
 		t.Fatalf("duplicate Sequence offset error = %v, want duplicate-offset rejection", err)
 	}
