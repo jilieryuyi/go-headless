@@ -7588,3 +7588,14 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused regression locally to identify whether the remaining mismatch is in feature selection, Lookup parsing, execution-plan assembly, or shaping execution.
 
 **Status:** DIAGNOSTIC ASSERTIONS COMMITTED TO `main`. Commit: `457afb5b06fe79eadaa5a1de59387f2e935a58d2`. Validation pending.
+
+
+## GSUB Stage 4036 — End-to-end MultipleSubst disjoint Coverage Format 2 — 2026-12-27
+
+- [x] Add an end-to-end SFNT shaping regression for Coverage Format 2 with two disjoint ranges (glyphs 1–2 and glyph 5).
+- [x] Give each covered glyph a distinct two-glyph Sequence so the test verifies the global coverage index across ranges, not merely parser acceptance.
+- [x] Verify all six output glyph IDs and preservation of source-text ownership across the three original clusters.
+- [x] Keep the regression in the existing `font_test.go`; no additional test file.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST ADDED TO `main`; LOCAL VALIDATION PENDING. Test commit: `b2e46be7532f4489352a5497be107e4daba15b51`. No Go tests were executed by the assistant in this environment.
