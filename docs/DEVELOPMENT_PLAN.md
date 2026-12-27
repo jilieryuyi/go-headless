@@ -5982,3 +5982,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TODO — Type 3 AlternateSubst is not yet integrated into the selected GSUB execution pipeline.
 
 **Dependency:** Close Stage 3913 after the latest public ShapeText regression passes.
+
+## GSUB ExtensionSubst duplicate declaration compile fix — 2026-12-27
+
+- [x] Trace the package-level compile failure to two definitions of `parseOpenTypeGSUBExtensionSubtable` in `font_layout.go` (the older minimal decoder and the later decoder paired with wrapped-type preflight validation).
+- [x] Remove the older duplicate and retain the newer implementation, including supported wrapped-type validation, recursive-wrapper rejection, and strict extension-offset bounds.
+- [ ] Re-run `go test ./... -json -timeout=300s`; confirm compilation and the full suite before continuing GSUB Type 8 validation.
+
+**Status:** IN_PROGRESS — duplicate declaration removed and committed; local validation is pending.
+
+**Commit:** `556a3e7` (`fix: remove duplicate GSUB extension parser`).
+
+**Next:** Validate the latest `font_layout.go` and public `ShapeText` Type 8 fixture. If green, close Stage 3913 and begin Stage 3914 AlternateSubst (Lookup Type 3).
