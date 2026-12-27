@@ -116,8 +116,22 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 		return 0, 0, err
 	}
 	parsed, coordinates, err := f.parsedVVAR(overrides)
-	if err != nil || parsed == nil {
-		return float64(advance), float64(bearing), err
+	if err != nil {
+		return 0, 0, err
+	}
+	if parsed == nil {
+		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
+			return float64(advance), float64(bearing), nil
+		}
+		base, baseErr := f.SimpleGlyphOutline(glyph)
+		if baseErr != nil {
+			return 0, 0, baseErr
+		}
+		varied, phantom, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+		if variationErr != nil {
+			return 0, 0, variationErr
+		}
+		return applyGvarVerticalPhantomMetrics(float64(advance), float64(bearing), base, varied, phantom)
 	}
 	advanceDelta, err := parsed.delta(0, glyph, coordinates)
 	if err != nil {
