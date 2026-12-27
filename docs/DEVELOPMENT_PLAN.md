@@ -5,7 +5,7 @@
 - [x] Verify positive and negative half-unit interpolation rounds away from zero.
 - [x] Verify an all-touched contour preserves every explicit delta and an empty contour is accepted.
 - [x] Keep the regression cases in the existing `TestOpenTypeGvarIUPContourInterpolation`; no new test file and no production behavior change.
-- [x] Commit directly to `main` (`f9c1ae71`).
+- [x] Commit directly to `main` (`f9c1ae71`, follow-up empty-slice fixture correction `32acf681`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
 
 **Status:** IN PROGRESS — IUP boundary regressions are committed; local validation is pending.
