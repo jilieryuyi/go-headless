@@ -595,6 +595,14 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if indicesEnd > uint64(len(data)) {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData region indices")
 		}
+		// Validate all region references before allocating the decoded
+		// VariationRegion axis slices.
+		for j := uint64(0); j < regionIndexCount; j++ {
+			index := binary.BigEndian.Uint16(data[int(offset+6+j*2):int(offset+8+j*2)])
+			if int(index) >= regionCount {
+				return nil, fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
+			}
+		}
 		var rowBytes uint64
 		if longWords {
 			rowBytes = wordDeltaCount*4 + (regionIndexCount-wordDeltaCount)*2
@@ -608,6 +616,11 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if offset < regionEnd && dataEnd > uint64(regionStart) {
 			return nil, fmt.Errorf("goheadless: ItemVariationData %d overlaps VariationRegionList", i)
 		}
+		itemValues := itemCount + regionIndexCount + itemCount*regionIndexCount
+		if itemValues > uint64(maxItemVariationStoreDecodedValues) || decodedValues > uint64(maxItemVariationStoreDecodedValues)-itemValues {
+			return nil, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
+		}
+		decodedValues += itemValues
 		dataRanges = append(dataRanges, variationDataRange{start: offset, end: dataEnd, index: i})
 	}
 	// Physical subtable order is independent of offset-table order.
@@ -658,21 +671,9 @@ func parseOpenTypeItemVariationStore(data []byte) (*itemVariationStore, error) {
 		if indicesEnd > uint64(len(data)) {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData region indices")
 		}
-		// Account for all slices and decoded delta cells before allocating.
-		// This also bounds pathological tables with many empty delta rows,
-		// whose [][]int32 headers can be much larger than their encoded data.
-		itemValues := uint64(itemCount) + uint64(regionIndexCount) + uint64(itemCount)*uint64(regionIndexCount)
-		if itemValues > uint64(maxItemVariationStoreDecodedValues) || decodedValues > uint64(maxItemVariationStoreDecodedValues)-itemValues {
-			return nil, fmt.Errorf("goheadless: ItemVariationStore decoded value budget exceeded")
-		}
-		decodedValues += itemValues
 		entry := itemVariationData{RegionIndices: make([]uint16, regionIndexCount), Deltas: make([][]int32, itemCount)}
 		for j := 0; j < regionIndexCount; j++ {
-			index := binary.BigEndian.Uint16(data[pos+6+j*2 : pos+8+j*2])
-			if int(index) >= regionCount {
-				return nil, fmt.Errorf("goheadless: ItemVariationData references missing region %d", index)
-			}
-			entry.RegionIndices[j] = index
+			entry.RegionIndices[j] = binary.BigEndian.Uint16(data[pos+6+j*2 : pos+8+j*2])
 		}
 		rowBytes := 0
 		if longWords {
