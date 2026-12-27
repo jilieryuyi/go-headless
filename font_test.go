@@ -14529,7 +14529,8 @@ func TestOpenTypeCursivePositioningRTLChainResolvesFromFinalGlyphBackward(t *tes
 			t.Errorf("glyph %d XOffset = %v, want 11; clusters=%+v", i+1, got, shaped.Clusters)
 		}
 	}
-	for _, key := range []uint64{uint64(1)<<32 | 2, uint64(2)<<32 | 3} {
+	// Pair keys are based on zero-based cluster indexes, not one-based glyph IDs.
+	for _, key := range []uint64{uint64(0)<<32 | 1, uint64(1)<<32 | 2} {
 		if !flags.matchedCursivePairs[key] {
 			t.Errorf("RTL CursivePos pair %x was not marked as matched", key)
 		}
