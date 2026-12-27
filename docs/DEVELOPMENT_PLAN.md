@@ -1706,10 +1706,21 @@
 - [x] Reuse each child across multiple positions and across Backtrack, Input, and Lookahead.
 - [x] Verify each alias resolves to the expected child glyph and each section retains its positional order.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
-- [x] Commit implementation directly to `main`: `ab39c34a` (validation remains pending).
-- [ ] Commit the validated stage directly to `main`.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+- [x] Commit implementation directly to `main`: `ab39c34a` (test), `13176583` (plan).
 
-**Status:** IN_PROGRESS — mixed alias fan-out regression added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 preserves the mapping from many aliased offset references to multiple distinct Coverage children across all three sections, while retaining section-local order and child boundaries.
+
+## Stage 238 — Seed non-monotonic mixed Coverage aliases in ChainContextPos Format 3 fuzzing (2026-12-28)
+
+- [x] Add a compact valid fuzz seed with multiple distinct Coverage children referenced repeatedly across Backtrack, Input, and Lookahead.
+- [x] Arrange encoded offsets in non-monotonic order so the parser must sort child boundaries without changing semantic section order.
+- [x] Keep the seed in the existing `FuzzOpenTypeChainContextPositionFormat3` target in `font_test.go`.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — fuzz corpus extended with a mixed, reverse-ordered alias fixture; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** The existing chained Format 3 fuzz target continuously exercises multiple aliased Coverage children whose physical order differs from their Backtrack/Input/Lookahead reference order, and confirms deterministic decoding.

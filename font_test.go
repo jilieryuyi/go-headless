@@ -37350,6 +37350,8 @@ func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 	valid = append(valid, coverage(4)...)
 	valid = append(valid, coverage(7)...)
 	seeds := [][]byte{
+		// Mixed aliases across sections deliberately reference the higher-offset child first.
+		{0, 3, 0, 2, 0, 30, 0, 24, 0, 2, 0, 30, 0, 24, 0, 2, 0, 24, 0, 30, 0, 0, 0, 1, 0, 1, 0, 5, 0, 1, 0, 1, 0, 9},
 		// Two input positions legally share one Coverage table.
 		{0, 3, 0, 2, 0, 0, 0, 12, 0, 12, 0, 0, 0, 1, 0, 1, 0, 5},
 		nil,
