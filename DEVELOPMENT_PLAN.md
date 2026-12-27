@@ -4,6 +4,7 @@
 - [x] Expose `GlyphHorizontalSideBearingWithVariations` in design units without changing the existing `GlyphHorizontalMetricsWithVariations` signature or rounding fractional HVAR deltas.
 - [x] Preserve the distinction between glyph metrics and glyph-origin positioning: do not inject side-bearing values into GSUB/GPOS offsets or shift TrueType outlines a second time.
 - [x] Add focused explicit-map, NULL-map fallback, fractional-delta regressions to existing `font_test.go`; no new test file.
+- [x] Add positive and negative int16 overflow regressions for HVAR-adjusted side bearings in the same `font_test.go` module test file; commit `eaabacc5`.
 - [ ] Run the focused HVAR side-bearing and `go test ./... -json -timeout=300s` tests on this exact revision. The user's latest full-suite pass predates these changes.
 - [ ] If validation exposes a failure, fix implementation or fixture without weakening the assertions; record user-reported validation before proceeding.
 
