@@ -282,8 +282,18 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 	}
 	dataCount := uint64(binary.BigEndian.Uint16(data[6:8]))
 	headerEnd := uint64(8) + dataCount*4
-	if headerEnd > uint64(len(data)) {
+	regionOffset := uint64(binary.BigEndian.Uint32(data[2:6]))
+	if headerEnd > uint64(len(data)) || regionOffset < headerEnd || regionOffset > uint64(len(data))-4 {
 		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
+	}
+	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset):int(regionOffset)+2]))
+	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionOffset)+2:int(regionOffset)+4]))
+	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
+		return nil, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
+	}
+	regionEnd := regionOffset + 4 + axisCount*regionCount*6
+	if regionEnd > uint64(len(data)) {
+		return nil, fmt.Errorf("goheadless: truncated VariationRegionList")
 	}
 	ranges := make([]variationStorageRange, 0, int(dataCount))
 	for i := uint64(0); i < dataCount; i++ {
@@ -314,11 +324,26 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 		if rowLength > uint64(len(data))-rowStart {
 			return nil, fmt.Errorf("goheadless: truncated ItemVariationData rows")
 		}
+		end := rowStart + rowLength
+		if offset < regionEnd && end > regionOffset {
+			return nil, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 		ranges = append(ranges, variationStorageRange{
 			start: offset,
-			end: rowStart + rowLength,
+			end: end,
 			kind: variationRangeStore,
 		})
+	}
+	sort.Slice(ranges, func(i, j int) bool {
+		if ranges[i].start == ranges[j].start {
+			return ranges[i].end < ranges[j].end
+		}
+		return ranges[i].start < ranges[j].start
+	})
+	for i := 1; i < len(ranges); i++ {
+		if ranges[i].start < ranges[i-1].end {
+			return nil, fmt.Errorf("goheadless: overlapping ItemVariationData subtables")
+		}
 	}
 	return ranges, nil
 }
