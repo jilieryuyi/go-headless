@@ -24,6 +24,25 @@ func (f *FontContainer) GlyphOutline(glyph uint16) (GlyphOutline,error) {
  return f.glyphOutline(glyph,make(map[uint16]bool),0,budget)
 }
 
+ 
+// GlyphOutlinePoint returns one point from the glyph's fully expanded outline.
+// Point indices follow TrueType contour order; for composite glyphs this is
+// the flattened component order after each component transform and attachment.
+func (f *FontContainer) GlyphOutlinePoint(glyph, pointIndex uint16) (GlyphPoint, error) {
+	outline, err := f.GlyphOutline(glyph)
+	if err != nil {
+		return GlyphPoint{}, err
+	}
+	index := int(pointIndex)
+	for _, contour := range outline.Contours {
+		if index < len(contour) {
+			return contour[index], nil
+		}
+		index -= len(contour)
+	}
+	return GlyphPoint{}, fmt.Errorf("goheadless: glyph %d outline point index %d out of range", glyph, pointIndex)
+}
+
 func (f *FontContainer) glyphOutline(glyph uint16, active map[uint16]bool, depth int, budget *glyphOutlineBudget) (GlyphOutline,error) {
  var out GlyphOutline
  if depth>32||active[glyph]{return out,fmt.Errorf("goheadless: invalid composite glyph: recursion depth or cycle")}
