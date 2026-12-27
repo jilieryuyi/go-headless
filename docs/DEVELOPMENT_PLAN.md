@@ -116,8 +116,19 @@
 - [x] Assert public variation-coordinate normalization returns the missing-inner-index diagnostic.
 - [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`26841a7d`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — implicit avar 2.0 index fallback is now covered for a missing delta row; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — avar 2.0 rejects invalid implicit VariationIndex references when AxisIndexMapOffset is zero; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** avar 2.0 rejects an invalid implicit VariationIndex as well as invalid explicit map references; complete local tests pass. CI is ignored.
+## Stage 129 — Verify GVAR and FVAR axis-count consistency end to end (2026-12-28)
+
+- [x] Add a FontContainer-level regression that mutates a structurally valid GVAR table to declare a different axis count from FVAR.
+- [x] Assert `parsedGvar` rejects the cross-table mismatch with an explicit GVAR/FVAR diagnostic.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`f89a22cc`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GVAR/FVAR axis-count agreement is now covered through the FontContainer integration path; full local validation is pending. CI is ignored.
+
+**Acceptance:** A GVAR table whose axis count differs from FVAR is rejected before glyph variation data is used; complete local tests pass. CI is ignored.
