@@ -29292,7 +29292,7 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 		wantBearing float64
 		wantOrigin float64
 	}{
-		{name: "implicit mappings", wantAdvance: 900, wantBearing: 140, wantOrigin: 900},
+		{name: "implicit advance mapping only", wantAdvance: 900, wantBearing: 40, wantOrigin: 800},
 		{name: "explicit maps with final-entry fallback", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 90, wantOrigin: 850},
 		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 700, wantBearing: -60, wantOrigin: 700},
 	}
