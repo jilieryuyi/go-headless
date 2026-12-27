@@ -6504,4 +6504,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** FORMAT 1 PARSER AND DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: fd50ba747707f184a61096efa5a898ebc617dff6 (parser and dispatch), 10f593bb020833abdd988087d0bfa6f192159498 (initial parser tests), e9e181b995bb3b85bdcf007c2945648ae09d0666 and baa71f56e4453bf792457074edee4b9ec7b79329 (fixture corrections), 6fa3078eeca7aea02620f626645166092eae39ac (input-tail count semantics).
 
+
+- [x] Correctly compute Coverage Format 2 byte length from its RangeRecordCount rather than the expanded glyph count, preventing valid neighboring RuleSet offsets from being mistaken for Coverage overlap. Commit: 4f3dde5c730f3fe0f3a4e38b63d050537f98d990.
+
 **Next:** Verify the Format 1 parser tests. Then add an SFNT-level fixture that exercises both top-level and nested Format 1 execution, followed by Format 2 ClassDef support.
