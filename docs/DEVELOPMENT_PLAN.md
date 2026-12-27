@@ -531,10 +531,23 @@
 - [x] Add ten-tag positive/negative/fractional coverage, unchanged final sentinel and behavior flags, absent-table/range and overflow/order regressions, malformed-table cases, and no-MVAR preservation tests in existing `font_test.go`.
 - [x] Preserve the OS/2 clipping-tag fixture's intended inner indices 7/8 and expand its variation store to nine entries, so every ValueRecord resolves even though the fixture font omits the OS/2 table.
 - [x] Require exact GASP table extent and cover trailing-byte rejection.
-- [ ] Obtain user-reported focused and full local validation after these fixes. CI remains ignored.
+- [x] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s` passed after the final fixture and GASP extent fixes on 2026-12-27. CI remains ignored.
 
-**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation. The current full-suite pass predates Stage 45. CI is ignored.
+**Status:** COMPLETED — GASP range thresholds are varied through `gsp0`–`gsp9`; the final sentinel and behavior flags remain fixed; malformed tables and invalid targets are rejected. The user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** GASP ranges reflect normalized MVAR deltas only for existing non-final entries; the final 0xFFFF sentinel and behavior flags remain unchanged; thresholds remain strictly increasing and within range; malformed tables and invalid MVAR targets are rejected; static GASP tables remain unchanged without MVAR. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
+
+
+### Stage 46 — Accept valid empty MVAR tables (2026-12-27)
+
+- [x] Follow the OpenType MVAR rule that a zero `valueRecordCount` requires `itemVariationStoreOffset == 0` and has no ItemVariationStore to parse.
+- [x] Require a nonzero `valueRecordSize`; require the full eight-byte ValueRecord layout only when records are present.
+- [x] Make absent ValueRecords evaluate as zero deltas while still rejecting a missing ItemVariationStore when a record actually references one.
+- [x] Add parser regressions for valid empty tables, nonzero store offsets with zero records, zero store offsets with records, and variation-aware metrics using an empty MVAR; keep tests in existing `font_test.go`.
+- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+
+**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation.
+
+**Acceptance:** A valid zero-record MVAR table is accepted without an ItemVariationStore and leaves all metrics unchanged; invalid offset combinations are rejected; ordinary MVAR records continue to require and evaluate a valid store. CI is ignored.
