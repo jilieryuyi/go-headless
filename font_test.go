@@ -14753,6 +14753,50 @@ func TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence(t *testing.T) {
 	}
 }
 
+// TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair verifies
+// that a later RTL subtable invocation does not rewrite an already-matched
+// pair, while a newly matched pair still uses the mark's existing positioned
+// origin as the source for horizontal propagation.
+func TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 77, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, YOffset: 40},
+	}}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		2: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}, Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+		3: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+	}}
+	const earlierPair = uint64(0)<<32 | 1
+	flags := &gposPairLookup{
+		lookupFlag:       0x0001 | 0x0010, // RTL | UseMarkFilteringSet.
+		markFilteringSet: 0,
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:  []uint16{0, 0, 3, 0},
+			markGlyphSets: [][]uint16{{2}},
+		},
+		matchedCursivePairs: map[uint64]bool{earlierPair: true},
+	}
+
+	if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply RTL CursivePos after an earlier matched pair: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 77 {
+		t.Fatalf("previously matched pair's second glyph XOffset = %v, want preserved 77; clusters=%+v", got, shaped.Clusters)
+	}
+	if got := shaped.Clusters[2].XOffset; got != 83 {
+		t.Fatalf("new pair's second glyph XOffset = %v, want 83 from the positioned mark origin; clusters=%+v", got, shaped.Clusters)
+	}
+	if !flags.matchedCursivePairs[earlierPair] {
+		t.Fatalf("previously matched pair state was lost: %+v", flags.matchedCursivePairs)
+	}
+	newPair := uint64(1)<<32 | 2
+	if !flags.matchedCursivePairs[newPair] {
+		t.Fatalf("new RTL pair was not recorded: %+v", flags.matchedCursivePairs)
+	}
+}
+
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
