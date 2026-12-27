@@ -29323,7 +29323,7 @@ func TestFontMetricsWithMVARGaspRanges(t *testing.T) {
 	}
 	ranges := make([][2]uint16, 11)
 	for i := 0; i < 10; i++ {
-		ranges[i] = [2]uint16{uint16((i + 1) * 10), uint16(i % 4)}
+		ranges[i] = [2]uint16{uint16((i + 1) * 20), uint16(i % 4)}
 	}
 	ranges[10] = [2]uint16{0xffff, 0x000f}
 	font := buildGaspMVARTestFont(makeGaspTestTable(1, ranges...), makeMVARTable(store, records, 8))
@@ -29336,7 +29336,7 @@ func TestFontMetricsWithMVARGaspRanges(t *testing.T) {
 	}
 	wantDeltas := []float64{5.5, 2, -3, 4, 5, -6, 7, 8, -9, 10}
 	for i, delta := range wantDeltas {
-		want := float64((i+1)*10) + delta
+		want := float64((i+1)*20) + delta
 		if got.GaspRanges[i].RangeMaxPPEM != want {
 			t.Fatalf("GASP range %d max PPEM = %v, want %v", i, got.GaspRanges[i].RangeMaxPPEM, want)
 		}
