@@ -29256,3 +29256,26 @@ func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T
 		})
 	}
 }
+
+
+func TestFontMetricsWithMVARAcceptsPostVersion25(t *testing.T) {
+	mvar := makeMVARTable(makeHVARItemVariationStore(20), []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "undo", outer: 0, inner: 0}}, 8)
+	font := buildMVARMetricsTestFont(mvar)
+	post := make([]byte, 34)
+	binary.BigEndian.PutUint32(post[:4], 0x00025000)
+	binary.BigEndian.PutUint16(post[8:10], uint16(0xffec))
+	binary.BigEndian.PutUint16(post[10:12], 10)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, post...)
+	font.tables["post"] = FontTable{Offset: offset, Length: uint32(len(post))}
+	got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("post 2.5 MVAR metrics: %v", err)
+	}
+	if !got.HasPostUnderlineMetrics || got.UnderlinePosition != -10 || got.UnderlineThickness != 10 {
+		t.Fatalf("post 2.5 underline metrics = %+v", got)
+	}
+}
