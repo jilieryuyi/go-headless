@@ -303,6 +303,112 @@ func bidiVisualRunOrder(runs []bidi.Run, baseRTL bool) []int {
 	return order
 }
 
+// bidiNextEmbeddingLevel returns the least greater level with the requested
+// parity, as required when entering an isolate.
+func bidiNextEmbeddingLevel(current int, rtl bool) int {
+	next := current + 1
+	if (next%2 == 1) != rtl {
+		next++
+	}
+	return next
+}
+
+// bidiIsolateDirection resolves FSI from the first strong character before its
+// matching PDI. Nested isolate contents are skipped.
+func bidiIsolateDirection(clusters []visualTextCluster, start int) bool {
+	depth := 0
+	for i := start + 1; i < len(clusters); i++ {
+		for _, r := range clusters[i].text {
+			switch r {
+			case '\u2066', '\u2067', '\u2068':
+				depth++
+				continue
+			case '\u2069':
+				if depth == 0 {
+					return false
+				}
+				depth--
+				continue
+			}
+			if depth != 0 {
+				continue
+			}
+			if cssFirstStrongInText(string(r)) == "rtl" {
+				return true
+			}
+			if cssFirstStrongInText(string(r)) == "ltr" {
+				return false
+			}
+		}
+	}
+	return false
+}
+
+// bidiVisualClusterOrder applies UAX #9 L2 to shaped clusters. x/text exposes
+// resolved run direction but not the full embedding level, so isolate nesting
+// supplies the embedding floor while the resolved run supplies level parity.
+func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool) []int {
+	order := make([]int, len(clusters))
+	levels := make([]int, len(clusters))
+	baseLevel := 0
+	if baseRTL {
+		baseLevel = 1
+	}
+	stack := []int{baseLevel}
+	for i, cluster := range clusters {
+		level := stack[len(stack)-1]
+		for _, r := range cluster.text {
+			if r == '\u2069' && len(stack) > 1 {
+				stack = stack[:len(stack)-1]
+				level = stack[len(stack)-1]
+			}
+		}
+		rtl := cluster.direction == "rtl"
+		if level%2 != 0 != rtl {
+			level++
+		}
+		levels[i] = level
+		order[i] = i
+		for _, r := range cluster.text {
+			switch r {
+			case '\u2066':
+				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], false))
+			case '\u2067':
+				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], true))
+			case '\u2068':
+				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], bidiIsolateDirection(clusters, i)))
+			}
+		}
+	}
+	maxLevel := 0
+	minOdd := -1
+	for _, level := range levels {
+		if level > maxLevel {
+			maxLevel = level
+		}
+		if level%2 == 1 && (minOdd < 0 || level < minOdd) {
+			minOdd = level
+		}
+	}
+	for level := maxLevel; level >= minOdd && minOdd >= 0; level-- {
+		for start := 0; start < len(order); {
+			if levels[order[start]] < level {
+				start++
+				continue
+			}
+			end := start + 1
+			for end < len(order) && levels[order[end]] >= level {
+				end++
+			}
+			for left, right := start, end-1; left < right; left, right = left+1, right-1 {
+				order[left], order[right] = order[right], order[left]
+			}
+			start = end
+		}
+	}
+	return order
+}
+
 func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	var clusters []visualTextCluster
 	var logicalText strings.Builder
@@ -356,31 +462,10 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		clustersByRun[runIndex] = append(clustersByRun[runIndex], clusters[clusterIndex])
 		runeOffset += runeCount
 	}
-	// A single resolved run needs no visual reordering, but its direction is
-	// still important for neutral clusters such as European digits in RTL text.
-	if len(runs) == 1 {
-		clusterIndex := 0
-		for fragmentIndex := range fragments {
-			for spanIndex := range fragments[fragmentIndex].SourceSpans {
-				span := &fragments[fragmentIndex].SourceSpans[spanIndex]
-				if span.Text == "" { continue }
-				if clusterIndex < len(clusters) {
-					span.Direction = clusters[clusterIndex].direction
-					clusterIndex++
-				}
-			}
-		}
-		return fragments
-	}
 	var visual []visualTextCluster
-	for _, runIndex := range bidiVisualRunOrder(runs, baseRTL) {
-		runClusters := clustersByRun[runIndex]
-		if runs[runIndex].Direction() == bidi.RightToLeft {
-			for left, right := 0, len(runClusters)-1; left < right; left, right = left+1, right-1 {
-				runClusters[left], runClusters[right] = runClusters[right], runClusters[left]
-			}
-		}
-		visual = append(visual, runClusters...)
+	for _, clusterIndex := range bidiVisualClusterOrder(clusters, baseRTL) {
+		cluster := clusters[clusterIndex]
+		visual = append(visual, cluster)
 	}
 	if len(visual) != len(clusters) { return fragments }
 	var result []TextFragment
