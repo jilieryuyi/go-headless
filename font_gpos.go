@@ -605,7 +605,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 		for i := range offsets {
 			offsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
 			if offsets[i] < headerEnd || offsets[i] > len(lookup)-2 {
-				return nil, errors.New("goheadless: selected GPOS positioning subtable offset out of bounds")
+				return nil, fmt.Errorf(
+					"goheadless: selected GPOS positioning subtable offset out of bounds: lookup=%d type=%d subtable=%d offset=%d headerEnd=%d lookupLength=%d",
+					index, lookupType, i, offsets[i], headerEnd, len(lookup),
+				)
 			}
 		}
 		ordered := append([]int(nil), offsets...)
