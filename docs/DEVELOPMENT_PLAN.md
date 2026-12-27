@@ -7605,11 +7605,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Correct the GPOS end-to-end fixture's FeatureList order to the OpenType-required ascending tag order (`dist`, then `kern`).
 - [x] Remap the DFLT and `arab` default/named LangSys feature indices so each case still selects the intended PairPos lookup after sorting the FeatureList.
-- [x] Add independent GSUB fixture assertions for parsed top-level offsets, the selected FeatureRecord's lookup index, and the LookupList-relative offset. These assertions distinguish malformed fixture bytes from a selected-lookup parser defect.
-- [ ] Run `TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups` and `TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups` on the synchronized local checkout.
-- [ ] Inspect the new GSUB fixture diagnostics. If they pass but the selected lookup remains index 0, fix the GSUB Feature-to-Lookup resolution path rather than weakening the expected result.
-- [ ] Re-run `go test ./... -json -timeout=300s`; review all seven reported failures, not only the three retained in the user's log.
+- [x] Add independent GSUB fixture assertions for parsed top-level offsets, the selected FeatureRecord's lookup index, and the LookupList-relative offset.
+- [x] Use the new fixture assertion failure to isolate the GSUB issue to a missing fixture write: the `locl` FeatureTable's LookupList index field at byte offset 100 remained zero-initialized.
+- [x] Corrected the `locl` FeatureTable to explicitly reference LookupList index 1; no production GSUB parser change was necessary.
+- [ ] Run both focused Script/LangSys tests on the synchronized local checkout.
+- [ ] Re-run `go test ./... -json -timeout=300s` and review every reported failure.
 
-**Failure evidence:** The GPOS fixture encoded FeatureRecords as `kern`, `dist`, violating the mandatory sorted FeatureList order; its LangSys feature indices also need remapping after sorting. The GSUB feature-selection assertion reports FeatureList index 1 as selected, but the selected lookup parser returns LookupList index 0 instead of the fixture's expected index 1. This discrepancy remains under diagnosis; no production GSUB behavior has been changed without a reproducer.
+**Failure evidence:** After the user synchronized the prior commit, the two remaining failures moved from the selected-lookup assertion to the independent fixture assertion: FeatureList index 1 had lookup index 0. The `locl` FeatureTable begins at GSUB offset 96; its LookupList index is at offset 100. The fixture initialized its parameter and lookup count at offsets 96 and 98 but omitted the write at 100, leaving the index at its zero value.
 
-**Status:** FIXTURE CORRECTION AND ADDITIONAL GSUB DIAGNOSTICS COMMITTED TO `main`; local validation pending. Test commit: `e276bc271e0c7670707dced265443a99f0c78a6b`. No Go tests were executed here.
+**Status:** GPOS fixture correction and GSUB diagnostic tests are committed. The missing GSUB fixture field is now explicitly set in commit `b821d79974602c12ca3de7299ff2e40dc3e90c7c`. Local focused and full-suite validation pending; no Go tests were executed here.
+
+## Font shaping Stage 4038 — Fix the GSUB locl FeatureTable lookup reference — 2026-12-27
+
+- [x] Preserve the complete `font_test.go` file and verify its package header and full-file length before editing.
+- [x] Write LookupList index 1 at byte offset 100 for the second (`locl`) FeatureTable.
+- [x] Retain independent assertions that validate selected FeatureList index, FeatureTable lookup index, LookupList offsets, and the final selected lookup.
+- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups
+ -count=1 -v`.
+- [ ] Run `go test ./... -run '^TestSFNTShaperAppliesSelectedScriptAndLanguageGPOSLookups
+ -count=1 -v`.
+- [ ] Run `go test ./... -json -timeout=300s`; address all remaining failures.
+
+**Status:** FIXTURE BYTE CORRECTION COMMITTED TO `main`; local validation pending. Commit: `b821d79974602c12ca3de7299ff2e40dc3e90c7c`.
