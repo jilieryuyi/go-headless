@@ -19,7 +19,7 @@
 - [x] Decode the parsed payloads through `decodeTupleVariations`, covering an implicit all-points tuple followed by a private-point tuple.
 - [x] Assert each tuple receives only its own X/Y deltas and point domain; retain the short-offset alignment-padding check.
 - [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
-- [x] Commit directly to `main` (`f79df562`).
+- [x] Commit directly to `main` (`f79df562`; point-domain assertion correction included in `10695ea3`).
 - [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full local suite passes after end-to-end parsed multi-tuple payload coverage was committed. CI is ignored.
