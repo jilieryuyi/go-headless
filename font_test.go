@@ -26463,6 +26463,14 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
 	font := &FontContainer{data: fontData, tables: tables}
+	// Fail at the fixture boundary if the required metrics table is missing;
+	// this distinguishes stale/incomplete fixture data from GSUB failures.
+	if hheaTable, ok := font.Table("hhea"); !ok || len(hheaTable) < 10 {
+		t.Fatalf("synthetic font hhea table = (present=%t, length=%d), want at least 10 bytes", ok, len(hheaTable))
+	}
+	if _, err := font.Metrics(); err != nil {
+		t.Fatalf("validate synthetic font metrics before GSUB: %v", err)
+	}
 	shaper := SFNTShaper{Font: font}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 100},
