@@ -1,12 +1,25 @@
+## Variable-font rasterization — carry fvar coordinates through the complete glyph pipeline (2026-12-28)
+
+- [x] Confirm the existing `SFNTRasterizer` passed variation coordinates to neither `SFNTShaper` nor outline decoding, causing variable advances and variable outlines to disagree with the requested instance.
+- [x] Add `SFNTRasterizer.VariationCoordinates` and pass the same user-space axis overrides into `SFNTShaper`.
+- [x] Decode glyph outlines with `GlyphOutlineAtVariation` when variation coordinates are explicitly supplied; retain the existing static `GlyphOutline` path for the zero-value rasterizer.
+- [x] Add an end-to-end regression using the existing gvar test font and `font_test.go`, checking that a non-default `wght` instance changes raster output and that shaping uses the same coordinate configuration.
+- [ ] Run the focused `TestSFNTRasterizerAppliesVariationCoordinatesToShapingAndOutlines` and `go test ./... -json -timeout=300s` against this exact revision. The user's latest full-suite pass predates these rasterizer changes.
+- [ ] If local validation exposes a failure, correct it without weakening the regression; then record the verified result and proceed to variation-aware text rendering integration.
+
+**Status:** IN_PROGRESS — implementation and regression committed; exact-revision local validation pending. Commits: `297a8c6`, `f71b332`.
+
+---
+
 ## OpenType gvar follow-up — axis-independent IUP interpolation (2026-12-28)
 
 - [x] Read the existing gvar/IUP implementation and its concentrated regressions in `font_gvar.go` and `font_test.go`; confirm simple-outline IUP is applied independently per contour and per coordinate axis, while phantom points remain outside contour interpolation.
 - [x] Extend the existing `TestOpenTypeGvarTupleDeltaExpansion` table with a sparse tuple whose X and Y coordinates have different interpolation ratios. The expected midpoint deltas distinguish correct per-axis interpolation from accidentally reusing one axis's coordinates.
 - [x] Reuse `font_test.go`; no new test file and no production behavior change because the inspected implementation already performs the required axis-specific interpolation.
-- [ ] Run the focused gvar tuple expansion/IUP tests and `go test ./... -json -timeout=300s` against this exact `main` revision. The user's preceding full-suite pass predates this added regression.
-- [ ] If validation passes, mark this increment complete and continue with the next variable-font compatibility gap. Ignore all CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passes after the independent-axis sparse IUP regression was committed as `59c13d2`.
+- [x] Close the regression-only increment; no production change was needed because the existing implementation already interpolates X/Y independently and isolates contours.
 
-**Status:** IN_PROGRESS — regression committed; exact-revision local validation pending. Test commit: `59c13d2`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 ---
 
