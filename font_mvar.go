@@ -98,7 +98,8 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	}
 	// Preserve the actionable RegionIndex diagnostic before the general
 	// extent preflight validates the rest of the encoded store.
-	if err := validateItemVariationStoreRegionIndices(data[int(storeOffset):]); err != nil {
+	if err := validateItemVariationStoreRegionIndices(data[int(storeOffset):]); err != nil &&
+		strings.Contains(err.Error(), "references missing region") {
 		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
 	}
 	// Establish the complete physical extent before decoding regions and
