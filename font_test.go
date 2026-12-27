@@ -30159,7 +30159,7 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		if len(glyph.tuples) != 2 || glyph.tuples[0].dataSize != 3 || glyph.tuples[1].dataSize != 6 {
 			t.Fatalf("tuple headers = %+v; want payload sizes 3 and 6", glyph.tuples)
 		}
-		decoded, err := glyph.decodeTupleVariations(1)
+		decoded, err := glyph.decodeTupleVariations(5)
 		if err != nil {
 			t.Fatalf("decode parsed tuple payloads: %v", err)
 		}
@@ -30179,13 +30179,13 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 
 	t.Run("short-offset alignment padding stays outside tuple payload", func(t *testing.T) {
 		const dataOffset = 10
-		glyphData := make([]byte, dataOffset+3)
+		glyphData := make([]byte, dataOffset+7)
 		binary.BigEndian.PutUint16(glyphData[0:], 1)
 		binary.BigEndian.PutUint16(glyphData[2:], dataOffset)
-		binary.BigEndian.PutUint16(glyphData[4:], 3)
+		binary.BigEndian.PutUint16(glyphData[4:], 7)
 		binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak)
 		binary.BigEndian.PutUint16(glyphData[8:], 16384)
-		copy(glyphData[dataOffset:], []byte{1, 7, 0x80})
+		copy(glyphData[dataOffset:], []byte{4, 7, 0, 0, 0, 0, 0x84})
 
 		// Short-offset glyph records are two-byte aligned by the table
 		// builder, so the final zero byte is record padding, not tuple data.
@@ -30198,8 +30198,8 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		if err != nil {
 			t.Fatalf("parse aligned glyph variation data: %v", err)
 		}
-		if len(glyph.serializedData) != 4 || glyph.serializedData[3] != 0 {
-			t.Fatalf("serialized glyph data = %v; want three payload bytes and one zero pad", glyph.serializedData)
+		if len(glyph.serializedData) != 8 || glyph.serializedData[7] != 0 {
+			t.Fatalf("serialized glyph data = %v; want seven payload bytes and one zero pad", glyph.serializedData)
 		}
 		decoded, err := glyph.decodeTupleVariations(1)
 		if err != nil {
