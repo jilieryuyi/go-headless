@@ -105,8 +105,8 @@ func parseGaspVariationRanges(data []byte) (uint16, []GaspRange, error) {
 		return 0, nil, errors.New("goheadless: unsupported gasp version")
 	}
 	count := int(binary.BigEndian.Uint16(data[2:4]))
-	if count == 0 || count > (len(data)-4)/4 {
-		return 0, nil, errors.New("goheadless: invalid gasp range array")
+	if count == 0 || len(data) != 4+count*4 {
+		return 0, nil, errors.New("goheadless: invalid gasp range array extent")
 	}
 	allowedBehavior := uint16(0x0003)
 	if version == 1 {
