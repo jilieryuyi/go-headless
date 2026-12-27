@@ -27049,3 +27049,17 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). The test is in the existing text_layout_test.go; no new test file. Commits: 579be60aa4c6a90f9dc652a2a48d735ce4b6814f (initial regression), edc691f3764506cdb4eab27b5457768526bfa59f (centered-width assertions).
 
 **Validation:** User-reported full-suite test passed on 2026-12-27. CI results are excluded.
+
+
+## GSUB Stage 4030 — Cover top-level MultipleSubst expansion and metadata — 2026-12-27
+
+- [x] Audit the existing Type 2 parser and execution dispatch: direct Lookup Type 2 and ExtensionSubst Type 7 wrapping Type 2 both feed the LookupList-ordered MultipleSubst operation.
+- [x] Add direct and ExtensionSubst-wrapped top-level expansion regressions in the existing font_test.go.
+- [x] Assert output glyph sequence, source-text ownership (only the first expanded glyph retains the source text), and BreakAfter transfer to the final replacement.
+- [x] Assert final horizontal advances are recomputed from the replacement glyph metrics.
+- [x] Add malformed Sequence-offset rejection coverage at the MultipleSubst parser boundary.
+- [ ] Run focused top-level MultipleSubst tests and full go test ./... -json -timeout=300s locally.
+
+**Status:** IMPLEMENTED; user-local validation pending. Test changes are consolidated in font_test.go; no new test file. Commit: f8902a117e9d7310dba3c023158406586026c07a.
+
+**Audit note:** The existing parser already checks Sequence-array bounds, Coverage cardinality, non-empty Sequence payloads, and output glyph IDs. The execution path advances past inserted outputs so a single MultipleSubst lookup does not reprocess its own replacements. This stage adds end-to-end coverage for the previously untested top-level dispatch and metadata contract; it does not claim complete GSUB Type 2 conformance.
