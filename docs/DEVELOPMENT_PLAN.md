@@ -8468,9 +8468,11 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add PairPos-level malformed sparse ClassDef Format 2 cases for ClassDef1 and ClassDef2.
 - [x] Assert invalid side tables return an error and no partially initialized lookup data.
 - [x] Make PairPos Format 2 return a zero-value lookup when either ClassDef parser fails.
-- [ ] Run focused malformed ClassDef and PairPos Format 2 tests.
+- [x] Extend atomic failure semantics to every PairPos Format 2 parse error path, including malformed Coverage discovered after class-matrix allocation.
+- [x] Add a regression proving malformed Coverage does not expose an allocated class matrix.
+- [ ] Run focused malformed ClassDef, Coverage, and PairPos Format 2 tests.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. Production behavior changes only on malformed PairPos ClassDef input; valid PairPos parsing is unchanged. CI results are excluded.
+**Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. All error exits now return a zero-value `gposPairLookup`; valid PairPos parsing is unchanged. The added Coverage regression specifically exercises failure after matrix allocation. CI results are excluded.
 
 **Version check:** Before reporting any repeated compiler error, compare `git rev-parse HEAD` with the latest `origin/main` and inspect the exact reported source lines. The known sparse ClassDef expected-value table on main uses `int16`, and its assertions explicitly convert both operands to `float64`.
