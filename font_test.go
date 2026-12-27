@@ -36983,6 +36983,19 @@ func TestOpenTypeChainContextPositionFormat2RejectsClassSetClassDefAlias(t *test
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions(t *testing.T) {
+	data := make([]byte, 36)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+	binary.BigEndian.PutUint16(data[4:], 18) // Backtrack ClassDef.
+	binary.BigEndian.PutUint16(data[6:], 18) // Input ClassDef aliases backtrack.
+	binary.BigEndian.PutUint16(data[8:], 30) // Lookahead ClassDef.
+	binary.BigEndian.PutUint16(data[10:], 0) // No class sets.
+	if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+		t.Fatal("ChainContextPos Format 2 accepted aliased backtrack and input ClassDef offsets")
+	}
+}
+
 func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 	seeds := [][]byte{
 		// Two PosClassSet entries alias the same bounded class set.
