@@ -25936,3 +25936,41 @@ func TestGPOSContextualLookupRejectsMalformedSiblingRecordsAtomically(t *testing
 	}
 }
 
+func TestGPOSContextualLookupRollsBackEarlierMatchedPositions(t *testing.T) {
+	baseClusters := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, XOffset: 3},
+		{GlyphID: 20, HasGlyph: true, XOffset: 7},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				},
+				{
+					Input:   [][]uint16{{20}},
+					Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 99}},
+		},
+		{
+			lookupListIndex: 2,
+			single:          map[uint16]gposPairAdjustment{20: {XPlacement: 101}},
+		},
+	}
+
+	clusters := append([]ShapedCluster(nil), baseClusters...)
+	err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+	if err == nil || !strings.Contains(err.Error(), "SequenceIndex 1 exceeds matched input") {
+		t.Fatalf("later malformed match error = %v, want out-of-range SequenceIndex", err)
+	}
+	if !reflect.DeepEqual(clusters, baseClusters) {
+		t.Fatalf("later malformed match committed an earlier glyph adjustment:\nbefore: %#v\nafter:  %#v", baseClusters, clusters)
+	}
+}
