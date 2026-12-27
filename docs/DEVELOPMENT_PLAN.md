@@ -216,3 +216,14 @@
 **Status:** IN_PROGRESS — FEATURE SELECTION AND REAL LIGATURE RULE ARE CONFIRMED; EXECUTION-PLAN/INPUT-GLYPH BOUNDARY IS THE REMAINING ISOLATION TARGET.
 
 **Acceptance:** The real DejaVu Sans office run forms at least one standard ligature using selected Latin GSUB features; source text remains unchanged; lookup filtering and LookupList ordering remain conformant; the focused and full local test suites pass.
+
+
+## Stage 4n — Restore Go real-font test fixture compilation (2026-12-27)
+
+- [x] Reproduce the reported compile failure from the current main source: TestSFNTShaperGoRegularRealFont parsed each fixture but called shaper.ShapeText without declaring a shaper in that scope.
+- [x] Initialize SFNTShaper with the parsed Go font inside each fixture subtest, preserving the existing per-font isolation and all shaping assertions.
+- [x] Keep the correction in the existing font_test.go; no new test file and no production behavior change.
+- [ ] Await user-local focused compilation/test and full-suite results before marking this regression task completed.
+- [ ] Resume Stage 4m DejaVu GSUB execution diagnosis once the package compiles; do not conflate this independent test-fixture compile error with the unresolved real-font ligature failure.
+
+**Status:** IN_PROGRESS — source correction committed; local validation pending. CI is excluded.
