@@ -26726,3 +26726,13 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User confirmed full `go test ./... -json -timeout=300s` passed; focused and full validation accepted TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
 
 **Status:** COMPLETE (100%). The scaling path now rejects a finite scale that would overflow either base Anchor coordinate before performing the multiplication. Stage 3972 remains pending until the corrected regression passes.
+
+
+## GSUB Stage 3975 — Guard GPOS Mark attachment offset arithmetic
+
+- [x] Audit MarkToBase, MarkToLigature, and MarkToMark execution for overflow after resolving finite anchor positions.
+- [x] Calculate both resulting offsets before mutating a mark; reject NaN/Infinity and leave the mark plus matched-attachment state unchanged on failure.
+- [x] Add grouped regression coverage to the existing font_test.go for all three attachment lookup types, including partial-mutation checks.
+- [ ] Run focused TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. All three GPOS mark attachment paths now validate final offsets before committing changes.
