@@ -1753,7 +1753,26 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 		base := &shaped.Clusters[baseIndex]
 		attach := lookup.ligatures[base.GlyphID]
 		if len(base.LigatureComponents) == 0 || len(base.LigatureComponents) != len(attach.Components) { continue }
-		component := attach.Components[len(attach.Components)-1]
+		// A mark retained inside a non-contiguous GSUB ligature span belongs
+		// to the component immediately preceding it in source order. The
+		// source-only continuation clusters preserve those component boundaries.
+		// Marks after the complete span (and compact contiguous ligatures) use
+		// the final component, matching the usual post-ligature attachment case.
+		componentIndex := len(attach.Components) - 1
+		if mark.LigatureSpanContinuation {
+			componentIndex = 0
+			for k := baseIndex + 1; k < i && componentIndex+1 < len(base.LigatureComponents); k++ {
+				candidate := &shaped.Clusters[k]
+				if candidate.HasGlyph || !candidate.LigatureSpanContinuation {
+					continue
+				}
+				nextComponentText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
+				if candidate.Text == nextComponentText {
+					componentIndex++
+				}
+			}
+		}
+		component := attach.Components[componentIndex]
 		if int(markRecord.Class) >= len(component) || component[markRecord.Class] == nil { continue }
 		precedingAdvance := 0.0
 		for j := baseIndex; j < i; j++ {
