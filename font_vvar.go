@@ -65,6 +65,24 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		decodedMaps[offset] = decodedMap{mapping: mapping, size: size}
 		ranges = append(ranges, variationStorageRange{start: offset, end: offset + uint64(size), kind: variationRangeMap})
 	}
+	// Reject maps that begin inside the declared VariationRegionList before
+	// interpreting their bytes as region coordinates. A malformed region
+	// payload must not hide the more fundamental sibling-structure overlap.
+	regionStart, regionEnd, rangeErr := itemVariationStoreRegionListRange(data[int(storeOffset):])
+	if rangeErr != nil {
+		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore structure: %w", rangeErr)
+	}
+	for i, offset := range mapOffsets {
+		if offset == 0 {
+			continue
+		}
+		mapRange := decodedMaps[offset]
+		mapStart := offset - storeOffset
+		mapEnd := mapStart + uint64(mapRange.size)
+		if mapStart < regionEnd && mapEnd > regionStart {
+			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
+		}
+	}
 	// Determine the store's physical extent and reject sibling aliases before
 	// decoding its potentially large region and delta allocations.
 	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
