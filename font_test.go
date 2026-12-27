@@ -23759,3 +23759,113 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 		})
 	}
 }
+
+
+// TestSFNTShaperMultipleSubstitutionCoverageFormat2DisjointRanges verifies
+// that end-to-end shaping maps disjoint Coverage Format 2 ranges to the
+// correct Sequence records while preserving each source cluster's text.
+func TestSFNTShaperMultipleSubstitutionCoverageFormat2DisjointRanges(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// Coverage contains glyphs 1-2 and glyph 5. Its coverage indices are
+	// continuous across the two ranges: 0, 1, and 2.
+	multiple := make([]byte, 46)
+	put16(multiple, 0, 1)
+	put16(multiple, 2, 30)
+	put16(multiple, 4, 3)
+	put16(multiple, 6, 12)
+	put16(multiple, 8, 18)
+	put16(multiple, 10, 24)
+	for i, outputs := range [][]uint16{{4, 8}, {5, 9}, {6, 7}} {
+		offset := 12 + i*6
+		put16(multiple, offset, uint16(len(outputs)))
+		for j, glyph := range outputs {
+			put16(multiple, offset+2+j*2, glyph)
+		}
+	}
+	put16(multiple, 30, 2)
+	put16(multiple, 32, 2)
+	put16(multiple, 34, 1)
+	put16(multiple, 36, 2)
+	put16(multiple, 38, 0)
+	put16(multiple, 40, 5)
+	put16(multiple, 42, 5)
+	put16(multiple, 44, 2)
+
+	lookup := make([]byte, 8+len(multiple))
+	put16(lookup, 0, 2)
+	put16(lookup, 4, 1)
+	put16(lookup, 6, 8)
+	copy(lookup[8:], multiple)
+
+	lookupList := make([]byte, 4+len(lookup))
+	put16(lookupList, 0, 1)
+	put16(lookupList, 2, 4)
+	copy(lookupList[4:], lookup)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 46)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 0)
+	copy(gsub[46:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 10)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 10)
+	hmtx := make([]byte, 40)
+	for glyph := 0; glyph < 10; glyph++ {
+		put16(hmtx, glyph*4, uint16(300+glyph*10))
+	}
+
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 5, Text: "c", HasGlyph: true},
+	}}
+	if err := (SFNTShaper{Font: &FontContainer{data: fontData, tables: tables}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply MultipleSubst with disjoint Coverage Format 2 ranges: %v", err)
+	}
+	wantGlyphs := []uint16{4, 8, 5, 9, 6, 7}
+	wantText := []string{"a", "", "b", "", "c", ""}
+	if len(shaped.Clusters) != len(wantGlyphs) {
+		t.Fatalf("disjoint Coverage Format 2 output count = %d, want %d: %#v", len(shaped.Clusters), len(wantGlyphs), shaped.Clusters)
+	}
+	for i, want := range wantGlyphs {
+		if shaped.Clusters[i].GlyphID != want {
+			t.Errorf("disjoint Coverage Format 2 output glyph[%d] = %d, want %d; clusters=%#v", i, shaped.Clusters[i].GlyphID, want, shaped.Clusters)
+		}
+		if shaped.Clusters[i].Text != wantText[i] {
+			t.Errorf("disjoint Coverage Format 2 source text[%d] = %q, want %q; clusters=%#v", i, shaped.Clusters[i].Text, wantText[i], shaped.Clusters)
+		}
+	}
+}
