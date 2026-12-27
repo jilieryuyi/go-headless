@@ -24212,6 +24212,17 @@ func TestNormalizeVariationCoordinatesRejectsOverlappingAvar2Tables(t *testing.T
 
 func TestNormalizeVariationCoordinatesRejectsMalformedAvar2(t *testing.T) {
 	valid := makeAvar2Table(8192, true)
+	// Invalid map metadata must be rejected before the decoder traverses a
+	// malformed ItemVariationStore, including the store-before-map layout.
+	mapFirst := append([]byte(nil), valid...)
+	mapOffset := int(binary.BigEndian.Uint32(mapFirst[22:26]))
+	storeOffset := int(binary.BigEndian.Uint32(mapFirst[26:30]))
+	mapFirst[mapOffset] = 2
+	binary.BigEndian.PutUint16(mapFirst[storeOffset:], 2)
+	font := buildAvarNormalizationTestFont(mapFirst)
+	if _, err := font.NormalizeVariationCoordinates(nil); err == nil || !strings.Contains(err.Error(), "axis index map") {
+		t.Fatalf("avar should reject malformed axis map before malformed store, got %v", err)
+	}
 	cases := []struct {
 		name string
 		mutate func([]byte)
