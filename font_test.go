@@ -29444,14 +29444,14 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	delete(font.tables, "head")
 	baseOrigin, err := font.GlyphVerticalOriginY(1)
 	if err != nil {
-		t.Fatalf("base TrueType vertical origin: %v", err)
+		t.Fatalf("base VORG vertical origin: %v", err)
 	}
 	origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
 	if err != nil {
-		t.Fatalf("vertical origin without optional map: %v", err)
+		t.Fatalf("VORG origin without optional VVAR map: %v", err)
 	}
 	if origin != float64(baseOrigin) {
-		t.Fatalf("vertical origin = %v, want unchanged base TrueType origin %v", origin, baseOrigin)
+		t.Fatalf("vertical origin = %v, want unchanged base VORG origin %v", origin, baseOrigin)
 	}
 }
 
