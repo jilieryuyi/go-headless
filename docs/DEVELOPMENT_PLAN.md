@@ -5951,13 +5951,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 ## GSUB Stage 3913 — Type 8 ReverseChainSingleSubst execution integration — 2026-12-27
 
 - [x] Establish the Format 1 parser and malformed-offset/glyph validation for ReverseChainSingleSubst (Stage 3909).
-- [ ] Add selected default-feature Lookup Type 8 resolution, including ExtensionSubst-wrapped Type 8 payloads.
-- [ ] Preserve the original LookupList ordering when merging Type 8 with supported Type 4 and Type 5 operations.
-- [ ] Execute ReverseChainSingleSubst in reverse glyph order, matching nearest-first backtrack and forward lookahead coverages.
-- [ ] Apply GDEF LookupFlag filtering consistently, without allowing ignored marks to satisfy or disrupt contextual positions.
-- [ ] Add end-to-end SFNT selection/execution tests and malformed extension/lookup boundary regressions in existing `font_test.go`.
+- [x] Add selected default-feature Lookup Type 8 resolution for direct Lookup Type 8 subtables, retaining LookupList indices and GDEF filtering metadata.
+- [ ] Add ExtensionSubst-wrapped Type 8 payload resolution.
+- [x] Preserve the original LookupList ordering when merging direct Type 8 with supported Type 4 and Type 5 operations.
+- [x] Execute ReverseChainSingleSubst right-to-left, matching nearest-first backtrack and forward lookahead coverages.
+- [x] Apply the existing GDEF LookupFlag filtering semantics while matching backtrack/lookahead; ignored marks are skipped.
+- [x] Add focused executor tests in existing `font_test.go` for context matching, mismatch, and ignored-mark filtering.
+- [ ] Add end-to-end SFNT selection/execution tests and malformed ExtensionSubst/lookup boundary regressions in existing `font_test.go`.
 - [ ] Run focused Type 8 tests and the full `go test ./... -json -timeout=300s` suite.
 
-**Status:** TODO — PARSER FOUNDATION EXISTS; SHAPING-PIPELINE INTEGRATION NOT IMPLEMENTED.
+**Status:** IN_PROGRESS — DIRECT TYPE 8 LOOKUP RESOLUTION AND EXECUTION ADDED; EXTENSION AND END-TO-END VALIDATION REMAIN.
 
-**Next:** Implement the selected-lookup resolver and executor as one vertical slice. Do not mark Type 8 supported merely because its standalone parser exists; the acceptance test must prove that a real SFNT Script/Feature/LookupList selects and applies it through `SFNTShaper.ShapeText`.
+**Implementation this turn:** Extended the selected GSUB feature/lookup resolver to collect direct Lookup Type 8 subtables; preserved lookup metadata and original LookupList ordering in the execution plan; added right-to-left matching with nearest-first backtrack, forward lookahead, and GDEF filtering; added focused helper tests to the existing `font_test.go`.
+
+**Validation:** The user reported the full suite passing before these Type 8 changes. No Go tests were executed after these commits in this connector-only session, so the new code is not yet verified. Do not mark Type 8 complete until focused and end-to-end SFNT tests pass.
+
+**Next:** Run focused helper/parser tests and the full suite. Then add Type 8 ExtensionSubst unwrapping and an end-to-end synthetic SFNT fixture proving that `SFNTShaper.ShapeText` selects and executes Type 8 through the real Script/Feature/LookupList path.
