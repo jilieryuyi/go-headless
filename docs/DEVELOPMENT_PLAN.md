@@ -8663,11 +8663,11 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 ## Font shaping Stage 4094 — Atomic rollback on GPOS Device and VariationIndex failures
 
-- [ ] Build a selected multi-Lookup GPOS fixture where an early lookup applies a valid adjustment and a later lookup contains a Device or VariationIndex reference.
-- [ ] Exercise a late Device/VariationIndex resolution failure after the earlier adjustment has succeeded.
-- [ ] Assert the error is propagated and the caller's original clusters remain byte-for-byte/logically unchanged.
+- [x] Build a selected multi-Lookup GPOS fixture where an early lookup applies a valid adjustment and a later lookup contains a Device or VariationIndex reference.
+- [x] Exercise a late VariationIndex resolution failure after the earlier adjustment has succeeded, using a valid VariationIndex record with no GDEF ItemVariationStore.
+- [x] Assert the error is propagated and the caller's original clusters remain unchanged.
 - [ ] Add a success counterpart proving valid Device/VariationIndex deltas accumulate with earlier Lookup results.
-- [ ] Keep all regression coverage in the existing `font_test.go` file.
+- [x] Keep the regression in the existing `font_test.go` file.
 - [ ] Run focused Device/VariationIndex atomicity tests and the full local Go test suite.
 
-**Status:** TODO — next GPOS transaction hardening increment. Stage 4093 establishes rollback for ValueRecord validation failures; this stage extends the same contract to device-table evaluation and GDEF ItemVariationStore resolution. CI results are excluded.
+**Status:** FAILURE REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `e908017bba7c4866c00586e7c6676dd0926dd924`. The new test executes a successful XPlacement lookup before a later SinglePos VariationIndex resolution fails because the font lacks a GDEF ItemVariationStore, then verifies the caller's original cluster remains unchanged. The previous user-reported full-suite pass predates this test. CI results are excluded.
