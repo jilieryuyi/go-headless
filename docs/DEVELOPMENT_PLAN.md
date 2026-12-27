@@ -6547,8 +6547,19 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Split Format 1 header validation from Coverage offset validation so malformed Coverage references report the affected table rather than a generic combined error.
 - [x] Add Format 1 regression cases for an out-of-range Coverage offset and a Coverage offset into the header.
 - [x] Extend Format 2 malformed-offset coverage to independently exercise Coverage, backtrack ClassDef, input ClassDef, and lookahead ClassDef diagnostics.
-- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (go test ./... -json -timeout=300s).
+- [x] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (go test ./... -json -timeout=300s); user confirmed all tests passed on the latest main revision after Stage 3931.
 
 **Status:** IMPLEMENTATION AND REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commits: d42626a582fb3c92f6abc768763b011355721ea0 (Format 1 diagnostics), b57d24de5a253e3d2fe5fdf50b47e050289ac4ad (Format 1/2 malformed-offset coverage).
 
 **Next:** Continue checking offset aliasing, sibling boundaries, and malformed Coverage/ClassDef table lengths across ChainContextSubst Formats 1/2/3; then expand SFNT end-to-end fixtures where a concrete parser gap is found.
+
+
+## GSUB Stage 3932 — nested ChainContextSubst offset boundaries — 2026-12-27
+
+- [x] Add Format 1 regression cases where RuleSet offsets point into the subtable header and Rule offsets point into the RuleSet header.
+- [x] Add Format 2 regression cases where ClassSet offsets point into the subtable header and ClassRule offsets point into the ClassSet header.
+- [ ] Run focused ChainContextSubst Format 1/2 parser tests and the full local test suite (`go test ./... -json -timeout=300s`).
+
+**Status:** REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: effc5db67ca169b56c3d83f512e61b75f286970f.
+
+**Next:** Add malformed nested-offset tests for duplicate sibling offsets and verify that table payloads cannot alias sibling headers or records. Continue Format 3 Coverage boundary auditing after the relevant parser location is confirmed.
