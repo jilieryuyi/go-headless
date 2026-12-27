@@ -5,11 +5,11 @@
 - [x] Trace how validated lookup flags flow from GPOS table decoding into contextual lookup application.
 - [x] Add regression cases for referenced lookups with missing GDEF GlyphClassDef and out-of-range MarkFilteringSet metadata, plus a contextual parent with missing GlyphClassDef.
 - [x] Verify unsupported execution is rejected explicitly without mutating the staged glyph run.
-- [ ] Add a differential/fuzz invariant for the fail-closed behavior where the parser and executor share the same support boundary.
+- [x] Add `FuzzGPOSContextualLookupExecutionFlagMatchesParserValidation` to compare parser and execution acceptance across arbitrary flags, optional GDEF metadata, and MarkFilteringSet cardinalities.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — execution-time validation now delegates to the same LookupFlag/GDEF validator used during SFNT parsing, for both referenced lookups and contextual parents. Regression coverage exercises unavailable GlyphClassDef and MarkGlyphSet metadata and verifies transactional non-mutation. Differential fuzzing and user-local validation remain pending. CI is ignored.
+**Status:** IN_PROGRESS — execution-time validation now delegates to the same LookupFlag/GDEF validator used during SFNT parsing, for both referenced lookups and contextual parents. Regression coverage exercises unavailable GlyphClassDef and MarkGlyphSet metadata and verifies transactional non-mutation. Differential fuzzing now verifies parser/executor acceptance parity; user-local validation remains pending. CI is ignored.
 
 **Acceptance:** No contextual GPOS lookup may execute with filtering semantics that the engine cannot faithfully honor; supported flags retain their existing behavior, and unsupported cases produce a deterministic error.
 ## Stage 243 — Differential-fuzz OpenType LookupFlag validation (2026-12-28)
