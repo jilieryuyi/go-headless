@@ -18596,6 +18596,37 @@ func TestOpenTypeItemVariationStorePreservesOffsetTableOrder(t *testing.T) {
 	}
 }
 
+func FuzzOpenTypeVariationRegionScalarInvariants(f *testing.F) {
+	f.Add(int16(-16384), int16(8192), int16(16384), 0.5)
+	f.Add(int16(8192), int16(0), int16(16384), 0.5)
+	f.Add(int16(-16385), int16(0), int16(16384), 0.5)
+	f.Add(int16(-16384), int16(0), int16(16384), math.NaN())
+	f.Add(int16(-16384), int16(0), int16(16384), math.Inf(1))
+	f.Fuzz(func(t *testing.T, rawStart, rawPeak, rawEnd int16, coordinate float64) {
+		start := float64(rawStart) / 16384
+		peak := float64(rawPeak) / 16384
+		end := float64(rawEnd) / 16384
+		region := variationRegion{Axes: []variationRegionAxis{{Start: start, Peak: peak, End: end}}}
+		got, err := variationRegionScalar(region, []float64{coordinate})
+
+		supportValid := validVariationRegionSupport(rawStart, rawPeak, rawEnd)
+		coordinateValid := !math.IsNaN(coordinate) && !math.IsInf(coordinate, 0) &&
+			coordinate >= -1 && coordinate <= 1
+		if supportValid && coordinateValid {
+			if err != nil {
+				t.Fatalf("valid support and coordinate rejected: %v (start=%d peak=%d end=%d coordinate=%v)", err, rawStart, rawPeak, rawEnd, coordinate)
+			}
+			if math.IsNaN(got) || math.IsInf(got, 0) || got < 0 || got > 1 {
+				t.Fatalf("scalar = %v outside [0, 1] (start=%d peak=%d end=%d coordinate=%v)", got, rawStart, rawPeak, rawEnd, coordinate)
+			}
+			return
+		}
+		if err == nil {
+			t.Fatalf("invalid support or coordinate accepted (start=%d peak=%d end=%d coordinate=%v scalar=%v)", rawStart, rawPeak, rawEnd, coordinate, got)
+		}
+	})
+}
+
 func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	cases := []struct {
 		name string
