@@ -6576,3 +6576,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** REGRESSION CASES COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 464dfae6ecbae3bab1659f6e7fe7c79d35aa6422.
 
 **Next:** Audit Format 3 Coverage parser length accounting and Format 1/2 nested sibling payload boundaries; add SFNT-level malformed ExtensionSubst cases only when a distinct parser gap is demonstrated.
+
+
+## GSUB Stage 3934 — repair duplicate-offset regression fixtures — 2026-12-27
+
+- [x] Correct the Format 1 duplicate Rule-offset case to declare two Rule entries and point both offsets at the same valid payload location, so duplicate-offset validation is reached before payload parsing.
+- [x] Correct the Format 2 duplicate ClassRule-offset case to declare two ClassRule entries and point both offsets at the same valid payload location.
+- [x] Keep the parser implementation unchanged: the reported failures were invalid test mutations, not missing duplicate-offset detection.
+- [ ] Re-run the focused Format 1/2 parser tests and full local suite (`go test ./... -json -timeout=300s`).
+
+**Status:** TEST FIXTURES CORRECTED AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 19eafdfbd35629e5119bb40791762df6d4276695.
+
+**Next:** Confirm Stage 3934 and Stage 3933 tests pass; then continue the Format 3 and Format 1/2 payload-boundary audit.
