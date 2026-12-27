@@ -6911,6 +6911,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Validate scaled placement/advance deltas before applying them to the local cluster copy.
 - [x] Validate each base ValueRecord accumulation and each Device/VariationIndex adjustment independently.
 - [x] Add finite-input overflow regressions for scaling and accumulation, asserting the original cluster remains unchanged.
-- [ ] Run focused ValueRecord regressions and the full Go test suite.
+- [x] Run focused ValueRecord regressions and the full Go test suite; user reported all tests passed on 2026-12-27.
+
+**Status:** COMPLETE — ValueRecord arithmetic validation and regressions committed to main; user-reported full suite passed on 2026-12-27.
+
+
+## GPOS Stage 3983 — Make PairPos dual ValueRecord updates atomic
+
+- [x] Add a shared PairPos helper that stages both glyph ValueRecords and commits neither unless both succeed.
+- [x] Route normal PairPos execution and contextual PosLookupRecord PairPos execution through the atomic helper.
+- [x] Add a regression where ValueRecord1 is valid but ValueRecord2 overflows; assert both glyph clusters remain unchanged.
+- [ ] Run focused PairPos atomicity tests and the full Go test suite.
 
 **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; local validation pending.
