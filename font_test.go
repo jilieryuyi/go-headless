@@ -9228,7 +9228,6 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 			t.Fatalf("target glyph with nonmatching mark attachment type = %d, want 9", clusters[2].GlyphID)
 		}
 	})
-}
 
 	t.Run("processes overlapping substitutions from right to left", func(t *testing.T) {
 		rules := []*openTypeReverseChainSingleSubstitutionRule{
@@ -9244,6 +9243,7 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 			t.Fatalf("overlapping ReverseChain substitutions = [%d %d], want [5 8] after right-to-left processing", clusters[0].GlyphID, clusters[1].GlyphID)
 		}
 	})
+}
 
 func TestOpenTypeSingleSubstitutionFormats(t *testing.T) {
 	format1 := []byte{0, 1, 0, 8, 0, 2, 0, 0, 0, 1, 0, 1, 0, 5}
