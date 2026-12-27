@@ -28640,3 +28640,130 @@ func TestParseDeltaSetIndexMapFormatsAndFallback(t *testing.T) {
 	}
 }
 
+
+
+func makeVVARTable(store []byte, maps [4][]byte) []byte {
+	data := make([]byte, 24+len(store))
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint32(data[4:8], 24)
+	copy(data[24:], store)
+	for i, mapping := range maps {
+		if mapping == nil {
+			continue
+		}
+		offset := len(data)
+		binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+		data = append(data, mapping...)
+	}
+	return data
+}
+
+func buildVVARMetricsTestFont(vvar []byte) *FontContainer {
+	font := buildHVARMetricsTestFont(nil)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(vhea[34:36], 2)
+	vmtx := make([]byte, 8)
+	binary.BigEndian.PutUint16(vmtx[0:2], 900)
+	binary.BigEndian.PutUint16(vmtx[2:4], 30)
+	binary.BigEndian.PutUint16(vmtx[4:6], 800)
+	binary.BigEndian.PutUint16(vmtx[6:8], 40)
+	vorg := make([]byte, 8)
+	binary.BigEndian.PutUint16(vorg[0:2], 1)
+	binary.BigEndian.PutUint16(vorg[4:6], 800)
+	appendTable("vhea", vhea)
+	appendTable("vmtx", vmtx)
+	appendTable("VORG", vorg)
+	if vvar != nil {
+		appendTable("VVAR", vvar)
+	}
+	return font
+}
+
+func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 2, 0, 1}
+	tests := []struct {
+		name string
+		store []byte
+		maps [4][]byte
+		wantAdvance float64
+		wantBearing float64
+		wantOrigin float64
+	}{
+		{name: "implicit mappings", wantAdvance: 850, wantBearing: 80, wantOrigin: 900},
+		{name: "explicit maps", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 80, wantOrigin: 900},
+		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 750, wantBearing: -20, wantOrigin: 700},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			testStore := tc.store
+			if testStore == nil {
+				testStore = store
+			}
+			font := buildVVARMetricsTestFont(makeVVARTable(testStore, tc.maps))
+			advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
+			if err != nil {
+				t.Fatalf("variation-aware vertical metrics: %v", err)
+			}
+			if advance != tc.wantAdvance || bearing != tc.wantBearing {
+				t.Fatalf("vertical metrics = (%v, %v), want (%v, %v)", advance, bearing, tc.wantAdvance, tc.wantBearing)
+			}
+			origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
+			if err != nil {
+				t.Fatalf("variation-aware vertical origin: %v", err)
+			}
+			if origin != tc.wantOrigin {
+				t.Fatalf("vertical origin = %v, want %v", origin, tc.wantOrigin)
+			}
+		})
+	}
+}
+
+func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
+	cases := []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "unsupported version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[0:2], 2) }},
+		{name: "store offset into header", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[4:8], 8) }},
+		{name: "map offset into store", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], 24) }},
+		{name: "map offset past end", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[12:16], uint32(len(data)-1)) }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := append([]byte(nil), valid...)
+			tc.mutate(data)
+			font := buildVVARMetricsTestFont(data)
+			if _, _, err := font.GlyphVerticalMetricsWithVariations(0, map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected malformed VVAR data to be rejected")
+			}
+		})
+	}
+}
+
+func TestGlyphVerticalMetricsWithVariationsWithoutVVAR(t *testing.T) {
+	font := buildVVARMetricsTestFont(nil)
+	staticAdvance, staticBearing, err := font.GlyphVerticalMetrics(1)
+	if err != nil {
+		t.Fatalf("static vertical metrics: %v", err)
+	}
+	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("vertical metrics without VVAR: %v", err)
+	}
+	if advance != float64(staticAdvance) || bearing != float64(staticBearing) {
+		t.Fatalf("metrics without VVAR = (%v, %v), want (%d, %d)", advance, bearing, staticAdvance, staticBearing)
+	}
+	origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil || origin != 800 {
+		t.Fatalf("origin without VVAR = (%v, %v), want (800, nil)", origin, err)
+	}
+}
