@@ -5883,3 +5883,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING. The reported compiler errors are addressed in `font_layout.go`. No local Go toolchain is available in this connector editing session, so compilation and tests must be confirmed by the user's next run.
 
 **Next:** Verify the full suite. If green, continue with GSUB Lookup Type 8 Reverse Chaining Single Substitution; if not, fix the next reported compiler/test failure before expanding protocol coverage.
+
+
+## GSUB Stage 3909 — ReverseChainSingleSubst parser foundation — 2026-12-27
+
+- [x] Add a Format 1 parser for GSUB Lookup Type 8.
+- [x] Parse input, backtrack, and lookahead Coverage tables using subtable-relative offsets.
+- [x] Bound each Coverage by the next sibling offset and reject duplicate/overlapping structural offsets.
+- [x] Validate input Coverage/substitute count agreement and every output glyph against maxp.
+- [x] Add focused parser tests for nearest-first backtrack data, lookahead data, duplicate offsets, count mismatch, output glyph range, and truncation.
+- [ ] Run `go test ./... -json -timeout=300s` after synchronizing the earlier ClassDef compile fix and this parser addition.
+- [ ] Integrate Type 8 into selected Lookup parsing and reverse-direction execution in the SFNT shaping pipeline.
+
+**Status:** PARSER AND TEST FIXTURES COMMITTED; LOCAL VALIDATION PENDING. This stage does not yet execute Type 8 in the shaping pipeline. The previously reported ClassDef duplicate declaration is absent from the current remote `font_layout.go`; it now calls the shared GPOS ClassDef parser. The repeated local compiler output therefore still indicates an unsynchronized checkout until proven otherwise.
+
+**Next:** First obtain a clean full-suite run on the synchronized `main`. Then wire Type 8 through lookup selection, extension lookup handling, lookup-order execution, GDEF filtering, and reverse-chain matching without changing the existing Type 1/4/5 behavior.
