@@ -392,3 +392,12 @@
 - [ ] Await user-local focused and full-suite validation. CI results remain ignored.
 
 **Status:** IN_PROGRESS — ChainContextPos execution regressions committed; local validation pending.
+
+### Stage 4w — Preserve aliased GPOS LangSys language tags
+
+- [x] Trace explicit GPOS language selection and confirm that deduplicating shared LangSys offsets discarded subsequent language tags.
+- [x] Preserve every LangSysRecord tag when records reference the same immutable LangSys bytes; continue rejecting partial/nested table overlaps while accepting exact aliases.
+- [x] Add regression coverage for ENG/FRA records aliasing one named LangSys, with distinct default-vs-named feature selection and absent-language fallback, in the existing font_test.go.
+- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — GPOS alias selection fix and regression committed; local validation pending.
