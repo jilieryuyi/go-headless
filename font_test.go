@@ -30566,6 +30566,12 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 		{name: "clamps outside reference coordinates", coordinates: []int{20, 0, 10}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 10, 10}},
 		{name: "descending reference coordinates", coordinates: []int{10, 5, 0}, deltas: []int32{10, 0, 0}, touched: []bool{true, false, true}, want: []int32{10, 5, 0}},
 		{name: "cyclic interval crosses contour origin", coordinates: []int{0, 5, 10, 15}, deltas: []int32{0, 5, 0, 15}, touched: []bool{false, true, false, true}, want: []int32{5, 5, 10, 15}},
+		{name: "coincident references choose endpoint by coordinate side", coordinates: []int{5, 8, 2, 5}, deltas: []int32{10, 0, 0, 20}, touched: []bool{true, false, false, true}, want: []int32{10, 20, 10, 20}},
+		{name: "coincident references retain lower-side delta on tie", coordinates: []int{5, 5, 5}, deltas: []int32{7, 0, 9}, touched: []bool{true, false, true}, want: []int32{7, 7, 9}},
+		{name: "positive half rounds away from zero", coordinates: []int{0, 2, 4}, deltas: []int32{0, 0, 1}, touched: []bool{true, false, true}, want: []int32{0, 1, 1}},
+		{name: "negative half rounds away from zero", coordinates: []int{0, 2, 4}, deltas: []int32{0, 0, -1}, touched: []bool{true, false, true}, want: []int32{0, -1, -1}},
+		{name: "all points touched preserve supplied deltas", coordinates: []int{0, 5, 10}, deltas: []int32{-3, 0, 8}, touched: []bool{true, true, true}, want: []int32{-3, 0, 8}},
+		{name: "empty contour", coordinates: []int{}, deltas: []int32{}, touched: []bool{}, want: []int32{}},
 		{name: "mismatched lengths", coordinates: []int{0, 5}, deltas: []int32{0}, touched: []bool{true, false}, wantErr: true},
 	}
 	for _, tc := range tests {
