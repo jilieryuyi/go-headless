@@ -1,3 +1,18 @@
+## Stage 194 — Fuzz GPOS contextual Coverage sibling bounds (2026-12-28)
+
+- [x] Add `FuzzOpenTypeContextCoverageSiblings` to the existing `font_test.go`.
+- [x] Seed shared offsets, adjacent sibling tables, malformed Coverage data, empty input, and out-of-range offsets.
+- [x] Fuzz arbitrary offset lists, including duplicate and unsorted references, against bounded sibling parsing.
+- [x] Assert accepted results preserve sibling count and contain non-empty, strictly increasing glyph IDs below glyphCount.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `5bfd40b5`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary contextual Coverage sibling offsets cannot panic the parser; successful results contain one valid non-empty Coverage per requested offset, including legal shared references. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypeContextCoverageSiblings`. CI is ignored.
+
+
 ## Stage 193 — Fuzz GPOS contextual PositionLookupRecords (2026-12-28)
 
 - [x] Add `FuzzOpenTypePositionLookupRecords` in the existing `font_test.go`.
