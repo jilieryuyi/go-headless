@@ -41,6 +41,11 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		if offset < 24 || offset > uint64(len(data)-4) {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d offset", i)
 		}
+		// OpenType VVAR specifies DeltaSetIndexMap format 0 only. The
+		// shared parser also supports format 1 for tables that permit it.
+		if data[int(offset)] != 0 {
+			return nil, fmt.Errorf("goheadless: unsupported VVAR DeltaSetIndexMap %d format", i)
+		}
 		mapping, size, mapErr := parseDeltaSetIndexMap(data[int(offset):])
 		if mapErr != nil {
 			return nil, fmt.Errorf("goheadless: invalid VVAR DeltaSetIndexMap %d: %w", i, mapErr)
