@@ -16901,7 +16901,7 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 			{GlyphID: 3, HasGlyph: true, Advance: math.MaxFloat64},
 			{GlyphID: 4, HasGlyph: true},
 		}}
-		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+		flags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{1: true}}
 		lookup := &gposMarkLigatureLookup{
 			marks: map[uint16]gposMarkBaseRecord{
 				3: {Class: 0},
