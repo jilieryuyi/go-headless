@@ -1,3 +1,18 @@
+## Stage 3xxz — Preserve pre-matched pairs during RTL CursivePos propagation (2026-12-27)
+
+- [x] Add a regression in the existing `font_test.go` module for a CursivePos invocation that receives an already-matched first pair and a new second pair.
+- [x] Assert the prior pair's positioned glyph offset remains unchanged and its match-state entry is retained.
+- [x] Assert the new pair uses the existing positioned mark origin when propagating the RTL horizontal chain.
+- [ ] Run the focused regression, the RTL CursivePos filter-precedence tests, and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+
+**Status:** REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
+
+**Evidence:** Added `TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair` to the existing `font_test.go` test module. It starts with pair `(0,1)` already marked as matched and a mark at XOffset 77, then applies only pair `(1,2)`; expected offsets are preserved at 77 for the earlier pair and propagated to 83 for the new pair. This protects the existing `appliedPairs` guard and mark-origin propagation without introducing another test file. Commit: `bc21a0f8d8ace6afd891922cc6212d17c259d33b`. No local Go execution is available through the connected repository editor; CI is excluded.
+
+**Acceptance:** Applying a later CursivePos subtable cannot rewrite offsets belonging to an already-matched pair, and newly matched RTL pairs continue from the positioned origin of an eligible mark.
+
+---
+
 ## Stage 3xxy — Correct RTL CursivePos chained horizontal propagation (2026-12-27)
 
 - [x] Reproduce the reported failure in `TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence/MarkFilteringSet_takes_precedence_over_MarkAttachmentType`.
