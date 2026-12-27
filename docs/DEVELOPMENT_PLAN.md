@@ -1,3 +1,16 @@
+## Stage 3xxx — Cover RTL CursivePos cross-stream overflow (2026-12-27)
+
+- [x] Extend the existing CursivePos non-finite/overflow regression table with an RTL-specific vertical anchor-alignment overflow case.
+- [x] Exercise the RTL branch using `lookupFlag=RightToLeft` and finite source/anchor inputs whose computed cross-stream result overflows.
+- [x] Preserve the existing assertions that a failed cursive attachment does not mutate the target glyph or mark the pair as matched.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local `main` checkout; focused and full-suite validation remain pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING.
+
+**Evidence:** Added the RTL overflow case to the existing `TestOpenTypeCursivePositioningRejectsNonFiniteOffsets` table in `font_test.go`. The case sets the RTL flag, a finite maximum-magnitude target Y offset, and opposing finite anchor coordinates so the computed RTL alignment becomes non-finite. The test retains the shared atomicity assertions for unchanged target offsets and unmatched pair state. Commit: `3448e052cb325487c2e671c7132bb27b3b3a572b`. No local test execution is claimed. CI remains excluded from development decisions.
+
+---
+
 ## Stage 3xxx — Restore GPOS cursive offset validation call sites (2026-12-27)
 
 - [x] Reconcile all three stale single-argument calls in `applyOpenTypeCursivePositioningWithLookupInPlace` with the shared two-axis `validateGPOSMarkOffsets(x, y)` contract.
