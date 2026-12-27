@@ -6,9 +6,9 @@
 - [x] Exercise the maximum 64-value run length independently for byte, word, and zero runs, including exact consumed-byte counts.
 - [x] Keep all cases in the existing `TestOpenTypeGvarPackedDeltaDecoding`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`a3c42a04`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — packed delta boundary cases are committed; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** Signed byte and word extrema decode without sign-extension errors; all three run encodings accept exactly 64 values and report exact input consumption; malformed/truncated runs remain rejected; the user's full local test suite passes. CI is ignored.
 
