@@ -29070,6 +29070,60 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func installCompositeVerticalMetricsTestTables(font *FontContainer) {
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	vhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(vhea[34:36], 5)
+	vmtx := make([]byte, 20)
+	for glyph := 0; glyph < 5; glyph++ {
+		binary.BigEndian.PutUint16(vmtx[glyph*4:], uint16(600+100*glyph))
+		binary.BigEndian.PutUint16(vmtx[glyph*4+2:], uint16(20+10*glyph))
+	}
+	appendTable("vhea", vhea)
+	appendTable("vmtx", vmtx)
+}
+
+func TestGlyphVerticalMetricsWithVariationsUseCompositeMetricSourcePhantoms(t *testing.T) {
+	font := buildCompositeGvarMetricSourceTestFont()
+	installCompositeVerticalMetricsTestTables(font)
+	for _, tc := range []struct {
+		name    string
+		glyph   uint16
+		advance float64
+		bearing float64
+	}{
+		{name: "last USE_MY_METRICS component wins", glyph: 2, advance: 808, bearing: 42},
+		{name: "nested composite inherits selected component", glyph: 3, advance: 908, bearing: 52},
+		{name: "composite without USE_MY_METRICS uses own phantoms", glyph: 4, advance: 1000, bearing: 55},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			advance, bearing, err := font.GlyphVerticalMetricsWithVariations(tc.glyph, map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("variation-aware composite vertical metrics: %v", err)
+			}
+			if advance != tc.advance || bearing != tc.bearing {
+				t.Fatalf("glyph %d vertical metrics = (%v, %v), want (%v, %v)", tc.glyph, advance, bearing, tc.advance, tc.bearing)
+			}
+		})
+	}
+}
+
+func TestGlyphVerticalMetricsWithVariationsSupportsEmptyInheritedMetricGlyph(t *testing.T) {
+	font := buildEmptyCompositeGvarMetricSourceTestFont()
+	installCompositeVerticalMetricsTestTables(font)
+	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(2, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("vertical metrics from empty USE_MY_METRICS glyph: %v", err)
+	}
+	if advance != 800 || bearing != 40 {
+		t.Fatalf("empty inherited vertical metrics = (%v, %v), want (800, 40)", advance, bearing)
+	}
+}
+
 func TestGlyphVerticalMetricsWithVariationsWithoutVVAR(t *testing.T) {
 	font := buildVVARMetricsTestFont(nil)
 	staticAdvance, staticBearing, err := font.GlyphVerticalMetrics(1)
