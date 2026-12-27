@@ -11,7 +11,7 @@
 
 **Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.
 
-**Evidence:** The tests exercise the public staging wrappers, not only their in-place helpers, and use a composite-font fixture whose cyclic glyph reliably rejects outline-point resolution. Each case stages one successful attachment before provoking a later Anchor format-2 failure, then compares the entire original shaped result with its pre-call snapshot. Test commit: `4c29e5b9ae8b40d0d6d69eace46cb5473e796102`. CI is excluded.
+**Evidence:** The tests exercise the public staging wrappers, not only their in-place helpers, and use a composite-font fixture whose cyclic glyph reliably rejects outline-point resolution. Each case stages one successful attachment before provoking a later Anchor format-2 failure, then compares the entire original shaped result with its pre-call snapshot. Implementation commit: `8f1791934cb5eb023717a93b4edf374fccd088fb`; initial regression commit: `4c29e5b9ae8b40d0d6d69eace46cb5473e796102`; follow-up match-state assertions: `f50b2bd8e86e5ca34ce0f14f19954c2f196cbf7f`. CI is excluded.
 
 **Acceptance:** MarkToLigature, MarkToMark, and CursivePos return an error for an invalid format-2 point without committing any earlier cluster mutations; focused and full local test suites pass.
 
