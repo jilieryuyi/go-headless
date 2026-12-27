@@ -30945,3 +30945,25 @@ func TestParseCompositeGlyphComponentsRejectsMalformedRecords(t *testing.T) {
 		})
 	}
 }
+
+func TestCompositeGlyphComponentVariationOffsetRules(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		component compositeGlyphComponent
+		dx, dy float64
+		delta GlyphPoint
+		wantX, wantY float64
+	}{
+		{name: "unscaled offset", component: compositeGlyphComponent{argsAreXY: true, a: 2, d: 3}, dx: 5, dy: 7, delta: GlyphPoint{1, -2, false}, wantX: 6, wantY: 5},
+		{name: "scaled offset", component: compositeGlyphComponent{flags: 0x800, argsAreXY: true, a: 2, b: 0.5, c: -0.5, d: 3}, dx: 4, dy: 2, delta: GlyphPoint{3, 4, false}, wantX: 10, wantY: 12},
+		{name: "round before variation", component: compositeGlyphComponent{flags: 4, argsAreXY: true, a: 1, d: 1}, dx: 1.6, dy: -1.6, delta: GlyphPoint{2, -3, false}, wantX: 4, wantY: -5},
+		{name: "point attachment translation", component: compositeGlyphComponent{argsAreXY: false, a: 1, d: 1}, dx: 12, dy: -8, delta: GlyphPoint{-2, 5, false}, wantX: 10, wantY: -3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			x, y := tc.component.variedOffset(tc.dx, tc.dy, tc.delta)
+			if x != tc.wantX || y != tc.wantY {
+				t.Fatalf("varied offset = (%v,%v), want (%v,%v)", x, y, tc.wantX, tc.wantY)
+			}
+		})
+	}
+}
