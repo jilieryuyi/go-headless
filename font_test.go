@@ -30411,6 +30411,12 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	if _, err := parseMVARTable(valid, 2); err == nil {
 		t.Fatal("expected MVAR axis count mismatch to be rejected")
 	}
+	malformedStoreExtent := append([]byte(nil), valid...)
+	storeOffset = int(binary.BigEndian.Uint16(malformedStoreExtent[10:12]))
+	binary.BigEndian.PutUint16(malformedStoreExtent[storeOffset:storeOffset+2], 2)
+	if _, err := parseMVARTable(malformedStoreExtent, 1); err == nil || !strings.Contains(err.Error(), "ItemVariationStore extent") {
+		t.Fatalf("MVAR should reject malformed store extent during preflight, got %v", err)
+	}
 	extendedRecords := makeMVARTable(store, records, 12)
 	if _, err := parseMVARTable(extendedRecords, 1); err != nil {
 		t.Fatalf("valid extended MVAR value record size was rejected: %v", err)
