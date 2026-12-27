@@ -30390,6 +30390,57 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
+	tests := []struct {
+		name      string
+		points    []GlyphPoint
+		ends      []int
+		tuple     *decodedGvarTupleVariation
+		want      []GlyphPoint
+		wantErr   bool
+	}{
+		{
+			name: "sparse tuple interpolates each contour independently",
+			points: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}},
+			ends: []int{3, 6},
+			tuple: &decodedGvarTupleVariation{points: []uint16{0, 2, 3, 5}, xDeltas: []int16{0, 10, 20, 30}, yDeltas: []int16{0, 10, 0, 10}},
+			want: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}, {X: 10, Y: 10}, {X: 20, Y: 0}, {X: 25, Y: 5}, {X: 30, Y: 10}, {}, {}, {}},
+		},
+		{
+			name: "phantom points receive only explicit sparse deltas",
+			points: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 0}, {X: 10, Y: 0}},
+			ends: []int{3},
+			tuple: &decodedGvarTupleVariation{points: []uint16{0, 3, 6}, xDeltas: []int16{4, 12, 24}, yDeltas: []int16{0, 2, 6}},
+			want: []GlyphPoint{{X: 4, Y: 0}, {X: 4, Y: 0}, {X: 4, Y: 0}, {X: 12, Y: 2}, {}, {X: 24, Y: 6}, {}},
+		},
+		{
+			name: "all points bypass IUP",
+			points: []GlyphPoint{{X: 0, Y: 0}, {X: 5, Y: 5}},
+			ends: []int{2},
+			tuple: &decodedGvarTupleVariation{allPoints: true, xDeltas: []int16{1, 2, 3, 4, 5, 6}, yDeltas: []int16{6, 5, 4, 3, 2, 1}},
+			want: []GlyphPoint{{X: 1, Y: 6}, {X: 2, Y: 5}, {X: 3, Y: 4}, {X: 4, Y: 3}, {X: 5, Y: 2}, {X: 6, Y: 1}},
+		},
+		{
+			name: "sparse point outside glyph domain",
+			points: []GlyphPoint{{X: 0, Y: 0}},
+			ends: []int{1},
+			tuple: &decodedGvarTupleVariation{points: []uint16{5}, xDeltas: []int16{1}, yDeltas: []int16{1}},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := expandGvarTupleDeltas(tc.points, tc.ends, tc.tuple)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("expand tuple error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if err == nil && !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("expanded tuple deltas = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 	tests := []struct {
 		name        string
