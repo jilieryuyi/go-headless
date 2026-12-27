@@ -215,11 +215,14 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
 			return float64(advance), bearing, nil
 		}
-		base, phantomBaseErr := f.SimpleGlyphOutline(glyph)
-		if phantomBaseErr != nil {
-			return 0, 0, phantomBaseErr
+		metricGlyph := glyph
+		if _, hasGlyf := f.Table("glyf"); hasGlyf {
+			metricGlyph, err = f.compositeMetricGlyph(glyph, make(map[uint16]bool), 0)
+			if err != nil {
+				return 0, 0, err
+			}
 		}
-		varied, phantom, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+		base, varied, phantom, variationErr := f.glyphOutlineAndPhantomAtVariation(metricGlyph, overrides)
 		if variationErr != nil {
 			return 0, 0, variationErr
 		}
