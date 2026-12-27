@@ -2254,7 +2254,7 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		class:=binary.BigEndian.Uint16(record[:2]);offset:=int(binary.BigEndian.Uint16(record[2:]))
 		if class>=classCount{return nil,errors.New("goheadless: invalid GPOS MarkRecord class")}
 		anchor,anchorErr:=parseOpenTypeAnchorData(markAnchor(offset))
-		if anchorErr!=nil{return nil,anchorErr}
+		if anchorErr!=nil{return nil,fmt.Errorf("goheadless: invalid GPOS MarkToBase MarkRecord anchor for glyph %d at MarkArray offset %d: %w",glyph,offset,anchorErr)}
 		if anchor==nil{return nil,errors.New("goheadless: missing GPOS MarkRecord anchor")}
 		result.marks[glyph]=gposMarkBaseRecord{Class:class,Anchor:*anchor}
 	}
@@ -2264,7 +2264,7 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		for class:=0;class<int(classCount);class++ {
 			offset:=int(binary.BigEndian.Uint16(record[class*2:]));if offset==0{continue}
 			anchor,anchorErr:=parseOpenTypeAnchorData(baseAnchor(offset))
-			if anchorErr!=nil{return nil,anchorErr}
+			if anchorErr!=nil{return nil,fmt.Errorf("goheadless: invalid GPOS MarkToBase BaseAnchor for glyph %d class %d at BaseArray offset %d: %w",glyph,class,offset,anchorErr)}
 			if anchor==nil{return nil,errors.New("goheadless: missing GPOS BaseAnchor")}
 			anchors[class]=anchor
 		}
