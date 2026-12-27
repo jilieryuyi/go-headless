@@ -30689,7 +30689,7 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 	appendTable("glyf", glyph)
 	gvarGlyph := makeGvarAllPointsMetricTuple(
 		[]int8{2, 0, 5, 3, 8, 0, 0},
-		[]int8{1, 0, 5, 0, 0, 7, -1},
+		[]int8{1, 1, 5, 0, 0, 7, -1},
 	)
 	appendTable("gvar", makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{gvarGlyph, nil}))
 	vhea := make([]byte, 36)
