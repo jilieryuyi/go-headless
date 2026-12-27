@@ -37020,10 +37020,10 @@ func TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions(t *te
 }
 
 func buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(alias int) []byte {
-	data := make([]byte, 36)
+	data := make([]byte, 44)
 	binary.BigEndian.PutUint16(data[0:], 2)
 	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
-	classOffsets := [3]uint16{20, 24, 28}
+	classOffsets := [3]uint16{20, 28, 36}
 	classOffsets[alias] = 12 // Deliberately alias Coverage.
 	binary.BigEndian.PutUint16(data[4:], classOffsets[0])
 	binary.BigEndian.PutUint16(data[6:], classOffsets[1])
@@ -37031,9 +37031,11 @@ func buildOpenTypeChainContextPositionFormat2CoverageClassDefAliasSeed(alias int
 	binary.BigEndian.PutUint16(data[10:], 0) // No class sets.
 	// This byte sequence is valid both as Coverage format 1 (one glyph)
 	// and ClassDef format 1 (one glyph assigned to class zero).
-	copy(data[12:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
-	copy(data[20:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
-	copy(data[28:], []byte{0, 1, 0, 1, 0, 1, 0, 0})
+	table := []byte{0, 1, 0, 1, 0, 1, 0, 0}
+	copy(data[12:], table)
+	copy(data[20:], table)
+	copy(data[28:], table)
+	copy(data[36:], table)
 	return data
 }
 
