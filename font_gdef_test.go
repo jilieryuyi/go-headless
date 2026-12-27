@@ -2553,8 +2553,9 @@ func TestGPOSContextualNestedMarkToLigatureStopsAtVisibleMark(t *testing.T) {
 			lookupListIndex: 1,
 			glyphDefinition: gdef,
 			markLigature: &gposMarkLigatureLookup{
+				// The intervening glyph is a GDEF mark but is not covered by
+				// this MarkToLigature subtable; it must block backward traversal.
 				marks: map[uint16]gposMarkBaseRecord{
-					2: {Class: 0, Anchor: *anchor(1, 2)},
 					3: {Class: 0, Anchor: *anchor(5, 6)},
 				},
 				ligatures: map[uint16]gposMarkLigatureAttach{
