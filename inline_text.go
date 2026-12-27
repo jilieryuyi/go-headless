@@ -83,7 +83,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 
 	for _, run := range runs {
 		sourceNodeID := run.SourceNodeID
-		trackSource := sourceNodeID != 0
+		trackSource := sourceNodeID > 0
 		mode := run.Style.WhiteSpace
 		if mode == "" {
 			mode = "normal"
@@ -174,7 +174,9 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 					pendingStyle = run.Style
 					pendingWrap = allowWrap
 				}
-				pendingSources = append(pendingSources, source)
+				if trackSource {
+					pendingSources = append(pendingSources, source)
+				}
 				continue
 			}
 			flushSpace()
