@@ -27746,3 +27746,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the mixed-width delta decoding and complete suite. CI is ignored.
 
 **Status:** COMPILE-TIME FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `172d4d9e`. CI is ignored.
+
+
+## Font Stage 4065 — Cover signed ItemVariationStore mixed-width boundaries (2026-12-28)
+
+- [x] Extend the existing mixed-width ItemVariationStore regression with ordinary int16 minimum and int8 maximum values, verifying sign extension at both widths.
+- [x] Add LONG_WORDS boundary coverage for the int32 minimum and int16 maximum values.
+- [x] Keep all cases in the existing font_test.go and leave production parsing behavior unchanged; no new test file or dependency.
+- [ ] Obtain user-local focused and full-suite validation after synchronizing to this main commit. CI is ignored.
+
+**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `a8a4ff9`. CI is ignored.
