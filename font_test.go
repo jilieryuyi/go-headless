@@ -20301,6 +20301,8 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 		mutate func([]byte)
 		want string
 	}{
+		{name: "Coverage offset out of bounds", mutate: func(b []byte) { put16(b, 2, 0xffff) }, want: "format 1 Coverage offset out of bounds"},
+		{name: "Coverage offset overlaps header", mutate: func(b []byte) { put16(b, 2, 6) }, want: "format 1 Coverage offset out of bounds"},
 		{name: "RuleSet offset out of bounds", mutate: func(b []byte) { put16(b, 6, 0xffff) }, want: "RuleSet 0 offset out of bounds"},
 		{name: "Rule offset out of bounds", mutate: func(b []byte) { put16(b, 10, 0xffff) }, want: "Rule 0 offset out of bounds"},
 		{name: "sequence index out of range", mutate: func(b []byte) { put16(b, 26, 2) }, want: "sequence index out of range"},
@@ -20389,7 +20391,10 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 		want string
 	}{
 		{name: "ClassSet offset out of bounds", mutate: func(b []byte) { put16(b, 14, 0xffff) }, want: "ClassSet 1 offset out of bounds"},
+		{name: "Coverage offset out of bounds", mutate: func(b []byte) { put16(b, 2, 0xffff) }, want: "Coverage offset out of bounds"},
 		{name: "backtrack ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 4, 0xffff) }, want: "backtrack ClassDef"},
+		{name: "input ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 6, 0xffff) }, want: "input ClassDef"},
+		{name: "lookahead ClassDef offset out of bounds", mutate: func(b []byte) { put16(b, 8, 0xffff) }, want: "lookahead ClassDef"},
 		{name: "overlapping ClassDef tables", mutate: func(b []byte) { put16(b, 6, 44) }, want: "overlapping GSUB ChainContextSubst format 2"},
 		{name: "input ClassDef glyph range out of bounds", mutate: func(b []byte) { put16(b, 54, 15) }, want: "input ClassDef"},
 		{name: "empty backtrack class", mutate: func(b []byte) { put16(b, 22, 9) }, want: "empty backtrack class"},
