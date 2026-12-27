@@ -30705,6 +30705,131 @@ func buildGvarPhantomMetricsTestFont() *FontContainer {
 	return font
 }
 
+func buildCompositeGvarMetricSourceTestFont() *FontContainer {
+	font := buildGvarPhantomMetricsTestFont()
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+
+	simple, err := font.glyphData(0)
+	if err != nil {
+		panic(err)
+	}
+	simple = append([]byte(nil), simple...)
+	compositeGlyph := func(components ...struct {
+		flags uint16
+		glyph uint16
+	}) []byte {
+		data := make([]byte, 10+len(components)*8)
+		binary.BigEndian.PutUint16(data[0:2], 0xffff)
+		copy(data[2:10], simple[2:10])
+		for i, component := range components {
+			flags := component.flags
+			if i+1 < len(components) {
+				flags |= 0x0020 // MORE_COMPONENTS
+			}
+			pos := 10 + i*8
+			binary.BigEndian.PutUint16(data[pos:pos+2], flags)
+			binary.BigEndian.PutUint16(data[pos+2:pos+4], component.glyph)
+			// Two signed word arguments, both zero.
+			binary.BigEndian.PutUint16(data[pos+4:pos+6], 0)
+			binary.BigEndian.PutUint16(data[pos+6:pos+8], 0)
+		}
+		return data
+	}
+
+	// Glyph 2 has two metric-bearing components; the second must win.
+	// Glyph 3 inherits recursively from glyph 2. Glyph 4 has no flag and
+	// therefore uses its own composite phantom points.
+	glyph0 := simple
+	glyph1 := append([]byte(nil), simple...)
+	glyph2 := compositeGlyph(
+		struct{ flags, glyph uint16 }{0x0203, 0},
+		struct{ flags, glyph uint16 }{0x0203, 1},
+	)
+	glyph3 := compositeGlyph(struct{ flags, glyph uint16 }{0x0203, 2})
+	glyph4 := compositeGlyph(struct{ flags, glyph uint16 }{0x0003, 1})
+	glyf := append([]byte(nil), glyph0...)
+	glyf = append(glyf, glyph1...)
+	glyf = append(glyf, glyph2...)
+	glyf = append(glyf, glyph3...)
+	glyf = append(glyf, glyph4...)
+	loca := make([]byte, 12)
+	for i, offset := range []uint16{0, 10, 20, 33, 42, 51} {
+		binary.BigEndian.PutUint16(loca[i*2:], offset)
+	}
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[0:2], 1)
+	binary.BigEndian.PutUint32(maxp[0:4], 0x00010000)
+	binary.BigEndian.PutUint16(maxp[4:6], 5)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:36], 5)
+	hmtx := make([]byte, 20)
+	for glyph := 0; glyph < 5; glyph++ {
+		binary.BigEndian.PutUint16(hmtx[glyph*4:], uint16(500+100*glyph))
+		binary.BigEndian.PutUint16(hmtx[glyph*4+2:], uint16(10+10*glyph))
+	}
+	appendTable("glyf", glyf)
+	appendTable("loca", loca)
+	appendTable("maxp", maxp)
+	appendTable("hhea", hhea)
+	appendTable("hmtx", hmtx)
+
+	gvarGlyphs := [][]byte{
+		makeGvarAllPointsMetricTuple(
+			[]int8{2, 0, 5, 3, 8, 0, 0},
+			[]int8{1, 1, 5, 0, 0, 7, -1},
+		),
+		makeGvarAllPointsMetricTuple(
+			[]int8{2, 0, 5, 4, 11, 0, 0},
+			[]int8{1, 1, 5, 0, 0, 7, -1},
+		),
+		// The composite's own pp1/pp2 are deliberately large. They must be
+		// ignored because both components specify USE_MY_METRICS.
+		makeGvarAllPointsMetricTuple(
+			[]int8{0, 0, 20, 40, 0, 0},
+			[]int8{0, 0, 0, 0, 0, 0},
+		),
+		// A nested composite also carries deliberately distinct phantom deltas.
+		makeGvarAllPointsMetricTuple(
+			[]int8{0, 30, 60, 0, 0},
+			[]int8{0, 0, 0, 0, 0},
+		),
+		makeGvarAllPointsMetricTuple(
+			[]int8{0, 5, 12, 0, 0},
+			[]int8{0, 0, 0, 0, 0},
+		),
+	}
+	appendTable("gvar", makeGvarStructuralTestTable(1, 5, nil, false, gvarGlyphs))
+	return font
+}
+
+func TestGlyphHorizontalMetricsWithVariationsUseCompositeMetricSourcePhantoms(t *testing.T) {
+	font := buildCompositeGvarMetricSourceTestFont()
+	for _, tc := range []struct {
+		name    string
+		glyph   uint16
+		advance float64
+		bearing int16
+	}{
+		{name: "last USE_MY_METRICS component wins", glyph: 2, advance: 607, bearing: 18},
+		{name: "nested composite inherits selected component", glyph: 3, advance: 607, bearing: 18},
+		{name: "composite without USE_MY_METRICS uses own phantoms", glyph: 4, advance: 907, bearing: 47},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			advance, bearing, err := font.GlyphHorizontalMetricsWithVariations(tc.glyph, map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("variation-aware composite metrics: %v", err)
+			}
+			if advance != tc.advance || bearing != tc.bearing {
+				t.Fatalf("glyph %d metrics = (%v, %d), want (%v, %d)", tc.glyph, advance, bearing, tc.advance, tc.bearing)
+			}
+		})
+	}
+}
+
 func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
 	horizontalAdvance, horizontalBearing, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 200})
