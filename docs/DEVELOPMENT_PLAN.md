@@ -6662,6 +6662,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** Format 3 test block now compiles far enough to execute. The user's latest run exposed incorrect test expectations: alias cases compared every Coverage against the aliased glyph, including unrelated non-aliased positions. Corrected the test to assert only the positions sharing each offset, with bounds-safe diagnostics. Commits: 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d. Stage 3940 awaits a fresh full-suite run.
 
-**Validation boundary:** The reported failure occurred before tests could compile; no test cases ran. No local Go command was run in this environment; CI is excluded.
+**Validation boundary:** The latest user-reported run compiled and executed the Format 3 alias subtests, with two assertion failures caused by incorrect expectations. The expectations were corrected in commits 11779e9394281ccf5f0bc87f3d29aaaabb914ca7 and 8c317e0fe69d2248b23e5ee0d03e84fd243ddb1d; a passing rerun has not yet been reported. No local Go command was run in this environment; CI is excluded.
 
 **Next:** After validation, inspect ClassDef Format 2 range edge cases and ClassRule payload/record boundaries for a distinct defect.
+
+
+## GSUB Stage 3941 — ChainContextSubst Format 2 ClassDef Format 2 range validation — 2026-12-27
+
+- [x] Add malformed input coverage for a ClassDef Format 2 range whose start glyph exceeds its end glyph.
+- [x] Add malformed input coverage for a ClassDef Format 2 range that exceeds the font glyph domain.
+- [x] Add a two-record ClassDef Format 2 fixture with overlapping glyph ranges, relocating the following sibling ClassDef so the parser sees a complete bounded payload.
+- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** TEST CHANGES COMMITTED TO main; awaiting user-reported local validation. Commits: ba5943e4318d75d33ff9291e9217af0cc1448e1d, b0e676ed985a11eb64a58c85fc970a738fc4c190, fb06a9a7ae5ba1ff93aa756da2ccdd1e2754b330.
+
+**Validation boundary:** These are regression tests for existing parser validation paths; production parser code was not changed. No local Go command was run in this environment; CI is excluded.
+
+**Next:** After the user reports a passing run, inspect whether ClassDef Format 2 zero-range tables and empty-class references have the intended OpenType semantics, then continue ClassRule record-array boundary coverage.
