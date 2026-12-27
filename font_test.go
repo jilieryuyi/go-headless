@@ -28161,6 +28161,12 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		math.Abs(markCluster.YOffset-expectedMarkYOffset) > 1e-8 {
 		t.Fatalf("DejaVu Sans combining acute offsets = (%g,%g); want (%g,%g) from real MarkToBase anchors", markCluster.XOffset, markCluster.YOffset, expectedMarkXOffset, expectedMarkYOffset)
 	}
+	baseCluster := markShaped.Clusters[0]
+	expectedBaseAdvance := float64(baseAdvance) * markScale
+	if math.Abs(baseCluster.Advance-expectedBaseAdvance) > 1e-8 ||
+		baseCluster.XOffset != 0 || baseCluster.YOffset != 0 {
+		t.Fatalf("DejaVu Sans MarkToBase base positioning = advance %g offsets (%g,%g); want unchanged hmtx advance %g and zero offsets", baseCluster.Advance, baseCluster.XOffset, baseCluster.YOffset, expectedBaseAdvance)
+	}
 
 	// Find a real Latin GSUB ligature that is covered by a selected
 	// MarkToLigature lookup, then append a covered combining mark. Discovering
