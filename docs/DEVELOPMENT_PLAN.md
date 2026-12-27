@@ -1474,14 +1474,14 @@
 - [x] Add a ContextPos Format 2 seed whose two PosClassSet entries alias the same bounded class-set payload.
 - [x] Add a ChainContextPos Format 2 seed whose two ChainPosClassSet entries alias the same bounded class-set payload.
 - [x] Keep both fixtures in the existing Format 2 fuzz targets in `font_test.go`; no new test files.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
-- [ ] Commit the validated stage directly to `main`.
+- [x] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Commit the validated stage directly to `main`.
 
 - [x] Commit directly to `main`: initial fuzz fixtures `e275e13f`; child-table fixture correction `936cd758` and final offset/layout correction `900b7058`.
 
 - [x] Fix seed insertion syntax after the compiler reported `expected 1 expression`: move all four byte-slice fixtures inside their respective `seeds` declarations; commit `7602a496`.
 
-**Status:** IN_PROGRESS — compile-time fixture placement corrected; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject class-set offset aliasing at the parent table level, in addition to duplicate rule offsets within a class set.
 
@@ -1491,11 +1491,11 @@
 - [x] Add a direct ContextPos Format 2 regression test with two PosClassSet entries pointing to the same offset.
 - [x] Add a direct ChainContextPos Format 2 regression test with two ChainPosClassSet entries pointing to the same offset.
 - [x] Keep both tests in the existing `font_test.go`; no new test files.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` and record the result.
 
 - [x] Commit directly to `main`: `f282f96c`.
 
-**Status:** IN_PROGRESS — explicit duplicate-offset rejection assertions committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both parser entry points must return an error for aliased sibling ClassSet offsets.
 
