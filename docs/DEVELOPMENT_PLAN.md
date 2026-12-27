@@ -1237,3 +1237,17 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Fuzzed Coverage Format 1/2 tables that are accepted by the decoder always produce strictly increasing, in-range glyph IDs; malformed Format 2 range ordering and Coverage index continuity are rejected deterministically. Stage 202 preflight bounds fix remains independently awaiting local validation.
+
+
+## Stage 204 — Fuzz GPOS CursivePos Coverage invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeCursiveCoverage` to the existing `font_test.go` for the dedicated CursivePos Coverage decoder.
+- [x] Seed valid Format 1 and Format 2 coverage, multiple ranges, truncated records, invalid range/index relationships, unsupported formats, and glyph-count boundaries.
+- [x] For every accepted table, verify the encoded record extent is present, all glyph IDs are in range and strictly increasing, and decoded cardinality matches the encoded records.
+- [x] Reparse accepted inputs and assert deterministic output; retain all tests in the existing font test file.
+- [x] Commit directly to `main`: `c5306149`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Arbitrary CursivePos Coverage Format 1/2 data cannot panic the decoder; accepted glyph expansions preserve ordering, bounds, encoded cardinality, and deterministic results.
