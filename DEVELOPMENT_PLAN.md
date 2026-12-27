@@ -26900,3 +26900,18 @@ A repeated run still failed the original regression, so the fixture was simplifi
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `b6a508b407098f5d645780e73693a45d189050f0` (source span model and line builder mapping), `c912a037fe62a1a77e030e7667fbb1944862d2ed` (regression and existing expected-value update). The mapping is intentionally cluster-granular: it does not invent intra-ligature caret positions. Inline item indices refer to the normalized input passed to `BuildTextLines`, not original DOM text nodes.
 
 **Next:** Validate Stage 3989. If green, extend source mapping across DOM text runs with stable node identity and normalization provenance before designing hit-testing, caret placement, or selection APIs.
+
+
+## Text Interaction Stage 3990 — Preserve DOM-node provenance through CSS whitespace normalization
+
+- [x] Add a document-snapshot text-node identity and original UTF-8 byte start to `TextRun`; body-edge trimming now retains the removed-prefix byte offset.
+- [x] Add `InlineTextSourceRange` mappings from normalized item byte intervals to source text-node byte intervals.
+- [x] Preserve many-to-one provenance when collapsible whitespace from multiple characters or DOM text nodes becomes one normalized space.
+- [x] Preserve CRLF as one segment break with a source interval covering both original bytes; preserve source intervals for explicit and CSS-generated hard breaks.
+- [x] Carry source-origin ranges from normalized inline items into each shaped `TextSourceSpan`, including all origins of collapsed whitespace.
+- [x] Cover cross-node whitespace collapse, preserved CRLF, shaped-cluster-to-DOM mapping, and body-edge trim offsets in existing module test files.
+- [ ] Run the focused text provenance regressions and full `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Commits: `75ac446b88df597d03dd7fca4b85e75f380ca358` (normalization provenance), `c91f4068ceac864e7a77c87370084eec1ae6006e` (DOM text-node identity), `8d013b666438fd4a0ff2df221d16a1eeac1295b3` and `72f55da4ec162d81c11dca4947bfce41a4cd80aa` (layout extraction and CRLF mapping), `d314566c9cf3b25655690d0c8507aeee65b56b4c` (normalization tests), `0fea53a2c75107bfdb92291dca96f781a3540a10` and `3da33472ae9fa092e981c94af42aa740982204b0` (shaped source propagation), `a981073c45fc3c3ec36e41dcfe6a2ef514416915` and `168fe1b3a1e3053b545b559dcb613c3d977f8096` (DOM provenance tests), `dd645b351b8f80a47f3604b020308081a260b25e` (avoid synthetic node identities for standalone runs). Numeric node IDs are scoped to one extracted document/layout snapshot; they are not persistent IDs across DOM mutations or reparses. Standalone caller-created `TextRun` values without an ID retain source byte ranges with node ID zero.
+
+**Next:** Validate Stages 3989–3990. After validation, audit DOM mutation/version ownership and define a document-scoped stable node identity before exposing public hit-testing, caret, or selection APIs.
