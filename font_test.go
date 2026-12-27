@@ -36923,10 +36923,10 @@ func FuzzOpenTypeCursivePositioningParser(f *testing.F) {
 					t.Fatalf("accepted %s anchor with unsupported format %d: %x", name, anchor.AnchorFormat, data)
 				}
 				if anchor.XDevice != nil && anchor.XDevice.DeltaFormat != 0 && (anchor.XDevice.DeltaFormat < 1 || anchor.XDevice.DeltaFormat > 3) {
-					t.Fatalf("accepted %s X device with invalid format %d: %x", name, anchor.XDevice.Format, data)
+					t.Fatalf("accepted %s X device with invalid format %d: %x", name, anchor.XDevice.DeltaFormat, data)
 				}
 				if anchor.YDevice != nil && anchor.YDevice.DeltaFormat != 0 && (anchor.YDevice.DeltaFormat < 1 || anchor.YDevice.DeltaFormat > 3) {
-					t.Fatalf("accepted %s Y device with invalid format %d: %x", name, anchor.YDevice.Format, data)
+					t.Fatalf("accepted %s Y device with invalid format %d: %x", name, anchor.YDevice.DeltaFormat, data)
 				}
 			}
 		}
