@@ -9152,4 +9152,12 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Keep the integration assertions in the existing consolidated font/GDEF test file; avoid a new test file.
 - [ ] Run the focused new regression, then `go test ./... -json -timeout=300s`.
 
-**Status:** PLANNED. Stage 4117/4118 regressions are now validated by the user's latest full-suite pass. The next increment targets the remaining GSUB→GPOS attachment interaction: a GSUB-produced ligature glyph must be recognized by MarkToLigature, and mark-to-component association must remain correct when filtered marks intervene. No CI dependency.
+**Status:** IN_PROGRESS (2026-12-27). Stage 4117/4118 regressions are validated by the user's latest full-suite pass. The next increment targets the remaining GSUB→GPOS attachment interaction: a GSUB-produced ligature glyph must be recognized by MarkToLigature, and mark-to-component association must remain correct when filtered marks intervene. No CI dependency.
+
+**Implementation sequence:**
+1. Build a parsed-SFNT GSUB fixture that produces a ligature glyph through the contextual substitution path (contextual lookup record dispatching a LigatureSubst lookup), while retaining source-cluster/component metadata.
+2. Reuse the established parsed MarkToLigature/GDEF fixture layout rather than duplicating an unrelated parser-only test; classify the GSUB output as a Ligature and configure at least two component anchors with distinct coordinates.
+3. Shape marks associated with different components, with a nonmatching MarkAttachmentType mark between the ligature and eligible marks. Verify the filtered mark is unchanged and each eligible mark resolves to the intended component anchor.
+4. Keep all integration coverage in `font_gdef_test.go`; run the focused regression and the full local suite before marking the stage complete.
+
+**Acceptance:** A parsed contextual GSUB lookup produces the ligature consumed by parsed GPOS MarkToLigature; component selection remains correct across multiple marks and filtered intervening marks; source text, glyph identity, offsets, advances, and ligature-component metadata remain consistent; focused and full local tests pass.
