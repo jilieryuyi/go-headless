@@ -31,19 +31,8 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	if storeOffset < 24 || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore offset")
 	}
-	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
-	if err != nil {
-		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore: %w", err)
-	}
-	if int(store.AxisCount) != axisCount {
-		return nil, fmt.Errorf("goheadless: VVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
-	}
-	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
-	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
-		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
-	}
 	type byteRange struct{ start, end uint64 }
-	ranges := []byteRange{{start: 0, end: 24}, {start: storeOffset, end: storeOffset + uint64(storeLength)}}
+	ranges := []byteRange{{start: 0, end: 24}}
 	var maps [4]*deltaSetIndexMap
 	for i, offset := range mapOffsets {
 		if offset == 0 {
@@ -59,6 +48,18 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		maps[i] = mapping
 		ranges = append(ranges, byteRange{start: offset, end: offset + uint64(size)})
 	}
+	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid VVAR ItemVariationStore: %w", err)
+	}
+	if int(store.AxisCount) != axisCount {
+		return nil, fmt.Errorf("goheadless: VVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
+	}
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
+	}
+	ranges = append(ranges, byteRange{start: storeOffset, end: storeOffset + uint64(storeLength)})
 	sort.Slice(ranges, func(i, j int) bool { return ranges[i].start < ranges[j].start })
 	for i := 1; i < len(ranges); i++ {
 		previous, current := ranges[i-1], ranges[i]
