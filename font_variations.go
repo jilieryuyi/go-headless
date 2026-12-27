@@ -138,9 +138,10 @@ func itemVariationStoreRegionListRange(data []byte) (uint64, uint64, error) {
 	}
 	axisCount := uint64(binary.BigEndian.Uint16(data[int(regionStart) : int(regionStart)+2]))
 	regionCount := uint64(binary.BigEndian.Uint16(data[int(regionStart)+2 : int(regionStart)+4]))
-	if axisCount > uint64(maxVariationAxes) || regionCount >= uint64(maxVariationRegions) {
-		return 0, 0, fmt.Errorf("goheadless: invalid VariationRegionList dimensions")
-	}
+	// This is an overlap-only probe. Do not apply semantic axis/region
+	// limits here: a sibling map may occupy the region payload, and overlap
+	// must take precedence over interpreting the aliased bytes as dimensions.
+	// uint16 dimensions keep this multiplication safely within uint64.
 	regionEnd := regionStart + 4 + axisCount*regionCount*6
 	if regionEnd > uint64(len(data)) {
 		return 0, 0, fmt.Errorf("goheadless: truncated VariationRegionList")
