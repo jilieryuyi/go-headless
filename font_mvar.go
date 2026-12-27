@@ -1,0 +1,147 @@
+package goheadless
+
+import (
+	"bytes"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"math"
+)
+
+type mvarValueRecord struct {
+	tag string
+	outer uint16
+	inner uint16
+}
+
+type mvarTable struct {
+	store *itemVariationStore
+	records map[string]mvarValueRecord
+}
+
+// parseMVARTable parses the MVAR 1.0 value records and ItemVariationStore.
+func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
+	if len(data) < 12 {
+		return nil, errors.New("goheadless: truncated MVAR header")
+	}
+	if binary.BigEndian.Uint16(data[0:2]) != 1 || binary.BigEndian.Uint16(data[2:4]) != 0 {
+		return nil, errors.New("goheadless: unsupported MVAR version")
+	}
+	if binary.BigEndian.Uint16(data[4:6]) != 0 {
+		return nil, errors.New("goheadless: nonzero MVAR reserved field")
+	}
+	recordSize := int(binary.BigEndian.Uint16(data[6:8]))
+	recordCount := int(binary.BigEndian.Uint16(data[8:10]))
+	storeOffset := uint64(binary.BigEndian.Uint16(data[10:12]))
+	if recordSize < 8 || recordCount > (len(data)-12)/recordSize {
+		return nil, errors.New("goheadless: invalid MVAR value record array")
+	}
+	recordsEnd := uint64(12 + recordSize*recordCount)
+	if storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
+		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore offset")
+	}
+	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
+	if err != nil {
+		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
+	}
+	if int(store.AxisCount) != axisCount {
+		return nil, fmt.Errorf("goheadless: MVAR axis count %d does not match fvar axis count %d", store.AxisCount, axisCount)
+	}
+	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
+	if err != nil || uint64(storeLength) > uint64(len(data))-storeOffset {
+		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore extent")
+	}
+	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
+		return nil, errors.New("goheadless: overlapping or truncated MVAR structures")
+	}
+	records := make(map[string]mvarValueRecord, recordCount)
+	var previous []byte
+	for i := 0; i < recordCount; i++ {
+		start := 12 + i*recordSize
+		record := data[start : start+recordSize]
+		tagBytes := record[:4]
+		if previous != nil && bytes.Compare(previous, tagBytes) >= 0 {
+			return nil, errors.New("goheadless: MVAR ValueTags are not strictly sorted")
+		}
+		previous = append(previous[:0], tagBytes...)
+		value := mvarValueRecord{
+			tag: string(tagBytes),
+			outer: binary.BigEndian.Uint16(record[4:6]),
+			inner: binary.BigEndian.Uint16(record[6:8]),
+		}
+		if int(value.outer) >= len(store.Data) || int(value.inner) >= len(store.Data[value.outer].Deltas) {
+			return nil, fmt.Errorf("goheadless: MVAR ValueRecord %q references missing delta set (%d, %d)", value.tag, value.outer, value.inner)
+		}
+		records[value.tag] = value
+	}
+	return &mvarTable{store: store, records: records}, nil
+}
+
+func (m *mvarTable) delta(tag string, coordinates []float64) (float64, error) {
+	if m == nil || m.store == nil {
+		return 0, errors.New("goheadless: missing MVAR table")
+	}
+	record, ok := m.records[tag]
+	if !ok {
+		return 0, nil
+	}
+	return m.store.evaluateDelta(record.outer, record.inner, coordinates)
+}
+
+// VariableFontMetrics contains global font metrics with fractional variation
+// deltas preserved in design units.
+type VariableFontMetrics struct {
+	UnitsPerEm uint16
+	Ascent, Descent, LineGap float64
+	GlyphCount uint16
+}
+
+// FontMetricsWithVariations returns horizontal global metrics adjusted by MVAR.
+// Metrics remains the unchanged static-font API.
+func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) (VariableFontMetrics, error) {
+	static, err := f.Metrics()
+	if err != nil {
+		return VariableFontMetrics{}, err
+	}
+	result := VariableFontMetrics{
+		UnitsPerEm: static.UnitsPerEm,
+		Ascent: float64(static.Ascent),
+		Descent: float64(static.Descent),
+		LineGap: float64(static.LineGap),
+		GlyphCount: static.GlyphCount,
+	}
+	data, ok := f.Table("MVAR")
+	if !ok {
+		return result, nil
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR requires valid fvar axes: %w", err)
+	}
+	coordinates, err := f.normalizedVariationCoordinatesInAxisOrder(overrides)
+	if err != nil {
+		return VariableFontMetrics{}, err
+	}
+	parsed, err := parseMVARTable(data, len(axes))
+	if err != nil {
+		return VariableFontMetrics{}, err
+	}
+	for _, item := range []struct {
+		tag string
+		target *float64
+	}{
+		{tag: "hasc", target: &result.Ascent},
+		{tag: "hdsc", target: &result.Descent},
+		{tag: "hlgp", target: &result.LineGap},
+	} {
+		delta, deltaErr := parsed.delta(item.tag, coordinates)
+		if deltaErr != nil {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr)
+		}
+		*item.target += delta
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
+			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	return result, nil
+}
