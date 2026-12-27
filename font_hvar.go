@@ -134,6 +134,32 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 			return nil, fmt.Errorf("goheadless: overlapping HVAR ItemVariationStore and DeltaSetIndexMap %d", i)
 		}
 	}
+	// Reject maps embedded in ItemVariationData before interpreting their
+	// bytes as map headers. First protect the six-byte subtable headers, whose
+	// dimensions would otherwise be corrupted by the alias itself.
+	for i := uint64(0); i < storeDataCount; i++ {
+		itemOffset := storeOffset + uint64(binary.BigEndian.Uint32(data[int(storeOffset)+8+int(i)*4:int(storeOffset)+12+int(i)*4]))
+		for mapIndex, mapOffset := range mapOffsets {
+			if mapOffset != 0 && mapOffset >= itemOffset && mapOffset < itemOffset+6 {
+				return nil, fmt.Errorf("goheadless: overlapping HVAR ItemVariationStore and DeltaSetIndexMap %d", mapIndex)
+			}
+		}
+	}
+	itemDataRanges, itemDataErr := itemVariationStoreItemDataRanges(data[int(storeOffset):])
+	if itemDataErr != nil {
+		return nil, errors.New("goheadless: invalid HVAR ItemVariationStore extent")
+	}
+	for i, mapOffset := range mapOffsets {
+		if mapOffset == 0 || mapOffset < storeOffset {
+			continue
+		}
+		relativeOffset := mapOffset - storeOffset
+		for _, itemRange := range itemDataRanges {
+			if relativeOffset >= itemRange.start && relativeOffset < itemRange.end {
+				return nil, fmt.Errorf("goheadless: overlapping HVAR ItemVariationStore and DeltaSetIndexMap %d", i)
+			}
+		}
+	}
 	for i, offset := range mapOffsets {
 		if offset == 0 {
 			continue
