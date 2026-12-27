@@ -19801,8 +19801,8 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		if ignoreMarks {
 			firstRight, secondLeft, secondRight = 5, 5, 6
 		}
-		writePairSubtable(74, 3, firstRight, -10, -1)
-		writePairSubtable(120, secondLeft, secondRight, -20, -1)
+		writePairSubtable(74, 3, firstRight, -10, tc.secondAdvance)
+		writePairSubtable(120, secondLeft, secondRight, -20, tc.secondAdvance)
 
 		fontData := make([]byte, len(gpos)+20+10+6+20)
 		copy(fontData, gpos)
@@ -19834,12 +19834,14 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 	for _, tc := range []struct {
 		name               string
 		secondValueFormat  uint16
+		secondAdvance     int16
 		ignoreMarks        bool
 		wantAdvances       []float64
 	}{
-		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, wantAdvances: []float64{90, 99, 100}},
-		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, wantAdvances: []float64{90, 80, 100}},
-		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
+		{name: "non-null ValueRecord2 consumes middle glyph across subtables", secondValueFormat: 4, secondAdvance: -1, wantAdvances: []float64{90, 99, 100}},
+		{name: "null ValueRecord2 allows middle glyph in later subtable", secondValueFormat: 0, secondAdvance: 0, wantAdvances: []float64{90, 80, 100}},
+		{name: "explicit zero ValueRecord2 still consumes middle glyph", secondValueFormat: 4, secondAdvance: 0, wantAdvances: []float64{90, 100, 100}},
+		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, secondAdvance: -1, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			font := makeFont(tc.secondValueFormat, tc.ignoreMarks)
