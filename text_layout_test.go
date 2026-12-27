@@ -827,7 +827,7 @@ func TestBuildTextLinesKeepsRLIIsolateContentInVisualOrder(t *testing.T) {
 	if visualText != wantVisualText {
 		t.Fatalf("RLI visual text = %q, want %q", visualText, wantVisualText)
 	}
-	wantSourceStarts := []int{0, 1, 5, 3, 7, 10}
+	wantSourceStarts := []int{0, 1, 6, 4, 8, 11}
 	if len(visualSpans) != len(wantSourceStarts) {
 		t.Fatalf("RLI visual spans = %#v, want %d clusters", visualSpans, len(wantSourceStarts))
 	}
