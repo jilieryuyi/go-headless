@@ -6416,3 +6416,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — source-level call-arity audit is clean and the malformed fixture literal is corrected. Local compilation and tests have not been run in this environment.
 
 **Commit:** `a14a7e7` (nested GSUB fixture literal).
+
+
+## GSUB Stage 3922 — Validate LookupFlag mark filtering in ChainContextSubst — 2026-12-27
+
+- [x] Add a ChainContextSubst regression covering ignored marks in backtrack, between input glyphs, and in lookahead.
+- [x] Verify IgnoreMarks preserves mark clusters while allowing the contextual lookup to reach and substitute the intended input glyph.
+- [x] Add the negative control proving the same glyph stream does not match when IgnoreMarks is disabled.
+- [ ] Run gofmt and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — regression coverage is committed; execution remains unverified because no local Go test run was performed in this environment.
+
+**Commit:** `15c52c0` (ChainContextSubst IgnoreMarks regression).
