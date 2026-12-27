@@ -12,7 +12,7 @@
 
 ## Font Stage 4081 — Verify DeltaSetIndexMap packed index decoding and glyph fallback (2026-12-28)
 
-- [x] Extend the existing Stage 4080 table-driven test to assert decoded outer/inner index values for format 0, format 1, one-byte packed entries, and four-byte entries.
+- [x] Extend the existing Stage 4080 table-driven test to assert decoded outer/inner index values for format 0, format 1, one-byte packed entries, and four-byte entries with a 16-bit inner index.
 - [x] Verify glyph indices beyond the encoded map select the final mapping entry, without adding another test file.
 - [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
 

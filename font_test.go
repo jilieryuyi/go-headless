@@ -35266,7 +35266,7 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 	}{
 		{name: "format 0", data: []byte{0, 0, 0, 2, 0, 1}, want: 6, wantEntries: []deltaSetIndex{{outer: 0, inner: 0}, {outer: 0, inner: 1}}},
 		{name: "format 1", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: 8, wantEntries: []deltaSetIndex{{outer: 0, inner: 0}, {outer: 0, inner: 1}}},
-		{name: "format 1 maximum entry width", data: []byte{1, 0x30, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78}, want: 10, wantEntries: []deltaSetIndex{{outer: 0x1234, inner: 0x5678}}},
+		{name: "format 1 maximum entry width", data: []byte{1, 0x3f, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78}, want: 10, wantEntries: []deltaSetIndex{{outer: 0x1234, inner: 0x5678}}},
 		{name: "packed outer and inner index bits", data: []byte{0, 0x02, 0, 1, 0xab}, want: 5, wantEntries: []deltaSetIndex{{outer: 0x15, inner: 3}}},
 		{name: "truncated header", data: []byte{0, 0, 0}, wantErr: "truncated"},
 		{name: "truncated format 1 count", data: []byte{1, 0, 0, 0}, wantErr: "truncated"},
