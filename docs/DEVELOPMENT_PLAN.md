@@ -1,3 +1,19 @@
+## Stage 86 — Accumulate parsed GVAR phantom tuples in horizontal and vertical metrics (2026-12-28)
+
+- [x] Extend the existing variation-aware glyph metrics tests with a parsed GVAR glyph record containing two embedded-peak tuples.
+- [x] Give the second tuple independent phantom-point deltas for pp1/pp2 and pp3/pp4 while leaving outline-point deltas unchanged.
+- [x] Verify both tuples accumulate into horizontal advance/bearing and vertical advance/bearing through the public variation-aware metric APIs.
+- [x] Assert the outline remains unchanged by the second tuple's phantom-only contribution.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`69bf291c`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parsed multi-tuple phantom-metric integration coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** Parsed tuple deltas accumulate independently across all four phantom points; horizontal and vertical metric APIs return the expected combined metrics, while the phantom-only second tuple does not move outline points. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 85 — Apply parsed shared-point GVAR tuples to composite outlines (2026-12-28)
 
 - [x] Extend the existing composite-outline variation tests with a glyph record containing two embedded-peak tuples and one shared sparse point-number stream.
