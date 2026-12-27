@@ -30306,7 +30306,12 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		wantErr  bool
 	}{
 		{name: "signed byte run", data: []byte{1, 0xff, 2}, count: 2, want: []int16{-1, 2}, wantUsed: 3},
+		{name: "signed byte minimum and maximum", data: []byte{1, 0x80, 0x7f}, count: 2, want: []int16{-128, 127}, wantUsed: 3},
 		{name: "signed word run", data: []byte{0x41, 0xff, 0xfe, 1, 44}, count: 2, want: []int16{-2, 300}, wantUsed: 5},
+		{name: "signed word minimum and maximum", data: []byte{0x41, 0x80, 0x00, 0x7f, 0xff}, count: 2, want: []int16{-32768, 32767}, wantUsed: 5},
+		{name: "maximum byte run length", data: append([]byte{0x3f}, make([]byte, 64)...), count: 64, want: make([]int16, 64), wantUsed: 65},
+		{name: "maximum word run length", data: append([]byte{0x7f}, make([]byte, 128)...), count: 64, want: make([]int16, 64), wantUsed: 129},
+		{name: "maximum zero run length", data: []byte{0xbf}, count: 64, want: make([]int16, 64), wantUsed: 1},
 		{name: "zero run", data: []byte{0x81, 0xaa}, count: 2, want: []int16{0, 0}, wantUsed: 1},
 		{name: "mixed zero byte and word runs", data: []byte{0x80, 0x00, 0xfe, 0x40, 0x01, 0x2c}, count: 3, want: []int16{0, -2, 300}, wantUsed: 6},
 		{name: "empty output", data: nil, count: 0, want: []int16{}, wantUsed: 0},
