@@ -20595,12 +20595,11 @@ func TestParseOpenTypeChainContextSubstitutionFormat2(t *testing.T) {
 	for _, tc := range []struct {
 		name        string
 		offset      int
-		startGlyph  uint16
-		classID     uint16
+		startGlyph uint16
 	}{
-		{name: "backtrack", offset: 44, startGlyph: 12, classID: 0},
-		{name: "input", offset: 52, startGlyph: 13, classID: 0},
-		{name: "lookahead", offset: 62, startGlyph: 14, classID: 0},
+		{name: "backtrack", offset: 44, startGlyph: 12},
+		{name: "input", offset: 52, startGlyph: 13},
+		{name: "lookahead", offset: 62, startGlyph: 14},
 	} {
 		put16(format1ImplicitZero, tc.offset, 1) // ClassDef Format 1.
 		put16(format1ImplicitZero, tc.offset+2, tc.startGlyph)
