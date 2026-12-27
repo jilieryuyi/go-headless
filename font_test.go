@@ -28167,8 +28167,12 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 				markToMarkParentAnchor, markToMarkChildAnchor = anchors[childRecord.Class], childAnchor
 				break
 			}
-			// Keep scanning selected lookups: the shaping pass executes them
-			// in LookupList order, so the final matching lookup owns the result.
+			if markToMarkLookup != nil {
+				break
+			}
+		}
+		if markToMarkLookup != nil {
+			break
 		}
 	}
 	// Reuse the scale and device context already initialized for the
