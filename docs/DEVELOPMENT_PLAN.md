@@ -1,3 +1,17 @@
+## Stage 58 — Accept forward-compatible fvar minor versions (2026-12-27)
+
+- [x] Trace `TestFontVariationAxesAcceptsExtendedRecords`: its valid future-minor fixture uses fvar 1.1, but the parser rejected every version except 1.0 before inspecting declared record sizes.
+- [x] Keep the fvar major version strict at 1 while accepting minor revisions, relying on the declared axis/instance record sizes to skip extension bytes.
+- [x] Retain malformed major-version rejection in `TestFontVariationAxesRejectMalformedFvarTables`; the extended-record test already exercises the 1.1 compatibility path.
+- [x] Commit parser correction directly to `main` (`365e6189`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser version gate corrected; local full-suite validation is pending.
+
+**Acceptance:** fvar 1.x minor revisions with valid declared record layouts are accepted; unsupported major versions and malformed records remain rejected; all local tests pass. CI is ignored.
+
+---
+
 ## Stage 57 — Handle zero-straddling ItemVariationStore support regions (2026-12-27)
 
 - [x] Audit `variationRegionScalar` against the OpenType ItemVariationStore scalar algorithm.
