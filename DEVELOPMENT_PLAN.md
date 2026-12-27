@@ -26427,3 +26427,20 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] User-run focused and full test suites.
 
 **Status:** IMPLEMENTED; awaiting local test confirmation. Code commit: `474d876`. Do not mark complete until the user reports a clean `go test ./... -json -timeout=300s` run.
+
+
+## GSUB Stage 3954 — AlternateSubst (Lookup Type 3) — validation completion — 2026-12-27
+
+- [x] User-reported full validation: `go test ./... -json -timeout=300s` — all tests passed.
+
+**Status:** COMPLETE (100%). Direct and ExtensionSubst-wrapped Type 3 end-to-end coverage is committed as `474d876`; full-suite validation was confirmed by the user.
+
+## GSUB Stage 3955 — LigatureSubst (Lookup Type 4) audit and coverage
+
+- [ ] Audit selected top-level Type 4 parsing: LigatureSet offsets, Ligature offsets, component counts, Coverage mapping, and glyph bounds.
+- [ ] Audit execution semantics: longest/first-match behavior, LookupList and subtable order, ignored glyph traversal under LookupFlag/GDEF, cluster text/component ownership, and metric recomputation after ligature collapse.
+- [ ] Verify direct and ExtensionSubst-wrapped Type 4 coverage, including competing ligatures, ignored marks, malformed offsets/counts, and preservation of component/source metadata.
+- [ ] Add only missing tests in existing `font_test.go`; avoid duplicate coverage.
+- [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
+
+**Status:** IN PROGRESS (0%). Audit and implementation work begins in this stage; no test result is claimed yet.
