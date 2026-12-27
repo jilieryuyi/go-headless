@@ -37249,7 +37249,7 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 
 
 func TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T) {
-	data := []byte{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 5}
+	data := []byte{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 1, 0, 5}
 	rules, err := parseOpenTypeContextPositionFormat3(data, 64, 8)
 	if err != nil {
 		t.Fatalf("ContextPos Format 3 rejected shared Coverage offset: %v", err)
@@ -37283,7 +37283,7 @@ func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
 	valid = append(valid, coverage(7)...)
 	seeds := [][]byte{
 		// Two input positions legally share one Coverage table.
-		{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 5},
+		{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 1, 0, 5},
 		nil,
 		{},
 		valid,
