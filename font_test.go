@@ -19820,7 +19820,7 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 		NestedLookupFlags: map[uint16]uint16{},
 		NestedMarkFilteringSets: map[uint16]uint16{},
 	}
-	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&clusters, 1, lookup.ChainRules[0], lookup)
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&clusters, 1, lookup.ChainRules[0], lookup, nil, 0)
 	if err != nil { t.Fatalf("apply chain context rule: %v", err) }
 	if !matched { t.Fatal("chain context rule did not match") }
 	if clusters[1].GlyphID != 2 || clusters[2].GlyphID != 9 {
@@ -19839,10 +19839,63 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			input := []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}, {GlyphID: 3, HasGlyph: true}, {GlyphID: 4, HasGlyph: true}}
 			input[tc.position].GlyphID = tc.glyph
-			matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&input, 1, lookup.ChainRules[0], lookup)
+			matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&input, 1, lookup.ChainRules[0], lookup, nil, 0)
 			if err != nil { t.Fatalf("apply mismatching rule: %v", err) }
 			if matched { t.Fatal("matched chain context with a mismatching boundary") }
 			if input[2].GlyphID != 3 { t.Fatalf("mismatching rule changed target glyph to %d", input[2].GlyphID) }
 		})
 	}
+}
+
+func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 4, HasGlyph: true},
+	}
+	nested := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{3}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+	}
+	outer := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 7}},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 2,
+		Rules: []*openTypeContextSubstitutionRule{outer},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{7: {nested}},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{8: {{3: 9}}},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(2, 0)
+	if err != nil { t.Fatal(err) }
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(&clusters, 1, outer,
+		lookup.Substitutions, nil, nil, nil, nil, lookup.NestedChainContexts,
+		0, 0, nil, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+	leave()
+	if err != nil { t.Fatalf("execute nested chain context: %v", err) }
+	if !matched { t.Fatal("outer context rule did not match") }
+	if clusters[2].GlyphID != 9 { t.Fatalf("nested chain substitution glyph = %d, want 9", clusters[2].GlyphID) }
+
+	// A nested Type-6 cycle must be rejected and the outer transaction rolled back.
+	clusters = []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}, {GlyphID: 3, HasGlyph: true}}
+	cyclic := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{3}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	lookup.NestedChainContexts[7] = []*openTypeChainContextSubstitutionRule{cyclic}
+	lookup.Substitutions[8] = openTypeSingleSubstitutionLookup{3: 10}
+	path = openTypeGSUBNestedLookupPath{}
+	leave, err = path.enter(2, 0)
+	if err != nil { t.Fatal(err) }
+	_, _, err = applyOpenTypeContextSubstitutionRuleGraph(&clusters, 1, outer,
+		lookup.Substitutions, nil, nil, nil, nil, lookup.NestedChainContexts,
+		0, 0, nil, lookup.NestedLookupFlags, lookup.NestedMarkFilteringSets, &path, 0)
+	leave()
+	if err == nil { t.Fatal("expected cyclic nested ChainContextSubst lookup error") }
+	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
