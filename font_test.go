@@ -31692,6 +31692,55 @@ func TestGlyphMetricsWithVariationsUseGvarPhantomPointsWithoutHVARVVAR(t *testin
 }
 
 
+func TestSimpleGlyphOutlineAtVariationAppliesParsedSharedGvarPointsAcrossTuples(t *testing.T) {
+	font := buildGvarPhantomMetricsTestFont()
+	// All three contour points are explicitly selected by the shared sparse
+	// point stream, so each tuple's deltas are applied without IUP filling.
+	const dataOffset = 16
+	sharedPoints := []byte{3, 2, 0, 1, 1} // point indices [0,1,2]
+	firstX, firstY := []int8{2, 0, -1}, []int8{1, 0, 3}
+	secondX, secondY := []int8{1, 0, 2}, []int8{-2, 0, 1}
+	encode := func(values []int8) []byte {
+		encoded := []byte{byte(len(values) - 1)}
+		for _, value := range values {
+			encoded = append(encoded, byte(value))
+		}
+		return encoded
+	}
+	payload := append([]byte(nil), sharedPoints...)
+	payload = append(payload, encode(firstX)...)
+	payload = append(payload, encode(firstY)...)
+	payload = append(payload, encode(secondX)...)
+	payload = append(payload, encode(secondY)...)
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], gvarSharedPointNumbers|2)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], 8)
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	binary.BigEndian.PutUint16(glyphVariation[10:12], 8)
+	binary.BigEndian.PutUint16(glyphVariation[12:14], gvarTupleEmbeddedPeak)
+	binary.BigEndian.PutUint16(glyphVariation[14:16], 0x4000)
+	copy(glyphVariation[dataOffset:], payload)
+	gvar := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphVariation, nil})
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	outline, err := font.SimpleGlyphOutlineAtVariation(0, map[string]float64{"wght": 200})
+	if err != nil {
+		t.Fatalf("simple glyph with parsed shared GVAR points: %v", err)
+	}
+	want := []GlyphPoint{
+		{X: 13, Y: -1, OnCurve: true},
+		{X: 20, Y: 0, OnCurve: true},
+		{X: 31, Y: 4, OnCurve: true},
+	}
+	if len(outline.Contours) != 1 || !reflect.DeepEqual(outline.Contours[0], want) {
+		t.Fatalf("shared-point multi-tuple simple outline = %#v, want %#v", outline.Contours, want)
+	}
+}
+
 func TestGlyphMetricsWithVariationsAccumulateParsedGvarPhantomTuples(t *testing.T) {
 	font := buildGvarPhantomMetricsTestFont()
 	// Seven entries are the three outline points followed by pp1..pp4.
