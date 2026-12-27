@@ -28971,7 +28971,7 @@ func TestParseMVARTableIgnoresUnknownPrivateValueTags(t *testing.T) {
 		t.Fatalf("unrelated metric delta = %v, %v; want 0, nil", delta, err)
 	}
 
-	invalidTags := []string{"abcd", "Ab12", "A!12", "1234"}
+	invalidTags := []string{"abcd", "Ab12", "A!12", "1234", "tasc", "tdsc", "tlgp"}
 	for _, tag := range invalidTags {
 		t.Run(tag, func(t *testing.T) {
 			data := makeMVARTable(store, []struct {
