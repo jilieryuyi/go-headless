@@ -6,9 +6,9 @@
 - [x] Verify an all-touched contour preserves every explicit delta and an empty contour is accepted.
 - [x] Keep the regression cases in the existing `TestOpenTypeGvarIUPContourInterpolation`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`f9c1ae71`, follow-up empty-slice fixture correction `32acf681`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — IUP boundary regressions are committed; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** Coincident-reference interpolation selects the correct endpoint delta based on coordinate side, exact ties retain the documented lower-side delta, half values round away from zero for both signs, all-touched and empty contours behave correctly, and the user's full local test suite passes. CI is ignored.
 
