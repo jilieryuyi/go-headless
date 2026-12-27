@@ -127,8 +127,20 @@
 - [x] Assert `parsedGvar` rejects the cross-table mismatch with an explicit GVAR/FVAR diagnostic.
 - [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`f89a22cc`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — GVAR/FVAR axis-count agreement is now covered through the FontContainer integration path; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — FontContainer rejects a GVAR/FVAR axis-count mismatch; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** A GVAR table whose axis count differs from FVAR is rejected before glyph variation data is used; complete local tests pass. CI is ignored.
+## Stage 130 — Cover implicit HVAR and VVAR advance-map row bounds (2026-12-28)
+
+- [x] Build a structurally valid shared ItemVariationStore fixture with one delta row while preserving a two-glyph test font.
+- [x] Verify HVAR's implicit advance map rejects glyph 1 when its default `(outer=0, inner=glyphID)` row is absent.
+- [x] Verify VVAR's required implicit advance-height map rejects the same missing row; optional maps remain unaffected.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`a58d048d`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — implicit HVAR/VVAR advance-map missing-row behavior is covered end to end; full local validation is pending. CI is ignored.
+
+**Acceptance:** Both tables reject missing implicit advance delta rows without accepting malformed references or changing optional-map semantics; complete local tests pass. CI is ignored.
