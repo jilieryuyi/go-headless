@@ -34787,12 +34787,22 @@ func TestFontMetricsWithMVARAppliesSignedDeltaWidths(t *testing.T) {
 				outer, inner uint16
 			}{{tag: "hasc", outer: 0, inner: 0}}, 8)
 			font := buildMVARMetricsTestFont(mvar)
+			// The MVAR "hasc" ValueTag adjusts OS/2.sTypoAscender, not
+			// hhea.ascent. Supply the table and keep the two metrics distinct.
+			os2 := make([]byte, 78)
+			binary.BigEndian.PutUint16(os2[68:70], 800)
+			os2Offset := uint32(len(font.data))
+			font.data = append(font.data, os2...)
+			font.tables["OS/2"] = FontTable{Offset: os2Offset, Length: uint32(len(os2))}
 			got, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200})
 			if err != nil {
 				t.Fatalf("variation-aware font metrics: %v", err)
 			}
-			if got.Ascent != 740 {
-				t.Fatalf("MVAR-adjusted ascent = %v; want 740 (800 - 40 - 20)", got.Ascent)
+			if !got.HasOS2Metrics || got.TypoAscent != 740 {
+				t.Fatalf("MVAR-adjusted OS/2 typo ascent = %v (OS/2 present: %v); want 740 (800 - 40 - 20)", got.TypoAscent, got.HasOS2Metrics)
+			}
+			if got.Ascent != 800 {
+				t.Fatalf("MVAR hasc unexpectedly changed hhea ascent = %v; want 800", got.Ascent)
 			}
 		})
 	}
