@@ -30286,22 +30286,37 @@ func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 		})
 	}
 	formatOneMap := []byte{1, 0, 0, 0, 0, 1, 0, 0}
+	makeMapsBeforeStore := func(maps [4][]byte) []byte {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:2], 1)
+		for i, mapping := range maps {
+			if mapping == nil {
+				continue
+			}
+			offset := len(data)
+			binary.BigEndian.PutUint32(data[8+i*4:12+i*4], uint32(offset))
+			data = append(data, mapping...)
+		}
+		binary.BigEndian.PutUint32(data[4:8], uint32(len(data)))
+		return append(data, store...)
+	}
 	for mapIndex := 0; mapIndex < 4; mapIndex++ {
-		t.Run(fmt.Sprintf("accept format-one map %d", mapIndex), func(t *testing.T) {
-			var maps [4][]byte
-			maps[mapIndex] = formatOneMap
-			parsed, err := parseVVARTable(makeVVARTable(store, maps), 1)
-			if err != nil {
-				t.Fatalf("rejected valid VVAR DeltaSetIndexMap format 1 at map index %d: %v", mapIndex, err)
-			}
-			if parsed.maps[mapIndex] == nil {
-				t.Fatalf("VVAR format-one map %d was not retained", mapIndex)
-			}
-			want := deltaSetIndex{outer: 0, inner: 0}
-			if got := parsed.maps[mapIndex].index(0); got != want {
-				t.Fatalf("VVAR format-one map %d entry = %#v, want %#v", mapIndex, got, want)
-			}
-		})
+		for _, placement := range []struct {
+			name string
+			build func([4][]byte) []byte
+		}{
+			{name: "before Store", build: makeMapsBeforeStore},
+			{name: "after Store", build: func(maps [4][]byte) []byte { return makeVVARTable(store, maps) }},
+		} {
+			t.Run(fmt.Sprintf("reject format-one map %d %s", mapIndex, placement.name), func(t *testing.T) {
+				var maps [4][]byte
+				maps[mapIndex] = formatOneMap
+				if _, err := parseVVARTable(placement.build(maps), 1); err == nil ||
+					!strings.Contains(err.Error(), "unsupported VVAR DeltaSetIndexMap") {
+					t.Fatalf("VVAR format-one map %d %s error = %v, want format rejection", mapIndex, placement.name, err)
+				}
+			})
+		}
 	}
 	invalidReference := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 7, 0, 1, 255}})
 	if _, err := parseVVARTable(invalidReference, 1); err == nil {
