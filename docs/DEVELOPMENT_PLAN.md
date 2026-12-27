@@ -6685,10 +6685,27 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Add a two-ClassRule fixture where the first Rule declares a SubstLookupRecord but its four-byte record payload would cross the next Rule's offset boundary.
 - [x] Assert the parser reports a truncated SubstLookupRecord array at the first Rule boundary, rather than reading bytes from its sibling Rule.
-- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+- [x] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`); user confirmed the full suite passes.
 
-**Status:** TEST COMMITTED TO MAIN; awaiting user-reported local validation. Commit: 05e1f7ecdb61bd9e856bbaf4aa1dbf2a3a11865e.
+**Status:** COMPLETED — USER-CONFIRMED FULL-SUITE PASS (2026-12-27). Commit: 05e1f7ecdb61bd9e856bbaf4aa1dbf2a3a11865e.
 
 **Validation boundary:** This is a regression test for the parser's existing bounded Rule slice; production code was not changed. No local Go command was run; CI is excluded.
 
-**Next:** If this passes, audit whether ClassDef Format 2 zero-range tables are valid and whether references to empty classes are correctly rejected according to OpenType semantics. Then continue record-array boundary cases for ChainContextSubst Format 1 only if they cover a distinct parser path.
+**Next:** Audit ClassDef Format 2 zero-range tables and implicit Class 0 semantics; Stage 3943 records that follow-up.
+
+
+## GSUB Stage 3943 — ChainContextSubst Format 2 ClassDef zero-range and empty-class semantics — 2026-12-27
+
+- [x] Confirm ClassDef Format 2 with ClassRangeCount = 0 is structurally valid; all glyphs then fall into implicit Class 0.
+- [x] Add a parser regression using zero-range backtrack, input, and lookahead ClassDefs and verify Class 0 expands across the complete glyph domain.
+- [x] Add regressions for rules that reference an empty implicit Class 0 in backtrack, input-tail, and lookahead positions.
+- [x] Remove over-validation that rejected empty referenced classes; preserve empty glyph sets so such rules remain structurally parseable but cannot match at those positions.
+- [ ] Run the focused ChainContextSubst Format 2 parser test and the full suite (`go test ./... -json -timeout=300s`).
+
+**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; awaiting user-reported local validation. Commits: 3baf09759d2d200b62f45e5ec99dbc922f966e0c, 7720023007c0642c446da7787ed6009f2cd14fc9.
+
+**Specification basis:** OpenType ClassDef Format 2 defines ClassRangeCount as the number of ClassRangeRecords and states that glyphs not covered by a record belong to Class 0. It does not require every referenced class to contain a glyph. Therefore a zero-record table is valid, and a referenced but empty class must not be rejected merely for having no glyph members.
+
+**Validation boundary:** No local Go command was run; CI is excluded. User must validate with `go test ./... -json -timeout=300s`.
+
+**Next:** If validation passes, inspect Format 2 class-set count against the maximum class value actually assigned by the input ClassDef, and verify Coverage glyphs all resolve to a ClassSet slot. Avoid rejecting sparse but valid class numbering.
