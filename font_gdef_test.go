@@ -2438,6 +2438,7 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{0, 1, 3, 3, 3},
 		markAttachClasses: []uint16{0, 0, 2, 1, 1},
+		hasMarkAttachClassDef: true,
 	}
 	clusters := []ShapedCluster{
 		{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
