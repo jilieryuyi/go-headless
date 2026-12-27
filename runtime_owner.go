@@ -280,8 +280,14 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		// shutdown discard path once the current owner callback returns.
 		select {
 		case <-o.stop:
+			// Drain while the owner goroutine is still in its explicit
+			// shutdown path. Discard callbacks may re-enter publication APIs;
+			// closePendingHostCompletions releases completionMu before invoking
+			// them and rejects those reentrant publications as closed.
+			o.closePendingHostCompletions()
 			return
 		case <-ctx.Done():
+			o.closePendingHostCompletions()
 			return
 		default:
 		}
