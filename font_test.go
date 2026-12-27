@@ -37248,6 +37248,33 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 
 
 
+func TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets(t *testing.T) {
+	const offsetCount = 2048
+	headerEnd := 6 + offsetCount*2
+	data := make([]byte, headerEnd+6)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], offsetCount)
+	for i := 0; i < offsetCount; i++ {
+		binary.BigEndian.PutUint16(data[6+i*2:], uint16(headerEnd))
+	}
+	binary.BigEndian.PutUint16(data[headerEnd:], 1)
+	binary.BigEndian.PutUint16(data[headerEnd+2:], 1)
+	binary.BigEndian.PutUint16(data[headerEnd+4:], 5)
+
+	rules, err := parseOpenTypeContextPositionFormat3(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ContextPos Format 3 rejected %d references to one Coverage table: %v", offsetCount, err)
+	}
+	if len(rules) != 1 || len(rules[0].Input) != offsetCount {
+		t.Fatalf("decoded %d shared input coverages, want %d", len(rules[0].Input), offsetCount)
+	}
+	for i, coverage := range rules[0].Input {
+		if !reflect.DeepEqual(coverage, []uint16{5}) {
+			t.Fatalf("shared Coverage %d = %v, want [5]", i, coverage)
+		}
+	}
+}
+
 func TestOpenTypeContextPositionFormat3AllowsSharedCoverageOffsets(t *testing.T) {
 	data := []byte{0, 3, 0, 2, 0, 0, 0, 10, 0, 10, 0, 1, 0, 1, 0, 5}
 	rules, err := parseOpenTypeContextPositionFormat3(data, 64, 8)
