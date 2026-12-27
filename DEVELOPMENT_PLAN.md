@@ -26415,3 +26415,15 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [ ] Run focused GSUB tests and full `go test ./... -json -timeout=300s`; fix failures before marking complete.
 
 **Status:** IN PROGRESS (0%). No new Type 3 implementation or test pass is claimed for Stage 3954 yet.
+
+
+## GSUB Stage 3954 — AlternateSubst (Lookup Type 3) implementation coverage — 2026-12-27
+
+- [x] Audit Format 1 parser: Coverage and AlternateSet offsets are subtable-relative and bounded by sibling structures.
+- [x] Audit Coverage/AlternateSet cardinality, non-empty AlternateSets, output glyph ID bounds, and malformed/truncated payload rejection.
+- [x] Audit deterministic selection policy: first encoded alternate is selected; the first matching subtable wins.
+- [x] Audit ExtensionSubst dispatch to wrapped Type 3 and top-level LookupFlag/GDEF filtering in the shared executor.
+- [x] Add top-level end-to-end coverage for direct Type 3 and ExtensionSubst-wrapped Type 3 in existing `font_test.go`, including two alternatives per set and first-alternate selection.
+- [ ] User-run focused and full test suites.
+
+**Status:** IMPLEMENTED; awaiting local test confirmation. Code commit: `474d876`. Do not mark complete until the user reports a clean `go test ./... -json -timeout=300s` run.
