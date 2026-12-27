@@ -31144,6 +31144,37 @@ func TestGlyphOutlineAtVariationAppliesTransformedRoundedComponentOffset(t *test
 	}
 }
 
+func TestGlyphOutlineAtVariationRejectsMalformedCompositeGvarTupleDomain(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+	// Glyph 2 has two component pseudo-points plus four phantom points, so
+	// its legal composite gvar domain contains six points (0..5). Encode a
+	// private sparse point number of 9 in an otherwise well-formed tuple.
+	const dataOffset = 10
+	payload := []byte{
+		1, 9, // one private point; cumulative point index 9 is outside 0..5
+		0, 1, // one X delta
+		0, 1, // one Y delta
+	}
+	glyphVariation := make([]byte, dataOffset+len(payload))
+	binary.BigEndian.PutUint16(glyphVariation[0:2], 1)
+	binary.BigEndian.PutUint16(glyphVariation[2:4], dataOffset)
+	binary.BigEndian.PutUint16(glyphVariation[4:6], uint16(len(payload)))
+	binary.BigEndian.PutUint16(glyphVariation[6:8], gvarTupleEmbeddedPeak|gvarTuplePrivatePointNumbers)
+	binary.BigEndian.PutUint16(glyphVariation[8:10], 0x4000)
+	copy(glyphVariation[dataOffset:], payload)
+
+	gvar := makeGvarStructuralTestTable(1, 5, nil, false, [][]byte{
+		nil, nil, glyphVariation, nil, nil,
+	})
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	if _, err := font.GlyphOutlineAtVariation(2, map[string]float64{"wght": 200}); err == nil {
+		t.Fatal("expected out-of-domain serialized composite gvar point number to be rejected")
+	}
+}
+
 func TestGlyphOutlineAtVariationRejectsMalformedCompositeExpansion(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
