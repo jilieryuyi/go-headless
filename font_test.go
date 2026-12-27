@@ -36965,6 +36965,62 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 }
 
 
+
+func FuzzOpenTypeContextPositionFormat3(f *testing.F) {
+	coverage := func(glyph uint16) []byte {
+		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
+	}
+	valid := []byte{0, 3, 0, 2, 0, 1, 0, 14, 0, 20, 0, 1, 0, 2}
+	valid = append(valid, coverage(4)...)
+	valid = append(valid, coverage(7)...)
+	seeds := [][]byte{
+		nil,
+		{},
+		valid,
+		{0, 3, 0, 1, 0, 1, 0, 8},
+		{0, 3, 0, 0, 0, 1, 0, 0, 0, 0},
+		{0, 3, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
+		{0, 2, 0, 8, 0, 1, 0, 0},
+	}
+	for _, seed := range seeds {
+		f.Add(seed, uint16(64), uint16(8))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount, lookupCount uint16) {
+		rules, err := parseOpenTypeContextPositionFormat3(data, glyphCount, lookupCount)
+		if err != nil {
+			return
+		}
+		if len(rules) != 1 {
+			t.Fatalf("accepted ContextPos format 3 returned %d rules, want 1: %x", len(rules), data)
+		}
+		rule := rules[0]
+		if len(rule.Input) == 0 || len(rule.Backtrack) != 0 || len(rule.Lookahead) != 0 {
+			t.Fatalf("accepted ContextPos format 3 has invalid rule sections: %+v data=%x", rule, data)
+		}
+		for coverageIndex, glyphs := range rule.Input {
+			if len(glyphs) == 0 {
+				t.Fatalf("accepted empty ContextPos input Coverage %d: %x", coverageIndex, data)
+			}
+			for glyphIndex, glyph := range glyphs {
+				if glyph >= glyphCount || glyphIndex > 0 && glyph <= glyphs[glyphIndex-1] {
+					t.Fatalf("invalid accepted ContextPos input Coverage %d glyph %d: %x",
+						coverageIndex, glyphIndex, data)
+				}
+			}
+		}
+		for _, record := range rule.Records {
+			if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
+				t.Fatalf("accepted ContextPos lookup record out of range: %+v input=%d lookupCount=%d data=%x",
+					record, len(rule.Input), lookupCount, data)
+			}
+		}
+		again, err := parseOpenTypeContextPositionFormat3(data, glyphCount, lookupCount)
+		if err != nil || !reflect.DeepEqual(rules, again) {
+			t.Fatalf("ContextPos format 3 parse is not deterministic: %x: %v", data, err)
+		}
+	})
+}
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
 		nil,
