@@ -9168,7 +9168,7 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 		}
 	})
 
-	 t.Run("mark filtering set retains included marks in context", func(t *testing.T) {
+	t.Run("mark filtering set retains included marks in context", func(t *testing.T) {
 		gdef := &gposGlyphDefinition{
 			glyphClasses: make([]uint16, 16),
 			markGlyphSets: [][]uint16{{7}},
@@ -9187,7 +9187,7 @@ func TestApplyOpenTypeReverseChainSingleSubstitution(t *testing.T) {
 		}
 	})
 
-	 t.Run("mark attachment type filters nonmatching marks", func(t *testing.T) {
+	t.Run("mark attachment type filters nonmatching marks", func(t *testing.T) {
 		gdef := &gposGlyphDefinition{
 			glyphClasses: make([]uint16, 16),
 			markAttachClasses: make([]uint16, 16),
