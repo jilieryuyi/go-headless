@@ -1366,30 +1366,25 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 	binary.BigEndian.PutUint16(sub[46:], 10)
 	binary.BigEndian.PutUint16(sub[48:], 20)
 
-	// GDEF 1.0: glyphs 2, 3, and 4 are marks. Glyph 2 has attachment
-	// class 2 and must be skipped; glyphs 3 and 4 have attachment class 1.
-	gdef := make([]byte, 34)
+	// GDEF 1.0: glyphs 2, 3, and 4 are marks. Glyph 2 has
+	// attachment class 2 and must be skipped; glyphs 3 and 4 use class 1.
+	gdef := make([]byte, 38)
 	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
 	binary.BigEndian.PutUint16(gdef[4:], 12) // GlyphClassDef.
-	binary.BigEndian.PutUint16(gdef[10:], 24) // MarkAttachClassDef.
-	binary.BigEndian.PutUint16(gdef[12:], 1) // ClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[10:], 26) // MarkAttachClassDef.
+	binary.BigEndian.PutUint16(gdef[12:], 1) // GlyphClassDef format 1.
 	binary.BigEndian.PutUint16(gdef[14:], 1) // First glyph.
 	binary.BigEndian.PutUint16(gdef[16:], 4) // Four glyphs.
 	binary.BigEndian.PutUint16(gdef[18:], 1) // Glyph 1: base.
 	binary.BigEndian.PutUint16(gdef[20:], 3) // Glyph 2: mark.
 	binary.BigEndian.PutUint16(gdef[22:], 3) // Glyph 3: mark.
-	binary.BigEndian.PutUint16(gdef[24:], 1) // MarkAttach ClassDef format 1.
-	binary.BigEndian.PutUint16(gdef[26:], 2) // First mark glyph.
-	binary.BigEndian.PutUint16(gdef[28:], 3) // Three glyphs.
-	binary.BigEndian.PutUint16(gdef[30:], 2) // Glyph 2: filtered class.
-	binary.BigEndian.PutUint16(gdef[32:], 1) // Glyph 3: eligible class.
-	// Glyph 4 is outside the MarkAttachClassDef range and defaults to class 0;
-	// add it explicitly by extending the table with a fourth class value.
-	gdef = append(gdef, 1)
-	gdef[28] = 3
-	// The ClassDef now covers glyphs 2..4: [2,1,1].
-	gdef[32] = 1
-	gdef = append(gdef, 0)
+	binary.BigEndian.PutUint16(gdef[24:], 3) // Glyph 4: mark.
+	binary.BigEndian.PutUint16(gdef[26:], 1) // MarkAttachClassDef format 1.
+	binary.BigEndian.PutUint16(gdef[28:], 2) // First mark glyph.
+	binary.BigEndian.PutUint16(gdef[30:], 3) // Three glyphs.
+	binary.BigEndian.PutUint16(gdef[32:], 2) // Glyph 2: filtered class.
+	binary.BigEndian.PutUint16(gdef[34:], 1) // Glyph 3: eligible class.
+	binary.BigEndian.PutUint16(gdef[36:], 1) // Glyph 4: eligible class.
 
 	head := make([]byte, 54)
 	binary.BigEndian.PutUint16(head[18:], 1000)
@@ -1430,7 +1425,7 @@ func TestSFNTShaperGPOSMarkToMarkMarkAttachmentTypeFromGDEF(t *testing.T) {
 		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
 	}
 	child := shaped.Clusters[2]
-	if child.XOffset != 36 || child.YOffset != 56 || child.Advance != 0 {
-		t.Fatalf("parsed GDEF child mark = %+v, want offsets (36,56) and unchanged advance", child)
+	if child.XOffset != 18 || child.YOffset != 38 || child.Advance != 0 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and unchanged advance", child)
 	}
 }
