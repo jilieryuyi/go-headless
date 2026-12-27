@@ -3093,7 +3093,7 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
 	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
 	gpos := buildContextualMarkToBaseGPOS(t, 8)
-	markBaseSubtable := 44 + 6 + (8 + 18) + 8
+	markBaseSubtable := 44 + 6 + (8 + 38) + 8
 	put16(gpos, markBaseSubtable+24, 4)
 
 	head := make([]byte, 54)
@@ -3323,11 +3323,11 @@ func TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF(t *testing.T) {
 	}
 	filtered := shaped.Clusters[1]
 	if filtered.GlyphID != 2 || filtered.Text != "filtered-intermediate-mark" ||
-		filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 0 {
+		filtered.XOffset != 7 || filtered.YOffset != 8 || filtered.Advance != 500 {
 		t.Fatalf("parsed GDEF filtered mark changed: %+v", filtered)
 	}
 	child := shaped.Clusters[3]
-	if child.XOffset != 18 || child.YOffset != 38 || child.Advance != 0 {
-		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and unchanged advance", child)
+	if child.XOffset != 18 || child.YOffset != 38 || child.Advance != 500 {
+		t.Fatalf("parsed GDEF child mark = %+v, want offsets (18,38) and metric advance 500", child)
 	}
 }
