@@ -23537,7 +23537,8 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 	put16(gsub, lookupListOffset+2, 6)
 	put16(gsub, lookupListOffset+4, 26)
 	for i, delta := range []int16{1, 2} {
-		lookup := lookupListOffset + 6 + i*18
+		// Each Lookup occupies an 8-byte header plus a 12-byte SingleSubst subtable.
+		lookup := lookupListOffset + 6 + i*20
 		put16(gsub, lookup, 1)
 		put16(gsub, lookup+4, 1)
 		put16(gsub, lookup+6, 8)
