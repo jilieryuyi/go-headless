@@ -267,9 +267,9 @@
 - [x] Commit the regression directly to `main`.
 - [x] Obtain user-local full test validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; ignore CI.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR compact and LONG_WORDS negative columns (-40 and -20) are verified through `FontMetricsWithVariations`, producing ascent 740 from the base 800. User confirmed the complete local suite passed on 2026-12-28. Stage 139 was validated by the same full-suite result. CI is ignored.
+**Status:** IMPLEMENTED; ASSERTION SEMANTICS CORRECTED IN STAGE 142 — MVAR `hasc` targets OS/2 `sTypoAscender`, not `hhea.ascent`; the public API test now verifies the OS/2 metric from 800 to 740 while the independent hhea ascent remains 800. The earlier test incorrectly asserted the unrelated hhea field. CI is ignored.
 
-**Acceptance:** MVAR compact and LONG_WORDS signed values survive parsing, normalized coordinate evaluation, and public font-metric application; full local tests pass. CI is ignored.
+**Acceptance:** MVAR compact and LONG_WORDS signed values survive parsing, normalized coordinate evaluation, and application to the metric designated by the ValueTag (`hasc` -> OS/2 `sTypoAscender`); full local tests pass. CI is ignored.
 
 ## Stage 141 — Verify signed HVAR/VVAR deltas through side-bearing APIs (2026-12-28)
 
@@ -285,3 +285,17 @@
 
 **Acceptance:** Signed HVAR LSB and VVAR TSB deltas survive parsing, explicit map selection, normalized coordinate evaluation, and public API application; full local tests pass. CI is ignored.
 
+
+## Stage 142 — Correct the MVAR hasc public-API regression target (2026-12-28)
+
+- [x] Trace the reported unchanged value to the test fixture: it omitted OS/2, so the MVAR `hasc` target was correctly inapplicable.
+- [x] Confirm the OpenType target semantics: `hasc` adjusts OS/2 `sTypoAscender`; it does not adjust `hhea.ascent`.
+- [x] Add a valid OS/2 fixture with `sTypoAscender = 800` to both compact and LONG_WORDS test subcases.
+- [x] Assert `TypoAscent == 740` and independently assert `Ascent == 800`, preventing future confusion between the two metrics.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit the correction directly to `main` (`ff6a7f56`).
+- [ ] Obtain user-local focused and full test validation; CI is ignored.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the two reported failures were caused by asserting the hhea ascent for an MVAR ValueTag that targets OS/2. The fixture and assertions now model the specified metric target. Awaiting the next user-local test result; no claim of test success is made.
+
+**Acceptance:** Both compact and LONG_WORDS signed delta encodings adjust OS/2 `sTypoAscender` from 800 to 740, while hhea ascent remains 800; the focused test and complete local suite pass. CI is ignored.
