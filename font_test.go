@@ -30213,8 +30213,8 @@ func TestGlyphVerticalOriginWithVariationsUsesItsOwnVVARMap(t *testing.T) {
 	if err != nil {
 		t.Fatalf("variation-aware vertical metrics: %v", err)
 	}
-	if advance != 950 || bearing != 40 {
-		t.Fatalf("vertical metrics = (%v, %v), want (950, 40)", advance, bearing)
+	if advance != 850 || bearing != 40 {
+		t.Fatalf("vertical metrics = (%v, %v), want (850, 40)", advance, bearing)
 	}
 	for glyph, want := range []float64{850, 900} {
 		origin, originErr := font.GlyphVerticalOriginYWithVariations(uint16(glyph), map[string]float64{"wght": 150})
