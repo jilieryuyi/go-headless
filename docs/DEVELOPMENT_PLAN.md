@@ -211,6 +211,6 @@
 - [ ] Run the focused test and full local `go test ./... -json -timeout=300s`; ignore CI.
 - [ ] Commit implementation/tests and update this plan on `main`.
 
-**Status:** TODO — follow-up semantic coverage for encoded RegionIndex-to-delta-column association.
+**Status:** IN_PROGRESS — added a regression for deliberately reversed region-index order, distinct per-column deltas/scalars, and an out-of-range region reference (`font_test.go`, commit `b59d5dfa`). Focused and full local validation are pending.
 
 **Acceptance:** ItemVariationData preserves the positional association between each RegionIndex and its delta column regardless of region ordering; invalid references fail explicitly; full local tests pass. CI is ignored.
