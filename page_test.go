@@ -1442,7 +1442,7 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 	}
 	if err := child.Navigate(context.Background(), parentServer.URL+"/child"); err != nil { t.Fatal(err) }
 
-	value, err := page.Eval(context.Background(), `(() => {
+	value, err = page.Eval(context.Background(), `(() => {
 		const frame = document.getElementById("child");
 		const first = frame.contentDocument;
 		globalThis.savedDocument = first;
