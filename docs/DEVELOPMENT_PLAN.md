@@ -6921,6 +6921,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add a shared PairPos helper that stages both glyph ValueRecords and commits neither unless both succeed.
 - [x] Route normal PairPos execution and contextual PosLookupRecord PairPos execution through the atomic helper.
 - [x] Add a regression where ValueRecord1 is valid but ValueRecord2 overflows; assert both glyph clusters remain unchanged.
-- [ ] Run focused PairPos atomicity tests and the full Go test suite.
+- [x] Run focused PairPos atomicity tests and the full Go test suite; user reported all tests passed on 2026-12-27.
 
-**Status:** IMPLEMENTATION AND REGRESSION TESTS COMMITTED TO MAIN; local validation pending.
+**Status:** COMPLETE — PairPos dual-record atomicity and regression committed to main; user-reported full suite passed on 2026-12-27.
+
+
+## GPOS Stage 3984 — Commit PairPos match state only after successful positioning
+
+- [x] Reorder PairPos execution so both staged ValueRecords must succeed before match/subtable-consumption maps are updated.
+- [x] Preserve successful zero-adjustment matches and the existing ValueRecord2 cursor-consumption rules.
+- [ ] Add a regression for failed PairPos positioning leaving glyph and match state uncommitted where the execution boundary permits direct observation.
+- [ ] Run focused PairPos ordering tests and the full Go test suite.
+
+**Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
