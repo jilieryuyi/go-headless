@@ -29435,12 +29435,16 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	if bottom != 760 {
 		t.Fatalf("bottom side bearing = %v, want unchanged value 760", bottom)
 	}
+	baseOrigin, err := font.GlyphVerticalOriginY(1)
+	if err != nil {
+		t.Fatalf("base TrueType vertical origin: %v", err)
+	}
 	origin, err := font.GlyphVerticalOriginYWithVariations(1, map[string]float64{"wght": 150})
 	if err != nil {
 		t.Fatalf("vertical origin without optional map: %v", err)
 	}
-	if origin != 800 {
-		t.Fatalf("vertical origin = %v, want unchanged value 800", origin)
+	if origin != float64(baseOrigin) {
+		t.Fatalf("vertical origin = %v, want unchanged base TrueType origin %v", origin, baseOrigin)
 	}
 }
 
