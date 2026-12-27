@@ -8586,3 +8586,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The boundary and rollback cases are consolidated into the pre-existing `TestGPOSContextualLookupRecursionDepthBoundary` declaration to avoid duplicate Go test symbols. The rollback fixture performs a successful depth-32 SinglePos adjustment before a nested depth-33 reference fails. The top-level contextual start glyph remains eligible under its own LookupFlag; referenced contextual lookups apply their own LookupFlag to the target. CI results are excluded.
 
 **Next:** Continue auditing nested GPOS lookup dispatch for malformed LookupList references and state cleanup across sibling records.
+
+## Font shaping Stage 4090 — Nested GPOS sibling lookup state cleanup
+
+- [x] Add a parent ContextPos fixture whose sibling PosLookupRecords invoke the same nested ContextPos lookup at the same target.
+- [x] Assert the nested lookup's active-cycle state is cleared after each completed sibling invocation, allowing both adjustments to accumulate.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run the focused sibling-state regression.
+- [ ] Run the contextual GPOS regression group.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The new case exercises repeated entry to the same `(LookupListIndex, target position)` after the previous nested invocation has returned. The existing deferred active-key cleanup should permit both sibling records; the test expects both SinglePos adjustments to accumulate. CI results are excluded.
+
+**Next:** Continue validating malformed nested LookupList entries and transactional behavior across sibling records.
