@@ -1,3 +1,17 @@
+## Stage 229 — Preserve legal shared Coverage references in contextual Format 3 (2026-12-28)
+
+- [x] Add a ContextPos Format 3 regression where two input positions reference the same Coverage table.
+- [x] Add a ChainContextPos Format 3 regression with two input positions sharing one Coverage table.
+- [x] Assert both positions expand to the same glyph set, preserving the OpenType shared-offset behavior.
+- [x] Add both valid layouts to the existing ContextPos and ChainContextPos Format 3 fuzz seed corpora.
+- [x] Keep all coverage in `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `10702c84`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — legal shared-reference regression tests and fuzz seeds committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both contextual Format 3 parsers continue to accept duplicate Coverage offsets when multiple positions legitimately share one Coverage table, while their bounded sibling parsing remains deterministic.
+
 ## Stage 228 — Reject partial child-table overlaps in ChainContextPos Format 2 (2026-12-28)
 
 - [x] Add Coverage/Backtrack, Coverage/Input, and Coverage/Lookahead partial-overlap fixtures whose offsets are distinct but land inside the Coverage payload.
