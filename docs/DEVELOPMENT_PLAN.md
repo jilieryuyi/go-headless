@@ -1718,6 +1718,7 @@
 - [x] Add a compact valid fuzz seed with multiple distinct Coverage children referenced repeatedly across Backtrack, Input, and Lookahead.
 - [x] Arrange encoded offsets in non-monotonic order so the parser must sort child boundaries without changing semantic section order.
 - [x] Keep the seed in the existing `FuzzOpenTypeChainContextPositionFormat3` target in `font_test.go`.
+- [x] Commit fuzz corpus update directly to `main`: `5cc94572` (seed), `34e3f062` (correct encoded child offsets).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
