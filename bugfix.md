@@ -6914,3 +6914,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. No local Go runtime is available in this editing environment.
 - **CI:** Ignored completely.
 - **Commits:** b15b8b17c093b69474a834a675b4fab6969ca2e3 (fix), a08dcd9d2087e4706de1590914b760ade03283c2 (regression).
+
+
+## Bugfix 2151 — MarkToMark attachment omitted advances of lookup-filtered glyphs
+
+- **Symptom:** When GDEF MarkAttachmentType filtering skipped an intervening mark while locating a Mark2 parent, the target Mark1 offset compensated only for the parent's advance. A skipped glyph with nonzero advance therefore displaced the attachment.
+- **Root cause:** `applyOpenTypeMarkToMarkWithLookupInPlace` used `parent.Advance` rather than summing all advances between `parentIndex` and the target mark.
+- **Fix:** Sum advances from the selected parent through the cluster immediately before Mark1, including glyphs ignored by the lookup for matching. Validate the accumulated value at each step before applying the offset.
+- **Coverage:** Added `TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances` to `font_gdef_test.go`. It uses MarkAttachmentType filtering to skip an intervening mark while retaining the target mark, checks the expected `(-85,34)` offset, and confirms the skipped glyph is unchanged.
+- **Status:** Production fix and regression committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **CI:** Ignored completely.
+- **Commits:** 3bf45190efe0009a2da328644f42ad01fd56eb5e (fix), e5236e168c9176e5c29760b3951bbfadafb9c822 and cc797ac4025c5ec39e810cda971c881b16e8b0cf (test).
