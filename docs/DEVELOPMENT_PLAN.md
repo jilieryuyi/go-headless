@@ -7206,11 +7206,25 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify the `golang.org/x/text/unicode/bidi` v0.23.0 contract: `Paragraph.Order()` computes visual run order, and each `Run.Pos()` retains its logical source position.
 - [x] Remove the project's second custom run-level reordering pass; preserve the order returned by `Paragraph.Order()`.
 - [x] Keep the existing unmatched LRI/RLI, nested-isolate, paired-bracket, visual-order, direction, and source-byte-offset regressions in `text_layout_test.go`.
-- [ ] Run `TestBuildTextLinesHandlesUnmatchedIsolateInitiators` and the complete `go test ./... -json -timeout=300s` suite on the synchronized `main` checkout.
-- [ ] Resolve any remaining behavioral mismatch without weakening source provenance or direction assertions.
+- [x] User reported `go test ./... -json -timeout=300s` passed on 2026-12-27 after the implementation commits.
+- [x] No mismatch reported in the user's full-suite result.
 
-**Status:** IMPLEMENTATION COMMITTED; local validation pending. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly), `8cd0fe83a29ca327f8fd35eb23a69b92fec3f65b` (formatting cleanup).
+**Status:** COMPLETED — user-reported full-suite pass on 2026-12-27. Commits: `e44a53723873f719130f8f384183916d1640a295` (initial correction), `5d379cb12dff6cde123722c0bb763bcc2978f9bd` (remove redundant helper and iterate visual runs directly), `8cd0fe83a29ca327f8fd35eb23a69b92fec3f65b` (formatting cleanup).
 
-**Rationale:** The previous `bidiVisualRunOrder` inferred levels from run direction and paragraph direction, then reordered runs that were already returned in UAX #9 visual order by `Paragraph.Order()`. That second pass was not standards-based and could reverse or misplace isolate runs. The helper now preserves the library's visual run sequence; per-run RTL cluster reversal and logical source-position mapping remain unchanged.
+**Rationale:** The previous `bidiVisualRunOrder` inferred levels from run direction and paragraph direction, then reordered runs that were already returned in UAX #9 visual order by `Paragraph.Order()`. That second pass was not standards-based and could reverse or misplace isolate runs. The custom helper was removed; the implementation now iterates `Paragraph.Order()` runs directly. Per-run RTL cluster reversal and logical source-position mapping remain unchanged.
 
-**Validation boundary:** No local Go test was executed in this GitHub-connected session. The user's reported unmatched-LRI failure is the motivating regression, not a passing validation result. The existing regression already checks visible order, visual source-byte offsets, and LRI content direction. CI results are excluded.
+**Validation:** User-reported `go test ./... -json -timeout=300s` pass on 2026-12-27, after commits `e44a537`, `5d379cb`, and `8cd0fe8`. No local Go test was executed in this GitHub-connected session. CI results are excluded.
+
+## Text layout Stage 4008 — Validate explicit directional overrides — 2026-12-27
+
+- [x] Add an RLO/PDF regression using actual Unicode controls in Go string literals.
+- [x] Assert the overridden Latin sequence is visually reversed while surrounding LTR text remains in place.
+- [x] Assert visual source-byte order remains `[0, 5, 4, 9]` and overridden clusters resolve to RTL.
+- [x] Keep the regression in the existing `text_layout_test.go` module test file.
+- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and `go test ./... -json -timeout=300s` on the synchronized `main` checkout.
+
+**Status:** REGRESSION COMMITTED; local validation pending. Commits: `a52e9b7` (test), `3e20da8` (correct actual Unicode escape fixtures).
+
+**Rationale:** Existing UAX #9 coverage exercises isolates, paired brackets, and mixed strong-direction runs, but did not directly exercise legacy explicit directional override controls. RLO/PDF coverage checks override semantics separately from isolate behavior while retaining source provenance.
+
+**Validation boundary:** The user-reported full-suite pass applies to the preceding Stage 4007 implementation, not this newly added Stage 4008 regression. No local Go tests were executed in this GitHub-connected session. CI results are excluded.
