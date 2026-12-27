@@ -962,3 +962,18 @@
 **Status:** IMPLEMENTED — ordinary and intermediate tuple scalar evaluation follows the OpenType scalar rules: ordinary coordinates outside the zero-to-peak interval yield zero, and zero-peak axes are ignored. Intermediate-region ordering and invalid cross-origin regions are checked. The latest local feedback exposed two remaining inconsistent test fixtures, not production defects: the ordinary multi-axis case placed its second coordinate beyond the negative peak (now changed to an in-range coordinate, with the product expectation corrected to `0.25`), and the decoded intermediate tuple used a region crossing zero (now changed to a valid `[0.25, 0.5, 1]` support region). Corrected in commit `bb83def8`; awaiting local full-suite validation. Stage 72 fixture corrections remain committed in `6c1814d1`. The subsequent local failure identified one remaining assertion-coordinate mismatch: the decoded tuple's support starts at `0.25`, but the fixture evaluated it at `0`, outside the region while expecting `0.5`. Corrected the evaluation coordinate to `0.375` (halfway from start `0.25` to peak `0.5`) in commit `4472028f`; production scalar logic is unchanged. Awaiting another user-local full-suite run.
 
 **Acceptance:** tuple scalars match OpenType peak and intermediate-region rules across axes, remain in [0,1], and reject malformed coordinates; full local suite passes. CI is ignored.
+
+
+## Stage 74 — Implement contour-level gvar IUP interpolation (2026-12-28)
+
+- [x] Add a bounded, contour-local IUP interpolation primitive for one coordinate axis; it accepts parallel original-coordinate, delta, and touched-point slices.
+- [x] Implement the OpenType no-reference and single-reference cases, cyclic interpolation between consecutive touched points, endpoint clamping, and descending-coordinate handling.
+- [x] Keep interpolation isolated to one contour so points are never interpolated across contour boundaries; the caller must invoke it independently for X and Y.
+- [x] Add focused coverage to the existing `font_test.go` for no touched points, one touched point, linear interpolation, endpoint clamping, descending coordinates, cyclic intervals, and mismatched inputs.
+- [ ] Integrate the primitive with decoded tuple point-number/delta payloads and actual simple-glyph contours, including phantom-point handling.
+- [ ] Add end-to-end tuple application tests and validate rounding/degenerate-coordinate behavior against the OpenType IUP algorithm.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** PARTIALLY IMPLEMENTED — the reusable contour-level interpolation primitive and focused tests are committed to `main`. It is not yet wired into glyph outline mutation; no claim is made that variable-font glyph outlines are modified by this stage. Stage 73 scalar evaluation remains awaiting user-local full-suite confirmation, and Stage 74 integration is deliberately kept separate until this primitive is independently validated. No CI results are used.
+
+**Acceptance:** sparse tuple deltas are expanded independently per contour and per axis, phantom points are handled outside contour interpolation, malformed input is rejected, and end-to-end variable glyph outlines match expected deltas; full local suite passes. CI is ignored.
