@@ -30268,6 +30268,8 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 	}{
 		{name: "all points sentinel", data: []byte{0}, maxPoints: 8, wantAll: true, wantUsed: 1},
 		{name: "byte runs accumulate point indices", data: []byte{3, 0x01, 0, 2, 0x00, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 6},
+		{name: "first point zero then mixed byte and word runs", data: []byte{3, 0x00, 0, 0x80, 0, 16, 0x00, 1}, maxPoints: 32, want: []uint16{0, 16, 17}, wantUsed: 8},
+		{name: "maximum uint16 point index", data: []byte{2, 0x00, 255, 0x80, 0xff, 0x00}, maxPoints: 65536, want: []uint16{255, 65535}, wantUsed: 6},
 		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 6},
 		{name: "extended point count", data: []byte{0x80, 2, 1, 0, 1}, maxPoints: 4, want: []uint16{0, 1}, wantUsed: 5},
 		{name: "duplicate point indices", data: []byte{2, 1, 0}, maxPoints: 4, wantErr: true},
@@ -30275,6 +30277,7 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		{name: "truncated point run", data: []byte{2, 1}, maxPoints: 8, wantErr: true},
 		{name: "run exceeds declared count", data: []byte{1, 1, 2}, maxPoints: 8, wantErr: true},
 		{name: "point exceeds glyph point domain", data: []byte{1, 0, 4}, maxPoints: 4, wantErr: true},
+		{name: "cumulative point index exceeds uint16", data: []byte{2, 0x00, 255, 0x80, 0xff, 0x01}, maxPoints: 65536, wantErr: true},
 		{name: "count exceeds glyph point domain", data: []byte{0x80, 5}, maxPoints: 4, wantErr: true},
 	}
 	for _, tc := range tests {
