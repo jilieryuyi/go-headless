@@ -173,14 +173,14 @@
 ## Stage 4a — Establish a reproducible real-font shaping baseline (IN_PROGRESS)
 
 - [x] Fix package-resolution failure for the DejaVu Sans test fixture by adding the missing direct module requirement; existing go.sum checksums are retained.
-- [ ] Obtain user-reported focused and full-suite validation after the dependency declaration fix.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with the direct DejaVu test dependency.
 - [x] Accept repeated, lexicographically sorted GSUB/GPOS FeatureTags: real DejaVu Sans contains repeated `aalt`, `ccmp`, `liga`, and other FeatureTags. Preserve rejection of descending tags and duplicate Script/LangSys tags.
 - [x] Add stage-specific simple-glyph decoder errors so the remaining Go Fonts outline failures identify the exact rejected structure instead of returning an undifferentiated `invalid glyph outline`.
 - [x] Upgrade the DejaVu fixture module to v0.3.2 after the same unresolved package-resolution error persisted with the declared v0.1.0 requirement; verify package presence in the published v0.3.2 source tree.
 
 - [x] Relax simple-glyph OVERLAP_SIMPLE (bit 6) validation to accept the advisory flag on later points, matching real-world font data; continue rejecting reserved bit 7.
 - [x] Add a focused regression to the existing `TestSimpleGlyphOutlineSignedCoordinateDeltas` table; no new test file.
-- [ ] Obtain user-reported focused and full-suite validation after the outline flag fix.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with later-point OVERLAP_SIMPLE coverage.
 
 **Latest failures addressed:** DejaVu Sans GSUB FeatureList records repeat feature tags (for example `aalt`, `ccmp`, and `liga`) while remaining lexicographically sorted; validation now requires nondecreasing rather than strictly increasing FeatureTags. Script and LangSys record uniqueness checks remain strict. The remaining Go Fonts simple-glyph failures now report the exact failing parser stage for targeted correction.
 
@@ -192,12 +192,12 @@
 - [ ] Extend real-font coverage with independently verified GPOS pair positioning, mark attachment, cursive positioning, Script/LangSys alternatives, and variable-font metrics.
 - [x] Remove the unsupported DejaVu Sans Arabic CursivePos real-font test; the fixture has no selected `arab` CursivePos Exit/Entry pair.
 - [x] Extend the existing selected-GPOS CursivePos regression to cover both LTR and `RIGHT_TO_LEFT` behavior for direct and ExtensionPos lookups, including RTL cross-stream YOffset placement.
-- [ ] Obtain user-local focused and full-suite validation for the selected-GPOS LTR/RTL CursivePos regression across direct and ExtensionPos lookups.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with selected-GPOS LTR/RTL CursivePos coverage across direct and ExtensionPos lookups.
 - [x] Make `TestPageAppendAndPrependMoveChildrenOnce` wait safely for deferred `Page.OnChange` delivery and use an atomic callback count instead of assuming callbacks are synchronous.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for GPOS pair/mark/cursive and language-system cases; the DejaVu ligature case currently checks substitution effect and source preservation.
 - [x] Document Go Fonts and DejaVu Sans fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
-- [ ] Run focused font tests and obtain a user-reported full-suite pass after the expanded 12-font family regression.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed after the expanded 12-font family regression.
 
 **Status:** IN_PROGRESS — REAL-FONT GSUB, GPOS PAIR, MARK-TO-BASE, AND MARK-TO-LIGATURE COVERAGE EXISTS. The unsupported DejaVu Sans Arabic CursivePos test has been removed. Selected-GPOS CursivePos tests cover LTR/RTL and direct/ExtensionPos paths; local validation is pending. A Page.OnChange move test now accounts for deferred callback delivery without a data race. Script/LangSys alternatives and variable-font metrics remain.
 
@@ -212,7 +212,7 @@
 - [x] Extend the existing GPOS FeatureList regression fixture to assert that a LangSys selecting the first of two equal, sorted `kern` records returns feature index `0`.
 - [x] Reuse the same fixture to select the second equal-tag record and assert that selection returns index `1`; repeated FeatureTags do not collapse distinct Feature tables.
 - [x] Keep the test in the existing `font_test.go` module test file; no new test file.
-- [ ] Await user-local targeted and full test results; do not infer test success from repository writes.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed; repeated GPOS FeatureTag identity coverage is included.
 
 **Status:** IN_PROGRESS — regression coverage committed; local execution is pending. CI is excluded.
 
@@ -222,7 +222,7 @@
 - [x] Trace the six-cluster result through `SFNTShaper.ShapeText` and GSUB feature selection: the fixture left `ScriptTag` empty, so the selector chose the font's `DFLT` Script before `latn`.
 - [x] Make the DejaVu `office` ligature regression explicitly request `ScriptTag: "latn"`, matching the Latin text under test and exercising the actual Latin `liga` feature set.
 - [x] Keep the regression in `font_test.go`; no new test file and no change to GSUB feature filtering or ligature execution semantics.
-- [ ] Await user-local targeted and full test results. If `latn` still produces six clusters, continue into the selected `liga` FeatureRecord and LookupList execution path.
+- [x] User-reported full-suite validation: `go test ./... -json -timeout=300s` passed with the explicit `latn` fixture selection.
 - [ ] Track automatic Unicode-script detection as a separate shaping capability; an empty `ScriptTag` currently follows the documented DFLT-then-latn policy and is not text-sensitive script detection.
 
 **Status:** IN_PROGRESS — fixture now selects the appropriate Latin Script explicitly; local validation is pending. CI is excluded.
