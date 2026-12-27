@@ -27731,7 +27731,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	// the font's DFLT Script, whose default LangSys is not the Latin shaping run.
 	shaper := SFNTShaper{Font: font, ScriptTag: "latn"}
 	const sample = "office"
-	shaped, err := (SFNTShaper{Font: font}).ShapeText(sample, style)
+	shaped, err := shaper.ShapeText(sample, style)
 	if err != nil {
 		t.Fatalf("shape DejaVu Sans %q: %v", sample, err)
 	}
