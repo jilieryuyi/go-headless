@@ -23860,11 +23860,18 @@ func TestSFNTShaperExecutesTopLevelAlternateSubstitutionAndExtensionLookup(t *te
 	put16(directSubtable, 16, 1)
 	put16(directSubtable, 18, 1) // Input glyph 1.
 
-	directLookup := make([]byte, 8+len(directSubtable))
+	// A second subtable also covers glyph 1, but Lookup execution must stop
+	// at the first matching subtable and retain alternate 4.
+	secondDirectSubtable := append([]byte(nil), directSubtable...)
+	put16(secondDirectSubtable, 10, 5)
+	put16(secondDirectSubtable, 12, 6)
+	directLookup := make([]byte, 10+len(directSubtable)+len(secondDirectSubtable))
 	put16(directLookup, 0, 3) // Lookup Type 3.
-	put16(directLookup, 4, 1)
-	put16(directLookup, 6, 8)
-	copy(directLookup[8:], directSubtable)
+	put16(directLookup, 4, 2)
+	put16(directLookup, 6, 10)
+	put16(directLookup, 8, uint16(10+len(directSubtable)))
+	copy(directLookup[10:], directSubtable)
+	copy(directLookup[10+len(directSubtable):], secondDirectSubtable)
 
 	// ExtensionSubst wraps AlternateSubst: glyph 2 -> first alternate 6.
 	wrappedSubtable := make([]byte, 20)

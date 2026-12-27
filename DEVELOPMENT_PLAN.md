@@ -27668,9 +27668,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a defensive execution-boundary check for reserved GPOS LookupFlag bits in referenced and contextual lookup execution, so synthetic/nested lookup graphs cannot bypass parser validation.
 - [x] Extend the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` in `font_test.go` to cover invalid nested and parent contextual flags and verify positioning remains unchanged.
 - [x] Keep all coverage in the existing module test file; no new test file or dependency.
-- [ ] Run the focused contextual GPOS regression and full local `go test ./... -json -timeout=300s` on this exact commit.
+- [x] User reported the complete `go test ./... -json -timeout=300s` suite passes on this current `main` checkout (2026-12-28).
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Iframe Stage 4058 — Expose initial about:blank Document snapshots without a child Runtime (2026-12-28)
@@ -27682,7 +27682,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Extend the existing iframe facade regression in page_test.go to cover empty metadata and selector/ID reads; no new test file or dependency.
 - [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Iframe Stage 4059 — Treat ownerless parser sessions as initial about:blank (2026-12-28)
@@ -27692,7 +27692,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep committed Documents with a live Runtime owner on the existing owner-dispatch path and retain same-origin, attachment, and generation checks.
 - [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Iframe Stage 4060 — Assert the initialized initial about:blank Document skeleton (2026-12-28)
@@ -27702,4 +27702,15 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the production Runtime-independent snapshot implementation unchanged; this failure is an expectation mismatch, not a remaining owner-availability error.
 - [ ] Run TestIframeContentDocumentExposesRuntimeSafeFacade and full local go test ./... -json -timeout=300s on this exact commit.
 
-**Status:** TEST EXPECTATION CORRECTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
+
+
+## GSUB Stage 4061 — Enforce first-matching AlternateSubst subtable precedence (2026-12-28)
+
+- [x] Extend the existing top-level AlternateSubst/ExtensionSubst integration fixture with two direct Type 3 subtables that both cover the same input glyph.
+- [x] Make the later subtable offer a different first alternate and assert the first matching subtable's alternate remains selected.
+- [x] Preserve the existing first-alternate selection assertion and ExtensionSubst-wrapped AlternateSubst coverage.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run the focused AlternateSubst regression and full local `go test ./... -json -timeout=300s` on this exact commit.
+
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
