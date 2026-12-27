@@ -890,8 +890,9 @@
 - [x] Verify the first excessive axis-count and region-count values are rejected consistently by the decoder and preflight.
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
 - [x] Commit directly to `main`: `c78eda0b`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 180.
+- [x] Fix the compile-time regression reported by the user's local build: the test referenced `itemVariationData.Regions`, which does not exist; assert its `RegionIndices` and `Deltas` fields and the store-level `Regions` field instead.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after the assertion fix.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** IMPLEMENTED; compile regression corrected — awaiting user-local validation. CI is ignored.
 
 **Acceptance:** The configured ItemVariationStore dimension limits have explicit inclusive/exclusive boundary coverage; maximum permitted inputs remain accepted, the first excessive values are rejected, and the complete local test suite passes.
