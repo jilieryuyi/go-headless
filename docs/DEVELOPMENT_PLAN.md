@@ -6026,7 +6026,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Stage 3913 status:** COMPLETED — USER-REPORTED FULL-SUITE PASS on the pre-Stage-3914 implementation. The user explicitly reports the full command passing after the nested ExtensionSubst bounds work. This is not a local execution claim for the current Type 3 changes.
 
-**Stage 3914 status:** IN_PROGRESS — parser, selected lookup integration, execution policy, and grouped regressions committed to `main`; post-change local validation remains pending. Commits: `211fa21` (parser and selected lookup integration), `ff50ee0` (execution), `a937af5` (regressions), `99a87f2` (ExtensionSubst fixture bounds correction).
+**Stage 3914 status:** IN_PROGRESS — parser, selected lookup integration, execution policy, and grouped regressions committed to `main`; post-change local validation remains pending. Commits: `211fa21` (parser and selected lookup integration), `ff50ee0` (execution), `a937af5` (regressions), `99a87f2` (ExtensionSubst fixture bounds correction), `a75252f` (allow ExtensionSubst to wrap Type 3).
 
 **Implementation notes:** AlternateSubst Format 1 maps each Coverage glyph to an ordered AlternateSet. The current renderer has no public alternate-selection control, so it consistently chooses AlternateSet[0]. When a Lookup contains multiple subtables, the first subtable whose Coverage matches wins. Direct and ExtensionSubst-wrapped Type 3 use the same execution operation, preserving LookupList order and lookup filtering. No alternate glyph is applied unless it is within `maxp.numGlyphs`.
 
