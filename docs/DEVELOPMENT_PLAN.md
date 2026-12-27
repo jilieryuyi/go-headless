@@ -7814,9 +7814,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused Stage 4045 regressions on the synchronized local checkout.
 - [ ] Run `go test ./... -json -timeout=300s` after this test-only hardening increment.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `0fbf1ec3cc2e79cbfc31f0410ff4e53d7d8aafd9`.
-
-**Validation boundary:** The user reports that the full `go test ./... -json -timeout=300s` suite passed immediately before this increment. That confirms the prior Stage 4044 GPOS binary-to-execution integration on the user's checkout, but does not validate these newly added Stage 4045 regressions. No Go test command was executed in this environment. CI results are excluded.
+**Status:** USER-VALIDATED. The user reports `go test ./... -json -timeout=300s` passed after Stages 4045–4046 were committed. This validates the Stage 4045 regression increment on the user's synchronized checkout. CI results are excluded.
 
 ## Font shaping Stage 4046 — GPOS contextual dependency cycles and recursion limits
 
@@ -7827,13 +7825,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `7ddd848283a98ee7dbec18a1c144009adb9fee65`.
 
-**Validation boundary:** Stage 4045 tests remain unvalidated in this environment, and Stage 4046 has not yet been executed locally. The user's last reported full-suite pass predates both test increments. CI results are excluded.
+**Status:** USER-VALIDATED. The user reports `go test ./... -json -timeout=300s` passed after Stages 4045–4046 were committed. This validates the Stage 4046 regression increment on the user's synchronized checkout. CI results are excluded.
 
 ## Font shaping Stage 4047 — GPOS contextual dependency integration and diagnostics
 
-- [ ] Run focused tests for Stages 4045–4046 and fix compile/runtime failures without weakening assertions.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
-- [ ] Review contextual dependency parsing/execution against malformed lookup references, multiple subtables, lookup flags, and device/variation adjustments; add only missing high-value regressions to `font_test.go`.
-- [ ] Update the GPOS implementation only where tests expose a concrete correctness gap.
+- [x] Record the user's successful full-suite validation for Stages 4045–4046.
+- [x] Review contextual dependency execution, LookupFlag handling, multi-subtable resolution, and Device/Variation plumbing against existing focused regressions.
+- [x] Add a regression where an early glyph position applies successfully but a later matched position references a missing LookupList entry.
+- [x] Make one contextual Lookup atomic across the complete glyph run, so a later failure cannot leave earlier positions partially adjusted.
+- [ ] Run focused Stage 4047 tests and the full `go test ./... -json -timeout=300s` suite on the synchronized local checkout.
 
-**Status:** TODO — next step is local validation of the newly committed regressions.
+**Implementation commits:** `7560fd32b05b3377e5b130d8a3b09f0a2633bce9` (atomicity fix), `01e986c1f160c7d9f21fca7fbb23def73892aabf` (regression).
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; LOCAL VALIDATION PENDING. The reported full-suite pass predates the Stage 4047 code change. CI results are excluded.
