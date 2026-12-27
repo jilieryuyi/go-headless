@@ -463,8 +463,8 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			tag string
 			target *float64
 		}{
-		{tag: "hcrn", target: &result.HorizontalCaretSlopeRise},
-		{tag: "hcrs", target: &result.HorizontalCaretSlopeRun},
+		{tag: "hcrs", target: &result.HorizontalCaretSlopeRise},
+		{tag: "hcrn", target: &result.HorizontalCaretSlopeRun},
 		{tag: "hcof", target: &result.HorizontalCaretOffset},
 	} {
 		if !result.HasHorizontalCaretMetrics {
@@ -503,8 +503,8 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			tag string
 			target *float64
 		}{
-		{tag: "vcrn", target: &result.VerticalCaretSlopeRise},
-		{tag: "vcrs", target: &result.VerticalCaretSlopeRun},
+		{tag: "vcrs", target: &result.VerticalCaretSlopeRise},
+		{tag: "vcrn", target: &result.VerticalCaretSlopeRun},
 		{tag: "vcof", target: &result.VerticalCaretOffset},
 	} {
 		if !result.HasVerticalCaretMetrics {
