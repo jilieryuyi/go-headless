@@ -25099,3 +25099,102 @@ func TestGPOSReferencedLookupsApplyLookupFlagAcrossGlyphTypes(t *testing.T) {
 		}
 	})
 }
+
+func TestGPOSMarkAttachmentLookupFlagFilteringAndPrecedence(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses: make([]uint16, 16),
+		markAttachClasses: make([]uint16, 16),
+		markGlyphSets: [][]uint16{{6, 9}},
+		hasGlyphClassDef: true,
+		hasMarkAttachClassDef: true,
+	}
+	for _, glyph := range []uint16{6, 7, 8, 9} {
+		gdef.glyphClasses[glyph] = 3
+	}
+	gdef.markAttachClasses[6] = 1
+	gdef.markAttachClasses[7] = 1
+	gdef.markAttachClasses[8] = 2
+	gdef.markAttachClasses[9] = 2
+
+	t.Run("MarkToLigature skips marks outside attachment type", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 8, LigatureComponents: []string{"f", "i"}},
+			{GlyphID: 8, HasGlyph: true, Advance: 0, XOffset: 3},
+			{GlyphID: 6, HasGlyph: true},
+		}}
+		flags := gposPairLookup{lookupFlag: 0x0100, glyphDefinition: gdef}
+		lookup := &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				6: {Class: 0, Anchor: gposMarkBaseAnchor{X: 2}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{
+					{{X: 4}},
+					{{X: 12}},
+				}},
+			},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, &flags, 1); err != nil {
+			t.Fatalf("apply MarkToLigature: %v", err)
+		}
+		if shaped.Clusters[2].XOffset != 2 {
+			t.Fatalf("MarkToLigature target XOffset = %v, want 2", shaped.Clusters[2].XOffset)
+		}
+		if shaped.Clusters[1].XOffset != 3 {
+			t.Fatalf("filtered intervening mark was modified: %+v", shaped.Clusters[1])
+		}
+	})
+
+	t.Run("MarkToMark skips marks outside attachment type", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, XOffset: 4},
+			{GlyphID: 8, HasGlyph: true, XOffset: 3},
+			{GlyphID: 6, HasGlyph: true},
+		}}
+		flags := gposPairLookup{lookupFlag: 0x0100, glyphDefinition: gdef}
+		lookup := &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				6: {Class: 0, Anchor: gposMarkBaseAnchor{X: 2}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				7: {{X: 10}},
+			},
+			classCount: 1,
+		}
+		if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, &flags, 1); err != nil {
+			t.Fatalf("apply MarkToMark: %v", err)
+		}
+		if shaped.Clusters[2].XOffset != 12 {
+			t.Fatalf("MarkToMark target XOffset = %v, want 12", shaped.Clusters[2].XOffset)
+		}
+		if shaped.Clusters[1].XOffset != 3 {
+			t.Fatalf("filtered intervening mark was modified: %+v", shaped.Clusters[1])
+		}
+	})
+
+	t.Run("MarkFilteringSet takes precedence over attachment type", func(t *testing.T) {
+		flags := gposPairLookup{
+			lookupFlag: 0x0110,
+			markFilteringSet: 0,
+			glyphDefinition: gdef,
+		}
+		if gposLookupIgnoresGlyph(flags, 6) {
+			t.Fatal("glyph in MarkFilteringSet was ignored despite matching attachment type")
+		}
+		if !gposLookupIgnoresGlyph(flags, 7) {
+			t.Fatal("glyph outside MarkFilteringSet was retained because attachment type matched")
+		}
+	})
+
+	t.Run("IgnoreMarks takes precedence over MarkFilteringSet", func(t *testing.T) {
+		flags := gposPairLookup{
+			lookupFlag: 0x0018,
+			markFilteringSet: 0,
+			glyphDefinition: gdef,
+		}
+		if !gposLookupIgnoresGlyph(flags, 6) {
+			t.Fatal("IgnoreMarks did not suppress glyph included in MarkFilteringSet")
+		}
+	})
+}
