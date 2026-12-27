@@ -30328,6 +30328,41 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 	}
 }
 
+func TestParseMVARTableAccumulatesRepeatedVariationRegionReferences(t *testing.T) {
+	// ItemVariationData may reference one region in multiple columns. Each
+	// column contributes its own delta and must not be silently deduplicated.
+	store := make([]byte, 36)
+	binary.BigEndian.PutUint16(store[0:2], 1) // ItemVariationStore format.
+	binary.BigEndian.PutUint32(store[2:6], 12) // VariationRegionList offset.
+	binary.BigEndian.PutUint16(store[6:8], 1) // One ItemVariationData.
+	binary.BigEndian.PutUint32(store[8:12], 22)
+	binary.BigEndian.PutUint16(store[12:14], 1) // One axis.
+	binary.BigEndian.PutUint16(store[14:16], 1) // One region.
+	binary.BigEndian.PutUint16(store[16:18], 0) // Start.
+	binary.BigEndian.PutUint16(store[18:20], 16384) // Peak.
+	binary.BigEndian.PutUint16(store[20:22], 16384) // End.
+	binary.BigEndian.PutUint16(store[22:24], 1) // One delta row.
+	binary.BigEndian.PutUint16(store[24:26], 2) // Two word deltas.
+	binary.BigEndian.PutUint16(store[26:28], 2) // Two region references.
+	binary.BigEndian.PutUint16(store[28:30], 0)
+	binary.BigEndian.PutUint16(store[30:32], 0) // Repeated region index.
+	binary.BigEndian.PutUint16(store[32:34], 100)
+	binary.BigEndian.PutUint16(store[34:36], 200)
+
+	data := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hasc", outer: 0, inner: 0}}, 8)
+	parsed, err := parseMVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse MVAR with repeated region references: %v", err)
+	}
+	got, err := parsed.delta("hasc", []float64{1})
+	if err != nil || got != 300 {
+		t.Fatalf("MVAR hasc delta = %v, %v; want 300, nil", got, err)
+	}
+}
+
 func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	records := []struct {
