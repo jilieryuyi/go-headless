@@ -21999,6 +21999,29 @@ func buildTwoAxisAvar2TestFont() *FontContainer {
 	return &FontContainer{data: fontData, tables: tables}
 }
 
+func TestNormalizeVariationCoordinatesAvar2RepeatsLastAxisIndexMapEntry(t *testing.T) {
+	font := buildTwoAxisAvar2TestFont()
+	avarOffset := int(font.tables["avar"].Offset)
+	axisMapOffset := int(binary.BigEndian.Uint32(font.data[avarOffset+36 : avarOffset+40]))
+	// A one-entry DeltaSetIndexMap applies its final entry to subsequent
+	// logical axis indices, as specified for DeltaSetIndexMap consumers.
+	binary.BigEndian.PutUint16(font.data[avarOffset+axisMapOffset+2:avarOffset+axisMapOffset+4], 1)
+
+	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{
+		"wght": 125,
+		"wdth": 125,
+	})
+	if err != nil {
+		t.Fatalf("normalize avar 2.0 coordinates with short axis index map: %v", err)
+	}
+	if got := coordinates["wght"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("first axis mapped coordinate = %v, want 0.375", got)
+	}
+	if got := coordinates["wdth"]; math.Abs(got-0.375) > 1e-9 {
+		t.Fatalf("second axis mapped coordinate = %v, want repeated final map entry result 0.375", got)
+	}
+}
+
 func TestNormalizeVariationCoordinatesAvar2UsesOtherAxisAsRegionInput(t *testing.T) {
 	font := buildTwoAxisAvar2TestFont()
 	coordinates, err := font.NormalizeVariationCoordinates(map[string]float64{

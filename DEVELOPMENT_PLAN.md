@@ -26601,9 +26601,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Parse DeltaSetIndexMap format 0/1 entries, decode outer/inner indices, and support the implicit (0, axisIndex) mapping when axisIndexMapOffset is zero.
 - [x] Apply avar 2.0 deltas in F2DOT14 units after segment mapping and clamp final normalized coordinates to [-1, 1].
 - [x] Add positive same-axis and true cross-axis regression cases, implicit-map behavior, DeltaSetIndexMap format 0/1 decoding, final-coordinate clamping, and malformed-table cases to existing `font_test.go`.
-- [ ] Run focused avar tests and full `go test ./... -json -timeout=300s`; record user-confirmed results.
+- [x] Run focused avar tests and full `go test ./... -json -timeout=300s`; user reports the full test suite passes.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. This increment adds avar 2.0 cross-axis deltas; no claim is made for all possible DeltaSetIndexMap encodings until broader validation is complete.
+**Status:** COMPLETE (100%). avar 2.0 cross-axis deltas and malformed-map validation are committed and user-validated. A follow-up regression now explicitly checks DeltaSetIndexMap's specified last-entry fallback when an axis index exceeds mapCount.
 
 
 ## GSUB Stage 3964 follow-up — malformed avar monotonicity fixture
@@ -26611,9 +26611,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Investigate user-reported `TestNormalizeVariationCoordinatesRejectsMalformedAvarMaps/non-monotonic_output` failure.
 - [x] Correct the fixture: its intermediate output coordinate was +4096, which is actually monotonic after the origin; change it to -4096 so the test genuinely exercises a decreasing output segment.
 - [x] Keep the regression in the existing `font_test.go`; implementation validation remains based on the next user-run test result.
-- [ ] Re-run focused malformed avar tests and full `go test ./... -json -timeout=300s`.
+- [x] Re-run focused malformed avar tests and full `go test ./... -json -timeout=300s`; user reports the full suite passes.
 
-**Status:** FIXTURE CORRECTED — VALIDATION PENDING. The reported failure was caused by a wrongly constructed test vector, not by a demonstrated regression in the avar monotonicity check.
+**Status:** COMPLETE. The malformed-map fixture correction and parser validation follow-up are covered by the user's successful full-suite run.
 
 
 ## GSUB Stage 3964 follow-up — isolate avar segment-map monotonicity validation
@@ -26621,6 +26621,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Re-examine the repeated `non-monotonic_output` regression after the fixture was corrected.
 - [x] Refactor segment-map decoding and ordering validation into separate passes; explicitly reject decreasing output coordinates with a dedicated error.
 - [x] Add a fixture self-check proving the test vector decreases from 0 to -0.25, so future fixture edits cannot silently turn this case valid.
-- [ ] Run focused malformed-map test and full `go test ./... -json -timeout=300s`.
+- [x] Run focused malformed-map test and full `go test ./... -json -timeout=300s`; user reports the full suite passes.
 
-**Status:** IMPLEMENTATION UPDATED — VALIDATION PENDING. Awaiting user-run tests to determine whether the parser or fixture has any remaining issue.
+**Status:** COMPLETE. The parser now decodes first and validates monotonicity in a separate pass; the non-monotonic regression is user-validated.
+
+
+## GSUB Stage 3965 — avar 2.0 DeltaSetIndexMap fallback conformance
+
+- [x] Cross-check DeltaSetIndexMap logical-index behavior against the OpenType common table formats specification.
+- [x] Add a two-axis regression where mapCount is smaller than axisCount; verify later axis indices reuse the final mapping entry.
+- [x] Keep the regression in the existing `font_test.go`; retain the implementation's last-entry fallback behavior.
+- [ ] User-run focused avar 2.0 tests and full `go test ./... -json -timeout=300s`.
+
+**Status:** TEST ADDED — VALIDATION PENDING. The expected fallback behavior is specified by OpenType; final acceptance awaits the user's local test run.
