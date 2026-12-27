@@ -19737,7 +19737,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 }
 
 func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
-	makeFont := func(secondValueFormat uint16, secondAdvance int16, ignoreMarks bool) *FontContainer {
+	makeFont := func(secondValueFormat uint16, secondAdvance int16, ignoreMarks, secondSubtableFormat2, firstSubtableFormat2, firstSubtableZeroValue bool) *FontContainer {
 		gpos := make([]byte, 180)
 		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
@@ -19772,7 +19772,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		binary.BigEndian.PutUint16(gpos[72:], 56)
 
 		writePairSubtable := func(start int, firstGlyph, secondGlyph uint16, firstAdvance, secondAdvance int16) {
-			if (start == 120 && tc.secondSubtableFormat2) || (start == 74 && tc.firstSubtableFormat2) {
+			if (start == 120 && secondSubtableFormat2) || (start == 74 && firstSubtableFormat2) {
 				binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 				binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 				binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
@@ -19781,11 +19781,11 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
 				binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
 				matrixAdvance := firstAdvance
-				if tc.firstSubtableZeroValue && start == 74 { matrixAdvance = 0 }
+				if firstSubtableZeroValue && start == 74 { matrixAdvance = 0 }
 				binary.BigEndian.PutUint16(gpos[start+22:], uint16(matrixAdvance)) // class pair (1,1)
 				binary.BigEndian.PutUint16(gpos[start+24:], 1) // Coverage format 1
 				coverageCount := uint16(2)
-				if start == 74 && tc.firstSubtableFormat2 { coverageCount = 1 }
+				if start == 74 && firstSubtableFormat2 { coverageCount = 1 }
 				binary.BigEndian.PutUint16(gpos[start+26:], coverageCount)
 				binary.BigEndian.PutUint16(gpos[start+28:], 3)
 				binary.BigEndian.PutUint16(gpos[start+30:], 1) // ClassDef1 format 1
@@ -19830,7 +19830,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 			firstRight, secondLeft, secondRight = 5, 5, 6
 		}
 		writePairSubtable(74, 3, firstRight, -10, secondAdvance)
-		if tc.firstSubtableFormat2 { secondLeft, secondRight = 3, 4 }
+		if firstSubtableFormat2 { secondLeft, secondRight = 3, 4 }
 		writePairSubtable(120, secondLeft, secondRight, -20, secondAdvance)
 
 		fontData := make([]byte, len(gpos)+20+10+6+20)
@@ -19878,7 +19878,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, secondAdvance: -1, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			font := makeFont(tc.secondValueFormat, tc.secondAdvance, tc.ignoreMarks)
+			font := makeFont(tc.secondValueFormat, tc.secondAdvance, tc.ignoreMarks, tc.secondSubtableFormat2, tc.firstSubtableFormat2, tc.firstSubtableZeroValue)
 			lookups, err := font.parseSelectedGPOSPairLookups(nil)
 			if err != nil {
 				t.Fatalf("parse selected PairPos lookups: %v", err)
