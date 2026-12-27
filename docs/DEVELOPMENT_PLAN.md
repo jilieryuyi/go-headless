@@ -271,3 +271,17 @@
 
 **Acceptance:** MVAR compact and LONG_WORDS signed values survive parsing, normalized coordinate evaluation, and public font-metric application; full local tests pass. CI is ignored.
 
+## Stage 141 — Verify signed HVAR/VVAR deltas through side-bearing APIs (2026-12-28)
+
+- [x] Add compact and LONG_WORDS ItemVariationStore fixtures with two negative signed delta columns.
+- [x] Exercise the public HVAR left-side-bearing API with an explicit LSB DeltaSetIndexMap.
+- [x] Exercise the public VVAR top-side-bearing API with an explicit TSB DeltaSetIndexMap.
+- [x] Assert the combined signed delta (-60) is applied to both base bearings without unsigned conversion.
+- [x] Reuse the existing `font_test.go` file and metric fixture builders; do not add a test file.
+- [x] Commit the regression directly to `main`.
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — compact and LONG_WORDS encodings are tested through `GlyphHorizontalSideBearingWithVariations` (20 - 60 = -40) and `GlyphVerticalTopSideBearingWithVariations` (40 - 60 = -20). Stage 139 and Stage 140 were locally validated by the user's latest full-suite pass.
+
+**Acceptance:** Signed HVAR LSB and VVAR TSB deltas survive parsing, explicit map selection, normalized coordinate evaluation, and public API application; full local tests pass. CI is ignored.
+
