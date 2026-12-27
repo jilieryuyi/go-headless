@@ -26957,14 +26957,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## Text Layout Stage 3994 — Reorder shaped clusters for mixed-direction lines
 
-- [ ] Preserve each shaped cluster's text alongside its source byte mapping so visual reordering never reconstructs or reverses source text heuristically.
-- [ ] Resolve paragraph base direction from the line's first-strong content, falling back to computed CSS `direction` for neutral-only lines.
-- [ ] Apply Unicode Bidirectional Algorithm run ordering at line scope; preserve cluster atomicity for ligatures and combining sequences, reversing cluster order only within RTL runs.
-- [ ] Rebuild visual fragments from reordered clusters while retaining each cluster's original inline item index, source byte ranges, glyph offsets, and advances.
-- [ ] Keep `TextLine.Width` as the sum of advances and apply alignment after visual ordering; do not mutate logical source spans.
-- [ ] Add mixed Arabic/Hebrew + Latin + digits, RTL paragraph, bracket, combining-mark/cluster, and source-provenance regression cases in the existing text layout test file.
-- [ ] Run focused bidi layout tests and full `go test ./... -json -timeout=300s`.
+- [x] Preserve each shaped cluster's original text in `TextSourceSpan.Text` alongside its logical source byte mapping.
+- [x] Resolve paragraph base direction from the computed CSS `direction`; use first-strong direction only when a caller supplies no direction.
+- [x] Apply line-level visual run reordering using the existing `golang.org/x/text/unicode/bidi` implementation; reverse cluster order within RTL runs while keeping ligatures/combining clusters atomic.
+- [x] Rebuild visual fragments from reordered clusters while retaining inline item indices, logical source byte ranges, glyph offsets, advances, and source-node provenance.
+- [x] Keep `TextLine.Width` as the sum of advances and apply line alignment after visual ordering; do not rewrite logical source offsets.
+- [x] Add Arabic/Hebrew + Latin + digit mixed-direction, RTL paragraph, combining-mark cluster, and source-order regressions in the existing text layout test file.
+- [ ] Run focused bidi layout tests and full `go test ./... -json -timeout=300s` on the current main checkout.
 
-**Status:** TODO — selected after Stage 3993 validation. The repository already depends on `golang.org/x/text/unicode/bidi`; use its Unicode bidi classification/order machinery rather than adding a second implementation. The bidi package exposes directional runs in logical order, so the visual run-level reordering policy must be explicitly tested; do not claim full UAX #9 conformance for unsupported embedding/isolate edge cases until verified.
+**Status:** IMPLEMENTED — TEST COMMITTED; user validation pending. Commits: `2f2c2e23fd07a3df1650ec2129e9a264a2809ac5` (visual cluster ordering), `377e1d8e2b4f93d98c0fe5490e9997b0674c9d4c` (computed paragraph direction), `713b9771799d48cc49ca7db209843b252fd28ab3` and `311d81cb898753eefc9edf05af1bc9a4e5ca60ff` (mixed bidi/source regressions), `[pending]` (run-level simplification). This first phase handles directional runs and tested mixed-script cases; it does not yet claim full UAX #9 support for nested embeddings/isolates, mirrored bracket glyph substitution, per-inline `unicode-bidi` embeddings, or caret/hit-test visual mapping.
 
 **Acceptance:** A mixed-direction line exposes visual fragment/cluster order suitable for x-coordinate layout while every source span still points to the exact original logical UTF-8 byte interval. Pure LTR output and existing text alignment geometry remain unchanged.
