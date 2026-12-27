@@ -21958,7 +21958,7 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		if lookupFlag&0x0008 != 0 {
 			// GDEF 1.0 GlyphClassDef Format 1: glyph 2 is a Mark glyph.
 			gdef := make([]byte, 20)
-			binary.BigEndian.PutUint32(gdef, 0, 0x00010000)
+			binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
 			put16(gdef, 4, 12)
 			put16(gdef, 12, 1)
 			put16(gdef, 14, 2)
