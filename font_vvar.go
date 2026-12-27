@@ -158,7 +158,8 @@ func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrid
 // GlyphVerticalBottomSideBearingWithVariations returns the bottom side
 // bearing in design units. Its static value is advanceHeight - topSideBearing
 // - glyphHeight; VVAR's optional BottomSideBearing map adjusts that value
-// directly without moving the outline or changing vertical positioning.
+// directly. When VVAR is absent, TrueType GVAR phantom metrics and the varied
+// outline height are used instead.
 func (f *FontContainer) GlyphVerticalBottomSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
 	advance, topBearing, err := f.GlyphVerticalMetrics(glyph)
 	if err != nil {
