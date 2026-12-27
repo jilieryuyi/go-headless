@@ -6,7 +6,7 @@
 - [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
 - [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
 
-**Status:** IN_PROGRESS — VVAR bottom-side-bearing API and focused regression coverage are committed. Full-suite validation is pending. Commits: `464da10`, `cecf08d`.
+**Status:** IN_PROGRESS — VVAR bottom-side-bearing API and focused regression coverage are committed, including corrected short-loca fixture offsets. Full-suite validation is pending. Commits: `464da10`, `cecf08d`.
 
 ---
 
