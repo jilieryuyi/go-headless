@@ -31090,6 +31090,8 @@ func TestOpenTypeGvarTupleDeltaExpansion(t *testing.T) {
 }
 
 func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	minInt := -maxInt - 1
 	tests := []struct {
 		name        string
 		coordinates []int
@@ -31101,6 +31103,7 @@ func TestOpenTypeGvarIUPContourInterpolation(t *testing.T) {
 		{name: "no touched points", coordinates: []int{0, 5, 10}, deltas: []int32{7, 8, 9}, touched: []bool{false, false, false}, want: []int32{0, 0, 0}},
 		{name: "single touched point propagates", coordinates: []int{0, 5, 10}, deltas: []int32{0, 7, 0}, touched: []bool{false, true, false}, want: []int32{7, 7, 7}},
 		{name: "linear interpolation", coordinates: []int{0, 5, 10}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
+		{name: "extreme integer coordinates do not overflow interpolation ratio", coordinates: []int{minInt, 0, maxInt}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 5, 10}},
 		{name: "clamps outside reference coordinates", coordinates: []int{20, 0, 10}, deltas: []int32{0, 0, 10}, touched: []bool{true, false, true}, want: []int32{0, 10, 10}},
 		{name: "descending reference coordinates", coordinates: []int{10, 5, 0}, deltas: []int32{10, 0, 0}, touched: []bool{true, false, true}, want: []int32{10, 5, 0}},
 		{name: "cyclic interval crosses contour origin", coordinates: []int{0, 5, 10, 15}, deltas: []int32{0, 5, 0, 15}, touched: []bool{false, true, false, true}, want: []int32{5, 5, 10, 15}},
