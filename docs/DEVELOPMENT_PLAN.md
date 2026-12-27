@@ -517,22 +517,22 @@
 - [x] Parse post underline position/thickness and apply `undo` and `unds` when post is present.
 - [x] Correct Windows clipping metric tags from non-standard `wasc`/`wdsc` to the OpenType-defined `hcla`/`hcld`; update sorted MVAR fixtures and overflow coverage.
 - [x] Add positive/negative caret and underline regressions plus malformed hhea/post table tests in existing `font_test.go`.
-- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+- [x] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — implementation and tests committed directly to `main`; awaiting user-local validation. The preceding full-suite pass predates these changes. CI is ignored.
+**Status:** COMPLETED — caret, underline, and clipping metric MVAR support is implemented and the user reports the full local test suite passes. CI is ignored.
 
 **Acceptance:** All six caret tags and both underline tags update their corresponding hhea/vhea/post metrics; malformed tables and signed-range overflow are rejected; OS/2 clipping values use standard hcla/hcld tags; static APIs remain unchanged. CI is ignored.
 
-### Stage 45 — Apply remaining MVAR gasp range variations
+### Stage 45 — Apply MVAR gasp range variations (2026-12-27)
 
-- [ ] Parse and expose the gasp table's supported rangeMaxPPEM entries with strict version, count, ordering, and extent validation.
-- [ ] Apply MVAR tags `gsp0` through `gsp9` to corresponding existing gasp entries without altering gasp behavior when no matching record exists.
-- [ ] Define behavior for MVAR records targeting absent gasp entries and reject adjusted range values outside uint16 bounds.
-- [ ] Add synthetic positive/negative, absent-entry, malformed-table, and overflow regressions in existing `font_test.go`; no new test file.
+- [x] Parse and expose GASP version 0/1 rangeMaxPPEM entries and behavior flags with strict count, extent, ordering, behavior-bit, and final-sentinel validation.
+- [x] Apply MVAR tags `gsp0` through `gsp9` to matching non-final GASP ranges, preserving fractional normalized deltas and behavior flags.
+- [x] Reject GASP MVAR records without a GASP table, records targeting absent/final ranges, adjusted thresholds outside the finite uint16 range, and thresholds that cease to be strictly increasing.
+- [x] Add ten-tag positive/negative/fractional coverage, unchanged final sentinel and behavior flags, absent-table/range and overflow/order regressions, malformed-table cases, and no-MVAR preservation tests in existing `font_test.go`.
 - [ ] Obtain user-reported focused and full local validation. CI remains ignored.
 
-**Status:** TODO — depends on Stage 44 validation and uses the existing MVAR delta evaluator.
+**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation. The current full-suite pass predates Stage 45. CI is ignored.
 
-**Acceptance:** Existing gasp ranges reflect normalized MVAR deltas; range ordering and uint16 constraints remain valid; fonts without gasp retain static behavior; malformed tables are rejected. CI is ignored.
+**Acceptance:** GASP ranges reflect normalized MVAR deltas only for existing non-final entries; the final 0xFFFF sentinel and behavior flags remain unchanged; thresholds remain strictly increasing and within range; malformed tables and invalid MVAR targets are rejected; static GASP tables remain unchanged without MVAR. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
