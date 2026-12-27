@@ -6637,4 +6637,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Validation boundary:** The full-suite result is user-reported and applies to the current revision. No local Go command was run in this environment; CI is excluded.
 
-**Next:** Continue the ChainContextSubst parser audit with Format 3 repeated-offset aliases and distinct sibling-boundary cases, then inspect Format 2 ClassDef/Rule payload isolation. Add only regressions that demonstrate a separate malformed-input gap.
+**Next:** Validate the Format 3 alias matrix, then inspect Format 2 ClassDef/Rule payload isolation. Add only regressions that demonstrate a separate malformed-input gap.
+
+## GSUB Stage 3939 — Format 3 cross-position Coverage alias matrix — 2026-12-27
+
+- [x] Extend the existing Format 3 parser test to cover legal shared Coverage payloads across backtrack/lookahead and input/lookahead positions.
+- [x] Cover the all-positions-share-one-Coverage case while retaining the existing single-pair alias case.
+- [ ] Run the focused Format 3 parser test and the full suite (go test ./... -json -timeout=300s).
+
+**Status:** TEST CHANGES COMMITTED TO main; awaiting user-reported local validation. Commit: a08de0ff52dc8923ec975334b7cbe1b9a68455d2.
+
+**Validation boundary:** No local Go test command was available in this environment. The user's preceding full-suite pass predates this test-only commit and does not validate it.
+
+**Next:** After validation, inspect Format 2 ClassDef/Rule boundaries for a distinct production parser defect; do not add redundant fixtures where existing bounds checks already reject malformed data.
