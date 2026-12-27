@@ -11941,6 +11941,13 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 			binary.BigEndian.PutUint32(data[40:], uint32(int32(1000*65536)))
 			return data
 		}},
+		{name: "reserved instance flags", mutate: func(data []byte) []byte {
+			data = append(data, make([]byte, 10)...)
+			binary.BigEndian.PutUint16(data[12:], 1)
+			binary.BigEndian.PutUint16(data[14:], 10)
+			binary.BigEndian.PutUint16(data[38:], 1)
+			return data
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := tc.mutate(valid())
