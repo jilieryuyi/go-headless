@@ -7,7 +7,7 @@
 - [ ] Run the focused HVAR side-bearing and `go test ./... -json -timeout=300s` tests on this exact revision. The user's latest full-suite pass predates these changes.
 - [ ] If validation exposes a failure, fix implementation or fixture without weakening the assertions; record user-reported validation before proceeding.
 
-**Status:** IN_PROGRESS — HVAR side-bearing query and regressions committed; exact-revision local validation pending. Commits: `a6f6de3`, `4ddf4fc`, `7f714cb`, `96868a1`, `82c428f`, `1c09874`.
+**Status:** IN_PROGRESS — HVAR side-bearing query and regressions committed; exact-revision local validation pending. Commits: `a6f6de3`, `4ddf4fc`, `96868a1`, `82c428f`, `1c09874`, `5c75694`, `9578630`, `270e032`.
 
 ---
 
