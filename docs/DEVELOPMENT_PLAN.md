@@ -5842,6 +5842,6 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Add focused parser, malformed-input, and normalized-executor regressions to the existing font_test.go module test file.
 - [ ] Run the focused ContextSubst Format 1 tests and go test ./... -json -timeout=300s on the current local main checkout.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The implementation and tests are committed to remote main. The user-reported all-tests-pass result predates Stage 3905 and is not evidence for this increment. This connector-only editing session cannot execute the Go test suite, so no post-change test pass is claimed.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. Production parser/integration changes, module-level regressions, and this ledger update are committed to remote main. Relevant commits: `0930882`, `3a80450`, `b5d0edf`, `78967eb`, `ec207a3`, `a784828`, `6aa86b1`, and `72fadf6`. The user-reported all-tests-pass result predates Stage 3905 and is not evidence for this increment. This connector-only editing session cannot execute the Go test suite, so no post-change test pass is claimed.
 
 **Next:** After local validation, add an end-to-end SFNT fixture that selects a Format 1 ContextSubst lookup through Script/Feature/LookupList, then implement ContextSubst Format 2 (class-based rules) using the same normalized rule model. Keep Format 3 behavior unchanged.
