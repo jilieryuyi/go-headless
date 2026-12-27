@@ -1127,8 +1127,11 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
 	setCount := int(binary.BigEndian.Uint16(data[4:6]))
 	headerEnd := 6 + setCount*2
-	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
-		return nil, errors.New("goheadless: GSUB ChainContextSubst format 1 header or Coverage offset out of bounds")
+	if headerEnd > len(data) {
+		return nil, errors.New("goheadless: GSUB ChainContextSubst format 1 header out of bounds")
+	}
+	if coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+		return nil, errors.New("goheadless: GSUB ChainContextSubst format 1 Coverage offset out of bounds")
 	}
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst format 1 Coverage: %w", err) }
