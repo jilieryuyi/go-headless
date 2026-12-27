@@ -4,6 +4,7 @@
 - [x] Assert each section independently retains the expected glyph set and ordering.
 - [x] Add the valid cross-section alias layout to the existing ChainContextPos Format 3 fuzz corpus.
 - [x] Keep coverage in `font_test.go`; no new test file or production-code change.
+- [x] Commit directly to `main`: `fd83e73f`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — cross-section shared-reference regression and fuzz seed committed; awaiting user-local validation. CI is ignored.
@@ -18,9 +19,9 @@
 - [x] Add both valid layouts to the existing ContextPos and ChainContextPos Format 3 fuzz seed corpora.
 - [x] Keep all coverage in `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `10702c84`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete suite passed.
 
-**Status:** IN_PROGRESS — legal shared-reference regression tests and fuzz seeds committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed. CI is ignored.
 
 **Acceptance:** Both contextual Format 3 parsers continue to accept duplicate Coverage offsets when multiple positions legitimately share one Coverage table, while their bounded sibling parsing remains deterministic.
 
