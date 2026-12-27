@@ -27466,3 +27466,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full local validation for the previously single failing real-font test and the complete suite.
 
 **Status:** IMPLEMENTED — MARKTOMARK REPLACEMENT SEMANTICS AND TARGETED REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING. Commits: `6c94e70`, `ae78c3f`, `1855c72`. CI is excluded.
+
+
+## Font Stage 4056 — Align real-font MarkToMark oracle with Lookup subtable precedence (2026-12-27)
+
+- [x] Trace the remaining DejaVu Sans mismatch to the real-font fixture selecting the last matching MarkToMark subtable, although the shaping engine enforces first-matching-subtable precedence within a Lookup.
+- [x] Change the fixture to select the first cmap-addressable parent/child pair in selected LookupList/subtable order, matching the actual execution path.
+- [ ] Obtain user-reported full local validation; if the real-font assertion still differs, inspect the exact selected subtable and shaping lookup trace before changing positioning semantics.
+
+**Status:** IMPLEMENTED — REAL-FONT EXPECTATION NOW FOLLOWS FIRST-MATCHING-SUBTABLE PRECEDENCE; LOCAL VALIDATION PENDING. Commit: `d5fc5ba`. CI is excluded.
