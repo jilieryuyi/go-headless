@@ -6868,3 +6868,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The latest report's direct MarkToMark failure is inconsistent with the current committed test: its reported filtered cluster values (GlyphID 2, XOffset 7, YOffset 8, Advance 0) satisfy the current assertion, which requires Advance 0. This strongly indicates the local checkout is not running the current `main` test source; verify `git rev-parse HEAD`, `git status --short`, and the assertion in `font_gdef_test.go` after pulling.
 - Commit: 6421bf0cecd6ec8e7c054ed1f4e1cb8cfc9799e2 (`test(font): isolate contextual mark positioning regression`).
 - Validation remains pending; no local Go tests were run in this editing environment. CI is excluded.
+
+
+## 2026-12-27 — Match production GPOS device context in regression diagnostics
+
+- The latest local report reaches the final end-to-end assertion, which means the earlier parsed lookup, GDEF eligibility, contextual match, and direct PosLookupRecord diagnostics all passed.
+- Updated the direct contextual diagnostic to construct the same `gposDeviceContext` as `applyGPOSPairAdjustments`: same `DevicePPEM` and normalized variation coordinates. This tests whether the direct-vs-pipeline discrepancy is caused by device/variation context rather than contextual lookup dispatch.
+- The full positioning pass assertion remains unchanged. Validation is pending because this environment cannot execute the user's local Go suite; CI is excluded.
+- Commit: 3d428ee08e2a61011d0e5189d0bca31c78032b10 (`test(font): mirror production device context in GPOS diagnostics`).
