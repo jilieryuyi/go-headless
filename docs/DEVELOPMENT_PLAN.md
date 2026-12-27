@@ -359,8 +359,21 @@
 - [x] Use OS/2 version 2 fixtures and full normalized `wght=200` ItemVariationStore evaluation.
 - [x] Reuse `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`6ceb2c9e`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — all eight subscript/superscript metric fields now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stages 145 and 146 were locally validated by the user's full-suite confirmation on 2026-12-28.
+**Status:** IMPLEMENTED; LOCALLY VALIDATED — all eight subscript/superscript metric fields now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stages 145 and 146 were locally validated by the user's full-suite confirmation on 2026-12-28.
 
 **Acceptance:** MVAR rejects out-of-range subscript/superscript sizes and offsets without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 148 — Cover both OS/2 strikeout MVAR metrics at signed boundaries (2026-12-28)
+
+- [x] Expand the existing strikeout overflow regression to cover both `strs` (strikeout size) and `stro` (strikeout position).
+- [x] Cover positive overflow at `math.MaxInt16` and negative underflow at `math.MinInt16` for both targets.
+- [x] Exercise full normalized `wght=200` through `FontMetricsWithVariations`.
+- [x] Reuse the existing test in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`ef40dfdf`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both OS/2 strikeout metrics now have signed lower- and upper-bound regressions. Stage 147 was locally validated by the user's complete test-suite confirmation on 2026-12-28.
+
+**Acceptance:** MVAR rejects out-of-range strikeout size and position values without wrapping; complete local tests pass. CI is ignored.
