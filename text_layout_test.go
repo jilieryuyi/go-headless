@@ -1243,6 +1243,51 @@ func TestBuildTextLinesResetsBidiIsolatesAtParagraphBreak(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesHonorsRightToLeftOverrideAndPDF(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\\u202eBC\\u202cD"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\\u202e", Advance: 0},
+		{Text: "B", Advance: 4},
+		{Text: "C", Advance: 4},
+		{Text: "\\u202c", Advance: 0},
+		{Text: "D", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	var visible strings.Builder
+	var visibleStarts []int
+	var directions = make(map[string]string)
+	for _, fragment := range lines[0].Fragments {
+		for _, span := range fragment.SourceSpans {
+			if span.Text == "A" || span.Text == "B" || span.Text == "C" || span.Text == "D" {
+				visible.WriteString(span.Text)
+				visibleStarts = append(visibleStarts, span.StartByte)
+				directions[span.Text] = span.Direction
+			}
+		}
+	}
+	if got, want := visible.String(), "ACBD"; got != want {
+		t.Fatalf("visible override order = %q, want %q", got, want)
+	}
+	if !reflect.DeepEqual(visibleStarts, []int{0, 5, 4, 9}) {
+		t.Fatalf("visible source-byte order = %v, want [0 5 4 9]", visibleStarts)
+	}
+	if directions["B"] != "rtl" || directions["C"] != "rtl" {
+		t.Fatalf("RLO directions = %#v, want B and C rtl", directions)
+	}
+}
+
 func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 	cases := []struct {
 		name string
