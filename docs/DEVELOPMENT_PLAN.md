@@ -7763,3 +7763,33 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Keep tests in `font_test.go` and run focused plus full local tests.
 
 **Status:** TODO — next integration-level increment after Stage 4043 validation.
+
+
+### Stage 4043 validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the nested GPOS execution regression was committed.
+- [x] Close disjoint chain-context matching, exact SequenceIndex dispatch, nested SinglePos execution, and no-op behavior for context mismatches.
+
+**Status:** COMPLETED — accepted based on the user's successful full-suite result. Regression commit: `365db93e2fca7033f06ef72fce5957418d589051`.
+
+### Stage 4044 implementation update — complete GPOS table integration
+
+- [x] Add a minimal GPOS 1.0 binary fixture with DFLT ScriptList, selected kern FeatureList entry, and a real two-entry LookupList.
+- [x] Select the ChainContextPos Format 3 parent lookup through the Script/LangSys/Feature pipeline.
+- [x] Discover and parse the referenced SinglePos lookup as a dependency while keeping it non-feature-selected.
+- [x] Preserve original LookupList indices (parent 0, referenced lookup 1).
+- [x] Execute through `SFNTShaper.applyGPOSPairAdjustments` and assert only the SequenceIndex 1 target glyph receives XPlacement.
+- [x] Keep the integration regression in the existing `font_test.go`.
+- [ ] Run focused `TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup`.
+- [ ] Run `go test ./... -json -timeout=300s` after this binary integration fixture.
+
+**Status:** IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Test commit: `e5cc24ed5c49a65fdbdfbec38950e797d45d8843`. The user's full-suite result validates Stage 4043, but predates this new binary-to-execution integration test.
+
+## Font shaping Stage 4045 — GPOS chained contextual malformed-reference and atomicity coverage
+
+- [ ] Add integration regressions for out-of-range PosLookupRecord LookupListIndex and SequenceIndex.
+- [ ] Verify malformed or unsupported referenced lookups fail without partially applying earlier contextual positioning records.
+- [ ] Cover dependency lookup parsing when it contains multiple subtables and preserve its original LookupList index.
+- [ ] Keep tests grouped in `font_test.go`; run focused and full local tests.
+
+**Status:** TODO — next hardening increment after Stage 4044 validation.
