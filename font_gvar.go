@@ -696,3 +696,83 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 	}
 	return nil
 }
+
+
+// expandGvarTupleDeltas expands one decoded tuple into the complete glyph point
+// domain. contourEnds contains exclusive end offsets into outlinePoints;
+// phantom points follow the outline points and are copied directly, never IUP
+// interpolated. Returned GlyphPoint X/Y fields hold design-unit deltas.
+func expandGvarTupleDeltas(outlinePoints []GlyphPoint, contourEnds []int, tuple *decodedGvarTupleVariation) ([]GlyphPoint, error) {
+	if tuple == nil {
+		return nil, errors.New("goheadless: nil decoded gvar tuple")
+	}
+	const phantomPointCount = 4
+	outlineCount := len(outlinePoints)
+	if outlineCount > maxGlyphOutlinePoints || outlineCount+phantomPointCount > maxGvarDecodedValues {
+		return nil, errors.New("goheadless: gvar glyph point domain exceeds budget")
+	}
+	previousEnd := 0
+	for _, end := range contourEnds {
+		if end <= previousEnd || end > outlineCount {
+			return nil, errors.New("goheadless: invalid gvar contour end offsets")
+		}
+		previousEnd = end
+	}
+	if (outlineCount == 0 && len(contourEnds) != 0) || (outlineCount != 0 && previousEnd != outlineCount) {
+		return nil, errors.New("goheadless: gvar contour ends do not cover outline points")
+	}
+	pointCount := outlineCount + phantomPointCount
+	x := make([]int32, pointCount)
+	y := make([]int32, pointCount)
+	if tuple.allPoints {
+		if len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+			return nil, errors.New("goheadless: all-points gvar tuple delta count mismatch")
+		}
+		for i := 0; i < pointCount; i++ {
+			x[i], y[i] = int32(tuple.xDeltas[i]), int32(tuple.yDeltas[i])
+		}
+	} else {
+		if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+			return nil, errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+		}
+		touched := make([]bool, pointCount)
+		for i, point := range tuple.points {
+			index := int(point)
+			if index >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+				return nil, errors.New("goheadless: invalid sparse gvar point index order or range")
+			}
+			touched[index] = true
+			x[index], y[index] = int32(tuple.xDeltas[i]), int32(tuple.yDeltas[i])
+		}
+		start := 0
+		for _, end := range contourEnds {
+			if err := iupInterpolateContourDeltas(glyphPointCoordinates(outlinePoints[start:end], true), x[start:end], touched[start:end]); err != nil {
+				return nil, err
+			}
+			if err := iupInterpolateContourDeltas(glyphPointCoordinates(outlinePoints[start:end], false), y[start:end], touched[start:end]); err != nil {
+				return nil, err
+			}
+			start = end
+		}
+		// The four phantom points are outside every contour. Their deltas
+		// are meaningful only when explicitly present in the sparse tuple.
+	}
+	result := make([]GlyphPoint, pointCount)
+	for i := range result {
+		result[i].X = int(x[i])
+		result[i].Y = int(y[i])
+	}
+	return result, nil
+}
+
+func glyphPointCoordinates(points []GlyphPoint, xAxis bool) []int {
+	coordinates := make([]int, len(points))
+	for i, point := range points {
+		if xAxis {
+			coordinates[i] = point.X
+		} else {
+			coordinates[i] = point.Y
+		}
+	}
+	return coordinates
+}
