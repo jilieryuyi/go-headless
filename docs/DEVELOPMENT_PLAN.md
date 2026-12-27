@@ -6783,3 +6783,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST COMMITTED TO MAIN; validation pending. Commits: `6f74f5086a326f2f295e967d01fd52eeacb606b5`, `a2635901bb9f239e5b1e9ae7baa7b2f5a307b2a0`.
 
 **Next:** Execute the local test suite, then address any parser/test regressions before expanding GSUB lookup-order and nested-context coverage.
+
+
+## GSUB Stage 3948 follow-up — align sparse Coverage ClassSet fixture — 2026-12-27
+
+- [x] Re-check the sparse Format 2 fixture against its input ClassDef and Coverage glyph.
+- [x] Correct the ClassSet directory so the covered glyph's explicit input class 1 points to the populated ClassSet 1; leave ClassSet 0 absent.
+- [x] Preserve the test's Class 0 gap assertions for backtrack, input-tail, and lookahead.
+- [ ] Run the focused parser test and full suite.
+
+**Status:** FIXTURE CORRECTION COMMITTED TO MAIN; validation pending. Commit: `94927eb04060f3d62d47c12839bf5cddb9baf7c1`.
+
+**Next:** Run `go test ./... -json -timeout=300s`. If green, expand GSUB contextual lookup tests around sequence-index remapping and nested lookup ordering; if red, fix the first failing case before broadening scope.
