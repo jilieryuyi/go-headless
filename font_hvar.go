@@ -19,34 +19,19 @@ type deltaSetIndexMap struct {
 // parseDeltaSetIndexMap parses OpenType DeltaSetIndexMap formats 0 and 1.
 // Entries beyond the encoded map use the final entry, as specified by OpenType.
 func parseDeltaSetIndexMap(data []byte) (*deltaSetIndexMap, int, error) {
-	if len(data) < 4 {
-		return nil, 0, errors.New("goheadless: truncated DeltaSetIndexMap")
+	encodedLength, err := deltaSetIndexMapEncodedLength(data)
+	if err != nil {
+		return nil, 0, err
 	}
 	format, entryFormat := data[0], data[1]
-	if format > 1 || entryFormat&0xc0 != 0 {
-		return nil, 0, errors.New("goheadless: unsupported DeltaSetIndexMap format or reserved bits")
-	}
 	entrySize := int((entryFormat>>4)&0x03) + 1
 	innerBits := int(entryFormat&0x0f) + 1
-	if innerBits > entrySize*8 {
-		return nil, 0, errors.New("goheadless: invalid DeltaSetIndexMap inner index bit count")
+	pos := 4
+	if format == 1 {
+		pos = 6
 	}
-	pos := 2
-	var count uint64
-	if format == 0 {
-		count = uint64(binary.BigEndian.Uint16(data[pos : pos+2]))
-		pos += 2
-	} else {
-		if len(data) < 6 {
-			return nil, 0, errors.New("goheadless: truncated DeltaSetIndexMap format 1 count")
-		}
-		count = uint64(binary.BigEndian.Uint32(data[pos : pos+4]))
-		pos += 4
-	}
-	if count == 0 || count > 1<<16 || count > uint64((len(data)-pos)/entrySize) {
-		return nil, 0, errors.New("goheadless: invalid DeltaSetIndexMap entry count")
-	}
-	mapping := &deltaSetIndexMap{entries: make([]deltaSetIndex, int(count))}
+	count := (encodedLength - pos) / entrySize
+	mapping := &deltaSetIndexMap{entries: make([]deltaSetIndex, count)}
 	mask := uint64(1<<innerBits) - 1
 	for i := range mapping.entries {
 		var packed uint64
@@ -61,7 +46,7 @@ func parseDeltaSetIndexMap(data []byte) (*deltaSetIndexMap, int, error) {
 		}
 		mapping.entries[i] = deltaSetIndex{outer: uint16(outer), inner: uint16(inner)}
 	}
-	return mapping, pos, nil
+	return mapping, encodedLength, nil
 }
 
 func (m *deltaSetIndexMap) index(glyph uint16) deltaSetIndex {
