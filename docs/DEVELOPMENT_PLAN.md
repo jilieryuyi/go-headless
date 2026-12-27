@@ -4,9 +4,9 @@
 - [x] Add MarkToMark end-to-end coverage using the parent mark glyph's outline point.
 - [x] Add CursivePos end-to-end coverage using the left glyph's outline point.
 - [x] Keep all regression coverage in the existing `font_test.go`; no new test file.
-- [ ] Run focused composite/GPOS tests and `go test ./... -json -timeout=300s`.
+- [x] User-reported full local validation: `go test ./... -json -timeout=300s` passed.
 
-**Status:** TESTS COMMITTED; LOCAL VALIDATION PENDING.
+**Status:** COMPLETED — USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Evidence:** The existing composite outline fixture now verifies Anchor format 2 through MarkToBase, MarkToLigature, MarkToMark, and CursivePos. Each assertion checks the resulting offsets against the actual transformed point and the opposite Anchor format 1 coordinates. Commit: `83f623b216ab6a31a4c4a5decb12e9f51bcf2a14`. CI is excluded.
 
@@ -18,9 +18,9 @@
 - [x] Add an end-to-end MarkToBase positioning regression using a format-2 base anchor and the existing composite outline fixture.
 - [x] Assert final mark offsets use the selected transformed outline point; verify out-of-range point failures leave the mark unchanged.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
-- [ ] Run focused MarkToBase/composite outline tests and `go test ./... -json -timeout=300s`.
+- [x] User-reported full local validation: `go test ./... -json -timeout=300s` passed.
 
-**Status:** IMPLEMENTATION COMMITTED; SECOND COMPILE ERROR REPORTED IN REGRESSION ASSERTION; FIX COMMITTED, VALIDATION PENDING.
+**Status:** COMPLETED — IMPLEMENTATION AND REGRESSION ASSERTIONS COMMITTED; USER-REPORTED FULL LOCAL TEST SUITE PASSED.
 
 **Evidence:** MarkToBase now binds the matched base cluster before resolving its anchor, and passes that glyph's ID into the format-2 resolver. The existing composite outline fixture now exercises full MarkToBase attachment using a composite base point, verifies resulting offsets, and confirms an out-of-range point fails without changing the mark. Commits: `b92d56ff36c5dcd491eccfffe35445e8c66d9591`, `e3523e59bda8bdab5adfb6849ee1b74977b35e4b`, and follow-up compile-scope hardening `31b45865b9fd9e2e06e82efdc560d34c90a24336`, and deep-equality assertion fix `70b12b852da1c19814b6e03297f8240735cf10a6`. CI is excluded.
 
