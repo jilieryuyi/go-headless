@@ -2,7 +2,7 @@
 
 - [x] Re-read the current `main` plan and the complete `TestSFNTShaperDejaVuSansGSUBRealFont` scope.
 - [x] Trace the compile failure to the second `markScale :=` declaration: `markScale` was already declared for the preceding MarkToBase assertions in the same test function.
-- [x] Change the later declaration to assignment (`markScale =`), preserving the recalculation from the MarkToLigature anchor metrics without introducing a shadow or changing the expected scale.
+- [x] Replace the conflicting declaration with a dedicated MarkToLigature scale variable; the initial reassignment-only correction was subsequently superseded by the isolated variable described below.
 - [x] Commit the focused test-source correction directly to `main`.
 - [x] Further isolate the MarkToLigature expected-coordinate scale as `markToLigatureScale` (a fresh declaration) rather than reassigning the earlier MarkToBase `markScale`; update all dependent anchor and advance expectations to use the dedicated variable.
 - [x] Commit the follow-up scope-isolation change directly to `main`.
