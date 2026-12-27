@@ -306,7 +306,7 @@
 - [x] Cover positive overflow at `math.MaxInt16` and negative overflow at `math.MinInt16` using signed ItemVariationStore deltas.
 - [x] Assert `FontMetricsWithVariations` rejects each adjusted value outside the signed 16-bit metric range.
 - [x] Reuse `font_test.go` and existing OS/2/MVAR fixture builders; no new test file and no production-code change.
-- [x] Commit the regression directly to `main` (`9f162879`).
+- [x] Commit the regression directly to `main` (`9f162879`, full-axis evaluation correction `1348d78e`).
 - [ ] Obtain user-local focused and full test validation; ignore CI.
 
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — public MVAR metric application now has direct boundary regressions for signed OS/2 typographic metrics. No test result is claimed until user-local validation is received.
