@@ -105,6 +105,11 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	// store layouts can be rejected without allocating the decoded store.
 	storeLength, err := itemVariationStoreEncodedLength(data[int(storeOffset):])
 	if err != nil {
+		// Missing RegionIndex references are semantic MVAR errors rather
+		// than physical extent failures; preserve their established diagnostic.
+		if strings.Contains(err.Error(), "references missing region") {
+			return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore: %w", err)
+		}
 		return nil, fmt.Errorf("goheadless: invalid MVAR ItemVariationStore extent: %w", err)
 	}
 	if storeLength < 8 || uint64(storeLength) > uint64(len(data))-storeOffset {
