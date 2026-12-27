@@ -26792,9 +26792,10 @@ A repeated run still failed the original regression, so the fixture was simplifi
 
 ## GSUB Stage 3981 — Design source-ordered representation for non-contiguous ligature spans
 
-- [ ] Review consumers of `ShapedCluster.Text`, `LigatureComponents`, and `ValidateShapedText` to determine the least disruptive representation for a ligature whose source components are separated by ignored or glyphless clusters.
-- [ ] Preserve exact source-text order, glyph identity, mark positioning, cluster advances, and line-break semantics; do not solve the mismatch by silently dropping source text or weakening validation.
-- [ ] Add focused regressions for a glyphless variation selector and a LookupFlag-ignored mark between ligature components, including `ValidateShapedText`.
-- [ ] Implement the chosen representation and run focused plus full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] Review downstream consumers: `ValidateShapedText` concatenates every non-empty cluster `Text` in slice order; `BuildTextLines` also emits each cluster's `Text` in slice order and sums its advance. GPOS visible-glyph traversal skips no-glyph clusters, while MarkToLigature uses `LigatureComponents` as component metadata.
+- [x] Establish that weakening validation or moving interstitial source text into the merged cluster would corrupt source order; deleting the intervening cluster would also lose its independent source position.
+- [x] Select a minimally invasive candidate: for non-contiguous ligatures only, keep the output glyph on the first source component cluster, preserve all intervening clusters in place, and emit zero-advance, no-glyph source-continuation clusters for later consumed components. Keep `LigatureComponents` on the glyph-bearing cluster for GPOS component attachment.
+- [ ] Validate this candidate against line breaking, GPOS PairPos/mark traversal, contextual GSUB removal-index remapping, and existing tests before implementing it.
+- [ ] Add focused regressions for a glyphless variation selector and a LookupFlag-ignored mark between ligature components, including `ValidateShapedText` and source-order reconstruction.
 
-**Status:** DESIGN REQUIRED. No production behavior is changed in this stage until downstream cluster consumers and source mapping semantics are understood.
+**Status:** DESIGN CANDIDATE IDENTIFIED — IMPLEMENTATION NOT STARTED. The proposed continuation-cluster approach preserves the existing text reconstruction contract while retaining one glyph-bearing ligature cluster, but requires downstream compatibility checks first.
