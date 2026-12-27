@@ -27128,7 +27128,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep tests in the existing `font_test.go`; do not create a new test file.
 - [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc`. The parser regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary.
+**Status:** IMPLEMENTED — REGRESSION FIXED, REVALIDATION PENDING (2026-12-27). Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc`. The parser regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. A follow-up run exposed that the malformed-overlap fixture itself expanded Coverage to two glyphs while declaring one Sequence, so the parser correctly rejected the cardinality mismatch before reaching the intended overlap assertion. Commit `a5a0611a0f7aedd78d4de6c66bfc2c52660b016c` changes the fixture to a one-glyph range, allowing the intended Sequence/Coverage boundary check to be exercised. The corrective fixture needs a fresh focused and full-suite run.
 
 ## GSUB Stage 4035 — End-to-end MultipleSubst Coverage Format 2 shaping — 2026-12-27
 
