@@ -27058,8 +27058,8 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Assert output glyph sequence, source-text ownership (only the first expanded glyph retains the source text), and BreakAfter transfer to the final replacement.
 - [x] Assert final horizontal advances are recomputed from the replacement glyph metrics.
 - [x] Add malformed Sequence-offset rejection coverage at the MultipleSubst parser boundary.
-- [ ] Run focused top-level MultipleSubst tests and full go test ./... -json -timeout=300s locally.
+- [x] User reported the full go test ./... -json -timeout=300s suite passed on the current main checkout (2026-12-27).
 
-**Status:** IMPLEMENTED; user-local validation pending. Test changes are consolidated in font_test.go; no new test file. Commit: f8902a117e9d7310dba3c023158406586026c07a.
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Test changes are consolidated in font_test.go; no new test file. Commit: f8902a117e9d7310dba3c023158406586026c07a.
 
 **Audit note:** The existing parser already checks Sequence-array bounds, Coverage cardinality, non-empty Sequence payloads, and output glyph IDs. The execution path advances past inserted outputs so a single MultipleSubst lookup does not reprocess its own replacements. This stage adds end-to-end coverage for the previously untested top-level dispatch and metadata contract; it does not claim complete GSUB Type 2 conformance.
