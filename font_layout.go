@@ -214,6 +214,20 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		for j := 0; j < subtableCount; j++ {
 			subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
 			if subOffset < 6+2*subtableCount+extra || subOffset > len(lookup)-2 {
+				// Preserve the specific ExtensionSubst payload diagnostic
+				// even when the wrapper begins at or beyond this Lookup's
+				// bounded end. The target must still be inside the GSUB table.
+				if tag == "GSUB" && lookupType == 7 {
+					target := absolute + subOffset
+					if target >= absolute && target <= len(data)-8 {
+						if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:]); typeErr == nil {
+							extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
+							if extensionOffset < 8 || extensionOffset > uint64(len(data)-target-2) {
+								return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
+							}
+						}
+					}
+				}
 				return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d offset out of bounds", tag, i, j)
 			}
 			subtableStarts[j] = subOffset
