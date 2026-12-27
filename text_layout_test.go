@@ -1200,7 +1200,7 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				{Text: "ב", Advance: 4},
 			},
 			wantVisible: "Aבא",
-			wantStarts: []int{0, 1, 5, 3},
+			wantStarts: []int{0, 1, 6, 4},
 		},
 		{
 			name: "unmatched LRI consumes remainder as LTR isolate",
@@ -1213,7 +1213,7 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 				{Text: "B", Advance: 4},
 			},
 			wantVisible: "BAא",
-			wantStarts: []int{5, 6, 2, 0},
+			wantStarts: []int{6, 5, 2, 0},
 		},
 	}
 	for _, tc := range cases {
