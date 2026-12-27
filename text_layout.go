@@ -114,6 +114,32 @@ func (line TextLine) HitTest(x float64) (TextHit, bool) {
 	return hit, true
 }
 
+
+ // CaretX maps an exact logical cluster boundary to its visual line-relative x-coordinate.
+ // Offsets inside a shaped cluster are rejected; callers must not treat UTF-8 byte
+ // positions as independently addressable glyph/caret positions.
+ func (line TextLine) CaretX(inlineItemIndex, byteOffset int) (float64, bool) {
+ 	for fragmentIndex := range line.Fragments {
+ 		fragment := &line.Fragments[fragmentIndex]
+ 		for spanIndex := range fragment.SourceSpans {
+ 			span := &fragment.SourceSpans[spanIndex]
+ 			if span.InlineItemIndex != inlineItemIndex { continue }
+ 			if byteOffset != span.StartByte && byteOffset != span.EndByte { continue }
+ 			rtl := strings.EqualFold(strings.TrimSpace(span.Direction), "rtl")
+ 			if span.Direction == "" {
+ 				rtl = cssFirstStrongInText(span.Text) == "rtl"
+ 				if cssFirstStrongInText(span.Text) == "" {
+ 					rtl = strings.EqualFold(strings.TrimSpace(fragment.Style.Direction), "rtl")
+ 				}
+ 			}
+ 			atStart := byteOffset == span.StartByte
+ 			if atStart != rtl { return span.X, true }
+ 			return span.X + span.Width, true
+ 		}
+ 	}
+ 	return 0, false
+ }
+
 // TextLine is one completed inline line. Baseline is measured from the line's
 // top edge. Width is the sum of fragment advances; Height includes resolved
 // line-height leading and never falls below the maximum font ascent+descent.
