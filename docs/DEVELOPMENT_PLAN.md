@@ -5831,3 +5831,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 - **Root cause:** The remaining truncated-header failure occurs before nested-context graph parsing. `parseOpenTypeLayoutTable` performs a top-level ExtensionSubst preflight and was still parsing `data[target:]`, allowing bytes from the following Lookup to complete a short wrapper header. The nested graph parser's bounds could not fix this earlier validation path.
 - **Correction:** Top-level ExtensionSubst preflight now parses headers and validates extension payload offsets against the current Lookup's bounded range. The table-scoped fallback is retained only for existing fixtures whose targets are deliberately outside that Lookup range, and is bounded by the next Lookup start. A malformed header that begins inside the Lookup now returns its precise truncation/format error.
 - **Validation:** Not run in this connector-only environment. Re-run the focused `TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder` and full `go test ./... -json -timeout=300s` locally.
+
+
+## GSUB Stage 3905 — ContextSubst Format 1 parsing and nested execution — 2026-12-27
+
+- [x] Normalize ContextSubst Format 1 SubRule entries into the existing contextual-rule representation used by the executor.
+- [x] Map Coverage-indexed first glyphs to their RuleSets; preserve null RuleSet offsets and empty RuleSets.
+- [x] Parse RuleSet/SubRule offsets relative to their owning structures and validate bounds, input glyph IDs, SequenceIndex values, and LookupList indices.
+- [x] Integrate Format 1 parsing for selected top-level type-5 lookups and recursively referenced nested type-5 lookups; retain Format 3 behavior.
+- [x] Add focused parser, malformed-input, and normalized-executor regressions to the existing font_test.go module test file.
+- [ ] Run the focused ContextSubst Format 1 tests and go test ./... -json -timeout=300s on the current local main checkout.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING. The implementation and tests are committed to remote main. The user-reported all-tests-pass result predates Stage 3905 and is not evidence for this increment. This connector-only editing session cannot execute the Go test suite, so no post-change test pass is claimed.
+
+**Next:** After local validation, add an end-to-end SFNT fixture that selects a Format 1 ContextSubst lookup through Script/Feature/LookupList, then implement ContextSubst Format 2 (class-based rules) using the same normalized rule model. Keep Format 3 behavior unchanged.
