@@ -36764,6 +36764,10 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 		{0, 1, 0, 3, 0, 1, 0, 4, 0, 9},
 		{0, 2, 0, 1, 0, 2, 0, 0, 0, 0},
 		{0, 2, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0},
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 2, 0, 3, 0, 4},
+		{0, 2, 0, 1, 0, 4, 0, 2, 0, 0},
+		{0, 2, 0, 1, 0, 2, 0, 1, 0, 0},
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 1, 0, 3, 0, 3},
 		{0, 1, 0, 0},
 		{0, 2, 0xff, 0xff},
 		{0, 3, 0, 0},
@@ -36780,6 +36784,18 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 			}
 			if size < 4 || size > len(data) {
 				t.Fatalf("accepted Coverage has invalid encoded size %d for %d bytes: %x", size, len(data), data)
+			}
+			glyphs, err := parseOpenTypeCoverageAt(data, 0, glyphCount)
+			if err != nil {
+				t.Fatalf("Coverage decoder changed result on repeat parse: %x: %v", data, err)
+			}
+			for i, glyph := range glyphs {
+				if glyph >= glyphCount {
+					t.Fatalf("accepted Coverage glyph %d at index %d exceeds glyph count %d: %x", glyph, i, glyphCount, data)
+				}
+				if i > 0 && glyph <= glyphs[i-1] {
+					t.Fatalf("accepted Coverage glyphs are not strictly increasing at index %d: %v", i, glyphs)
+				}
 			}
 		}
 		if sizeErr == nil && size > len(data) {
