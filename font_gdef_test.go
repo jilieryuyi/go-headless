@@ -2164,7 +2164,7 @@ func TestSFNTShaperGPOSChainContextMultipleLookupRecords(t *testing.T) {
 // buildContextualMarkToBaseGPOS constructs a real two-lookup GPOS table.
 // Lookup 0 is ContextPos/ChainContextPos and references Lookup 1, a MarkToBase
 // lookup whose MarkAttachmentType skips glyph 2 and attaches glyph 3 to glyph 1.
-func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16) []byte {
+func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16, baseGlyph ...uint16) []byte {
 	t.Helper()
 	if lookupType != 7 && lookupType != 8 {
 		t.Fatalf("unsupported contextual lookup type %d", lookupType)
@@ -2182,6 +2182,9 @@ func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16) []byte {
 	binary.BigEndian.PutUint16(markBase[20:], 1)
 	binary.BigEndian.PutUint16(markBase[22:], 1)
 	binary.BigEndian.PutUint16(markBase[24:], 1)
+	if len(baseGlyph) > 0 {
+		binary.BigEndian.PutUint16(markBase[24:], baseGlyph[0])
+	}
 	binary.BigEndian.PutUint16(markBase[28:], 1)
 	binary.BigEndian.PutUint16(markBase[30:], 0)
 	binary.BigEndian.PutUint16(markBase[32:], 6)
@@ -2941,9 +2944,7 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextFromGDEF(t *testing.T) {
 
 	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
 	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
-	gpos := buildContextualMarkToBaseGPOS(t, 7)
-	markBaseSubtable := 44 + 6 + (8 + 38) + 8
-	put16(gpos, markBaseSubtable+24, 4)
+	gpos := buildContextualMarkToBaseGPOS(t, 7, 4)
 
 	head := make([]byte, 54)
 	put16(head, 18, 1000)
@@ -3092,9 +3093,7 @@ func TestSFNTShaperGPOSMarkToBaseAfterGSUBChainContextPosFromGDEF(t *testing.T) 
 
 	// Reuse the real two-lookup ContextPos -> MarkToBase fixture and retarget
 	// BaseCoverage to glyph 4, the output of the preceding GSUB substitution.
-	gpos := buildContextualMarkToBaseGPOS(t, 8)
-	markBaseSubtable := 44 + 6 + (8 + 38) + 8
-	put16(gpos, markBaseSubtable+24, 4)
+	gpos := buildContextualMarkToBaseGPOS(t, 8, 4)
 
 	head := make([]byte, 54)
 	put16(head, 18, 1000)
