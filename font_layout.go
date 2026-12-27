@@ -1009,6 +1009,15 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst backtrack ClassDef: %w", err) }
 	inputClasses, err := parseChainClassDef(inputOffset)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst input ClassDef: %w", err) }
+	// The ClassSet array is indexed by the input class of the first glyph,
+	// which is selected by Coverage. ClassDef may assign larger class IDs to
+	// other glyphs; those sparse, non-covered classes do not require a slot.
+	for _, glyph := range coverage {
+		classID := inputClasses[glyph]
+		if int(classID) >= classSetCount {
+			return nil, fmt.Errorf("goheadless: GSUB ChainContextSubst Coverage glyph %d input class %d exceeds ClassSetCount %d", glyph, classID, classSetCount)
+		}
+	}
 	lookaheadClasses, err := parseChainClassDef(lookaheadOffset)
 	if err != nil { return nil, fmt.Errorf("goheadless: invalid GSUB ChainContextSubst lookahead ClassDef: %w", err) }
 	classSetOffsets := make([]int, classSetCount)
