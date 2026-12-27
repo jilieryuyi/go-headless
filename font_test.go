@@ -28967,7 +28967,7 @@ func TestGlyphHorizontalSideBearingWithHVAR(t *testing.T) {
 		coordinate float64
 		want float64
 	}{
-		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 70},
+		{name: "absent side-bearing map leaves metric unchanged", glyph: 1, coordinate: 150, want: 20},
 		{name: "explicit map repeats final entry", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 150, want: 70},
 		{name: "fractional variation delta is preserved", mapping: []byte{0, 0, 0, 1, 0, 0}, glyph: 1, coordinate: 133.3333333333333, want: 53.33333333333333},
 	}
