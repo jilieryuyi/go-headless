@@ -7693,3 +7693,32 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run the focused parser regression and full local test suite.
 
 **Status:** TODO — next planned GPOS contextual-positioning coverage increment.
+
+
+### Stage 4041 validation closure — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Close GSUB ChainContextSubst Format 3 disjoint Coverage Format 2 regression.
+
+**Status:** COMPLETED — accepted based on the user's successful full-suite result. Test commit: `3c8895f90a7aa2f833926a3cbd5f74a9e9e213b8`.
+
+### Stage 4042 implementation update — GPOS ChainContextPos Format 3 disjoint Coverage Format 2
+
+- [x] Extend the existing `TestOpenTypeContextualPositioningFormat3Parsers` regression in `font_test.go`.
+- [x] Cover disjoint Coverage Format 2 ranges independently for Backtrack, both Input positions, and Lookahead.
+- [x] Assert normalized coverage arrays preserve each range's glyph ordering and the PosLookupRecord retains SequenceIndex 1 / LookupListIndex 3.
+- [x] Add shared-offset Coverage regression across Backtrack and Lookahead to protect sibling boundary handling.
+- [ ] Run focused `TestOpenTypeContextualPositioningFormat3Parsers`.
+- [ ] Run `go test ./... -json -timeout=300s` after this increment.
+
+**Status:** IMPLEMENTED ON `main`; LOCAL VALIDATION PENDING. Test commit: `69dbe6796db7d0b849bfd9a3d838ba48a9d1ffb2`. The user's prior full-suite result predates this GPOS regression and does not validate it.
+
+## Font shaping Stage 4043 — GPOS ChainContextPos Format 3 matching and nested positioning execution
+
+- [ ] Add an end-to-end shaping fixture where Backtrack, Input, and Lookahead all select glyphs from disjoint Coverage Format 2 ranges.
+- [ ] Verify the PosLookupRecord targets the intended input SequenceIndex and nested positioning lookup.
+- [ ] Verify mismatches at each context segment do not apply positioning.
+- [ ] Keep additions in the existing `font_test.go`.
+- [ ] Run focused and full local tests.
+
+**Status:** TODO — next planned contextual GPOS execution increment.
