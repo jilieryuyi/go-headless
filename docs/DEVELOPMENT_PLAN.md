@@ -9110,9 +9110,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT ChainContextPos → MarkToBase integration regression using the existing compact contextual fixture builder.
 - [x] Assert non-empty backtrack and lookahead coverages around the eligible mark, including a filtered intermediate mark skipped by MarkAttachmentType.
 - [x] Assert the nested MarkToBase lookup attaches the eligible mark to the GSUB-produced base and preserves the filtered mark's glyph identity, source text, offsets, and advance.
-- [x] Validate with `go test ./... -json -timeout=300s`; user reports all tests passed on 2026-12-27.
+- [ ] Re-run the ContextPos and ChainContextPos MarkToBase regressions after the post-GSUB backtrack-coverage correction and anchor-error diagnostics.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). The fixture uses ChainContextPos Format 3 with substituted base glyph 4 as nearest backtrack, mark glyph 3 as input, and glyph 0 as lookahead. The contextual lookup applies MarkAttachmentType 1, skips intervening mark glyph 2 (attachment class 2), and invokes nested MarkToBase to attach glyph 3 to glyph 4. The full-suite result was supplied by the user and was not executed in this editing environment. No production code changed. CI results are excluded.
+**Status:** IMPLEMENTATION COMMITTED; VALIDATION REOPENED (2026-12-27). The ChainContextPos Format 3 fixture must use substituted base glyph 4 as nearest backtrack, mark glyph 3 as input, and glyph 4 as lookahead where configured. A follow-up found the shared builder still encoded the pre-GSUB backtrack glyph 1; this is now derived from the requested post-GSUB base glyph. The contextual lookup applies MarkAttachmentType 1, skips intervening mark glyph 2 (attachment class 2), and invokes nested MarkToBase to attach glyph 3 to glyph 4. An earlier user-reported full-suite pass is superseded by the latest user-reported failures in both MarkToBase paths. The ContextPos `unsupported GPOS Anchor format` failure is now wrapped with glyph/array-offset context to identify the malformed anchor source. Tests were not executed in this editing environment. CI results are excluded.
 
 **Next:** Extend GSUB→GPOS integration to MarkToMark parent traversal and MarkToLigature component selection.
 
@@ -9123,10 +9123,10 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parsed-SFNT MarkToMark integration test with the GSUB-produced mark as the parent mark.
 - [x] Preserve an intervening mark with a nonmatching MarkAttachmentType and verify parent traversal skips it.
 - [x] Assert the child mark receives the expected parent-anchor plus child-anchor adjustment while the filtered mark remains unchanged.
-- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after fixture correction commit `708835b5`.
-- [ ] Run both focused GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after fixture correction commit `708835b5`.
+- [ ] Run the focused `TestSFNTShaperGPOSMarkToMarkAfterGSUBChainContextFromGDEF` regression after the corrected advance-relative offset expectation.
+- [ ] Run all three GSUB→GPOS attachment regressions and `go test ./... -json -timeout=300s` after the latest fixes.
 
-**Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The original MarkToMark fixture's expected child offsets remain (18, 38), with filtered mark identity, text, offsets, and advance unchanged. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
+**Status:** REGRESSION COMMITTED; VALIDATION PENDING. The test composes parsed GSUB ChainContextSubst (glyph 1 → glyph 4) with parsed GPOS MarkToMark. Glyph 4 is classified as a mark by GDEF and is covered as the parent mark; intervening glyph 2 has attachment class 2 and is skipped by MarkAttachmentType 1; child glyph 3 attaches to glyph 4. The MarkToMark application subtracts the preceding parent's 500-unit advance when converting parent-relative anchor coordinates into the child's glyph-origin offset; with anchor difference 18, the correct child XOffset is -482 (YOffset 38). The assertion is corrected accordingly. The filtered mark must retain identity, text, offsets, and advance 500. The user's full-suite pass reported at the start of this increment validates Stage 4117 only; Stage 4118 still needs validation. No production code changed. CI results are excluded.
 
 **Next:** Validate this regression, then cover GSUB output consumed by MarkToLigature, including component selection and skipped-mark behavior.
 
@@ -9134,4 +9134,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 
 - [x] Remove fragile hand-computed MarkToBase subtable offsets from both ContextPos and ChainContextPos GSUB→GPOS fixtures; let the shared fixture builder write the target BaseCoverage glyph directly.
 - [x] Correct the Stage 4118 filtered-mark assertion to expect the hmtx-derived advance of 500 while continuing to require unchanged glyph identity, source text, and offsets (7, 8).
-- [ ] Re-run the ContextPos, ChainContextPos, and MarkToMark GSUB→GPOS regressions from synchronized commit `708835b5`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
+- [x] Correct the ChainContextPos fixture's nearest-backtrack Coverage to use the post-GSUB base glyph 4 rather than the pre-substitution glyph 1.
+- [x] Correct the MarkToMark child XOffset expectation to -482, accounting for the parent's 500-unit advance; retain YOffset 38 and child advance 500.
+- [x] Add glyph/class/relative-offset context to MarkToBase MarkRecord and BaseAnchor parse errors so the remaining ContextPos anchor failure identifies its exact source.
+- [ ] Re-run the ContextPos, ChainContextPos, and MarkToMark GSUB→GPOS regressions from synchronized latest `main`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
