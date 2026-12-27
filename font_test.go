@@ -19737,7 +19737,7 @@ func TestSelectedGPOSAttachmentSubtablesFallThroughMissingAnchors(t *testing.T) 
 }
 
 func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
-	makeFont := func(secondValueFormat uint16, ignoreMarks bool) *FontContainer {
+	makeFont := func(secondValueFormat uint16, secondAdvance int16, ignoreMarks bool) *FontContainer {
 		gpos := make([]byte, 146)
 		binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 		binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
@@ -19801,8 +19801,8 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		if ignoreMarks {
 			firstRight, secondLeft, secondRight = 5, 5, 6
 		}
-		writePairSubtable(74, 3, firstRight, -10, tc.secondAdvance)
-		writePairSubtable(120, secondLeft, secondRight, -20, tc.secondAdvance)
+		writePairSubtable(74, 3, firstRight, -10, secondAdvance)
+		writePairSubtable(120, secondLeft, secondRight, -20, secondAdvance)
 
 		fontData := make([]byte, len(gpos)+20+10+6+20)
 		copy(fontData, gpos)
@@ -19844,7 +19844,7 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 		{name: "IgnoreMarks skipped cluster preserves consumed second glyph", secondValueFormat: 4, secondAdvance: -1, ignoreMarks: true, wantAdvances: []float64{90, 100, 99, 100}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			font := makeFont(tc.secondValueFormat, tc.ignoreMarks)
+			font := makeFont(tc.secondValueFormat, tc.secondAdvance, tc.ignoreMarks)
 			lookups, err := font.parseSelectedGPOSPairLookups(nil)
 			if err != nil {
 				t.Fatalf("parse selected PairPos lookups: %v", err)
