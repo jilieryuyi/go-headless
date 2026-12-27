@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"math"
 	"sort"
-	"strconv"
 )
 
 // openTypeLayoutTable is the validated common directory shared by GSUB and
