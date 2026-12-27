@@ -26376,3 +26376,98 @@ func TestSelectedGPOSDeviceAdjustmentAccumulatesAfterEarlierLookup(t *testing.T)
 		t.Fatalf("Device delta did not accumulate after earlier Lookup: got %+v, want XOffset=7 Advance=21", shaped.Clusters)
 	}
 }
+
+
+func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	buildLayout := func(tag string, lookupType uint16, subtable []byte) []byte {
+		// Minimal OpenType layout table: DFLT/default LangSys -> one feature
+		// -> one lookup -> the supplied positioning or substitution subtable.
+		const scriptList, featureList, lookupList = 10, 32, 50
+		lookupOffset := lookupList + 4
+		subtableOffset := lookupOffset + 8
+		data := make([]byte, subtableOffset+len(subtable))
+		put16(data, 0, 1)
+		put16(data, 2, 0)
+		put16(data, 4, scriptList)
+		put16(data, 6, featureList)
+		put16(data, 8, lookupList)
+		put16(data, scriptList, 1)
+		copy(data[scriptList+2:], "DFLT")
+		put16(data, scriptList+6, 8)
+		put16(data, 18, 4)
+		put16(data, 24, 0xffff)
+		put16(data, 26, 1)
+		put16(data, 28, 0)
+		put16(data, featureList, 1)
+		copy(data[featureList+2:], tag)
+		put16(data, featureList+6, 8)
+		put16(data, 42, 0)
+		put16(data, 44, 1)
+		put16(data, 46, 0)
+		put16(data, lookupList, 1)
+		put16(data, lookupList+2, 4)
+		put16(data, lookupOffset, lookupType)
+		put16(data, lookupOffset+4, 1)
+		put16(data, lookupOffset+6, 8)
+		copy(data[subtableOffset:], subtable)
+		return data
+	}
+
+	// GSUB SingleSubst format 1: glyph 1 -> glyph 2.
+	gsubSubtable := make([]byte, 12)
+	put16(gsubSubtable, 0, 1)
+	put16(gsubSubtable, 2, 6)
+	put16(gsubSubtable, 4, 1)
+	put16(gsubSubtable, 6, 1)
+	put16(gsubSubtable, 8, 1)
+	put16(gsubSubtable, 10, 1)
+	gsub := buildLayout("ccmp", 1, gsubSubtable)
+
+	// GPOS SinglePos format 1: glyph 2 receives XAdvance +25.
+	gposSubtable := make([]byte, 14)
+	put16(gposSubtable, 0, 1)
+	put16(gposSubtable, 2, 8)
+	put16(gposSubtable, 4, 4)
+	put16(gposSubtable, 6, 25)
+	put16(gposSubtable, 8, 1)
+	put16(gposSubtable, 10, 1)
+	put16(gposSubtable, 12, 2)
+	gpos := buildLayout("kern", 1, gposSubtable)
+
+	fontData := make([]byte, 0)
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GPOS", gpos)
+	head := make([]byte, 20)
+	put16(head, 18, 1000)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	appendTable("head", head)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+	shaper := SFNTShaper{Font: font}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 100},
+	}}
+
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GSUB substitution: %v", err)
+	}
+	if got := shaped.Clusters[0].GlyphID; got != 2 {
+		t.Fatalf("GSUB glyph = %d, want substituted glyph 2", got)
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply GPOS after GSUB: %v", err)
+	}
+	if got := shaped.Clusters[0].Advance; got != 125 {
+		t.Fatalf("post-GSUB GPOS advance = %v, want 125; cluster=%+v", got, shaped.Clusters[0])
+	}
+}
