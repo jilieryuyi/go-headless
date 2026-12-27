@@ -150,8 +150,19 @@
 - [x] Assert `parseHVARTable` reports the axis-count mismatch explicitly for both cases.
 - [x] Reuse the existing `font_test.go` test; no new test file and no production-code change.
 - [x] Commit directly to `main` (`2df7e759`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — HVAR now has direct axis-count mismatch coverage alongside the existing VVAR/MVAR checks and GVAR/FVAR integration coverage; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — HVAR rejects both lower and higher FVAR axis-count mismatches; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** HVAR rejects ItemVariationStore axis counts that disagree with FVAR for both lower and higher counts; complete local tests pass. CI is ignored.
+## Stage 132 — Verify HVAR map storage aliasing matches VVAR (2026-12-28)
+
+- [x] Add a regression proving HVAR advance, left-side-bearing, and right-side-bearing map offsets may share one exact encoded DeltaSetIndexMap.
+- [x] Add a regression proving partially overlapping HVAR map ranges are rejected, matching VVAR's existing coverage.
+- [x] Reuse the existing `font_test.go` file and existing HVAR fixtures; no production-code change or new test file.
+- [x] Commit directly to `main` (`326055f6`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — HVAR's exact map-alias acceptance and partial-overlap rejection are now explicitly covered alongside the corresponding VVAR behavior; full local validation is pending. CI is ignored.
+
+**Acceptance:** Exact HVAR map aliases parse successfully while partial overlaps are rejected with an HVAR-specific diagnostic; complete local tests pass. CI is ignored.
