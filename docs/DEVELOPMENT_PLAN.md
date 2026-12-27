@@ -234,3 +234,13 @@
 - [x] Changed the Go real-font test to construct `SFNTShaper{Font: font}` directly at the `ShapeText` call, removing reliance on a separately scoped `shaper` identifier.
 - [x] Verified the current `main` source contains the direct construction; this supersedes the earlier local-variable-only repair.
 - [ ] User-local compile and full-suite validation pending. If the same line-level error persists, first compare local `git rev-parse HEAD` with `eea1939bab751a1681767980ffa5bfecb70a9e01` because the reported output may come from an older checkout.
+
+
+### Stage 4o — Diagnose DejaVu Sans GPOS lookup bounds
+
+- [x] Trace the real-font ShapeText failure to parseSelectedGPOSPairLookupsForScriptLanguage while validating selected Lookup subtable offsets.
+- [x] Expand the error with the source LookupList index, lookup type, subtable ordinal, decoded offset, computed header end, and bounded Lookup length. This preserves strict bounds validation and avoids accepting malformed offsets without evidence.
+- [ ] Await the focused DejaVu Sans test output with the expanded diagnostic to identify whether the issue is an invalid font offset or an incorrect LookupList sibling boundary.
+- [ ] Fix the underlying parser/bounds calculation with a regression assertion in the existing font_test.go; keep the GSUB ffi failure as a separate follow-up once GPOS parsing proceeds.
+
+**Status:** IN_PROGRESS — diagnostic commit pushed; local test validation pending. CI remains ignored.
