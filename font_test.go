@@ -35573,3 +35573,30 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		}
 	})
 }
+
+
+func TestItemVariationStoreItemDataRangesRejectsAliasedAndRegionOverlappingSubtables(t *testing.T) {
+	valid := makeHVARItemVariationStore(100)
+	t.Run("duplicate subtable offsets", func(t *testing.T) {
+		// Expand the offset array from one entry to two and shift both
+		// physical structures by four bytes, preserving a valid region list.
+		data := make([]byte, len(valid)+4)
+		copy(data[:8], valid[:8])
+		copy(data[8:12], valid[8:12])
+		copy(data[16:], valid[12:])
+		binary.BigEndian.PutUint16(data[6:8], 2)
+		binary.BigEndian.PutUint32(data[2:6], 16)
+		binary.BigEndian.PutUint32(data[8:12], 26)
+		binary.BigEndian.PutUint32(data[12:16], 26)
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil {
+			t.Fatal("expected aliased ItemVariationData subtables to be rejected")
+		}
+	})
+	t.Run("subtable starts inside region list", func(t *testing.T) {
+		data := append([]byte(nil), valid...)
+		binary.BigEndian.PutUint32(data[8:12], 18)
+		if _, err := itemVariationStoreItemDataRanges(data); err == nil {
+			t.Fatal("expected ItemVariationData overlapping VariationRegionList to be rejected")
+		}
+	})
+}
