@@ -1632,6 +1632,172 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 			t.Fatalf("eligible mark = %+v, want offsets (-475,34) and unchanged advance", mark)
 		}
 	})
+
+	t.Run("parsed ContextPos invokes GDEF-filtered MarkToBase", func(t *testing.T) {
+		gpos := buildContextualMarkToBaseGPOS(t, 7)
+		font := newFont(gpos)
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "base", HasGlyph: true, Advance: 500},
+			{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+			{GlyphID: 4, Text: "trailing-context", HasGlyph: true},
+		}}
+		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+			t.Fatalf("apply parsed ContextPos with nested MarkToBase: %v", err)
+		}
+		if got := shaped.Clusters[1]; got.GlyphID != 2 || got.Text != "filtered-intermediate-mark" || got.XOffset != 7 || got.YOffset != 8 {
+			t.Fatalf("ContextPos filtered mark changed: %+v", got)
+		}
+		if got := shaped.Clusters[2]; got.XOffset != -475 || got.YOffset != 34 || got.Advance != 0 {
+			t.Fatalf("ContextPos eligible mark = %+v, want offsets (-475,34)", got)
+		}
+	})
+
+	t.Run("parsed ChainContextPos honors backtrack and lookahead", func(t *testing.T) {
+		t.Run("matching backtrack and lookahead", func(t *testing.T) {
+			gpos := buildContextualMarkToBaseGPOS(t, 8)
+			font := newFont(gpos)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
+				{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+				{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+				{GlyphID: 4, Text: "lookahead-glyph", HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply parsed ChainContextPos: %v", err)
+			}
+			if got := shaped.Clusters[1]; got.XOffset != 7 || got.YOffset != 8 {
+				t.Fatalf("ChainContextPos filtered mark changed: %+v", got)
+			}
+			if got := shaped.Clusters[2]; got.XOffset != -475 || got.YOffset != 34 {
+				t.Fatalf("ChainContextPos eligible mark = %+v, want offsets (-475,34)", got)
+			}
+		})
+		t.Run("lookahead mismatch prevents nested attachment", func(t *testing.T) {
+			gpos := buildContextualMarkToBaseGPOS(t, 8)
+			font := newFont(gpos)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, Text: "backtrack-base", HasGlyph: true, Advance: 500},
+				{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+				{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
+				{GlyphID: 0, Text: "wrong-lookahead", HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("apply parsed ChainContextPos with mismatched lookahead: %v", err)
+			}
+			if got := shaped.Clusters[2]; got.XOffset != 0 || got.YOffset != 0 {
+				t.Fatalf("ChainContextPos applied nested attachment despite lookahead mismatch: %+v", got)
+			}
+		})
+	})
+
+}
+
+// buildContextualMarkToBaseGPOS constructs a real two-lookup GPOS table.
+// Lookup 0 is ContextPos/ChainContextPos and references Lookup 1, a MarkToBase
+// lookup whose MarkAttachmentType skips glyph 2 and attaches glyph 3 to glyph 1.
+func buildContextualMarkToBaseGPOS(t *testing.T, lookupType uint16) []byte {
+	t.Helper()
+	if lookupType != 7 && lookupType != 8 {
+		t.Fatalf("unsupported contextual lookup type %d", lookupType)
+	}
+	markBase := make([]byte, 50)
+	binary.BigEndian.PutUint16(markBase[0:], 1)
+	binary.BigEndian.PutUint16(markBase[2:], 12)
+	binary.BigEndian.PutUint16(markBase[4:], 20)
+	binary.BigEndian.PutUint16(markBase[6:], 1)
+	binary.BigEndian.PutUint16(markBase[8:], 28)
+	binary.BigEndian.PutUint16(markBase[10:], 40)
+	binary.BigEndian.PutUint16(markBase[12:], 1)
+	binary.BigEndian.PutUint16(markBase[14:], 1)
+	binary.BigEndian.PutUint16(markBase[16:], 3)
+	binary.BigEndian.PutUint16(markBase[20:], 1)
+	binary.BigEndian.PutUint16(markBase[22:], 1)
+	binary.BigEndian.PutUint16(markBase[24:], 1)
+	binary.BigEndian.PutUint16(markBase[28:], 1)
+	binary.BigEndian.PutUint16(markBase[30:], 0)
+	binary.BigEndian.PutUint16(markBase[32:], 6)
+	binary.BigEndian.PutUint16(markBase[34:], 1)
+	binary.BigEndian.PutUint16(markBase[36:], 5)
+	binary.BigEndian.PutUint16(markBase[38:], 6)
+	binary.BigEndian.PutUint16(markBase[40:], 1)
+	binary.BigEndian.PutUint16(markBase[42:], 4)
+	binary.BigEndian.PutUint16(markBase[44:], 1)
+	binary.BigEndian.PutUint16(markBase[46:], 30)
+	binary.BigEndian.PutUint16(markBase[48:], 40)
+
+	var contextual []byte
+	if lookupType == 7 {
+		// ContextPos format 3: one input Coverage (glyph 3), one
+		// PosLookupRecord targeting nested LookupList index 1.
+		contextual = make([]byte, 18)
+		binary.BigEndian.PutUint16(contextual[0:], 3)
+		binary.BigEndian.PutUint16(contextual[2:], 1)
+		binary.BigEndian.PutUint16(contextual[4:], 1)
+		binary.BigEndian.PutUint16(contextual[6:], 12)
+		binary.BigEndian.PutUint16(contextual[8:], 0)
+		binary.BigEndian.PutUint16(contextual[10:], 1)
+		binary.BigEndian.PutUint16(contextual[12:], 1)
+		binary.BigEndian.PutUint16(contextual[14:], 1)
+		binary.BigEndian.PutUint16(contextual[16:], 3)
+	} else {
+		// ChainContextPos format 3: nearest-first backtrack glyph 1,
+		// input glyph 3, lookahead glyph 4, then nested lookup record.
+		contextual = make([]byte, 38)
+		binary.BigEndian.PutUint16(contextual[0:], 3)
+		binary.BigEndian.PutUint16(contextual[2:], 1)
+		binary.BigEndian.PutUint16(contextual[4:], 20)
+		binary.BigEndian.PutUint16(contextual[6:], 1)
+		binary.BigEndian.PutUint16(contextual[8:], 26)
+		binary.BigEndian.PutUint16(contextual[10:], 1)
+		binary.BigEndian.PutUint16(contextual[12:], 32)
+		binary.BigEndian.PutUint16(contextual[14:], 1)
+		binary.BigEndian.PutUint16(contextual[16:], 0)
+		binary.BigEndian.PutUint16(contextual[18:], 1)
+		for i, glyph := range []uint16{1, 3, 4} {
+			offset := 20 + i*6
+			binary.BigEndian.PutUint16(contextual[offset:], 1)
+			binary.BigEndian.PutUint16(contextual[offset+2:], 1)
+			binary.BigEndian.PutUint16(contextual[offset+4:], glyph)
+		}
+	}
+	makeLookup := func(kind uint16, subtable []byte) []byte {
+		lookup := make([]byte, 8+len(subtable))
+		binary.BigEndian.PutUint16(lookup[0:], kind)
+		binary.BigEndian.PutUint16(lookup[2:], 0x0100) // MarkAttachmentType 1.
+		binary.BigEndian.PutUint16(lookup[4:], 1)
+		binary.BigEndian.PutUint16(lookup[6:], 8)
+		copy(lookup[8:], subtable)
+		return lookup
+	}
+	contextLookup := makeLookup(lookupType, contextual)
+	markLookup := makeLookup(4, markBase)
+	lookupList := make([]byte, 6+len(contextLookup)+len(markLookup))
+	binary.BigEndian.PutUint16(lookupList[0:], 2)
+	binary.BigEndian.PutUint16(lookupList[2:], 6)
+	binary.BigEndian.PutUint16(lookupList[4:], uint16(6+len(contextLookup)))
+	copy(lookupList[6:], contextLookup)
+	copy(lookupList[6+len(contextLookup):], markLookup)
+
+	// Reuse the compact DFLT script and "mark" feature directory layout:
+	// GPOS header + ScriptList + FeatureList occupy the first 44 bytes.
+	prefix := make([]byte, 44)
+	binary.BigEndian.PutUint16(prefix[0:], 1)
+	binary.BigEndian.PutUint16(prefix[4:], 10)
+	binary.BigEndian.PutUint16(prefix[6:], 30)
+	binary.BigEndian.PutUint16(prefix[8:], 44)
+	binary.BigEndian.PutUint16(prefix[10:], 1)
+	copy(prefix[12:16], "DFLT")
+	binary.BigEndian.PutUint16(prefix[16:], 8)
+	binary.BigEndian.PutUint16(prefix[18:], 4)
+	binary.BigEndian.PutUint16(prefix[24:], 0xffff)
+	binary.BigEndian.PutUint16(prefix[26:], 1)
+	binary.BigEndian.PutUint16(prefix[30:], 1)
+	copy(prefix[32:36], "mark")
+	binary.BigEndian.PutUint16(prefix[36:], 8)
+	binary.BigEndian.PutUint16(prefix[40:], 1)
+	binary.BigEndian.PutUint16(prefix[42:], 0) // Feature selects contextual Lookup 0.
+	return append(prefix, lookupList...)
 }
 
 
