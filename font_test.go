@@ -14569,10 +14569,7 @@ func TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance(
 	if got := shaped.Clusters[3].XOffset; got != 11 {
 		t.Errorf("glyph 4 XOffset = %v, want 11", got)
 	}
-	for _, key := range []uint64{uint64(1)<<32 | 2, uint64(2)<<32 | 3} {
-		// Pair keys use actual cluster indexes: glyphs 1->3 and 3->4.
-		_ = key
-	}
+	// Pair keys use actual cluster indexes: glyphs 1->3 and 3->4.
 	if !flags.matchedCursivePairs[uint64(0)<<32|2] || !flags.matchedCursivePairs[uint64(2)<<32|3] {
 		t.Fatalf("RTL CursivePos pairs across ignored mark were not both matched: %+v", flags.matchedCursivePairs)
 	}
