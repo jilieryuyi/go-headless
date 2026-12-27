@@ -3,7 +3,8 @@
 - [x] Re-fetch current `main` and verify the regression test source now accepts later-point OVERLAP_SIMPLE and uses a genuine partial ClassDef overlap fixture. The repeated user failure messages still describe the superseded test assertions, so the local checkout/reported run is not testing the latest committed test source.
 - [x] Add absolute Lookup/subtable offset diagnostics to the GPOS/GSUB LookupList bounds failure, including Lookup start, relative offset, absolute target, LookupList bound, and minimum required bytes.
 - [ ] Have the user verify the checked-out commit is at least `9acfed0`; capture `git rev-parse --short HEAD` with the next test report.
-- [ ] Use the enriched DejaVu Sans GPOS error to determine whether the LookupList boundary is being derived incorrectly or the real-font subtable offset is malformed; do not weaken table-wide bounds without evidence.
+- [x] Independently inspect the pinned `github.com/go-fonts/dejavu` v0.3.2 DejaVuSans.ttf GPOS binary: all 16 first-level Lookup records and their subtable targets fit inside the 40,586-byte GPOS table; Lookup 0 starts at table offset 638 and its subtable target is 778 (relative offset 140), safely within bounds. The reported Lookup 0 out-of-bounds error therefore does not reproduce from the pinned fixture bytes under the current offset model; preserve strict bounds and use the new diagnostic to identify a stale checkout, changed fixture, or divergent runtime data.
+- [ ] Have the user run the focused tests after updating to current `main`, including the enriched error if it still fails; compare the checked-out dependency version and fixture bytes if the diagnostic contradicts the pinned binary inspection.
 - [ ] Re-run the focused tests and full suite locally after updating to current `main`.
 
 **Status:** IN_PROGRESS — CURRENT MAIN VERIFIED; STALE TEST OUTPUT IDENTIFIED; GPOS BOUNDS ROOT CAUSE NEEDS ABSOLUTE OFFSETS.
