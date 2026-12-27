@@ -3701,3 +3701,58 @@ func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(
 		t.Fatalf("ligature source metadata changed during mark attachment: %#v", shaped.Clusters)
 	}
 }
+
+func TestApplyOpenTypeMarkToLigatureCountsNestedSourceComponents(t *testing.T) {
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			5: {Components: [][]*gposMarkBaseAnchor{
+				{{X: 10, Y: 20}},
+				{{X: 30, Y: 40}},
+				{{X: 50, Y: 60}},
+				{{X: 70, Y: 80}},
+			}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "afix", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"a", "f", "i", "x"},
+		},
+		{
+			Text: "fi", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"f", "i"},
+		},
+		{
+			GlyphID: 3, Text: "acute-after-nested-component", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			Text: "x", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"x"},
+		},
+		{
+			GlyphID: 3, Text: "acute-after-complete-span", HasGlyph: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with nested source component: %v", err)
+	}
+	nested := shaped.Clusters[2]
+	if nested.XOffset != -455 || nested.YOffset != 54 {
+		t.Fatalf("mark after nested source component offsets = (%v,%v), want (-455,54)", nested.XOffset, nested.YOffset)
+	}
+	final := shaped.Clusters[4]
+	if final.XOffset != -435 || final.YOffset != 74 {
+		t.Fatalf("mark after complete nested ligature span offsets = (%v,%v), want (-435,74)", final.XOffset, final.YOffset)
+	}
+	if shaped.Clusters[1].HasGlyph || shaped.Clusters[1].Text != "fi" ||
+		len(shaped.Clusters[1].LigatureComponents) != 2 ||
+		shaped.Clusters[1].LigatureComponents[0] != "f" ||
+		shaped.Clusters[1].LigatureComponents[1] != "i" {
+		t.Fatalf("nested source component mapping was not retained: %+v", shaped.Clusters[1])
+	}
+}
