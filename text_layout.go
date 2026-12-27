@@ -300,7 +300,7 @@ func bidiIsolateDirection(clusters []visualTextCluster, start int) bool {
 // bidiVisualClusterOrder applies UAX #9 L2 to shaped clusters. x/text exposes
 // resolved run direction but not the full embedding level, so isolate nesting
 // supplies the embedding floor while the resolved run supplies level parity.
-func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool) []int {
+func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolvedLevels []int) []int {
 	type embedding struct {
 		level int
 		isolate bool
@@ -327,6 +327,13 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool) []int {
 			}
 		}
 		level := stack[len(stack)-1].level
+		// The bidi package exposes run direction but not the resolved
+		// embedding level. A run's neighboring directions let us recover
+		// the common level-2 case: an even-direction run (typically digits)
+		// between two odd-direction runs in an LTR paragraph.
+		if i < len(resolvedLevels) && resolvedLevels[i] > level {
+			level = resolvedLevels[i]
+		}
 		rtl := cluster.direction == "rtl"
 		if (level%2 == 1) != rtl {
 			level++
@@ -424,6 +431,7 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		}
 	}
 	clustersByRun := make([][]visualTextCluster, len(runs))
+	clusterRunIndices := make([]int, len(clusters))
 	runeOffset := 0
 	for clusterIndex := range clusters {
 		runeCount := len([]rune(clusters[clusterIndex].text))
@@ -434,11 +442,33 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		if runs[runIndex].Direction() == bidi.RightToLeft { direction = "rtl" }
 		clusters[clusterIndex].direction = direction
 		clusters[clusterIndex].span.Direction = direction
+		clusterRunIndices[clusterIndex] = runIndex
 		clustersByRun[runIndex] = append(clustersByRun[runIndex], clusters[clusterIndex])
 		runeOffset += runeCount
 	}
+	// Recover the common even embedding level for LTR runs enclosed by
+	// RTL runs. This is essential for numeric runs between RTL words: their
+	// direction is LTR, but their resolved level is 2 rather than paragraph
+	// level 0. Keep the inferred level per cluster so style boundaries do not
+	// split the paragraph's directional context.
+	resolvedLevels := make([]int, len(clusters))
+	for i, runIndex := range clusterRunIndices {
+		if runs[runIndex].Direction() == bidi.RightToLeft {
+			resolvedLevels[i] = 1
+			continue
+		}
+		if baseRTL {
+			resolvedLevels[i] = 2
+			continue
+		}
+		if runIndex > 0 && runIndex+1 < len(runs) &&
+			runs[runIndex-1].Direction() == bidi.RightToLeft &&
+			runs[runIndex+1].Direction() == bidi.RightToLeft {
+			resolvedLevels[i] = 2
+		}
+	}
 	var visual []visualTextCluster
-	for _, clusterIndex := range bidiVisualClusterOrder(clusters, baseRTL) {
+	for _, clusterIndex := range bidiVisualClusterOrder(clusters, baseRTL, resolvedLevels) {
 		cluster := clusters[clusterIndex]
 		visual = append(visual, cluster)
 	}
