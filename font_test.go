@@ -15033,11 +15033,13 @@ func TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair(t *testing.T) 
 }
 
 func TestSelectedGPOSCursivePositioning(t *testing.T) {
+	for _, rtl := range []bool{false, true} {
 	for _, extension:=range []bool{false,true} {
 		name:="direct"
 		lookupType:=uint16(3)
 		subtableStart:=56
 		if extension { name="ExtensionPos"; lookupType=9; subtableStart=64 }
+		if rtl { name += "-RTL" }
 		t.Run(name,func(t *testing.T) {
 			gpos:=make([]byte,subtableStart+34)
 			binary.BigEndian.PutUint16(gpos[0:],1)
@@ -15059,7 +15061,11 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 			binary.BigEndian.PutUint16(gpos[44:],1)
 			binary.BigEndian.PutUint16(gpos[46:],4)
 			binary.BigEndian.PutUint16(gpos[48:],lookupType)
-			binary.BigEndian.PutUint16(gpos[50:],0)
+			lookupFlag := uint16(0)
+			if rtl {
+				lookupFlag = 0x0001 // RIGHT_TO_LEFT
+			}
+			binary.BigEndian.PutUint16(gpos[50:],lookupFlag)
 			binary.BigEndian.PutUint16(gpos[52:],1)
 			binary.BigEndian.PutUint16(gpos[54:],8)
 			if extension {
@@ -15107,8 +15113,15 @@ func TestSelectedGPOSCursivePositioning(t *testing.T) {
 				{Text:"right",GlyphID:2,HasGlyph:true,Advance:7},
 			}}
 			if err:=(SFNTShaper{Font:font}).applyGPOSPairAdjustments(&shaped,1);err!=nil { t.Fatalf("apply selected cursive: %v",err) }
-			if shaped.Clusters[1].XOffset!=12 || shaped.Clusters[1].YOffset!=16 { t.Fatalf("unexpected selected cursive result: %+v",shaped.Clusters) }
+			if rtl {
+				if shaped.Clusters[0].YOffset != -16 || shaped.Clusters[1].YOffset != 0 || shaped.Clusters[1].XOffset != 0 {
+					t.Fatalf("unexpected selected RTL cursive result: %+v; want left YOffset -16 and unchanged right origin", shaped.Clusters)
+				}
+			} else if shaped.Clusters[1].XOffset!=12 || shaped.Clusters[1].YOffset!=16 {
+				t.Fatalf("unexpected selected LTR cursive result: %+v",shaped.Clusters)
+			}
 		})
+	}
 	}
 }
 
@@ -28328,9 +28341,6 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 }
 
 
-// TestSFNTShaperDejaVuSansArabicCursiveRealFont verifies CursivePos anchors
-// selected from the real Arabic Script in DejaVu Sans, including their effect
-// on the second glyph's positioned origin.
 func TestSFNTShaperDejaVuSansArabicCursiveRealFont(t *testing.T) {
 	font, err := ParseFontContainer(dejavusans.TTF)
 	if err != nil {
