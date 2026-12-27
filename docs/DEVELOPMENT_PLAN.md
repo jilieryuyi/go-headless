@@ -9391,3 +9391,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: 0212ac0ee6bf42bd5f268b6836a8595f717fcd1a; regression commit: 666efcc23bc4e54a40d6bc7063c6fe421f85b7de. Tests were not executed in this editing environment. CI results are excluded.
 
 **Acceptance:** MarkToBase and MarkToLigature place a mark relative to the already-positioned base/ligature origin, not the unadjusted glyph origin. Existing mark offsets are preserved and arithmetic overflow remains explicitly checked.
+
+
+## Font shaping Stage 4134 — Validate MarkToBase advance accumulation atomically
+
+- [x] Identify that MarkToBase accumulates base/intervening advances without checking for NaN or infinity, unlike MarkToMark and MarkToLigature.
+- [x] Validate the cumulative advance after each cluster before applying mark-anchor arithmetic.
+- [x] Return a specific MarkToBase advance-accumulation error for non-finite values.
+- [x] Add a regression in the existing font_gdef_test.go module using a non-finite base advance and assert the public wrapper leaves mark offsets unchanged on failure.
+- [ ] Run `go test . -run '^TestApplyOpenTypeMarkToBaseRejectsNonFiniteAdvanceWithoutMutation$' -count=1 -v` and `go test ./... -json -timeout=300s`.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: 524f2a3ea9b340b2e4a73d50ede555529e5ae818; regression commit: 4f48254af65f2054579a69bff0926c0a14035b63. The Stage 4133 full-suite pass was reported before these changes and does not validate Stage 4134. Tests were not executed in this editing environment. CI results are excluded.
+
+**Acceptance:** MarkToBase rejects non-finite cumulative pen advances before changing the target mark. The wrapper's staged update semantics ensure failed attachment is atomic.
