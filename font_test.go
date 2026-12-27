@@ -8992,6 +8992,27 @@ func TestOpenTypeReverseChainSingleSubstitutionParser(t *testing.T) {
 			t.Fatal("accepted out-of-range reverse-chain output glyph")
 		}
 	})
+	t.Run("rejects input Coverage overlapping the header", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[2:], 14)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted input Coverage overlapping the substitution header")
+		}
+	})
+	t.Run("rejects zero backtrack Coverage offset", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[6:], 0)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted zero backtrack Coverage offset")
+		}
+	})
+	t.Run("rejects out-of-bounds lookahead Coverage offset", func(t *testing.T) {
+		data := makeSubtable()
+		binary.BigEndian.PutUint16(data[10:], 0xffff)
+		if _, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 16); err == nil {
+			t.Fatal("accepted out-of-bounds lookahead Coverage offset")
+		}
+	})
 	t.Run("rejects truncated backtrack Coverage", func(t *testing.T) {
 		data := makeSubtable()
 		binary.BigEndian.PutUint16(data[10:], 27) // Make lookahead the backtrack Coverage's sibling boundary.
