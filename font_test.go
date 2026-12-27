@@ -28577,6 +28577,17 @@ func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func TestGlyphHorizontalMetricsWithHVARRejectsOutOfRangeDeltaSetIndex(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	// Glyph 1 maps to inner index 2, but the ItemVariationData has only
+	// two rows (indices 0 and 1).
+	mapping := []byte{0, 0, 0, 2, 0, 2}
+	font := buildHVARMetricsTestFont(makeHVARTable(store, mapping))
+	if _, _, err := font.GlyphHorizontalMetricsWithVariations(1, map[string]float64{"wght": 150}); err == nil {
+		t.Fatal("expected out-of-range HVAR inner index to be rejected")
+	}
+}
+
 func TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR(t *testing.T) {
 	font := buildHVARMetricsTestFont(nil)
 	staticAdvance, staticBearing, err := font.GlyphHorizontalMetrics(1)
