@@ -198,6 +198,58 @@ type variationStorageRange struct {
 	kind variationStorageRangeKind
 }
 
+// itemVariationStoreItemDataRanges returns bounded physical ranges for each
+// ItemVariationData subtable. It reads only the fixed subtable header and the
+// encoded row dimensions needed to determine the end; it does not decode or
+// allocate delta rows. This lets metric-table parsers identify a sibling map
+// embedded in ItemVariationData before interpreting the aliased bytes as a map.
+func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, error) {
+	if len(data) < 8 || binary.BigEndian.Uint16(data[:2]) != itemVariationStoreFormat {
+		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore header")
+	}
+	dataCount := uint64(binary.BigEndian.Uint16(data[6:8]))
+	headerEnd := uint64(8) + dataCount*4
+	if headerEnd > uint64(len(data)) {
+		return nil, fmt.Errorf("goheadless: invalid ItemVariationStore extent")
+	}
+	ranges := make([]variationStorageRange, 0, int(dataCount))
+	for i := uint64(0); i < dataCount; i++ {
+		offset := uint64(binary.BigEndian.Uint32(data[8+i*4 : 12+i*4]))
+		if offset < headerEnd || offset > uint64(len(data))-6 {
+			return nil, fmt.Errorf("goheadless: invalid ItemVariationData extent")
+		}
+		// A map beginning in the six-byte subtable header can corrupt the
+		// dimensions themselves. The caller can classify this immediately.
+		itemCount := uint64(binary.BigEndian.Uint16(data[int(offset) : int(offset)+2]))
+		wordRaw := binary.BigEndian.Uint16(data[int(offset)+2 : int(offset)+4])
+		wordCount := uint64(wordRaw & 0x7fff)
+		regionIndices := uint64(binary.BigEndian.Uint16(data[int(offset)+4 : int(offset)+6]))
+		if wordCount > regionIndices {
+			return nil, fmt.Errorf("goheadless: invalid ItemVariationData word count")
+		}
+		indicesStart := offset + 6
+		indexBytes := regionIndices * 2
+		if indexBytes > uint64(len(data))-indicesStart {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData indices")
+		}
+		rowBytes := wordCount*2 + (regionIndices-wordCount)
+		if wordRaw&0x8000 != 0 {
+			rowBytes = wordCount*4 + (regionIndices-wordCount)*2
+		}
+		rowStart := indicesStart + indexBytes
+		rowLength := itemCount * rowBytes
+		if rowLength > uint64(len(data))-rowStart {
+			return nil, fmt.Errorf("goheadless: truncated ItemVariationData rows")
+		}
+		ranges = append(ranges, variationStorageRange{
+			start: offset,
+			end: rowStart + rowLength,
+			kind: variationRangeStore,
+		})
+	}
+	return ranges, nil
+}
+
 // validateVariationStorageRanges allows exact aliases only between sibling
 // DeltaSetIndexMaps. Headers, ItemVariationStores, and maps are distinct
 // structures; partial overlaps and cross-structure aliases are always invalid.
