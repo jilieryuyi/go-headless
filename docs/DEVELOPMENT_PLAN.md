@@ -1733,10 +1733,10 @@
 - [x] Assert exact decoded glyphs at every section position, proving child extents stop at the immediately adjacent sibling boundary.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `d45217ef` (test and plan; validation remains pending).
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
-- [ ] Commit the validated stage directly to `main`.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+- [x] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — adjacent variable-length Coverage child regression added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Format 2 Coverage children that are physically adjacent and referenced in non-monotonic order decode independently without consuming bytes from the next sibling or changing logical section order.
 
@@ -1747,9 +1747,23 @@
 - [x] Verify the parser rejects the truncated first child instead of borrowing bytes from its valid neighbor.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `9a390706` (test and plan; validation remains pending).
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+- [x] Commit the validated stage directly to `main`.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
+
+**Acceptance:** A malformed Coverage child cannot consume bytes belonging to the next physically adjacent child, even when those bytes would otherwise complete its declared record array.
+
+
+## Stage 241 — Exercise Format 2 Coverage range-index and ordering invariants (2026-12-28)
+
+- [x] Add a direct Format 2 Coverage parser fixture with multiple disjoint ranges and contiguous coverage indices.
+- [x] Assert exact glyph expansion across disjoint ranges.
+- [x] Add rejection cases for overlapping ranges, discontinuous StartCoverageIndex, descending ranges, out-of-font glyphs, and truncated range arrays.
+- [x] Keep all cases in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — adjacent-sibling overrun rejection regression added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — direct Coverage Format 2 structural regression matrix added; awaiting user-local full-suite validation. CI is ignored.
 
-**Acceptance:** A malformed Coverage child cannot consume bytes belonging to the next physically adjacent child, even when those bytes would otherwise complete its declared record array.
+**Acceptance:** Format 2 Coverage expansion preserves sequential coverage indices across disjoint ordered ranges and rejects malformed range ordering, indexing, bounds, and extents.

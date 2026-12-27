@@ -37275,6 +37275,53 @@ func TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets(t *testing.T) {
 	}
 }
 
+func TestOpenTypeCoverageFormat2RangeValidation(t *testing.T) {
+	valid := []byte{
+		0, 2, 0, 2, // Format 2, two range records.
+		0, 2, 0, 3, 0, 0, // Glyphs 2-3, coverage indices 0-1.
+		0, 7, 0, 8, 0, 2, // Glyphs 7-8, coverage indices 2-3.
+	}
+	got, err := parseOpenTypeCoverage(valid, 16)
+	if err != nil {
+		t.Fatalf("valid disjoint Format 2 ranges rejected: %v", err)
+	}
+	if !reflect.DeepEqual(got, []uint16{2, 3, 7, 8}) {
+		t.Fatalf("Format 2 range expansion = %v, want [2 3 7 8]", got)
+	}
+
+	for _, tc := range []struct {
+		name string
+		data []byte
+	}{
+		{
+			name: "overlapping ranges",
+			data: []byte{0, 2, 0, 2, 0, 2, 0, 4, 0, 0, 0, 4, 0, 5, 0, 3},
+		},
+		{
+			name: "non-contiguous coverage index",
+			data: []byte{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 5, 0, 6, 0, 3},
+		},
+		{
+			name: "descending glyph range",
+			data: []byte{0, 2, 0, 1, 0, 5, 0, 4, 0, 0},
+		},
+		{
+			name: "glyph outside font",
+			data: []byte{0, 2, 0, 1, 0, 5, 0, 8, 0, 0},
+		},
+		{
+			name: "truncated range array",
+			data: []byte{0, 2, 0, 2, 0, 1, 0, 2, 0, 0},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if glyphs, err := parseOpenTypeCoverage(tc.data, 8); err == nil {
+				t.Fatalf("accepted malformed Format 2 Coverage: %v", glyphs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeContextCoverageFormat1Fixture(t *testing.T) {
 	data := []byte{0, 1, 0, 1, 0, 5}
 	coverage, err := parseOpenTypeCoverage(data, 64)
