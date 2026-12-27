@@ -1302,6 +1302,11 @@ func TestBidiVisualClusterOrderPersistsNestedOverrideDirections(t *testing.T) {
 		}
 	}
 
+	overrideDirections := bidiExplicitOverrideDirections(clusters)
+	for index, direction := range overrideDirections {
+		clusters[index].direction = direction
+		clusters[index].span.Direction = direction
+	}
 	bidiVisualClusterOrder(clusters, false, make([]int, len(clusters)))
 
 	want := map[string]string{
