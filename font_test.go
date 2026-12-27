@@ -26403,7 +26403,7 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 		put16(data, 28, 0)
 		put16(data, featureList, 1)
 		copy(data[featureList+2:], tag)
-		put16(data, featureList+6, 8)
+		put16(data, featureList+6, 10)
 		put16(data, 42, 0)
 		put16(data, 44, 1)
 		put16(data, 46, 0)
