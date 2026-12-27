@@ -28181,8 +28181,21 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the executor returns the deterministic GSUB nested lookup depth-limit error.
 - [x] Assert the rejected ChainContext operation leaves the original shaped clusters unchanged.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user confirmed all tests pass on the current `main` (2026-12-28).
 
-**Status:** IN_PROGRESS — nested ChainContext depth-boundary/atomicity regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). ChainContext depth-limit rejection is deterministic and leaves the original shaped clusters unchanged. CI is ignored.
 
 **Acceptance:** ChainContextSubst cannot execute at or beyond the configured nested lookup depth limit, and rejection does not mutate shaped clusters.
+
+
+## GSUB Stage 4082 — Accept the final valid nested ChainContext depth (2026-12-28)
+
+- [x] Add an execution regression at `maxOpenTypeGSUBNestedLookupDepth-1`, the last permitted depth.
+- [x] Assert a matching ChainContextSubst succeeds at that boundary.
+- [x] Assert the lookup is removed from the active recursion path after successful return and can be entered again.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — last-valid-depth and active-path cleanup regression committed directly to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** The GSUB nested lookup depth limit is an exclusive upper bound: depth limit minus one succeeds, and successful ChainContext execution always releases its active lookup-path entry.
