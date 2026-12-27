@@ -7,7 +7,7 @@
 - [x] Commit implementation and tests directly to `main` (`0e65fc25`, `92775de6`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — scalar validation now enforces the sign relationship between each nonzero peak and its intermediate start/end bounds. Four focused cases cover invalid half-crossing regions and valid zero boundaries. The user has not yet supplied local validation for this stage. CI is ignored.
+**Status:** IN PROGRESS — scalar validation enforces the sign relationship between each nonzero peak and its intermediate start/end bounds. Four focused cases cover invalid half-crossing regions and valid zero boundaries. The latest user run reported only the Stage 98 asymmetric interpolation case; Stage 99 still awaits explicit confirmation against the current committed tree. CI is ignored.
 
 **Acceptance:** Invalid GVAR intermediate regions cannot place a nonzero peak's support boundary on the opposite side of zero; valid regions with a zero start for positive peaks or zero end for negative peaks remain accepted; the full user-local suite passes. CI is ignored.
 
@@ -21,7 +21,7 @@
 - [x] Keep all coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — the latest user run isolated one invalid asymmetric-region fixture: axis 1 crossed zero with a nonzero peak, which OpenType forbids. The test now uses an upper bound of zero while retaining asymmetric per-axis interpolation (`16be6517`). Production validation remains unchanged; rerun the full local suite before closing this stage. CI is ignored.
+**Status:** IN PROGRESS — the user still reported the asymmetric interpolation case failing after the prior endpoint adjustment. The fixture now uses a strictly negative second-axis interval (`-0.75 → -0.25 → -0.125`) and coordinate `-0.1875`, yielding a per-axis scalar of `0.5` and total product `0.25` (`a021f6a4`). The independent Stage 99 cases retain explicit legal zero-boundary coverage. Await a fresh full-suite run. CI is ignored.
 
 **Acceptance:** Multi-axis intermediate tuple scalars multiply each axis's independently evaluated support scalar; a zero scalar on any axis deactivates the tuple; malformed dimensions and coordinates continue to be rejected. The user's full local suite passes. CI is ignored.
 
