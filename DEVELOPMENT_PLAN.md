@@ -27295,6 +27295,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a case with non-empty Backtrack/Input and empty Lookahead.
 - [x] Assert the surviving Coverage groups retain their respective glyph sets.
 - [x] Keep both cases in the existing `font_gdef_test.go`; no new test file.
-- [ ] Run the focused independent-empty-group tests and full local suite after synchronizing `main`.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
 
-**Status:** IMPLEMENTED — tests committed as `c59fe00913da7abcc8b89273238c04bc40d6ce79` and corrected in `1bf3a6e8418d114d6e207c3087403b9bafd0f988`; local validation pending.
+**Status:** COMPLETED — independent empty optional-group cases committed in `c59fe00913da7abcc8b89273238c04bc40d6ce79` and corrected in `1bf3a6e8418d114d6e207c3087403b9bafd0f988`.
+
+## GPOS Stage 4041 — Preserve ChainContextPos format 3 Coverage group order — 2026-12-27
+
+- [x] Add distinct Backtrack, Input, and Lookahead Coverage tables with distinguishable glyph IDs.
+- [x] Verify Backtrack and Lookahead groups preserve their encoded order, including nearest-to-farthest sequence.
+- [x] Verify Input Coverage remains correctly associated between the two optional groups.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused ordering test and full local suite after synchronizing `main`.
+
+**Status:** IMPLEMENTED — parser regression test committed as `d2e6a5af261bf930f9bdde0ce47a546e740fa13d`; local validation pending.
