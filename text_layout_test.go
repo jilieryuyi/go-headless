@@ -1072,3 +1072,109 @@ func TestBuildTextLinesKeepsLRIContentLTRInsideRTLParagraph(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\\u2067א\\u2066BC\\u2069ב\\u2069D"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\\u2067", Advance: 0},
+		{Text: "א", Advance: 4},
+		{Text: "\\u2066", Advance: 0},
+		{Text: "B", Advance: 4},
+		{Text: "C", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "ב", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "D", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+
+	var visualText string
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	var visible strings.Builder
+	for _, r := range visualText {
+		if r != '\\u2066' && r != '\\u2067' && r != '\\u2069' {
+			visible.WriteRune(r)
+		}
+	}
+	if got, want := visible.String(), "AבBCאD"; got != want {
+		t.Fatalf("nested-isolate visible order = %q, want %q (full visual text %q)", got, want, visualText)
+	}
+	if len(spans) != len(clusters) {
+		t.Fatalf("nested-isolate spans = %#v, want %d source clusters", spans, len(clusters))
+	}
+	seen := make(map[int]bool, len(spans))
+	for _, span := range spans {
+		if seen[span.StartByte] {
+			t.Errorf("source byte %d appears more than once in visual spans", span.StartByte)
+		}
+		seen[span.StartByte] = true
+	}
+	for _, offset := range []int{0, 1, 4, 7, 8, 9, 10, 13, 16, 19} {
+		if !seen[offset] {
+			t.Errorf("original source byte %d missing from visual spans", offset)
+		}
+	}
+	for _, span := range spans {
+		if (span.Text == "א" || span.Text == "ב") && span.Direction != "rtl" {
+			t.Errorf("nested RTL isolate cluster %q direction = %q, want rtl", span.Text, span.Direction)
+		}
+		if (span.Text == "B" || span.Text == "C") && span.Direction != "ltr" {
+			t.Errorf("nested LTR isolate cluster %q direction = %q, want ltr", span.Text, span.Direction)
+		}
+	}
+}
+
+func TestBuildTextLinesLeavesUnmatchedPDIAsNeutralControl(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\\u2069B"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\\u2069", Advance: 0},
+		{Text: "B", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	var visualText string
+	var spans []TextSourceSpan
+	for _, fragment := range lines[0].Fragments {
+		visualText += fragment.Text
+		spans = append(spans, fragment.SourceSpans...)
+	}
+	if visualText != text {
+		t.Fatalf("unmatched PDI visual text = %q, want unchanged %q", visualText, text)
+	}
+	wantStarts := []int{0, 1, 4}
+	if len(spans) != len(wantStarts) {
+		t.Fatalf("unmatched PDI spans = %#v, want %d clusters", spans, len(wantStarts))
+	}
+	for i, span := range spans {
+		if span.StartByte != wantStarts[i] {
+			t.Errorf("unmatched PDI span %d (%q) starts at byte %d, want %d", i, span.Text, span.StartByte, wantStarts[i])
+		}
+	}
+}
