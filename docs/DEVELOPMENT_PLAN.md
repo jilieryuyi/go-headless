@@ -2,14 +2,14 @@
 
 ## Stage 244 — Verify contextual GPOS LookupFlag execution fails closed (2026-12-28)
 
-- [ ] Trace how validated lookup flags flow from GPOS table decoding into contextual lookup application.
-- [ ] Add regression cases for contextual records that reference lookups carrying unsupported or structurally unavailable filtering metadata.
-- [ ] Verify unsupported execution is rejected explicitly rather than silently applying a lookup with weakened filtering semantics.
+- [x] Trace how validated lookup flags flow from GPOS table decoding into contextual lookup application.
+- [x] Add regression cases for referenced lookups with missing GDEF GlyphClassDef and out-of-range MarkFilteringSet metadata, plus a contextual parent with missing GlyphClassDef.
+- [x] Verify unsupported execution is rejected explicitly without mutating the staged glyph run.
 - [ ] Add a differential/fuzz invariant for the fail-closed behavior where the parser and executor share the same support boundary.
-- [ ] Keep all coverage in the existing `font_test.go`; do not add a test file or dependency.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — next focused correctness task after Stage 243. The acceptance boundary is explicit rejection of unsupported contextual LookupFlag execution without changing supported lookup behavior.
+**Status:** IN_PROGRESS — execution-time validation now delegates to the same LookupFlag/GDEF validator used during SFNT parsing, for both referenced lookups and contextual parents. Regression coverage exercises unavailable GlyphClassDef and MarkGlyphSet metadata and verifies transactional non-mutation. Differential fuzzing and user-local validation remain pending. CI is ignored.
 
 **Acceptance:** No contextual GPOS lookup may execute with filtering semantics that the engine cannot faithfully honor; supported flags retain their existing behavior, and unsupported cases produce a deterministic error.
 ## Stage 243 — Differential-fuzz OpenType LookupFlag validation (2026-12-28)
