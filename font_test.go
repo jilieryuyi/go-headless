@@ -34316,3 +34316,29 @@ func TestApplyOpenTypeReverseChainMultipleContextCoverages(t *testing.T) {
 		}
 	})
 }
+
+
+func TestApplyOpenTypeReverseChainSubtablePrecedence(t *testing.T) {
+	t.Run("first matching rule wins", func(t *testing.T) {
+		rules := []*openTypeReverseChainSingleSubstitutionRule{
+			{Backtrack: [][]uint16{{4}}, Input: map[uint16]uint16{5: 9}},
+			{Backtrack: [][]uint16{{4}}, Input: map[uint16]uint16{5: 10}},
+		}
+		clusters := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, rules, gsubLookupFilter{})
+		if clusters[1].GlyphID != 9 {
+			t.Fatalf("first matching ReverseChain rule output = %d, want 9", clusters[1].GlyphID)
+		}
+	})
+	t.Run("later rule is tried after earlier context mismatch", func(t *testing.T) {
+		rules := []*openTypeReverseChainSingleSubstitutionRule{
+			{Backtrack: [][]uint16{{3}}, Input: map[uint16]uint16{5: 9}},
+			{Backtrack: [][]uint16{{4}}, Input: map[uint16]uint16{5: 10}},
+		}
+		clusters := []ShapedCluster{{GlyphID: 4, HasGlyph: true}, {GlyphID: 5, HasGlyph: true}}
+		applyOpenTypeReverseChainSingleSubstitution(clusters, rules, gsubLookupFilter{})
+		if clusters[1].GlyphID != 10 {
+			t.Fatalf("fallback ReverseChain rule output = %d, want 10", clusters[1].GlyphID)
+		}
+	})
+}
