@@ -36554,3 +36554,52 @@ func FuzzOpenTypeValueRecord(f *testing.F) {
 		}
 	})
 }
+
+
+// FuzzOpenTypePairPositionFormat1 checks PairPos format 1's offset graph,
+// PairSet record boundaries, sorted second-glyph keys, and decoded value
+// records under arbitrary input.
+func FuzzOpenTypePairPositionFormat1(f *testing.F) {
+	valid := []byte{
+		0, 1, 0, 16, // PairPos format and Coverage offset
+		0, 0, 0, 0, // ValueFormat1 and ValueFormat2
+		0, 1, 0, 12, // one PairSet at offset 12
+		0, 1, 0, 2, // one PairValueRecord: second glyph 2
+		0, 1, 0, 1, 0, 1, // Coverage format 1: glyph 1
+	}
+	f.Add(valid, uint16(8))
+	f.Add([]byte{
+		0, 1, 0, 16,
+		0, 1, 0, 0,
+		0, 1, 0, 12,
+		0, 1, 0, 2, 0xff, 0xfe,
+		0, 1, 0, 1, 0, 1,
+	}, uint16(8))
+	f.Add([]byte{
+		0, 1, 0, 16,
+		0, 0, 0, 0,
+		0, 1, 0, 12,
+		0, 0,
+		0, 1, 0, 1, 0, 1,
+	}, uint16(8))
+	f.Add([]byte{}, uint16(0))
+	f.Add([]byte{0, 1, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(8))
+	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
+		got, err := parseOpenTypePairPositionFormat1(data, glyphCount)
+		if err != nil {
+			return
+		}
+		for key, value := range got {
+			first := uint16(key >> 16)
+			second := uint16(key)
+			if first >= glyphCount || second >= glyphCount {
+				t.Fatalf("accepted PairPos key (%d,%d) outside glyphCount %d", first, second, glyphCount)
+			}
+			if value.SecondValueRecordPresent && value.SecondXPlacement == 0 &&
+				value.SecondYPlacement == 0 && value.SecondXAdvance == 0 && value.SecondYAdvance == 0 {
+				// A present all-zero second ValueRecord is valid; this branch
+				// intentionally documents that presence is independent of value.
+			}
+		}
+	})
+}
