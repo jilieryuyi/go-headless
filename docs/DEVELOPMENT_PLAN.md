@@ -16,13 +16,15 @@
 ## Stage 56 — Repair remaining two-axis variation fixtures (2026-12-27)
 
 - [x] Trace the remaining FeatureVariations and avar 2.0 failures to two independent test fixtures that still left fvar axis name IDs at reserved value 0.
-- [x] Assign valid user-defined name IDs 256 and 257 to the `wght` and `wdth` axes in the GPOS FeatureVariations fixture and `buildTwoAxisAvar2TestFont`.
-- [x] Extend the existing variation-axis regression test to assert both axis tags and name IDs in the shared two-axis avar2 fixture.
+- [x] Correct `buildTwoAxisAvar2TestFont` with valid `wght`/256 and `wdth`/257 metadata; its existing regression assertion confirms both records.
+- [x] Re-check the reported failures against the committed GPOS fixture and discover its `wght` name ID was still zero (the earlier edit had only assigned the `wdth` ID).
+- [x] Assign the GPOS FeatureVariations fixture's `wght` axis name ID 256 and retain `wdth` name ID 257.
+- [x] Add a direct assertion in `TestSelectedGPOSFeatureVariationsReplaceBaseFeatureLookups` for both fvar axis tags and name IDs.
 - [x] Keep all changes in the existing `font_test.go`; no new test files.
-- [x] Commit directly to `main` (`331da5e`).
+- [x] Commit directly to `main` (`ca41b7c`, `abe63df`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation and inspect remaining failures. CI is ignored.
 
-**Status:** IN_PROGRESS — both fixture roots corrected; local full-suite validation is pending.
+**Status:** IN_PROGRESS — both reported fixture roots now have direct metadata assertions; local full-suite validation is pending.
 
 **Acceptance:** FeatureVariations and avar 2.0 fixtures carry valid fvar axis metadata, malformed reserved IDs remain rejected, and all local tests pass. CI is ignored.
 
