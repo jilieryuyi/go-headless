@@ -8609,3 +8609,13 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Re-run the full Go test suite.
 
 **Status:** FIXTURE CORRECTED; LOCAL VALIDATION PENDING. The previous fixture forked one level too early, so its deepest nested reference reached depth 32 and correctly returned no error. This was a test-construction defect, not evidence that the depth guard failed.
+
+
+### Stage 4090 follow-up — Isolate nested overflow dispatch
+
+- [x] Invoke the contextual lookup-at-position executor directly in the rollback fixture, matching the existing recursion-boundary tests and removing outer cursor iteration from the regression's scope.
+- [x] Preserve the two-record ordering: a depth-32 SinglePos adjustment followed by a nested ContextPos reference that must enter depth 33.
+- [ ] Verify the focused recursion-depth test locally.
+- [ ] Verify the full test suite locally.
+
+**Status:** TEST PATH NARROWED; LOCAL VALIDATION PENDING. The reported nil error indicates that the nested fixture did not exercise the intended failing dispatch through the wrapper path. The direct executor call isolates contextual recursion and transactional staging; it is not considered fixed until the user reruns the regression.
