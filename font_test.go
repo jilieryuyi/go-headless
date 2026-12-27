@@ -12391,8 +12391,8 @@ func TestOpenTypePairPositionFormat1VariationIndexReferencesParseAndExecute(t *t
 	data := make([]byte, 42)
 	binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
 	binary.BigEndian.PutUint16(data[2:], 24) // Coverage
-	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
-	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(data[4:], 0x0044) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(data[6:], 0x0022) // second YPlacementDevice
 	binary.BigEndian.PutUint16(data[8:], 1) // one PairSet
 	binary.BigEndian.PutUint16(data[10:], 12) // PairSet offset
 	binary.BigEndian.PutUint16(data[12:], 1) // one pair
@@ -12456,15 +12456,16 @@ func TestOpenTypePairPositionFormat1VariationIndexReferenceBounds(t *testing.T) 
 		data := make([]byte, size)
 		binary.BigEndian.PutUint16(data[0:], 1) // PairPos format 1
 		binary.BigEndian.PutUint16(data[2:], 24) // Coverage
-		binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
-		binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+		binary.BigEndian.PutUint16(data[4:], 0x0044) // first XAdvanceDevice
+		binary.BigEndian.PutUint16(data[6:], 0x0022) // second YPlacementDevice
 		binary.BigEndian.PutUint16(data[8:], 1)
 		binary.BigEndian.PutUint16(data[10:], 12) // PairSet
 		binary.BigEndian.PutUint16(data[12:], 1)
 		binary.BigEndian.PutUint16(data[14:], 4)
-		binary.BigEndian.PutUint16(data[16:], uint16(firstOffset))
-		binary.BigEndian.PutUint16(data[18:], 2)
-		binary.BigEndian.PutUint16(data[20:], uint16(secondOffset))
+		binary.BigEndian.PutUint16(data[16:], 1) // first XAdvance
+		binary.BigEndian.PutUint16(data[18:], uint16(firstOffset))
+		binary.BigEndian.PutUint16(data[20:], 2) // second YPlacement
+		binary.BigEndian.PutUint16(data[22:], uint16(secondOffset))
 		// Coverage format 1: first glyph 3.
 		binary.BigEndian.PutUint16(data[24:], 1)
 		binary.BigEndian.PutUint16(data[26:], 1)
