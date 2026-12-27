@@ -301,8 +301,11 @@ func itemVariationStoreItemDataRanges(data []byte) ([]variationStorageRange, err
 		if offset < headerEnd || offset > uint64(len(data))-6 {
 			return nil, fmt.Errorf("goheadless: invalid ItemVariationData extent")
 		}
-		// A map beginning in the six-byte subtable header can corrupt the
-		// dimensions themselves. The caller can classify this immediately.
+		// Reject even a partial fixed-header intrusion before interpreting
+		// VariationRegionList bytes as ItemVariationData dimensions.
+		if offset < regionEnd && offset+6 > regionOffset {
+			return nil, fmt.Errorf("goheadless: ItemVariationData overlaps VariationRegionList")
+		}
 		itemCount := uint64(binary.BigEndian.Uint16(data[int(offset) : int(offset)+2]))
 		wordRaw := binary.BigEndian.Uint16(data[int(offset)+2 : int(offset)+4])
 		wordCount := uint64(wordRaw & 0x7fff)
