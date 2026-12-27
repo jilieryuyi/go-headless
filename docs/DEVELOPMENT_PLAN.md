@@ -1,12 +1,24 @@
+## Stage 238 — Differential-fuzz contextual sibling boundary lookup (2026-12-28)
+
+- [x] Add a fuzz target that generates sorted boundary slices, offsets, and fallback limits.
+- [x] Compare binary-search results against an independent linear oracle for every input.
+- [x] Include seeds for empty, duplicate, ascending, descending-derived, and fallback-before-next-boundary cases.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — differential fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Binary-search child-boundary lookup is behaviorally equivalent to the previous linear minimum-next-boundary rule across generated sorted inputs and fallback constraints.
+
 ## Stage 237 — Bound contextual child-table boundary lookup cost (2026-12-28)
 
 - [x] Replace repeated linear sibling-offset scans with binary search over sorted child-table boundaries.
 - [x] Sort each parent boundary set once while preserving original rule-offset iteration order.
 - [x] Add direct regression coverage for before-first, between, after-last, fallback-limited, and empty boundary sets.
 - [x] Keep tests in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — bounded lookup implementation and regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Repeated contextual child-table boundary resolution scales logarithmically per lookup rather than rescanning every sibling offset, without changing decoded rule order or table bounds.
 

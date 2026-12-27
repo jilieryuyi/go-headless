@@ -36256,6 +36256,49 @@ func FuzzOpenTypeCoverageTableSize(f *testing.F) {
 // sizing and the SequenceIndex/LookupListIndex bounds on accepted records.
 // FuzzOpenTypeContextCoverageSiblings checks offset ordering, shared sibling
 // references, and the bounded parsing of contextual Coverage tables.
+func FuzzContextualSiblingEndMatchesLinearOracle(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 255, 12, 24, 48, 96},
+		{24, 128, 12, 24, 24, 48, 96},
+		{96, 40, 12, 48, 96},
+		{255, 0, 1, 2, 3, 4},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 258 {
+			data = data[:258]
+		}
+		offset, fallback := 0, 0
+		boundaryBytes := data
+		if len(data) > 0 {
+			offset = int(data[0])
+			boundaryBytes = data[1:]
+		}
+		if len(data) > 1 {
+			fallback = int(data[1])
+			boundaryBytes = data[2:]
+		}
+		boundaries := make([]int, len(boundaryBytes))
+		for i, value := range boundaryBytes {
+			boundaries[i] = int(value)
+		}
+		sort.Ints(boundaries)
+
+		want := fallback
+		for _, boundary := range boundaries {
+			if boundary > offset && boundary < want {
+				want = boundary
+			}
+		}
+		if got := contextualSiblingEnd(offset, boundaries, fallback); got != want {
+			t.Fatalf("contextualSiblingEnd(%d, %v, %d) = %d, linear oracle wants %d",
+				offset, boundaries, fallback, got, want)
+		}
+	})
+}
+
 func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 	coverage := []byte{0, 1, 0, 1, 0, 2}
 	f.Add(coverage, []byte{0, 0}, uint16(8))
