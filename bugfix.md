@@ -6723,5 +6723,5 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The test mirrors the validated UseMarkFilteringSet handoff but uses a GDEF 1.0 MarkAttachClassDef and GSUB LookupFlag MarkAttachmentType = 1.
 - The contextual substitution should skip the intervening Mark, replace the second input with glyph 4, and let GPOS SinglePos apply XAdvance +25 to glyph 4 only.
 - The skipped mark cluster is asserted unchanged.
-- Commit: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739`.
+- Commits: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739` (initial handoff fixture) and `9ac8ea977ec377db17d0fdf401b71391d05c0e14` (correct MarkAttachmentType mark-text assertion).
 - **Validation:** Pending focused and full local test runs. No production code changed.
