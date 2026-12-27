@@ -378,6 +378,34 @@ func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) er
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
 	for _, operation := range plan {
 		switch operation.LookupType {
+		case 2:
+			filter := gsubLookupFilter{lookupFlag: operation.LookupFlag, markFilteringSet: operation.MarkFilteringSet, glyphDefinition: operation.GlyphDefinition}
+			for position := 0; position < len(shaped.Clusters); position++ {
+				cluster := shaped.Clusters[position]
+				if !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) { continue }
+				for _, subtable := range operation.MultipleSubtables {
+					outputs, matched := subtable[cluster.GlyphID]
+					if !matched { continue }
+					replacements := make([]ShapedCluster, len(outputs))
+					for i, glyph := range outputs {
+						replacement := cluster
+						replacement.GlyphID = glyph
+						replacement.HasGlyph = true
+						replacement.Advance = 0
+						replacement.LigatureComponents = nil
+						if i > 0 { replacement.Text = "" }
+						replacement.BreakAfter = cluster.BreakAfter && i == len(outputs)-1
+						replacements[i] = replacement
+					}
+					updated := make([]ShapedCluster, 0, len(shaped.Clusters)+len(outputs)-1)
+					updated = append(updated, shaped.Clusters[:position]...)
+					updated = append(updated, replacements...)
+					updated = append(updated, shaped.Clusters[position+1:]...)
+					shaped.Clusters = updated
+					position += len(outputs)-1
+					break
+				}
+			}
 		case 3:
 			// Choose the first encoded alternate deterministically, and honor
 			// Lookup subtable precedence by stopping at the first Coverage hit.
