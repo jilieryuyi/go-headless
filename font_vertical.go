@@ -80,6 +80,35 @@ func (f *FontContainer) GlyphVerticalOriginY(glyph uint16) (int16, error) {
 	if glyph >= fontMetrics.GlyphCount {
 		return 0, errors.New("goheadless: invalid vertical origin glyph index")
 	}
+	// TrueType outlines carry their vertical-origin data in the glyph
+	// bounding box and vmtx top side bearing. A VORG table is defined for
+	// CFF outlines and must be ignored when glyf data is present.
+	if _, hasGlyf := f.Table("glyf"); hasGlyf {
+		_, topBearing, metricErr := f.GlyphVerticalMetrics(glyph)
+		if metricErr != nil {
+			return 0, metricErr
+		}
+		glyphData, glyphErr := f.glyphData(glyph)
+		if glyphErr != nil {
+			return 0, glyphErr
+		}
+		var yMax int64
+		if len(glyphData) != 0 {
+			if len(glyphData) < 10 {
+				return 0, errors.New("goheadless: truncated glyph header for vertical origin")
+			}
+			yMin := int64(int16(binary.BigEndian.Uint16(glyphData[4:6])))
+			yMax = int64(int16(binary.BigEndian.Uint16(glyphData[8:10])))
+			if yMax < yMin {
+				return 0, errors.New("goheadless: invalid glyph bounds for vertical origin")
+			}
+		}
+		origin := yMax + int64(topBearing)
+		if origin < -32768 || origin > 32767 {
+			return 0, errors.New("goheadless: vertical origin exceeds design-unit range")
+		}
+		return int16(origin), nil
+	}
 	table, ok := f.Table("VORG")
 	if !ok || len(table) < 8 {
 		return 0, errors.New("goheadless: missing or truncated VORG table")
