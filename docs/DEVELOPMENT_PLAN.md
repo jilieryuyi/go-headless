@@ -6440,3 +6440,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — actual argument-count defect is corrected and statically re-audited. Local Go compilation/tests have not been run in this environment.
 
 **Commit:** `54c37f9` (add missing nested ChainContextSubst graph arguments).
+
+
+## GSUB Stage 3924 — Propagate nested ChainContextSubst cluster removals — 2026-12-27
+
+- [x] Preserve the existing two-result ChainContextSubst executor API for top-level callers while adding an internal removal-aware execution path.
+- [x] Return nested LigatureSubst removals in the ChainContextSubst invocation's entry-cluster coordinate space.
+- [x] Propagate those removals to the parent ContextSubst origin/SequenceIndex remapper before later SubstLookupRecords execute.
+- [x] Add a consolidated font_test.go regression where a nested ChainContextSubst ligates two earlier inputs and a later parent SequenceIndex=3 action must still target the original fourth input.
+- [ ] Run focused nested ChainContextSubst tests, gofmt, and go test ./... -json -timeout=300s on the synchronized main checkout.
+
+**Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING. The prior graph path discarded the removal list returned by the shared ContextSubst executor, so a parent rule could retain stale cluster positions after a nested ChainContextSubst ligature. The new internal path returns those removals and feeds them into the parent's existing origin-position remapper. The regression asserts both the ligature result and the later parent SequenceIndex target.
+
+**Next:** Validate Stage 3924. Then add SFNT-level mixed LookupList ordering coverage where a top-level ChainContextSubst lookup changes the glyph stream consumed by a later top-level lookup, and test malformed nested Type-6 lookup graphs for no-mutation behavior.
