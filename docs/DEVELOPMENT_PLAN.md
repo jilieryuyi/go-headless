@@ -1,11 +1,23 @@
+## Stage 235 — Exercise high-cardinality ChainContextPos Format 2 class sets (2026-12-28)
+
+- [x] Add a valid 1,024-class-set ChainContextPos Format 2 fixture.
+- [x] Keep Coverage and Backtrack/Input/Lookahead ClassDef tables independently bounded.
+- [x] Assert the parser accepts every empty ChainPosClassSet without producing phantom rules.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** ChainContextPos Format 2 safely handles large legal class-set fan-out while preserving section boundaries and empty-set semantics.
+
 ## Stage 234 — Exercise high-cardinality ContextPos Format 2 class sets (2026-12-28)
 
 - [x] Add a valid 1,024-class-set Format 2 fixture with independently bounded empty PosClassSet tables.
 - [x] Assert the parser accepts all class sets and produces no phantom contextual rules.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation. The previously reported full-suite pass predates this new test and is not treated as validation of this stage.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** ContextPos Format 2 safely handles a large legal class-set fan-out, preserving empty-set semantics and bounded sibling-table parsing.
 

@@ -37095,6 +37095,50 @@ func TestOpenTypeContextPositionFormat2HandlesManyClassSets(t *testing.T) {
 	}
 }
 
+// TestOpenTypeChainContextPositionFormat2HandlesManyClassSets exercises
+// large valid class-set fan-out across all three ClassDef sections.
+func TestOpenTypeChainContextPositionFormat2HandlesManyClassSets(t *testing.T) {
+	const classSetCount = 1024
+	headerEnd := 12 + classSetCount*2
+	coverageOffset := headerEnd + classSetCount*2
+	backtrackOffset := coverageOffset + 6
+	inputOffset := backtrackOffset + 6
+	lookaheadOffset := inputOffset + 6
+	data := make([]byte, lookaheadOffset+6)
+
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], uint16(coverageOffset))
+	binary.BigEndian.PutUint16(data[4:], uint16(backtrackOffset))
+	binary.BigEndian.PutUint16(data[6:], uint16(inputOffset))
+	binary.BigEndian.PutUint16(data[8:], uint16(lookaheadOffset))
+	binary.BigEndian.PutUint16(data[10:], classSetCount)
+	for i := 0; i < classSetCount; i++ {
+		setOffset := headerEnd + i*2
+		binary.BigEndian.PutUint16(data[12+i*2:], uint16(setOffset))
+		// Each empty ChainPosClassSet consists of a zero ChainPosRuleCount.
+		binary.BigEndian.PutUint16(data[setOffset:], 0)
+	}
+
+	// Coverage format 1 containing glyph zero.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 0)
+	// Three independent empty ClassDef format 1 tables.
+	for _, offset := range []int{backtrackOffset, inputOffset, lookaheadOffset} {
+		binary.BigEndian.PutUint16(data[offset:], 1)
+		binary.BigEndian.PutUint16(data[offset+2:], 0)
+		binary.BigEndian.PutUint16(data[offset+4:], 0)
+	}
+
+	rules, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 2 rejected %d valid empty class sets: %v", classSetCount, err)
+	}
+	if len(rules) != 0 {
+		t.Fatalf("ChainContextPos Format 2 produced %d rules from empty class sets, want none", len(rules))
+	}
+}
+
 func TestOpenTypeChainContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
 	data := make([]byte, 52)
 	binary.BigEndian.PutUint16(data[0:], 2)
