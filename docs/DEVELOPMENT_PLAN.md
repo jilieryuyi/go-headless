@@ -1,17 +1,13 @@
-## Stage 4x — Correct OS/2 typographic MVAR fixture tags (2026-12-27)
+## Stage 4x — Correct OS/2 typographic MVAR tag semantics (2026-12-27)
 
-- [x] Re-read the current MVAR parser and FontMetricsWithVariations application paths for OS/2 metrics.
-- [x] Trace the failing fixture's actual ValueRecords and ItemVariationStore deltas: xhgt/cpht correctly adjust x-height/cap-height, and hcla/hcld correctly adjust Windows clipping ascent/descent.
-- [x] Identify the fixture defect: it expected TypoAscent/TypoDescent/TypoLineGap to change but omitted their specified MVAR tags tasc/tdsc/tlgp. The production mapping already applies those tags to the OS/2 typographic metrics.
-- [x] Add the three missing sorted ValueRecords to the existing TestFontMetricsWithMVAROS2 fixture, reusing the existing ItemVariationStore delta rows and keeping all coverage in font_test.go.
-- [x] Trace the complete failure after the fixture update: production already applied tasc/tdsc/tlgp, but isKnownMVARValueTag omitted them and rejected these standard tags.
-- [x] Register tasc/tdsc/tlgp as standard MVAR ValueTags and extend TestMVARStandardValueTagRegistry in the existing font_test.go.
-- [ ] Obtain user-reported focused and full local validation: go test ./... -json -timeout=300s.
+- [x] Re-read the current MVAR parser and OS/2 metric application paths.
+- [x] Verify against the OpenType MVAR specification that `hasc`, `hdsc`, and `hlgp` target OS/2.sTypoAscender, OS/2.sTypoDescender, and OS/2.sTypoLineGap; `tasc`, `tdsc`, and `tlgp` are not standard MVAR tags.
+- [x] Correct the production mapping: apply `hasc`/`hdsc`/`hlgp` to OS/2 typographic metrics, not hhea-derived `Ascent`/`Descent`/`LineGap`; retain `hcla`/`hcld` for Windows clipping metrics.
+- [x] Remove unsupported pseudo-standard `tasc`/`tdsc`/`tlgp` tags from the registry and tests.
+- [x] Update the existing MVAR regressions: fonts without OS/2 retain unchanged hhea metrics; OS/2 typographic metrics vary through the documented tags.
+- [ ] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s`.
 
-**Status:** IN_PROGRESS — fixture, production tag registry, and standard-tag regression coverage are committed to main; awaiting local validation. CI is ignored.
-
-**Acceptance:** OS/2 typographic metrics are varied by tasc/tdsc/tlgp; parser recognizes all three as standard tags; clipping metrics remain varied by hcla/hcld; x-height/cap-height remain varied by xhgt/cpht; focused and full local tests pass.
-
+**Status:** IN_PROGRESS — specification-correct mapping and regressions committed to main; awaiting local validation. CI is ignored.
 ---
 
 ## Stage 4w — Reconcile GPOS aliased LangSys regression report (2026-12-27)
