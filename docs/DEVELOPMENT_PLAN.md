@@ -172,9 +172,9 @@
 - [x] Verify both records are retained and independently evaluate to the shared delta.
 - [x] Reuse the existing `font_test.go` and MVAR fixture helper; no new test file and no production-code change.
 - [x] Commit directly to `main` (`174cabd1`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — valid shared VariationIndex references across distinct MVAR ValueTags now have direct parse-and-evaluate coverage; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — valid shared VariationIndex references across distinct MVAR ValueTags now have direct parse-and-evaluate coverage; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** Multiple distinct MVAR ValueRecords may reuse one valid delta set without being discarded or mis-evaluated; invalid references remain rejected by existing coverage; complete local tests pass. CI is ignored.
 ## Stage 134 — Verify MVAR records across distinct outer delta-set indices (2026-12-28)
@@ -184,8 +184,19 @@
 - [x] Verify each ValueRecord resolves and evaluates the expected delta from its own outer subtable.
 - [x] Reuse the existing `font_test.go` file; no new test file and no production-code change.
 - [x] Commit directly to `main` (`d976e453`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — MVAR now has direct coverage for both shared delta-set references and distinct outer ItemVariationData references; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR now has direct coverage for both shared delta-set references and distinct outer ItemVariationData references; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** MVAR ValueRecords resolve the correct delta row across multiple outer indices without cross-subtable confusion; complete local tests pass. CI is ignored.
+## Stage 135 — Verify additive deltas for repeated ItemVariationStore region references (2026-12-28)
+
+- [x] Build an ItemVariationData row with two columns that both reference the same valid VariationRegion.
+- [x] Add an MVAR ValueRecord and verify both column deltas contribute to the evaluated result (100 + 200 = 300).
+- [x] Reuse the existing `font_test.go` file and MVAR fixture helper; no new test file and no production-code change.
+- [x] Commit directly to `main` (`118e3d31`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — repeated region references now have direct end-to-end MVAR evaluation coverage; full local validation is pending. CI is ignored.
+
+**Acceptance:** Repeated references to the same VariationRegion remain distinct delta columns and their contributions are accumulated; complete local tests pass. CI is ignored.
