@@ -108,8 +108,9 @@ func (f *FontContainer) parsedVVAR(overrides map[string]float64) (*vvarTable, []
 	return parsed, coordinates, nil
 }
 
-// GlyphVerticalMetricsWithVariations returns HVAR-style adjusted advance height
-// and top side bearing in design units. The static API remains unchanged.
+// GlyphVerticalMetricsWithVariations returns variation-aware vertical metrics
+// in design units. VVAR is authoritative when present; otherwise TrueType
+// simple glyphs use gvar phantom points. The static API remains unchanged.
 func (f *FontContainer) GlyphVerticalMetricsWithVariations(glyph uint16, overrides map[string]float64) (float64, float64, error) {
 	advance, bearing, err := f.GlyphVerticalMetrics(glyph)
 	if err != nil {
