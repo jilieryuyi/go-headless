@@ -19389,6 +19389,19 @@ func TestSFNTShaperExecutesAlternateSubstitutionLookup(t *testing.T) {
 		t.Fatalf("invalid alternate feature tag error = %v", err)
 	}
 
+	t.Run("alternate feature is opt-in", func(t *testing.T) {
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "a", HasGlyph: true},
+			{GlyphID: 2, Text: "b", HasGlyph: true},
+		}}
+		if err := (SFNTShaper{Font: makeFont(false)}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+			t.Fatalf("apply default GSUB features: %v", err)
+		}
+		if shaped.Clusters[0].GlyphID != 1 || shaped.Clusters[1].GlyphID != 2 {
+			t.Fatalf("unrequested alternate feature changed glyphs: %#v", shaped.Clusters)
+		}
+	})
+
 	for _, extensionWrapped := range []bool{false, true} {
 		name := "direct"
 		if extensionWrapped {
