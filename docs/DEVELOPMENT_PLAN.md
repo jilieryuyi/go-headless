@@ -6392,3 +6392,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** IN PROGRESS — compile-blocking stale call sites have been synchronized in the production caller and consolidated font tests. The user-reported compiler errors are addressed in source; local Go compilation has not been run in this environment.
 
 **Commits:** `32b99bc` (production caller), `17afbec` (test call sites).
+
+
+## GSUB Stage 3920 — Fix stale contextual graph call sites — 2026-12-27
+
+- [x] Synchronize the top-level `applyGSUBContextSubstitutions` call with the current contextual graph signature.
+- [x] Synchronize legacy and regression-test helper invocations in `font_test.go`.
+- [x] Audit all production and test invocations for the expanded nested ChainContextSubst argument.
+- [ ] Run gofmt and `go test ./... -json -timeout=300s` locally.
+
+**Status:** IN PROGRESS — the reported compile-time “not enough arguments” call sites are updated; local Go compilation remains unverified in this environment.
+
+**Commits:** `4c354e6` (production call site), `0e77764` (font test call sites).
