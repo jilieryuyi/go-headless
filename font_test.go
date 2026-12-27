@@ -23463,3 +23463,135 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 		}
 	})
 }
+
+
+func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:offset+2], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:offset+4], value) }
+
+	// The DFLT default LangSys selects ccmp (glyph 1 -> 2), while its ENG
+	// LangSys selects locl (glyph 1 -> 3). The arab script reverses that
+	// mapping: default selects locl and ENG selects ccmp.
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 76
+		lookupListOffset  = 102
+	)
+	gsub := make([]byte, lookupListOffset+42)
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, scriptListOffset)
+	put16(gsub, 6, featureListOffset)
+	put16(gsub, 8, lookupListOffset)
+
+	// ScriptList: DFLT at offset 24, arab at offset 50.
+	put16(gsub, scriptListOffset, 2)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 14)
+	copy(gsub[18:22], "arab")
+	put16(gsub, 22, 40)
+
+	// DFLT Script: default LangSys at +10 selects feature 0;
+	// named ENG LangSys at +18 selects feature 1.
+	put16(gsub, 24, 10)
+	put16(gsub, 26, 1)
+	copy(gsub[28:32], "ENG ")
+	put16(gsub, 32, 18)
+	put16(gsub, 34, 0)
+	put16(gsub, 36, 0xffff)
+	put16(gsub, 38, 1)
+	put16(gsub, 40, 0)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 0xffff)
+	put16(gsub, 46, 1)
+	put16(gsub, 48, 1)
+
+	// arab Script: default LangSys selects feature 1;
+	// named ENG LangSys selects feature 0.
+	put16(gsub, 50, 10)
+	put16(gsub, 52, 1)
+	copy(gsub[54:58], "ENG ")
+	put16(gsub, 58, 18)
+	put16(gsub, 60, 0)
+	put16(gsub, 62, 0xffff)
+	put16(gsub, 64, 1)
+	put16(gsub, 66, 1)
+	put16(gsub, 68, 0)
+	put16(gsub, 70, 0xffff)
+	put16(gsub, 72, 1)
+	put16(gsub, 74, 0)
+
+	// FeatureList: ccmp -> lookup 0; locl -> lookup 1.
+	put16(gsub, featureListOffset, 2)
+	copy(gsub[78:82], "ccmp")
+	put16(gsub, 82, 14)
+	copy(gsub[84:88], "locl")
+	put16(gsub, 88, 20)
+	put16(gsub, 90, 0)
+	put16(gsub, 92, 1)
+	put16(gsub, 94, 0)
+	put16(gsub, 96, 0)
+	put16(gsub, 98, 1)
+
+	// Two SingleSubst Format 1 lookups: glyph 1 -> 2 and glyph 1 -> 3.
+	put16(gsub, lookupListOffset, 2)
+	put16(gsub, lookupListOffset+2, 6)
+	put16(gsub, lookupListOffset+4, 24)
+	for i, delta := range []int16{1, 2} {
+		lookup := lookupListOffset + 6 + i*18
+		put16(gsub, lookup, 1)
+		put16(gsub, lookup+4, 1)
+		put16(gsub, lookup+6, 8)
+		subtable := lookup + 8
+		put16(gsub, subtable, 1)
+		put16(gsub, subtable+2, 6)
+		put16(gsub, subtable+4, uint16(delta))
+		put16(gsub, subtable+6, 1)
+		put16(gsub, subtable+8, 1)
+		put16(gsub, subtable+10, 1)
+	}
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for i := 0; i < 8; i++ { put16(hmtx, i*4, 500) }
+
+	fontData := make([]byte, 0)
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	for _, tc := range []struct {
+		name, script, language string
+		want uint16
+	}{
+		{name: "DFLT default LangSys", want: 2},
+		{name: "DFLT named LangSys", script: "DFLT", language: "ENG ", want: 3},
+		{name: "arab default LangSys", script: "arab", want: 3},
+		{name: "arab named LangSys", script: "arab", language: "ENG ", want: 2},
+		{name: "missing language falls back", script: "DFLT", language: "FRA ", want: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
+			shaper := SFNTShaper{Font: font, ScriptTag: tc.script, LanguageTag: tc.language}
+			if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+				t.Fatalf("apply selected GSUB lookup: %v", err)
+			}
+			if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != tc.want {
+				t.Fatalf("shaped glyphs = %#v, want glyph %d", shaped.Clusters, tc.want)
+			}
+		})
+	}
+}
