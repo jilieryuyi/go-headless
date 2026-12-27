@@ -1680,10 +1680,22 @@
 - [x] Exercise 2,048 total Coverage references split across all three sections.
 - [x] Verify section boundaries, ordering, and glyph payloads after decoding.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
 - [x] Commit implementation directly to `main`: `cee8eb87` (validation remains pending).
-- [ ] Commit the validated stage directly to `main`.
+- [x] Commit implementation directly to `main`: `cee8eb87` (test), `a7d90358` (plan).
 
-**Status:** IN_PROGRESS — mixed-section stress regression added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 decodes high-cardinality distinct Coverage children across all three sections while preserving the specification-defined Backtrack/Input/Lookahead order and enforcing each sibling boundary.
+
+## Stage 236 — Stress shared Coverage aliases across all ChainContextPos Format 3 sections (2026-12-28)
+
+- [x] Add a high-cardinality fixture with 2,048 references sharing one valid Coverage child across Backtrack, Input, and Lookahead.
+- [x] Verify every decoded section preserves its full reference count and shared glyph payload.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — cross-section alias stress regression added; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 safely handles thousands of legal references to one shared Coverage child, including aliases crossing section boundaries, without losing positional ordering or duplicating/overrunning child-table decoding.

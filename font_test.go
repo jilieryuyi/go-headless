@@ -37557,6 +37557,56 @@ func TestOpenTypeChainContextPositionFormat3HandlesManyDistinctSectionCoverages(
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat3HandlesManySharedSectionCoverages(t *testing.T) {
+	const backtrackCount = 512
+	const inputCount = 1024
+	const lookaheadCount = 512
+	const glyphCount = 64
+	headerLength := 2 + 2 + backtrackCount*2 + 2 + inputCount*2 + 2 + lookaheadCount*2 + 2
+	data := make([]byte, headerLength+6)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], backtrackCount)
+	position := 4
+	writeSharedOffsets := func(count int) {
+		for i := 0; i < count; i++ {
+			binary.BigEndian.PutUint16(data[position:], uint16(headerLength))
+			position += 2
+		}
+	}
+	writeSharedOffsets(backtrackCount)
+	binary.BigEndian.PutUint16(data[position:], inputCount)
+	position += 2
+	writeSharedOffsets(inputCount)
+	binary.BigEndian.PutUint16(data[position:], lookaheadCount)
+	position += 2
+	writeSharedOffsets(lookaheadCount)
+	binary.BigEndian.PutUint16(data[position:], 0) // No positioning records.
+	binary.BigEndian.PutUint16(data[headerLength:], 1) // Coverage format 1.
+	binary.BigEndian.PutUint16(data[headerLength+2:], 1)
+	binary.BigEndian.PutUint16(data[headerLength+4:], 17)
+
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, 0)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected %d shared section references: %v", backtrackCount+inputCount+lookaheadCount, err)
+	}
+	if len(rules) != 1 || len(rules[0].Backtrack) != backtrackCount ||
+		len(rules[0].Input) != inputCount || len(rules[0].Lookahead) != lookaheadCount ||
+		len(rules[0].Records) != 0 {
+		t.Fatalf("unexpected shared-section ChainContextPos result: rules=%+v", rules)
+	}
+	for name, section := range map[string][][]uint16{
+		"backtrack": rules[0].Backtrack,
+		"input": rules[0].Input,
+		"lookahead": rules[0].Lookahead,
+	} {
+		for i, coverage := range section {
+			if !reflect.DeepEqual(coverage, []uint16{17}) {
+				t.Fatalf("%s Coverage %d = %v, want [17]", name, i, coverage)
+			}
+		}
+	}
+}
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
 		// Distinct Backtrack/Input/Lookahead offsets with a partial Coverage overlap.
