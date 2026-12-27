@@ -6251,3 +6251,17 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commit:** `a382eba` (`fix: keep reverse-chain ordering test inside function`).
 
 **Root cause:** The parent ReverseChain test function was closed before its newly added ordering subtest, leaving a `t.Run` statement at package scope. The subtest is now nested within the intended test function. No local Go test result is claimed.
+
+
+## GSUB ReverseChain execution test structural rewrite — 2026-12-27
+
+- [x] Replace the entire `TestApplyOpenTypeReverseChainSingleSubstitution` function body with a structurally consistent version.
+- [x] Keep all existing execution and LookupFlag cases, including the right-to-left overlap regression, inside the single parent test function.
+- [x] Preserve the assertions and fixture semantics while normalizing braces and callback boundaries.
+- [ ] Run `gofmt -w font_test.go`, the focused ReverseChain tests, and `go test ./... -json -timeout=300s` after this rewrite.
+
+**Status:** TEST STRUCTURE REWRITTEN; VALIDATION PENDING.
+
+**Commit:** `f2c90e3` (`fix: rewrite reverse-chain execution test structure`).
+
+**Root cause addressed:** The prior narrow brace adjustment did not resolve the user's repeated package-scope parser error. Rather than applying another local brace edit, the complete parent test function was rewritten with explicit, consistently nested subtest closures. The GitHub editing environment cannot run Go formatting or tests, so validation is pending user execution.
