@@ -60,7 +60,6 @@ func (d *Document) TextRuns() []TextRun {
 	rules := collectCSSRules(d)
 	cache := make(map[*xhtml.Node]map[string]string)
 	var runs []TextRun
-	nextSourceNodeID := 0
 	var visit func(*xhtml.Node, bool)
 	visit = func(node *xhtml.Node, hidden bool) {
 		if node == nil {
@@ -86,8 +85,7 @@ func (d *Document) TextRuns() []TextRun {
 			hidden = false
 		}
 		if node.Type == xhtml.TextNode {
-			nextSourceNodeID++
-			sourceNodeID := nextSourceNodeID
+			sourceNodeID := d.textSourceNodeID(node)
 			if node.Data == "" || hidden || node.Parent == nil || node.Parent.Type != xhtml.ElementNode || (strings.EqualFold(node.Parent.Data, "html") && strings.TrimSpace(node.Data) == "") {
 				return
 			}
