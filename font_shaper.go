@@ -40,10 +40,23 @@ func (s SFNTShaper) ShapeText(text string, style TextStyle) (ShapedText,error) {
  size,ok:=layoutLengthValue(style.FontSize)
  if !ok || size<=0 || math.IsNaN(size) || math.IsInf(size,0) { return out,errors.New("goheadless: invalid font size") }
  m,err:=s.Font.Metrics(); if err!=nil{return out,err}
+ ascent,descent,lineGap:=float64(m.Ascent),float64(m.Descent),float64(m.LineGap)
+ // OS/2 v4 introduced USE_TYPO_METRICS. When set, line layout must use
+ // the typographic metrics rather than hhea; FontMetricsWithVariations
+ // applies MVAR hasc/hdsc/hlgp deltas in the same user-space instance.
+ if os2,ok:=s.Font.Table("OS/2"); ok && len(os2)>=2 && binary.BigEndian.Uint16(os2[:2])>=4 {
+  if len(os2)<64 { return ShapedText{},errors.New("goheadless: truncated OS/2 USE_TYPO_METRICS selection") }
+  if binary.BigEndian.Uint16(os2[62:64])&0x0080!=0 {
+   variableMetrics,metricErr:=s.Font.FontMetricsWithVariations(s.VariationCoordinates)
+   if metricErr!=nil{return ShapedText{},metricErr}
+   if !variableMetrics.HasOS2Metrics{return ShapedText{},errors.New("goheadless: OS/2 typographic metrics unavailable")}
+   ascent,descent,lineGap=variableMetrics.TypoAscent,variableMetrics.TypoDescent,variableMetrics.TypoLineGap
+  }
+ }
  scale:=size/float64(m.UnitsPerEm)
- out.Ascent=math.Max(0,float64(m.Ascent)*scale)
- out.Descent=math.Max(0,-float64(m.Descent)*scale)
- out.LineGap=math.Max(0,float64(m.LineGap)*scale)
+ out.Ascent=math.Max(0,ascent*scale)
+ out.Descent=math.Max(0,-descent*scale)
+ out.LineGap=math.Max(0,lineGap*scale)
  runes:=[]rune(text)
  var prev uint16
  prevCluster:=-1
