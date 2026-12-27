@@ -25211,17 +25211,12 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 		put16(0, 1)
 		copy(data[2:6], "DFLT")
 		put16(6, 8)
-		put16(8, 16) // default LangSys
+		put16(8, 0) // no default LangSys; unmatched languages select no features
 		put16(10, 2)
 		copy(data[12:16], "ENG ")
 		put16(16, 24)
 		copy(data[18:22], "FRA ")
 		put16(22, 24) // FRA aliases ENG's LangSys
-		// Default LangSys at Script+16 selects Feature 0.
-		put16(24, 0)
-		put16(26, 0xffff)
-		put16(28, 1)
-		put16(30, 0)
 		// Shared ENG/FRA LangSys at Script+24 selects Feature 1.
 		put16(32, 0)
 		put16(34, 0xffff)
@@ -25247,10 +25242,10 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 			language string
 			want []int
 		}{
-			{language: "", want: []int{0}}, // default LangSys selects dist
+			{language: "", want: []int{}}, // no default LangSys
 			{language: "ENG ", want: []int{1}},
 			{language: "FRA ", want: []int{1}},
-			{language: "DEU ", want: []int{0}}, // absent language falls back to default
+			{language: "DEU ", want: []int{}}, // absent language has no default fallback
 		} {
 			got, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 50, "DFLT", tc.language)
 			if err != nil { t.Fatalf("language %q: %v", tc.language, err) }
