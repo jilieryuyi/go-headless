@@ -243,8 +243,33 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			}
 			target := absolute + subOffset
 			for otherIndex, otherStart := range lookupStarts {
-				if otherIndex != i && target == otherStart {
-					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target starts at Lookup %d record", tag, i, j, otherIndex)
+				if otherIndex == i {
+					continue
+				}
+				// A subtable payload may be physically interleaved with a
+				// sibling Lookup's payload, but it must never begin inside
+				// that sibling's record header or offset array.
+				otherEnd := len(lookupData)
+				for _, nextStart := range orderedLookupStarts {
+					if nextStart > otherStart && nextStart < otherEnd {
+						otherEnd = nextStart
+					}
+				}
+				if otherStart > otherEnd-6 {
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d sibling Lookup %d header out of bounds", tag, i, otherIndex)
+				}
+				otherRecord := lookupData[otherStart:otherEnd]
+				otherCount := int(binary.BigEndian.Uint16(otherRecord[4:6]))
+				otherExtra := 0
+				if binary.BigEndian.Uint16(otherRecord[2:4])&0x0010 != 0 {
+					otherExtra = 2
+				}
+				if otherCount > (len(otherRecord)-6-otherExtra)/2 {
+					return nil, fmt.Errorf("goheadless: invalid %s table: sibling Lookup %d offset array out of bounds", tag, otherIndex)
+				}
+				otherHeaderEnd := otherStart + 6 + otherCount*2 + otherExtra
+				if target >= otherStart && target < otherHeaderEnd {
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target overlaps Lookup %d record", tag, i, j, otherIndex)
 				}
 			}
 			minimumBytes := 2
@@ -967,7 +992,10 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 	}
 	sort.Slice(ranges, func(i,j int) bool { return ranges[i].start < ranges[j].start })
 	for i := 1; i < len(ranges); i++ {
-		if ranges[i].start < ranges[i-1].end {
+		// OpenType offsets may alias one immutable Coverage/ClassDef table.
+		// Exact range aliases are safe; partial overlaps remain malformed.
+		if ranges[i].start < ranges[i-1].end &&
+			(ranges[i].start != ranges[i-1].start || ranges[i].end != ranges[i-1].end) {
 			return nil, fmt.Errorf("goheadless: overlapping GSUB ChainContextSubst format 2 %s and %s", ranges[i-1].name, ranges[i].name)
 		}
 	}
