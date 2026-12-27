@@ -8344,3 +8344,14 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `d2d842f2eef26f21eb650383c936cf9c331c4362`. This adds three parser-boundary cases without changing production parsing: legal shared references are retained for both ValueRecords, while a five-byte truncated record and a record cut off by the next sibling are rejected. CI results are excluded.
 
 **Next:** Validate Stage 4075. Then extend the same binary-level coverage to PairPos Format 2 VariationIndex offsets, including shared class-matrix references and sibling boundaries. CI results are excluded.
+
+
+### Stage 4074/4075 fixture correction — ValueFormat field layout
+
+- [x] Correct PairPos ValueFormat1 from `0x0040` to `0x0044`, declaring both base XAdvance and XAdvanceDevice fields.
+- [x] Correct PairPos ValueFormat2 from `0x0020` to `0x0022`, declaring both base YPlacement and YPlacementDevice fields.
+- [x] Align PairValueRecord bytes with the declared ValueFormats in both the parse/execute fixture and the boundary-matrix builder.
+- [ ] Re-run focused Stage 4074 and Stage 4075 tests.
+- [ ] Re-run `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `71bcb2bdd979ff2fac637720a7be105a06f57b8b`. Root cause: the fixture populated base positioning values and Device offsets but declared only the Device bits in each ValueFormat. The parser therefore interpreted the byte sequence using shorter ValueRecords, reading base values as Device offsets and eventually reporting an out-of-bounds offset. The production parser's bounds check was correct; only the synthetic binary fixtures were malformed. CI results are excluded.
