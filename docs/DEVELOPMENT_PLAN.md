@@ -1274,9 +1274,9 @@
 - [x] For accepted subtables, assert glyph bounds, valid Device/VariationIndex metadata, valid PPEM ranges, and stable decoded values on repeat parsing.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `4c8e8c59`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary SinglePos Format 1/2 subtables cannot panic the parser; accepted glyph/value mappings remain in range and deterministic, with valid Device table metadata.
 
@@ -1288,8 +1288,8 @@
 - [x] For every accepted wrapper, assert the returned target is at least a two-byte subtable header, exactly matches the encoded offset, and is stable on repeat parsing.
 - [x] Keep fuzz coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `83510b12`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Arbitrary ExtensionPos wrapper bytes cannot panic the parser; accepted target offsets remain within the wrapper and resolve to a deterministic subtable slice. Stage 206 SinglePos parser fuzz remains independently awaiting user-local validation.
