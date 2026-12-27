@@ -348,35 +348,57 @@ func bidiIsolateDirection(clusters []visualTextCluster, start int) bool {
 // resolved run direction but not the full embedding level, so isolate nesting
 // supplies the embedding floor while the resolved run supplies level parity.
 func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool) []int {
-	order := make([]int, len(clusters))
-	levels := make([]int, len(clusters))
+	type embedding struct {
+		level int
+		isolate bool
+	}
 	baseLevel := 0
 	if baseRTL {
 		baseLevel = 1
 	}
-	stack := []int{baseLevel}
+	stack := []embedding{{level: baseLevel}}
+	order := make([]int, len(clusters))
+	levels := make([]int, len(clusters))
 	for i, cluster := range clusters {
-		level := stack[len(stack)-1]
+		// PDI first discards any embeddings opened inside the matching isolate,
+		// then restores the level that was active before its initiator.
 		for _, r := range cluster.text {
-			if r == '\u2069' && len(stack) > 1 {
-				stack = stack[:len(stack)-1]
-				level = stack[len(stack)-1]
+			if r == '\u2069' {
+				for len(stack) > 1 {
+					wasIsolate := stack[len(stack)-1].isolate
+					stack = stack[:len(stack)-1]
+					if wasIsolate {
+						break
+					}
+				}
 			}
 		}
+		level := stack[len(stack)-1].level
 		rtl := cluster.direction == "rtl"
-		if level%2 != 0 != rtl {
+		if (level%2 == 1) != rtl {
 			level++
 		}
 		levels[i] = level
 		order[i] = i
 		for _, r := range cluster.text {
+			current := stack[len(stack)-1].level
 			switch r {
-			case '\u2066':
-				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], false))
-			case '\u2067':
-				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], true))
-			case '\u2068':
-				stack = append(stack, bidiNextEmbeddingLevel(stack[len(stack)-1], bidiIsolateDirection(clusters, i)))
+			case '\u202a': // LRE
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false)})
+			case '\u202b', '\u202e': // RLE, RLO
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, true)})
+			case '\u202d': // LRO
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false)})
+			case '\u202c': // PDF
+				if len(stack) > 1 && !stack[len(stack)-1].isolate {
+					stack = stack[:len(stack)-1]
+				}
+			case '\u2066': // LRI
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, false), isolate: true})
+			case '\u2067': // RLI
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, true), isolate: true})
+			case '\u2068': // FSI
+				stack = append(stack, embedding{level: bidiNextEmbeddingLevel(current, bidiIsolateDirection(clusters, i)), isolate: true})
 			}
 		}
 	}
