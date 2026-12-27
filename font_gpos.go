@@ -2017,9 +2017,15 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 		entry,ok:=lookup.records[right.GlyphID]; if !ok || entry.Entry==nil { continue }
 		exitX, exitY, err := effectiveGPOSAnchorPosition(exit.Exit, deviceContext, scale); if err != nil { return err }
 		entryX, entryY, err := effectiveGPOSAnchorPosition(entry.Entry, deviceContext, scale); if err != nil { return err }
+		newXOffset := left.XOffset + left.Advance + exitX - entryX
+		newYOffset := left.YOffset + exitY - entryY
+		if math.IsNaN(newXOffset) || math.IsInf(newXOffset, 0) ||
+			math.IsNaN(newYOffset) || math.IsInf(newYOffset, 0) {
+			return errors.New("goheadless: GPOS CursivePos produced a non-finite offset")
+		}
 		if flags != nil && flags.matchedCursivePairs != nil { flags.matchedCursivePairs[pairKey] = true }
-		right.XOffset=left.XOffset+left.Advance+exitX-entryX
-		right.YOffset=left.YOffset+exitY-entryY
+		right.XOffset = newXOffset
+		right.YOffset = newYOffset
 	}
 	return nil
 }
