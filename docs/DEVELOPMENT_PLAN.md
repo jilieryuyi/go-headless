@@ -203,14 +203,30 @@
 
 ## Stage 136 — Verify ItemVariationData region-index and delta-column ordering (2026-12-28)
 
-- [ ] Add an ItemVariationStore fixture with multiple regions referenced in a deliberately non-sorted order by one ItemVariationData subtable.
-- [ ] Give each region a distinct scalar and each corresponding delta column a distinct value.
-- [ ] Verify MVAR evaluation pairs each delta with the region at the same encoded column index and sums the weighted contributions without sorting or reordering either array.
-- [ ] Add a malformed out-of-range region-index case and assert a contextual error without panic.
-- [ ] Reuse the existing `font_test.go` MVAR/ItemVariationStore fixture area; do not create a new test file.
-- [ ] Run the focused test and full local `go test ./... -json -timeout=300s`; ignore CI.
-- [ ] Commit implementation/tests and update this plan on `main`.
+- [x] Add an ItemVariationStore fixture with multiple regions referenced in a deliberately non-sorted order by one ItemVariationData subtable.
+- [x] Give each region a distinct scalar and each corresponding delta column a distinct value.
+- [x] Verify MVAR evaluation pairs each delta with the region at the same encoded column index and sums the weighted contributions without sorting or reordering either array.
+- [x] Add a malformed out-of-range region-index case and assert a contextual error without panic.
+- [x] Reuse the existing `font_test.go` MVAR/ItemVariationStore fixture area; do not create a new test file.
+- [x] Run the focused test and full local `go test ./... -json -timeout=300s`; user confirmed the full suite passed on 2026-12-28. CI ignored.
+- [x] Commit regression and plan directly on `main` (`b59d5dfa`, `bc2d95b6`).
 
-**Status:** IN_PROGRESS — added a regression for deliberately reversed region-index order, distinct per-column deltas/scalars, and an out-of-range region reference (`font_test.go`, commit `b59d5dfa`). Focused and full local validation are pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — reversed RegionIndex ordering retains its encoded positional association with delta columns, and invalid region references are rejected; the user confirmed the complete local suite passed. CI is ignored.
+
+**Acceptance:** ItemVariationData preserves the positional association between each RegionIndex and its delta column regardless of region ordering; invalid references fail explicitly; full local tests pass. CI is ignored.
+
+## Stage 137 — Verify ItemVariationData LONG_WORDS and compact signed delta decoding (2026-12-28)
+
+- [ ] Add MVAR-backed ItemVariationStore fixtures for LONG_WORDS and compact delta encodings.
+- [ ] Verify signed 32-bit plus signed 16-bit decoding in LONG_WORDS rows, including negative and positive boundary values.
+- [ ] Verify signed 16-bit plus signed 8-bit decoding in compact rows, including negative boundary values.
+- [ ] Confirm region-column order is retained for both encodings and the evaluated sums are exact.
+- [ ] Reuse the existing `font_test.go` MVAR fixture area; do not create a new test file.
+- [ ] Run focused and full local tests; ignore CI.
+- [ ] Commit tests and plan directly to `main`.
+
+**Status:** TODO — targeted coverage for both ItemVariationData delta storage encodings.
+
+**Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
 **Acceptance:** ItemVariationData preserves the positional association between each RegionIndex and its delta column regardless of region ordering; invalid references fail explicitly; full local tests pass. CI is ignored.
