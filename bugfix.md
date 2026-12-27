@@ -6933,6 +6933,6 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** Both attachment paths added the base anchor directly to the mark's existing offset but omitted the selected base/ligature cluster's own offsets. MarkToMark already accounted for its parent mark's offsets.
 - **Fix:** Add the selected base/ligature XOffset and YOffset before applying the base anchor; validate the inherited-offset addition and anchor addition as separate arithmetic stages, then subtract the mark anchor and preceding advances as before.
 - **Coverage:** Added `TestApplyOpenTypeMarkToBaseInheritsPositionedBaseOffset` and `TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset` to `font_gdef_test.go`. Both verify the expected `(-41,33)` result with nonzero base positioning and nonzero initial mark offsets.
-- **Status:** Production fix and regressions committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27.
 - **CI:** Ignored completely.
 - **Commits:** 0212ac0ee6bf42bd5f268b6836a8595f717fcd1a (fix), 666efcc23bc4e54a40d6bc7063c6fe421f85b7de (tests).
