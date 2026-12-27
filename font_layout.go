@@ -1350,7 +1350,7 @@ func parseOpenTypeGSUBExtensionSubtableType(data []byte) (uint16, error) {
 	if wrappedType == 7 {
 		return 0, errors.New("goheadless: recursive GSUB ExtensionSubst wrapping is not supported")
 	}
-	if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 {
+	if wrappedType != 1 && wrappedType != 2 && wrappedType != 4 && wrappedType != 5 && wrappedType != 8 {
 		return 0, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d", wrappedType)
 	}
 	return wrappedType, nil
