@@ -1,12 +1,25 @@
+## Font Stage 4091 — Fuzz non-chained GPOS ContextPos Format 3 (2026-12-28)
+
+- [x] Add `FuzzOpenTypeContextPositionFormat3` with a valid two-Coverage seed plus empty, truncated, malformed-offset, and unsupported-format seeds.
+- [x] Assert exactly one accepted rule, non-chained section shape, non-empty and ordered in-range Coverage glyphs, bounded LookupRecords, and deterministic repeat parsing.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file, production-code change, or dependency. Commit: `0f6ece6c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the new Format 3 fuzz target. CI is ignored.
+
+**Status:** FUZZ TARGET COMMITTED; awaiting user-local validation.
+
+**Acceptance:** Arbitrary ContextPos Format 3 byte slices cannot panic the parser; every accepted result preserves the non-chained structure and bounded, deterministic Coverage/LookupRecord data.
+
+---
+
 ## Font Stage 4090 — Reject duplicate GPOS contextual Format 1 sibling offsets (2026-12-28)
 
 - [x] Add direct regression coverage for duplicate RuleSet offsets in ContextPos and ChainContextPos Format 1.
 - [x] Add direct regression coverage for duplicate PosRule/ChainPosRule offsets within a RuleSet.
 - [x] Exercise both parsers with equivalent bounded fixtures and require duplicate sibling targets to fail.
 - [x] Reuse the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `f52233a6`, `e305c10a`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for these new regression cases. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirms the full suite passes (2026-12-28). CI is ignored.
 
-**Status:** TESTS COMMITTED; awaiting user-local validation. The production parsers already share duplicate-offset validation; this increment closes the missing direct regression coverage.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). ContextPos and ChainContextPos Format 1 duplicate sibling-offset cases are validated. Commits: `f52233a6`, `e305c10a`.
 
 **Acceptance:** ContextPos and ChainContextPos Format 1 reject aliased RuleSet offsets and aliased rule offsets, while existing valid Format 1 parsing and full-suite tests remain passing.
 
