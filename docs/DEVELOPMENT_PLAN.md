@@ -4,9 +4,9 @@
 - [x] Verify that ItemVariationStore axis counts below and above the font's fvar axis count are rejected with an axis-count diagnostic.
 - [x] Keep the cases in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`94529c01`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user reported all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parser boundary and axis-count regressions are committed; user-local full-suite validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — truncated headers and both directions of fvar/ItemVariationStore axis-count mismatch are covered; the user reported the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** All truncated VVAR headers are rejected before offset reads, mismatched ItemVariationStore/fvar axis counts are rejected explicitly, and the user's full local suite passes. CI is ignored.
 
