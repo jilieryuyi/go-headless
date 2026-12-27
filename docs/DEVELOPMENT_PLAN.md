@@ -8355,3 +8355,21 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Re-run `go test ./... -json -timeout=300s`.
 
 **Status:** FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `71bcb2bdd979ff2fac637720a7be105a06f57b8b`. Root cause: the fixture populated base positioning values and Device offsets but declared only the Device bits in each ValueFormat. The parser therefore interpreted the byte sequence using shorter ValueRecords, reading base values as Device offsets and eventually reporting an out-of-bounds offset. The production parser's bounds check was correct; only the synthetic binary fixtures were malformed. CI results are excluded.
+
+
+## Font shaping Stage 4076 — PairPos Format 2 VariationIndex binary parsing and bounds — 2026-12-27
+
+- [x] Add a binary PairPos Format 2 class-matrix fixture with VariationIndex references in both ValueRecords.
+- [x] Verify both parsed VariationIndex references occupy the correct first/second ValueRecord Device slots.
+- [x] Resolve the parsed references through an ItemVariationStore and verify the expected scaled adjustments reach the correct glyph coordinates.
+- [x] Verify two class-matrix ValueRecords may legally share one VariationIndex table.
+- [x] Reject a VariationIndex table with only five bytes remaining.
+- [x] Reject a VariationIndex table truncated by the next Device/VariationIndex sibling.
+- [x] Keep all coverage in the existing `font_test.go` module test file.
+- [ ] Run focused `TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute` and `TestOpenTypePairPositionFormat2VariationIndexReferenceBounds`.
+- [ ] Run focused Stage 4074/4075 Format 1 regressions after the ValueFormat fixture correction.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `9ba5ee7d9a1778b39c536577b27c38328e009bc3`. Production parser unchanged. Stage 4074/4075 remain subject to revalidation after the Format 1 ValueFormat fixture correction (`71bcb2bdd979ff2fac637720a7be105a06f57b8b`); the user has not yet reported a passing run for that correction. CI results are excluded.
+
+**Next:** Validate Stages 4074–4076 together. Then expand Format 2 coverage to multi-cell class matrices and verify distinct VariationIndex offsets are resolved according to each cell's ValueRecord slot without leaking adjustments between class pairs. CI results are excluded.
