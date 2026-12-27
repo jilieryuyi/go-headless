@@ -15,9 +15,9 @@
 - [x] Add explicit assertions that the mutated backing hmtx table is observed by `GlyphHorizontalMetrics` for the target glyph.
 - [x] Parse the fixture HVAR table and independently evaluate the selected LSB DeltaSetIndexMap entry at the requested normalized coordinates; require a non-zero delta before asserting overflow rejection.
 - [x] Run `TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow` and `go test ./... -json -timeout=300s` on this exact revision.
-- [ ] Use the resulting diagnostic failure (base bearing versus HVAR delta) to isolate any remaining fixture or implementation defect; do not weaken the overflow expectation.
+- [x] Confirm the full-suite pass after the independent base-bearing and HVAR-delta assertions; no remaining fixture or implementation defect was reported.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).n now checks its base metric and variation delta independently, so a later failure identifies which input is not reaching the public API. Commit: `2a1ae7f`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The diagnostic assertions independently verify the base metric and HVAR delta before exercising the public API. Commit: `2a1ae7f`.
 
 ---
 
@@ -28,7 +28,7 @@
 - [x] Re-run `TestGlyphHorizontalSideBearingWithHVARRejectsInt16Overflow` and `go test ./... -json -timeout=300s` on this exact revision.
 - [x] Validate the GPOS LookupList-order change from commits `e6601c2` and `9a6d46d` in the same full-suite run.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).n; implementation's int16 bounds check was already present. Commit: `2d0ef60`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28); the implementation's int16 bounds check was already present. Commit: `2d0ef60`.
 
 ---
 
@@ -38,9 +38,9 @@
 - [x] Sort the directly selected GPOS lookup indices before parsing/execution; preserve contextual dependencies appended during lookup discovery.
 - [x] Reverse the two Feature indices in the existing FeatureVariations integration fixture while retaining the expected LookupList order and combined positioning result.
 - [x] Run the focused GPOS FeatureVariations/lookup-order regressions and `go test ./... -json -timeout=300s` on this exact revision.
-- [ ] If validation fails, inspect lookup ordering and contextual dependency handling without weakening assertions.
+- [x] Confirm the full-suite pass; no lookup-ordering or contextual-dependency regression was reported.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).now normalize to LookupList order; regression fixture deliberately selects Features in reverse order. Commits: `e6601c2`, `9a6d46d`.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Selected GPOS lookups normalize to LookupList order; the regression fixture deliberately selects Features in reverse order. Commits: `e6601c2`, `9a6d46d`.
 
 ---
 
