@@ -1932,8 +1932,14 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 		subOffsets := make([]int, subtableCount)
 		for i := range subOffsets {
 			subOffsets[i] = int(binary.BigEndian.Uint16(lookup[6+i*2:]))
-			if subOffsets[i] < headerEnd || subOffsets[i] > len(lookup)-2 {
+			if subOffsets[i] < headerEnd {
 				return nil, errors.New("goheadless: selected GSUB subtable offset out of bounds")
+			}
+			if lookupType != 7 && subOffsets[i] > len(lookup)-2 {
+				return nil, errors.New("goheadless: selected GSUB subtable offset out of bounds")
+			}
+			if lookupType == 7 && (subOffsets[i] > len(data)-start-8) {
+				return nil, errors.New("goheadless: selected GSUB extension subtable offset out of bounds")
 			}
 		}
 		ordered := append([]int(nil), subOffsets...)
@@ -1946,15 +1952,46 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 		combinedRules := make(map[uint16][]openTypeLigatureRule)
 		var reverseChainRules []*openTypeReverseChainSingleSubstitutionRule
 		for _, subOffset := range subOffsets {
-			subEnd := len(lookup)
-			for _, next := range ordered { if next > subOffset { subEnd = next; break } }
 			effectiveType := lookupType
-			subtable := lookup[subOffset:subEnd]
+			var subtable []byte
 			if lookupType == 7 {
+				// ExtensionSubst offsets are relative to the Lookup start, but
+				// their target payload need not be physically adjacent to that
+				// Lookup record. Bound each wrapper by the next extension target
+				// and by the next LookupList record after the target.
+				target := start + subOffset
+				if target < start || target > len(data)-8 {
+					return nil, errors.New("goheadless: selected GSUB extension target out of bounds")
+				}
+				subEnd := len(data)
+				for _, nextStart := range sortedStarts {
+					if nextStart > target && nextStart < subEnd {
+						subEnd = nextStart
+					}
+				}
+				for _, nextOffset := range ordered {
+					nextTarget := start + nextOffset
+					if nextOffset > subOffset && nextTarget > target && nextTarget < subEnd {
+						subEnd = nextTarget
+					}
+				}
 				var extensionErr error
-				effectiveType, subtable, extensionErr = parseOpenTypeGSUBExtensionSubtable(subtable)
-				if extensionErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB extension lookup %d: %w", lookupIndex, extensionErr) }
-				if effectiveType != 8 { continue }
+				effectiveType, subtable, extensionErr = parseOpenTypeGSUBExtensionSubtable(data[target:subEnd])
+				if extensionErr != nil {
+					return nil, fmt.Errorf("goheadless: invalid GSUB extension lookup %d: %w", lookupIndex, extensionErr)
+				}
+				if effectiveType != 8 {
+					continue
+				}
+			} else {
+				subEnd := len(lookup)
+				for _, next := range ordered {
+					if next > subOffset {
+						subEnd = next
+						break
+					}
+				}
+				subtable = lookup[subOffset:subEnd]
 			}
 			if effectiveType == 8 {
 				rule, parseErr := parseOpenTypeReverseChainSingleSubstitutionSubtable(subtable, metrics.GlyphCount)
