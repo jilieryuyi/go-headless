@@ -4564,3 +4564,68 @@ func TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs(t *testing.T) {
 		t.Fatalf("failed CursivePos lookup retained partial pair matches: %v", flags.matchedCursivePairs)
 	}
 }
+
+// TestTestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder verifies that PosLookupRecords targeting the same input
+// glyph execute in encoded order, with later lookups observing earlier edits.
+func TestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder(t *testing.T) {
+	anchor := func(x, y int16) *gposMarkBaseAnchor {
+		return &gposMarkBaseAnchor{X: x, Y: y}
+	}
+	run := func(records []gposLookupRecord) ShapedCluster {
+		clusters := []ShapedCluster{
+			{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
+			{GlyphID: 3, Text: "child-mark", HasGlyph: true},
+		}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{4}, {3}},
+					Records: records,
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{
+					3: {XPlacement: 7},
+				},
+			},
+			{
+				lookupListIndex: 2,
+				markMark: &gposMarkMarkLookup{
+					marks: map[uint16]gposMarkBaseRecord{
+						3: {Class: 0, Anchor: *anchor(2, 3)},
+					},
+					mark2: map[uint16][]*gposMarkBaseAnchor{
+						4: {anchor(4, 6)},
+					},
+					classCount: 1,
+				},
+			},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply ordered contextual PosLookupRecords: %v", err)
+		}
+		return clusters[1]
+	}
+
+	t.Run("later MarkToMark replaces earlier SinglePos placement", func(t *testing.T) {
+		child := run([]gposLookupRecord{
+			{SequenceIndex: 1, LookupListIndex: 1},
+			{SequenceIndex: 1, LookupListIndex: 2},
+		})
+		if child.XOffset != 12 || child.YOffset != 23 {
+			t.Fatalf("child after SinglePos then MarkToMark = (%v,%v), want (12,23)", child.XOffset, child.YOffset)
+		}
+	})
+
+	t.Run("later SinglePos adds to earlier MarkToMark placement", func(t *testing.T) {
+		child := run([]gposLookupRecord{
+			{SequenceIndex: 1, LookupListIndex: 2},
+			{SequenceIndex: 1, LookupListIndex: 1},
+		})
+		if child.XOffset != 19 || child.YOffset != 23 {
+			t.Fatalf("child after MarkToMark then SinglePos = (%v,%v), want (19,23)", child.XOffset, child.YOffset)
+		}
+	})
+}
