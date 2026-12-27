@@ -3433,8 +3433,8 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	put16(lookupList, 6, 5) // ContextSubst.
 	put16(lookupList, 8, 1)
 	put16(lookupList, 10, 8)
-	copy(lookupList[12:], context)
-	secondLookup := 12 + len(context)
+	copy(lookupList[14:], context)
+	secondLookup := 6 + 8 + len(context)
 	put16(lookupList, secondLookup, 4) // LigatureSubst.
 	put16(lookupList, secondLookup+2, 0)
 	put16(lookupList, secondLookup+4, 1)
@@ -3463,41 +3463,41 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	// GPOS MarkToLigature: marks 3 and 4 share class 0. The two
 	// component anchors differ so the selected final-component anchor is
 	// observable in the resulting offsets.
-	gposSubtable := make([]byte, 70)
+	gposSubtable := make([]byte, 72)
 	put16(gposSubtable, 0, 1)
 	put16(gposSubtable, 2, 12) // MarkCoverage.
-	put16(gposSubtable, 4, 18) // LigatureCoverage.
+	put16(gposSubtable, 4, 20) // LigatureCoverage.
 	put16(gposSubtable, 6, 1)  // ClassCount.
-	put16(gposSubtable, 8, 24) // MarkArray.
-	put16(gposSubtable, 10, 46) // LigatureArray.
+	put16(gposSubtable, 8, 26) // MarkArray.
+	put16(gposSubtable, 10, 48) // LigatureArray.
 	put16(gposSubtable, 12, 1)
 	put16(gposSubtable, 14, 2)
 	put16(gposSubtable, 16, 3)
 	put16(gposSubtable, 18, 1)
 	put16(gposSubtable, 20, 1)
 	put16(gposSubtable, 22, 5)
-	put16(gposSubtable, 24, 2)
-	put16(gposSubtable, 26, 0)
-	put16(gposSubtable, 28, 10)
-	put16(gposSubtable, 30, 0)
-	put16(gposSubtable, 32, 16)
-	put16(gposSubtable, 34, 1)
-	put16(gposSubtable, 36, 5)
-	put16(gposSubtable, 38, 6)
-	put16(gposSubtable, 40, 1)
-	put16(gposSubtable, 42, 5)
-	put16(gposSubtable, 44, 6)
-	put16(gposSubtable, 46, 1)
-	put16(gposSubtable, 48, 4)
-	put16(gposSubtable, 50, 2)
-	put16(gposSubtable, 52, 6)
-	put16(gposSubtable, 54, 12)
-	put16(gposSubtable, 56, 1)
-	put16(gposSubtable, 58, 10)
-	put16(gposSubtable, 60, 20)
-	put16(gposSubtable, 62, 1)
-	put16(gposSubtable, 64, 30)
-	put16(gposSubtable, 66, 40)
+	put16(gposSubtable, 26, 2)
+	put16(gposSubtable, 28, 0)
+	put16(gposSubtable, 30, 10)
+	put16(gposSubtable, 32, 0)
+	put16(gposSubtable, 34, 16)
+	put16(gposSubtable, 36, 1)
+	put16(gposSubtable, 38, 5)
+	put16(gposSubtable, 40, 6)
+	put16(gposSubtable, 42, 1)
+	put16(gposSubtable, 44, 5)
+	put16(gposSubtable, 46, 6)
+	put16(gposSubtable, 48, 1)
+	put16(gposSubtable, 50, 4)
+	put16(gposSubtable, 52, 2)
+	put16(gposSubtable, 54, 6)
+	put16(gposSubtable, 56, 12)
+	put16(gposSubtable, 58, 1)
+	put16(gposSubtable, 60, 10)
+	put16(gposSubtable, 62, 20)
+	put16(gposSubtable, 64, 1)
+	put16(gposSubtable, 66, 30)
+	put16(gposSubtable, 68, 40)
 
 	gposLookup := make([]byte, 8+len(gposSubtable))
 	put16(gposLookup, 0, 5)      // MarkToLigature.
@@ -3578,7 +3578,7 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, Text: "f", HasGlyph: true, Advance: 500},
 		{GlyphID: 2, Text: "i", HasGlyph: true, Advance: 500},
-		{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, Advance: 500, XOffset: 7, YOffset: 8},
+		{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
 		{GlyphID: 3, Text: "acute-one", HasGlyph: true},
 		{GlyphID: 4, Text: "acute-two", HasGlyph: true},
 	}}
@@ -3606,8 +3606,8 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 	// not the shaped glyph's horizontal contribution.
 	for _, index := range []int{2, 3} {
 		mark := shaped.Clusters[index]
-		if mark.XOffset != -980 || mark.YOffset != 34 || mark.Advance != 0 {
-			t.Errorf("mark %d after GSUB→MarkToLigature = %+v, want offsets (-980,34) and zero advance", index, mark)
+		if mark.XOffset != -975 || mark.YOffset != 34 || mark.Advance != 0 {
+			t.Errorf("mark %d after GSUB→MarkToLigature = %+v, want offsets (-975,34) and zero advance", index, mark)
 		}
 	}
 }
