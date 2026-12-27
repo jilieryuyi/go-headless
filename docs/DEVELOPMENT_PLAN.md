@@ -7274,3 +7274,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** The timer deadline provider is invoked as a top-level owner-loop callback. Its panic is recovered, but the reported regression shows that the execution marker can remain set when control returns to the event loop. The deadline boundary now explicitly clears `executing` after the callback wrapper returns, ensuring a panic cannot leak the marker into the next Runtime request. Nested callback scopes retain their previous-state restoration semantics.
 
 **Validation boundary:** The user's latest full-suite run reported only `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` failing. The correction has been committed but not executed in a local Go environment here. CI results are excluded.
+
+## Text layout Stage 4012 — Preserve numeric embedding level in mixed RTL runs — 2026-12-27
+
+- [x] Trace both reported failures to the same missing UAX #9 level: the numeric LTR run between RTL runs was treated as paragraph-level 0 instead of embedding level 2.
+- [x] Preserve run indices for every shaped cluster across inline-item and style boundaries.
+- [x] Infer the common level-2 case for LTR runs enclosed by RTL runs in an LTR paragraph.
+- [x] Assign LTR runs level 2 in RTL paragraphs while retaining the resolved direction parity.
+- [x] Feed the inferred levels into cluster-level L2 reversal without rebuilding or altering source spans.
+- [ ] Run `TestBuildTextLinesReordersMixedBidiClustersAndKeepsSourceOffsets` and `TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources`.
+- [ ] Re-run isolate, unmatched-control, explicit-override, and full `go test ./... -json -timeout=300s` suites.
+- [ ] Expand conformance coverage for numeric runs, neutrals, nested embeddings, and Unicode BiDi test data; public x/text API still does not expose exact resolved embedding levels.
+
+**Status:** FIX COMMITTED; user-side validation pending. Commit: `08c8759`.
+
+**Root cause:** The cluster-level implementation combined the isolate stack with only a binary direction parity. For an LTR paragraph containing RTL text, numbers, and another RTL run, the numbers have an even embedding level (commonly level 2) despite being LTR. Treating them as level 0 split the L2 reversal into isolated RTL clusters, leaving the logical order unchanged. The correction carries each cluster's resolved run index and infers level 2 for LTR runs enclosed by RTL runs; in RTL paragraphs, LTR runs are assigned the expected even embedding level.
+
+**Validation boundary:** The two latest failures are the mixed-direction single-item and cross-style-item regressions. This change is committed but has not been executed locally here. CI results are excluded.
