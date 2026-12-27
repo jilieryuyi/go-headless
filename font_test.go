@@ -34716,8 +34716,9 @@ func TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs(t *testing.T) {
 					if err != nil {
 						t.Fatalf("variation-aware horizontal metrics: %v", err)
 					}
-					if advance != 440 || bearing != int16(10+mappingCase.glyph*10) {
-						t.Fatalf("horizontal metrics = (%v, %d), want (440, %d)", advance, bearing, 10+mappingCase.glyph*10)
+					wantAdvance := float64(440 + mappingCase.glyph*100)
+					if advance != wantAdvance || bearing != int16(10+mappingCase.glyph*10) {
+						t.Fatalf("horizontal metrics = (%v, %d), want (%v, %d)", advance, bearing, wantAdvance, 10+mappingCase.glyph*10)
 					}
 				})
 				t.Run("VVAR/"+mappingCase.name, func(t *testing.T) {
@@ -34726,8 +34727,9 @@ func TestHVARVVARSignedDeltaWidthsReachGlyphMetricAPIs(t *testing.T) {
 					if err != nil {
 						t.Fatalf("variation-aware vertical metrics: %v", err)
 					}
-					if advance != 840 || bearing != float64(30+mappingCase.glyph*10) {
-						t.Fatalf("vertical metrics = (%v, %v), want (840, %v)", advance, bearing, 30+mappingCase.glyph*10)
+					wantAdvance := float64(840 - mappingCase.glyph*100)
+					if advance != wantAdvance || bearing != float64(30+mappingCase.glyph*10) {
+						t.Fatalf("vertical metrics = (%v, %v), want (%v, %v)", advance, bearing, wantAdvance, 30+mappingCase.glyph*10)
 					}
 				})
 			}
