@@ -33,11 +33,18 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	recordSize := int(binary.BigEndian.Uint16(data[6:8]))
 	recordCount := int(binary.BigEndian.Uint16(data[8:10]))
 	storeOffset := uint64(binary.BigEndian.Uint16(data[10:12]))
-	if recordSize < 8 || recordCount > (len(data)-12)/recordSize {
+	if recordSize == 0 || (recordCount > 0 && recordSize < 8) || recordCount > (len(data)-12)/recordSize {
 		return nil, errors.New("goheadless: invalid MVAR value record array")
 	}
 	recordsEnd := uint64(12 + recordSize*recordCount)
-	if storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
+	records := make(map[string]mvarValueRecord, recordCount)
+	if recordCount == 0 {
+		if storeOffset != 0 {
+			return nil, errors.New("goheadless: MVAR ItemVariationStore offset must be zero without value records")
+		}
+		return &mvarTable{records: records}, nil
+	}
+	if storeOffset == 0 || storeOffset < recordsEnd || storeOffset > uint64(len(data)-8) {
 		return nil, errors.New("goheadless: invalid MVAR ItemVariationStore offset")
 	}
 	store, err := parseOpenTypeItemVariationStore(data[int(storeOffset):])
@@ -54,7 +61,6 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 	if storeOffset < recordsEnd || recordsEnd > uint64(len(data)) || storeOffset+uint64(storeLength) > uint64(len(data)) {
 		return nil, errors.New("goheadless: overlapping or truncated MVAR structures")
 	}
-	records := make(map[string]mvarValueRecord, recordCount)
 	var previous []byte
 	for i := 0; i < recordCount; i++ {
 		start := 12 + i*recordSize
@@ -78,12 +84,15 @@ func parseMVARTable(data []byte, axisCount int) (*mvarTable, error) {
 }
 
 func (m *mvarTable) delta(tag string, coordinates []float64) (float64, error) {
-	if m == nil || m.store == nil {
+	if m == nil {
 		return 0, errors.New("goheadless: missing MVAR table")
 	}
 	record, ok := m.records[tag]
 	if !ok {
 		return 0, nil
+	}
+	if m.store == nil {
+		return 0, errors.New("goheadless: missing MVAR ItemVariationStore")
 	}
 	return m.store.evaluateDelta(record.outer, record.inner, coordinates)
 }
