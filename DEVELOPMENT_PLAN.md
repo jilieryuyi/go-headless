@@ -27360,3 +27360,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run the focused MarkToMark safety/traversal tests and full local `go test ./... -json -timeout=300s`.
 
 **Status:** COMPLETED — the non-finite advance regression is present; user confirmed the full local test suite passed (2026-12-27).
+
+
+## GPOS Stage 4046 — Verify CursivePos LookupFlag traversal across ignored marks — 2026-12-27
+
+- [x] Review CursivePos neighbor selection and per-lookup matched-pair tracking.
+- [x] Add a GDEF IgnoreMarks regression where an ignored mark lies between two eligible joining glyphs; verify the eligible pair attaches and the skipped mark remains unchanged.
+- [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
+- [ ] Run the focused CursivePos LookupFlag tests and full local `go test ./... -json -timeout=300s`.
+
+**Status:** TEST ADDED — implementation uses the lookup's GDEF filtering when selecting both cursive neighbors; local validation pending.
