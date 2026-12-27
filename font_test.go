@@ -10854,8 +10854,10 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	if len(entries[0].SingleSubtables) != 1 {
 		t.Fatalf("alternate SingleSubst subtable count = %d, want 1", len(entries[0].SingleSubtables))
 	}
-	if got := entries[0].SingleSubtables[0][1]; got != 3 {
-		t.Fatalf("alternate SingleSubst mapping for glyph 1 = %d, want glyph 3", got)
+	alternateSingleSubtable := entries[0].SingleSubtables[0]
+	alternateGlyph, alternateGlyphFound := alternateSingleSubtable[uint16(1)]
+	if !alternateGlyphFound || alternateGlyph != uint16(3) {
+		t.Fatalf("alternate SingleSubst mapping for glyph 1 = %d (found=%t), want glyph 3", alternateGlyph, alternateGlyphFound)
 	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
