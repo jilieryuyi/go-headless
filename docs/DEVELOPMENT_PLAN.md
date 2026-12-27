@@ -1302,8 +1302,23 @@
 - [x] For accepted rules, assert nonempty input, nonempty sorted/in-range Coverage glyphs, valid sequence/lookup indices, section cardinality, and deterministic repeat parsing.
 - [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main`: `da4441d0`.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete test suite passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+
+**Acceptance:** Arbitrary chained ContextPos Format 3 input cannot panic the parser; accepted backtrack/input/lookahead coverages and PosLookupRecords preserve bounds, ordering, and deterministic structure.
+
+
+## Stage 209 — Fuzz GPOS ChainContextPos Format 2 parser invariants (2026-12-28)
+
+- [x] Add `FuzzOpenTypeChainContextPositionFormat2` to the existing `font_test.go` for class-based chained contextual positioning.
+- [x] Seed valid-shaped and truncated headers, child-offset boundaries, class-set offset arrays, unsupported formats, and maximal counts.
+- [x] For accepted rules, assert nonempty input sequences, in-range strictly increasing expanded glyph coverages, and valid PosLookupRecord sequence/lookup indices.
+- [x] Assert deterministic repeat parsing for every accepted input.
+- [x] Keep coverage in `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main`: `0f5f46ca`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
 
 **Status:** IMPLEMENTED; awaiting user-local validation. CI is ignored.
 
-**Acceptance:** Arbitrary chained ContextPos Format 3 input cannot panic the parser; accepted backtrack/input/lookahead coverages and PosLookupRecords preserve bounds, ordering, and deterministic structure.
+**Acceptance:** Arbitrary ChainContextPos Format 2 bytes cannot panic the parser; accepted class-expanded rules preserve glyph bounds, sequence/lookup bounds, and deterministic output.
