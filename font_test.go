@@ -9458,6 +9458,10 @@ func TestOpenTypeGSUBExtensionReverseChainSelectionAndExecution(t *testing.T) {
 	appendTable("hhea", hhea)
 	appendTable("maxp", maxp)
 	appendTable("hmtx", hmtx)
+	variationFixture := buildAvarNormalizationTestFont(nil)
+	fvar, _ := variationFixture.Table("fvar")
+	appendTable("fvar", fvar)
+	appendTable("HVAR", makeHVARTable(makeHVARItemVariationStore(0, 100, 200, 300, 400, 500, 600, 700), nil))
 	font := &FontContainer{data: fontData, tables: tables}
 	shaped, err := (SFNTShaper{Font: font}).ShapeText("a", TextStyle{FontSize: "20px"})
 	if err != nil {
@@ -27459,7 +27463,7 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	if _, err := font.Metrics(); err != nil {
 		t.Fatalf("validate synthetic font metrics before GSUB: %v", err)
 	}
-	shaper := SFNTShaper{Font: font}
+	shaper := SFNTShaper{Font: font, VariationCoordinates: map[string]float64{"wght": 150}}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 100},
 	}}
@@ -27470,14 +27474,14 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	if got := shaped.Clusters[0].GlyphID; got != 2 {
 		t.Fatalf("GSUB glyph = %d, want substituted glyph 2", got)
 	}
-	if got := shaped.Clusters[0].Advance; got != 500 {
-		t.Fatalf("post-GSUB recomputed advance = %v, want glyph 2 metric 500; cluster=%+v", got, shaped.Clusters[0])
+	if got := shaped.Clusters[0].Advance; got != 600 {
+		t.Fatalf("post-GSUB recomputed advance = %v, want HVAR-adjusted glyph 2 metric 600; cluster=%+v", got, shaped.Clusters[0])
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply GPOS after GSUB: %v", err)
 	}
-	if got := shaped.Clusters[0].Advance; got != 525 {
-		t.Fatalf("post-GSUB GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[0])
+	if got := shaped.Clusters[0].Advance; got != 625 {
+		t.Fatalf("post-GSUB GPOS advance = %v, want 625 (600 HVAR-adjusted metric + 25 GPOS); cluster=%+v", got, shaped.Clusters[0])
 	}
 
 	// Repeat the pipeline with GSUB ReverseChainSingleSubst (Lookup Type 8),
@@ -27507,14 +27511,14 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 	if got := shaped.Clusters[0].GlyphID; got != 2 {
 		t.Fatalf("ReverseChain GSUB glyph = %d, want substituted glyph 2", got)
 	}
-	if got := shaped.Clusters[0].Advance; got != 500 {
-		t.Fatalf("post-ReverseChain GSUB recomputed advance = %v, want glyph 2 metric 500; cluster=%+v", got, shaped.Clusters)
+	if got := shaped.Clusters[0].Advance; got != 600 {
+		t.Fatalf("post-ReverseChain GSUB recomputed advance = %v, want HVAR-adjusted glyph 2 metric 600; cluster=%+v", got, shaped.Clusters)
 	}
 	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
 		t.Fatalf("apply GPOS after ReverseChain GSUB: %v", err)
 	}
-	if got := shaped.Clusters[0].Advance; got != 525 {
-		t.Fatalf("post-ReverseChain GPOS advance = %v, want 525 (500 glyph metric + 25 GPOS); cluster=%+v", got, shaped.Clusters)
+	if got := shaped.Clusters[0].Advance; got != 625 {
+		t.Fatalf("post-ReverseChain GPOS advance = %v, want 625 (600 HVAR-adjusted metric + 25 GPOS); cluster=%+v", got, shaped.Clusters)
 	}
 }
 
