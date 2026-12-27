@@ -22267,6 +22267,20 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 			scale: math.MaxFloat64,
 		},
 		{
+			name: "horizontal exit-anchor addition overflow",
+			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: math.MaxFloat64},
+			exit: &gposMarkBaseAnchor{X: 1},
+			entry: &gposMarkBaseAnchor{},
+			scale: math.MaxFloat64,
+		},
+		{
+			name: "vertical exit-anchor addition overflow",
+			left: ShapedCluster{GlyphID: 1, HasGlyph: true, YOffset: math.MaxFloat64},
+			exit: &gposMarkBaseAnchor{Y: 1},
+			entry: &gposMarkBaseAnchor{},
+			scale: math.MaxFloat64,
+		},
+		{
 			name: "vertical non-finite source offset",
 			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1, YOffset: math.Inf(1)},
 			exit: &gposMarkBaseAnchor{Y: 1},
@@ -22277,14 +22291,16 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			shaped := ShapedText{Clusters: []ShapedCluster{tc.left, {GlyphID: 2, HasGlyph: true, XOffset: 17, YOffset: 19}}}
 			before := shaped.Clusters[1]
+			flags := &gposPairLookup{matchedCursivePairs: make(map[uint64]bool)}
 			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
 				1: {Exit: tc.exit},
 					2: {Entry: tc.entry},
 			}}
-			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, nil, tc.scale); err == nil {
+			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, tc.scale); err == nil {
 				t.Fatal("accepted non-finite CursivePos offset")
 			}
-			if shaped.Clusters[1].XOffset != before.XOffset || shaped.Clusters[1].YOffset != before.YOffset {
+			if shaped.Clusters[1].XOffset != before.XOffset || shaped.Clusters[1].YOffset != before.YOffset ||
+				flags.matchedCursivePairs[uint64(1)] {
 				t.Fatalf("failed CursivePos mutated target offset: got (%v,%v), want (%v,%v)",
 					shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset, before.XOffset, before.YOffset)
 			}
