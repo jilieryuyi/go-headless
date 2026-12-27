@@ -107,6 +107,12 @@ type VariableFontMetrics struct {
 
 	HasVerticalMetrics bool
 	VerticalAscent, VerticalDescent, VerticalLineGap float64
+	HasHorizontalCaretMetrics bool
+	HorizontalCaretSlopeRise, HorizontalCaretSlopeRun, HorizontalCaretOffset float64
+	HasVerticalCaretMetrics bool
+	VerticalCaretSlopeRise, VerticalCaretSlopeRun, VerticalCaretOffset float64
+	HasPostUnderlineMetrics bool
+	UnderlinePosition, UnderlineThickness float64
 }
 
 type os2VariationMetrics struct {
@@ -160,8 +166,21 @@ func parseOS2VariationMetrics(data []byte) (os2VariationMetrics, error) {
 	return metrics, nil
 }
 
+type hheaCaretVariationMetrics struct { slopeRise, slopeRun, offset int16 }
+
+func parseHHEACaretVariationMetrics(data []byte) (hheaCaretVariationMetrics, error) {
+	var metrics hheaCaretVariationMetrics
+	if len(data) < 36 { return metrics, errors.New("goheadless: truncated hhea caret metrics") }
+	if binary.BigEndian.Uint32(data[:4]) != 0x00010000 { return metrics, errors.New("goheadless: unsupported hhea version") }
+	metrics.slopeRise = int16(binary.BigEndian.Uint16(data[18:20]))
+	metrics.slopeRun = int16(binary.BigEndian.Uint16(data[20:22]))
+	metrics.offset = int16(binary.BigEndian.Uint16(data[22:24]))
+	return metrics, nil
+}
+
 type vheaVariationMetrics struct {
 	ascent, descent, lineGap int16
+	slopeRise, slopeRun, offset int16
 }
 
 func parseVHEAVariationMetrics(data []byte) (vheaVariationMetrics, error) {
@@ -175,6 +194,21 @@ func parseVHEAVariationMetrics(data []byte) (vheaVariationMetrics, error) {
 	metrics.ascent = int16(binary.BigEndian.Uint16(data[4:6]))
 	metrics.descent = int16(binary.BigEndian.Uint16(data[6:8]))
 	metrics.lineGap = int16(binary.BigEndian.Uint16(data[8:10]))
+	metrics.slopeRise = int16(binary.BigEndian.Uint16(data[18:20]))
+	metrics.slopeRun = int16(binary.BigEndian.Uint16(data[20:22]))
+	metrics.offset = int16(binary.BigEndian.Uint16(data[22:24]))
+	return metrics, nil
+}
+
+type postVariationMetrics struct { underlinePosition, underlineThickness int16 }
+
+func parsePostVariationMetrics(data []byte) (postVariationMetrics, error) {
+	var metrics postVariationMetrics
+	if len(data) < 12 { return metrics, errors.New("goheadless: truncated post metrics") }
+	version := binary.BigEndian.Uint32(data[:4])
+	if version != 0x00010000 && version != 0x00020000 && version != 0x00030000 { return metrics, errors.New("goheadless: unsupported post version") }
+	metrics.underlinePosition = int16(binary.BigEndian.Uint16(data[8:10]))
+	metrics.underlineThickness = int16(binary.BigEndian.Uint16(data[10:12]))
 	return metrics, nil
 }
 
@@ -193,6 +227,14 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		GlyphCount: static.GlyphCount,
 	}
 	var os2 os2VariationMetrics
+	if data, ok := f.Table("hhea"); ok {
+		hhea, hheaErr := parseHHEACaretVariationMetrics(data)
+		if hheaErr != nil { return VariableFontMetrics{}, hheaErr }
+		result.HasHorizontalCaretMetrics = true
+		result.HorizontalCaretSlopeRise = float64(hhea.slopeRise)
+		result.HorizontalCaretSlopeRun = float64(hhea.slopeRun)
+		result.HorizontalCaretOffset = float64(hhea.offset)
+	}
 	if data, ok := f.Table("vhea"); ok {
 		vhea, vheaErr := parseVHEAVariationMetrics(data)
 		if vheaErr != nil {
@@ -202,6 +244,17 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		result.VerticalAscent = float64(vhea.ascent)
 		result.VerticalDescent = float64(vhea.descent)
 		result.VerticalLineGap = float64(vhea.lineGap)
+		result.HasVerticalCaretMetrics = true
+		result.VerticalCaretSlopeRise = float64(vhea.slopeRise)
+		result.VerticalCaretSlopeRun = float64(vhea.slopeRun)
+		result.VerticalCaretOffset = float64(vhea.offset)
+	}
+	if data, ok := f.Table("post"); ok {
+		post, postErr := parsePostVariationMetrics(data)
+		if postErr != nil { return VariableFontMetrics{}, postErr }
+		result.HasPostUnderlineMetrics = true
+		result.UnderlinePosition = float64(post.underlinePosition)
+		result.UnderlineThickness = float64(post.underlineThickness)
 	}
 	if data, ok := f.Table("OS/2"); ok {
 		os2, err = parseOS2VariationMetrics(data)
@@ -264,6 +317,17 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
 		}
 	}
+	for _, item := range []struct { tag string; target *float64 }{
+		{tag: "hcrs", target: &result.HorizontalCaretSlopeRise},
+		{tag: "hcrn", target: &result.HorizontalCaretSlopeRun},
+		{tag: "hcof", target: &result.HorizontalCaretOffset},
+	} {
+		if !result.HasHorizontalCaretMetrics { break }
+		delta, deltaErr := parsed.delta(item.tag, coordinates)
+		if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+		*item.target += delta
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 { return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag) }
+	}
 	for _, item := range []struct {
 		tag string
 		target *float64
@@ -283,6 +347,17 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
 		}
+	}
+	for _, item := range []struct { tag string; target *float64 }{
+		{tag: "vcrs", target: &result.VerticalCaretSlopeRise},
+		{tag: "vcrn", target: &result.VerticalCaretSlopeRun},
+		{tag: "vcof", target: &result.VerticalCaretOffset},
+	} {
+		if !result.HasVerticalCaretMetrics { break }
+		delta, deltaErr := parsed.delta(item.tag, coordinates)
+		if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+		*item.target += delta
+		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 { return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag) }
 	}
 	for _, item := range []struct {
 		tag string
@@ -305,6 +380,17 @@ func (f *FontContainer) FontMetricsWithVariations(overrides map[string]float64) 
 		*item.target += delta
 		if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < item.min || *item.target > item.max {
 			return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag)
+		}
+	}
+	if result.HasPostUnderlineMetrics {
+		for _, item := range []struct { tag string; target *float64 }{
+			{tag: "undo", target: &result.UnderlinePosition},
+			{tag: "unds", target: &result.UnderlineThickness},
+		} {
+			delta, deltaErr := parsed.delta(item.tag, coordinates)
+			if deltaErr != nil { return VariableFontMetrics{}, fmt.Errorf("goheadless: MVAR %s delta: %w", item.tag, deltaErr) }
+			*item.target += delta
+			if math.IsNaN(*item.target) || math.IsInf(*item.target, 0) || *item.target < -32768 || *item.target > 32767 { return VariableFontMetrics{}, fmt.Errorf("goheadless: invalid MVAR-adjusted %s metric", item.tag) }
 		}
 	}
 	if result.HasOS2SubSuperscriptStrikeout {
