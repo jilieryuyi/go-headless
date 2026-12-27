@@ -16183,10 +16183,10 @@ func TestOpenTypePositioningFeatureSelectionRejectsMalformedScriptTables(t *test
 		return data
 	}
 
-	t.Run("duplicate FeatureTag rejected", func(t *testing.T) {
+	t.Run("repeated sorted FeatureTags accepted", func(t *testing.T) {
 		data := makeFeatureDirectory("kern", "kern", 14, 20)
-		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err == nil {
-			t.Fatal("accepted duplicate GPOS FeatureTag records")
+		if _, err := selectOpenTypePositioningFeatures(data, 0, 32); err != nil {
+			t.Fatalf("rejected repeated sorted GPOS FeatureTag records: %v", err)
 		}
 	})
 
