@@ -93,13 +93,17 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 		if flags&^uint16(1) != 0 {
 			return nil, fmt.Errorf("goheadless: invalid flags for fvar axis %q", tag)
 		}
+		nameID := binary.BigEndian.Uint16(record[18:20])
+		if nameID <= 255 || nameID >= 32768 {
+			return nil, fmt.Errorf("goheadless: invalid name ID %d for fvar axis %q", nameID, tag)
+		}
 		axis := FontVariationAxis{
 			Tag:          tag,
 			MinValue:     float64(int32(binary.BigEndian.Uint32(record[4:8]))) / 65536,
 			DefaultValue: float64(int32(binary.BigEndian.Uint32(record[8:12]))) / 65536,
 			MaxValue:     float64(int32(binary.BigEndian.Uint32(record[12:16]))) / 65536,
 			Flags:        flags,
-			NameID:       binary.BigEndian.Uint16(record[18:20]),
+			NameID:       nameID,
 		}
 		if axis.MinValue > axis.DefaultValue || axis.DefaultValue > axis.MaxValue {
 			return nil, fmt.Errorf("goheadless: invalid min/default/max range for fvar axis %q", tag)
@@ -112,8 +116,18 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	for i := 0; i < instanceCount; i++ {
 		recordStart := axesEnd + i*instanceSize
 		record := table[recordStart : recordStart+instanceSize]
+		subfamilyNameID := binary.BigEndian.Uint16(record[0:2])
+		if subfamilyNameID != 2 && subfamilyNameID != 17 && (subfamilyNameID <= 255 || subfamilyNameID >= 32768) {
+			return nil, fmt.Errorf("goheadless: fvar instance %d has invalid subfamily name ID %d", i, subfamilyNameID)
+		}
 		if flags := binary.BigEndian.Uint16(record[2:4]); flags != 0 {
 			return nil, fmt.Errorf("goheadless: fvar instance %d has nonzero reserved flags", i)
+		}
+		if instanceSize == minimumInstanceSize+2 {
+			postScriptNameID := binary.BigEndian.Uint16(record[minimumInstanceSize : minimumInstanceSize+2])
+			if postScriptNameID != 6 && postScriptNameID != 0xffff && (postScriptNameID <= 255 || postScriptNameID >= 32768) {
+				return nil, fmt.Errorf("goheadless: fvar instance %d has invalid PostScript name ID %d", i, postScriptNameID)
+			}
 		}
 		for axisIndex, axis := range axes {
 			offset := 4 + axisIndex*4
