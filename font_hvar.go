@@ -254,6 +254,64 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 	return adjusted, bearing, nil
 }
 
+// GlyphHorizontalRightSideBearingWithVariations returns the right side bearing
+// in design units. The static value is advanceWidth - leftSideBearing - glyphWidth;
+// HVAR's optional RightSideBearing DeltaSetIndexMap adjusts that value directly.
+// The glyph's stored glyf header bounds define glyphWidth; this API does not move
+// the outline or apply GPOS positioning.
+func (f *FontContainer) GlyphHorizontalRightSideBearingWithVariations(glyph uint16, overrides map[string]float64) (float64, error) {
+	advance, leftBearing, err := f.GlyphHorizontalMetrics(glyph)
+	if err != nil {
+		return 0, err
+	}
+	glyphData, err := f.glyphData(glyph)
+	if err != nil {
+		return 0, err
+	}
+	var glyphWidth int64
+	if len(glyphData) != 0 {
+		if len(glyphData) < 10 {
+			return 0, errors.New("goheadless: truncated glyph header for right side bearing")
+		}
+		xMin := int64(int16(binary.BigEndian.Uint16(glyphData[2:4])))
+		xMax := int64(int16(binary.BigEndian.Uint16(glyphData[6:8])))
+		if xMax < xMin {
+			return 0, errors.New("goheadless: invalid glyph bounds for right side bearing")
+		}
+		glyphWidth = xMax - xMin
+	}
+	result := float64(advance) - float64(leftBearing) - float64(glyphWidth)
+	hvarData, hasHVAR := f.Table("HVAR")
+	if !hasHVAR {
+		return result, nil
+	}
+	axes, err := f.VariationAxes()
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: HVAR requires valid fvar axes: %w", err)
+	}
+	coordinates, err := f.normalizedVariationCoordinatesInAxisOrder(overrides)
+	if err != nil {
+		return 0, err
+	}
+	parsed, err := parseHVARTable(hvarData, len(axes))
+	if err != nil {
+		return 0, err
+	}
+	if parsed.rsbMap == nil {
+		return result, nil
+	}
+	index := parsed.rsbMap.index(glyph)
+	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, coordinates)
+	if err != nil {
+		return 0, fmt.Errorf("goheadless: HVAR right side bearing delta: %w", err)
+	}
+	result += delta
+	if math.IsNaN(result) || math.IsInf(result, 0) {
+		return 0, errors.New("goheadless: invalid HVAR-adjusted right side bearing")
+	}
+	return result, nil
+}
+
 // GlyphHorizontalSideBearingWithVariations returns the HVAR-adjusted left
 // side bearing in design units. Unlike the legacy int16 metric API, the
 // floating-point result preserves fractional ItemVariationStore deltas.
