@@ -28834,7 +28834,7 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 	if got.Ascent != 850 || got.Descent != -230 || got.LineGap != 40 {
 		t.Fatalf("MVAR metrics = (%v, %v, %v), want (850, -230, 40)", got.Ascent, got.Descent, got.LineGap)
 	}
-	if got.HasOS2Metrics || got.HasOS2XHeightCapHeight {
+	if got.HasOS2Metrics || got.HasOS2XHeightCapHeight || got.HasOS2SubSuperscriptStrikeout {
 		t.Fatalf("metrics without OS/2 unexpectedly expose OS/2 fields: %+v", got)
 	}
 	static, err := font.Metrics()
@@ -28983,8 +28983,8 @@ func TestFontMetricsWithMVAROS2VersionAndMalformedTables(t *testing.T) {
 	if err != nil {
 		t.Fatalf("OS/2 v0 metrics: %v", err)
 	}
-	if !oldMetrics.HasOS2Metrics || oldMetrics.HasOS2XHeightCapHeight {
-		t.Fatalf("OS/2 v0 availability = (%v, %v), want (true, false)", oldMetrics.HasOS2Metrics, oldMetrics.HasOS2XHeightCapHeight)
+	if !oldMetrics.HasOS2Metrics || oldMetrics.HasOS2XHeightCapHeight || !oldMetrics.HasOS2SubSuperscriptStrikeout {
+		t.Fatalf("OS/2 v0 availability = (%v, %v, %v), want (true, false, true)", oldMetrics.HasOS2Metrics, oldMetrics.HasOS2XHeightCapHeight, oldMetrics.HasOS2SubSuperscriptStrikeout)
 	}
 
 	for _, tc := range []struct {
