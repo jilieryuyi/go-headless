@@ -35935,6 +35935,87 @@ func FuzzOpenTypeAnchorData(f *testing.F) {
 	})
 }
 
+// FuzzOpenTypeGDEF exercises versioned GDEF headers and their bounded
+// child-table offsets with arbitrary bytes.
+func FuzzOpenTypeGDEF(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		got, err := parseOpenTypeGDEF(data, 0xffff)
+		if err != nil {
+			return
+		}
+		if len(data) < 12 || got == nil {
+			t.Fatalf("GDEF decoder accepted invalid header: len=%d result=%#v", len(data), got)
+		}
+		major := binary.BigEndian.Uint16(data[:2])
+		minor := binary.BigEndian.Uint16(data[2:4])
+		if major != 1 || minor > 3 {
+			t.Fatalf("GDEF decoder accepted unsupported version %d.%d", major, minor)
+		}
+		minimumHeader := 12
+		if minor >= 2 {
+			minimumHeader = 14
+		}
+		if minor >= 3 {
+			minimumHeader = 18
+		}
+		if len(data) < minimumHeader {
+			t.Fatalf("GDEF decoder accepted truncated %d-byte versioned header", minimumHeader)
+		}
+		if minor < 2 && len(got.markGlyphSets) != 0 {
+			t.Fatalf("GDEF %d.%d unexpectedly contains MarkGlyphSets", major, minor)
+		}
+		if minor < 3 && got.variationStore != nil {
+			t.Fatalf("GDEF %d.%d unexpectedly contains an ItemVariationStore", major, minor)
+		}
+	})
+}
+
+// FuzzOpenTypeGDEFMarkGlyphSets checks count/offset validation and the
+// coverage expansion performed by the GDEF MarkGlyphSetsDef decoder.
+func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 1, 0, 0},
+		{0, 1, 0, 1, 0, 0, 0, 8, 0, 1, 0, 1, 0, 7},
+		{0, 1, 0, 1, 0, 0, 0, 8, 0, 1, 0, 1, 0, 3},
+		{0, 1, 0, 1, 0, 0, 0, 7},
+		{0, 1, 0, 2, 0, 0, 0, 12, 0, 0, 0, 12},
+		{0, 2, 0, 0},
+		nil,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		got, err := parseOpenTypeGDEFMarkGlyphSets(data, 0xffff)
+		if err != nil {
+			return
+		}
+		if len(data) < 4 || binary.BigEndian.Uint16(data[:2]) != 1 {
+			t.Fatalf("MarkGlyphSets decoder accepted invalid version/header: %x", data)
+		}
+		count := int(binary.BigEndian.Uint16(data[2:4]))
+		if len(got) != count {
+			t.Fatalf("decoded %d MarkGlyphSets, want %d", len(got), count)
+		}
+		for i, glyphs := range got {
+			for j, glyph := range glyphs {
+				if j > 0 && glyphs[j-1] >= glyph {
+					t.Fatalf("MarkGlyphSet %d is not strictly sorted: %v", i, glyphs)
+				}
+			}
+		}
+	})
+}
+
 // FuzzItemVariationStoreExtentPreflightMatchesDecoder checks that the
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
