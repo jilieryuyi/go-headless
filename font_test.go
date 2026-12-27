@@ -24089,6 +24089,69 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 	if got.GlyphID != 3 || got.Text != "fi" || !got.BreakAfter || len(got.LigatureComponents) != 2 || got.LigatureComponents[0] != "f" || got.LigatureComponents[1] != "i" {
 		t.Fatalf("ExtensionSubst ligature result = %#v, want glyph 3, text fi, components [f i], BreakAfter", got)
 	}
+
+	
+	t.Run("IgnoreMarks traverses interstitial mark", func(t *testing.T) {
+		// The extension-wrapped Type 4 lookup must match glyphs 1 and 2
+		// across GDEF Mark glyph 4, while preserving all source clusters.
+		filteredGSUB := append([]byte(nil), gsub...)
+		put16(filteredGSUB, 50, 0x0008) // LookupFlag IgnoreMarks.
+
+		gdef := make([]byte, 20)
+		put32(gdef, 0, 0x00010000)
+		put16(gdef, 4, 12) // GlyphClassDef.
+		put16(gdef, 12, 1) // ClassDef Format 1.
+		put16(gdef, 14, 4)  // Start glyph 4.
+		put16(gdef, 16, 1)  // One glyph.
+		put16(gdef, 18, 3)  // Mark class.
+
+		filteredMaxp := append([]byte(nil), maxp...)
+		put16(filteredMaxp, 4, 5)
+		filteredHmtx := make([]byte, 20)
+		for i := 0; i < 5; i++ {
+			put16(filteredHmtx, i*4, uint16(400+i*100))
+		}
+
+		filteredData := make([]byte, 0)
+		filteredTables := make(map[string]FontTable)
+		appendFilteredTable := func(tag string, data []byte) {
+			offset := uint32(len(filteredData))
+			filteredData = append(filteredData, data...)
+			filteredTables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendFilteredTable("GSUB", filteredGSUB)
+		appendFilteredTable("GDEF", gdef)
+		appendFilteredTable("head", head)
+		appendFilteredTable("hhea", hhea)
+		appendFilteredTable("maxp", filteredMaxp)
+		appendFilteredTable("hmtx", filteredHmtx)
+
+		filtered := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, Text: "f", HasGlyph: true},
+			{GlyphID: 4, Text: "\u0301", HasGlyph: true},
+			{GlyphID: 2, Text: "i", HasGlyph: true, BreakAfter: true},
+		}}
+		if err := (SFNTShaper{Font: &FontContainer{data: filteredData, tables: filteredTables}}).applyGSUBSubstitutions(&filtered, 1); err != nil {
+			t.Fatalf("apply ExtensionSubst LigatureSubst with IgnoreMarks: %v", err)
+		}
+		if len(filtered.Clusters) != 3 {
+			t.Fatalf("IgnoreMarks ligature cluster count = %d, want 3: %#v", len(filtered.Clusters), filtered.Clusters)
+		}
+		ligature, mark, consumed := filtered.Clusters[0], filtered.Clusters[1], filtered.Clusters[2]
+		if ligature.GlyphID != 3 || ligature.Text != "fi" || ligature.BreakAfter || len(ligature.LigatureComponents) != 2 {
+			t.Fatalf("IgnoreMarks ligature head = %#v, want glyph 3/text fi/components [f i] with deferred break", ligature)
+		}
+		if mark.GlyphID != 4 || !mark.HasGlyph || mark.Text != "\u0301" || !mark.LigatureSpanContinuation || mark.BreakAfter {
+			t.Fatalf("interstitial Mark cluster was not preserved: %#v", mark)
+		}
+		if consumed.HasGlyph || consumed.GlyphID != 0 || consumed.Text != "i" || !consumed.LigatureSpanContinuation || !consumed.BreakAfter {
+			t.Fatalf("consumed component source cluster = %#v, want glyphless source continuation with final break", consumed)
+		}
+		if err := ValidateShapedText("f\u0301i", filtered); err != nil {
+			t.Fatalf("IgnoreMarks ligature changed source text order: %v", err)
+		}
+	})
+
 }
 
 

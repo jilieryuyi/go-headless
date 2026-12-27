@@ -27711,9 +27711,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Make the later subtable offer a different first alternate and assert the first matching subtable's alternate remains selected.
 - [x] Preserve the existing first-alternate selection assertion and ExtensionSubst-wrapped AlternateSubst coverage.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Run the focused AlternateSubst regression and full local `go test ./... -json -timeout=300s` on this exact commit.
+- [x] Run the focused AlternateSubst regression and full local `go test ./... -json -timeout=300s` on this exact commit.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## GSUB Stage 4062 — Apply GDEF IgnoreMarks to top-level AlternateSubst (2026-12-28)
@@ -27722,6 +27722,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add direct and ExtensionSubst-wrapped Type 3 end-to-end cases proving IgnoreMarks leaves the marked input glyph unchanged while an adjacent base glyph is substituted.
 - [x] Assert cluster count, source text ownership, and HasGlyph preservation for the ignored mark.
 - [x] Keep coverage in the existing font_test.go; no new test file or dependency.
-- [ ] Run focused AlternateSubst precedence/filtering regressions and full local go test ./... -json -timeout=300s on this exact commit.
+- [x] Run focused AlternateSubst precedence/filtering regressions and full local go test ./... -json -timeout=300s on this exact commit.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
+
+
+## GSUB Stage 4063 — Preserve interstitial GDEF marks in top-level Type 4 ligatures (2026-12-28)
+
+- [x] Reuse the existing ExtensionSubst-wrapped top-level LigatureSubst fixture and enable LookupFlag IgnoreMarks.
+- [x] Add a GDEF GlyphClassDef marking an interstitial glyph as Mark and verify the ligature matches its two base components across that glyph.
+- [x] Assert the output ligature, preserved Mark cluster, consumed component source continuation, deferred BreakAfter, and complete source-text ordering.
+- [x] Keep the regression in the existing font_test.go; no new test file or dependency.
+- [ ] Run focused direct/ExtensionSubst Type 4 regressions and full local go test ./... -json -timeout=300s on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
