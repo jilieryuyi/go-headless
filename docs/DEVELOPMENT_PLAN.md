@@ -482,11 +482,13 @@
 - [x] Add adversarial HVAR and VVAR fixtures where a valid one-entry map is embedded in a large VariationRegionList whose decoded-value budget would otherwise fail first.
 - [x] Assert both parsers report the physical overlap before attempting full ItemVariationStore decoding.
 - [x] Reuse `font_test.go`; no new test file.
-- [x] Preserve avar 2.0 diagnostic ordering: validate its axis-index map before measuring a malformed store even when the store physically precedes the map; regression `TestNormalizeVariationCoordinatesRejectsMalformedAvar2`.
-- [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`, budget-boundary fixture adjustment `222ea826`; avar validation-order fix `e4da247e`.
+- [x] Preserve avar 2.0 diagnostic ordering: parse the axis-index map before measuring a malformed store, independent of physical ordering; regression `TestNormalizeVariationCoordinatesRejectsMalformedAvar2`.
+- [x] Make map-parse completion explicit rather than using a non-empty decoded slice as the cache sentinel (`ea70f260`).
+- [x] Reject an unsupported map format byte before the ItemVariationStore extent preflight (`555c67d0`), ensuring the malformed-map diagnostic wins before malformed-store diagnostics.
+- [x] Commit directly to `main`: HVAR `5467a3c6`; VVAR `bb55cdcc`; regression tests `66659c59`, budget-boundary fixture adjustment `222ea826`; initial avar ordering fix `e4da247e`; explicit map-parse state `ea70f260`; early format guard `555c67d0`.
 - [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR and VVAR previously decoded the potentially large ItemVariationStore before checking whether their sibling DeltaSetIndexMaps physically overlapped it. The parsers now calculate the encoded store extent and validate all sibling ranges first, preventing malformed cross-table layouts from triggering decoded allocations before rejection.
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — HVAR and VVAR now calculate the encoded store extent and validate sibling ranges before full decoding. The avar 2.0 parser also validates map metadata before store preflight, including an explicit early format-byte guard; the user reported that the earlier ordering change still produced the store-extent error, so this follow-up makes the expected malformed-map error path direct.
 
 **Acceptance:** HVAR/VVAR header, store, and map overlaps are rejected before full ItemVariationStore decoding; valid non-overlapping maps and stores retain existing behavior. Full local tests pass. CI is ignored.
 
