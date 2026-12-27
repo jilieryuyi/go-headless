@@ -319,8 +319,10 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		clusterIndex := 0
 		for fragmentIndex := range fragments {
 			for spanIndex := range fragments[fragmentIndex].SourceSpans {
+				span := &fragments[fragmentIndex].SourceSpans[spanIndex]
+				if span.Text == "" { continue }
 				if clusterIndex < len(clusters) {
-					fragments[fragmentIndex].SourceSpans[spanIndex].Direction = clusters[clusterIndex].direction
+					span.Direction = clusters[clusterIndex].direction
 					clusterIndex++
 				}
 			}
