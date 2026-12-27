@@ -6925,3 +6925,14 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27. No local Go runtime is available in this editing environment.
 - **CI:** Ignored completely.
 - **Commits:** 3bf45190efe0009a2da328644f42ad01fd56eb5e (fix), e5236e168c9176e5c29760b3951bbfadafb9c822 and cc797ac4025c5ec39e810cda971c881b16e8b0cf (test).
+
+
+## Bugfix 2152 — MarkToBase and MarkToLigature ignored prior base positioning
+
+- **Symptom:** When an earlier GPOS lookup changed a base or ligature glyph's XOffset/YOffset, subsequent MarkToBase or MarkToLigature positioning placed attached marks relative to the unadjusted glyph origin. The mark therefore drifted away from a base that had already been positioned.
+- **Root cause:** Both attachment paths added the base anchor directly to the mark's existing offset but omitted the selected base/ligature cluster's own offsets. MarkToMark already accounted for its parent mark's offsets.
+- **Fix:** Add the selected base/ligature XOffset and YOffset before applying the base anchor; validate the inherited-offset addition and anchor addition as separate arithmetic stages, then subtract the mark anchor and preceding advances as before.
+- **Coverage:** Added `TestApplyOpenTypeMarkToBaseInheritsPositionedBaseOffset` and `TestApplyOpenTypeMarkToLigatureInheritsPositionedLigatureOffset` to `font_gdef_test.go`. Both verify the expected `(-41,33)` result with nonzero base positioning and nonzero initial mark offsets.
+- **Status:** Production fix and regressions committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **CI:** Ignored completely.
+- **Commits:** 0212ac0ee6bf42bd5f268b6836a8595f717fcd1a (fix), 666efcc23bc4e54a40d6bc7063c6fe421f85b7de (tests).
