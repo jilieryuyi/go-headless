@@ -212,7 +212,18 @@ func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overr
 	}
 	hvarData, hasHVAR := f.Table("HVAR")
 	if !hasHVAR {
-		return float64(advance), bearing, nil
+		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
+			return float64(advance), bearing, nil
+		}
+		base, phantomBaseErr := f.SimpleGlyphOutline(glyph)
+		if phantomBaseErr != nil {
+			return 0, 0, phantomBaseErr
+		}
+		varied, phantom, variationErr := f.simpleGlyphOutlineAndPhantomAtVariation(glyph, overrides)
+		if variationErr != nil {
+			return 0, 0, variationErr
+		}
+		return applyGvarHorizontalPhantomMetrics(float64(advance), bearing, base, varied, phantom)
 	}
 	axes, err := f.VariationAxes()
 	if err != nil {
