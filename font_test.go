@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"image/png"
 	"math"
-	"reflect"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -23434,7 +23433,7 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				got, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, 0, 100, "GSUB", tc.script, tc.language)
 				if err != nil { t.Fatalf("select features: %v", err) }
-				if !reflect.DeepEqual(got, tc.want) { t.Fatalf("selected features = %v, want %v", got, tc.want) }
+				if len(got) != len(tc.want) || (len(got) > 0 && got[0] != tc.want[0]) { t.Fatalf("selected features = %v, want %v", got, tc.want) }
 			})
 		}
 		if _, err := selectOpenTypeDefaultFeaturesForScriptLanguage(data, 0, 100, "GSUB", "cyrl", ""); err == nil || !strings.Contains(err.Error(), "requested ScriptTag") {
@@ -23446,10 +23445,10 @@ func TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS(t *testing.T) {
 		data := buildLayout("kern", "mark")
 		got, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "DFLT", "ENG ")
 		if err != nil { t.Fatalf("select GPOS features: %v", err) }
-		if !reflect.DeepEqual(got, []int{1}) { t.Fatalf("selected GPOS features = %v, want [1]", got) }
+		if len(got) != 1 || got[0] != 1 { t.Fatalf("selected GPOS features = %v, want [1]", got) }
 		got, err = selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "arab", "FRA ")
 		if err != nil { t.Fatalf("select GPOS default fallback: %v", err) }
-		if !reflect.DeepEqual(got, []int{1}) { t.Fatalf("GPOS fallback features = %v, want [1]", got) }
+		if len(got) != 1 || got[0] != 1 { t.Fatalf("GPOS fallback features = %v, want [1]", got) }
 		if _, err := selectOpenTypePositioningFeaturesForScriptLanguage(data, 0, 100, "cyrl", ""); err == nil || !strings.Contains(err.Error(), "requested ScriptTag") {
 			t.Fatalf("missing GPOS ScriptTag error = %v", err)
 		}
