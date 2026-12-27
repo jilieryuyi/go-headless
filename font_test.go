@@ -7995,8 +7995,13 @@ func TestTrueTypeVerticalOriginIgnoresVORGAndVVAROriginMap(t *testing.T) {
 		font.data = append(font.data, data...)
 		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
 	}
-	// buildVVARMetricsTestFont already supplies a valid head table; keep
-	// that original table for Metrics rather than replacing it here.
+	// glyphData requires the complete 54-byte head table, including
+	// indexToLocFormat. Install a valid short-loca-compatible head fixture.
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, head...)
+	font.tables["head"] = FontTable{Offset: offset, Length: uint32(len(head))}
 	loca := make([]byte, 6) // glyph 0 empty; glyph 1 occupies eighteen bytes
 	binary.BigEndian.PutUint16(loca[4:6], 9)
 	appendTable("loca", loca)
