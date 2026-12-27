@@ -28278,7 +28278,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if metricsErr != nil {
 		t.Fatalf("read DejaVu Sans metrics for mark attachment: %v", metricsErr)
 	}
-	markScale = 20 / float64(fontMetricsForAnchors.UnitsPerEm)
+	markToLigatureScale = 20 / float64(fontMetricsForAnchors.UnitsPerEm)
 	markCoordinates, coordinateErr := font.normalizedVariationCoordinatesInAxisOrder(shaper.VariationCoordinates)
 	if coordinateErr != nil {
 		t.Fatalf("normalize DejaVu Sans variation coordinates: %v", coordinateErr)
@@ -28316,11 +28316,11 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 			t.Fatalf("DejaVu Sans ligature component %d = %q; want %q", componentIndex, ligatureCluster.LigatureComponents[componentIndex], string(componentRune))
 		}
 	}
-	ligatureBaseX, ligatureBaseY, anchorErr := effectiveGPOSAnchorPositionForGlyph(selectedComponentAnchor, anchorContext, markScale, selectedLigatureGlyph)
+	ligatureBaseX, ligatureBaseY, anchorErr := effectiveGPOSAnchorPositionForGlyph(selectedComponentAnchor, anchorContext, markToLigatureScale, selectedLigatureGlyph)
 	if anchorErr != nil {
 		t.Fatalf("resolve DejaVu Sans MarkToLigature component anchor: %v", anchorErr)
 	}
-	ligatureMarkX, ligatureMarkY, anchorErr := effectiveGPOSAnchorPositionForGlyph(&selectedMarkRecord.Anchor, anchorContext, markScale, selectedMarkGlyph)
+	ligatureMarkX, ligatureMarkY, anchorErr := effectiveGPOSAnchorPositionForGlyph(&selectedMarkRecord.Anchor, anchorContext, markToLigatureScale, selectedMarkGlyph)
 	if anchorErr != nil {
 		t.Fatalf("resolve DejaVu Sans MarkToLigature mark anchor: %v", anchorErr)
 	}
@@ -28338,7 +28338,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if metricErr != nil {
 		t.Fatalf("read DejaVu Sans ligature glyph %d metrics: %v", selectedLigatureGlyph, metricErr)
 	}
-	expectedLigatureAdvance := float64(ligatureAdvance) * markScale
+	expectedLigatureAdvance := float64(ligatureAdvance) * markToLigatureScale
 	if math.Abs(ligatureCluster.Advance-expectedLigatureAdvance) > 1e-8 ||
 		ligatureCluster.XOffset != 0 || ligatureCluster.YOffset != 0 {
 		t.Fatalf("DejaVu Sans MarkToLigature base metrics = advance %g offsets (%g,%g); want hmtx advance %g and zero offsets", ligatureCluster.Advance, ligatureCluster.XOffset, ligatureCluster.YOffset, expectedLigatureAdvance)
@@ -28347,7 +28347,7 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if metricErr != nil {
 		t.Fatalf("read DejaVu Sans mark glyph %d metrics: %v", selectedMarkGlyph, metricErr)
 	}
-	expectedAttachedMarkAdvance := float64(markAdvance) * markScale
+	expectedAttachedMarkAdvance := float64(markAdvance) * markToLigatureScale
 	if math.Abs(attachedMark.Advance-expectedAttachedMarkAdvance) > 1e-8 {
 		t.Fatalf("DejaVu Sans MarkToLigature mark advance = %g; want unchanged hmtx advance %g", attachedMark.Advance, expectedAttachedMarkAdvance)
 	}
