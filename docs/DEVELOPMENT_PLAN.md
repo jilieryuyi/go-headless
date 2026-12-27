@@ -6177,3 +6177,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `88c321b` (update all direct test-helper calls).
 
 **Failure addressed:** User reported 12 compile errors in `font_test.go` after the nested reverse-chain helper signature gained the `nestedReverseChains` parameter. The fix inserts the missing argument in each affected direct call. No local Go test or gofmt is claimed; CI remains excluded.
+
+
+## GSUB nested ReverseChain test fixture encoder compile fix — 2026-12-27
+
+- [x] Replace the undefined `put16` helper calls in the nested ReverseChainSingleSubst regression fixture with the existing standard-library `binary.BigEndian.PutUint16` API.
+- [x] Keep the regression in the existing `font_test.go` module test file and preserve all encoded offsets and glyph values.
+- [ ] Run `go test ./... -json -timeout=300s` locally and confirm compilation proceeds beyond this fixture.
+
+**Status:** SOURCE FIX COMMITTED; USER VALIDATION PENDING.
+
+**Commit:** `2ee7a9f` (`fix: use binary encoder in reverse-chain test`).
+
+**Root cause:** The new regression fixture called `put16`, but no such package-level helper exists. The file already imports `encoding/binary`, so the fixture now uses `binary.BigEndian.PutUint16(data[offset:], value)` without adding helpers or files.
+
+**Validation limitation:** No local Go toolchain or checkout is available in this GitHub-connected editing environment. No Go test, gofmt, or vet result is claimed; CI remains excluded.
