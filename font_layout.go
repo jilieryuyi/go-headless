@@ -3091,7 +3091,9 @@ func selectOpenTypeDefaultFeatures(data []byte, scriptOffset, featureOffset int,
 		seen[index] = true
 		record := data[featureOffset+2+index*6 : featureOffset+8+index*6]
 		tag := string(record[:4])
-		if tag == "rlig" || tag == "liga" || alternateTags[tag] {
+		// LangSys RequiredFeatureIndex is mandatory regardless of its
+		// FeatureTag; the allow-list applies only to optional features.
+		if index == required || tag == "rlig" || tag == "liga" || alternateTags[tag] {
 			result = append(result, index)
 		}
 	}
