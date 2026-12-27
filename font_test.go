@@ -36216,6 +36216,43 @@ func FuzzOpenTypePositionLookupRecords(f *testing.F) {
 // allocation-light physical-extent pass and the full ItemVariationStore
 // decoder agree on structural acceptance. The seeds cover an empty store,
 // a region-only store, and an ItemVariationData subtable with one delta row.
+// FuzzOpenTypePositionLookupRecordBounds verifies that contextual GPOS lookup
+// records are rejected when either index escapes the matched input or LookupList.
+func FuzzOpenTypePositionLookupRecordBounds(f *testing.F) {
+	for _, seed := range [][]byte{
+		nil,
+		{0, 0, 0, 0},
+		{0, 1, 0, 0},
+		{0, 0, 0, 1},
+		{0, 0, 0xff, 0xff},
+		{0xff, 0xff, 0, 0},
+		{0, 0, 0},
+		{0, 0, 0, 0, 0, 1, 0, 1},
+	} {
+		f.Add(seed, uint16(1), uint16(2))
+	}
+	f.Fuzz(func(t *testing.T, data []byte, inputCount, lookupCount uint16) {
+		count := len(data) / 4
+		got, err := parseOpenTypePositionLookupRecords(data, count, int(inputCount), lookupCount)
+		if err != nil {
+			return
+		}
+		if len(data)%4 != 0 || len(got) != count {
+			t.Fatalf("accepted malformed PosLookupRecord extent: bytes=%d records=%d data=%x", len(data), len(got), data)
+		}
+		for i, record := range got {
+			if int(record.SequenceIndex) >= int(inputCount) || record.LookupListIndex >= lookupCount {
+				t.Fatalf("accepted out-of-range PosLookupRecord %d: %+v inputCount=%d lookupCount=%d data=%x",
+					i, record, inputCount, lookupCount, data)
+			}
+		}
+		again, err := parseOpenTypePositionLookupRecords(data, count, int(inputCount), lookupCount)
+		if err != nil || !reflect.DeepEqual(got, again) {
+			t.Fatalf("PosLookupRecord validation is not deterministic: %x: %v", data, err)
+		}
+	})
+}
+
 func FuzzItemVariationStoreExtentPreflightMatchesDecoder(f *testing.F) {
 	f.Add([]byte{
 		0, 1, 0, 0, 0, 8, 0, 0,
