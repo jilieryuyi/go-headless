@@ -522,3 +522,171 @@ func TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF(t *testi
 		t.Fatalf("GPOS changed filtered mark cluster: %+v", shaped.Clusters[1])
 	}
 }
+
+func TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+
+	// GSUB Lookup 0 is ChainContextSubst Format 3 with MarkAttachmentType
+	// index 0. It matches glyphs 0 and 1 across mark glyph 2 and invokes
+	// nested Lookup 1 to substitute glyph 1 -> glyph 4.
+	gsub := make([]byte, 110)
+	binary.BigEndian.PutUint32(gsub[0:], 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 44)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 24, 0xffff)
+	put16(gsub, 26, 1)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 1)
+	put16(gsub, 44, 2)
+	put16(gsub, 46, 6)
+	put16(gsub, 48, 44)
+	put16(gsub, 50, 6)
+	put16(gsub, 52, 0x0100)
+	put16(gsub, 54, 1)
+	put16(gsub, 56, 8)
+	put16(gsub, 58, 3)
+	put16(gsub, 60, 0)
+	put16(gsub, 62, 2)
+	put16(gsub, 64, 18)
+	put16(gsub, 66, 24)
+	put16(gsub, 68, 0)
+	put16(gsub, 70, 1)
+	put16(gsub, 72, 1)
+	put16(gsub, 74, 1)
+	put16(gsub, 76, 1)
+	put16(gsub, 78, 1)
+	put16(gsub, 80, 0)
+	put16(gsub, 82, 1)
+	put16(gsub, 84, 1)
+	put16(gsub, 86, 1)
+	nested := make([]byte, 22)
+	put16(nested, 0, 1)
+	put16(nested, 4, 1)
+	put16(nested, 6, 8)
+	put16(nested, 8, 2)
+	put16(nested, 10, 8)
+	put16(nested, 12, 1)
+	put16(nested, 14, 4)
+	put16(nested, 16, 1)
+	put16(nested, 18, 1)
+	put16(nested, 20, 1)
+	copy(gsub[88:], nested)
+
+	// GDEF 1.0: glyph 2 is a Mark with attachment class 2. Lookup
+	// MarkAttachmentType 1 therefore skips it during chain matching.
+	gdef := make([]byte, 44)
+	binary.BigEndian.PutUint32(gdef[0:], 0x00010000)
+	put16(gdef, 4, 12)
+	put16(gdef, 10, 28)
+	put16(gdef, 12, 2)
+	put16(gdef, 14, 2)
+	put16(gdef, 16, 0)
+	put16(gdef, 18, 1)
+	put16(gdef, 20, 1)
+	put16(gdef, 22, 2)
+	put16(gdef, 24, 2)
+	put16(gdef, 26, 3)
+	put16(gdef, 28, 2)
+	put16(gdef, 30, 2)
+	put16(gdef, 32, 2)
+	put16(gdef, 34, 2)
+	put16(gdef, 36, 2)
+	put16(gdef, 38, 3)
+	put16(gdef, 40, 3)
+	put16(gdef, 42, 1)
+
+	// GPOS SinglePos Format 1 applies XAdvance +25 to glyph 4 only.
+	gposSubtable := make([]byte, 14)
+	put16(gposSubtable, 0, 1)
+	put16(gposSubtable, 2, 8)
+	put16(gposSubtable, 4, 4)
+	put16(gposSubtable, 6, 25)
+	put16(gposSubtable, 8, 1)
+	put16(gposSubtable, 10, 1)
+	put16(gposSubtable, 12, 4)
+	gpos := make([]byte, 72+len(gposSubtable))
+	put16(gpos, 0, 1)
+	put16(gpos, 4, 10)
+	put16(gpos, 6, 32)
+	put16(gpos, 8, 50)
+	put16(gpos, 10, 1)
+	copy(gpos[12:16], "DFLT")
+	put16(gpos, 16, 8)
+	put16(gpos, 18, 4)
+	put16(gpos, 24, 0xffff)
+	put16(gpos, 26, 1)
+	put16(gpos, 30, 1)
+	put16(gpos, 32, 1)
+	copy(gpos[34:38], "kern")
+	put16(gpos, 38, 10)
+	put16(gpos, 44, 1)
+	put16(gpos, 46, 0)
+	put16(gpos, 50, 1)
+	put16(gpos, 52, 4)
+	put16(gpos, 54, 1)
+	put16(gpos, 58, 1)
+	put16(gpos, 60, 8)
+	copy(gpos[62:], gposSubtable)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 5)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 5)
+	hmtx := make([]byte, 20)
+	for glyph := 0; glyph < 5; glyph++ {
+		put16(hmtx, glyph*4, 500)
+	}
+
+	data := make([]byte, 0, len(gsub)+len(gpos)+len(gdef)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, table []byte) {
+		offset := uint32(len(data))
+		data = append(data, table...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(table))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("GPOS", gpos)
+	appendTable("GDEF", gdef)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaper := SFNTShaper{Font: &FontContainer{data: data, tables: tables}}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 0, Text: "a", HasGlyph: true, Advance: 100},
+		{GlyphID: 2, Text: "other-attachment-mark", HasGlyph: true, Advance: 100},
+		{GlyphID: 1, Text: "b", HasGlyph: true, Advance: 100},
+	}}
+	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GDEF MarkAttachmentType ChainContextSubst: %v", err)
+	}
+	if len(shaped.Clusters) != 3 || shaped.Clusters[0].GlyphID != 0 ||
+		shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark-outside-filtering-set" ||
+		shaped.Clusters[2].GlyphID != 4 {
+		t.Fatalf("post-GSUB clusters = %#v, want [0 2 4] with preserved mark", shaped.Clusters)
+	}
+	if err := shaper.applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("apply GPOS after GDEF-filtered ChainContextSubst: %v", err)
+	}
+	if got := shaped.Clusters[2].Advance; got != 525 {
+		t.Fatalf("positioned substituted glyph advance = %v, want 525 (500 metric + 25 GPOS)", got)
+	}
+	if got := shaped.Clusters[1].Advance; got != 500 {
+		t.Fatalf("filtered mark advance = %v, want unchanged 500; cluster=%+v", got, shaped.Clusters[1])
+	}
+	if shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark-outside-filtering-set" {
+		t.Fatalf("GPOS changed filtered mark cluster: %+v", shaped.Clusters[1])
+	}
+}
