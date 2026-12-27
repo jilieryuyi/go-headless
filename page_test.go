@@ -1478,6 +1478,28 @@ func TestIframeContentDocumentExposesRuntimeSafeFacade(t *testing.T) {
 		t.Fatalf("same-origin contentDocument facade = %s", got)
 	}
 
+	// The parent Runtime receives snapshots only; mutating those wrappers must
+	// never mutate the child Frame's actual Document or elements.
+	if _, err := page.Eval(context.Background(), `(() => {
+		savedDocument.title = "mutated title";
+		savedDocument.body.textContent = "mutated body";
+		savedDocument.documentElement.id = "mutated-root";
+		savedDocument.getElementById("child-content").textContent = "mutated paragraph";
+	})()`); err != nil {
+		t.Fatalf("attempt to mutate read-only child Document snapshots: %v", err)
+	}
+	childDocument := child.Document()
+	if got := childDocument.Title(); got != "child title" {
+		t.Errorf("child Document title after parent snapshot mutation = %q, want child title", got)
+	}
+	childParagraph := childDocument.GetElementByID("child-content")
+	if childParagraph == nil || childParagraph.TextContent() != "child document" {
+		t.Errorf("child paragraph after parent snapshot mutation = %v, want original child document text", childParagraph)
+	}
+	if mutatedRoot := childDocument.GetElementByID("mutated-root"); mutatedRoot != nil {
+		t.Error("parent Runtime snapshot mutation changed the child documentElement")
+	}
+
 	if err := child.Navigate(context.Background(), parentServer.URL+"/child-next"); err != nil { t.Fatal(err) }
 	value, err = page.Eval(context.Background(), `(() => {
 		const frame = document.getElementById("child");
