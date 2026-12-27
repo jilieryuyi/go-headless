@@ -34798,3 +34798,72 @@ func TestFontMetricsWithMVARAppliesSignedDeltaWidths(t *testing.T) {
 	}
 }
 
+func TestHVARVVARSignedDeltaWidthsReachSideBearingAPIs(t *testing.T) {
+	makeStore := func(longWords bool) []byte {
+		const itemDataOffset = 32
+		rowBytes := 3
+		wordDeltaCount := uint16(1)
+		if longWords {
+			rowBytes = 6
+			wordDeltaCount = 0x8001
+		}
+		store := make([]byte, itemDataOffset+10+rowBytes)
+		binary.BigEndian.PutUint16(store[0:2], 1)
+		binary.BigEndian.PutUint32(store[2:6], 12)
+		binary.BigEndian.PutUint16(store[6:8], 1)
+		binary.BigEndian.PutUint32(store[8:12], itemDataOffset)
+		binary.BigEndian.PutUint16(store[12:14], 1)
+		binary.BigEndian.PutUint16(store[14:16], 1)
+		binary.BigEndian.PutUint16(store[18:20], 16384)
+		binary.BigEndian.PutUint16(store[20:22], 16384)
+		binary.BigEndian.PutUint16(store[itemDataOffset:itemDataOffset+2], 1)
+		binary.BigEndian.PutUint16(store[itemDataOffset+2:itemDataOffset+4], wordDeltaCount)
+		binary.BigEndian.PutUint16(store[itemDataOffset+4:itemDataOffset+6], 2)
+		binary.BigEndian.PutUint16(store[itemDataOffset+6:itemDataOffset+8], 0)
+		binary.BigEndian.PutUint16(store[itemDataOffset+8:itemDataOffset+10], 0)
+		deltaOffset := itemDataOffset + 10
+		if longWords {
+			binary.BigEndian.PutUint32(store[deltaOffset:deltaOffset+4], 0xffffffd8)
+			binary.BigEndian.PutUint16(store[deltaOffset+4:deltaOffset+6], 0xffec)
+		} else {
+			binary.BigEndian.PutUint16(store[deltaOffset:deltaOffset+2], 0xffd8)
+			store[deltaOffset+2] = 0xec
+		}
+		return store
+	}
+
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	for _, tc := range []struct {
+		name string
+		longWords bool
+	}{
+		{name: "compact signed 16-bit and 8-bit"},
+		{name: "LONG_WORDS signed 32-bit and 16-bit", longWords: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeStore(tc.longWords)
+			horizontal := buildHVARMetricsTestFont(makeHVARTableWithMaps(
+				store, [3][]byte{nil, mapping, nil},
+			))
+			left, err := horizontal.GlyphHorizontalSideBearingWithVariations(1, map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("variation-aware HVAR left side bearing: %v", err)
+			}
+			if left != -40 { // Base 20 plus the signed delta sum (-60).
+				t.Fatalf("HVAR left side bearing = %v, want -40", left)
+			}
+
+			vertical := buildVVARMetricsTestFont(makeVVARTable(
+				store, [4][]byte{nil, mapping, nil, nil},
+			))
+			top, err := vertical.GlyphVerticalTopSideBearingWithVariations(1, map[string]float64{"wght": 200})
+			if err != nil {
+				t.Fatalf("variation-aware VVAR top side bearing: %v", err)
+			}
+			if top != -20 { // Base 40 plus the signed delta sum (-60).
+				t.Fatalf("VVAR top side bearing = %v, want -20", top)
+			}
+		})
+	}
+}
+
