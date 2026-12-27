@@ -7387,3 +7387,20 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Root cause:** `bidiVisualClusterOrder` iterates over `visualTextCluster` values. The previous override fix updated the loop-local copy's `direction` and `span.Direction`, which was sufficient to calculate L2 order but did not update the original `clusters` slice. `reorderTextFragmentsForBidi` subsequently reconstructed fragments from that original slice, so `TextSourceSpan.Direction` remained stale. The override is now written back to `clusters[i]` before the caller consumes the reordered indices.
 
 **Validation boundary:** The supplied test failure is addressed in code but is not marked fixed until the focused and full local test commands pass. This environment cannot execute the Go suite. CI results are intentionally excluded.
+
+
+## Stage 4018 — Cover nested LRO/RLO direction persistence and PDF restoration — 2026-12-27
+
+- [x] Add a focused regression in the existing `text_layout_test.go` for an RLO containing a nested LRO.
+- [x] Assert that RLO changes cluster and source-span direction to RTL.
+- [x] Assert that nested LRO changes both direction fields to LTR, even when the underlying cluster was initially RTL.
+- [x] Assert that the first PDF restores the enclosing RLO and the second PDF restores paragraph LTR.
+- [ ] Run `TestBidiVisualClusterOrderPersistsNestedOverrideDirections`.
+- [ ] Run `TestBuildTextLinesHonorsRightToLeftOverrideAndPDF` and the full `go test ./... -json -timeout=300s` suite.
+- [ ] If these pass, add end-to-end LRO coverage and continue Unicode BiDi weak/neutral resolution conformance.
+
+**Status:** REGRESSION TEST COMMITTED; local validation pending. Commit: d9c03a6d98cd7ea905a39fef4c8c33776ba22b3d.
+
+**Coverage note:** The new helper-level test isolates override-stack direction propagation and confirms both the working cluster and exported source-span metadata. It deliberately complements rather than replaces the existing end-to-end RLO/PDF layout test, which also checks visual order and source byte positions.
+
+**Validation boundary:** No Go tests were executed in this session. Do not treat the new regression as passing until the focused and full local commands pass. CI results are intentionally excluded.
