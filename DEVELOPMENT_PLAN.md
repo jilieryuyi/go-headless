@@ -27098,6 +27098,7 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Compute the encoded Coverage record extent for Coverage Format 1 and Format 2.
 - [x] Reject Sequence records that overlap Coverage and duplicate Sequence offsets.
 - [x] Add malformed-record regressions to the existing `font_test.go`; do not create a new test file.
+- [x] Cover Sequence-to-Sequence payload overlap in addition to Sequence-to-Coverage overlap and duplicate offsets.
 - [ ] Run focused MultipleSubst parser regressions and the full `go test ./... -json -timeout=300s` suite locally.
 
 **Status:** IMPLEMENTED; local validation pending. Commits: `43d2171375b33fd0bda2183e9836603adae03bfc` (bounded parser records), `a492d696e37c78a8dd29b16603da490b667068f1` (overlap regressions). User-reported full-suite pass above validates Stage 4032, not this new parser hardening.
