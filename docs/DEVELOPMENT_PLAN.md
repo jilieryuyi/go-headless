@@ -6930,7 +6930,16 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 - [x] Reorder PairPos execution so both staged ValueRecords must succeed before match/subtable-consumption maps are updated.
 - [x] Preserve successful zero-adjustment matches and the existing ValueRecord2 cursor-consumption rules.
-- [ ] Add a regression for failed PairPos positioning leaving glyph and match state uncommitted where the execution boundary permits direct observation.
+- [x] Add a regression for failed PairPos positioning leaving glyph and match state uncommitted.
 - [ ] Run focused PairPos ordering tests and the full Go test suite.
 
 **Status:** IMPLEMENTATION COMMITTED TO MAIN; regression and local validation pending.
+
+
+## GPOS Stage 3985 — Keep PairPos per-Lookup state isolated and atomic
+
+- [ ] Audit initialization and lifetime of PairPos matched-pair and consumed-glyph maps across LookupList entries.
+- [ ] Add regressions for same glyph pair occurrences in separate Lookup entries and ensure one Lookup's consumption does not leak into another.
+- [ ] Run focused PairPos ordering tests and the full Go test suite.
+
+**Status:** INVESTIGATION PENDING; Stage 3984 regression committed with this change.
