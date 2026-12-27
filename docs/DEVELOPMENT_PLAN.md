@@ -5,9 +5,9 @@
 - [x] Use lightweight validation before skipping zero-scalar simple and composite tuples; retain full expansion only for active tuples.
 - [x] Preserve Stage 66 regressions for malformed inactive simple and composite tuple indices in the existing `font_test.go`.
 - [x] Commit the optimization directly to `main` (`578732c7`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — inactive tuple validation now avoids IUP expansion and full-domain allocation; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** Inactive tuples still reject malformed point domains but do not allocate expanded delta arrays or execute IUP interpolation. Active tuples retain existing expansion and accumulation behavior; the user's full local test suite passes. CI is ignored.
 
