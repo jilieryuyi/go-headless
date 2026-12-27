@@ -39260,30 +39260,39 @@ func TestOpenTypeGSUBNestedChainContextAcceptsLastValidDepthAndReleasesPath(t *t
 
 func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
-	rule := &openTypeChainContextSubstitutionRule{
+	nestedRule := &openTypeChainContextSubstitutionRule{
 		Input: [][]uint16{{1}},
-		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 9}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 11}},
 	}
-	lookup := openTypeContextSubstitutionLookup{LookupIndex: 7}
+	outerRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 7,
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{9: {nestedRule}},
+	}
 	path := &openTypeGSUBNestedLookupPath{}
 	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
-		&clusters, 0, rule, lookup, path, 0,
+		&clusters, 0, outerRule, lookup, path, 0,
 	)
 	if err == nil || !strings.Contains(err.Error(), "GSUB contextual sequence index 1 out of range") {
-		t.Fatalf("invalid nested action error = %v; want contextual sequence-index error", err)
+		t.Fatalf("nested ChainContext error = %v; want contextual sequence-index error", err)
 	}
 	if matched {
-		t.Fatal("ChainContext lookup unexpectedly matched after its nested action failed")
+		t.Fatal("outer ChainContext lookup unexpectedly matched after nested execution failed")
 	}
-	if _, active := path.active[uint16(lookup.LookupIndex)]; active {
-		t.Fatal("ChainContext lookup remained active after nested action error")
+	for _, lookupIndex := range []uint16{7, 9} {
+		if _, active := path.active[lookupIndex]; active {
+			t.Fatalf("lookup %d remained active after nested execution error", lookupIndex)
+		}
+		leave, enterErr := path.enter(lookupIndex, 0)
+		if enterErr != nil {
+			t.Fatalf("lookup %d path was not reusable after nested error: %v", lookupIndex, enterErr)
+		}
+		leave()
 	}
-	leave, enterErr := path.enter(uint16(lookup.LookupIndex), 0)
-	if enterErr != nil {
-		t.Fatalf("lookup path was not reusable after nested action error: %v", enterErr)
-	}
-	leave()
 	if len(clusters) != 1 || clusters[0].GlyphID != 1 {
-		t.Fatalf("clusters changed after nested action error: %#v", clusters)
+		t.Fatalf("clusters changed after nested ChainContext error: %#v", clusters)
 	}
 }
