@@ -3,6 +3,7 @@
 - [x] Re-read the current `main` implementation of `selectOpenTypePositioningFeaturesForScriptLanguage`: it retains each LangSysRecord tag independently while allowing exact shared LangSys byte-range aliases; partial/nested overlaps remain rejected.
 - [x] Re-read `validateOpenTypeScriptList`: it deduplicates equal LangSys offsets only for boundary calculation, then validates every referencing record against the shared immutable table.
 - [x] Confirm the existing `font_test.go` regression `TestOpenTypeScriptAndLanguageSelectionForGSUBAndGPOS/GPOS_aliased_language_records_retain_each_tag` exercises ENG/FRA aliases selecting Feature 1 independently, plus default and absent-language fallback to Feature 0.
+- [x] Extend that same regression to run `validateOpenTypeScriptList` over the aliased GPOS Script/LangSys fixture before testing independent ENG/FRA selection; keep the coverage in the existing `font_test.go`.
 - [ ] Reconcile the user's reported failing run with the exact checked-out commit and full assertion/error text before changing the already-present alias implementation; compare against current `main` and determine whether the report predates the committed fix or exposes a distinct defect.
 - [ ] If the failure reproduces on current `main`, add the smallest regression to the existing `font_test.go` and correct the specific selector/validator path; retain strict tag ordering and rejection of partial LangSys overlaps.
 - [ ] Obtain user-reported focused and full local validation.
