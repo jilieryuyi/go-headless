@@ -4360,3 +4360,62 @@ func TestApplyOpenTypeCursiveSkipsIgnoredMarksBetweenJoiningGlyphs(t *testing.T)
 		t.Fatal("CursivePos did not record the matched eligible glyph pair")
 	}
 }
+
+
+// TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType verifies
+// that CursivePos neighbor selection uses both GDEF mark filtering mechanisms.
+func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		flag uint16
+		filterSet [][]uint16
+		attachClasses []uint16
+	}{
+		{
+			name: "UseMarkFilteringSet",
+			flag: 0x0010,
+			filterSet: [][]uint16{{3}},
+		},
+		{
+			name: "MarkAttachmentType",
+			flag: 0x0200,
+			attachClasses: []uint16{0, 0, 1, 2},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 5},
+				{GlyphID: 2, HasGlyph: true, Advance: 11, XOffset: 7, YOffset: 9},
+				{GlyphID: 3, HasGlyph: true, Advance: 7, XOffset: 1, YOffset: 2},
+			}}
+			beforeFiltered := shaped.Clusters[1]
+			gdef := &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 0, 3, 0},
+				markAttachClasses: tc.attachClasses,
+				markGlyphSets: tc.filterSet,
+			}
+			flags := &gposPairLookup{
+				lookupFlag: tc.flag,
+				markFilteringSet: 0,
+				glyphDefinition: gdef,
+				matchedCursivePairs: make(map[uint64]bool),
+			}
+			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{X: 10, Y: 20}},
+				3: {Entry: &gposMarkBaseAnchor{X: 3, Y: 4}},
+			}}
+			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+				t.Fatalf("apply CursivePos with %s: %v", tc.name, err)
+			}
+			if got := shaped.Clusters[2]; got.XOffset != 12 || got.YOffset != 21 {
+				t.Fatalf("CursivePos did not connect eligible glyphs across filtered mark: %+v", got)
+			}
+			if got := shaped.Clusters[1]; got != beforeFiltered {
+				t.Fatalf("CursivePos changed filtered mark: got %+v, want %+v", got, beforeFiltered)
+			}
+			if !flags.matchedCursivePairs[uint64(2)] {
+				t.Fatal("CursivePos did not record filtered-neighbor pair")
+			}
+		})
+	}
+}
