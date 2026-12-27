@@ -36984,15 +36984,28 @@ func TestOpenTypeChainContextPositionFormat2RejectsClassSetClassDefAlias(t *test
 }
 
 func TestOpenTypeChainContextPositionFormat2RejectsAliasedClassDefinitions(t *testing.T) {
-	data := make([]byte, 36)
-	binary.BigEndian.PutUint16(data[0:], 2)
-	binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
-	binary.BigEndian.PutUint16(data[4:], 18) // Backtrack ClassDef.
-	binary.BigEndian.PutUint16(data[6:], 18) // Input ClassDef aliases backtrack.
-	binary.BigEndian.PutUint16(data[8:], 30) // Lookahead ClassDef.
-	binary.BigEndian.PutUint16(data[10:], 0) // No class sets.
-	if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
-		t.Fatal("ChainContextPos Format 2 accepted aliased backtrack and input ClassDef offsets")
+	tests := []struct {
+		name string
+		backtrackOffset, inputOffset, lookaheadOffset uint16
+	}{
+		{name: "backtrack-input", backtrackOffset: 18, inputOffset: 18, lookaheadOffset: 30},
+		{name: "input-lookahead", backtrackOffset: 18, inputOffset: 24, lookaheadOffset: 24},
+		{name: "backtrack-lookahead", backtrackOffset: 18, inputOffset: 24, lookaheadOffset: 18},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := make([]byte, 36)
+			binary.BigEndian.PutUint16(data[0:], 2)
+			binary.BigEndian.PutUint16(data[2:], 12) // Coverage.
+			binary.BigEndian.PutUint16(data[4:], tt.backtrackOffset)
+			binary.BigEndian.PutUint16(data[6:], tt.inputOffset)
+			binary.BigEndian.PutUint16(data[8:], tt.lookaheadOffset)
+			binary.BigEndian.PutUint16(data[10:], 0) // No class sets.
+			if _, err := parseOpenTypeChainContextPositionFormat2(data, 64, 8); err == nil {
+				t.Fatalf("ChainContextPos Format 2 accepted aliased ClassDef offsets: backtrack=%d input=%d lookahead=%d",
+					tt.backtrackOffset, tt.inputOffset, tt.lookaheadOffset)
+			}
+		})
 	}
 }
 
