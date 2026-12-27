@@ -1,3 +1,14 @@
+## GSUB follow-up — Default shaping feature validation (2026-12-27)
+
+- [x] User reports `go test ./... -json -timeout=300s` passes after adding default `ccmp` and `locl` selection.
+- [x] Mark the required-feature selection regressions as validated by the user's full-suite run.
+- [x] Update `SFNTShaper` GoDoc to document the actual default GSUB feature set and clearly state that script/language selection remains unsupported.
+- [ ] Next: add explicit OpenType ScriptTag/LanguageTag selection consistently to GSUB and GPOS.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; documentation aligned with implemented behavior.
+
+---
+
 ## GSUB follow-up — Required feature selection and default shaping features (2026-12-27)
 
 - [x] User reports full `go test ./... -json -timeout=300s` passes after the required-feature selector correction.
@@ -5,9 +16,9 @@
 - [x] Add regression coverage for unknown required tags, duplicate required/optional references, and invalid required indices.
 - [x] Add default GSUB selection for `ccmp` and `locl`, retaining `rlig`, `liga`, and explicit alternate features.
 - [x] Add a focused test proving all four standard shaping features are selected in LangSys order.
-- [ ] Run focused GSUB feature-selection tests and the full local test suite after the default-feature expansion.
+- [x] User-reported full `go test ./... -json -timeout=300s` passes after the default-feature expansion.
 
-**Status:** IN_PROGRESS — changes committed; local validation pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS.
 
 ---
 
