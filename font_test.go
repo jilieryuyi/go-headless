@@ -30967,3 +30967,13 @@ func TestCompositeGlyphComponentVariationOffsetRules(t *testing.T) {
 		})
 	}
 }
+
+func TestCompositeGlyphVariationDeltaDomainWithoutGvar(t *testing.T) {
+	font := &FontContainer{tables: map[string][]byte{}}
+	deltas, err := font.compositeGlyphVariationDeltas(7, 2, nil)
+	if err != nil { t.Fatalf("composite variation deltas without gvar: %v", err) }
+	if len(deltas) != 6 { t.Fatalf("delta domain length = %d, want 6", len(deltas)) }
+	for i, delta := range deltas {
+		if delta.X != 0 || delta.Y != 0 { t.Fatalf("delta[%d] = %+v, want zero", i, delta) }
+	}
+}
