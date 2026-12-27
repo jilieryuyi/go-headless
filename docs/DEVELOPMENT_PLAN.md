@@ -8912,3 +8912,12 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** FIXES COMMITTED; LOCAL VALIDATION PENDING. The GDEF fixture previously shifted the contextual subtable but left the second Lookup at its old LookupList offset, shortening the first Lookup's bounded data and truncating its second Coverage table. The async budget failure occurred when all async completions had been drained: the `asyncRemaining == 0` fast path called `fetchAndCommit`, which previously relied only on the independent child fetch budget and skipped aggregate script-source revalidation. Commits: `3c58d633f6f40943ca537971c3368471ce9de6c7` (GSUB fixture) and `6eab7b9fe77d9e84bd03139095d24f94b0c1a22c` (script budget guard). CI results are excluded.
 
 **Next:** Validate both reported regressions locally. Once green, continue with real-table MarkAttachmentType coverage in ChainContextSubst and the GSUB→GPOS handoff.
+
+## Regression follow-up — GDEF UseMarkFilteringSet fixture boundary retry (2026-12-27)
+
+- [x] Confirm the latest user-reported full-suite run no longer lists `TestExecuteDocumentScriptsRevalidatesBudgetAfterConcurrentAsyncFetch`; treat the async aggregate-budget regression as passing in that reported run.
+- [x] Extend the GSUB fixture by two additional padding bytes between the ContextSubst Lookup payload and the following nested SingleSubst Lookup; move the latter LookupList offset from 42 to 44 and its payload start from byte 86 to byte 88.
+- [ ] Re-run `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` locally; the padding adjustment is a new fixture hypothesis and is not yet verified.
+- [ ] Re-run the full suite after the focused test passes.
+
+**Status:** ASYNC BUDGET REGRESSION PASSING IN USER-REPORTED RUN; GDEF FIXTURE STILL UNDER INVESTIGATION. Commit: `a84dc209abd7f5a015a89fab2722fe77e83ed503`. Do not mark the GDEF fixture resolved until the focused test passes.
