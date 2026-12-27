@@ -25846,4 +25846,4 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			t.Fatalf("depth overflow partially committed nested positioning:\nbefore: %#v\nafter:  %#v", before, clusters)
 		}
 	})
-\n}
+}
