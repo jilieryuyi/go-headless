@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"sort"
 	"strings"
 	"testing"
 
@@ -37396,7 +37397,7 @@ func TestOpenTypeChainContextPositionFormat3RejectsCrossSectionPartialCoverageOv
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
 		// Distinct Backtrack/Input/Lookahead offsets with a partial Coverage overlap.
-		{0, 3, 0, 1, 0, 16, 0, 1, 0, 18, 0, 1, 0, 26, 0, 0, 0, 1, 0, 5, 0, 1, 0, 1, 0, 5, 0, 1, 0, 1, 0, 5},
+		{0, 3, 0, 1, 0, 16, 0, 1, 0, 18, 0, 1, 0, 26, 0, 0, 0, 1, 0, 1, 0, 5, 0, 1, 0, 1, 0, 5},
 		// Backtrack, Input, and Lookahead legally share one Coverage table.
 		{0, 3, 0, 1, 0, 16, 0, 1, 0, 16, 0, 1, 0, 16, 0, 0, 0, 1, 0, 1, 0, 5},
 		// Two input positions legally share one Coverage table.
