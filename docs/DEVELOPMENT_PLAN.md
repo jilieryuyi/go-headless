@@ -8583,6 +8583,6 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run the contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The tests cover the accepted depth boundary and transactional rollback after a successful deepest-allowed adjustment followed by a depth-overflowing nested reference. The top-level contextual start glyph remains eligible under its own LookupFlag; referenced contextual lookups apply their own LookupFlag to the target. CI results are excluded.
+**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The boundary and rollback cases are consolidated into the pre-existing `TestGPOSContextualLookupRecursionDepthBoundary` declaration to avoid duplicate Go test symbols. The rollback fixture performs a successful depth-32 SinglePos adjustment before a nested depth-33 reference fails. The top-level contextual start glyph remains eligible under its own LookupFlag; referenced contextual lookups apply their own LookupFlag to the target. CI results are excluded.
 
 **Next:** Continue auditing nested GPOS lookup dispatch for malformed LookupList references and state cleanup across sibling records.
