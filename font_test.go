@@ -17723,16 +17723,18 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 		t.Fatalf("parsed subtable entries = %+v, want two subtables from Lookup 0", lookups)
 	}
 	for i, want := range []int16{-30, 99} {
-		value, ok := lookups[i].adjustment(3, 4)
-		if !ok || value.XAdvance != want {
-			t.Fatalf("subtable %d adjustment = %+v, matched=%v; want XAdvance %d", i, value, ok, want)
+		for _, firstGlyph := range []uint16{3, 5} {
+			value, ok := lookups[i].adjustment(firstGlyph, 4)
+			if !ok || value.XAdvance != want {
+				t.Fatalf("subtable %d adjustment for (%d,4) = %+v, matched=%v; want XAdvance %d", i, firstGlyph, value, ok, want)
+			}
 		}
 	}
 
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 3, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
-		{GlyphID: 3, HasGlyph: true, Advance: 100},
+		{GlyphID: 5, HasGlyph: true, Advance: 100},
 		{GlyphID: 4, HasGlyph: true, Advance: 100},
 	}}
 	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
@@ -17740,16 +17742,15 @@ func TestSelectedGPOSPairPositionFormat2UsesFirstMatchingSubtable(t *testing.T) 
 	}
 	if shaped.Clusters[0].Advance != 70 || shaped.Clusters[1].Advance != 100 ||
 		shaped.Clusters[2].Advance != 70 || shaped.Clusters[3].Advance != 100 {
-		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
+		t.Fatalf("shaped advances = (%v, %v, %v, %v), want (70, 100, 70, 100): first-match state must be per pair occurrence across disjoint coverage ranges", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance, shaped.Clusters[2].Advance, shaped.Clusters[3].Advance)
 	}
 }
 
 
 func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
-	// One selected Lookup contains two PairPos subtables that both match
-	// glyph pair (3,4). The first subtable must win; the second must not
-	// contribute another adjustment to the same pair occurrence.
-	gpos := make([]byte, 174) // Includes the final uint16 written by the second subtable fixture.
+	// Two PairPos subtables cover the same disjoint first-glyph set. The
+	// first subtable must win independently for both covered glyph pairs.
+	gpos := make([]byte, 194) // Includes the final ClassDef2 record.
 	binary.BigEndian.PutUint16(gpos[0:], 1) // GPOS 1.0
 	binary.BigEndian.PutUint16(gpos[4:], 10) // ScriptList
 	binary.BigEndian.PutUint16(gpos[6:], 32) // FeatureList
@@ -17777,36 +17778,41 @@ func TestSelectedGPOSPairPositionFormat2CoverageFormat2(t *testing.T) {
 	binary.BigEndian.PutUint16(gpos[64:], 2)
 	binary.BigEndian.PutUint16(gpos[68:], 2)
 	binary.BigEndian.PutUint16(gpos[70:], 10)
-	binary.BigEndian.PutUint16(gpos[72:], 60)
+	binary.BigEndian.PutUint16(gpos[72:], 70)
 
 	writePairSubtable := func(start int, adjustment int16) {
 		binary.BigEndian.PutUint16(gpos[start:], 2) // PairPos format 2
 		binary.BigEndian.PutUint16(gpos[start+2:], 24) // Coverage
 		binary.BigEndian.PutUint16(gpos[start+4:], 4) // ValueFormat1: XAdvance
-		binary.BigEndian.PutUint16(gpos[start+8:], 34) // ClassDef1 after Coverage format 2
-		binary.BigEndian.PutUint16(gpos[start+10:], 42) // ClassDef2 after Coverage format 2
+		binary.BigEndian.PutUint16(gpos[start+8:], 40) // ClassDef1 after two Coverage ranges
+		binary.BigEndian.PutUint16(gpos[start+10:], 52) // ClassDef2 after ClassDef1
 		binary.BigEndian.PutUint16(gpos[start+12:], 2) // Class1Count
 		binary.BigEndian.PutUint16(gpos[start+14:], 2) // Class2Count
 		binary.BigEndian.PutUint16(gpos[start+22:], uint16(adjustment)) // class pair (1,1)
 
 		binary.BigEndian.PutUint16(gpos[start+24:], 2) // Coverage format 2
-		binary.BigEndian.PutUint16(gpos[start+26:], 1)
+		binary.BigEndian.PutUint16(gpos[start+26:], 2) // two disjoint ranges
 		binary.BigEndian.PutUint16(gpos[start+28:], 3)
 		binary.BigEndian.PutUint16(gpos[start+30:], 3)
 		binary.BigEndian.PutUint16(gpos[start+32:], 0)
-
-		binary.BigEndian.PutUint16(gpos[start+34:], 1) // ClassDef1 format 1
-		binary.BigEndian.PutUint16(gpos[start+36:], 3)
+		binary.BigEndian.PutUint16(gpos[start+34:], 5)
+		binary.BigEndian.PutUint16(gpos[start+36:], 5)
 		binary.BigEndian.PutUint16(gpos[start+38:], 1)
-		binary.BigEndian.PutUint16(gpos[start+40:], 1)
 
-		binary.BigEndian.PutUint16(gpos[start+42:], 1) // ClassDef2 format 1
-		binary.BigEndian.PutUint16(gpos[start+44:], 4)
+		binary.BigEndian.PutUint16(gpos[start+40:], 1) // ClassDef1 format 1
+		binary.BigEndian.PutUint16(gpos[start+42:], 3)
+		binary.BigEndian.PutUint16(gpos[start+44:], 3)
 		binary.BigEndian.PutUint16(gpos[start+46:], 1)
-		binary.BigEndian.PutUint16(gpos[start+48:], 1)
+		binary.BigEndian.PutUint16(gpos[start+48:], 0)
+		binary.BigEndian.PutUint16(gpos[start+50:], 1)
+
+		binary.BigEndian.PutUint16(gpos[start+52:], 1) // ClassDef2 format 1
+		binary.BigEndian.PutUint16(gpos[start+54:], 4)
+		binary.BigEndian.PutUint16(gpos[start+56:], 1)
+		binary.BigEndian.PutUint16(gpos[start+58:], 1)
 	}
 	writePairSubtable(74, -30)
-	writePairSubtable(124, 99)
+	writePairSubtable(134, 99)
 
 	fontData := make([]byte, len(gpos)+20+10+6)
 	copy(fontData, gpos)
