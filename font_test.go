@@ -29197,7 +29197,7 @@ func TestFontMetricsWithMVARCaretAndUnderline(t *testing.T) {
 	font.tables["vhea"] = FontTable{Offset: offset, Length: uint32(len(vhea))}
 	post := make([]byte, 32)
 	binary.BigEndian.PutUint32(post[:4], 0x00030000)
-	binary.BigEndian.PutUint16(post[8:10], uint16(int16(-100)))
+	binary.BigEndian.PutUint16(post[8:10], uint16(0xff9c))
 	binary.BigEndian.PutUint16(post[10:12], 25)
 	offset = uint32(len(font.data))
 	font.data = append(font.data, post...)
@@ -29226,7 +29226,9 @@ func TestFontMetricsWithMVARCaretAndUnderlineRejectsMalformedTables(t *testing.T
 	mvar := makeMVARTable(makeHVARItemVariationStore(100), []struct {
 		tag string
 		outer, inner uint16
-	}{{tag: "hcof", outer: 0, inner: 0}}, 8)
+	}{
+		{tag: "hcof", outer: 0, inner: 0},
+	}, 8)
 	for _, tc := range []struct {
 		name string
 		tag string
