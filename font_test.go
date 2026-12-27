@@ -1493,6 +1493,14 @@ func TestCompositeGlyphOutline(t *testing.T) {
  if _, pointErr := f.GlyphOutlinePoint(1, pointIndex); pointErr == nil {
   t.Fatalf("accepted out-of-range composite outline point index %d", pointIndex)
  }
+ anchorPoint, pointErr := f.GlyphOutlinePoint(1, 0)
+ if pointErr != nil { t.Fatalf("resolve first composite anchor point: %v", pointErr) }
+ pointAnchor := &gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}
+ anchorX, anchorY, anchorErr := effectiveGPOSAnchorPositionForGlyph(pointAnchor, &gposDeviceContext{Font: f}, 1, 1)
+ if anchorErr != nil { t.Fatalf("resolve GPOS Anchor format 2 from composite outline: %v", anchorErr) }
+ if anchorX != float64(anchorPoint.X) || anchorY != float64(anchorPoint.Y) {
+  t.Fatalf("resolved GPOS point anchor = (%v,%v); want (%d,%d)", anchorX, anchorY, anchorPoint.X, anchorPoint.Y)
+ }
  var boundsGlyfOffset uint32
  for i:=0;i<int(binary.BigEndian.Uint16(data[4:]));i++{
   entry:=data[12+16*i:]
