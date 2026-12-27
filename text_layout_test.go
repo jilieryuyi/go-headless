@@ -1182,7 +1182,7 @@ func TestBuildTextLinesLeavesUnmatchedPDIAsNeutralControl(t *testing.T) {
 
 func TestBuildTextLinesResetsBidiIsolatesAtParagraphBreak(t *testing.T) {
 	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
-	first := "A\\u2067אב"
+	first := "A\u2067אב"
 	second := "BC"
 	items := []InlineTextItem{
 		{Kind: InlineTextContent, Text: first, Style: style, AllowSoftWrap: true},
@@ -1193,7 +1193,7 @@ func TestBuildTextLinesResetsBidiIsolatesAtParagraphBreak(t *testing.T) {
 		"": {Ascent: 8, Descent: 2},
 		first: {Clusters: []ShapedCluster{
 			{Text: "A", Advance: 4},
-			{Text: "\\u2067", Advance: 0},
+			{Text: "\u2067", Advance: 0},
 			{Text: "א", Advance: 4},
 			{Text: "ב", Advance: 4},
 		}, Ascent: 8, Descent: 2},
