@@ -35535,6 +35535,12 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 		},
 		{},
 		{0, 1, 0, 0, 0, 0, 0, 0},
+		// One empty ItemVariationData subtable followed by an empty region list.
+		{0, 1, 0, 0, 0, 18, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// Two zero-width delta rows: each decoded row still owns a slice header.
+		{0, 1, 0, 0, 0, 18, 0, 1, 0, 0, 0, 12, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0},
+		// LongWords encoding with one int32 delta and one referenced region.
+		{0, 1, 0, 0, 0, 24, 0, 1, 0, 0, 0, 12, 0, 1, 0x80, 1, 0, 1, 0, 0, 0, 1, 0, 0},
 	} {
 		f.Add(seed)
 	}
