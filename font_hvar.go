@@ -283,6 +283,26 @@ func (f *FontContainer) GlyphHorizontalRightSideBearingWithVariations(glyph uint
 	result := float64(advance) - float64(leftBearing) - float64(glyphWidth)
 	hvarData, hasHVAR := f.Table("HVAR")
 	if !hasHVAR {
+		if _, hasGVAR := f.Table("gvar"); !hasGVAR {
+			return result, nil
+		}
+		variedAdvance, variedBearing, variationErr := f.GlyphHorizontalMetricsWithVariations(glyph, overrides)
+		if variationErr != nil {
+			return 0, variationErr
+		}
+		variedOutline, variationErr := f.GlyphOutlineAtVariation(glyph, overrides)
+		if variationErr != nil {
+			return 0, variationErr
+		}
+		minX, maxX, _, _, hasBounds := glyphOutlineBounds(variedOutline)
+		variedWidth := 0.0
+		if hasBounds {
+			variedWidth = float64(maxX - minX)
+		}
+		result = variedAdvance - float64(variedBearing) - variedWidth
+		if math.IsNaN(result) || math.IsInf(result, 0) {
+			return 0, errors.New("goheadless: invalid gvar-adjusted right side bearing")
+		}
 		return result, nil
 	}
 	axes, err := f.VariationAxes()
