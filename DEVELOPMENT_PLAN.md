@@ -28133,3 +28133,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Obtain user-local full-suite validation on current `main`; user reports `go test ./... -json -timeout=300s` passes (2026-12-28), covering this regression. CI is ignored.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The nested ChainContext executor iterates rules in encoded order and stops after the first match. The passing suite covers both precedence and fallback using separate referenced substitution lookups. CI is ignored.
+
+
+## GSUB Stage 4078 — Honor nested ChainContext LookupFlag filtering (2026-12-28)
+
+- [x] Add an execution regression where a nested ChainContextSubst must match two base glyphs across an interstitial GDEF mark.
+- [x] Configure IgnoreMarks on the nested ChainContext lookup only; verify its own LookupFlag allows the context to match while the parent ContextSubst does not inherit that flag.
+- [x] Assert the interstitial mark remains present and the nested SequenceIndex action substitutes the later base glyph.
+- [x] Add a negative control with IgnoreMarks disabled, proving the same context does not match across the mark.
+- [x] Keep both cases in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+
+**Status:** IN_PROGRESS — nested ChainContext LookupFlag regression committed directly to `main`; awaiting user-local full-suite validation. The user's latest all-pass feedback predates this test addition and is recorded as the baseline only. CI is ignored.
+
+**Acceptance:** Nested ChainContext matching uses the referenced lookup's own GDEF filtering flags, preserves ignored marks in the shaped cluster stream, and does not match when IgnoreMarks is absent.
