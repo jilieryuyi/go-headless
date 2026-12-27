@@ -9250,3 +9250,25 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** IN_PROGRESS — regression extension committed; validation pending. Test commit: `1e66d29bed4dfa7597d761827f7d5a7434e711c7`. The updated fixture now exercises a source continuation containing `i + U+FE0F + U+E0100`, including the supplementary variation-selector block, and asserts source text remains unchanged while component matching resolves to the second ligature anchor. The preceding user-reported full-suite result predates this commit and does not validate the updated fixture. CI results are excluded.
 
 **Acceptance:** BMP and supplementary trailing variation selectors are both stripped only for component comparison; source text remains intact; MarkToLigature selects the correct component anchor; focused and full local tests pass.
+
+
+## Font shaping Stage 4125 — Direct matching for selector-bearing source-only continuations
+
+- [x] Reproduce the Stage 4124 mismatch where a source-only continuation containing `i + U+FE0F + U+E0100` selected the first rather than second MarkToLigature component anchor.
+- [x] Separate the one-component source-text fallback from flattened multi-component metadata matching.
+- [x] Strip trailing variation selectors from the source-only continuation and compare it directly with the next ligature component, without mutating source text or metadata.
+- [ ] Re-run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; VALIDATION PENDING. Commits: `032132de4cc4339fecef4bcf9b0649a251eaeac6` (normalize fallback source text) and `698aaf1ef2e66fb79b8c2d4bb4053dac369ef0bb` (direct single-component comparison). The second change removes the source-only fallback from the flattened multi-component iteration path, making its one-component semantics explicit. The user's failure showed first-component offsets (-495,14) instead of second-component offsets (-475,34). No local test execution is available in this editing environment. CI results are excluded.
+
+**Acceptance:** Selector-only continuations contribute zero components; source-only continuations with BMP and supplementary trailing selectors advance exactly one component; marks inside and after the ligature span use the expected anchors; source text remains unchanged.
+
+## Runtime owner Stage 3611 — Drain queued completions before publishing owner termination
+
+- [x] Reproduce the shutdown ordering scenario with an active owner request and two queued host completions whose first discard callback re-enters completion publication.
+- [x] Make the owner explicitly drain pending completions on its prioritized stop/context-cancellation exit path, before returning from the owner loop.
+- [ ] Run `TestPageRuntimeOwnerShutdownDiscardCanReenterCompletionPublication`, the adjacent shutdown-discard regressions, and `go test ./... -json -timeout=300s`.
+
+**Status:** FIX COMMITTED; VALIDATION PENDING. Commit: `97ce870bc8e54977bf5c505b33edc75b95b016ab`. The owner now invokes `closePendingHostCompletions` directly when the loop observes stop or parent-context cancellation, while the existing deferred drain remains as an idempotent safety net. The drain closes publication under the mutex, detaches the queue, then invokes discard callbacks outside the lock so reentrant publication returns `errPageRuntimeOwnerClosed` rather than deadlocking. User-reported failure: owner termination raced ahead of the expected reentrant discard callback. No local test execution is available in this editing environment. CI results are excluded.
+
+**Acceptance:** Every completion accepted before shutdown is discarded exactly once before `done` closes; discard callbacks may safely re-enter owner APIs; new publication is rejected as closed; active owner requests finish with their existing cancellation semantics.
