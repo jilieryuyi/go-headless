@@ -9437,10 +9437,12 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 ## Font shaping Stage 4137 — Fix CursivePos ignored-cluster regression comparison
 
 - [x] Reproduce the package-level compile failure reported by the user: `ShapedCluster` contains a slice and therefore cannot be compared with `!=`.
-- [x] Keep the regression's full-cluster immutability assertion while using `reflect.DeepEqual`, which correctly compares slice-backed metadata.
-- [x] Add the `reflect` import to the existing `font_gdef_test.go` module test file; do not create a new test file.
+- [x] Keep the ignored-mark regression's full-cluster immutability assertion while using `reflect.DeepEqual`.
+- [x] Fix the second invalid struct comparison in the GDEF mark-filtering/attachment-type CursivePos subtests using the same deep comparison.
+- [x] Confirm no remaining `got != before...` whole-cluster comparisons remain in `font_gdef_test.go`.
+- [x] Reuse the existing `reflect` import and existing module test file; do not create a new test file.
 - [ ] Run the focused CursivePos regression and `go test ./... -json -timeout=300s` on the updated checkout.
 
-**Status:** COMPILE FIX COMMITTED; LOCAL VALIDATION PENDING. Test commit: 769f50790f7c1fcb0995ebfc6bd3291cdbea0615. The user-reported compiler error is addressed by replacing the invalid struct comparison with `reflect.DeepEqual(got, beforeIgnored)`. This environment does not have a local repository checkout or Go execution workspace, so the Go commands have not been run here. CI results are excluded.
+**Status:** BOTH REPORTED COMPILE ERRORS FIXED AND COMMITTED; LOCAL VALIDATION PENDING. Initial test commit: 769f50790f7c1fcb0995ebfc6bd3291cdbea0615; follow-up test commit: abb710afc19938042c153085b29ccc51e753558d. The first user report still showed the pre-fix `beforeIgnored` comparison and also exposed the second invalid `beforeFiltered` comparison. Both are now checked with `reflect.DeepEqual`; a source scan confirms no remaining whole-cluster `got != before...` comparisons in this file. This environment does not have a local repository checkout or Go execution workspace, so the Go commands have not been run here. CI results are excluded.
 
 **Acceptance:** `font_gdef_test.go` compiles; the ignored CursivePos mark is compared across all fields, including slice-backed metadata, and the focused plus full local test suites pass.
