@@ -1109,7 +1109,7 @@ func TestBuildTextLinesReordersNestedBidiIsolatesAndPreservesSources(t *testing.
 	}
 	var visible strings.Builder
 	for _, r := range visualText {
-		if r != '\u2066' && r != '\u2067' && r != '\u2069' {
+		if r != 0x2066 && r != 0x2067 && r != 0x2069 {
 			visible.WriteRune(r)
 		}
 	}
@@ -1238,7 +1238,7 @@ func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 			}
 			var visible strings.Builder
 			for _, r := range visualText {
-				if r != '\u2066' && r != '\u2067' && r != '\u2069' {
+				if r != 0x2066 && r != 0x2067 && r != 0x2069 {
 					visible.WriteRune(r)
 				}
 			}
