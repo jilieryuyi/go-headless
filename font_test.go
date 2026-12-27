@@ -22260,6 +22260,13 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 			scale: 1,
 		},
 		{
+			name: "vertical computed overflow",
+			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1, YOffset: math.MaxFloat64},
+			exit: &gposMarkBaseAnchor{Y: 1},
+			entry: &gposMarkBaseAnchor{},
+			scale: math.MaxFloat64,
+		},
+		{
 			name: "vertical non-finite source offset",
 			left: ShapedCluster{GlyphID: 1, HasGlyph: true, Advance: 1, YOffset: math.Inf(1)},
 			exit: &gposMarkBaseAnchor{Y: 1},
@@ -22288,20 +22295,40 @@ func TestOpenTypeCursivePositioningRejectsNonFiniteOffsets(t *testing.T) {
 
 func TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets(t *testing.T) {
 	t.Run("MarkToBase", func(t *testing.T) {
-		shaped := ShapedText{Clusters: []ShapedCluster{
-			{GlyphID: 1, HasGlyph: true},
-			{GlyphID: 2, HasGlyph: true, XOffset: math.MaxFloat64},
-		}}
-		flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
-		lookup := &gposMarkBaseLookup{
-			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0}},
-			bases: map[uint16][]*gposMarkBaseAnchor{1: {{X: 1}}},
-		}
-		if err := applyOpenTypeMarkToBaseWithLookup(&shaped, lookup, flags, math.MaxFloat64); err == nil {
-			t.Fatal("accepted overflowing MarkToBase offset")
-		}
-		if shaped.Clusters[1].XOffset != math.MaxFloat64 || flags.matchedAttachmentGlyphs[1] {
-			t.Fatalf("failed MarkToBase partially mutated mark: %+v", shaped.Clusters[1])
+		for _, tc := range []struct {
+			name string
+			mark ShapedCluster
+			anchor *gposMarkBaseAnchor
+		}{
+			{
+				name: "horizontal overflow",
+				mark: ShapedCluster{GlyphID: 2, HasGlyph: true, XOffset: math.MaxFloat64},
+				anchor: &gposMarkBaseAnchor{X: 1},
+			},
+			{
+				name: "vertical overflow",
+				mark: ShapedCluster{GlyphID: 2, HasGlyph: true, YOffset: math.MaxFloat64},
+				anchor: &gposMarkBaseAnchor{Y: 1},
+			},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				shaped := ShapedText{Clusters: []ShapedCluster{
+					{GlyphID: 1, HasGlyph: true},
+					tc.mark,
+				}}
+				before := shaped.Clusters[1]
+				flags := &gposPairLookup{matchedAttachmentGlyphs: make(map[int]bool)}
+				lookup := &gposMarkBaseLookup{
+					marks: map[uint16]gposMarkBaseRecord{2: {Class: 0}},
+					bases: map[uint16][]*gposMarkBaseAnchor{1: {tc.anchor}},
+				}
+				if err := applyOpenTypeMarkToBaseWithLookup(&shaped, lookup, flags, math.MaxFloat64); err == nil {
+					t.Fatal("accepted overflowing MarkToBase offset")
+				}
+				if shaped.Clusters[1] != before || flags.matchedAttachmentGlyphs[1] {
+					t.Fatalf("failed MarkToBase partially mutated mark: got %+v, want %+v", shaped.Clusters[1], before)
+				}
+			})
 		}
 	})
 	t.Run("MarkToLigature", func(t *testing.T) {
