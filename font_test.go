@@ -22839,12 +22839,13 @@ func TestSFNTShaperAppliesLaterLookupToMultipleSubstitutionOutputs(t *testing.T)
 	copy(lookup0[8:], multiple)
 
 	// Lookup 1: SingleSubst maps the first output glyph 4 -> 6.
-	single := make([]byte, 12)
+	single := make([]byte, 14)
 	put16(single, 0, 1) // SingleSubst Format 1.
 	put16(single, 2, 8) // Coverage offset.
 	put16(single, 4, 2) // DeltaGlyphID.
-	put16(single, 8, 1) // Coverage Format 1.
-	put16(single, 10, 4)
+	put16(single, 8, 1)  // Coverage Format 1.
+	put16(single, 10, 1) // One covered glyph.
+	put16(single, 12, 4) // Covered glyph 4.
 	lookup1 := make([]byte, 8+len(single))
 	put16(lookup1, 0, 1)
 	put16(lookup1, 4, 1)
