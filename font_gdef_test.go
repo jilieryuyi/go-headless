@@ -3613,3 +3613,53 @@ func TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature(t *testing.T) {
 		}
 	}
 }
+
+
+func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(t *testing.T) {
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+			4: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			5: {Components: [][]*gposMarkBaseAnchor{
+				{{X: 10, Y: 20}},
+				{{X: 30, Y: 40}},
+			}},
+		},
+		classCount: 1,
+	}
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fi", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i"},
+		},
+		{
+			GlyphID: 3, Text: "acute-on-first-component", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			Text: "i", LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 4, Text: "acute-on-final-component", HasGlyph: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature to non-contiguous source span: %v", err)
+	}
+	first := shaped.Clusters[1]
+	if first.XOffset != -495 || first.YOffset != 14 {
+		t.Fatalf("mark inside first component span offsets = (%v,%v), want (-495,14)", first.XOffset, first.YOffset)
+	}
+	final := shaped.Clusters[3]
+	if final.XOffset != -475 || final.YOffset != 34 {
+		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", final.XOffset, final.YOffset)
+	}
+	if shaped.Clusters[0].GlyphID != 5 || shaped.Clusters[0].Text != "fi" ||
+		len(shaped.Clusters[0].LigatureComponents) != 2 ||
+		shaped.Clusters[2].HasGlyph || shaped.Clusters[2].Text != "i" ||
+		!shaped.Clusters[2].LigatureSpanContinuation {
+		t.Fatalf("ligature source metadata changed during mark attachment: %#v", shaped.Clusters)
+	}
+}
