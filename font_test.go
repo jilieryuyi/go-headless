@@ -34223,3 +34223,46 @@ func TestSFNTShaperLigatureSubtablePrecedence(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeLigatureRecordsPreserveEncodedPrecedence(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	// One LigatureSet contains two records with the same component sequence.
+	// OpenType uses LigatureSet record order as the preference order.
+	data := make([]byte, 32)
+	put16(data, 0, 1)  // LigatureSubst Format 1.
+	put16(data, 2, 26) // Coverage offset.
+	put16(data, 4, 1)  // One LigatureSet.
+	put16(data, 6, 8)  // LigatureSet offset.
+	put16(data, 8, 2)  // Two Ligature records.
+	put16(data, 10, 6) // First record offset.
+	put16(data, 12, 12) // Second record offset.
+	put16(data, 14, 3) // First record output glyph.
+	put16(data, 16, 2) // Two components.
+	put16(data, 18, 2) // Second component glyph.
+	put16(data, 20, 4) // Second record output glyph.
+	put16(data, 22, 2) // Two components.
+	put16(data, 24, 2) // Same second component glyph.
+	put16(data, 26, 1) // Coverage Format 1.
+	put16(data, 28, 1) // One covered glyph.
+	put16(data, 30, 1)
+
+	rules, err := parseOpenTypeLigatureSubtable(data, 5)
+	if err != nil {
+		t.Fatalf("parse duplicate-sequence LigatureSet: %v", err)
+	}
+	if got := rules[1]; len(got) != 2 || got[0].OutputGlyph != 3 || got[1].OutputGlyph != 4 {
+		t.Fatalf("parsed ligature rule order = %#v, want output glyphs [3 4]", got)
+	}
+
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "f", HasGlyph: true},
+		{GlyphID: 2, Text: "i", HasGlyph: true, BreakAfter: true},
+	}
+	shaped, _, matched := applyOpenTypeNestedLigatureFiltered(clusters, 0, rules, gsubLookupFilter{})
+	if !matched || len(shaped) != 1 || shaped[0].GlyphID != 3 || shaped[0].Text != "fi" {
+		t.Fatalf("duplicate-sequence LigatureSet result = %#v, matched=%v; want first record output glyph 3", shaped, matched)
+	}
+}
