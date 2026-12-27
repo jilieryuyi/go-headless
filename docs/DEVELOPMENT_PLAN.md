@@ -1,3 +1,19 @@
+## Stage 64 — Expand packed gvar delta boundary coverage (2026-12-28)
+
+- [x] Review the existing packed-delta decoder's three run forms: signed byte, signed word, and zero runs.
+- [x] Add signed byte minimum/maximum coverage (−128 and 127).
+- [x] Add signed word minimum/maximum coverage (−32768 and 32767).
+- [x] Exercise the maximum 64-value run length independently for byte, word, and zero runs, including exact consumed-byte counts.
+- [x] Keep all cases in the existing `TestOpenTypeGvarPackedDeltaDecoding`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`a3c42a04`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — packed delta boundary cases are committed; local validation is pending.
+
+**Acceptance:** Signed byte and word extrema decode without sign-extension errors; all three run encodings accept exactly 64 values and report exact input consumption; malformed/truncated runs remain rejected; the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 63 — Expand packed gvar point-number boundary coverage (2026-12-28)
 
 - [x] Review the existing `decodeGvarPackedPointNumbers` implementation and its consolidated table-driven regression in `font_test.go`.
