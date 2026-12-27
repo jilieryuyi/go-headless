@@ -3963,4 +3963,28 @@ func TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceC
 		inconsistent.Clusters[2].Text != "x" || inconsistent.Clusters[2].LigatureComponents[0] != "x" {
 		t.Fatalf("inconsistent continuation source metadata was modified: %+v", inconsistent.Clusters[1:3])
 	}
+
+	// A continuation that supplies more components than the ligature has
+	// must also invalidate the mapping rather than falling back to component 1.
+	overrun := ShapedText{Clusters: []ShapedCluster{
+		{
+			GlyphID: 5, Text: "fij", HasGlyph: true, Advance: 500,
+			LigatureComponents: []string{"f", "i", "j"},
+		},
+		{
+			Text: "ijk", LigatureSpanContinuation: true,
+			LigatureComponents: []string{"i", "j", "k"},
+		},
+		{
+			GlyphID: 3, Text: "acute-after-component-overrun", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+	}}
+	if err := applyOpenTypeMarkToLigature(&overrun, multiLookup, 1); err != nil {
+		t.Fatalf("apply MarkToLigature with continuation component overrun: %v", err)
+	}
+	if overrun.Clusters[2].XOffset != 0 || overrun.Clusters[2].YOffset != 0 {
+		t.Fatalf("component overrun attached mark to an anchor: offsets = (%v,%v), want (0,0)",
+			overrun.Clusters[2].XOffset, overrun.Clusters[2].YOffset)
+	}
 }
