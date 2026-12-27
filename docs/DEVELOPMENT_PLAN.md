@@ -6508,3 +6508,18 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Correctly compute Coverage Format 2 byte length from its RangeRecordCount rather than the expanded glyph count, preventing valid neighboring RuleSet offsets from being mistaken for Coverage overlap. Commit: 4f3dde5c730f3fe0f3a4e38b63d050537f98d990.
 
 **Next:** Verify the Format 1 parser tests. Then add an SFNT-level fixture that exercises both top-level and nested Format 1 execution, followed by Format 2 ClassDef support.
+
+## GSUB Stage 3929 — ChainContextSubst Format 2 parser — 2026-12-27
+
+- [x] Parse the Format 2 header, Coverage, three ClassDef tables, and ChainSubClassSet offsets with table-boundary and overlap checks.
+- [x] Expand Backtrack, Input-tail, and Lookahead class IDs into glyph sets while constraining the first input glyph set to Coverage and the selected ClassSet.
+- [x] Preserve InputGlyphCount semantics: the encoded count includes the Coverage-selected first glyph; the serialized class/glyph tail contains only the remaining input positions.
+- [x] Validate ClassDef formats/ranges/class values, empty referenced classes, ClassSet/Rule offsets, sibling boundaries, glyph sets, and SubstLookupRecord indices.
+- [x] Add grouped Format 2 parser tests for class expansion, records, malformed ClassSet/ClassDef offsets, overlapping ClassDefs, invalid classes, and invalid lookup records.
+- [x] Dispatch Format 2 for selected top-level Type-6 and reachable nested Type-6 lookups, retaining Format 1 and Format 3 dispatch.
+- [ ] Run focused Format 1/2/3 parser and SFNT execution tests, then full go test ./... -json -timeout=300s locally.
+- [ ] Add SFNT-level direct and ExtensionSubst-wrapped Format 1/2 execution fixtures, including nested lookup execution and rollback.
+
+**Status:** FORMAT 2 PARSER AND TYPE-6 DISPATCH COMMITTED; LOCAL VALIDATION PENDING. Commits: a73498c55d9ca4b3cf9994997ea0cc7747f91373 (initial parser and dispatch), 6829b269558e3f7de6e03ff256c35db3a87a9637 and e3da001a4999acb7bc7878f60624e4e65ef6b713 (InputGlyphCount semantics), 889c25ea5eb720987ae4fa6549997bb3c7da4832 (input ClassDef class identifiers), 5d149ac5c8f7fd28c0fc7e70294decff97fd2b34 and 10f742e052a27d98d1da3ea0322662261243970a (Format 2 parser fixture), 3dc6bb3b58ed18bd13d7fc79f5e09ca659496f84 (malformed ClassDef coverage).
+
+**Next:** Verify the new parser cases locally. Then add end-to-end SFNT fixtures for both class-based and glyph-based ChainContextSubst and continue reviewing Format 1/2 parser boundary behavior. User reported the previous main revision passed the full test suite before this Stage 3929 work; this new revision has not yet been locally tested.
