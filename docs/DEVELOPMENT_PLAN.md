@@ -5,9 +5,9 @@
 - [x] Assert malformed offset-table boundaries are rejected by the parser's preflight checks.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit regression coverage directly to `main` (`af1d7104`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — offset-array truncation and header-alias cases are committed; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — truncated offset arrays and offsets aliasing the ItemVariationStore header/offset array are rejected; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** ItemVariationStore offsets cannot truncate the offset array or alias the header/offset table; malformed inputs are rejected before decoding allocations; full local tests pass. CI is ignored.
 
