@@ -1,14 +1,14 @@
 ## Stage 3xzx — Verify Anchor format 2 through real MarkToBase attachment and harden glyph ownership (2026-12-27)
 
-- [ ] Resolve the base glyph before evaluating its Anchor format 2 point, avoiding reliance on an unrelated package-scope identifier.
-- [ ] Add an end-to-end MarkToBase positioning regression using a format-2 base anchor and the existing composite outline fixture.
-- [ ] Assert the final mark offsets equal the selected transformed outline point minus the mark anchor and intervening advance.
-- [ ] Keep coverage in the existing `font_test.go`; no new test file.
+- [x] Resolve the base glyph before evaluating its Anchor format 2 point, making anchor ownership explicit.
+- [x] Add an end-to-end MarkToBase positioning regression using a format-2 base anchor and the existing composite outline fixture.
+- [x] Assert final mark offsets use the selected transformed outline point; verify out-of-range point failures leave the mark unchanged.
+- [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [ ] Run focused MarkToBase/composite outline tests and `go test ./... -json -timeout=300s`.
 
-**Status:** PLANNED; IMPLEMENTATION NOT STARTED.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; LOCAL VALIDATION PENDING.
 
-**Rationale:** The current regression validates the point resolver directly. A positioning-level test is still needed to prove that the MarkToBase attachment path passes the actual base glyph ID into the resolver and uses the resolved point in the final offsets. The implementation should bind the base cluster before resolving its anchor, making glyph ownership explicit and preventing accidental lookup against a package-level name. CI is excluded.
+**Evidence:** MarkToBase now binds the matched base cluster before resolving its anchor, and passes that glyph's ID into the format-2 resolver. The existing composite outline fixture now exercises full MarkToBase attachment using a composite base point, verifies resulting offsets, and confirms an out-of-range point fails without changing the mark. Commits: `b92d56ff36c5dcd491eccfffe35445e8c66d9591` and `e3523e59bda8bdab5adfb6849ee1b74977b35e4b`. CI is excluded.
 
 **Acceptance:** A parsed or constructed MarkToBase lookup with an Anchor format 2 base anchor positions a mark using the selected base glyph's transformed outline point; out-of-range indices propagate an error without partially mutating shaped clusters.
 
