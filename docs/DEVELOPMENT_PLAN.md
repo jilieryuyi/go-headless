@@ -9238,3 +9238,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Correct the Stage 4123 combined-selector fixture to use actual Go Unicode escapes, and extend it with supplementary variation selector U+E0100; test commit `1e66d29bed4dfa7597d761827f7d5a7434e711c7`.
 
 **Status:** The user's reported full-suite pass on 2026-12-27 closes the earlier Stage 4117/4118 and Stage 4120–4123 committed regressions. The supplementary-selector extension was committed after that report and remains pending a fresh local test run. Validation is user-reported; no tests were executed in this editing environment. CI results are excluded.
+
+
+## Font shaping Stage 4124 — Supplementary variation selectors in ligature component source
+
+- [x] Extend the existing non-contiguous MarkToLigature source-continuation regression to include both BMP U+FE0F and supplementary U+E0100 trailing selectors in one source cluster.
+- [x] Use actual Go Unicode escape sequences so the fixture contains selector runes rather than literal backslash text.
+- [x] Preserve the original combined source text and verify the second ligature component anchor is still selected for marks inside and after the span.
+- [ ] Run the focused `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` regression and `go test ./... -json -timeout=300s` after this fixture correction.
+
+**Status:** IN_PROGRESS — regression extension committed; validation pending. Test commit: `1e66d29bed4dfa7597d761827f7d5a7434e711c7`. The updated fixture now exercises a source continuation containing `i + U+FE0F + U+E0100`, including the supplementary variation-selector block, and asserts source text remains unchanged while component matching resolves to the second ligature anchor. The preceding user-reported full-suite result predates this commit and does not validate the updated fixture. CI results are excluded.
+
+**Acceptance:** BMP and supplementary trailing variation selectors are both stripped only for component comparison; source text remains intact; MarkToLigature selects the correct component anchor; focused and full local tests pass.
