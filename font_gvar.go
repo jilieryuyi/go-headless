@@ -699,6 +699,32 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 
 
 
+// validateGvarTuplePointDomain checks the decoded point-index and delta shape
+// without allocating the expanded point domain or running IUP interpolation.
+func validateGvarTuplePointDomain(pointCount int, tuple *decodedGvarTupleVariation) error {
+	if tuple == nil {
+		return errors.New("goheadless: nil decoded gvar tuple")
+	}
+	if pointCount < 0 || pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
+		return errors.New("goheadless: invalid gvar tuple point domain")
+	}
+	if tuple.allPoints {
+		if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+			return errors.New("goheadless: all-points gvar tuple delta count mismatch")
+		}
+		return nil
+	}
+	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+		return errors.New("goheadless: sparse gvar tuple point and delta counts differ")
+	}
+	for i, point := range tuple.points {
+		if int(point) >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+			return errors.New("goheadless: invalid sparse gvar tuple point index order or range")
+		}
+	}
+	return nil
+}
+
 // expandGvarCompositeTupleDeltas expands a composite glyph tuple over its
 // component pseudo-points followed by the four phantom points. Unlike simple
 // glyph contours, component pseudo-points are not IUP-interpolated.
@@ -758,12 +784,15 @@ func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarT
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d scalar: %w", tupleIndex, err)
 		}
+		if scalar == 0 {
+			if err := validateGvarTuplePointDomain(pointCount, tuple); err != nil {
+				return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			continue
+		}
 		deltas, err := expandGvarCompositeTupleDeltas(componentCount, tuple)
 		if err != nil {
 			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
-		}
-		if scalar == 0 {
-			continue
 		}
 		for point, delta := range deltas {
 			accumX[point] += float64(delta.X) * scalar
@@ -893,12 +922,15 @@ func applyGvarTupleVariationsToOutline(outline GlyphOutline, tuples []decodedGva
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d scalar: %w", tupleIndex, err)
 		}
+		if scalar == 0 {
+			if err := validateGvarTuplePointDomain(len(flat)+4, tuple); err != nil {
+				return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
+			}
+			continue
+		}
 		deltas, err := expandGvarTupleDeltas(flat, ends, tuple)
 		if err != nil {
 			return GlyphOutline{}, phantom, fmt.Errorf("goheadless: gvar tuple %d deltas: %w", tupleIndex, err)
-		}
-		if scalar == 0 {
-			continue
 		}
 		for point, delta := range deltas {
 			accumX[point] += float64(delta.X) * scalar
