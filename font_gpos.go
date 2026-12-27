@@ -2363,10 +2363,15 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			if !ok || entry.Entry == nil {
 				continue
 			}
-			// Each pair's XOffset is an absolute glyph-origin correction.
-			// Do not add the previous pair's generated correction again:
-			// the current pair is aligned from its own pre-lookup origin.
-			leftPenX := originalXOffsets[leftIndex] + left.Advance
+			// Base and ligature glyphs use their pre-lookup origin so a
+			// connected cursive chain does not count a prior pair correction
+			// twice. A participating mark is different: its positioned origin
+			// is the source pen for the next pair in the mark-filtered chain.
+			sourceXOffset := originalXOffsets[leftIndex]
+			if gposGlyphHasMarkClass(flags, left.GlyphID) {
+				sourceXOffset = left.XOffset
+			}
+			leftPenX := sourceXOffset + left.Advance
 			if err := validateGPOSMarkOffsets(leftPenX, 0); err != nil {
 				return errors.New("goheadless: GPOS CursivePos source pen overflow")
 			}
