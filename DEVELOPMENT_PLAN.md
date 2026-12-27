@@ -1,3 +1,17 @@
+## Font Stage 4093 — Enforce duplicate GPOS Format 1 RuleSet offsets at decode time (2026-12-28)
+
+- [x] Add explicit seen-offset checks while decoding ContextPos Format 1 RuleSet offsets.
+- [x] Apply the same early duplicate rejection to ChainContextPos Format 1 for parser symmetry.
+- [x] Strengthen the existing duplicate-offset regression test to assert the encoded duplicate targets before invoking either parser; keep tests in `font_test.go`.
+- [x] No new test file or dependency. Commits: `ec7f28e4`, `83ae6090`, `31f8b2bf`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** PRODUCTION GUARD AND REGRESSION DIAGNOSTICS COMMITTED; awaiting user-local validation. The repeated failure remains unresolved until the exact current revision passes locally.
+
+**Acceptance:** Both Format 1 parsers reject duplicate nonzero RuleSet offsets immediately during header decoding, and the regression fixture proves it actually encodes two identical offsets.
+
+---
+
 ## Font Stage 4092 — Correct the GPOS Format 1 duplicate RuleSet regression fixture (2026-12-28)
 
 - [x] Inspect the reported failing subtest and review ContextPos Format 1 header/offset validation.
@@ -32,7 +46,7 @@
 - [x] Reuse the existing `font_test.go`; no new test file, production-code change, or dependency. Commits: `f52233a6`, `e305c10a`.
 - [ ] Re-validate the duplicate sibling-offset cases after the fixture correction; the user's latest run reported `ContextPos/duplicate RuleSet offsets` failing. CI is ignored.
 
-**Status:** REOPENED — PRIOR PASS DID NOT COVER THE REPORTED LOCAL FAILURE. The duplicate RuleSet fixture was moved to a target offset strictly after the complete header (commit `0400b0d7`); await a fresh user-local full-suite result before closing.
+**Status:** REOPENED — the user's local run still reports the duplicate RuleSet subtest failing after the fixture offset adjustment. Stage 4093 adds explicit duplicate checks during RuleSet decoding and fixture-encoding assertions; await a fresh user-local full-suite result before closing.
 
 **Acceptance:** ContextPos and ChainContextPos Format 1 reject aliased RuleSet offsets and aliased rule offsets, while existing valid Format 1 parsing and full-suite tests remain passing.
 
