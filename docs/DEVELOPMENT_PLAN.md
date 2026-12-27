@@ -178,3 +178,14 @@
 
 **Status:** IN_PROGRESS — regression coverage committed; local execution is pending. CI is excluded.
 
+
+## Stage 4k — Select the Latin Script for the DejaVu real-font shaping fixture (2026-12-27)
+
+- [x] Trace the six-cluster result through `SFNTShaper.ShapeText` and GSUB feature selection: the fixture left `ScriptTag` empty, so the selector chose the font's `DFLT` Script before `latn`.
+- [x] Make the DejaVu `office` ligature regression explicitly request `ScriptTag: "latn"`, matching the Latin text under test and exercising the actual Latin `liga` feature set.
+- [x] Keep the regression in `font_test.go`; no new test file and no change to GSUB feature filtering or ligature execution semantics.
+- [ ] Await user-local targeted and full test results. If `latn` still produces six clusters, continue into the selected `liga` FeatureRecord and LookupList execution path.
+- [ ] Track automatic Unicode-script detection as a separate shaping capability; an empty `ScriptTag` currently follows the documented DFLT-then-latn policy and is not text-sensitive script detection.
+
+**Status:** IN_PROGRESS — fixture now selects the appropriate Latin Script explicitly; local validation is pending. CI is excluded.
+
