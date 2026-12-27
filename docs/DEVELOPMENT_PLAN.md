@@ -6336,7 +6336,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Execute matched records through the existing transactional contextual lookup graph.
 - [x] Add focused execution regressions for successful replacement and backtrack/lookahead mismatches in `font_test.go`.
 - [ ] Add SFNT-level Type 6 direct and ExtensionSubst integration fixtures, including LookupList order and nested Type 6 references.
-- [ ] Extend the nested contextual graph to parse and execute Type 6 lookups referenced by other contextual records.
+- [x] Extend the nested contextual graph to parse and execute Type 6 lookups referenced by other contextual records, including nested Type 6 records and cycle detection.
 - [ ] Run focused tests, `gofmt`, and `go test ./... -json -timeout=300s` locally before marking this stage complete.
 
 **Status:** IN_PROGRESS — TOP-LEVEL TYPE 6 SELECTION AND EXECUTION IMPLEMENTED; SFNT FIXTURES, NESTED TYPE 6 GRAPH SUPPORT, AND LOCAL VALIDATION REMAIN.
@@ -6344,3 +6344,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Commits:** `0d1fbcb` (Type 6 selection and ExtensionSubst unwrap), `c50dd6e` (chain context matching/execution), `188e3af` (execution regressions).
 
 **Validation:** The user reported the pre-change full test suite passing on 2026-12-27. This development environment did not run Go commands; the newly committed changes must not be treated as locally verified until the user runs the stated commands.
+
+
+## GSUB Stage 3917 — Nested ChainContextSubst lookup graph — 2026-12-27
+
+- [x] Parse nested GSUB Lookup Type 6 Format 3 references from ContextSubst and ChainContextSubst records.
+- [x] Accept ExtensionSubst-wrapped nested Type 6 lookups after validating the wrapper's lookup-wide type consistency and bounded payloads.
+- [x] Retain nested Type 6 rules by LookupList index and enqueue their own SubstLookupRecord references for iterative graph expansion.
+- [x] Execute nested Type 6 matching and actions through the shared contextual graph, preserving LookupFlag/GDEF metadata and the active lookup path.
+- [x] Detect nested Type 6 cycles through the shared recursion path and preserve transaction rollback on failure.
+- [x] Add consolidated font_test.go coverage for nested Type 6 execution, cycle rejection, and rollback.
+- [ ] Add binary SFNT fixtures exercising direct and ExtensionSubst-wrapped nested Type 6 LookupList entries end-to-end.
+- [ ] Run gofmt, focused nested GSUB tests, and go test ./... -json -timeout=300s locally.
+
+**Status:** IN PROGRESS — NESTED TYPE 6 PARSING/EXECUTION AND GRAPH CYCLE TESTS COMMITTED; SFNT END-TO-END FIXTURES AND LOCAL VALIDATION REMAIN.
+
+**Commits:** `74658cc` (nested Type 6 parsing), `b26bff2` (nested Type 6 execution and shared lookup path), `f4c62b9` (nested execution/cycle regressions).
+
+**Validation:** The user reported the baseline full suite passing before these changes. No local Go execution was available in this editing environment; the new changes remain pending local test verification.
