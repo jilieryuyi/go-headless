@@ -28090,6 +28090,13 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 	if math.Abs(avShaped.Clusters[0].Advance-expectedAAdvance) > 1e-8 {
 		t.Fatalf("DejaVu Sans A/V first advance = %g; want %g (hmtx=%d legacy kern=%d GPOS XAdvance=%d)", avShaped.Clusters[0].Advance, expectedAAdvance, aAdvance, legacyKern, gposXAdvance)
 	}
+	vAdvance, _, err := font.GlyphHorizontalMetrics(vGlyph)
+	if err != nil { t.Fatalf("read DejaVu Sans V advance: %v", err) }
+	expectedVAdvance := float64(vAdvance) * 20 / float64(fontMetrics.UnitsPerEm)
+	if math.Abs(avShaped.Clusters[1].Advance-expectedVAdvance) > 1e-8 ||
+		avShaped.Clusters[1].XOffset != 0 || avShaped.Clusters[1].YOffset != 0 {
+		t.Fatalf("DejaVu Sans V positioning = advance %g offsets (%g,%g); want unadjusted hmtx advance %g and zero offsets", avShaped.Clusters[1].Advance, avShaped.Clusters[1].XOffset, avShaped.Clusters[1].YOffset, expectedVAdvance)
+	}
 
 	// Exercise a real MarkToBase lookup with a base/mark pair from the font.
 	// The expected offsets are derived independently from the parsed anchors,
