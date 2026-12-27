@@ -385,9 +385,9 @@
 - [x] Add an ordered PosLookupRecord regression that attaches a parent mark to the final ligature component, then attaches a child mark to that resolved parent.
 - [x] Derive expected offsets independently from the ligature component anchor, mark anchors, and ligature advance.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local focused and full-suite validation.
+- [x] Obtain user-reported full-suite validation: `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN_PROGRESS — contextual MarkToLigature → MarkToMark regression committed; validation pending.
+**Status:** COMPLETED — contextual MarkToLigature → MarkToMark parent dependency regression is covered by the passing full local suite.
 
 ### Stage 4v follow-up — nested contextual LookupFlag and source-index preservation
 
@@ -404,9 +404,9 @@
 - [x] Add executable ChainContextPos coverage for nearest-first backtrack order and ordered lookahead after the input sequence.
 - [x] Exercise filtered marks inside backtrack and input while asserting PosLookupRecord SequenceIndex still updates the original target cluster.
 - [x] Add negative regressions for reversed backtrack order and mismatched lookahead; neither may dispatch PosLookupRecords.
-- [ ] Await user-local focused and full-suite validation. CI results remain ignored.
+- [x] Obtain user-reported full-suite validation: `go test ./... -json -timeout=300s` passed. CI results remain ignored.
 
-**Status:** IN_PROGRESS — ChainContextPos execution regressions committed; local validation pending.
+**Status:** COMPLETED — ChainContextPos backtrack/lookahead, LookupFlag filtering, and negative dispatch cases are covered by the passing full local suite.
 
 ### Stage 4w — Preserve aliased GPOS LangSys language tags
 
@@ -423,14 +423,14 @@
 - [x] Inspect the OpenType fvar instance record layout and confirm that the 16-bit flags field is reserved and must be zero.
 - [x] Reject nonzero named-instance flags during VariationAxes parsing, before retaining any instance metadata.
 - [x] Add malformed-instance regression coverage to the existing TestFontVariationAxesRejectMalformedFvarTables table; no new test file.
-- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+- [x] Obtain user-reported full-suite validation: `go test ./... -json -timeout=300s` passed. CI remains ignored.
 
-**Status:** IN_PROGRESS — reserved named-instance flag validation and regression committed; local validation pending.
+**Status:** COMPLETED — reserved fvar named-instance flags are rejected and the malformed-table regression passes in the full local suite.
 
-### Stage 4w correction — Fix default LangSys expectations in alias regression
+### Stage 4w correction — Model an absent default LangSys in alias regression
 
-- [x] Trace the reported [0] result to the regression fixture: its default LangSys explicitly contains FeatureIndex 0, so expecting an empty selection was incorrect.
-- [x] Correct the empty-language and missing-DEU expectations to [0]; retain ENG/FRA expectations of [1] to verify shared named-LangSys alias selection.
-- [ ] Obtain user-local focused and full-suite validation; CI remains ignored.
+- [x] Trace the reported `[0]` result to the fixture: its default LangSys explicitly contained FeatureIndex 0, so an empty-selection expectation did not match the encoded table.
+- [x] Correct the fixture itself by setting `defaultLangSysOffset` to zero; retain ENG/FRA expectations of `[1]` and expect no features for the empty and unmatched DEU language tags.
+- [x] Obtain user-reported full-suite validation: `go test ./... -json -timeout=300s` passed.
 
-**Status:** IN_PROGRESS — regression expectations corrected; implementation unchanged pending validation.
+**Status:** COMPLETED — the regression now accurately exercises named LangSys aliases without a default LangSys; selector behavior is unchanged. CI is ignored.
