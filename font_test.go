@@ -29927,3 +29927,217 @@ func TestFontMetricsWithGaspWithoutMVAR(t *testing.T) {
 		t.Fatalf("static GASP ranges changed without MVAR: %+v", got)
 	}
 }
+
+// makeGvarStructuralTestTable builds a compact synthetic gvar table. Short
+// offsets are word-aligned as required by the table format.
+func makeGvarStructuralTestTable(axisCount, glyphCount int, sharedTuples [][]int16, longOffsets bool, glyphData [][]byte) []byte {
+	offsetSize := 2
+	flags := uint16(0)
+	if longOffsets {
+		offsetSize = 4
+		flags = gvarFlagLongOffsets
+	}
+	offsetsEnd := gvarHeaderSize + (glyphCount+1)*offsetSize
+	sharedOffset := 0
+	if len(sharedTuples) > 0 {
+		sharedOffset = offsetsEnd
+	}
+	glyphDataOffset := offsetsEnd + len(sharedTuples)*axisCount*2
+	data := make([]byte, glyphDataOffset)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 0)
+	binary.BigEndian.PutUint16(data[4:], uint16(axisCount))
+	binary.BigEndian.PutUint16(data[6:], uint16(len(sharedTuples)))
+	binary.BigEndian.PutUint32(data[8:], uint32(sharedOffset))
+	binary.BigEndian.PutUint16(data[12:], uint16(glyphCount))
+	binary.BigEndian.PutUint16(data[14:], flags)
+	binary.BigEndian.PutUint32(data[16:], uint32(glyphDataOffset))
+	pos := sharedOffset
+	for _, tuple := range sharedTuples {
+		for _, coordinate := range tuple {
+			binary.BigEndian.PutUint16(data[pos:], uint16(coordinate))
+			pos += 2
+		}
+	}
+	var relativeOffset uint32
+	for i := 0; i < glyphCount; i++ {
+		if offsetSize == 2 {
+			binary.BigEndian.PutUint16(data[gvarHeaderSize+i*2:], uint16(relativeOffset/2))
+		} else {
+			binary.BigEndian.PutUint32(data[gvarHeaderSize+i*4:], relativeOffset)
+		}
+		if i < len(glyphData) {
+			record := append([]byte(nil), glyphData[i]...)
+			if offsetSize == 2 && len(record)%2 != 0 {
+				record = append(record, 0)
+			}
+			data = append(data, record...)
+			relativeOffset += uint32(len(record))
+		}
+	}
+	if offsetSize == 2 {
+		binary.BigEndian.PutUint16(data[gvarHeaderSize+glyphCount*2:], uint16(relativeOffset/2))
+	} else {
+		binary.BigEndian.PutUint32(data[gvarHeaderSize+glyphCount*4:], relativeOffset)
+	}
+	return data
+}
+
+func makeGvarStructuralTestGlyphData(tupleIndex, dataSize uint16, coordinates ...int16) []byte {
+	dataOffset := 4 + 4 + len(coordinates)*2
+	data := make([]byte, dataOffset+2)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], uint16(dataOffset))
+	binary.BigEndian.PutUint16(data[4:], dataSize)
+	binary.BigEndian.PutUint16(data[6:], tupleIndex)
+	pos := 8
+	for _, coordinate := range coordinates {
+		binary.BigEndian.PutUint16(data[pos:], uint16(coordinate))
+		pos += 2
+	}
+	data[pos], data[pos+1] = 0x80, 0x00
+	return data
+}
+
+func TestOpenTypeGvarStructuralParsing(t *testing.T) {
+	t.Run("embedded peak and short offsets", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse valid short-offset gvar: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse glyph tuple headers: %v", err)
+		}
+		if len(glyph.tuples) != 1 || glyph.tuples[0].peak[0] != 1 || len(glyph.serializedData) != 2 {
+			t.Fatalf("parsed glyph variation data = %+v; want one peak-at-one tuple and two serialized bytes", glyph)
+		}
+	})
+
+	t.Run("shared peak and long offsets", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(0, 2)
+		data := makeGvarStructuralTestTable(1, 1, [][]int16{{8192}}, true, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse valid long-offset gvar: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse shared tuple reference: %v", err)
+		}
+		if len(glyph.tuples) != 1 || glyph.tuples[0].embeddedPeak || glyph.tuples[0].peak[0] != 0.5 {
+			t.Fatalf("shared tuple descriptor = %+v; want peak 0.5", glyph.tuples)
+		}
+	})
+
+	t.Run("intermediate region", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 0, 16384)
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse valid intermediate tuple: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse intermediate tuple header: %v", err)
+		}
+		tuple := glyph.tuples[0]
+		if tuple.peak[0] != 0.5 || tuple.start[0] != 0 || tuple.end[0] != 1 {
+			t.Fatalf("intermediate tuple = %+v; want start 0, peak 0.5, end 1", tuple)
+		}
+	})
+
+	t.Run("empty glyph record", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		data := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{nil, glyphData})
+		parsed, err := parseGvarTable(data, 1, 2)
+		if err != nil {
+			t.Fatalf("parse gvar with empty glyph record: %v", err)
+		}
+		empty, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("read empty glyph variation record: %v", err)
+		}
+		if len(empty.tuples) != 0 {
+			t.Fatalf("empty glyph record has %d tuple headers", len(empty.tuples))
+		}
+	})
+
+	t.Run("directory and tuple corruption", func(t *testing.T) {
+		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		valid := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{validGlyph})
+		tests := []struct {
+			name   string
+			mutate func([]byte)
+			axes   int
+			glyphs int
+		}{
+			{name: "axis count mismatch", mutate: func(data []byte) {}, axes: 2, glyphs: 1},
+			{name: "glyph count mismatch", mutate: func(data []byte) {}, axes: 1, glyphs: 2},
+			{name: "reserved header flags", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[14:], 2) }, axes: 1, glyphs: 1},
+			{name: "glyph data overlaps offset array", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[16:], uint32(gvarHeaderSize)) }, axes: 1, glyphs: 1},
+			{name: "shared tuple overlaps offset array", mutate: func(data []byte) {
+				binary.BigEndian.PutUint16(data[6:], 1)
+				binary.BigEndian.PutUint32(data[8:], uint32(gvarHeaderSize))
+			}, axes: 1, glyphs: 1},
+			{name: "invalid embedded peak", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+8:], 24576)
+			}, axes: 1, glyphs: 1},
+			{name: "reserved tuple index bit", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+6:], gvarTupleEmbeddedPeak|gvarTupleReserved)
+			}, axes: 1, glyphs: 1},
+			{name: "missing shared tuple", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+6:], 0)
+			}, axes: 1, glyphs: 1},
+			{name: "intermediate region is reversed", mutate: func(data []byte) {
+				glyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion, 2, 8192, 16384, 0)
+				replacement := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyph})
+				copy(data, replacement)
+			}, axes: 1, glyphs: 1},
+			{name: "tuple headers exceed data offset", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+2:], 6)
+			}, axes: 1, glyphs: 1},
+			{name: "serialized tuple data is truncated", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+4:], 9)
+			}, axes: 1, glyphs: 1},
+			{name: "tuple count reserved bits", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start:], 0x1001)
+			}, axes: 1, glyphs: 1},
+			{name: "tuple data offset precedes header", mutate: func(data []byte) {
+				start := int(binary.BigEndian.Uint32(data[16:]))
+				binary.BigEndian.PutUint16(data[start+2:], 3)
+			}, axes: 1, glyphs: 1},
+		}
+		for _, test := range tests {
+			t.Run(test.name, func(t *testing.T) {
+				data := append([]byte(nil), valid...)
+				test.mutate(data)
+				parsed, err := parseGvarTable(data, test.axes, test.glyphs)
+				if err != nil {
+					return
+				}
+				if _, err := parsed.glyphVariationData(0); err == nil {
+					t.Fatal("malformed gvar fixture was accepted")
+				}
+			})
+		}
+	})
+
+	t.Run("descending glyph offsets", func(t *testing.T) {
+		glyphData := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		data := makeGvarStructuralTestTable(1, 2, nil, false, [][]byte{glyphData, glyphData})
+		binary.BigEndian.PutUint16(data[gvarHeaderSize+2:], 7)
+		binary.BigEndian.PutUint16(data[gvarHeaderSize+4:], 6)
+		if _, err := parseGvarTable(data, 1, 2); err == nil {
+			t.Fatal("descending glyph variation offsets were accepted")
+		}
+	})
+}
