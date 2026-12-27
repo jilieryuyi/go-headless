@@ -35562,6 +35562,24 @@ func FuzzItemVariationStoreSubtableRangesMatchDecoder(f *testing.F) {
 			t.Fatalf("range count=%d differs from decoded subtable count=%d data=%x",
 				len(ranges), len(store.Data), data)
 		}
+		extent, extentErr := itemVariationStoreEncodedLength(data)
+		if extentErr != nil {
+			t.Fatalf("decoder accepted store rejected by extent preflight: %v data=%x", extentErr, data)
+		}
+		_, regionEnd, regionErr := itemVariationStoreRegionListRange(data)
+		if regionErr != nil {
+			t.Fatalf("decoder accepted store with invalid region-list range: %v data=%x", regionErr, data)
+		}
+		expectedExtent := regionEnd
+		for _, current := range ranges {
+			if current.end > expectedExtent {
+				expectedExtent = current.end
+			}
+		}
+		if uint64(extent) != expectedExtent {
+			t.Fatalf("store extent=%d differs from max physical structure end=%d data=%x",
+				extent, expectedExtent, data)
+		}
 		for i, current := range ranges {
 			if current.kind != variationRangeStore || current.start >= current.end ||
 				current.end > uint64(len(data)) {
