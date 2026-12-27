@@ -28,13 +28,13 @@
 - [ ] Add independently licensed fixtures with GSUB/GPOS script-language selection, pair positioning, mark attachment, cursive positioning, and variable-font metrics.
 - [x] Add real-font integration assertions to the existing `font_test.go`; no per-feature test file.
 - [ ] Add independently verified expected glyph sequences and positioning for complex OpenType shaping cases.
-- [x] Document Go Regular fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
-- [x] User-reported validation: `go test ./... -json -timeout=300s` passed after the real-font baseline and dependency changes; this full-suite result includes the font test package.
+- [x] Document Go Fonts family fixture provenance, the baseline coverage, and the complex-shaping limitations in `development/p1-font-shaping-metrics-contract.md`.
+- [ ] Run focused font tests and obtain a user-reported full-suite pass after the expanded 12-font family regression.
 
-**Status:** IN_PROGRESS — INITIAL REAL-FONT BASELINE IMPLEMENTED AND FULL SUITE USER-REPORTED PASSING; COMPLEX-SHAPING FIXTURES REMAIN.
+**Status:** IN_PROGRESS — 12-FONT FAMILY REGRESSION COMMITTED; VALIDATION OF THIS EXPANSION AND COMPLEX-SHAPING FIXTURES REMAIN.
 
-**Rationale:** Repository inventory found no standalone font files. The baseline now exercises 12 redistributable Go Fonts family variants through a pinned test dependency, covering real SFNT parsing, cmap, metrics, shaping, and rasterization without checking binary fonts into the repository. It deliberately does not claim broad GSUB/GPOS conformance; independently licensed shaping fixtures are still required.
+**Rationale:** Repository inventory found no standalone font files. The baseline has been expanded to exercise 12 redistributable Go Fonts family variants through a pinned test dependency, covering real SFNT parsing, cmap, metrics, shaping, and rasterization without checking binary fonts into the repository. It deliberately does not claim broad GSUB/GPOS conformance; independently licensed shaping fixtures are still required.
 
-**Validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the Go Regular integration test and dependency updates. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
+**Prior validation evidence:** User reported `go test ./... -json -timeout=300s` passed after the initial single-font baseline and dependency updates. The later expansion to 12 family variants requires a fresh local run. This is user-reported local validation, not a test run performed through GitHub tooling. CI remains excluded.
 
 **Acceptance:** The baseline real-font regression and fixture provenance are committed; follow-up licensed fonts exercise implemented GSUB/GPOS features with documented expected glyph output and positioning; focused tests and the full local suite pass.
