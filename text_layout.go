@@ -255,16 +255,6 @@ type visualTextCluster struct {
 	direction string
 }
 
-// bidiVisualRunOrder returns the indices in the order supplied by x/text.
-// Paragraph.Order already computes UAX #9 visual run order. Reordering those
-// runs a second time would undo part of that result, especially around isolates.
-func bidiVisualRunOrder(runs []bidi.Run, _ bool) []int {
-	order := make([]int, len(runs))
-	for i := range runs {
-		order[i] = i
-	}
-	return order
-}
 
 func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 	var clusters []visualTextCluster
@@ -336,7 +326,7 @@ func reorderTextFragmentsForBidi(fragments []TextFragment) []TextFragment {
 		return fragments
 	}
 	var visual []visualTextCluster
-	for _, runIndex := range bidiVisualRunOrder(runs, baseRTL) {
+	for runIndex := range runs {
 		runClusters := clustersByRun[runIndex]
 		if runs[runIndex].Direction() == bidi.RightToLeft {
 			for left, right := 0, len(runClusters)-1; left < right; left, right = left+1, right-1 {
