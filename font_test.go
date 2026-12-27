@@ -19545,21 +19545,21 @@ func TestApplyOpenTypeNestedReverseChainSingleSubstitution(t *testing.T) {
 	// ReverseChainSingleSubst Format 1: input glyph 1 is replaced by glyph 4
 	// only when glyph 2 is immediately behind it and glyph 3 is ahead.
 	data := make([]byte, 34)
-	put16(data, 0, 1)  // Format 1.
-	put16(data, 2, 16) // Input Coverage.
-	put16(data, 4, 1)  // One backtrack Coverage.
-	put16(data, 6, 22)
-	put16(data, 8, 1)  // One lookahead Coverage.
-	put16(data, 10, 28)
-	put16(data, 12, 1) // One substitute.
-	put16(data, 14, 4)
+	binary.BigEndian.PutUint16(data[0:], 1)  // Format 1.
+	binary.BigEndian.PutUint16(data[2:], 16) // Input Coverage.
+	binary.BigEndian.PutUint16(data[4:], 1)  // One backtrack Coverage.
+	binary.BigEndian.PutUint16(data[6:], 22)
+	binary.BigEndian.PutUint16(data[8:], 1)  // One lookahead Coverage.
+	binary.BigEndian.PutUint16(data[10:], 28)
+	binary.BigEndian.PutUint16(data[12:], 1) // One substitute.
+	binary.BigEndian.PutUint16(data[14:], 4)
 	for _, offset := range []int{16, 22, 28} {
-		put16(data, offset, 1)   // Coverage Format 1.
-		put16(data, offset+2, 1) // One glyph.
+		binary.BigEndian.PutUint16(data[offset:], 1)   // Coverage Format 1.
+		binary.BigEndian.PutUint16(data[offset+2:], 1) // One glyph.
 	}
-	put16(data, 20, 1) // Input glyph.
-	put16(data, 26, 2) // Backtrack glyph.
-	put16(data, 32, 3) // Lookahead glyph.
+	binary.BigEndian.PutUint16(data[20:], 1) // Input glyph.
+	binary.BigEndian.PutUint16(data[26:], 2) // Backtrack glyph.
+	binary.BigEndian.PutUint16(data[32:], 3) // Lookahead glyph.
 
 	rule, err := parseOpenTypeReverseChainSingleSubstitutionSubtable(data, 5)
 	if err != nil {
