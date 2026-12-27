@@ -6588,3 +6588,15 @@ The previous Coverage correction was present in the reported checkout. This new 
 **Status:** TEST FIXTURES CORRECTED AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: 19eafdfbd35629e5119bb40791762df6d4276695.
 
 **Next:** Confirm Stage 3934 and Stage 3933 tests pass; then continue the Format 3 and Format 1/2 payload-boundary audit.
+
+
+## GSUB Stage 3935 — make duplicate Rule-offset fixtures parseable up to duplicate detection — 2026-12-27
+
+- [x] Format 1: construct a two-entry RuleSet header with both relative offsets targeting the same valid minimal Rule payload; populate the payload bytes so the earlier per-entry bounds check does not mask duplicate detection.
+- [x] Format 2: construct a two-entry ClassSet header with both relative offsets targeting the same valid minimal ClassRule payload; populate the payload bytes for the same reason.
+- [x] Keep production parser behavior unchanged; the previous fixture revisions still left the first shared target's payload malformed, so duplicate validation was never reached.
+- [ ] Re-run focused Format 1/2 parser tests and full local suite (`go test ./... -json -timeout=300s`).
+
+**Status:** REGRESSION FIXTURES REBUILT AND COMMITTED TO MAIN; LOCAL VALIDATION PENDING. Commit: abc349a10e8db557326869e9b7e34cd517ebc80d.
+
+**Next:** Verify duplicate-offset cases and Stage 3933 Format 3 coverage-boundary cases; then continue auditing nested sibling boundaries.
