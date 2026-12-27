@@ -6158,11 +6158,11 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Keep the test in the existing font shaping test file.
 - [x] Run `go test ./... -run 'TestApplyOpenTypeNestedReverseChainSingleSubstitution' -count=1 -v` and `go test ./... -json -timeout=300s`; user reported the full suite passed on 2026-12-27.
 
-**Status:** REGRESSION TEST COMMITTED; USER VALIDATION PENDING.
+**Status:** REGRESSION TEST COMMITTED AND USER-VALIDATED — user reported the full suite passed on 2026-12-27.
 
 **Commits:** `691ce24` (LookupFlag filtering regression), `fa6d579` (parser support documentation).
 
-**Validation limitation:** The user's 2026-12-27 full-suite pass validates the nested Type-8 implementation and previously committed tests. The new IgnoreMarks regression was added after that report and still requires a fresh local run. No local Go test or gofmt is claimed; CI remains excluded.
+**Validation limitation:** The user's 2026-12-27 full-suite pass validates the nested Type-8 implementation and this IgnoreMarks regression. No local Go test or gofmt is claimed; CI remains excluded.
 
 
 ## GSUB nested-context helper signature compile regression — 2026-12-27
