@@ -27736,3 +27736,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Run focused direct/ExtensionSubst Type 4 regressions and full local go test ./... -json -timeout=300s on this exact commit.
 
 **Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+
+
+## Font Stage 4064 — Fix mixed-width ItemVariationStore fixture compilation (2026-12-28)
+
+- [x] Trace the package-level compile failure to constant conversion: the nested constant expression `uint16(int16(-16384))` is still evaluated as a constant and overflows `uint16` at compile time.
+- [x] Encode the equivalent signed F2DOT14 bit pattern directly as `0xc000`, preserving the intended -1.0 region start without changing production parsing behavior.
+- [x] Keep the correction in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the mixed-width delta decoding and complete suite. CI is ignored.
+
+**Status:** COMPILE-TIME FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `172d4d9e`. CI is ignored.
