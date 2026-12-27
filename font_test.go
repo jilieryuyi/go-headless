@@ -36491,6 +36491,78 @@ func FuzzOpenTypeContextRuleLookupFlagVisibleStream(f *testing.F) {
 	})
 }
 
+func FuzzGPOSLookupFlagIgnoreOracle(f *testing.F) {
+	for _, seed := range [][]byte{
+		{0, 0, 0, 0, 0},
+		{2, 1, 0, 0, 0},
+		{3, 8, 1, 2, 3},
+		{4, 16, 0, 2, 1},
+		{5, 30, 1, 2, 3},
+		{6, 255, 3, 2, 1},
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 64 {
+			data = data[:64]
+		}
+		if len(data) == 0 {
+			data = []byte{0}
+		}
+		glyphCount := int(data[0])%8 + 1
+		classes := make([]uint16, glyphCount+1)
+		attachClasses := make([]uint16, glyphCount+1)
+		for glyph := 1; glyph <= glyphCount; glyph++ {
+			value := byte(glyph * 37)
+			if glyph < len(data) {
+				value = data[glyph]
+			}
+			classes[glyph] = uint16(value % 4)
+			attachClasses[glyph] = uint16((value >> 2) % 8)
+		}
+		flagByte := byte(0)
+		if len(data) > glyphCount+1 {
+			flagByte = data[glyphCount+1]
+		}
+		flag := uint16(flagByte&0x1e) | uint16(flagByte>>5)<<8
+		filterSet := make([]uint16, 0, glyphCount)
+		for glyph := 1; glyph <= glyphCount; glyph++ {
+			if glyph%2 == 0 {
+				filterSet = append(filterSet, uint16(glyph))
+			}
+		}
+		gdef := &gposGlyphDefinition{
+			glyphClasses: classes,
+			markAttachClasses: attachClasses,
+			markGlyphSets: [][]uint16{filterSet},
+		}
+		lookup := gposPairLookup{lookupFlag: flag, markFilteringSet: 0, glyphDefinition: gdef}
+		for glyph := 1; glyph <= glyphCount; glyph++ {
+			class := classes[glyph]
+			want := false
+			switch class {
+			case 1:
+				want = flag&0x0002 != 0
+			case 2:
+				want = flag&0x0004 != 0
+			case 3:
+				switch {
+				case flag&0x0008 != 0:
+					want = true
+				case flag&0x0010 != 0:
+					want = glyph%2 != 0
+				case flag>>8 != 0:
+					want = attachClasses[glyph] != flag>>8
+				}
+			}
+			if got := gposLookupIgnoresGlyph(lookup, uint16(glyph)); got != want {
+				t.Fatalf("gposLookupIgnoresGlyph(glyph=%d class=%d flag=%#x attach=%d)=%v, want %v",
+					glyph, class, flag, attachClasses[glyph], got, want)
+			}
+		}
+	})
+}
+
 func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 	coverage := []byte{0, 1, 0, 1, 0, 2}
 	f.Add(coverage, []byte{0, 0}, uint16(8))

@@ -1,12 +1,24 @@
+## Stage 241 — Differential-fuzz GPOS LookupFlag ignore semantics (2026-12-28)
+
+- [x] Generate GDEF glyph classes, mark attachment classes, mark filtering sets, and supported LookupFlag combinations.
+- [x] Compare `gposLookupIgnoresGlyph` against an independent truth-table oracle.
+- [x] Cover precedence of IgnoreMarks, MarkFilteringSet, and MarkAttachmentType for mark glyphs.
+- [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — LookupFlag semantic differential fuzz regression committed; awaiting user-local full-suite validation.
+
+**Acceptance:** LookupFlag filtering decisions must match the OpenType-defined class and precedence rules for all generated supported flag combinations.
+
 ## Stage 240 — Fuzz contextual GPOS LookupFlag visible-stream filtering (2026-12-28)
 
 - [x] Generate mixed glyph/non-glyph clusters with GDEF base, ligature, mark, and unclassified glyph classes.
 - [x] Exercise IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkFilteringSet, and MarkAttachmentType combinations.
 - [x] Verify current-glyph inclusion and exact original Cluster indices for all matched visible inputs.
 - [x] Keep the fuzz target in the existing `font_test.go`; no new test file.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — LookupFlag visible-stream fuzz regression committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** LookupFlag filtering must produce a consistent visible glyph stream while retaining the current glyph and mapping every matched input back to its original cluster index.
 
