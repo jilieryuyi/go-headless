@@ -1808,14 +1808,63 @@ func parseOpenTypeMultipleSubstitutionSubtable(data []byte, glyphCount uint16) (
 	if len(coverage) != sequenceCount {
 		return nil, errors.New("goheadless: GSUB multiple substitution sequence count does not match Coverage")
 	}
-	result := make(map[uint16][]uint16, sequenceCount)
-	for i, input := range coverage {
+	// Sequence records and Coverage are independent offset-based records.
+	// Bound each Sequence by the next record start and reject aliases or
+	// overlaps, rather than allowing a malformed count to consume Coverage
+	// bytes or another Sequence table.
+	sequenceOffsets := make([]int, sequenceCount)
+	for i := range sequenceOffsets {
 		offset := int(binary.BigEndian.Uint16(data[6+i*2:]))
 		if offset < headerEnd || offset > len(data)-2 {
 			return nil, fmt.Errorf("goheadless: GSUB multiple substitution Sequence %d offset out of bounds", i)
 		}
+		sequenceOffsets[i] = offset
+	}
+	sortedSequenceOffsets := append([]int(nil), sequenceOffsets...)
+	sort.Ints(sortedSequenceOffsets)
+	for i := 1; i < len(sortedSequenceOffsets); i++ {
+		if sortedSequenceOffsets[i] == sortedSequenceOffsets[i-1] {
+			return nil, errors.New("goheadless: duplicate GSUB multiple substitution Sequence offset")
+		}
+	}
+
+	coverageFormat := binary.BigEndian.Uint16(data[coverageOffset:])
+	coverageCount := int(binary.BigEndian.Uint16(data[coverageOffset+2:]))
+	coverageLength := 0
+	switch coverageFormat {
+	case 1:
+		coverageLength = 4 + coverageCount*2
+	case 2:
+		coverageLength = 4 + coverageCount*6
+	default:
+		return nil, errors.New("goheadless: unsupported GSUB multiple substitution Coverage format")
+	}
+	coverageEnd := coverageOffset + coverageLength
+	if coverageEnd > len(data) {
+		return nil, errors.New("goheadless: truncated GSUB multiple substitution Coverage")
+	}
+
+	result := make(map[uint16][]uint16, sequenceCount)
+	for i, input := range coverage {
+		offset := sequenceOffsets[i]
+		sequenceEnd := len(data)
+		for _, next := range sortedSequenceOffsets {
+			if next > offset {
+				sequenceEnd = next
+				break
+			}
+		}
+		if offset < coverageEnd && coverageOffset < sequenceEnd {
+			return nil, fmt.Errorf("goheadless: GSUB multiple substitution Sequence %d overlaps Coverage", i)
+		}
+		if coverageOffset >= offset && coverageOffset < sequenceEnd {
+			sequenceEnd = coverageOffset
+		}
+		if sequenceEnd-offset < 2 {
+			return nil, fmt.Errorf("goheadless: truncated GSUB multiple substitution Sequence %d", i)
+		}
 		count := int(binary.BigEndian.Uint16(data[offset:]))
-		if count == 0 || count > (len(data)-offset-2)/2 {
+		if count == 0 || count > (sequenceEnd-offset-2)/2 {
 			return nil, fmt.Errorf("goheadless: invalid or truncated GSUB multiple substitution Sequence %d", i)
 		}
 		outputs := make([]uint16, count)
