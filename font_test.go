@@ -25421,3 +25421,62 @@ func TestGPOSNestedPairPosVariationFailureRollsBackParentContext(t *testing.T) {
 		t.Fatalf("contextual recursion state leaked after VariationIndex failure: %v", active)
 	}
 }
+
+
+// TestGPOSNestedPairPosComposesBothValueRecords verifies that a successful
+// PairPos invoked by a contextual PosLookupRecord composes both ValueRecords
+// with existing cluster positioning values and advances the outer cursor.
+func TestGPOSNestedPairPosComposesBothValueRecords(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, XOffset: 2, YOffset: 3, Advance: 8, YAdvance: 1},
+		{GlyphID: 2, HasGlyph: true, XOffset: 5, YOffset: 6, Advance: 7, YAdvance: 2},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(1)<<16 | uint32(2): {
+					XPlacement: 11,
+					YPlacement: 12,
+					XAdvance: 2,
+					YAdvance: 4,
+					SecondValueRecordPresent: true,
+					SecondXPlacement: 13,
+					SecondYPlacement: 14,
+					SecondXAdvance: 3,
+					SecondYAdvance: 4,
+				},
+			},
+		},
+	}
+	active := make(map[gposContextualExecutionKey]bool)
+	matched, lastInput, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 0, 0, 0.5, active, 0, &gposDeviceContext{},
+	)
+	if err != nil {
+		t.Fatalf("apply nested PairPos: %v", err)
+	}
+	if !matched {
+		t.Fatal("contextual lookup did not match")
+	}
+	if lastInput != 1 {
+		t.Fatalf("outer lookup cursor = %d, want final matched input index 1", lastInput)
+	}
+	want := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, XOffset: 7.5, YOffset: 9, Advance: 9, YAdvance: 3},
+		{GlyphID: 2, HasGlyph: true, XOffset: 11.5, YOffset: 13, Advance: 8.5, YAdvance: 4},
+	}
+	if !reflect.DeepEqual(clusters, want) {
+		t.Fatalf("nested PairPos composition = %#v, want %#v", clusters, want)
+	}
+	if len(active) != 0 {
+		t.Fatalf("contextual recursion state leaked after success: %v", active)
+	}
+}
