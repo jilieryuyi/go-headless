@@ -30577,3 +30577,58 @@ func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOpenTypeGvarPhantomPointsAdjustHorizontalMetrics(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 10, Y: 0}, {X: 30, Y: 20}}}}
+	varied := GlyphOutline{Contours: [][]GlyphPoint{{{X: 12, Y: 0}, {X: 33, Y: 20}}}}
+	phantom := [4]GlyphPoint{{X: 3}, {X: 8}}
+	advance, bearing, err := applyGvarHorizontalPhantomMetrics(500, 10, base, varied, phantom)
+	if err != nil {
+		t.Fatalf("apply horizontal phantom metrics: %v", err)
+	}
+	if advance != 505 || bearing != 9 {
+		t.Fatalf("varied horizontal metrics = (%v, %d), want (505, 9)", advance, bearing)
+	}
+}
+
+func TestOpenTypeGvarPhantomPointsAdjustVerticalMetrics(t *testing.T) {
+	base := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 5}, {X: 20, Y: 20}}}}
+	varied := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 6}, {X: 20, Y: 25}}}}
+	phantom := [4]GlyphPoint{{}, {}, {Y: 7}, {Y: -1}}
+	advance, bearing, err := applyGvarVerticalPhantomMetrics(900, 30, base, varied, phantom)
+	if err != nil {
+		t.Fatalf("apply vertical phantom metrics: %v", err)
+	}
+	if advance != 908 || bearing != 32 {
+		t.Fatalf("varied vertical metrics = (%v, %v), want (908, 32)", advance, bearing)
+	}
+}
+
+func TestOpenTypeGvarPhantomMetricsPreserveBearingWithoutOutline(t *testing.T) {
+	phantom := [4]GlyphPoint{{X: 2}, {X: 5}, {Y: 4}, {Y: -2}}
+	hAdvance, hBearing, err := applyGvarHorizontalPhantomMetrics(100, 7, GlyphOutline{}, GlyphOutline{}, phantom)
+	if err != nil {
+		t.Fatalf("horizontal metrics without outline: %v", err)
+	}
+	if hAdvance != 103 || hBearing != 7 {
+		t.Fatalf("horizontal metrics without outline = (%v, %d), want (103, 7)", hAdvance, hBearing)
+	}
+	vAdvance, vBearing, err := applyGvarVerticalPhantomMetrics(200, 9, GlyphOutline{}, GlyphOutline{}, phantom)
+	if err != nil {
+		t.Fatalf("vertical metrics without outline: %v", err)
+	}
+	if vAdvance != 206 || vBearing != 9 {
+		t.Fatalf("vertical metrics without outline = (%v, %v), want (206, 9)", vAdvance, vBearing)
+	}
+}
+
+func TestOpenTypeGvarPhantomMetricsRejectInvalidResults(t *testing.T) {
+	outline := GlyphOutline{Contours: [][]GlyphPoint{{{X: 0, Y: 0}}}}
+	if _, _, err := applyGvarHorizontalPhantomMetrics(1, 32767, outline, outline, [4]GlyphPoint{{}, {X: 1}}); err == nil {
+		t.Fatal("expected horizontal bearing overflow to be rejected")
+	}
+	if _, _, err := applyGvarVerticalPhantomMetrics(1, 0, outline, outline, [4]GlyphPoint{{}, {}, {}, {Y: 2}}); err == nil {
+		t.Fatal("expected negative vertical advance to be rejected")
+	}
+}
