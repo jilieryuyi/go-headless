@@ -32740,3 +32740,85 @@ func TestSimpleGlyphOutlineAtVariationAppliesParsedIntermediateGvarTuple(t *test
 		t.Fatalf("parsed intermediate GVAR outline = %#v, want %#v", atMidpoint, want)
 	}
 }
+
+
+// TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite
+// exercises the parsed intermediate-region header through the public
+// composite-outline path. Composite tuple deltas address component
+// pseudo-points, not the flattened child outline points.
+func TestGlyphOutlineAtVariationAppliesParsedIntermediateGvarTupleToComposite(t *testing.T) {
+	font := buildCompositeGvarOutlinePlacementTestFont()
+
+	// Replace glyph 2's ordinary embedded-peak tuple with an equivalent
+	// intermediate-region tuple: start=.25, peak=.5, end=.75. The tuple
+	// retains the two component pseudo-point deltas (+5,+2) and (-3,+4).
+	ordinary := makeGvarAllPointsMetricTuple(
+		[]int8{5, -3, 0, 0, 0, 0},
+		[]int8{2, 4, 0, 0, 0, 0},
+	)
+	intermediate := make([]byte, len(ordinary)+4)
+	copy(intermediate[:10], ordinary[:10])
+	binary.BigEndian.PutUint16(intermediate[2:4], 14)
+	binary.BigEndian.PutUint16(intermediate[6:8], gvarTupleEmbeddedPeak|gvarTupleIntermediateRegion)
+	binary.BigEndian.PutUint16(intermediate[8:10], 0x2000) // peak .5
+	binary.BigEndian.PutUint16(intermediate[10:12], 0x1000) // start .25
+	binary.BigEndian.PutUint16(intermediate[12:14], 0x3000) // end .75
+	copy(intermediate[14:], ordinary[10:])
+
+	glyphs := [][]byte{
+		makeGvarAllPointsMetricTuple([]int8{2, 0, 5, 3, 8, 0, 0}, []int8{1, 1, 5, 0, 0, 7, -1}),
+		makeGvarAllPointsMetricTuple([]int8{2, 0, 5, 4, 11, 0, 0}, []int8{1, 1, 5, 0, 0, 7, -1}),
+		intermediate,
+		makeGvarAllPointsMetricTuple([]int8{3, 0, 0, 0, 0}, []int8{-2, 0, 0, 0, 0}),
+		makeGvarAllPointsMetricTuple([]int8{0, 5, 12, 0, 0}, []int8{0, 0, 0, 0, 0}),
+	}
+	gvar := makeGvarStructuralTestTable(1, 5, nil, false, glyphs)
+	offset := uint32(len(font.data))
+	font.data = append(font.data, gvar...)
+	font.tables["gvar"] = FontTable{Offset: offset, Length: uint32(len(gvar))}
+
+	shiftContours := func(outline GlyphOutline, dx, dy int) [][]GlyphPoint {
+		contours := make([][]GlyphPoint, len(outline.Contours))
+		for i, contour := range outline.Contours {
+			contours[i] = make([]GlyphPoint, len(contour))
+			for j, point := range contour {
+				point.X += dx
+				point.Y += dy
+				contours[i][j] = point
+			}
+		}
+		return contours
+	}
+
+	for _, tc := range []struct {
+		name string
+		coordinate float64
+		dx0, dy0, dx1, dy1 int
+	}{
+		{name: "lower boundary is inactive", coordinate: 125},
+		{name: "interior coordinate applies half scalar", coordinate: 137.5, dx0: 3, dy0: 1, dx1: -2, dy1: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			coordinates := map[string]float64{"wght": tc.coordinate}
+			first, err := font.SimpleGlyphOutlineAtVariation(0, coordinates)
+			if err != nil {
+				t.Fatalf("vary first component: %v", err)
+			}
+			second, err := font.SimpleGlyphOutlineAtVariation(1, coordinates)
+			if err != nil {
+				t.Fatalf("vary second component: %v", err)
+			}
+			got, err := font.GlyphOutlineAtVariation(2, coordinates)
+			if err != nil {
+				t.Fatalf("vary composite with parsed intermediate tuple: %v", err)
+			}
+			want := GlyphOutline{Contours: append(
+				shiftContours(first, tc.dx0, tc.dy0),
+				shiftContours(second, tc.dx1, tc.dy1)...,
+			)}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("intermediate composite outline at wght=%v = %#v, want %#v", tc.coordinate, got, want)
+			}
+		})
+	}
+}
