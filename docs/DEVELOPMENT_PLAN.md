@@ -8956,9 +8956,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add GPOS SinglePos Format 1 whose Coverage selects only the substituted glyph 4.
 - [x] Assert the substituted glyph receives XAdvance +25 after GSUB metric recomputation.
 - [x] Assert the filtered Mark retains its glyph ID, source text, and unmodified advance.
-- [ ] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main`.
-- [ ] Run `go test ./... -json -timeout=300s` after the handoff regression is added.
+- [x] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkFilteringSetFromGDEF` on the synchronized latest `main` (covered by the user's reported full-suite pass).
+- [x] Run `go test ./... -json -timeout=300s` after the handoff regression was added (user reports all tests passed).
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `acdb59f2c2e970782d82a42c612f74d7e0ab8c7d` (handoff regression) and `7a34d75943a96ed8a81376995155402efe581b67` (correct GPOS layout offsets). No production code changed in this stage. Do not mark it passed until the focused and full tests are reported successful.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Test commits: `acdb59f2c2e970782d82a42c612f74d7e0ab8c7d` (handoff regression) and `7a34d75943a96ed8a81376995155402efe581b67` (correct GPOS layout offsets). No production code changed in this stage. Do not mark it passed until the focused and full tests are reported successful.
 
 **Next:** Extend the same end-to-end pipeline to MarkAttachmentType and to GPOS LookupFlag filtering, then cover non-empty backtrack/lookahead and multiple contextual nested actions with preserved mark clusters.
+
+## Font shaping Stage 4109 — GSUB→GPOS after GDEF MarkAttachmentType filtering
+
+- [x] Reuse the parsed-SFNT ChainContextSubst Format 3 pattern with LookupFlag MarkAttachmentType = 1.
+- [x] Supply GDEF 1.0 GlyphClassDef and MarkAttachClassDef; the intervening Mark has a nonmatching attachment class.
+- [x] Match across the filtered Mark and apply nested SingleSubst to the second input glyph, producing glyph 4.
+- [x] Add GPOS SinglePos Format 1 covering only substituted glyph 4.
+- [x] Assert GPOS adds XAdvance +25 after GSUB metric recomputation and leaves the filtered Mark cluster intact.
+- [ ] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF` on the synchronized latest `main`.
+- [ ] Run `go test ./... -json -timeout=300s` after the new handoff regression is added.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739`. No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+
+**Next:** Exercise GPOS LookupFlag filtering after GSUB substitutions, including IgnoreMarks and GDEF UseMarkFilteringSet, and confirm positioning targets the intended visible glyph without consuming preserved mark clusters.
