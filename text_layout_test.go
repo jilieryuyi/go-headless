@@ -875,7 +875,7 @@ func TestBuildTextLinesKeepsNumericSeparatorRunLTRInsideRTLParagraph(t *testing.
 	if got, want := visual.String(), "ב1,2א"; got != want {
 		t.Fatalf("RTL numeric-separator visual order = %q, want %q", got, want)
 	}
-	wantStarts := []int{6, 2, 3, 4, 0}
+	wantStarts := []int{5, 2, 3, 4, 0}
 	if len(spans) != len(wantStarts) {
 		t.Fatalf("RTL numeric-separator spans = %#v, want %d clusters", spans, len(wantStarts))
 	}
