@@ -297,7 +297,7 @@ func (f *FontContainer) GlyphHorizontalRightSideBearingWithVariations(glyph uint
 		minX, maxX, _, _, hasBounds := glyphOutlineBounds(variedOutline)
 		variedWidth := 0.0
 		if hasBounds {
-			variedWidth = float64(maxX - minX)
+			variedWidth = float64(maxX) - float64(minX)
 		}
 		result = variedAdvance - float64(variedBearing) - variedWidth
 		if math.IsNaN(result) || math.IsInf(result, 0) {
