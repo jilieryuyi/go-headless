@@ -23671,6 +23671,7 @@ func TestSFNTShaperAppliesSelectedScriptAndLanguageGSUBLookups(t *testing.T) {
 	put16(gsub, 94, 0)
 	put16(gsub, 96, 0)
 	put16(gsub, 98, 1)
+	put16(gsub, 100, 1) // locl FeatureTable selects LookupList index 1.
 
 	// Two SingleSubst Format 1 lookups: glyph 1 -> 2 and glyph 1 -> 3.
 	put16(gsub, lookupListOffset, 2)
