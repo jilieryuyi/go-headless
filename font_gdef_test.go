@@ -2470,8 +2470,8 @@ func TestGPOSContextualNestedMarkToMarkHonorsAttachmentFiltering(t *testing.T) {
 		got.XOffset != 7 || got.YOffset != 8 {
 		t.Fatalf("nested MarkToMark changed filtered intermediate mark: %+v", got)
 	}
-	if got := clusters[2]; got.XOffset != 13 || got.YOffset != 25 || got.Advance != 0 {
-		t.Fatalf("nested MarkToMark child = %+v, want offsets (13,25) and unchanged advance", got)
+	if got := clusters[2]; got.XOffset != 12 || got.YOffset != 23 || got.Advance != 0 {
+		t.Fatalf("nested MarkToMark child = %+v, want offsets (12,23) with prior MarkToBase placement replaced and unchanged advance", got)
 	}
 }
 
