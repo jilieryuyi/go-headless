@@ -42,3 +42,20 @@ Implement a bounded line builder consuming `InlineTextItem` and a caller-
 provided `TextShaper`. It should wrap only at the provider's legal break
 opportunities, honor hard breaks and `AllowSoftWrap`, and emit line fragments
 with measured positions and resolved line heights.
+
+## Real-font integration baseline
+
+The font test module uses Go Regular from `golang.org/x/image/font/gofont/goregular`
+as a reproducible real TrueType fixture. The font was created for the Go project
+by Bigelow & Holmes and is distributed under a BSD-style license; the upstream
+font distribution's notice and disclaimer remain part of the dependency.
+The fixture is consumed directly from the Go module in tests, avoiding a
+duplicated binary asset in this repository.
+
+The integration regression verifies SFNT directory parsing, font metrics,
+Unicode cmap mapping, hmtx advances, `SFNTShaper.ShapeText` cluster/glyph
+consistency, and non-empty outline rasterization. This is a real-font baseline,
+not yet an OpenType complex-shaping conformance corpus: Go Regular does not
+provide coverage for all GSUB/GPOS script, language, mark, cursive, or variable
+font behaviors. Those cases remain explicit follow-up work and must use
+independently licensed fixtures with documented provenance.
