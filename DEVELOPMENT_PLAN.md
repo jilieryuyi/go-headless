@@ -4,9 +4,9 @@
 - [x] Add an SFNTShaper-level GSUB regression font with distinct `ccmp` and `locl` lookups under DFLT/arab ScriptRecords and default/ENG LangSys records.
 - [x] Assert the selected Script/LangSys changes the actual output glyph, not only the selected FeatureIndex.
 - [x] Cover missing-language fallback to the script's default LangSys in the shaping path.
-- [ ] Run the new focused end-to-end test and the full local test suite.
+- [ ] Re-run the focused end-to-end test and full local suite after fixing the missing test import.
 
-**Status:** IN_PROGRESS — end-to-end regression test committed; latest test addition awaits user-local validation.
+**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression; import fixed in `font_test.go`, validation pending.
 
 ---
 
