@@ -6955,6 +6955,6 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Root cause:** The parent-search loops identified intervening marks only by checking the current lookup's `marks` map. A glyph classified as Mark by GDEF but absent from that map was incorrectly treated as a non-mark glyph and terminated the search.
 - **Fix:** Added `gposGlyphHasMarkClass` to identify GDEF class-3 marks independently of lookup coverage, and made MarkToBase and MarkToLigature skip those marks during parent search. Advance accumulation still includes every intervening cluster.
 - **Coverage:** Added `TestApplyOpenTypeMarkToBaseSkipsUncoveredGDEFMarks` and `TestApplyOpenTypeMarkToLigatureSkipsUncoveredGDEFMarks` to `font_gdef_test.go`. Both verify that an uncovered intervening GDEF mark is skipped and its nonzero advance is retained.
-- **Status:** Production fix and regressions committed directly to main; focused and full local validation pending user execution. No local Go runtime is available in this editing environment.
+- **Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passes on 2026-12-27.
 - **CI:** Ignored completely.
 - **Commits:** 73edb770f3c5b90861427623ba6e8c81ed5da3cf (fix), 7e0434fe83e554dce297b3d2f24565854f4f3388 (tests).
