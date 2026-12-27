@@ -18279,6 +18279,8 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 }
 
 
+
+func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 	t.Run("zero-row subtable still validates region references", func(t *testing.T) {
 		data := make([]byte, 36)
 		binary.BigEndian.PutUint16(data[0:], 1)
@@ -18299,8 +18301,6 @@ func TestOpenTypeItemVariationStoreRejectsMalformedData(t *testing.T) {
 			t.Fatalf("zero-row invalid region reference error = %v, want preflight missing-region rejection", err)
 		}
 	})
-
-func TestOpenTypeItemVariationStoreRejectsOverlappingSubtables(t *testing.T) {
 	t.Run("data overlaps region list", func(t *testing.T) {
 		data := make([]byte, 36)
 		binary.BigEndian.PutUint16(data[0:], 1)
