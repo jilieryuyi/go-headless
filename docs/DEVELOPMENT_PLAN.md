@@ -1,3 +1,15 @@
+## Stage 4f — Reconcile regression expectations and GPOS real-font payload bounds (2026-12-27)
+
+- [x] Update the existing `TestSimpleGlyphOutline` regression: both public outline APIs now assert that OVERLAP_SIMPLE on a later point flag is accepted; retain bit-7 rejection coverage.
+- [x] Tighten the Format 2 malformed-overlap fixture to create a genuine partial ClassDef overlap. Exact byte-for-byte ClassDef aliases remain accepted; partial overlaps remain rejected.
+- [x] Remove the GPOS-only subtable target check against the owning Lookup's local header slice. Resolve absolute subtable targets against the complete LookupList region, matching GSUB's payload-interleaving behavior while preserving sibling-header collision checks and global bounds.
+- [ ] Obtain user-reported focused and full-suite local validation, especially `TestSimpleGlyphOutline`, `TestParseOpenTypeChainContextSubstitutionFormat2`, and `TestSFNTShaperDejaVuSansGSUBRealFont`.
+- [ ] If GPOS still fails, inspect the specific Lookup/subtable absolute target and enclosing LookupList boundary before adjusting any further validation.
+
+**Status:** IN_PROGRESS — STALE REGRESSION EXPECTATIONS CORRECTED; GPOS LOOKUP PAYLOAD BOUNDS FIXED; LOCAL VALIDATION PENDING.
+
+**Acceptance:** Both outline APIs accept later-point OVERLAP_SIMPLE metadata; malformed partial ClassDef overlaps fail while exact immutable aliases parse; DejaVu Sans `office` GSUB ligature shaping proceeds through GPOS without a false local-Lookup-boundary rejection. CI is excluded.
+
 ## Stage 4e — Pinpoint remaining real-font GSUB overlap and checkout divergence (2026-12-27)
 
 - [x] Re-inspect current `main`: `font_outline.go` accepts bit 6 on every encoded point flag and rejects only reserved bit 7; remove the contradictory comment that described the obsolete restriction.
