@@ -200,3 +200,18 @@
 
 **Status:** IN_PROGRESS — the fixture now separates parser selection from execution; local test execution is pending. CI is excluded.
 
+
+
+## Stage 4m — Diagnose DejaVu Latin ligature execution after parser isolation (2026-12-27)
+
+- [x] Confirm the current TestSFNTShaperDejaVuSansGSUBRealFont first parses the selected latn GSUB ligature entries and asserts LookupList index 18 contains the expected f-f-i rule; the reported failure occurs after this parser assertion.
+- [x] Trace ShapeText into applyGSUBSubstitutions, buildOpenTypeGSUBExecutionPlan, and the LookupType 4 executor. The plan merges contextual and ligature lookups by LookupList index; LookupType 4 dispatches to applyOpenTypeNestedLigatureFiltered.
+- [x] Re-inspect the current executor: it matches subsequent component glyph IDs while honoring the lookup's GDEF filter, merges contiguous source clusters, and removes consumed clusters. The current user report does not yet identify which predicate prevents Lookup 18 from matching.
+- [ ] Add a focused execution-boundary regression in the existing font_test.go that asserts Lookup 18 survives execution-plan construction with its rules and that applying its real parsed rules to the initial office glyph stream produces the expected ligature.
+- [ ] If the isolated executor succeeds, capture the glyph IDs immediately before Lookup 18 during full shaping and identify which earlier Lookup changes the f-f-i input; correct lookup ordering or feature execution only when confirmed by the font's selected feature records.
+- [ ] Obtain the user's git rev-parse --short HEAD alongside the next focused test output to ensure the failure is from current main commit 5fedff3 or a later commit.
+- [ ] Run the focused real-font test and full local suite after the execution fix; CI remains excluded.
+
+**Status:** IN_PROGRESS — FEATURE SELECTION AND REAL LIGATURE RULE ARE CONFIRMED; EXECUTION-PLAN/INPUT-GLYPH BOUNDARY IS THE REMAINING ISOLATION TARGET.
+
+**Acceptance:** The real DejaVu Sans office run forms at least one standard ligature using selected Latin GSUB features; source text remains unchanged; lookup filtering and LookupList ordering remain conformant; the focused and full local test suites pass.
