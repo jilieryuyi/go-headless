@@ -299,3 +299,16 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the two reported failures were caused by asserting the hhea ascent for an MVAR ValueTag that targets OS/2. The fixture and assertions now model the specified metric target. Awaiting the next user-local test result; no claim of test success is made.
 
 **Acceptance:** Both compact and LONG_WORDS signed delta encodings adjust OS/2 `sTypoAscender` from 800 to 740, while hhea ascent remains 800; the focused test and complete local suite pass. CI is ignored.
+
+## Stage 143 — Reject signed overflow in MVAR-adjusted OS/2 typographic metrics (2026-12-28)
+
+- [x] Add a table-driven public-API regression for `hasc`, `hdsc`, and `hlgp`.
+- [x] Cover positive overflow at `math.MaxInt16` and negative overflow at `math.MinInt16` using signed ItemVariationStore deltas.
+- [x] Assert `FontMetricsWithVariations` rejects each adjusted value outside the signed 16-bit metric range.
+- [x] Reuse `font_test.go` and existing OS/2/MVAR fixture builders; no new test file and no production-code change.
+- [x] Commit the regression directly to `main` (`9f162879`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — public MVAR metric application now has direct boundary regressions for signed OS/2 typographic metrics. No test result is claimed until user-local validation is received.
+
+**Acceptance:** MVAR rejects positive and negative overflow for `hasc`, `hdsc`, and `hlgp` without wrapping or silently accepting an out-of-range result; complete local tests pass. CI is ignored.
