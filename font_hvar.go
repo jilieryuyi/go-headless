@@ -183,7 +183,8 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	}
 	sort.Slice(ranges, func(i, j int) bool { return ranges[i].start < ranges[j].start })
 	for i := 1; i < len(ranges); i++ {
-		if ranges[i].start < ranges[i-1].end {
+		previous, current := ranges[i-1], ranges[i]
+		if current.start < previous.end && (current.start != previous.start || current.end != previous.end) {
 			return nil, errors.New("goheadless: overlapping HVAR header, ItemVariationStore, or DeltaSetIndexMap")
 		}
 	}
