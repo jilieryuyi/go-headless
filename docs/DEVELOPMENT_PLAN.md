@@ -1,3 +1,15 @@
+## Stage 4e — Pinpoint remaining real-font GSUB overlap and checkout divergence (2026-12-27)
+
+- [x] Re-inspect current `main`: `font_outline.go` accepts bit 6 on every encoded point flag and rejects only reserved bit 7; remove the contradictory comment that described the obsolete restriction.
+- [x] Enrich ChainContextSubst Format 2 overlap diagnostics with both byte intervals, so the next local report identifies the exact structures and offsets instead of only their names.
+- [ ] Confirm the user's local checkout includes commit `64c6ccf` or later for the OVERLAP_SIMPLE decoder; the reported rejection string is absent from the current `font_outline.go` implementation.
+- [ ] Use the reported GSUB byte intervals to identify whether DejaVu Sans exposes a parser length-calculation defect, an intentional shared-table layout, or genuinely malformed overlapping structures; preserve rejection of invalid partial overlaps.
+- [ ] Add regression coverage in existing `font_test.go` for the exact valid/invalid layouts identified, then obtain user-reported focused and full-suite validation.
+
+**Status:** IN_PROGRESS — MAIN BRANCH SOURCE RE-VERIFIED; DIAGNOSTICS IMPROVED; REAL-FONT ROOT CAUSE AWAITS EXACT BYTE RANGES.
+
+**Acceptance:** The later-point OVERLAP_SIMPLE case passes against current main; DejaVu Sans standard-ligature shaping succeeds without accepting malformed GSUB ClassDef overlap; the focused and full local test suites pass. CI is excluded.
+
 ## Stage 4d — Restore real-font glyph compatibility and tighten GSUB record validation (2026-12-27)
 
 - [x] Accept OVERLAP_SIMPLE (bit 6) on later encoded point flags; preserve rejection of reserved bit 7.
