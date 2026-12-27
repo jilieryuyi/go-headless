@@ -1598,12 +1598,30 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		binary.BigEndian.PutUint16(sub[58:], 30)
 		binary.BigEndian.PutUint16(sub[60:], 40)
 
+		parsed, err := parseOpenTypeMarkToLigaturePositioning(sub, 5)
+		if err != nil {
+			t.Fatalf("parse MarkToLigature fixture: %v", err)
+		}
+		attach, ok := parsed.ligatures[1]
+		if !ok || len(attach.Components) != 2 ||
+			attach.Components[0][0] == nil || attach.Components[0][0].X != 10 || attach.Components[0][0].Y != 20 ||
+			attach.Components[1][0] == nil || attach.Components[1][0].X != 30 || attach.Components[1][0].Y != 40 {
+			t.Fatalf("parsed ligature attachment = %+v, want two components with anchors (10,20) and (30,40)", attach)
+		}
+
+		font := newFont(gpos)
+		// Glyph 1 is a ligature in this subtest. Keep the GDEF GlyphClassDef
+		// semantically valid rather than inheriting the base-glyph class used
+		// by the MarkToBase sibling fixture.
+		gdefOffset := int(font.tables["GDEF"].Offset)
+		binary.BigEndian.PutUint16(font.data[gdefOffset+18:], 2)
+
 		shaped := ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 1, Text: "ligature", HasGlyph: true, Advance: 500, LigatureComponents: []string{"f", "i"}},
 			{GlyphID: 2, Text: "filtered-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
 			{GlyphID: 3, Text: "eligible-mark", HasGlyph: true},
 		}}
-		if err := (SFNTShaper{Font: newFont(gpos)}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
 			t.Fatalf("apply parsed MarkToLigature: %v", err)
 		}
 		filtered, mark := shaped.Clusters[1], shaped.Clusters[2]
