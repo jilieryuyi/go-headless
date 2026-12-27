@@ -2300,7 +2300,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			left.YOffset = newYOffset
 		} else {
 			newYOffset := leftPenY + exitY - entryY
-			if err := validateGPOSMarkOffsets(newYOffset); err != nil {
+			if err := validateGPOSMarkOffsets(0, newYOffset); err != nil {
 				return errors.New("goheadless: GPOS CursivePos anchor alignment overflow")
 			}
 			right.YOffset = newYOffset
