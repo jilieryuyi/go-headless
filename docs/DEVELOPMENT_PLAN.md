@@ -8861,16 +8861,16 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 ## Font shaping Stage 4101 — ChainContextSubst MarkFilteringSet and MarkAttachmentType
 
 - [x] Extend the existing TestApplyOpenTypeChainContextSubstitutionRuleGraph test; no new test file.
-- [x] Cover UseMarkFilteringSet: marks included in the selected GDEF MarkGlyphSet are skipped in backtrack and lookahead, while marks outside the set remain visible and prevent a false match.
-- [x] Assert MarkFilteringSet-excluded marks retain their glyph IDs and source text after nested substitution.
-- [x] Cover MarkAttachmentType: marks with the selected attachment class are skipped, while marks with a different class remain visible and prevent a false match.
-- [x] Assert filtered attachment-class marks remain in the cluster stream.
-- [x] Run the focused ChainContextSubst graph test on latest main (user's full-suite pass confirms it passes).
-- [x] Run go test ./... -json -timeout=300s on latest main (user reports all tests passed).
+- [x] Cover UseMarkFilteringSet with the correct OpenType polarity: marks in the selected GDEF MarkGlyphSet remain lookup-visible; marks outside the set are ignored.
+- [x] Assert both selected and ignored MarkFilteringSet glyphs retain their glyph IDs and source text.
+- [x] Cover MarkAttachmentType with the correct OpenType polarity: marks in the selected attachment class remain lookup-visible; marks in other classes are ignored.
+- [x] Assert both selected and ignored attachment-class marks remain in the cluster stream.
+- [ ] Run the focused ChainContextSubst graph test on latest main after correcting the assertions.
+- [ ] Run go test ./... -json -timeout=300s on latest main after correcting the assertions.
 
-**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Graph-level GSUB tests exercise UseMarkFilteringSet membership and MarkAttachmentType filtering with GDEF glyph classes, MarkGlyphSets, and MarkAttachClassDef data, and assert filtered mark clusters remain intact. No production code changed and no new test file was added. Test commit: 0da163f09ac1ea34f2cb60c3c56f82057451392c. CI results are excluded.
+**Status:** CORRECTED TEST SEMANTICS; VALIDATION PENDING. The previous test incorrectly reversed both OpenType rules: UseMarkFilteringSet selects marks that participate in the lookup, and MarkAttachmentType selects the attachment class that participates. The reported failures were caused by those incorrect expectations, not by evidence of a production filtering defect. Updated existing test cases now assert the specification-aligned behavior. Correction commit: a5e149e7595d49b17cb86f126aafde1cfd0512f7. Original graph coverage commit: 0da163f09ac1ea34f2cb60c3c56f82057451392c. CI results are excluded.
 
-**Next:** Validate that parent and nested Type-6 contextual lookups use independent LookupFlags, then add font-table integration coverage for GDEF filtering and the GSUB→GPOS handoff.
+**Next:** Validate the corrected tests and Stage 4102, then add real GSUB/GDEF table fixtures and GSUB→GPOS handoff coverage.
 
 
 ## Font shaping Stage 4102 — nested ChainContextSubst LookupFlag independence
