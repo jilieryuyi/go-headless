@@ -5,9 +5,9 @@
 - [x] Verify unrelated trailing bytes remain outside the computed store extent.
 - [x] Keep coverage in the existing `font_test.go`; no new test file.
 - [x] Commit regression coverage directly to `main` (`4dade12f`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — multi-subtable and reversed physical-order extent coverage is committed; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — extent calculation covers multiple subtables in reversed physical/offset-table order and excludes trailing bytes; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** The shared extent helper returns the maximum encoded end across all ItemVariationData subtables independent of offset-table order, while excluding trailing sibling bytes; full local tests pass. CI is ignored.
 
