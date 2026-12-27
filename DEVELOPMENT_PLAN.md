@@ -19,8 +19,8 @@
 - [x] Reuse the existing VVAR slot-2 BottomSideBearing DeltaSetIndexMap and parsed variation-store evaluator.
 - [x] Add `GlyphVerticalBottomSideBearingWithVariations`, deriving the static metric from advance height, top side bearing, and glyf header height, then applying the optional VVAR bottom-side-bearing delta directly.
 - [x] Add regression cases in the existing `font_test.go` for static metrics, NULL maps, explicit maps, and fractional deltas; no new test file.
-- [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
-- [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
+- [x] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passes before closing the increment.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). VVAR bottom-side-bearing API and focused regression coverage are committed, including corrected short-loca fixture offsets. Commits: `464da10`, `cecf08d`.
 
@@ -32,8 +32,8 @@
 - [x] Extend the parsed HVAR representation to retain DeltaSetIndexMap slot 2 (RightSideBearing), preserving NULL-map semantics and validating all referenced variation indices.
 - [x] Inspect glyph header bounds and horizontal metrics; define right side bearing as advanceWidth - leftSideBearing - glyphWidth, then apply the optional HVAR RSB delta without moving outlines or changing GPOS positioning.
 - [x] Add tests in the existing `font_test.go` for explicit and NULL RSB maps, mapped delta evaluation, and malformed references; do not add a new test file.
-- [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
-- [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
+- [x] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passes before closing the increment.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The parser retains `rsbMap`, and `GlyphHorizontalRightSideBearingWithVariations` derives the static metric from advance width, LSB, and glyf header bounds before applying the optional HVAR RSB delta. Tests cover static, NULL-map, explicit-map, and fractional-delta behavior. Commits: `1d6e8eb`, `5184aec`, `706eacd`, `985fef8`.
 
