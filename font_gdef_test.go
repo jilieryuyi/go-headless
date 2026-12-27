@@ -2773,9 +2773,11 @@ func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t 
 		emptyBacktrack bool
 		wantBack       int
 		wantLookahead  int
+		wantInputGlyph uint16
+		wantOtherGlyph uint16
 	}{
-		{name: "empty_backtrack", emptyBacktrack: true, wantBack: 0, wantLookahead: 1},
-		{name: "empty_lookahead", emptyBacktrack: false, wantBack: 1, wantLookahead: 0},
+		{name: "empty_backtrack", emptyBacktrack: true, wantBack: 0, wantLookahead: 1, wantInputGlyph: 3, wantOtherGlyph: 5},
+		{name: "empty_lookahead", emptyBacktrack: false, wantBack: 1, wantLookahead: 0, wantInputGlyph: 5, wantOtherGlyph: 3},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			rules, err := parseOpenTypeChainContextPositionFormat3(makeData(tc.emptyBacktrack), 16, 0)
@@ -2785,17 +2787,17 @@ func TestGPOSChainContextFormat3AllowsEachOptionalGroupToBeEmptyIndependently(t 
 			if len(rules) != 1 || len(rules[0].Backtrack) != tc.wantBack || len(rules[0].Input) != 1 || len(rules[0].Lookahead) != tc.wantLookahead {
 				t.Fatalf("context groups = %+v, want backtrack=%d input=1 lookahead=%d", rules, tc.wantBack, tc.wantLookahead)
 			}
-			if got := rules[0].Input[0]; len(got) != 1 || got[0] != 5 {
-				t.Fatalf("input Coverage = %v, want [5]", got)
+			if got := rules[0].Input[0]; len(got) != 1 || got[0] != tc.wantInputGlyph {
+				t.Fatalf("input Coverage = %v, want [%d]", got, tc.wantInputGlyph)
 			}
 			if tc.wantBack == 1 {
-				if got := rules[0].Backtrack[0]; len(got) != 1 || got[0] != 3 {
-					t.Fatalf("backtrack Coverage = %v, want [3]", got)
+				if got := rules[0].Backtrack[0]; len(got) != 1 || got[0] != tc.wantOtherGlyph {
+					t.Fatalf("backtrack Coverage = %v, want [%d]", got, tc.wantOtherGlyph)
 				}
 			}
 			if tc.wantLookahead == 1 {
-				if got := rules[0].Lookahead[0]; len(got) != 1 || got[0] != 3 {
-					t.Fatalf("lookahead Coverage = %v, want [3]", got)
+				if got := rules[0].Lookahead[0]; len(got) != 1 || got[0] != tc.wantOtherGlyph {
+					t.Fatalf("lookahead Coverage = %v, want [%d]", got, tc.wantOtherGlyph)
 				}
 			}
 		})
