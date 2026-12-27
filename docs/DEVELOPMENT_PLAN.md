@@ -1,3 +1,11 @@
+## Stage 106 — DOM mutation observer delivery under active Runtime callbacks
+
+- [ ] Reproduce and validate the reported `TestPageOnChangeObservesDOMMutations` failure with the user's local full-suite run.
+- [x] Update the regression test to account for the documented deferred-delivery path when a Runtime-owner callback is active; use an atomic counter and bounded wait so the test remains race-safe and still requires both mutation notifications.
+- [ ] User local full-suite validation (`go test ./... -json -timeout=300s`).
+- Status: IN_PROGRESS — implementation/test adjustment committed; awaiting local validation.
+- Commit: `6e1b1c85` (test adjustment).
+
 ## Stage 105 — Repair complete head-table fixtures for TrueType loca tests (2026-12-28)
 
 - [x] Trace both `invalid glyph location data` failures to the shared metrics fixture's intentionally truncated 20-byte `head` table, which is sufficient for font-wide metrics but not for `glyphData`.
