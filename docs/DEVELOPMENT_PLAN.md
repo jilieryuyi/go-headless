@@ -847,8 +847,8 @@
 - [x] Assert both the full decoder and lightweight physical-range probe accept the layout and agree on the six-byte subtable range.
 - [x] Add the exact-adjacency fixture to the existing ItemVariationStore range fuzz corpus; keep coverage in `font_test.go`.
 - [x] Commit directly to `main`: `bd2ebbf1`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 177.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Half-open range boundaries are handled correctly: a subtable beginning exactly at VariationRegionList end is accepted, while actual overlap remains rejected.
