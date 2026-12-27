@@ -112,6 +112,9 @@ func (f *FontContainer) VariationAxes() ([]FontVariationAxis, error) {
 	for i := 0; i < instanceCount; i++ {
 		recordStart := axesEnd + i*instanceSize
 		record := table[recordStart : recordStart+instanceSize]
+		if flags := binary.BigEndian.Uint16(record[2:4]); flags != 0 {
+			return nil, fmt.Errorf("goheadless: fvar instance %d has nonzero reserved flags", i)
+		}
 		for axisIndex, axis := range axes {
 			offset := 4 + axisIndex*4
 			value := float64(int32(binary.BigEndian.Uint32(record[offset:offset+4]))) / 65536
