@@ -1509,6 +1509,8 @@ type openTypeContextSubstitutionLookup struct {
 	// The graph is keyed rather than recursively expanded to keep parsing bounded.
 	NestedContexts map[uint16][]*openTypeContextSubstitutionRule
 	NestedReverseChains map[uint16][]*openTypeReverseChainSingleSubstitutionRule
+	// NestedChainContexts stores parsed type-6 rules by referenced LookupList index.
+	NestedChainContexts map[uint16][]*openTypeChainContextSubstitutionRule
 }
 
 // parseOpenTypeGSUBExtensionSubtableType validates the ExtensionSubst header
@@ -1528,7 +1530,7 @@ func parseOpenTypeGSUBExtensionSubtableType(data []byte) (uint16, error) {
 	if wrappedType == 7 {
 		return 0, errors.New("goheadless: recursive GSUB ExtensionSubst wrapping is not supported")
 	}
-	if wrappedType != 1 && wrappedType != 2 && wrappedType != 3 && wrappedType != 4 && wrappedType != 5 && wrappedType != 8 {
+	if wrappedType != 1 && wrappedType != 2 && wrappedType != 3 && wrappedType != 4 && wrappedType != 5 && wrappedType != 6 && wrappedType != 8 {
 		return 0, fmt.Errorf("goheadless: GSUB ExtensionSubst wraps unsupported lookup type %d", wrappedType)
 	}
 	return wrappedType, nil
@@ -1903,6 +1905,16 @@ func (f *FontContainer) parseSelectedGSUBContextSubstitutionLookupsWithCoordinat
 					}
 				}
 				contextLookup.Ligatures[lookupIndex] = parsed
+			case 6:
+				if contextLookup.NestedChainContexts == nil { contextLookup.NestedChainContexts = make(map[uint16][]*openTypeChainContextSubstitutionRule) }
+				parsed := make([]*openTypeChainContextSubstitutionRule, 0, len(nestedSubtables))
+				for subtableIndex, nestedSubtable := range nestedSubtables {
+					rule, parseErr := parseOpenTypeChainContextSubstitutionFormat3(nestedSubtable, metrics.GlyphCount, uint16(lookupCount))
+					if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid nested GSUB ChainContextSubst lookup %d subtable %d: %w", index, subtableIndex, parseErr) }
+					parsed = append(parsed, rule)
+					for _, record := range rule.Records { pending = append(pending, record.LookupListIndex) }
+				}
+				contextLookup.NestedChainContexts[lookupIndex] = parsed
 			case 5:
 				if contextLookup.NestedContexts == nil {
 					contextLookup.NestedContexts = make(map[uint16][]*openTypeContextSubstitutionRule)
