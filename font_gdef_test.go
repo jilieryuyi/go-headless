@@ -4565,7 +4565,7 @@ func TestApplyOpenTypeCursiveFailureRollsBackEarlierPairs(t *testing.T) {
 	}
 }
 
-// TestTestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder verifies that PosLookupRecords targeting the same input
+// TestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder verifies that PosLookupRecords targeting the same input
 // glyph execute in encoded order, with later lookups observing earlier edits.
 func TestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder(t *testing.T) {
 	anchor := func(x, y int16) *gposMarkBaseAnchor {
@@ -4626,6 +4626,86 @@ func TestGPOSContextualLookupRecordsPreserveRepeatedSequenceOrder(t *testing.T) 
 		})
 		if child.XOffset != 19 || child.YOffset != 23 {
 			t.Fatalf("child after MarkToMark then SinglePos = (%v,%v), want (19,23)", child.XOffset, child.YOffset)
+		}
+	})
+}
+
+// TestGPOSContextualExecutionGuards verifies cycle/depth protection and
+// transactional rollback when a later PosLookupRecord cannot be dispatched.
+func TestGPOSContextualExecutionGuards(t *testing.T) {
+	newCluster := func() []ShapedCluster {
+		return []ShapedCluster{{GlyphID: 7, Text: "target", HasGlyph: true}}
+	}
+	t.Run("self-referential lookup reports a cycle without mutation", func(t *testing.T) {
+		clusters := newCluster()
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{7}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+			}},
+		}}
+		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+			t.Fatalf("self-reference error = %v, want contextual cycle error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("cycle failure partially changed clusters: got %+v, want %+v", clusters, before)
+		}
+	})
+
+	t.Run("excessive nested depth reports an error without mutation", func(t *testing.T) {
+		clusters := newCluster()
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+2)
+		for i := 0; i < len(lookups)-1; i++ {
+			lookups[i] = gposPairLookup{
+				lookupListIndex: i,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{7}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(i + 1)}},
+				}},
+			}
+		}
+		lookups[len(lookups)-1] = gposPairLookup{
+			lookupListIndex: len(lookups) - 1,
+			single: map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+		}
+		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		if err == nil || !strings.Contains(err.Error(), "contextual GPOS lookup recursion exceeds depth") {
+			t.Fatalf("depth-limit error = %v, want recursion-depth error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("depth failure partially changed clusters: got %+v, want %+v", clusters, before)
+		}
+	})
+
+	t.Run("later missing lookup rolls back earlier record", func(t *testing.T) {
+		clusters := newCluster()
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{7}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 0, LookupListIndex: 99},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+			},
+		}
+		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		if err == nil || !strings.Contains(err.Error(), "was not parsed") {
+			t.Fatalf("missing lookup error = %v, want missing LookupList index error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("failed PosLookupRecord sequence partially changed clusters: got %+v, want %+v", clusters, before)
 		}
 	})
 }
