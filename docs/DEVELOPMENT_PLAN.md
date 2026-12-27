@@ -5,9 +5,9 @@
 - [x] Reject an axis-index map whose offset begins inside the ItemVariationStore before attempting to parse the bytes as a map.
 - [x] Reject map/store interval overlap regardless of which structure begins first; preserve support for null optional offsets.
 - [x] Extend the existing avar 2.0 regression in font_test.go to cover overlap in both offset orderings and confirm a valid store-before-map layout remains accepted.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation; address any new failure before marking complete. CI is ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — parser and reverse-order overlap regression are committed to `main`; full local validation is pending.
+**Status:** COMPLETED — both offset orderings reject overlapping structures, a valid store-before-map layout remains accepted, and the user reports the full local test suite passes. CI is ignored.
 
 **Acceptance:** avar 2.0 axis-index map and ItemVariationStore byte ranges cannot overlap in either offset ordering; valid independent and null-offset layouts continue to work; full local tests pass. CI is ignored.
 ---
