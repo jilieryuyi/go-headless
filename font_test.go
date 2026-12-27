@@ -20255,9 +20255,9 @@ func TestApplyOpenTypeContextRemapsAfterNestedChainLigatureRemoval(t *testing.T)
 }
 
 func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
-	data := make([]byte, 34)
+	data := make([]byte, 36)
 	put16(data, 0, 1)  // ChainContextSubst Format 1.
-	put16(data, 2, 28) // Coverage follows the RuleSet and Rule.
+	put16(data, 2, 30) // Coverage follows the RuleSet and Rule.
 	put16(data, 4, 1)  // One ChainSubRuleSet.
 	put16(data, 6, 8)  // RuleSet begins immediately after header.
 	put16(data, 8, 1)  // One ChainSubRule.
@@ -20271,9 +20271,9 @@ func TestParseOpenTypeChainContextSubstitutionFormat1(t *testing.T) {
 	put16(data, 24, 1) // One SubstLookupRecord.
 	put16(data, 26, 1) // SequenceIndex targets second input glyph.
 	put16(data, 28, 2) // LookupListIndex.
-	put16(data, 28, 1) // Coverage Format 1.
-	put16(data, 30, 1) // One covered glyph.
-	put16(data, 32, 5) // First input glyph.
+	put16(data, 30, 1) // Coverage Format 1.
+	put16(data, 32, 1) // One covered glyph.
+	put16(data, 34, 5) // First input glyph.
 
 	rules, err := parseOpenTypeChainContextSubstitutionFormat1(data, 16, 4)
 	if err != nil {
