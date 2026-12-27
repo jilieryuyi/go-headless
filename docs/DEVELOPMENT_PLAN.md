@@ -22,7 +22,7 @@
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 - [x] Correct the synthetic composite glyph record: its tuple headers begin immediately after the four-byte glyph-variation header; place the serialized payload at the exact declared offset.
 
-**Status:** IN PROGRESS — the user's latest full-suite run exposed a malformed Stage 97 test fixture: tuple headers were written two bytes too late, so the parser interpreted header bytes as a shared-tuple index. The fixture offset is corrected in `ab838cf3`; user-local full-suite validation is pending. CI is ignored.
+**Status:** IN PROGRESS — the previous fixture adjustment did not resolve the reported shared-tuple-index error. The composite record is now assembled sequentially from its four-byte fixed header, two complete tuple headers, and their payloads; the invalid aggregate-size write has been removed (`f2bdc810`). This revised fixture has not yet been validated by the user's local full suite. CI is ignored.
 
 **Acceptance:** Each tuple contributes only within its own support region, contributions add in the component pseudo-point domain with the expected rounding, and the resulting composite outline matches independently varied child outlines. The user's full local suite passes. CI is ignored.
 
