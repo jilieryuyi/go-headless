@@ -40,6 +40,19 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 		size int
 	}
 	decodedMaps := make(map[uint64]decodedMap, 4)
+	// Classify map offsets already inside the declared region payload before
+	// interpreting aliased coordinate bytes as a DeltaSetIndexMap header.
+	regionStart, regionEnd, rangeErr := itemVariationStoreRegionListRange(data[int(storeOffset):])
+	if rangeErr != nil {
+		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
+	}
+	regionStartAbsolute := storeOffset + regionStart
+	regionEndAbsolute := storeOffset + regionEnd
+	for i, offset := range mapOffsets {
+		if offset != 0 && offset >= regionStartAbsolute && offset < regionEndAbsolute {
+			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
+		}
+	}
 	for i, offset := range mapOffsets {
 		if offset == 0 {
 			continue
@@ -68,18 +81,12 @@ func parseVVARTable(data []byte, axisCount int) (*vvarTable, error) {
 	// Reject maps that begin inside the declared VariationRegionList before
 	// interpreting their bytes as region coordinates. A malformed region
 	// payload must not hide the more fundamental sibling-structure overlap.
-	regionStart, regionEnd, rangeErr := itemVariationStoreRegionListRange(data[int(storeOffset):])
-	if rangeErr != nil {
-		return nil, errors.New("goheadless: invalid VVAR ItemVariationStore extent")
-	}
 	for i, offset := range mapOffsets {
 		if offset == 0 {
 			continue
 		}
 		mapRange := decodedMaps[offset]
 		mapEnd := offset + uint64(mapRange.size)
-		regionStartAbsolute := storeOffset + regionStart
-		regionEndAbsolute := storeOffset + regionEnd
 		if offset < regionEndAbsolute && mapEnd > regionStartAbsolute {
 			return nil, fmt.Errorf("goheadless: overlapping VVAR ItemVariationStore and DeltaSetIndexMap %d", i)
 		}
