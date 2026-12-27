@@ -6850,3 +6850,12 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - The remaining ContextPos unsupported-anchor report is not yet conclusively diagnosed from the available output. MarkToBase parser errors now include the MarkRecord/BaseAnchor glyph, class, and relative array offset to isolate which anchor bytes are malformed on the next focused run.
 - Commits: f75c7ac974ed62ac0366b004ac3500b1aab71701 (post-GSUB fixture glyph and MarkToMark coordinate expectation); 6146084596fe9f8512111c8e51f4ae6f6be0ac21 (anchor parse diagnostics); f8206dab8fa1cba449b479dda89d3d1229f784dc (plan reopened).
 - Validation: pending synchronized local focused tests and full suite. No claim of a passing run. CI results are excluded.
+
+
+## 2026-12-27 — MarkAttachmentType traversal fixture advance
+
+- Fixed the direct `TestGPOSMarkAttachmentTypeFiltersMarkAttachmentTraversal/MarkToMark_skips_filtered_intermediate_mark_when_finding_parent` assertion. Its in-memory clusters are constructed with Advance 0 and this unit test does not load an SFNT hmtx table, so the filtered intermediate mark must remain Advance 0. Expecting 500 incorrectly imported the metric expectation from a separate parsed-SFNT integration test.
+- The reported parsed MarkToMark failure still says the expected XOffset is 18, while the current committed integration assertion is -482 (anchor delta 18 minus the parent's 500 advance). The reported expectation therefore comes from a checkout older than commit f75c7ac9; verify the local source before treating this as a new algorithm failure.
+- The reported ChainContextPos no-op likewise needs to be compared against commit f75c7ac9: current `buildContextualMarkToBaseGPOS(t, 8, 4)` writes glyph 4 into the nearest-first backtrack Coverage after GSUB substitutes glyph 1 to glyph 4. If the local helper still encodes glyph 1, the contextual rule will not match.
+- Commit: 0d4539bec156b2b2ea243d2ef0ff27d87956507f (`test(font): preserve zero advance in direct mark traversal fixture`).
+- Validation remains pending; no local Go test execution is available in this editing environment. CI results are excluded.
