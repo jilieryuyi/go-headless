@@ -9348,8 +9348,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Change component mapping to scan the full continuation span and invalidate the mapping on a non-selector mismatch or component overrun.
 - [x] Preserve zero-component semantics for empty and selector-only source continuations.
 - [x] Add regressions to the existing MarkToLigature variation-selector test for a mismatched later continuation and a flattened component-count overrun; assert that neither attaches a mark to an anchor.
-- [ ] Run the focused TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent and go test ./... -json -timeout=300s.
+- [x] Run the focused regression and `go test ./... -json -timeout=300s`; user reports the full suite passes on 2026-12-27.
 
-**Status:** CODE AND REGRESSION COMMITTED; VALIDATION PENDING. Production commit: b7bf7e5dda3b92da6a4c7cdc7780bd9096b1a603; test commits: 10080a897281283057aacfdd8acfaef0a69e08c0 and 8673986653cbadd29ff1d0dd3d835e88271c8990. The user's previous full-suite pass predates these changes and does not validate Stage 4130. Tests were not executed in this editing environment. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Production commit: b7bf7e5dda3b92da6a4c7cdc7780bd9096b1a603; test commits: 10080a897281283057aacfdd8acfaef0a69e08c0 and 8673986653cbadd29ff1d0dd3d835e88271c8990. The user reports the full-suite pass after these changes. Tests were run by the user; this editing environment did not execute Go tests. CI results are excluded.
 
 **Acceptance:** A mismatch or overrun in any source-only continuation invalidates the entire component mapping for that mark; no stale or partially advanced component index is used; valid adjacent and multi-component selector-bearing continuations continue to resolve correctly; original source text and metadata remain unchanged.
