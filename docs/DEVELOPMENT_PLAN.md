@@ -6097,7 +6097,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 
 **Commit:** `2757cf3` (`fix: report unsupported nested GSUB type 3 explicitly`).
 
-**Important:** This is diagnostic handling only. Contextual nested AlternateSubst Type 3 execution is not implemented. Top-level Type 3 opt-in remains separate.
+**Historical note:** At the time of this diagnostic fix, contextual nested AlternateSubst Type 3 execution was not implemented. The later `GSUB contextual nested AlternateSubst Type 3` section supersedes that limitation; unsupported wrapped-type coverage now uses Type 6.
 
 **Validation limitation:** No local Go toolchain or checkout is available here; no Go test, gofmt, or vet result is claimed. CI remains excluded.
 
