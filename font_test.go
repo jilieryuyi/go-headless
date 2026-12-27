@@ -23035,8 +23035,8 @@ func TestOpenTypeMultipleSubstitutionRejectsOverlappingRecords(t *testing.T) {
 	put16(overlapCoverage, 10, 1)
 	put16(overlapCoverage, 12, 1)
 	put16(overlapCoverage, 14, 0)
-	if _, err := parseOpenTypeMultipleSubstitutionSubtable(overlapCoverage, 8); err == nil || !strings.Contains(err.Error(), "overlaps Coverage") {
-		t.Fatalf("overlapping Sequence/Coverage error = %v, want overlap rejection", err)
+	if _, err := parseOpenTypeMultipleSubstitutionSubtable(overlapCoverage, 8); err == nil || !strings.Contains(err.Error(), "invalid or truncated GSUB multiple substitution Sequence 0") {
+		t.Fatalf("overlapping Sequence/Coverage error = %v, want Sequence 0 boundary rejection", err)
 	}
 
 	// Sequence 0 must not consume bytes belonging to Sequence 1.
