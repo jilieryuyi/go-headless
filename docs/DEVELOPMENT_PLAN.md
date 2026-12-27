@@ -338,3 +338,16 @@
 **Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both unsigned Windows clipping metrics now have positive-overflow and negative-underflow regression cases. Awaiting user-local test results.
 
 **Acceptance:** MVAR rejects out-of-range unsigned OS/2 ascent/descent values without wrapping; complete local tests pass. CI is ignored.
+
+## Stage 146 — Reject signed overflow in MVAR-adjusted OS/2 x-height and cap-height (2026-12-28)
+
+- [x] Add public-API overflow regressions for `xhgt` and `cpht`.
+- [x] Cover positive overflow at `math.MaxInt16` and negative overflow at `math.MinInt16` for both metrics.
+- [x] Use OS/2 version 2 fixtures and full normalized `wght=200` ItemVariationStore evaluation.
+- [x] Reuse `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`89751a7e`).
+- [ ] Obtain user-local focused and full test validation; ignore CI.
+
+**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — both version-2 OS/2 vertical dimension metrics now have signed lower- and upper-bound regressions through `FontMetricsWithVariations`. Stage 145 validation remains pending independently.
+
+**Acceptance:** MVAR rejects out-of-range x-height and cap-height values without wrapping; complete local tests pass. CI is ignored.
