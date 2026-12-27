@@ -968,10 +968,11 @@ func TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF(t *testi
 	put16(gpos, 46, 0)
 	put16(gpos, 50, 1)
 	put16(gpos, 52, 4)
-	put16(gpos, 54, 0x0010) // UseMarkFilteringSet.
-	put16(gpos, 56, 1)
-	put16(gpos, 58, 10)
-	put16(gpos, 60, 0)
+	put16(gpos, 54, 1) // SinglePos lookup.
+	put16(gpos, 56, 0x0010) // UseMarkFilteringSet.
+	put16(gpos, 58, 1)
+	put16(gpos, 60, 10)
+	put16(gpos, 62, 0)
 	copy(gpos[64:], gposSubtable)
 
 	head := make([]byte, 54)
@@ -1003,7 +1004,7 @@ func TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF(t *testi
 	shaper := SFNTShaper{Font: &FontContainer{data: data, tables: tables}}
 	shaped := ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 0, Text: "a", HasGlyph: true, Advance: 100},
-		{GlyphID: 2, Text: "mark-outside-GPOS-filtering-set", HasGlyph: true, Advance: 100},
+		{GlyphID: 2, Text: "mark-outside-filtering-set", HasGlyph: true, Advance: 100},
 		{GlyphID: 1, Text: "b", HasGlyph: true, Advance: 100},
 	}}
 	if err := shaper.applyGSUBSubstitutions(&shaped, 1); err != nil {
@@ -1024,6 +1025,6 @@ func TestSFNTShaperGPOSUseMarkFilteringSetAfterGSUBChainContextFromGDEF(t *testi
 		t.Fatalf("filtered GPOS mark advance = %v, want unchanged 500; cluster=%+v", got, shaped.Clusters[1])
 	}
 	if shaped.Clusters[1].GlyphID != 2 || shaped.Clusters[1].Text != "mark-outside-filtering-set" {
-		t.Fatalf("GPOS changed filtered GPOS mark cluster: %+v", shaped.Clusters[1])
+		t.Fatalf("GPOS changed filtered mark cluster: %+v", shaped.Clusters[1])
 	}
 }
