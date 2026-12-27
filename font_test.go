@@ -26112,8 +26112,8 @@ func TestSelectedGPOSDeviceResolutionFailureRollsBackEarlierLookup(t *testing.T)
 	binary.BigEndian.PutUint16(gpos[70:], 1)
 	binary.BigEndian.PutUint16(gpos[72:], 3)
 
-	// Lookup 1: SinglePos XAdvanceDevice points at a one-entry PPEM Device
-	// table whose +1 delta is selected when DevicePPEM is 16.
+	// Lookup 1: SinglePos XAdvanceDevice points at VariationIndex outer=0,
+	// inner=0, resolved by the GDEF ItemVariationStore's +7 default delta.
 	binary.BigEndian.PutUint16(gpos[74:], 1)
 	binary.BigEndian.PutUint16(gpos[78:], 1)
 	binary.BigEndian.PutUint16(gpos[80:], 8)
