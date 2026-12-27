@@ -27786,3 +27786,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
 
 **Status:** TEST FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `c0b7549`. CI is ignored.
+
+
+## Font Stage 4069 — Preserve logical ItemVariationData offset-table order (2026-12-28)
+
+- [x] Add a focused parser regression with two valid ItemVariationData subtables physically stored in reverse order from their offset-table entries.
+- [x] Give each subtable a distinct signed delta and assert decoded `store.Data` remains in logical offset-table order after the parser sorts physical ranges for overlap validation.
+- [x] Keep the regression in font_test.go; no production change, new test file, or dependency.
+- [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
+
+**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `0639816`. CI is ignored.
