@@ -29517,6 +29517,63 @@ func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func TestValidateHVARStorageRangesAllowsOnlyMapAliases(t *testing.T) {
+	tests := []struct {
+		name string
+		ranges []hvarStorageRange
+		wantErr bool
+	}{
+		{
+			name: "identical map ranges",
+			ranges: []hvarStorageRange{
+				{start: 24, end: 30, kind: hvarRangeMap},
+				{start: 24, end: 30, kind: hvarRangeMap},
+			},
+		},
+		{
+			name: "identical map and store ranges",
+			ranges: []hvarStorageRange{
+				{start: 20, end: 32, kind: hvarRangeMap},
+				{start: 20, end: 32, kind: hvarRangeStore},
+			},
+			wantErr: true,
+		},
+		{
+			name: "identical map and header ranges",
+			ranges: []hvarStorageRange{
+				{start: 0, end: 20, kind: hvarRangeMap},
+				{start: 0, end: 20, kind: hvarRangeHeader},
+			},
+			wantErr: true,
+		},
+		{
+			name: "partial map overlap",
+			ranges: []hvarStorageRange{
+				{start: 24, end: 34, kind: hvarRangeMap},
+				{start: 30, end: 36, kind: hvarRangeMap},
+			},
+			wantErr: true,
+		},
+		{
+			name: "nested range after identical aliases",
+			ranges: []hvarStorageRange{
+				{start: 24, end: 40, kind: hvarRangeMap},
+				{start: 24, end: 40, kind: hvarRangeMap},
+				{start: 30, end: 35, kind: hvarRangeMap},
+			},
+			wantErr: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			err := validateHVARStorageRanges(tc.ranges)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("validateHVARStorageRanges() error = %v, wantErr %v", err, tc.wantErr)
+			}
+		})
+	}
+}
+
 func TestGlyphHorizontalMetricsWithHVARRejectsOutOfRangeDeltaSetIndex(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	// Glyph 1 maps to inner index 2, but the ItemVariationData has only
