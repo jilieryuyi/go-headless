@@ -225,7 +225,7 @@
 - [ ] Run focused and full local tests; ignore CI.
 - [ ] Commit tests and plan directly to `main`.
 
-**Status:** TODO — targeted coverage for both ItemVariationData delta storage encodings.
+**Status:** IN_PROGRESS — added MVAR-backed LONG_WORDS and compact signed-width boundary fixtures in `font_test.go` (commits `d69a5a78`, `01d6b911`). User-local focused and full-suite validation are pending.
 
 **Acceptance:** Both encodings decode each column with the correct signed width and evaluate the expected weighted sum; full local tests pass. CI is ignored.
 
