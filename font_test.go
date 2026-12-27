@@ -30389,3 +30389,58 @@ func TestOpenTypeGvarTuplePayloadDecoding(t *testing.T) {
 		})
 	}
 }
+
+func TestOpenTypeGvarTupleScalarEvaluation(t *testing.T) {
+	tests := []struct {
+		name         string
+		peak         []float64
+		start        []float64
+		end          []float64
+		coordinates []float64
+		intermediate bool
+		want         float64
+		wantErr      bool
+	}{
+		{name: "ordinary multi-axis product", peak: []float64{0.5, -0.5, 0}, coordinates: []float64{0.25, -0.75, 1}, want: 0.5},
+		{name: "ordinary magnitude capped at peak", peak: []float64{0.25}, coordinates: []float64{0.9}, want: 1},
+		{name: "ordinary opposite sign", peak: []float64{0.5}, coordinates: []float64{-0.5}, want: 0},
+		{name: "ordinary zero coordinate", peak: []float64{-0.5}, coordinates: []float64{0}, want: 0},
+		{name: "ordinary zero peak ignores axis", peak: []float64{0}, coordinates: []float64{-1}, want: 1},
+		{name: "intermediate lower half", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{0}, intermediate: true, want: 0.5},
+		{name: "intermediate upper half", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{0.75}, intermediate: true, want: 0.5},
+		{name: "intermediate peak", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 1},
+		{name: "intermediate start boundary", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{-0.5}, intermediate: true, want: 0},
+		{name: "intermediate outside region", peak: []float64{0.5}, start: []float64{-0.5}, end: []float64{1}, coordinates: []float64{-0.75}, intermediate: true, want: 0},
+		{name: "intermediate zero peak", peak: []float64{0}, start: []float64{-1}, end: []float64{1}, coordinates: []float64{0.5}, intermediate: true, want: 0.5},
+		{name: "axis count mismatch", peak: []float64{0.5}, coordinates: []float64{0, 0}, wantErr: true},
+		{name: "missing intermediate start", peak: []float64{0.5}, end: []float64{1}, coordinates: []float64{0}, intermediate: true, wantErr: true},
+		{name: "ordinary tuple with region metadata", peak: []float64{0.5}, start: []float64{0}, coordinates: []float64{0}, wantErr: true},
+		{name: "coordinate outside normalized range", peak: []float64{0.5}, coordinates: []float64{1.1}, wantErr: true},
+		{name: "non-finite coordinate", peak: []float64{0.5}, coordinates: []float64{math.NaN()}, wantErr: true},
+		{name: "peak outside normalized range", peak: []float64{1.1}, coordinates: []float64{0}, wantErr: true},
+		{name: "reversed intermediate region", peak: []float64{0}, start: []float64{0.5}, end: []float64{-0.5}, coordinates: []float64{0}, intermediate: true, wantErr: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := evaluateGvarTupleScalar(tc.peak, tc.start, tc.end, tc.coordinates, tc.intermediate)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("evaluate scalar error = %v, wantErr %v", err, tc.wantErr)
+			}
+			if err == nil && math.Abs(got-tc.want) > 1e-12 {
+				t.Fatalf("scalar = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	t.Run("decoded tuple uses stored region metadata", func(t *testing.T) {
+		tuple := &decodedGvarTupleVariation{
+			peak: []float64{0.5},
+			start: []float64{-0.5},
+			end: []float64{1},
+		}
+		got, err := tuple.scalarAt([]float64{0})
+		if err != nil || math.Abs(got-0.5) > 1e-12 {
+			t.Fatalf("scalarAt = %v, %v; want 0.5, nil", got, err)
+		}
+	})
+}
