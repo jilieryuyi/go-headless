@@ -24651,3 +24651,54 @@ func TestGPOSContextualReferencedPairAndSingleLookupsCompose(t *testing.T) {
 		t.Fatalf("second glyph XOffset = %v, want %v (PairPos second ValueRecord)", got, want)
 	}
 }
+
+
+// TestGPOSContextualReferencedMarkToBaseScopesAttachmentToSequenceTarget
+// verifies that a referenced MarkToBase lookup can inspect the full glyph run
+// for its base anchor while attaching only the PosLookupRecord target mark.
+func TestGPOSContextualReferencedMarkToBaseScopesAttachmentToSequenceTarget(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 8},
+		{GlyphID: 2, HasGlyph: true, Advance: 4},
+		{GlyphID: 2, HasGlyph: true, Advance: 4},
+	}
+	markLookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			1: {{X: 10, Y: 20}},
+		},
+		classCount: 1,
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markBase: markLookup,
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("apply contextual MarkToBase: %v", err)
+	}
+	if got, want := clusters[1].XOffset, float64(-1); got != want {
+		t.Fatalf("target mark XOffset = %v, want %v", got, want)
+	}
+	if got, want := clusters[1].YOffset, float64(16); got != want {
+		t.Fatalf("target mark YOffset = %v, want %v", got, want)
+	}
+	if clusters[2].XOffset != 0 || clusters[2].YOffset != 0 {
+		t.Fatalf("non-target mark was attached by referenced lookup: %+v", clusters[2])
+	}
+	if clusters[0].XOffset != 0 || clusters[0].YOffset != 0 {
+		t.Fatalf("base glyph was modified by referenced lookup: %+v", clusters[0])
+	}
+}
