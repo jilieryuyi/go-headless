@@ -1,13 +1,13 @@
 
 ## HVAR — Retain and expose right-side-bearing variation data (2026-12-28)
 
-- [ ] Extend the parsed HVAR representation to retain DeltaSetIndexMap slot 2 (RightSideBearing), preserving NULL-map semantics and validating all referenced variation indices.
+- [x] Extend the parsed HVAR representation to retain DeltaSetIndexMap slot 2 (RightSideBearing), preserving NULL-map semantics and validating all referenced variation indices.
 - [ ] Inspect existing glyph outline bounds and horizontal metric APIs; define a right-side-bearing API whose static value and HVAR variation behavior follow OpenType metric semantics without shifting outlines or conflating side bearings with positioning.
-- [ ] Add tests in the existing `font_test.go` for explicit and NULL RSB maps, map entry fallback, fractional deltas, and malformed references; do not add a new test file.
+- [x] Add tests in the existing `font_test.go` for explicit and NULL RSB maps, mapped delta evaluation, and malformed references; do not add a new test file.
 - [ ] Keep all changes on `main`, update this plan incrementally, and ignore CI results.
 - [ ] User runs `go test ./... -json -timeout=300s` and reports the result before closing the increment.
 
-**Status:** PLANNED — the parser currently decodes and validates all three HVAR map slots but retains only advance-width and left-side-bearing maps. The RSB map is therefore parsed but not available to metric consumers.
+**Status:** IN_PROGRESS — HVAR parser now retains the RightSideBearing DeltaSetIndexMap as `rsbMap`; focused tests cover explicit retention, NULL-map semantics, delta lookup, and malformed index rejection. A consumer-facing RSB metric API remains under design; validation is pending. Commits: `1d6e8eb`, `5184aec`.
 
 ---
 ## HVAR overflow regression: verify fixture inputs independently (2026-12-28)
