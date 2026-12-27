@@ -29668,6 +29668,34 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 	}
 }
 
+func TestGlyphVerticalTopSideBearingWithVariations(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	tests := []struct {
+		name       string
+		vvar       []byte
+		coordinate float64
+		want       float64
+	}{
+		{name: "static without VVAR", coordinate: 150, want: 40},
+		{name: "NULL top side bearing map", vvar: makeVVARTable(store, [4][]byte{nil, nil, nil, nil}), coordinate: 150, want: 40},
+		{name: "explicit top side bearing map", vvar: makeVVARTable(store, [4][]byte{nil, mapping, nil, nil}), coordinate: 150, want: 90},
+		{name: "fractional VVAR delta", vvar: makeVVARTable(store, [4][]byte{nil, mapping, nil, nil}), coordinate: 133.3333333333333, want: 73.33333333333333},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildVVARMetricsTestFont(tc.vvar)
+			got, err := font.GlyphVerticalTopSideBearingWithVariations(1, map[string]float64{"wght": tc.coordinate})
+			if err != nil {
+				t.Fatalf("top side bearing: %v", err)
+			}
+			if math.Abs(got-tc.want) > 1e-7 {
+				t.Fatalf("top side bearing = %.12f, want %.12f", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	font := buildVVARMetricsTestFont(makeVVARTable(
 		makeHVARItemVariationStore(100, 200),
