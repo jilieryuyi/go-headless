@@ -583,9 +583,9 @@
 - [x] Verify extension bytes do not affect base delta-set lookup and a future minor version can be parsed.
 - [x] Add an explicit regression for duplicate ValueTags, which must fail the strict binary-order requirement.
 - [x] Add registry tests covering all standardized tags currently supported and private-use classification boundaries.
-- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27. CI remains ignored.
 - [x] Correct legacy metric fixtures: remove the obsolete unknown `zzzz` record and replace unsupported `tasc`/`tdsc`/`tlgp` fixture entries with no synthetic records; preserve unused delta rows required by the existing index layout.
 
-**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation.
+**Status:** COMPLETED — forward-compatible MVAR record sizing, minor-version handling, duplicate-tag rejection, and standard/private tag registry regressions pass the user's full local suite.
 
 **Acceptance:** MVAR major version 1 tables with compatible minor-version extensions parse without misreading ValueRecords; malformed duplicate tags are rejected; all currently implemented standard tags remain classified as standard. CI is ignored.
