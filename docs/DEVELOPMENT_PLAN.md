@@ -1761,6 +1761,7 @@
 - [x] Assert exact glyph expansion across disjoint ranges.
 - [x] Add rejection cases for overlapping ranges, discontinuous StartCoverageIndex, descending ranges, out-of-font glyphs, and truncated range arrays.
 - [x] Keep all cases in the existing `font_test.go`; no new test file or production-code change.
+- [x] Commit implementation directly to `main`: `e8e7a232` (test and plan; validation remains pending).
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
