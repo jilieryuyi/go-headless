@@ -14254,6 +14254,90 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 	if _, err := parseOpenTypeChainContextPositionFormat3(emptyLookaheadCoverage, 16, 4); err == nil {
 		t.Fatal("accepted empty ChainContextPos lookahead Coverage")
 	}
+	// ChainContextPos Format 3 must retain disjoint Coverage Format 2
+	// ranges independently for backtrack, each input position, and lookahead.
+	{
+		data := make([]byte, 86)
+		put16 := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put16(0, 3)
+		put16(2, 1)  // One backtrack Coverage.
+		put16(4, 22)
+		put16(6, 2)  // Two input Coverages.
+		put16(8, 38)
+		put16(10, 54)
+		put16(12, 1) // One lookahead Coverage.
+		put16(14, 70)
+		put16(16, 1) // One PosLookupRecord.
+		put16(18, 1) // SequenceIndex 1.
+		put16(20, 3) // LookupListIndex 3.
+
+		for i, ranges := range [][][3]uint16{
+			{{1, 2, 0}, {5, 5, 2}},       // Backtrack.
+			{{6, 7, 0}, {10, 10, 2}},     // Input 0.
+			{{11, 12, 0}, {15, 15, 2}},  // Input 1.
+			{{16, 17, 0}, {19, 19, 2}},  // Lookahead.
+		} {
+			base := 22 + i*16
+			put16(base, 2) // Coverage Format 2.
+			put16(base+2, 2)
+			for j, item := range ranges {
+				at := base + 4 + j*6
+				put16(at, item[0])
+				put16(at+2, item[1])
+				put16(at+4, item[2])
+			}
+		}
+		disjointRules, parseErr := parseOpenTypeChainContextPositionFormat3(data, 20, 8)
+		if parseErr != nil {
+			t.Fatalf("parse ChainContextPos with disjoint Coverage Format 2 ranges: %v", parseErr)
+		}
+		if len(disjointRules) != 1 {
+			t.Fatalf("disjoint ChainContextPos rule count = %d, want 1", len(disjointRules))
+		}
+		rule := disjointRules[0]
+		wantBack := [][]uint16{{1, 2, 5}}
+		wantInput := [][]uint16{{6, 7, 10}, {11, 12, 15}}
+		wantLookahead := [][]uint16{{16, 17, 19}}
+		if len(rule.Backtrack) != 1 || len(rule.Backtrack[0]) != len(wantBack[0]) {
+			t.Fatalf("backtrack coverages = %#v, want %#v", rule.Backtrack, wantBack)
+		}
+		for i, want := range wantBack[0] {
+			if rule.Backtrack[0][i] != want { t.Fatalf("backtrack Coverage = %#v, want %#v", rule.Backtrack[0], wantBack[0]) }
+		}
+		if len(rule.Input) != len(wantInput) || len(rule.Lookahead) != len(wantLookahead) {
+			t.Fatalf("context Coverage dimensions = backtrack %d, input %d, lookahead %d", len(rule.Backtrack), len(rule.Input), len(rule.Lookahead))
+		}
+		for i, want := range wantInput {
+			if len(rule.Input[i]) != len(want) { t.Fatalf("input Coverage %d = %#v, want %#v", i, rule.Input[i], want) }
+			for j := range want { if rule.Input[i][j] != want[j] { t.Fatalf("input Coverage %d = %#v, want %#v", i, rule.Input[i], want) } }
+		}
+		for i, want := range wantLookahead {
+			if len(rule.Lookahead[i]) != len(want) { t.Fatalf("lookahead Coverage %d = %#v, want %#v", i, rule.Lookahead[i], want) }
+			for j := range want { if rule.Lookahead[i][j] != want[j] { t.Fatalf("lookahead Coverage %d = %#v, want %#v", i, rule.Lookahead[i], want) } }
+		}
+		if len(rule.Records) != 1 || rule.Records[0] != (gposLookupRecord{SequenceIndex: 1, LookupListIndex: 3}) {
+			t.Fatalf("disjoint ChainContextPos records = %#v, want sequence 1 / lookup 3", rule.Records)
+		}
+
+		// Duplicate offsets are legal: backtrack and lookahead can share a
+		// Coverage table without changing the other positional coverages.
+		aliased := append([]byte(nil), data...)
+		binary.BigEndian.PutUint16(aliased[14:], 22)
+		aliasRules, aliasErr := parseOpenTypeChainContextPositionFormat3(aliased, 20, 8)
+		if aliasErr != nil { t.Fatalf("parse shared disjoint ChainContextPos Coverage: %v", aliasErr) }
+		if len(aliasRules) != 1 || len(aliasRules[0].Backtrack) != 1 || len(aliasRules[0].Lookahead) != 1 {
+			t.Fatalf("shared-offset ChainContextPos dimensions = %#v", aliasRules)
+		}
+		if len(aliasRules[0].Backtrack[0]) != len(aliasRules[0].Lookahead[0]) {
+			t.Fatalf("shared Coverage lengths differ: backtrack=%v lookahead=%v", aliasRules[0].Backtrack[0], aliasRules[0].Lookahead[0])
+		}
+		for i := range aliasRules[0].Backtrack[0] {
+			if aliasRules[0].Backtrack[0][i] != aliasRules[0].Lookahead[0][i] {
+				t.Fatalf("shared Coverage differs: backtrack=%v lookahead=%v", aliasRules[0].Backtrack[0], aliasRules[0].Lookahead[0])
+			}
+		}
+	}
+
 }
 
 
