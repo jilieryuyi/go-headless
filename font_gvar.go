@@ -585,7 +585,8 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 		if intermediate {
 			lo, hi := start[axis], end[axis]
 			if coord < lo || coord > hi {
-				return 0, nil
+				scalar = 0
+				continue
 			}
 			switch {
 			case coord == p:
@@ -604,12 +605,10 @@ func evaluateGvarTupleScalar(peak, start, end, coordinates []float64, intermedia
 				continue
 			}
 			if coord == 0 || coord < math.Min(0, p) || coord > math.Max(0, p) {
-				return 0, nil
+				scalar = 0
+				continue
 			}
 			scalar *= coord / p
-		}
-		if scalar == 0 {
-			return 0, nil
 		}
 	}
 	if scalar < 0 || scalar > 1 || math.IsNaN(scalar) || math.IsInf(scalar, 0) {
