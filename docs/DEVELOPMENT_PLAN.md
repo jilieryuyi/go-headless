@@ -25,7 +25,7 @@
 - [x] Commit directly to `main`: `4ed1a2b4` (test target), `d9385378` (invariant cleanup).
 - [ ] Obtain fresh user-local `go test ./... -json -timeout=300s` validation after compile fix `4e9a2579` — the latest reported local output still shows the pre-fix unused-variable error.
 
-**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
+**Status:** IMPLEMENTED; awaiting fresh user-local validation after compile fix `4e9a2579`. CI is ignored.
 
 **Acceptance:** Arbitrary PairPos format 1 bytes and glyph bounds cannot panic the parser; accepted output contains only in-range first/second glyph keys. Standard test execution runs all fuzz seeds; extended exploration can be run with `go test -run=^$ -fuzz=FuzzOpenTypePairPositionFormat1`. CI is ignored.
 
