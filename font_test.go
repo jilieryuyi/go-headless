@@ -37497,6 +37497,66 @@ func TestOpenTypeChainContextPositionFormat3HandlesManyDistinctInputCoverages(t 
 	}
 }
 
+func TestOpenTypeChainContextPositionFormat3HandlesManyDistinctSectionCoverages(t *testing.T) {
+	const backtrackCount = 512
+	const inputCount = 1024
+	const lookaheadCount = 512
+	const glyphCount = 64
+	total := backtrackCount + inputCount + lookaheadCount
+	headerLength := 2 + 2 + backtrackCount*2 + 2 + inputCount*2 + 2 + lookaheadCount*2 + 2
+	data := make([]byte, headerLength+total*6)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], backtrackCount)
+	position := 4
+	coverageIndex := 0
+	writeSection := func(count int) {
+		for i := 0; i < count; i++ {
+			offset := headerLength + coverageIndex*6
+			binary.BigEndian.PutUint16(data[position:], uint16(offset))
+			position += 2
+			binary.BigEndian.PutUint16(data[offset:], 1) // Coverage format 1.
+			binary.BigEndian.PutUint16(data[offset+2:], 1)
+			binary.BigEndian.PutUint16(data[offset+4:], uint16(coverageIndex%glyphCount))
+			coverageIndex++
+		}
+	}
+	writeSection(backtrackCount)
+	binary.BigEndian.PutUint16(data[position:], inputCount)
+	position += 2
+	writeSection(inputCount)
+	binary.BigEndian.PutUint16(data[position:], lookaheadCount)
+	position += 2
+	writeSection(lookaheadCount)
+	binary.BigEndian.PutUint16(data[position:], 0) // No positioning records.
+
+	rules, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, 0)
+	if err != nil {
+		t.Fatalf("ChainContextPos Format 3 rejected %d distinct section Coverages: %v", total, err)
+	}
+	if len(rules) != 1 || len(rules[0].Backtrack) != backtrackCount ||
+		len(rules[0].Input) != inputCount || len(rules[0].Lookahead) != lookaheadCount ||
+		len(rules[0].Records) != 0 {
+		t.Fatalf("unexpected mixed-section ChainContextPos result: rules=%+v", rules)
+	}
+	sections := []struct {
+		name string
+		got  [][]uint16
+		base int
+	}{
+		{name: "backtrack", got: rules[0].Backtrack, base: 0},
+		{name: "input", got: rules[0].Input, base: backtrackCount},
+		{name: "lookahead", got: rules[0].Lookahead, base: backtrackCount + inputCount},
+	}
+	for _, section := range sections {
+		for i, coverage := range section.got {
+			want := []uint16{uint16((section.base + i) % glyphCount)}
+			if !reflect.DeepEqual(coverage, want) {
+				t.Fatalf("%s Coverage %d = %v, want %v", section.name, i, coverage, want)
+			}
+		}
+	}
+}
+
 func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 	seeds := [][]byte{
 		// Distinct Backtrack/Input/Lookahead offsets with a partial Coverage overlap.

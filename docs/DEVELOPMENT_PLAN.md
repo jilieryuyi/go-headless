@@ -1666,10 +1666,23 @@
 - [x] Add a 2,048-input Format 3 fixture with a distinct, non-overlapping Coverage table at every input position.
 - [x] Assert all input positions decode in order and retain their individual glyph values.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
 - [x] Commit the implementation directly to `main`: `fb642b5a` (validation remains pending).
-- [ ] Commit the validated stage directly to `main`.
+- [x] Commit the validated stage directly to `main`: `fb642b5a` (implementation), `14590c17` (plan).
 
-**Status:** IN_PROGRESS — stress regression added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 handles thousands of distinct bounded Coverage siblings, preserving input order and glyph contents without quadratic boundary discovery or accidental cross-table reads.
+
+## Stage 235 — Stress mixed ChainContextPos Format 3 Coverage sections (2026-12-28)
+
+- [x] Add a single valid Format 3 fixture with distinct Coverage tables across Backtrack, Input, and Lookahead sections.
+- [x] Exercise 2,048 total Coverage references split across all three sections.
+- [x] Verify section boundaries, ordering, and glyph payloads after decoding.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — mixed-section stress regression added; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 decodes high-cardinality distinct Coverage children across all three sections while preserving the specification-defined Backtrack/Input/Lookahead order and enforcing each sibling boundary.
