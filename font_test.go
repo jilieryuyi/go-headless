@@ -28446,3 +28446,140 @@ func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 		t.Fatalf("child MarkToMark offset = (%g,%g), want (8,23) including parent displacement", got.XOffset, got.YOffset)
 	}
 }
+
+
+func makeHVARItemVariationStore(deltas ...int16) []byte {
+	data := make([]byte, 22+6+2+len(deltas)*2)
+	binary.BigEndian.PutUint16(data[0:2], 1) // ItemVariationStore format
+	binary.BigEndian.PutUint32(data[2:6], 12)
+	binary.BigEndian.PutUint16(data[6:8], 1)
+	binary.BigEndian.PutUint32(data[8:12], 22)
+	binary.BigEndian.PutUint16(data[12:14], 1) // axisCount
+	binary.BigEndian.PutUint16(data[14:16], 1) // regionCount
+	binary.BigEndian.PutUint16(data[16:18], 0) // start
+	binary.BigEndian.PutUint16(data[18:20], 16384) // peak
+	binary.BigEndian.PutUint16(data[20:22], 16384) // end
+	binary.BigEndian.PutUint16(data[22:24], uint16(len(deltas))) // itemCount
+	binary.BigEndian.PutUint16(data[24:26], 1) // wordDeltaCount
+	binary.BigEndian.PutUint16(data[26:28], 1) // regionIndexCount
+	binary.BigEndian.PutUint16(data[28:30], 0)
+	for i, delta := range deltas {
+		binary.BigEndian.PutUint16(data[30+i*2:32+i*2], uint16(delta))
+	}
+	return data
+}
+
+func makeHVARTable(store []byte, advanceMap []byte) []byte {
+	data := make([]byte, 20+len(store)+len(advanceMap))
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint16(data[2:4], 0)
+	binary.BigEndian.PutUint32(data[4:8], 20)
+	copy(data[20:], store)
+	if advanceMap != nil {
+		binary.BigEndian.PutUint32(data[8:12], uint32(20+len(store)))
+		copy(data[20+len(store):], advanceMap)
+	}
+	return data
+}
+
+func buildHVARMetricsTestFont(hvar []byte) *FontContainer {
+	font := buildAvarNormalizationTestFont(nil)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	head := make([]byte, 20)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:36], 2)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:6], 2)
+	hmtx := make([]byte, 8)
+	binary.BigEndian.PutUint16(hmtx[0:2], 500)
+	binary.BigEndian.PutUint16(hmtx[2:4], 10)
+	binary.BigEndian.PutUint16(hmtx[4:6], 600)
+	binary.BigEndian.PutUint16(hmtx[6:8], 20)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	if hvar != nil {
+		appendTable("HVAR", hvar)
+	}
+	return font
+}
+
+func TestGlyphHorizontalMetricsWithHVARAdvanceWidth(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	tests := []struct {
+		name string
+		mapping []byte
+		glyph uint16
+		coordinate float64
+		want float64
+	}{
+		{name: "default coordinates", glyph: 0, coordinate: 100, want: 500},
+		{name: "implicit glyph mapping", glyph: 1, coordinate: 150, want: 700},
+		{name: "explicit map selects first delta", mapping: []byte{0, 0, 0, 2, 0, 0}, glyph: 1, coordinate: 150, want: 650},
+		{name: "negative delta", mapping: []byte{0, 0, 0, 2, 0, 1}, glyph: 1, coordinate: 150, want: 700},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildHVARMetricsTestFont(makeHVARTable(store, tc.mapping))
+			got, bearing, err := font.GlyphHorizontalMetricsWithVariations(tc.glyph, map[string]float64{"wght": tc.coordinate})
+			if err != nil {
+				t.Fatalf("HVAR metrics: %v", err)
+			}
+			if math.Abs(got-tc.want) > 1e-9 {
+				t.Fatalf("HVAR advance = %v, want %v", got, tc.want)
+			}
+			if wantBearing := int16(10 + tc.glyph*10); bearing != wantBearing {
+				t.Fatalf("left side bearing = %d, want %d", bearing, wantBearing)
+			}
+		})
+	}
+}
+
+func TestGlyphHorizontalMetricsWithHVARRejectsMalformedTables(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	valid := makeHVARTable(store, nil)
+	cases := []struct {
+		name string
+		mutate func([]byte)
+	}{
+		{name: "unsupported version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[0:2], 2) }},
+		{name: "store offset into header", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[4:8], 8) }},
+		{name: "map offset into store", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], 20) }},
+		{name: "truncated map", mutate: func(data []byte) { binary.BigEndian.PutUint32(data[8:12], uint32(len(data)-2)) }},
+		{name: "invalid map entry format", mutate: func(data []byte) {
+			binary.BigEndian.PutUint32(data[8:12], uint32(len(data)))
+			data = append(data, 0, 0xc0, 0, 1, 0)
+		}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			data := append([]byte(nil), valid...)
+			tc.mutate(data)
+			font := buildHVARMetricsTestFont(data)
+			if _, _, err := font.GlyphHorizontalMetricsWithVariations(0, map[string]float64{"wght": 150}); err == nil {
+				t.Fatal("expected malformed HVAR data to be rejected")
+			}
+		})
+	}
+}
+
+func TestGlyphHorizontalMetricsWithVariationsPreservesStaticMetricsWithoutHVAR(t *testing.T) {
+	font := buildHVARMetricsTestFont(nil)
+	staticAdvance, staticBearing, err := font.GlyphHorizontalMetrics(1)
+	if err != nil {
+		t.Fatalf("static horizontal metrics: %v", err)
+	}
+	variedAdvance, variedBearing, err := font.GlyphHorizontalMetricsWithVariations(1, map[string]float64{"wght": 150})
+	if err != nil {
+		t.Fatalf("variation-aware metrics without HVAR: %v", err)
+	}
+	if variedAdvance != float64(staticAdvance) || variedBearing != staticBearing {
+		t.Fatalf("metrics without HVAR = (%v, %d), want (%d, %d)", variedAdvance, variedBearing, staticAdvance, staticBearing)
+	}
+}
