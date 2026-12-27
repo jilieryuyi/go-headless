@@ -26665,3 +26665,14 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] User-run focused ItemVariationStore tests and full `go test ./... -json -timeout=300s`; the user reports the complete suite passes.
 
 **Status:** COMPLETE (100%). ItemVariationData subtable ranges are checked against the VariationRegionList and one another, including duplicate offsets. The existing `font_test.go` contains malformed-overlap regressions; full-suite validation is user-reported.
+
+
+## GSUB Stage 3969 — ItemVariationStore coordinate validation without referenced regions
+
+- [x] Identify a validation gap: evaluateDelta previously validated coordinate count and normalized range only while visiting a referenced VariationRegion. An ItemVariationData row with zero region indices could therefore silently accept missing, non-finite, or out-of-range coordinates.
+- [x] Validate the coordinate vector against ItemVariationStore.AxisCount before delta accumulation, including stores/data rows with no region references.
+- [x] Validate every normalized coordinate is finite and within [-1, 1] at the evaluator boundary.
+- [x] Add regression coverage to the existing font_test.go for valid empty-region evaluation, wrong axis count, NaN, infinity, and both normalized-range boundaries.
+- [ ] Run focused TestOpenTypeItemVariationStoreValidatesCoordinatesWithoutRegions and full go test ./... -json -timeout=300s; user confirmation pending.
+
+**Status:** IMPLEMENTED — VALIDATION PENDING. The evaluator now rejects malformed coordinate vectors even when the selected ItemVariationData row references no variation regions. The user's previously reported full-suite pass predates this change and is not counted as validation for this stage.
