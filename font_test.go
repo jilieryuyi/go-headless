@@ -29294,7 +29294,7 @@ func TestGlyphVerticalMetricsWithVVAR(t *testing.T) {
 	}{
 		{name: "implicit advance mapping only", wantAdvance: 900, wantBearing: 40, wantOrigin: 800},
 		{name: "explicit maps with final-entry fallback", maps: [4][]byte{mapping, mapping, mapping, mapping}, wantAdvance: 850, wantBearing: 90, wantOrigin: 850},
-		{name: "negative deltas", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 700, wantBearing: -60, wantOrigin: 700},
+		{name: "negative deltas with implicit advance map only", store: makeHVARItemVariationStore(-100, -200), wantAdvance: 700, wantBearing: 40, wantOrigin: 800},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -29326,6 +29326,19 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 		makeHVARItemVariationStore(100, 200),
 		[4][]byte{nil, nil, nil, nil},
 	))
+	// Bottom-side-bearing calculation also reads the glyf bounding box.
+	// Supply a valid empty-outline loca/glyf pair so this test isolates the
+	// optional VVAR map behavior rather than failing on absent outline tables.
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(font.data))
+		font.data = append(font.data, data...)
+		font.tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:20], 1000)
+	appendTable("head", head)
+	appendTable("loca", make([]byte, 6)) // two glyphs plus terminal offset, short format
+	appendTable("glyf", nil)
 	advance, bearing, err := font.GlyphVerticalMetricsWithVariations(1, map[string]float64{"wght": 150})
 	if err != nil {
 		t.Fatalf("vertical metrics with only implicit advance mapping: %v", err)
