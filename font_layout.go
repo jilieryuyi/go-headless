@@ -1763,6 +1763,7 @@ func parseOpenTypeCoverage(data []byte, glyphCount uint16) ([]uint16, error) {
 type openTypeGSUBLigatureLookup struct {
 	LookupIndex int
 	Rules map[uint16][]openTypeLigatureRule
+	ReverseChainRules []*openTypeReverseChainSingleSubstitutionRule
 	LookupFlag uint16
 	MarkFilteringSet uint16
 	GlyphDefinition *gposGlyphDefinition
@@ -1774,6 +1775,7 @@ type openTypeGSUBExecutionLookup struct {
 	LookupType uint16
 	Context *openTypeContextSubstitutionLookup
 	Ligatures map[uint16][]openTypeLigatureRule
+	ReverseChainRules []*openTypeReverseChainSingleSubstitutionRule
 	LookupFlag uint16
 	MarkFilteringSet uint16
 	GlyphDefinition *gposGlyphDefinition
@@ -1788,7 +1790,9 @@ func buildOpenTypeGSUBExecutionPlan(contexts []openTypeContextSubstitutionLookup
 		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: 5, Context: lookup, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
 	}
 	for _, lookup := range ligatures {
-		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: 4, Ligatures: lookup.Rules, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
+		lookupType := uint16(4)
+		if len(lookup.ReverseChainRules) > 0 { lookupType = 8 }
+		plan = append(plan, openTypeGSUBExecutionLookup{LookupIndex: lookup.LookupIndex, LookupType: lookupType, Ligatures: lookup.Rules, ReverseChainRules: lookup.ReverseChainRules, LookupFlag: lookup.LookupFlag, MarkFilteringSet: lookup.MarkFilteringSet, GlyphDefinition: lookup.GlyphDefinition})
 	}
 	sort.SliceStable(plan, func(i, j int) bool { return plan[i].LookupIndex < plan[j].LookupIndex })
 	return plan
@@ -1917,7 +1921,7 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 		if headerEnd > len(lookup) {
 			return nil, errors.New("goheadless: truncated selected GSUB lookup header")
 		}
-		if lookupType != 4 {
+		if lookupType != 4 && lookupType != 8 {
 			continue
 		}
 		markFilteringSet, markSetErr := parseGPOSMarkFilteringSet(lookup, lookupFlag, subtableCount)
@@ -1938,14 +1942,21 @@ func (f *FontContainer) parseSelectedGSUBLigatureLookupEntriesWithCoordinates(ov
 			}
 		}
 		combinedRules := make(map[uint16][]openTypeLigatureRule)
+		var reverseChainRules []*openTypeReverseChainSingleSubstitutionRule
 		for _, subOffset := range subOffsets {
 			subEnd := len(lookup)
 			for _, next := range ordered { if next > subOffset { subEnd = next; break } }
+			if lookupType == 8 {
+				rule, parseErr := parseOpenTypeReverseChainSingleSubstitutionSubtable(lookup[subOffset:subEnd], metrics.GlyphCount)
+				if parseErr != nil { return nil, fmt.Errorf("goheadless: invalid GSUB reverse-chain lookup %d: %w", lookupIndex, parseErr) }
+				reverseChainRules = append(reverseChainRules, rule)
+				continue
+			}
 			rules, parseErr := parseOpenTypeLigatureSubtable(lookup[subOffset:subEnd], metrics.GlyphCount)
 			if parseErr != nil { return nil, parseErr }
 			for first, entries := range rules { combinedRules[first] = append(combinedRules[first], entries...) }
 		}
-		result = append(result, openTypeGSUBLigatureLookup{LookupIndex: lookupIndex, Rules: combinedRules, LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition})
+		result = append(result, openTypeGSUBLigatureLookup{LookupIndex: lookupIndex, Rules: combinedRules, ReverseChainRules: reverseChainRules, LookupFlag: lookupFlag, MarkFilteringSet: markFilteringSet, GlyphDefinition: glyphDefinition})
 	}
 	return result, nil
 }
