@@ -4,9 +4,9 @@
 - [x] Permit exact range sharing only between DeltaSetIndexMap slots; reject any map/store or map/header alias, even if the byte ranges are identical.
 - [x] Add focused regression coverage in the existing `font_test.go`; do not add a new test file.
 - [x] Commit implementation and tests directly to `main` (`e665e65d`, `ff21d398`, `e8d86c8a`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed the complete local suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — parser tags storage ranges and permits exact aliases only for map-to-map sharing; pairwise overlap validation checks every range pair. The user's latest failure output still contains the pre-`c0e99866` diagnostic text `want shared map entries`; the current `main` test emits `want %#v` and compares against an explicit expected entry slice with `reflect.DeepEqual`. This indicates the reported run did not execute the latest test source (likely a stale local checkout), so it cannot validate the latest correction. Pairwise overlap validation remains in `44b32d04`. Awaiting a run from commit `7e36885f` or later. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the parser tags header, ItemVariationStore, and DeltaSetIndexMap storage ranges and permits exact aliases only between map slots; all other overlaps, including exact cross-structure aliases and partial map overlaps, are rejected. Regression coverage remains in the existing `font_test.go`. The user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating the final main-branch state. CI is ignored.
 
 **Acceptance:** Only identical map-to-map storage ranges are shareable; all cross-structure overlap is rejected; the user's full local suite passes. CI is ignored.
 
