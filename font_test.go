@@ -34765,11 +34765,11 @@ func TestFontMetricsWithMVARAppliesSignedDeltaWidths(t *testing.T) {
 		binary.BigEndian.PutUint16(store[itemDataOffset+8:itemDataOffset+10], 0)
 		deltaOffset := itemDataOffset + 10
 		if longWords {
-			binary.BigEndian.PutUint32(store[deltaOffset:deltaOffset+4], uint32(int32(-40)))
-			binary.BigEndian.PutUint16(store[deltaOffset+4:deltaOffset+6], uint16(int16(-20)))
+			binary.BigEndian.PutUint32(store[deltaOffset:deltaOffset+4], 0xffffffd8)
+			binary.BigEndian.PutUint16(store[deltaOffset+4:deltaOffset+6], 0xffec)
 		} else {
-			binary.BigEndian.PutUint16(store[deltaOffset:deltaOffset+2], uint16(int16(-40)))
-			store[deltaOffset+2] = uint8(int8(-20))
+			binary.BigEndian.PutUint16(store[deltaOffset:deltaOffset+2], 0xffd8)
+			store[deltaOffset+2] = 0xec
 		}
 		return store
 	}
