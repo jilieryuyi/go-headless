@@ -28896,7 +28896,7 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 
 func TestMVARStandardValueTagRegistry(t *testing.T) {
 	standardTags := []string{
-		"hasc", "hdsc", "hlgp", "hcla", "hcld",
+		"hasc", "hdsc", "hlgp", "tasc", "tdsc", "tlgp", "hcla", "hcld",
 		"vasc", "vdsc", "vlgp",
 		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
 		"xhgt", "cpht",
