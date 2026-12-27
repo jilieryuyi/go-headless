@@ -22814,3 +22814,101 @@ func TestSFNTShaperExecutesTopLevelMultipleSubstitutionAndExtensionLookup(t *tes
 		}
 	})
 }
+
+
+func TestSFNTShaperAppliesLaterLookupToMultipleSubstitutionOutputs(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+	put32 := func(data []byte, offset int, value uint32) { binary.BigEndian.PutUint32(data[offset:], value) }
+
+	// Lookup 0: glyph 1 -> [4, 5] via MultipleSubst.
+	multiple := make([]byte, 20)
+	put16(multiple, 0, 1)
+	put16(multiple, 2, 14)
+	put16(multiple, 4, 1)
+	put16(multiple, 6, 8)
+	put16(multiple, 8, 2)
+	put16(multiple, 10, 4)
+	put16(multiple, 12, 5)
+	put16(multiple, 14, 1)
+	put16(multiple, 16, 1)
+	put16(multiple, 18, 1)
+	lookup0 := make([]byte, 8+len(multiple))
+	put16(lookup0, 0, 2)
+	put16(lookup0, 4, 1)
+	put16(lookup0, 6, 8)
+	copy(lookup0[8:], multiple)
+
+	// Lookup 1: SingleSubst maps the first output glyph 4 -> 6.
+	single := make([]byte, 12)
+	put16(single, 0, 1) // SingleSubst Format 1.
+	put16(single, 2, 8) // Coverage offset.
+	put16(single, 4, 2) // DeltaGlyphID.
+	put16(single, 8, 1) // Coverage Format 1.
+	put16(single, 10, 4)
+	lookup1 := make([]byte, 8+len(single))
+	put16(lookup1, 0, 1)
+	put16(lookup1, 4, 1)
+	put16(lookup1, 6, 8)
+	copy(lookup1[8:], single)
+
+	lookupList := make([]byte, 6+len(lookup0)+len(lookup1))
+	put16(lookupList, 0, 2)
+	put16(lookupList, 2, 6)
+	put16(lookupList, 4, uint16(6+len(lookup0)))
+	copy(lookupList[6:], lookup0)
+	copy(lookupList[6+len(lookup0):], lookup1)
+
+	gsub := make([]byte, 46+len(lookupList))
+	put32(gsub, 0, 0x00010000)
+	put16(gsub, 4, 10)
+	put16(gsub, 6, 30)
+	put16(gsub, 8, 46)
+	put16(gsub, 10, 1)
+	copy(gsub[12:16], "DFLT")
+	put16(gsub, 16, 8)
+	put16(gsub, 18, 4)
+	put16(gsub, 26, 1)
+	put16(gsub, 28, 0)
+	put16(gsub, 30, 1)
+	copy(gsub[32:36], "rlig")
+	put16(gsub, 36, 8)
+	put16(gsub, 40, 2)
+	put16(gsub, 42, 0)
+	put16(gsub, 44, 1)
+	copy(gsub[46:], lookupList)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 8)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 8)
+	hmtx := make([]byte, 32)
+	for glyph := 0; glyph < 8; glyph++ {
+		put16(hmtx, glyph*4, uint16(300+glyph*10))
+	}
+
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}}
+	if err := (SFNTShaper{Font: &FontContainer{data: fontData, tables: tables}}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply ordered MultipleSubst then SingleSubst: %v", err)
+	}
+	if len(shaped.Clusters) != 2 || shaped.Clusters[0].GlyphID != 6 || shaped.Clusters[1].GlyphID != 5 {
+		t.Fatalf("LookupList-ordered result = %#v, want glyphs [6 5]", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Text != "a" || shaped.Clusters[1].Text != "" {
+		t.Fatalf("LookupList-ordered text ownership = %#v, want [a, empty]", shaped.Clusters)
+	}
+}
