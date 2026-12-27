@@ -30993,6 +30993,37 @@ func TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout(t *testing.T) {
 	}
 }
 
+func TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		tag string
+		offset int
+		base int16
+		delta int16
+	}{
+		{name: "x-height positive overflow", tag: "xhgt", offset: 86, base: 32767, delta: 1},
+		{name: "x-height negative overflow", tag: "xhgt", offset: 86, base: -32768, delta: -1},
+		{name: "cap-height positive overflow", tag: "cpht", offset: 88, base: 32767, delta: 1},
+		{name: "cap-height negative overflow", tag: "cpht", offset: 88, base: -32768, delta: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			store := makeHVARItemVariationStore(tc.delta)
+			records := []struct {
+				tag string
+				outer, inner uint16
+			}{{tag: tc.tag, outer: 0, inner: 0}}
+			font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+			os2, _ := font.Table("OS/2")
+			binary.BigEndian.PutUint16(os2[tc.offset:tc.offset+2], uint16(tc.base))
+			offset := font.tables["OS/2"].Offset
+			copy(font.data[offset:offset+uint32(len(os2))], os2)
+			if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+				t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, tc.base, tc.delta)
+			}
+		})
+	}
+}
+
 func TestFontMetricsWithMVAROS2StrikeoutRejectsSignedOverflow(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	records := []struct {
