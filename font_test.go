@@ -22226,7 +22226,10 @@ func TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult(t *testing.T) {
 			}
 		})
 	}
-	if _, _, err := effectiveGPOSAnchorPosition(anchor, nil, math.MaxFloat64); err == nil {
-		t.Fatal("accepted scale that overflows the resulting anchor position")
+	overflowingAnchor := &gposMarkBaseAnchor{X: 2, Y: -1}
+	for _, context := range []*gposDeviceContext{nil, {}} {
+		if _, _, err := effectiveGPOSAnchorPosition(overflowingAnchor, context, math.MaxFloat64); err == nil {
+			t.Fatal("accepted scale that overflows the resulting anchor position")
+		}
 	}
 }
