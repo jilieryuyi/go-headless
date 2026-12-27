@@ -434,3 +434,16 @@
 - [x] Obtain user-reported full-suite validation: `go test ./... -json -timeout=300s` passed.
 
 **Status:** COMPLETED — the regression now accurately exercises named LangSys aliases without a default LangSys; selector behavior is unchanged. CI is ignored.
+
+
+### Stage 4y — Apply HVAR advance-width deltas during shaping (2026-12-27)
+
+- [ ] Add bounded parsing for the OpenType HVAR 1.0 header, ItemVariationStore, and optional AdvanceWidth DeltaSetIndexMap; preserve the implicit glyph-index mapping when the advance map is absent.
+- [ ] Reuse the existing fvar/avar normalization and ItemVariationStore delta evaluator; validate axis counts, map formats/entry widths, index bounds, offsets, and table overlap before applying any delta.
+- [ ] Add a variation-aware horizontal-metrics API while preserving the existing static-metrics API contract; use the variation-aware path in initial glyph setup and post-GSUB metric recomputation.
+- [ ] Add synthetic HVAR tests to the existing `font_test.go` for default coordinates, positive/negative deltas, explicit and implicit mappings, out-of-range indices, malformed offsets, and unchanged static-font behavior. Do not add a new test file.
+- [ ] Obtain user-reported focused and full local validation; CI remains ignored.
+
+**Status:** IN_PROGRESS — scope selected after confirming that the current shaping pipeline exposes `VariationCoordinates` and evaluates GPOS FeatureVariations, but horizontal advances still come directly from static `hmtx` metrics. The existing ItemVariationStore evaluator and fvar/avar normalization provide reusable foundations. No HVAR implementation is claimed yet.
+
+**Acceptance:** HVAR advance-width deltas affect shaped advances at the requested normalized coordinates, including after GSUB glyph substitutions; fonts without HVAR and calls using the existing static metrics API remain unchanged; malformed HVAR data is rejected atomically. CI is ignored.
