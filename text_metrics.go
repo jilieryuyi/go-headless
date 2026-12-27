@@ -23,6 +23,10 @@ type ShapedCluster struct {
 	HasGlyph bool
 	// LigatureComponents preserves source-cluster text for each GSUB ligature component.
 	LigatureComponents []string
+	// LigatureSpanContinuation marks a cluster retained inside the source span
+	// of a non-contiguous GSUB ligature. It allows ligature-aware GPOS mark
+	// attachment to cross only those no-glyph/source-continuation clusters.
+	LigatureSpanContinuation bool
 	// XOffset and YOffset are signed positioning adjustments in CSS pixels.
 	// YAdvance is a signed vertical advance adjustment; Advance remains the
 	// non-negative horizontal advance consumed by the current line layout.
