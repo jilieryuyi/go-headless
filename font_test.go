@@ -24910,3 +24910,51 @@ func TestGPOSAttachmentLookupsAreFailureAtomic(t *testing.T) {
 		assertUnchanged(t, before, shaped.Clusters)
 	})
 }
+
+func TestGPOSContextualReferencedLookupChainIsFailureAtomic(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 8},
+		{GlyphID: 2, HasGlyph: true, XOffset: 3, YOffset: 4},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{2}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 0, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{
+				2: {XPlacement: 17, YPlacement: -6},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{
+						XDevice: &gposDeviceTable{VariationIndex: true},
+					}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{X: 12, Y: 9}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+	if err == nil {
+		t.Fatal("expected referenced MarkToBase VariationIndex resolution error")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed contextual lookup chain partially committed earlier SinglePos adjustment:\nbefore: %#v\nafter:  %#v", before, clusters)
+	}
+}
