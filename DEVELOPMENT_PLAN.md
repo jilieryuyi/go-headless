@@ -27369,4 +27369,4 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the regression in the existing `font_gdef_test.go`; no new test file.
 - [ ] Run the focused CursivePos LookupFlag tests and full local `go test ./... -json -timeout=300s`.
 
-**Status:** TEST ADDED — implementation uses the lookup's GDEF filtering when selecting both cursive neighbors; local validation pending.
+**Status:** COMPLETED — CursivePos crosses IgnoreMarks-filtered glyphs without modifying them; user confirmed the full local test suite passed (2026-12-27).
