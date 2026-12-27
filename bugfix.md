@@ -6876,3 +6876,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - Updated the direct contextual diagnostic to construct the same `gposDeviceContext` as `applyGPOSPairAdjustments`: same `DevicePPEM` and normalized variation coordinates. This tests whether the direct-vs-pipeline discrepancy is caused by device/variation context rather than contextual lookup dispatch.
 - The full positioning pass assertion remains unchanged. Validation is pending because this environment cannot execute the user's local Go suite; CI is excluded.
 - Commit: 3d428ee08e2a61011d0e5189d0bca31c78032b10 (`test(font): mirror production device context in GPOS diagnostics`).
+
+
+## 2026-12-27 — Correct ChainContextPos lookahead fixture
+
+- The latest diagnostic isolated the failure before PosLookupRecord dispatch: the parsed rule required backtrack `[4]`, input `[3]`, and lookahead `[4]`, while the actual post-GSUB run was `[0, 2, 4, 3, 0]`. The trailing glyph is `0`, so the fixture's lookahead Coverage was inconsistent with the shaped run.
+- Extended `buildContextualMarkToBaseGPOS` with an optional explicit lookahead glyph and changed this regression to use lookahead glyph `0`, retaining post-GSUB base glyph `4` as backtrack. This corrects the test data rather than weakening matcher behavior or changing production code.
+- Validation pending user's local `go test ./... -json -timeout=300s`; CI is excluded.
+- Commit: 63847359435cc464febabb3ac4157911d262d22c (`test(font): align chained positioning lookahead with glyph run`).
