@@ -3473,6 +3473,10 @@ func effectiveGPOSAnchorPosition(anchor *gposMarkBaseAnchor, context *gposDevice
 	if math.IsNaN(scale) || math.IsInf(scale, 0) {
 		return 0, 0, errors.New("goheadless: GPOS Anchor scale must be finite")
 	}
+	if (anchor.X != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(float64(anchor.X))) ||
+		(anchor.Y != 0 && math.Abs(scale) > math.MaxFloat64/math.Abs(float64(anchor.Y))) {
+		return 0, 0, errors.New("goheadless: GPOS Anchor scaling overflow")
+	}
 	x, y := float64(anchor.X)*scale, float64(anchor.Y)*scale
 	if context == nil {
 		if anchor.XDevice != nil || anchor.YDevice != nil {
