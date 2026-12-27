@@ -799,3 +799,17 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Ordinary `go test` seed execution accepts the valid empty-row and LongWords fixtures; the range probe and full decoder agree on the resulting subtable ranges.
+
+
+## Stage 174 — Reject aliased and region-overlapping ItemVariationData ranges (2026-12-28)
+
+- [x] Validate the VariationRegionList offset and dimensions before deriving ItemVariationData ranges.
+- [x] Reject subtable extents that overlap the VariationRegionList.
+- [x] Sort derived physical ranges and reject duplicate or partially overlapping ItemVariationData subtables in the lightweight range probe itself.
+- [x] Add focused regression coverage for duplicate subtable offsets and a subtable starting inside the VariationRegionList in the existing `font_test.go`.
+- [x] Commit directly to `main`: `91d765f8` (implementation), `74827c49` (tests).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 174.
+
+**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+
+**Acceptance:** The lightweight range probe rejects physical aliases and cross-region overlaps before callers interpret or classify the ranges; valid disjoint subtable layouts remain accepted.
