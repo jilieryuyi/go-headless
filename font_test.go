@@ -21024,7 +21024,7 @@ func TestSFNTShaperExecutesExtensionChainContextSequenceIndexAfterMultipleExpans
 	put16(outerLookup, 6, 8)
 	put16(outerLookup, 8, 1)
 	put16(outerLookup, 10, 6) // wrapped ChainContextSubst
-	put32(outerLookup, 12, 16)
+	put32(outerLookup, 12, 8)
 	copy(outerLookup[16:], chain)
 
 	// MultipleSubst Format 1: glyph 5 -> glyphs 10 and 11.
@@ -21045,7 +21045,7 @@ func TestSFNTShaperExecutesExtensionChainContextSequenceIndexAfterMultipleExpans
 	put16(multipleLookup, 6, 8)
 	put16(multipleLookup, 8, 1)
 	put16(multipleLookup, 10, 2) // wrapped MultipleSubst
-	put32(multipleLookup, 12, 16)
+	put32(multipleLookup, 12, 8)
 	copy(multipleLookup[16:], multiple)
 
 	// SingleSubst Format 2: glyph 6 -> glyph 9.
