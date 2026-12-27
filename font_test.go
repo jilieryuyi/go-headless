@@ -29448,7 +29448,7 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 	// this fixture's expected base origin is the VORG default (800).
 	delete(font.tables, "glyf")
 	delete(font.tables, "loca")
-	delete(font.tables, "head")
+	// Keep the valid head table: font-wide metrics still require unitsPerEm.
 	baseOrigin, err := font.GlyphVerticalOriginY(1)
 	if err != nil {
 		t.Fatalf("base VORG vertical origin: %v", err)
