@@ -75,6 +75,7 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		coordinates []byte
 		wantFirst GlyphPoint
 		checkFirst bool
+		wantError bool
 		want GlyphPoint
 	}{
 		{name: "negative x and y short deltas", flags: []byte{0x31, 0x07}, coordinates: []byte{20, 30}, want: GlyphPoint{-20, -30, true}},
@@ -85,9 +86,20 @@ func TestSimpleGlyphOutlineSignedCoordinateDeltas(t *testing.T) {
 		{name: "overlap simple flag on first repeated flag record", flags: []byte{0x79, 0x01}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
 		{name: "overlap simple flag on later point", flags: []byte{0x31, 0x71}, wantFirst: GlyphPoint{0, 0, true}, checkFirst: true, want: GlyphPoint{0, 0, true}},
 		{name: "same-coordinate flags encode zero deltas", flags: []byte{0x31, 0x31}, coordinates: nil, want: GlyphPoint{0, 0, true}},
+		{name: "one trailing zero alignment byte", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "two trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "three trailing zero alignment bytes", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0}, want: GlyphPoint{20, 30, true}},
+		{name: "nonzero trailing byte rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0x7f}, wantError: true},
+		{name: "four trailing zero bytes rejected", flags: []byte{0x31, 0x01}, coordinates: []byte{20, 30, 0, 0, 0, 0}, wantError: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			outline, err := makeFont(tc.flags, tc.coordinates).SimpleGlyphOutline(0)
+			if tc.wantError {
+				if err == nil {
+					t.Fatal("accepted malformed trailing glyph data")
+				}
+				return
+			}
 			if err != nil {
 				t.Fatalf("decode signed coordinate deltas: %v", err)
 			}
