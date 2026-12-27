@@ -27128,4 +27128,4 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Keep tests in the existing `font_test.go`; do not create a new test file.
 - [ ] Await user confirmation of focused and full-suite test results.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commit: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`. The new regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. User confirmation of focused and full-suite tests is pending.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc` (tighten the overlap fixture so its declared output count actually crosses the Coverage boundary). The new regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. User confirmation of focused and full-suite tests is pending.
