@@ -9205,3 +9205,15 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** COMPLETED — implementation, regression coverage, and user-reported full-suite validation are complete. `font_shaper.go` retains flattened source-component metadata on source-only continuations; `font_gpos.go` advances MarkToLigature component selection by the matched flattened component count. This supports a nested `fi` source cluster representing two outer ligature components. Production commits: `a167fa2132ec18e68ab54e1967c12b5dcdb856fa`, `8aa55167ffbe649589eaa4bb17ff8ce922714a90`; regression commit: `e472288c4c8728f3f4bc3330d1c633d1af7162e5`. Validation is based on the user's full-suite report; no CI result is used.
 
 **Acceptance:** A source-only continuation representing a nested ligature advances the component index by its flattened component count; the mark selects the corresponding anchor, and marks after the complete ligature span retain final-component behavior.
+
+
+## Font shaping Stage 4122 — Variation-selector continuations inside non-contiguous ligature spans
+
+- [x] Add a regression in the existing `font_gdef_test.go` proving a variation-selector-only source continuation does not advance the MarkToLigature component index.
+- [x] Place a real source-component continuation after the variation selector and assert that an interstitial mark selects that component's anchor.
+- [x] Assert a mark after the complete span still selects the final component and source-only continuation metadata remains unchanged.
+- [ ] Run `TestApplyOpenTypeMarkToLigatureVariationSelectorContinuationDoesNotAdvanceComponent` and `go test ./... -json -timeout=300s` on the updated checkout.
+
+**Status:** IN_PROGRESS — regression committed; validation pending. Test commit: `f8b418f8c774629cebffb499d5ba7725ae7c67e6`. The fixture covers a two-component `fi` ligature, a standalone U+FE0F continuation without component metadata, a subsequent `i` source continuation, an interstitial mark, and a mark after the complete span. The implementation is expected to ignore the selector-only continuation when counting flattened source components. Do not mark this stage complete until the focused regression and full local suite pass. CI results are excluded.
+
+**Acceptance:** A variation-selector-only continuation contributes zero ligature components; the following source continuation advances exactly one component; both interstitial and post-span marks use the expected anchor; metadata is preserved and the full local suite passes.
