@@ -1577,7 +1577,7 @@ func TestCompositeGlyphOutline(t *testing.T) {
   },
   mark2: map[uint16][]*gposMarkBaseAnchor{
    1: {{AnchorFormat: 1, X: 30, Y: 40}},
-   0: {pointAnchor},
+   0: {{AnchorFormat: 2, PointIndex: pointIndex}},
   },
  }
  if err := applyOpenTypeMarkToMarkWithLookup(&markMarkAtomic, markMarkAtomicLookup, nil, 1, &gposDeviceContext{Font: f}); err == nil {
