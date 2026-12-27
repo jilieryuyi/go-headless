@@ -28834,6 +28834,9 @@ func TestFontMetricsWithMVAR(t *testing.T) {
 	if got.Ascent != 850 || got.Descent != -230 || got.LineGap != 40 {
 		t.Fatalf("MVAR metrics = (%v, %v, %v), want (850, -230, 40)", got.Ascent, got.Descent, got.LineGap)
 	}
+	if got.HasOS2Metrics || got.HasOS2XHeightCapHeight {
+		t.Fatalf("metrics without OS/2 unexpectedly expose OS/2 fields: %+v", got)
+	}
 	static, err := font.Metrics()
 	if err != nil {
 		t.Fatalf("static metrics: %v", err)
