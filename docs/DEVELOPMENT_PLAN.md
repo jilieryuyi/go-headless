@@ -9017,3 +9017,18 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 **Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`. No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
 
 **Next:** Extend MarkAttachmentType coverage from SinglePos filtering into MarkToBase/MarkToLigature/MarkToMark attachment traversal and contextual positioning, including multiple eligible and ineligible marks.
+
+
+## Stage 3610 — Timer callback panic execution-state restoration
+
+- [x] Reproduce and trace the timer callback panic path reported by the user.
+- [x] Keep the existing regression in the consolidated `javascript_test.go` module test file.
+- [x] Make restoration of the Runtime owner's `executing` marker an unconditional deferred cleanup, even if timer watcher shutdown or Runtime interrupt cleanup unexpectedly panics.
+- [ ] Run `TestPageRuntimeOwnerTimerCallbackPanicRestoresExecutionState` repeatedly on the user's current checkout.
+- [ ] Run `go test ./... -json -timeout=300s` and confirm the reported failure is resolved.
+
+**Status:** IN_PROGRESS — IMPLEMENTATION COMMITTED; USER VALIDATION PENDING
+
+**Progress:** The timer dispatch path already contained callback panic recovery and orderly watcher/interrupt cleanup. The cleanup sequence previously reset `executing` only after watcher shutdown and `Runtime.ClearInterrupt()`. This increment registers execution-marker restoration as a nested defer before those cleanup operations, making the marker restoration unconditional on every unwind path. The existing regression remains unchanged. No test execution is claimed in this environment; the user must rerun the focused test and full suite to establish acceptance.
+
+**Acceptance:** A panicking timer callback is isolated, the Runtime owner remains usable, the owner is not left marked as executing after the callback/request handoff, and the full local test suite passes.
