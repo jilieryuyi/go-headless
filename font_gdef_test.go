@@ -3642,7 +3642,11 @@ func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(
 			Text: "i", LigatureSpanContinuation: true,
 		},
 		{
-			GlyphID: 4, Text: "acute-on-final-component", HasGlyph: true,
+			GlyphID: 4, Text: "acute-on-second-component", HasGlyph: true,
+			LigatureSpanContinuation: true,
+		},
+		{
+			GlyphID: 3, Text: "acute-after-ligature-span", HasGlyph: true,
 		},
 	}}
 	if err := applyOpenTypeMarkToLigature(&shaped, lookup, 1); err != nil {
@@ -3652,7 +3656,11 @@ func TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan(
 	if first.XOffset != -495 || first.YOffset != 14 {
 		t.Fatalf("mark inside first component span offsets = (%v,%v), want (-495,14)", first.XOffset, first.YOffset)
 	}
-	final := shaped.Clusters[3]
+	second := shaped.Clusters[3]
+	if second.XOffset != -475 || second.YOffset != 34 {
+		t.Fatalf("mark inside second component span offsets = (%v,%v), want (-475,34)", second.XOffset, second.YOffset)
+	}
+	final := shaped.Clusters[4]
 	if final.XOffset != -475 || final.YOffset != 34 {
 		t.Fatalf("mark after complete ligature span offsets = (%v,%v), want (-475,34)", final.XOffset, final.YOffset)
 	}
