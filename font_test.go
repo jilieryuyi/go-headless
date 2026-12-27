@@ -35261,7 +35261,7 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 	const regionCount = 16132
 	const regionStart = 8
 	const regionBytes = axisCount * regionCount * 6
-	makeTable := func(kind string, malformedMap bool) []byte {
+	makeTable := func(kind, placement string, malformedMap bool) []byte {
 		headerSize := 20
 		if kind == "VVAR" {
 			headerSize = 24
@@ -35270,10 +35270,10 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 		data := make([]byte, headerSize+regionStart+4+regionBytes)
 		binary.BigEndian.PutUint16(data[0:], 1)
 		binary.BigEndian.PutUint32(data[4:], uint32(storeOffset))
-		// The map is deliberately embedded in the VariationRegionList.
-		// Its bytes form a valid one-entry format-0 DeltaSetIndexMap unless
-		// malformedMap is set, in which case map decoding must never win.
 		mapOffset := storeOffset + regionStart + 4
+		if placement == "store-header" {
+			mapOffset = storeOffset + 1
+		}
 		binary.BigEndian.PutUint32(data[8:], uint32(mapOffset))
 		binary.BigEndian.PutUint16(data[storeOffset:], itemVariationStoreFormat)
 		binary.BigEndian.PutUint32(data[storeOffset+2:], regionStart)
@@ -35287,23 +35287,25 @@ func TestVariationMetricTablesRejectStoreMapOverlapBeforeStoreDecode(t *testing.
 		return data
 	}
 	for _, kind := range []string{"HVAR", "VVAR"} {
-		for _, malformedMap := range []bool{false, true} {
-			name := kind + "/valid-map"
-			if malformedMap {
-				name = kind + "/malformed-map"
+		for _, placement := range []string{"region-list", "store-header"} {
+			for _, malformedMap := range []bool{false, true} {
+				name := kind + "/" + placement + "/valid-map"
+				if malformedMap {
+					name = kind + "/" + placement + "/malformed-map"
+				}
+				t.Run(name, func(t *testing.T) {
+					data := makeTable(kind, placement, malformedMap)
+					var err error
+					if kind == "HVAR" {
+						_, err = parseHVARTable(data, axisCount)
+					} else {
+						_, err = parseVVARTable(data, axisCount)
+					}
+					if err == nil || !strings.Contains(err.Error(), "overlap") {
+						t.Fatalf("%s overlap error = %v, want early structure-overlap rejection", kind, err)
+					}
+				})
 			}
-			t.Run(name, func(t *testing.T) {
-				data := makeTable(kind, malformedMap)
-				var err error
-				if kind == "HVAR" {
-					_, err = parseHVARTable(data, axisCount)
-				} else {
-					_, err = parseVVARTable(data, axisCount)
-				}
-				if err == nil || !strings.Contains(err.Error(), "overlap") {
-					t.Fatalf("%s overlap error = %v, want early structure-overlap rejection", kind, err)
-				}
-			})
 		}
 	}
 }
