@@ -3,7 +3,7 @@
 - [x] Replace duplicated HVAR/VVAR storage-range types and overlap loops with one shared validator in `font_variations.go`.
 - [x] Preserve table-specific diagnostics while enforcing identical map-to-map aliases as the only permitted overlap.
 - [x] Consolidate HVAR/VVAR validator unit cases in the existing `font_test.go`; retain parser-level regressions for partially overlapping VVAR maps.
-- [x] Commit implementation and tests directly to `main` (`1079a17f`, `56c05f0f`, `a2c475d2`, `1fc650e6`).
+- [x] Commit implementation and tests directly to `main` (`1079a17f`, `56c05f0f`, `a2c475d2`, `1fc650e6`, `cde02a74`).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — common storage-range validation is implemented and committed. The full local test run is pending; CI is ignored.
