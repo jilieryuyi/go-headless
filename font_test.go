@@ -28162,7 +28162,16 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 		t.Fatalf("DejaVu Sans combining acute offsets = (%g,%g); want (%g,%g) from real MarkToBase anchors", markCluster.XOffset, markCluster.YOffset, expectedMarkXOffset, expectedMarkYOffset)
 	}
 	baseCluster := markShaped.Clusters[0]
-	expectedBaseAdvance := float64(baseAdvance) * markScale
+	baseMetricForInvariant, _, baseMetricErr := font.GlyphHorizontalMetrics(baseGlyph)
+	if baseMetricErr != nil {
+		t.Fatalf("read DejaVu Sans base advance for invariant: %v", baseMetricErr)
+	}
+	baseMetricsForInvariant, baseMetricsErr := font.Metrics()
+	if baseMetricsErr != nil {
+		t.Fatalf("read DejaVu Sans metrics for base invariant: %v", baseMetricsErr)
+	}
+	baseInvariantScale := 20 / float64(baseMetricsForInvariant.UnitsPerEm)
+	expectedBaseAdvance := float64(baseMetricForInvariant) * baseInvariantScale
 	if math.Abs(baseCluster.Advance-expectedBaseAdvance) > 1e-8 ||
 		baseCluster.XOffset != 0 || baseCluster.YOffset != 0 {
 		t.Fatalf("DejaVu Sans MarkToBase base positioning = advance %g offsets (%g,%g); want unchanged hmtx advance %g and zero offsets", baseCluster.Advance, baseCluster.XOffset, baseCluster.YOffset, expectedBaseAdvance)
