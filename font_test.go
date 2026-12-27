@@ -12581,6 +12581,117 @@ func TestOpenTypePairPositionFormat2VariationIndexReferencesParseAndExecute(t *t
 	}
 }
 
+func TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation(t *testing.T) {
+	// Four class pairs each carry independent VariationIndex references in
+	// both ValueRecords. This catches matrix-index and Device-slot bleed.
+	const matrixEnd = 32
+	const coverageOffset = 32
+	const class1Offset = 40
+	const class2Offset = 50
+	const firstDeviceOffset = 60
+	data := make([]byte, 108)
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], coverageOffset)
+	binary.BigEndian.PutUint16(data[4:], 0x0040) // first XAdvanceDevice
+	binary.BigEndian.PutUint16(data[6:], 0x0020) // second YPlacementDevice
+	binary.BigEndian.PutUint16(data[8:], class1Offset)
+	binary.BigEndian.PutUint16(data[10:], class2Offset)
+	binary.BigEndian.PutUint16(data[12:], 2)
+	binary.BigEndian.PutUint16(data[14:], 2)
+
+	// Matrix order is class1-major, then class2. Each cell has a distinct
+	// first-record and second-record VariationIndex target.
+	for cell := 0; cell < 4; cell++ {
+		position := 16 + cell*4
+		binary.BigEndian.PutUint16(data[position:], uint16(firstDeviceOffset+(cell*2)*6))
+		binary.BigEndian.PutUint16(data[position+2:], uint16(firstDeviceOffset+(cell*2+1)*6))
+	}
+
+	// Coverage contains both first-side glyphs.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 2)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 3)
+	binary.BigEndian.PutUint16(data[coverageOffset+6:], 4)
+
+	// ClassDef1 maps glyphs 3/4 to classes 0/1.
+	binary.BigEndian.PutUint16(data[class1Offset:], 1)
+	binary.BigEndian.PutUint16(data[class1Offset+2:], 3)
+	binary.BigEndian.PutUint16(data[class1Offset+4:], 2)
+	binary.BigEndian.PutUint16(data[class1Offset+6:], 0)
+	binary.BigEndian.PutUint16(data[class1Offset+8:], 1)
+
+	// ClassDef2 maps glyphs 5/6 to classes 0/1.
+	binary.BigEndian.PutUint16(data[class2Offset:], 1)
+	binary.BigEndian.PutUint16(data[class2Offset+2:], 5)
+	binary.BigEndian.PutUint16(data[class2Offset+4:], 2)
+	binary.BigEndian.PutUint16(data[class2Offset+6:], 0)
+	binary.BigEndian.PutUint16(data[class2Offset+8:], 1)
+
+	deltas := []int32{2, 4, 6, 8, 10, 12, 14, 16}
+	for index, delta := range deltas {
+		offset := firstDeviceOffset + index*6
+		binary.BigEndian.PutUint16(data[offset:], 0) // outer index
+		binary.BigEndian.PutUint16(data[offset+2:], uint16(index))
+		binary.BigEndian.PutUint16(data[offset+4:], 0x8000) // VariationIndex
+	}
+
+	lookup, err := parseOpenTypePairPositionFormat2(data, 8)
+	if err != nil {
+		t.Fatalf("parse multi-cell PairPos format 2 VariationIndex matrix: %v", err)
+	}
+	if len(lookup.classMatrix) != 4 {
+		t.Fatalf("class matrix length = %d, want 4", len(lookup.classMatrix))
+	}
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{
+			Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}},
+		}},
+		Data: []itemVariationData{{
+			RegionIndices: []uint16{0},
+			Deltas:        [][]int32{{2}, {4}, {6}, {8}, {10}, {12}, {14}, {16}},
+		}},
+	}
+	pairs := []struct {
+		first, second uint16
+		firstAdvance, secondYOffset float64
+	}{
+		{3, 5, 4, 8},
+		{3, 6, 12, 16},
+		{4, 5, 20, 24},
+		{4, 6, 28, 32},
+	}
+	for _, pair := range pairs {
+		adjustment, ok := lookup.adjustment(pair.first, pair.second)
+		if !ok {
+			t.Fatalf("class pair (%d,%d) was not found", pair.first, pair.second)
+		}
+		if adjustment.Devices[2] == nil || adjustment.Devices[5] == nil ||
+			adjustment.Devices[2].InnerIndex != uint16((pair.first-3)*4+(pair.second-5)*2) ||
+			adjustment.Devices[5].InnerIndex != uint16((pair.first-3)*4+(pair.second-5)*2+1) {
+			t.Fatalf("class pair (%d,%d) VariationIndex slots = %+v, want distinct adjacent indices", pair.first, pair.second, adjustment.Devices)
+		}
+		left := &ShapedCluster{GlyphID: pair.first, HasGlyph: true}
+		right := &ShapedCluster{GlyphID: pair.second, HasGlyph: true}
+		if err := applyOpenTypeGPOSPairValueRecords(
+			left, right, adjustment, 2,
+			&gposDeviceContext{Store: store, Coordinates: []float64{0.5}},
+		); err != nil {
+			t.Fatalf("execute class pair (%d,%d): %v", pair.first, pair.second, err)
+		}
+		if left.Advance != pair.firstAdvance || right.YOffset != pair.secondYOffset {
+			t.Fatalf("class pair (%d,%d) effects = advance %v, y offset %v; want %v and %v",
+				pair.first, pair.second, left.Advance, right.YOffset, pair.firstAdvance, pair.secondYOffset)
+		}
+		if left.XOffset != 0 || left.YOffset != 0 || left.YAdvance != 0 ||
+			right.XOffset != 0 || right.Advance != 0 || right.YAdvance != 0 {
+			t.Fatalf("class pair (%d,%d) leaked adjustments across ValueRecord slots: left=%+v right=%+v",
+				pair.first, pair.second, left, right)
+		}
+	}
+	_ = matrixEnd // documents the inline matrix extent used by the fixture
+}
+
 func TestOpenTypePairPositionFormat2VariationIndexReferenceBounds(t *testing.T) {
 	build := func(firstOffset, secondOffset, size int) []byte {
 		data := make([]byte, size)

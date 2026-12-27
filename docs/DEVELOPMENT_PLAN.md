@@ -8385,3 +8385,27 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Re-run `go test ./... -json -timeout=300s`.
 
 **Status:** TEST FIX COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commits: `bb50a01a9b272c03aacf7ac287a426b6aeff02a6` (move Format 1 VariationIndex tables beyond the coverage payload) and `b00a20fb1ed20b89806abe4a81c7849f6ee245b6` (prevent zero-offset builder writes from corrupting the PairPos header). The user-reported failure was produced against the prior fixture version; these corrections are not yet locally verified. Production parser unchanged. CI results are excluded.
+
+
+## Stage 4074–4076 validation update — 2026-12-27
+
+- [x] Revalidate PairPos Format 1 VariationIndex parsing, execution, shared references, truncation and sibling-boundary cases after the ValueFormat and fixture-offset corrections.
+- [x] Revalidate PairPos Format 2 VariationIndex parsing, execution, shared references, truncation and sibling-boundary cases.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the synchronized `main` checkout.
+- [x] Keep the distinction between user-reported validation and commands executed in this editing environment.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The user's latest report confirms the full local test suite passes after the Format 1 fixture corrections and Format 2 VariationIndex tests. The full suite was not executed by this editing environment. No CI result was consulted.
+
+## Font shaping Stage 4077 — PairPos Format 2 multi-cell VariationIndex isolation
+
+- [x] Add a four-cell (2×2) PairPos Format 2 matrix with distinct VariationIndex references in both ValueRecords of every cell.
+- [x] Verify class-major matrix selection for all four glyph pairs.
+- [x] Verify each cell resolves its own first/second ValueRecord Device slots through the ItemVariationStore.
+- [x] Assert scaled positioning effects remain isolated to the intended glyph and coordinate fields.
+- [ ] Run focused `TestOpenTypePairPositionFormat2VariationIndexMultiCellIsolation`.
+- [ ] Run the existing Format 1 and Format 2 VariationIndex parser/execution/boundary regressions.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. The new regression is grouped in the existing `font_test.go` module test file. It does not change production parsing or execution. The preceding Stages 4074–4076 are accepted based on the user's full-suite pass report; this newly added Stage 4077 test still requires a fresh local run.
+
+**Next:** If Stage 4077 passes, extend the same matrix to sparse class definitions and zero-valued default classes, then verify malformed out-of-range class assignments are rejected without corrupting valid sibling cells. CI results are excluded.
