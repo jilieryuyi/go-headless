@@ -385,9 +385,9 @@
 
 - [x] Trace the shared request dispatcher's currentness checks across panic reporting and error-observer callbacks.
 - [x] Add `TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch` in existing `page_test.go`, asserting an error observer can replace the child navigation and that remaining stale error handlers are skipped.
-- [ ] Re-run focused child-frame observer tests and `go test ./... -json -timeout=300s` after the cancellation-error mapping fix. A prior user-reported passing run was followed by a failing run exposing the incorrect error classification. Ignore CI results.
+- [x] Reconcile the cancellation-error mapping fix against the latest user-local `go test ./... -json -timeout=300s` result; the complete suite passes and includes this regression. Ignore CI results.
 
-**Progress:** 80%. The callback suppression and replacement commit behavior are covered, but the new test exposed that cancellation occurring during the observer callback was returned as generic context cancellation instead of the expected superseded-navigation result. The production error classification is fixed in Stage 2783; final validation is pending.
+**Progress:** 100%. The latest user-reported full-suite pass validates the reentrant OnRequestError replacement path together with sequence-aware superseded-navigation classification.
 
 ---
 
@@ -395,9 +395,9 @@
 
 - [x] Trace candidate Runtime ownership and commit ordering in `Frame.navigateChild`: the candidate session is prepared independently, committed atomically with the Document, then the previous session is retired after navigation/frame locks are released.
 - [x] Extend existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to retain the previous owner completion channel and assert the old Runtime owner has stopped after successful replacement.
-- [ ] Run focused parser Runtime lifecycle tests and `go test ./... -json -timeout=300s` after the latest test and production changes. The previous passing run predates these changes. Ignore CI results.
+- [x] Reconcile the parser Runtime retirement regression against the latest user-local `go test ./... -json -timeout=300s` result; the complete suite passes. Ignore CI results.
 
-**Progress:** 80%. Static inspection supports the ownership ordering, and the regression asserts old-owner termination. Validation of the latest assertion remains outstanding.
+**Progress:** 100%. The latest user-reported full-suite pass includes the assertion that the previous child parser Runtime owner has stopped after successful replacement.
 
 ---
 
@@ -406,27 +406,27 @@
 - [x] Reproduce the failing `TestChildFrameNavigationFromOnRequestErrorSupersedesDispatch`: reentrant replacement cancels the old navigation context before `navigateChild` reaches its later sequence check, so the old attempt returned generic `context canceled`.
 - [x] Update every cancellation return path in `Frame.navigateChild`—including the post-`notifyLoadedFrameResource` observer boundary, stylesheet/image checkpoints, and import expansion—to compare its captured navigation sequence with the current frame sequence before classifying cancellation.
 - [x] Keep caller-driven cancellation distinct: when the sequence is unchanged, the error continues to wrap the actual context cancellation cause.
-- [ ] Run focused child-frame observer/cancellation tests and `go test ./... -json -timeout=300s` locally after this production fix. Ignore CI results.
+- [x] Reconcile the sequence-aware cancellation classifier against the latest user-local `go test ./... -json -timeout=300s` result; the complete suite passes. Ignore CI results.
 
-**Progress:** 80%. The first fix covered only fetch-error branches; the failing regression reached the post-observer cancellation checkpoint, which still returned a generic cancellation. All remaining generic cancellation returns in `navigateChild` now use the sequence-aware classifier. Verification of the complete fix is pending.
+**Progress:** 100%. The latest full-suite run validates all child-navigation cancellation checkpoints, preserving caller cancellation while classifying superseded navigation consistently.
 
 
 ## Stage 2782 — Audit parser Runtime retirement after child-frame navigation replacement (2026-12-24)
 
 - [x] Trace candidate Runtime ownership and commit ordering in `Frame.navigateChild`: the candidate session is prepared independently, committed atomically with the Document, then the previous session is retired after navigation/frame locks are released.
 - [x] Extend existing `TestChildFrameNavigationOwnsAndRetiresParserRuntime` to retain the previous owner completion channel and assert the old Runtime owner has stopped after successful replacement.
-- [ ] Run focused parser Runtime lifecycle tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+- [x] Reconcile the Runtime-retirement assertion against the latest user-local full-suite pass. Ignore CI results.
 
-**Progress:** 80%. Static inspection found the intended ownership boundary: the replacement session becomes active at the frame commit point, then `retireFrameParserSession` cancels and closes the previous owner outside Page navigation and frame-tree locks. The regression now verifies old-owner termination; latest-test validation remains outstanding.
+**Progress:** 100%. The full-suite result includes the old-owner completion assertion; replacement publication and retirement remain outside the Page navigation/frame-tree lock critical section.
 
 
 ## Stage 2780 — Audit reentrant child-frame navigation from request observers (2026-12-24)
 
 - [x] Trace how a child Frame navigation sequence changes when another navigation is started synchronously from an `OnRequest` callback.
 - [x] Add `TestChildFrameNavigationFromOnRequestSupersedesDispatch` in existing `page_test.go`, asserting the old dispatch stops, the replacement request is observed, and the replacement document remains committed.
-- [ ] Run focused child-frame observer tests and `go test ./... -json -timeout=300s` locally after this test change. The user's reported passing run predates this latest test commit. Ignore CI results.
+- [x] Reconcile the OnRequest supersession regression against the latest user-local full-suite pass. Ignore CI results.
 
-**Progress:** 80%. The shared request dispatcher checks the frame's current navigation sequence before each callback, so a reentrant replacement should suppress remaining callbacks for the old request while allowing the replacement request's own observer batch. The regression has been committed; validation of this latest test remains outstanding.
+**Progress:** 100%. The full suite includes the reentrant child-navigation test and validates that stale callbacks stop while the replacement request proceeds.
 
 ---
 
