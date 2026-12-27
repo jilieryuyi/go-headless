@@ -28965,7 +28965,8 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 		name string
 		mutate func([]byte)
 	}{
-		{name: "unsupported version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[0:2], 2) }},
+		{name: "unsupported major version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[0:2], 2) }},
+		{name: "unsupported minor version", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[2:4], 1) }},
 		{name: "reserved field", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[4:6], 1) }},
 		{name: "record size too small", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[6:8], 7) }},
 		{name: "store offset overlaps records", mutate: func(data []byte) { binary.BigEndian.PutUint16(data[10:12], 12) }},
