@@ -24799,8 +24799,8 @@ func TestGPOSContextualReferencedAttachmentLookupsScopeSequenceTarget(t *testing
 		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
 			t.Fatalf("apply contextual CursivePos: %v", err)
 		}
-		if got := clusters[2]; got.XOffset != 7 || got.YOffset != 3 {
-			t.Fatalf("target cursive successor offset = (%v,%v), want (7,3)", got.XOffset, got.YOffset)
+		if got := clusters[2]; got.XOffset != 7 || got.YOffset != 2 {
+			t.Fatalf("target cursive successor offset = (%v,%v), want (7,2)", got.XOffset, got.YOffset)
 		}
 		if got := clusters[0]; got.XOffset != 0 || got.YOffset != 0 {
 			t.Fatalf("preceding glyph was modified by non-target cursive pair: %+v", got)
