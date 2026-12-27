@@ -1691,6 +1691,59 @@ func TestSFNTShaperGPOSMarkToBaseAndLigatureMarkAttachmentTypeFromGDEF(t *testin
 		})
 	})
 
+
+	t.Run("parsed ContextPos invokes GDEF-filtered MarkToMark", func(t *testing.T) {
+		gpos := buildContextualMarkToBaseGPOS(t, 7)
+		// The helper's nested lookup is a 50-byte MarkToBase subtable. Its
+		// directory layout is shared by this compact MarkToMark fixture.
+		lookupListStart := 44
+		nestedLookupStart := lookupListStart + 6 + 26
+		binary.BigEndian.PutUint16(gpos[nestedLookupStart:], 6)
+		sub := gpos[nestedLookupStart+8 : nestedLookupStart+8+50]
+		for i := range sub {
+			sub[i] = 0
+		}
+		binary.BigEndian.PutUint16(sub[0:], 1)
+		binary.BigEndian.PutUint16(sub[2:], 12) // MarkCoverage.
+		binary.BigEndian.PutUint16(sub[4:], 20) // Mark2Coverage.
+		binary.BigEndian.PutUint16(sub[6:], 1)  // ClassCount.
+		binary.BigEndian.PutUint16(sub[8:], 28) // MarkArray.
+		binary.BigEndian.PutUint16(sub[10:], 40) // Mark2Array.
+		binary.BigEndian.PutUint16(sub[12:], 1)
+		binary.BigEndian.PutUint16(sub[14:], 1)
+		binary.BigEndian.PutUint16(sub[16:], 3) // Child mark.
+		binary.BigEndian.PutUint16(sub[20:], 1)
+		binary.BigEndian.PutUint16(sub[22:], 1)
+		binary.BigEndian.PutUint16(sub[24:], 4) // Parent mark.
+		binary.BigEndian.PutUint16(sub[28:], 1)
+		binary.BigEndian.PutUint16(sub[30:], 0)
+		binary.BigEndian.PutUint16(sub[32:], 6)
+		binary.BigEndian.PutUint16(sub[34:], 1)
+		binary.BigEndian.PutUint16(sub[36:], 2)
+		binary.BigEndian.PutUint16(sub[38:], 3) // Child anchor (2,3).
+		binary.BigEndian.PutUint16(sub[40:], 1)
+		binary.BigEndian.PutUint16(sub[42:], 4)
+		binary.BigEndian.PutUint16(sub[44:], 1)
+		binary.BigEndian.PutUint16(sub[46:], 4)
+		binary.BigEndian.PutUint16(sub[48:], 6) // Parent anchor (4,6).
+
+		shaped := ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 4, Text: "parent-mark", HasGlyph: true, XOffset: 10, YOffset: 20},
+			{GlyphID: 2, Text: "filtered-intermediate-mark", HasGlyph: true, XOffset: 7, YOffset: 8},
+			{GlyphID: 3, Text: "child-mark", HasGlyph: true, XOffset: 1, YOffset: 2},
+		}}
+		if err := (SFNTShaper{Font: newFont(gpos)}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+			t.Fatalf("apply parsed ContextPos with nested MarkToMark: %v", err)
+		}
+		if got := shaped.Clusters[1]; got.GlyphID != 2 || got.Text != "filtered-intermediate-mark" ||
+			got.XOffset != 7 || got.YOffset != 8 {
+			t.Fatalf("ContextPos changed filtered intermediate mark: %+v", got)
+		}
+		if got := shaped.Clusters[2]; got.XOffset != 13 || got.YOffset != 25 || got.Advance != 0 {
+			t.Fatalf("ContextPos child mark = %+v, want offsets (13,25) and unchanged advance", got)
+		}
+	})
+
 }
 
 // buildContextualMarkToBaseGPOS constructs a real two-lookup GPOS table.
