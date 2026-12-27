@@ -1,3 +1,18 @@
+## Stage 91 — Keep parsed GVAR IUP interpolation isolated to each contour (2026-12-28)
+
+- [x] Add a public simple-glyph variation regression with two adjacent contours and a shared sparse point stream selecting one point in each contour.
+- [x] Give the two selected points different X deltas (+2 and +8), so each contour's untouched point must inherit only its own contour's delta.
+- [x] Assert the full varied outline preserves contour boundaries and exact point coordinates.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — end-to-end two-contour shared-point IUP isolation coverage is committed; local full-suite validation is pending.
+
+**Acceptance:** Sparse GVAR deltas are interpolated independently within each contour; the first contour's untouched point receives +2 and the second contour's untouched point receives +8. The user's full local suite passes. CI is ignored.
+
+---
+
 ## Stage 90 — Interpolate omitted simple-glyph points from shared GVAR tuples (2026-12-28)
 
 - [x] Add an end-to-end simple-glyph variation test using a parsed shared sparse point stream that selects only the first and last contour points.
