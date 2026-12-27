@@ -8517,10 +8517,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Exercise SequenceIndex dispatch to a non-selected SinglePos dependency.
 - [x] Verify the target input glyph alone receives the referenced adjustment.
 - [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead glyphs.
-- [ ] Run the focused ChainContextPos Format 1 integration test.
-- [ ] Run the ChainContextPos Format 1/3 and contextual GPOS regression group.
+- [x] Run the focused ChainContextPos Format 1 integration test.
+- [x] Run the ChainContextPos Format 1/3 and contextual GPOS regression group.
+- [x] Run `go test ./... -json -timeout=300s`.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The selected Format 1 chained fixture and its four negative-match cases are included in the passing full test run. CI results are excluded.
+
+## Font shaping Stage 4085 — ChainContextPos Format 2 class-based end-to-end execution
+
+- [x] Add a selected ChainContextPos Format 2 fixture with Coverage and three independent ClassDef tables.
+- [x] Match backtrack, input-tail, and lookahead through their ClassDef class IDs.
+- [x] Exercise SequenceIndex dispatch to a non-selected SinglePos dependency.
+- [x] Assert only the intended input glyph receives the referenced adjustment.
+- [x] Add negative-match checks for backtrack, Coverage input, input-tail, and lookahead classes.
+- [ ] Run the focused ChainContextPos Format 2 integration test.
+- [ ] Run the ChainContextPos Format 1/2/3 and contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s`.
 
-**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. The new fixture covers the complete chained glyph-context path through SFNTShaper. CI results are excluded.
+**Status:** INTEGRATION REGRESSION ADDED; LOCAL VALIDATION PENDING. This fixture exercises the class-based chained contextual path end-to-end through SFNTShaper. CI results are excluded.
 
-**Next:** Add ChainContextPos Format 2 class-based execution coverage, then ChainContextPos Format 3 negative-match and feature-selection boundary cases.
+**Next:** Add ChainContextPos Format 3 negative-match and feature-selection boundary cases, then audit contextual lookup recursion and nested lookup flags.
