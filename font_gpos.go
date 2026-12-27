@@ -2286,7 +2286,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			return err
 		}
 		newXOffset := leftPenX + exitX - entryX
-		if err := validateGPOSMarkOffsets(newXOffset); err != nil {
+		if err := validateGPOSMarkOffsets(newXOffset, 0); err != nil {
 			return errors.New("goheadless: GPOS CursivePos horizontal anchor alignment overflow")
 		}
 
@@ -2294,7 +2294,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 			// For RTL attachment, the second glyph keeps its original
 			// cross-stream position; adjust the first glyph to meet it.
 			newYOffset := right.YOffset + entryY - exitY
-			if err := validateGPOSMarkOffsets(newYOffset); err != nil {
+			if err := validateGPOSMarkOffsets(0, newYOffset); err != nil {
 				return errors.New("goheadless: GPOS CursivePos RTL anchor alignment overflow")
 			}
 			left.YOffset = newYOffset
