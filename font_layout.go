@@ -185,19 +185,28 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				if typeErr != nil {
 					continue
 				}
-				// Validate the extension payload offset against the enclosing
-				// GSUB table before the Lookup-local subtable boundary check.
-				// This preserves the more specific ExtensionSubst diagnostic
-				// for a readable wrapper whose payload offset is malformed.
-				extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
-				if extensionOffset < 8 || extensionOffset > uint64(len(data)-target-2) {
-					return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
-				}
 				if !haveWrappedType {
 					wrappedType = candidate
 					haveWrappedType = true
 				} else if candidate != wrappedType {
 					return nil, fmt.Errorf("goheadless: inconsistent GSUB ExtensionSubst lookup types %d and %d", wrappedType, candidate)
+				}
+			}
+			// After checking Lookup-wide wrapped-type consistency, validate
+			// each readable wrapper's payload offset against the full GSUB
+			// table. The strict Lookup-local boundary check below still runs.
+			for j := 0; j < subtableCount; j++ {
+				subOffset := int(binary.BigEndian.Uint16(lookup[6+j*2:]))
+				target := absolute + subOffset
+				if subOffset < 6+2*subtableCount+extra || target < absolute || target > len(data)-8 {
+					continue
+				}
+				if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:]); typeErr != nil {
+					continue
+				}
+				extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
+				if extensionOffset < 8 || extensionOffset > uint64(len(data)-target-2) {
+					return nil, errors.New("goheadless: GSUB ExtensionSubst extension offset out of bounds")
 				}
 			}
 		}
