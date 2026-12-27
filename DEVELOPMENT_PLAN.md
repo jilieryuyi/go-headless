@@ -6,9 +6,9 @@
 - [x] Correct the invalid-inner-index fixture to encode a one-byte entry with a nine-bit inner index (`0x08`); the previous `0x10` encoded a valid two-byte entry with a one-bit inner index.
 - [x] Make the allocating `parseDeltaSetIndexMap` decoder call the allocation-free encoded-length preflight first, so both paths share identical format, width, count, and truncation validation rather than maintaining duplicate checks.
 - [x] Extend the same table-driven test to assert that the decoder and allocation-free preflight accept/reject every fixture identically and report the same checked extent.
-- [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
+- [x] Obtain user-local full-suite validation for the exact `main` commit `50bc2685d67a791294f03d00b9b5b09a7359d979`; user reports `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN_PROGRESS — decoder and preflight now share one validation path, with paired valid/invalid regression assertions in the existing `font_test.go`. The supplied local diagnostic still does not match the current `main` source; awaiting validation from the exact commit.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). DeltaSetIndexMap preflight and allocating decoder share one validation path; the existing table-driven regression verifies matching acceptance, rejection, error categories, and encoded extents.
 
 ---
 
