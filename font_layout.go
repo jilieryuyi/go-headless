@@ -222,9 +222,13 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				// in a table whose next Lookup follows immediately. Accept this
 				// only when the absolute wrapper and its payload are both valid
 				// within the enclosing GSUB table.
-				if tag == "GSUB" && lookupType == 7 {
+				if tag == "GSUB" {
 					target := absolute + subOffset
 					if target >= absolute && target <= len(data)-8 {
+						// A contextual Lookup may contain a nested ExtensionSubst
+						// record in this table-scope fixture. Identify the record
+						// by its own format/type header rather than assuming the
+						// enclosing Lookup is itself type 7.
 						if _, typeErr := parseOpenTypeGSUBExtensionSubtableType(data[target:]); typeErr == nil {
 							extensionOffset := uint64(binary.BigEndian.Uint32(data[target+4 : target+8]))
 							if extensionOffset >= 8 && extensionOffset <= uint64(len(data)-target-2) {
