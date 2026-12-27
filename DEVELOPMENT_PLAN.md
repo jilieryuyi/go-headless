@@ -26703,9 +26703,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Review the prior overflow fixture and identify that `MaxFloat64 * 1` remains finite, so it did not actually exercise overflow.
 - [x] Change the fixture to multiply `MaxFloat64` by an anchor coordinate of 2, guaranteeing a non-finite result.
 - [x] Run the regression with both absent and present positioning contexts to cover both return paths.
-- [x] User confirmed full `go test ./... -json -timeout=300s` passed; focused and full validation accepted TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed, including TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult.
 
-**Status:** COMPLETE (100%). The overflow regression now exercises a true floating-point overflow on both Anchor evaluation paths.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The overflow regression exercises a true floating-point overflow on both Anchor evaluation paths.
 
 
 ## GSUB Stage 3973 — Reject non-finite GPOS CursivePos offsets
@@ -26713,9 +26713,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Identify an execution gap: finite anchor coordinates and finite scale do not prevent the combined CursivePos origin/advance/anchor arithmetic from overflowing.
 - [x] Compute both resulting offsets before mutating the target glyph; reject NaN or infinite X/Y results.
 - [x] Add focused regressions to the existing font_test.go for horizontal and vertical overflow, including verification that failed positioning leaves the target glyph unchanged.
-- [x] User confirmed full `go test ./... -json -timeout=300s` passed; focused and full validation accepted TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed, including TestOpenTypeCursivePositioningRejectsNonFiniteOffsets.
 
-**Status:** COMPLETE (100%). CursivePos now validates the final combined offsets and avoids partial mutation on numeric failure.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. CursivePos validates final combined offsets and avoids partial mutation on numeric failure.
 
 
 ## GSUB Stage 3974 — Fix and isolate GPOS Anchor scaling overflow regression
@@ -26723,9 +26723,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Reproduce the reported failure in the existing overflow scenario by inspecting the Anchor scaling path and the exact test cases.
 - [x] Add an explicit pre-multiplication overflow bound using `MaxFloat64 / abs(anchor coordinate)`, rather than relying only on a post-multiplication Inf check.
 - [x] Split the regression into named subtests for missing and present positioning contexts, using a runtime scale variable for clearer diagnostics.
-- [x] User confirmed full `go test ./... -json -timeout=300s` passed; focused and full validation accepted TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed, including TestOpenTypeGPOSAnchorRejectsNonFiniteScaleAndResult.
 
-**Status:** COMPLETE (100%). The scaling path now rejects a finite scale that would overflow either base Anchor coordinate before performing the multiplication. Stage 3972 remains pending until the corrected regression passes.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The scaling path rejects a finite scale that would overflow either base Anchor coordinate before multiplication.
 
 
 ## GSUB Stage 3975 — Guard GPOS Mark attachment offset arithmetic
@@ -26733,9 +26733,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Audit MarkToBase, MarkToLigature, and MarkToMark execution for overflow after resolving finite anchor positions.
 - [x] Calculate both resulting offsets before mutating a mark; reject NaN/Infinity and leave the mark plus matched-attachment state unchanged on failure.
 - [x] Add grouped regression coverage to the existing font_test.go for all three attachment lookup types, including partial-mutation checks.
-- [ ] Run focused TestOpenTypeGPOSMarkAttachmentsRejectNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed after the mark-attachment offset guards were added.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. All three GPOS mark attachment paths now validate final offsets before committing changes.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. All three GPOS mark attachment paths validate final offsets before committing changes.
 
 
 ## GSUB Stage 3976 — Correct the CursivePos vertical-overflow regression fixture
@@ -26743,9 +26743,9 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Trace the reported acceptance to the test fixture: adding a small finite anchor delta (1) to `math.MaxFloat64` rounds back to the same finite value, so the case did not overflow.
 - [x] Give the vertical case a finite anchor position of `math.MaxFloat64` by applying a finite `math.MaxFloat64` scale to a Y anchor of 1; adding it to the existing `math.MaxFloat64` Y offset now exercises real overflow.
 - [x] Keep the horizontal case unchanged and pass the per-case scale explicitly.
-- [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed with the corrected vertical-overflow fixture.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. This corrects the regression fixture; the CursivePos production guard remains in place.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. The fixture now exercises genuine vertical overflow; the production guard remains unchanged.
 
 
 ## GSUB Stage 3977 — Reject non-finite CursivePos source offsets
@@ -26753,6 +26753,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Add validation for the source glyph's horizontal origin-plus-advance and vertical offset before resolving and applying CursivePos anchor deltas.
 - [x] Return a clear error for non-finite source positioning state, before changing the target glyph or matched-pair state.
 - [x] Replace the repeatedly ineffective vertical fixture with an explicit positive-infinity source offset so this regression deterministically exercises the source-value guard.
-- [ ] Run focused TestOpenTypeCursivePositioningRejectsNonFiniteOffsets and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [x] User confirmed full `go test ./... -json -timeout=300s` passed with the non-finite source-offset regression.
 
-**Status:** IMPLEMENTED — VALIDATION PENDING. CursivePos now rejects non-finite source positioning state as well as non-finite computed output.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS. CursivePos rejects non-finite source positioning state as well as non-finite computed output.
+
+
+## GSUB Stage 3978 — Verify PairPos traversal across glyphless clusters
+
+- [x] Inspect the PairPos visible-glyph traversal helper and confirm that clusters without a glyph are skipped rather than treated as PairPos participants.
+- [x] Add a focused regression to the existing `font_test.go` covering leading positions, interspersed glyphless clusters, the final glyph, and end-of-run behavior.
+- [ ] Run the focused regression and full `go test ./... -json -timeout=300s`; user confirmation pending.
+- [ ] Review shaping-run construction to establish whether glyphless clusters are transparent to PairPos or whether any run-boundary metadata must stop cross-boundary matching.
+
+**Status:** IN PROGRESS. The helper-level regression is committed; execution and the higher-level shaping-run contract remain to be verified.
