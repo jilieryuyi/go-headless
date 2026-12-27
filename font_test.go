@@ -24106,6 +24106,12 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 
 		filteredMaxp := append([]byte(nil), maxp...)
 		put16(filteredMaxp, 4, 5)
+		// The expanded fixture has five glyphs and five full hmtx records.
+		// Keep hhea.numberOfHMetrics in sync: otherwise a four-record header
+		// requires an 18-byte hmtx table (16-byte long metrics plus one LSB),
+		// not this fixture's 20-byte table.
+		filteredHhea := append([]byte(nil), hhea...)
+		put16(filteredHhea, 34, 5)
 		filteredHmtx := make([]byte, 20)
 		for i := 0; i < 5; i++ {
 			put16(filteredHmtx, i*4, uint16(400+i*100))
@@ -24121,7 +24127,7 @@ func TestSFNTShaperExecutesExtensionWrappedTopLevelLigatureSubstitution(t *testi
 		appendFilteredTable("GSUB", filteredGSUB)
 		appendFilteredTable("GDEF", gdef)
 		appendFilteredTable("head", head)
-		appendFilteredTable("hhea", hhea)
+		appendFilteredTable("hhea", filteredHhea)
 		appendFilteredTable("maxp", filteredMaxp)
 		appendFilteredTable("hmtx", filteredHmtx)
 
