@@ -855,7 +855,7 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 	}
 	ordered := append([]int(nil), allOffsets...)
 	sort.Ints(ordered)
-	parseCoverages := func(offsets []int, destination [][]uint16, base int, label string) error {
+	parseCoverages := func(offsets []int, destination [][]uint16, label string) error {
 		for i, offset := range offsets {
 			end := len(data)
 			for _, next := range ordered {
@@ -869,13 +869,12 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 				return fmt.Errorf("goheadless: GSUB ChainContextSubst %s Coverage %d is empty", label, i)
 			}
 			destination[i] = coverage
-			_ = base
 		}
 		return nil
 	}
-	if err := parseCoverages(backtrackOffsets, rule.Backtrack, 0, "backtrack"); err != nil { return nil, err }
-	if err := parseCoverages(inputOffsets, rule.Input, 0, "input"); err != nil { return nil, err }
-	if err := parseCoverages(lookaheadOffsets, rule.Lookahead, 0, "lookahead"); err != nil { return nil, err }
+	if err := parseCoverages(backtrackOffsets, rule.Backtrack, "backtrack"); err != nil { return nil, err }
+	if err := parseCoverages(inputOffsets, rule.Input, "input"); err != nil { return nil, err }
+	if err := parseCoverages(lookaheadOffsets, rule.Lookahead, "lookahead"); err != nil { return nil, err }
 	for i := range rule.Records {
 		at := pos + i*4
 		sequenceIndex := binary.BigEndian.Uint16(data[at:])
