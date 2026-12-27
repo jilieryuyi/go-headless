@@ -4,9 +4,9 @@
 - [x] Assert all decoded input positions retain the expected glyph set and ordering.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit directly to `main`: `d0aa4adb`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — high-cardinality ChainContextPos shared-reference regression committed; awaiting user-local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 handles thousands of legal references to one Coverage table, preserving every input position while using the shared bounded decoder.
 
@@ -1660,3 +1660,15 @@
 **Status:** COMPLETED AND LOCALLY VALIDATED. User confirmed the complete suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ContextPos Format 2 rejects a Coverage offset that aliases its ClassDef child table, and the malformed case is exercised by the existing fuzz target.
+
+## Stage 234 — Stress distinct Coverage sibling boundaries in ChainContextPos Format 3 (2026-12-28)
+
+- [x] Add a 2,048-input Format 3 fixture with a distinct, non-overlapping Coverage table at every input position.
+- [x] Assert all input positions decode in order and retain their individual glyph values.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [ ] Commit the validated stage directly to `main`.
+
+**Status:** IN_PROGRESS — stress regression added; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** ChainContextPos Format 3 handles thousands of distinct bounded Coverage siblings, preserving input order and glyph contents without quadratic boundary discovery or accidental cross-table reads.
