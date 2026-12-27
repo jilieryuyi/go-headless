@@ -30213,8 +30213,8 @@ func TestOpenTypeGvarPackedPointNumberDecoding(t *testing.T) {
 		wantErr    bool
 	}{
 		{name: "all points sentinel", data: []byte{0}, maxPoints: 8, wantAll: true, wantUsed: 1},
-		{name: "byte runs accumulate point indices", data: []byte{3, 0, 2, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 4},
-		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 5},
+		{name: "byte runs accumulate point indices", data: []byte{3, 0, 1, 2, 3, 0xaa}, maxPoints: 8, want: []uint16{0, 2, 5}, wantUsed: 5},
+		{name: "word run", data: []byte{2, 0x81, 0, 10, 1, 0}, maxPoints: 300, want: []uint16{10, 266}, wantUsed: 6},
 		{name: "extended point count", data: []byte{0x80, 2, 1, 0, 1}, maxPoints: 4, want: []uint16{0, 1}, wantUsed: 5},
 		{name: "duplicate point indices", data: []byte{2, 1, 0}, maxPoints: 4, wantErr: true},
 		{name: "truncated extended count", data: []byte{0x80}, maxPoints: 8, wantErr: true},
@@ -30251,7 +30251,7 @@ func TestOpenTypeGvarPackedDeltaDecoding(t *testing.T) {
 		{name: "signed byte run", data: []byte{1, 0xff, 2}, count: 2, want: []int16{-1, 2}, wantUsed: 3},
 		{name: "signed word run", data: []byte{0x41, 0xff, 0xfe, 1, 44}, count: 2, want: []int16{-2, 300}, wantUsed: 5},
 		{name: "zero run", data: []byte{0x81, 0xaa}, count: 2, want: []int16{0, 0}, wantUsed: 1},
-		{name: "mixed zero byte and word runs", data: []byte{0x80, 0x01, 0xfe, 0x40, 0x01, 0x2c}, count: 3, want: []int16{0, -2, 300}, wantUsed: 6},
+		{name: "mixed zero byte and word runs", data: []byte{0x80, 0x00, 0xfe, 0x40, 0x01, 0x2c}, count: 3, want: []int16{0, -2, 300}, wantUsed: 6},
 		{name: "empty output", data: nil, count: 0, want: []int16{}, wantUsed: 0},
 		{name: "truncated byte run", data: []byte{1, 2}, count: 2, wantErr: true},
 		{name: "truncated word run", data: []byte{0x41, 0, 1}, count: 2, wantErr: true},
