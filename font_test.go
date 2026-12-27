@@ -18013,6 +18013,23 @@ func TestOpenTypeGPOSAnchorFormat3ValidatesDeviceTables(t *testing.T) {
 }
 
 
+func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T) {
+	store := makeHVARItemVariationStore(100, -25)
+	want := len(store)
+	withTrailingData := append(append([]byte(nil), store...), 0xde, 0xad, 0xbe, 0xef)
+
+	got, err := itemVariationStoreEncodedLength(withTrailingData)
+	if err != nil {
+		t.Fatalf("measure ItemVariationStore extent: %v", err)
+	}
+	if got != want {
+		t.Fatalf("ItemVariationStore extent = %d, want %d (encoded store length)", got, want)
+	}
+	if got >= len(withTrailingData) {
+		t.Fatalf("ItemVariationStore extent = %d includes %d trailing table bytes", got, len(withTrailingData)-want)
+	}
+}
+
 func TestOpenTypeItemVariationStoreParsing(t *testing.T) {
 	data := make([]byte, 36)
 	binary.BigEndian.PutUint16(data[0:], 1)  // format
