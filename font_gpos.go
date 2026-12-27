@@ -398,6 +398,22 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	return nil
 }
 
+
+func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
+	if left == nil || right == nil {
+		return errors.New("goheadless: GPOS PairPos requires two glyph clusters")
+	}
+	updatedLeft, updatedRight := *left, *right
+	if err := applyOpenTypeGPOSValueRecord(&updatedLeft, value, scale, context); err != nil {
+		return err
+	}
+	if err := applyOpenTypeGPOSValueRecord(&updatedRight, secondOpenTypeGPOSValueRecord(value), scale, context); err != nil {
+		return err
+	}
+	*left, *right = updatedLeft, updatedRight
+	return nil
+}
+
 func secondOpenTypeGPOSValueRecord(value gposPairAdjustment) gposPairAdjustment {
 	return gposPairAdjustment{
 		XPlacement: value.SecondXPlacement, YPlacement: value.SecondYPlacement,
@@ -1352,8 +1368,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 				continue
 			}
 			left, right := &clusters[target], &clusters[rightIndex]
-			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
-			return applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext)
+			return applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext)
 		}
 		// Attachment lookups operate on a run because their anchor search
 		// needs neighboring glyphs. Restrict their match state to this one
@@ -1632,8 +1647,7 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 			} else {
 				i = rightIndex - 1
 			}
-			if err := applyOpenTypeGPOSValueRecord(left, value, scale, deviceContext); err != nil { return err }
-			if err := applyOpenTypeGPOSValueRecord(right, secondOpenTypeGPOSValueRecord(value), scale, deviceContext); err != nil { return err }
+			if err := applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext); err != nil { return err }
 		}
 	}
 	return nil
