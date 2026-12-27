@@ -1324,11 +1324,11 @@ func TestBuildTextLinesHonorsLeftToRightOverrideAndPDF(t *testing.T) {
 			}
 		}
 	}
-	if got, want := visible.String(), "AאבגD"; got != want {
+	if got, want := visible.String(), "AגאבD"; got != want {
 		t.Fatalf("visible LRO order = %q, want %q", got, want)
 	}
-	if !reflect.DeepEqual(visibleStarts, []int{0, 4, 6, 11, 13}) {
-		t.Fatalf("visible source-byte order = %v, want [0 4 6 11 13]", visibleStarts)
+	if !reflect.DeepEqual(visibleStarts, []int{0, 11, 4, 6, 13}) {
+		t.Fatalf("visible source-byte order = %v, want [0 11 4 6 13]", visibleStarts)
 	}
 	if directions["א"] != "ltr" || directions["ב"] != "ltr" {
 		t.Fatalf("LRO directions = %#v, want א and ב ltr", directions)
