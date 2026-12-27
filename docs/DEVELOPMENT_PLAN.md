@@ -1484,3 +1484,18 @@
 **Status:** IN_PROGRESS — compile-time fixture placement corrected; awaiting user-local validation. CI is ignored.
 
 **Acceptance:** Both Format 2 parsers reject class-set offset aliasing at the parent table level, in addition to duplicate rule offsets within a class set.
+
+
+## Stage 222 — Add explicit duplicate GPOS Format 2 ClassSet rejection tests (2026-12-28)
+
+- [x] Add a direct ContextPos Format 2 regression test with two PosClassSet entries pointing to the same offset.
+- [x] Add a direct ChainContextPos Format 2 regression test with two ChainPosClassSet entries pointing to the same offset.
+- [x] Keep both tests in the existing `font_test.go`; no new test files.
+- [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+
+- [x] Commit directly to `main`: `f282f96c`.
+
+**Status:** IN_PROGRESS — explicit duplicate-offset rejection assertions committed; awaiting user-local validation. CI is ignored.
+
+**Acceptance:** Both parser entry points must return an error for aliased sibling ClassSet offsets.
+
