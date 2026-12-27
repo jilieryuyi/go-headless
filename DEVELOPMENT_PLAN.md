@@ -27735,7 +27735,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the regression in the existing font_test.go; no new test file or dependency.
 - [ ] Run focused direct/ExtensionSubst Type 4 regressions and full local go test ./... -json -timeout=300s on this exact commit.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Font Stage 4064 — Fix mixed-width ItemVariationStore fixture compilation (2026-12-28)
@@ -27745,7 +27745,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep the correction in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for the mixed-width delta decoding and complete suite. CI is ignored.
 
-**Status:** COMPILE-TIME FIX COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `172d4d9e`. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Font Stage 4065 — Cover signed ItemVariationStore mixed-width boundaries (2026-12-28)
@@ -27753,9 +27753,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Extend the existing mixed-width ItemVariationStore regression with ordinary int16 minimum and int8 maximum values, verifying sign extension at both widths.
 - [x] Add LONG_WORDS boundary coverage for the int32 minimum and int16 maximum values.
 - [x] Keep all cases in the existing font_test.go and leave production parsing behavior unchanged; no new test file or dependency.
-- [ ] Obtain user-local focused and full-suite validation after synchronizing to this main commit. CI is ignored.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the current main containing this stage.
 
-**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `a8a4ff9`. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
 
 
 ## Font Stage 4066 — Verify mixed-width ItemVariationData row cursor advancement (2026-12-28)
@@ -27763,6 +27763,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Extend the existing mixed-width regression to decode two ordinary word/byte rows and assert the second row begins at the exact byte after the first.
 - [x] Add the equivalent two-row LONG_WORDS case, covering int32/int16 cursor advancement and signed boundary values in the second row.
 - [x] Keep coverage in font_test.go; no production change, new test file, or dependency.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the current main containing this stage.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). CI is ignored.
+
+
+## Font Stage 4067 — Cover ItemVariationData width-count boundary modes (2026-12-28)
+
+- [x] Add a LONG_WORDS case with the high flag set and zero 32-bit delta columns, proving both region values are still decoded as signed int16.
+- [x] Add an ordinary case where wordDeltaCount equals regionIndexCount, proving the row contains no trailing int8 section.
+- [x] Keep both cases in the existing mixed-width regression in font_test.go; no production changes, new test file, or dependency.
 - [ ] Obtain user-reported focused and full-suite validation on this main commit. CI is ignored.
 
-**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `656f911`. CI is ignored.
+**Status:** TEST COVERAGE COMMITTED; USER-LOCAL VALIDATION PENDING. Commit: `2fcaa7e`. CI is ignored.
