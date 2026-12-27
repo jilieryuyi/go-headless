@@ -8069,7 +8069,7 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify corresponding LookupFlags remain accepted when their required GDEF definitions are present.
 - [x] Keep tests grouped in the existing `font_test.go`.
 
-**Status:** TESTS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `46d3072a292d9c7d56f39c7b9c1bbcb1ba09a4d3`. The user's latest full-suite pass predates this test commit and is not treated as its validation.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed after Stages 4058 and 4059 were committed. Test commit: `46d3072a292d9c7d56f39c7b9c1bbcb1ba09a4d3`. CI results are excluded.
 
 **Next:** Validate Stage 4058, then audit GPOS Device/VariationIndex error propagation and overflow rollback across SinglePos, PairPos, cursive positioning, and mark attachment lookups. Add focused regressions for any missing failure-atomic paths. CI results are excluded.
 
@@ -8080,8 +8080,21 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Verify PairPos lookup match state and second-glyph consumption state are not committed on failure.
 - [x] Keep the regression in the existing `font_test.go`.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `ad10049014b6ea099ad1bade86e4f39514c0f6d2`. The user's latest full-suite pass predates this test commit and is not treated as its validation.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed after Stages 4058 and 4059 were committed. Test commit: `ad10049014b6ea099ad1bade86e4f39514c0f6d2`. CI results are excluded.
 
 **Audit finding:** Single ValueRecord execution stages changes in a local cluster copy; PairPos stages both glyphs before committing either; attachment and cursive entry points stage the complete cluster slice. The new regression specifically locks down the two-record PairPos boundary and its lookup-consumption bookkeeping.
 
 **Next:** Validate Stages 4058 and 4059 together. Then inspect contextual lookup rollback across nested PairPos/SinglePos/attachment execution and add a regression for any state or glyph mutation that escapes the existing parent-level staging. CI results are excluded.
+
+## Font shaping Stage 4060 — nested PairPos rollback and recursion-state cleanup — 2026-12-27
+
+- [x] Add a nested contextual sequence where a referenced PairPos successfully adjusts both glyphs before a later referenced LookupList index fails.
+- [x] Verify neither PairPos glyph adjustment escapes the failed parent contextual transaction.
+- [x] Verify the caller-owned active contextual recursion map is empty after the failure path.
+- [x] Keep the regression in the existing `font_test.go`.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Test commit: `c9b3cc3c48adffc113ea16ecae6bed7a9831d987`. The user's latest full-suite pass predates this new test commit and is not treated as its validation.
+
+**Audit result:** Contextual lookup execution stages its cluster slice at each matched-rule boundary and again for the complete top-level Lookup. Active recursion entries are removed with deferred cleanup. This regression extends the existing SinglePos/attachment rollback coverage to the two-glyph PairPos path and verifies recursion-state cleanup on failure.
+
+**Next:** Validate Stage 4060. Then add nested PairPos VariationIndex-failure rollback and successful nested PairPos composition tests; continue checking that lookup-local match/consumption state cannot leak between independent contextual invocations. CI results are excluded.
