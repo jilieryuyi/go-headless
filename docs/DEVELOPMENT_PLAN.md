@@ -305,8 +305,20 @@
 - [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape the discovered ligature followed by its covered combining mark.
 - [x] Resolve Anchor formats through the production anchor-position helper and independently calculate the final-component offsets, including the ligature advance.
 - [x] Verify the output glyph sequence, source-text integrity, exact ligature component metadata, and non-zero attachment displacement; no new test file.
-- [ ] Obtain user-reported focused and full local validation for commits `a4f1b16` and `deffcd1`.
+- [x] Obtain user-reported full local validation: `go test ./... -json -timeout=300s` passed after commits `a4f1b16` and `deffcd1`.
 
-**Status:** IN_PROGRESS — real-font MarkToLigature regression committed; local validation is pending. CI is ignored.
+**Status:** COMPLETED — real-font MarkToLigature regression passed the user's full local test suite. CI is ignored.
 
 **Acceptance:** A real font demonstrates that a selected MarkToLigature lookup attaches a combining mark to the correct ligature component with the expected non-zero displacement while preserving source clusters.
+
+### Stage 4u — Verify real-font GPOS MarkToMark attachment
+
+- [x] Add runtime discovery of a cmap-addressable parent mark, child mark, and matching class anchors from a selected DejaVu Sans Latin MarkToMark lookup.
+- [x] Extend the existing `TestSFNTShaperDejaVuSansGSUBRealFont` in `font_test.go` to shape a base followed by two combining marks through the full pipeline; do not add a test file.
+- [x] Independently resolve parent/child anchor coordinates and verify the child mark offset includes the parent's already-computed offset and intervening advance.
+- [x] Verify the source text, three-cluster sequence, selected mark glyph identities, and non-zero MarkToMark displacement.
+- [ ] Obtain user-reported focused and full local validation for commit `d71e87e`.
+
+**Status:** IN_PROGRESS — real-font MarkToMark regression committed; local validation is pending. CI is ignored.
+
+**Acceptance:** A selected real-font MarkToMark lookup attaches a combining mark to a preceding mark with the expected anchor displacement while preserving the base and both source mark clusters.
