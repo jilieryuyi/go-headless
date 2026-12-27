@@ -30637,6 +30637,44 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("zero-length glyph records at every offset boundary", func(t *testing.T) {
+		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
+		for _, longOffsets := range []bool{false, true} {
+			name := "short offsets"
+			if longOffsets {
+				name = "long offsets"
+			}
+			t.Run(name, func(t *testing.T) {
+				for _, tc := range []struct {
+					name string
+					glyphData [][]byte
+					wantEmpty []int
+				}{
+					{name: "all records empty", glyphData: [][]byte{nil, nil, nil}, wantEmpty: []int{0, 1, 2}},
+					{name: "leading and terminal records empty", glyphData: [][]byte{nil, validGlyph, nil}, wantEmpty: []int{0, 2}},
+					{name: "terminal record empty", glyphData: [][]byte{validGlyph, nil}, wantEmpty: []int{1}},
+				} {
+					t.Run(tc.name, func(t *testing.T) {
+						data := makeGvarStructuralTestTable(1, len(tc.glyphData), nil, longOffsets, tc.glyphData)
+						parsed, err := parseGvarTable(data, 1, len(tc.glyphData))
+						if err != nil {
+							t.Fatalf("parse gvar table with zero-length records: %v", err)
+						}
+						for _, glyphIndex := range tc.wantEmpty {
+							glyph, err := parsed.glyphVariationData(uint16(glyphIndex))
+							if err != nil {
+								t.Fatalf("read empty glyph record %d: %v", glyphIndex, err)
+							}
+							if len(glyph.tuples) != 0 || len(glyph.serializedData) != 0 || glyph.sharedPointNumbers {
+								t.Fatalf("empty glyph record %d = %+v; want an empty variation record", glyphIndex, glyph)
+							}
+						}
+					})
+				}
+			})
+		}
+	})
+
 	t.Run("directory and tuple corruption", func(t *testing.T) {
 		validGlyph := makeGvarStructuralTestGlyphData(gvarTupleEmbeddedPeak, 2, 16384)
 		valid := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{validGlyph})
