@@ -6,7 +6,7 @@
 - [x] Cover missing-language fallback to the script's default LangSys in the shaping path.
 - [ ] Re-run the focused end-to-end test and full local suite after fixing the missing test import.
 
-**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression; import fixed in `font_test.go`, validation pending.
+**Status:** IN_PROGRESS — user's first compile exposed a missing `reflect` import in the existing selector regression. The `reflect` import was present on remote `main`, but the same local error was reported again; removed all `reflect` references from that test to eliminate the dependency. Latest local validation pending.
 
 ---
 
