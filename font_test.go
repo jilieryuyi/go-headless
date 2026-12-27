@@ -18132,7 +18132,7 @@ func TestOpenTypeItemVariationStoreDecodesMixedDeltaWidths(t *testing.T) {
 	t.Run("ordinary multiple rows advance mixed-width cursor", func(t *testing.T) {
 		data := buildStore(1, []byte{0xfb, 0x2e}, []byte{0xf4})
 		binary.BigEndian.PutUint16(data[32:], 2) // Two rows.
-		copy(data[45:], []byte{0x7f, 0x80, 0x00}) // 32767, -128.
+		copy(data[45:], []byte{0x7f, 0xff, 0x80}) // 32767, -128.
 		store, err := parseOpenTypeItemVariationStore(data)
 		if err != nil {
 			t.Fatalf("parse ordinary multiple mixed-width rows: %v", err)
