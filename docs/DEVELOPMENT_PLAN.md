@@ -4,9 +4,9 @@
 - [x] Assert the complete-axis validation change continues to return a valid zero scalar for well-formed later axes.
 - [x] Keep coverage in `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main` (`c0049608`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reported the complete suite passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — valid inactive multi-axis cases are covered; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the complete local test suite passes on 2026-12-28. Changes are committed on `main`; CI is ignored.
 
 **Acceptance:** Ordinary and intermediate tuples remain inactive when any axis is outside support, without skipping validation of remaining axes; well-formed multi-axis inputs still return scalar zero. The user's full local test suite passes. CI is ignored.
 
