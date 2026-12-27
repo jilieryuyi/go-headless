@@ -2162,3 +2162,57 @@ func TestGPOSContextualNestedMarkToLigatureHonorsAttachmentFiltering(t *testing.
 		t.Fatalf("nested MarkToLigature mark = %+v, want offsets (-475,34) and unchanged advance", got)
 	}
 }
+
+
+// buildContextualMarkToLigatureGPOS constructs a parsed two-lookup GPOS table.
+// Lookup 0 is ContextPos/ChainContextPos; Lookup 1 is MarkToLigature with two
+// component anchors so execution must select the final component.
+func buildContextualMarkToLigatureGPOS(t *testing.T, lookupType uint16) []byte {
+	t.Helper()
+	if lookupType != 7 && lookupType != 8 {
+		t.Fatalf("unsupported contextual lookup type %d", lookupType)
+	}
+	base := buildContextualMarkToBaseGPOS(t, lookupType)
+	contextSubtableLen := 18
+	if lookupType == 8 {
+		contextSubtableLen = 38
+	}
+	nestedLookupStart := 44 + 6 + 8 + contextSubtableLen
+	gpos := make([]byte, len(base)+12)
+	copy(gpos, base[:nestedLookupStart+8])
+	binary.BigEndian.PutUint16(gpos[nestedLookupStart:], 5) // MarkToLigature.
+	binary.BigEndian.PutUint16(gpos[nestedLookupStart+2:], 0x0100)
+	binary.BigEndian.PutUint16(gpos[nestedLookupStart+4:], 1)
+	binary.BigEndian.PutUint16(gpos[nestedLookupStart+6:], 8)
+	sub := gpos[nestedLookupStart+8:]
+	binary.BigEndian.PutUint16(sub[0:], 1)
+	binary.BigEndian.PutUint16(sub[2:], 12) // MarkCoverage.
+	binary.BigEndian.PutUint16(sub[4:], 20) // LigatureCoverage.
+	binary.BigEndian.PutUint16(sub[6:], 1)  // ClassCount.
+	binary.BigEndian.PutUint16(sub[8:], 28) // MarkArray.
+	binary.BigEndian.PutUint16(sub[10:], 40) // LigatureArray.
+	binary.BigEndian.PutUint16(sub[12:], 1)
+	binary.BigEndian.PutUint16(sub[14:], 1)
+	binary.BigEndian.PutUint16(sub[16:], 3) // Mark glyph.
+	binary.BigEndian.PutUint16(sub[20:], 1)
+	binary.BigEndian.PutUint16(sub[22:], 1)
+	binary.BigEndian.PutUint16(sub[24:], 1) // Ligature glyph.
+	binary.BigEndian.PutUint16(sub[28:], 1)
+	binary.BigEndian.PutUint16(sub[30:], 0)
+	binary.BigEndian.PutUint16(sub[32:], 6)
+	binary.BigEndian.PutUint16(sub[34:], 1)
+	binary.BigEndian.PutUint16(sub[36:], 5)
+	binary.BigEndian.PutUint16(sub[38:], 6) // Mark anchor (5,6).
+	binary.BigEndian.PutUint16(sub[40:], 1)
+	binary.BigEndian.PutUint16(sub[42:], 4) // LigatureAttach offset.
+	binary.BigEndian.PutUint16(sub[44:], 2) // Two components.
+	binary.BigEndian.PutUint16(sub[46:], 6) // Component 1 anchor offset.
+	binary.BigEndian.PutUint16(sub[48:], 12) // Component 2 anchor offset.
+	binary.BigEndian.PutUint16(sub[50:], 1)
+	binary.BigEndian.PutUint16(sub[52:], 10)
+	binary.BigEndian.PutUint16(sub[54:], 20) // First component anchor.
+	binary.BigEndian.PutUint16(sub[56:], 1)
+	binary.BigEndian.PutUint16(sub[58:], 30)
+	binary.BigEndian.PutUint16(sub[60:], 40) // Final component anchor.
+	return gpos
+}
