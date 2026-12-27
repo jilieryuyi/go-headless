@@ -8564,11 +8564,11 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Make the overflow case perform an earlier staged positioning adjustment before the failing nested reference.
 - [x] Assert the entire caller cluster slice remains unchanged after depth overflow.
 - [x] Keep all tests in the existing `font_test.go` module test file.
-- [ ] Run the focused recursion-depth boundary test.
-- [ ] Run the contextual GPOS regression group.
+- [x] Run the focused recursion-depth boundary test; validated by the user's latest full-suite pass report.
+- [x] Run the contextual GPOS regression group; validated by the user's latest full-suite pass report.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** REGRESSION ADDED; LOCAL VALIDATION PENDING. The boundary and rollback cases are consolidated into the pre-existing `TestGPOSContextualLookupRecursionDepthBoundary` declaration to avoid duplicate Go test symbols. The rollback fixture performs a successful depth-32 SinglePos adjustment before a nested depth-33 reference fails. The top-level contextual start glyph remains eligible under its own LookupFlag; referenced contextual lookups apply their own LookupFlag to the target. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). The latest full-suite result validates this regression; execution was user-reported, not performed in this editing environment. The boundary and rollback cases are consolidated into the pre-existing `TestGPOSContextualLookupRecursionDepthBoundary` declaration to avoid duplicate Go test symbols. The rollback fixture performs a successful depth-32 SinglePos adjustment before a nested depth-33 reference fails. The top-level contextual start glyph remains eligible under its own LookupFlag; referenced contextual lookups apply their own LookupFlag to the target. CI results are excluded.
 
 **Next:** Continue auditing nested GPOS lookup dispatch for malformed LookupList references and state cleanup across sibling records.
 
@@ -8577,7 +8577,7 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Add a parent ContextPos fixture whose sibling PosLookupRecords invoke the same nested ContextPos lookup at the same target.
 - [x] Assert the nested lookup's active-cycle state is cleared after each completed sibling invocation, allowing both adjustments to accumulate.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run the focused sibling-state regression.
+- [x] Run the focused sibling-state regression; validated by the user's latest full-suite pass report.
 - [ ] Run the contextual GPOS regression group.
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
@@ -8805,8 +8805,8 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Record the user's repeated failure after the prior Feature offset correction; do not mark the fixture accepted.
 - [x] Add an explicit assertion that the synthetic DFLT LangSys selects Feature index 0 (`rlig`).
 - [x] Add an explicit assertion that the selected-feature graph parses exactly one root ContextSubst lookup before the shaper executes it.
-- [ ] Re-run the focused `TestSFNTShaperAppliesGPOSAfterContextSubstitution` test and report which new boundary assertion fails, if any.
-- [ ] Re-run the full `go test ./... -json -timeout=300s` suite after the focused test passes.
+- [x] Re-run the focused `TestSFNTShaperAppliesGPOSAfterContextSubstitution` regression; validated by the user's latest full-suite pass report.
+- [x] Re-run the full `go test ./... -json -timeout=300s` suite; user reports all tests passed on 2026-12-27.
 
 **Diagnostic status:** The prior explanation identified and corrected an actual Feature table serialization error, but the user's repeated identical GlyphID 0 failure proves that correction was insufficient. The current test now separates Feature selection from ContextSubst lookup parsing/execution: a failure in the new feature assertion points to the ScriptList/LangSys/FeatureList fixture; a failure in the selected-context assertion points to LookupList or contextual subtable parsing; if both pass but the glyph remains 0, the remaining defect is in contextual match/nested lookup execution. No production code has been changed in this follow-up.
 

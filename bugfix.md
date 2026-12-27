@@ -6776,3 +6776,11 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Validation:** User reports `go test ./... -json -timeout=300s` completed with all tests passing on 2026-12-27. This is user-reported local validation, not a command executed in this environment. CI results were not consulted.
 - **Status:** ACCEPTED based on the reported full-suite pass.
 - **Test commit:** `54c2b5d7c95ebbdb44d5a8f92ae09bbc9e975462`.
+
+
+## 2026-12-27 — Reconcile contextual shaping validation records
+
+- User reports the synchronized `main` checkout passes `go test ./... -json -timeout=300s`.
+- The latest full-suite result validates the existing Contextual GPOS recursion-depth/rollback regression (Stage 4089), nested sibling-state cleanup regression (Stage 4090), and GSUB→GPOS feature-selection diagnostic assertions (Stage 4097/4098 follow-up).
+- Updated the corresponding historical plan validation items to COMPLETED. No production code or test behavior changed in this documentation-only reconciliation.
+- Tests were not executed in this editing environment; no CI results were consulted.
