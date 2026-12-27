@@ -1090,20 +1090,20 @@
 - [ ] Keep all tests in the existing `font_test.go`; do not add a test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN PROGRESS — the user confirmed the preceding nonzero component-delta and nested-composite tests pass in the full local suite. This round adds point-attachment coverage: the second component attaches child point 1 to already-expanded parent point 0, then applies its own parent-space pseudo-point delta. It also adds a 2x transformed component with SCALED_COMPONENT_OFFSET and ROUND_XY_TO_GRID, asserting the transform/rounding occurs before the gvar placement delta. Public-entry tests reject an out-of-range child glyph, recursive cycle, maxp component-element overflow, and maxp expanded-point overflow. These newly added tests await user-local validation; a malformed serialized gvar tuple-domain case remains open.
+**Status:** IN PROGRESS — the user confirmed the initial nonzero component-delta and nested-composite tests pass. Added point-attachment coverage (child point 1 aligns to already-expanded parent point 0 before the component's own parent-space gvar delta), a 2x transformed/scaled-offset/grid-rounded XY case, and public-entry rejection tests for out-of-range child glyphs, cycles, maxp component-element overflow, and expanded-point overflow. These newly added tests await user-local validation. A malformed serialized gvar tuple-domain case remains open.
 
 **Acceptance:** Public variation-aware outline calls apply nonzero component deltas in parent coordinates after base placement rules; nested and point-attached components preserve OpenType ordering; transforms and rounding remain stable; malformed/budget-exceeding structures fail safely; static outlines remain unchanged; full local suite passes. CI is ignored.
 
 ## Stage 78 — Route composite gvar vertical phantom metrics through USE_MY_METRICS (2026-12-28)
 
-- [ ] Inspect the existing no-VVAR vertical metric fallback and determine whether it uses the requested composite glyph's phantom points or the recursively resolved last-USE_MY_METRICS source.
-- [ ] Reuse the shared composite metric-source resolver and outline/phantom loader for vertical metrics, preserving vertical phantom point ordering and sign conventions.
-- [ ] Keep VVAR authoritative when present; preserve static vertical metrics when gvar is absent.
-- [ ] Add synthetic direct, nested, last-component-precedence, no-flag, and empty-source vertical metric cases to the existing font_test.go.
-- [ ] Add conflicting composite-local vertical phantom deltas to prove inherited metric-source phantoms take precedence.
+- [x] Inspect the existing no-VVAR vertical metric fallback; it used the requested glyph's simple-outline path and did not resolve composite USE_MY_METRICS sources.
+- [x] Reuse the shared composite metric-source resolver and outline/phantom loader for vertical metrics, preserving pp3/pp4 ordering and existing advance/bearing sign conventions.
+- [x] Keep VVAR authoritative when present; preserve static vertical metrics when gvar is absent.
+- [x] Add synthetic direct, nested, last-component-precedence, no-flag, and empty-source vertical metric cases to the existing font_test.go.
+- [x] Add conflicting composite-local vertical phantom deltas to prove inherited metric-source phantoms take precedence.
 - [ ] Keep all tests in font_test.go; do not add a test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** PLANNED — Stage 76 completed and validated horizontal composite phantom routing. The same composite USE_MY_METRICS inheritance needs explicit verification for vertical advance/bearing fallback when VVAR is absent. This stage will first inspect current vertical metric semantics and reuse the established source-selection path only if the existing implementation does not already provide it.
+**Status:** IN PROGRESS — inspection found the no-VVAR path called the simple-glyph outline loader directly and therefore did not route composite vertical phantom metrics through USE_MY_METRICS. The fallback now resolves the same recursive last-flagged metric source used by horizontal metrics, then uses the shared simple/composite base/varied outline and phantom loader. VVAR and no-gvar static paths remain unchanged. Added synthetic vertical tests for last-component precedence, nested inheritance, no-flag composites with conflicting local phantom deltas, and an empty inherited metric glyph. New production and test changes await user-local validation.
 
 **Acceptance:** no-VVAR vertical metrics use the correct inherited glyph's varied vertical phantom points, including nested and last-component precedence; VVAR remains authoritative; empty glyphs and malformed data are handled safely; static/no-gvar behavior remains unchanged; full local suite passes. CI is ignored.
