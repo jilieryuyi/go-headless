@@ -1288,6 +1288,56 @@ func TestBuildTextLinesHonorsRightToLeftOverrideAndPDF(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesHonorsLeftToRightOverrideAndPDF(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	text := "A\u202dאב\u202cגD"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "\u202d", Advance: 0},
+		{Text: "א", Advance: 4},
+		{Text: "ב", Advance: 4},
+		{Text: "\u202c", Advance: 0},
+		{Text: "ג", Advance: 4},
+		{Text: "D", Advance: 4},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	var visible strings.Builder
+	var visibleStarts []int
+	directions := make(map[string]string)
+	for _, fragment := range lines[0].Fragments {
+		for _, span := range fragment.SourceSpans {
+			switch span.Text {
+			case "A", "א", "ב", "ג", "D":
+				visible.WriteString(span.Text)
+				visibleStarts = append(visibleStarts, span.StartByte)
+				directions[span.Text] = span.Direction
+			}
+		}
+	}
+	if got, want := visible.String(), "AאבגD"; got != want {
+		t.Fatalf("visible LRO order = %q, want %q", got, want)
+	}
+	if !reflect.DeepEqual(visibleStarts, []int{0, 4, 6, 11, 13}) {
+		t.Fatalf("visible source-byte order = %v, want [0 4 6 11 13]", visibleStarts)
+	}
+	if directions["א"] != "ltr" || directions["ב"] != "ltr" {
+		t.Fatalf("LRO directions = %#v, want א and ב ltr", directions)
+	}
+	if directions["ג"] != "rtl" {
+		t.Fatalf("post-PDF direction = %#v, want ג rtl", directions)
+	}
+}
+
 func TestBidiVisualClusterOrderPersistsNestedOverrideDirections(t *testing.T) {
 	texts := []string{"A", "\u202e", "B", "\u202d", "C", "\u202c", "D", "\u202c", "E"}
 	clusters := make([]visualTextCluster, len(texts))
