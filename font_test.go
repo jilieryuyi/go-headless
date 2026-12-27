@@ -30212,6 +30212,49 @@ func TestOpenTypeGvarStructuralParsing(t *testing.T) {
 		}
 	})
 
+	t.Run("parsed shared point numbers feed multiple tuples independently", func(t *testing.T) {
+		const dataOffset = 16
+		glyphData := make([]byte, dataOffset+12)
+		binary.BigEndian.PutUint16(glyphData[0:], gvarSharedPointNumbers|2)
+		binary.BigEndian.PutUint16(glyphData[2:], dataOffset)
+		binary.BigEndian.PutUint16(glyphData[4:], 4)
+		binary.BigEndian.PutUint16(glyphData[6:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(glyphData[8:], 16384)
+		binary.BigEndian.PutUint16(glyphData[10:], 4)
+		binary.BigEndian.PutUint16(glyphData[12:], gvarTupleEmbeddedPeak)
+		binary.BigEndian.PutUint16(glyphData[14:], 8192)
+		copy(glyphData[dataOffset:], []byte{
+			2, 1, 0, 2, // shared points 0 and 2
+			1, 1, 2, 0x81, // tuple 0: X=1,2; Y=0,0
+			1, 0xff, 0xfe, 0x81, // tuple 1: X=-1,-2; Y=0,0
+		})
+
+		data := makeGvarStructuralTestTable(1, 1, nil, false, [][]byte{glyphData})
+		parsed, err := parseGvarTable(data, 1, 1)
+		if err != nil {
+			t.Fatalf("parse shared-point multi-tuple gvar table: %v", err)
+		}
+		glyph, err := parsed.glyphVariationData(0)
+		if err != nil {
+			t.Fatalf("parse shared-point multi-tuple glyph: %v", err)
+		}
+		decoded, err := glyph.decodeTupleVariations(5)
+		if err != nil {
+			t.Fatalf("decode shared points across tuples: %v", err)
+		}
+		if len(decoded) != 2 {
+			t.Fatalf("decoded tuple count = %d, want 2", len(decoded))
+		}
+		wantX := [][]int16{{1, 2}, {-1, -2}}
+		for i := range decoded {
+			if decoded[i].allPoints || !reflect.DeepEqual(decoded[i].points, []uint16{0, 2}) ||
+				!reflect.DeepEqual(decoded[i].xDeltas, wantX[i]) ||
+				!reflect.DeepEqual(decoded[i].yDeltas, []int16{0, 0}) {
+				t.Fatalf("tuple %d = %+v; want shared points [0 2] and X deltas %v", i, decoded[i], wantX[i])
+			}
+		}
+	})
+
 	t.Run("shared peak and long offsets", func(t *testing.T) {
 		glyphData := makeGvarStructuralTestGlyphData(0, 2)
 		data := makeGvarStructuralTestTable(1, 1, [][]int16{{8192}}, true, [][]byte{glyphData})
