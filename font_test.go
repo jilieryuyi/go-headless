@@ -29795,6 +29795,21 @@ func TestVVARAbsentOptionalMapsLeaveMetricsUnchanged(t *testing.T) {
 func TestParseVVARTableRejectsMalformedTables(t *testing.T) {
 	store := makeHVARItemVariationStore(100, 200)
 	valid := makeVVARTable(store, [4][]byte{nil, nil, nil, nil})
+
+	for _, headerLength := range []int{0, 1, 7, 8, 23} {
+		t.Run(fmt.Sprintf("reject truncated header length %d", headerLength), func(t *testing.T) {
+			if _, err := parseVVARTable(valid[:headerLength], 1); err == nil {
+				t.Fatalf("accepted VVAR header truncated to %d bytes", headerLength)
+			}
+		})
+	}
+	for _, axisCount := range []int{0, 2} {
+		t.Run(fmt.Sprintf("reject fvar axis count %d", axisCount), func(t *testing.T) {
+			if _, err := parseVVARTable(valid, axisCount); err == nil || !strings.Contains(err.Error(), "axis count") {
+				t.Fatalf("VVAR axis count mismatch error = %v, want axis-count error", err)
+			}
+		})
+	}
 	mapBeforeStore := makeVVARTable(store, [4][]byte{nil, nil, nil, []byte{0, 0, 0, 1, 0}})
 	mapOffset := int(binary.BigEndian.Uint32(mapBeforeStore[20:24]))
 	binary.BigEndian.PutUint16(mapBeforeStore[mapOffset+2:], 0)
