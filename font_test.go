@@ -37438,6 +37438,7 @@ func FuzzOpenTypeContextPositionFormat1(f *testing.F) {
 		{0, 1, 0, 0, 0, 1},
 		{0, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
 		{0, 2, 0, 8, 0, 0, 0, 0},
+		[]byte{0, 1, 0, 24, 0, 2, 0, 12, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 4, 0, 6},
 	}
 	for _, seed := range seeds {
 		f.Add(seed, uint16(64), uint16(8))
@@ -37490,6 +37491,7 @@ func FuzzOpenTypeChainContextPositionFormat1(f *testing.F) {
 		{0, 1, 0, 0, 0, 1},
 		{0, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff},
 		{0, 2, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0},
+		[]byte{0, 1, 0, 24, 0, 2, 0, 12, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 4, 0, 6},
 	}
 	for _, seed := range seeds {
 		f.Add(seed, uint16(64), uint16(8))
