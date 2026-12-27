@@ -37389,6 +37389,48 @@ func TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets(t *testing.T) {
 	}
 }
 
+func TestOpenTypeCoverageFormat1GlyphArrayValidation(t *testing.T) {
+	validCases := []struct {
+		name string
+		data []byte
+		want []uint16
+	}{
+		{name: "empty glyph array", data: []byte{0, 1, 0, 0}, want: []uint16{}},
+		{name: "single glyph", data: []byte{0, 1, 0, 1, 0, 5}, want: []uint16{5}},
+		{name: "multiple ordered glyphs", data: []byte{0, 1, 0, 4, 0, 1, 0, 3, 0, 7, 0, 9}, want: []uint16{1, 3, 7, 9}},
+	}
+	for _, tc := range validCases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := parseOpenTypeCoverage(tc.data, 10)
+			if err != nil {
+				t.Fatalf("valid Format 1 Coverage rejected: %v", err)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("Format 1 glyphs = %v, want %v", got, tc.want)
+			}
+		})
+	}
+
+	invalidCases := []struct {
+		name string
+		data []byte
+		glyphCount uint16
+	}{
+		{name: "duplicate glyph IDs", data: []byte{0, 1, 0, 2, 0, 4, 0, 4}, glyphCount: 10},
+		{name: "descending glyph IDs", data: []byte{0, 1, 0, 3, 0, 2, 0, 1, 0, 3}, glyphCount: 10},
+		{name: "glyph equals glyph count", data: []byte{0, 1, 0, 1, 0, 8}, glyphCount: 8},
+		{name: "truncated glyph array", data: []byte{0, 1, 0, 2, 0, 1}, glyphCount: 10},
+		{name: "truncated header", data: []byte{0, 1, 0}, glyphCount: 10},
+	}
+	for _, tc := range invalidCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got, err := parseOpenTypeCoverage(tc.data, tc.glyphCount); err == nil {
+				t.Fatalf("malformed Format 1 Coverage accepted as %v", got)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageFormat2RangeValidation(t *testing.T) {
 	valid := []byte{
 		0, 2, 0, 2, // Format 2, two range records.

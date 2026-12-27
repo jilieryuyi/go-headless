@@ -1789,9 +1789,20 @@
 - [x] For every accepted input, verify exact encoded count, glyph-by-glyph preservation, strict ordering, glyph-count bounds, and deterministic repeat parsing.
 - [x] Keep fuzz coverage in the existing `font_test.go`; no new test file or production-code change.
 - [x] Commit implementation directly to `main`: `78838173` (fuzz target and plan; validation remains pending).
+- [x] Run user-local `go test ./... -json -timeout=300s` — user confirmed all tests passed on 2026-12-28.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
+
+**Acceptance:** Every accepted Coverage Format 1 table returns exactly its encoded glyph array, with strictly increasing in-range glyph IDs and deterministic repeated decoding.
+
+## Stage 244 — Add deterministic OpenType Coverage Format 1 glyph-array regression matrix (2026-12-28)
+
+- [x] Add positive Format 1 cases for empty, single-glyph, and multiple ordered glyph arrays.
+- [x] Add rejection cases for duplicate IDs, descending IDs, glyph IDs equal to glyphCount, truncated arrays, and truncated headers.
+- [x] Keep the table-driven regression in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
 - [ ] Commit the validated stage directly to `main`.
 
-**Status:** IN_PROGRESS — Format 1 semantic fuzz invariants added; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — deterministic Format 1 parser regression matrix added; awaiting user-local full-suite validation. CI is ignored.
 
-**Acceptance:** Every accepted Coverage Format 1 table returns exactly its encoded glyph array, with strictly increasing in-range glyph IDs and deterministic repeated decoding.
+**Acceptance:** Coverage Format 1 accepts empty and strictly increasing in-range glyph arrays and rejects malformed lengths, duplicate/descending IDs, and out-of-font glyph IDs.
