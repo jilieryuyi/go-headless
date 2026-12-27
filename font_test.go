@@ -36980,7 +36980,7 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {		// Two PosClassRule ent
 
 
 func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {		// Two ChainPosClassRule entries alias the same bounded rule payload.
-		{0, 2, 0, 30, 0, 36, 0, 42, 0, 48, 0, 1, 0, 14, 0, 2, 0, 6, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1},
+		{0, 2, 0, 30, 0, 36, 0, 42, 0, 48, 0, 1, 0, 14, 0, 2, 0, 6, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0},
 
 	seeds := [][]byte{
 		nil,
