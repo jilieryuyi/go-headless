@@ -5891,7 +5891,8 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [x] Parse input, backtrack, and lookahead Coverage tables using subtable-relative offsets.
 - [x] Bound each Coverage by the next sibling offset and reject duplicate/overlapping structural offsets.
 - [x] Validate input Coverage/substitute count agreement and every output glyph against maxp.
-- [x] Add focused parser tests for nearest-first backtrack data, lookahead data, duplicate offsets, count mismatch, output glyph range, and truncation.
+- [x] Add focused parser tests for nearest-first backtrack data, lookahead data, duplicate offsets, count mismatch, output glyph range, and sibling-boundary truncation.
+- [x] Permit GSUB ExtensionSubst to wrap Lookup Type 8.
 - [ ] Run `go test ./... -json -timeout=300s` after synchronizing the earlier ClassDef compile fix and this parser addition.
 - [ ] Integrate Type 8 into selected Lookup parsing and reverse-direction execution in the SFNT shaping pipeline.
 
