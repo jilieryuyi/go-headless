@@ -104,8 +104,20 @@
 - [x] Assert both malformed references fail with the specific VariationIndex bounds diagnostic rather than silently producing a coordinate.
 - [x] Keep coverage in the existing `font_test.go`; no new test file and no production-code change.
 - [x] Commit directly to `main` (`84a75eb5`).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28.
 
-**Status:** IN PROGRESS — malformed avar 2.0 map references are covered through public coordinate normalization; full local validation is pending. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — explicit avar 2.0 map references reject out-of-range outer and inner indices; the user confirmed the complete local suite passed. CI is ignored.
 
 **Acceptance:** avar 2.0 normalization rejects out-of-range outer and inner VariationIndex references with actionable errors; complete local tests pass. CI is ignored.
+## Stage 128 — Cover implicit avar 2.0 VariationIndex bounds (2026-12-28)
+
+- [x] Add end-to-end coverage for the implicit `(outer=0, inner=axisIndex)` mapping used when AxisIndexMapOffset is zero.
+- [x] Construct a valid ItemVariationStore whose ItemVariationData has no delta rows, so the implicit index is invalid without making the store structurally malformed.
+- [x] Assert public variation-coordinate normalization returns the missing-inner-index diagnostic.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production-code change.
+- [x] Commit directly to `main` (`26841a7d`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — implicit avar 2.0 index fallback is now covered for a missing delta row; full local validation is pending. CI is ignored.
+
+**Acceptance:** avar 2.0 rejects an invalid implicit VariationIndex as well as invalid explicit map references; complete local tests pass. CI is ignored.
