@@ -1761,7 +1761,8 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 		componentIndex := len(attach.Components) - 1
 		if mark.LigatureSpanContinuation {
 			componentIndex = 0
-			for k := baseIndex + 1; k < i && componentIndex+1 < len(base.LigatureComponents); k++ {
+			componentMappingValid := true
+			for k := baseIndex + 1; k < i; k++ {
 				candidate := &shaped.Clusters[k]
 				if candidate.HasGlyph || !candidate.LigatureSpanContinuation {
 					continue
@@ -1774,32 +1775,42 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 					// component instead of routing it through the multi-
 					// component metadata path.
 					sourceText, _ := splitTrailingVariationSelectors(candidate.Text)
-					if sourceText != "" && !isOnlyUnicodeVariationSelectors(sourceText) && componentIndex+1 < len(base.LigatureComponents) {
-						nextText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
-						if sourceText == nextText {
-							componentIndex++
-						}
+					if sourceText == "" || isOnlyUnicodeVariationSelectors(sourceText) {
+						continue
 					}
+					if componentIndex+1 >= len(base.LigatureComponents) {
+						componentMappingValid = false
+						break
+					}
+					nextText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
+					if sourceText != nextText {
+						componentMappingValid = false
+						break
+					}
+					componentIndex++
 					continue
 				}
 				nextIndex := componentIndex
-				matched := true
 				for _, sourceComponent := range components {
 					if nextIndex+1 >= len(base.LigatureComponents) {
-						matched = false
+						componentMappingValid = false
 						break
 					}
 					nextComponentText, _ := splitTrailingVariationSelectors(base.LigatureComponents[nextIndex+1])
 					sourceComponentText, _ := splitTrailingVariationSelectors(sourceComponent)
 					if sourceComponentText == "" || sourceComponentText != nextComponentText {
-						matched = false
+						componentMappingValid = false
 						break
 					}
 					nextIndex++
 				}
-				if matched {
-					componentIndex = nextIndex
+				if !componentMappingValid {
+					break
 				}
+				componentIndex = nextIndex
+			}
+			if !componentMappingValid {
+				continue
 			}
 		}
 		component := attach.Components[componentIndex]
