@@ -1,3 +1,18 @@
+## Stage 62 — Correct shared-point gvar composite fixture encoding (2026-12-28)
+
+- [x] Trace `TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas` to the packed shared-point number stream in its synthetic glyph variation record.
+- [x] Confirm the stream format requires a point count, a run-control byte, and the point-index delta; the previous two-byte fixture omitted the run-control byte.
+- [x] Correct the existing `font_test.go` fixture from `{1, 0}` to `{1, 0, 0}`; retain the tuple's declared four-byte X/Y delta payload size because shared point numbers are stored outside each tuple's dataSize.
+- [x] Preserve strict production truncation checks in `font_gvar.go`; no parser relaxation and no new test file.
+- [x] Commit the fixture correction directly to `main` (`72ac9588`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing this commit. CI is ignored.
+
+**Status:** IN_PROGRESS — the malformed fixture encoding is corrected and committed; full-suite local validation is pending.
+
+**Acceptance:** The shared sparse-point stream decodes one point at index zero; the tuple consumes exactly its four-byte X/Y delta payload; the composite outline shifts only component zero by (+5,+2); malformed/truncated shared-point streams remain rejected; the user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 61 — Correct composite-glyph point-attachment fixture encoding (2026-12-28)
 
 - [x] Read the current plan and trace the reported failure to `TestParseCompositeGlyphComponentsPreservesVariationPointOrder`.
