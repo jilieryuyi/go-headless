@@ -492,10 +492,22 @@
 - [x] Extend VariableFontMetrics with explicit vertical-metric availability and apply vasc, vdsc, and vlgp using normalized MVAR coordinates and signed-range validation.
 - [x] Preserve behavior when vhea is absent and keep the static Metrics API and original vhea bytes unchanged.
 - [x] Add synthetic regressions in existing font_test.go for positive/negative vertical deltas, absent vhea, truncated vhea, unsupported versions, and signed-range overflow. Do not add a new test file.
-- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+- [x] Obtain user-reported focused and full local validation: `go test ./... -json -timeout=300s` passed on 2026-12-27.
 
-**Status:** IN_PROGRESS — Stage 41 is validated by the user's full-suite pass. Stage 42 vertical global metric parsing, MVAR tag application, and synthetic regressions are committed on main; local validation is pending. CI is ignored.
+**Status:** COMPLETED — vhea global metrics reflect vasc/vdsc/vlgp at normalized coordinates; malformed vhea tables and out-of-range adjusted metrics are rejected; fonts without vhea retain explicit unavailable state; static metrics remain unchanged. The user reports the full local suite passes. CI is ignored.
 
 **Acceptance:** vhea global metrics reflect vasc/vdsc/vlgp at normalized coordinates; malformed vhea tables and out-of-range adjusted metrics are rejected; fonts without vhea retain explicit unavailable state; static metrics remain unchanged. CI is ignored.
+
+### Stage 43 — Apply remaining OS/2 MVAR subscript, superscript, and strikeout metrics (2026-12-27)
+
+- [x] Extend `VariableFontMetrics` with explicit availability and fractional values for OS/2 subscript/superscript sizes and offsets plus strikeout size/position.
+- [x] Parse the ten corresponding signed OS/2 fields from the existing validated version-0+ OS/2 header without changing static APIs or source table bytes.
+- [x] Apply MVAR tags `sbxs`, `sbys`, `sbxo`, `sbyo`, `spxs`, `spys`, `spxo`, `spyo`, `strs`, and `stro` only when OS/2 metrics are present; reject non-finite or signed-16-bit overflow results.
+- [x] Add positive/negative delta coverage and strikeout signed-overflow coverage to the existing `font_test.go`; do not add a new test file.
+- [ ] Obtain user-reported focused and full local validation. CI remains ignored.
+
+**Status:** IN_PROGRESS — implementation and regression tests committed directly to `main`; awaiting user-local validation. This editing environment does not execute the Go test suite. CI is ignored.
+
+**Acceptance:** All ten MVAR tags adjust the corresponding OS/2 fields in normalized variation space; signed-range overflow is rejected; static metrics and fonts without OS/2 remain unchanged; focused and full local tests pass. CI is ignored.
 
 **Acceptance:** All listed OS/2 metrics use normalized MVAR deltas when their corresponding fields exist; absent/version-inapplicable fields remain explicitly unavailable; malformed OS/2 data and out-of-range adjusted values are rejected; static font metrics remain unchanged. CI is ignored.
