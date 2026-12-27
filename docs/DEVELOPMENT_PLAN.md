@@ -8973,6 +8973,6 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [ ] Run `TestSFNTShaperAppliesGPOSAfterChainContextMarkAttachmentTypeFromGDEF` on the synchronized latest `main`.
 - [ ] Run `go test ./... -json -timeout=300s` after the new handoff regression is added.
 
-**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commit: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739`. No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
+**Status:** TEST IMPLEMENTATION COMMITTED; LOCAL VALIDATION PENDING. Test commits: `07a59aa0c86fc4a9f0bef3ecf12ea53819c6d739` (initial handoff fixture) and `9ac8ea977ec377db17d0fdf401b71391d05c0e14` (correct MarkAttachmentType mark-text assertion). No production code changed. Do not mark this stage passed until the focused and full tests are reported successful.
 
 **Next:** Exercise GPOS LookupFlag filtering after GSUB substitutions, including IgnoreMarks and GDEF UseMarkFilteringSet, and confirm positioning targets the intended visible glyph without consuming preserved mark clusters.
