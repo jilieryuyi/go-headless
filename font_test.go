@@ -10818,22 +10818,29 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	binary.BigEndian.PutUint16(gsub[152:], 1)
 	binary.BigEndian.PutUint16(gsub[154:], 1) // alternate Lookup 1
 
-	fontData := make([]byte, len(gsub)+20+10+6)
-	copy(fontData, gsub)
-	headOffset := uint32(len(gsub))
-	hheaOffset := headOffset + 20
-	maxpOffset := hheaOffset + 10
-	binary.BigEndian.PutUint16(fontData[int(headOffset)+18:], 1000)
-	binary.BigEndian.PutUint16(fontData[int(maxpOffset)+4:], 4)
-	font := &FontContainer{
-		data: fontData,
-		tables: map[string]FontTable{
-			"GSUB": {Offset: 0, Length: uint32(len(gsub))},
-			"head": {Offset: headOffset, Length: 20},
-			"hhea": {Offset: hheaOffset, Length: 10},
-			"maxp": {Offset: maxpOffset, Length: 6},
-		},
+	head := make([]byte, 54)
+	binary.BigEndian.PutUint16(head[18:], 1000)
+	hhea := make([]byte, 36)
+	binary.BigEndian.PutUint16(hhea[34:], 4)
+	maxp := make([]byte, 6)
+	binary.BigEndian.PutUint16(maxp[4:], 4)
+	hmtx := make([]byte, 16)
+	for i, advance := range []uint16{500, 400, 450, 700} {
+		binary.BigEndian.PutUint16(hmtx[i*4:], advance)
 	}
+	fontData := make([]byte, 0, len(gsub)+len(head)+len(hhea)+len(maxp)+len(hmtx))
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GSUB", gsub)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	appendTable("hmtx", hmtx)
+	font := &FontContainer{data: fontData, tables: tables}
 	entries, err := font.parseSelectedGSUBLigatureLookupEntriesWithCoordinates(nil)
 	if err != nil {
 		t.Fatalf("parse GSUB with FeatureVariations: %v", err)
@@ -10846,6 +10853,17 @@ func TestSelectedGSUBFeatureVariationsReplaceBaseFeatureLookups(t *testing.T) {
 	}
 	if got := entries[0].SingleSubtables[1]; got != 3 {
 		t.Fatalf("alternate SingleSubst output = %d, want glyph 3", got)
+	}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{{Text: "a", GlyphID: 1, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: font}).applyGSUBSubstitutions(&shaped, 1); err != nil {
+		t.Fatalf("apply GSUB FeatureVariations replacement through shaping: %v", err)
+	}
+	if len(shaped.Clusters) != 1 || shaped.Clusters[0].GlyphID != 3 {
+		t.Fatalf("shaped FeatureVariations result = %#v, want one cluster with alternate glyph 3", shaped.Clusters)
+	}
+	if shaped.Clusters[0].Advance != 700 {
+		t.Fatalf("alternate glyph advance = %v, want 700 after GSUB metric recomputation", shaped.Clusters[0].Advance)
 	}
 }
 
