@@ -30993,6 +30993,46 @@ func TestFontMetricsWithMVAROS2SubSuperscriptAndStrikeout(t *testing.T) {
 	}
 }
 
+func TestFontMetricsWithMVAROS2SubSuperscriptRejectsSignedOverflow(t *testing.T) {
+	for _, tc := range []struct {
+		tag string
+		offset int
+	}{
+		{tag: "sbxs", offset: 10},
+		{tag: "sbys", offset: 12},
+		{tag: "sbxo", offset: 14},
+		{tag: "sbyo", offset: 16},
+		{tag: "spxs", offset: 18},
+		{tag: "spys", offset: 20},
+		{tag: "spxo", offset: 22},
+		{tag: "spyo", offset: 24},
+	} {
+		for _, boundary := range []struct {
+			name string
+			base, delta int16
+		}{
+			{name: "positive overflow", base: 32767, delta: 1},
+			{name: "negative underflow", base: -32768, delta: -1},
+		} {
+			t.Run(tc.tag+"/"+boundary.name, func(t *testing.T) {
+				store := makeHVARItemVariationStore(boundary.delta)
+				records := []struct {
+					tag string
+					outer, inner uint16
+				}{{tag: tc.tag, outer: 0, inner: 0}}
+				font := buildOS2MVARTestFont(2, 96, makeMVARTable(store, records, 8))
+				os2, _ := font.Table("OS/2")
+				binary.BigEndian.PutUint16(os2[tc.offset:tc.offset+2], uint16(boundary.base))
+				offset := font.tables["OS/2"].Offset
+				copy(font.data[offset:offset+uint32(len(os2))], os2)
+				if _, err := font.FontMetricsWithVariations(map[string]float64{"wght": 200}); err == nil {
+					t.Fatalf("expected MVAR %s adjustment %d + (%d) to reject signed int16 overflow", tc.tag, boundary.base, boundary.delta)
+				}
+			})
+		}
+	}
+}
+
 func TestFontMetricsWithMVAROS2XHeightCapHeightRejectsSignedOverflow(t *testing.T) {
 	for _, tc := range []struct {
 		name string
