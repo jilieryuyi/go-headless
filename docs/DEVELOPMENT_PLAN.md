@@ -7,7 +7,7 @@
 
 **Status:** IMPLEMENTED — VALIDATION PENDING.
 
-**Evidence:** User-reported package compilation failure identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commit `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2`. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
+**Evidence:** User-reported package compilation failure identified three stale calls at the horizontal, RTL vertical, and LTR vertical cursive-anchor alignment checks. Updated `font_gpos.go` in commits `2ace1aeb1e97d5b3c43c70a5b60001b25ce6ccd2` and `5e475215477ed5c7cc4dc16f2f5ce9c810e190ee`; a follow-up verification caught and corrected the remaining LTR vertical call as well. The two-coordinate validator is shared with MarkToBase, MarkToLigature, and MarkToMark; the omitted coordinate is explicitly zero because each cursive check validates only the axis being updated. No test or validation result is claimed from this editing environment. CI is excluded from development decisions.
 
 ---
 
