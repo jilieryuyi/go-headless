@@ -18696,6 +18696,29 @@ func TestOpenTypeVariationRegionScalarAndDeltaEvaluation(t *testing.T) {
 	}
 }
 
+func TestOpenTypeVariationRegionScalarRejectsInvalidNormalizedCoordinates(t *testing.T) {
+	region := variationRegion{Axes: []variationRegionAxis{
+		{Start: -1, Peak: 0.5, End: 1},
+	}}
+	for _, tc := range []struct {
+		name string
+		coordinate float64
+	}{
+		{name: "below normalized minimum", coordinate: math.Nextafter(-1, math.Inf(-1))},
+		{name: "above normalized maximum", coordinate: math.Nextafter(1, math.Inf(1))},
+		{name: "negative infinity", coordinate: math.Inf(-1)},
+		{name: "positive infinity", coordinate: math.Inf(1)},
+		{name: "not a number", coordinate: math.NaN()},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := variationRegionScalar(region, []float64{tc.coordinate}); err == nil ||
+				!strings.Contains(err.Error(), "invalid normalized variation coordinate") {
+				t.Fatalf("scalar error = %v, want invalid normalized variation coordinate", err)
+			}
+		})
+	}
+}
+
 func TestOpenTypeVariationRegionZeroPeakAxisIsIgnored(t *testing.T) {
 	region := variationRegion{Axes: []variationRegionAxis{
 		{Start: -1, Peak: 0, End: 1},
