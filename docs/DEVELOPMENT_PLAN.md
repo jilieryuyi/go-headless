@@ -252,9 +252,9 @@
 - [x] Cover both implicit glyph-index mapping and explicit DeltaSetIndexMap selection for HVAR and VVAR.
 - [x] Reuse the existing `font_test.go` metric fixture builders; do not add a test file.
 - [x] Commit the regression directly to `main` (`3521d09d`, encoding correction `cd61d478`, compile/API assertion corrections `152bf9d1`, `a7c10ca9`).
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local focused and full test validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — end-to-end tests now assert HVAR advance width 440 and VVAR advance height 840 for compact and LONG_WORDS negative deltas, through both implicit and explicit maps. The initial user build exposed a test call using the wrong VVAR helper signature; corrected it to pass map index and glyph ID, and corrected expected base metrics for glyph 1. Awaiting user-local revalidation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — end-to-end tests assert HVAR advance widths 440/540 and VVAR advance heights 840/740 for glyphs 0/1, across compact and LONG_WORDS negative deltas and implicit/explicit maps. User confirmed the complete local suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both public metric APIs apply signed deltas without truncation or unsigned conversion and preserve implicit/explicit map semantics; complete local tests pass. CI is ignored.
 
@@ -265,9 +265,9 @@
 - [x] Use repeated region references to prove both signed columns contribute to the final ascent adjustment.
 - [x] Reuse `font_test.go` and the existing MVAR font/table helpers; do not add a test file.
 - [x] Commit the regression directly to `main`.
-- [ ] Obtain user-local focused and full test validation; ignore CI.
+- [x] Obtain user-local full test validation — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; ignore CI.
 
-**Status:** IMPLEMENTED; LOCAL VALIDATION PENDING — the new public-API regression expects the base ascent 800 to receive the compact or LONG_WORDS signed delta sum (-40 + -20), producing 740. Stage 139 remains pending user-local validation as well.
+**Status:** COMPLETED AND LOCALLY VALIDATED — MVAR compact and LONG_WORDS negative columns (-40 and -20) are verified through `FontMetricsWithVariations`, producing ascent 740 from the base 800. User confirmed the complete local suite passed on 2026-12-28. Stage 139 was validated by the same full-suite result. CI is ignored.
 
 **Acceptance:** MVAR compact and LONG_WORDS signed values survive parsing, normalized coordinate evaluation, and public font-metric application; full local tests pass. CI is ignored.
 
