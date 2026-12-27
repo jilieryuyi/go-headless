@@ -1667,6 +1667,7 @@
 - [x] Assert all input positions decode in order and retain their individual glyph values.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
 - [ ] Run user-local `go test ./... -json -timeout=300s` and record the result.
+- [x] Commit the implementation directly to `main`: `fb642b5a` (validation remains pending).
 - [ ] Commit the validated stage directly to `main`.
 
 **Status:** IN_PROGRESS — stress regression added; awaiting user-local full-suite validation. CI is ignored.
