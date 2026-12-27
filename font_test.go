@@ -27650,6 +27650,7 @@ func TestSFNTShaperGoRegularRealFont(t *testing.T) {
 			if err != nil {
 				t.Fatalf("parse Go font: %v", err)
 			}
+			shaper := SFNTShaper{Font: font}
 			metrics, err := font.Metrics()
 			if err != nil {
 				t.Fatalf("read Go font metrics: %v", err)
