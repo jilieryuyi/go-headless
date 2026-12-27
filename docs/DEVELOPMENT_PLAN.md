@@ -8835,9 +8835,24 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Require the three-glyph context [2, 0, 3] before dispatching nested SingleSubst Lookup 2 on SequenceIndex 0.
 - [x] Assert the resulting glyph stream is [2, 1, 3], proving neighboring context glyphs remain unchanged while the input is substituted.
 - [x] Assert the substituted glyph's hmtx advance is recomputed to 500 and selected GPOS adds 25, producing 525.
-- [ ] Run the focused TestSFNTShaperAppliesGPOSAfterContextSubstitution test on the latest main.
-- [ ] Run go test ./... -json -timeout=300s on the latest main.
+- [x] Run the focused TestSFNTShaperAppliesGPOSAfterContextSubstitution test on the latest main (user's full-suite pass confirms it passes).
+- [x] Run go test ./... -json -timeout=300s on the latest main (user reports all tests passed).
 
-**Status:** TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. This stage adds non-empty backtrack and lookahead coverage to the existing ChainContextSubst→GPOS regression. It is a synthetic-table integration test only; no production code changed and no test file was added. Commit: 742b598adcd7a4120f82e1972321d9638c6ff426. CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). The ChainContextSubst rule matches the non-empty backtrack/input/lookahead sequence [2, 0, 3], dispatches nested SingleSubst on the input glyph, and hands the resulting glyph to GPOS. Commit: 742b598adcd7a4120f82e1972321d9638c6ff426. CI results are excluded.
 
 **Next:** After validation, add a context where LookupFlag filtering causes ignored glyphs to be skipped consistently by ChainContextSubst matching, while preserving their clusters and applying the nested lookup only to the intended SequenceIndex. Then verify GPOS sees the substituted visible glyph stream.
+
+
+## Font shaping Stage 4100 — ChainContextSubst IgnoreMarks across GPOS handoff
+
+- [x] Extend the existing ChainContextSubst→GPOS integration regression; no new test file.
+- [x] Set the root ChainContextSubst LookupFlag to IgnoreMarks and add a GDEF GlyphClassDef identifying glyph 5 as a mark.
+- [x] Place ignored marks between the backtrack and input glyph, and between the input and lookahead glyph; require matching to skip both marks.
+- [x] Assert the nested SingleSubst applies to the intended input glyph only, while both ignored mark clusters remain present with their original text and glyph IDs.
+- [x] Assert GPOS still applies to the substituted visible glyph and produces the expected 525 advance.
+- [ ] Run the focused TestSFNTShaperAppliesGPOSAfterContextSubstitution test on latest main.
+- [ ] Run go test ./... -json -timeout=300s on latest main.
+
+**Status:** TEST FIXTURE COMMITTED; LOCAL VALIDATION PENDING. This stage exercises root LookupFlag filtering over non-empty ChainContextSubst backtrack and lookahead, verifies ignored clusters are preserved, and validates the GSUB→GPOS handoff. No production code changed. Commit: fd8c1b163c6503c63f1700fd8933d199b57c29aa. CI results are excluded.
+
+**Next:** After validation, cover UseMarkFilteringSet and MarkAttachmentType filtering for ChainContextSubst, including nested lookup flag independence and preservation of excluded marks. Then add a GPOS regression proving the positioning lookup sees the substituted glyph while not consuming or deleting filtered clusters.
