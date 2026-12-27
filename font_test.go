@@ -35261,11 +35261,13 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 		name string
 		data []byte
 		want int
+		wantEntries []deltaSetIndex
 		wantErr string
 	}{
-		{name: "format 0", data: []byte{0, 0, 0, 2, 0, 1}, want: 6},
-		{name: "format 1", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: 8},
-		{name: "format 1 maximum entry width", data: []byte{1, 0x30, 0, 0, 0, 1, 0, 0, 0, 0}, want: 10},
+		{name: "format 0", data: []byte{0, 0, 0, 2, 0, 1}, want: 6, wantEntries: []deltaSetIndex{{outer: 0, inner: 0}, {outer: 0, inner: 1}}},
+		{name: "format 1", data: []byte{1, 0, 0, 0, 0, 2, 0, 1}, want: 8, wantEntries: []deltaSetIndex{{outer: 0, inner: 0}, {outer: 0, inner: 1}}},
+		{name: "format 1 maximum entry width", data: []byte{1, 0x30, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78}, want: 10, wantEntries: []deltaSetIndex{{outer: 0x1234, inner: 0x5678}}},
+		{name: "packed outer and inner index bits", data: []byte{0, 0x02, 0, 1, 0xab}, want: 5, wantEntries: []deltaSetIndex{{outer: 0x15, inner: 3}}},
 		{name: "truncated header", data: []byte{0, 0, 0}, wantErr: "truncated"},
 		{name: "truncated format 1 count", data: []byte{1, 0, 0, 0}, wantErr: "truncated"},
 		{name: "unsupported format", data: []byte{2, 0, 0, 1, 0}, wantErr: "unsupported"},
@@ -35297,6 +35299,17 @@ func TestDeltaSetIndexMapEncodedLengthPreflight(t *testing.T) {
 			}
 			if parsed == nil || len(parsed.entries) == 0 || parsedLength != got {
 				t.Fatalf("decoded map = %#v, length = %d; want non-empty map and length %d", parsed, parsedLength, got)
+			}
+			if len(parsed.entries) != len(tc.wantEntries) {
+				t.Fatalf("decoded entries = %#v; want %#v", parsed.entries, tc.wantEntries)
+			}
+			for i, want := range tc.wantEntries {
+				if parsed.entries[i] != want {
+					t.Fatalf("decoded entry %d = %#v, want %#v", i, parsed.entries[i], want)
+				}
+			}
+			if got := parsed.index(uint16(len(parsed.entries) + 5)); got != tc.wantEntries[len(tc.wantEntries)-1] {
+				t.Fatalf("out-of-range glyph index selected %#v, want final entry %#v", got, tc.wantEntries[len(tc.wantEntries)-1])
 			}
 		})
 	}

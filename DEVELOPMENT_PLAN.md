@@ -10,6 +10,14 @@
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). DeltaSetIndexMap preflight and allocating decoder share one validation path; the existing table-driven regression verifies matching acceptance, rejection, error categories, and encoded extents.
 
+## Font Stage 4081 — Verify DeltaSetIndexMap packed index decoding and glyph fallback (2026-12-28)
+
+- [x] Extend the existing Stage 4080 table-driven test to assert decoded outer/inner index values for format 0, format 1, one-byte packed entries, and four-byte entries.
+- [x] Verify glyph indices beyond the encoded map select the final mapping entry, without adding another test file.
+- [ ] Obtain user-local focused and full-suite validation for this exact commit. CI is ignored.
+
+**Status:** IN PROGRESS — adds semantic decoding assertions on top of the already-validated encoded-length/preflight cases.
+
 ---
 
 ## Current increment — Reject partially overlapping HVAR/VVAR map headers before decoding (2026-12-28)
