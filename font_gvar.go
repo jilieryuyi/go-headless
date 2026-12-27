@@ -698,6 +698,90 @@ func iupInterpolateContourDeltas(coordinates []int, deltas []int32, touched []bo
 }
 
 
+
+// expandGvarCompositeTupleDeltas expands a composite glyph tuple over its
+// component pseudo-points followed by the four phantom points. Unlike simple
+// glyph contours, component pseudo-points are not IUP-interpolated.
+func expandGvarCompositeTupleDeltas(componentCount int, tuple *decodedGvarTupleVariation) ([]GlyphPoint, error) {
+	if tuple == nil {
+		return nil, errors.New("goheadless: nil composite gvar tuple")
+	}
+	if componentCount < 0 || componentCount > maxGlyphOutlineComponents {
+		return nil, errors.New("goheadless: composite gvar component count exceeds limit")
+	}
+	pointCount := componentCount + 4
+	if pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
+		return nil, errors.New("goheadless: composite gvar point domain exceeds limit")
+	}
+	deltas := make([]GlyphPoint, pointCount)
+	if tuple.allPoints {
+		if len(tuple.points) != 0 || len(tuple.xDeltas) != pointCount || len(tuple.yDeltas) != pointCount {
+			return nil, errors.New("goheadless: all-points composite gvar tuple delta count mismatch")
+		}
+		for i := range deltas {
+			deltas[i] = GlyphPoint{X: int(tuple.xDeltas[i]), Y: int(tuple.yDeltas[i])}
+		}
+		return deltas, nil
+	}
+	if len(tuple.points) != len(tuple.xDeltas) || len(tuple.points) != len(tuple.yDeltas) {
+		return nil, errors.New("goheadless: sparse composite gvar tuple point and delta counts differ")
+	}
+	for i, point := range tuple.points {
+		index := int(point)
+		if index >= pointCount || (i > 0 && point <= tuple.points[i-1]) {
+			return nil, errors.New("goheadless: invalid sparse composite gvar point index order or range")
+		}
+		deltas[index] = GlyphPoint{X: int(tuple.xDeltas[i]), Y: int(tuple.yDeltas[i])}
+	}
+	return deltas, nil
+}
+
+// applyGvarCompositeTupleVariations accumulates tuple deltas for component
+// pseudo-points and phantom points. The returned slice preserves that point
+// domain; callers apply the first componentCount entries to component offsets.
+func applyGvarCompositeTupleVariations(componentCount int, tuples []decodedGvarTupleVariation, coordinates []float64) ([]GlyphPoint, error) {
+	if componentCount < 0 || componentCount > maxGlyphOutlineComponents {
+		return nil, errors.New("goheadless: composite gvar component count exceeds limit")
+	}
+	pointCount := componentCount + 4
+	if pointCount > maxGvarDecodedValues || pointCount > int(^uint16(0))+1 {
+		return nil, errors.New("goheadless: composite gvar point domain exceeds limit")
+	}
+	if len(tuples) > maxGvarTupleCount {
+		return nil, errors.New("goheadless: composite gvar tuple count exceeds limit")
+	}
+	accumX := make([]float64, pointCount)
+	accumY := make([]float64, pointCount)
+	for tupleIndex := range tuples {
+		tuple := &tuples[tupleIndex]
+		scalar, err := tuple.scalarAt(coordinates)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: composite gvar tuple %d scalar: %w", tupleIndex, err)
+		}
+		if scalar == 0 {
+			continue
+		}
+		deltas, err := expandGvarCompositeTupleDeltas(componentCount, tuple)
+		if err != nil {
+			return nil, fmt.Errorf("goheadless: composite gvar tuple %d deltas: %w", tupleIndex, err)
+		}
+		for point, delta := range deltas {
+			accumX[point] += float64(delta.X) * scalar
+			accumY[point] += float64(delta.Y) * scalar
+		}
+	}
+	result := make([]GlyphPoint, pointCount)
+	for point := range result {
+		dx, dy := math.Round(accumX[point]), math.Round(accumY[point])
+		if math.IsNaN(dx) || math.IsInf(dx, 0) || math.IsNaN(dy) || math.IsInf(dy, 0) ||
+			dx > 1<<30 || dx < -(1<<30) || dy > 1<<30 || dy < -(1<<30) {
+			return nil, errors.New("goheadless: accumulated composite gvar delta exceeds safe range")
+		}
+		result[point] = GlyphPoint{X: int(dx), Y: int(dy)}
+	}
+	return result, nil
+}
+
 // expandGvarTupleDeltas expands one decoded tuple into the complete glyph point
 // domain. contourEnds contains exclusive end offsets into outlinePoints;
 // phantom points follow the outline points and are copied directly, never IUP
