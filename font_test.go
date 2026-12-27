@@ -26616,6 +26616,63 @@ func TestGPOSContextualMarkToMarkUsesContextualMarkToBaseParentOffset(t *testing
 	}
 }
 
+func TestGPOSContextualMarkToMarkUsesContextualMarkToLigatureParentOffset(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 12, LigatureComponents: []string{"f", "i"}},
+		{GlyphID: 2, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1, Y: 2, AnchorFormat: 1}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{X: 3, Y: 4, AnchorFormat: 1}},
+						{{X: 10, Y: 20, AnchorFormat: 1}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 2,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1, Y: 2, AnchorFormat: 1}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{X: 4, Y: 6, AnchorFormat: 1}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual MarkToLigature then MarkToMark records: %v", err)
+	}
+	if got := clusters[1]; got.XOffset != -3 || got.YOffset != 18 {
+		t.Fatalf("contextual parent mark offset = (%v, %v), want (-3, 18)", got.XOffset, got.YOffset)
+	}
+	if got := clusters[2]; got.XOffset != 0 || got.YOffset != 22 {
+		t.Fatalf("contextual child mark offset = (%v, %v), want (0, 22) from the resolved ligature-component parent origin", got.XOffset, got.YOffset)
+	}
+}
+
 func TestGPOSContextualSiblingRecordsReuseNestedLookupState(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
 	lookups := []gposPairLookup{
