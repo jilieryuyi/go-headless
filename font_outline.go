@@ -107,6 +107,9 @@ func (f *FontContainer) simpleGlyphOutline(glyph uint16, budget *glyphOutlineBud
   repeat:=1
   if flag&8!=0{if pos>=len(b){return out,bad};repeat+=int(b[pos]);pos++}
   if repeat>points-len(flags){return out,bad}
+  // OVERLAP_SIMPLE describes the glyph and is permitted on the first
+  // encoded flag record. A repeat run expands that record to multiple
+  // points; those expanded copies do not make the encoded flag misplaced.
   for k:=0;k<repeat;k++{flags=append(flags,flag)}
  }
  pts:=make([]GlyphPoint,points)
