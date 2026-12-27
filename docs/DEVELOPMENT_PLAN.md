@@ -7931,3 +7931,26 @@ The previous Coverage correction was present in the reported checkout. This new 
 - [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** TEST REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. The user-reported full-suite pass preceded this increment and is not treated as validation of these new tests. No production behavior change was required by the initial exact-target audit; the tests lock down the existing scoped-dispatch contract before the next attachment atomicity increment. CI results are excluded.
+
+### GPOS contextual attachment validation closure — Stages 4051–4052 — 2026-12-27
+
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing after the Stage 4052 regression commit.
+- [x] Accept the contextual MarkToBase target-scope regression from Stage 4051.
+- [x] Accept contextual MarkToLigature, MarkToMark, and CursivePos target-scope regressions from Stage 4052.
+- [x] Keep all attachment regressions in `font_test.go`.
+
+**Status:** COMPLETED — user-reported full-suite pass accepted. Relevant commits: `062d60120b941fa5279869a70484577bf39462e4`, `126c95f18e28dd9a9a79cadf3de07c1f8cf2b141`, `5cf58f68c1ba2ca6da449f4b9c3d3a9376d84f98`. CI results are excluded.
+
+## Font shaping Stage 4053 — Failure-atomic GPOS attachment and cursive positioning — 2026-12-27
+
+- [x] Stage MarkToBase cluster changes and commit them only when the complete lookup succeeds.
+- [x] Apply the same failure-atomic contract to MarkToLigature and MarkToMark.
+- [x] Apply the same failure-atomic contract to CursivePos, including failures resolving a later pair's anchors.
+- [x] Add regression coverage proving a failure on a later attachment does not retain earlier mark or cursive offsets.
+- [x] Keep regression coverage in the existing `font_test.go`.
+- [ ] Run focused `TestGPOSAttachmentLookupsAreFailureAtomic`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED TO `main`; LOCAL VALIDATION PENDING. Implementation commit: `fb6dd09a0679c1771c6719fc710987918d14d0d4`. Test commit: `ac8a6df47ad9ac0858eb9b1ca75afdecd04e74b1`. The user-reported full-suite pass predates Stage 4053 and does not validate these changes.
+
+**Next:** After local validation, extend atomicity checks through contextual PosLookupRecord chains and test that a later referenced lookup failure leaves the entire contextual lookup unchanged. Then audit lookup-flag filtering and anchor/device error propagation across the four attachment types.
