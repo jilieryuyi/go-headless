@@ -18085,6 +18085,49 @@ func TestItemVariationStoreEncodedLengthRejectsTruncatedExtents(t *testing.T) {
 	}
 }
 
+func TestItemVariationStoreEncodedLengthUsesFarthestDataSubtable(t *testing.T) {
+	// The logical offset-table order is the reverse of physical storage order.
+	// The encoded extent must include the final byte of the physically last
+	// subtable, regardless of which logical entry owns it.
+	data := make([]byte, 46)
+	binary.BigEndian.PutUint16(data[0:2], 1)
+	binary.BigEndian.PutUint32(data[2:6], 16)
+	binary.BigEndian.PutUint16(data[6:8], 2)
+	binary.BigEndian.PutUint32(data[8:12], 36)
+	binary.BigEndian.PutUint32(data[12:16], 26)
+	binary.BigEndian.PutUint16(data[16:18], 1) // One axis.
+	binary.BigEndian.PutUint16(data[18:20], 1) // One region.
+	binary.BigEndian.PutUint16(data[20:22], 0)
+	binary.BigEndian.PutUint16(data[22:24], 16384)
+	binary.BigEndian.PutUint16(data[24:26], 16384)
+
+	writeSubtable := func(offset int, delta int16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], 1)
+		binary.BigEndian.PutUint16(data[offset+2:offset+4], 1)
+		binary.BigEndian.PutUint16(data[offset+4:offset+6], 1)
+		binary.BigEndian.PutUint16(data[offset+6:offset+8], 0)
+		binary.BigEndian.PutUint16(data[offset+8:offset+10], uint16(delta))
+	}
+	writeSubtable(26, -1111)
+	writeSubtable(36, 2222)
+
+	got, err := itemVariationStoreEncodedLength(data)
+	if err != nil {
+		t.Fatalf("measure multi-subtable ItemVariationStore extent: %v", err)
+	}
+	if got != len(data) {
+		t.Fatalf("ItemVariationStore extent = %d, want %d (farthest subtable end)", got, len(data))
+	}
+	withTrailingData := append(append([]byte(nil), data...), 0xde, 0xad)
+	got, err = itemVariationStoreEncodedLength(withTrailingData)
+	if err != nil {
+		t.Fatalf("measure multi-subtable extent with trailing data: %v", err)
+	}
+	if got != len(data) {
+		t.Fatalf("ItemVariationStore extent with trailing data = %d, want %d", got, len(data))
+	}
+}
+
 func TestItemVariationStoreEncodedLengthExcludesTrailingTableBytes(t *testing.T) {
 	store := makeHVARItemVariationStore(100, -25)
 	want := len(store)
