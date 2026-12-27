@@ -83,6 +83,7 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 
 	for _, run := range runs {
 		sourceNodeID := run.SourceNodeID
+		trackSource := sourceNodeID != 0
 		mode := run.Style.WhiteSpace
 		if mode == "" {
 			mode = "normal"
@@ -98,12 +99,16 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 			pendingSpace = false
 			pendingSources = nil
 			atLineStart = true
-			items = append(items, InlineTextItem{
-				Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
-				SourceRanges: []InlineTextSourceRange{{
+			var sourceRanges []InlineTextSourceRange
+			if trackSource {
+				sourceRanges = []InlineTextSourceRange{{
 					SourceNodeID: sourceNodeID, SourceStartByte: run.SourceStartByte,
 					SourceEndByte: run.SourceStartByte,
-				}},
+				}}
+			}
+			items = append(items, InlineTextItem{
+				Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
+				SourceRanges: sourceRanges,
 			})
 			continue
 		}
@@ -117,14 +122,19 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			runeBytes := len(string(r))
-			source := InlineTextSourceRange{
-				SourceNodeID: sourceNodeID,
-				SourceStartByte: run.SourceStartByte + offset,
-				SourceEndByte: run.SourceStartByte + offset + runeBytes,
+			var source InlineTextSourceRange
+			if trackSource {
+				source = InlineTextSourceRange{
+					SourceNodeID: sourceNodeID,
+					SourceStartByte: run.SourceStartByte + offset,
+					SourceEndByte: run.SourceStartByte + offset + runeBytes,
+				}
 			}
 			isSegmentBreak := r == '\n' || r == '\r' || r == '\f'
 			if r == '\r' && offset+runeBytes < len(run.Text) && run.Text[offset+runeBytes] == '\n' {
-				source.SourceEndByte++
+				if trackSource {
+					source.SourceEndByte++
+				}
 				skipNextLF = offset + runeBytes
 			}
 
@@ -134,9 +144,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				pendingSpace = false
 				pendingSources = nil
 				atLineStart = true
+				var sourceRanges []InlineTextSourceRange
+				if trackSource {
+					sourceRanges = []InlineTextSourceRange{source}
+				}
 				items = append(items, InlineTextItem{
 					Kind: InlineTextHardBreak, Style: run.Style, AllowSoftWrap: allowWrap,
-					SourceRanges: []InlineTextSourceRange{source},
+					SourceRanges: sourceRanges,
 				})
 				continue
 			}
@@ -149,7 +163,9 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 					pendingStyle = run.Style
 					pendingWrap = allowWrap
 				}
-				pendingSources = append(pendingSources, source)
+				if trackSource {
+					pendingSources = append(pendingSources, source)
+				}
 				continue
 			}
 			if collapseAll && isSegmentBreak {
@@ -162,9 +178,13 @@ func FormatTextRuns(runs []TextRun) []InlineTextItem {
 				continue
 			}
 			flushSpace()
-			source.TextStartByte = 0
-			source.TextEndByte = runeBytes
-			appendContent(string(r), run.Style, allowWrap, []InlineTextSourceRange{source})
+			if trackSource {
+				source.TextStartByte = 0
+				source.TextEndByte = runeBytes
+				appendContent(string(r), run.Style, allowWrap, []InlineTextSourceRange{source})
+			} else {
+				appendContent(string(r), run.Style, allowWrap, nil)
+			}
 			atLineStart = false
 		}
 	}
