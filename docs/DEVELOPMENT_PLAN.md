@@ -9150,14 +9150,27 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify the ligature retains both source components and that MarkToLigature selects the final component anchor (the current shaper's documented fallback/selection behavior).
 - [x] Preserve GDEF MarkAttachmentType filtering while finding the ligature parent; a filtered mark between the ligature and eligible marks remains unchanged.
 - [x] Keep the integration assertions in the existing consolidated `font_gdef_test.go`; avoid a new test file.
-- [ ] Run the focused new regression, then `go test ./... -json -timeout=300s` after this fixture was added.
+- [x] Run the focused new regression and full suite; user reports `go test ./... -json -timeout=300s` passes after the fixture corrections.
 
-**Status:** REGRESSION COMMITTED; VALIDATION PENDING (2026-12-27). Added `TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature`, composing parsed ContextSubst Format 3 → nested LigatureSubst Format 1 with parsed GPOS MarkToLigature and GDEF GlyphClassDef/MarkAttachClassDef. The test checks the output glyph/text/component metadata, distinct first/final component anchors, two eligible marks, and an intervening filtered mark whose identity, text, offsets, and advance must remain unchanged. The current MarkToLigature implementation selects the final component for each eligible mark; per-mark component-index tracking is not claimed by this regression. The user's full-suite pass reported at the start of this increment predates the new test and does not validate it. Test commits: `4d7ae5eab33e410f73cb5dac149c22caf63b6b24` (initial integration fixture), `80cf2f81cc97e58b9d406cbaaaa45e8fc98a50c7` / `ae809feadaf4bd7605f22a27a651e51bb6e786af` / `bb8c7827b6f7ba81cc4b85f4284114a0070b0743` (lookup headers, coverage offsets, and fixture corrections). No production code changed; CI results are excluded.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-27). Added `TestSFNTShaperGSUBContextualLigatureFeedsGPOSMarkToLigature`, composing parsed ContextSubst Format 3 → nested LigatureSubst Format 1 with parsed GPOS MarkToLigature and GDEF GlyphClassDef/MarkAttachClassDef. The test checks output glyph/text/component metadata, distinct first/final component anchors, two eligible marks, and an intervening filtered mark whose identity, text, offsets, and advance remain unchanged. The full-suite result supplied by the user after the fixture corrections validates this regression. This stage verifies final-component selection for marks following a compact contiguous ligature; source-position-specific component selection inside a non-contiguous ligature span is tracked separately in Stage 4120. Test commits: `4d7ae5eab33e410f73cb5dac149c22caf63b6b24`, `80cf2f81cc97e58b9d406cbaaaa45e8fc98a50c7`, `ae809feadaf4bd7605f22a27a651e51bb6e786af`, `bb8c7827b6f7ba81cc4b85f4284114a0070b0743`. CI results are excluded.
 
 **Implementation sequence:**
 1. [x] Construct a parsed contextual GSUB lookup whose record dispatches a LigatureSubst lookup and merges the source clusters.
 2. [x] Reuse parsed MarkToLigature layout with two component anchors and classify the GSUB output glyph as a Ligature in GDEF.
 3. [x] Place a nonmatching MarkAttachmentType mark between the ligature and two eligible marks; assert filtered-state preservation and final-component anchor positioning.
-4. [ ] Run focused and full local tests after the fixture commit; only then mark this stage complete.
+4. [x] Validate the regression with the user's reported full-suite pass.
 
-**Acceptance:** The new parsed-SFNT GSUB→GPOS regression passes focused and full local tests; GSUB source/component metadata survives, the ligature resolves to the configured final-component anchor, and GDEF-filtered marks remain unchanged. Per-component mark-index tracking remains a separate follow-up if the shaper later exposes that metadata.
+**Acceptance:** Parsed contextual GSUB output is consumed by parsed GPOS MarkToLigature, source/component metadata survives, final-component anchor selection is correct for marks after the compact ligature, and GDEF-filtered marks remain unchanged.
+
+
+## Font shaping Stage 4120 — MarkToLigature component selection inside non-contiguous GSUB ligature spans
+
+- [x] Use source-only continuation clusters retained by non-contiguous LigatureSubst to identify which source component precedes an interstitial mark.
+- [x] Select the corresponding LigatureAttach component anchor for a mark that remains inside the ligature source span.
+- [x] Preserve final-component selection for marks after the complete ligature span and for compact contiguous ligatures.
+- [x] Add regression coverage to the existing `font_gdef_test.go` file; do not create a new test file.
+- [ ] Run the focused `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan` regression and `go test ./... -json -timeout=300s`.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; VALIDATION PENDING (2026-12-27). `applyOpenTypeMarkToLigatureWithLookupInPlace` now inspects source-only continuation clusters before a mark retained inside a non-contiguous ligature span. It advances the component index only when a continuation's source text matches the next recorded ligature component (after stripping trailing variation selectors), so variation-selector-only continuation clusters do not masquerade as components. Marks outside the span continue to select the final component. Added `TestApplyOpenTypeMarkToLigatureSelectsComponentFromNonContiguousSourceSpan`, asserting distinct first/final component anchors and preserved ligature source metadata. Production commit: `28da2e6ad5350c0b1a5e59ed8860a5d7c4901af6`; test commit: `4befda132f82a7544978da116546ea4f86fa8ee1`. The user's full-suite pass predates these Stage 4120 changes and does not validate them. This editing environment has no local checkout/test execution; do not claim local validation. CI results are excluded.
+
+**Acceptance:** A mark inside a non-contiguous ligature span uses the anchor of the source component preceding it; marks after the complete span retain final-component behavior; component metadata and source-only continuations remain intact; focused and full local tests pass.
