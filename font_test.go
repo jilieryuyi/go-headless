@@ -19845,6 +19845,45 @@ func TestApplyOpenTypeChainContextSubstitutionRuleGraph(t *testing.T) {
 			if input[2].GlyphID != 3 { t.Fatalf("mismatching rule changed target glyph to %d", input[2].GlyphID) }
 		})
 	}
+
+	// IgnoreMarks must skip mark glyphs consistently in backtrack, input,
+	// and lookahead matching without removing those marks from the stream.
+	t.Run("ignore marks across chain context", func(t *testing.T) {
+		filteredLookup := lookup
+		filteredLookup.LookupFlag = 0x0008 // IgnoreMarks.
+		filteredLookup.GlyphDefinition = &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 1, 1, 1, 1, 3, 3, 3},
+		}
+		input := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 5, HasGlyph: true}, // ignored backtrack mark
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 6, HasGlyph: true}, // ignored input-interior mark
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 7, HasGlyph: true}, // ignored lookahead mark
+			{GlyphID: 4, HasGlyph: true},
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(&input, 2, filteredLookup.ChainRules[0], filteredLookup, nil, 0)
+		if err != nil { t.Fatalf("apply IgnoreMarks chain context: %v", err) }
+		if !matched { t.Fatal("chain context did not skip ignored marks") }
+		if input[4].GlyphID != 9 { t.Fatalf("substituted input glyph = %d, want 9", input[4].GlyphID) }
+		for position, want := range map[int]uint16{1: 5, 3: 6, 5: 7} {
+			if input[position].GlyphID != want { t.Fatalf("ignored mark at position %d changed to %d, want %d", position, input[position].GlyphID, want) }
+		}
+
+		plainLookup := filteredLookup
+		plainLookup.LookupFlag = 0
+		unfiltered := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true}, {GlyphID: 5, HasGlyph: true},
+			{GlyphID: 2, HasGlyph: true}, {GlyphID: 6, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true}, {GlyphID: 7, HasGlyph: true},
+			{GlyphID: 4, HasGlyph: true},
+		}
+		matched, err = applyOpenTypeChainContextSubstitutionRuleGraph(&unfiltered, 2, plainLookup.ChainRules[0], plainLookup, nil, 0)
+		if err != nil { t.Fatalf("apply chain context without IgnoreMarks: %v", err) }
+		if matched { t.Fatal("chain context unexpectedly skipped marks without IgnoreMarks") }
+		if unfiltered[4].GlyphID != 3 { t.Fatalf("unfiltered glyph changed to %d, want 3", unfiltered[4].GlyphID) }
+	})
 }
 
 func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
