@@ -1,3 +1,19 @@
+## Stage 63 — Expand packed gvar point-number boundary coverage (2026-12-28)
+
+- [x] Review the existing `decodeGvarPackedPointNumbers` implementation and its consolidated table-driven regression in `font_test.go`.
+- [x] Add a mixed byte/word run case whose first point index is zero and whose subsequent cumulative indices are 16 and 17.
+- [x] Add acceptance coverage for the maximum representable point index (65535) with a 65536-entry point domain.
+- [x] Add rejection coverage when cumulative point-number deltas exceed the uint16 index range, even if the supplied point domain is larger.
+- [x] Keep all cases in the existing `TestOpenTypeGvarPackedPointNumberDecoding`; no new test file and no production behavior change.
+- [x] Commit directly to `main` (`81b7ad17`).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation after syncing the latest `main`. CI is ignored.
+
+**Status:** IN PROGRESS — packed point-number boundary cases are committed; local validation is pending.
+
+**Acceptance:** The decoder accepts zero as the first cumulative point index, correctly combines byte and word runs, accepts point index 65535 when the domain permits it, rejects cumulative overflow beyond uint16, and preserves existing malformed-stream rejection. The user's full local test suite passes. CI is ignored.
+
+---
+
 ## Stage 62 — Correct shared-point gvar composite fixture encoding (2026-12-28)
 
 - [x] Trace `TestGlyphOutlineAtVariationAppliesCompositeGvarSharedPointDeltas` to the packed shared-point number stream in its synthetic glyph variation record.
