@@ -1391,6 +1391,15 @@ func TestBidiNumericClusterLevelUsesNearestStrongRTLNeighbors(t *testing.T) {
 		{text: "ש", direction: "rtl"},
 		{text: "C", direction: "ltr"},
 	}
+	if got := bidiClusterStrongDirection("ب", "ltr"); got != "rtl" {
+		t.Fatalf("Arabic strong direction = %q, want rtl", got)
+	}
+	if got := bidiClusterStrongDirection("ש", "ltr"); got != "rtl" {
+		t.Fatalf("Hebrew strong direction = %q, want rtl", got)
+	}
+	if got := bidiClusterStrongDirection("12", "rtl"); got != "ltr" {
+		t.Fatalf("numeric strong direction = %q, want ltr", got)
+	}
 	for _, index := range []int{2, 3} {
 		if !bidiClusterIsNumeric(clusters[index].text) {
 			t.Errorf("cluster %q was not recognized as numeric", clusters[index].text)
