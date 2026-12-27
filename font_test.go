@@ -20405,9 +20405,9 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat1And2Lookups(t *testing
 		var chain []byte
 		switch format {
 		case 1:
-			chain = make([]byte, 32)
+			chain = make([]byte, 34)
 			put16(chain, 0, 1)
-			put16(chain, 2, 26) // Coverage.
+			put16(chain, 2, 28) // Coverage.
 			put16(chain, 4, 1)  // One RuleSet.
 			put16(chain, 6, 8)  // RuleSet offset.
 			put16(chain, 8, 1)  // One Rule.
@@ -20420,16 +20420,16 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat1And2Lookups(t *testing
 			put16(chain, 22, 1) // SubstLookupRecordCount.
 			put16(chain, 24, 0) // SequenceIndex.
 			put16(chain, 26, 1) // LookupListIndex.
-			put16(chain, 26, 1) // Coverage Format 1.
-			put16(chain, 28, 1) // One covered glyph.
-			put16(chain, 30, 2) // First input glyph.
+			put16(chain, 28, 1) // Coverage Format 1.
+			put16(chain, 30, 1) // One covered glyph.
+			put16(chain, 32, 2) // First input glyph.
 		case 2:
-			chain = make([]byte, 64)
+			chain = make([]byte, 66)
 			put16(chain, 0, 2)
-			put16(chain, 2, 34) // Coverage.
-			put16(chain, 4, 40) // Backtrack ClassDef.
-			put16(chain, 6, 48) // Input ClassDef.
-			put16(chain, 8, 56) // Lookahead ClassDef.
+			put16(chain, 2, 36) // Coverage.
+			put16(chain, 4, 42) // Backtrack ClassDef.
+			put16(chain, 6, 50) // Input ClassDef.
+			put16(chain, 8, 58) // Lookahead ClassDef.
 			put16(chain, 10, 2) // Two ClassSets.
 			put16(chain, 12, 0)
 			put16(chain, 14, 16) // ClassSet for input class 1.
@@ -20443,11 +20443,11 @@ func TestSFNTShaperExecutesChainContextSubstitutionFormat1And2Lookups(t *testing
 			put16(chain, 30, 1)  // SubstLookupRecordCount.
 			put16(chain, 32, 0)  // SequenceIndex.
 			put16(chain, 34, 1)  // LookupListIndex.
-			put16(chain, 34, 1)  // Coverage Format 1.
-			put16(chain, 36, 1)
-			put16(chain, 38, 2) // Coverage selects glyph 2.
+			put16(chain, 36, 1)  // Coverage Format 1.
+			put16(chain, 38, 1)
+			put16(chain, 40, 2) // Coverage selects glyph 2.
 			for _, table := range []struct{ offset, start, class uint16 }{
-				{40, 1, 1}, {48, 2, 1}, {56, 3, 1},
+				{42, 1, 1}, {50, 2, 1}, {58, 3, 1},
 			} {
 				put16(chain, int(table.offset), 1) // ClassDef Format 1.
 				put16(chain, int(table.offset)+2, table.start)
