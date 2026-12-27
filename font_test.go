@@ -29414,6 +29414,7 @@ func TestParseGaspVariationRangesRejectsMalformedTables(t *testing.T) {
 		{name: "unsupported version", data: makeGaspTestTable(2, [2]uint16{0xffff, 0})},
 		{name: "empty range array", data: []byte{0, 1, 0, 0}},
 		{name: "truncated range array", data: []byte{0, 1, 0, 1, 0, 10}},
+		{name: "trailing range data", data: append(makeGaspTestTable(1, [2]uint16{0xffff, 0}), 0)},
 		{name: "unsorted ranges", data: makeGaspTestTable(1, [2]uint16{20, 1}, [2]uint16{10, 1}, [2]uint16{0xffff, 0})},
 		{name: "missing final sentinel", data: makeGaspTestTable(1, [2]uint16{10, 1}, [2]uint16{20, 1})},
 		{name: "reserved behavior flags", data: makeGaspTestTable(0, [2]uint16{0xffff, 4})},
