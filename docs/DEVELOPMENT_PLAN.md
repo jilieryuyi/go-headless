@@ -9137,4 +9137,5 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Correct the ChainContextPos fixture's nearest-backtrack Coverage to use the post-GSUB base glyph 4 rather than the pre-substitution glyph 1.
 - [x] Correct the MarkToMark child XOffset expectation to -482, accounting for the parent's 500-unit advance; retain YOffset 38 and child advance 500.
 - [x] Add glyph/class/relative-offset context to MarkToBase MarkRecord and BaseAnchor parse errors so the remaining ContextPos anchor failure identifies its exact source.
-- [ ] Re-run the ContextPos, ChainContextPos, and MarkToMark GSUB→GPOS regressions from synchronized latest `main`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
+- [x] Fix the direct MarkToMark traversal test's filtered-mark advance expectation: its hand-built clusters have Advance 0 and no SFNT hmtx metrics, so the unchanged filtered cluster must remain at 0.
+- [ ] Re-run the ContextPos, ChainContextPos, direct MarkToMark traversal, and parsed MarkToMark GSUB→GPOS regressions from synchronized latest `main`, then run `go test ./... -json -timeout=300s`; validation remains pending until a passing local run is reported.
