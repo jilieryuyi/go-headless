@@ -4784,3 +4784,84 @@ func TestGPOSContextualNestedLookupFlagsPreserveOriginalIndices(t *testing.T) {
 		}
 	})
 }
+
+
+// TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder checks executable ChainContextPos matching, not only binary parsing.
+// Backtrack is nearest-first, lookup-filtered marks disappear from the visible
+// stream, and lookahead remains ordered after the matched input sequence.
+func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t *testing.T) {
+	newFixture := func(backtrack [][]uint16, lookahead uint16) ([]ShapedCluster, []gposPairLookup) {
+		gdef := &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 1, 3, 1, 1, 1, 1},
+			markAttachClasses: []uint16{0, 0, 2, 0, 0, 0, 0},
+		}
+		clusters := []ShapedCluster{
+			{GlyphID: 4, Text: "far-backtrack", HasGlyph: true},
+			{GlyphID: 2, Text: "filtered-backtrack-mark", HasGlyph: true},
+			{GlyphID: 3, Text: "near-backtrack", HasGlyph: true},
+			{GlyphID: 1, Text: "input-start", HasGlyph: true},
+			{GlyphID: 2, Text: "filtered-input-mark", HasGlyph: true},
+			{GlyphID: 5, Text: "input-target", HasGlyph: true},
+			{GlyphID: 6, Text: "lookahead", HasGlyph: true},
+		}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      0x0100,
+				glyphDefinition: gdef,
+				chainedContextual: []gposContextRule{{
+					Backtrack: backtrack,
+					Input:     [][]uint16{{1}, {5}},
+					Lookahead: [][]uint16{{lookahead}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 1, LookupListIndex: 1},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{
+					5: {XPlacement: 13, YPlacement: -4},
+				},
+			},
+		}
+		return clusters, lookups
+	}
+
+	t.Run("nearest-first backtrack and lookahead match through filtered marks", func(t *testing.T) {
+		clusters, lookups := newFixture([][]uint16{{3}, {4}}, 6)
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("apply ChainContextPos: %v", err)
+		}
+		if got := clusters[5]; got.XOffset != 13 || got.YOffset != -4 {
+			t.Fatalf("input target = %+v, want placement (13,-4)", got)
+		}
+		for _, index := range []int{1, 4} {
+			if got := clusters[index]; got.XOffset != 0 || got.YOffset != 0 {
+				t.Fatalf("filtered mark at cluster %d was modified: %+v", index, got)
+			}
+		}
+	})
+
+	t.Run("reversed backtrack order does not match", func(t *testing.T) {
+		clusters, lookups := newFixture([][]uint16{{4}, {3}}, 6)
+		before := append([]ShapedCluster(nil), clusters...)
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("reversed backtrack should be a non-match: %v", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("reversed backtrack unexpectedly applied records: got %+v", clusters)
+		}
+	})
+
+	t.Run("lookahead coverage must match after visible input", func(t *testing.T) {
+		clusters, lookups := newFixture([][]uint16{{3}, {4}}, 4)
+		before := append([]ShapedCluster(nil), clusters...)
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("wrong lookahead should be a non-match: %v", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("wrong lookahead unexpectedly applied records: got %+v", clusters)
+		}
+	})
+}
