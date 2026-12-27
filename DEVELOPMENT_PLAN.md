@@ -27424,3 +27424,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full local test validation after synchronizing to the latest `main`.
 
 **Status:** IMPLEMENTED — MARKTOMARK CHILD-PLACEMENT REPLACEMENT FIX COMMITTED; LOCAL VALIDATION PENDING. Commits: `57fb62d`, `7ee93ae`. CI is excluded.
+
+
+## Font Stage 4052 — Align real-font MarkToMark assertion with lookup execution order (2026-12-27)
+
+- [x] Trace the remaining DejaVu Sans assertion discrepancy to its fixture selecting the first matching selected MarkToMark lookup even though the full shaping pass executes selected lookups in LookupList order.
+- [x] Update the existing real-font fixture to continue scanning selected MarkToMark lookups and retain the final matching candidate instead of stopping at the first one.
+- [x] Keep the change in the existing `font_test.go`; no new test file and no production behavior change in this stage.
+- [ ] Obtain user-reported full local test validation and confirm the selected fixture pair tracks the actual final attachment lookup.
+
+**Status:** IMPLEMENTED — REAL-FONT LOOKUP-SELECTION FIX COMMITTED; LOCAL VALIDATION PENDING. Commit: `0aaab36`. CI is excluded.
