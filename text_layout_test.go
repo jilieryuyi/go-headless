@@ -1180,6 +1180,69 @@ func TestBuildTextLinesLeavesUnmatchedPDIAsNeutralControl(t *testing.T) {
 	}
 }
 
+func TestBuildTextLinesResetsBidiIsolatesAtParagraphBreak(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "left"}
+	first := "A\\u2067אב"
+	second := "BC"
+	items := []InlineTextItem{
+		{Kind: InlineTextContent, Text: first, Style: style, AllowSoftWrap: true},
+		{Kind: InlineTextHardBreak, Style: style},
+		{Kind: InlineTextContent, Text: second, Style: style, AllowSoftWrap: true},
+	}
+	shaper := fixtureTextShaper{results: map[string]ShapedText{
+		"": {Ascent: 8, Descent: 2},
+		first: {Clusters: []ShapedCluster{
+			{Text: "A", Advance: 4},
+			{Text: "\\u2067", Advance: 0},
+			{Text: "א", Advance: 4},
+			{Text: "ב", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+		second: {Clusters: []ShapedCluster{
+			{Text: "B", Advance: 4},
+			{Text: "C", Advance: 4},
+		}, Ascent: 8, Descent: 2},
+	}}
+	lines, err := BuildTextLines(items, 100, shaper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 2 {
+		t.Fatalf("paragraph lines = %#v, want two lines", lines)
+	}
+
+	var firstVisual strings.Builder
+	for _, fragment := range lines[0].Fragments {
+		firstVisual.WriteString(fragment.Text)
+	}
+	var firstVisible strings.Builder
+	for _, r := range firstVisual.String() {
+		if r != 0x2067 {
+			firstVisible.WriteRune(r)
+		}
+	}
+	if got, want := firstVisible.String(), "Aבא"; got != want {
+		t.Errorf("first paragraph visible order = %q, want %q", got, want)
+	}
+
+	var secondVisual strings.Builder
+	var secondSpans []TextSourceSpan
+	for _, fragment := range lines[1].Fragments {
+		secondVisual.WriteString(fragment.Text)
+		secondSpans = append(secondSpans, fragment.SourceSpans...)
+	}
+	if got, want := secondVisual.String(), second; got != want {
+		t.Errorf("second paragraph visual text = %q, want %q; isolate state leaked across paragraph boundary", got, want)
+	}
+	if len(secondSpans) != 2 || secondSpans[0].StartByte != 0 || secondSpans[1].StartByte != 1 {
+		t.Errorf("second paragraph source spans = %#v, want byte offsets [0 1]", secondSpans)
+	}
+	for _, span := range secondSpans {
+		if span.Direction != "ltr" {
+			t.Errorf("second paragraph cluster %q direction = %q, want ltr", span.Text, span.Direction)
+		}
+	}
+}
+
 func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
 	cases := []struct {
 		name string
