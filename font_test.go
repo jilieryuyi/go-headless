@@ -33390,6 +33390,48 @@ func TestCompositeGlyphVariationDeltaDomainWithoutGvar(t *testing.T) {
 }
 
 
+func TestParseHVARAllowsMetricMapsToShareStorage(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	mapping := []byte{0, 0, 0, 1, 0, 0}
+	data := makeHVARTableWithMaps(store, [3][]byte{mapping, mapping, mapping})
+
+	// HVAR's three DeltaSetIndexMap offsets are independent references.
+	// Exact aliases are valid when multiple metrics reuse one encoded map.
+	firstOffset := binary.BigEndian.Uint32(data[8:12])
+	for slot := 1; slot < 3; slot++ {
+		binary.BigEndian.PutUint32(data[8+slot*4:12+slot*4], firstOffset)
+	}
+
+	parsed, err := parseHVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse HVAR with shared map storage: %v", err)
+	}
+	wantEntries := []deltaSetIndex{{outer: 0, inner: 0}}
+	for slot, mapping := range []*deltaSetIndexMap{parsed.advanceMap, parsed.lsbMap, parsed.rsbMap} {
+		if mapping == nil {
+			t.Fatalf("HVAR map slot %d was lost despite its shared offset", slot)
+		}
+		if !reflect.DeepEqual(mapping.entries, wantEntries) {
+			t.Fatalf("HVAR map slot %d entries = %#v, want %#v", slot, mapping.entries, wantEntries)
+		}
+	}
+}
+
+func TestParseHVARRejectsPartiallyOverlappingMapStorage(t *testing.T) {
+	store := makeHVARItemVariationStore(100, 200)
+	// The first map occupies ten bytes. The second map begins six bytes
+	// into it, where the remaining bytes also form a valid six-byte map.
+	firstMap := []byte{0, 0, 0, 3, 0, 1, 0, 0, 0, 1}
+	secondMap := []byte{0, 0, 0, 1, 0, 1}
+	data := makeHVARTableWithMaps(store, [3][]byte{firstMap, secondMap, nil})
+	firstOffset := binary.BigEndian.Uint32(data[8:12])
+	binary.BigEndian.PutUint32(data[12:16], firstOffset+6)
+
+	if _, err := parseHVARTable(data, 1); err == nil || !strings.Contains(err.Error(), "overlapping HVAR") {
+		t.Fatalf("partially overlapping HVAR map storage error = %v, want overlap error", err)
+	}
+}
+
 func TestParseHVARRetainsRightSideBearingMap(t *testing.T) {
 	store := makeHVARItemVariationStore(125, 250)
 	rsbMap := []byte{0, 0, 0, 1, 0, 0}
