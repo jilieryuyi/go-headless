@@ -27126,6 +27126,16 @@ A repeated run still failed the original regression, so the fixture was simplifi
 - [x] Verify the parser maps both covered glyphs to their respective Sequence outputs.
 - [x] Add a Format 2 Sequence/Coverage boundary regression to ensure range-record byte length, rather than expanded glyph count, bounds the Coverage record.
 - [x] Keep tests in the existing `font_test.go`; do not create a new test file.
+- [x] User reported `go test ./... -json -timeout=300s` passed (2026-12-27).
+
+**Status:** COMPLETED — USER-REPORTED FULL TEST VALIDATION PASSED (2026-12-27). Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc`. The parser regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary.
+
+## GSUB Stage 4035 — End-to-end MultipleSubst Coverage Format 2 shaping — 2026-12-27
+
+- [x] Add a complete DFLT/rlig GSUB Lookup Type 2 fixture with Coverage Format 2 covering two adjacent input glyphs.
+- [x] Verify both covered glyphs select the corresponding Sequence records and expand to the expected four output glyphs.
+- [x] Verify source-text ownership is retained by the first replacement for each original input cluster.
+- [x] Keep the regression in the existing `font_test.go`; do not create a new test file.
 - [ ] Await user confirmation of focused and full-suite test results.
 
-**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commits: `7e2ea5f7a745e3e9e07833b2e0d753d5a1da8367`, `bf7aad9615e004ae55c9b27350c1ad3ab1eeefcc` (tighten the overlap fixture so its declared output count actually crosses the Coverage boundary). The new regression covers one Format 2 range expanding to two covered glyphs, correct per-glyph Sequence mapping, and rejection when a Sequence payload crosses the encoded Coverage boundary. User confirmation of focused and full-suite tests is pending.
+**Status:** IMPLEMENTED — LOCAL VALIDATION PENDING. Test commit: `974cb4ca7a5d0f639c7d5cec89fddc25e0b8a479`. This moves Coverage Format 2 validation beyond parser-only mapping into the selected GSUB shaping path.
