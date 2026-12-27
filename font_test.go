@@ -25198,3 +25198,89 @@ func TestGPOSMarkAttachmentLookupFlagFilteringAndPrecedence(t *testing.T) {
 		}
 	})
 }
+
+func TestGPOSLookupFlagIgnoresBaseAndLigatureGlyphs(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 2, 3, 1}}
+	flags := gposPairLookup{glyphDefinition: gdef}
+
+	t.Run("IgnoreBaseGlyphs skips only class one", func(t *testing.T) {
+		flags.lookupFlag = 0x0002
+		if !gposLookupIgnoresGlyph(flags, 1) {
+			t.Fatal("base glyph was not ignored")
+		}
+		for _, glyph := range []uint16{0, 2, 3, 4} {
+			if gposLookupIgnoresGlyph(flags, glyph) {
+				t.Fatalf("glyph %d outside base class was ignored", glyph)
+			}
+		}
+	})
+
+	t.Run("IgnoreLigatures skips only class two", func(t *testing.T) {
+		flags.lookupFlag = 0x0004
+		if !gposLookupIgnoresGlyph(flags, 2) {
+			t.Fatal("ligature glyph was not ignored")
+		}
+		for _, glyph := range []uint16{0, 1, 3, 4} {
+			if gposLookupIgnoresGlyph(flags, glyph) {
+				t.Fatalf("glyph %d outside ligature class was ignored", glyph)
+			}
+		}
+	})
+
+	t.Run("lookup traversal skips excluded bases and ligatures", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true},
+			{GlyphID: 4, HasGlyph: true},
+		}
+		flags.lookupFlag = 0x0006
+		if got := nextGPOSLookupGlyph(clusters, 0, flags); got != 2 {
+			t.Fatalf("next eligible glyph index = %d, want 2", got)
+		}
+		if got := nextGPOSLookupGlyph(clusters, 3, flags); got != 3 {
+			t.Fatalf("next eligible glyph after filtered prefix = %d, want 3", got)
+		}
+	})
+
+	t.Run("mark-specific flags do not suppress bases or ligatures", func(t *testing.T) {
+		flags.lookupFlag = 0x0018
+		for _, glyph := range []uint16{1, 2, 4} {
+			if gposLookupIgnoresGlyph(flags, glyph) {
+				t.Fatalf("mark-specific filtering ignored non-mark glyph %d", glyph)
+			}
+		}
+	})
+}
+
+func TestGPOSLookupFlagRequiresMatchingGDEFDefinitions(t *testing.T) {
+	tests := []struct {
+		name string
+		flag uint16
+		gdef *gposGlyphDefinition
+	}{
+		{name: "IgnoreBaseGlyphs requires GlyphClassDef", flag: 0x0002, gdef: &gposGlyphDefinition{}},
+		{name: "IgnoreLigatures requires GlyphClassDef", flag: 0x0004, gdef: &gposGlyphDefinition{}},
+		{name: "IgnoreMarks requires GlyphClassDef", flag: 0x0008, gdef: &gposGlyphDefinition{}},
+		{name: "MarkAttachmentType requires MarkAttachClassDef", flag: 0x0100, gdef: &gposGlyphDefinition{hasGlyphClassDef: true}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := validateGPOSLookupFlag(test.flag, 0, test.gdef); err == nil {
+				t.Fatal("expected missing GDEF definition error")
+			}
+		})
+	}
+
+	valid := &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 1, 2, 3},
+		markAttachClasses: []uint16{0, 0, 0, 1},
+		hasGlyphClassDef: true,
+		hasMarkAttachClassDef: true,
+	}
+	for _, flag := range []uint16{0x0002, 0x0004, 0x0008, 0x0100} {
+		if err := validateGPOSLookupFlag(flag, 0, valid); err != nil {
+			t.Fatalf("valid GDEF rejected LookupFlag %#x: %v", flag, err)
+		}
+	}
+}
