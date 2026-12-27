@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strings"
+	"unicode"
 
 	"golang.org/x/text/unicode/bidi"
 )
@@ -300,6 +301,41 @@ func bidiIsolateDirection(clusters []visualTextCluster, start int) bool {
 // bidiVisualClusterOrder applies UAX #9 L2 to shaped clusters. x/text exposes
 // resolved run direction but not the full embedding level, so isolate nesting
 // supplies the embedding floor while the resolved run supplies level parity.
+func bidiClusterIsNumeric(text string) bool {
+	if text == "" {
+		return false
+	}
+	for _, r := range text {
+		if !unicode.IsDigit(r) {
+			return false
+		}
+	}
+	return true
+}
+
+func bidiClusterHasRTLNeighbors(clusters []visualTextCluster, index int) bool {
+	previousRTL, nextRTL := false, false
+	for i := index - 1; i >= 0; i-- {
+		if clusters[i].direction == "rtl" {
+			previousRTL = true
+			break
+		}
+		if clusters[i].direction == "ltr" && !bidiClusterIsNumeric(clusters[i].text) {
+			break
+		}
+	}
+	for i := index + 1; i < len(clusters); i++ {
+		if clusters[i].direction == "rtl" {
+			nextRTL = true
+			break
+		}
+		if clusters[i].direction == "ltr" && !bidiClusterIsNumeric(clusters[i].text) {
+			break
+		}
+	}
+	return previousRTL && nextRTL
+}
+
 func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolvedLevels []int) []int {
 	type embedding struct {
 		level int
@@ -333,6 +369,14 @@ func bidiVisualClusterOrder(clusters []visualTextCluster, baseRTL bool, resolved
 		// between two odd-direction runs in an LTR paragraph.
 		if i < len(resolvedLevels) && resolvedLevels[i] > level {
 			level = resolvedLevels[i]
+		}
+		// Numeric clusters inherit an even embedding level when enclosed
+		// by RTL strong text. Resolve this at cluster granularity rather
+		// than relying on x/text run boundaries, which expose parity only.
+		if !baseRTL && cluster.direction == "ltr" &&
+			bidiClusterIsNumeric(cluster.text) &&
+			bidiClusterHasRTLNeighbors(clusters, i) && level < 2 {
+			level = 2
 		}
 		rtl := cluster.direction == "rtl"
 		if (level%2 == 1) != rtl {
