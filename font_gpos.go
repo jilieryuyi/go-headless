@@ -1767,19 +1767,23 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 					continue
 				}
 				components := candidate.LigatureComponents
-				if len(components) == 0 && candidate.Text != "" {
-					// A source-only continuation may carry its variation
-					// selectors in the same cluster as its base character.
-					// Normalize this fallback before component accounting so
-					// selector runes can never obscure the represented source
-					// component (the original cluster text remains untouched).
-					componentText, _ := splitTrailingVariationSelectors(candidate.Text)
-					if componentText != "" {
-						components = []string{componentText}
+				if len(components) == 0 {
+					// A source-only continuation without flattened metadata
+					// represents exactly one source component. Compare its
+					// selector-stripped text directly with the next ligature
+					// component instead of routing it through the multi-
+					// component metadata path.
+					sourceText, _ := splitTrailingVariationSelectors(candidate.Text)
+					if sourceText != "" && componentIndex+1 < len(base.LigatureComponents) {
+						nextText, _ := splitTrailingVariationSelectors(base.LigatureComponents[componentIndex+1])
+						if sourceText == nextText {
+							componentIndex++
+						}
 					}
+					continue
 				}
 				nextIndex := componentIndex
-				matched := len(components) > 0
+				matched := true
 				for _, sourceComponent := range components {
 					if nextIndex+1 >= len(base.LigatureComponents) {
 						matched = false
