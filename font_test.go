@@ -19784,10 +19784,11 @@ func TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables(t *testing.T) {
 				if firstSubtableZeroValue && start == 74 { matrixAdvance = 0 }
 				binary.BigEndian.PutUint16(gpos[start+22:], uint16(matrixAdvance)) // class pair (1,1)
 				binary.BigEndian.PutUint16(gpos[start+24:], 1) // Coverage format 1
-				coverageCount := uint16(2)
-				if start == 74 && firstSubtableFormat2 { coverageCount = 1 }
-				binary.BigEndian.PutUint16(gpos[start+26:], coverageCount)
-				binary.BigEndian.PutUint16(gpos[start+28:], 3)
+				// A one-glyph Coverage ends exactly where ClassDef1 begins.
+				// Use the actual first glyph so the later Format 2 subtable can
+				// cover B when it is testing the B/C cursor position.
+				binary.BigEndian.PutUint16(gpos[start+26:], 1)
+				binary.BigEndian.PutUint16(gpos[start+28:], firstGlyph)
 				binary.BigEndian.PutUint16(gpos[start+30:], 1) // ClassDef1 format 1
 				binary.BigEndian.PutUint16(gpos[start+32:], 3) // A and B
 				binary.BigEndian.PutUint16(gpos[start+34:], 2)
