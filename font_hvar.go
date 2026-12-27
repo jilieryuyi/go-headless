@@ -202,9 +202,9 @@ func parseHVARTable(data []byte, axisCount int) (*hvarTable, error) {
 	return &hvarTable{store: store, advanceMap: maps[0]}, nil
 }
 
-// GlyphHorizontalMetricsWithVariations returns the HVAR-adjusted advance width
-// and the static left side bearing in design units. The legacy method remains
-// unchanged for callers that explicitly request unvaried hmtx metrics.
+// GlyphHorizontalMetricsWithVariations returns variation-aware horizontal
+// metrics in design units. HVAR is authoritative when present; otherwise
+// TrueType simple glyphs use gvar phantom points. The static method is unchanged.
 func (f *FontContainer) GlyphHorizontalMetricsWithVariations(glyph uint16, overrides map[string]float64) (float64, int16, error) {
 	advance, bearing, err := f.GlyphHorizontalMetrics(glyph)
 	if err != nil {
