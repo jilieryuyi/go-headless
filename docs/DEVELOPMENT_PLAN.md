@@ -834,8 +834,8 @@
 - [x] Assert the full decoder preserves logical offset-table order while the lightweight range probe returns ranges sorted by physical position.
 - [x] Add the reversed-offset fixture to the existing subtable-range fuzz corpus; keep all coverage in `font_test.go`.
 - [x] Commit directly to `main`: `8a35bd76`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for Stage 176.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — the user confirmed the complete suite passed on 2026-12-28.
 
-**Status:** IMPLEMENTED — awaiting local validation. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED. CI is ignored.
 
 **Acceptance:** Valid stores with non-monotonic ItemVariationData offsets remain accepted, and range consumers receive deterministic physical ordering without changing decoder logical ordering.
