@@ -11976,6 +11976,57 @@ func TestFontVariationAxesRejectMalformedFvarTables(t *testing.T) {
 
 
 
+
+// TestFontVariationAxesAcceptsExtendedRecords verifies that declared record
+// sizes, rather than the current known field lengths, delimit fvar records.
+func TestFontVariationAxesAcceptsExtendedRecords(t *testing.T) {
+	const axisSize = 24
+	const instanceSize = 14 // subfamily, flags, one coordinate, PostScript ID, extension
+	data := make([]byte, 16+axisSize+instanceSize)
+	binary.BigEndian.PutUint16(data[0:], 1)
+	binary.BigEndian.PutUint16(data[2:], 1) // future minor version
+	binary.BigEndian.PutUint16(data[4:], 16)
+	binary.BigEndian.PutUint16(data[6:], 2)
+	binary.BigEndian.PutUint16(data[8:], 1)
+	binary.BigEndian.PutUint16(data[10:], axisSize)
+	binary.BigEndian.PutUint16(data[12:], 1)
+	binary.BigEndian.PutUint16(data[14:], instanceSize)
+
+	axis := data[16 : 16+axisSize]
+	copy(axis, "wght")
+	binary.BigEndian.PutUint32(axis[4:], uint32(int32(100*65536)))
+	binary.BigEndian.PutUint32(axis[8:], uint32(int32(400*65536)))
+	binary.BigEndian.PutUint32(axis[12:], uint32(int32(900*65536)))
+	binary.BigEndian.PutUint16(axis[18:], 256)
+	// The four bytes after the known axis fields are a future extension.
+	binary.BigEndian.PutUint32(axis[20:], 0x12345678)
+
+	instance := data[16+axisSize:]
+	binary.BigEndian.PutUint16(instance[0:], 2)
+	binary.BigEndian.PutUint32(instance[4:], uint32(int32(400*65536)))
+	binary.BigEndian.PutUint16(instance[8:], 6)
+	binary.BigEndian.PutUint32(instance[10:], 0xabcdef01)
+
+	fontData := make([]byte, 28)
+	copy(fontData, "OTTO")
+	binary.BigEndian.PutUint16(fontData[4:], 1)
+	copy(fontData[12:], "fvar")
+	binary.BigEndian.PutUint32(fontData[20:], 28)
+	binary.BigEndian.PutUint32(fontData[24:], uint32(len(data)))
+	fontData = append(fontData, data...)
+	font, err := ParseFontContainer(fontData)
+	if err != nil {
+		t.Fatalf("parse SFNT fixture: %v", err)
+	}
+	axes, err := font.VariationAxes()
+	if err != nil {
+		t.Fatalf("parse extended fvar records: %v", err)
+	}
+	if len(axes) != 1 || axes[0].Tag != "wght" || axes[0].NameID != 256 {
+		t.Fatalf("unexpected parsed axes: %+v", axes)
+	}
+}
+
 func TestOpenTypeFeatureVariationsRejectsOffsetsIntoHeaderAndRecords(t *testing.T) {
 	for _, tag := range []string{"GSUB", "GPOS"} {
 		t.Run(tag, func(t *testing.T) {
