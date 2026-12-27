@@ -28895,6 +28895,66 @@ func TestParseMVARTableRejectsMalformedTables(t *testing.T) {
 	}
 }
 
+func TestMVARStandardValueTagRegistry(t *testing.T) {
+	standardTags := []string{
+		"hasc", "hdsc", "hlgp", "hcla", "hcld",
+		"vasc", "vdsc", "vlgp",
+		"hcrs", "hcrn", "hcof", "vcrs", "vcrn", "vcof",
+		"xhgt", "cpht",
+		"sbxs", "sbys", "sbxo", "sbyo",
+		"spxs", "spys", "spxo", "spyo",
+		"strs", "stro", "unds", "undo",
+		"gsp0", "gsp1", "gsp2", "gsp3", "gsp4",
+		"gsp5", "gsp6", "gsp7", "gsp8", "gsp9",
+	}
+	for _, tag := range standardTags {
+		if !isKnownMVARValueTag(tag) {
+			t.Errorf("standard MVAR ValueTag %q is not recognized", tag)
+		}
+		if isPrivateMVARValueTag(tag) {
+			t.Errorf("standard MVAR ValueTag %q was classified as private-use", tag)
+		}
+	}
+	for _, tag := range []string{"ABCD", "A123", "Z9Q8"} {
+		if !isPrivateMVARValueTag(tag) {
+			t.Errorf("private-use MVAR ValueTag %q was not recognized", tag)
+		}
+		if isKnownMVARValueTag(tag) {
+			t.Errorf("unknown private-use MVAR ValueTag %q was classified as standard", tag)
+		}
+	}
+}
+
+func TestParseMVARTableRejectsDuplicateValueTags(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	data := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hasc", outer: 0, inner: 0}, {tag: "hasc", outer: 0, inner: 0}}, 8)
+	if _, err := parseMVARTable(data, 1); err == nil {
+		t.Fatal("expected duplicate MVAR ValueTags to be rejected")
+	}
+}
+
+func TestParseMVARTablePreservesForwardCompatibleValueRecordSize(t *testing.T) {
+	store := makeHVARItemVariationStore(100)
+	data := makeMVARTable(store, []struct {
+		tag string
+		outer, inner uint16
+	}{{tag: "hasc", outer: 0, inner: 0}}, 12)
+	// Future minor-version extensions are ignored by readers that understand
+	// the base eight-byte ValueRecord layout.
+	binary.BigEndian.PutUint16(data[2:4], 1)
+	binary.BigEndian.PutUint32(data[20:24], 0xdecafbad)
+	parsed, err := parseMVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse extended MVAR ValueRecord: %v", err)
+	}
+	if delta, err := parsed.delta("hasc", []float64{1}); err != nil || delta != 100 {
+		t.Fatalf("extended ValueRecord delta = %v, %v; want 100, nil", delta, err)
+	}
+}
+
 func TestParseMVARTableIgnoresUnknownPrivateValueTags(t *testing.T) {
 	store := makeHVARItemVariationStore(100)
 	private := makeMVARTable(store, []struct {
