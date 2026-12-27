@@ -32304,3 +32304,45 @@ func TestCompositeGlyphVariationDeltaDomainWithoutGvar(t *testing.T) {
 		if delta.X != 0 || delta.Y != 0 { t.Fatalf("delta[%d] = %+v, want zero", i, delta) }
 	}
 }
+
+
+func TestParseHVARRetainsRightSideBearingMap(t *testing.T) {
+	store := makeHVARItemVariationStore(125, 250)
+	rsbMap := []byte{0, 0, 0, 1, 0, 0}
+	data := makeHVARTableWithMaps(store, [3][]byte{nil, nil, rsbMap})
+	parsed, err := parseHVARTable(data, 1)
+	if err != nil {
+		t.Fatalf("parse HVAR with RSB map: %v", err)
+	}
+	if parsed.advanceMap != nil || parsed.lsbMap != nil {
+		t.Fatalf("unexpected maps populated: advance=%v lsb=%v", parsed.advanceMap, parsed.lsbMap)
+	}
+	if parsed.rsbMap == nil {
+		t.Fatal("HVAR RightSideBearing DeltaSetIndexMap was discarded")
+	}
+	index := parsed.rsbMap.index(1)
+	if index != (deltaSetIndex{outer: 0, inner: 0}) {
+		t.Fatalf("RSB map index = %+v, want outer=0 inner=0", index)
+	}
+	delta, err := parsed.store.evaluateDelta(index.outer, index.inner, []float64{1})
+	if err != nil {
+		t.Fatalf("evaluate RSB map delta: %v", err)
+	}
+	if delta != 125 {
+		t.Fatalf("RSB map delta = %v, want 125", delta)
+	}
+
+	nullMap, err := parseHVARTable(makeHVARTable(store, nil), 1)
+	if err != nil {
+		t.Fatalf("parse HVAR with NULL optional maps: %v", err)
+	}
+	if nullMap.rsbMap != nil {
+		t.Fatalf("NULL RSB map = %+v, want nil", nullMap.rsbMap)
+	}
+
+	invalidMap := []byte{0, 1, 0, 1, 2, 0}
+	invalidData := makeHVARTableWithMaps(store, [3][]byte{nil, nil, invalidMap})
+	if _, err := parseHVARTable(invalidData, 1); err == nil || !strings.Contains(err.Error(), "DeltaSetIndexMap 2") {
+		t.Fatalf("expected invalid RSB map reference to be rejected, got %v", err)
+	}
+}
