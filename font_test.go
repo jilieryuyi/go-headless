@@ -31016,7 +31016,7 @@ func TestGlyphOutlineAtVariationAppliesComponentDeltaAfterPointAttachment(t *tes
 	glyf := font.tables["glyf"]
 	// Glyph 2 begins after the two ten-byte simple glyphs. Its second
 	// component uses unsigned word point indices: parent point 0, child 1.
-	second := int(glyf.Offset) + 20 + 18
+	second := int(glyf.Offset) + 40 + 18
 	binary.BigEndian.PutUint16(font.data[second:second+2], 0x0201) // USE_MY_METRICS, WORD_ARGS, point attachment
 	binary.BigEndian.PutUint16(font.data[second+4:second+6], 0)
 	binary.BigEndian.PutUint16(font.data[second+6:second+8], 1)
@@ -31090,7 +31090,7 @@ func TestGlyphOutlineAtVariationAppliesTransformedRoundedComponentOffset(t *test
 	binary.BigEndian.PutUint16(first[4:6], 1)
 	binary.BigEndian.PutUint16(first[6:8], 1)
 	scaled := make([]byte, 2)
-	binary.BigEndian.PutUint16(scaled, 0x8000) // F2Dot14 2.0
+	binary.BigEndian.PutUint16(scaled, 0x7fff) // largest positive F2Dot14 scale (just below 2.0)
 	glyphs[2] = append(append(append([]byte(nil), composite[:10]...), first...), scaled...)
 	glyphs[2] = append(glyphs[2], composite[18:26]...)
 
