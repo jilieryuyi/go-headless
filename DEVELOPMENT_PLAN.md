@@ -5,9 +5,9 @@
 - [x] Assert the late callback is invoked on the next successful navigation while the original callback continues to run.
 - [x] Reuse `page_test.go`; no new test file and no production behavior change.
 - [x] Commit the integration regression directly to `main` (`dd16e6f2`).
-- [ ] Obtain focused and full local test validation for this exact revision. CI is ignored.
+- [x] Obtain focused and full local test validation for this exact revision; user reports `go test ./... -json -timeout=300s` passes (2026-12-28). CI is ignored.
 
-**Status:** IN_PROGRESS — the public-API regression is committed; local validation is pending.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).
 
 **Acceptance:** The first successful navigation invokes only the originally registered callback; the second successful navigation invokes both callbacks exactly once per dispatch. The user's local full suite passes.
 
@@ -185,7 +185,7 @@
 - [x] User reports `go test ./... -json -timeout=300s` passes after adding default `ccmp` and `locl` selection.
 - [x] Mark the required-feature selection regressions as validated by the user's full-suite run.
 - [x] Update `SFNTShaper` GoDoc to document the actual default GSUB feature set and clearly state that script/language selection remains unsupported.
-- [ ] Next: add explicit OpenType ScriptTag/LanguageTag selection consistently to GSUB and GPOS.
+- [ ] Next: add explicit OpenType ScriptTag/LanguageTag selection consistently to GSUB and GPOS (current increment).
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS; documentation aligned with implemented behavior.
 
@@ -316,9 +316,9 @@
 - [x] Compare `OnLoad` behavior with the now-tested `OnChange` registration contract; identify any meaningful inconsistency rather than changing behavior speculatively.
 - [x] Add `TestPageOnLoadObserverRegistrationAppliesToNextDispatch` beside existing lifecycle tests in `page_test.go`; no new test file.
 - [x] Strengthen the regression to use two real successful `Navigate` calls rather than directly invoking the internal `notifyLoad` method; commit `dd16e6f2`.
-- [ ] Run the focused OnLoad registration regression and `go test ./... -json -timeout=300s` after this latest integration-test change. Ignore CI results.
+- [x] Run the focused OnLoad registration regression and `go test ./... -json -timeout=300s` after this latest integration-test change; user reports the full suite passed. Ignore CI results.
 
-**Progress:** 90%. Production behavior already snapshots `p.onLoad` under `jsMu` and validates the active Document and Page closed state before each callback. The original unit regression verified snapshot behavior by calling `notifyLoad` directly; the strengthened regression now verifies the public navigation path, ensuring a callback registered during the first navigation is excluded from that batch and begins on the next successful navigation. No production change was indicated. Latest-test validation is pending.
+**Progress:** 100%. The user confirms the full local suite passed after the public-API integration regression. The test now proves that reentrant registration is deferred to the next successful navigation. No production change was indicated.
 
 ---
 
