@@ -857,7 +857,7 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 	coverageOffset := int(binary.BigEndian.Uint16(data[2:4]))
 	ruleSetCount := int(binary.BigEndian.Uint16(data[4:6]))
 	headerEnd := 6 + ruleSetCount*2
-	if ruleSetCount == 0 || headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
+	if headerEnd > len(data) || coverageOffset < headerEnd || coverageOffset > len(data)-4 {
 		return nil, errors.New("goheadless: GSUB ContextSubst format 1 offsets or RuleSet count out of bounds")
 	}
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:], glyphCount)
@@ -874,7 +874,7 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		if offset == 0 {
 			continue
 		}
-		if offset < headerEnd || offset > len(data)-2 || offset >= coverageOffset {
+		if offset < headerEnd || offset > len(data)-2 || offset == coverageOffset {
 			return nil, fmt.Errorf("goheadless: GSUB ContextSubst RuleSet %d offset out of bounds", i)
 		}
 		ruleSetOffsets[i] = offset
@@ -891,7 +891,8 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		if setOffset == 0 {
 			continue
 		}
-		setEnd := coverageOffset
+		setEnd := len(data)
+		if coverageOffset > setOffset { setEnd = coverageOffset }
 		for _, next := range orderedRuleSets {
 			if next > setOffset && next < setEnd {
 				setEnd = next
@@ -902,7 +903,7 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		}
 		setData := data[setOffset:setEnd]
 		ruleCount := int(binary.BigEndian.Uint16(setData[0:2]))
-		if ruleCount == 0 || ruleCount > (len(setData)-2)/2 {
+		if ruleCount > (len(setData)-2)/2 {
 			return nil, fmt.Errorf("goheadless: invalid GSUB ContextSubst RuleSet %d rule count", setIndex)
 		}
 		ruleHeaderEnd := 2 + ruleCount*2
