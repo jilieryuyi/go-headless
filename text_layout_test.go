@@ -724,6 +724,56 @@ func TestTextLineCaretXUsesVisualBidiPositionsAndAffinityAtBoundaries(t *testing
 }
 
 
+
+func TestBuildTextLinesCaretXIncludesCenteredMixedBidiVisualOffset(t *testing.T) {
+	style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", TextAlign: "center"}
+	text := "AבB"
+	clusters := []ShapedCluster{
+		{Text: "A", Advance: 4},
+		{Text: "ב", Advance: 6},
+		{Text: "B", Advance: 5},
+	}
+	lines, err := BuildTextLines([]InlineTextItem{{
+		Kind: InlineTextContent, Text: text, Style: style, AllowSoftWrap: true,
+	}}, 40, fixtureTextShaper{results: map[string]ShapedText{
+		text: {Clusters: clusters, Ascent: 8, Descent: 2},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(lines) != 1 {
+		t.Fatalf("lines = %#v, want one line", lines)
+	}
+	line := lines[0]
+	if line.OffsetX != 12.5 {
+		t.Fatalf("centered line offset = %v, want 12.5", line.OffsetX)
+	}
+	cases := []struct {
+		name string
+		offset int
+		trailing bool
+		want float64
+	}{
+		{name: "LTR start", offset: 0, want: 12.5},
+		{name: "LTR end", offset: 1, trailing: true, want: 16.5},
+		{name: "RTL start at visual right", offset: 1, want: 22.5},
+		{name: "RTL end at visual left", offset: 3, trailing: true, want: 16.5},
+		{name: "trailing LTR start", offset: 3, want: 22.5},
+		{name: "trailing LTR end", offset: 4, trailing: true, want: 27.5},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, ok := line.CaretX(0, tc.offset, tc.trailing)
+			if !ok || got != tc.want {
+				t.Fatalf("CaretX(0, %d, %v) = %v, %v; want %v, true", tc.offset, tc.trailing, got, ok, tc.want)
+			}
+		})
+	}
+	if got, ok := line.CaretX(0, 2, false); ok {
+		t.Fatalf("interior UTF-8 byte offset mapped to x=%v; want no caret", got)
+	}
+}
+
 func TestBuildTextLinesReordersBidiAcrossStyledInlineItemsAndPreservesSources(t *testing.T) {
 	firstStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#111111"}
 	secondStyle := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: "ltr", Color: "#222222"}
