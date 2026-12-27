@@ -1179,3 +1179,87 @@ func TestBuildTextLinesLeavesUnmatchedPDIAsNeutralControl(t *testing.T) {
 		}
 	}
 }
+
+func TestBuildTextLinesHandlesUnmatchedIsolateInitiators(t *testing.T) {
+	cases := []struct {
+		name string
+		direction string
+		text string
+		clusters []ShapedCluster
+		wantVisible string
+		wantStarts []int
+	}{
+		{
+			name: "unmatched RLI consumes remainder as RTL isolate",
+			direction: "ltr",
+			text: "A\\u2067אב",
+			clusters: []ShapedCluster{
+				{Text: "A", Advance: 4},
+				{Text: "\\u2067", Advance: 0},
+				{Text: "א", Advance: 4},
+				{Text: "ב", Advance: 4},
+			},
+			wantVisible: "Aבא",
+			wantStarts: []int{0, 1, 5, 3},
+		},
+		{
+			name: "unmatched LRI consumes remainder as LTR isolate",
+			direction: "rtl",
+			text: "א\\u2066AB",
+			clusters: []ShapedCluster{
+				{Text: "א", Advance: 4},
+				{Text: "\\u2066", Advance: 0},
+				{Text: "A", Advance: 4},
+				{Text: "B", Advance: 4},
+			},
+			wantVisible: "BAא",
+			wantStarts: []int{5, 6, 2, 0},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			style := TextStyle{FontSize: "10px", LineHeight: "12px", Direction: tc.direction, TextAlign: "left"}
+			lines, err := BuildTextLines([]InlineTextItem{{
+				Kind: InlineTextContent, Text: tc.text, Style: style, AllowSoftWrap: true,
+			}}, 100, fixtureTextShaper{results: map[string]ShapedText{
+				tc.text: {Clusters: tc.clusters, Ascent: 8, Descent: 2},
+			}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(lines) != 1 {
+				t.Fatalf("lines = %#v, want one line", lines)
+			}
+			var visualText string
+			var spans []TextSourceSpan
+			for _, fragment := range lines[0].Fragments {
+				visualText += fragment.Text
+				spans = append(spans, fragment.SourceSpans...)
+			}
+			var visible strings.Builder
+			for _, r := range visualText {
+				if r != '\\u2066' && r != '\\u2067' && r != '\\u2069' {
+					visible.WriteRune(r)
+				}
+			}
+			if got := visible.String(); got != tc.wantVisible {
+				t.Errorf("unmatched-isolate visible order = %q, want %q (full %q)", got, tc.wantVisible, visualText)
+			}
+			if len(spans) != len(tc.wantStarts) {
+				t.Fatalf("unmatched-isolate spans = %#v, want %d clusters", spans, len(tc.wantStarts))
+			}
+			seen := make(map[int]bool, len(spans))
+			for _, span := range spans {
+				if seen[span.StartByte] {
+					t.Errorf("source byte %d appears more than once", span.StartByte)
+				}
+				seen[span.StartByte] = true
+			}
+			for _, offset := range tc.wantStarts {
+				if !seen[offset] {
+					t.Errorf("original source byte %d missing from visual spans", offset)
+				}
+			}
+		})
+	}
+}
