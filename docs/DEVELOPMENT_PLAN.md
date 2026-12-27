@@ -8238,8 +8238,8 @@ The user's full-suite run exposed two failures in `TestGPOSLookupFlagIgnoresBase
 - [x] Make the later Format 1 subtable also match A/B with a nonzero adjustment.
 - [x] Verify the zero-valued Format 2 match still wins and suppresses the later Format 1 adjustment.
 - [x] Keep the reverse-order regression in the existing `font_test.go` module test file.
-- [ ] Run focused `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestSelectedGPOSPairPositionCursorPersistsAcrossSubtables` (included in the user's passing full-suite run).
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. The first compile attempt exposed a fixture-builder scope error (`tc` referenced from the outer `makeFont` closure). Fixed by passing the three case-specific format/zero-value flags explicitly into the builder. Fix commit: `37b53e76ee6c46836fd679470cd10af918bc4fb4`. Test commit: `e0c8d3697f45cac590b8769dff8e5857b649f724`. This verifies that first-match precedence is independent of PairPos format ordering and that a matched zero-valued ValueRecord is still a match, not a reason to fall through to a later subtable.
 
@@ -8260,9 +8260,9 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Preserve the intended Format 1-null-ValueRecord2 and Format 2-zero-valued-first-match scenarios; production GPOS parsing/application behavior is unchanged.
 - [x] Stabilize the timer callback panic regression by waiting for the timer-hook wake callback to finish before the timer becomes due, preventing a legitimate queued wake task from racing the post-request idle-state assertion.
 - [x] Keep both regressions in their existing module test files.
-- [ ] Run focused GPOS PairPos cursor regression.
-- [ ] Run focused Runtime-owner timer panic regression.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused GPOS PairPos cursor regression (included in the user's passing full-suite run).
+- [x] Run focused Runtime-owner timer panic regression (included in the user's passing full-suite run).
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
 **Status:** FIXES COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commits: `ccabd09a1325e2914884ffb964ca310a54027327` (initial PairPos fixture relocation), `852881b741c1c5c3abc19cda88bbcbab7dafd629` (correct the cursor fixture's Lookup-relative offset and restore the neighboring fixture offset), `e9b0e85847f46c0f800f4f206fce458c13b790d2` (make Format 2 Coverage end exactly at the ClassDef1 boundary and cover the requested first glyph), and `941e7469bd7d6d6f3af1bdef9ae1d78a5513d3de` (timer panic test synchronization). The two GPOS failures were malformed synthetic fixture layout: the first Format 2 ClassDef2 extended through byte 123 while the next subtable began at byte 120. The next subtable now begins at byte 130, and its Lookup-relative offset is updated accordingly. The timer test's initial wake notification could remain queued when the immediate timer fired; the test now observes that wake completion before allowing the timer to become due. No production behavior was changed in this stage. CI results are excluded.
 
@@ -8281,9 +8281,23 @@ The failure was a test-fixture lexical-scope error, not a production GPOS failur
 - [x] Verify both glyphs receive the expected base, Device, and VariationIndex adjustments through the shared PairPos executor.
 - [x] Verify unrelated positioning coordinates remain unchanged.
 - [x] Keep the regression in the existing `font_test.go` module test file.
-- [ ] Run focused `TestOpenTypeGPOSPairValueRecordsApplyBothDeviceKindsToBothGlyphs`.
-- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+- [x] Run focused `TestOpenTypeGPOSPairValueRecordsApplyBothDeviceKindsToBothGlyphs` (included in the user's passing full-suite run).
+- [x] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
 
-**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `d465833968d43358a90ba7858744db5ef83c5e8d`. This adds direct paired-execution coverage for the Device/VariationIndex slot mapping across both ValueRecords. It verifies the unit distinction: pixel Device deltas are already pixel-space values and are not multiplied by the positioning scale, while VariationIndex deltas are design-unit values and are scaled. No production implementation was changed. Stage 4070's local validation also remains pending; CI results are excluded.
+**Status:** COMPLETED — user reports `go test ./... -json -timeout=300s` passed, validating Stages 4069–4071, including the mixed-format PairPos cursor fixes, Runtime Owner timer-panic regression, and paired Device/VariationIndex execution test. Test commits: `d465833968d43358a90ba7858744db5ef83c5e8d` and formatting follow-up `f7e321e701ee46f1d9415447e4bdad88106b96ee`. This adds direct paired-execution coverage for the Device/VariationIndex slot mapping across both ValueRecords. It verifies the unit distinction: pixel Device deltas are already pixel-space values and are not multiplied by the positioning scale, while VariationIndex deltas are design-unit values and are scaled. No production implementation was changed. Stage 4070's local validation also remains pending; CI results are excluded.
 
 **Next:** Validate Stages 4070–4071. Then add selected-Lookup integration coverage proving that a VariationIndex failure in the second glyph's ValueRecord leaves both glyphs and PairPos consumption state unchanged, followed by malformed VariationIndex index and coordinate edge cases. CI results are excluded.
+
+## Font shaping Stage 4072 — PairPos VariationIndex failure rollback before Lookup state commit — 2026-12-27
+
+- [x] Add a PairPos match regression with a valid first-ValueRecord VariationIndex and an invalid second-ValueRecord VariationIndex.
+- [x] Ensure the first VariationIndex resolves successfully before the second ValueRecord fails.
+- [x] Verify neither glyph's positioning changes escape the failed PairPos transaction.
+- [x] Verify matched-pair, second-glyph-consumption, and consumed-glyph Lookup state remain unchanged after failure.
+- [x] Keep the regression beside existing PairPos atomicity tests in `font_test.go`.
+- [ ] Run focused `TestOpenTypeGPOSPairMatchVariationFailureDoesNotCommitLookupState`.
+- [ ] Run `go test ./... -json -timeout=300s` on the synchronized local checkout.
+
+**Status:** TEST COMMITTED TO `main`; LOCAL VALIDATION PENDING. Commit: `04bbe7be129fa147da7a3972e474bd43db007a06`. This strengthens the existing atomicity coverage: the first ValueRecord now successfully resolves a real ItemVariationStore delta before the second ValueRecord's out-of-range OuterIndex fails. It asserts that both glyph values and all PairPos match/consumption maps remain untouched. No production behavior changed. The user's passing full-suite result validates the preceding Stages 4069–4071; this new regression still requires local validation. CI results are excluded.
+
+**Next:** Validate Stage 4072. Then add selected-GPOS Lookup integration coverage for malformed VariationIndex references and axis-coordinate failures, confirming that a failed PairPos does not poison later independent Lookup execution. CI results are excluded.
