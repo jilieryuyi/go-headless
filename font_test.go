@@ -10447,6 +10447,7 @@ func TestSFNTShaperExecutesInterleavedGSUBLookupTypesInLookupListOrder(t *testin
 	put16(orderedGSUB, 86, 12)
 	put16(orderedGSUB, 88, 58)
 	put16(orderedGSUB, 52, 70) // LookupList[2] shifts four bytes with the inserted subtable-offset slot.
+	put16(orderedGSUB, 40, 1) // Select only root ContextSubst; Lookup 1 is reached only as a nested action.
 	// Keep the relocated LookupList[2] record explicit: it begins immediately after
 	// the original GSUB payload shifted by the four-byte second-offset insertion.
 	copy(orderedGSUB[116:138], extensionData[112:134])
@@ -21093,12 +21094,13 @@ func TestSFNTShaperExecutesExtensionChainContextSequenceIndexAfterMultipleExpans
 	head := make([]byte, 54)
 	put16(head, 18, 1000)
 	hhea := make([]byte, 36)
-	put16(hhea, 34, 8)
+	put16(hhea, 34, 12)
 	maxp := make([]byte, 6)
 	put16(maxp, 4, 12)
-	// Eight long metrics followed by four trailing side bearings.
-	hmtx := make([]byte, 4*8+2*(12-8))
-	for i := 0; i < 8; i++ { put16(hmtx, i*4, 500) }
+	// Keep one full horizontal metric per glyph to make the fixture's
+	// metrics table length unambiguous while GSUB expands the glyph stream.
+	hmtx := make([]byte, 4*12)
+	for i := 0; i < 12; i++ { put16(hmtx, i*4, 500) }
 	fontData := make([]byte, 0)
 	tables := make(map[string]FontTable)
 	appendTable := func(tag string, data []byte) {
