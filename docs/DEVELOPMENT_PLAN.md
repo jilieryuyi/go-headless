@@ -1,7 +1,7 @@
-## Font Stage 4219 — Restore missing CursivePos rollback test declaration (2026-12-28)
+## Font Stage 4219 — Repair CursivePos rollback test declaration placement (2026-12-28)
 
 - [x] Trace the reported parser error at font_test.go:48929 to an orphaned CursivePos rollback test body at package scope.
-- [x] Restore the missing TestSelectedGPOSCursivePositioningRollsBackSiblingSubtableFailure function declaration without changing the test assertions or production behavior.
+- [x] Remove the accidentally inserted nested function declaration and keep the rollback test body inside its existing TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure declaration.
 - [ ] Run gofmt on font_test.go and execute the focused CursivePos rollback test.
 - [ ] Re-run the user's contextual LookupFlag regression command and the full Go test suite locally.
 
