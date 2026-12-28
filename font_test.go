@@ -20600,6 +20600,12 @@ func BenchmarkOpenTypeGPOSVariationCacheBuildAndLookup(b *testing.B) {
 								value = values[low]
 							}
 						}
+						if queryIndex%4 != 3 && value == 0 {
+							b.Fatalf("%s strategy missed hit query %d at unique count %d", strategy, queryIndex, uniqueCount)
+						}
+						if queryIndex%4 == 3 && value != 0 {
+							b.Fatalf("%s strategy matched absent query %d at unique count %d", strategy, queryIndex, uniqueCount)
+						}
 						iterationChecksum += value
 					}
 					if iterationChecksum == 0 {
