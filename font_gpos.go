@@ -388,16 +388,17 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	if cluster == nil {
 		return nil
 	}
+	var variationCache gposVariationDeviceCache
 	return applyOpenTypeGPOSValueRecordFields(cluster, [4]float64{
 		float64(value.XPlacement), float64(value.YPlacement),
 		float64(value.XAdvance), float64(value.YAdvance),
-	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context)
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, &variationCache)
 }
 
 // applyOpenTypeGPOSValueRecordFields applies one four-coordinate ValueRecord
 // without constructing an intermediate gposPairAdjustment. PairPos uses this
 // directly for its second glyph while retaining the two-cluster transaction.
-func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float64, devices [4]*gposDeviceTable, scale float64, context *gposDeviceContext) error {
+func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float64, devices [4]*gposDeviceTable, scale float64, context *gposDeviceContext, variationCache *gposVariationDeviceCache) error {
 	if cluster == nil {
 		return nil
 	}
@@ -430,7 +431,7 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 		if context == nil {
 			return errors.New("goheadless: GPOS ValueRecord Device requires a positioning device context")
 		}
-		adjustment, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
+		adjustment, err := variationCache.evaluate(device, context)
 		if err != nil {
 			return err
 		}
@@ -460,18 +461,55 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 }
 
 
+// gposVariationDeviceCache reuses expensive VariationIndex evaluations within
+// one ValueRecord or PairPos transaction. Its fixed capacity covers all eight
+// Device references in a PairPos adjustment without allocating a map.
+type gposVariationDeviceCache struct {
+	devices [8]*gposDeviceTable
+	values  [8]gposDeviceAdjustment
+	count   int
+}
+
+func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
+	if device == nil {
+		return gposDeviceAdjustment{}, nil
+	}
+	if !device.VariationIndex {
+		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
+	}
+	for i := 0; i < cache.count; i++ {
+		if cache.devices[i] == device {
+			return cache.values[i], nil
+		}
+	}
+	value, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
+	if err != nil {
+		return gposDeviceAdjustment{}, err
+	}
+	if cache.count < len(cache.devices) {
+		cache.devices[cache.count] = device
+		cache.values[cache.count] = value
+		cache.count++
+	}
+	return value, nil
+}
+
 func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPairAdjustment, scale float64, context *gposDeviceContext) error {
 	if left == nil || right == nil {
 		return errors.New("goheadless: GPOS PairPos requires two glyph clusters")
 	}
 	updatedLeft, updatedRight := *left, *right
-	if err := applyOpenTypeGPOSValueRecord(&updatedLeft, value, scale, context); err != nil {
+	var variationCache gposVariationDeviceCache
+	if err := applyOpenTypeGPOSValueRecordFields(&updatedLeft, [4]float64{
+		float64(value.XPlacement), float64(value.YPlacement),
+		float64(value.XAdvance), float64(value.YAdvance),
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, &variationCache); err != nil {
 		return err
 	}
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedRight, [4]float64{
 		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
 		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
-	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context); err != nil {
+	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context, &variationCache); err != nil {
 		return err
 	}
 	*left, *right = updatedLeft, updatedRight
