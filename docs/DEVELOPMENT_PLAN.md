@@ -1,3 +1,19 @@
+## Stage 410 — Bound contextual dependency descriptor capacity (2026-12-28)
+
+- [x] Stop reserving one dependency descriptor per record for large indexed contextual rules.
+- [x] Keep the record-to-dependency mapping record-sized because every record needs a stable descriptor index.
+- [x] Start large-rule dependency descriptors at a bounded capacity of 16 and allow append growth only as unique LookupList indices appear.
+- [x] Preserve the tiny-rule allocation path and the adaptive open-addressing table from Stage 409.
+- [x] Commit implementation and plan directly to `main`.
+- [ ] Obtain user-local focused contextual tests and full-suite validation.
+- [ ] Benchmark repeated-dependency and all-distinct workloads, including allocations and bytes/op.
+
+**Status:** IMPLEMENTED ON MAIN — large repeated-dependency rules no longer reserve a record-sized backing array for dependency descriptors. The record mapping remains sized to the record count; descriptor capacity now starts at 16 for indexed rules and grows with unique dependencies.
+
+**Acceptance:** Dependency descriptor storage scales with unique dependencies, record mapping remains complete, and lookup ordering and transaction behavior remain unchanged.
+
+---
+
 ## Stage 409 — Grow contextual dependency index on demand (2026-12-28)
 
 - [x] Replace record-count-based up-front table sizing with a small initial probe table.
