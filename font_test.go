@@ -16450,7 +16450,7 @@ func TestOpenTypeGPOSMarkToLigaturePreservesFractionalSignedSkippedAdvances(t *t
 		{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 10, YOffset: -4, LigatureComponents: []string{"a", "b"}},
 		{Text: "b", Advance: -1.25, LigatureSpanContinuation: true},
 		{GlyphID: 2, HasGlyph: true, Advance: 2.75}, // Excluded by MarkFilteringSet.
-		{GlyphID: 4, HasGlyph: true, XOffset: 80, YOffset: 90},
+		{GlyphID: 4, HasGlyph: true},
 	}}
 	lookup := &gposMarkLigatureLookup{
 		marks: map[uint16]gposMarkBaseRecord{
