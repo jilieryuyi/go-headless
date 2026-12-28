@@ -38935,6 +38935,19 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	}
 	f.Add(fullFormat1, uint16(0), uint16(65535), uint16(1))
 	f.Add(fullFormat1[:len(fullFormat1)-1], uint16(0), uint16(65535), uint16(1))
+	// Format 2 reaches its maximum record count with one ordered range per
+	// glyph. Keep a truncated twin to exercise the final record boundary.
+	fullFormat2 := make([]byte, 4+65535*6)
+	binary.BigEndian.PutUint16(fullFormat2[0:2], 2)
+	binary.BigEndian.PutUint16(fullFormat2[2:4], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		offset := 4 + glyph*6
+		binary.BigEndian.PutUint16(fullFormat2[offset:offset+2], uint16(glyph))
+		binary.BigEndian.PutUint16(fullFormat2[offset+2:offset+4], uint16(glyph))
+		binary.BigEndian.PutUint16(fullFormat2[offset+4:offset+6], 1)
+	}
+	f.Add(fullFormat2, uint16(0), uint16(65535), uint16(2))
+	f.Add(fullFormat2[:len(fullFormat2)-1], uint16(0), uint16(65535), uint16(2))
 	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
 		if err != nil {
