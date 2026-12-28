@@ -26608,6 +26608,7 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 			11: {{4: 40}},
 			12: {{10: 50}},
 			13: {{50: 51}},
+			14: {{4: 44}},
 		},
 		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
 		map[uint16]map[uint16][]openTypeLigatureRule{
