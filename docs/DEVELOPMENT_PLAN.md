@@ -3,13 +3,14 @@
 - [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; do not create another test file.
 - [x] Add paired binary/linear workloads for 1, 2, 4, 8, 16, 32, 64, 128, and 256 candidates.
 - [x] Keep candidate sets ascending, place the matching glyph last, and assert identical original cluster indices before timing.
-- [ ] Obtain user-local full-suite validation and five-run benchmark output for the cardinality matrix.
+- [x] Record ten user-local runs of the existing 256-entry linear control: 792.2–797.9 ns/op; median 794.1 ns/op; 24 B/op; 1 alloc/op. This independently confirms the earlier five-run median of 793.4 ns/op.
+- [ ] Obtain user-local full-suite validation after adding the cardinality matrix.
+- [ ] Obtain five or preferably ten benchmark samples for all `coverage_size_*/binary` and `coverage_size_*/linear` cases on the same machine.
 - [ ] Use measured crossover data—not assumptions—to decide whether a small-set linear threshold is worthwhile; retain current behavior unless a repeatable win is demonstrated.
 
-**Status:** BENCHMARK MATRIX COMMITTED — production matching behavior is unchanged. The new workloads isolate candidate-set size and strategy while preserving the existing representative benchmarks.
+**Status:** CARDINALITY MATRIX AWAITING MEASUREMENT — the 256-entry linear control is stable across ten runs, but this targeted command does not execute the newly added size matrix. No threshold or hybrid strategy is justified yet.
 
-**Acceptance:** Every benchmark fixture passes its correctness assertion; timing/allocation data identifies whether binary search should remain universal for parser-proven sorted sets or whether a measured small-set threshold is justified.
-
+**Acceptance:** Every matrix fixture passes its correctness assertion; timing/allocation data identifies whether binary search should remain universal for parser-proven sorted sets or whether a measured small-set threshold is justified.
 ## Stage 379 — Lock down the linear wide-Coverage matcher control (2026-12-28)
 
 - [x] Reuse the existing wide-Coverage correctness fixture in `font_test.go`; no new test file.
