@@ -8,7 +8,7 @@
 - [ ] Run gofmt and the focused ChainContextSubst start/filter regressions locally.
 - [ ] Run the Stage 4271 focused tests, broader GSUB contextual tests, and the full local suite. CI results are ignored.
 
-**Status:** IN_PROGRESS — regression committed and its coverage was strengthened; local formatting and focused runtime validation remain pending. User separately reported `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph` passed; that validates the adjacent ContextSubst case, not this ChainContextSubst regression.
+**Status:** IN_PROGRESS — regression committed and its coverage was strengthened; local formatting and focused runtime validation remain pending. User has reported the adjacent ContextSubst start-glyph regression passed twice; neither report validates this ChainContextSubst test.
 
 **Acceptance:** Every LookupFlag category supported by `gsubLookupIgnoresGlyph` prevents ChainContextSubst from matching an ignored starting glyph; a glyphless start is rejected without mutating any cluster.
 
@@ -143,16 +143,11 @@
 - [x] Add a regression to the existing `font_test.go` covering both ignored-start rejection and valid visible-base substitution.
 - [x] Keep the change in existing `font_shaper.go` and `font_test.go`; no new files.
 - [x] Commit directly to `main`: production `e76ed6a7ded7e6f8e0983e6d0595f415fc9fea0c`, regression `e831337bffde795121ea23e3346a02a8fd03e5c2`, plan `7594ecd81c25716f22b926dcef75d3efa3662756`.
-- [x] User-reported `gofmt -w font_test.go` passed (this does not establish production-file formatting or compilation).
-- [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused regression locally.
+- [x] User-reported formatting: `gofmt -w font_shaper.go font_test.go` passed.
+- [x] User-reported focused regression: `go test ./... -run '^TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph$' -count=1 -v -timeout=120s` passed.
 - [ ] Run adjacent GSUB ContextSubst/ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
 
-- [x] User-reported focused test: `go test ./... -run '^TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph — implementation and regression are committed; local formatting, compilation, and execution remain unverified.
-
-**Acceptance:** ContextSubst only matches when the invocation's starting glyph is present and accepted by that lookup's LookupFlag. Ignored glyphs remain skippable between subsequent input positions, and no cluster is mutated when the start is ignored.
- -count=1 -v -timeout=120s` passed.
-
-**Status:** IN_PROGRESS — implementation and regression are committed; local formatting, compilation, and execution remain unverified.
+**Status:** IN_PROGRESS — formatting and the dedicated ContextSubst start-glyph regression are user-reported as passing. Broader contextual tests and the full local suite remain pending.
 
 **Acceptance:** ContextSubst only matches when the invocation's starting glyph is present and accepted by that lookup's LookupFlag. Ignored glyphs remain skippable between subsequent input positions, and no cluster is mutated when the start is ignored.
 
