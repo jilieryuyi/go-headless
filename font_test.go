@@ -42632,16 +42632,20 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 		clusters[22].GlyphID = 6
 		clusters[23].GlyphID = 8
 		clusters[position].GlyphID = 10
-		clusters[26].GlyphID = 12
-		clusters[27].GlyphID = 14
-		clusters[28].GlyphID = 16
-		clusters[29].GlyphID = 18
+		clusters[25].GlyphID = 12
+		clusters[26].GlyphID = 14
+		clusters[27].GlyphID = 16
+		clusters[28].GlyphID = 18
 
 		var lookup *gposPairLookup
 		if withIgnoredGlyphs {
 			// An ignored mark between the first and second input glyph must
 			// not disturb matching or the original cluster-index results.
 			clusters[25].GlyphID = 3
+			clusters[26].GlyphID = 12
+			clusters[27].GlyphID = 14
+			clusters[28].GlyphID = 16
+			clusters[29].GlyphID = 18
 			clusters[30].HasGlyph = false
 			classes := make([]uint16, 128)
 			classes[3] = 3
@@ -42668,8 +42672,12 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 		b.Run(scenario.name, func(b *testing.B) {
 			clusters, rule, lookup, position := makeFixture(scenario.filter)
 			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
-			if !ok || len(indices) != len(rule.Input) || indices[0] != position {
-				b.Fatalf("benchmark fixture did not match: indices=%v matched=%v", indices, ok)
+			wantIndices := []int{position, position + 1, position + 2}
+			if scenario.filter {
+				wantIndices = []int{position, position + 2, position + 3}
+			}
+			if !ok || !reflect.DeepEqual(indices, wantIndices) {
+				b.Fatalf("benchmark fixture indices = %v, matched=%v; want %v", indices, ok, wantIndices)
 			}
 			b.ReportAllocs()
 			b.ResetTimer()
