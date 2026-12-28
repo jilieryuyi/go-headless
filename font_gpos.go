@@ -168,19 +168,19 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16,
 	}
 	offsets := make([]int, count)
 	ordered := make([]int, 0, count)
+	firstSetForOffset := make(map[int]int, count)
 	for i := range offsets {
 		offsets[i] = int(binary.BigEndian.Uint32(data[4+i*4:]))
 		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
 			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: GDEF MarkGlyphSet Coverage offset out of bounds", i)
 		}
+		if first, exists := firstSetForOffset[offsets[i]]; exists {
+			return nil, fmt.Errorf("goheadless: duplicate GDEF MarkGlyphSet Coverage offset shared by sets %d and %d", first, i)
+		}
+		firstSetForOffset[offsets[i]] = i
 		ordered = append(ordered, offsets[i])
 	}
 	sort.Ints(ordered)
-	for i := 1; i < len(ordered); i++ {
-		if ordered[i] == ordered[i-1] {
-			return nil, errors.New("goheadless: duplicate GDEF MarkGlyphSet Coverage offset")
-		}
-	}
 	sets := make([][]uint16, count)
 	for i, offset := range offsets {
 		end := len(data)
