@@ -28862,3 +28862,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation. Stages 4135–4138 remain pending; CI ignored.
 
 **Status:** IN_PROGRESS — fuzz oracle committed; local validation pending.
+
+## Font Stage 4140 — Validate ClassDef records before glyph allocation (2026-12-28)
+
+- [x] Validate all Format 1 class values and Format 2 ranges before allocating the glyph-indexed array (13123c80).
+- [x] Add late-invalid record seeds to the existing contextual ClassDef fuzz target (06785afd).
+- [x] Retain the independent oracle from Stage 4139; no new test files or dependencies.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI ignored. Stages 4135–4139 remain pending.
+
+**Status:** IN_PROGRESS — implementation and regression seeds committed; local validation pending.
