@@ -50841,6 +50841,46 @@ func TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToBaseWrapperRetainsLookupVariationCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parentContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{}}
+	childContext := gposLookupDeviceContext(parentContext)
+	if childContext == nil || childContext.variationCache == nil {
+		t.Fatal("failed to create child Lookup device context")
+	}
+	lookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}}},
+		},
+		classCount: 1,
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true},
+	}}
+	for i := 0; i < 2; i++ {
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup, nil, 1, childContext); err != nil {
+			t.Fatalf("apply MarkToBase wrapper on pass %d: %v", i, err)
+		}
+		if shaped.Clusters[1].XOffset != 3 {
+			t.Fatalf("MarkToBase pass %d mark XOffset = %v, want 3", i, shaped.Clusters[1].XOffset)
+		}
+		if childContext.variationCache.count != 1 {
+			t.Fatalf("MarkToBase pass %d child cache has %d entries, want one retained VariationIndex entry", i, childContext.variationCache.count)
+		}
+		if parentContext.variationCache.count != 0 {
+			t.Fatalf("MarkToBase pass %d leaked %d entries into parent cache", i, parentContext.variationCache.count)
+		}
+	}
+}
+
 func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
 	t.Log("GPOS attachment cache diagnostic revision: 8397242")
 	store := &itemVariationStore{
