@@ -4070,17 +4070,17 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 			if recordCount > (ruleEnd-position)/4 || position+recordCount*4 != ruleEnd {
 				return nil, errors.New("goheadless: invalid GPOS ChainContextPos PosLookupRecords bounds")
 			}
-			input := [][]uint16{append([]uint16(nil), coverageByClass[uint16(classID)]...)}
+			input := [][]uint16{coverageByClass[uint16(classID)]}
 			for _, c := range inputTail {
-				input = append(input, append([]uint16(nil), inputGlyphs[c]...))
+				input = append(input, inputGlyphs[c])
 			}
 			backtrack := make([][]uint16, len(back))
 			for i, c := range back {
-				backtrack[i] = append([]uint16(nil), backGlyphs[c]...)
+				backtrack[i] = backGlyphs[c]
 			}
 			lookahead := make([][]uint16, len(look))
 			for i, c := range look {
-				lookahead[i] = append([]uint16(nil), lookGlyphs[c]...)
+				lookahead[i] = lookGlyphs[c]
 			}
 			records, err := parseOpenTypePositionLookupRecords(data[position:position+recordCount*4], recordCount, len(input), lookupCount)
 			if err != nil { return nil, err }
