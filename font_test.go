@@ -48634,3 +48634,79 @@ func TestGPOSNestedContextualPairPosNeighborRollsBackWithParent(t *testing.T) {
 		t.Fatalf("parent rollback failed to restore nested PairPos target and right neighbor: got %#v, want %#v", clusters, before)
 	}
 }
+
+func TestGPOSNestedContextualPairPosVariationErrorRollsBackParent(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+		{GlyphID: 6, HasGlyph: true, Advance: 9, XOffset: 3, YOffset: 4},
+		{GlyphID: 7, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 2},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(6)<<16 | uint32(7): {Devices: [8]*gposDeviceTable{nil, nil, invalid}},
+			},
+		},
+		{
+			lookupListIndex: 3,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {Devices: [8]*gposDeviceTable{nil, nil, valid}},
+			},
+		},
+	}
+	// Prove the nested child PairPos succeeds and applies its VariationIndex
+	// before the parent's second record is introduced.
+	controlClusters := append([]ShapedCluster(nil), clusters...)
+	controlLookups := append([]gposPairLookup(nil), lookups...)
+	controlLookups[0].contextual = append([]gposContextRule(nil), lookups[0].contextual...)
+	controlLookups[0].contextual[0].Records = append([]gposLookupRecord(nil), lookups[0].contextual[0].Records[:1]...)
+	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, context); err != nil {
+		t.Fatalf("nested PairPos success control: %v", err)
+	}
+	if controlClusters[0].Advance != 14 {
+		t.Fatalf("nested PairPos control advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
+		t.Fatal("parent contextual Lookup unexpectedly succeeded with an invalid later PairPos VariationIndex")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("parent VariationIndex rollback changed clusters: got %#v, want %#v", clusters, before)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed parent transaction changed caller VariationIndex cache: got %+v, want %+v", callerCache, beforeCache)
+	}
+}
