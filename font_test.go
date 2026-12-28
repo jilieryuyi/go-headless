@@ -39518,6 +39518,13 @@ func FuzzOpenTypeSinglePositioningParser(f *testing.F) {
 				}
 			}
 		}
+		// Every decoded glyph must remain outside an exclusive bound reduced
+		// to that glyph's index. Empty lookups have no such witness.
+		for glyph := range lookup {
+			if _, err := parseOpenTypeSinglePositioning(data, glyph); err == nil {
+				t.Fatalf("SinglePos accepted exclusive glyph bound %d with glyph present: %x", glyph, data)
+			}
+		}
 		again, err := parseOpenTypeSinglePositioning(data, glyphCount)
 		if err != nil {
 			t.Fatalf("accepted SinglePos input failed on repeat parse: %x: %v", data, err)
@@ -39530,7 +39537,8 @@ func FuzzOpenTypeSinglePositioningParser(f *testing.F) {
 			if !ok || value.XPlacement != repeated.XPlacement || value.YPlacement != repeated.YPlacement ||
 				value.XAdvance != repeated.XAdvance || value.YAdvance != repeated.YAdvance ||
 				value.SecondXPlacement != repeated.SecondXPlacement || value.SecondYPlacement != repeated.SecondYPlacement ||
-				value.SecondXAdvance != repeated.SecondXAdvance || value.SecondYAdvance != repeated.SecondYAdvance {
+				value.SecondXAdvance != repeated.SecondXAdvance || value.SecondYAdvance != repeated.SecondYAdvance ||
+				!reflect.DeepEqual(value.Devices, repeated.Devices) {
 				t.Fatalf("SinglePos value changed on repeat parse for glyph %d: %x", glyph, data)
 			}
 		}
