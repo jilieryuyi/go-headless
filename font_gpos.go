@@ -1785,14 +1785,18 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			}
 			lookup.matchedAttachmentGlyphs = matched
 			shaped := &ShapedText{Clusters: clusters}
+			// The enclosing contextual Lookup already owns the staged run and
+			// child Lookup context. Execute in place so a successful target
+			// match is visible to the shared per-record match-state map and
+			// later subtables cannot incorrectly run after the first match.
 			if lookup.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, lookup.markBase, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if lookup.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, lookup.markLigature, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if lookup.markMark != nil {
-				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, lookupDeviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToMarkWithLookupInPlace(shaped, lookup.markMark, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if matched[target] { return nil }
 			continue
