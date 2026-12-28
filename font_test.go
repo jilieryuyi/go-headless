@@ -26059,6 +26059,61 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+func TestApplyOpenTypeChainContextRemapsAfterMultipleThenLigature(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true, BreakAfter: true},
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 1, LookupListIndex: 8},
+			{SequenceIndex: 3, LookupListIndex: 9},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			7: {{1: []uint16{10, 11}}},
+		},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			8: {2: {{OutputGlyph: 23, Components: []uint16{3}}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			9: {{4: 40}},
+		},
+	}
+	matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ChainContextSubst with MultipleSubst then LigatureSubst: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst rule did not match")
+	}
+	if !reflect.DeepEqual(removed, []int{2}) {
+		t.Fatalf("removed entry positions = %v, want [2]", removed)
+	}
+	wantGlyphs := []uint16{10, 11, 23, 40}
+	wantTexts := []string{"a", "", "bc", "d"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("mixed expansion/ligature produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters: %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+	if !clusters[3].BreakAfter {
+		t.Fatalf("final source cluster lost BreakAfter during mixed remapping: %#v", clusters[3])
+	}
+}
+
 func TestApplyOpenTypeChainContextRollsBackLigatureWhenLaterActionFails(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}},
