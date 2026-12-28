@@ -1763,7 +1763,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 // execution can hide malformed sibling references in that descendant.
 func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visiting, visited map[int]bool, depth int) error {
 	if depth > maxGPOSContextualLookupDepth {
-		return fmt.Errorf("goheadless: contextual GPOS lookup dependency depth exceeds %d", maxGPOSContextualLookupDepth)
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
 	if len(entry) == 0 {
 		return nil

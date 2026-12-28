@@ -1,3 +1,18 @@
+## Font Stage 4453 — preserve contextual recursion depth error contract (2026-12-29)
+
+- [x] Trace both reported failures to the recursive dependency preflight introduced in Stage 4451/4452.
+- [x] Align the preflight depth-limit diagnostic with the established contextual execution contract: "contextual GPOS lookup recursion exceeds depth".
+- [x] Preserve early dependency-depth detection, cycle guards, and transaction no-mutation behavior.
+- [x] Keep the change in font_gpos.go; no new test file.
+- [ ] Run the two reported depth-boundary tests locally.
+- [ ] Run the three-zone filtered-descendant regression and the full local Go suite. Ignore CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local runtime validation pending.
+
+**Acceptance:** Both excessive-depth tests receive the expected recursion-depth error; the within-limit chain still executes; over-limit chains and nested overflow leave clusters unchanged.
+
+---
+
 ## Font Stage 4452 — validate descendant graph at matched-rule transaction boundary (2026-12-29)
 
 - [x] Re-examine the persistent three-zone failure against Stage 4451 and trace the sparse/full execution split.
