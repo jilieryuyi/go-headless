@@ -1,12 +1,26 @@
+## Font Stage 4109 — Verify first-match precedence across real ContextPos binary subtables (2026-12-28)
+
+- [x] Build a real selected GPOS type-7 Lookup containing two encoded ContextPos Format 3 subtables, both matching the same glyph.
+- [x] Give each subtable a distinct SinglePos dependency and adjustment so the winner is observable.
+- [x] Assert only the first encoded matching subtable executes; the later matching subtable must not apply its different adjustment.
+- [x] Keep the regression in the existing `font_test.go`; no production-code change or new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. Complements Stage 4108's non-match fallthrough check with a binary-level first-match short-circuit assertion.
+
+**Acceptance:** For a valid GPOS Lookup with multiple matching subtables, only the first matching subtable in encoded order applies its referenced positioning action.
+
+---
+
 ## Font Stage 4108 — Verify encoded order and fallthrough using a real ContextPos Lookup (2026-12-28)
 
 - [x] Build a binary GPOS fixture with one selected Lookup type 7 and two ContextPos Format 3 subtables in encoded order.
 - [x] Make the first subtable a genuine non-match and the second a match that invokes an unselected SinglePos dependency.
 - [x] Exercise feature selection, LookupList parsing, contextual dependency resolution, and SFNT shaping end-to-end.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or production-code change.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. This replaces synthetic mixed-lookup-type fixtures with a binary-representable case.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). A real type-7 Lookup preserves encoded order and falls through after a genuine non-match.
 
 **Acceptance:** The parser retains encoded subtable order within a real GPOS Lookup; a non-matching earlier ContextPos subtable permits a later matching ContextPos subtable to apply its referenced positioning action.
 
