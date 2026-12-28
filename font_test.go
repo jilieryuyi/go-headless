@@ -34365,6 +34365,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if !child.cursiveMatchState[88] {
 		t.Fatal("failed child re-entry replaced the retained cursive state map")
 	}
+	delete(matchState, 88) // Keep the identity probe out of the subsequent retry state.
 	if !reflect.DeepEqual(clusters, afterFirstClusters) {
 		t.Fatalf("failed child re-entry changed clusters: got %#v, want %#v", clusters, afterFirstClusters)
 	}
