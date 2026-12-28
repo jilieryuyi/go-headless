@@ -3605,7 +3605,7 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 		seenRuleSetOffsets[offset] = struct{}{}
 		setOffsets = append(setOffsets, offset)
 	}
-	allOffsets, err := sortedOpenTypeContextSiblingOffsets(append(append([]int(nil), setOffsets...), coverageOffset))
+	allOffsets, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset))
 	if err != nil { return nil, err }
 	coverageEnd := contextualSiblingEnd(coverageOffset, allOffsets, len(data))
 	coverage, err := parseOpenTypeCoverage(data[coverageOffset:coverageEnd], glyphCount)
@@ -3629,7 +3629,7 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 				return nil, errors.New("goheadless: GPOS ContextPos PosRule offset out of bounds")
 			}
 		}
-		ruleBoundaries, err := sortedOpenTypeContextSiblingOffsets(ruleOffsets)
+		ruleBoundaries, err := sortOpenTypeContextSiblingOffsetsOwned(ruleOffsets)
 		if err != nil { return nil, err }
 		for _, ruleOffset := range ruleOffsets {
 			ruleEnd := contextualSiblingEnd(ruleOffset, ruleBoundaries, end)
