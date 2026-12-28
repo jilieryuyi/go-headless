@@ -1,18 +1,33 @@
+## Stage 373 — Measure worst-case wide Coverage membership in GPOS contextual matching (2026-12-28)
+
+- [x] Preserve the existing dense, non-glyph, and IgnoreMarks benchmark workloads and their exact original-cluster-index assertions.
+- [x] Add a `wide_coverage` workload to the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`.
+- [x] Make each matching glyph the final entry in a 256-element Coverage-like candidate list, exposing the current linear membership-check cost without changing traversal semantics.
+- [ ] Obtain user validation with `go test ./... -json -timeout=300s`.
+- [ ] Obtain five benchmark samples with `go test ./... -run '^$' -bench '^BenchmarkOpenTypeContextRuleMatching$' -benchmem -count=5`.
+- [ ] Compare wide-Coverage cost and allocations against the three existing workloads before considering a production matcher change.
+
+**Status:** IMPLEMENTED ON MAIN — benchmark-only characterization added; awaiting local test and five-run performance feedback. No production matching semantics changed.
+
+**Acceptance:** All existing and new benchmark fixture assertions pass; the wide-Coverage result is recorded; any subsequent membership optimization preserves Coverage order, LookupFlag filtering, and original cluster indices.
+
+---
+
 ## Stage 372 — Attribute the persistent contextual matcher allocations (2026-12-28)
 
 - [x] Reconfirm the committed matcher source contains no full-run `visible` index slice and returns only the Input index slice.
-- [x] Verify GitHub `main` currently points to `a8a0d178d6d6847d4a15d7fc5062f30e382b244c`; the committed `font_gpos.go` matcher at that remote revision uses sequential scans and allocates only the returned `Input` index slice explicitly.
-- [x] Verify the latest remote source still contains the same matcher body as the Stage 372 reference commit `6a80796e269b65c7eb3c7522f2d514e1fce21008`; this confirms remote source identity, but does not establish the user's local benchmark checkout or working-tree state.
-- [x] Record the latest five-run user measurements: dense 377.7–397.7 ns/op; non-glyph clusters 379.0–401.0 ns/op; IgnoreMarks plus non-glyph clusters 1088–1096 ns/op.
-- [x] Confirm the allocation report is unchanged across all three workloads: 536 B/op and 2 allocs/op.
-- [ ] Obtain the exact local `git rev-parse HEAD` and `git status --short` used for the benchmark.
-- [ ] Compare local `git show HEAD:font_gpos.go` around `matchOpenTypeContextRuleWithLookup` with the committed sequential-scan implementation; confirm no stale or duplicate matcher is being built.
-- [ ] If local source matches commit `6a80796e269b65c7eb3c7522f2d514e1fce21008`, run compiler escape analysis for the benchmark package and isolate the second allocation before changing matcher code.
-- [ ] Do not introduce caller-buffer APIs or further scan rewrites until the unexplained allocation is attributed and semantic tests pass.
+- [x] Verify GitHub `main` points to `a8a0d178d6d6847d4a15d7fc5062f30e382b244c`; its matcher uses sequential scans and explicitly allocates only the returned Input-index slice.
+- [x] Record the earlier five-run measurements: dense 377.7–397.7 ns/op; non-glyph clusters 379.0–401.0 ns/op; IgnoreMarks plus non-glyph clusters 1088–1096 ns/op, at 536 B/op and 2 allocs/op.
+- [x] Record the latest user-reported five-run measurements: dense 57.37–58.56 ns/op; non-glyph clusters 58.07–59.22 ns/op; IgnoreMarks plus non-glyph clusters 144.6–146.3 ns/op.
+- [x] Confirm the latest allocation report is now 24 B/op and 1 alloc/op for all three workloads, matching the single returned Input-index slice in the committed matcher.
+- [ ] Obtain the exact local `git rev-parse HEAD` and `git status --short` used for the latest benchmark; retain this as a source-identity check.
+- [x] Do not introduce caller-buffer APIs or further scan rewrites; the latest allocation evidence no longer justifies them.
 
-**Status:** IN PROGRESS — remote `main` is verified at `a8a0d178d6d6847d4a15d7fc5062f30e382b244c`, and its matcher body agrees with the Stage 372 reference commit. The user's local benchmark checkout and working-tree state remain unknown. Repeated measurements show stable timing but no allocation reduction: 536 B/op / 2 allocs/op remains inconsistent with the remote source's one explicit per-success allocation (the returned Input index slice). This stage remains diagnostic-only until the exact local HEAD/status and extra allocation are explained.
+**Status:** PERFORMANCE DISCREPANCY RESOLVED AT THE MEASUREMENT LEVEL — the latest results show the expected single 24-byte allocation and a substantial timing improvement. Exact local source identity remains unconfirmed, so capture the local HEAD/status before attributing the improvement to a particular commit.
 
-**Acceptance:** The exact local source revision is identified; compiler/runtime evidence attributes every measured allocation; any subsequent optimization is based on that evidence and retains all GPOS contextual semantics.
+**Acceptance:** The latest local benchmark is reproducible against the committed sequential-scan matcher; exact source identity is recorded; all GPOS contextual semantics remain covered by the full passing suite.
+
+---
 
 ## Stage 371 — Remove the full visible-index allocation from GPOS contextual matching (2026-12-28)
 
