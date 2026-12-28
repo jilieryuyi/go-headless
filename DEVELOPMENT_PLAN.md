@@ -1,3 +1,17 @@
+## Font/Runtime Regression Follow-up 4114 — Make ContextPos LookupList fixture unambiguous (2026-12-28)
+
+- [x] Revisit the still-failing `TestSelectedGPOSContextPositionSubtablesFirstMatchWins` after the offset correction.
+- [x] Move Lookup 0 from the minimum legal LookupList offset (8) to offset 10, with the Lookup body and both ContextPos subtables shifted together. This provides a two-byte guard gap after the three-entry offset array and avoids relying on the exact minimum boundary in this integration fixture.
+- [x] Keep the fixture's three LookupList entries and both distinct SinglePos dependencies intact.
+- [x] Keep all regression coverage in the existing `font_test.go`.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — fixture alignment adjustment committed; awaiting the next full-suite result. CI is ignored.
+
+**Acceptance:** The ContextPos first-match fixture parses Lookup 0 from its explicitly encoded offset and applies only the first matching subtable's dependency.
+
+---
+
 ## Font Stage 4113 — Exercise ChainContextPos Format 3 backtrack and lookahead matching (2026-12-28)
 
 - [x] Add a binary GPOS type-8 Format 3 fixture with one backtrack, one input, and one lookahead Coverage.
