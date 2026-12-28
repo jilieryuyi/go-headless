@@ -33391,6 +33391,103 @@ func TestOpenTypeMarkToBaseFailureRollsBackEarlierAnchorAndMatchState(t *testing
 }
 
 
+func TestGPOSNestedContextualGrandchildFailureRestoresRetainedChildContext(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	cache := &gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	beforeCache := *cache
+	beforeCache.coordinates = append([]float64(nil), cache.coordinates...)
+	cacheCoordinates := &cache.coordinates[0]
+	cursiveState := map[uint64]bool{
+		uint64(4)<<32 | 5: true,
+		uint64(6)<<32 | 7: false,
+	}
+	beforeCursiveState := make(map[uint64]bool, len(cursiveState))
+	for pair, matched := range cursiveState {
+		beforeCursiveState[pair] = matched
+	}
+	retainedChild := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5},
+		variationCache: cache, cursiveMatchState: cursiveState,
+	}
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 2},
+					{SequenceIndex: 1, LookupListIndex: 3},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{
+				5: {Devices: [8]*gposDeviceTable{nil, nil, valid}},
+			},
+		},
+		{
+			lookupListIndex: 3,
+			single: map[uint16]gposPairAdjustment{
+				6: {Devices: [8]*gposDeviceTable{nil, nil, invalid}},
+			},
+		},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10},
+		{GlyphID: 6, HasGlyph: true, Advance: 20},
+	}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	childContexts := map[int]*gposDeviceContext{1: retainedChild}
+	active := make(map[gposContextualExecutionKey]bool)
+
+	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, lookups, []gposPairLookup{lookups[0]}, 1, 0, 1,
+		active, 1, childContexts, parent,
+	)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("nested grandchild VariationIndex error = %v, want invalid VariationIndex failure", err)
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed nested child changed clusters: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if childContexts[1] != retainedChild {
+		t.Fatal("failed nested child replaced its caller-owned Context")
+	}
+	if retainedChild.variationCache != cache || !reflect.DeepEqual(*cache, beforeCache) {
+		t.Fatalf("failed nested child changed retained VariationIndex cache: got %+v, want %+v", *cache, beforeCache)
+	}
+	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
+		t.Fatal("failed nested child replaced retained cache coordinate storage")
+	}
+	if retainedChild.cursiveMatchState == nil || len(retainedChild.cursiveMatchState) != len(beforeCursiveState) {
+		t.Fatalf("failed nested child changed retained Cursive match-state ownership: %#v", retainedChild.cursiveMatchState)
+	}
+	for pair, want := range beforeCursiveState {
+		if got, exists := retainedChild.cursiveMatchState[pair]; !exists || got != want {
+			t.Fatalf("failed nested child changed Cursive match state for pair %x: got %v exists=%v want %v", pair, got, exists, want)
+		}
+	}
+	if len(active) != 0 {
+		t.Fatalf("failed nested child left active contextual paths: %#v", active)
+	}
+}
+
 func TestGPOSNestedContextualGrandchildCacheFailureRollsBackParent(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
