@@ -2472,7 +2472,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 			}
 			pairs.matchedAttachmentGlyphs = matched
 			if pairs.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, pairs.markBase, &pairs, scale, lookupContext); err != nil {
+				if err := applySelectedGPOSMarkToBaseSubtableInPlace(shaped, pairs.markBase, &pairs, scale, lookupContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
@@ -2500,7 +2500,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				for markIndex := range matched {
 					matchedBeforeLigature[markIndex] = true
 				}
-				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, pairs.markLigature, &pairs, scale, lookupContext); err != nil {
+				if err := applySelectedGPOSMarkToLigatureSubtableInPlace(shaped, pairs.markLigature, &pairs, scale, lookupContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
@@ -2533,6 +2533,18 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 
 // applyGPOSMarkToMarkAttachments runs after base/ligature attachment so each
 // parent mark's final origin is available when positioning its child.
+// applySelectedGPOSMarkToBaseSubtableInPlace executes one selected MarkToBase
+// subtable with the Lookup-scoped context owned by the base-attachment phase.
+func applySelectedGPOSMarkToBaseSubtableInPlace(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	return applyOpenTypeMarkToBaseWithLookupInPlace(shaped, lookup, flags, scale, deviceContext)
+}
+
+// applySelectedGPOSMarkToLigatureSubtableInPlace executes one selected
+// MarkToLigature subtable with the same Lookup-scoped context and journal.
+func applySelectedGPOSMarkToLigatureSubtableInPlace(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	return applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, lookup, flags, scale, deviceContext)
+}
+
 func applyGPOSMarkToMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
 	if shaped == nil || len(shaped.Clusters) == 0 {
 		return nil
