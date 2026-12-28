@@ -5,7 +5,7 @@
 - [x] Make the child rule's first Coverage target a later visible Base glyph, so incorrectly advancing past the ignored nested start would expose an erroneous substitution.
 - [x] Assert the outer ContextSubst still matches while the complete cluster stream remains unchanged by the rejected child lookup.
 - [x] Commit directly to `main`: `841a5c7b8899a6d5f179e11d3b6ba3ac735a9b19`.
-- [ ] Run `gofmt -w font_test.go` locally.
+- [x] User-reported local formatting: `gofmt -w font_shaper.go font_test.go` passed.
 - [ ] Run `go test ./... -run '^TestOpenTypeNestedChainContextUsesItsOwnLookupFlag$' -count=1 -v -timeout=120s` locally.
 - [ ] Run the Stage 4272–4273 direct-start regressions, broader nested GSUB contextual tests, and the full local suite. CI results are ignored.
 
@@ -21,7 +21,7 @@
 - [x] Deep-copy `LigatureComponents` in the expected snapshot so the assertion detects mutations to nested slice data as well as scalar fields.
 - [x] Keep the strengthened regression in the existing `font_test.go`; no new test file and no production behavior change.
 - [x] Commit directly to `main`: test change `40dfa02338d42d9b7247185312063413ad821d31`; deep-snapshot follow-up `51a5d068bb688b17ad22f42e842d359f355b624a`.
-- [ ] Run `gofmt -w font_test.go` locally.
+- [x] User-reported local formatting: `gofmt -w font_shaper.go font_test.go` passed.
 - [ ] Run `go test ./... -run '^TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass$' -count=1 -v -timeout=120s` locally.
 - [ ] Run adjacent Stage 4271–4272 ChainContextSubst/ContextSubst filtering regressions and the full local suite. CI results are ignored.
 
