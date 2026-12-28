@@ -45693,3 +45693,80 @@ func TestGPOSContextualMarkAttachmentJournalRollsBackOnLaterRecordError(t *testi
 	}
 }
 
+func TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLaterError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	makeContext := func() *gposDeviceContext {
+		return &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 9, XOffset: 2, YOffset: 3},
+			{GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 6},
+		}
+	}
+	attachment := gposPairLookup{
+		lookupListIndex: 1,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 10, Y: 20, XDevice: device}},
+			},
+			classCount: 1,
+		},
+	}
+	parent := gposPairLookup{
+		lookupListIndex: 0,
+		contextual: []gposContextRule{{
+			Input: [][]uint16{{1}, {2}},
+			Records: []gposLookupRecord{
+				{SequenceIndex: 1, LookupListIndex: 1},
+				{SequenceIndex: 1, LookupListIndex: 99},
+			},
+		}},
+	}
+	// The control proves the first record really evaluates the anchor's
+	// VariationIndex and applies the resulting attachment before the later
+	// sibling record is introduced.
+	controlClusters := makeClusters()
+	controlContext := makeContext()
+	controlParent := parent
+	controlParent.contextual = []gposContextRule{{
+		Input: [][]uint16{{1}, {2}},
+		Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+	}}
+	if err := applyGPOSContextualLookup(controlClusters, []gposPairLookup{controlParent, attachment}, 0, 1, controlContext); err != nil {
+		t.Fatalf("successful nested attachment control: %v", err)
+	}
+	if reflect.DeepEqual(controlClusters, makeClusters()) {
+		t.Fatalf("nested attachment control did not change mark positioning: %+v", controlClusters)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := makeContext()
+	context.variationCache = &callerCache
+	if err := applyGPOSContextualLookup(clusters, []gposPairLookup{parent, attachment}, 0, 1, context); err == nil || !strings.Contains(err.Error(), "LookupList index 99 was not parsed") {
+		t.Fatalf("later nested attachment record error = %v, want missing LookupList entry error", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed contextual attachment changed glyphs: got %#v, want %#v", clusters, before)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed contextual attachment mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+}
+
