@@ -16342,6 +16342,62 @@ func TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation(t *te
 	}
 }
 
+func TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5},
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 4, HasGlyph: true},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 91,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 92,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 4, Y: 6}},
+				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 93,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					3: {{AnchorFormat: 1, X: 7, Y: 9}},
+				},
+			},
+		},
+	}
+
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply chained CursivePos Lookups followed by MarkToMark: %v", err)
+	}
+	// Lookup 91 positions glyph 2 at (11,2). Lookup 92 must use
+	// that resolved origin as its source and position glyph 3 at (18,6).
+	if got := shaped.Clusters[1]; got.XOffset != 11 || got.YOffset != 2 {
+		t.Fatalf("first CursivePos parent origin = (%g,%g), want (11,2)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != 18 || got.YOffset != 6 {
+		t.Fatalf("second CursivePos parent origin = (%g,%g), want (18,6)", got.XOffset, got.YOffset)
+	}
+	// The final MarkToMark phase must attach glyph 4 to glyph 3's
+	// fully resolved origin, adding (7-1, 9-2).
+	if got := shaped.Clusters[3]; got.XOffset != 24 || got.YOffset != 13 {
+		t.Fatalf("MarkToMark child origin = (%g,%g), want (24,13) from chained CursivePos parent", got.XOffset, got.YOffset)
+	}
+}
+
 func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 16},
