@@ -46483,3 +46483,43 @@ func TestSelectedGPOSValueRecordsDoNotMutateCallerVariationCache(t *testing.T) {
 		t.Fatalf("selected GPOS pass mutated caller-owned VariationIndex cache: got %+v want %+v", callerCache, beforeCache)
 	}
 }
+
+
+func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parentCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := parentCache
+	parentContext := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache,
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 7,
+		single: map[uint16]gposPairAdjustment{
+			1: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+		},
+	}}
+	clusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true, Advance: 10}}
+
+	if err := applyGPOSReferencedLookupAtValidatedEntry(
+		clusters, lookups, lookups, 7, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, parentContext,
+	); err != nil {
+		t.Fatalf("execute referenced SinglePos lookup: %v", err)
+	}
+	if clusters[0].Advance != 14 {
+		t.Fatalf("referenced SinglePos advance = %v, want 14", clusters[0].Advance)
+	}
+	if !reflect.DeepEqual(parentCache, beforeCache) {
+		t.Fatalf("referenced child Lookup mutated parent VariationIndex cache: got %+v want %+v", parentCache, beforeCache)
+	}
+}
