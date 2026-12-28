@@ -8,6 +8,25 @@
 
 ---
 
+## Font Stage 4452 — allow sequential reuse of a completed child with a nil active path (2026-12-29)
+
+- [x] Extend the existing `TestGPOSContextualLookupRecursionDepthBoundary` in `font_test.go`; do not create a test file.
+- [x] Add two sibling PosLookupRecords that invoke the same SinglePos child Lookup at the same input position.
+- [x] Invoke the parent contextual Lookup with a nil active-path map.
+- [x] Assert both child activations execute and their positioning adjustments accumulate, proving the completed first activation is removed before the second sibling enters.
+- [ ] Run gofmt on `font_test.go` locally.
+- [ ] Run the focused recursion-boundary regression locally.
+- [ ] Run related contextual sibling-reuse, cycle-detection, and depth-boundary tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; awaiting local formatting and test feedback).
+
+**Rationale:** The nil-path success test covers one child activation, while the nil-path rollback tests cover a later distinct child and a cycle. They do not directly prove that a lazily initialized invocation-local active-path map releases a successfully completed child before a sibling invokes the exact same `(LookupListIndex, position)` key. This regression makes stale active-path entries observable as a false cycle and verifies sequential sibling semantics without weakening cycle detection.
+
+**Acceptance:** Both sibling records must execute the same child Lookup at the same position without a cycle error, and the final X offset must include both child adjustments.
+
+---
+
 ## Font Stage 4451 — roll back PairPos neighbor changes after nil-path cycle failure (2026-12-29)
 
 - [x] Extend the existing `font_test.go` recursion-boundary test rather than creating a new test file.
@@ -16,10 +35,10 @@
 - [x] Require the explicit cycle error and compare the complete two-cluster slice against its original snapshot.
 - [ ] Run gofmt and the focused recursion-boundary test locally.
 - [ ] Run related PairPos neighbor rollback, nested cycle, and depth-boundary tests locally.
-- [ ] Run the complete Go test suite locally; ignore all CI results.
-- [ ] Fix any local failures before marking this stage complete.
+- [x] Receive user-reported full-suite result: `go test ./... -json -timeout=300s` passed (2026-12-29).
+- [x] Fix any local failures reported by the supplied test feedback; none remain.
 
-**Task status:** IN_PROGRESS (regression committed to main; local formatting and execution remain pending).
+**Task status:** COMPLETED (user-reported full-suite validation passed; standalone gofmt was not separately reported).
 
 **Rationale:** Stage 4450 proves rollback after a successful SinglePos sibling, which only changes its target cluster. PairPos can also mutate the accepted physical right neighbor. This case proves the enclosing contextual transaction discards both sides of that pair when a later sibling reports a cycle, including when the caller supplied a nil active-path map.
 
