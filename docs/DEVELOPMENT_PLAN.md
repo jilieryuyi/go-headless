@@ -1,3 +1,20 @@
+## Font Stage 4263 — Nested filtered multi-record GSUB rollback is atomic (2026-12-28)
+
+- [x] Reuse the nested ChainContextSubst + MarkFilteringSet + MultipleSubst fixture from Stage 4262.
+- [x] Allow nested expansion and a later nested SingleSubst to execute before a deliberately invalid final parent SequenceIndex.
+- [x] Snapshot the complete input cluster slice, including deep copies of LigatureComponents and source-boundary metadata.
+- [x] Assert the failed parent operation reports an error and restores every cluster field exactly.
+- [x] Keep the regression in existing `font_test.go`; no new test file and no production change.
+- [x] Commit directly to `main`: `1c245e00902b9e3800a4800ff8ca117faede04a3`.
+- [ ] Run `gofmt -w font_test.go` and the focused atomic rollback test locally.
+- [ ] Run the Stage 4258–4263 focused contextual expansion/filtering/rollback tests, then the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — atomic rollback regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** A failure in a later parent LookupRecord after nested filtered MultipleSubst and SingleSubst leaves the entire original cluster slice, including source metadata, unchanged.
+
+---
+
 ## Font Stage 4262 — Nested MarkFilteringSet remaps multiple contextual lookup records (2026-12-28)
 
 - [x] Add a nested ChainContextSubst regression with its own `UseMarkFilteringSet` and GDEF MarkGlyphSet.
