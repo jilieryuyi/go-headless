@@ -1,3 +1,20 @@
+## Font Stage 4449 — make contextual GPOS execution safe with an absent active-path map (2026-12-29)
+
+- [x] Treat a nil contextual execution-path map as an empty invocation-local path at the validated recursive entry.
+- [x] Add a regression case to the existing `font_test.go` recursion-boundary test; do not create a new test file.
+- [ ] Run gofmt on the modified Go files locally.
+- [ ] Run the focused recursion-boundary and nested contextual GPOS tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Fix any local failures before marking the task complete.
+
+**Task status:** IN_PROGRESS (defensive code and regression test committed; local formatting and execution remain pending).
+
+**Rationale:** The recursive contextual executor records the current `(LookupListIndex, position)` key in the active-path map. A nil map represents an empty path, but assigning the first key to it panics. Initializing the map at the recursive execution boundary preserves cycle detection and leaves caller-owned non-nil maps unchanged.
+
+**Acceptance:** A contextual lookup invoked with a nil active-path map must execute its nested SinglePos adjustment without panic; existing cycle detection, recursion-depth boundaries, and caller-owned map cleanup must remain unchanged.
+
+---
+
 ## Font Stage 4448 — make three-level GPOS rollback failure independent of deep filtering (2026-12-29)
 
 - [x] Reproduce the reported failure in the existing three-level context-zone fixture by tracing its LookupFlag path.
