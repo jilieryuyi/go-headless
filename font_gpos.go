@@ -2397,21 +2397,6 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 			// for rollback if this Lookup fails.
 			previous[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
 		}
-		// MarkToLigature positioning is a replacement attachment across
-		// distinct LookupList entries, unlike the additive MarkToBase pass.
-		// Rebase only marks covered by this Lookup; unrelated marks retain
-		// their prior offsets and the rollback snapshot remains per Lookup.
-		for i := range lookups {
-			if lookups[i].lookupListIndex != lookupIndex || !lookups[i].featureSelected || lookups[i].markLigature == nil {
-				continue
-			}
-			for clusterIndex := range shaped.Clusters {
-				if _, covered := lookups[i].markLigature.marks[shaped.Clusters[clusterIndex].GlyphID]; covered {
-					shaped.Clusters[clusterIndex].XOffset = initial[clusterIndex].x
-					shaped.Clusters[clusterIndex].YOffset = initial[clusterIndex].y
-				}
-			}
-		}
 		matched := make(map[int]bool)
 		for i := range lookups {
 			if lookups[i].lookupListIndex != lookupIndex {
@@ -2433,6 +2418,21 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				}
 			}
 			if pairs.markLigature != nil {
+				// A MarkToLigature match replaces an attachment from an earlier
+				// Lookup, but it must not erase a MarkToBase match already made
+				// by an earlier subtable in this same Lookup. Rebase lazily,
+				// immediately before this subtable, and only for still-unmatched
+				// covered marks; this preserves OpenType first-match precedence.
+				for clusterIndex := range shaped.Clusters {
+					if matched[clusterIndex] {
+						continue
+					}
+					if _, covered := pairs.markLigature.marks[shaped.Clusters[clusterIndex].GlyphID]; !covered {
+						continue
+					}
+					shaped.Clusters[clusterIndex].XOffset = initial[clusterIndex].x
+					shaped.Clusters[clusterIndex].YOffset = initial[clusterIndex].y
+				}
 				matchedBeforeLigature := make(map[int]bool, len(matched))
 				for markIndex := range matched {
 					matchedBeforeLigature[markIndex] = true
