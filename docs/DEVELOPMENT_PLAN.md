@@ -23,9 +23,10 @@
 - [x] Arrange a three-glyph RTL chain whose reverse cross-stream pass succeeds, then whose first horizontal-origin adjustment positions a GDEF mark as the source of the next pair.
 - [x] Force the second horizontal-origin adjustment to overflow while accumulating the newly positioned mark origin and its advance.
 - [x] Assert the direct wrapper restores every original cluster and preserves the caller's pre-existing CursivePos match journal exactly.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported formatting passed on 2026-12-29.
+- [ ] Run the focused Stage 4470 regression, related RTL CursivePos chain/rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** REGRESSION COMMITTED TO `main`; formatting passed per user feedback on 2026-12-29. Focused and full runtime validation remain pending. No test pass is claimed.
 
 **Implementation commit:** `8e34126ccd7af8e8197b59c0664fdfd1bcdd54c4`.
 
