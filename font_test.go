@@ -38845,6 +38845,27 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 			if size < 4 || size > len(data) {
 				t.Fatalf("accepted Coverage has invalid encoded size %d for %d bytes: %x", size, len(data), data)
 			}
+			format := binary.BigEndian.Uint16(data[:2])
+			count := int(binary.BigEndian.Uint16(data[2:4]))
+			recordSize := 0
+			switch format {
+			case 1:
+				recordSize = 2
+			case 2:
+				recordSize = 6
+			default:
+				t.Fatalf("decoder accepted unsupported Coverage format %d: %x", format, data)
+			}
+			wantSize := 4 + count*recordSize
+			if size != wantSize {
+				t.Fatalf("Coverage preflight extent=%d, want exact table extent %d (format=%d count=%d): %x",
+					size, wantSize, format, count, data)
+			}
+			if size > 4 {
+				if _, truncatedErr := parseOpenTypeCoverageAt(data[:size-1], 0, glyphCount); truncatedErr == nil {
+					t.Fatalf("Coverage decoder accepted a table truncated one byte before its declared extent %d: %x", size, data[:size-1])
+				}
+			}
 			glyphs, err := parseOpenTypeCoverageAt(data, 0, glyphCount)
 			if err != nil {
 				t.Fatalf("Coverage decoder changed result on repeat parse: %x: %v", data, err)
