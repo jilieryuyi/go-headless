@@ -42755,10 +42755,10 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	// candidate sets; only the parser-proven sorted-set hint differs.
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
 		for _, distribution := range []struct {
-			name         string
-			glyph        uint16
+			name          string
+			glyph         uint16
 			clusterOffset int
-			matches      bool
+			matches       bool
 		}{
 			{name: "hit_first", glyph: 0, matches: true},
 			{name: "hit_middle", glyph: uint16(size / 2), matches: true},
