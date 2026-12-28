@@ -7,7 +7,7 @@
 - [ ] Run gofmt and the focused mixed nested contextual rollback regression locally.
 - [ ] Run nested PairPos/attachment/cursive rollback groups, contextual cache rollback groups, and the full Go test suite. Ignore all CI results.
 
-**Status:** REGRESSION COMMITTED DIRECTLY TO main: 05ba26b8fb3a5df1fbd7bd7958bc35e554f6ffed. The test now exercises a nested PairPos that updates both the record target and its right neighbor, followed by a missing descendant Lookup. A successful control confirms the mutation path is reached; both mixed contextual form orders assert full cluster restoration after failure. Local gofmt and runtime validation remain pending.
+**Status:** REGRESSION COMMITTED DIRECTLY TO main: 05ba26b8fb3a5df1fbd7bd7958bc35e554f6ffed (scenario); 7566c12314ea4ec30f30e0db8ef57a52bc1472b5 (explicit target/neighbor offset assertions). The test now exercises a nested PairPos that updates both the record target and its right neighbor, followed by a missing descendant Lookup. A successful control confirms the mutation path is reached; both mixed contextual form orders assert full cluster restoration after failure. Local gofmt and runtime validation remain pending.
 
 **Acceptance:** A failure in a later descendant record must not leak either target-glyph or neighboring-glyph PairPos changes through any mixed ContextPos/ChainContextPos nesting order.
 
