@@ -37363,6 +37363,13 @@ func FuzzOpenTypeGDEF(f *testing.F) {
 		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 2, 0, 1, 0, 6, 0, 5, 0, 7},
 		// A MarkAttachClassDef offset at the end of the table cannot supply a header.
 		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12},
+		// Top-level 1.0 child offsets into the header and duplicate opaque siblings.
+		{0, 1, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0},
+		{0, 1, 0, 0, 0, 12, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		// Versioned child offsets that overlap the GDEF 1.2/1.3 headers.
+		{0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12},
+		{0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16},
+		{0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 255},
 		nil,
 	} {
 		f.Add(seed)
