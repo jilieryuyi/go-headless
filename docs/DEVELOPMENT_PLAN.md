@@ -16578,6 +16578,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4407 — preflight every sibling subtable LookupFlag before contextual execution (2026-12-29)
+
+- [x] Review the referenced Lookup entry validation path and confirm it validates each subtable before child-context creation/execution.
+- [x] Extend the existing `TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically` in `font_test.go`; no new test file.
+- [x] Add a child Lookup entry whose first SinglePos subtable would mutate the glyph and whose later sibling carries reserved LookupFlag bit 5.
+- [x] Assert the complete entry fails with the reserved-bits diagnostic and the earlier valid subtable never mutates the cluster.
+- [ ] Run gofmt and the focused reserved LookupFlag regression locally.
+- [ ] Run contextual/nested GPOS LookupFlag and sparse-registry regression groups locally. Ignore all CI results.
+
+**Status:** SIBLING-SUBTABLE PREFLIGHT REGRESSION COMMITTED TO `main`; runtime validation pending local test feedback. This is test-only coverage for the existing all-subtable preflight contract; production behavior is unchanged. No new test file was added.
+
+**Commit:** `cc9bbf3c1b91f881e27d30db63bdc474468b4407`.
+
 ## Font Stage 4406 — verify Lookup Context coordinate snapshot remains stable after parent mutation (2026-12-29)
 
 - [x] Review the Stage 4405 factory-boundary regression and identify that storage independence was checked by slice backing address but not by mutating the parent after factory return.
