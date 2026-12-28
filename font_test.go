@@ -52502,6 +52502,14 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 		cache gposVariationDeviceCache
 	}{
 		{
+			name: "negative entry count",
+			cache: gposVariationDeviceCache{count: -1, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+		{
+			name: "entry count exceeds fixed capacity",
+			cache: gposVariationDeviceCache{count: 33, store: store, coordinates: []float64{0.5}, contextSet: true},
+		},
+		{
 			name: "descending keys",
 			cache: gposVariationDeviceCache{outerIndices: [32]uint16{1, 0}, innerIndices: [32]uint16{0, 0}, values: [32]gposDeviceAdjustment{validEntry, validEntry}, count: 2, store: store, coordinates: []float64{0.5}, contextSet: true},
 		},
