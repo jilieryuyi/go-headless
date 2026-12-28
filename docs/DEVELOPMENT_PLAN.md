@@ -1,12 +1,25 @@
+## Stage 293 — Fuzz maximum OpenType ClassDef Format 2 record extent (2026-12-28)
+
+- [x] Add a valid Format 2 table with the maximum 65,535 ordered one-glyph ranges spanning glyph IDs 0 through 65,534.
+- [x] Add a twin table truncated by one byte to exercise the final record boundary.
+- [x] Reuse the existing generic/contextual parser differential, offset relocation, class-bound, and deterministic-output invariants.
+- [x] Keep the additions in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `421f1fd5`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — maximum-record-count ClassDef Format 2 table and its truncated twin are now fuzz seeds; awaiting local full-suite validation.
+
+**Acceptance:** All 65,535 ordered records decode consistently through generic and contextual parsers; the final-record truncation is rejected safely.
+
 ## Stage 292 — Fuzz maximum OpenType ClassDef Format 1 extent (2026-12-28)
 
 - [x] Add a full-domain ClassDef Format 1 seed containing 65,535 glyph-class entries and a counterpart truncated by one byte.
 - [x] Reuse the existing generic/contextual parser differential, offset relocation, class-bound, and deterministic-output invariants.
 - [x] Keep the additions in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `f1385d68`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum ClassDef Format 1 table and its one-byte-short boundary are now fuzz seeds; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum ClassDef Format 1 and its one-byte-short counterpart passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The complete maximum-size Format 1 table is decoded consistently by generic and contextual parsers, while the one-byte-short table is rejected without panic or partial success.
 
