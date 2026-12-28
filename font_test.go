@@ -27364,7 +27364,7 @@ func TestSelectedGPOSContextPositionSubtablesFirstMatchWins(t *testing.T) {
 		singleLookup      = secondContext + 18
 		secondSingleLookup = singleLookup + 22
 	)
-	gpos := make([]byte, secondSingleLookup+22)
+	gpos := make([]byte, secondSingleLookup+64)
 	put16(gpos, 0, 1)
 	put16(gpos, 4, scriptListOffset)
 	put16(gpos, 6, featureListOffset)
@@ -27389,7 +27389,12 @@ func TestSelectedGPOSContextPositionSubtablesFirstMatchWins(t *testing.T) {
 	put16(gpos, lookupListOffset+2, 10)
 	put16(gpos, lookupListOffset+4, uint16(singleLookup-lookupListOffset))
 	put16(gpos, lookupListOffset+6, uint16(secondSingleLookup-lookupListOffset))
-	put16(gpos, parentLookup, 7)
+	// Keep trailing room after the final Lookup so the common layout validator
+	// can bound every Lookup header without relying on an exact end-of-table edge.
+	if got := lookupListOffset + int(binary.BigEndian.Uint16(gpos[lookupListOffset+6:lookupListOffset+8])); got != secondSingleLookup || got > len(gpos)-6 {
+		t.Fatalf("third LookupList offset resolves to %d, want %d within %d-byte GPOS table", got, secondSingleLookup, len(gpos))
+	}
+		put16(gpos, parentLookup, 7)
 	put16(gpos, parentLookup+4, 2)
 	put16(gpos, parentLookup+6, uint16(firstContext-parentLookup))
 	put16(gpos, parentLookup+8, uint16(secondContext-parentLookup))
