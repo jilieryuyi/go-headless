@@ -20,9 +20,9 @@
 - [x] Add a regression to the existing `font_test.go` that exercises the sparse executor, verifies one shared VariationIndex cache entry, and confirms parent-cache isolation.
 - [ ] Run focused sparse/repeated-child GPOS cache tests, related contextual GPOS/VariationIndex regressions, and the full local Go suite. CI results are ignored.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending. A subsequent compile failure exposed two direct helper call sites that had not been updated for the new child-context registry parameter; both test/benchmark call sites are now corrected.
 
-**Commits:** `53a0f6c16e1d386cb1d9f98ae4a074c627b135a3` (implementation); `162a417f5c32afbdf997dfaac5b8525ab5efea99` (regression).
+**Commits:** `53a0f6c16e1d386cb1d9f98ae4a074c627b135a3` (implementation); `162a417f5c32afbdf997dfaac5b8525ab5efea99` (regression); `202dc71673617a172269b2833e24369cbf3dda39` (remaining test/benchmark call sites).
 
 **Acceptance:** Every matched contextual parent rule uses one child-context registry regardless of whether its dependencies run through sparse or complex execution; repeated child Lookup references reuse the child's private VariationIndex cache, while parent and separate-rule state remain isolated.
 
