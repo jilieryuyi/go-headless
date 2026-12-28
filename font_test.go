@@ -15882,7 +15882,7 @@ func TestOpenTypeCursivePositioningRTLChainSkipsIgnoredMarksButPreservesAdvance(
 	}}
 	flags := &gposPairLookup{
 		lookupFlag:          0x0001 | 0x0008, // RIGHT_TO_LEFT | IgnoreMarks
-		glyphDefinition:     &gposGlyphDefinition{glyphClasses: []uint16{0, 0, 3, 0, 0}},
+		glyphDefinition:     &gposGlyphDefinition{glyphClasses: []uint16{0, 0, 3, 0, 0}, hasGlyphClassDef: true},
 		matchedCursivePairs: make(map[uint64]bool),
 	}
 
@@ -15955,8 +15955,7 @@ func TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance(t *testing
 			lookupFlag: 0x0001 | 0x0200, // RIGHT_TO_LEFT | MarkAttachmentType 2.
 			gdef: &gposGlyphDefinition{
 				glyphClasses: []uint16{0, 0, 3, 0, 0},
-				markAttachClasses: []uint16{0, 0, 1, 0, 0},
-			},
+				markAttachClasses: []uint16{0, 0, 1, 0, 0}, hasGlyphClassDef: true, hasMarkAttachClassDef: true},
 		},
 		{
 			name: "MarkFilteringSet excludes mark outside set",
@@ -15964,8 +15963,7 @@ func TestOpenTypeCursivePositioningRTLChainMarkFiltersPreserveAdvance(t *testing
 			markFilteringSet: 0,
 			gdef: &gposGlyphDefinition{
 				glyphClasses: []uint16{0, 0, 3, 0, 0, 0, 0, 0, 3},
-				markGlyphSets: [][]uint16{{8}},
-			},
+				markGlyphSets: [][]uint16{{8}}, hasGlyphClassDef: true},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -16055,8 +16053,7 @@ func TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence(t *testing.T) {
 					// The mark is in the filtering set but has attachment class 1,
 					// deliberately conflicting with LookupFlag MarkAttachmentType 2.
 					markAttachClasses: []uint16{0, 0, 1, 0},
-					markGlyphSets: [][]uint16{{2}},
-				},
+					markGlyphSets: [][]uint16{{2}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true},
 				matchedCursivePairs: make(map[uint64]bool),
 			}
 			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
@@ -16105,8 +16102,7 @@ func TestOpenTypeCursivePositioningRTLPreservesEarlierMatchedPair(t *testing.T) 
 		markFilteringSet: 0,
 		glyphDefinition: &gposGlyphDefinition{
 			glyphClasses:  []uint16{0, 0, 3, 0},
-			markGlyphSets: [][]uint16{{2}},
-		},
+			markGlyphSets: [][]uint16{{2}}, hasGlyphClassDef: true},
 		matchedCursivePairs: map[uint64]bool{earlierPair: true},
 	}
 
@@ -18374,7 +18370,7 @@ func TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead(t *
 }
 
 func TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 3, 2}}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 3, 2}, hasGlyphClassDef: true}
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true},
 		{GlyphID: 2, HasGlyph: true},
@@ -19012,8 +19008,7 @@ func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{1, 2, 3, 3, 3, 4},
 		markAttachClasses: []uint16{0, 0, 1, 2, 1, 0},
-		markGlyphSets:     [][]uint16{{2, 4}},
-	}
+		markGlyphSets:     [][]uint16{{2, 4}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}
 	tests := []struct {
 		name string
 		lookup gposPairLookup
@@ -19027,12 +19022,12 @@ func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
 		{name: "mark attachment mismatch", lookup: gposPairLookup{lookupFlag: 0x0200, glyphDefinition: gdef}, glyph: 2, want: true},
 		{name: "mark filtering set match", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 4, want: false},
 		{name: "mark filtering set mismatch", lookup: gposPairLookup{lookupFlag: 0x0010, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 3, want: true},
-		{name: "mark filtering set supersedes attachment type when member", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{1}, markGlyphSets: [][]uint16{{0}}}}, glyph: 0, want: false},
-		{name: "mark filtering set supersedes matching attachment type when nonmember", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{}}}}, glyph: 0, want: true},
-		{name: "mark filtering set supersedes mismatching attachment type when member", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{0}}}}, glyph: 0, want: false},
-		{name: "mark filtering set supersedes mismatching attachment type when nonmember", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{1}, markGlyphSets: [][]uint16{{}}}}, glyph: 0, want: true},
-		{name: "missing mark attachment class defaults to class zero", lookup: gposPairLookup{lookupFlag: 0x0200, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, hasMarkAttachClassDef: true}}, glyph: 0, want: true},
-		{name: "ignore marks supersedes both mark filters", lookup: gposPairLookup{lookupFlag: 0x0218, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{0}}}}, glyph: 0, want: true},
+		{name: "mark filtering set supersedes attachment type when member", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{1}, markGlyphSets: [][]uint16{{0}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}}, glyph: 0, want: false},
+		{name: "mark filtering set supersedes matching attachment type when nonmember", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}}, glyph: 0, want: true},
+		{name: "mark filtering set supersedes mismatching attachment type when member", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{0}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}}, glyph: 0, want: false},
+		{name: "mark filtering set supersedes mismatching attachment type when nonmember", lookup: gposPairLookup{lookupFlag: 0x0210, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{1}, markGlyphSets: [][]uint16{{}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}}, glyph: 0, want: true},
+		{name: "missing mark attachment class defaults to class zero", lookup: gposPairLookup{lookupFlag: 0x0200, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, hasMarkAttachClassDef: true, hasGlyphClassDef: true}}, glyph: 0, want: true},
+		{name: "ignore marks supersedes both mark filters", lookup: gposPairLookup{lookupFlag: 0x0218, markFilteringSet: 0, glyphDefinition: &gposGlyphDefinition{glyphClasses: []uint16{3}, markAttachClasses: []uint16{2}, markGlyphSets: [][]uint16{{0}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}}, glyph: 0, want: true},
 		{name: "mark filters do not suppress base", lookup: gposPairLookup{lookupFlag: 0x0118, markFilteringSet: 0, glyphDefinition: gdef}, glyph: 0, want: false},
 		{name: "component remains eligible", lookup: gposPairLookup{lookupFlag: 0x000e, glyphDefinition: gdef}, glyph: 5, want: false},
 	}
@@ -19046,7 +19041,7 @@ func TestOpenTypeGPOSLookupFlagFiltersGlyphs(t *testing.T) {
 }
 
 func TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 1}}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 3, 1}, hasGlyphClassDef: true}
 	lookup := gposPairLookup{lookupFlag: 0x0008, glyphDefinition: gdef}
 	clusters := []ShapedCluster{{GlyphID: 0, HasGlyph: true}, {GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}}
 	if got := nextGPOSLookupGlyph(clusters, 1, lookup); got != 2 {
@@ -19057,8 +19052,7 @@ func TestOpenTypeGPOSLookupFlagSkipsIgnoredPairGlyphs(t *testing.T) {
 func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{1, 2, 3},
-		markAttachClasses: []uint16{0, 0, 1},
-	}
+		markAttachClasses: []uint16{0, 0, 1}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}
 	baseAnchor := &gposMarkBaseAnchor{X: 10, Y: 20}
 	markAnchor := gposMarkBaseAnchor{X: 1, Y: 2}
 	markBase := &gposMarkBaseLookup{
@@ -19117,8 +19111,7 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 	t.Run("MarkToMark skips excluded parent mark", func(t *testing.T) {
 		markDefinition := &gposGlyphDefinition{
 			glyphClasses:  []uint16{0, 3, 3},
-			markGlyphSets: [][]uint16{{2}},
-		}
+			markGlyphSets: [][]uint16{{2}}, hasGlyphClassDef: true}
 		shaped := &ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 1, HasGlyph: true},
 			{GlyphID: 2, HasGlyph: true},
@@ -19241,8 +19234,7 @@ func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:      []uint16{1, 3, 2, 1, 3, 1},
 		markAttachClasses: []uint16{0, 1, 0, 0, 2, 0},
-		markGlyphSets:     [][]uint16{{1, 4}},
-	}
+		markGlyphSets:     [][]uint16{{1, 4}}, hasGlyphClassDef: true, hasMarkAttachClassDef: true}
 	clusters := []ShapedCluster{
 		{GlyphID: 4, HasGlyph: true}, // Mark; backtrack.
 		{GlyphID: 0, HasGlyph: true}, // Base; ignored.
@@ -19305,7 +19297,7 @@ func TestOpenTypeContextRuleMatcherScansVisibleStreamWithoutLosingIndices(t *tes
 	classes[3] = 3
 	lookup := &gposPairLookup{
 		lookupFlag: 0x0008, // IgnoreMarks.
-		glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
+		glyphDefinition: &gposGlyphDefinition{glyphClasses: classes, hasGlyphClassDef: true},
 	}
 	rule := gposContextRule{
 		Backtrack: [][]uint16{{8}, {6}},
@@ -19320,7 +19312,7 @@ func TestOpenTypeContextRuleMatcherScansVisibleStreamWithoutLosingIndices(t *tes
 }
 
 func TestNextVisibleOpenTypeContextGlyphSkipsFilteredAndNonGlyphClusters(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2, 3}}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2, 3}, hasGlyphClassDef: true}
 	lookup := &gposPairLookup{lookupFlag: 0x0006, glyphDefinition: gdef}
 	clusters := []ShapedCluster{
 		{GlyphID: 0, HasGlyph: true}, // Ignored base.
@@ -19410,8 +19402,7 @@ func TestOpenTypeGPOSFilteredIntermediateMarkDoesNotConsumeAttachmentMatchState(
 		t.Run(kind, func(t *testing.T) {
 			gdef := &gposGlyphDefinition{
 				glyphClasses:  []uint16{0, 1, 3, 3},
-				markGlyphSets: [][]uint16{{3}},
-			}
+				markGlyphSets: [][]uint16{{3}}, hasGlyphClassDef: true}
 			shaped := &ShapedText{Clusters: []ShapedCluster{
 				{GlyphID: 1, HasGlyph: true, Advance: 0, LigatureComponents: []string{"f"}},
 				{GlyphID: 2, HasGlyph: true, Advance: 6}, // Mark glyph, excluded by the set.
@@ -19555,8 +19546,7 @@ func TestOpenTypeGPOSMarkToMarkFilteredGlyphDoesNotConsumeAttachmentMatchState(t
 func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:  []uint16{0, 3, 3, 3},
-		markGlyphSets: [][]uint16{{1, 3}},
-	}
+		markGlyphSets: [][]uint16{{1, 3}}, hasGlyphClassDef: true}
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 4}, // Eligible Mark2 parent.
 		{GlyphID: 2, HasGlyph: true},             // Excluded by MarkFilteringSet.
