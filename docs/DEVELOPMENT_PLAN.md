@@ -14082,3 +14082,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Commits:** `00efe273581753bb9dd3bfa5f0fc47ee520f7dac` (mapping-aware execution), `0bb1ee68b3b57a455aa2f617899c88b004c22a4b` (avoid double-remapping during composition), `f988d78b8a397beac8fb2423bb593ae7829dee4d` (ChainContextSubst parent regression).
 
 **Acceptance:** A parent rule's later SequenceIndex continues to target the same logical input after nested expansion or ligature consumption; child and parent mappings compose in entry-coordinate space; errors restore the cluster slice atomically.
+
+### Font Stage 4266 — Correct GSUB mark-filter regressions and GPOS component expectations (2026-12-28)
+
+- [x] Correct the nested `IgnoreMarks` precedence fixture: marks excluded by `IgnoreMarks` are skipped in the nested ChainContext input, while the action targets the next visible non-mark glyph. The prior fixture incorrectly required a mark excluded by its own lookup flag to remain a matched SequenceIndex target.
+- [x] Correct the nested action-target fixture's GDEF class array so glyph 3 is actually classified as a mark; the prior array classified glyph 3 as a base glyph.
+- [x] Correct both mixed flattened/source-only continuation expectations to XOffset 147: base anchor 160 minus mark anchor 3 minus the preceding base advance 10. The mark's own advance is not part of the origin distance preceding that mark.
+- [ ] Await local targeted test feedback for the three reported cases.
+- [ ] Continue through the nine omitted failures from the same test run; do not infer their causes from the three visible failures.
+- [ ] Re-run the full local suite after all reported regressions are resolved. CI results are ignored.
+
+**Status:** TEST FIXTURES CORRECTED — no production behavior was changed for these three reports because inspection found two invalid GSUB test fixtures and one incorrect GPOS expected coordinate. Local execution remains pending.
+
+**Commit:** `3868cf8da9f9dc6b8ed592c29d08b87dfffe4b49`.
