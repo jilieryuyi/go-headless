@@ -12559,3 +12559,14 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] Await user-local compilation and focused/full test validation; CI results are ignored.
 
 **Status:** FIXTURE CORRECTED — source implementation unchanged; local compilation remains pending.
+
+
+### Stage 4170 verification follow-up — stale local source diagnosis (2026-12-28)
+
+- [x] Re-read `font_test.go` from remote `main` after the repeated compile report.
+- [x] Confirm the MarkToMark fixture at the reported line now uses `AnchorFormat: 2, PointIndex: 0`; it contains no `math.NaN()`.
+- [x] Confirm the BaseMark fixture at the reported line now uses `AnchorFormat: 2, PointIndex: 0`; it contains no `math.NaN()`.
+- [x] Search all remaining `math.NaN()` occurrences in `font_test.go`; none are in either rollback fixture.
+- [ ] Await test output produced after synchronizing the local checkout to the latest `main`.
+
+**Status:** REMOTE MAIN IS COMPILE-FIXED FOR THE REPORTED EXPRESSIONS. The repeated diagnostics still describe the pre-fix source snapshot and cannot validate the current remote commit.
