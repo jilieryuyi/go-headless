@@ -3838,13 +3838,13 @@ func expandOpenTypeClassGlyphs(classes []uint16) map[uint16][]uint16 {
 	}
 	result := make(map[uint16][]uint16, len(counts))
 	for classID, count := range counts {
-		result[classID] = make([]uint16, count)
+		// Reserve the exact final capacity while keeping length zero. The
+		// second pass can then append in glyph order without reallocating and
+		// without maintaining a separate per-class write-index map.
+		result[classID] = make([]uint16, 0, count)
 	}
-	next := make(map[uint16]int, len(counts))
 	for glyph, classID := range classes {
-		index := next[classID]
-		result[classID][index] = uint16(glyph)
-		next[classID] = index + 1
+		result[classID] = append(result[classID], uint16(glyph))
 	}
 	return result
 }
