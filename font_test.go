@@ -7997,7 +7997,11 @@ func TestFontGlyphVerticalOriginY(t *testing.T) {
 	binary.BigEndian.PutUint16(vorg[10:], 900)
 	binary.BigEndian.PutUint16(vorg[12:], 3)
 	binary.BigEndian.PutUint16(vorg[14:], 840)
-	font := makeFont(vorg)	for _, tc := range []struct{ glyph uint16; want int16 }{{0, 880}, {1, 900}, {2, 880}, {3, 840}} {
+	font := makeFont(vorg)
+	for _, tc := range []struct {
+		glyph uint16
+		want  int16
+	}{{0, 880}, {1, 900}, {2, 880}, {3, 840}} {
 		got, err := font.GlyphVerticalOriginY(tc.glyph)
 		if err != nil || got != tc.want {
 			t.Errorf("glyph %d vertical origin = %d, err=%v; want %d", tc.glyph, got, err, tc.want)
