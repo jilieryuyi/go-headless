@@ -12535,3 +12535,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — implementation and regression are committed; local runtime validation is pending.
 
 **Acceptance:** A failure in any selected MarkToMark Lookup must leave the caller's entire cluster slice unchanged, while successful passes preserve Lookup ordering, per-Lookup match-state isolation, and the final parent-to-child offset chain.
+
+
+## Font Stage 4170 — Make the complete MarkToBase/MarkToLigature phase atomic (2026-12-28)
+
+- [x] Stage the full base/ligature attachment phase once, covering every selected LookupList entry.
+- [x] Preserve existing per-Lookup semantics: MarkToBase adjustments accumulate, MarkToLigature rebases covered marks to their initial offsets, and subtables share first-match state.
+- [x] Commit the staged cluster offsets only after every selected base/ligature Lookup succeeds.
+- [x] Add a regression where an initial MarkToBase Lookup succeeds and a later Lookup fails on a non-finite anchor; assert no earlier offset leaks to the caller.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused rollback test and full-suite validation; CI results are ignored.
+
+**Status:** IN PROGRESS — implementation and regression are committed; local runtime validation is pending.
+
+**Acceptance:** Any error in the base/ligature attachment phase leaves the caller's complete cluster slice unchanged, while successful execution preserves additive MarkToBase behavior, replacement MarkToLigature behavior, and Lookup-local match state.
