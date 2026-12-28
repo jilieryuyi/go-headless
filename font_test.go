@@ -30018,6 +30018,17 @@ func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *tes
 			single: map[uint16]gposPairAdjustment{7: {XAdvance: -20}},
 		},
 	}
+	// Prove the first contextual match actually executes its PairPos
+	// VariationIndex before relying on the later-match failure for rollback.
+	controlClusters := append([]ShapedCluster(nil), clusters...)
+	controlLookups := []gposPairLookup{lookups[0], lookups[1]}
+	controlLookups[0].contextual = controlLookups[0].contextual[:1]
+	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, context); err != nil {
+		t.Fatalf("first contextual match control: %v", err)
+	}
+	if controlClusters[0].Advance != 14 {
+		t.Fatalf("first contextual PairPos advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
+	}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
 		t.Fatalf("later contextual match error = %v, want negative-advance error", err)
 	}
