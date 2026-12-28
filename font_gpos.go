@@ -2275,51 +2275,68 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 // MarkToMark. A MarkToMark child depends on the already-positioned parent
 // mark, even when the font's selected Feature records list "mkmk" first.
 func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
-	matchedByLookup := make(map[int]map[int]bool)
-	// Keep attachment contributions separate from pre-existing mark
-	// positioning. A later, distinct Lookup replaces the prior attachment
-	// contribution only when it successfully matches that mark.
-	type markOrigin struct { x, y float64 }
-	originalMarkOrigins := make([]markOrigin, len(shaped.Clusters))
-	attachmentContributions := make([]markOrigin, len(shaped.Clusters))
-	lastAttachmentLookup := make([]int, len(shaped.Clusters))
-	for i := range shaped.Clusters {
-		originalMarkOrigins[i] = markOrigin{x: shaped.Clusters[i].XOffset, y: shaped.Clusters[i].YOffset}
-		lastAttachmentLookup[i] = -1
+	if shaped == nil {
+		return nil
 	}
-	for _, pairs := range lookups {
-		if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
-			continue
+	type markOrigin struct{ x, y float64 }
+	original := make([]markOrigin, len(shaped.Clusters))
+	contribution := make([]markOrigin, len(shaped.Clusters))
+	for i := range shaped.Clusters {
+		original[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
+	}
+
+	// GPOS Lookup subtables share first-match state. Process each contiguous
+	// LookupList entry as one transaction so a later Lookup calculates anchors
+	// from the mark's original origin, not from an earlier attachment delta.
+	for first := 0; first < len(lookups); {
+		last := first + 1
+		for last < len(lookups) && lookups[last].lookupListIndex == lookups[first].lookupListIndex {
+			last++
 		}
-		matched := matchedByLookup[pairs.lookupListIndex]
-		if matched == nil {
-			matched = make(map[int]bool)
-			matchedByLookup[pairs.lookupListIndex] = matched
+		lookupIndex := lookups[first].lookupListIndex
+		matched := make(map[int]bool)
+		for i := range shaped.Clusters {
+			shaped.Clusters[i].XOffset -= contribution[i].x
+			shaped.Clusters[i].YOffset -= contribution[i].y
 		}
-		pairs.matchedAttachmentGlyphs = matched
-		if pairs.markBase != nil {
-			if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
-				return err
-			}
-		}
-		if pairs.markLigature != nil {
-			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
-				return err
-			}
-		}
-		for index := range matched {
-			if !matched[index] || lastAttachmentLookup[index] == pairs.lookupListIndex {
+		for i := first; i < last; i++ {
+			pairs := lookups[i]
+			if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
 				continue
 			}
-			cluster := &shaped.Clusters[index]
-			cluster.XOffset -= attachmentContributions[index].x
-			cluster.YOffset -= attachmentContributions[index].y
-			attachmentContributions[index] = markOrigin{
-				x: cluster.XOffset - originalMarkOrigins[index].x,
-				y: cluster.YOffset - originalMarkOrigins[index].y,
+			pairs.matchedAttachmentGlyphs = matched
+			if pairs.markBase != nil {
+				if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
+					for j := range shaped.Clusters {
+						shaped.Clusters[j].XOffset += contribution[j].x
+						shaped.Clusters[j].YOffset += contribution[j].y
+					}
+					return err
+				}
 			}
-			lastAttachmentLookup[index] = pairs.lookupListIndex
+			if pairs.markLigature != nil {
+				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
+					for j := range shaped.Clusters {
+						shaped.Clusters[j].XOffset += contribution[j].x
+						shaped.Clusters[j].YOffset += contribution[j].y
+					}
+					return err
+				}
+			}
 		}
+		for i := range shaped.Clusters {
+			if matched[i] {
+				contribution[i] = markOrigin{
+					shaped.Clusters[i].XOffset - original[i].x,
+					shaped.Clusters[i].YOffset - original[i].y,
+				}
+			} else {
+				shaped.Clusters[i].XOffset += contribution[i].x
+				shaped.Clusters[i].YOffset += contribution[i].y
+			}
+		}
+		_ = lookupIndex
+		first = last
 	}
 	return nil
 }
