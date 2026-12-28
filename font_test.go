@@ -45770,3 +45770,66 @@ func TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLater
 	}
 }
 
+func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, XDevice: validDevice}},
+		2: {
+			Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
+			Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 7, Y: 3, XDevice: invalidDevice},
+		},
+		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+	}}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+			{GlyphID: 2, HasGlyph: true, Advance: 9, XOffset: 3, YOffset: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+		}
+	}
+	// A two-glyph control proves the first pair consumes the valid
+	// VariationIndex and changes both the horizontal and cross-stream position.
+	control := &ShapedText{Clusters: makeClusters()[:2]}
+	controlContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	if err := applyOpenTypeCursivePositioningWithLookup(control, lookup, nil, 1, controlContext); err != nil {
+		t.Fatalf("successful first-pair control: %v", err)
+	}
+	if control.Clusters[1].XOffset != 20 || control.Clusters[1].YOffset != 5 {
+		t.Fatalf("first cursive pair position = (%v,%v), want (20,5)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	matched := map[uint64]bool{uint64(1)<<32 | 2: false, 77: true}
+	beforeMatched := make(map[uint64]bool, len(matched))
+	for key, value := range matched { beforeMatched[key] = value }
+	flags := &gposPairLookup{matchedCursivePairs: matched}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex outer index out of range") {
+		t.Fatalf("later cursive pair error = %v, want VariationIndex outer-index error", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed CursivePos changed glyph positions: got %#v, want %#v", clusters, before)
+	}
+	if !reflect.DeepEqual(matched, beforeMatched) {
+		t.Fatalf("failed CursivePos changed matched-pair state: got %#v, want %#v", matched, beforeMatched)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed CursivePos changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+}
+
