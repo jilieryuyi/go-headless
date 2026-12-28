@@ -28543,9 +28543,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Fix the ChainContext wrapper to return `matched=false` when nested execution returns an error.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
 - [x] Enforce the invariant at both boundaries: the shared contextual executor clears its named match/removal results on any returned error, and the ChainContext wrapper explicitly returns `matched=false` when its helper reports an error.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact `main` commit.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation; user reports the full suite passes on current `main` (2026-12-28).
 
-**Status:** IN PROGRESS — the first wrapper-level correction did not resolve the reported result. The error/match invariant is now normalized at the shared executor's named return boundary as well as the ChainContext wrapper; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Nested ChainContext descendant failures unwind active lookup-path state, return `matched=false`, and preserve transactional cluster state. CI is ignored.
 
 **Acceptance:** A failure several levels into nested ChainContext execution must unwind every active lookup-path entry and preserve transactional cluster state.
 
@@ -28578,13 +28578,20 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 - [x] Extend the existing contextual execution guard test with missing-GDEF, out-of-range MarkFilteringSet, and missing GlyphClassDef cases.
 - [x] Assert each invalid referenced lookup is rejected before positioning and leaves all clusters unchanged.
-- [x] Keep all cases table-driven in `font_gdef_test.go`; no new test file or production behavior change.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Keep all cases table-driven in `font_gdef_test.go`; no new test file.
+- [x] Fix the extra closing delimiter reported by the user's compiler output and re-inspect the corrected source on `main`.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation after synchronizing the local checkout; user reports all tests pass (2026-12-28).
 
-- [x] Fix the extra closing delimiter reported by the user's compiler output; the error was a test-file syntax issue, not a GPOS runtime failure.
-- [ ] Re-run user-reported `go test ./... -json -timeout=300s` after the syntax correction.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The repeated syntax diagnostic was resolved after the local checkout synchronized with the corrected `main` commit. CI is ignored.
 
-- [x] Re-inspect the current `main` source after the repeated compiler report: the extra standalone `})` is absent, and the two-lookup subtest is correctly closed before the next `t.Run`.
-- [ ] Ensure the local checkout includes commit `b3a768d035e2ab9a19d443108a93901f2c1ae987` (and current plan HEAD `c64b0f5784dbbc31f8da6ba4a67c69264ffb7c85`), then rerun the full suite.
+---
 
-**Status:** IN_PROGRESS — current remote `main` has the syntax correction; the repeated diagnostic still points to the removed standalone closure, indicating the tested working tree does not yet match current `main`. Awaiting synchronized local validation. CI is ignored.
+## Font Stage 4124 — Verify independent GPOS contextual MarkFilteringSet execution (2026-12-28)
+
+- [x] Audit existing GPOS contextual coverage: MarkAttachmentType independence was covered, but the equivalent MarkFilteringSet interaction was not.
+- [x] Add a table-driven regression in the existing `font_gdef_test.go` for parent ContextPos and referenced MarkToBase LookupFlags using GDEF MarkFilteringSet 0.
+- [x] Cover both lookups filtering the same intermediate mark, parent-only filtering, and nested-only filtering where the parent context must not match.
+- [x] Assert the excluded mark remains unchanged and the eligible mark is positioned only when both lookup-visible glyph streams permit the operation.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this new regression.
+
+**Status:** IN PROGRESS — regression committed; awaiting user-local full-suite validation. No production behavior change or new test file. CI is ignored.
