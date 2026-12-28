@@ -1,12 +1,24 @@
+## Stage 275 — Differential-check GPOS Coverage Format 1 and Format 2 (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageFormat1` target to encode accepted sorted glyph sequences as contiguous Format 2 ranges.
+- [x] Assign each range its expanded sequence's starting coverage index and decode the alternate representation.
+- [x] Compare Format 1 and Format 2 decoded glyph sequences exactly, including empty coverage and discontiguous glyph runs.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — Format 1/Format 2 differential representation coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Every accepted Format 1 glyph sequence must decode identically when represented as maximally coalesced Format 2 contiguous ranges with correct `StartCoverageIndex` values.
+
 ## Stage 274 — Verify GPOS Coverage Format 2 segmentation invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageFormat2` target to re-encode every accepted expanded glyph as an adjacent one-glyph range.
 - [x] Assign monotonically increasing `StartCoverageIndex` values and compare the alternate parse with the original expanded glyph sequence.
 - [x] Retain original range ordering, continuity, bounds, and deterministic parsing assertions.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — alternate Format 2 segmentation differential coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — alternate Format 2 segmentation and coverage-index invariance passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Any accepted Format 2 Coverage glyph sequence must remain identical when re-encoded as adjacent one-glyph ranges with corresponding sequential coverage indices.
 
