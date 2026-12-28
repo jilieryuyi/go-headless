@@ -59361,18 +59361,38 @@ func TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones(t *test
 			}
 			lookups[1].lookupFlag = 0x0002
 
-			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1.0); err != nil {
+			initial := append([]ShapedCluster(nil), clusters...)
+			success := append([]ShapedCluster(nil), initial...)
+			if err := applyGPOSContextualLookup(success, lookups, 0, 1.0); err != nil {
 				t.Fatalf("execute three-level %s chain: %v", tt.zone, err)
 			}
 			wantOffset := float64(0)
 			if tt.wantPosition {
 				wantOffset = 47
 			}
-			if got := clusters[tt.targetIndex].XOffset; got != wantOffset {
-				t.Fatalf("three-level %s chain target XOffset = %g, want %g; deep GDEF class=%d; clusters=%+v", tt.zone, got, wantOffset, tt.deepClass, clusters)
+			if got := success[tt.targetIndex].XOffset; got != wantOffset {
+				t.Fatalf("three-level %s chain target XOffset = %g, want %g; deep GDEF class=%d; clusters=%+v", tt.zone, got, wantOffset, tt.deepClass, success)
 			}
-			if clusters[1].XOffset != 0 {
-				t.Fatalf("three-level %s chain unexpectedly positioned filtered glyph 3: %+v", tt.zone, clusters[1])
+			if success[1].XOffset != 0 {
+				t.Fatalf("three-level %s chain unexpectedly positioned filtered glyph 3: %+v", tt.zone, success)
+			}
+
+			// The deepest ContextPos reaches its SinglePos before the following
+			// missing reference fails. No mutation from that descendant may
+			// escape the outer parent Lookup transaction.
+			failedLookups := append([]gposPairLookup(nil), lookups...)
+			failedLookups[2].contextual = append([]gposContextRule(nil), lookups[2].contextual...)
+			failedLookups[2].contextual[0].Records = append(
+				append([]gposLookupRecord(nil), lookups[2].contextual[0].Records...),
+				gposLookupRecord{SequenceIndex: 0, LookupListIndex: 99},
+			)
+			failed := append([]ShapedCluster(nil), initial...)
+			if err := applyGPOSContextualLookup(failed, failedLookups, 0, 1.0); err == nil ||
+				!strings.Contains(err.Error(), "LookupList index 99") {
+				t.Fatalf("three-level %s descendant failure = %v, want missing LookupList index 99", tt.zone, err)
+			}
+			if !reflect.DeepEqual(failed, initial) {
+				t.Fatalf("three-level %s descendant failure escaped transaction: got %#v, want %#v", tt.zone, failed, initial)
 			}
 		})
 	}
