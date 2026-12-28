@@ -16382,4 +16382,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** TEST FIXTURE CORRECTED AND COMMITTED; local gofmt/runtime validation pending. Production behavior is unchanged; no new test file was added.
 
-**Commit:** pending.
+**Commit:** `bbbf3c3049cf515fc4e8659de86bc9af086d1c4b`.
