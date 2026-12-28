@@ -243,7 +243,12 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	for _, record := range rule.Records {
 		if int(record.SequenceIndex) >= len(sequencePositions) { return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex) }
 		target := sequencePositions[record.SequenceIndex]
-		if target < 0 || target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
+		if target < 0 {
+			// A preceding action deleted this source glyph, so later records
+			// for the same SequenceIndex have no target and must be skipped.
+			continue
+		}
+		if target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
 		nestedFlag := nestedFlags[record.LookupListIndex]
 		if err := validateOpenTypeGSUBLookupFlagReservedBits(nestedFlag); err != nil {
 			return false, nil, fmt.Errorf("goheadless: invalid nested GSUB lookup %d: %w", record.LookupListIndex, err)
@@ -295,6 +300,35 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 					origins := make([]int, 0, len(originPositions)+delta)
 					origins = append(origins, originPositions[:target+1]...)
 					for i := 0; i < delta; i++ { origins = append(origins, origin) }
+					origins = append(origins, originPositions[target+1:]...)
+					originPositions = origins
+				} else if delta < 0 {
+					// An empty MultipleSubst sequence deletes its input glyph.
+					origin := originPositions[target]
+					if _, reported := removedOriginSet[origin]; !reported {
+						removedOrigins = append(removedOrigins, origin)
+						removedOriginSet[origin] = struct{}{}
+					}
+					for i, oldPosition := range sequencePositions {
+						switch {
+						case oldPosition == target:
+							sequencePositions[i] = -1
+						case oldPosition > target:
+							sequencePositions[i] = oldPosition + delta
+						}
+					}
+					if positionMap != nil {
+						for i, oldPosition := range *positionMap {
+							switch {
+							case oldPosition == target:
+								(*positionMap)[i] = -1
+							case oldPosition > target:
+								(*positionMap)[i] = oldPosition + delta
+							}
+						}
+					}
+					origins := make([]int, 0, len(originPositions)-1)
+					origins = append(origins, originPositions[:target]...)
 					origins = append(origins, originPositions[target+1:]...)
 					originPositions = origins
 				}
