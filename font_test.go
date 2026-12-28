@@ -11392,6 +11392,26 @@ func TestOpenTypeGSUBNestedLookupPathGuard(t *testing.T) {
 	if err != nil { t.Fatalf("sibling lookup reuse should be allowed: %v", err) }
 	leaveSibling()
 	leaveRoot()
+
+	// A leave callback belongs to one activation only. Calling an old
+	// callback again must not clear a later sibling activation.
+	leaveFirst, err := path.enter(6, 1)
+	if err != nil { t.Fatalf("enter first reusable lookup activation: %v", err) }
+	leaveFirst()
+	leaveSecond, err := path.enter(6, 1)
+	if err != nil { t.Fatalf("re-enter lookup after release: %v", err) }
+	leaveFirst()
+	if _, active := path.active[6]; !active {
+		t.Fatal("stale leave callback cleared a newer lookup activation")
+	}
+	if _, err := path.enter(6, 2); err == nil {
+		t.Fatal("newer lookup activation was not protected from cycle detection")
+	}
+	leaveSecond()
+	if _, active := path.active[6]; active {
+		t.Fatal("current lookup activation remained active after its own release")
+	}
+
 	if _, err := path.enter(9, maxOpenTypeGSUBNestedLookupDepth); err == nil { t.Fatal("expected maximum nested lookup depth to be enforced") }
 }
 
