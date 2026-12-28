@@ -28592,6 +28592,19 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a table-driven regression in the existing `font_gdef_test.go` for parent ContextPos and referenced MarkToBase LookupFlags using GDEF MarkFilteringSet 0.
 - [x] Cover both lookups filtering the same intermediate mark, parent-only filtering, and nested-only filtering where the parent context must not match.
 - [x] Assert the excluded mark remains unchanged and the eligible mark is positioned only when both lookup-visible glyph streams permit the operation.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this new regression.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports the full suite passes (2026-12-28).
 
-**Status:** IN PROGRESS — regression committed; awaiting user-local full-suite validation. No production behavior change or new test file. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Parent and referenced MarkToBase lookups independently apply their own MarkFilteringSet while preserving filtered clusters and original indices. CI is ignored.
+
+
+---
+
+## Font Stage 4125 — Harden GDEF MarkGlyphSetsDef offset parsing regressions (2026-12-28)
+
+- [x] Audit `parseOpenTypeGDEFMarkGlyphSets`: it validates format, bounded offset-array size, header exclusion, 32-bit Coverage offsets, duplicate offsets, and each referenced Coverage table.
+- [x] Add table-driven malformed-input regressions in the existing `font_gdef_test.go` for unsupported format, truncated offset array, offsets into the header or beyond the table, maximum 32-bit offset, duplicate offsets, truncated Coverage, and out-of-range glyph IDs.
+- [x] Cover the valid zero-set MarkGlyphSetsDef case.
+- [x] Keep all tests in the existing GDEF test module; no new test file and no production behavior change.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for these parser regressions.
+
+**Status:** IN_PROGRESS — regression tests committed; awaiting user-local full-suite validation. CI is ignored.
