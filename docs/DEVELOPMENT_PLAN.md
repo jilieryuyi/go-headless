@@ -1,11 +1,32 @@
+## Font Stage 4459 — journal the filtered PairPos neighbor in sparse rollback (2026-12-29)
+
+- [x] Add a regression to the existing `font_test.go`; do not create a new test file.
+- [x] Place a non-glyph cluster and an IgnoreMarks-filtered mark between the PairPos target and accepted right glyph.
+- [x] Force the accepted right glyph's negative-advance validation to fail after the first ValueRecord mutates the target.
+- [x] Assert rollback restores the full physical cluster slice and the sparse journal contains exactly the target and accepted right glyph, not skipped clusters.
+- [ ] Run `gofmt -w font_test.go`, the focused regression, related PairPos/LookupFlag/sparse rollback tests, and the full Go suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+
+**Implementation commit:** `158a01884f6a50782fa0e6c821ce2692e5666d62`.
+
+**Rationale:** Existing nested PairPos tests cover ignored marks and non-glyph clusters in the full contextual transaction path, while Stage 4458 covers sparse rollback when the physical right neighbor is adjacent. The sparse executor pre-resolves the right endpoint for its undo journal using LookupFlag-aware glyph traversal; this regression makes sure the sparse path snapshots the actual accepted glyph across both kinds of skipped cluster.
+
+**Acceptance:** The failed sparse PairPos call restores every cluster, journals the original target and accepted right glyph, and does not journal the ignored mark or non-glyph cluster.
+
+---
+
 ## Font Stage 4458 — rollback partial PairPos mutation when the right glyph fails (2026-12-29)
 
 - [x] Add a regression to the existing `font_test.go` file; do not create a new test file.
 - [x] Make a PairPos value update the first glyph successfully, then fail validation while applying the second glyph's negative horizontal advance.
 - [x] Assert the sparse transaction restores both glyphs and records both original values in the caller journal.
-- [ ] Run formatting, the focused regression, related PairPos/sparse rollback tests, and the full Go test suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run the focused `TestGPOSSparseRollbackRestoresPairPosTargetWhenRightNeighborFails`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback|TestGPOSContextual.*Pair|TestOpenTypePairPosition` tests; user reported all passed on 2026-12-29.
+- [x] Run `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+**Task status:** COMPLETED (formatting, focused regression, related tests, and full-suite passes were explicitly reported by the user on 2026-12-29).
 
 **Implementation commit:** `3dd997894ad818319d8fa845ea1fd8011a8f85b5`.
 
