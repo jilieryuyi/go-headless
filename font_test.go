@@ -45648,3 +45648,48 @@ func TestGPOSContextualSiblingAttachmentRecordsKeepIndependentTargetState(t *tes
 	}
 }
 
+func TestGPOSContextualMarkAttachmentJournalRollsBackOnLaterRecordError(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 9, XOffset: 2, YOffset: 3},
+		{GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 6},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 99},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	matched, _, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 0, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 0,
+	)
+	if err == nil || !strings.Contains(err.Error(), "LookupList index 99 was not parsed") {
+		t.Fatalf("later nested attachment error = %v, want missing LookupList entry error", err)
+	}
+	if matched {
+		t.Fatal("contextual lookup reported success after later attachment record failed")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("mark attachment escaped failed parent transaction: got %#v, want %#v", clusters, before)
+	}
+}
+
