@@ -1,3 +1,28 @@
+## Font Stage 4454 — repository-wide audit of repeated recursion diagnostic (2026-12-29)
+
+- [x] Re-fetch the current \`main\` branch and confirm Stage 4453's committed implementation is present.
+- [x] Inspect all 17 font-related Go files, including both failing test files and every GPOS recursion/dependency-depth guard.
+- [x] Confirm the legacy diagnostic text \`contextual GPOS lookup dependency depth exceeds\` occurs zero times in the inspected font sources; all six runtime depth guards and both reported test assertions use \`contextual GPOS lookup recursion exceeds depth\`.
+- [x] Confirm the two failing test fixtures still exercise an over-limit dependency chain and assert cluster immutability.
+- [ ] Obtain the user's local \`git rev-parse HEAD\`, \`git rev-parse origin/main\`, recursive source search, and focused test output from the same repository working directory.
+- [ ] If the focused tests still emit the legacy diagnostic on the exact current commit, capture \`go env GOMOD GOWORK\` and inspect workspace/module replacements or duplicate checkouts before changing GPOS logic.
+
+**Status:** SOURCE AUDIT COMPLETE; runtime discrepancy unresolved. No production-code change is justified because the reported legacy string is absent from the current font source. Stage 4453 remains runtime-validation pending. Ignore CI results.
+
+**Diagnostic commands:**
+\`\`\`powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+git rev-parse origin/main
+go env GOMOD GOWORK
+Get-ChildItem -Recurse -Filter *.go | Select-String -Pattern 'contextual GPOS lookup dependency depth exceeds|contextual GPOS lookup recursion exceeds depth'
+go test ./... -run 'TestGPOSContextualExecutionGuards|TestGPOSContextualLookupRecursionDepthBoundary' -count=1 -v -timeout=300s
+\`\`\`
+
+---
+
 ## Font Stage 4453 — preserve contextual recursion depth error contract (2026-12-29)
 
 - [x] Trace both reported failures to the recursive dependency preflight introduced in Stage 4451/4452.
