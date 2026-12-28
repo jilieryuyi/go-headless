@@ -1,3 +1,18 @@
+## Stage 386 — Journal sparse SinglePos contextual mutations (2026-12-28)
+
+- [x] Add a bounded fast path for contextual PosLookupRecords whose referenced LookupList entries contain only SinglePos subtables.
+- [x] Replace full-run staging with a target-cluster undo journal for that fast path; restore entries in reverse order on any later execution error.
+- [x] Retain full-run staging for PairPos, mark attachment, cursive, and nested contextual dependencies that may mutate neighboring or run-wide state.
+- [x] Add a rollback regression for repeated target indices where a later SinglePos record fails after an earlier record mutated the same cluster.
+- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
+- [ ] Obtain ten-run contextual transaction benchmarks at 64, 1,024, and 16,384 Clusters and compare allocation bytes with the Stage 384 baseline.
+
+**Status:** IMPLEMENTED ON MAIN — SinglePos-only contextual transactions use a sparse undo journal; all other dependency shapes retain the established full-run staging path. Local Go validation and performance measurement are pending.
+
+**Acceptance:** SinglePos-only matches no longer allocate or copy proportional to the full Cluster run, and failures restore every touched target exactly. Complex lookup types preserve the previous transactional implementation.
+
+---
+
 ## Stage 385 — Validate contextual GPOS LookupFlags across the complete LookupList entry (2026-12-28)
 
 - [x] Validate every parsed subtable sharing the contextual LookupList index before matching or executing any contextual rule.
@@ -5,7 +20,7 @@
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
 - [x] Obtain user-local full-suite validation; user reports `go test ./... -json -timeout=300s` passed. CI is ignored.
 
-**Status:** IMPLEMENTED ON MAIN — execution-time validation now checks the complete LookupList entry, including sibling subtables that are not themselves contextual. Local Go validation is pending.
+**Status:** VALIDATED ON MAIN — execution-time validation checks the complete LookupList entry, including sibling subtables that are not themselves contextual. User reports the full Go test suite passes.
 
 **Acceptance:** A malformed LookupFlag on any subtable of a contextual LookupList entry is rejected before matching or mutation, including for synthetic lookup graphs that bypass SFNT parsing.
 
