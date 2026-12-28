@@ -12,7 +12,12 @@
 
 **Status:** IN_PROGRESS — focused regression committed to `main`; local formatting and runtime validation are pending.
 
+**Commit:** `0ac99a44469d8d1da3a09bafbe8d7cdb3377e237`.
+
 **Acceptance:** Reserved GPOS LookupFlag bits are rejected for both selected contextual entries and nested PosLookupRecord dependencies, without committing any positioning changes.
+
+---
+
 ## Latest local full-suite feedback — 2026-12-28 (follow-up triage)
 
 - [x] Record the user's latest `go test ./... -json -timeout=300s` result: 6 failures; only three diagnostics were supplied: `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`, `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`, and `TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs`.
