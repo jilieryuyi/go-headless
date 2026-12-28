@@ -1,3 +1,15 @@
+## Font Stage 4340 — isolate MarkToLigature arithmetic from wrapper commit (2026-12-28)
+
+- [x] Confirm the repeated-call fixture explicitly restores and asserts input origin `(3,4)`.
+- [x] Add a direct in-place repeat on an isolated cluster copy and isolated copy of the retained VariationIndex cache, before invoking the transactional wrapper.
+- [x] Assert the direct in-place result is `(6,22)`; this distinguishes a positioning-arithmetic regression from wrapper staging/commit behavior without mutating the wrapper test's input or cache.
+- [ ] Run the focused test. If the direct in-place assertion fails, inspect the arithmetic inputs and cache values; if it passes but the wrapper assertion fails, inspect wrapper staging and cluster commit.
+- [ ] After the focused test passes, run the selected GPOS tests and the full suite.
+
+**Status:** DIAGNOSTIC REGRESSION TEST COMMITTED; LOCAL TEST RESULT PENDING. No production behavior changed. Test remains in `font_test.go`; CI excluded.
+
+---
+
 ## Font Stage 4339 — distinguish updated fixture from stale positioning implementation (2026-12-28)
 
 - [x] Verify current `main` includes the explicit pre-call assertion that the repeated MarkToLigature origin is exactly `(3,4)`.
