@@ -16578,6 +16578,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4404 — isolate CursivePos child state across independent rule executions (2026-12-29)
+
+- [x] Add a CursivePos regression in the existing font test module; no new test file.
+- [x] Execute the same CursivePos LookupList entry with two independent child Context registries.
+- [x] Seed the first retained child match-state map with a sentinel after its successful pair execution.
+- [x] Assert the second registry receives a fresh child Context, VariationIndex cache, and Cursive match-state map without the first rule's sentinel.
+- [x] Use different normalized coordinates and assert each child cache binds to its own coordinate snapshot.
+- [x] Assert the second rule does not mutate the first rule's retained Cursive state or either parent coordinate slice.
+- [ ] Run gofmt and focused tests for the Stage 4402 compile fix, sparse child cache isolation, and CursivePos registry isolation.
+- [ ] Run nested/sparse contextual rollback, referenced Lookup retry, Cursive VariationIndex, and full Go tests. Ignore all CI results.
+
+**Status:** COMPILE-ERROR FIX AND REGRESSION TESTS COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Re-executing the same CursivePos LookupList entry in a separate rule registry must not inherit prior rule match-state entries or VariationIndex cache data.
+
 ## Font Stage 4403 — isolate sparse child caches across independent rule executions (2026-12-29)
 
 - [x] Add a regression in the existing font test module; no new test file.
@@ -16600,7 +16615,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Execute a nested contextual rule whose first grandchild Lookup succeeds and whose later grandchild Lookup fails on an invalid VariationIndex.
 - [x] Assert Glyph positioning is rolled back and the caller-owned child Context/cache identities remain unchanged.
 - [x] Assert the retained cache contents and coordinate backing storage are restored exactly.
-- [x] Assert the existing Cursive match-state map identity and entries survive the nested failure.
+- [x] Assert retained Cursive match-state entries survive the nested failure; verify map ownership with a mutation probe (Go maps cannot be compared directly).
 - [x] Assert the active contextual path is empty after failure.
 - [ ] Run gofmt and the focused nested grandchild retained-context test locally.
 - [ ] Run nested contextual rollback, sparse mixed-context rollback, referenced child retry, Cursive VariationIndex, and full Go tests. Ignore all CI results.
