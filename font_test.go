@@ -16342,6 +16342,43 @@ func TestOpenTypeCursivePositioningRejectsReservedLookupFlagBeforeMutation(t *te
 	}
 }
 
+func TestSelectedGPOSCursiveMatchStateIsScopedPerLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 5},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 71,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 72,
+			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 7}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+			}},
+		},
+	}
+
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply two independent CursivePos LookupList entries: %v", err)
+	}
+	// The second Lookup matches the same occurrence independently. Its
+	// anchors replace the first Lookup's pair placement in LookupList order.
+	if got := shaped.Clusters[1].XOffset; got != 13 {
+		t.Fatalf("second Lookup CursivePos XOffset = %v, want 13", got)
+	}
+	if got := shaped.Clusters[1].YOffset; got != 4 {
+		t.Fatalf("second Lookup CursivePos YOffset = %v, want 4", got)
+	}
+}
+
 func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
