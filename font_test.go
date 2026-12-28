@@ -19908,6 +19908,47 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 	})
 }
 
+// TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs verifies that
+// CursivePos traversal uses the same GDEF class filters as PairPos when
+// finding the next eligible glyph across an ignored base or ligature.
+func TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs(t *testing.T) {
+	tests := []struct {
+		name       string
+		lookupFlag uint16
+		ignoredClass uint16
+	}{
+		{name: "IgnoreBaseGlyphs", lookupFlag: 0x0002, ignoredClass: 1},
+		{name: "IgnoreLigatures", lookupFlag: 0x0004, ignoredClass: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses: []uint16{0, tt.ignoredClass},
+				hasGlyphClassDef: true,
+			}
+			shaped := &ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 0, HasGlyph: true, Advance: 5},
+				{GlyphID: 1, HasGlyph: true, Advance: 7, XOffset: 3},
+				{GlyphID: 0, HasGlyph: true, Advance: 5},
+			}}
+			beforeIgnored := shaped.Clusters[1]
+			cursive := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				0: {Entry: &gposMarkBaseAnchor{}, Exit: &gposMarkBaseAnchor{X: 10}},
+			}}
+			lookup := &gposPairLookup{lookupFlag: tt.lookupFlag, glyphDefinition: gdef}
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, cursive, lookup, 1); err != nil {
+				t.Fatalf("CursivePos with %s: %v", tt.name, err)
+			}
+			if got := shaped.Clusters[2].XOffset; got != 15 {
+				t.Fatalf("visible cursive successor XOffset = %v, want 15 across ignored glyph", got)
+			}
+			if !reflect.DeepEqual(shaped.Clusters[1], beforeIgnored) {
+				t.Fatalf("ignored GDEF class glyph changed: got %#v, want %#v", shaped.Clusters[1], beforeIgnored)
+			}
+		})
+	}
+}
+
 func TestOpenTypeMarkToLigatureCrossesExplicitSourceContinuations(t *testing.T) {
 	baseAnchor := &gposMarkBaseAnchor{X: 30, Y: 40}
 	markAnchor := gposMarkBaseAnchor{X: 3, Y: 4}
