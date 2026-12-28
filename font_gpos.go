@@ -1682,7 +1682,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 		// number of distinct LookupList indices instead of reserving per record.
 		dependencyCapacity = 16
 	}
-	dependencies := make([]dependency, 0, dependencyCapacity)
+	dependencies := make([]gposContextualDependency, 0, dependencyCapacity)
 	recordDependencies := make([]int, len(records))
 	var dependencySlots []int
 	tableMask := 0
