@@ -334,6 +334,15 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 					}
 				}
 			}
+		} else if ownerTimer != nil {
+			// Removing the deadline hook must also cancel the previously
+			// scheduled timer; otherwise a stale callback can still be selected.
+			if !ownerTimer.Stop() {
+				select {
+				case <-ownerTimer.C:
+				default:
+				}
+			}
 		}
 		select {
 		case <-timerC:
