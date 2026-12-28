@@ -1,3 +1,16 @@
+## Font Stage 4355 — protect VariationIndex cache generations during failed context changes (2026-12-28)
+
+- [x] Audit `gposVariationDeviceCache.evaluate` and confirm that context rebinding must happen only after a VariationIndex evaluation succeeds.
+- [x] Extend the existing `TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts` to snapshot the old generation and its coordinate backing storage.
+- [x] Verify a failed lookup under changed coordinates preserves the old store, count, coordinate values, and backing-array identity.
+- [x] Verify a later successful context change replaces the coordinate snapshot instead of mutating the old backing array.
+- [ ] Run gofmt and focused cache invalidation, capacity/corrupt-count, attachment rollback, and contextual rollback tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; implementation already defers cache-generation replacement until successful evaluation. Local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A failed VariationIndex evaluation cannot corrupt a shallow cache snapshot or mutate the previous generation's coordinate backing storage. No new test file is added.
+
 ## Font Stage 4354 — verify nil CursivePos Lookup bypasses flag validation (2026-12-28)
 
 - [x] Add a focused regression using malformed MarkFilteringSet metadata with a nil CursivePos Lookup.

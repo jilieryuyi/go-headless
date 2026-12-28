@@ -51557,11 +51557,33 @@ func TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts(t *testing.
 	// Mutating the normalized coordinate vector must invalidate the cached
 	// result even though the ItemVariationStore and VariationIndex are equal.
 	context.Coordinates[0] = 0.5
+	// A failed evaluation under a new coordinate vector must leave the
+	// previous cache generation and its coordinate backing storage intact.
+	previousGeneration := cache
+	previousCoordinates := cache.coordinates
+	previousCoordinate := previousCoordinates[0]
+	context.Coordinates[0] = 0.5
+	if _, err := cache.evaluate(&gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}, context); err == nil {
+		t.Fatal("invalid VariationIndex unexpectedly replaced the previous cache generation")
+	}
+	if cache.count != previousGeneration.count || cache.store != previousGeneration.store ||
+		!reflect.DeepEqual(cache.coordinates, previousGeneration.coordinates) ||
+		len(cache.coordinates) == 0 || &cache.coordinates[0] != &previousCoordinates[0] ||
+		previousCoordinates[0] != previousCoordinate {
+		t.Fatalf("failed context evaluation changed prior cache generation: cache=%+v previous=%+v", cache, previousGeneration)
+	}
+
+	// A successful evaluation starts a new generation by replacing, not
+	// mutating, the previous coordinate snapshot.
+	second, err := cache.evaluate(device, context)
 	second, err := cache.evaluate(device, context)
 	if err != nil { t.Fatalf("evaluate changed coordinates: %v", err) }
 	if second.Delta != 4 { t.Fatalf("changed-coordinate delta = %v, want 4", second.Delta) }
 	if cache.count != 1 || cache.coordinates[0] != 0.5 {
 		t.Fatalf("cache was not rebuilt for changed coordinates: count=%d coordinates=%v", cache.count, cache.coordinates)
+	}
+	if &cache.coordinates[0] == &previousCoordinates[0] || previousCoordinates[0] != previousCoordinate {
+		t.Fatalf("successful context change reused or modified previous coordinate backing storage: previous=%v current=%v", previousCoordinates, cache.coordinates)
 	}
 
 	// A different ItemVariationStore may reuse the same outer/inner indices
