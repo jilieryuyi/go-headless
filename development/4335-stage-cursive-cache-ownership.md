@@ -160,3 +160,24 @@ The current regression source retains per-target checks and includes expanded di
 - [ ] If it passes, run related child-cache and rollback tests, then the full local Go suite.
 
 **Status:** AWAITING VALIDATION OF POST-FIX MAIN. No test was weakened and no new test file was added. CI remains ignored.
+
+
+## Stage 4342 — attachment VariationIndex fixture contract
+
+The repeated attachment child-cache regression currently uses `AnchorFormat: 3` for both base anchors and attaches the VariationIndex Device table through `XDevice`. This matters: Anchor format 1 contains only design coordinates and does not evaluate Device/VariationIndex adjustments, so a format-1 fixture would correctly leave the child cache empty even when the production cache path is functioning.
+
+Source trace on current `main`:
+
+1. `applyGPOSReferencedLookupAtValidatedEntryWithContexts` creates and retains a child Lookup context per LookupList index.
+2. Its MarkToBase branch invokes `applyOpenTypeMarkToBaseWithLookupInPlace` with that child context.
+3. The in-place MarkToBase executor resolves the base anchor via `effectiveGPOSAnchorPositionForGlyph`.
+4. Anchor format 3 reaches `effectiveGPOSAnchorCoordinates`, which calls `gposVariationDeviceCache.evaluate` for the XDevice entry.
+
+Removed the stale diagnostic `t.Log` revision string and documented the format-3 requirement inline in the existing test. Commit: `d4935fbe1eafce5899e45ebbe92bc13f4948a463`.
+
+- [x] Confirm the current fixture uses format 3 and the production call path evaluates its VariationIndex.
+- [x] Retain the detailed per-target child/parent cache diagnostics.
+- [ ] Run the focused regression on current `main` and verify the child cache contains exactly one entry after both targets.
+- [ ] Run related cache-reuse and rollback tests, then the full local Go suite.
+
+**Status:** SOURCE CONTRACT REVIEWED; local runtime validation remains pending. This does not claim the earlier reported test passed. CI remains ignored.
