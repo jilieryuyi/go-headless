@@ -1,4 +1,11 @@
 
+## Font Stage 4271 follow-up — isolate nested IgnoreMarks leaf mapping
+
+- [x] Keep the MarkFilteringSet case mapped to its included mark glyph 4.
+- [x] Keep the IgnoreMarks precedence case mapped to the visible Base glyph 5 after both marks are skipped.
+- [ ] Local formatting and focused/full test validation remain pending.
+
+
 ## Font Stage 4271 — Correct ChainContextSubst LookupFlag regression fixtures (2026-12-28)
 
 - [x] Align the outer IgnoreMarks ChainContext GDEF glyph classes with the fixture's declared backtrack/input/lookahead marks while keeping the first input glyph visible.

@@ -46155,7 +46155,7 @@ func TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences(t *testing.T)
 				hasGlyphClassDef: true,
 				hasMarkAttachClassDef: true,
 			},
-			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{4: 40}}},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{10: {{5: 50}}},
 			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
 				9: {nestedRule},
 			},
