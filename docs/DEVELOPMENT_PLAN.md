@@ -1,12 +1,24 @@
+## Stage 296 — Verify full-domain and sparse ClassDef Format 2 ranges (2026-12-28)
+
+- [x] Add a single inclusive range spanning glyph IDs 0 through 0xFFFE with glyphCount 65535 and verify both endpoints.
+- [x] Add sparse ranges with a default-class gap and a final range ending at 0xFFFE; verify the gap and final mapping.
+- [x] Keep the cases in the existing malformed sparse-range test function in `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `7da8b46c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — full-domain and sparse maximum-endpoint cases are added; awaiting local full-suite validation.
+
+**Acceptance:** Format 2 correctly maps the entire 65,535-glyph domain and sparse ranges ending at 0xFFFE without changing default-class gaps or crossing the exclusive upper bound.
+
 ## Stage 295 — Verify ClassDef Format 2 maximum glyph-ID boundary (2026-12-28)
 
 - [x] Add a positive case for glyph ID `0xFFFE` with `glyphCount=65535` and verify its decoded class mapping.
 - [x] Add a negative case for glyph ID `0xFFFF` with the same glyph count, proving the count is treated as an exclusive upper bound.
 - [x] Keep both cases beside the existing malformed sparse-range tests in `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `70600f3d`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum glyph-ID acceptance and rejection boundaries are covered; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — glyph 0xFFFE is accepted and mapped, while 0xFFFF is rejected for glyphCount 65535; the user-confirmed full-suite run passed on 2026-12-28.
 
 **Acceptance:** The final in-domain glyph `0xFFFE` is accepted and mapped correctly, while `0xFFFF` is rejected for `glyphCount=65535`.
 
