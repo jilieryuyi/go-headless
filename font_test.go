@@ -42617,3 +42617,65 @@ func TestMergeSortedOpenTypeOffsets(t *testing.T) {
 	}
 }
 
+
+var benchmarkOpenTypeContextMatchIndices []int
+
+func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
+	makeFixture := func(withIgnoredGlyphs bool) ([]ShapedCluster, gposContextRule, *gposPairLookup, int) {
+		clusters := make([]ShapedCluster, 64)
+		for i := range clusters {
+			clusters[i] = ShapedCluster{GlyphID: 100, HasGlyph: true}
+		}
+		// Keep the current glyph centered so the matcher must inspect both
+		// directions and the complete input/lookahead sequence.
+		position := 24
+		clusters[22].GlyphID = 6
+		clusters[23].GlyphID = 8
+		clusters[position].GlyphID = 10
+		clusters[26].GlyphID = 12
+		clusters[27].GlyphID = 14
+		clusters[28].GlyphID = 16
+		clusters[29].GlyphID = 18
+
+		var lookup *gposPairLookup
+		if withIgnoredGlyphs {
+			// An ignored mark between the first and second input glyph must
+			// not disturb matching or the original cluster-index results.
+			clusters[25].GlyphID = 3
+			clusters[30].HasGlyph = false
+			classes := make([]uint16, 128)
+			classes[3] = 3
+			lookup = &gposPairLookup{
+				lookupFlag: 0x0008, // IgnoreMarks.
+				glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
+			}
+		}
+		rule := gposContextRule{
+			Backtrack: [][]uint16{{8}, {6}},
+			Input: [][]uint16{{10}, {12}, {14}},
+			Lookahead: [][]uint16{{16}, {18}},
+		}
+		return clusters, rule, lookup, position
+	}
+
+	for _, scenario := range []struct {
+		name string
+		filter bool
+	}{
+		{name: "dense"},
+		{name: "ignore_marks_and_non_glyphs", filter: true},
+	} {
+		b.Run(scenario.name, func(b *testing.B) {
+			clusters, rule, lookup, position := makeFixture(scenario.filter)
+			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
+			if !ok || len(indices) != len(rule.Input) || indices[0] != position {
+				b.Fatalf("benchmark fixture did not match: indices=%v matched=%v", indices, ok)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				benchmarkOpenTypeContextMatchIndices, _ = matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
+			}
+		})
+	}
+}
