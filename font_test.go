@@ -59283,7 +59283,7 @@ func TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones(t *test
 			// The grandchild deliberately disagrees with the middle GDEF
 			// about the target glyph. Its own classification decides whether
 			// the nested SinglePos is eligible.
-			deepClasses := []uint16{0, 0, 0, 0}
+			deepClasses := make([]uint16, 12)
 			deepClasses[tt.targetGlyph] = tt.deepClass
 			deepGDEF := &gposGlyphDefinition{
 				glyphClasses:     deepClasses,
