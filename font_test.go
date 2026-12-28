@@ -13397,6 +13397,30 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSPairSecondValueRecordFieldsMatchValueRecordPath(t *testing.T) {
+	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{-2}}
+	value := gposPairAdjustment{
+		SecondXPlacement: 3, SecondYPlacement: -4,
+		SecondXAdvance: 5, SecondYAdvance: 2,
+		Devices: [8]*gposDeviceTable{nil, nil, nil, nil, device, device, device, device},
+	}
+	want := ShapedCluster{XOffset: 7, YOffset: 8, Advance: 20, YAdvance: 1}
+	got := want
+	context := &gposDeviceContext{PPEM: 12}
+	if err := applyOpenTypeGPOSValueRecord(&want, secondOpenTypeGPOSValueRecord(value), 2, context); err != nil {
+		t.Fatalf("apply materialized second ValueRecord: %v", err)
+	}
+	if err := applyOpenTypeGPOSValueRecordFields(&got, [4]float64{
+		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
+		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
+	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, 2, context); err != nil {
+		t.Fatalf("apply direct second ValueRecord fields: %v", err)
+	}
+	if got != want {
+		t.Fatalf("direct second ValueRecord result = %+v, materialized result = %+v", got, want)
+	}
+}
+
 func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
 	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
