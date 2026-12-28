@@ -46435,7 +46435,7 @@ func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *test
 	}
 
 	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
-	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires glyph outline") {
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
 		t.Fatalf("later MarkToMark error = %v, want missing glyph-outline context", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
