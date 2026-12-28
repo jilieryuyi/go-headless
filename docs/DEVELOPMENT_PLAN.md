@@ -12775,3 +12775,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — success-path isolation regression committed; local verification pending.
 
 **Acceptance:** Contextual GPOS execution may memoize VariationIndex results internally but must not mutate or retain the caller's cache, whether execution succeeds or fails.
+
+
+### Stage 4186 — Cover MarkToBase multi-anchor transaction rollback (2026-12-28)
+
+- [x] Add a regression where an earlier MarkToBase attachment successfully evaluates a VariationIndex anchor and a later attachment fails on an invalid VariationIndex.
+- [x] Assert the earlier mark's staged offsets are not committed after the later failure.
+- [x] Assert `matchedAttachmentGlyphs` bookkeeping and the caller-owned cache remain unchanged.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `d5c6240c8665a84748605cd19c33b0c723556ab4`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — MarkToBase rollback regression committed; local verification pending.
+
+**Acceptance:** A failed MarkToBase Lookup is atomic across multiple marks, including anchor VariationIndex evaluation and attachment match bookkeeping.
