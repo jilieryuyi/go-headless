@@ -35234,6 +35234,35 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 		}
 	})
 
+	t.Run("nil active path permits sequential reuse of a completed child lookup", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2}}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 0, LookupListIndex: 1},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{10: {XPlacement: 3}},
+			},
+		}
+		matched, _, err := applyGPOSContextualLookupAt(
+			clusters, lookups, 0, 0, 1, nil, 0,
+		)
+		if err != nil {
+			t.Fatalf("reuse completed child lookup with nil active path: %v", err)
+		}
+		if !matched || clusters[0].XOffset != 8 {
+			t.Fatalf("sequential nil-path child reuse = matched %v, XOffset %v; want true and 8", matched, clusters[0].XOffset)
+		}
+	})
+
 	t.Run("nil active path cycle rolls back an earlier sibling adjustment", func(t *testing.T) {
 		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 4}}
 		before := append([]ShapedCluster(nil), clusters...)
