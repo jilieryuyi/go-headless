@@ -53075,6 +53075,39 @@ func TestGPOSReferencedLookupDoesNotPublishContextForInvalidEntry(t *testing.T) 
 	})
 }
 
+func TestGPOSReferencedLookupInitializesNilChildContextRegistryEntry(t *testing.T) {
+	entry := []gposPairLookup{{
+		lookupListIndex: 11,
+		single: map[uint16]gposPairAdjustment{
+			10: {XPlacement: 7},
+		},
+	}}
+	parent := &gposDeviceContext{Coordinates: []float64{0.5}}
+	contexts := map[int]*gposDeviceContext{11: nil}
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+
+	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, entry, entry, 11, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, contexts, parent,
+	)
+	if err != nil {
+		t.Fatalf("execute child Lookup with nil registry entry: %v", err)
+	}
+	child := contexts[11]
+	if child == nil {
+		t.Fatal("child Lookup did not replace the nil registry entry with an execution context")
+	}
+	if child == parent {
+		t.Fatal("child Lookup reused the parent device context")
+	}
+	if child.variationCache == nil {
+		t.Fatal("child Lookup did not initialize its own VariationIndex cache")
+	}
+	if clusters[0].XOffset != 7 {
+		t.Fatalf("child Lookup placement = %v, want 7", clusters[0].XOffset)
+	}
+}
+
 func TestGPOSReferencedLookupDoesNotRetainContextAfterExecutionFailure(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
