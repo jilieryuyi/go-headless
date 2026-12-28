@@ -53043,6 +53043,9 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 			before.coordinates = append([]float64(nil), cache.coordinates...)
 			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: tt.coordinates}); err == nil {
 				t.Fatal("cache hit accepted invalid normalized variation coordinates")
+			} else if !strings.Contains(err.Error(), "GPOS VariationIndex outer index 0 inner index 0 coordinates") ||
+				!strings.Contains(err.Error(), "goheadless: ") {
+				t.Fatalf("cache hit coordinate error = %v, want VariationIndex outer/inner context and wrapped validation detail", err)
 			}
 			if cache.outerIndices != before.outerIndices || cache.innerIndices != before.innerIndices ||
 				cache.values != before.values || cache.count != before.count ||
