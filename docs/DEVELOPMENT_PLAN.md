@@ -9,7 +9,7 @@
 - [ ] Run the related nested LookupFlag tests and the complete Go test suite locally; ignore all CI results.
 - [ ] Address any further local failures before closing this stage.
 
-**Task status:** IN PROGRESS (fixture correction committed to main; local formatting and execution pending).
+**Task status:** IN PROGRESS (fixture correction committed to main; local formatting and execution remain pending).
 
 **Failure analysis:** The prior fixture appended LookupList index 99 to the deepest ContextPos rule. In the three `deep base is filtered` cases, that deepest Lookup correctly ignored its starting glyph and therefore never entered its own contextual rule; its malformed record was unreachable, so the test observed a nil error. This was a test-fixture control-flow error, not evidence that the production rollback path failed.
 
