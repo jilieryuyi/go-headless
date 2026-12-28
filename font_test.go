@@ -43725,7 +43725,6 @@ func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 
 func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
-	variationStore := &itemVariationStore{}
 	for _, tc := range []struct {
 		name    string
 		value   gposPairAdjustment
@@ -43742,16 +43741,6 @@ func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 				Devices: [8]*gposDeviceTable{device, device, device, device},
 			},
 			context: &gposDeviceContext{PPEM: 12},
-		},
-		{
-			name: "variation_adjustments",
-			value: gposPairAdjustment{
-				XPlacement: 2, YPlacement: -1, XAdvance: 3, YAdvance: 1,
-				Devices: [8]*gposDeviceTable{
-					{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
-				},
-			},
-			context: &gposDeviceContext{Store: variationStore, Coordinates: []float64{}},
 		},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
