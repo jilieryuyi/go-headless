@@ -1,11 +1,24 @@
+## Font Stage 4101 — Verify matched contextual GPOS rules do not fall through when records are inert (2026-12-28)
+
+- [x] Add a regression where the first ContextPos rule matches but has no PosLookupRecords, while a later overlapping rule would visibly change positioning.
+- [x] Assert the matched first rule still terminates rule selection and the later rule does not execute.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This distinguishes rule matching from whether the selected rule happens to contain effective positioning actions.
+
+**Acceptance:** Once a ContextPos rule matches, execution does not fall through to later rules merely because the matched rule has no PosLookupRecords.
+
+---
+
 ## Font Stage 4100 — Verify first-match precedence for overlapping contextual GPOS rules (2026-12-28)
 
 - [x] Add a regression with two ContextPos rules that both match the same glyph sequence but reference different SinglePos lookups.
 - [x] Assert only the first matching rule contributes positioning; the later overlapping rule must not execute.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency. Commit: `7e441402`.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. This locks down the OpenType contextual lookup first-match rule-selection behavior without changing production logic.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The regression confirms that the first matching ContextPos rule executes and later overlapping rules are not considered.
 
 **Acceptance:** For overlapping rules in one contextual lookup, execution stops after the first matching rule and applies its PosLookupRecords exactly once; unmatched earlier rules continue to permit later matching rules through existing coverage.
 
