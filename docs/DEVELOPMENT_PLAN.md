@@ -1,3 +1,23 @@
+## Font Stage 4428 — combined nested LookupFlags with deep transactional rollback (2026-12-29)
+
+- [x] Review existing nested GPOS mark-filter precedence and deep contextual rollback coverage.
+- [x] Add `TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback` to the existing `font_test.go`.
+- [x] Combine IgnoreBaseGlyphs, MarkAttachmentType, and UseMarkFilteringSet on the nested ChainContextPos Lookup.
+- [x] Verify an intervening Base is skipped while a MarkFilteringSet member remains visible despite a mismatching attachment class.
+- [x] Add an unfiltered control proving the Base glyph blocks the chained context.
+- [x] Verify the filtered nested chain reaches its terminal SinglePos.
+- [x] Add a failing sibling LookupList reference after the terminal positioning action and assert the full cluster state rolls back.
+- [ ] Run gofmt and focused Stage 4426–4428 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (test implementation committed; local formatting and Go execution remain pending).
+
+**Status:** Added a nested ChainContextPos fixture combining `IgnoreBaseGlyphs`, `MarkAttachmentType(1)`, and `UseMarkFilteringSet`. The Base glyph between the input glyphs is skipped; the MarkFilteringSet member remains visible even though its attachment class differs. An unfiltered control proves the Base blocks the rule. The successful control reaches the terminal SinglePos, while a second record referencing missing LookupList index 99 forces a deep error after that positioning action; the test asserts the caller's entire cluster slice remains unchanged. Test committed in `af24ea754447396dee91c5d2d2fa095b6e17d6e2`; expected-offset correction committed in `e352ee7efdc68f83a6b3d995d20cdfb1ddf05312`. Local gofmt and runtime validation remain pending because this session has no local Go workspace; CI results are intentionally ignored.
+
+**Acceptance:** Combined nested LookupFlags must independently filter the intended Base/Mark classes, preserve MarkFilteringSet precedence over MarkAttachmentType, and remain inside the existing contextual transaction boundary so a deep descendant error cannot leak earlier positioning mutations.
+
+---
+
 ## Font Stage 4427 — three-level ChainContextPos GDEF isolation across context zones (2026-12-29)
 
 - [x] Review existing three-level GDEF isolation and nested ChainContextPos context-zone coverage.
