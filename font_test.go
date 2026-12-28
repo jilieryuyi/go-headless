@@ -20486,7 +20486,8 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 					low, high := 0, capacity
 					for low < high {
 						middle := low + (high-low)/2
-						if outerIndices[middle] < 0 || (outerIndices[middle] == 0 && innerIndices[middle] < uint16(tc.key)) {
+						outerKey, innerKey := uint16(0), uint16(tc.key)
+						if outerIndices[middle] < outerKey || (outerIndices[middle] == outerKey && innerIndices[middle] < innerKey) {
 							low = middle + 1
 						} else {
 							high = middle
