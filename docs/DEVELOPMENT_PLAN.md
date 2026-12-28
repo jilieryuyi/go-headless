@@ -12828,7 +12828,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Follow the successful MarkToBase Lookup with a MarkToLigature Lookup whose Anchor format-2 resolution fails without an outline context.
 - [x] Assert the complete base/ligature attachment phase restores every original cluster, including the earlier successful MarkToBase result.
 - [x] Reuse \`font_test.go\`; no new test file or dependency.
-- [x] Commit regression directly to \`main\`: \`4dfaac36acb9a50715b5e73b92b03c599baa86cb\`.
+- [x] Commit regression directly to \`main\`: \`4dfaac36acb9a50715b5e73b92b03c599baa86cb\`; correct the control's expected X offset in follow-up commit \`0f0c314bc0aa730f329e508c59b12a6fd9a6bb29\`.
 - [ ] Await focused and full local test feedback. CI results are ignored.
 
 **Status:** IN PROGRESS — cross-Lookup attachment-phase rollback regression committed; local verification pending.
