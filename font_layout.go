@@ -1708,8 +1708,8 @@ func parseOpenTypeAlternateSubstitutionSubtable(data []byte, glyphCount uint16) 
 	}
 	bounded := func(start int) []byte {
 		end := len(data)
-		for _, next := range boundaries {
-			if next > start && next < end { end = next }
+		if next := sort.Search(len(boundaries), func(i int) bool { return boundaries[i] > start }); next < len(boundaries) {
+			end = boundaries[next]
 		}
 		return data[start:end]
 	}
