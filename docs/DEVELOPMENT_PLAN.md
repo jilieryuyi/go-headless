@@ -1,3 +1,17 @@
+## Stage 374 — Add executable regression coverage for wide GPOS contextual Coverage sets (2026-12-28)
+
+- [x] Reuse the existing `font_test.go` test file; do not add a new test file.
+- [x] Add a focused unit regression that matches Backtrack, Input, and Lookahead glyphs placed at the final position of 256-entry candidate sets.
+- [x] Assert the matcher returns the original cluster indices in input order.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`.
+- [ ] Obtain the four-workload five-run benchmark, including `wide_coverage`, before changing the production membership algorithm.
+
+**Status:** IMPLEMENTED ON MAIN — converts the benchmark-only wide-Coverage correctness assertion into ordinary test-suite coverage. Performance optimization remains deferred until the wide-Coverage benchmark is supplied.
+
+**Acceptance:** The normal test suite exercises wide candidate-set matching and preserves original cluster indices; no production matching semantics or allocation strategy changes.
+
+---
+
 ## Stage 373 — Measure worst-case wide Coverage membership in GPOS contextual matching (2026-12-28)
 
 - [x] Preserve the existing dense, non-glyph, and IgnoreMarks benchmark workloads and their exact original-cluster-index assertions.

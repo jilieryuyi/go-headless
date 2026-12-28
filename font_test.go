@@ -42736,3 +42736,33 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 		})
 	}
 }
+
+func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 6, HasGlyph: true},
+		{GlyphID: 8, HasGlyph: true},
+		{GlyphID: 10, HasGlyph: true},
+		{GlyphID: 12, HasGlyph: true},
+		{GlyphID: 14, HasGlyph: true},
+		{GlyphID: 16, HasGlyph: true},
+		{GlyphID: 18, HasGlyph: true},
+	}
+	wideSet := func(glyph uint16) []uint16 {
+		set := make([]uint16, 256)
+		for i := 0; i < len(set)-1; i++ {
+			set[i] = uint16(1000 + i)
+		}
+		set[len(set)-1] = glyph
+		return set
+	}
+	rule := gposContextRule{
+		Backtrack: [][]uint16{wideSet(8), wideSet(6)},
+		Input:     [][]uint16{wideSet(10), wideSet(12), wideSet(14)},
+		Lookahead: [][]uint16{wideSet(16), wideSet(18)},
+	}
+	indices, ok := matchOpenTypeContextRuleWithLookup(clusters, 2, rule, nil)
+	want := []int{2, 3, 4}
+	if !ok || !reflect.DeepEqual(indices, want) {
+		t.Fatalf("wide Coverage contextual match = %v, matched=%v; want %v", indices, ok, want)
+	}
+}
