@@ -39130,6 +39130,10 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	}
 	f.Add(fullFormat1, uint16(0), uint16(65535), uint16(1))
 	f.Add(fullFormat1[:len(fullFormat1)-1], uint16(0), uint16(65535), uint16(1))
+	// Exercise both incomplete suffix lengths of the final two-byte class record.
+	for missing := 1; missing <= 2; missing++ {
+		f.Add(fullFormat1[:len(fullFormat1)-missing], uint16(0), uint16(65535), uint16(1))
+	}
 	// Format 2 reaches its maximum record count with one ordered range per
 	// glyph. Keep a truncated twin to exercise the final record boundary.
 	fullFormat2 := make([]byte, 4+65535*6)
@@ -39220,6 +39224,19 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	// Zero class-count inputs must retain the implicit default class without expansion errors.
 	f.Add(emptyFormat2, uint16(0), uint16(0))
 	f.Add(emptyFormat2, uint16(9), uint16(0))
+	// Cover the maximum Format 1 glyph domain and every incomplete suffix of its final class record.
+	fullFormat1 := make([]byte, 6+65535*2)
+	binary.BigEndian.PutUint16(fullFormat1[0:2], 1)
+	binary.BigEndian.PutUint16(fullFormat1[2:4], 0)
+	binary.BigEndian.PutUint16(fullFormat1[4:6], 65535)
+	for glyph := 0; glyph < 65535; glyph++ {
+		binary.BigEndian.PutUint16(fullFormat1[6+glyph*2:], 0)
+	}
+	f.Add(fullFormat1, uint16(65535), uint16(1))
+	for missing := 1; missing <= 2; missing++ {
+		f.Add(fullFormat1[:len(fullFormat1)-missing], uint16(65535), uint16(1))
+	}
+
 	// Exercise the contextual parser directly at the maximum glyph-count
 	// boundary, including a full-domain range and sparse ranges at both ends.
 	fullDomain := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 1}
