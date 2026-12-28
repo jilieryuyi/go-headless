@@ -5,9 +5,9 @@
 - [x] Retain class-count boundary checks, deterministic repeat parsing, and output-range assertions.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `2d167fd6`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — ClassDef glyph-bound metamorphic coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ClassDef exclusive glyph-count boundary checks passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Any accepted ClassDef containing a non-default class assignment at glyph G must be rejected when the exclusive glyph-count bound is reduced to G, while class-count checks and deterministic output remain intact.
 
