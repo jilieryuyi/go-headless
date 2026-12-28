@@ -42666,7 +42666,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 
 		var lookup *gposPairLookup
 		switch mode {
-		case "dense":
+		case "dense", "wide_coverage":
 			clusters[25].GlyphID = 12
 			clusters[26].GlyphID = 14
 			clusters[27].GlyphID = 16
