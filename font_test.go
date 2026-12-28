@@ -52606,6 +52606,55 @@ func TestGPOSSparseRepeatedCreatedChildContextRollbackRestoresNilEntry(t *testin
 	}
 }
 
+func TestGPOSSparseRepeatedCreatedChildContextRollbackRemovesAbsentEntry(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 7,
+		single: map[uint16]gposPairAdjustment{
+			1: {XPlacement: 3, Devices: [8]*gposDeviceTable{nil, nil, validDevice}},
+			2: {XPlacement: 5, Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+		},
+	}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 20},
+	}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	childContexts := make(map[int]*gposDeviceContext)
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 7},
+		{SequenceIndex: 1, LookupListIndex: 7},
+	}
+	active := make(map[gposContextualExecutionKey]bool)
+
+	handled, err := applyGPOSContextualSparseRecords(
+		clusters, lookups, records, []int{0, 1}, 1,
+		active, 0, parent, make(map[int]ShapedCluster), childContexts,
+	)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("second repeated child Lookup error = %v, want invalid VariationIndex failure", err)
+	}
+	if !handled {
+		t.Fatal("SinglePos-only repeated sparse records were not handled")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed repeated sparse rule changed clusters: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if _, exists := childContexts[7]; exists {
+		t.Fatalf("failed repeated sparse rule retained a child-context entry that was originally absent: %#v", childContexts[7])
+	}
+	if len(active) != 0 {
+		t.Fatalf("failed repeated sparse transaction left active lookup paths: %#v", active)
+	}
+}
+
 func TestGPOSSparseContextualFailureRestoresMixedRetainedAndCreatedChildContexts(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
