@@ -12,6 +12,8 @@
 
 **Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
 
+**Commit:** `1bec914ad50ad01b6151052f1d7fac1d04172f44`.
+
 **Acceptance:** Repeated parent records for an input consumed into a nested ligature continue to target the resulting ligature glyph, while later surviving source inputs remain correctly mapped.
 
 
