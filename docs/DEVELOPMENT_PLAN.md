@@ -1,15 +1,15 @@
 ## Stage 367 — Defer GPOS contextual result allocation until a match succeeds (2026-12-28)
 
-- [x] Validate input, backtrack, and lookahead sequences before allocating returned input indices.
-- [x] Re-scan only the matched input sequence to produce original cluster indices for nested lookup dispatch.
-- [x] Add an allocation regression asserting a failed contextual candidate performs zero allocations.
+- [x] Experimental validate-before-allocation matcher was reverted after user-reported ChainContextPos dispatch regressions.
+- [x] Restore the previously locally validated input-first matching and index-capture order.
+- [x] Remove the allocation assertion tied to the reverted implementation.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
-- [x] Commit implementation and regression directly to `main`: `956660fa`, `574dc25f`.
+- [x] Revert the matcher change and remove its regression test directly on `main`.
 - [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — unsuccessful contextual candidates no longer allocate a result-index slice; successful matches pay one result allocation and one additional input-only scan. Awaiting complete local validation.
+**Status:** BLOCKED / REVERTED — user reported 14 failures in selected ChainContextPos Format 1/2/3 execution after this optimization. Restored the prior matcher implementation whose behavior had passed local validation; awaiting retest before proceeding.
 
-**Acceptance:** Identical matching decisions and returned cluster indices; zero allocations for failed contextual candidates.
+**Acceptance:** Preserve selected ChainContextPos Format 1/2/3 dispatch and all existing matcher semantics. Revisit allocation reduction only with targeted differential coverage.
 
 ## Stage 366 — Scan GPOS contextual glyphs without materializing visible streams (2026-12-28)
 
