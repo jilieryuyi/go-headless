@@ -1,3 +1,19 @@
+## Stage 418 — Cover contextual dependency collision chains across growth (2026-12-28)
+
+- [x] Add a deterministic fixture that discovers twelve keys colliding in the initial 16-slot table.
+- [x] Insert all keys to force table growth, then revisit them in reverse order to exercise duplicate lookup after rehashing.
+- [x] Verify first-occurrence dependency ordering, both halves of the record-to-dependency mapping, and that the table actually grew.
+- [x] Reuse `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `611ed98f`.
+- [ ] Obtain focused and full-suite local test feedback.
+- [ ] Keep performance threshold decisions pending Stage 416/417 benchmark measurements.
+
+**Status:** REGRESSION TEST ADDED — validates collision-chain continuity across table growth without asserting a performance outcome.
+
+**Acceptance:** All twelve initially colliding keys remain discoverable after rehashing, and repeated records map back to their original dependency descriptors.
+
+---
+
 ## Stage 417 — Benchmark sparse contextual execution crossover (2026-12-28)
 
 - [x] Add an end-to-end benchmark for `applyGPOSContextualSparseRecords` at 7, 8, 9, 16, and 32 records.
