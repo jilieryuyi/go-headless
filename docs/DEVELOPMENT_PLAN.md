@@ -1,3 +1,21 @@
+## Font Stage 4252 — Validate repeated nested MultipleSubst expansion and consumed-input ligature remapping (2026-12-28)
+
+- [x] Add a three-level ContextSubst → ChainContextSubst → ContextSubst regression in the existing `font_test.go`.
+- [x] Expand two distinct original inputs with separate MultipleSubst lookups and verify later SequenceIndex targets follow both insertions.
+- [x] Ligate the next original input with its following source glyph after both expansions.
+- [x] Target the consumed original input with a later contextual SingleSubst and assert it remaps to the surviving ligature head.
+- [x] Assert final glyph/text order, removed original source position, two-entry `LigatureComponents` history, and `BreakAfter` preservation.
+- [x] Keep coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `eb8e95506d83373cdf7bab1d13e4222f230ea188`.
+- [ ] Run `gofmt -w font_test.go` and the focused repeated-expansion remapping test locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — repeated nested expansion and consumed-input remapping regression is committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Two expansions at distinct original SequenceIndex positions preserve all later targets; a subsequent ligature consumes the intended original inputs, and a later action targeting a consumed input resolves to the surviving ligature head without losing source-component or break-boundary metadata.
+
+---
+
 ## Font Stage 4251 — Verify deep nested GSUB expansion, ligature metadata, and rollback (2026-12-28)
 
 - [x] Add a three-level contextual dispatch regression in the existing `font_test.go`: root ContextSubst → ChainContextSubst → nested ContextSubst.
