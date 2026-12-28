@@ -633,12 +633,16 @@ func applyOpenTypeNestedLigature(clusters []ShapedCluster, start int, rules map[
 // applyGSUBSubstitutions executes selected GSUB lookups in
 // LookupList order, then recomputes metrics and legacy kerning once.
 func (s SFNTShaper) applyGSUBSubstitutions(shaped *ShapedText, scale float64) error {
-	if shaped == nil || len(shaped.Clusters) == 0 { return nil }
+	if shaped == nil { return nil }
 	contexts, err := s.Font.parseSelectedGSUBContextSubstitutionLookupsForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
 	if err != nil { return err }
 	ligatures, err := s.Font.parseSelectedGSUBLigatureLookupEntriesForScriptLanguage(s.VariationCoordinates, s.ScriptTag, s.LanguageTag, s.AlternateFeatureTags...)
 	if err != nil { return err }
 	plan := buildOpenTypeGSUBExecutionPlan(contexts, ligatures)
+	// Empty runs do not execute substitutions, but selected GSUB LookupFlags
+	// must still be parsed and validated rather than being hidden by an early
+	// return before the selected lookup graph is built.
+	if len(shaped.Clusters) == 0 { return nil }
 	for _, operation := range plan {
 		switch operation.LookupType {
 		case 1:
