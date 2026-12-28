@@ -1,3 +1,22 @@
+## Font Stage 4433 — three-level GPOS contextual Lookup filtering and SequenceIndex isolation (2026-12-29)
+
+- [x] Add `TestGPOSThreeLevelContextLookupsKeepLevelLocalSequenceAcrossIgnoredMarks` to the existing `font_test.go`; no new test file.
+- [x] Exercise parent ContextPos → child ContextPos → grandchild ChainContextPos.
+- [x] Give all three contextual Lookup levels their own IgnoreMarks filtering and GDEF context.
+- [x] Verify the grandchild ChainContextPos can skip a Mark in backtrack and another Mark before lookahead, then position glyph 11.
+- [x] Verify the parent's later SequenceIndex 2 still resolves to glyph 12 and positions it independently.
+- [x] Add separate controls disabling only the child or only the grandchild IgnoreMarks flag; in both cases glyph 11 must remain unpositioned while glyph 12 remains correctly positioned.
+- [ ] Run gofmt and focused Stage 4431–4433 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (three-level regression coverage committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a three-level nested contextual fixture to the existing font test module. The parent ContextPos matches glyphs 10, 11, and 12 across Mark glyphs 3 and 5. Its first record enters a child ContextPos at glyph 10; that child resolves SequenceIndex 1 to glyph 11 and invokes a grandchild ChainContextPos. The grandchild matches backtrack glyph 10, input glyph 11, and lookahead glyph 12 while independently skipping both intervening Marks, then positions glyph 11. The parent subsequently resolves its own SequenceIndex 2 to glyph 12 and applies a separate SinglePos. Two controls independently disable the child or grandchild IgnoreMarks flag; each must prevent positioning glyph 11 without disturbing the parent's later positioning of glyph 12. Test commit: `8268eba1498fa128152ed9f7047733fcec358087`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** Each nested contextual Lookup must apply its own LookupFlag to its own backtrack/input/lookahead matching, and child execution must not alter the enclosing Lookup's SequenceIndex mapping.
+
+---
+
 ## Font Stage 4432 — nested ChainContextPos preserves parent SequenceIndex across ignored marks (2026-12-29)
 
 - [x] Add `TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks` to the existing `font_test.go`; no new test file.
