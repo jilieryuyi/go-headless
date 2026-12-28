@@ -1,12 +1,24 @@
+## Stage 279 — Verify GPOS Coverage Format 2 full glyph-domain expansion (2026-12-28)
+
+- [ ] Add a valid Format 2 seed representing the complete glyph domain `0..65534` with `glyphCount=65535`.
+- [ ] Add a focused regression test requiring the parser to expand exactly 65,535 glyph IDs in ascending order, from 0 through 65,534.
+- [ ] Verify the expanded result's length and terminal glyph without introducing a second test file.
+- [ ] Keep coverage in the existing `font_test.go`; no production parser change or dependency unless the regression exposes a defect.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — full-domain Format 2 boundary coverage is planned; implementation and user-local validation are pending.
+
+**Acceptance:** A single Format 2 range spanning glyphs `0..65534` must decode to exactly 65,535 strictly increasing glyph IDs when the exclusive glyph-count bound is 65,535.
+
 ## Stage 278 — Verify GPOS Coverage glyph-index upper boundaries (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageFormat1` and `FuzzOpenTypeCoverageFormat2` seeds with valid highest-representable glyph indices under `glyphCount=65535`.
 - [x] Add boundary seeds that use glyph index `65535` and require rejection because the exclusive glyph-count bound cannot include it.
 - [x] Preserve the existing Format 1/Format 2 differential and range/index invariants.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — boundary fuzz seeds and a focused regression test are implemented; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — Format 1/2 accept the highest in-bound glyph and reject the exclusive upper bound; user confirmed the full suite passed on 2026-12-28.
 
 **Acceptance:** Coverage parsing accepts glyph `65534` when `glyphCount` is `65535`, and rejects glyph `65535` for that same exclusive bound in both supported formats.
 
@@ -18,7 +30,7 @@
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — trailing sibling isolation checks are added; Stage 276 and Stage 277 await user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — trailing sibling isolation checks passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Appending unrelated bytes after an accepted Coverage table must neither enlarge its encoded extent nor change its decoded glyph sequence.
 
@@ -30,7 +42,7 @@
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — exact preflight/decoder extent agreement and one-byte truncation checks are added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — exact extent and truncation checks passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** For every accepted Coverage table, preflight size must equal its exact format-derived encoded extent, and removing any byte from that extent must make decoding fail.
 
