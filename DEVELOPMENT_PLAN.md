@@ -28631,3 +28631,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported full-suite validation after syncing the correction.
 
 **Status:** FIX APPLIED — awaiting user-local full-suite validation. CI is ignored.
+
+
+---
+
+## Font Stage 4127 — Preserve MarkGlyphSet context for invalid Coverage offsets (2026-12-28)
+
+- [x] Diagnose the reported regression: an out-of-bounds referenced Coverage offset was rejected before the per-set Coverage parser, bypassing the existing indexed error wrapper.
+- [x] Wrap offset-boundary failures with the offending MarkGlyphSet index and the `invalid GDEF MarkGlyphSet N Coverage` context.
+- [x] Preserve the low-level `GDEF MarkGlyphSet Coverage offset out of bounds` diagnostic for existing callers and tests.
+- [x] Keep the implementation in `font_gpos.go` and retain all regressions in the existing `font_gdef_test.go`; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — source fix committed to `main`; awaiting user-local full-suite validation. CI is ignored.
