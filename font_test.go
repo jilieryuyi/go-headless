@@ -38585,6 +38585,44 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 					highestNonDefaultGlyph, data)
 			}
 		}
+
+		// Re-encode the decoded mapping using both ClassDef formats. Format 1
+		// stores a contiguous glyph span; Format 2 stores only non-default runs.
+		format1 := make([]byte, 6+len(classes)*2)
+		binary.BigEndian.PutUint16(format1[0:2], 1)
+		binary.BigEndian.PutUint16(format1[2:4], 0)
+		binary.BigEndian.PutUint16(format1[4:6], uint16(len(classes)))
+		for glyph, classID := range classes {
+			binary.BigEndian.PutUint16(format1[6+glyph*2:], classID)
+		}
+		format2 := []byte{0, 2, 0, 0}
+		rangeCount := uint16(0)
+		for glyph := 0; glyph < len(classes); {
+			if classes[glyph] == 0 {
+				glyph++
+				continue
+			}
+			startGlyph := glyph
+			classID := classes[glyph]
+			for glyph+1 < len(classes) && classes[glyph+1] == classID {
+				glyph++
+			}
+			var record [6]byte
+			binary.BigEndian.PutUint16(record[0:2], uint16(startGlyph))
+			binary.BigEndian.PutUint16(record[2:4], uint16(glyph))
+			binary.BigEndian.PutUint16(record[4:6], classID)
+			format2 = append(format2, record[:]...)
+			rangeCount++
+			glyph++
+		}
+		binary.BigEndian.PutUint16(format2[2:4], rangeCount)
+		fromFormat1, err1 := parseOpenTypeContextClassDefinition(format1, glyphCount, classCount)
+		fromFormat2, err2 := parseOpenTypeContextClassDefinition(format2, glyphCount, classCount)
+		if err1 != nil || err2 != nil || !reflect.DeepEqual(classes, fromFormat1) ||
+			!reflect.DeepEqual(classes, fromFormat2) {
+			t.Fatalf("ClassDef format round-trip mismatch: original=%x format1Err=%v format2Err=%v",
+				data, err1, err2)
+		}
 	})
 }
 
