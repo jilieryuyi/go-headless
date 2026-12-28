@@ -1,8 +1,16 @@
 ## Stage 370 — Establish a measured baseline before further GPOS matcher optimization (2026-12-28)
 
 - [x] Add focused benchmarks for contextual matching with representative input, backtrack, lookahead, ignored marks, and non-glyph clusters in the existing `font_test.go`.
-- [ ] Capture baseline allocations and throughput for the restored visible-stream matcher using `go test ./... -run '^
+- [x] Cover three distinct workloads: dense glyph streams, non-glyph clusters without lookup filtering, and IgnoreMarks combined with non-glyph clusters.
+- [x] Assert exact original cluster indices for every benchmark fixture before timing.
+- [ ] Capture baseline allocations and throughput for the restored visible-stream matcher using `go test ./... -run '^$' -bench '^BenchmarkOpenTypeContextRuleMatching$' -benchmem -count=5`.
+- [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
+- [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
+- [x] Commit benchmark coverage directly to `main`; ignore CI results.
 
+**Status:** IN_PROGRESS — three reproducible benchmark workloads are committed. The user confirmed the full local test suite passed after the initial benchmark fixture correction. The latest workload expansion has not yet received local validation, and no timing/allocation baseline has been supplied. No matcher optimization will be attempted until those results are available.
+
+**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the restored matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results.
 ---
 
 ## Stage 369 — Revert GPOS contextual directional-scan regression (2026-12-28)
@@ -21,9 +29,8 @@
 ## Stage 368 — Restore GPOS ChainContextPos lookahead cursor semantics (2026-12-28)
 
 - [x] Trace the reported Format 1/2/3 dispatch failures to the shared contextual matcher.
-- [x] Keep the allocation-free directional glyph scan introduced in Stage 366.
-- [x] Reset the lookahead scan to the cluster immediately after the final matched input glyph, rather than reusing the backtrack cursor.
-- [x] Preserve original cluster indices for nested PosLookupRecord dispatch and LookupFlag filtering.
+- [x] Record the directional-scan/cursor attempt and its intended semantic constraints.
+- [x] Revert the entire directional-scan matcher after reported Format 1/2/3 failures; do not treat its cursor adjustment as retained code.
 - [x] Reverted this cursor-only correction after it failed to resolve the user's reported regressions; see Stage 369.
 - [x] User subsequently confirmed all tests pass after restoring the proven visible-stream matcher.
 
