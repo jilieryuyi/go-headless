@@ -1,3 +1,18 @@
+## Font Stage 4334 follow-up — preserve contextual cache identity across attachment wrappers (2026-12-28)
+
+- [x] Trace all attachment/cursive wrappers receiving the child Lookup context from contextual dispatch.
+- [x] Remove the redundant `gposLookupDeviceContext` clone in MarkToLigature, MarkToMark, and Cursive wrappers so successful VariationIndex memoization remains in the rule-scoped child cache.
+- [x] Snapshot the supplied child cache at wrapper entry and restore it on operation failure, matching MarkToBase transactional semantics.
+- [ ] Add/extend focused regressions for MarkToLigature, MarkToMark, and Cursive cache retention and rollback in the existing `font_test.go`.
+- [ ] Run the wrapper-level and repeated contextual attachment cache tests locally; confirm MarkToBase's original failure with the enriched diagnostics.
+- [ ] Verify related attachment rollback and repeated-record tests before closing Stage 4334.
+
+**Status:** PRODUCTION CACHE-IDENTITY FIX COMMITTED; validation pending. The prior wrappers cloned the already rule-scoped child context again, so their writes were discarded when the wrapper returned; this was a confirmed cache-identity defect for MarkToLigature, MarkToMark, and Cursive. MarkToBase already retained the supplied cache. This change does not yet explain the separate reported MarkToBase failure. No local Go tests were run; CI remains excluded.
+
+**Commit:** `a5636e9c4bf918fb8265669667c047b1e6342ea5`.
+
+---
+
 ## Font Stage 4334 follow-up — isolate MarkToBase wrapper cache retention (2026-12-28)
 
 - [x] Add a focused regression invoking `applyOpenTypeMarkToBaseWithLookup` directly with a child context created by `gposLookupDeviceContext`.
