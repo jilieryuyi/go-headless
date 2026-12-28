@@ -26197,6 +26197,77 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+
+func TestOpenTypeGSUBMixedNestedContextLookupKinds(t *testing.T) {
+	t.Run("Context-Chain-Context", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+		root := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+		}
+		chain := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+		}
+		leaf := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+		}
+		var path openTypeGSUBNestedLookupPath
+		leave, err := path.enter(0, 0)
+		if err != nil { t.Fatalf("enter root lookup: %v", err) }
+		matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, root,
+			map[uint16]openTypeSingleSubstitutionLookup{9: {{1: 10}}},
+			nil, nil,
+			map[uint16][]*openTypeContextSubstitutionRule{8: {leaf}},
+			nil,
+			map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
+			0, 0, nil,
+			map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
+			&path, 0,
+		)
+		leave()
+		if err != nil { t.Fatalf("execute Context-Chain-Context nested graph: %v", err) }
+		if !matched || len(removed) != 0 || len(clusters) != 1 || clusters[0].GlyphID != 10 {
+			t.Fatalf("Context-Chain-Context result = matched %v, removed %v, clusters %#v; want glyph 10", matched, removed, clusters)
+		}
+	})
+
+	t.Run("Chain-Context-Chain", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+		root := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+		}
+		context := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+		}
+		leaf := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}},
+		}
+		lookup := openTypeContextSubstitutionLookup{
+			LookupIndex: 0,
+			ChainRules: []*openTypeChainContextSubstitutionRule{root},
+			NestedContexts: map[uint16][]*openTypeContextSubstitutionRule{7: {context}},
+			NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{8: {leaf}},
+			Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {{1: 11}}},
+			NestedLookupFlags: map[uint16]uint16{7: 0, 8: 0, 9: 0},
+			NestedMarkFilteringSets: map[uint16]uint16{},
+		}
+		matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+			&clusters, 0, root, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+		)
+		if err != nil { t.Fatalf("execute Chain-Context-Chain nested graph: %v", err) }
+		if !matched || len(clusters) != 1 || clusters[0].GlyphID != 11 {
+			t.Fatalf("Chain-Context-Chain result = matched %v, clusters %#v; want glyph 11", matched, clusters)
+		}
+	})
+}
+
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
