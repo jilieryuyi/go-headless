@@ -1,3 +1,20 @@
+## Font Stage 4255 — Verify repeated MultipleSubst expansion at one contextual SequenceIndex (2026-12-28)
+
+- [x] Add a regression in the existing `font_test.go` where two ordered MultipleSubst records target the same original SequenceIndex.
+- [x] Verify the second record targets the first descendant produced by the first expansion while preserving its sibling descendant.
+- [x] Verify a later SequenceIndex still targets the correct original input after both expansions.
+- [x] Assert output glyph/text order, no false removed-source coordinates, cleared stale ligature metadata, and trailing `BreakAfter` preservation.
+- [x] Keep coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `9a9bdaf521fd25f0764c5f2f72dbbfeae404466d`.
+- [ ] Run `gofmt -w font_test.go` and the focused repeated-expansion regression locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Repeated expansion of the same original SequenceIndex applies to its first surviving descendant in record order, leaves other descendants intact, and does not shift subsequent original input targets.
+
+---
+
 ## Font Stage 4254 — Verify contextual ligature-head expansion and subsequent SequenceIndex remapping (2026-12-28)
 
 - [x] Add a regression in the existing `font_test.go` where a LigatureSubst is immediately followed by MultipleSubst on the resulting ligature head.
