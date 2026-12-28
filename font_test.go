@@ -13673,6 +13673,31 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 	if _, err := parseOpenTypeClassDefinition(outOfDomain, 0, 0xffff, 2); err == nil {
 		t.Fatal("accepted glyph 0xFFFF when glyphCount is 65535")
 	}
+
+	// A single inclusive range may span the entire representable glyph
+	// domain without overflowing its exclusive glyph-count boundary.
+	fullDomain := build([3]uint16{0, 0xfffe, 1})
+	classes, err = parseOpenTypeClassDefinition(fullDomain, 0, 0xffff, 2)
+	if err != nil {
+		t.Fatalf("rejected full-domain ClassDef range: %v", err)
+	}
+	if len(classes) != 0xffff || classes[0] != 1 || classes[0xfffe] != 1 {
+		t.Fatalf("full-domain ClassDef endpoints = len %d, first %d, last %d; want 65535, 1, 1",
+			len(classes), classes[0], classes[0xfffe])
+	}
+
+	// Sparse ranges may leave a default-class gap while the final range
+	// reaches the highest valid glyph ID.
+	sparseDomain := build([3]uint16{0, 1, 1}, [3]uint16{0xfffd, 0xfffe, 1})
+	classes, err = parseOpenTypeClassDefinition(sparseDomain, 0, 0xffff, 2)
+	if err != nil {
+		t.Fatalf("rejected sparse ranges ending at glyph 0xFFFE: %v", err)
+	}
+	if len(classes) != 0xffff || classes[0] != 1 || classes[2] != 0 ||
+		classes[0xfffd] != 1 || classes[0xfffe] != 1 {
+		t.Fatalf("sparse maximum-domain mappings unexpected: len=%d [0]=%d [2]=%d [0xFFFD]=%d [0xFFFE]=%d",
+			len(classes), classes[0], classes[2], classes[0xfffd], classes[0xfffe])
+	}
 }
 
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
