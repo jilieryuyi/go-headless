@@ -37497,6 +37497,32 @@ func TestOpenTypeCoverageFullGlyphDomainFormatEquivalence(t *testing.T) {
 	}
 }
 
+func TestOpenTypeCoverageFormat2RejectsDuplicateAfterMaximumFragmentation(t *testing.T) {
+	const validRangeCount = 32768
+	const recordCount = validRangeCount + 1
+	data := make([]byte, 4+recordCount*6)
+	binary.BigEndian.PutUint16(data[0:2], 2)
+	binary.BigEndian.PutUint16(data[2:4], recordCount)
+
+	for i := 0; i < validRangeCount; i++ {
+		record := data[4+i*6 : 10+i*6]
+		glyph := uint16(i * 2)
+		binary.BigEndian.PutUint16(record[0:2], glyph)
+		binary.BigEndian.PutUint16(record[2:4], glyph)
+		binary.BigEndian.PutUint16(record[4:6], uint16(i))
+	}
+
+	// The final record repeats glyph 65534, violating strict range ordering.
+	last := data[4+validRangeCount*6 : 4+recordCount*6]
+	binary.BigEndian.PutUint16(last[0:2], 65534)
+	binary.BigEndian.PutUint16(last[2:4], 65534)
+	binary.BigEndian.PutUint16(last[4:6], validRangeCount)
+
+	if glyphs, err := parseOpenTypeCoverage(data, 65535); err == nil {
+		t.Fatalf("accepted duplicate terminal glyph after maximum fragmentation: decoded %d glyphs", len(glyphs))
+	}
+}
+
 func TestOpenTypeCoverageFormat2MaximumFragmentation(t *testing.T) {
 	const glyphCount = 65535
 	const coverageCount = (glyphCount + 1) / 2 // even glyph IDs: 0, 2, ..., 65534
