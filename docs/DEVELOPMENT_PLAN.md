@@ -8,6 +8,25 @@
 
 ---
 
+## Font Stage 4454 — restore retained VariationIndex cache storage after sparse rollback (2026-12-29)
+
+- [x] Extend the existing `font_test.go` suite; do not create a new test file.
+- [x] Seed a retained child Lookup context with a populated VariationIndex cache and preserve its original coordinate-slice backing storage.
+- [x] Run a sparse child SinglePos using a different normalized coordinate vector so the retained cache is rebound during the transaction.
+- [x] Force a later sibling child to fail with a negative horizontal advance.
+- [x] Assert cluster rollback, retained context identity, cache pointer identity, cache contents, and original coordinate backing storage.
+- [ ] Run gofmt, the focused retained-cache rollback regression, related sparse contextual rollback tests, and the complete Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+
+**Implementation commit:** `093ecfcac09f6e1734110af1c161c390419886ee`.
+
+**Rationale:** Stage 4453 verifies restoration of an explicitly present nil registry entry. The complementary retained-context path snapshots a caller-owned VariationIndex cache, including a copy of its coordinate values, because a successful earlier record can rebind that cache before a later sibling fails. This regression makes pointer identity and backing-array restoration observable rather than checking only the final positioning rollback.
+
+**Acceptance:** A later sibling failure must restore the retained context and cache in place, preserve the original coordinate backing storage and contents, and roll back all cluster mutations.
+
+---
+
 ## Font Stage 4453 — preserve sparse child-context registry shape on rollback (2026-12-29)
 
 - [x] Extend the existing `font_test.go` test suite; do not create a test file.
@@ -15,9 +34,11 @@
 - [x] Execute a valid SinglePos sibling, then force a later sibling to fail with a negative horizontal advance.
 - [x] Assert rollback restores the registry's original nil-entry shape and restores the complete cluster slice.
 - [x] Add a successful retry control using the same registry and initial cluster values.
-- [ ] Run gofmt, the focused sparse contextual rollback test, related PairPos/SinglePos rollback tests, and the complete Go test suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run the focused `TestGPOSSparseRollbackRestoresNilChildLookupContextRegistryEntries`; user reported success on 2026-12-29.
+- [x] Run the complete Go test suite with `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; awaiting local formatting and test feedback).
+**Task status:** COMPLETED (formatting, focused regression, and full-suite passes were explicitly reported by the user).
 
 **Implementation commit:** `01749c421ea7ae52a38f8311662b629144b07318`.
 
