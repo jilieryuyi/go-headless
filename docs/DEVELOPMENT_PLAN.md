@@ -6,7 +6,8 @@
 - [x] Route both SinglePos and both PairPos ValueRecords through the context cache while retaining a local fallback for standalone executor calls.
 - [x] Bound the cache to 32 distinct outer/inner VariationIndex pairs using fixed arrays; entries beyond capacity remain correct but are evaluated without caching.
 - [x] Add a regression test showing separately decoded references reuse one result across two ValueRecord applications sharing the Lookup context.
-- [x] Commit implementation: `808dbe0e`; PairPos shared-cache correction: `c20593d4`; cross-position regression: `7ed6cc02`; cache capacity/comment refinement: `36d3821c`.
+- [x] Add a benchmark comparing per-position evaluation with a shared Lookup cache across a 16-position run.
+- [x] Commit implementation: `808dbe0e`; PairPos shared-cache correction: `c20593d4`; cross-position regression: `7ed6cc02`; cache capacity/comment refinement: `36d3821c`; lookup-scope benchmark: `009db42b`.
 - [ ] Obtain focused contextual/VariationIndex/PairPos tests, full-suite local validation, and GPOS contextual/PairPos benchmarks with `-benchmem -count=10`.
 
 **Status:** LOOKUP-SCOPED VARIATIONINDEX REUSE IMPLEMENTED — a single contextual Lookup now shares up to 32 distinct VariationIndex results across positions and nested PosLookupRecord calls. The lookup receives a private copy of the device context, so cache state is not written back to caller-owned context and cannot leak into a later Lookup invocation. Cache overflow only reduces reuse; it does not change evaluation semantics. Local test and performance results remain pending.
