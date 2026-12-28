@@ -4166,24 +4166,19 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		return nil, false
 	}
 
-	// Walk the visible glyph stream directly instead of materializing a
-	// cluster-index slice for every candidate rule. The current glyph is
-	// always retained; LookupFlag filtering applies only to surrounding glyphs.
-	inputIndices := make([]int, len(rule.Input))
-	inputIndices[0] = position
+	// Validate the complete context before allocating the returned input
+	// indices. Most candidate rules fail; those failures need no result slice.
+	if !containsOpenTypeGlyph(rule.Input[0], clusters[position].GlyphID) {
+		return nil, false
+	}
 	cursor := position + 1
-	for i, allowed := range rule.Input[1:] {
+	for _, allowed := range rule.Input[1:] {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, 1, lookup)
 		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
-		inputIndices[i+1] = clusterIndex
 		cursor = clusterIndex + 1
 	}
-	if !containsOpenTypeGlyph(rule.Input[0], clusters[position].GlyphID) {
-		return nil, false
-	}
-
 	cursor = position - 1
 	for _, allowed := range rule.Backtrack {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, -1, lookup)
@@ -4197,6 +4192,17 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
+		cursor = clusterIndex + 1
+	}
+
+	// A successful match needs original cluster indices for lookup-record
+	// dispatch. Re-scan only the input sequence to build that result.
+	inputIndices := make([]int, len(rule.Input))
+	inputIndices[0] = position
+	cursor = position + 1
+	for i := 1; i < len(rule.Input); i++ {
+		clusterIndex, _ := nextVisibleOpenTypeContextGlyph(clusters, cursor, 1, lookup)
+		inputIndices[i] = clusterIndex
 		cursor = clusterIndex + 1
 	}
 	return inputIndices, true
