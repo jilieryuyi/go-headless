@@ -5163,3 +5163,75 @@ func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
 		}
 	}
 }
+
+// TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions verifies every
+// top-level GDEF child offset is kept outside the versioned header and within
+// the enclosing table. Unparsed AttachList/LigCaretList offsets receive the
+// same structural validation as parsed child tables.
+func TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions(t *testing.T) {
+	t.Run("GDEF 1.0 child offsets cannot point into header", func(t *testing.T) {
+		for _, field := range []int{4, 6, 8, 10} {
+			data := make([]byte, 20)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[field:], 2)
+			if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+				!strings.Contains(err.Error(), "GDEF child table offset out of bounds") {
+				t.Errorf("GDEF 1.0 offset field %d error = %v, want header-overlap rejection", field, err)
+			}
+		}
+	})
+
+	t.Run("GDEF 1.0 child offsets require four bytes in table", func(t *testing.T) {
+		for _, field := range []int{4, 6, 8, 10} {
+			data := make([]byte, 20)
+			binary.BigEndian.PutUint32(data, 0x00010000)
+			binary.BigEndian.PutUint16(data[field:], 18)
+			if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+				!strings.Contains(err.Error(), "GDEF child table offset out of bounds") {
+				t.Errorf("GDEF 1.0 offset field %d error = %v, want truncated-child rejection", field, err)
+			}
+		}
+	})
+
+	t.Run("duplicate opaque sibling offsets are rejected", func(t *testing.T) {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint32(data, 0x00010000)
+		binary.BigEndian.PutUint16(data[4:], 12) // AttachList.
+		binary.BigEndian.PutUint16(data[6:], 12) // LigCaretList.
+		if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+			!strings.Contains(err.Error(), "duplicate GDEF child table offset") {
+			t.Fatalf("duplicate sibling offset error = %v, want duplicate-offset rejection", err)
+		}
+	})
+
+	t.Run("GDEF 1.2 MarkGlyphSets offset cannot overlap header", func(t *testing.T) {
+		data := make([]byte, 20)
+		binary.BigEndian.PutUint32(data, 0x00010002)
+		binary.BigEndian.PutUint16(data[12:], 12)
+		if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+			!strings.Contains(err.Error(), "GDEF child table offset out of bounds") {
+			t.Fatalf("GDEF 1.2 MarkGlyphSets offset error = %v, want header-overlap rejection", err)
+		}
+	})
+
+	t.Run("GDEF 1.3 ItemVariationStore offset cannot overlap header", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint32(data, 0x00010003)
+		binary.BigEndian.PutUint32(data[14:], 16)
+		if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+			!strings.Contains(err.Error(), "ItemVariationStore offset out of bounds") {
+			t.Fatalf("GDEF 1.3 ItemVariationStore offset error = %v, want header-overlap rejection", err)
+		}
+	})
+
+	t.Run("GDEF 1.3 ItemVariationStore uint32 offset cannot wrap", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint32(data, 0x00010003)
+		binary.BigEndian.PutUint32(data[14:], ^uint32(0))
+		if _, err := parseOpenTypeGDEF(data, 8); err == nil ||
+			!strings.Contains(err.Error(), "ItemVariationStore offset out of bounds") {
+			t.Fatalf("GDEF 1.3 maximum ItemVariationStore offset error = %v, want overflow-safe rejection", err)
+		}
+	})
+}
+
