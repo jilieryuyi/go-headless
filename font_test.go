@@ -39816,6 +39816,68 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 
 
 
+func TestOpenTypeContextPositionFormat2SharesImmutableClassGlyphLists(t *testing.T) {
+	// Two rules in one class set use the same first-position coverage class
+	// and the same secondary input class. The decoded glyph lists are immutable
+	// after parsing, so both rules should share the same backing storage.
+	const coverageOffset = 12
+	const classDefOffset = 18
+	const classSetOffset = 30
+	const ruleOneOffset = 36
+	const ruleTwoOffset = 42
+	data := make([]byte, ruleTwoOffset+6)
+
+	binary.BigEndian.PutUint16(data[0:], 2)
+	binary.BigEndian.PutUint16(data[2:], coverageOffset)
+	binary.BigEndian.PutUint16(data[4:], classDefOffset)
+	binary.BigEndian.PutUint16(data[6:], 2)
+	binary.BigEndian.PutUint16(data[8:], classSetOffset)
+
+	// Coverage format 1 contains glyph zero.
+	binary.BigEndian.PutUint16(data[coverageOffset:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+2:], 1)
+	binary.BigEndian.PutUint16(data[coverageOffset+4:], 0)
+
+	// ClassDef format 1: glyph zero is class zero; glyphs one and two
+	// are class one.
+	binary.BigEndian.PutUint16(data[classDefOffset:], 1)
+	binary.BigEndian.PutUint16(data[classDefOffset+2:], 0)
+	binary.BigEndian.PutUint16(data[classDefOffset+4:], 3)
+	binary.BigEndian.PutUint16(data[classDefOffset+6:], 0)
+	binary.BigEndian.PutUint16(data[classDefOffset+8:], 1)
+	binary.BigEndian.PutUint16(data[classDefOffset+10:], 1)
+
+	// One PosClassSet with two six-byte PosClassRules.
+	binary.BigEndian.PutUint16(data[classSetOffset:], 2)
+	binary.BigEndian.PutUint16(data[classSetOffset+2:], 6)
+	binary.BigEndian.PutUint16(data[classSetOffset+4:], 12)
+	for _, offset := range []int{ruleOneOffset, ruleTwoOffset} {
+		binary.BigEndian.PutUint16(data[offset:], 2) // Two input glyphs.
+		binary.BigEndian.PutUint16(data[offset+2:], 0) // No PosLookupRecords.
+		binary.BigEndian.PutUint16(data[offset+4:], 1) // Second input class.
+	}
+
+	rules, err := parseOpenTypeContextPositionFormat2(data, 3, 1)
+	if err != nil {
+		t.Fatalf("parse ContextPos Format 2 with repeated class glyph lists: %v", err)
+	}
+	if len(rules) != 2 || len(rules[0].Input) != 2 || len(rules[1].Input) != 2 {
+		t.Fatalf("unexpected decoded ContextPos rules: %+v", rules)
+	}
+	for ruleIndex := range rules {
+		if !reflect.DeepEqual(rules[ruleIndex].Input[0], []uint16{0}) ||
+			!reflect.DeepEqual(rules[ruleIndex].Input[1], []uint16{1, 2}) {
+			t.Fatalf("rule %d input classes = %v, want [[0] [1 2]]", ruleIndex, rules[ruleIndex].Input)
+		}
+	}
+	if &rules[0].Input[0][0] != &rules[1].Input[0][0] {
+		t.Fatal("rules duplicated the shared Coverage-by-class glyph list")
+	}
+	if &rules[0].Input[1][0] != &rules[1].Input[1][0] {
+		t.Fatal("rules duplicated the shared ClassDef glyph list")
+	}
+}
+
 func TestOpenTypeContextPositionFormat2RejectsDuplicateClassSetOffsets(t *testing.T) {
 	data := make([]byte, 32)
 	binary.BigEndian.PutUint16(data[0:], 2)
