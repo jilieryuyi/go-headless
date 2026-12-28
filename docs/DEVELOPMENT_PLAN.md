@@ -16454,3 +16454,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** TEST ISOLATION CLEANUP COMMITTED TO main; local formatting and runtime validation remain pending. The prior compile error was from a stale local checkout: current remote main already contained the Stage 4393 map-comparison fix. This follow-up additionally ensures the identity probe does not leave test-only state behind.
 
 **Commit:** 0a95194ec9f962c7e13da8d09982956c2fd4fec0.
+
+## Font Stage 4395 — correct CursivePos retry fixture ItemVariationData row shape (2026-12-29)
+
+- [x] Trace the supplied first-pair failure to the retry regression's ItemVariationData fixture: one RegionIndex was declared but its sole delta row contained two values.
+- [x] Preserve the intended two VariationIndex inner indices by representing them as two delta rows, each containing exactly one value: `{{4}, {6}}`.
+- [x] Keep the correction in the existing `font_test.go`; production ItemVariationStore validation remains strict and no new test file is added.
+- [ ] Run gofmt and the focused `TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext` regression locally.
+- [ ] Run the referenced-Cursive, Cursive VariationIndex, contextual rollback, nested contextual, and full Go test groups. Ignore all CI results.
+
+**Status:** MALFORMED TEST FIXTURE CORRECTED AND COMMITTED TO `main`; local formatting/runtime validation remains pending. The fixture now has one delta per declared region for each inner-index row, preserving the intended distinct values for VariationIndex `(0,0)` and `(0,1)`.
+
+**Commit:** `2990b074cbcadda68555ea365fc0674eaf96aa2f`.
