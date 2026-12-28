@@ -53176,6 +53176,74 @@ func TestGPOSReferencedLookupDoesNotPublishContextForInvalidEntry(t *testing.T) 
 	})
 }
 
+func TestGPOSReferencedLookupValidatesEntryBeforeAbsentTargetNoOp(t *testing.T) {
+	tests := []struct {
+		name  string
+		entry []gposPairLookup
+		want  string
+	}{
+		{
+			name: "reserved flag on out-of-range target",
+			entry: []gposPairLookup{{
+				lookupListIndex: 11,
+				lookupFlag:      0x0020,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+			}},
+			want: "LookupFlag has reserved bits set",
+		},
+		{
+			name: "unsupported sibling on filtered target",
+			entry: []gposPairLookup{
+				{lookupListIndex: 11, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+				{lookupListIndex: 11, unsupported: true},
+			},
+			want: "has an unsupported lookup type",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			contexts := make(map[int]*gposDeviceContext)
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, XOffset: 3}}
+			before := append([]ShapedCluster(nil), clusters...)
+
+			err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+				clusters, tc.entry, tc.entry, 11, 0, 1,
+				make(map[gposContextualExecutionKey]bool), 1, contexts,
+			)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("invalid referenced Lookup error = %v, want %q", err, tc.want)
+			}
+			if len(contexts) != 0 {
+				t.Fatalf("invalid absent-target Lookup published child contexts: %#v", contexts)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("invalid absent-target Lookup mutated clusters: got %#v, want %#v", clusters, before)
+			}
+		})
+	}
+
+	t.Run("valid entry remains a no-op for absent target", func(t *testing.T) {
+		contexts := make(map[int]*gposDeviceContext)
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, XOffset: 3}}
+		err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters,
+			[]gposPairLookup{{lookupListIndex: 11, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}}},
+			[]gposPairLookup{{lookupListIndex: 11, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}}},
+			11, 0, 1, make(map[gposContextualExecutionKey]bool), 1, contexts,
+		)
+		if err != nil {
+			t.Fatalf("valid Lookup with absent target: %v", err)
+		}
+		if len(contexts) != 0 {
+			t.Fatalf("absent target unexpectedly published child contexts: %#v", contexts)
+		}
+		if clusters[0].XOffset != 3 {
+			t.Fatalf("absent target offset = %v, want unchanged 3", clusters[0].XOffset)
+		}
+	})
+}
+
 func TestGPOSReferencedLookupInitializesNilChildContextRegistryEntry(t *testing.T) {
 	entry := []gposPairLookup{{
 		lookupListIndex: 11,
