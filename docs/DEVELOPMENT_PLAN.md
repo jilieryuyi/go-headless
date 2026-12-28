@@ -1,3 +1,19 @@
+## Stage 436 — Align cache strategy benchmarks with composite VariationIndex keys (2026-12-28)
+
+- [x] Correct the initialization benchmark to consume every generated key/value, preventing dead-store elimination from making partial construction appear cheaper.
+- [x] Model the complete VariationIndex key as the outer/inner uint16 pair in linear, binary, and map lookup candidates.
+- [x] Exercise first, middle, last, and absent composite keys, including nonzero outer indices.
+- [x] Extend candidate parity regression to verify all three strategies agree on composite keys.
+- [x] Keep all changes in the existing `font_test.go`; production cache remains unchanged.
+- [x] Commit full-entry benchmark consumption: `a3daf6ae`; composite-key benchmark and parity coverage: `fb30fe1c`.
+- [ ] Obtain focused candidate parity tests, full-suite local validation, and all Stage 432–435 benchmarks before choosing a production strategy.
+
+**Status:** BENCHMARK VALIDITY AND KEY FIDELITY IMPROVED — initialization now consumes every populated slot, and strategy comparisons use the same two-part key shape as the production VariationIndex cache. The nonzero outer-index cases close a gap in the earlier synthetic comparison. Runtime evidence remains pending.
+
+**Acceptance:** No candidate can collapse distinct outer/inner pairs; first/middle/last/miss results agree; initialization work remains observable; production data structures are not changed without local benchmark evidence.
+
+---
+
 ## Stage 435 — Measure GPOS VariationIndex cache construction costs (2026-12-28)
 
 - [x] Add initialization benchmarks for fixed-array append, sorted-array insertion, and map creation/fill at 1, 4, 16, and 32 distinct keys.
