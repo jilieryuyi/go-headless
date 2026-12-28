@@ -15584,3 +15584,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [ ] If focused tests pass, rerun repeated attachment cache reuse and transactional rollback regressions before closing Stage 4334.
 
 **Status:** TEST FIX AND PLAN CHECKPOINT PREPARED; local Go execution is unavailable in this GitHub-only environment. The change preserves the production MarkToBase offset-composition semantics and makes the regression measure cache retention rather than repeated-application idempotence. CI is excluded.
+
+
+## Font Stage 4340 — direct CursivePos nil-cache ownership boundary (2026-12-28)
+
+- [x] Extend the existing `TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState` in `font_test.go` with a direct-call success case whose caller context starts with a nil VariationIndex cache.
+- [x] Assert successful positioning still resolves the valid VariationIndex while the caller context retains a nil cache pointer.
+- [x] Assert a later invalid VariationIndex rolls back glyph positions and matched-pair state and does not publish a newly allocated cache to the caller.
+- [ ] Run the focused LTR/RTL CursivePos cache and rollback regressions locally.
+- [ ] Run the full local Go suite before accepting this stage.
+
+**Status:** REGRESSION COMMITTED — local runtime validation pending. This closes the untested nil-cache branch of the direct wrapper's ownership contract; existing preallocated-cache coverage remains intact. No new test file was added. CI results remain excluded.
+
+**Commit:** `345a57e23cb7798d9f7ebe538970eb54aeebcd83`.
