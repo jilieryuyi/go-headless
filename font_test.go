@@ -13533,7 +13533,7 @@ func TestOpenTypeGPOSPairSecondValueRecordFieldsMatchValueRecordPath(t *testing.
 	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, 2, context, &variationCache); err != nil {
 		t.Fatalf("apply direct second ValueRecord fields: %v", err)
 	}
-	if got != want {
+	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("direct second ValueRecord result = %+v, materialized result = %+v", got, want)
 	}
 }
@@ -13560,7 +13560,7 @@ func TestOpenTypeGPOSPairValueRecordsRollbackVariationCacheOnSecondRecordError(t
 	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, context); err == nil {
 		t.Fatal("PairPos unexpectedly succeeded with an invalid second-record VariationIndex")
 	}
-	if *left != beforeLeft || *right != beforeRight {
+	if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
 		t.Fatalf("failed PairPos modified glyphs: left=%+v right=%+v; want originals %+v %+v",
 			*left, *right, beforeLeft, beforeRight)
 	}
@@ -44042,7 +44042,7 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 	if got[0] != (gposLookupRecord{SequenceIndex: 0, LookupListIndex: 0}) {
 		t.Fatalf("first parsed record = %#v, want zero indices", got[0])
 	}
-	if got[maxRecordCount-1] != (gposLookupRecord{SequenceIndex: ^uint16(0), LookupListIndex: maxRecordCount - 1}) {
+	if got[maxRecordCount-1] != (gposLookupRecord{SequenceIndex: ^uint16(0), LookupListIndex: uint16(maxRecordCount - 1)}) {
 		t.Fatalf("last parsed record = %#v, want maximum valid sequence and lookup indices", got[maxRecordCount-1])
 	}
 }
