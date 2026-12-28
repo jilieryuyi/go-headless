@@ -1,3 +1,15 @@
+Stage 313 — Fuzz ClassDef Format 2 ordering and overlap boundaries (2026-12-28)
+
+- [x] Add paired generic/contextual seeds for duplicate starts, descending ranges, overlapping ranges, adjacent non-overlapping ranges, and out-of-domain final endpoints.
+- [x] Route seeds through existing parser acceptance, deterministic expansion, and generic/contextual differential checks.
+- [x] Keep all corpus additions in existing `font_test.go`; no production changes or new test files.
+- [x] Commit directly to `main`: `0e3925ac`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — ordering and overlap edge-case seeds are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Valid adjacent ranges decode consistently, while duplicate, descending, overlapping, and out-of-domain ranges are rejected safely by both ClassDef parsing entry points.
+
 Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 - [x] Add Format 2 seeds for the final valid glyph (`0xfffe`), first out-of-domain glyph (`0xffff`), ranges crossing the domain edge, reversed endpoints, and explicit class zero.
@@ -5,9 +17,9 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Route the new seeds through existing generic/contextual differential, deterministic, offset, and class-bound invariants.
 - [x] Keep additions in existing `font_test.go`; no production behavior, new test file, or dependency.
 - [x] Commit directly to `main`: `82a49bb9`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — uint16 glyph-domain boundary seeds are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — uint16 glyph-domain boundary seeds are covered by the generic/contextual parser fuzz invariants.
 
 **Acceptance:** Both valid final-glyph encodings and malformed/out-of-domain boundary encodings are safely handled by the existing parser differential and bounds invariants without arithmetic wraparound or panic.
 
