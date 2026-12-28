@@ -1,3 +1,19 @@
+## Font Stage 4241 — Verify repeated ChainContext ligature remapping (2026-12-28)
+
+- [x] Extend Stage 4240 from one removal to multiple ordered nested ligature actions in a single ChainContextSubst rule.
+- [x] Add a regression to the existing `font_test.go`: first action merges input SequenceIndex 0 with its component; second action targets the still-original SequenceIndex 2 after the first removal and merges another pair; a final action targets original SequenceIndex 5 after both removals.
+- [x] Assert ordered entry-coordinate removals `[1 3]`, final glyph/text sequence, and independent ligature component provenance for both merged clusters.
+- [x] Keep the test in the existing font test file; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `897a873740ee33d1a91cc3bbca3728cd1a3b8ddb`.
+- [ ] Run `gofmt -w font_test.go` and focused ChainContext nested-ligature tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — repeated-removal SequenceIndex regression is committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** Multiple nested ligature actions preserve original SequenceIndex targeting, report consumed source positions deterministically in entry coordinates, and retain each ligature's source text and component provenance.
+
+---
+
 ## Font Stage 4240 — Verify ChainContext SequenceIndex remapping after nested ligature removal (2026-12-28)
 
 - [x] Extend the nested GSUB sequence-position audit from ContextSubst to the separate ChainContextSubst execution path.
