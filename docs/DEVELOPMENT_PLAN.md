@@ -1,12 +1,23 @@
+## Stage 287 — Cover every truncation point in the final GPOS Coverage Format 2 record (2026-12-28)
+
+- [ ] Add table-driven regressions for payloads missing 1 through 6 bytes of the final declared one-glyph range record at the maximum 65,535-record count.
+- [ ] Verify every incomplete final record is rejected, including a payload ending exactly before the final record.
+- [ ] Reuse `font_test.go`; do not add a test file or production changes unless a defect is exposed.
+- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — the one-byte truncation case is covered; the remaining final-record truncation boundaries are not yet explicit.
+
+**Acceptance:** All six possible incomplete suffix lengths for the final six-byte record are rejected.
+
 ## Stage 286 — Reject truncated GPOS Coverage Format 2 maximum-count payloads (2026-12-28)
 
 - [x] Add a regression declaring 65,535 Format 2 records while truncating the final record by one byte.
 - [x] Assert parsing rejects the incomplete payload without returning a partial Coverage result.
 - [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
 - [x] Commit directly to `main`: `6c3f7803`.
-- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the one-byte-truncated maximum-count regression is implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the maximum-count payload truncated by one byte was rejected and passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** A maximum-count Format 2 header with even one missing record byte is rejected.
 
