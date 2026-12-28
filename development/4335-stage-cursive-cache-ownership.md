@@ -62,3 +62,8 @@ PosLookupRecords would lose the child Lookup's memoized VariationIndex entries.
 **Validation:** Static source inspection only; local Go tests remain pending.
 Run `go test ./... -run 'Test(OpenTypeCursive|GPOSCursive|GPOSContextualCursive)' -count=1 -v -timeout=120s`
 and then the full suite. CI remains ignored.
+- [x] Preserve the previous public-wrapper LookupFlag validation when switching
+      the nested child call to the in-place executor; validate each referenced
+      child subtable before execution.
+- [x] Commit this validation-preserving adjustment directly to `main`:
+      `aa39907c`.
