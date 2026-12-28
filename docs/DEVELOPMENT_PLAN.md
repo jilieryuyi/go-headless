@@ -1,3 +1,15 @@
+## Stage 262 — Correct reversed GPOS MarkToBase anchor regression fixture (2026-12-28)
+
+- [x] Preserve the 1,024-entry reverse-ordered MarkArray and BaseArray offsets.
+- [x] Generate each anchor coordinate from its physical payload index, so logical glyph order and reverse storage order are tested independently.
+- [x] Correct both Mark and Base fixture coordinate sequences in the existing `font_test.go`; no production parser change, new test file, or dependency.
+- [x] Commit directly to `main`: `eca2f3c7`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — the contradictory fixture coordinates are corrected; full-suite local validation is pending.
+
+**Acceptance:** The first and last logical Mark/Base entries resolve to the intended `511` and `-512` X coordinates while offsets remain physically reversed, and malformed record-array offsets continue to be rejected.
+
 ## Stage 261 — Bound selected GPOS Lookup and subtable sibling searches (2026-12-28)
 
 - [x] Replace repeated linear next-Lookup and next-subtable scans with sorted-sibling binary search.
