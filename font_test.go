@@ -14255,6 +14255,85 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 	if _, err := parseOpenTypeMarkToBasePositioning(badBaseAnchorEnd, 8); err == nil {
 		t.Fatal("accepted truncated BaseAnchor at BaseArray boundary")
 	}
+
+	t.Run("large reversed Mark and Base anchor arrays", func(t *testing.T) {
+		const count = 1024
+		const coverageSize = 4 + count*2
+		const markCoverageOffset = 12
+		const baseCoverageOffset = markCoverageOffset + coverageSize
+		const markArrayOffset = baseCoverageOffset + coverageSize
+		const markRecordEnd = 2 + count*4
+		const markArraySize = markRecordEnd + count*6
+		const baseArrayOffset = markArrayOffset + markArraySize
+		const baseRecordEnd = 2 + count*2
+		const baseArraySize = baseRecordEnd + count*6
+		data := make([]byte, baseArrayOffset+baseArraySize)
+		put := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put(0, 1)
+		put(2, markCoverageOffset)
+		put(4, baseCoverageOffset)
+		put(6, 1)
+		put(8, markArrayOffset)
+		put(10, baseArrayOffset)
+		for _, item := range []struct{ offset, firstGlyph int }{
+			{markCoverageOffset, 0},
+			{baseCoverageOffset, count},
+		} {
+			put(item.offset, 1) // Coverage format 1.
+			put(item.offset+2, count)
+			for i := 0; i < count; i++ {
+				put(item.offset+4+i*2, uint16(item.firstGlyph+i))
+			}
+		}
+		put(markArrayOffset, count)
+		for i := 0; i < count; i++ {
+			record := markArrayOffset + 2 + i*4
+			put(record, 0)
+			put(record+2, uint16(markRecordEnd+(count-1-i)*6))
+			anchor := markArrayOffset + markRecordEnd + (count-1-i)*6
+			put(anchor, 1)
+			put(anchor+2, uint16(int16(i-512)))
+			put(anchor+4, uint16(int16(512-i)))
+		}
+		put(baseArrayOffset, count)
+		for i := 0; i < count; i++ {
+			record := baseArrayOffset + 2 + i*2
+			put(record, uint16(baseRecordEnd+(count-1-i)*6))
+			anchor := baseArrayOffset + baseRecordEnd + (count-1-i)*6
+			put(anchor, 1)
+			put(anchor+2, uint16(int16(i-512)))
+			put(anchor+4, uint16(int16(512-i)))
+		}
+		lookup, err := parseOpenTypeMarkToBasePositioning(data, count*2)
+		if err != nil {
+			t.Fatalf("parse large reversed Mark/Base anchor arrays: %v", err)
+		}
+		if len(lookup.marks) != count || len(lookup.bases) != count {
+			t.Fatalf("decoded marks/bases = %d/%d, want %d/%d", len(lookup.marks), len(lookup.bases), count, count)
+		}
+		if got := lookup.marks[0].Anchor.X; got != 511 {
+			t.Fatalf("first Mark anchor X = %d, want 511", got)
+		}
+		if got := lookup.marks[count-1].Anchor.X; got != -512 {
+			t.Fatalf("last Mark anchor X = %d, want -512", got)
+		}
+		if got := lookup.bases[count][0].X; got != 511 {
+			t.Fatalf("first Base anchor X = %d, want 511", got)
+		}
+		if got := lookup.bases[count*2-1][0].X; got != -512 {
+			t.Fatalf("last Base anchor X = %d, want -512", got)
+		}
+		bad := append([]byte(nil), data...)
+		binary.BigEndian.PutUint16(bad[markArrayOffset+4:], 2) // Mark anchor enters its record array.
+		if _, err := parseOpenTypeMarkToBasePositioning(bad, count*2); err == nil {
+			t.Fatal("accepted Mark anchor offset inside MarkRecord array")
+		}
+		bad = append([]byte(nil), data...)
+		binary.BigEndian.PutUint16(bad[baseArrayOffset+2:], 2) // Base anchor enters its record array.
+		if _, err := parseOpenTypeMarkToBasePositioning(bad, count*2); err == nil {
+			t.Fatal("accepted Base anchor offset inside BaseRecord array")
+		}
+	})
 }
 
 func TestSelectedGPOSMarkToBasePositioning(t *testing.T) {
