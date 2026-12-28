@@ -14037,3 +14037,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — duplicate source block removed from `main`. No local Go compiler, gofmt, or tests were run by this change.
 
 **Acceptance:** `font_test.go` contains exactly one declaration for each of the eleven affected test names, with the original test bodies retained.
+
+
+### Font Stage 4264 — Nested GSUB position-remapping regression fixtures compile repair (2026-12-28)
+
+- [x] Diagnose the reported package-level compile failures before interpreting them as runtime GSUB regressions.
+- [x] Update SingleSubst test fixtures to match the current ordered-subtable representation: `openTypeSingleSubstitutionLookup` is a slice of coverage-to-substitution maps.
+- [x] Replace the dynamic glyph-key fixture with an explicit nested map literal so the variable key is interpreted as a map key.
+- [x] Remove the obsolete `ShapedCluster.BreakBefore` fixture field; retain rollback metadata coverage through supported cluster fields.
+- [x] Keep all regressions in the existing `font_test.go`; no new test file.
+- [ ] Await a fresh local compile and focused GSUB nested-remapping test run against this exact `main` commit.
+- [ ] After compilation succeeds, investigate runtime assertions and implement/verify nested expansion-position propagation only where a regression demonstrates the defect.
+- [ ] Run `go test ./... -json -timeout=300s` locally and resolve any remaining failures. CI results are ignored.
+
+**Status:** IN PROGRESS — fixture type mismatches and the removed struct field were corrected on `main`. This environment cannot run Go tooling, so compilation and runtime behavior remain unverified.
+
+**Latest repair commits:** `366e01f634e8bef3a8001f42aa98a7502af2cc08` (initial SingleSubst/dynamic-key fixture corrections), `e683c4a8f7b010779ba26245ca0e30562e1cec5a` (remaining nested lookup literals and obsolete field).
+
+**Acceptance:** The previously reported compile diagnostics are eliminated; the nested expansion/ligature tests compile and exercise the intended mapping semantics; rollback remains atomic on a later invalid SequenceIndex.
