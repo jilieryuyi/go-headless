@@ -1,3 +1,18 @@
+## Font Stage 4315 — Preserve caller cluster storage on selected GPOS rollback (2026-12-28)
+
+- [x] Extend the existing MarkToLigature-replacement/MarkToMark-failure regression in `font_test.go`.
+- [x] Capture the caller-owned cluster backing-array address before the selected positioning pass.
+- [x] After the intentional MarkToMark anchor-resolution error, assert both the original backing-array identity and every original cluster value remain unchanged.
+- [ ] Run the focused rollback test, adjacent selected-GPOS transaction tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `b62148abb9dc786341605d39fc580cd3e61c1f29`.
+
+**Acceptance:** A failed selected GPOS transaction must not mutate cluster contents or replace the caller's cluster backing array; successful commit behavior remains unchanged.
+
+---
+
 ## Font Stage 4314 — Correct the MarkToLigature replacement rollback fixture (2026-12-28)
 
 - [x] Trace the reported failure to the successful two-Lookup control assertion in `TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure`.
