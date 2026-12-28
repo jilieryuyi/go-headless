@@ -7132,7 +7132,7 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
 - [x] Commit benchmark coverage directly to `main`; ignore CI results.
 
-**Status:** IN_PROGRESS — benchmark fixture and two scenarios are committed. The benchmark verifies the fixture matches before timing, then measures allocations for dense glyph streams and streams containing ignored marks/non-glyph clusters. Baseline numbers are still needed before another optimization is considered.
+**Status:** IN_PROGRESS — benchmark fixture and two scenarios are committed, and the fixture now asserts exact original cluster indices for both dense and filtered streams. User reports the full local suite `go test ./... -json -timeout=300s` passes. That command does not execute benchmarks; baseline timing/allocation numbers are still required before another optimization is considered.
 
 **Acceptance:** Reproducible benchmark coverage exists in the existing test module, the restored matcher has a recorded baseline, and no optimization is accepted without passing the complete local test command and improving measured results.
 
