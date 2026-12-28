@@ -1,3 +1,21 @@
+## Font Stage 4466 — verify CursivePos LookupFlag mark-filter precedence (2026-12-29)
+
+- [x] Add a regression to the existing `font_test.go`; no new test file.
+- [x] Verify `UseMarkFilteringSet` takes precedence over a nonmatching `MarkAttachmentType` for CursivePos, allowing the included mark to participate in both adjacent cursive pairs.
+- [x] Verify `IgnoreMarks` overrides both mark-specific policies even when the mark belongs to the selected filtering set and matches the attachment type.
+- [x] Assert exact pair-match state and the resulting chained X/Y offsets, including the ignored mark's unchanged state.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4466 regression, related CursivePos/GPOS LookupFlag tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+
+**Implementation commit:** `f6b45b670da78e30df6cd60e1c4c0cc538263eb7`.
+
+**Rationale:** PairPos sparse rollback already has dedicated tests for LookupFlag precedence, but CursivePos has a distinct attachment-chain traversal and match-state path. The regression makes sure it applies the same OpenType precedence rules without accidentally attaching ignored marks or dropping advances.
+
+**Acceptance:** MarkFilteringSet wins over MarkAttachmentType when both are present; IgnoreMarks wins over both; the expected cursive pairs and offsets are produced and excluded marks remain unchanged.
+
+---
+
 ## Font Stage 4465 — cover LTR CursivePos mark filtering and chain advances (2026-12-29)
 
 - [x] Add table-driven LTR CursivePos regressions to the existing `font_test.go`; do not add a test file.
@@ -5,16 +23,15 @@
 - [x] Cover `UseMarkFilteringSet` excluding a mark outside the selected set.
 - [x] Verify the filtered mark remains unchanged while its advance contributes to the next eligible glyph's origin.
 - [x] Verify both visible cursive pairs are recorded and chained offsets remain correct.
-- [ ] Run gofmt, the focused Stage 4465 regression, related LTR/RTL CursivePos and GPOS LookupFlag tests, and the full Go suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`, the focused Stage 4465 regression, related LTR/RTL CursivePos and GPOS LookupFlag tests, and `go test ./... -json -timeout=300s`; user reported all commands passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** TEST IMPLEMENTATION COMMITTED; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** COMPLETED (user reported formatting, focused, related CursivePos/GPOS, and full-suite validation all passed on 2026-12-29).
 
-**Implementation commits:** initial LTR mark-filter regression `2061229385f0f374416f88082ef590095ad4dd86`; chained-origin expectation correction `6362dfe670c4f04ef07017cb4801f55b801c6f32`.
+**Implementation commits:** initial LTR mark-filter regression `2061229385f0f374416f88082ef590095ad4dd86`; chained-origin expectation correction `6362dfe670c4f04ef07017cb4801f55b801c6f32`; plan record `dcc56aaa0ed1988919fa0dd42afd448c8149a2d9`.
 
 **Rationale:** Existing GDEF mark-filter CursivePos coverage primarily exercises RTL chain resolution. The LTR path computes successor offsets directly while walking eligible glyphs, so it needs equivalent coverage for both MarkAttachmentType and MarkFilteringSet, including preservation of filtered-mark advances and chained attachment state.
 
 **Acceptance:** Each mark filter independently removes the mark from the attachment sequence without removing its advance from the pen calculation; the visible chain receives the expected X/Y offsets, the filtered mark remains untouched, and exactly the two eligible pairs are recorded.
-
 ---
 
 ## Font Stage 4463 — cover IgnoreBaseGlyphs and IgnoreLigatures in sparse PairPos rollback (2026-12-29)
