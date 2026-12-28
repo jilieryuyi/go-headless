@@ -1,3 +1,18 @@
+## Font Stage 4318 — Preserve MarkToMark Lookup cache across subtables (2026-12-28)
+
+- [x] Apply the same Lookup-owned cache rule to MarkToMark: its in-place helper previously cloned the already-isolated context for every parsed subtable, discarding cache reuse.
+- [x] Move MarkToMark context cloning to the direct public wrapper; selected MarkToMark execution now reuses the per-Lookup context already maintained by the phase.
+- [x] Add a focused regression with two MarkToMark subtables sharing one VariationIndex and assert only one cache entry is evaluated.
+- [ ] Run both MarkToBase and MarkToMark cache-sharing regressions, related attachment/VariationIndex tests, and the full local Go suite. CI results are ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSIONS COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `548f9d5b92e01821ab8c0a516b152b982f82a093` (MarkToMark cache ownership); `0103131a51fb6d75a24a99fc36ac1b2dceb2eb4f` (regression).
+
+**Acceptance:** MarkToBase, MarkToLigature, and MarkToMark subtables belonging to one LookupList entry reuse a single isolated VariationIndex cache. Independent Lookup entries and direct helper calls retain separate cache ownership.
+
+---
+
 ## Font Stage 4317 — Share VariationIndex cache across attachment subtables in one Lookup (2026-12-28)
 
 - [x] Trace MarkToBase/MarkToLigature subtable execution: each in-place helper was cloning the supplied device context, unintentionally resetting the Lookup-local VariationIndex cache for every subtable.
