@@ -1,11 +1,12 @@
 ## Stage 288 — Reject truncated GPOS Coverage Format 2 headers (2026-12-28)
 
-- [ ] Add table-driven regressions for all incomplete header lengths (0 through 3 bytes) before the four-byte Coverage Format 2 header is complete.
-- [ ] Assert the parser rejects each truncated header without panic or partial output.
-- [ ] Keep tests in the existing `font_test.go`; no new test file or production changes unless a parser defect is exposed.
+- [x] Add table-driven regressions for all incomplete header lengths (0 through 3 bytes) before the four-byte Coverage Format 2 header is complete.
+- [x] Assert the parser rejects each truncated header without panic or partial output.
+- [x] Keep tests in the existing `font_test.go`; no new test file or production changes unless a parser defect is exposed.
+- [x] Commit directly to `main`: `cb2c79a8`.
 - [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — record truncation boundaries are covered; all header truncation lengths are not yet explicit in a dedicated regression.
+**Status:** IN_PROGRESS — all four incomplete header lengths are covered; user-local full-suite validation remains pending.
 
 **Acceptance:** Inputs of lengths 0, 1, 2, and 3 are all rejected safely by the Format 2 parser.
 
