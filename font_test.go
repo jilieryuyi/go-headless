@@ -60343,3 +60343,76 @@ func TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence(t *testing.T) {
 		t.Fatal("positioning pass mutated the caller-owned source clusters")
 	}
 }
+
+
+// TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrenceWithIgnoredMarks verifies repeated glyph-ID pairs retain independent
+// first-subtable state after IgnoreMarks and non-glyph clusters are filtered.
+func TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrenceWithIgnoredMarks(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     make([]uint16, 13),
+		hasGlyphClassDef: true,
+	}
+	gdef.glyphClasses[3] = 3 // Mark ignored by both PairPos subtables.
+
+	first := gposPairAdjustment{
+		XPlacement: 3, SecondXPlacement: 5,
+		SecondValueRecordPresent: true,
+	}
+	later := gposPairAdjustment{
+		XPlacement: 31, SecondXPlacement: 37,
+		SecondValueRecordPresent: true,
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 4,
+			lookupFlag:      0x0008, // IgnoreMarks.
+			glyphDefinition: gdef,
+			featureSelected: true,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): first,
+			},
+		},
+		{
+			lookupListIndex: 4,
+			lookupFlag:      0x0008,
+			glyphDefinition: gdef,
+			featureSelected: true,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): later,
+			},
+		},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 11, HasGlyph: true, Advance: 10, XOffset: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 4, XOffset: 8},
+		{Text: "layout-only cluster between first pair members", XOffset: 10},
+		{GlyphID: 12, HasGlyph: true, Advance: 10, XOffset: 2},
+		{GlyphID: 11, HasGlyph: true, Advance: 10, XOffset: 3},
+		{GlyphID: 3, HasGlyph: true, Advance: 4, XOffset: 9},
+		{Text: "layout-only cluster between second pair members", XOffset: 11},
+		{GlyphID: 12, HasGlyph: true, Advance: 10, XOffset: 4},
+	}
+	before := append([]ShapedCluster(nil), initial...)
+	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), initial...)}
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply filtered repeated physical PairPos occurrences: %v", err)
+	}
+
+	want := []float64{4, 8, 10, 7, 6, 9, 11, 9}
+	got := make([]float64, len(shaped.Clusters))
+	for i := range shaped.Clusters {
+		got[i] = shaped.Clusters[i].XOffset
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("filtered repeated physical pair offsets = %v, want %v; clusters=%+v", got, want, shaped.Clusters)
+	}
+	for _, index := range []int{1, 2, 5, 6} {
+		if !reflect.DeepEqual(shaped.Clusters[index], initial[index]) {
+			t.Fatalf("filtered Mark/non-glyph cluster %d changed: got %+v, want %+v",
+				index, shaped.Clusters[index], initial[index])
+		}
+	}
+	if !reflect.DeepEqual(initial, before) {
+		t.Fatal("positioning pass mutated the caller-owned source clusters")
+	}
+}
