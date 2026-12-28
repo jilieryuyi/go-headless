@@ -1,3 +1,22 @@
+## Font Stage 4444 — parent and child GPOS LookupFlags use independent GDEF filtering (2026-12-29)
+
+- [x] Add `TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF` to existing `font_test.go`; no new test file.
+- [x] Cover the inverse policy pair: parent ignores a Mark while child treats it as a visible Base; parent treats the glyph as a Base while child ignores it as a Mark.
+- [x] Give parent ContextPos and nested ChainContextPos separate LookupFlags and GDEF definitions.
+- [x] Verify parent SequenceIndex 1/2 maps through its own filtered input sequence to the physical child start glyph.
+- [x] Include a non-glyph layout cluster and verify the nested child still positions only glyph 11.
+- [x] Execute the terminal SinglePos before a missing descendant Lookup and require full rollback in both policy combinations.
+- [ ] Run gofmt and focused nested GPOS LookupFlag tests locally.
+- [ ] Run multi-level GPOS filtering, contextual rollback, PairPos, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added two inverse parent/child policy scenarios. In the first, the parent skips glyph 3 as a Mark while the child sees it as a Base and explicitly matches it in backtrack. In the second, the parent sees glyph 3 as a Base and includes it in its input sequence, while the child skips it as a Mark and matches the preceding glyph. Separate GDEF definitions make accidental inheritance observable. Both scenarios include a non-glyph layout cluster, assert the physical target's SinglePos adjustment, and verify a later missing LookupList reference rolls back all changes. Test commit: `1a279ab9bd19750957381cfc2d62418d1a8e4092`. Local gofmt and Go execution remain pending; no test pass is claimed.
+
+**Acceptance:** Parent and nested child GPOS contextual matching must each apply only their own LookupFlag and GDEF when constructing visible glyph sequences. Parent SequenceIndex mapping must remain physically correct, and nested failures must remain atomic.
+
+---
+
 ## Font Stage 4443 — nested ChainContextPos filters Marks and layout-only clusters in every context zone (2026-12-29)
 
 - [x] Add `TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone` to existing `font_test.go`; no new test file.
