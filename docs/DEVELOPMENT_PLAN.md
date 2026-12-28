@@ -15610,3 +15610,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** SOURCE-REVISION RECONCILIATION — no new production change is justified from the earlier zero-entry report alone because it predates the later in-place dispatch change. The latest local pass/fail result for current `main` is still unknown. Do not weaken the regression. CI remains ignored.
 
 **Relevant commits:** `839724237b18e3456cdef3bcef7a9422578f3a20` (diagnostic regression), `b21725e33bab53e68fff6faec423f0b63724dbb4` (nested attachment in-place dispatch), `a5636e9c4bf918fb8265669667c047b1e6342ea5` (attachment wrapper cache retention).
+
+
+## Font Stage 4342 — make attachment cache fixture semantics explicit (2026-12-28)
+
+- [x] Re-inspect the current `TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache` fixture and verify both base anchors use `AnchorFormat: 3`, the only Anchor format that carries X/Y Device or VariationIndex tables.
+- [x] Confirm `applyOpenTypeMarkToBaseWithLookupInPlace` passes the child Lookup device context to `effectiveGPOSAnchorPositionForGlyph`, and Anchor format 3 reaches `gposVariationDeviceCache.evaluate`.
+- [x] Remove the stale one-off diagnostic `t.Log` revision marker while retaining the detailed failure diagnostics and cache ownership assertions.
+- [x] Add an inline fixture comment documenting why format 3 is required; keep the regression in existing `font_test.go`.
+- [ ] Run the focused repeated Attachment child-cache regression on current `main` and confirm child cache count is one after each target.
+- [ ] Run sibling repeated PairPos/SinglePos cache and nested attachment rollback tests, followed by the full local Go suite.
+
+**Status:** FIXTURE SEMANTICS CLARIFIED; runtime validation remains pending. The previously reported zero-cache result cannot be treated as resolved solely by source inspection. No production behavior was changed and no tests were weakened. CI remains ignored.
+
+**Commit:** `d4935fbe1eafce5899e45ebbe92bc13f4948a463`.
