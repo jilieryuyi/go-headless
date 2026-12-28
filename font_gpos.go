@@ -2161,30 +2161,21 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 		if len(anchor) < 10 {
 			return nil, errors.New("goheadless: truncated GPOS Anchor format 3")
 		}
-		fields := []struct {
-			offset int
-			target **gposDeviceTable
-		}{
-			{offset: int(binary.BigEndian.Uint16(anchor[6:8])), target: &result.XDevice},
-			{offset: int(binary.BigEndian.Uint16(anchor[8:10])), target: &result.YDevice},
-		}
-		deviceOffsets := make([]int, 0, len(fields))
-		for _, field := range fields {
-			if field.offset == 0 {
-				continue
-			}
-			if field.offset < 10 || field.offset > len(anchor)-6 {
+		xDeviceOffset := int(binary.BigEndian.Uint16(anchor[6:8]))
+		yDeviceOffset := int(binary.BigEndian.Uint16(anchor[8:10]))
+		for _, offset := range [...]int{xDeviceOffset, yDeviceOffset} {
+			if offset != 0 && (offset < 10 || offset > len(anchor)-6) {
 				return nil, errors.New("goheadless: GPOS Anchor device offset out of bounds")
 			}
-			deviceOffsets = append(deviceOffsets, field.offset)
 		}
-		sort.Ints(deviceOffsets)
-		for _, field := range fields {
-			deviceOffset := field.offset
+		parseDevice := func(deviceOffset, siblingOffset int) (*gposDeviceTable, error) {
 			if deviceOffset == 0 {
-				continue
+				return nil, nil
 			}
-			end := contextualSiblingEnd(deviceOffset, deviceOffsets, len(anchor))
+			end := len(anchor)
+			if siblingOffset > deviceOffset && siblingOffset < end {
+				end = siblingOffset
+			}
 			size, sizeErr := openTypeDeviceTableSize(anchor[deviceOffset:end])
 			if sizeErr != nil {
 				return nil, sizeErr
@@ -2192,11 +2183,20 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 			if size > end-deviceOffset {
 				return nil, errors.New("goheadless: GPOS Anchor Device table crosses its next sibling")
 			}
-			device, err := parseOpenTypeDeviceTable(anchor[deviceOffset : deviceOffset+size])
-			if err != nil {
-				return nil, err
+			device, parseErr := parseOpenTypeDeviceTable(anchor[deviceOffset : deviceOffset+size])
+			if parseErr != nil {
+				return nil, parseErr
 			}
-			*field.target = &device
+			return &device, nil
+		}
+		var err error
+		result.XDevice, err = parseDevice(xDeviceOffset, yDeviceOffset)
+		if err != nil {
+			return nil, err
+		}
+		result.YDevice, err = parseDevice(yDeviceOffset, xDeviceOffset)
+		if err != nil {
+			return nil, err
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS Anchor format")
