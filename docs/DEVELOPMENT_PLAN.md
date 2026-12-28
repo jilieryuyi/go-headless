@@ -9,7 +9,7 @@
 - [ ] Run `gofmt -w font_test.go` and the focused atomic rollback test locally.
 - [ ] Run the Stage 4258–4263 focused contextual expansion/filtering/rollback tests, then the full local suite. CI results are ignored.
 
-**Status:** IN_PROGRESS — atomic rollback regression committed; local formatting, compilation, and runtime results have not yet been reported.
+**Status:** IN_PROGRESS — atomic rollback regression committed. User-reported local focused tests passed: `TestOpenTypeGSUBParentContextRemapsAfterNestedMultipleExpansion`, `TestOpenTypeGSUBNestedMixed`, and `TestOpenTypeGSUBDeepNested`. The dedicated Stage 4263 rollback case, formatting, Stage 4258–4263 batch, and full suite remain unverified.
 
 **Acceptance:** A failure in a later parent LookupRecord after nested filtered MultipleSubst and SingleSubst leaves the entire original cluster slice, including source metadata, unchanged.
 
