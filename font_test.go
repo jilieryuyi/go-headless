@@ -13656,6 +13656,23 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 			}
 		})
 	}
+
+	// glyphCount is a count, so the highest representable in-domain glyph
+	// for the maximum count is 0xFFFE; 0xFFFF must remain out of range.
+	boundary := build([3]uint16{0xfffe, 0xfffe, 1})
+	classes, err := parseOpenTypeClassDefinition(boundary, 0, 0xffff, 2)
+	if err != nil {
+		t.Fatalf("rejected final in-domain glyph 0xFFFE: %v", err)
+	}
+	if len(classes) != 0xffff || classes[0xfffe] != 1 {
+		t.Fatalf("ClassDef final in-domain glyph mapping = len %d, class[0xFFFE]=%d; want 65535 and 1",
+			len(classes), classes[0xfffe])
+	}
+
+	outOfDomain := build([3]uint16{0xffff, 0xffff, 1})
+	if _, err := parseOpenTypeClassDefinition(outOfDomain, 0, 0xffff, 2); err == nil {
+		t.Fatal("accepted glyph 0xFFFF when glyphCount is 65535")
+	}
 }
 
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
