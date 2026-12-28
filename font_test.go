@@ -18290,11 +18290,11 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 			hasGlyphClassDef: true,
 		}
 		childGDEF := &gposGlyphDefinition{
-			glyphClasses: []uint16{3, 3, 1},
+			glyphClasses: []uint16{3, 3, 3},
 			hasGlyphClassDef: true,
 		}
-		if err := validateGPOSLookupFlag(0x0008, 0, parentGDEF); err != nil {
-			t.Fatalf("parent GDEF fixture does not satisfy IgnoreMarks: %v", err)
+		if err := validateGPOSLookupFlag(0x0002, 0, parentGDEF); err != nil {
+			t.Fatalf("parent GDEF fixture does not satisfy IgnoreBaseGlyphs: %v", err)
 		}
 		if err := validateGPOSLookupFlag(nestedFlag, 0, childGDEF); err != nil {
 			t.Fatalf("child GDEF fixture does not satisfy nested LookupFlag 0x%04x: %v", nestedFlag, err)
@@ -18322,7 +18322,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 		t.Fatal(err)
 	}
 	if clusters[0].XOffset != 7 {
-		t.Fatalf("parent IgnoreMarks leaked into nested lookup: offset=%v, want 7", clusters[0].XOffset)
+		t.Fatalf("parent LookupFlag prevented nested execution: offset=%v, want 7", clusters[0].XOffset)
 	}
 
 	clusters = []ShapedCluster{{GlyphID: 1, HasGlyph: true}, {GlyphID: 2, HasGlyph: true}}
@@ -46155,14 +46155,14 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnMarkFilterPrecedence(t *testing.T) {
 				hasGlyphClassDef: true,
 			}
 			childGDEF := &gposGlyphDefinition{
-				glyphClasses:          []uint16{3, 3, 1},
+				glyphClasses:          []uint16{3, 3, 3},
 				markAttachClasses:     tt.markAttachClasses,
 				markGlyphSets:         tt.markGlyphSets,
 				hasGlyphClassDef:      true,
 				hasMarkAttachClassDef: true,
 			}
-			if err := validateGPOSLookupFlag(0x0008, 0, parentGDEF); err != nil {
-				t.Fatalf("parent GDEF fixture does not satisfy IgnoreMarks: %v", err)
+			if err := validateGPOSLookupFlag(0x0002, 0, parentGDEF); err != nil {
+				t.Fatalf("parent GDEF fixture does not satisfy IgnoreBaseGlyphs: %v", err)
 			}
 			if err := validateGPOSLookupFlag(tt.lookupFlag, 0, childGDEF); err != nil {
 				t.Fatalf("child GDEF fixture does not satisfy LookupFlag 0x%04x: %v", tt.lookupFlag, err)
