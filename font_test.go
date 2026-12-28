@@ -33551,9 +33551,16 @@ func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *tes
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	cacheCoordinates := &callerCache.coordinates[0]
+	coordinates := []float64{0.5}
+	coordinateStorage := &coordinates[0]
+	context := &gposDeviceContext{Store: store, Coordinates: coordinates, variationCache: &callerCache}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	clusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2},
@@ -33608,6 +33615,12 @@ func TestGPOSContextualWholeLookupRollsBackVariationCacheAcrossLaterMatch(t *tes
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("contextual Lookup mutated caller-owned VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != cacheCoordinates {
+		t.Fatal("failed later contextual match replaced caller cache coordinate storage")
+	}
+	if len(context.Coordinates) == 0 || &context.Coordinates[0] != coordinateStorage || context.Coordinates[0] != 0.5 {
+		t.Fatal("failed later contextual match replaced or mutated caller normalized coordinates")
 	}
 }
 
