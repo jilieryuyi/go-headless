@@ -12850,3 +12850,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — MarkToMark cross-Lookup VariationIndex rollback regression committed; local verification pending.
 
 **Acceptance:** A later MarkToMark Lookup failure must roll back earlier staged mark positions and must not mutate caller-owned VariationIndex cache state.
+
+
+
+### Stage 4192 — Verify MarkToBase and MarkToLigature share first-match state within one Lookup (2026-12-28)
+
+- [x] Build a synthetic LookupList entry represented by two subtables with the same `lookupListIndex`.
+- [x] Make MarkToBase match and position a mark before the MarkToLigature subtable is visited.
+- [x] Give MarkToLigature a deliberately different anchor result so an accidental second application is observable.
+- [x] Assert the first matching attachment wins and the later same-Lookup subtable cannot replace the mark's offsets.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit regression directly to `main`: `56d8f4b922c805da127932bc0976ea8e1bc0cb14`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — same-Lookup cross-type Mark attachment match-state regression committed; local verification pending.
+
+**Acceptance:** MarkToBase and MarkToLigature subtables belonging to one LookupList entry share one first-match journal; a later subtable must not reposition an already matched mark.
