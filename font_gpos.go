@@ -2302,13 +2302,17 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 		return nil
 	}
 	type markOrigin struct{ x, y float64 }
+	initial := make([]markOrigin, len(shaped.Clusters))
 	previous := make([]markOrigin, len(shaped.Clusters))
+	for i := range shaped.Clusters {
+		initial[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
+	}
 
-	// A Lookup's subtables share one first-match journal. Distinct LookupList
-	// entries get independent journals and accumulate their successful
-	// attachment offsets in Lookup execution order. Execute the in-place
-	// helpers here so the shared journal and the shaped offsets have one
-	// transaction boundary; the snapshot below restores both offsets on error.
+	// A Lookup's subtables share one first-match journal. MarkToBase offsets
+	// accumulate across distinct Lookups, while a later MarkToLigature Lookup
+	// replaces the prior ligature attachment for a mark it covers. Execute
+	// the in-place helpers here so match state and offset changes share one
+	// transaction boundary; the snapshot below restores offsets on error.
 	processedLookups := make(map[int]bool)
 	for first := range lookups {
 		lookupIndex := lookups[first].lookupListIndex
@@ -2321,6 +2325,21 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			// result produced by earlier Lookups. The snapshot is retained only
 			// for rollback if this Lookup fails.
 			previous[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
+		}
+		// MarkToLigature positioning is a replacement attachment across
+		// distinct LookupList entries, unlike the additive MarkToBase pass.
+		// Rebase only marks covered by this Lookup; unrelated marks retain
+		// their prior offsets and the rollback snapshot remains per Lookup.
+		for i := range lookups {
+			if lookups[i].lookupListIndex != lookupIndex || !lookups[i].featureSelected || lookups[i].markLigature == nil {
+				continue
+			}
+			for clusterIndex := range shaped.Clusters {
+				if _, covered := lookups[i].markLigature.marks[shaped.Clusters[clusterIndex].GlyphID]; covered {
+					shaped.Clusters[clusterIndex].XOffset = initial[clusterIndex].x
+					shaped.Clusters[clusterIndex].YOffset = initial[clusterIndex].y
+				}
+			}
 		}
 		matched := make(map[int]bool)
 		for i := range lookups {
