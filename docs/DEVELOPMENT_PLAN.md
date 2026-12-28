@@ -1,13 +1,13 @@
 ## Stage 261 — Bound selected GPOS Lookup and subtable sibling searches (2026-12-28)
 
-- [ ] Replace repeated linear next-Lookup and next-subtable scans with sorted-sibling binary search.
-- [ ] Cap subtable payloads at the next physical Lookup header without changing cross-Lookup payload placement or malformed-offset rejection.
-- [ ] Use binary sibling bounds for SinglePos Coverage and Anchor Format 3 Device tables.
-- [ ] Add an existing-file regression with hundreds of selected lookups and reverse-ordered subtable payloads.
-- [ ] Commit production code, tests and plan directly to `main`; no new test file or dependency.
+- [x] Replace repeated linear next-Lookup and next-subtable scans with sorted-sibling binary search.
+- [x] Cap subtable payloads at the next physical Lookup header without changing cross-Lookup payload placement or malformed-offset rejection.
+- [x] Use binary sibling bounds for SinglePos Coverage and Anchor Format 3 Device tables.
+- [x] Add `TestSelectedGPOSLookupSiblingBoundsScale` in `font_test.go`: 256 selected lookups with reverse-ordered SinglePos payloads and malformed-offset rejection.
+- [x] Commit directly to `main`: `26efc8d3` (production), `e2da42d2`, `8302ab6c`, `da9970f5` (regression fixture); no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — selected GPOS lookup and nested Device sibling scans are identified; implementation and local validation are pending.
+**Status:** IN_PROGRESS — binary-search lookup/subtable/Device bounds and the 256-lookup reverse-payload regression are committed; local full-suite validation is pending.
 
 **Acceptance:** Lookup/subtable and nested Device bounds use logarithmic sibling lookup while preserving valid physical layouts and rejecting malformed overlaps.
 
