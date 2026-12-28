@@ -5,9 +5,9 @@
 - [x] Retain accepted-input invariants and deterministic repeat parsing.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
 - [x] Commit directly to `main`: `75ef9ca7`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — exclusive-bound fuzz invariants are committed; validation is blocked by the reported compile error in `TestOpenTypeContextualPositioningFormat3Parsers`. The ChainContextPos fixture has been hoisted immediately after the local Coverage helper, renamed `chainFixture`, and now exists before every truncation-matrix reference. CI is ignored.
+**Status:** COMPLETED AND LOCALLY VALIDATED — exclusive-bound fuzz invariants and the corrected fixture initialization passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Parser rejects a Format 3 table when its glyph-count or LookupList-count bound is reduced below a referenced glyph/index, while accepting the original bounds.
 
