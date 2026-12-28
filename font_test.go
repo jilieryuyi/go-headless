@@ -60069,3 +60069,81 @@ func TestGPOSNestedPairPosNeighborMutationRollsBackAfterLaterChildFailure(t *tes
 		t.Fatalf("later child failure leaked nested PairPos neighbor mutations: got %#v, want %#v", failed, initial)
 	}
 }
+
+
+// TestGPOSNestedPairPosRollbackSkipsIgnoredMarkAndNonGlyphClusters verifies that contextual SequenceIndex resolution and PairPos
+// neighbor discovery both skip non-glyph clusters and child-ignored marks,
+// while rollback still restores the complete physical cluster slice.
+func TestGPOSNestedPairPosRollbackSkipsIgnoredMarkAndNonGlyphClusters(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     make([]uint16, 14),
+		hasGlyphClassDef: true,
+	}
+	gdef.glyphClasses[13] = 3 // Mark glyph ignored by both contextual lookups.
+	makeLookups := func(failLater bool) []gposPairLookup {
+		later := gposPairAdjustment{XPlacement: 7}
+		if failLater {
+			later = gposPairAdjustment{XAdvance: -20}
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      0x0008, // IgnoreMarks.
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 1, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      0x0008,
+				glyphDefinition: gdef,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(11)<<16 | uint32(12): {
+						XPlacement: 3,
+						SecondXPlacement: 5,
+						SecondValueRecordPresent: true,
+					},
+				},
+			},
+			{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{12: later},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 1},
+		{Text: "layout-only cluster between contextual glyphs"},
+		{GlyphID: 13, HasGlyph: true, Advance: 4, XOffset: 6},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+	}
+
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("execute nested PairPos across ignored mark and non-glyph cluster: %v", err)
+	}
+	if success[1].XOffset != 4 || success[4].XOffset != 14 {
+		t.Fatalf("PairPos endpoints after filtered traversal = (%v,%v), want (4,14); clusters=%+v",
+			success[1].XOffset, success[4].XOffset, success)
+	}
+	if !reflect.DeepEqual(success[2], initial[2]) || !reflect.DeepEqual(success[3], initial[3]) {
+		t.Fatalf("PairPos changed skipped non-glyph/mark clusters: got (%+v,%+v), want (%+v,%+v)",
+			success[2], success[3], initial[2], initial[3])
+	}
+
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("later child failure = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("filtered nested PairPos failure leaked endpoint or skipped-cluster mutations: got %#v, want %#v",
+			failed, initial)
+	}
+}
