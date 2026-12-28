@@ -26612,6 +26612,42 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 }
 
 
+func TestOpenTypeGSUBContextFailureRestoresPositionMap(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}
+	positionMap := []int{8, 9, 10}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 2, LookupListIndex: 8},
+		},
+	}
+	_, _, err := applyOpenTypeContextSubstitutionRuleGraphWithMapping(
+		&clusters, 0, rule,
+		nil, nil,
+		map[uint16]map[uint16][]openTypeLigatureRule{
+			7: {1: {{OutputGlyph: 12, Components: []uint16{2}}}},
+		},
+		nil, nil, nil,
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0}, nil,
+		nil, 0, &positionMap,
+	)
+	if err == nil {
+		t.Fatal("expected invalid SequenceIndex after nested ligature to fail")
+	}
+	if len(clusters) != 2 || clusters[0].GlyphID != 1 || clusters[1].GlyphID != 2 {
+		t.Fatalf("context failure did not restore clusters: %#v", clusters)
+	}
+	if !reflect.DeepEqual(positionMap, []int{8, 9, 10}) {
+		t.Fatalf("context failure did not restore position map: got %v, want [8 9 10]", positionMap)
+	}
+}
+
+
 func TestOpenTypeGSUBDeepNestedRepeatedExpansionThenLigatureRemapsConsumedInput(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
