@@ -1,11 +1,23 @@
+## Stage 292 — Fuzz maximum OpenType ClassDef Format 1 extent (2026-12-28)
+
+- [x] Add a full-domain ClassDef Format 1 seed containing 65,535 glyph-class entries and a counterpart truncated by one byte.
+- [x] Reuse the existing generic/contextual parser differential, offset relocation, class-bound, and deterministic-output invariants.
+- [x] Keep the additions in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `f1385d68`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — maximum ClassDef Format 1 table and its one-byte-short boundary are now fuzz seeds; awaiting local full-suite validation.
+
+**Acceptance:** The complete maximum-size Format 1 table is decoded consistently by generic and contextual parsers, while the one-byte-short table is rejected without panic or partial success.
+
 ## Stage 291 — Fuzz maximum GPOS Coverage Format 1 preflight extent (2026-12-28)
 
 - [x] Add a full-domain Format 1 fuzz seed containing all 65,535 glyph IDs and its one-byte-truncated counterpart to the existing size/decoder differential fuzz target.
 - [x] Reuse the existing exact-extent, truncation, relocation, and trailing-sibling invariants; keep all tests in `font_test.go`.
 - [x] Commit the test-only change directly to `main`: `60dc0498`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum Format 1 extent and one-byte-short seeds are now part of the preflight/decoder fuzz target; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum Format 1 extent and its one-byte-short counterpart passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The complete maximum-size Format 1 table is accepted with an exact 131,074-byte extent, while the same declaration missing its final byte is rejected by the decoder and size preflight.
 
