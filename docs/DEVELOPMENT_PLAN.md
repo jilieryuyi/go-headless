@@ -1,3 +1,18 @@
+## Font Stage 4408 — diagnose repeated top-level LookupFlag failure (2026-12-29)
+
+- [x] Re-read the current `main` implementation of `gposLookupIgnoresGlyph` and the top-level contextual execution path.
+- [x] Confirm the current fixture assigns GDEF Mark class 3 to Glyph 2, the actual contextual start glyph.
+- [x] Add an explicit precondition assertion proving the fixture's LookupFlag excludes its start glyph before executing the contextual lookup.
+- [x] Compare the reported source line with the current test layout; the repeated report still points at the pre-correction assertion line, consistent with a stale local checkout.
+- [ ] Ensure the local working tree contains commit `3a85e82556c0c698073c7fe32ceb52909df30180` and this diagnostic assertion commit.
+- [ ] Run focused top-level and nested LookupFlag tests, then the full Go suite locally. Ignore all CI results.
+
+**Status:** Diagnostic assertion committed directly to `main`: `173f68be1bb4d3910d4f1e57bedd39873ef9dac3`. The current top-level fixture has Glyph 2 in GDEF class 3, and `gposLookupIgnoresGlyph(lookups[0], clusters[0].GlyphID)` must return true before the contextual executor runs. The repeated user failure still reports the pre-edit assertion line, whereas the current source has an additional fixture comment and a new precondition assertion before that line. This strongly indicates the local test was run against an older checkout. No production code change is justified by the supplied output; the execution path already rejects an ignored contextual start glyph. Local runtime verification remains pending.
+
+**Required local synchronization:** Fetch/pull the latest `main` before rerunning. If the precondition assertion itself fails on the latest source, provide that new failure; if the precondition passes but XOffset still changes, provide the exact current commit SHA and fresh focused test output so the execution-path discrepancy can be isolated.
+
+---
+
 ## Font Stage 4407 — correct top-level contextual LookupFlag regression fixture (2026-12-29)
 
 - [x] Reproduce the reported `TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph` failure from the supplied local test output.
