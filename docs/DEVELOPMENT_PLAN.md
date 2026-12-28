@@ -12250,3 +12250,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — small-set classifier fast path and threshold regressions committed; local runtime validation is pending.
 
 **Acceptance:** Small contextual rules must avoid allocating a classification map. The ninth distinct dependency must safely promote the set, preserve duplicate suppression across contextual and chained rules, and retain the existing sparse/non-sparse classification result.
+
+
+## Font Stage 4151 — Reuse the collected parent Lookup during sparse classification (2026-12-28)
+
+- [x] Collect the current LookupList entry once before sparse-path classification.
+- [x] Add an entry-based classifier that scans only the already collected parent subtables while resolving child dependencies against the full LookupList.
+- [x] Reuse the same entry slice for sparse classification, LookupFlag validation, and per-position execution.
+- [x] Preserve the existing full-scan classifier wrapper for focused tests and compatibility within the package.
+- [x] Add a regression comparing the collected-entry and full-scan classification results.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused tests, full suite, and contextual classifier benchmarks; CI results are ignored.
+
+**Status:** IN_PROGRESS — duplicate parent-lookup scan removed from the whole-Lookup sparse path; local validation is pending.
+
+**Acceptance:** The whole-Lookup executor must collect the parent entry once and reuse it without changing dependency resolution, LookupFlag error precedence, or sparse/full-staging selection.
