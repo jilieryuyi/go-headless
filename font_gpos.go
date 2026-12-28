@@ -1715,6 +1715,22 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
+	// Resolve and validate the complete child Lookup entry before creating
+	// or publishing its execution context. A missing or unsupported dependency
+	// must not leave an empty cache/match-state owner in the caller's registry.
+	if len(lookupEntry) == 0 {
+		return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", lookupListIndex)
+	}
+	for _, lookup := range lookupEntry {
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
+	}
+	for _, lookup := range lookupEntry {
+		if lookup.unsupported {
+			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
+		}
+	}
 	// Every referenced LookupList entry owns a cache distinct from its parent.
 	// The rule-scoped registry retains that context across repeated
 	// PosLookupRecords targeting the same child entry; a nil registry preserves
@@ -1731,15 +1747,7 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			lookupContexts[lookupListIndex] = lookupDeviceContext
 		}
 	}
-	found := false
 	for _, lookup := range lookupEntry {
-		found = true
-		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
-			return err
-		}
-		if lookup.unsupported {
-			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
-		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
 			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, lookupDeviceContext)
 			if err != nil {
@@ -1847,9 +1855,6 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			}
 			continue
 		}
-	}
-	if !found {
-		return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", lookupListIndex)
 	}
 	return nil
 }

@@ -1,3 +1,16 @@
+## Font Stage 4363 — do not publish contexts for invalid child Lookup entries
+
+- [x] Preflight that the referenced LookupList entry exists before allocating or registering its child execution context.
+- [x] Validate every child subtable's LookupFlag and unsupported status before publishing a context.
+- [x] Add regressions for missing entries, unsupported lookup types, and reserved LookupFlag bits.
+- [x] Keep all regression coverage in the existing `font_test.go` file.
+- [ ] Run gofmt and focused child-context / LookupFlag tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** FIX AND REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** Invalid or missing child Lookup entries return their explicit error without leaving a child context/cache in the caller's registry.
+
 ## Font Stage 4362 — keep child Lookup coordinate snapshots independent of parent mutation
 
 - [x] Add a regression that executes a VariationIndex-backed child Lookup and verifies its copied normalized-coordinate slice has independent backing storage.

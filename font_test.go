@@ -51764,6 +51764,55 @@ func TestGPOSChildLookupCoordinateSnapshotDoesNotAliasParent(t *testing.T) {
 	}
 }
 
+func TestGPOSReferencedLookupDoesNotPublishContextForInvalidEntry(t *testing.T) {
+	parent := &gposDeviceContext{Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{}}
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+
+	t.Run("missing lookup", func(t *testing.T) {
+		contexts := make(map[int]*gposDeviceContext)
+		err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, nil, nil, 7, 0, 1,
+			make(map[gposContextualExecutionKey]bool), 1, contexts, parent,
+		)
+		if err == nil || !strings.Contains(err.Error(), "LookupList index 7 was not parsed") {
+			t.Fatalf("missing child Lookup error = %v, want not-parsed error", err)
+		}
+		if len(contexts) != 0 {
+			t.Fatalf("missing child Lookup published an execution context: %#v", contexts)
+		}
+	})
+
+	t.Run("unsupported lookup", func(t *testing.T) {
+		contexts := make(map[int]*gposDeviceContext)
+		entry := []gposPairLookup{{lookupListIndex: 8, unsupported: true}}
+		err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 8, 0, 1,
+			make(map[gposContextualExecutionKey]bool), 1, contexts, parent,
+		)
+		if err == nil || err.Error() != "goheadless: contextual GPOS lookup 8 has an unsupported lookup type" {
+			t.Fatalf("unsupported child Lookup error = %v, want explicit unsupported-type error", err)
+		}
+		if len(contexts) != 0 {
+			t.Fatalf("unsupported child Lookup published an execution context: %#v", contexts)
+		}
+	})
+
+	t.Run("reserved lookup flag", func(t *testing.T) {
+		contexts := make(map[int]*gposDeviceContext)
+		entry := []gposPairLookup{{lookupListIndex: 9, lookupFlag: 0x0020, single: map[uint16]gposPairAdjustment{10: {XPlacement: 4}}}}
+		err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 9, 0, 1,
+			make(map[gposContextualExecutionKey]bool), 1, contexts, parent,
+		)
+		if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("invalid child LookupFlag error = %v, want reserved-bits error", err)
+		}
+		if len(contexts) != 0 {
+			t.Fatalf("invalid child LookupFlag published an execution context: %#v", contexts)
+		}
+	})
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
