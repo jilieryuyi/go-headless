@@ -1,3 +1,16 @@
+## Stage 347 — Use typed sorting for GPOS PairSet ranges (2026-12-28)
+
+- [x] Replace the PairPos Format 1 local `[2]int` range slice's reflection-based `sort.Slice` with Go 1.23 `slices.SortFunc`.
+- [x] Preserve ascending physical start-offset order used by the single-pass Device-vs-PairSet overlap sweep.
+- [x] Preserve equal-start ordering as equivalent for the overlap check; duplicate/overlapping PairSet structure remains governed by the existing parser validation.
+- [x] Reuse the existing PairPos Format 1 regression suite in `font_test.go`; no new test file or dependency.
+- [x] Commit implementation directly to `main`: `c9d3bffb`.
+- [ ] Obtain user local validation for this typed sorting change and complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — typed PairSet range sorting committed; awaiting user local test feedback.
+
+**Acceptance:** PairSet inline ranges are ordered by start offset without reflection-based sorting, and the Device overlap sweep retains its existing behavior.
+
 ## Stage 346 — Use typed sorting for GPOS contextual Coverage siblings (2026-12-28)
 
 - [x] Replace reflection-based `sort.Slice` on the local indexed-offset records with Go 1.23 `slices.SortFunc`.
