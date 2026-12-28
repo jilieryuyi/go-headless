@@ -1,3 +1,22 @@
+## Font Stage 4292 — Roll back repeated parent records after deep nested GSUB edits (2026-12-28)
+
+- [x] Extend the existing deep nested GSUB rollback test in `font_test.go`; no new test file.
+- [x] Let nested ContextSubst perform MultipleSubst expansion and LigatureSubst compaction before returning to the root parent.
+- [x] Execute two repeated parent SequenceIndex records that successively mutate the first expanded glyph.
+- [x] Trigger a later invalid parent SequenceIndex with a valid referenced Lookup entry, ensuring the failure occurs after the repeated parent mutations.
+- [x] Compare the complete cluster slice against a deep-copied original, including Text, GlyphID, LigatureComponents, and BreakAfter.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused deep nested rollback test and Stage 4291 mixed-remapping regression.
+- [ ] Run nested cycle/depth rollback, GSUB deletion/expansion/ligature rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — rollback regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commits:** `f8683f005e0534ebe457449a4226da0e6f65b4d3` (test extension); `2bf5962ce32a2562de3520dad6d6aeb37f19e94f` (failure diagnostic); `6ee04294787944e77d06c8729e0c04e18f9f6b34` (valid final referenced lookup fixture).
+
+**Acceptance:** A late parent-context error after successful nested expansion, ligature compaction, and repeated parent substitutions restores all original shaped clusters and their nested metadata without partial mutation.
+
+---
+
 ## Font Stage 4291 — Preserve repeated parent indexes after nested mixed expansion and ligature (2026-12-28)
 
 - [x] Extend the existing deep mixed GSUB regression in `font_test.go`; no new test file.
