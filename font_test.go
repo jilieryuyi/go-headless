@@ -52419,7 +52419,7 @@ func TestOpenTypeGSUBNestedChainContextFiltersBacktrackAndLookahead(t *testing.T
 func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true, Advance: 11, BreakAfter: true},
-		{GlyphID: 2, Text: "b", HasGlyph: true, Advance: 12},
+		{GlyphID: 2, Text: "b", HasGlyph: true, Advance: 12, BreakAfter: true},
 		{GlyphID: 3, Text: "c", HasGlyph: true, Advance: 13},
 	}
 	parent := &openTypeContextSubstitutionRule{
@@ -52437,7 +52437,7 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 	}
 	matched, removed, err := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, parent,
-		nil,
+		map[uint16]openTypeSingleSubstitutionLookup{9: {{3: 30}}},
 		map[uint16]openTypeMultipleSubstitutionLookup{
 			8: {{1: {}}},
 		},
@@ -52469,6 +52469,6 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 		t.Fatalf("nested deletion/parent remap corrupted source advances: %#v", clusters)
 	}
 	if !clusters[0].BreakAfter {
-		t.Fatalf("deletion did not preserve boundary metadata on the preceding surviving cluster: %#v", clusters)
+		t.Fatalf("nested deletion lost the surviving source cluster boundary metadata: %#v", clusters)
 	}
 }
