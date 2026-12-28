@@ -47041,3 +47041,57 @@ func TestGPOSContextualMarkToLigatureRollsBackWhenLaterRecordFails(t *testing.T)
 		t.Fatalf("later contextual record failure leaked nested MarkToLigature positioning: got %#v, want %#v", clusters, before)
 	}
 }
+
+
+func TestGPOSBaseMarkAttachmentPhaseRollsBackEarlierMarkToBaseWhenMarkToLigatureFails(t *testing.T) {
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10},
+			{GlyphID: 2, HasGlyph: true, Advance: 2, XOffset: 3, YOffset: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 10, LigatureComponents: []string{"f"}},
+			{GlyphID: 4, HasGlyph: true, Advance: 1, XOffset: 5, YOffset: 6},
+		}
+	}
+	baseLookup := gposPairLookup{
+		lookupListIndex: 30,
+		featureSelected: true,
+		markBase: &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 1, X: 20, Y: 30}},
+			},
+		},
+	}
+	ligatureLookup := gposPairLookup{
+		lookupListIndex: 31,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				3: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 2, PointIndex: 0}}}},
+			},
+		},
+	}
+
+	control := &ShapedText{Clusters: makeClusters()}
+	if err := applyGPOSBaseMarkAttachments(control, []gposPairLookup{baseLookup}, 1, nil); err != nil {
+		t.Fatalf("successful MarkToBase control: %v", err)
+	}
+	if control.Clusters[1].XOffset != 22 || control.Clusters[1].YOffset != 32 {
+		t.Fatalf("MarkToBase control offset = (%v,%v), want (22,32)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	err := applyGPOSBaseMarkAttachments(&ShapedText{Clusters: clusters}, []gposPairLookup{baseLookup, ligatureLookup}, 1, nil)
+	if err == nil {
+		t.Fatal("MarkToLigature without an outline context unexpectedly resolved Anchor format 2")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed base/ligature attachment phase leaked earlier MarkToBase positioning: got %#v, want %#v", clusters, before)
+	}
+}
