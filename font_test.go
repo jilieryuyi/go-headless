@@ -13569,6 +13569,38 @@ func TestOpenTypeGPOSPairValueRecordsRollbackVariationCacheOnSecondRecordError(t
 	}
 }
 
+func TestOpenTypeGPOSValueRecordRollsBackVariationCacheOnDeviceError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.5}})
+	if context == nil || context.variationCache == nil {
+		t.Fatal("SinglePos lookup context did not receive a VariationIndex cache")
+	}
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	cluster := &ShapedCluster{XOffset: 2, YOffset: 3, Advance: 7, YAdvance: 1}
+	before := *cluster
+	value := gposPairAdjustment{
+		XPlacement: 5, YPlacement: 6,
+		Devices: [8]*gposDeviceTable{valid, invalid},
+	}
+	if err := applyOpenTypeGPOSValueRecord(cluster, value, 1, context); err == nil {
+		t.Fatal("SinglePos unexpectedly succeeded with an invalid later Device field")
+	}
+	if !reflect.DeepEqual(*cluster, before) {
+		t.Fatalf("failed SinglePos modified cluster: got %+v want %+v", *cluster, before)
+	}
+	if context.variationCache.count != 0 {
+		t.Fatalf("failed SinglePos retained %d cache entries, want complete rollback", context.variationCache.count)
+	}
+	if context.variationCache.contextSet {
+		t.Fatal("failed SinglePos retained a cache context after rollback")
+	}
+}
+
 func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
 	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
