@@ -1,3 +1,15 @@
+## Font Stage 4353 — keep nil CursivePos Lookups side-effect free (2026-12-28)
+
+- [x] Audit the remaining public GPOS Lookup wrappers after Stage 4352 and identify CursivePos as the remaining attachment/positioning wrapper that stages glyphs and cache state before the in-place nil-Lookup guard.
+- [x] Add an early nil Lookup return to `applyOpenTypeCursivePositioningWithLookup`, before Lookup flag validation, staging, or temporary VariationIndex cache creation.
+- [x] Extend the existing `TestGPOSNilAttachmentLookupsAreSideEffectFree` in `font_test.go` to cover CursivePos, retaining assertions for glyphs, caller journals, and cache non-publication.
+- [ ] Run gofmt and focused nil-Lookup / CursivePos journal / VariationIndex cache tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** IMPLEMENTATION COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A nil CursivePos Lookup is a strict no-op before flag validation or operation staging. No new test file is added.
+
 ## Font Stage 4352 — keep nil GPOS attachment Lookups side-effect free (2026-12-28)
 
 - [x] Inspect the public MarkToBase, MarkToLigature, and MarkToMark Lookup wrappers and confirm that a nil subtable returned early only in the in-place helper, after the wrapper had already allocated an operation-local VariationIndex cache.

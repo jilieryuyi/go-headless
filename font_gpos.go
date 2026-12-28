@@ -3353,7 +3353,7 @@ func applySelectedGPOSCursiveSubtableInPlace(shaped *ShapedText, lookup *gposCur
 }
 
 func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil {
+	if shaped == nil || lookup == nil {
 		return nil
 	}
 	// Direct callers may bypass the selected-pass preflight. Validate the

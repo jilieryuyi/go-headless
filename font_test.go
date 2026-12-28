@@ -54488,4 +54488,8 @@ func TestGPOSNilAttachmentLookupsAreSideEffectFree(t *testing.T) {
 	apply("MarkToMark", func(shaped *ShapedText, flags *gposPairLookup, context *gposDeviceContext) error {
 		return applyOpenTypeMarkToMarkWithLookup(shaped, nil, flags, 1, context)
 	})
+	apply("CursivePos", func(shaped *ShapedText, flags *gposPairLookup, context *gposDeviceContext) error {
+		return applyOpenTypeCursivePositioningWithLookup(shaped, nil, flags, 1, context)
+	})
+
 }
