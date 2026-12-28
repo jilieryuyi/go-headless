@@ -1,3 +1,16 @@
+## Font Stage 4385 — repair child-context rollback regression compilation and ownership probe (2026-12-29)
+
+- [x] Fix the misplaced target-cluster snapshot assertion: keep it inside the lazy-cache rollback test where its snapshot is declared.
+- [x] Remove the resulting unused snapshot declaration from the preceding retained-cache test.
+- [x] Replace illegal Go map identity comparison with a mutation-observation probe through the retained map reference.
+- [x] Preserve the cluster rollback assertion in the intended MarkToBase-then-CursivePos failure scenario.
+- [ ] Run gofmt and the reported focused lazy-cache rollback test locally.
+- [ ] Run the child-context failure and GPOS cache/cursive rollback regression group. CI results remain ignored.
+
+**Status:** COMPILATION FIX COMMITTED TO `main`; local Go formatting and runtime tests remain pending user verification.
+
+**Acceptance:** The reported undefined/unused `beforeClusters` and illegal map comparison compile errors are eliminated; the tests still verify cluster rollback and Cursive Match State map ownership.
+
 ## Font Stage 4384 — preserve Cursive Match State map identity on failed child re-entry (2026-12-29)
 
 - [x] Audit the existing child-context CursivePos failure regression for state-container ownership coverage.

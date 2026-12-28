@@ -52212,9 +52212,6 @@ func TestGPOSReferencedLookupFailurePreservesExistingChildContext(t *testing.T) 
 	if len(child.Coordinates) == 0 || &child.Coordinates[0] != contextCoordinatesStorage || child.Coordinates[0] != 0.5 {
 		t.Fatal("failed re-entry replaced or mutated the retained child coordinate snapshot")
 	}
-	if !reflect.DeepEqual(clusters, beforeClusters) {
-		t.Fatalf("failed re-entry changed target clusters: got %#v, want %#v", clusters, beforeClusters)
-	}
 }
 
 func TestGPOSReferencedLookupFailureDoesNotPublishLazyCacheOnExistingContext(t *testing.T) {
@@ -52275,11 +52272,20 @@ func TestGPOSReferencedLookupFailureDoesNotPublishLazyCacheOnExistingContext(t *
 	if child.variationCache != nil {
 		t.Fatalf("failed re-entry published a lazy cache on the existing context: %#v", child.variationCache)
 	}
-	if child.cursiveMatchState != cursiveState || !reflect.DeepEqual(cursiveState, cursiveStateBefore) {
+	if !reflect.DeepEqual(child.cursiveMatchState, cursiveStateBefore) {
 		t.Fatalf("failed re-entry changed existing cursive state: got %v, want %v", child.cursiveMatchState, cursiveStateBefore)
 	}
+	const ownershipProbe = uint64(13)<<32 | 14
+	cursiveState[ownershipProbe] = true
+	if !child.cursiveMatchState[ownershipProbe] {
+		t.Fatal("failed re-entry replaced the caller-owned cursive match-state map")
+	}
+	delete(cursiveState, ownershipProbe)
 	if len(child.Coordinates) != 1 || &child.Coordinates[0] != contextCoordinates || child.Coordinates[0] != 0.5 {
 		t.Fatal("failed re-entry replaced or mutated existing child coordinate storage")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed re-entry changed target clusters: got %#v, want %#v", clusters, beforeClusters)
 	}
 }
 
