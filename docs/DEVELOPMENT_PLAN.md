@@ -1,3 +1,17 @@
+## Stage 334 — Index OpenType Script and Feature sibling boundaries (2026-12-28)
+
+- [x] Replace FeatureList validation's per-Feature linear scan of sorted sibling starts with binary search.
+- [x] Replace ScriptList validation's per-Script linear scan with binary search.
+- [x] Replace per-LangSys linear sibling-boundary scans with binary search over deduplicated sorted offsets.
+- [x] Add 2,048-entry reverse-physical-order Feature, Script, and LangSys regression coverage in existing `font_test.go`.
+- [x] Commit implementation directly to `main`: `7a8743d8`.
+- [x] Commit scale regressions directly to `main`: `ef035874`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — common GSUB/GPOS directory validation now resolves Feature, Script, and LangSys sibling ends in logarithmic time; awaiting user-local full-suite validation.
+
+**Acceptance:** All three validators preserve reverse-ordered physical payload support and existing malformed-offset behavior while avoiding quadratic sibling-boundary scans.
+
 ## Stage 333 — Index GPOS FeatureList sibling boundaries (2026-12-28)
 
 - [x] Validate all FeatureRecord offsets once and retain both record-order offsets and a sorted sibling-boundary index.
