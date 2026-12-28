@@ -26825,7 +26825,7 @@ func TestOpenTypeGSUBChainContextMultipleExpansionPreservesMarkFilteringSetIndex
 		MarkFilteringSet: 0,
 		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
 		GlyphDefinition: &gposGlyphDefinition{
-			glyphClasses: []uint16{0, 1, 3, 1, 1, 1},
+			glyphClasses: []uint16{0, 1, 1, 3, 1, 1},
 			markGlyphSets: [][]uint16{{4}},
 			hasGlyphClassDef: true,
 		},
@@ -26878,7 +26878,7 @@ func TestOpenTypeGSUBChainContextMultipleExpansionPreservesFilteredSequenceIndex
 		LookupFlag: 0x0008, // IgnoreMarks.
 		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
 		GlyphDefinition: &gposGlyphDefinition{
-			glyphClasses: []uint16{0, 1, 3, 1, 1, 1},
+			glyphClasses: []uint16{0, 1, 1, 3, 1, 1},
 			hasGlyphClassDef: true,
 		},
 		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
