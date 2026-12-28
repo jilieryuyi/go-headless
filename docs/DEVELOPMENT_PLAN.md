@@ -1,3 +1,20 @@
+## Font Stage 4302 — Correct filtered MarkToMark vertical-offset expectations (2026-12-28)
+
+- [x] Trace the reported failure in `TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph` to the expected-value calculation rather than changing production positioning behavior.
+- [x] Preserve the existing horizontal advance compensation across the filtered intermediate mark and first child.
+- [x] Correct the first chained child expectation to `(5,25)`: GPOS mark attachment offsets include the parent's Y origin and anchor delta, while the intervening horizontal advances affect X only.
+- [x] Correct the second chained child expectation to `(17,52)`: inherit the first child's resolved Y origin and apply the next anchor delta without subtracting horizontal advances from Y.
+- [ ] Run the focused filtered-intermediate MarkToMark regression locally.
+- [ ] Run the cross-Lookup MarkToMark, rollback, and full local Go test suites. CI results are ignored.
+
+**Status:** EXPECTED-VALUE CORRECTION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `8567e504bb710d9b9c4e59e0b1b07627bf868e36`.
+
+**Acceptance:** Chained MarkToMark expected offsets follow the two-dimensional anchor equations: horizontal run advances adjust X; they are not incorrectly subtracted from Y.
+
+---
+
 ## Font Stage 4301 — Verify MarkToMark parent-offset propagation across LookupList entries (2026-12-28)
 
 - [x] Extend the existing `TestGPOSMarkToMarkRunsAfterBaseAttachment` module test; do not create a new test file.
