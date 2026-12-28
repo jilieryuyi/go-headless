@@ -338,6 +338,9 @@ type gposPairLookup struct {
 	unsupported bool
 	// Occurrence-keyed match state shared by subtables from the same Lookup.
 	matchedAttachmentGlyphs map[int]bool
+	// priorMarkToBaseAttachments tracks marks attached by an earlier distinct MarkToBase Lookup.
+	// Subsequent MarkToBase anchors add their anchor delta without subtracting the run advance again.
+	priorMarkToBaseAttachments map[int]bool
 	matchedCursivePairs map[uint64]bool
 	markBase *gposMarkBaseLookup
 	markLigature *gposMarkLigatureLookup
@@ -2381,6 +2384,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 	// the in-place helpers here so match state and offset changes share one
 	// transaction boundary; the snapshot below restores offsets on error.
 	processedLookups := make(map[int]bool)
+	priorMarkToBaseAttachments := make(map[int]bool)
 	for first := range lookups {
 		lookupIndex := lookups[first].lookupListIndex
 		if processedLookups[lookupIndex] {
@@ -2414,6 +2418,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				continue
 			}
 			pairs := lookups[i]
+			pairs.priorMarkToBaseAttachments = priorMarkToBaseAttachments
 			if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
 				continue
 			}
@@ -3583,9 +3588,14 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToBase mark-anchor subtraction overflow")
 		}
-		newXOffset -= precedingAdvance
-		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-			return errors.New("goheadless: GPOS MarkToBase advance adjustment overflow")
+		if flags == nil || !flags.priorMarkToBaseAttachments[i] {
+			newXOffset -= precedingAdvance
+			if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+				return errors.New("goheadless: GPOS MarkToBase advance adjustment overflow")
+			}
+		}
+		if flags != nil && flags.priorMarkToBaseAttachments != nil {
+			flags.priorMarkToBaseAttachments[i] = true
 		}
 		if flags != nil && flags.matchedAttachmentGlyphs != nil {
 			flags.matchedAttachmentGlyphs[i] = true
