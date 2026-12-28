@@ -61314,7 +61314,7 @@ func TestGPOSSparseRollbackRestoresOverlappingPairPosNeighbors(t *testing.T) {
 		t.Fatalf("failed overlapping PairPos transaction leaked cluster changes: got %#v, want %#v", failed, initial)
 	}
 	for index := 1; index <= 3; index++ {
-		if got, ok := journal[index]; !ok || got != initial[index] {
+		if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
 			t.Fatalf("transaction journal[%d] = (%#v, %v), want original cluster %#v",
 				index, got, ok, initial[index])
 		}
