@@ -37357,6 +37357,24 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 		if err != nil || !reflect.DeepEqual(glyphs, again) {
 			t.Fatalf("Coverage Format 2 parsing is not deterministic: first=%v second=%v err=%v data=%x", glyphs, again, err, data)
 		}
+
+		// Re-encode the expanded sequence as adjacent one-glyph ranges. The
+		// alternative segmentation must preserve glyph order and coverage
+		// indices exactly, including gaps between the original ranges.
+		split := make([]byte, 4+len(glyphs)*6)
+		binary.BigEndian.PutUint16(split[0:2], 2)
+		binary.BigEndian.PutUint16(split[2:4], uint16(len(glyphs)))
+		for i, glyph := range glyphs {
+			record := split[4+i*6 : 10+i*6]
+			binary.BigEndian.PutUint16(record[0:2], glyph)
+			binary.BigEndian.PutUint16(record[2:4], glyph)
+			binary.BigEndian.PutUint16(record[4:6], uint16(i))
+		}
+		splitGlyphs, splitErr := parseOpenTypeCoverage(split, glyphCount)
+		if splitErr != nil || !reflect.DeepEqual(glyphs, splitGlyphs) {
+			t.Fatalf("Coverage Format 2 split-range round-trip mismatch: original=%v split=%v err=%v data=%x",
+				glyphs, splitGlyphs, splitErr, data)
+		}
 	})
 }
 
