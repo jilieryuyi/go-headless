@@ -4361,6 +4361,38 @@ func TestGPOSMarkToMarkSubtablePrecedenceIsScopedToLookup(t *testing.T) {
 }
 
 
+// TestApplyOpenTypeMarkToMarkResolvesChainedParentOffsets verifies that a
+// child mark uses the already-resolved offset of its parent mark, not the
+// parent's original unpositioned origin.
+func TestApplyOpenTypeMarkToMarkResolvesChainedParentOffsets(t *testing.T) {
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 5, Y: 6}},
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 7, Y: 8}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			4: {{X: 50, Y: 40}},
+			3: {{X: 20, Y: 30}},
+		},
+		classCount: 1,
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 4, HasGlyph: true, Advance: 100},
+		{GlyphID: 3, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 1); err != nil {
+		t.Fatalf("apply chained MarkToMark attachments: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != -55 || got.YOffset != 34 {
+		t.Fatalf("parent mark offset = (%v,%v), want (-55,34)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != -42 || got.YOffset != 56 {
+		t.Fatalf("child mark offset = (%v,%v), want (-42,56) using resolved parent origin", got.XOffset, got.YOffset)
+	}
+}
+
+
 func TestApplyOpenTypeMarkToMarkIncludesIgnoredGlyphAdvances(t *testing.T) {
 	lookup := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{
