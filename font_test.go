@@ -53201,6 +53201,15 @@ func TestGPOSReferencedLookupValidatesEntryBeforeAbsentTargetNoOp(t *testing.T) 
 			want: "require a GDEF GlyphClassDef",
 		},
 		{
+			name: "mark attachment type requires missing GDEF MarkAttachClassDef",
+			entry: []gposPairLookup{{
+				lookupListIndex: 11,
+				lookupFlag:      0x0100,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+			}},
+			want: "MarkAttachmentType requires a GDEF MarkAttachClassDef",
+		},
+		{
 			name: "mark filtering set index out of range",
 			entry: []gposPairLookup{{
 				lookupListIndex: 11,
