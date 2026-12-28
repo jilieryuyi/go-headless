@@ -2590,7 +2590,8 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 		if offset<markRecordEnd||offset>len(markArray)-6{return nil,errors.New("goheadless: invalid GPOS MarkRecord anchor offset")}
 		markOffsets=append(markOffsets,offset)
 	}
-	orderedMarks:=append([]int(nil),markOffsets...);sort.Ints(orderedMarks)
+	sort.Ints(markOffsets)
+	orderedMarks := markOffsets
 	for i:=1;i<len(orderedMarks);i++ { if orderedMarks[i]==orderedMarks[i-1] { return nil,errors.New("goheadless: duplicate GPOS MarkArray anchor offset") } }
 	markAnchor := func(offset int) []byte {
 		end := contextualSiblingEnd(offset, orderedMarks, len(markArray))
@@ -2608,7 +2609,8 @@ func parseOpenTypeMarkToBasePositioning(data []byte, glyphCount uint16) (*gposMa
 			baseOffsets=append(baseOffsets,offset)
 		}
 	}
-	orderedBases:=append([]int(nil),baseOffsets...);sort.Ints(orderedBases)
+	sort.Ints(baseOffsets)
+	orderedBases := baseOffsets
 	for i:=1;i<len(orderedBases);i++ { if orderedBases[i]==orderedBases[i-1] { return nil,errors.New("goheadless: duplicate GPOS BaseArray anchor offset") } }
 	baseAnchor := func(offset int) []byte {
 		end := contextualSiblingEnd(offset, orderedBases, len(baseArray))
@@ -2814,8 +2816,8 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 		}
 		markAnchorOffsets = append(markAnchorOffsets, offset)
 	}
-	orderedMarkAnchors := append([]int(nil), markAnchorOffsets...)
-	sort.Ints(orderedMarkAnchors)
+	sort.Ints(markAnchorOffsets)
+	orderedMarkAnchors := markAnchorOffsets
 	for i := 1; i < len(orderedMarkAnchors); i++ {
 		if orderedMarkAnchors[i] == orderedMarkAnchors[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS MarkArray anchor offset")
@@ -2877,8 +2879,8 @@ func parseOpenTypeMarkToLigaturePositioning(data []byte, glyphCount uint16) (*gp
 				anchorOffsets = append(anchorOffsets, offset)
 			}
 		}
-		orderedAnchors := append([]int(nil), anchorOffsets...)
-		sort.Ints(orderedAnchors)
+		sort.Ints(anchorOffsets)
+		orderedAnchors := anchorOffsets
 		for j := 1; j < len(orderedAnchors); j++ {
 			if orderedAnchors[j] == orderedAnchors[j-1] {
 				return nil, errors.New("goheadless: duplicate GPOS LigatureAttach anchor offset")
@@ -2960,8 +2962,8 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 		}
 		mark1Offsets = append(mark1Offsets, offset)
 	}
-	orderedMark1 := append([]int(nil), mark1Offsets...)
-	sort.Ints(orderedMark1)
+	sort.Ints(mark1Offsets)
+	orderedMark1 := mark1Offsets
 	for i := 1; i < len(orderedMark1); i++ {
 		if orderedMark1[i] == orderedMark1[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS Mark1Array anchor offset")
@@ -2997,8 +2999,8 @@ func parseOpenTypeMarkToMarkPositioning(data []byte, glyphCount uint16) (*gposMa
 			mark2Offsets = append(mark2Offsets, offset)
 		}
 	}
-	orderedMark2 := append([]int(nil), mark2Offsets...)
-	sort.Ints(orderedMark2)
+	sort.Ints(mark2Offsets)
+	orderedMark2 := mark2Offsets
 	for i := 1; i < len(orderedMark2); i++ {
 		if orderedMark2[i] == orderedMark2[i-1] {
 			return nil, errors.New("goheadless: duplicate GPOS Mark2Array anchor offset")
