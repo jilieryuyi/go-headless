@@ -1,3 +1,17 @@
+## Stage 382 — Avoid allocating indices for failed GPOS contextual candidates (2026-12-28)
+
+- [x] Audit the contextual matcher and identify the unconditional `Input` index-slice allocation before Input, Backtrack, and Lookahead validation.
+- [x] Validate the complete contextual rule before allocating the returned Input indices; materialize the short Input sequence only after a successful match.
+- [x] Add allocation regressions to the existing `font_test.go` for first/middle Input misses and Backtrack/Lookahead misses, covering both linear and parser-proven binary membership.
+- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
+- [ ] Obtain the Stage 380 expanded ten-run distribution benchmark to quantify successful-match re-scan cost and failed-match allocation reduction.
+
+**Status:** IMPLEMENTED ON MAIN — unsuccessful contextual candidates now return before allocating the Input index slice. Successful matches perform a second short Input scan to build the indices consumed by PosLookupRecords. Allocation assertions cover both membership strategies; local test and benchmark validation is pending.
+
+**Acceptance:** Every tested failed candidate performs zero allocations; successful candidates preserve exact Input indices and positioning behavior; benchmark results quantify the trade-off before further matcher changes.
+
+---
+
 ## Stage 381 — Verify sorted-membership provenance for parsed GPOS contextual rules (2026-12-28)
 
 - [x] Audit every parser path that sets `gposContextRule.sortedGlyphSets`: Coverage Format 3, ClassDef-expanded ContextPos Format 2, and chained contextual formats.
