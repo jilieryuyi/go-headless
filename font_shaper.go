@@ -124,6 +124,21 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 	return applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters, start, rule, substitutions, multiples, ligatures, nestedContexts, nestedReverseChains, nestedChainContexts, lookupFlag, markFilteringSet, gdef, nestedFlags, nestedMarkSets, path, depth, nil)
 }
 
+// cloneOpenTypeShapedClusters snapshots cluster values without sharing the
+// mutable ligature-component slices. Contextual GSUB rollback must restore
+// source-component metadata even when a nested ligature grows or rewrites it.
+func cloneOpenTypeShapedClusters(clusters []ShapedCluster) []ShapedCluster {
+	if clusters == nil {
+		return nil
+	}
+	cloned := make([]ShapedCluster, len(clusters))
+	copy(cloned, clusters)
+	for i := range cloned {
+		cloned[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+	}
+	return cloned
+}
+
 func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedCluster, start int, rule *openTypeContextSubstitutionRule, substitutions map[uint16]openTypeSingleSubstitutionLookup, multiples map[uint16]openTypeMultipleSubstitutionLookup, ligatures map[uint16]map[uint16][]openTypeLigatureRule, nestedContexts map[uint16][]*openTypeContextSubstitutionRule, nestedReverseChains map[uint16][]*openTypeReverseChainSingleSubstitutionRule, nestedChainContexts map[uint16][]*openTypeChainContextSubstitutionRule, lookupFlag, markFilteringSet uint16, gdef *gposGlyphDefinition, nestedFlags, nestedMarkSets map[uint16]uint16, path *openTypeGSUBNestedLookupPath, depth int, positionMap *[]int) (matchedResult bool, removedResult []int, resultErr error) {
 	defer func() {
 		if resultErr != nil {
@@ -139,7 +154,7 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	}
 	// A contextual lookup is one ordered operation: if a nested action fails,
 	// restore every substitution/removal made by this rule before returning.
-	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
+	originalClusters := cloneOpenTypeShapedClusters(*clusters)
 	originalPositionMap := []int(nil)
 	if positionMap != nil {
 		originalPositionMap = append([]int(nil), (*positionMap)...)
@@ -445,7 +460,7 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]Shape
 	}
 	// ChainContextSubst is transactional just like ContextSubst: a nested
 	// lookup error must not expose earlier substitutions or position-map edits.
-	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
+	originalClusters := cloneOpenTypeShapedClusters(*clusters)
 	originalPositionMap := []int(nil)
 	if positionMap != nil {
 		originalPositionMap = append([]int(nil), (*positionMap)...)
