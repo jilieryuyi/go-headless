@@ -1,3 +1,14 @@
+## Font Stage 4122 — Reject malformed GPOS LookupList offsets (2026-12-28)
+
+- [x] Add duplicate LookupList Offset16 coverage.
+- [x] Add offsets into the LookupList offset array and beyond the bounded list.
+- [x] Keep regression cases in existing `font_test.go`; commit `852a164c`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — LookupList offset regressions are committed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4121 — Reject malformed GPOS Lookup header boundaries (2026-12-28)
 
 - [x] Add regression cases for subtable offsets into a Lookup header, into a sibling Lookup header, and outside the LookupList.
