@@ -61374,3 +61374,41 @@ func TestGPOSSparseRollbackPreservesPreexistingCallerJournalEntries(t *testing.T
 		}
 	}
 }
+
+
+// TestGPOSSparseRollbackRestoresPairPosTargetWhenRightNeighborFails verifies
+// a PairPos record rolls back its first-glyph mutation when applying the
+// second-glyph value record fails validation.
+func TestGPOSSparseRollbackRestoresPairPosTargetWhenRightNeighborFails(t *testing.T) {
+	lookups := []gposPairLookup{{
+		lookupListIndex: 1,
+		format1: map[uint32]gposPairAdjustment{
+			uint32(11)<<16 | uint32(12): {XAdvance: 2, SecondXAdvance: -100},
+		},
+	}}
+	records := []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 11, XOffset: 1},
+		{GlyphID: 12, HasGlyph: true, Advance: 13, XOffset: 2},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	journal := make(map[int]ShapedCluster)
+
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, lookups, records, []int{1}, 1,
+		nil, 0, nil, journal,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse PairPos = (matched=%v, err=%v), want right-neighbor negative-advance failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("right-neighbor failure leaked partial PairPos mutation: got %#v, want %#v", failed, initial)
+	}
+	for _, index := range []int{1, 2} {
+		if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
+			t.Fatalf("PairPos failure journal[%d] = (%#v, %v), want original cluster %#v",
+				index, got, ok, initial[index])
+		}
+	}
+}
