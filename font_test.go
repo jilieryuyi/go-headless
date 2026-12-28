@@ -18286,7 +18286,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 		// Each LookupList entry carries its own GDEF association. Keep the
 		// presence bit explicit rather than relying on the class slice alone.
 		parentGDEF := &gposGlyphDefinition{
-			glyphClasses: []uint16{3, 3, 1},
+			glyphClasses: []uint16{3, 3, 3},
 			hasGlyphClassDef: true,
 		}
 		childGDEF := &gposGlyphDefinition{
@@ -18302,7 +18302,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 		return []gposPairLookup{
 			{
 				lookupListIndex: 0,
-				lookupFlag: 0x0008, // Parent ignores marks while matching other input positions.
+				lookupFlag: 0x0002, // Parent ignores base glyphs; both context inputs are marks.
 				glyphDefinition: parentGDEF,
 				contextual: []gposContextRule{{
 					Input: [][]uint16{{1}, {2}},
@@ -46151,7 +46151,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnMarkFilterPrecedence(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			parentGDEF := &gposGlyphDefinition{
-				glyphClasses:     []uint16{3, 3, 1},
+				glyphClasses:     []uint16{3, 3, 3},
 				hasGlyphClassDef: true,
 			}
 			childGDEF := &gposGlyphDefinition{
@@ -46171,7 +46171,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnMarkFilterPrecedence(t *testing.T) {
 			lookups := []gposPairLookup{
 				{
 					lookupListIndex: 0,
-					lookupFlag:      0x0008,
+					lookupFlag:      0x0002,
 					glyphDefinition: parentGDEF,
 					contextual: []gposContextRule{{
 						Input:   [][]uint16{{1}, {2}},
