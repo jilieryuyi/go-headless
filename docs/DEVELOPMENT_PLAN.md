@@ -9,9 +9,9 @@
 - [ ] Run gofmt and the focused Stage 4424–4426 nested GPOS tests locally.
 - [ ] Run the full Go test suite locally. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (implementation committed; repository-wide test execution remains pending).
+**Task status:** IN_PROGRESS (both precedence directions are now covered in the test fixture; local formatting and Go execution remain pending).
 
-**Status:** Added three context-zone cases to the existing font module test file. Each case compares MarkAttachmentType-only behavior against MarkFilteringSet-only and combined `0x0210` behavior. The selected mark set contains the intervening Mark even though its attachment class differs from the lookup's attachment type; the filtering-set rule therefore keeps that glyph visible and blocks the contextual match in Backtrack, Input, and Lookahead. The test also verifies the terminal SinglePos is reached when MarkAttachmentType alone excludes the Mark and that the visible Mark is never positioned. Committed in `43ff1f71acc2a59bd1a4553dc84380a577a84f8b`. Local formatting and runtime validation remain pending; CI results are intentionally ignored.
+**Status:** Expanded the existing `font_test.go` test to six context-zone/policy cases. Each zone now tests both precedence directions: a filtering-set member with a mismatching attachment class must remain visible, and a nonmember with a matching attachment class must be ignored. For each fixture, the test compares MarkAttachmentType-only behavior with MarkFilteringSet-only and combined `0x0210` behavior. This verifies that the filtering set controls both inclusion and exclusion across Backtrack, Input, and Lookahead. The terminal SinglePos is reached only when the intervening Mark is ignored; the Mark itself remains unchanged. Initial test committed in `43ff1f71acc2a59bd1a4553dc84380a577a84f8b`; bidirectional precedence expansion committed in `be9242ee123d90af3b7e809cba14c732232aba77`. Local gofmt and runtime validation remain pending because this session has no local Go workspace; CI results are intentionally ignored.
 
 **Acceptance:** A referenced ChainContextPos Lookup must apply UseMarkFilteringSet precedence over MarkAttachmentType consistently in all three context zones, without shifting the PosLookupRecord target or mutating a Mark that remains visible.
 
