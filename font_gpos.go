@@ -1785,9 +1785,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	// PosLookupRecords targeting the same child entry; a nil registry preserves
 	// the one-call isolation used by direct callers.
 	lookupDeviceContext, hasLookupContext := lookupContexts[lookupListIndex]
-	// A nil registry value is equivalent to an absent entry. Treat it as
-	// uninitialized rather than entering the retained-context rollback path,
-	// which requires a concrete context owner.
+	// A nil registry value is equivalent to an absent entry for execution,
+	// but preserve the caller's original map shape if this attempt fails.
+	hadNilLookupContext := hasLookupContext && lookupDeviceContext == nil
 	if !hasLookupContext || lookupDeviceContext == nil {
 		lookupDeviceContext = gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
 		if lookupDeviceContext == nil {
@@ -1803,7 +1803,11 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			// contexts remain owned by their caller.
 			defer func() {
 				if resultErr != nil {
-					delete(lookupContexts, lookupListIndex)
+					if hadNilLookupContext {
+						lookupContexts[lookupListIndex] = nil
+					} else {
+						delete(lookupContexts, lookupListIndex)
+					}
 				}
 			}()
 		}
