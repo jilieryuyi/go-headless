@@ -34439,8 +34439,9 @@ func TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState(t *testing.T) {
 		contextSet:   true,
 	}
 	parentCoordinates := []float64{0.5}
+	font := &FontContainer{}
 	parent := &gposDeviceContext{
-		Store: store, Coordinates: parentCoordinates,
+		Font: font, PPEM: 16, Store: store, Coordinates: parentCoordinates,
 		variationCache: parentCache, cursiveMatchState: parentState,
 	}
 	child := gposLookupDeviceContext(parent)
@@ -34449,6 +34450,9 @@ func TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState(t *testing.T) {
 	}
 	if child == parent {
 		t.Fatal("lookup context factory reused the parent Context")
+	}
+	if child.Font != font || child.PPEM != 16 || child.Store != store {
+		t.Fatal("lookup context did not preserve immutable font/device inputs")
 	}
 	if child.variationCache == nil || child.variationCache == parentCache {
 		t.Fatal("lookup context did not receive a fresh VariationIndex cache")
@@ -34466,6 +34470,13 @@ func TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState(t *testing.T) {
 		t.Fatalf("lookup context changed coordinate snapshots: child=%v parent=%v cache=%v",
 			child.Coordinates, parentCoordinates, parentCache.coordinates)
 	}
+	// The child owns a stable coordinate snapshot after factory return; later
+	// caller mutations must not silently change this Lookup's cache identity.
+	parentCoordinates[0] = 0.75
+	if child.Coordinates[0] != 0.5 {
+		t.Fatalf("parent coordinate mutation changed child snapshot to %v, want 0.5", child.Coordinates[0])
+	}
+	parentCoordinates[0] = 0.5
 	// The parent remains the owner of both its original cache and match map.
 	const ownershipProbe = uint64(5)<<32 | 6
 	parentState[ownershipProbe] = true
