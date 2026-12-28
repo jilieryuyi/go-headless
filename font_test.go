@@ -22458,8 +22458,9 @@ func TestGPOSBaseMarkSubtablesShareVariationIndexCache(t *testing.T) {
 			{GlyphID: 1, HasGlyph: true, Advance: 5},
 			{GlyphID: markGlyph, HasGlyph: true},
 		}}
-		if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, makeLookup(markGlyph), nil, 2, context); err != nil {
-			t.Fatalf("apply MarkToBase subtable for mark %d: %v", markGlyph, err)
+		flags := &gposPairLookup{lookupListIndex: 90}
+		if err := applySelectedGPOSMarkToBaseSubtableInPlace(shaped, makeLookup(markGlyph), flags, 2, context); err != nil {
+			t.Fatalf("apply selected MarkToBase subtable for mark %d: %v", markGlyph, err)
 		}
 	}
 	if context.variationCache.count != 1 {
