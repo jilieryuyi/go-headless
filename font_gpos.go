@@ -4147,70 +4147,70 @@ func matchOpenTypeContextRule(clusters []ShapedCluster, position int, rule gposC
 // lookahead sequences in the glyph stream visible to this lookup. Glyphs
 // excluded by LookupFlag are skipped, while returned indices continue to
 // reference the original cluster slice for PosLookupRecord execution.
+func nextVisibleOpenTypeContextGlyph(clusters []ShapedCluster, from, step int, lookup *gposPairLookup) (int, bool) {
+	for index := from; index >= 0 && index < len(clusters); index += step {
+		cluster := clusters[index]
+		if !cluster.HasGlyph {
+			continue
+		}
+		if lookup != nil && gposLookupIgnoresGlyph(*lookup, cluster.GlyphID) {
+			continue
+		}
+		return index, true
+	}
+	return 0, false
+}
+
 func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, rule gposContextRule, lookup *gposPairLookup) ([]int, bool) {
 	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || len(rule.Input) == 0 {
 		return nil, false
 	}
-	containsGlyph := func(allowed []uint16, glyph uint16) bool {
-		for _, candidate := range allowed {
-			if candidate == glyph {
-				return true
-			}
-		}
-		return false
-	}
 
-	// Build the lookup-visible glyph stream once. Keeping its original cluster
-	// indices makes contextual matching and subsequent PosLookupRecord dispatch
-	// agree about skipped marks, bases, ligatures, and non-glyph clusters.
-	visible := make([]int, 0, len(clusters))
-	start := -1
-	for i := range clusters {
-		cluster := clusters[i]
-		if !cluster.HasGlyph {
-			continue
-		}
-		// LookupFlag filters glyphs around the current glyph, not the
-		// current glyph itself. Nested lookups apply their own flags later
-		// when the PosLookupRecord is dispatched.
-		if i != position && lookup != nil && gposLookupIgnoresGlyph(*lookup, cluster.GlyphID) {
-			continue
-		}
-		if i == position {
-			start = len(visible)
-		}
-		visible = append(visible, i)
-	}
-	if start < 0 {
-		return nil, false
-	}
-
+	// Walk the visible glyph stream directly instead of materializing a
+	// cluster-index slice for every candidate rule. The current glyph is
+	// always retained; LookupFlag filtering applies only to surrounding glyphs.
 	inputIndices := make([]int, len(rule.Input))
-	for i, allowed := range rule.Input {
-		streamIndex := start + i
-		if streamIndex >= len(visible) {
+	inputIndices[0] = position
+	cursor := position + 1
+	for i, allowed := range rule.Input[1:] {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, 1, lookup)
+		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
-		clusterIndex := visible[streamIndex]
-		if !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
-			return nil, false
-		}
-		inputIndices[i] = clusterIndex
+		inputIndices[i+1] = clusterIndex
+		cursor = clusterIndex + 1
 	}
-	for i, allowed := range rule.Backtrack {
-		streamIndex := start - 1 - i
-		if streamIndex < 0 || !containsGlyph(allowed, clusters[visible[streamIndex]].GlyphID) {
+	for _, allowed := range rule.Input[:1] {
+		if !containsOpenTypeGlyph(allowed, clusters[position].GlyphID) {
 			return nil, false
 		}
 	}
-	lookaheadStart := start + len(rule.Input)
-	for i, allowed := range rule.Lookahead {
-		streamIndex := lookaheadStart + i
-		if streamIndex >= len(visible) || !containsGlyph(allowed, clusters[visible[streamIndex]].GlyphID) {
+
+	cursor = position - 1
+	for _, allowed := range rule.Backtrack {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, -1, lookup)
+		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
+		cursor = clusterIndex - 1
+	}
+	for _, allowed := range rule.Lookahead {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, cursor, 1, lookup)
+		if !ok || !containsOpenTypeGlyph(allowed, clusters[clusterIndex].GlyphID) {
+			return nil, false
+		}
+		cursor = clusterIndex + 1
 	}
 	return inputIndices, true
+}
+
+func containsOpenTypeGlyph(allowed []uint16, glyph uint16) bool {
+	for _, candidate := range allowed {
+		if candidate == glyph {
+			return true
+		}
+	}
+	return false
 }
 
 type gposDeviceAdjustment struct {
