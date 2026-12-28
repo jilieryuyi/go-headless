@@ -1,12 +1,13 @@
 ## Stage 289 — Verify empty and unsupported GPOS Coverage Format tables (2026-12-28)
 
-- [ ] Add regressions confirming zero-record Format 1 and Format 2 tables decode to empty Coverage results.
-- [ ] Add table-driven rejection checks for unsupported Coverage format identifiers, including 0, 3, and 0xFFFF.
-- [ ] Assert unsupported formats return errors and no partial glyph list.
-- [ ] Keep all tests in the existing `font_test.go`; no new test file or production change unless a defect is exposed.
+- [x] Add regressions confirming zero-record Format 1 and Format 2 tables decode to empty Coverage results.
+- [x] Add table-driven rejection checks for unsupported Coverage format identifiers, including 0, 3, and 0xFFFF.
+- [x] Assert unsupported formats return errors and no partial glyph list.
+- [x] Keep all tests in the existing `font_test.go`; no new test file or production change unless a defect is exposed.
+- [x] Commit directly to `main`: `fad7a4a9`.
 - [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — truncated headers and records are covered; empty valid tables and unsupported format identifiers need explicit boundary tests.
+**Status:** IN_PROGRESS — empty supported formats and unsupported format identifiers are covered; user-local full-suite validation remains pending.
 
 **Acceptance:** Empty tables in supported formats are handled consistently, and unsupported format identifiers are rejected without output.
 
