@@ -1,3 +1,18 @@
+## Font Stage 4395 — verify LookupFlag preflight across attachment and contextual phases (2026-12-29)
+
+- [x] Confirm the current `main` validator rejects reserved LookupFlag bits `0x0020`, `0x0040`, and `0x0080` through the shared `0x00e0` mask.
+- [x] Confirm contextual parent and recursively referenced child Lookup entries validate their complete subtable groups before execution.
+- [x] Confirm the base-mark attachment phase independently preflights selected Lookup entries before applying MarkToBase/MarkToLigature mutations.
+- [ ] Add focused regressions in the existing `font_test.go` suite proving a malformed selected MarkToBase/MarkToLigature sibling prevents all earlier attachment mutations.
+- [ ] Extend the same atomicity check to the MarkToMark/Cursive phase where a malformed selected sibling follows a valid attachment lookup.
+- [ ] Run gofmt and focused attachment/contextual LookupFlag tests on the exact current `main` checkout; then run the broader GPOS attachment, contextual, sparse-rollback, and cache-rollback groups locally. Ignore CI results.
+
+**Status:** `TODO`. Source inspection is complete; no new production defect is established. Stage 4394 already covers all three reserved bits at contextual parent/child execution boundaries. This follow-up targets the separate multi-phase attachment pipeline, where a selected lookup may execute before the contextual phase is reached. Keep production validation strict and do not alter it without a reproducible current-main failure. This execution environment can inspect and commit repository files through GitHub but does not provide a local Go checkout/test runner, so local formatting and runtime results must remain explicitly pending.
+
+**Acceptance:** Every invalid selected LookupFlag is rejected before any selected attachment phase mutates clusters; valid LookupFlags, attachment ordering, VariationIndex cache ownership, and rollback behavior remain unchanged.
+
+---
+
 ## Font Stage 4394 — cover every reserved GPOS contextual LookupFlag bit (2026-12-29)
 
 - [x] Re-read the current `main` GPOS LookupFlag validator and the contextual parent/child execution paths.
