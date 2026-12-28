@@ -51643,6 +51643,41 @@ func TestGPOSSparseContextualRulesRollbackAcrossLaterMatchFailure(t *testing.T) 
 	}
 }
 
+func TestGPOSContextualLookupRefreshesChildCacheAcrossExecutions(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	coordinates := []float64{0.25}
+	context := &gposDeviceContext{Store: store, Coordinates: coordinates}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 0, contextual: []gposContextRule{{
+			Input: [][]uint16{{5}},
+			Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		}}},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{
+			5: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+		}},
+	}
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err != nil {
+		t.Fatalf("first contextual Lookup execution: %v", err)
+	}
+	if clusters[0].Advance != 12 {
+		t.Fatalf("first contextual Lookup advance = %v, want 12 at coordinate 0.25", clusters[0].Advance)
+	}
+	coordinates[0] = 0.5
+	clusters[0].Advance = 10
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err != nil {
+		t.Fatalf("second contextual Lookup execution: %v", err)
+	}
+	if clusters[0].Advance != 14 {
+		t.Fatalf("second contextual Lookup advance = %v, want 14 at coordinate 0.5 (stale child cache reused)", clusters[0].Advance)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

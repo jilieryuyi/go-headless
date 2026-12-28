@@ -1,3 +1,14 @@
+## Font Stage 4360 — ensure contextual child caches do not survive a Lookup execution
+
+- [x] Add an integration regression that executes the same contextual Lookup twice against one caller context.
+- [x] Change the caller's normalized coordinate between executions and assert the second child SinglePos computes the new VariationIndex delta.
+- [x] Keep the regression in the existing `font_test.go` suite.
+- [ ] Run gofmt and focused contextual cache lifecycle tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A child Lookup cache from an earlier complete contextual execution cannot supply a stale VariationIndex result after caller coordinates change.
 ## Font Stage 4359 — prove the first sparse rule commits before later-rule rollback
 
 - [x] Strengthen the cross-rule sparse rollback regression with an isolated control execution of the first rule.
