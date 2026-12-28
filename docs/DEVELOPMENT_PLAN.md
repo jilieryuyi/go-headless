@@ -7,7 +7,7 @@
 
 **Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commit:** `0ecd6506b9ed9a678b3db23dec622af5a0ad3a89`.
+**Commits:** `0ecd6506b9ed9a678b3db23dec622af5a0ad3a89` (regression), `8cc63fc314198f92d8b412bfe57a25410dbdc66f` (plan).
 
 **Acceptance:** A failure after a successful MarkToLigature replacement rolls back all earlier base/ligature attachment offsets; no partial replacement or advance-history state escapes the phase transaction.
 
