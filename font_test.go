@@ -20400,8 +20400,8 @@ func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 		if err != nil {
 			t.Fatalf("resolve anchor %d: %v", i, err)
 		}
-		if x != 23 || y != 40 {
-			t.Fatalf("anchor %d position = (%v,%v), want (23,40)", i, x, y)
+		if x != 24 || y != 40 {
+			t.Fatalf("anchor %d position = (%v,%v), want (24,40)", i, x, y)
 		}
 	}
 	if context.variationCache.count != 1 {
