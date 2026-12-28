@@ -46312,6 +46312,7 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 1},
 			{SequenceIndex: 1, LookupListIndex: 4}, // The consumed second input now addresses the ligature.
+			{SequenceIndex: 1, LookupListIndex: 5}, // Repeating that source index must still address the ligature.
 			{SequenceIndex: 2, LookupListIndex: 3},
 		},
 	}
@@ -46333,8 +46334,9 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
 			3: {{3: 30}},
 			4: {{10: 11}},
+			5: {{11: 12}},
 		},
-		NestedLookupFlags: map[uint16]uint16{1: 0, 2: 0, 3: 0},
+		NestedLookupFlags: map[uint16]uint16{1: 0, 2: 0, 3: 0, 4: 0, 5: 0},
 	}
 	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
 		&clusters, 0, parent, lookup, &openTypeGSUBNestedLookupPath{}, 0,
@@ -46348,9 +46350,9 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 	if len(clusters) != 2 {
 		t.Fatalf("cluster count = %d, want 2 after nested ligature: %#v", len(clusters), clusters)
 	}
-	if clusters[0].GlyphID != 11 || clusters[0].Text != "ab" ||
+	if clusters[0].GlyphID != 12 || clusters[0].Text != "ab" ||
 		clusters[1].GlyphID != 30 || clusters[1].Text != "c" {
-		t.Fatalf("parent SequenceIndex after nested ligature removal = %#v, want [11:ab 30:c]", clusters)
+		t.Fatalf("repeated parent SequenceIndex after nested ligature removal = %#v, want [12:ab 30:c]", clusters)
 	}
 	if !reflect.DeepEqual(clusters[0].LigatureComponents, []string{"a", "b"}) {
 		t.Fatalf("nested ligature component mapping = %#v, want [a b]", clusters[0].LigatureComponents)
