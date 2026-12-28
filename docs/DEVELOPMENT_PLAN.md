@@ -22,7 +22,7 @@
 - [x] Replace the invalid `math.NaN()` coordinate (the anchor coordinate is `int16`) with the runtime-invalid Anchor Format 2 fixture; no production-code change is required.
 - [ ] Run focused MarkToMark transaction tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — test fixture compile error corrected and committed directly to `main` as `14ae5fae`; local verification is pending because this repository interface does not provide a local Go execution environment. CI results are ignored.
+**Status:** IN PROGRESS — test fixture compile error corrected and committed directly to `main` as `14ae5fae`. Subsequent local feedback still reports `math.NaN()` at the old Cursive and MarkToMark fixture locations; inspection of current `main` confirms both locations now use valid `AnchorFormat: 2` fixtures and neither contains a NaN coordinate. This indicates the tested local checkout does not yet include the current `main` contents. Synchronize local `main` before rerunning the focused tests. Local execution is unavailable through the repository interface; CI results are ignored.
 
 **Acceptance:** A failure in any later MarkToMark subtable rolls back all earlier subtable positioning in the phase.
 
