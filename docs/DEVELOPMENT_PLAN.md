@@ -1,12 +1,24 @@
+## Stage 289 — Verify empty and unsupported GPOS Coverage Format tables (2026-12-28)
+
+- [ ] Add regressions confirming zero-record Format 1 and Format 2 tables decode to empty Coverage results.
+- [ ] Add table-driven rejection checks for unsupported Coverage format identifiers, including 0, 3, and 0xFFFF.
+- [ ] Assert unsupported formats return errors and no partial glyph list.
+- [ ] Keep all tests in the existing `font_test.go`; no new test file or production change unless a defect is exposed.
+- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — truncated headers and records are covered; empty valid tables and unsupported format identifiers need explicit boundary tests.
+
+**Acceptance:** Empty tables in supported formats are handled consistently, and unsupported format identifiers are rejected without output.
+
 ## Stage 288 — Reject truncated GPOS Coverage Format 2 headers (2026-12-28)
 
 - [x] Add table-driven regressions for all incomplete header lengths (0 through 3 bytes) before the four-byte Coverage Format 2 header is complete.
 - [x] Assert the parser rejects each truncated header without panic or partial output.
 - [x] Keep tests in the existing `font_test.go`; no new test file or production changes unless a parser defect is exposed.
 - [x] Commit directly to `main`: `cb2c79a8`.
-- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — all four incomplete header lengths are covered; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — all four incomplete header lengths were safely rejected and passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Inputs of lengths 0, 1, 2, and 3 are all rejected safely by the Format 2 parser.
 
