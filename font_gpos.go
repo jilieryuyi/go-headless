@@ -2298,6 +2298,22 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 // MarkToMark. A MarkToMark child depends on the already-positioned parent
 // mark, even when the font's selected Feature records list "mkmk" first.
 func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	if shaped == nil || len(shaped.Clusters) == 0 {
+		return nil
+	}
+	// The base/ligature phase spans multiple LookupList entries. Keep the
+	// entire phase private until every selected Lookup succeeds so callers
+	// outside the outer GPOS transaction receive the same all-or-nothing
+	// guarantee as the MarkToMark phase.
+	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
+	if err := applyGPOSBaseMarkAttachmentsInPlace(staged, lookups, scale, deviceContext); err != nil {
+		return err
+	}
+	copy(shaped.Clusters, staged.Clusters)
+	return nil
+}
+
+func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
 	if shaped == nil {
 		return nil
 	}
