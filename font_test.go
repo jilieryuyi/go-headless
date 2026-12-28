@@ -61195,3 +61195,73 @@ func TestGPOSSparseRollbackRestoresRetainedVariationCacheBackingState(t *testing
 			cache.coordinates, originalCacheCoordinateValue)
 	}
 }
+
+func TestGPOSSparseRollbackRestoresRetainedVariationCacheAcrossRepeatedLookupRecords(t *testing.T) {
+	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
+	if err != nil {
+		t.Fatalf("parse ItemVariationStore fixture: %v", err)
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	var cache gposVariationDeviceCache
+	seedContext := &gposDeviceContext{Store: store, Coordinates: []float64{1}, variationCache: &cache}
+	seed := ShapedCluster{Advance: 20}
+	if err := applyOpenTypeGPOSValueRecord(&seed, gposPairAdjustment{
+		Devices: [8]*gposDeviceTable{nil, nil, device},
+	}, 1, seedContext); err != nil {
+		t.Fatalf("seed retained VariationIndex cache: %v", err)
+	}
+	if cache.count != 1 || !cache.contextSet || len(cache.coordinates) != 1 {
+		t.Fatalf("seed cache = %+v, want one context-bound entry", cache)
+	}
+	originalCacheCoordinates := cache.coordinates
+	originalCacheCoordinateValue := append([]float64(nil), cache.coordinates...)
+	originalCacheValue := cache
+
+	retainedContext := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5}, variationCache: &cache,
+	}
+	contexts := map[int]*gposDeviceContext{1: retainedContext}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 1,
+		single: map[uint16]gposPairAdjustment{
+			11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+			12: {XAdvance: -20},
+		},
+	}}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 1},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8},
+		{GlyphID: 12, HasGlyph: true, Advance: 8},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, lookups, records, []int{1, 2}, 1,
+		nil, 0, nil, nil, contexts,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse transaction = (matched=%v, err=%v), want negative-advance failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("failed repeated-record transaction leaked cluster changes: got %#v, want %#v", failed, initial)
+	}
+	if contexts[1] != retainedContext {
+		t.Fatalf("failed repeated-record transaction replaced retained child context: got %p, want %p", contexts[1], retainedContext)
+	}
+	if retainedContext.variationCache != &cache {
+		t.Fatalf("failed repeated-record transaction replaced retained cache pointer: got %p, want %p", retainedContext.variationCache, &cache)
+	}
+	if cache.coordinates == nil || &cache.coordinates[0] != &originalCacheCoordinates[0] {
+		t.Fatalf("failed repeated-record transaction replaced cache coordinate backing storage")
+	}
+	if !reflect.DeepEqual(cache, originalCacheValue) {
+		t.Fatalf("failed repeated-record transaction changed retained cache: got %+v, want %+v", cache, originalCacheValue)
+	}
+	if !reflect.DeepEqual(cache.coordinates, originalCacheCoordinateValue) {
+		t.Fatalf("failed repeated-record transaction changed retained cache coordinates: got %v, want %v",
+			cache.coordinates, originalCacheCoordinateValue)
+	}
+}
