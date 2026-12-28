@@ -1656,9 +1656,10 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
-	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
-		return nil
-	}
+	// Validate the complete referenced LookupList entry even when this
+	// invocation's target is absent or filtered out. A missing target is a
+	// no-op for execution, but it must not hide malformed LookupFlag metadata
+	// on the referenced entry (including a malformed sibling subtable).
 	for _, lookup := range allLookups {
 		if lookup.lookupListIndex != lookupListIndex {
 			continue
@@ -1666,6 +1667,9 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 			return err
 		}
+	}
+	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
+		return nil
 	}
 	return applyGPOSReferencedLookupAtValidated(clusters, allLookups, lookupListIndex, target, scale, active, depth, deviceContexts...)
 }
