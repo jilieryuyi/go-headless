@@ -4,9 +4,9 @@
 - [x] Decode each distinct Device or VariationIndex offset once per class matrix and reuse the immutable result across ValueRecords.
 - [x] Add a regression in the existing `font_test.go` covering 1,024 class cells, reversed Device references, shared targets, and overlapping sibling rejection.
 - [x] Commit directly to `main`: `bca3708f` (production), `ebe64dae` (regression).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — boundary lookup and per-subtable Device reuse are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — shared Device decoding and the 1,024-cell regression passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Shared Device targets resolve consistently across class-matrix cells without repeated decoding; distinct targets and overlapping sibling boundaries retain their existing behavior.
 
@@ -16,9 +16,9 @@
 - [x] Replace the nested Device-versus-PairSet overlap scan with a sorted interval check, preserving rejection of overlapping inline records.
 - [x] Add regression coverage in the existing `font_test.go` for 1,024 reversed physical PairSets and shared Device references, including overlap rejection.
 - [x] Commit directly to `main`: `b1faba66` (production), `cb667748` (regression).
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — sorted sibling lookup and interval sweep are committed; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — sorted sibling lookup, interval sweep and the reversed-PairSet regression passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** PairPos Format 1 retains existing parsing and overlap semantics while avoiding repeated linear scans over sorted sibling boundaries.
 
