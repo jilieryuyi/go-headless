@@ -1,12 +1,24 @@
+## Stage 274 — Verify GPOS Coverage Format 2 segmentation invariance (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageFormat2` target to re-encode every accepted expanded glyph as an adjacent one-glyph range.
+- [x] Assign monotonically increasing `StartCoverageIndex` values and compare the alternate parse with the original expanded glyph sequence.
+- [x] Retain original range ordering, continuity, bounds, and deterministic parsing assertions.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — alternate Format 2 segmentation differential coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Any accepted Format 2 Coverage glyph sequence must remain identical when re-encoded as adjacent one-glyph ranges with corresponding sequential coverage indices.
+
 ## Stage 273 — Verify GPOS Coverage table offset invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target to relocate accepted Coverage tables behind multiple nonzero prefixes.
 - [x] Surround relocated tables with distinct guard bytes and compare decoded glyph sequences.
 - [x] Retain decoder/preflight agreement, encoded-size, ordering, and glyph-bound assertions.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — guarded offset-relocation metamorphic coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — guarded Coverage table relocation and glyph-sequence invariance passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Every accepted Coverage table must decode to the same glyph sequence when relocated to different offsets in a buffer with unrelated surrounding bytes.
 
@@ -16,9 +28,9 @@
 - [x] Shift every sibling offset by the same prefix length and surround the payload with distinct guard bytes.
 - [x] Compare the relocated parse with the original sibling results, preserving duplicate/shared-offset and reversed-order coverage.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — guarded offset-translation metamorphic coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — guarded Coverage sibling relocation and offset-translation invariance passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Translating the complete Coverage payload and every sibling offset by the same amount must preserve the decoded sibling associations, regardless of surrounding guard bytes.
 
