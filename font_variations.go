@@ -1185,7 +1185,7 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	}
 	var result float64
 	if len(data.Deltas[innerIndex]) != len(data.RegionIndices) {
-		return 0, fmt.Errorf("goheadless: ItemVariationData delta row has %d values for %d region indices", len(data.Deltas[innerIndex]), len(data.RegionIndices))
+		return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d delta row has %d values for %d region indices", outerIndex, innerIndex, len(data.Deltas[innerIndex]), len(data.RegionIndices))
 	}
 	for i, regionIndex := range data.RegionIndices {
 		if int(regionIndex) >= len(store.Regions) {
