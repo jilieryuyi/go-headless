@@ -50807,6 +50807,33 @@ func TestGPOSRepeatedPosLookupRecordsShareChildVariationIndexCache(t *testing.T)
 	}
 }
 
+func TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{}}
+	anchor := &gposMarkBaseAnchor{
+		AnchorFormat: 3,
+		X: 10,
+		Y: 20,
+		XDevice: &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
+	}
+	for i := 0; i < 2; i++ {
+		x, y, err := effectiveGPOSAnchorPositionForGlyph(anchor, context, 1, 1)
+		if err != nil {
+			t.Fatalf("resolve Anchor format 3 on pass %d: %v", i, err)
+		}
+		if x != 14 || y != 20 {
+			t.Fatalf("Anchor format 3 position on pass %d = (%v,%v), want (14,20)", i, x, y)
+		}
+		if context.variationCache.count != 1 {
+			t.Fatalf("Anchor format 3 pass %d retained %d VariationIndex entries, want one memoized entry", i, context.variationCache.count)
+		}
+	}
+}
+
 func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
 	t.Log("GPOS attachment cache diagnostic revision: 8397242")
 	store := &itemVariationStore{
