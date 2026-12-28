@@ -1,3 +1,15 @@
+## Font Stage 4376 — make nil-receiver handling explicit before context validation (2026-12-29)
+
+- [x] Trace the reported nil-receiver panic to the early evaluation guard ordering and verify the nil Device no-op contract.
+- [x] Make the nil cache receiver the first explicit guard; preserve zero-value success for a nil Device and return an error for a non-nil VariationIndex Device.
+- [x] Extend the existing nil-receiver regression to cover a non-nil Device with a nil context, ensuring the nil receiver is rejected without dereferencing context.
+- [ ] Run gofmt and the focused nil receiver / nil context tests locally.
+- [ ] Run the complete GPOS VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** DEFENSIVE NIL-RECEIVER GUARD AND REGRESSION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** A nil cache receiver never panics for nil or non-nil Device/context combinations; nil Device remains a no-op, while actual VariationIndex evaluation without a cache returns an error.
+
 ## Font Stage 4375 — validate retained GPOS cache coordinate snapshots (2026-12-29)
 
 - [x] Review cache context matching and identify malformed retained coordinate snapshots that could otherwise be treated as a simple context miss and silently rebound.
