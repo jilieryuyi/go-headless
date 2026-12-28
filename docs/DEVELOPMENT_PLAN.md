@@ -14471,3 +14471,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — transactional rollback is now enforced at the ChainContextSubst graph boundary, including direct-root use. Local formatting and test execution have not been performed in this environment; do not treat the regression as passing until the user reports local results.
 
 **Commits:** `90d08a67faa71521205345a4eda7e39a2075a6cc` (implementation), `952646bda9c7b3599535a0a1dad597de46d046c8` (regression).
+
+
+### Font Stage 4269 — Track ChainContextSubst lookups in recursion path (2026-12-28)
+
+- [x] Seed the active nested-lookup path with the root LookupIndex when executing a top-level GSUB Type-6 lookup.
+- [x] Enter each referenced ChainContextSubst LookupListIndex before executing its rules, and leave it on both normal completion and error paths.
+- [x] Preserve the existing ContextSubst path handling so mixed Type-5/Type-6 recursion is detected regardless of which lookup family is the root.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` and the focused mixed ContextSubst/ChainContextSubst cycle regression locally.
+- [ ] Re-run the nested child IgnoreMarks test against the exact checked-out commit and trace the child rule if it still fails; current source passes the child LookupFlag into the child ContextSubst matcher, so the local failure must be reproduced before changing that logic.
+
+**Status:** IMPLEMENTED — recursion-path coverage now includes root and nested ChainContextSubst edges. Local Go tests have not been executed here. The empty-run report remains a local-source/remote-source discrepancy; current main's test assertion accepts the exact reported error substring. The three omitted failures remain untriaged until their names and diagnostics are supplied.
+
+**Commit:** `807a5f3e38bb21e80f8fbfa49f86f9b00d36f094`.
