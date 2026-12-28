@@ -42858,6 +42858,56 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	}
 
 }
+func BenchmarkOpenTypeContextualLookupTransaction(b *testing.B) {
+	for _, size := range []int{64, 1024, 16384} {
+		for _, matched := range []bool{false, true} {
+			name := "miss"
+			if matched {
+				name = "match"
+			}
+			b.Run(fmt.Sprintf("clusters_%d/%s", size, name), func(b *testing.B) {
+				clusters := make([]ShapedCluster, size)
+				for i := range clusters {
+					clusters[i] = ShapedCluster{GlyphID: 6, HasGlyph: true}
+				}
+				if matched {
+					clusters[0].GlyphID = 5
+				}
+				lookups := []gposPairLookup{
+					{
+						lookupListIndex: 0,
+						contextual: []gposContextRule{{
+							Input:   [][]uint16{{5}},
+							Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+						}},
+					},
+					{
+						lookupListIndex: 1,
+						single:          map[uint16]gposPairAdjustment{5: {XPlacement: 7}},
+					},
+				}
+				active := make(map[gposContextualExecutionKey]bool)
+				got, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+				if err != nil || got != matched {
+					b.Fatalf("transaction fixture matched=%v, err=%v; want matched=%v", got, err, matched)
+				}
+				if matched && clusters[0].XOffset != 7 {
+					b.Fatalf("transaction fixture XOffset=%v, want 7", clusters[0].XOffset)
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					clusters[0].XOffset = 0
+					got, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+					if err != nil || got != matched {
+						b.Fatalf("transaction benchmark matched=%v, err=%v; want matched=%v", got, err, matched)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestOpenTypeContextRuleMismatchDoesNotAllocateInputIndices(t *testing.T) {
 	rule := gposContextRule{
 		Backtrack: [][]uint16{{8}},
