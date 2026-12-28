@@ -1,3 +1,15 @@
+## Font Stage 4335 — correct repeated MarkToLigature cache test input (2026-12-28)
+
+- [x] Inspect both newly reported failures against the current `main` test and implementation.
+- [x] Fix the MarkToLigature repeat test to restore the original mark origin `(3,4)` before the second invocation. The prior test reset it to `(0,0)` but still expected the original-origin result `(6,22)`; the implementation correctly returned `(3,18)` for the changed input.
+- [x] Preserve the intended contract: repeated calls verify VariationIndex cache reuse with identical input geometry, not idempotence when the caller changes the mark's origin.
+- [x] Keep MarkToMark's checked-in expectation at `3` for its fixture (parent advance 10, parent anchor X=14, mark anchor X=1). A local expectation of `13` does not match this fixture and must not be implemented by dropping the required parent-advance compensation.
+- [ ] Run the supplied focused test command locally after syncing `main`; then run the complete Go test suite.
+ 
+**Status:** CODE AND TEST FIX COMMITTED; LOCAL VERIFICATION PENDING. CI is intentionally excluded. Tests remain consolidated in `font_test.go`.
+
+---
+
 ## Font Stage 4334 follow-up — reconcile MarkToMark wrapper offset regression (2026-12-28 23:26 +08:00)
 
 - [x] Consume the latest supplied local failure: `TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess` reports actual XOffset 3 and expected 13.
