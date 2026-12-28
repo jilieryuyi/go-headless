@@ -1,6 +1,7 @@
 ## Stage 448 — Roll back GPOS VariationIndex cache across later contextual matches
 
 - [x] Add a multi-position contextual Lookup regression: an earlier match successfully resolves a PairPos VariationIndex, then a later match fails during SinglePos advance validation.
+- [x] Add a success-only control proving the earlier PairPos really applies its VariationIndex delta before the rollback scenario is exercised.
 - [x] Assert the entire shaped-cluster slice is restored after the later-position error.
 - [x] Assert the caller-owned VariationIndex cache remains unchanged.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
