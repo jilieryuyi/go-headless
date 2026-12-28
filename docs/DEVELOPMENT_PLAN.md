@@ -1,3 +1,18 @@
+## Stage 446 — Roll back VariationIndex cache writes when PairPos fails
+
+- [x] Treat the lookup-scoped VariationIndex cache as part of the two-ValueRecord PairPos transaction.
+- [x] Snapshot the cache before applying the first ValueRecord and restore it if either ValueRecord fails.
+- [x] Add a regression where the first glyph's VariationIndex succeeds but the second glyph references an invalid VariationIndex.
+- [x] Verify both glyph clusters and the cache return to their exact pre-operation state.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — PairPos now rolls back cache mutations together with its staged glyph updates on either ValueRecord error. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** A failed two-glyph PairPos operation must leave both glyph state and lookup cache state unchanged.
+
+---
+
 ## Stage 445 — Isolate VariationIndex cache entries across PairPos Lookup contexts
 
 - [x] Execute the same PairPos VariationIndex reference through two separately created Lookup contexts with different normalized coordinates.
