@@ -12696,3 +12696,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — implementation and stronger regression are committed; local runtime verification is pending.
 
 **Acceptance:** A Lookup cache is allocated and bound to its immutable store/coordinate identity before any lookup operation. A later Lookup created from a mutated caller context cannot change either the first Lookup's cache key or its memoized value.
+
+
+### Stage 4180 — Pinpoint unexpected GPOS cache invalidation in coordinate-scope regression (2026-12-28)
+
+- [x] Extend the existing coordinate-scope test to assert the first Lookup still has exactly one memoized entry immediately before the final cache hit.
+- [x] Assert the cache store pointer and normalized-coordinate identity still match the first Lookup before reevaluation, with diagnostic output that distinguishes identity invalidation from value corruption.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit the diagnostic regression directly to `main`: `a7b1c11a54b32553d5a7af7fedb739471fe82917`.
+- [ ] Await the focused local test result to identify whether the remaining failure is an unexpected cache reset or cache-entry mutation. CI results are ignored.
+
+**Status:** IN PROGRESS — diagnostic assertions are committed; local runtime verification is pending.
+
+**Acceptance:** The coordinate-scope regression reports the precise cache invariant that fails before the final VariationIndex lookup, rather than only reporting the changed delta.
