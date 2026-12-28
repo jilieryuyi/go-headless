@@ -2238,7 +2238,30 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// have populated caches before a later child fails; discard only contexts
 	// created by this invocation, preserving contexts owned by its caller.
 	createdLookupContexts := make([]int, 0, len(records))
-	rollbackCreatedLookupContexts := func() {
+	type retainedLookupContextSnapshot struct {
+		lookupIndex int
+		context     *gposDeviceContext
+		cache       *gposVariationDeviceCache
+		cacheValue  gposVariationDeviceCache
+		coordinates []float64
+	}
+	retainedLookupContexts := make([]retainedLookupContextSnapshot, 0, len(records))
+	seenRetainedLookupContexts := make(map[int]struct{}, len(records))
+	rollbackLookupContexts := func() {
+		// Restore contexts that were already owned by the caller before this
+		// rule began. Per-record rollback only reaches the state immediately
+		// before the failing record; it cannot undo successful earlier records
+		// in this same sparse transaction.
+		for i := len(retainedLookupContexts) - 1; i >= 0; i-- {
+			snapshot := retainedLookupContexts[i]
+			if snapshot.cache != nil {
+				copy(snapshot.coordinates, snapshot.cacheValue.coordinates)
+				snapshot.cacheValue.coordinates = snapshot.coordinates
+				*snapshot.cache = snapshot.cacheValue
+			}
+			snapshot.context.variationCache = snapshot.cache
+			childLookupContexts[snapshot.lookupIndex] = snapshot.context
+		}
 		for _, lookupIndex := range createdLookupContexts {
 			delete(childLookupContexts, lookupIndex)
 		}
@@ -2266,12 +2289,30 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				undo = append(undo, undoEntry{index: right, value: clusters[right]})
 			}
 		}
-		_, hadLookupContext := childLookupContexts[dependency.lookupListIndex]
+		retainedContext, hadLookupContext := childLookupContexts[dependency.lookupListIndex]
+		if hadLookupContext {
+			if _, captured := seenRetainedLookupContexts[dependency.lookupListIndex]; !captured {
+				snapshot := retainedLookupContextSnapshot{
+					lookupIndex: dependency.lookupListIndex,
+					context:     retainedContext,
+					cache:       retainedContext.variationCache,
+				}
+				if snapshot.cache != nil {
+					snapshot.cacheValue = *snapshot.cache
+					snapshot.coordinates = snapshot.cache.coordinates
+					// Preserve both the original backing storage and its contents
+					// if a future cache operation mutates the slice in place.
+					snapshot.cacheValue.coordinates = append([]float64(nil), snapshot.coordinates...)
+				}
+				retainedLookupContexts = append(retainedLookupContexts, snapshot)
+				seenRetainedLookupContexts[dependency.lookupListIndex] = struct{}{}
+			}
+		}
 		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, childLookupContexts, deviceContext); err != nil {
 			for i := len(undo) - 1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
-			rollbackCreatedLookupContexts()
+			rollbackLookupContexts()
 			return true, err
 		}
 		if !hadLookupContext {

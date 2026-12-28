@@ -16355,3 +16355,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** REGRESSION COVERAGE COMMITTED TO `main`; local Go formatting and runtime validation are pending. This stage strengthens the test's independent rollback oracles and does not claim a production fix. Do not mark complete until local test feedback is received.
 
 **Commit:** `bf73ffad5328694d8ff5a1d57854078faa60453c`.
+
+
+## Font Stage 4388 — roll back retained child caches across sparse rule failures (2026-12-29)
+
+- [x] Trace the sparse SinglePos transaction: per-record child rollback restored only the state immediately before the failing record, leaving successful earlier-record cache writes in a caller-retained child context.
+- [x] Snapshot each pre-existing child Lookup context once at sparse-rule entry, including its original cache pointer, cache contents, and coordinate backing storage.
+- [x] On a later record failure, restore all pre-existing child caches to the rule-entry state while preserving context/cache/slice ownership; continue removing contexts created by the failed rule.
+- [x] Add a regression in existing `font_test.go`: first record successfully rebinds/populates a retained child cache, second record fails with an invalid VariationIndex, and the complete sparse rule must restore clusters and child cache.
+- [ ] Run gofmt and the focused retained-child sparse rollback regression locally.
+- [ ] Run sparse contextual cache-sharing/rollback tests, nested contextual rollback tests, and the full local Go suite. Ignore all CI results.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED; local Go formatting/runtime validation pending user feedback. No new test file was added.
+
+**Commit:** pending.
