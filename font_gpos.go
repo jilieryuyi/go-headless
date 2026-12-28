@@ -1543,7 +1543,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, deviceContexts...); err != nil { return err }
 			}
 			if lookup.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
+				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, deviceContexts...); err != nil { return err }
 			}
 			if lookup.markMark != nil {
 				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }

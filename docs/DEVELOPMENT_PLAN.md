@@ -1,3 +1,15 @@
+## Stage 393 — Normalize all referenced lookup context forwarding (2026-12-28)
+
+- [x] Pass the original variadic device-context slice to every referenced contextual, mark attachment, and cursive helper that accepts variadic contexts.
+- [x] Keep first-context extraction only for SinglePos and PairPos ValueRecord APIs whose signatures require a single pointer.
+- [x] Verify the edited function body contains no standalone deviceContext identifier.
+- [ ] User to confirm the tested checkout contains the current main commit and rerun focused contextual tests.
+- [ ] Resume allocation profiling after the package builds.
+
+**Status:** SOURCE NORMALIZATION COMMITTED TO MAIN. The current GitHub main source at the previous HEAD already had no undefined deviceContext identifier in this function. The reported compiler diagnostics therefore do not match that source snapshot; this stage additionally makes all variadic forwarding consistent. No local Go tests were run.
+
+---
+
 ## Stage 392 — Explicit device-context forwarding (2026-12-28)
 
 - [x] Remove the local deviceContext variable from applyGPOSReferencedLookupAt.
