@@ -1,3 +1,18 @@
+## Font Stage 4211 — Apply contextual LookupFlag to the first input glyph (2026-12-28)
+
+- [x] Trace top-level and nested ContextPos/ChainContextPos start-glyph filtering.
+- [x] Apply the current contextual Lookup's LookupFlag to its first input glyph at every recursion depth.
+- [x] Add a regression proving a top-level IgnoreMarks contextual Lookup does not execute on a mark start glyph.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run the focused contextual LookupFlag tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — implementation and regression are committed directly to `main`; local Go verification is pending because this execution environment cannot resolve GitHub for a repository checkout. CI results are ignored.
+
+**Acceptance:** A ContextPos/ChainContextPos Lookup must not match when its first input glyph is excluded by that Lookup's own LookupFlag. This rule applies equally to top-level and referenced contextual Lookups.
+
+---
+
 
 
 ### Stage 4209 — Preserve mixed attachment first-match precedence across Lookups (2026-12-28)
