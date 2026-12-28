@@ -4590,6 +4590,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 		flag uint16
 		filterSet [][]uint16
 		attachClasses []uint16
+		hasMarkAttachClassDef bool
 	}{
 		{
 			name: "UseMarkFilteringSet",
@@ -4600,6 +4601,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			name: "MarkAttachmentType",
 			flag: 0x0200,
 			attachClasses: []uint16{0, 0, 1, 2},
+			hasMarkAttachClassDef: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4612,7 +4614,7 @@ func TestApplyOpenTypeCursiveHonorsGDEFMarkFilteringAndAttachmentType(t *testing
 			gdef := &gposGlyphDefinition{
 				glyphClasses: []uint16{0, 0, 3, 0},
 				markAttachClasses: tc.attachClasses,
-				hasMarkAttachClassDef: tc.name == "MarkAttachmentType",
+				hasMarkAttachClassDef: tc.hasMarkAttachClassDef,
 				markGlyphSets: tc.filterSet,
 			}
 			flags := &gposPairLookup{
