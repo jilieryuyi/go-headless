@@ -56615,15 +56615,15 @@ func TestOpenTypeGPOSContextualLookupRejectsEveryReservedFlagBit(t *testing.T) {
 			before := append([]ShapedCluster(nil), clusters...)
 			lookups := []gposPairLookup{{
 				lookupListIndex: 0,
-				lookupFlag: flag,
+				lookupFlag:      flag,
 				featureSelected: true,
 				contextual: []gposContextRule{{
-					Input: [][]uint16{{10}},
+					Input:   [][]uint16{{10}},
 					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
 				}},
 			}, {
 				lookupListIndex: 1,
-				single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
 			}}
 			err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
 			if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
@@ -56648,8 +56648,8 @@ func TestOpenTypeGPOSContextualLookupRejectsEveryReservedFlagBit(t *testing.T) {
 				},
 				{
 					lookupListIndex: 1,
-					lookupFlag: flag,
-					single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+					lookupFlag:      flag,
+					single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
 				},
 			}
 			err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
