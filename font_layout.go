@@ -396,12 +396,25 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 		}
 	}
 	siblingEnd := func(start int) int {
-		for _, next := range orderedStarts {
-			if next > start {
-				return next
-			}
+		next := sort.Search(len(orderedStarts), func(i int) bool {
+			return orderedStarts[i] > start
+		})
+		if next < len(orderedStarts) {
+			return orderedStarts[next]
 		}
 		return len(data)
+	}
+	// Nested offsets are sorted once per owning table. Resolve the next
+	// sibling boundary in logarithmic time rather than rescanning all
+	// nested offsets for every ConditionTable or alternate Feature table.
+	nextBoundary := func(sorted []int, start, fallback int) int {
+		next := sort.Search(len(sorted), func(i int) bool {
+			return sorted[i] > start
+		})
+		if next < len(sorted) {
+			return sorted[next]
+		}
+		return fallback
 	}
 	for i := uint64(0); i < count; i++ {
 		condition := conditionStarts[int(i)]
@@ -431,13 +444,7 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 				}
 			}
 			for j, conditionTable := range conditionTableStarts {
-				conditionTableEnd := conditionEnd
-				for _, next := range orderedConditions {
-					if next > conditionTable {
-						conditionTableEnd = next
-						break
-					}
-				}
+				conditionTableEnd := nextBoundary(orderedConditions, conditionTable, conditionEnd)
 				if conditionTableEnd-conditionTable < 8 {
 					return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d condition %d is truncated", tag, i, j)
 				}
@@ -497,13 +504,7 @@ func validateOpenTypeFeatureVariations(data []byte, offset, featureCount, lookup
 			}
 		}
 		for j, tableStart := range tableStarts {
-			tableEnd := substitutionEnd
-			for _, next := range orderedTables {
-				if next > tableStart {
-					tableEnd = next
-					break
-				}
-			}
+			tableEnd := nextBoundary(orderedTables, tableStart, substitutionEnd)
 			feature := data[tableStart:tableEnd]
 			if len(feature) < 4 {
 				return fmt.Errorf("goheadless: invalid %s table: FeatureVariationRecord %d alternate feature %d header out of bounds", tag, i, j)
