@@ -1,3 +1,19 @@
+## Font Stage 4226 — Validate referenced GPOS entries before target no-op checks (2026-12-28)
+
+- [x] Trace a fail-open ordering issue in `applyGPOSReferencedLookupAt`: invalid or non-glyph targets returned before the referenced LookupList entry's LookupFlags were validated.
+- [x] Move complete-entry LookupFlag validation ahead of target bounds/glyph-presence checks. Missing targets remain no-ops for execution but no longer suppress malformed metadata errors.
+- [x] Extend the existing `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly` in `font_test.go` with out-of-range, negative, and non-glyph targets; each case includes a valid first subtable followed by a malformed sibling and asserts explicit failure with no cluster mutation.
+- [x] Commit production fix directly to `main`: `1de1601fb44fac2592babea753114ec2b6602341`.
+- [x] Commit focused regression directly to `main`: `5ff19bd1aec7a59ab48c357734684f4839209337`.
+- [ ] Run `gofmt` on `font_gpos.go` and `font_test.go`, then run the focused contextual GPOS LookupFlag tests locally.
+- [ ] Run adjacent GPOS contextual/sparse dependency regressions and the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — production validation order and regression coverage are committed; local Go formatting, compilation, and test execution remain pending.
+
+**Acceptance:** Every invocation of a referenced GPOS LookupList entry validates all sibling LookupFlags before returning for a missing/out-of-range/non-glyph target; valid absent targets remain mutation-free no-ops.
+
+---
+
 ## Font Stage 4225 — Cover sparse contextual dependency preflight atomicity (2026-12-28)
 
 - [x] Audit `applyGPOSContextualSparseRecords`: it resolves and validates every distinct referenced LookupList entry, including every sibling subtable flag, before allocating undo entries or applying the first PosLookupRecord.
