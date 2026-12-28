@@ -1,3 +1,15 @@
+## Font Stage 4384 — preserve Cursive Match State map identity on failed child re-entry (2026-12-29)
+
+- [x] Audit the existing child-context CursivePos failure regression for state-container ownership coverage.
+- [x] Identify that deep equality verifies map contents but cannot detect replacement with a distinct equal map.
+- [x] Extend the existing regression with a post-rollback mutation probe through the caller-retained map, proving the child context still references the same map instance.
+- [ ] Run gofmt and the focused CursivePos child-context rollback regression locally.
+- [ ] Run the child-context failure, Cursive Match State, and GPOS contextual rollback regression group. CI results remain ignored.
+
+**Status:** REGRESSION ASSERTION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no new test file was added.
+
+**Acceptance:** Failed child Lookup re-entry restores both the original Cursive Match State contents and the original caller-owned map identity.
+
 ## Font Stage 4383 — roll back lazy cache publication on failed child Lookup re-entry (2026-12-29)
 
 - [x] Trace the existing-child rollback path when the retained child context starts without a VariationIndex cache.

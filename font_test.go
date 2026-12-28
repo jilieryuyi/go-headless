@@ -52361,6 +52361,15 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 		cursiveState[uint64(11)<<32|12] {
 		t.Fatalf("failed re-entry changed existing cursive match state: %v", child.cursiveMatchState)
 	}
+	// Content equality alone cannot detect replacement with a new map.
+	// Mutate the caller-retained map after rollback and verify the child
+	// context still observes that exact map instance.
+	const ownershipProbe = uint64(13)<<32 | 14
+	cursiveState[ownershipProbe] = true
+	if !child.cursiveMatchState[ownershipProbe] {
+		t.Fatal("failed re-entry replaced the caller-owned cursive match-state map")
+	}
+	delete(cursiveState, ownershipProbe)
 }
 
 func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *testing.T) {
