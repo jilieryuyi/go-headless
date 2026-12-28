@@ -26584,6 +26584,28 @@ func TestOpenTypeGSUBDeepNestedMixedContextRemapsExpansionAndLigature(t *testing
 }
 
 
+func TestOpenTypeGSUBClusterSnapshotClonesLigatureComponents(t *testing.T) {
+	original := []ShapedCluster{{
+		Text: "ab", GlyphID: 23, HasGlyph: true,
+		LigatureComponents: []string{"a", "b"},
+	}}
+	snapshot := cloneOpenTypeShapedClusters(original)
+	if len(snapshot) != 1 || len(snapshot[0].LigatureComponents) != 2 {
+		t.Fatalf("snapshot = %#v; want one cluster with two ligature components", snapshot)
+	}
+	original[0].LigatureComponents[0] = "mutated-original"
+	if snapshot[0].LigatureComponents[0] != "a" {
+		t.Fatalf("snapshot shares mutable ligature components with original: %#v", snapshot[0].LigatureComponents)
+	}
+	snapshot[0].LigatureComponents[1] = "mutated-snapshot"
+	if original[0].LigatureComponents[1] != "b" {
+		t.Fatalf("original shares mutable ligature components with snapshot: %#v", original[0].LigatureComponents)
+	}
+	if clone := cloneOpenTypeShapedClusters(nil); clone != nil {
+		t.Fatalf("nil cluster snapshot = %#v; want nil", clone)
+	}
+}
+
 func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}},
