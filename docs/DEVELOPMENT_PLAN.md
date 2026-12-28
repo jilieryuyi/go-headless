@@ -2031,8 +2031,20 @@
 - [x] Add a valid Format 3 fixture with zero backtrack glyphs and zero lookahead glyphs, while retaining one required input Coverage.
 - [x] Assert the parser preserves empty surrounding sections, the single input Coverage, and an empty PosLookupRecord list.
 - [x] Keep the regression beside existing contextual Format 3 parser cases in `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** IN_PROGRESS — legal empty-context boundary coverage added to `main`; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** ChainContextPos Format 3 accepts empty backtrack/lookahead sections without losing the required input Coverage or manufacturing lookup records.
+
+
+## Stage 253 — Validate every ChainContextPos Format 3 structural truncation boundary
+
+- [x] Add table-driven rejection cases for a truncated format header, backtrack count/offsets, input count/offsets, lookahead count/offsets, PosLookupRecord count, and PosLookupRecord payload.
+- [x] Exercise the existing parser using prefixes of a canonical valid Format 3 fixture, isolating each encoded boundary.
+- [x] Keep all cases in the existing `font_test.go`; no new test file, production dependency, or CI reliance.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — explicit structural truncation matrix added to `main`; local full-suite validation is pending.
+
+**Acceptance:** Every incomplete count/offset/record section is rejected deterministically without panic, while complete Format 3 fixtures continue to parse.
