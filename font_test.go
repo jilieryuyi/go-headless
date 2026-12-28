@@ -42099,15 +42099,15 @@ func TestOpenTypeFeatureTableIndexedSiblingBoundariesScale(t *testing.T) {
 		binary.BigEndian.PutUint16(data[2+i*6+4:], uint16(relative))
 		copy(data[relative:], []byte{0, 0, 0, 0})
 	}
-	offsets, ordered, err := openTypeFeatureTableOffsets(data, 0)
+	ordered, err := openTypeFeatureTableOffsets(data, 0)
 	if err != nil {
 		t.Fatalf("index FeatureList offsets: %v", err)
 	}
-	if len(offsets) != count || len(ordered) != count {
-		t.Fatalf("indexed FeatureList sizes = %d/%d, want %d", len(offsets), len(ordered), count)
+	if len(ordered) != count {
+		t.Fatalf("indexed FeatureList size = %d, want %d", len(ordered), count)
 	}
 	for i := 0; i < count; i++ {
-		feature, err := openTypeFeatureTableWithOffsets(data, 0, i, offsets, ordered)
+		feature, err := openTypeFeatureTableWithOffsets(data, 0, i, ordered)
 		if err != nil {
 			t.Fatalf("resolve Feature %d: %v", i, err)
 		}
@@ -42119,7 +42119,7 @@ func TestOpenTypeFeatureTableIndexedSiblingBoundariesScale(t *testing.T) {
 	// returned, including offsets belonging to unselected FeatureRecords.
 	malformed := append([]byte(nil), data...)
 	binary.BigEndian.PutUint16(malformed[2+(count-1)*6+4:], 1)
-	if _, _, err := openTypeFeatureTableOffsets(malformed, 0); err == nil {
+	if _, err := openTypeFeatureTableOffsets(malformed, 0); err == nil {
 		t.Fatal("accepted an unselected Feature offset into the FeatureRecord array")
 	}
 }
