@@ -26059,6 +26059,70 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
+	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
+		t.Run(nestedKind, func(t *testing.T) {
+			clusters := []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "b", HasGlyph: true},
+				{GlyphID: 3, Text: "c", HasGlyph: true},
+				{GlyphID: 4, Text: "d", HasGlyph: true},
+			}
+			outerRule := &openTypeChainContextSubstitutionRule{
+				Input: [][]uint16{{1}, {2}, {3}, {4}},
+				Records: []openTypeSubstitutionLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 7},
+					{SequenceIndex: 3, LookupListIndex: 8},
+				},
+			}
+			lookup := openTypeContextSubstitutionLookup{
+				LookupIndex: 5,
+				ChainRules: []*openTypeChainContextSubstitutionRule{outerRule},
+				Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+					9: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+				},
+				Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+					8: {{4: 40}},
+				},
+				NestedLookupFlags: map[uint16]uint16{},
+				NestedMarkFilteringSets: map[uint16]uint16{},
+			}
+			nestedInput := [][]uint16{{1}, {2}, {3}}
+			if nestedKind == "ContextSubst" {
+				lookup.NestedContexts = map[uint16][]*openTypeContextSubstitutionRule{
+					7: {{Input: nestedInput, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}}}},
+				}
+			} else {
+				lookup.NestedChainContexts = map[uint16][]*openTypeChainContextSubstitutionRule{
+					7: {{Input: nestedInput, Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 9}}}},
+				}
+			}
+			matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+				&clusters, 0, outerRule, lookup, nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("apply outer ChainContextSubst with nested %s: %v", nestedKind, err)
+			}
+			if !matched {
+				t.Fatalf("outer ChainContextSubst did not match with nested %s", nestedKind)
+			}
+			if !reflect.DeepEqual(removed, []int{1}) {
+				t.Fatalf("removed entry positions = %v, want [1]", removed)
+			}
+			wantGlyphs := []uint16{11, 3, 40}
+			wantTexts := []string{"ab", "c", "d"}
+			if len(clusters) != len(wantGlyphs) {
+				t.Fatalf("nested %s result has %d clusters, want %d: %#v", nestedKind, len(clusters), len(wantGlyphs), clusters)
+			}
+			for i := range wantGlyphs {
+				if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+					t.Fatalf("nested %s cluster %d = %#v, want glyph %d text %q; all clusters %#v", nestedKind, i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+				}
+			}
+		})
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterMultipleThenLigature(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
