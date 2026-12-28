@@ -28662,7 +28662,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 ## Page Stage 4129 — Keep idle timer-deadline bookkeeping out of Runtime execution state (2026-12-28)
 
 - [x] Diagnose the reported `OnChange callbacks = (0, 0)` failure: the Runtime owner briefly marked itself executing while reading a host-only timer deadline, which could spuriously defer a synchronous Go DOM mutation notification.
-- [x] Keep panic containment for deadline providers while removing the Runtime-executing marker from this non-JavaScript bookkeeping callback.
+- [x] Keep panic containment and the owner `executing` marker for deadline providers, while classifying the callback as host-only bookkeeping so Page notifications do not defer on it.
 - [x] Add a deterministic regression to the existing `page_test.go` that blocks inside the deadline provider and asserts `owner.executing` remains false; no new test file.
 - [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports all tests pass (2026-12-28).
 - [x] Confirm `TestBrowserCloseStopsRemainingPageLifecycleCallbacks/OnChange` passes with synchronous first-callback delivery and no second callback after Browser.Close, per user-reported full-suite pass.
