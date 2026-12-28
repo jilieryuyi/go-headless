@@ -917,8 +917,8 @@ func parseOpenTypeChainContextSubstitutionFormat3(data []byte, glyphCount, looku
 	parseCoverages := func(offsets []int, destination [][]uint16, label string) error {
 		for i, offset := range offsets {
 			end := len(data)
-			for _, next := range ordered {
-				if next > offset { end = next; break }
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+				end = ordered[next]
 			}
 			coverage, parseErr := parseOpenTypeCoverage(data[offset:end], glyphCount)
 			if parseErr != nil {
@@ -1114,7 +1114,9 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 	for setIndex, setOffset := range classSetOffsets {
 		if setOffset == 0 { continue }
 		setEnd := len(data)
-		for _, next := range orderedSets { if next > setOffset && next < setEnd { setEnd = next } }
+		if next := sort.Search(len(orderedSets), func(j int) bool { return orderedSets[j] > setOffset }); next < len(orderedSets) {
+			setEnd = orderedSets[next]
+		}
 		for _, table := range ranges { if table.start > setOffset && table.start < setEnd { setEnd = table.start } }
 		setData := data[setOffset:setEnd]
 		if len(setData) < 2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst ClassSet %d", setIndex) }
@@ -1137,7 +1139,9 @@ func parseOpenTypeChainContextSubstitutionFormat2(data []byte, glyphCount, looku
 		for _, glyph := range coverage { if inputClasses[glyph] == uint16(setIndex) { firstGlyphs = append(firstGlyphs, glyph) } }
 		for ruleIndex, offset := range offsets {
 			end := len(setData)
-			for _, next := range ordered { if next > offset && next < end { end = next } }
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+				end = ordered[next]
+			}
 			ruleData := setData[offset:end]
 			pos := 0
 			readClasses := func(label string, minimum int, classes []uint16) ([][]uint16, error) {
@@ -1240,7 +1244,9 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 		if setOffset == 0 { continue }
 		setEnd := len(data)
 		if coverageOffset > setOffset && coverageOffset < setEnd { setEnd = coverageOffset }
-		for _, next := range orderedSets { if next > setOffset && next < setEnd { setEnd = next } }
+		if next := sort.Search(len(orderedSets), func(j int) bool { return orderedSets[j] > setOffset }); next < len(orderedSets) && orderedSets[next] < setEnd {
+			setEnd = orderedSets[next]
+		}
 		setData := data[setOffset:setEnd]
 		if len(setData) < 2 { return nil, fmt.Errorf("goheadless: truncated GSUB ChainContextSubst RuleSet %d", setIndex) }
 		ruleCount := int(binary.BigEndian.Uint16(setData[:2]))
@@ -1260,7 +1266,9 @@ func parseOpenTypeChainContextSubstitutionFormat1(data []byte, glyphCount, looku
 		}
 		for ruleIndex, offset := range offsets {
 			end := len(setData)
-			for _, next := range ordered { if next > offset && next < end { end = next } }
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+				end = ordered[next]
+			}
 			ruleData := setData[offset:end]
 			pos := 0
 			readGlyphs := func(label string, minimum int) ([]uint16, error) {
@@ -1442,10 +1450,8 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		}
 		setEnd := len(data)
 		if coverageOffset > setOffset { setEnd = coverageOffset }
-		for _, next := range orderedRuleSets {
-			if next > setOffset && next < setEnd {
-				setEnd = next
-			}
+		if next := sort.Search(len(orderedRuleSets), func(j int) bool { return orderedRuleSets[j] > setOffset }); next < len(orderedRuleSets) && orderedRuleSets[next] < setEnd {
+			setEnd = orderedRuleSets[next]
 		}
 		if setEnd-setOffset < 2 {
 			return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst RuleSet %d", setIndex)
@@ -1473,10 +1479,8 @@ func parseOpenTypeContextSubstitutionFormat1(data []byte, glyphCount, lookupCoun
 		}
 		for ruleIndex, offset := range offsets {
 			ruleEnd := len(setData)
-			for _, next := range ordered {
-				if next > offset && next < ruleEnd {
-					ruleEnd = next
-				}
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) && ordered[next] < ruleEnd {
+				ruleEnd = ordered[next]
 			}
 			ruleData := setData[offset:ruleEnd]
 			if len(ruleData) < 4 {
@@ -1567,7 +1571,9 @@ func parseOpenTypeContextSubstitutionFormat2(data []byte, glyphCount, lookupCoun
 	for setIndex, setOffset := range classSetOffsets {
 		if setOffset == 0 { continue }
 		setEnd := len(data)
-		for _, next := range orderedSets { if next > setOffset && next < setEnd { setEnd = next } }
+		if next := sort.Search(len(orderedSets), func(j int) bool { return orderedSets[j] > setOffset }); next < len(orderedSets) {
+			setEnd = orderedSets[next]
+		}
 		for _, boundary := range []int{coverageOffset, classDefOffset} { if boundary > setOffset && boundary < setEnd { setEnd = boundary } }
 		if setEnd-setOffset < 2 { return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst ClassSet %d", setIndex) }
 		setData := data[setOffset:setEnd]
