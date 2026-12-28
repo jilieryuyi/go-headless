@@ -42698,10 +42698,26 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			Input: [][]uint16{{10}, {12}, {14}},
 			Lookahead: [][]uint16{{16}, {18}},
 		}
+		if mode == "wide_coverage" {
+			// Put each matching glyph at the end of a wide Coverage-like list
+			// to measure the linear membership-check worst case without
+			// changing the cluster traversal workload.
+			wideSet := func(glyph uint16) []uint16 {
+				set := make([]uint16, 256)
+				for i := 0; i < len(set)-1; i++ {
+					set[i] = uint16(1000 + i)
+				}
+				set[len(set)-1] = glyph
+				return set
+			}
+			rule.Backtrack = [][]uint16{wideSet(8), wideSet(6)}
+			rule.Input = [][]uint16{wideSet(10), wideSet(12), wideSet(14)}
+			rule.Lookahead = [][]uint16{wideSet(16), wideSet(18)}
+		}
 		return clusters, rule, lookup, position
 	}
 
-	for _, mode := range []string{"dense", "non_glyph_clusters", "ignore_marks_and_non_glyphs"} {
+	for _, mode := range []string{"dense", "non_glyph_clusters", "ignore_marks_and_non_glyphs", "wide_coverage"} {
 		b.Run(mode, func(b *testing.B) {
 			clusters, rule, lookup, position := makeFixture(mode)
 			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
