@@ -46290,6 +46290,7 @@ func TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex(t *testing.T
 	}
 	lookup := openTypeContextSubstitutionLookup{
 		LookupIndex: 0,
+		LookupFlag:  0x0008, // The parent input also skips the intervening Mark.
 		ChainRules: []*openTypeChainContextSubstitutionRule{parent},
 		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
 			2: {{6: 60}},
