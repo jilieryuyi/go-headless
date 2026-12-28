@@ -4582,7 +4582,9 @@ func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position i
 		return nil, position, false
 	}
 	containsGlyph := func(allowed []uint16, glyph uint16) bool {
-		if rule.sortedGlyphSets {
+		// Benchmarks show a short linear scan wins for tiny Coverage sets,
+		// while binary search scales better once the candidate set grows.
+		if rule.sortedGlyphSets && len(allowed) > 4 {
 			low, high := 0, len(allowed)
 			for low < high {
 				mid := low + (high-low)/2
