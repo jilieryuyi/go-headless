@@ -18945,7 +18945,7 @@ func TestOpenTypeGPOSFilteredIntermediateMarkDoesNotConsumeAttachmentMatchState(
 		t.Run(kind, func(t *testing.T) {
 			gdef := &gposGlyphDefinition{
 				glyphClasses:  []uint16{0, 1, 3, 3},
-				markGlyphSets: [][]uint16{{2, 3}},
+				markGlyphSets: [][]uint16{{3}},
 			}
 			shaped := &ShapedText{Clusters: []ShapedCluster{
 				{GlyphID: 1, HasGlyph: true, Advance: 0, LigatureComponents: []string{"f"}},
