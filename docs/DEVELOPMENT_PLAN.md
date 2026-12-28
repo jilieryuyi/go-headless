@@ -1,3 +1,19 @@
+## Stage 453 — Verify filtered MarkToMark glyphs do not consume attachment match state
+
+- [x] Add a MarkToMark regression with an excluded intermediate mark covered by the subtable's Mark1 Coverage.
+- [x] Verify LookupFlag MarkFilteringSet skips the excluded glyph while retaining its advance in anchor positioning.
+- [x] Verify the filtered cluster index is absent from `matchedAttachmentGlyphs`.
+- [x] Verify the eligible child mark is positioned and is the only occurrence recorded as matched.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `f8f86507` and `4ca948fd`.
+- [ ] Run the focused filtered-match-state regression and full local suite.
+
+**Status:** IN PROGRESS — the regression explicitly checks that a glyph excluded by MarkFilteringSet is neither positioned nor recorded as an attachment match, while its advance remains part of the attachment geometry. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** Filtered glyph occurrences must not consume per-Lookup attachment match state; eligible attachment occurrences must still be recorded exactly once.
+
+---
+
 ## Stage 452 — Extend attachment Lookup-scope coverage to MarkToLigature and MarkToMark
 
 - [x] Add MarkToLigature coverage for first-match sharing across two subtables in one LookupList entry.
