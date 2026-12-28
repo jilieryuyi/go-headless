@@ -45868,3 +45868,43 @@ func TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair(t *t
 	if !reflect.DeepEqual(matched, beforeMatched) { t.Fatalf("failed RTL CursivePos changed matched-pair state: got %#v, want %#v", matched, beforeMatched) }
 	if !reflect.DeepEqual(callerCache, beforeCache) { t.Fatalf("failed RTL CursivePos changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache) }
 }
+
+func TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails(t *testing.T) {
+	makeClusters := func() []ShapedCluster { return []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 40},
+	} }
+	makeLookups := func(records []gposLookupRecord) []gposPairLookup { return []gposPairLookup{
+		{lookupListIndex: 0, contextual: []gposContextRule{{
+			Input: [][]uint16{{1}, {2}, {3}}, Records: records,
+		}}},
+		{lookupListIndex: 1, lookupFlag: 0x0001, cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 8, Y: 4}},
+			2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}}},
+	} }
+
+	// The control proves the nested RTL CursivePos lookup actually adjusts
+	// the target pair's source glyph before the parent transaction is tested.
+	control := makeClusters()
+	if err := applyGPOSContextualLookup(control, makeLookups([]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}), 0, 1); err != nil {
+		t.Fatalf("execute nested RTL CursivePos control: %v", err)
+	}
+	if control[0].YOffset != 17 {
+		t.Fatalf("nested RTL CursivePos source YOffset = %v, want 17; clusters=%+v", control[0].YOffset, control)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := makeLookups([]gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 2, LookupListIndex: 99},
+	})
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("contextual RTL CursivePos followed by a missing lookup unexpectedly succeeded")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("later contextual record failure leaked nested RTL CursivePos positioning: got %#v, want %#v", clusters, before)
+	}
+}
