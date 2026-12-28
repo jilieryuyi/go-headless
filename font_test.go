@@ -52436,9 +52436,7 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 		},
 		{
 			name: "non-finite value",
-			// Positive infinity remains non-finite but is reflexively equal under
-			// reflect.DeepEqual, allowing this test to verify cache immutability.
-			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.Inf(1), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.NaN(), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -52447,7 +52445,23 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 			if _, err := cache.evaluate(device, context); err == nil {
 				t.Fatal("corrupt VariationIndex cache unexpectedly accepted")
 			}
-			if !reflect.DeepEqual(cache, before) {
+			// Compare the cached floating-point payload by bits: NaN is
+			// intentionally part of this corrupt-entry fixture and is not equal
+			// to itself under either == or reflect.DeepEqual.
+			unchanged := cache.outerIndices == before.outerIndices &&
+				cache.innerIndices == before.innerIndices &&
+				cache.count == before.count &&
+				cache.store == before.store &&
+				cache.contextSet == before.contextSet &&
+				reflect.DeepEqual(cache.coordinates, before.coordinates)
+			for i := range cache.values {
+				if math.Float64bits(cache.values[i].Delta) != math.Float64bits(before.values[i].Delta) ||
+					cache.values[i].Variation != before.values[i].Variation {
+					unchanged = false
+					break
+				}
+			}
+			if !unchanged {
 				t.Fatalf("corrupt cache changed after rejection: got %+v, want %+v", cache, before)
 			}
 		})
