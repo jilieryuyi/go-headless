@@ -4047,13 +4047,51 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 		return result, nil
 	}
 
+	// Parser-produced offsets are commonly already monotonic. In that case
+	// the input order is also the result order, so group directly from offsets
+	// and avoid both the sorting index and its heap allocation for wide rules.
+	monotonic := true
+	for i := 1; i < len(offsets); i++ {
+		if offsets[i-1] > offsets[i] {
+			monotonic = false
+			break
+		}
+	}
+	if monotonic {
+		for start := 0; start < len(offsets); {
+			endIndex := start + 1
+			offset := offsets[start]
+			for endIndex < len(offsets) && offsets[endIndex] == offset {
+				endIndex++
+			}
+			end := len(data)
+			if endIndex < len(offsets) {
+				end = offsets[endIndex]
+			}
+			if offset < 0 || offset > end-4 {
+				return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
+			}
+			coverage, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
+			if err != nil {
+				return nil, err
+			}
+			if len(coverage) == 0 {
+				return nil, errors.New("goheadless: GPOS contextual Coverage is empty")
+			}
+			for index := start; index < endIndex; index++ {
+				result[index] = coverage
+			}
+			start = endIndex
+		}
+		return result, nil
+	}
+
 	type indexedOffset struct {
 		offset int
 		index  int
 	}
-	// Most contextual rules reference only a handful of Coverage tables.
-	// Keep their sort index on the stack and allocate only for unusually wide
-	// rules, while preserving the caller's offset order.
+	// Arbitrary caller-provided order needs a sortable index so decoded
+	// Coverage tables can still be bounded by the next physical sibling.
 	var small [32]indexedOffset
 	var ordered []indexedOffset
 	if len(offsets) <= len(small) {
@@ -4064,28 +4102,16 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 	for index, offset := range offsets {
 		ordered[index] = indexedOffset{offset: offset, index: index}
 	}
-	// Parser-produced offsets are commonly already monotonic. Avoid invoking
-	// the sort machinery for that dominant case; retain the same sorted
-	// grouping path for arbitrary caller-provided order.
-	sorted := true
-	for i := 1; i < len(ordered); i++ {
-		if ordered[i-1].offset > ordered[i].offset {
-			sorted = false
-			break
+	slices.SortFunc(ordered, func(a, b indexedOffset) int {
+		switch {
+		case a.offset < b.offset:
+			return -1
+		case a.offset > b.offset:
+			return 1
+		default:
+			return 0
 		}
-	}
-	if !sorted {
-		slices.SortFunc(ordered, func(a, b indexedOffset) int {
-			switch {
-			case a.offset < b.offset:
-				return -1
-			case a.offset > b.offset:
-				return 1
-			default:
-				return 0
-			}
-		})
-	}
+	})
 
 	// Multiple contextual positions may legally reference the same Coverage
 	// table. Decode each distinct offset once, then scatter its result directly
