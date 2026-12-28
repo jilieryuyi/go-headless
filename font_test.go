@@ -26314,6 +26314,42 @@ func TestOpenTypeGSUBMixedNestedContextCycleRollsBack(t *testing.T) {
 	if len(clusters) != 1 || clusters[0].GlyphID != 1 || clusters[0].Text != "a" {
 		t.Fatalf("mixed nested cycle did not roll back earlier SingleSubst: %#v; want original glyph 1/text a", clusters)
 	}
+
+	// A ChainContextSubst invoked as the root of its own execution graph must
+	// also restore earlier actions when a deeper nested lookup detects a cycle.
+	directClusters := []ShapedCluster{{GlyphID: 1, Text: "a", HasGlyph: true}}
+	directCycleContext := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{2}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	directRecursiveChain := &openTypeChainContextSubstitutionRule{
+		Input:   [][]uint16{{2}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	directRootChain := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+			{SequenceIndex: 0, LookupListIndex: 10},
+		},
+	}
+	directLookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 0,
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {1: 2}},
+		NestedContexts: map[uint16][]*openTypeContextSubstitutionRule{10: {directCycleContext}},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{7: {directRecursiveChain}},
+		NestedLookupFlags: map[uint16]uint16{7: 0, 9: 0, 10: 0},
+	}
+	matched, _, directErr := applyOpenTypeChainContextSubstitutionRuleGraph(&directClusters, 0, directRootChain, directLookup, nil, 0)
+	if directErr == nil {
+		t.Fatal("expected direct ChainContextSubst nested cycle error")
+	}
+	if matched {
+		t.Fatal("direct ChainContextSubst reported a match after nested cycle failure")
+	}
+	if len(directClusters) != 1 || directClusters[0].GlyphID != 1 || directClusters[0].Text != "a" {
+		t.Fatalf("direct ChainContextSubst cycle did not roll back earlier SingleSubst: %#v; want original glyph 1/text a", directClusters)
+	}
 }
 
 
