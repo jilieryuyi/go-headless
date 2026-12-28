@@ -15597,3 +15597,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** REGRESSION COMMITTED — local runtime validation pending. This closes the untested nil-cache branch of the direct wrapper's ownership contract; existing preallocated-cache coverage remains intact. No new test file was added. CI results remain excluded.
 
 **Commit:** `345a57e23cb7798d9f7ebe538970eb54aeebcd83`.
+
+
+## Font Stage 4341 — reconcile repeated attachment child-cache failure (2026-12-28)
+
+- [x] Retrieve the exact local failure: `TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache` reported zero child VariationIndex entries instead of one; the diagnostic revision was `8397242`.
+- [x] Compare the failure time with subsequent `main` changes. The reported run predates `b21725e33bab53e68fff6faec423f0b63724dbb4` (15:07 UTC), which changed nested contextual MarkToBase/MarkToLigature/MarkToMark execution to in-place subtable entry points so the parent-owned child Lookup context and match journal are not routed through public staging wrappers.
+- [x] Confirm the current `main` source retains one child context per LookupList index in the shared `lookupContexts` registry and that the regression now reports the target index, context/cache identities, parent-cache state, context binding, mark/base records, and Device reference.
+- [ ] Re-run the focused repeated-attachment child-cache regression against the current `main` checkout; include `git rev-parse HEAD` and the complete diagnostic if it still fails.
+- [ ] After that focused test passes, rerun the related repeated PairPos/SinglePos child-cache tests and nested attachment rollback tests, then the full local suite.
+
+**Status:** SOURCE-REVISION RECONCILIATION — no new production change is justified from the earlier zero-entry report alone because it predates the later in-place dispatch change. The latest local pass/fail result for current `main` is still unknown. Do not weaken the regression. CI remains ignored.
+
+**Relevant commits:** `839724237b18e3456cdef3bcef7a9422578f3a20` (diagnostic regression), `b21725e33bab53e68fff6faec423f0b63724dbb4` (nested attachment in-place dispatch), `a5636e9c4bf918fb8265669667c047b1e6342ea5` (attachment wrapper cache retention).
