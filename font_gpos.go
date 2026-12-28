@@ -1622,6 +1622,12 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 				if !matched {
 					continue
 				}
+				// A matched rule without PosLookupRecords only consumes its
+				// input sequence; it cannot mutate clusters, so avoid cloning the
+				// complete run for an empty transaction.
+				if len(rule.Records) == 0 {
+					return true, inputIndices[len(inputIndices)-1], nil
+				}
 				// Execute a matched rule against a staged cluster slice. A later
 				// malformed or unsupported PosLookupRecord must not leave earlier
 				// records partially applied to the caller's shaped run.
