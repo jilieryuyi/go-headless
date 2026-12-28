@@ -1,3 +1,19 @@
+## Font Stage 4278 — Remap parent ChainContext SequenceIndex after nested ligature compaction (2026-12-28)
+
+- [x] Add a regression to existing `font_test.go` with a parent ChainContextSubst matching three inputs and a nested child ChainContextSubst matching the first two.
+- [x] Have the child invoke a ligature lookup that compacts the two matched clusters into one.
+- [x] Execute a subsequent parent LookupRecord at `SequenceIndex: 2` and assert it still substitutes the original third input after the child removal.
+- [x] Assert the resulting glyph/text stream and flattened ligature component mapping.
+- [x] Commit directly to `main`: `3d913bd6b9bacca68e159210fb574823792e76a5`.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval$' -count=1 -v -timeout=120s`.
+- [ ] Run Stage 4277 plus nested ChainContextSubst removal, SequenceIndex, sibling reuse, cycle/depth, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — compaction/position-remapping regression committed; local formatting, compilation, and runtime validation remain pending.
+
+**Acceptance:** When a nested ChainContextSubst removes clusters through a ligature lookup, the enclosing ChainContextSubst must remap later SequenceIndex actions to the original surviving source clusters.
+
+---
 ## Local test feedback — 2026-12-28
 
 - [x] User reported the following focused GSUB regressions passed (`exit 0`): `TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent`, `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles`, `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph`, `TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs`, `TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass`, and `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences`.
