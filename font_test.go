@@ -42422,4 +42422,7 @@ func TestOpenTypeContextCoverageSiblingScaleAndAliases(t *testing.T) {
 	if !reflect.DeepEqual(got[coverageCount], got[0]) {
 		t.Fatalf("aliased Coverage = %v, want %v", got[coverageCount], got[0])
 	}
+	if &got[coverageCount][0] != &got[0][0] {
+		t.Fatal("aliased Coverage was decoded into a separate backing array")
+	}
 }
