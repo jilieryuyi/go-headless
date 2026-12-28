@@ -2407,12 +2407,18 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 	// transaction boundary; the snapshot below restores offsets on error.
 	processedLookups := make(map[int]bool)
 	priorMarkToBaseAttachments := make(map[int]bool)
+	lookupDeviceContexts := make(map[int]*gposDeviceContext)
 	for first := range lookups {
 		lookupIndex := lookups[first].lookupListIndex
 		if processedLookups[lookupIndex] {
 			continue
 		}
 		processedLookups[lookupIndex] = true
+		lookupContext := lookupDeviceContexts[lookupIndex]
+		if _, exists := lookupDeviceContexts[lookupIndex]; !exists {
+			lookupContext = gposLookupDeviceContext(deviceContext)
+			lookupDeviceContexts[lookupIndex] = lookupContext
+		}
 		for i := range shaped.Clusters {
 			// A distinct Lookup accumulates its attachment adjustment on the
 			// result produced by earlier Lookups. The snapshot is retained only
@@ -2431,7 +2437,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 			}
 			pairs.matchedAttachmentGlyphs = matched
 			if pairs.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
+				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, pairs.markBase, &pairs, scale, lookupContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
@@ -2459,7 +2465,7 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				for markIndex := range matched {
 					matchedBeforeLigature[markIndex] = true
 				}
-				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
+				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, pairs.markLigature, &pairs, scale, lookupContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
@@ -2773,7 +2779,8 @@ func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
+	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -2783,7 +2790,6 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
-	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
@@ -3559,7 +3565,8 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
-	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
+	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -3573,7 +3580,6 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
-	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
