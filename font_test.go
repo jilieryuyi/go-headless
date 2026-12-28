@@ -26865,6 +26865,44 @@ func TestApplyOpenTypeChainContextRemapsRepeatedExpansionAtSameSequenceIndex(t *
 	}
 }
 
+func TestApplyOpenTypeChainContextRollsBackRepeatedSameIndexExpansion(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, XOffset: 3, LigatureComponents: []string{"prior-a"}},
+		{GlyphID: 2, Text: "b", HasGlyph: true, YOffset: 4, LigatureComponents: []string{"prior-b"}},
+		{GlyphID: 3, Text: "c", HasGlyph: true, BreakAfter: true},
+	}
+	original := append([]ShapedCluster(nil), clusters...)
+	for i := range original {
+		original[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 0, LookupListIndex: 8},
+			// Force a failure only after both expansions have been applied.
+			{SequenceIndex: 3, LookupListIndex: 9},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			7: {{1: []uint16{10, 11}}},
+			8: {{10: []uint16{20, 21}}},
+		},
+	}
+	_, _, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err == nil {
+		t.Fatal("out-of-range later SequenceIndex unexpectedly succeeded after repeated expansion")
+	}
+	if !reflect.DeepEqual(clusters, original) {
+		t.Fatalf("failure after repeated same-index expansion did not restore all original cluster state: got %#v, want %#v", clusters, original)
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
