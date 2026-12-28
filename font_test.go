@@ -34281,7 +34281,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
-		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4, 6}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}, {6}}}},
 	}
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	secondValidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
