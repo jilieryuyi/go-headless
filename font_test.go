@@ -59582,3 +59582,111 @@ func TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions(t *testing
 		})
 	}
 }
+
+
+// TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure
+// verifies two records invoke the same nested contextual Lookup and share its
+// VariationIndex evaluation, while a failure in the second invocation rolls
+// back both positioning mutations and the caller-owned cache.
+func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	makeLookups := func(failSecond bool) []gposPairLookup {
+		secondAdvance := float64(8)
+		if failSecond {
+			secondAdvance = -20
+		}
+		childRecords := []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 2},
+						{SequenceIndex: 1, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{
+					11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+					12: {XAdvance: secondAdvance, Devices: [8]*gposDeviceTable{nil, nil, device}},
+				},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{
+					{Input: [][]uint16{{11}}, Records: childRecords},
+					{Input: [][]uint16{{12}}, Records: childRecords},
+				},
+			},
+			{
+				lookupListIndex: 3,
+				single: map[uint16]gposPairAdjustment{
+					11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+					12: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+				},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 1},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 2},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 3},
+	}
+	context := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5},
+		variationCache: &gposVariationDeviceCache{
+			outerIndices: [32]uint16{7},
+			innerIndices: [32]uint16{7},
+			values:       [32]gposDeviceAdjustment{{Delta: 77, Variation: true}},
+			count:        1,
+			store:        store,
+			coordinates:  []float64{0.25},
+			contextSet:   true,
+		},
+	}
+	beforeCache := *context.variationCache
+	beforeCache.coordinates = append([]float64(nil), context.variationCache.coordinates...)
+	cacheCoordinate := &context.variationCache.coordinates[0]
+
+	// Both calls to the shared child succeed, applying the same VariationIndex
+	// to two different glyphs through the same child Lookup context.
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1, context); err != nil {
+		t.Fatalf("execute repeated shared child success control: %v", err)
+	}
+	if success[1].Advance != 12 || success[2].Advance != 12 {
+		t.Fatalf("repeated shared child advances = (%g,%g), want (12,12); clusters=%+v",
+			success[1].Advance, success[2].Advance, success)
+	}
+	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
+		t.Fatalf("successful nested Lookup mutated caller-owned cache: got %+v, want %+v",
+			*context.variationCache, beforeCache)
+	}
+
+	// The first child invocation succeeds; the second applies a negative
+	// advance after its VariationIndex adjustment and must abort the whole
+	// parent transaction, including the first glyph and staged cache writes.
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1, context); err == nil ||
+		!strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("second shared child failure = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("second shared child failure leaked first invocation: got %#v, want %#v", failed, initial)
+	}
+	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
+		t.Fatalf("second shared child failure mutated caller cache: got %+v, want %+v",
+			*context.variationCache, beforeCache)
+	}
+	if len(context.variationCache.coordinates) != 1 || &context.variationCache.coordinates[0] != cacheCoordinate {
+		t.Fatal("second shared child failure replaced caller cache coordinate storage")
+	}
+}
