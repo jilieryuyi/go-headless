@@ -1,3 +1,15 @@
+## Font Regression Follow-up 4339 — contextual attachment first-match state (2026-12-28)
+
+- [x] Execute nested MarkToBase, MarkToLigature, and MarkToMark subtables in place inside the parent contextual transaction.
+- [x] Preserve the shared attachment match-state map so a successful target match stops later subtables in the same child Lookup.
+- [x] Add a malformed-second-subtable regression proving nested MarkToMark honors first-match behavior.
+- [x] Keep coverage in existing `font_test.go`; no new test file.
+- [ ] Await focused and full local test feedback; CI remains ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Details: `development/4335-stage-cursive-cache-ownership.md`.
+
+---
+
 ## Font Regression Follow-up 4338 — RTL contextual CursivePos record order (2026-12-28)
 
 - [x] Add a three-glyph RTL contextual CursivePos chain with two records targeting adjacent pairs.
