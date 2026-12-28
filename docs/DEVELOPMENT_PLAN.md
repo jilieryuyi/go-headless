@@ -1,3 +1,19 @@
+## Stage 397 — Index referenced GPOS lookup entries within sparse rule execution (2026-12-28)
+
+- [x] Build ordered slices for only the LookupList entries referenced by a matched sparse rule, using one pass over parsed lookups.
+- [x] Reuse each entry slice for LookupFlag validation, sparse-type validation, PairPos neighbor discovery, and referenced lookup dispatch.
+- [x] Keep the complete lookup slice available for nested PosLookupRecord resolution.
+- [x] Preserve Lookup subtable order, rollback snapshots, and defensive validation wrappers for non-sparse/direct paths.
+- [x] Keep changes in `font_gpos.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark whole-Lookup transactions and repeated-reference rules to verify the indexed path improves or at least does not regress.
+
+**Status:** IMPLEMENTED ON MAIN — sparse rule execution now indexes its referenced LookupList entries once and reuses their ordered subtable slices instead of repeatedly scanning the complete lookup list per record. Local correctness and performance validation are pending.
+
+**Acceptance:** The optimized path preserves ordered subtable execution and full nested-lookup visibility while reducing repeated scans over unrelated parsed lookups.
+
+---
+
 ## Stage 396 — Avoid repeated referenced LookupFlag validation during sparse record execution (2026-12-28)
 
 - [x] Keep the public/internal defensive referenced-lookup entry point validating every subtable's LookupFlag.

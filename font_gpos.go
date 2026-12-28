@@ -1497,6 +1497,20 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 // referenced LookupList entry has passed LookupFlag validation. The sparse
 // contextual transaction preflights each distinct dependency once per rule.
 func applyGPOSReferencedLookupAtValidated(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
+	var lookupEntry []gposPairLookup
+	for _, lookup := range allLookups {
+		if lookup.lookupListIndex == lookupListIndex {
+			lookupEntry = append(lookupEntry, lookup)
+		}
+	}
+	return applyGPOSReferencedLookupAtValidatedEntry(clusters, allLookups, lookupEntry, lookupListIndex, target, scale, active, depth, deviceContexts...)
+}
+
+// applyGPOSReferencedLookupAtValidatedEntry executes one already-validated
+// LookupList entry without rescanning the complete lookup slice. allLookups is
+// retained for resolving nested PosLookupRecords; lookupEntry is the compact
+// ordered set of subtables belonging to the current entry.
+func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1504,10 +1518,7 @@ func applyGPOSReferencedLookupAtValidated(clusters []ShapedCluster, allLookups [
 		return nil
 	}
 	found := false
-	for _, lookup := range allLookups {
-		if lookup.lookupListIndex != lookupListIndex {
-			continue
-		}
+	for _, lookup := range lookupEntry {
 		found = true
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
@@ -1597,6 +1608,7 @@ func applyGPOSReferencedLookupAtValidated(clusters []ShapedCluster, allLookups [
 	return nil
 }
 
+}
 // applyGPOSContextualSparseRecords executes SinglePos and PairPos-only
 // dependency graphs with a sparse rollback journal. SinglePos mutates its
 // target cluster; PairPos mutates the target and the next non-ignored glyph.
@@ -1642,24 +1654,45 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 }
 
 func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
-	// A rule can contain multiple records targeting the same LookupList
-	// entry. Validate and classify each dependency once per matched rule.
-	validated := make(map[int]bool, len(records))
+	// Build ordered entry slices in one pass. PosLookupRecords often repeat
+	// the same LookupList index; reusing these slices avoids rescanning the
+	// complete parsed lookup list for every record.
+	entries := make(map[int][]gposPairLookup, len(records))
+	for _, lookup := range lookups {
+		if _, needed := entries[lookup.lookupListIndex]; !needed {
+			validatedEntries := make(map[int]struct{}, len(records))
+	for _, record := range records {
+				if int(record.LookupListIndex) == lookup.lookupListIndex {
+					entries[lookup.lookupListIndex] = append(entries[lookup.lookupListIndex], lookup)
+					break
+				}
+			}
+		} else {
+			entries[lookup.lookupListIndex] = append(entries[lookup.lookupListIndex], lookup)
+		}
+	}
 	for _, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		if validated[lookupListIndex] {
+		entry, exists := entries[lookupListIndex]
+		if !exists {
+			return false, nil
+		}
+		if len(entry) == 0 {
+			return false, nil
+		}
+		if _, checked := validatedEntries[lookupListIndex]; checked {
 			continue
 		}
-		found := false
-		for _, lookup := range lookups {
-			if lookup.lookupListIndex != lookupListIndex { continue }
-			found = true
+		for _, lookup := range entry {
 			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
+			pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
+			if lookup.unsupported || (lookup.single == nil && !pairPos) ||
+				lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
+				len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
+				return false, nil
+			}
 		}
-		ok, err := gposLookupEntryIsSparsePositioningOnly(lookups, lookupListIndex)
-		if err != nil { return false, err }
-		if !found || !ok { return false, nil }
-		validated[lookupListIndex] = true
+		validatedEntries[lookupListIndex] = struct{}{}
 	}
 	// Save each target immediately before its record. Repeated targets are
 	// intentional: reverse replay restores the exact pre-transaction value.
@@ -1678,9 +1711,8 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		// LookupFlag. Snapshot those exact neighbors before executing the record.
 		// Duplicate snapshots are safe: reverse replay restores each intermediate
 		// value and avoids allocating a per-record deduplication map.
-		for _, lookup := range lookups {
-			if lookup.lookupListIndex != int(record.LookupListIndex) ||
-				(lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil) {
+		for _, lookup := range entries[int(record.LookupListIndex)] {
+			if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
 				continue
 			}
 			right := nextGPOSLookupGlyph(clusters, target+1, lookup)
@@ -1690,7 +1722,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 			undo = append(undo, undoEntry{index: right, value: clusters[right]})
 		}
-		if err := applyGPOSReferencedLookupAtValidated(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+		if err := applyGPOSReferencedLookupAtValidatedEntry(clusters, lookups, entries[int(record.LookupListIndex)], int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 			for i := len(undo)-1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
