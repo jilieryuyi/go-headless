@@ -20831,6 +20831,35 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheDoesNotRetainFailedEvaluation(t *testing.T) {
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := &gposDeviceContext{Coordinates: []float64{0.5}}
+	var cache gposVariationDeviceCache
+
+	if _, err := cache.evaluate(device, context); err == nil {
+		t.Fatal("evaluation without an ItemVariationStore unexpectedly succeeded")
+	}
+	if cache.count != 0 {
+		t.Fatalf("failed evaluation populated %d cache entries, want 0", cache.count)
+	}
+
+	context.Store = &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{7}}}},
+	}
+	value, err := cache.evaluate(device, context)
+	if err != nil {
+		t.Fatalf("retry evaluation with a valid ItemVariationStore: %v", err)
+	}
+	if value.Delta != 7 || !value.Variation {
+		t.Fatalf("retry result = %+v, want variation delta 7", value)
+	}
+	if cache.count != 1 {
+		t.Fatalf("successful retry populated %d cache entries, want 1", cache.count)
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
