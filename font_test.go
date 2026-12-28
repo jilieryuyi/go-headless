@@ -51968,8 +51968,9 @@ func TestGPOSSparseContextualFailureRestoresMultipleRetainedChildCaches(t *testi
 	if controlErr != nil || !controlHandled {
 		t.Fatalf("two-child cache mutation control: handled=%v err=%v", controlHandled, controlErr)
 	}
-	if controlFirstCache.count != 2 || controlSecondCache.count != 2 {
-		t.Fatalf("successful control did not populate both retained caches: counts=(%d,%d), want (2,2)", controlFirstCache.count, controlSecondCache.count)
+	if controlFirstCache.count != 1 || controlSecondCache.count != 1 ||
+		controlFirstCache.outerIndices[0] != 0 || controlSecondCache.outerIndices[0] != 0 {
+		t.Fatalf("successful control did not rebind and populate both retained caches: first=%+v second=%+v", *controlFirstCache, *controlSecondCache)
 	}
 	handled, err := applyGPOSContextualSparseRecords(
 		clusters, lookups, records, []int{0, 1, 2}, 1,
