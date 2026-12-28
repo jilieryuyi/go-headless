@@ -42834,7 +42834,7 @@ func TestOpenTypeContextRuleMismatchDoesNotAllocateInputIndices(t *testing.T) {
 			strategy = "binary"
 		}
 		t.Run(strategy, func(t *testing.T) {
-			for _, mismatch := range []string{"input_first", "input_middle", "backtrack", "lookahead"} {
+			for _, mismatch := range []string{"input_first", "input_middle", "input_middle_after_filtered", "backtrack", "lookahead"} {
 				t.Run(mismatch, func(t *testing.T) {
 					clusters := []ShapedCluster{
 						{GlyphID: 8, HasGlyph: true},
@@ -42843,18 +42843,34 @@ func TestOpenTypeContextRuleMismatchDoesNotAllocateInputIndices(t *testing.T) {
 						{GlyphID: 14, HasGlyph: true},
 						{GlyphID: 16, HasGlyph: true},
 					}
+					var lookup *gposPairLookup
 					switch mismatch {
 					case "input_first":
 						clusters[1].GlyphID = 99
 					case "input_middle":
 						clusters[2].GlyphID = 99
+					case "input_middle_after_filtered":
+						clusters = []ShapedCluster{
+							{GlyphID: 8, HasGlyph: true},
+							{GlyphID: 10, HasGlyph: true},
+							{GlyphID: 3, HasGlyph: true}, // Ignored mark.
+						{GlyphID: 12, HasGlyph: false},
+						{GlyphID: 99, HasGlyph: true}, // First visible mismatch.
+						{GlyphID: 16, HasGlyph: true},
+					}
+						classes := make([]uint16, 100)
+						classes[3] = 3
+						lookup = &gposPairLookup{
+							lookupFlag: 0x0008, // IgnoreMarks.
+							glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
+						}
 					case "backtrack":
 						clusters[0].GlyphID = 99
 					case "lookahead":
 						clusters[4].GlyphID = 99
 					}
 					allocations := testing.AllocsPerRun(100, func() {
-						_, matched := matchOpenTypeContextRuleWithLookup(clusters, 1, rule, nil)
+						_, matched := matchOpenTypeContextRuleWithLookup(clusters, 1, rule, lookup)
 						if matched {
 							t.Fatal("mismatching contextual rule unexpectedly matched")
 						}
