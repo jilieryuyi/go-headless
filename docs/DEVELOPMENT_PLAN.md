@@ -1,3 +1,18 @@
+## Font Stage 4401 — validate referenced GPOS Lookup metadata before absent-target no-op (2026-12-29)
+
+- [x] Trace the validated-entry executor and identify that its early absent-target return bypassed the complete Lookup-entry validation performed by the public referenced-Lookup path.
+- [x] Move the absent-target no-op after empty-entry, LookupFlag, and unsupported-lookup validation, while keeping child-context publication after the no-op.
+- [x] Add regression coverage for a reserved LookupFlag on an out-of-range target and an unsupported sibling subtable when the target glyph is filtered out.
+- [x] Add a successful control proving a valid Lookup with an absent target remains a no-op and does not publish a child execution context.
+- [ ] Run gofmt and the focused absent-target validation regression locally.
+- [ ] Run referenced Lookup validation, contextual LookupFlag, unsupported-child, cache/rollback, and full Go test groups. Ignore all CI results.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED DIRECTLY TO `main`: `4b74d8dfa2f0599c515183f93d6b83fca46b44a6` (executor); `942e4e3a6efbfe9e8972dca17cb8415dd99c5d6f` (tests). Static review confirms metadata validation now precedes the absent-target return, while no-op targets still avoid child-context creation. Local gofmt and runtime validation remain pending; do not mark complete until verified.
+
+**Acceptance:** A missing, out-of-range, or filtered target cannot conceal malformed metadata in its referenced Lookup entry; valid absent-target calls remain side-effect-free and do not allocate/publish child Lookup contexts.
+
+---
+
 ## Font Stage 4399 — preserve later CursivePos sibling fallback after a nonmatch (2026-12-29)
 
 - [x] Re-read the referenced GPOS Lookup dispatcher and confirm it continues to later sibling subtables when the current CursivePos subtable does not consume the target pair.
