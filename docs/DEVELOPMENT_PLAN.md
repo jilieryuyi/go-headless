@@ -16397,4 +16397,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** REGRESSION ADDED AND COMMITTED; no production change was necessary because the current rollback path snapshots each distinct retained child Lookup. Local formatting/runtime validation pending.
 
-**Commit:** pending.
+**Commit:** `04f59b5390e0a7cd48a8a90095aa3f010e72420e`.
