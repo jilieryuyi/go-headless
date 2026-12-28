@@ -1,3 +1,17 @@
+## Font Stage 4223 — Restore truncated MarkToMark feature-selection test (2026-12-28)
+
+- [x] Trace the EOF compile error to `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark`, whose body ended immediately after initializing six Feature tables.
+- [x] Compare the test with the intact version in the preceding main-line history and restore its original fixture-offset assertions, feature-selection call, and six-index expectation.
+- [x] Re-fetch the updated file and verify that the test now checks all six supported feature indices and ends with its closing function brace.
+- [ ] Run `gofmt` on `font_test.go` and execute `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark` locally.
+- [ ] Run the full Go test suite and continue the pending GPOS regressions.
+
+**Status:** IN PROGRESS — exact test tail restored and committed directly to `main` in `a8a46adb6a9b5c9637dfc3a5630be2f90d0dc5a3`; local Go compilation and test execution remain pending. CI results remain ignored.
+
+**Acceptance:** The test body is complete, verifies selection of `abvm`, `blwm`, `dist`, `kern`, `mark`, and `mkmk`, and the package compiles and passes local tests.
+
+---
+
 ## Font Stage 4222 — Audit font source for residual embedded-tab joins (2026-12-28)
 
 - [x] Re-scan the complete `font_test.go` after the Stage 4221 repairs; no tab remains after the first non-whitespace character on any source line.
