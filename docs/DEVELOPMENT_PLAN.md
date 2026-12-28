@@ -1,3 +1,15 @@
+## Stage 340 — Optimize GPOS FeatureList overlap validation (2026-12-28)
+
+- [x] Replace pairwise GPOS Feature payload overlap comparisons with a sorted interval sweep, preserving detection of partial and nested overlaps.
+- [x] Add a 2,048-record reverse-physical-order GPOS FeatureList regression to existing `font_test.go`; verify complete directory validation and selected feature output.
+- [x] Commit implementation directly to `main`: `c99d9ad4`.
+- [x] Commit scale regression directly to `main`: `0a64ee92`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GPOS FeatureList overlap validation now uses an O(n log n) sorted interval sweep; awaiting user-local full-suite validation.
+
+**Acceptance:** All GPOS FeatureRecords are validated in reverse physical order, overlapping intervals remain rejected, and large valid FeatureLists avoid quadratic pairwise comparisons.
+
 ## Stage 339 — Index GSUB AlternateSubst sibling boundaries (2026-12-28)
 
 - [x] Replace the repeated scan over sorted Coverage/AlternateSet offsets with binary search in the shared bounded-slice resolver.
