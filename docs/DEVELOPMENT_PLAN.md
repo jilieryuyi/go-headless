@@ -1,3 +1,16 @@
+## Font Stage 4383 — roll back lazy cache publication on failed child Lookup re-entry (2026-12-29)
+
+- [x] Trace the existing-child rollback path when the retained child context starts without a VariationIndex cache.
+- [x] Confirm attachment operations can lazily publish a cache before a later sibling subtable fails.
+- [x] Restore the original nil cache ownership state on failed re-entry, while preserving existing non-nil cache snapshot rollback.
+- [x] Add a regression that runs a successful MarkToBase VariationIndex evaluation followed by a failing CursivePos VariationIndex evaluation on an existing nil-cache child context.
+- [ ] Run gofmt and the focused lazy-cache rollback regression locally.
+- [ ] Run existing child-context re-entry, MarkToBase, CursivePos, and contextual cache rollback tests. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED TO `main`; local runtime validation is pending user feedback. Existing `font_gpos.go` and `font_test.go` are reused; no new files were added.
+
+**Acceptance:** Failed re-entry of a previously retained child context restores its exact pre-call cache ownership state, including nil, and leaves child coordinates, cursive match state, and glyph clusters unchanged.
+
 ## Font Stage 4382 — preserve caller cache storage across sparse contextual rollback (2026-12-29)
 
 - [x] Extend the existing sparse-contextual later-match failure regression with a valid, already-bound caller VariationIndex cache generation.

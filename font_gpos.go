@@ -1828,6 +1828,12 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			}
 			if hasCache {
 				*lookupDeviceContext.variationCache = cacheBefore
+			} else {
+				// A previously retained context may not yet own a cache.
+				// Attachment helpers can lazily publish one during this
+				// execution; failed re-entry must restore the original nil
+				// ownership state rather than leaking that partial cache.
+				lookupDeviceContext.variationCache = nil
 			}
 			if cursiveStateBefore == nil {
 				lookupDeviceContext.cursiveMatchState = nil
