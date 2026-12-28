@@ -519,7 +519,7 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedRight, [4]float64{
 		float64(value.SecondXPlacement), float64(value.SecondYPlacement),
 		float64(value.SecondXAdvance), float64(value.SecondYAdvance),
-	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context, &variationCache); err != nil {
+	}, [4]*gposDeviceTable{value.Devices[4], value.Devices[5], value.Devices[6], value.Devices[7]}, scale, context, cache); err != nil {
 		return err
 	}
 	*left, *right = updatedLeft, updatedRight
