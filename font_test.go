@@ -45469,3 +45469,71 @@ func TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet(t *testing.T) {
+	tests := []struct {
+		name         string
+		markGlyphSet []uint16
+		wantXOffset  float64
+	}{
+		{
+			name:         "filtered intermediate mark is skipped by child MarkToLigature lookup",
+			markGlyphSet: []uint16{3},
+			wantXOffset:  2,
+		},
+		{
+			name:         "visible intermediate mark blocks child ligature attachment",
+			markGlyphSet: []uint16{2, 3},
+			wantXOffset:  0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 1, 3, 3},
+				markGlyphSets:    [][]uint16{tt.markGlyphSet},
+				hasGlyphClassDef: true,
+			}
+			if err := validateGPOSLookupFlag(0x0010, 0, gdef); err != nil {
+				t.Fatalf("child GDEF fixture does not satisfy MarkFilteringSet: %v", err)
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 5, LigatureComponents: []string{"a", "b"}},
+				{GlyphID: 2, HasGlyph: true, Advance: 2},
+				{GlyphID: 3, HasGlyph: true},
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{2}, {3}},
+						Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag:      0x0010,
+					glyphDefinition: gdef,
+					markLigature: &gposMarkLigatureLookup{
+						marks: map[uint16]gposMarkBaseRecord{
+							3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+						},
+						ligatures: map[uint16]gposMarkLigatureAttach{
+							1: {Components: [][]*gposMarkBaseAnchor{
+								{{AnchorFormat: 1, X: 4}},
+								{{AnchorFormat: 1, X: 10}},
+							}},
+						},
+						classCount: 1,
+					},
+				},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested MarkToLigature lookup: %v", err)
+			}
+			if got := clusters[2].XOffset; got != tt.wantXOffset {
+				t.Fatalf("nested MarkToLigature target XOffset = %v, want %v; clusters=%+v", got, tt.wantXOffset, clusters)
+			}
+		})
+	}
+}
+
