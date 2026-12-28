@@ -11142,6 +11142,28 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 		t.Fatalf("nested ContextSubst result = matched %v, clusters %#v; want glyph 1", matched, clusters)
 	}
 
+	// The nested Lookup uses its own LookupFlag, independently of the
+	// contextual parent. A mark target ignored by the nested lookup must not
+	// receive the nested SingleSubst action.
+	filteredClusters := []ShapedCluster{{GlyphID: 0, Text: "mark", HasGlyph: true}}
+	filterRoot := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{0}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3}}
+	matched, _, filterErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&filteredClusters, 0, filterRoot,
+		map[uint16]openTypeSingleSubstitutionLookup{1: {{0: 1}}},
+		nil, nil, nil, nil, nil, 0, 0, gdef,
+		map[uint16]uint16{1: 0x0008}, nil, nil, 0,
+	)
+	if filterErr != nil {
+		t.Fatalf("execute nested ContextSubst with IgnoreMarks flag: %v", filterErr)
+	}
+	if !matched || len(filteredClusters) != 1 || filteredClusters[0].GlyphID != 0 {
+		t.Fatalf("nested IgnoreMarks result = matched %v, clusters %#v; want unchanged mark glyph 0", matched, filteredClusters)
+	}
+
 	cycleRoot := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}},
 		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
