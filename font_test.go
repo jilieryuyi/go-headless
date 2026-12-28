@@ -39339,7 +39339,7 @@ func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 		{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3,
 			0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 4, 0, 1, 0, 1, 0, 9},
 		// Valid records with shared Coverage and multiple sequence positions.
-		{0, 3, 0, 0, 0, 2, 0, 20, 0, 20, 0, 0, 0, 2, 0, 1, 0, 7, 0, 0, 0, 1, 0, 1, 0, 5},
+		{0, 3, 0, 0, 0, 2, 0, 22, 0, 22, 0, 0, 0, 2, 0, 1, 0, 7, 0, 0, 0, 1, 0, 1, 0, 5},
 		// Distinct Backtrack/Input/Lookahead offsets with a partial Coverage overlap.
 		{0, 3, 0, 1, 0, 16, 0, 1, 0, 18, 0, 1, 0, 26, 0, 0, 0, 1, 0, 1, 0, 1, 0, 5, 0, 0, 0, 1, 0, 1, 0, 5},
 		// Backtrack, Input, and Lookahead legally share one Coverage table.
