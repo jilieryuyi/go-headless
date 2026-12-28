@@ -1,3 +1,19 @@
+## Stage 432 — Measure production GPOS anchor Lookup cache setup cost (2026-12-28)
+
+- [x] Replace the manually prewired shared-cache benchmark path with the production `gposLookupDeviceContext` helper used by attachment/cursive Lookup execution.
+- [x] Keep the per-anchor baseline uncached so the benchmark compares the actual lookup-scoped reuse strategy against independent anchor evaluation.
+- [x] Create a fresh lookup context per benchmark iteration, ensuring the cache lifetime matches one 16-anchor Lookup and does not leak between iterations.
+- [x] Report allocations and include the private context copy/cache setup in the shared-path measurement.
+- [x] Keep the benchmark in the existing `font_test.go`; no new test file.
+- [x] Commit benchmark: `75aafd7e`.
+- [ ] Obtain focused Anchor/attachment tests, full-suite local validation, and `BenchmarkOpenTypeGPOSAnchorVariationCache` results with `-benchmem -count=10`.
+
+**Status:** BENCHMARK NOW COVERS THE PRODUCTION LOOKUP-SCOPE FACTORY — the shared path calls `gposLookupDeviceContext` once per 16-anchor iteration, rather than manually attaching a cache outside the measured loop. This includes private-context setup in the measured cost and gives each iteration an isolated cache. Runtime allocation and throughput results remain pending local execution.
+
+**Acceptance:** Both baseline and lookup-scoped cases complete all 16 anchor evaluations; the shared case uses the production context factory and resets naturally through per-iteration context creation; measurements include allocations and quantify the real setup/reuse tradeoff.
+
+---
+
 ## Stage 431 — Share VariationIndex results across attachment and cursive anchors (2026-12-28)
 
 - [x] Route Anchor X/Y Device evaluation through the transaction-local VariationIndex cache, retaining direct evaluation for ordinary ppem Device tables.
