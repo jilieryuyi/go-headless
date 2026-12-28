@@ -1,3 +1,17 @@
+## Stage 438 — Assert exact GPOS VariationIndex cache workload values (2026-12-28)
+
+- [x] Strengthen the combined build-and-lookup benchmark to assert the exact expected value for every hit, not merely a nonzero result.
+- [x] Keep absent-key queries explicitly checked against zero through the same expected-value assertion.
+- [x] Preserve the identical 75% hit / 25% miss workload across linear, binary, and map candidates.
+- [x] Keep the regression guard in the existing `font_test.go`; no new test file and no production cache change.
+- [ ] Obtain focused benchmark execution and user-local full-suite validation; compare measured results before changing production cache strategy.
+
+**Status:** IN PROGRESS — exact hit-value and miss-value parity is enforced in every benchmark iteration. Runtime validation and performance evidence remain pending. CI results are ignored.
+
+**Acceptance:** Each candidate returns the exact key-associated value for all 48 hit queries and zero for all 16 absent-key queries per iteration at every cardinality; production cache representation remains unchanged until local evidence supports a change.
+
+---
+
 ## Stage 437 — Benchmark combined GPOS cache build and lookup workloads (2026-12-28)
 
 - [x] Add an end-to-end microbenchmark comparing linear append, sorted insertion/binary lookup, and map creation/fill plus lookup in one cache lifetime.
