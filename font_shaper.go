@@ -199,6 +199,10 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 	for _, record := range rule.Records {
 		if int(record.SequenceIndex) >= len(sequencePositions) { return false, nil, fmt.Errorf("goheadless: GSUB contextual sequence index %d out of range", record.SequenceIndex) }
 		target := sequencePositions[record.SequenceIndex]
+		if target == -1 {
+			// A prior MultipleSubst may have deleted this original input.
+			continue
+		}
 		if target < 0 || target >= len(*clusters) { return false, nil, errors.New("goheadless: GSUB contextual target position out of range") }
 		nestedFilter := gsubLookupFilter{lookupFlag: nestedFlags[record.LookupListIndex], markFilteringSet: nestedMarkSets[record.LookupListIndex], glyphDefinition: gdef}
 		if !(*clusters)[target].HasGlyph || gsubLookupIgnoresGlyph(nestedFilter, (*clusters)[target].GlyphID) { continue }
@@ -234,16 +238,41 @@ func applyOpenTypeContextSubstitutionRuleGraph(clusters *[]ShapedCluster, start 
 				updated = append(updated, (*clusters)[target+1:]...)
 				*clusters = updated
 				delta := len(outputs)-1
-				if delta > 0 {
+				if delta != 0 {
 					for i, oldPosition := range sequencePositions {
-						if oldPosition > target { sequencePositions[i] = oldPosition+delta }
+						switch {
+						case oldPosition > target:
+							sequencePositions[i] = oldPosition+delta
+						case oldPosition == target && len(outputs) == 0:
+							// The original input no longer has a surviving
+							// descendant. Later records for this SequenceIndex
+							// are skipped rather than redirected to its neighbor.
+							sequencePositions[i] = -1
+						}
 					}
 					origin := originPositions[target]
-					origins := make([]int, 0, len(originPositions)+delta)
-					origins = append(origins, originPositions[:target+1]...)
-					for i := 0; i < delta; i++ { origins = append(origins, origin) }
-					origins = append(origins, originPositions[target+1:]...)
-					originPositions = origins
+					if len(outputs) == 0 {
+						originPositions = append(originPositions[:target], originPositions[target+1:]...)
+						originStillPresent := false
+						for _, remainingOrigin := range originPositions {
+							if remainingOrigin == origin {
+								originStillPresent = true
+								break
+							}
+						}
+						if !originStillPresent {
+							if _, reported := removedOriginSet[origin]; !reported {
+								removedOrigins = append(removedOrigins, origin)
+								removedOriginSet[origin] = struct{}{}
+							}
+						}
+					} else {
+						origins := make([]int, 0, len(originPositions)+delta)
+						origins = append(origins, originPositions[:target+1]...)
+						for i := 0; i < delta; i++ { origins = append(origins, origin) }
+						origins = append(origins, originPositions[target+1:]...)
+						originPositions = origins
+					}
 				}
 				break // OpenType applies the first matching subtable in a Lookup.
 			}
