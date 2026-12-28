@@ -28929,3 +28929,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 **Status:** IN_PROGRESS — threshold regressions and a focused allocation benchmark are committed; local runtime validation is pending.
 
+
+
+### Stage 4187 — Cover MarkToMark multi-anchor transaction rollback (2026-12-28)
+
+- [x] Add a regression where an earlier MarkToMark attachment successfully evaluates a VariationIndex anchor and a later attachment fails on an invalid VariationIndex.
+- [x] Assert the earlier mark's staged offsets are not committed after the later failure.
+- [x] Assert attachment match bookkeeping and the caller-owned VariationIndex cache remain unchanged.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `6e857c7fdef23d315b0d2bf88c9fe86984412ef1`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — MarkToMark rollback regression committed; local verification pending.
+
+**Acceptance:** A failed MarkToMark Lookup is atomic across multiple marks, including anchor VariationIndex evaluation and attachment match bookkeeping.
