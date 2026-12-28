@@ -12234,3 +12234,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — direct monotonic path committed; local correctness and performance validation are pending.
 
 **Acceptance:** Monotonic inputs must not allocate an indexed-offset scratch slice, including inputs wider than the stack threshold. Non-monotonic inputs must retain the existing sorted-boundary semantics and original result ordering.
+
+
+## Font Stage 4150 — Avoid map allocation for small contextual dependency sets (2026-12-28)
+
+- [x] Replace the unconditional sparse-classifier map with an eight-entry inline key set.
+- [x] Promote to a hash map only after the ninth distinct dependency, retaining constant-time duplicate checks for larger dependency sets.
+- [x] Iterate contextual and chained-contextual rule collections without constructing a temporary slice.
+- [x] Add regression coverage for 1, 8, 9, and 16 unique dependencies, duplicates across rule collections, and rejection of a non-sparse dependency after promotion.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused tests, full suite, and contextual classifier benchmarks; CI results are ignored.
+
+**Status:** IN_PROGRESS — small-set classifier fast path and threshold regressions committed; local runtime validation is pending.
+
+**Acceptance:** Small contextual rules must avoid allocating a classification map. The ninth distinct dependency must safely promote the set, preserve duplicate suppression across contextual and chained rules, and retain the existing sparse/non-sparse classification result.
