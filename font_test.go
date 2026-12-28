@@ -16898,7 +16898,7 @@ func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t
 			name: "parent requires missing MarkAttachClassDef",
 			parentFlag: 0x0100,
 			parentGDEF: &gposGlyphDefinition{hasGlyphClassDef: true},
-			wantError: "require a GDEF MarkAttachClassDef",
+			wantError: "requires a GDEF MarkAttachClassDef",
 		},
 		{
 			name: "parent MarkFilteringSet is out of range",
@@ -16916,7 +16916,7 @@ func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t
 			name: "referenced child requires missing MarkAttachClassDef after earlier child applies",
 			childFlags: []uint16{0, 0x0100},
 			childGDEFs: []*gposGlyphDefinition{nil, nil},
-			wantError: "require a GDEF MarkAttachClassDef",
+			wantError: "requires a GDEF MarkAttachClassDef",
 		},
 		{
 			name: "referenced child MarkFilteringSet is out of range after earlier child applies",
@@ -17259,13 +17259,22 @@ func TestOpenTypeGPOSContextLookupFlagsDoNotFilterCurrentGlyph(t *testing.T) {
 }
 
 func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
-	gdef := &gposGlyphDefinition{glyphClasses: []uint16{3, 3, 1}, hasGlyphClassDef: true}
 	newLookups := func(nestedFlag uint16) []gposPairLookup {
+		// Each LookupList entry carries its own GDEF association. Keep the
+		// presence bit explicit rather than relying on the class slice alone.
+		parentGDEF := &gposGlyphDefinition{
+			glyphClasses: []uint16{3, 3, 1},
+			hasGlyphClassDef: true,
+		}
+		childGDEF := &gposGlyphDefinition{
+			glyphClasses: []uint16{3, 3, 1},
+			hasGlyphClassDef: true,
+		}
 		return []gposPairLookup{
 			{
 				lookupListIndex: 0,
 				lookupFlag: 0x0008, // Parent ignores marks while matching other input positions.
-				glyphDefinition: gdef,
+				glyphDefinition: parentGDEF,
 				contextual: []gposContextRule{{
 					Input: [][]uint16{{1}, {2}},
 					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
@@ -17274,7 +17283,7 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 			{
 				lookupListIndex: 1,
 				lookupFlag: nestedFlag,
-				glyphDefinition: gdef,
+				glyphDefinition: childGDEF,
 				single: map[uint16]gposPairAdjustment{1: {XPlacement: 7}},
 			},
 		}
