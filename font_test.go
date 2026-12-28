@@ -32520,6 +32520,61 @@ func TestGPOSAttachmentMatchStateIsScopedToLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToMarkMatchStateIsScopedToLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 20, HasGlyph: true},
+		{GlyphID: 30, HasGlyph: true},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 11,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 5}},
+				},
+			},
+		},
+		{
+			// A later subtable in Lookup 11 must respect the first subtable's
+			// match for glyph 30 even though its anchors differ.
+			lookupListIndex: 11,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 100}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 50}},
+				},
+			},
+		},
+		{
+			// A distinct LookupList entry has independent match state and
+			// therefore may position glyph 30 again.
+			lookupListIndex: 12,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 20}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToMark Lookup subtables: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 17 {
+		t.Fatalf("MarkToMark child offset = %g, want 17 (first and third Lookup only)", got)
+	}
+}
+
 func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 5},
