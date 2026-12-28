@@ -34490,6 +34490,33 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if len(active) != 0 {
 		t.Fatalf("failed post-retry re-entry left active contextual path entries: %#v", active)
 	}
+
+	// Repair the third pair and prove the same retained child context can
+	// continue after the second rollback, using its latest successful cache.
+	thirdInvalidDevice.OuterIndex = 0
+	thirdInvalidDevice.InnerIndex = 0
+	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, lookupEntry, lookupEntry, 11, 2, 1, active, 1, contexts, parent,
+	); err != nil {
+		t.Fatalf("retry third child CursivePos pair after repairing VariationIndex: %v", err)
+	}
+	if contexts[11] != child || child.variationCache != cache {
+		t.Fatal("successful post-failure retry replaced its retained context or cache")
+	}
+	if cache.count != 2 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 ||
+		cache.outerIndices[1] != 0 || cache.innerIndices[1] != 1 {
+		t.Fatalf("successful post-failure retry changed cache keys unexpectedly: %+v", *cache)
+	}
+	if !matchState[77] || !matchState[uint64(0)<<32|1] ||
+		!matchState[uint64(1)<<32|2] || !matchState[uint64(2)<<32|3] {
+		t.Fatalf("successful post-failure retry did not retain all cursive pair matches: %#v", matchState)
+	}
+	if reflect.DeepEqual(clusters, afterRetryClusters) {
+		t.Fatal("successful post-failure retry did not apply the third CursivePos pair")
+	}
+	if len(active) != 0 {
+		t.Fatalf("successful post-failure retry left active contextual path entries: %#v", active)
+	}
 }
 
 func TestGPOSContextualCycleReleasesActivePathForRetry(t *testing.T) {
