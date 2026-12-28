@@ -33353,6 +33353,98 @@ func TestOpenTypeMarkToBaseFailureRollsBackEarlierAnchorAndMatchState(t *testing
 	}
 }
 
+
+func TestGPOSNestedContextualGrandchildCacheFailureRollsBackParent(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	makeLookups := func(secondDevice *gposDeviceTable) []gposPairLookup {
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{5}, {6}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{5}, {6}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 2},
+						{SequenceIndex: 1, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				single: map[uint16]gposPairAdjustment{
+					5: {Devices: [8]*gposDeviceTable{nil, nil, validDevice}},
+					6: {Devices: [8]*gposDeviceTable{nil, nil, secondDevice}},
+				},
+			},
+		}
+	}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 5, HasGlyph: true, Advance: 10},
+			{GlyphID: 6, HasGlyph: true, Advance: 20},
+		}
+	}
+	makeCallerContext := func() (*gposDeviceContext, *gposVariationDeviceCache, gposVariationDeviceCache, *float64) {
+		cache := &gposVariationDeviceCache{
+			outerIndices: [32]uint16{9},
+			innerIndices: [32]uint16{9},
+			values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+			count:        1,
+			store:        store,
+			coordinates:  []float64{0.25},
+			contextSet:   true,
+		}
+		before := *cache
+		before.coordinates = append([]float64(nil), cache.coordinates...)
+		coordinateStorage := &cache.coordinates[0]
+		context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: cache}
+		return context, cache, before, coordinateStorage
+	}
+
+	// Successful control: both nested records reach the same grandchild
+	// Lookup and apply its VariationIndex adjustment.
+	controlClusters := makeClusters()
+	controlContext, _, _, _ := makeCallerContext()
+	if err := applyGPOSContextualLookup(controlClusters, makeLookups(validDevice), 0, 1, controlContext); err != nil {
+		t.Fatalf("successful nested grandchild control: %v", err)
+	}
+	if controlClusters[0].Advance != 14 || controlClusters[1].Advance != 24 {
+		t.Fatalf("successful nested grandchild advances = (%v,%v), want (14,24)", controlClusters[0].Advance, controlClusters[1].Advance)
+	}
+
+	// Failure control: the first grandchild record succeeds and memoizes its
+	// VariationIndex, while the second record fails. The parent transaction
+	// must discard all staged glyph changes and preserve caller-owned cache state.
+	clusters := makeClusters()
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	context, callerCache, beforeCache, coordinateStorage := makeCallerContext()
+	err := applyGPOSContextualLookup(clusters, makeLookups(invalidDevice), 0, 1, context)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("later nested grandchild VariationIndex error = %v, want invalid VariationIndex failure", err)
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("nested grandchild failure changed parent clusters: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if context.variationCache != callerCache || !reflect.DeepEqual(*callerCache, beforeCache) {
+		t.Fatalf("nested grandchild failure changed caller cache: got %+v, want %+v", *callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != coordinateStorage {
+		t.Fatal("nested grandchild failure replaced caller cache coordinate storage")
+	}
+}
+
 func TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

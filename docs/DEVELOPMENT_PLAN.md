@@ -16398,3 +16398,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** REGRESSION ADDED AND COMMITTED; no production change was necessary because the current rollback path snapshots each distinct retained child Lookup. Local formatting/runtime validation pending.
 
 **Commits:** `04f59b5390e0a7cd48a8a90095aa3f010e72420e` (regression); `cf4a8865a773a03d5f9db7532f49fee7c3222476` (tighten successful-control cache-rebind assertion).
+
+
+## Font Stage 4391 — roll back nested grandchild VariationIndex failure across contextual parents (2026-12-29)
+
+- [x] Review existing grandchild cache-sharing success coverage and mixed nested contextual rollback coverage.
+- [x] Add a two-level ContextPos regression where the same grandchild SinglePos Lookup is called twice: the first VariationIndex succeeds and the second fails.
+- [x] Include a successful control proving both grandchild records really apply their VariationIndex adjustments.
+- [x] Assert the later nested error restores the complete parent cluster stream and preserves the caller-owned cache pointer, contents, and coordinate backing storage.
+- [ ] Run gofmt and the focused nested grandchild rollback test locally.
+- [ ] Run nested contextual cache-sharing/rollback, sparse contextual rollback, CursivePos rollback, and the full local Go suite. Ignore all CI results.
+
+**Status:** NESTED GRANDCHILD ROLLBACK REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
+
+**Commit:** pending.
