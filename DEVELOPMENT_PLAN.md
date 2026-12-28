@@ -1,3 +1,16 @@
+## Font Stage 4380 — reject unbound GPOS VariationIndex cache entries (2026-12-29)
+
+- [x] Audit the VariationIndex cache state machine: cached entries are valid only after a successful evaluation has bound the cache to a store/coordinate context.
+- [x] Reject a cache with a nonzero entry count while `contextSet` is false, before lookup or mutation.
+- [x] Add a regression with stale-looking cached indices and values; verify evaluation fails and the entire malformed cache remains unchanged.
+- [ ] Run gofmt and the focused malformed-cache regression locally.
+- [ ] Run VariationIndex cache reuse, context-generation switching, and rollback tests. CI results remain ignored.
+
+**Status:** PRODUCTION GUARD AND REGRESSION COMMITTED TO MAIN; local Go formatting and runtime validation remain pending.
+
+**Acceptance:** An unbound cache must never expose or silently repair stale entries; evaluation returns the invalid-cache-state error and preserves the original cache byte-for-byte at the Go value level.
+
+---
 ## Font Stage 4379 — preserve consumed CursivePos pairs while retrying unmatched pairs (2026-12-29)
 
 - [x] Extend the false-state regression with a separate previously consumed pair in the same retained child context.
