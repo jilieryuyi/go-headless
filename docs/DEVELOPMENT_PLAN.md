@@ -1,3 +1,17 @@
+## Stage 419 — Verify rehashed dependency slot entries (2026-12-28)
+
+- [x] Correct the rehash insertion to explicitly convert the dependency ordinal to the slot table's `uint32` representation.
+- [x] Strengthen the collision-growth regression to probe the rebuilt table and confirm each expected ordinal is actually reachable.
+- [x] Keep all regression coverage in the existing `font_test.go`.
+- [x] Commit production fix: `ccd4f3fe`; commit stronger assertion: `7ac10ec4`.
+- [ ] Obtain focused and full-suite local test feedback.
+
+**Status:** REHASH PATH HARDENED — the rebuilt slot table is now checked for actual ordinal reachability, not merely valid hash-slot bounds. Local compilation and tests remain unverified in this environment.
+
+**Acceptance:** Every colliding dependency is reachable through linear probing in the rebuilt table and maps to its original dependency ordinal.
+
+---
+
 ## Stage 418 — Cover contextual dependency collision chains across growth (2026-12-28)
 
 - [x] Add a deterministic fixture that discovers twelve keys colliding in the initial 16-slot table.
