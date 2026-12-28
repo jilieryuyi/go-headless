@@ -1,3 +1,16 @@
+## Stage 352 — Decode GPOS ValueRecord fields without a pointer slice (2026-12-28)
+
+- [x] Replace the temporary four-element `[]*int16` field-address slice with direct bit-indexed assignments.
+- [x] Preserve OpenType bit order, signed scalar decoding, Device offset ordering, and exact-length validation.
+- [x] Add a focused complete-field and truncated-record regression in the existing `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `eb4703e3`.
+- [x] Commit regression directly to `main`: `a982a16f`.
+- [ ] Obtain user local validation for direct ValueRecord decoding and the complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
+
+**Acceptance:** ValueRecord decoding no longer constructs a temporary pointer slice for its four scalar fields and preserves all existing field and Device-offset semantics.
+
 ## Stage 351 — Reuse aliased GPOS Anchor Device tables (2026-12-28)
 
 - [x] Detect when Anchor Format 3 XDevice and YDevice offsets refer to the same nonzero table.
@@ -6,7 +19,9 @@
 - [x] Extend the existing Anchor Format 3 Device-reference test in `font_test.go` to cover shared-offset pointer identity; no new test file.
 - [x] Commit implementation directly to `main`: `30f8e692`.
 - [x] Commit regression directly to `main`: `5c9bea18`.
-- [ ] Obtain user local validation for shared Device-table reuse and the complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after shared Anchor Device-table reuse on 2026-12-28; CI is ignored.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
 
