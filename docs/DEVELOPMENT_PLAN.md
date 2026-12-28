@@ -1,3 +1,19 @@
+## Stage 428 — Avoid materializing the second PairPos ValueRecord (2026-12-28)
+
+- [x] Extract the common four-coordinate application path into a fixed-size field helper that accepts four scalar values and four Device references.
+- [x] Route PairPos second-glyph execution directly through that helper instead of constructing a temporary `gposPairAdjustment`.
+- [x] Preserve per-cluster copy-then-commit behavior and the outer two-cluster atomic commit boundary.
+- [x] Replace the final four-coordinate finite-value slice check with explicit scalar checks, avoiding another temporary slice literal.
+- [x] Add a parity regression test comparing direct second-record execution with the existing materialized-record path in `font_test.go`.
+- [x] Commit implementation: `60a8897f`; parity test: `a50188d0`.
+- [ ] Obtain focused ValueRecord/PairPos atomicity and parity test results, full-suite local validation, and both single-/two-record benchmark results with `-benchmem -count=10`.
+
+**Status:** DIRECT SECOND-RECORD EXECUTION IMPLEMENTED — PairPos now supplies the second glyph's four fields and Device pointers directly to the shared executor. The intermediate `gposPairAdjustment` construction is removed from the production PairPos path. The existing atomic transaction is retained; runtime allocation and throughput effects remain unverified pending local measurements.
+
+**Acceptance:** Direct and materialized second-record paths produce identical cluster state; failure on either record leaves both caller clusters unchanged; local benchmark results quantify the effect without claiming an unmeasured speedup.
+
+---
+
 ## Stage 427 — Benchmark atomic two-glyph PairPos ValueRecord execution (2026-12-28)
 
 - [x] Add a focused benchmark around `applyOpenTypeGPOSPairValueRecords`, covering base adjustments and Device-backed adjustments on both glyph clusters.
