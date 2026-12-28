@@ -14010,6 +14010,28 @@ func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
 		0, 1, 0, 2, 0, 0,
 		0, 5, 0, 6, 0, 0,
 	}
+	t.Run("zero-bound nonzero offset and guard bytes", func(t *testing.T) {
+		const offset = 5
+		wrapped := []byte{0xa5, 0x5a, 0xc3, 0x7e, 0x81}
+		wrapped = append(wrapped, zeroBound...)
+		wrapped = append(wrapped, 0xde, 0xad, 0xbe, 0xef)
+		generic, err := parseOpenTypeClassDefinition(wrapped, offset, 8, 0)
+		if err != nil {
+			t.Fatalf("parse offset ClassDef with zero class bound: %v", err)
+		}
+		contextual, err := parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
+		if err != nil {
+			t.Fatalf("parse contextual ClassDef with zero class bound: %v", err)
+		}
+		if !reflect.DeepEqual(generic, contextual) || !reflect.DeepEqual(generic, make([]uint16, 8)) {
+			t.Fatalf("zero-bound offset mapping = %v, contextual = %v; want eight class-zero entries", generic, contextual)
+		}
+		if !reflect.DeepEqual(wrapped[:offset], []byte{0xa5, 0x5a, 0xc3, 0x7e, 0x81}) ||
+			!reflect.DeepEqual(wrapped[offset+len(zeroBound):], []byte{0xde, 0xad, 0xbe, 0xef}) {
+			t.Fatal("ClassDef parsing modified surrounding guard bytes")
+		}
+	})
+
 	for _, parser := range []struct {
 		name string
 		parse func() ([]uint16, error)
