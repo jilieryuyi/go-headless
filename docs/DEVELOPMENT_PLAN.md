@@ -13,6 +13,7 @@
 - [x] Reuse the existing repeated-target and repeated-reference regressions (`TestOpenTypeGPOSContextualRecordsAccumulateRepeatedTargetLookups` and `TestGPOSContextualSiblingRecordsReuseNestedLookupState`) rather than duplicating their coverage.
 - [x] Add mixed nested ContextPos -> ChainContextPos and ChainContextPos -> ContextPos regressions, each executing a terminal SinglePos child.
 - [x] Add mixed nested ContextPos/ChainContextPos rollback regressions: a terminal SinglePos succeeds inside the child, then a later descendant reference fails; assert the original full cluster state is preserved for both nesting directions.
+- [x] Add an overlapping PairPos-window rollback regression: consecutive records mutate (5,6) and (6,7), then a third PairPos fails on VariationIndex; verify reverse journal replay restores every cluster and leaves no failed-transaction cache entries.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
