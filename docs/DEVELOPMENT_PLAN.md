@@ -1,3 +1,18 @@
+## Font Stage 4334 follow-up — instrument attachment cache ownership (2026-12-28)
+
+- [x] Consume the latest local regression result: repeated MarkToBase child cache still reports zero entries after the prior cache-pointer-preservation patch; that patch is therefore insufficient and is not accepted as a fix.
+- [x] Narrow the existing `font_test.go` regression to inspect cache state after each target execution, rather than only after both repeated records.
+- [x] Add assertions that the child context identity remains stable between records and that the parent cache remains byte-for-byte unchanged after each child execution.
+- [x] Include child/context/cache pointer identities, parent cache count, and cache context-binding state in the failure diagnostic.
+- [ ] Use the next focused local result to identify whether the child context is replaced, the parent context receives writes, or the child cache is bypassed/reset inside the attachment dispatch path.
+- [ ] Correct the proven ownership/dispatch defect; rerun the focused regression and all repeated/nested cache rollback tests before closing Stage 4334.
+
+**Status:** DIAGNOSTIC TEST COMMITTED; implementation remains unresolved. The earlier commit `50d71586` did not fix the user's reported regression. No claim of passing local tests is made. Keep all font tests in `font_test.go`; CI remains excluded.
+
+**Diagnostic commit:** `839724237b18e3456cdef3bcef7a9422578f3a20`.
+
+---
+
 ## Font Stage 4334 — Preserve child cache identity through MarkToBase transactions (2026-12-28)
 
 - [x] Reproduce from the supplied local result: repeated attachment child Lookup execution retained a context but exposed zero cached VariationIndex entries.
