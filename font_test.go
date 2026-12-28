@@ -15471,14 +15471,13 @@ func TestSelectedGPOSCursivePositioningCoverageFormat2(t *testing.T) {
 
 
 func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
+	coverage := func(glyph uint16) []byte {
+		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
+	}
 	chainFixture := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
 	chainFixture = append(chainFixture, coverage(2)...)
 	chainFixture = append(chainFixture, coverage(4)...)
 	chainFixture = append(chainFixture, coverage(9)...)
-
-	coverage := func(glyph uint16) []byte {
-		return []byte{0, 1, 0, 1, byte(glyph >> 8), byte(glyph)}
-	}
 	context := []byte{0, 3, 0, 2, 0, 1, 0, 14, 0, 20, 0, 1, 0, 2}
 	context = append(context, coverage(4)...)
 	context = append(context, coverage(7)...)
