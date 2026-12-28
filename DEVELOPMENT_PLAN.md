@@ -1,3 +1,14 @@
+## Font Stage 4121 — Reject malformed GPOS Lookup header boundaries (2026-12-28)
+
+- [x] Add regression cases for subtable offsets into a Lookup header, into a sibling Lookup header, and outside the LookupList.
+- [x] Cover truncated subtable-offset arrays and optional MarkFilteringSet fields.
+- [x] Keep tests in the existing `font_test.go`; commit `62ecb693`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — regression coverage is committed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4120 — Validate chained-context lookup dependency ordering (2026-12-28)
 
 - [x] Audit dependency scheduling: selected lookups retain canonical LookupList ordering, while contextual dependencies are appended when discovered.
