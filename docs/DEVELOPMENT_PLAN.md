@@ -6,7 +6,7 @@
 - [x] Leave ordinary ppem Device deltas uncached; they are inexpensive direct indexed reads and have no VariationIndex store evaluation cost.
 - [x] Add a regression test proving separately decoded references with the same outer/inner indices reuse one cache entry in `font_test.go`.
 - [x] Extend the PairPos benchmark with an eight-reference repeated VariationIndex case to measure transaction-wide reuse.
-- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`; index-key refinement: `d86b45d2`; duplicate-decoding regression: `283261dd`; repeated-index benchmark: `fdb6660c`.
+- [x] Commit implementation: `5ba04492`; helper call-site update: `a8c7468a`; cache regression: `778aff5a`; index-key refinement: `d86b45d2`; duplicate-decoding regression: `283261dd`; repeated-index benchmark: `fdb6660c`; cache capacity fix: `53d5be86`.
 - [ ] Obtain focused VariationIndex/PairPos/ValueRecord tests, full-suite local validation, and SinglePos/PairPos benchmarks with `-benchmem -count=10`.
 
 **Status:** TRANSACTION-LOCAL VARIATIONINDEX REUSE IMPLEMENTED — repeated references to the same VariationIndex outer/inner pair now share one evaluation, even when decoded into separate Device objects inside a ValueRecord or PairPos transaction. The cache uses fixed arrays and is discarded at the end of that transaction. Ordinary ppem Device tables continue through the direct evaluator. Performance impact remains unverified pending local benchmark results.
