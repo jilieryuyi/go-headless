@@ -39052,6 +39052,14 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0))
+	// Exercise the contextual parser directly at the maximum glyph-count
+	// boundary, including a full-domain range and sparse ranges at both ends.
+	fullDomain := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 1}
+	f.Add(fullDomain, uint16(0xffff), uint16(2))
+	sparseDomain := []byte{0, 2, 0, 2, 0, 0, 0, 1, 0, 1, 0xff, 0xfd, 0xff, 0xfe, 0, 1}
+	f.Add(sparseDomain, uint16(0xffff), uint16(2))
+	outOfDomain := []byte{0, 2, 0, 1, 0xff, 0xff, 0xff, 0xff, 0, 1}
+	f.Add(outOfDomain, uint16(0xffff), uint16(2))
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
 		if err != nil {
