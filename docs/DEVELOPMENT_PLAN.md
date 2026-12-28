@@ -5,7 +5,7 @@
 - [x] Exercise SequenceIndex 65,535 with an input sequence length of 65,536.
 - [x] Assert parsed array length and both boundary records.
 - [x] Keep coverage in the existing `font_test.go`; no new test file and no production change.
-- [x] Commit directly to `main`: `c473ac8d`.
+- [x] Commit directly to `main`: `c473ac8d` (boundary assertions), followed by `3e706ea7` (keep assertions inside the existing test function).
 - [ ] Obtain focused and full-suite local test feedback.
 
 **Status:** PARSER UINT16 BOUNDARY COVERAGE ADDED — confirms the distinction between the 65,536-value uint16 representation and the maximum valid lookup index when LookupList count itself is uint16.
