@@ -1683,13 +1683,13 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	tableMask := 0
 	hashShift := 0
 	if useDependencyIndex {
-		tableSize := 1
-		for tableSize < len(records)*2 {
-			tableSize <<= 1
-		}
-		dependencySlots = make([]int, tableSize)
-		tableMask = tableSize - 1
-		hashShift = 32 - (bits.Len(uint(tableSize)) - 1)
+		// Start small: many records commonly reuse the same one or two
+		// LookupList entries. Grow only when the unique dependency count
+		// requires it, rather than sizing from the record count up front.
+		const initialDependencyTableSize = 16
+		dependencySlots = make([]int, initialDependencyTableSize)
+		tableMask = initialDependencyTableSize - 1
+		hashShift = 32 - (bits.Len(uint(initialDependencyTableSize)) - 1)
 	}
 	for recordIndex, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
@@ -1707,6 +1707,21 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				dependencyIndex = len(dependencies)
 				dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
 				dependencySlots[slot] = dependencyIndex + 1
+				if len(dependencies)*2 > len(dependencySlots) {
+					newSlots := make([]int, len(dependencySlots)*2)
+					newMask := len(newSlots) - 1
+					newShift := 32 - (bits.Len(uint(len(newSlots))) - 1)
+					for index := range dependencies {
+						newSlot := gposContextualDependencyHashSlot(dependencies[index].lookupListIndex, newMask, newShift)
+						for newSlots[newSlot] != 0 {
+							newSlot = (newSlot + 1) & newMask
+						}
+						newSlots[newSlot] = index + 1
+					}
+					dependencySlots = newSlots
+					tableMask = newMask
+					hashShift = newShift
+				}
 			}
 		} else {
 			for i := range dependencies {
