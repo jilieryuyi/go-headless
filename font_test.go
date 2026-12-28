@@ -52080,13 +52080,24 @@ func TestGPOSReferencedLookupFailurePreservesExistingContextOnCursiveVariationEr
 	// This Lookup contains only CursivePos subtables. Its valid exit anchor
 	// writes a VariationIndex result before the invalid entry anchor fails,
 	// exercising rollback without mixing incompatible Lookup types.
-	entry := []gposPairLookup{{
-		lookupListIndex: 11,
-		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
-			2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 5, Y: 7, XDevice: validDevice}},
-			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 3, XDevice: invalidDevice}},
-		}},
-	}}
+	entry := []gposPairLookup{
+		{
+			// This earlier subtable belongs to the same Lookup but does not
+			// cover the current pair; execution must continue to the next one.
+			lookupListIndex: 11,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				8: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+				9: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 11,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 5, Y: 7, XDevice: validDevice}},
+				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 3, XDevice: invalidDevice}},
+			}},
+		},
+	}
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
 		{GlyphID: 2, HasGlyph: true, Advance: 3},
