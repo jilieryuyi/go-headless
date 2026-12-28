@@ -1,3 +1,16 @@
+## Font Stage 4124 — Index Lookup record headers for overlap validation (2026-12-28)
+
+- [x] Cache Lookup header ends and malformed-header status once.
+- [x] Replace per-subtable sibling scans with binary search and cached header metadata.
+- [x] Preserve malformed-sibling diagnostic precedence and permit interleaved payloads.
+- [x] Increase the existing GPOS integration regression to 2,048 Lookup records.
+- [x] Commit directly to `main`: `43fa22ca`, `7a77b110`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — indexed sibling-header overlap validation is committed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4123 — Precompute OpenType Lookup sibling boundaries (2026-12-28)
 
 - [x] Precompute exclusive Lookup sibling ends with binary search.
