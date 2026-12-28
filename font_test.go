@@ -51182,6 +51182,70 @@ func TestGPOSMarkToBaseWrapperRetainsLookupVariationCache(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToBaseWrapperPublishesNilCacheOnlyOnSuccess(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	makeLookup := func(secondBaseDevice *gposDeviceTable) *gposMarkBaseLookup {
+		bases := map[uint16][]*gposMarkBaseAnchor{
+			1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice}},
+		}
+		if secondBaseDevice != nil {
+			bases[3] = []*gposMarkBaseAnchor{{AnchorFormat: 3, X: 10, Y: 20, XDevice: secondBaseDevice}}
+		}
+		return &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			bases: bases,
+			classCount: 1,
+		}
+	}
+
+	t.Run("successful operation publishes reusable cache", func(t *testing.T) {
+		context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10},
+			{GlyphID: 2, HasGlyph: true},
+		}}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, makeLookup(nil), nil, 1, context); err != nil {
+			t.Fatalf("apply successful MarkToBase wrapper: %v", err)
+		}
+		if context.variationCache == nil || context.variationCache.count != 1 {
+			t.Fatalf("successful MarkToBase did not publish its memoized cache: %#v", context.variationCache)
+		}
+		if shaped.Clusters[1].XOffset != 3 {
+			t.Fatalf("successful MarkToBase mark XOffset = %v, want 3", shaped.Clusters[1].XOffset)
+		}
+	})
+
+	t.Run("failed operation does not publish cache", func(t *testing.T) {
+		context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true, Advance: 10},
+			{GlyphID: 4, HasGlyph: true},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		err := applyOpenTypeMarkToBaseWithLookup(shaped, makeLookup(invalidDevice), nil, 1, context)
+		if err == nil {
+			t.Fatal("MarkToBase with a later invalid VariationIndex unexpectedly succeeded")
+		}
+		if context.variationCache != nil {
+			t.Fatalf("failed MarkToBase published a caller-owned cache: %#v", context.variationCache)
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("failed MarkToBase changed caller clusters: got %#v, want %#v", shaped.Clusters, before)
+		}
+	})
+}
+
 func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
