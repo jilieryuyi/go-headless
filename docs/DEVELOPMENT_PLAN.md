@@ -1,3 +1,22 @@
+## Font Stage 4443 — nested ChainContextPos filters Marks and layout-only clusters in every context zone (2026-12-29)
+
+- [x] Add `TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone` to existing `font_test.go`; no new test file.
+- [x] Cover Backtrack, Input, and Lookahead independently with a GDEF Mark and a non-glyph layout cluster between the relevant glyphs.
+- [x] Keep the parent ContextPos unfiltered and give the nested ChainContextPos its own IgnoreMarks LookupFlag and GDEF.
+- [x] Verify the unfiltered child cannot cross the Mark, while the filtered child resolves the expected physical target.
+- [x] Verify SequenceIndex 0 and 1 map to the intended physical target after filtering.
+- [x] Add a descendant missing-Lookup failure after SinglePos and assert complete rollback in all three zones.
+- [ ] Run gofmt and the focused nested-chain LookupFlag tests locally.
+- [ ] Run GPOS multi-level filtering, rollback, PairPos, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a table-driven regression covering all three chained-context zones. Each fixture places an IgnoreMarks-classified glyph and a layout-only non-glyph cluster between the context glyphs. The parent ContextPos uses no filter; only the nested ChainContextPos owns IgnoreMarks and its GDEF, so the test detects accidental inheritance of parent filtering. The success cases assert the exact physical target for SequenceIndex 0 or 1; the failure cases execute the terminal SinglePos and then reference missing LookupList index 99, requiring complete transaction rollback. Test commit: `45aab2b30f92556562f8356f0a7826f3fb196f8f`. Local gofmt and Go execution remain pending; no test pass is claimed.
+
+**Acceptance:** Nested ChainContextPos Backtrack/Input/Lookahead matching must use that Lookup's own filtered visible-glyph stream. Mark filtering and omission of layout-only clusters must not corrupt physical target mapping; descendant failure must leave all caller clusters unchanged.
+
+---
+
 ## Font Stage 4442 — repeated nested ChainContextPos child rollback (2026-12-29)
 
 - [x] Add `TestGPOSRepeatedNestedChainChildRollsBackAfterSecondSharedInvocation` to existing `font_test.go`; no new test file.
