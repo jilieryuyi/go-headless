@@ -46523,3 +46523,71 @@ func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 		t.Fatalf("referenced child Lookup mutated parent VariationIndex cache: got %+v want %+v", parentCache, beforeCache)
 	}
 }
+
+
+func TestGPOSVariationDeviceCacheInvalidatesAcrossEvaluationContexts(t *testing.T) {
+	makeStore := func(delta int32) *itemVariationStore {
+		return &itemVariationStore{
+			AxisCount: 1,
+			Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+			Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{delta}}}},
+		}
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	firstStore := makeStore(4)
+	secondStore := makeStore(8)
+	context := &gposDeviceContext{Store: firstStore, Coordinates: []float64{0.25}}
+	var cache gposVariationDeviceCache
+
+	first, err := cache.evaluate(device, context)
+	if err != nil { t.Fatalf("evaluate first context: %v", err) }
+	if first.Delta != 2 { t.Fatalf("first delta = %v, want 2", first.Delta) }
+
+	// Mutating the normalized coordinate vector must invalidate the cached
+	// result even though the ItemVariationStore and VariationIndex are equal.
+	context.Coordinates[0] = 0.5
+	second, err := cache.evaluate(device, context)
+	if err != nil { t.Fatalf("evaluate changed coordinates: %v", err) }
+	if second.Delta != 4 { t.Fatalf("changed-coordinate delta = %v, want 4", second.Delta) }
+	if cache.count != 1 || cache.coordinates[0] != 0.5 {
+		t.Fatalf("cache was not rebuilt for changed coordinates: count=%d coordinates=%v", cache.count, cache.coordinates)
+	}
+
+	// A different ItemVariationStore may reuse the same outer/inner indices
+	// but must never reuse the first store's evaluated delta.
+	context.Store = secondStore
+	third, err := cache.evaluate(device, context)
+	if err != nil { t.Fatalf("evaluate replacement store: %v", err) }
+	if third.Delta != 8 { t.Fatalf("replacement-store delta = %v, want 8", third.Delta) }
+	if cache.store != secondStore || cache.count != 1 {
+		t.Fatalf("cache was not rebuilt for replacement store: store=%p count=%d", cache.store, cache.count)
+	}
+}
+
+func TestGPOSVariationDeviceCacheCapacityAndCorruptCount(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 1, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, 33)}},
+	}
+	for i := range store.Data[0].Deltas { store.Data[0].Deltas[i] = []int32{int32(i + 1)} }
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{1}}
+	var cache gposVariationDeviceCache
+	for i := 0; i < 33; i++ {
+		device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: uint16(i)}
+		value, err := cache.evaluate(device, context)
+		if err != nil { t.Fatalf("evaluate VariationIndex %d: %v", i, err) }
+		if value.Delta != float64(i+1) { t.Fatalf("VariationIndex %d delta = %v, want %d", i, value.Delta, i+1) }
+	}
+	if cache.count != 32 { t.Fatalf("cache count = %d, want bounded capacity 32", cache.count) }
+	// Entries beyond capacity are deliberately recomputed rather than
+	// growing the fixed cache or indexing beyond its arrays.
+	last, err := cache.evaluate(&gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 32}, context)
+	if err != nil { t.Fatalf("reevaluate overflow entry: %v", err) }
+	if last.Delta != 33 || cache.count != 32 { t.Fatalf("overflow entry = %+v, cache count = %d", last, cache.count) }
+
+	cache.count = 33
+	if _, err := cache.evaluate(&gposDeviceTable{VariationIndex: true}, context); err == nil {
+		t.Fatal("corrupt cache count unexpectedly accepted")
+	}
+}
