@@ -12805,3 +12805,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — MarkToLigature multi-anchor rollback regression committed; local verification pending.
 
 **Acceptance:** A failed MarkToLigature Lookup is atomic across multiple marks, including component-class anchor VariationIndex evaluation, attachment match bookkeeping, and caller-owned cache state.
+
+
+
+### Stage 4189 — Verify nested contextual MarkToLigature rollback (2026-12-28)
+
+- [x] Add a successful control proving a PosLookupRecord executes a nested MarkToLigature child against its target mark.
+- [x] Add a later missing LookupList reference and assert the earlier nested attachment is not committed.
+- [x] Reuse \`font_test.go\`; no new test file or dependency.
+- [x] Commit regression directly to \`main\`: \`0f407d8b3369c4f3d689393e519879da5d07c164\`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — nested MarkToLigature rollback regression committed; local verification pending.
+
+**Acceptance:** A later PosLookupRecord failure must not expose offsets produced by an earlier nested MarkToLigature child Lookup.
