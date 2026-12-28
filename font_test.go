@@ -55527,6 +55527,41 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy(t *testin
 			markSet:     0,
 			wantApplied: true,
 		},
+		{
+			name: "mark filtering set takes precedence over attachment type",
+			flag: 0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 1},
+				markGlyphSets:         [][]uint16{{2}},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet:     0,
+			wantApplied: true,
+		},
+		{
+			name: "mark filtering set exclusion overrides matching attachment type",
+			flag: 0x0210,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 2},
+				markGlyphSets:         [][]uint16{{1}},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+			markSet: 0,
+		},
+		{
+			name: "ignore marks takes precedence over mark filtering set membership",
+			flag: 0x0018,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 3},
+				markGlyphSets:    [][]uint16{{2}},
+				hasGlyphClassDef: true,
+			},
+			markSet: 0,
+		},
 	}
 
 	for _, tt := range tests {
