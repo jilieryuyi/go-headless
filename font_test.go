@@ -59900,3 +59900,94 @@ func TestGPOSNestedChainLookupPreservesParentSequenceIndexAcrossIgnoredMarks(t *
 			control[2].XOffset, control[4].XOffset, control)
 	}
 }
+
+
+// TestGPOSNestedChainLookupPreservesSequenceIndicesAcrossNonGlyphClusters
+// verifies that parent and child LookupFlags resolve SequenceIndex against
+// their own visible glyph streams while non-glyph clusters retain their
+// original physical positions in the shaped run.
+func TestGPOSNestedChainLookupPreservesSequenceIndicesAcrossNonGlyphClusters(t *testing.T) {
+	makeLookups := func(parentFlag, childFlag uint16) []gposPairLookup {
+		gdef := &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 0, 0, 3, 0, 3, 0, 0, 0, 0, 0, 0, 0},
+			hasGlyphClassDef: true,
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				lookupFlag:      parentFlag,
+				glyphDefinition: gdef,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}, {12}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 2, LookupListIndex: 3},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				lookupFlag:      childFlag,
+				glyphDefinition: gdef,
+				chainedContextual: []gposContextRule{{
+					Input:     [][]uint16{{10}, {11}},
+					Lookahead: [][]uint16{{12}},
+					Records:   []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{11: {XPlacement: 17}},
+			},
+			{
+				lookupListIndex: 3,
+				single:          map[uint16]gposPairAdjustment{12: {XPlacement: 29}},
+			},
+		}
+	}
+
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true},
+		{Text: "layout-only cluster before first mark"},
+		{GlyphID: 3, HasGlyph: true}, // Mark ignored by both contextual Lookups.
+		{GlyphID: 11, HasGlyph: true},
+		{Text: "layout-only cluster before second mark"},
+		{GlyphID: 5, HasGlyph: true}, // Mark ignored before the child's lookahead.
+		{GlyphID: 12, HasGlyph: true},
+	}
+	assertOffsets := func(label string, clusters []ShapedCluster, want11, want12 float64) {
+		t.Helper()
+		if clusters[3].XOffset != want11 || clusters[6].XOffset != want12 {
+			t.Fatalf("%s offsets for glyphs 11/12 = (%v,%v), want (%v,%v); clusters=%+v",
+				label, clusters[3].XOffset, clusters[6].XOffset, want11, want12, clusters)
+		}
+		for _, index := range []int{1, 2, 4, 5} {
+			if clusters[index].XOffset != 0 {
+				t.Fatalf("%s unexpectedly positioned non-input cluster %d: %+v", label, index, clusters)
+			}
+		}
+	}
+
+	got := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(got, makeLookups(0x0008, 0x0008), 0, 1); err != nil {
+		t.Fatalf("execute nested ChainContextPos across non-glyph clusters: %v", err)
+	}
+	assertOffsets("both contextual Lookups filter marks", got, 17, 29)
+
+	// Disabling only the child's IgnoreMarks flag makes its first visible
+	// input match stop at Mark 3. The parent still resolves its own SequenceIndex
+	// 2 through the filtered parent stream and positions glyph 12.
+	childUnfiltered := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(childUnfiltered, makeLookups(0x0008, 0), 0, 1); err != nil {
+		t.Fatalf("execute child-unfiltered control: %v", err)
+	}
+	assertOffsets("child filter disabled", childUnfiltered, 0, 29)
+
+	// Disabling the parent's flag prevents the parent ContextPos from matching
+	// across Mark 3, so neither nested nor subsequent parent records may run.
+	parentUnfiltered := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(parentUnfiltered, makeLookups(0, 0x0008), 0, 1); err != nil {
+		t.Fatalf("execute parent-unfiltered control: %v", err)
+	}
+	assertOffsets("parent filter disabled", parentUnfiltered, 0, 0)
+}
