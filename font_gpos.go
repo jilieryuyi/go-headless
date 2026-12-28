@@ -190,7 +190,13 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16,
 	// Keep the encoded set index beside each offset so one sorted index can
 	// provide sibling bounds and restore results to their original order.
 	slices.SortFunc(offsets, func(a, b indexedCoverageOffset) int {
-		return a.offset - b.offset
+		if a.offset < b.offset {
+			return -1
+		}
+		if a.offset > b.offset {
+			return 1
+		}
+		return a.set - b.set
 	})
 	for i := 1; i < len(offsets); i++ {
 		if offsets[i].offset == offsets[i-1].offset {
