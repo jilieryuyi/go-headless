@@ -50269,49 +50269,65 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 }
 
 func TestGPOSContextualSparseRecordsPreflightAllDependenciesBeforeMutation(t *testing.T) {
-	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
-	before := append([]ShapedCluster(nil), clusters...)
-	records := []gposLookupRecord{
-		{SequenceIndex: 0, LookupListIndex: 1},
-		{SequenceIndex: 0, LookupListIndex: 2},
+	tests := []struct {
+		name       string
+		flag       uint16
+		gdef       *gposGlyphDefinition
+		wantError  string
+	}{
+		{name: "reserved bits", flag: 0x0020, wantError: "LookupFlag has reserved bits set"},
+		{name: "ignore marks without GlyphClassDef", flag: 0x0008, wantError: "require a GDEF GlyphClassDef"},
+		{name: "mark attachment type without MarkAttachClassDef", flag: 0x0100, wantError: "MarkAttachmentType requires a GDEF MarkAttachClassDef"},
+		{name: "mark filtering set out of range", flag: 0x0010, gdef: &gposGlyphDefinition{hasGlyphClassDef: true}, wantError: "MarkFilteringSet index 0 out of range"},
 	}
-	lookups := []gposPairLookup{
-		{
-			lookupListIndex: 1,
-			single: map[uint16]gposPairAdjustment{
-				5: {XPlacement: 7},
-			},
-		},
-		{
-			lookupListIndex: 2,
-			single: map[uint16]gposPairAdjustment{
-				5: {XPlacement: 9},
-			},
-		},
-		{
-			lookupListIndex: 2,
-			lookupFlag:      0x0020, // A later sibling subtable invalidates the complete dependency.
-			single: map[uint16]gposPairAdjustment{
-				5: {XPlacement: 11},
-			},
-		},
-	}
-	journal := make(map[int]ShapedCluster)
-	matched, err := applyGPOSContextualSparseRecords(
-		clusters, lookups, records, []int{0}, 1,
-		make(map[gposContextualExecutionKey]bool), 0, nil, journal, make(map[int]*gposDeviceContext),
-	)
-	if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
-		t.Fatalf("sparse dependency preflight error = %v, want reserved LookupFlag rejection", err)
-	}
-	if matched {
-		t.Fatal("sparse dependency preflight reported execution after validation failure")
-	}
-	if !reflect.DeepEqual(clusters, before) {
-		t.Fatalf("earlier valid dependency mutated clusters before later failure: got %#v, want %#v", clusters, before)
-	}
-	if len(journal) != 0 {
-		t.Fatalf("transaction journal changed before dependency preflight completed: %#v", journal)
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10}}
+			before := append([]ShapedCluster(nil), clusters...)
+			records := []gposLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 1},
+				{SequenceIndex: 0, LookupListIndex: 2},
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 1,
+					single: map[uint16]gposPairAdjustment{
+						5: {XPlacement: 7},
+					},
+				},
+				{
+					lookupListIndex: 2,
+					single: map[uint16]gposPairAdjustment{
+						5: {XPlacement: 9},
+					},
+				},
+				{
+					lookupListIndex: 2,
+					lookupFlag:      tc.flag,
+					glyphDefinition: tc.gdef,
+					single: map[uint16]gposPairAdjustment{
+						5: {XPlacement: 11},
+					},
+				},
+			}
+			journal := make(map[int]ShapedCluster)
+			matched, err := applyGPOSContextualSparseRecords(
+				clusters, lookups, records, []int{0}, 1,
+				make(map[gposContextualExecutionKey]bool), 0, nil, journal, make(map[int]*gposDeviceContext),
+			)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("sparse dependency preflight error = %v, want %q", err, tc.wantError)
+			}
+			if matched {
+				t.Fatal("sparse dependency preflight reported execution after validation failure")
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("earlier valid dependency mutated clusters before later failure: got %#v, want %#v", clusters, before)
+			}
+			if len(journal) != 0 {
+				t.Fatalf("transaction journal changed before dependency preflight completed: %#v", journal)
+			}
+		})
 	}
 }
 
