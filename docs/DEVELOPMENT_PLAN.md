@@ -1,3 +1,20 @@
+## Stage 406 — Index sparse contextual dependencies with a compact probe table (2026-12-28)
+
+- [x] Replace linear dependency deduplication across PosLookupRecords with a compact open-addressed integer index.
+- [x] Resolve each parsed LookupList entry to its dependency without scanning every dependency descriptor.
+- [x] Preserve first-record dependency descriptor order and original LookupList subtable order.
+- [x] Keep the index local to one matched contextual rule and avoid reintroducing per-match hash maps.
+- [x] Reuse existing contextual dependency, fallback, LookupFlag, and rollback tests in `font_test.go`.
+- [x] Commit implementation and plan directly to `main`.
+- [ ] Obtain user-local focused contextual tests and full-suite validation.
+- [ ] Benchmark sparse rules with repeated and distinct dependency indices; compare allocations and runtime.
+
+**Status:** IMPLEMENTED ON MAIN — dependency deduplication and LookupList attachment now use a compact open-addressed index sized from the uint16-bounded record count. Correctness and performance remain pending user-local validation.
+
+**Acceptance:** Record order, dependency order, subtable order, missing-dependency fallback, LookupFlag error precedence, and transaction rollback remain unchanged while removing nested linear dependency scans.
+
+---
+
 ## Stage 405 — Reuse PairPos classification from dependency preflight (2026-12-28)
 
 - [x] Record whether each validated dependency contains PairPos while classifying its ordered subtables.
