@@ -14385,8 +14385,9 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 			put(record+2, uint16(markRecordEnd+(count-1-i)*6))
 			anchor := markArrayOffset + markRecordEnd + (count-1-i)*6
 			put(anchor, 1)
-			put(anchor+2, uint16(int16(i-512)))
-			put(anchor+4, uint16(int16(512-i)))
+			anchorIndex := count - 1 - i
+			put(anchor+2, uint16(int16(anchorIndex-512)))
+			put(anchor+4, uint16(int16(512-anchorIndex)))
 		}
 		put(baseArrayOffset, count)
 		for i := 0; i < count; i++ {
@@ -14394,8 +14395,9 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 			put(record, uint16(baseRecordEnd+(count-1-i)*6))
 			anchor := baseArrayOffset + baseRecordEnd + (count-1-i)*6
 			put(anchor, 1)
-			put(anchor+2, uint16(int16(i-512)))
-			put(anchor+4, uint16(int16(512-i)))
+			anchorIndex := count - 1 - i
+			put(anchor+2, uint16(int16(anchorIndex-512)))
+			put(anchor+4, uint16(int16(512-anchorIndex)))
 		}
 		lookup, err := parseOpenTypeMarkToBasePositioning(data, count*2)
 		if err != nil {
