@@ -31,10 +31,11 @@
   | 128 | 113.40 | 471.00 | 4.15× |
   | 256 | 125.50 | 795.00 | 6.33× |
 
-- [ ] Re-run the updated three-level benchmark names (`coverage_size_N/hit_first|hit_middle|hit_last|miss/binary|linear`) to obtain distribution-specific timing. The supplied output contains only `coverage_size_N/binary|linear`, so it does not include the distribution-level sub-benchmarks present in the committed source.
+- [x] Flatten distribution benchmark names to one sub-benchmark segment (`coverage_size_N_hit_first_binary`, etc.) so Go benchmark filtering and output make each workload unambiguous; this is a naming-only test change.
+- [ ] Re-run the flattened distribution matrix to obtain first/middle/last-hit and miss timing. The supplied five-run output predates/does not show these distribution-specific cases.
 - [ ] Repeat the size 4/8/16 comparison with ten runs before selecting a threshold; verify that any gain is not just a hit-position artifact.
 
-**Status:** CARDINALITY RESULTS RECORDED — current measurements favor linear search for sizes 1–4, are effectively tied at size 8, and favor binary search from size 16 onward. This supports a focused follow-up experiment, not an immediate production threshold: the supplied output does not include hit-distribution timing.
+**Status:** CARDINALITY RESULTS RECORDED; DISTRIBUTION BENCHMARK NAMES FLATTENED — current measurements favor linear search for sizes 1–4, are effectively tied at size 8, and favor binary search from size 16 onward. This supports a focused follow-up experiment, not an immediate production threshold: distribution-specific timing is still pending.
 
 **Acceptance:** Validate distribution-specific fixtures and obtain repeatable crossover measurements before altering production membership lookup.
 
