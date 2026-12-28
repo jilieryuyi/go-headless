@@ -1,3 +1,17 @@
+### Stage 4199 — Preserve unrelated CursivePos match state during attachment journal commits (2026-12-28)
+
+- [x] Audit the shared `gposPairLookup` state and identify that attachment journal commits must not replace the independent `matchedCursivePairs` journal.
+- [x] Add a regression proving attachment commit replaces both attachment journals while preserving the destination's CursivePos journal.
+- [x] Mutate the staged CursivePos map after commit and verify the destination journal remains isolated.
+- [x] Keep the regression beside the existing attachment-journal tests in `font_test.go`; no new test file or dependency.
+- [ ] Await focused journal and full local test feedback.
+
+**Status:** IN PROGRESS — regression committed directly to `main`; production helper already updates only the two attachment journals. Local verification is pending; CI results are ignored.
+
+**Acceptance:** Committing MarkToBase/MarkToLigature attachment state must not overwrite or alias CursivePos match state carried by the same lookup structure.
+
+---
+
 ## Font Stage 4167 — Make MarkToLigature replacement independent of prior mark offset (2026-12-28)
 
 - [x] Identify the intended cross-Lookup replacement behavior and retain per-Lookup rebasing of covered marks to the attachment phase's initial offsets.
