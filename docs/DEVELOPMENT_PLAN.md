@@ -1,3 +1,18 @@
+## Font Stage 4310 — Cover signed fractional advances in MarkToLigature attachments (2026-12-28)
+
+- [x] Extend the existing font module tests with a MarkToLigature fixture containing fractional positive and negative advances.
+- [x] Exercise a source-only ligature continuation and a LookupFlag-filtered intermediate mark in the same attachment span.
+- [x] Assert the full signed run advance is subtracted from X exactly once, Y remains anchor-relative, and skipped source/filtered clusters remain unchanged.
+- [ ] Run the focused regression, related MarkToLigature/MarkToBase/MarkToMark/CursivePos tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `99130f56a3b75b9a2d179255268cbed4f5acb221`.
+
+**Acceptance:** MarkToLigature component selection and horizontal advance accounting remain correct across explicit source continuations and LookupFlag-filtered glyphs, including fractional signed advances.
+
+---
+
 ## Font Stage 4309 — Cover signed fractional advances in MarkToMark attachments (2026-12-28)
 
 - [x] Extend the existing font module test file with a MarkToMark regression using fractional positive and negative advances.
