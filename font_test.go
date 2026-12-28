@@ -14012,47 +14012,51 @@ func TestOpenTypeClassDefinitionFormat2(t *testing.T) {
 	}
 	t.Run("zero-bound nonzero offset and guard bytes", func(t *testing.T) {
 		const offset = 5
-		wrapped := []byte{0xa5, 0x5a, 0xc3, 0x7e, 0x81}
-		wrapped = append(wrapped, zeroBound...)
-		wrapped = append(wrapped, 0xde, 0xad, 0xbe, 0xef)
-		generic, err := parseOpenTypeClassDefinition(wrapped, offset, 8, 0)
+		prefix := []byte{0xa5, 0x5a, 0xc3, 0x7e, 0x81}
+		suffix := []byte{0xde, 0xad, 0xbe, 0xef}
+		wrapped := append(append(append([]byte(nil), prefix...), zeroBound...), suffix...)
+		if _, err := parseOpenTypeClassDefinition(wrapped, offset, 8, 0); err == nil {
+			t.Fatal("generic parser accepted explicit class zero with an exclusive zero class bound")
+		}
+		generic, err := parseOpenTypeClassDefinition(wrapped, offset, 8, 1)
 		if err != nil {
-			t.Fatalf("parse offset ClassDef with zero class bound: %v", err)
+			t.Fatalf("parse offset ClassDef with class bound one: %v", err)
 		}
-		contextual, err := parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
+		contextualBounded, err := parseOpenTypeContextClassDefinition(zeroBound, 8, 1)
 		if err != nil {
-			t.Fatalf("parse contextual ClassDef with zero class bound: %v", err)
+			t.Fatalf("parse contextual ClassDef with class bound one: %v", err)
 		}
-		if !reflect.DeepEqual(generic, contextual) || !reflect.DeepEqual(generic, make([]uint16, 8)) {
-			t.Fatalf("zero-bound offset mapping = %v, contextual = %v; want eight class-zero entries", generic, contextual)
+		contextualUnbounded, err := parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
+		if err != nil {
+			t.Fatalf("parse contextual ClassDef with unbounded class count: %v", err)
 		}
-		if !reflect.DeepEqual(wrapped[:offset], []byte{0xa5, 0x5a, 0xc3, 0x7e, 0x81}) ||
-			!reflect.DeepEqual(wrapped[offset+len(zeroBound):], []byte{0xde, 0xad, 0xbe, 0xef}) {
+		want := make([]uint16, 8)
+		if !reflect.DeepEqual(generic, want) || !reflect.DeepEqual(contextualBounded, want) ||
+			!reflect.DeepEqual(contextualUnbounded, want) {
+			t.Fatalf("ClassDef mappings: generic=%v contextualBounded=%v contextualUnbounded=%v; want %v",
+				generic, contextualBounded, contextualUnbounded, want)
+		}
+		if !reflect.DeepEqual(wrapped[:offset], prefix) ||
+			!reflect.DeepEqual(wrapped[offset+len(zeroBound):], suffix) {
 			t.Fatal("ClassDef parsing modified surrounding guard bytes")
 		}
 	})
 
-	for _, parser := range []struct {
-		name string
-		parse func() ([]uint16, error)
-	}{
-		{name: "generic", parse: func() ([]uint16, error) {
-			return parseOpenTypeClassDefinition(zeroBound, 0, 8, 0)
-		}},
-		{name: "contextual", parse: func() ([]uint16, error) {
-			return parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
-		}},
-	} {
-		t.Run("explicit class zero with zero bound/"+parser.name, func(t *testing.T) {
-			classes, err := parser.parse()
-			if err != nil {
-				t.Fatalf("parse explicit class-zero ranges with zero class bound: %v", err)
-			}
-			if want := make([]uint16, 8); !reflect.DeepEqual(classes, want) {
-				t.Fatalf("class-zero mapping = %v, want %v", classes, want)
-			}
-		})
-	}
+	t.Run("generic parser enforces zero exclusive class bound", func(t *testing.T) {
+		if _, err := parseOpenTypeClassDefinition(zeroBound, 0, 8, 0); err == nil {
+			t.Fatal("generic parser accepted explicit class-zero ranges with classCount=0")
+		}
+	})
+
+	t.Run("contextual parser treats zero class count as unbounded", func(t *testing.T) {
+		classes, err := parseOpenTypeContextClassDefinition(zeroBound, 8, 0)
+		if err != nil {
+			t.Fatalf("parse explicit class-zero ranges with unbounded class count: %v", err)
+		}
+		if want := make([]uint16, 8); !reflect.DeepEqual(classes, want) {
+			t.Fatalf("class-zero mapping = %v, want %v", classes, want)
+		}
+	})
 
 	data := []byte{
 		0, 2, 0, 2,
