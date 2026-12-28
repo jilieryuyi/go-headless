@@ -10,6 +10,19 @@
 **Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
 
 ---
+### Stage 4205 — Roll back mixed MarkToBase/MarkToLigature subtables atomically (2026-12-28)
+
+- [x] Identify the uncovered same-Lookup path: a successful MarkToBase subtable followed by a failing MarkToLigature subtable.
+- [x] Add a focused regression using independent base/mark and ligature/mark pairs so the first subtable mutates a cluster before the second resolves an invalid Anchor Format 2 point.
+- [x] Assert the exact outline-context error and that all original cluster offsets remain unchanged.
+- [x] Keep the test in `font_test.go`; no new test file, dependency, or production-code change.
+- [ ] Run the focused mixed-attachment test and the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main`; local Go verification is pending. CI results are ignored.
+
+**Acceptance:** Failure in any later attachment subtable within a Lookup must roll back successful earlier subtables in that same Lookup.
+
+---
 ### Stage 4203 — Verify BaseMark rollback fixture reports unresolved outline point (2026-12-28)
 
 - [x] Audit the existing cross-Lookup BaseMark rollback regression and confirm the later Lookup uses Anchor Format 2 without an outline context.
