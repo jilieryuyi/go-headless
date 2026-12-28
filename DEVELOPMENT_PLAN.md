@@ -1,3 +1,17 @@
+## Font Stage 4105 — Verify ContextPos precedence over ChainContextPos within one GPOS lookup (2026-12-28)
+
+- [x] Add a matched ContextPos rule followed by an overlapping ChainContextPos rule whose invalid SequenceIndex would expose an incorrect fallthrough.
+- [x] Assert the matching ContextPos rule terminates rule selection before chained rules are evaluated.
+- [x] Add the complementary case: when all ContextPos rules fail to match, a matching ChainContextPos rule remains eligible.
+- [x] Keep both cases in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. The tests cover ordered traversal across the two contextual rule families stored on a single Lookup.
+
+**Acceptance:** ContextPos rules are considered before ChainContextPos rules; the first successful match terminates selection, while a genuine non-match permits trying the chained rule family.
+
+---
+
 ## Font Stage 4104 — Verify a matched contextual GPOS rule error does not fall through (2026-12-28)
 
 - [x] Add a regression where the first ContextPos rule matches but contains an invalid SequenceIndex, while a later overlapping rule would succeed and visibly reposition the glyph.
