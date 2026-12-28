@@ -133,14 +133,23 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			return nil, fmt.Errorf("goheadless: invalid %s table: duplicate LookupList offset", tag)
 		}
 	}
+	// Resolve each Lookup's sibling boundary once. The subtable validation
+	// below compares targets against every sibling record, so recomputing a
+	// sibling's end by scanning the sorted starts inside that loop would add
+	// another factor of LookupCount to hostile large LookupLists.
+	lookupEnds := make([]int, len(lookupStarts))
 	for i, absolute := range lookupStarts {
+		nextIndex := sort.Search(len(orderedLookupStarts), func(j int) bool {
+			return orderedLookupStarts[j] > absolute
+		})
 		lookupEnd := len(lookupData)
-		for _, next := range orderedLookupStarts {
-			if next > absolute {
-				lookupEnd = next
-				break
-			}
+		if nextIndex < len(orderedLookupStarts) {
+			lookupEnd = orderedLookupStarts[nextIndex]
 		}
+		lookupEnds[i] = lookupEnd
+	}
+	for i, absolute := range lookupStarts {
+		lookupEnd := lookupEnds[i]
 		lookup := lookupData[absolute:lookupEnd]
 		if len(lookup) < 6 {
 			return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d header out of bounds", tag, i)
@@ -251,12 +260,7 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				// A subtable payload may be physically interleaved with a
 				// sibling Lookup's payload, but it must never begin inside
 				// that sibling's record header or offset array.
-				otherEnd := len(lookupData)
-				for _, nextStart := range orderedLookupStarts {
-					if nextStart > otherStart && nextStart < otherEnd {
-						otherEnd = nextStart
-					}
-				}
+				otherEnd := lookupEnds[otherIndex]
 				if otherStart > otherEnd-6 {
 					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d sibling Lookup %d header out of bounds", tag, i, otherIndex)
 				}
