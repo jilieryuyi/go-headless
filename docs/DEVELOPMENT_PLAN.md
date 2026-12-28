@@ -1,12 +1,29 @@
+## Font Stage 4463 — cover IgnoreBaseGlyphs and IgnoreLigatures in sparse PairPos rollback (2026-12-29)
+
+- [ ] Add table-driven regressions to the existing `font_test.go`; do not create a new test file.
+- [ ] Cover `IgnoreBaseGlyphs` and `IgnoreLigatures` independently using GDEF glyph classes.
+- [ ] Put a non-glyph cluster and the ignored glyph class between the PairPos target and the accepted right glyph.
+- [ ] Force the accepted right glyph's second ValueRecord to fail negative-advance validation after the target has mutated.
+- [ ] Assert complete cluster rollback and that the sparse journal contains only the target and accepted right glyph.
+- [ ] Run gofmt, the focused Stage 4463 regression, related LookupFlag/PairPos/sparse rollback tests, and the full local Go suite. Ignore all CI results.
+
+**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending.
+
+**Rationale:** Stages 4459–4462 verify sparse PairPos endpoint discovery across non-glyph clusters and mark-specific LookupFlag policies. The remaining GDEF class-based filtering bits, `IgnoreBaseGlyphs` and `IgnoreLigatures`, must be shown to exclude their respective glyph classes consistently in both PairPos execution and sparse rollback journaling.
+
+**Acceptance:** Each flag independently skips its matching GDEF class, selects the later eligible glyph, rolls back all cluster mutations after the right ValueRecord fails, and journals exactly the two participating endpoints.
+
+---
+
 ## Font Stage 4462 — honor IgnoreMarks precedence in sparse PairPos (2026-12-29)
 
 - [x] Add a regression to the existing `font_test.go`; do not create a new test file.
 - [x] Set `IgnoreMarks`, `UseMarkFilteringSet`, and `MarkAttachmentType` simultaneously.
 - [x] Make the intervening mark both included in the selected filtering set and matching the attachment type, so only `IgnoreMarks` excludes it.
 - [x] Assert PairPos selects the following base glyph, rollback restores all clusters, and the journal contains only the target and selected base glyph.
-- [ ] Run formatting, focused IgnoreMarks-precedence regression, related GDEF/sparse PairPos tests, and the full Go suite locally. Ignore all CI results.
+- [x] Run formatting, focused IgnoreMarks-precedence regression, related GDEF/sparse PairPos tests, and the full Go suite locally; user reported all three test groups passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+**Task status:** COMPLETED (the user explicitly reported focused, related, and full-suite passes on 2026-12-29).
 
 **Implementation commit:** `bf89fb89e6f34b2b2a70e23469567c32f282553c`.
 
