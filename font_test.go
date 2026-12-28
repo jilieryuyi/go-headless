@@ -38623,6 +38623,24 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 			t.Fatalf("ClassDef format round-trip mismatch: original=%x format1Err=%v format2Err=%v",
 				data, err1, err2)
 		}
+
+		// Format 2 also permits adjacent one-glyph ranges and explicit
+		// class-zero assignments; both must decode to the same mapping.
+		format2Split := []byte{0, 2, 0, 0}
+		if len(classes) > 0 {
+			binary.BigEndian.PutUint16(format2Split[2:4], uint16(len(classes)))
+		}
+		for glyph, classID := range classes {
+			var record [6]byte
+			binary.BigEndian.PutUint16(record[0:2], uint16(glyph))
+			binary.BigEndian.PutUint16(record[2:4], uint16(glyph))
+			binary.BigEndian.PutUint16(record[4:6], classID)
+			format2Split = append(format2Split, record[:]...)
+		}
+		fromSplitFormat2, err := parseOpenTypeContextClassDefinition(format2Split, glyphCount, classCount)
+		if err != nil || !reflect.DeepEqual(classes, fromSplitFormat2) {
+			t.Fatalf("ClassDef split Format 2 round-trip mismatch: original=%x: %v", data, err)
+		}
 	})
 }
 
