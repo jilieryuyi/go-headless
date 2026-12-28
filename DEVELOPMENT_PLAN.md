@@ -1,3 +1,18 @@
+## Font Stage 4213 — Preserve MarkToBase history on ligature component-count mismatch (2026-12-28)
+
+- [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
+- [x] Cover a matching ligature glyph whose GSUB component metadata count differs from the GPOS LigatureAttach component count.
+- [x] Verify both same-glyph mark occurrences preserve their earlier MarkToBase history after the skipped attachment.
+- [x] Keep the regression in the existing test file; no new test file, dependency, or production-code change.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main` (`33f5587c`). The executor must treat component-count mismatch as an unsuccessful attachment and retain both occurrence histories. Expected offsets remain (47,65) and (87,105). Local validation is pending; CI results are ignored.
+
+**Acceptance:** A MarkToLigature Lookup only replaces earlier MarkToBase history after component metadata is consistent and an attachment is actually applied.
+
+---
+
 ## Font Stage 4212 — Preserve attachment history when a ligature component anchor is absent (2026-12-28)
 
 - [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
