@@ -1,3 +1,19 @@
+## Font Stage 4245 — Complete nested ContextSubst LookupFlag filter coverage (2026-12-28)
+
+- [x] Compare the existing nested ContextSubst coverage with the broader nested ChainContextSubst LookupFlag matrix.
+- [x] Extend the existing `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles` test with nested `IgnoreBaseGlyphs`, `IgnoreLigatures`, and `UseMarkFilteringSet` cases.
+- [x] Assert the parent ContextSubst still matches while each referenced Lookup independently filters its own target, leaving the target glyph unchanged.
+- [x] Keep all cases in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit the regression coverage directly to `main`: `9b8aadcf768ba3569056c868b7cd6087f42b93b4`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested ContextSubst/LookupFlag tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — the additional nested ContextSubst filter regressions are committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** Nested ContextSubst references honor their own `IgnoreBaseGlyphs`, `IgnoreLigatures`, and `UseMarkFilteringSet` flags independently of the parent contextual match, matching the established ChainContextSubst filtering contract.
+
+---
+
 ## Font Stage 4244 — Verify nested ContextSubst and ChainContextSubst removal remapping (2026-12-28)
 
 - [x] Extend outer ChainContext SequenceIndex coverage to removals returned by nested contextual lookups.
