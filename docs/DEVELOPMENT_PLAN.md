@@ -1,3 +1,17 @@
+## Stage 333 — Index GPOS FeatureList sibling boundaries (2026-12-28)
+
+- [x] Validate all FeatureRecord offsets once and retain both record-order offsets and a sorted sibling-boundary index.
+- [x] Replace per-selected-feature scans of every FeatureRecord with binary search over the precomputed sorted offsets.
+- [x] Preserve FeatureList record identity, reverse physical payload ordering, nearest strictly-greater sibling boundary, and whole-directory malformed-offset rejection.
+- [x] Add a 2,048-Feature reverse-payload regression and an unselected malformed-offset rejection case in existing `font_test.go`.
+- [x] Commit production implementation directly to `main`: `b21f1e88`.
+- [x] Commit regression coverage directly to `main`: `2ad2b005`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — selected GPOS feature resolution now reuses a validated sorted offset index; awaiting user-local full-suite validation.
+
+**Acceptance:** Resolving many selected GPOS features no longer rescans the full FeatureRecord array for each feature; all Feature offsets are validated before selection, and reverse-ordered payloads remain independently bounded.
+
 ## Stage 332 — Index selected GSUB Lookup and subtable boundaries (2026-12-28)
 
 - [x] Replace selected GSUB Lookup sibling-end scans with binary search over sorted Lookup starts.
@@ -5,9 +19,9 @@
 - [x] Preserve the nearest-boundary minimum across the LookupList and current Lookup's subtable siblings, including interleaved payload layouts.
 - [x] Retain existing reverse-chain ExtensionSubst, selected top-level GSUB, malformed target, and nested sibling regression tests in `font_test.go`.
 - [x] Commit directly to `main`: `0a9e504d`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28.
 
-**Status:** IN PROGRESS — selected GSUB Lookup and both subtable paths now resolve next sibling boundaries by binary search; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — selected GSUB Lookup and both subtable paths resolve next sibling boundaries by binary search; the user confirmed the full suite passes.
 
 **Acceptance:** Existing selected GSUB and ExtensionSubst execution/boundary tests preserve behavior, including reverse/interleaved payload ordering.
 
