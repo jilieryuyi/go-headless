@@ -1,3 +1,19 @@
+## Stage 460 — Verify child MarkFilteringSet during nested MarkToLigature traversal
+
+- [x] Add a contextual PosLookupRecord that invokes a nested MarkToLigature Lookup on its target mark.
+- [x] Verify the child Lookup skips an excluded intermediate Mark and reaches the ligature glyph.
+- [x] Verify the skipped intermediate glyph's advance remains included in the final-component anchor geometry.
+- [x] Add a control case where the intermediate Mark remains visible and blocks crossing to the ligature.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `bb4ec83d`.
+- [ ] Run the focused nested MarkToLigature regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested MarkToLigature Lookup must apply its own MarkFilteringSet while traversing backward through the run. Excluded intermediate marks are skipped without losing their advances; visible marks outside the subtable's Mark Coverage remain attachment boundaries.
+
+---
+
 ## Stage 459 — Verify child MarkFilteringSet during nested MarkToMark parent traversal
 
 - [x] Add a contextual PosLookupRecord that invokes a nested MarkToMark Lookup on its target child mark.
