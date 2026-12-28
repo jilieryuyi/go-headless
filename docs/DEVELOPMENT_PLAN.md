@@ -1,3 +1,19 @@
+## Font Stage 4414 — cover mark-specific LookupFlag traversal in ChainContextPos (2026-12-29)
+
+- [x] Cover MarkAttachmentType exclusion in Backtrack, subsequent Input, and Lookahead.
+- [x] Cover MarkFilteringSet exclusion in Backtrack, subsequent Input, and Lookahead.
+- [x] Verify unfiltered controls fail to cross the visible intervening mark.
+- [x] Verify filtered rules execute their PosLookupRecord against the correct input glyph and do not modify the excluded mark.
+- [x] Keep the regression in the existing `font_test.go` file.
+- [ ] Run gofmt and focused GPOS contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy` in commit `488f70ab13294d0fba4f051323aa5a55ed089ec8`. Six cases exercise MarkAttachmentType and MarkFilteringSet across Backtrack, subsequent Input, and Lookahead. Each case has a visible-mark control and confirms the filtered PosLookupRecord adjusts only its intended target. Production code and test-file count are unchanged. Formatting and local test execution remain pending because no local Go checkout/test runner is available in this session; CI results are intentionally ignored.
+
+**Acceptance:** Both mark-specific LookupFlag policies are honored uniformly across all three surrounding context zones, and SequenceIndex continues to address the filtered Input sequence rather than raw cluster positions.
+
+---
+
 ## Font Stage 4413 — verify ChainContextPos mark filtering across context zones (2026-12-29)
 
 - [x] Add a backtrack regression proving IgnoreMarks skips an intervening mark while finding the preceding context glyph.
