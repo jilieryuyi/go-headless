@@ -34281,19 +34281,20 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
-		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4, 6}}}},
 	}
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
-	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	secondValidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 1}
 	lookupEntry := []gposPairLookup{{
 		lookupListIndex: 11,
 		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
 			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, XDevice: validDevice}},
 			2: {
 				Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
-				Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 7, Y: 3, XDevice: invalidDevice},
+				Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 7, Y: 3, XDevice: secondValidDevice},
 			},
-			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 1, Y: 2, XDevice: invalidDevice}},
 		}},
 	}}
 	clusters := []ShapedCluster{
@@ -34325,6 +34326,9 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 		clusters, lookupEntry, lookupEntry, 11, 0, 1, active, 1, contexts, parent,
 	); err != nil {
 		t.Fatalf("first child CursivePos pair: %v", err)
+	}
+	if cache.count != 1 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 {
+		t.Fatalf("first child pair cache = %+v, want only VariationIndex (0,0)", *cache)
 	}
 	if !matchState[uint64(0)<<32|1] {
 		t.Fatalf("first child pair was not retained as matched: %#v", matchState)
@@ -34365,6 +34369,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	// Repair the bad anchor and retry through the exact same registry, active
 	// path map, and retained child context.
 	invalidDevice.OuterIndex = 0
+	invalidDevice.InnerIndex = 1
 	if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 		clusters, lookupEntry, lookupEntry, 11, 1, 1, active, 1, contexts, parent,
 	); err != nil {
@@ -34373,7 +34378,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	if contexts[11] != child {
 		t.Fatal("successful retry replaced the retained child context")
 	}
-	if child.variationCache != cache || cache.count != 1 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 {
+	if child.variationCache != cache || cache.count != 2 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 || cache.outerIndices[1] != 0 || cache.innerIndices[1] != 1 {
 		t.Fatalf("successful retry did not reuse and refresh retained cache: %+v", *cache)
 	}
 	if !matchState[77] || !matchState[uint64(0)<<32|1] || !matchState[uint64(1)<<32|2] {

@@ -16426,4 +16426,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** RETAINED-CONTEXT FAILURE/RETRY REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
 
-**Commits:** `0527da50ad915f97c8118b2a3bb3a5a6887e1580` (initial regression); `9efe79813fccf633952691e3095e7af0e6e2fb49` (exercise two separate child-pair records and verify rollback/retry).
+**Commits:** `0527da50ad915f97c8118b2a3bb3a5a6887e1580` (initial regression); `9efe79813fccf633952691e3095e7af0e6e2fb49` (exercise two separate child-pair records); follow-up cache-write-before-error strengthening pending.
