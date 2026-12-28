@@ -1,3 +1,22 @@
+## Font Stage 4446 — three-level GPOS filtering rollback across context zones (2026-12-29)
+
+- [x] Extend the existing `TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones` in `font_test.go`; no new test file.
+- [x] Preserve the Backtrack, Input, and Lookahead cases where the parent, middle, and deepest contextual Lookups each use their own GDEF classification.
+- [x] Preserve the unfiltered control and the successful three-level execution assertions.
+- [x] Add a deep-failure path for each context zone: the deepest ContextPos invokes the terminal SinglePos, then a sibling record references missing LookupList index 99.
+- [x] Assert the outer contextual Lookup restores the entire original cluster slice after that descendant failure.
+- [ ] Run gofmt and the focused three-level / nested LookupFlag tests locally.
+- [ ] Run the complete Go test suite locally; ignore all CI results.
+- [ ] Fix any compile or behavioral failures reported by local execution before marking this stage complete.
+
+**Task status:** IN PROGRESS (test committed to main; local formatting and execution pending).
+
+**Status:** The three-level test previously proved per-Lookup GDEF isolation and filtering across all three chained context zones, but it did not assert atomic rollback for a failure originating in the deepest Lookup. The test now retains an immutable initial cluster snapshot, executes the success path on a copy, and separately appends an invalid sibling PosLookupRecord after the terminal SinglePos record. It requires the resulting missing-Lookup error and verifies the complete input slice remains unchanged. This is a regression-test extension only; no production behavior or local test pass is claimed.
+
+**Acceptance:** Each Backtrack/Input/Lookahead scenario must continue to prove level-local filtering, and its deep descendant failure must leave every caller-visible cluster field unchanged.
+
+---
+
 ## Font Stage 4445 — correct nested GPOS scale and physical backtrack fixtures (2026-12-29)
 
 - [x] Fix the reported compile error: `applyGPOSContextualLookup`'s fourth argument is a scale (`float64`), not a physical cluster start index.
