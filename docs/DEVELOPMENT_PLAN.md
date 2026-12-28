@@ -1,3 +1,20 @@
+## Font Stage 4426 — nested ChainContextPos mark-filter precedence across context zones (2026-12-29)
+
+- [x] Review existing nested mark-filter precedence tests and Stage 4425 three-zone filter coverage.
+- [x] Identify the missing composition: MarkFilteringSet precedence was tested on a nested start glyph, but not while filtering Backtrack, subsequent Input, and Lookahead.
+- [x] Add `TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones` to the existing `font_test.go`.
+- [x] Cover all three context zones with a Mark glyph that belongs to the selected filtering set but has a mismatching MarkAttachmentType class.
+- [x] Prove MarkAttachmentType alone skips the Mark, while UseMarkFilteringSet alone and the combined flags preserve the set member as visible.
+- [x] Verify the nested SinglePos is reached only when the Mark is excluded and that the visible Mark remains unmodified.
+- [ ] Run gofmt and the focused Stage 4424–4426 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added three context-zone cases to the existing font module test file. Each case compares MarkAttachmentType-only behavior against MarkFilteringSet-only and combined `0x0210` behavior. The selected mark set contains the intervening Mark even though its attachment class differs from the lookup's attachment type; the filtering-set rule therefore keeps that glyph visible and blocks the contextual match in Backtrack, Input, and Lookahead. The test also verifies the terminal SinglePos is reached when MarkAttachmentType alone excludes the Mark and that the visible Mark is never positioned. Committed in `43ff1f71acc2a59bd1a4553dc84380a577a84f8b`. Local formatting and runtime validation remain pending; CI results are intentionally ignored.
+
+**Acceptance:** A referenced ChainContextPos Lookup must apply UseMarkFilteringSet precedence over MarkAttachmentType consistently in all three context zones, without shifting the PosLookupRecord target or mutating a Mark that remains visible.
+
+---
+
 ## Font Stage 4425 — nested ChainContextPos mark filters across context zones (2026-12-29)
 
 - [x] Review existing nested GPOS tests for MarkAttachmentType and MarkFilteringSet; prior cases covered child start-glyph filtering, while three-zone nested coverage was missing.
