@@ -60284,3 +60284,62 @@ func TestGPOSReferencedPairPosUsesFirstMatchingSubtablePerPair(t *testing.T) {
 		t.Fatalf("referenced PairPos retry offsets = %v, want [1 2 10 15]; clusters=%+v", got, retry)
 	}
 }
+
+
+// TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence verifies Lookup subtable match/consumption state is keyed by the
+// physical pair occurrence, not only by the two glyph IDs. The same 11/12
+// pair appears twice in one run, with non-glyph clusters between its members.
+func TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence(t *testing.T) {
+	first := gposPairAdjustment{
+		XPlacement: 3, SecondXPlacement: 5,
+		SecondValueRecordPresent: true,
+	}
+	later := gposPairAdjustment{
+		XPlacement: 31, SecondXPlacement: 37,
+		SecondValueRecordPresent: true,
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 4,
+			featureSelected: true,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): first,
+			},
+		},
+		{
+			lookupListIndex: 4,
+			featureSelected: true,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): later,
+			},
+		},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 11, HasGlyph: true, Advance: 10, XOffset: 1},
+		{Advance: 2, XOffset: 2},
+		{GlyphID: 12, HasGlyph: true, Advance: 10, XOffset: 3},
+		{GlyphID: 99, HasGlyph: true, Advance: 10, XOffset: 4},
+		{GlyphID: 11, HasGlyph: true, Advance: 10, XOffset: 5},
+		{Advance: 6, XOffset: 6},
+		{GlyphID: 12, HasGlyph: true, Advance: 10, XOffset: 7},
+	}
+	before := append([]ShapedCluster(nil), initial...)
+	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), initial...)}
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply repeated physical PairPos occurrences: %v", err)
+	}
+	want := []float64{4, 2, 8, 4, 8, 6, 12}
+	got := make([]float64, len(shaped.Clusters))
+	for i := range shaped.Clusters {
+		got[i] = shaped.Clusters[i].XOffset
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("repeated physical pair offsets = %v, want %v; clusters=%+v", got, want, shaped.Clusters)
+	}
+	if !before[1].HasGlyph || before[5].HasGlyph {
+		// The source slice is intentionally not modified by the positioning pass.
+		if !reflect.DeepEqual(shaped.Clusters[1], initial[1]) || !reflect.DeepEqual(shaped.Clusters[5], initial[5]) {
+			t.Fatal("non-glyph clusters changed while matching repeated physical pairs")
+		}
+	}
+}
