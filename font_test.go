@@ -50862,10 +50862,13 @@ func TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache(t *
 			t.Fatalf("repeated attachment target %d replaced the child Lookup context: first=%p current=%p", target, retainedChildContext, childContext)
 		}
 		if childContext.variationCache.count != 1 {
-			t.Fatalf("after attachment target %d child cache has %d entries (context=%p cache=%p parent-context=%p parent-cache=%p parent-count=%d contextSet=%v), want one shared entry",
+			baseAnchor := entry[0].markBase.bases[clusters[target-1].GlyphID][0]
+			markRecord := entry[0].markBase.marks[clusters[target].GlyphID]
+			t.Fatalf("after attachment target %d child cache has %d entries (context=%p cache=%p parent-context=%p parent-cache=%p parent-count=%d contextSet=%v mark-offset=(%v,%v) mark-record=%+v base-anchor=%+v device=%+v), want one shared entry",
 				target, childContext.variationCache.count, childContext, childContext.variationCache,
 				parentContext, parentContext.variationCache, parentContext.variationCache.count,
-				childContext.variationCache.contextSet)
+				childContext.variationCache.contextSet, clusters[target].XOffset, clusters[target].YOffset,
+				markRecord, baseAnchor, baseAnchor.XDevice)
 		}
 		if !reflect.DeepEqual(parentCache, beforeParentCache) {
 			t.Fatalf("attachment target %d mutated parent cache: got %+v, want %+v", target, parentCache, beforeParentCache)
