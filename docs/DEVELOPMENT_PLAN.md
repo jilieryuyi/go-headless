@@ -1,3 +1,16 @@
+## Stage 269 — Differential-fuzz split and explicit-zero ClassDef Format 2 ranges (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to re-encode every decoded glyph as its own Format 2 range.
+- [x] Include explicit class-zero ranges and adjacent one-glyph ranges, then verify parsing reproduces the exact decoded class array.
+- [x] Retain the compact Format 2 run encoding and Format 1/2 round-trip assertions.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `4cb5eb0b`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — alternate Format 2 segmentation and explicit class-zero coverage are added; user-local full-suite validation is pending.
+
+**Acceptance:** A ClassDef Format 2 mapping encoded as compact non-default runs or as adjacent one-glyph ranges (including explicit class-zero entries) must decode to the same glyph-indexed class array.
+
 ## Stage 268 — Differential-check contextual GPOS ClassDef formats (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to re-encode each accepted decoded mapping as ClassDef Format 1 and Format 2.
