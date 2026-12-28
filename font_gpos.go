@@ -1300,8 +1300,10 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 		}
 	}
 	deviceOffsets = uniqueDeviceOffsets
-	allOffsets := append(append([]int(nil), baseOffsets...), deviceOffsets...)
-	sort.Ints(allOffsets)
+	allOffsets, hasOverlappingOffset := mergeSortedOpenTypeOffsets(baseOffsets, deviceOffsets)
+	if hasOverlappingOffset {
+		return nil, errors.New("goheadless: GPOS PairPos Device offset overlaps Coverage or PairSet")
+	}
 	// PairSets can be stored in any physical order. Their inline ranges
 	// are disjoint because each was parsed within its next sibling boundary.
 	// Sweep sorted ranges and sorted Device offsets once to detect overlap.
@@ -3256,8 +3258,10 @@ func parseOpenTypePairPositionFormat2(data []byte, glyphCount uint16) (gposPairL
 		}
 	}
 	deviceOffsets = uniqueDeviceOffsets
-	allOffsets := append(append([]int(nil), structuralOffsets...), deviceOffsets...)
-	sort.Ints(allOffsets)
+	allOffsets, hasOverlappingOffset := mergeSortedOpenTypeOffsets(structuralOffsets, deviceOffsets)
+	if hasOverlappingOffset {
+		return gposPairLookup{}, errors.New("goheadless: GPOS PairPos Device offset overlaps Coverage or ClassDef")
+	}
 	for i := 1; i < len(allOffsets); i++ {
 		if allOffsets[i] == allOffsets[i-1] {
 			return gposPairLookup{}, errors.New("goheadless: GPOS PairPos Device offset overlaps Coverage or ClassDef")
@@ -3596,6 +3600,32 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 		}
 	}
 	return rules,nil
+}
+
+// mergeSortedOpenTypeOffsets combines two ascending, duplicate-free offset
+// lists and reports whether an offset is present in both lists.
+func mergeSortedOpenTypeOffsets(first, second []int) ([]int, bool) {
+	merged := make([]int, 0, len(first)+len(second))
+	i, j := 0, 0
+	overlap := false
+	for i < len(first) && j < len(second) {
+		switch {
+		case first[i] < second[j]:
+			merged = append(merged, first[i])
+			i++
+		case first[i] > second[j]:
+			merged = append(merged, second[j])
+			j++
+		default:
+			merged = append(merged, first[i])
+			overlap = true
+			i++
+			j++
+		}
+	}
+	merged = append(merged, first[i:]...)
+	merged = append(merged, second[j:]...)
+	return merged, overlap
 }
 
 func sortedOpenTypeContextSiblingOffsets(offsets []int) ([]int, error) {
