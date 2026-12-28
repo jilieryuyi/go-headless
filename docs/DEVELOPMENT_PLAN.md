@@ -12897,3 +12897,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — cross-Lookup MarkToBase-to-MarkToLigature replacement regression committed; local verification pending.
 
 **Acceptance:** A later MarkToLigature Lookup replaces an earlier MarkToBase attachment for a covered mark, while the same-Lookup first-match journal behavior remains unchanged.
+
+
+### Stage 4195 — Verify MarkToBase adjustment after MarkToLigature across Lookups (2026-12-28)
+
+- [x] Add a MarkToLigature Lookup followed by a distinct MarkToBase Lookup for the same mark.
+- [x] Assert the later MarkToBase adjustment accumulates on the ligature attachment result: `(87,196) + (8,27) = (95,223)`.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit regression directly to `main`: `cd8c02ad608194c87d698b898edbb94d195cd975`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — reverse-order cross-Lookup composition regression committed; local verification pending.
+
+**Acceptance:** A later MarkToBase Lookup adds its own positioning adjustment without discarding an earlier MarkToLigature attachment.
