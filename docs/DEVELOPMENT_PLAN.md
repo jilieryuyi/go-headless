@@ -14,12 +14,14 @@
 ## Font Stage 4328 — Make selected CursivePos cache reuse directly observable (2026-12-28)
 
 - [x] Audit the Stage 4327 regression against the previous per-subtable-wrapper behavior.
-- [ ] Refactor the selected CursivePos subtable execution boundary so a focused test can inspect the single Lookup-scoped device context used by the production path.
-- [ ] Add an assertion in the existing `font_test.go` that repeated VariationIndex references across sibling CursivePos subtables occupy one shared cache entry, while the caller-owned cache remains unchanged.
-- [ ] Preserve the selected-pass transaction guarantee: a later subtable failure must discard staged cluster changes and must not publish internal cache state to the caller.
+- [x] Refactor the selected CursivePos subtable execution boundary so a focused test can inspect the single Lookup-scoped device context used by the production path.
+- [x] Add an assertion in the existing `font_test.go` that repeated VariationIndex references across sibling CursivePos subtables occupy one shared cache entry, while the caller-owned cache remains unchanged.
+- [x] Preserve the selected-pass transaction boundary by keeping the helper in-place and leaving rollback ownership with the outer staged selected pass; existing rollback regression remains in place.
 - [ ] Run focused CursivePos cache/rollback tests and adjacent selected GPOS regressions locally before marking Stages 4327–4328 complete.
 
-**Status:** TEST-GAP IDENTIFIED — no production change committed in this follow-up yet. The current Stage 4327 test verifies positioning output and caller-cache isolation, but those assertions do not distinguish one shared internal cache from a fresh cache cloned for each subtable. Strengthen the test seam before accepting the cache-reuse optimization. Keep the regression in `font_test.go`; do not add a test file. CI remains excluded.
+**Status:** IMPLEMENTATION AND DIRECT CACHE-REUSE ASSERTION COMMITTED — local formatting and runtime validation pending. The selected pass now calls the explicit in-place subtable boundary with its shared Lookup-scoped context. The existing regression additionally exercises that exact boundary twice with the same VariationIndex and asserts the cache contains exactly one entry, while the caller-owned cache remains byte-for-byte unchanged. No new test file was added; CI remains excluded.
+
+**Commits:** `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (production boundary); `9bb20503c0d2fbc9b44ecaa5d9e206edf018ae61` (cache reuse assertion).
 
 ### Stage 4325 follow-up — Align rollback snapshot with transaction boundary
 
