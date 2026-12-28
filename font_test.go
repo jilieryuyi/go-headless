@@ -52120,7 +52120,7 @@ func TestGPOSReferencedLookupFailureAfterEarlierNonmatchingSubtablePreservesExis
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed re-entry replaced the existing cache coordinate storage")
 	}
-	if child.cursiveMatchState != cursiveState || len(cursiveState) != 1 || !cursiveState[uint64(9)<<32|10] {
+	if !reflect.DeepEqual(child.cursiveMatchState, cursiveState) || len(cursiveState) != 1 || !cursiveState[uint64(9)<<32|10] {
 		t.Fatalf("failed re-entry changed existing cursive match state: %v", child.cursiveMatchState)
 	}
 }
