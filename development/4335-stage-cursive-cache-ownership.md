@@ -145,3 +145,18 @@ The regression and plan update were committed directly to `main`:
 `345a57e23cb7798d9f7ebe538970eb54aeebcd83` (test) and the plan update is tracked separately.
 
 **Validation:** source review only; local Go tests remain pending. Run the focused CursivePos LTR/RTL rollback/cache tests, then `go test ./... -json -timeout=300s`. CI results remain ignored.
+
+
+## Stage 4341 — reconcile repeated attachment child-cache failure
+
+The previously supplied `TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache` failure (child cache count `0`, expected `1`; diagnostic revision `8397242`) was reported at 14:41 UTC. The current `main` subsequently received the nested attachment dispatch change `b21725e33bab53e68fff6faec423f0b63724dbb4` at 15:07 UTC. That change routes contextual child MarkToBase, MarkToLigature, and MarkToMark execution through the in-place subtable helpers, keeping the enclosing contextual transaction's child Lookup context/cache and match map in the same execution boundary. Commit `a5636e9c4bf918fb8265669667c047b1e6342ea5` also preserves cache identity in the public attachment wrappers.
+
+The current regression source retains per-target checks and includes expanded diagnostics. It is not appropriate to infer that the old failure still reproduces on this later source revision, nor to make another speculative production change without the diagnostic values.
+
+- [x] Correlate the supplied failure with the later implementation commits.
+- [x] Verify current `main` retains the child context in `lookupContexts` across repeated target executions.
+- [ ] Re-run `TestGPOSRepeatedAttachmentPosLookupRecordsShareChildVariationIndexCache` on current `main`, recording `git rev-parse HEAD`.
+- [ ] If it fails, use the full diagnostic (target, child context/cache pointers, parent cache, contextSet, offsets, records, Device) to locate the remaining break.
+- [ ] If it passes, run related child-cache and rollback tests, then the full local Go suite.
+
+**Status:** AWAITING VALIDATION OF POST-FIX MAIN. No test was weakened and no new test file was added. CI remains ignored.
