@@ -1,3 +1,15 @@
+## Stage 258 — Reuse PairPos Format 2 Device tables (2026-12-28)
+
+- [x] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 2.
+- [x] Decode each distinct Device or VariationIndex offset once per class matrix and reuse the immutable result across ValueRecords.
+- [x] Add a regression in the existing `font_test.go` covering 1,024 class cells, reversed Device references, shared targets, and overlapping sibling rejection.
+- [x] Commit directly to `main`: `bca3708f` (production), `ebe64dae` (regression).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — boundary lookup and per-subtable Device reuse are committed; local full-suite validation is pending.
+
+**Acceptance:** Shared Device targets resolve consistently across class-matrix cells without repeated decoding; distinct targets and overlapping sibling boundaries retain their existing behavior.
+
 ## Stage 257 — Bound PairPos and ValueRecord sibling-boundary lookup cost (2026-12-28)
 
 - [x] Use sorted sibling boundaries for logarithmic next-offset lookup in PairPos Format 1 and ValueRecord Device resolution.
