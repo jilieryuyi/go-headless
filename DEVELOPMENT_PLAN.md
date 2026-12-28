@@ -28618,6 +28618,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Add a regression in the existing `font_gdef_test.go` where set 0 points to a later Coverage subtable and set 1 points to an earlier Coverage subtable.
 - [x] Assert the decoded glyph memberships remain associated with their original set indices.
 - [x] Keep the regression in the existing GDEF test file; no production behavior change and no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this regression.
+- [x] Correct the Stage 4125 truncated-Coverage fixture after user testing showed its offset was itself out of bounds; the revised fixture keeps the offset in bounds and truncates the referenced Coverage glyph array, exercising the intended nested-parser error.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the corrected regression and Stage 4126.
 
-**Status:** IN_PROGRESS — regression committed; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — unordered-offset regression committed; malformed-Coverage fixture corrected in response to user-reported failure; awaiting user-local full-suite validation. CI is ignored.
+
+
+### Stage 4125 follow-up — Correct truncated Coverage fixture (2026-12-28)
+
+- [x] Diagnose the reported failure: the fixture provided only three bytes after the Coverage offset, so the parser correctly rejected the offset before attempting Coverage parsing.
+- [x] Extend the fixture to four bytes: enough for an in-bounds Coverage header with format 1 and glyph count 1, but missing the required glyph ID. This now exercises the intended truncated referenced-Coverage path.
+- [ ] Obtain user-reported full-suite validation after syncing the correction.
+
+**Status:** FIX APPLIED — awaiting user-local full-suite validation. CI is ignored.
