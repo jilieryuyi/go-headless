@@ -14052,6 +14052,56 @@ func TestPageRuntimeOwnerResetsDeadlineTimerAfterWake(t *testing.T) {
 	}
 }
 
+func TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("newPageRuntimeOwnerForGeneration: %v", err)
+	}
+	t.Cleanup(owner.close)
+
+	oldDeadlineStarted := make(chan struct{})
+	releaseOldDeadline := make(chan struct{})
+	oldHandlerCalled := make(chan struct{}, 1)
+	newHandlerCalled := make(chan struct{})
+	var oldDeadlineOnce sync.Once
+	var newDeadlineOnce sync.Once
+
+	owner.setTimerHooks(func() (time.Time, bool) {
+		oldDeadlineOnce.Do(func() {
+			close(oldDeadlineStarted)
+			<-releaseOldDeadline
+		})
+		return time.Now(), true
+	}, func(*headlessjs.Runtime) {
+		oldHandlerCalled <- struct{}{}
+	})
+
+	select {
+	case <-oldDeadlineStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not enter the original deadline provider")
+	}
+
+	owner.setTimerHooks(func() (time.Time, bool) {
+		newDeadlineOnce.Do(func() {})
+		return time.Now(), true
+	}, func(*headlessjs.Runtime) {
+		close(newHandlerCalled)
+	})
+	close(releaseOldDeadline)
+
+	select {
+	case <-newHandlerCalled:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not dispatch the replacement timer handler")
+	}
+	select {
+	case <-oldHandlerCalled:
+		t.Fatal("Runtime owner dispatched a timer handler from replaced hooks")
+	default:
+	}
+}
+
 func TestPageRuntimeOwnerDeadlineLookupIsNotTreatedAsJavaScriptExecution(t *testing.T) {
 	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
 	if err != nil {
