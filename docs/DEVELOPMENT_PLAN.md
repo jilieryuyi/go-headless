@@ -12,6 +12,21 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
+
+## Stage 320 — Cover GDEF top-level child-offset boundaries (2026-12-28)
+
+- [x] Add deterministic coverage for all four GDEF 1.0 Offset16 fields pointing into the header and beyond the available four-byte child prefix.
+- [x] Verify duplicate opaque AttachList/LigCaretList sibling offsets are rejected even though those child payloads are not interpreted by the current shaper.
+- [x] Cover GDEF 1.2 MarkGlyphSets offsets overlapping the versioned header and GDEF 1.3 ItemVariationStore offsets overlapping the header or using the maximum uint32 value.
+- [x] Add corresponding malformed top-level offset seeds to the existing `FuzzOpenTypeGDEF` corpus.
+- [x] Keep deterministic cases in existing `font_gdef_test.go` and fuzz seeds in existing `font_test.go`; no new test files or production behavior changes.
+- [x] Commit directly to `main`: `6b7fa8ce`, `ff89ec0b`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — deterministic and fuzz regression coverage is committed; awaiting local full-suite validation.
+
+**Acceptance:** Every nonzero GDEF top-level child offset is rejected if it overlaps the applicable versioned header, lacks the minimum child prefix, duplicates a sibling offset, or overflows the supported 32-bit ItemVariationStore range. Valid versioned GDEF tables remain accepted.
+
 ## Stage 319 — Align Runtime timer-hook lifecycle test with versioned snapshots (2026-12-28)
 
 - [x] Fix all three stale two-value assignments in `TestPageRuntimeOwnerReleasesTimerHooksOnClose`; `timerHooks` returns deadline, handler, and version.
