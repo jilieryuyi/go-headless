@@ -46320,3 +46320,33 @@ func BenchmarkGPOSContextualSparseClassifierThreshold(b *testing.B) {
 		})
 	}
 }
+
+
+func TestGPOSMarkToMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
+		{GlyphID: 2, HasGlyph: true, Advance: 3, XOffset: 7, YOffset: 6},
+		{GlyphID: 3, HasGlyph: true, XOffset: -8, YOffset: 9},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	valid := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}}},
+		mark2: map[uint16][]*gposMarkBaseAnchor{1: {{AnchorFormat: 1, X: 10, Y: 20}}},
+		classCount: 1,
+	}
+	invalid := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}}},
+		mark2: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 99}}},
+		classCount: 1,
+	}
+	lookups := []gposPairLookup{
+		{lookupListIndex: 4, featureSelected: true, markMark: valid},
+		{lookupListIndex: 5, featureSelected: true, markMark: invalid},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err == nil {
+		t.Fatal("accepted invalid anchor in a later MarkToMark Lookup")
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("failed MarkToMark pass committed earlier Lookup offsets: got %+v want %+v", shaped.Clusters, before)
+	}
+}
