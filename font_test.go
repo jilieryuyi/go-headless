@@ -16695,8 +16695,13 @@ func TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext(t *testing.T) 
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	callerCacheCoordinates := &callerCache.coordinates[0]
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 
 	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, context); err != nil {
@@ -16710,6 +16715,9 @@ func TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext(t *testing.T) 
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("selected CursivePos mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != callerCacheCoordinates {
+		t.Fatal("selected CursivePos replaced the caller cache's retained coordinate storage")
 	}
 
 	// Exercise the exact in-place boundary used by the selected pass with its
@@ -16739,6 +16747,9 @@ func TestSelectedGPOSCursiveSubtablesUseLookupScopedDeviceContext(t *testing.T) 
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("shared selected CursivePos context mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != callerCacheCoordinates {
+		t.Fatal("shared selected CursivePos context replaced the caller cache's retained coordinate storage")
 	}
 }
 

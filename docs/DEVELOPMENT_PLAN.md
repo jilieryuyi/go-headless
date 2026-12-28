@@ -1,3 +1,15 @@
+## Font Stage 4345 — verify selected CursivePos cache context isolation (2026-12-28)
+
+- [x] Seed the selected CursivePos test with a pre-bound caller cache using coordinates different from the active Lookup context.
+- [x] Deep-snapshot the cache coordinate slice and assert both the selected pass and shared in-place subtable path preserve caller cache contents and backing storage.
+- [x] Retain the sibling-subtable assertion that both CursivePos subtables share one private Lookup cache entry.
+- [x] Keep coverage in the existing `font_test.go`; no production code or new test file.
+- [ ] Run focused selected CursivePos/cache tests and the full suite on local `main`.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
+
+---
+
 ## Font Stage 4344 — cover rollback after VariationIndex cache context replacement (2026-12-28)
 
 - [x] Strengthen the selected GPOS cross-lookup rollback fixture and the direct MarkToLigature late-failure fixture with already-bound caches whose coordinates differ from the operation context.
