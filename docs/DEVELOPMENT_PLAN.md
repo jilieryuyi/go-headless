@@ -1,3 +1,19 @@
+
+### Stage 4208 — Scope MarkToBase advance history to individual mark occurrences (2026-12-28)
+
+- [x] Audit the cross-Lookup MarkToBase history journal and confirm it is keyed by shaped-cluster index rather than glyph ID.
+- [x] Add a regression with two occurrences of the same mark glyph: the first Lookup attaches only the first occurrence, while the next Lookup attaches both.
+- [x] Assert that the earlier occurrence compensates its previously subtracted base advance, while the newly attached occurrence subtracts its own base advance exactly once.
+- [x] Keep the regression in `font_test.go`; no new test file, production dependency, or production-code change.
+- [ ] Run the focused occurrence-history and distinct-Lookup MarkToBase tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main`. The expected results are derived from separate base advances (10 and 6) and distinct anchor deltas; local Go verification is pending. Stage 4207's focused and full-suite verification also remains pending. CI results are ignored.
+
+**Acceptance:** MarkToBase advance-compensation history must be tracked per shaped mark occurrence, never shared merely because two occurrences have the same glyph ID.
+
+---
+
 ### Stage 4207 — Verify MarkToBase first-match precedence within a Lookup (2026-12-28)
 
 - [x] Add a spec-valid pair of MarkToBase subtables sharing one LookupList index and covering the same mark glyph.
