@@ -26427,7 +26427,13 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleAndLigature(t *testin
 	}
 	root := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
-		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			// The nested ChainContextSubst expands the first input. Both
+			// repeated parent records must keep targeting its first output.
+			{SequenceIndex: 0, LookupListIndex: 12},
+			{SequenceIndex: 0, LookupListIndex: 13},
+		},
 	}
 	nestedChain := &openTypeChainContextSubstitutionRule{
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
@@ -26446,6 +26452,8 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleAndLigature(t *testin
 		&clusters, 0, root,
 		map[uint16]openTypeSingleSubstitutionLookup{
 			10: {{4: 40}},
+			12: {{10: 50}},
+			13: {{50: 51}},
 		},
 		map[uint16]openTypeMultipleSubstitutionLookup{
 			8: {{1: []uint16{10, 11}}},
@@ -26469,7 +26477,7 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleAndLigature(t *testin
 	if !reflect.DeepEqual(removed, []int{2}) {
 		t.Fatalf("removed source positions = %v, want [2]", removed)
 	}
-	wantGlyphs := []uint16{10, 11, 23, 40}
+	wantGlyphs := []uint16{51, 11, 23, 40}
 	wantTexts := []string{"a", "", "bc", "d"}
 	if len(clusters) != len(wantGlyphs) {
 		t.Fatalf("nested mixed expansion/ligature produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
