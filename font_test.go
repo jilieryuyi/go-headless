@@ -38870,6 +38870,19 @@ func FuzzOpenTypeCoverageSizeMatchesDecoder(f *testing.F) {
 			if err != nil {
 				t.Fatalf("Coverage decoder changed result on repeat parse: %x: %v", data, err)
 			}
+			// Appending unrelated sibling bytes must not change the Coverage
+			// table's declared extent or its decoded glyph sequence.
+			for _, suffix := range [][]byte{{0x00}, {0xa5, 0x5a, 0xc3}, {0xff, 0x00, 0xde, 0xad, 0xbe, 0xef}} {
+				withSuffix := make([]byte, 0, len(data)+len(suffix))
+				withSuffix = append(withSuffix, data...)
+				withSuffix = append(withSuffix, suffix...)
+				suffixSize, suffixSizeErr := openTypeCoverageTableSize(withSuffix)
+				suffixGlyphs, suffixParseErr := parseOpenTypeCoverageAt(withSuffix, 0, glyphCount)
+				if suffixSizeErr != nil || suffixSize != size || suffixParseErr != nil || !reflect.DeepEqual(glyphs, suffixGlyphs) {
+					t.Fatalf("trailing sibling bytes changed Coverage extent or result: size=%d/%d sizeErr=%v parseErr=%v data=%x suffix=%x",
+						suffixSize, size, suffixSizeErr, suffixParseErr, data, suffix)
+				}
+			}
 			for i, glyph := range glyphs {
 				if glyph >= glyphCount {
 					t.Fatalf("accepted Coverage glyph %d at index %d exceeds glyph count %d: %x", glyph, i, glyphCount, data)
