@@ -26464,7 +26464,7 @@ func TestOpenTypeGSUBNestedMixedContextRemapsAcrossMultipleAndLigature(t *testin
 		nil, nil,
 		map[uint16][]*openTypeChainContextSubstitutionRule{7: {nestedChain}},
 		0, 0, nil,
-		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0}, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0, 12: 0, 13: 0}, nil,
 		&path, 0,
 	)
 	leave()
