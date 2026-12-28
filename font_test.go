@@ -46245,6 +46245,7 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 		Input: [][]uint16{{1}, {2}, {3}},
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 1, LookupListIndex: 4}, // The consumed second input now addresses the ligature.
 			{SequenceIndex: 2, LookupListIndex: 3},
 		},
 	}
@@ -46265,6 +46266,7 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 		},
 		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
 			3: {{3: 30}},
+			4: {{10: 11}},
 		},
 		NestedLookupFlags: map[uint16]uint16{1: 0, 2: 0, 3: 0},
 	}
@@ -46280,7 +46282,7 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 	if len(clusters) != 2 {
 		t.Fatalf("cluster count = %d, want 2 after nested ligature: %#v", len(clusters), clusters)
 	}
-	if clusters[0].GlyphID != 10 || clusters[0].Text != "ab" ||
+	if clusters[0].GlyphID != 11 || clusters[0].Text != "ab" ||
 		clusters[1].GlyphID != 30 || clusters[1].Text != "c" {
 		t.Fatalf("parent SequenceIndex after nested ligature removal = %#v, want [10:ab 30:c]", clusters)
 	}
