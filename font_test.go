@@ -51647,7 +51647,10 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	direct := &ShapedText{Clusters: directClusters}
 	directContext := *controlContext
 	directCache := *controlContext.variationCache
+	directCache.coordinates = append([]float64(nil), controlContext.variationCache.coordinates...)
 	directContext.variationCache = &directCache
+	retainedCacheBeforeProbe := *controlContext.variationCache
+	retainedCacheBeforeProbe.coordinates = append([]float64(nil), controlContext.variationCache.coordinates...)
 	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(direct, lookup, nil, 1, &directContext); err != nil {
 		t.Fatalf("repeat successful MarkToLigature in-place with retained cache: %v", err)
 	}
@@ -51656,6 +51659,12 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	}
 	if control.Clusters[1].XOffset != 3 || control.Clusters[1].YOffset != 4 {
 		t.Fatalf("direct MarkToLigature probe mutated wrapper input origin = (%v,%v), want (3,4)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	}
+	if directContext.variationCache == controlContext.variationCache {
+		t.Fatal("direct MarkToLigature probe reused the wrapper's retained Lookup cache pointer")
+	}
+	if !reflect.DeepEqual(controlContext.variationCache, &retainedCacheBeforeProbe) {
+		t.Fatalf("direct MarkToLigature probe mutated wrapper's retained Lookup cache: got %#v, want %#v", controlContext.variationCache, &retainedCacheBeforeProbe)
 	}
 
 	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {

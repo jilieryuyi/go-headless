@@ -1,3 +1,15 @@
+## Font Stage 4343 — deep-isolate the MarkToLigature diagnostic cache (2026-12-28)
+
+- [x] Deep-copy the retained VariationIndex cache's coordinate slice before the direct in-place probe; a struct copy alone would alias the slice backing array.
+- [x] Assert the probe uses a distinct cache pointer and leaves the wrapper's retained cache deeply unchanged.
+- [x] Keep the additional regression assertions in the existing `font_test.go`; no new test file.
+- [ ] Run the focused MarkToLigature rollback/repeat test on the updated `main`, then the selected GPOS regression set and full suite.
+- [ ] If the wrapper still fails after the probe-isolation assertions pass, inspect staged wrapper input and cache identity at the wrapper/in-place boundary before changing production arithmetic.
+
+**Status:** TEST HARDENING COMMITTED; LOCAL GO TESTS NOT RUN because this execution environment cannot resolve `github.com`. No production behavior changed; CI excluded.
+
+---
+
 ## Font Stage 4342 — assert diagnostic isolation before wrapper retry (2026-12-28)
 
 - [x] Add an explicit post-probe assertion that the direct in-place diagnostic operates only on its copied cluster slice and leaves the wrapper's source mark origin at (3,4).
