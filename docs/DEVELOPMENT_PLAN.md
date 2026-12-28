@@ -5,9 +5,9 @@
 - [x] Exercise the generic offset-aware parser on the same malformed tables at a nonzero offset and verify prefix/suffix guard bytes remain unchanged.
 - [x] Keep coverage in existing `font_test.go`; no production behavior or new test files.
 - [x] Commit directly to `main`: `2b64932f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — structural-validation regression coverage is committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — zero-bound Format 2 structural checks, offset parsing, and guard-byte preservation passed the user's full-suite run.
 
 **Acceptance:** A zero contextual class bound bypasses only class-ID upper-bound checks; malformed Format 2 records and ranges remain rejected by both contextual and offset-aware generic parsers without modifying surrounding bytes.
 
