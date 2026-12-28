@@ -28953,6 +28953,33 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	}
 }
 
+func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, XOffset: 3},
+		{GlyphID: 10, HasGlyph: true, XOffset: 7},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{{
+		lookupListIndex: 4,
+		contextual: []gposContextRule{{
+			Input: [][]uint16{{5}, {10}},
+		}},
+	}}
+	matched, lastInput, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 4, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 0,
+	)
+	if err != nil {
+		t.Fatalf("execute record-free contextual rule: %v", err)
+	}
+	if !matched || lastInput != 1 {
+		t.Fatalf("record-free contextual result = matched %v, last input %d; want true, 1", matched, lastInput)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("record-free contextual rule changed clusters: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
 	baseClusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},
@@ -42859,6 +42886,30 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 
 }
 func BenchmarkOpenTypeContextualLookupTransaction(b *testing.B) {
+	for _, size := range []int{64, 1024, 16384} {
+		b.Run(fmt.Sprintf("clusters_%d/match_without_records", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters {
+				clusters[i] = ShapedCluster{GlyphID: 5, HasGlyph: true}
+			}
+			lookups := []gposPairLookup{{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{Input: [][]uint16{{5}}}},
+			}}
+			active := make(map[gposContextualExecutionKey]bool)
+			if matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0); err != nil || !matched {
+				b.Fatalf("record-free fixture matched=%v, err=%v", matched, err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+				if err != nil || !matched {
+					b.Fatalf("record-free benchmark matched=%v, err=%v", matched, err)
+				}
+			}
+		})
+	}
 	for _, size := range []int{64, 1024, 16384} {
 		for _, matched := range []bool{false, true} {
 			name := "miss"
