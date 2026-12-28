@@ -1,3 +1,11 @@
+## Fixture scoping follow-up — 2026-12-28
+
+- [x] Ensure the recursive glyph-2 ChainContext rule is attached only to `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`; keep the non-cyclic mixed lookup-kind regression unchanged.
+- [x] Commit directly to `main`: `aa8543902f91e58a74ddab36f4246cfa6c40c94c`.
+- [ ] Re-run focused regressions and full suite; local validation remains pending.
+
+---
+
 ## Local full-suite failure feedback and fixture corrections — 2026-12-28
 
 - [x] User reported `go test ./... -json -timeout=300s` failed with 6 tests; three visible failures were `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`, `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`, and `TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs`. The remaining three failure names/details were omitted from the report and are not inferred here.
