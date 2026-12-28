@@ -61040,3 +61040,77 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 		})
 	}
 }
+
+
+// TestGPOSSparseRollbackRestoresNilChildLookupContextRegistryEntries verifies
+// sparse contextual rollback preserves an explicitly present nil child-context
+// entry when an earlier sibling created a context before a later child failed.
+func TestGPOSSparseRollbackRestoresNilChildLookupContextRegistryEntries(t *testing.T) {
+	makeLookups := func(failSecond bool) []gposPairLookup {
+		second := gposPairAdjustment{XPlacement: 7}
+		if failSecond {
+			second = gposPairAdjustment{XAdvance: -20}
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{
+					11: {XPlacement: 3},
+				},
+			},
+			{
+				lookupListIndex: 2,
+				single: map[uint16]gposPairAdjustment{
+					12: second,
+				},
+			},
+		}
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 2},
+	}
+	inputIndices := []int{1, 2}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 1},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+	}
+	contexts := map[int]*gposDeviceContext{1: nil}
+
+	failed := append([]ShapedCluster(nil), initial...)
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, makeLookups(true), records, inputIndices, 1,
+		nil, 0, nil, nil, contexts,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse contextual failure = (matched=%v, err=%v), want negative-advance error", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("sparse contextual failure leaked earlier sibling positioning: got %#v, want %#v", failed, initial)
+	}
+	if len(contexts) != 1 {
+		t.Fatalf("failed sparse transaction registry keys = %v, want only the original nil entry", contexts)
+	}
+	if value, exists := contexts[1]; !exists || value != nil {
+		t.Fatalf("failed sparse transaction changed original nil registry entry: value=%p exists=%v", value, exists)
+	}
+
+	// The same caller-owned registry must remain reusable after rollback. A
+	// successful retry publishes fresh contexts for both child Lookup entries.
+	retry := append([]ShapedCluster(nil), initial...)
+	matched, err = applyGPOSContextualSparseRecords(
+		retry, makeLookups(false), records, inputIndices, 1,
+		nil, 0, nil, nil, contexts,
+	)
+	if !matched || err != nil {
+		t.Fatalf("successful sparse retry = (matched=%v, err=%v)", matched, err)
+	}
+	if retry[1].XOffset != 4 || retry[2].XOffset != 9 {
+		t.Fatalf("successful sparse retry offsets = (%g,%g), want (4,9); clusters=%+v",
+			retry[1].XOffset, retry[2].XOffset, retry)
+	}
+	if len(contexts) != 2 || contexts[1] == nil || contexts[2] == nil {
+		t.Fatalf("successful sparse retry did not publish both child contexts: %#v", contexts)
+	}
+}
