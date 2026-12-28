@@ -1,3 +1,17 @@
+## Font Stage 4167 — Make MarkToLigature replacement independent of prior mark offset (2026-12-28)
+
+- [x] Remove prior mark-local X/Y offsets from the MarkToLigature result calculation; compute the new origin from the ligature parent plus the selected anchor delta and component advance adjustment.
+- [x] Preserve the ligature parent's own offset so attachment to a positioned parent remains correct.
+- [x] Keep MarkToBase additive behavior unchanged and retain same-Lookup first-match journals.
+- [x] Reuse the existing MarkToLigature lookup-scope and interleaved-subtable regressions.
+- [ ] Verify both MarkToLigature regressions locally and run the complete Go test suite.
+
+**Status:** IN_PROGRESS — committed as `fdcb778b`. This changes the actual MarkToLigature offset formula rather than relying only on an outer-loop reset; local verification is pending. CI results are ignored.
+
+**Acceptance:** The later Lookup produces its own parent-relative attachment offset (expected 17 in both current regressions), without carrying the earlier mark attachment's displacement.
+
+---
+
 ## Font Stage 4166 — Apply replacement semantics to later MarkToLigature Lookups (2026-12-28)
 
 - [x] Distinguish attachment semantics exposed by existing regressions: MarkToBase offsets accumulate across distinct Lookups; MarkToLigature recomputes the covered mark from its phase-entry offset when a later Lookup matches.
