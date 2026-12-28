@@ -40435,6 +40435,20 @@ func FuzzOpenTypePositionLookupRecordBounds(f *testing.F) {
 	f.Fuzz(func(t *testing.T, data []byte, inputCount, lookupCount uint16) {
 		count := len(data) / 4
 		got, err := parseOpenTypePositionLookupRecords(data, count, int(inputCount), lookupCount)
+		// Independently determine whether every encoded record is valid, so
+		// rejection of a valid array is also detected (not just false acceptance).
+		valid := len(data)%4 == 0 && count <= int(^uint16(0))
+		if valid {
+			for i := 0; i < count; i++ {
+				if binary.BigEndian.Uint16(data[i*4:]) >= inputCount || binary.BigEndian.Uint16(data[i*4+2:]) >= lookupCount {
+					valid = false
+					break
+				}
+			}
+		}
+		if (err == nil) != valid {
+			t.Fatalf("PosLookupRecord acceptance = %v, want %v: inputCount=%d lookupCount=%d data=%x", err == nil, valid, inputCount, lookupCount, data)
+		}
 		if err != nil {
 			return
 		}
@@ -40442,6 +40456,9 @@ func FuzzOpenTypePositionLookupRecordBounds(f *testing.F) {
 			t.Fatalf("accepted malformed PosLookupRecord extent: bytes=%d records=%d data=%x", len(data), len(got), data)
 		}
 		for i, record := range got {
+			if record.SequenceIndex != binary.BigEndian.Uint16(data[i*4:]) || record.LookupListIndex != binary.BigEndian.Uint16(data[i*4+2:]) {
+				t.Fatalf("PosLookupRecord %d changed encoded fields: %+v data=%x", i, record, data)
+			}
 			if int(record.SequenceIndex) >= int(inputCount) || record.LookupListIndex >= lookupCount {
 				t.Fatalf("accepted out-of-range PosLookupRecord %d: %+v inputCount=%d lookupCount=%d data=%x",
 					i, record, inputCount, lookupCount, data)
