@@ -39016,6 +39016,8 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 2, 0, 3, 0, 1, 0, 2}, uint16(0), uint16(8), uint16(3))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 7, 0, 8, 0, 2}, uint16(0), uint16(10), uint16(3))
 	f.Add([]byte{0, 1, 0, 0, 0, 0}, uint16(0), uint16(0), uint16(0))
+	// A populated Format 1 table with an exclusive zero class bound maps only to implicit class zero.
+	f.Add([]byte{0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(0), uint16(4), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(0), uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(0), uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0), uint16(0))
@@ -39109,6 +39111,8 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 2, 0, 3, 0, 1, 0, 2}, uint16(8), uint16(3))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 7, 0, 8, 0, 2}, uint16(10), uint16(3))
 	f.Add([]byte{0, 1, 0, 0, 0, 0}, uint16(0), uint16(0))
+	// Exercise populated Format 1 data when the optional class bound is zero.
+	f.Add([]byte{0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(4), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0))
