@@ -3270,7 +3270,8 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 			}
 		}
 	}
-	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil {
+	deviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
 		return err
 	}
 	copy(shaped.Clusters, staged.Clusters)
@@ -3290,7 +3291,6 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
-	deviceContext = gposLookupDeviceContext(deviceContext)
 
 	// RIGHT_TO_LEFT changes which glyph receives cross-stream placement.
 	// Build the eligible sequence once so RTL chains can be resolved from the
