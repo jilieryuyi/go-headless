@@ -5235,3 +5235,60 @@ func TestOpenTypeGDEFRejectsTopLevelOffsetsOutsideChildRegions(t *testing.T) {
 	})
 }
 
+// TestOpenTypeGDEFMarkGlyphSetsCoverageRegions verifies MarkGlyphSets coverage
+// offsets are bounded independently, regardless of their encoded order.
+func TestOpenTypeGDEFMarkGlyphSetsCoverageRegions(t *testing.T) {
+	t.Run("reverse-ordered coverage offsets decode independently", func(t *testing.T) {
+		data := make([]byte, 24)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint32(data[4:], 18)
+		binary.BigEndian.PutUint32(data[8:], 12)
+		// Coverage at 12 contains glyph 3; coverage at 18 contains glyph 9.
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 3)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 1)
+		binary.BigEndian.PutUint16(data[22:], 9)
+
+		got, err := parseOpenTypeGDEFMarkGlyphSets(data, 10)
+		if err != nil {
+			t.Fatalf("parse reverse-ordered MarkGlyphSets: %v", err)
+		}
+		if !reflect.DeepEqual(got, [][]uint16{{9}, {3}}) {
+			t.Fatalf("MarkGlyphSets = %v, want [[9] [3]]", got)
+		}
+	})
+
+	t.Run("coverage cannot borrow bytes from following sibling", func(t *testing.T) {
+		data := make([]byte, 22)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint32(data[4:], 12)
+		binary.BigEndian.PutUint32(data[8:], 16)
+		// First coverage declares one glyph but is truncated at the next
+		// sibling's offset. The following bytes must not complete its record.
+		binary.BigEndian.PutUint16(data[12:], 1)
+		binary.BigEndian.PutUint16(data[14:], 1)
+		binary.BigEndian.PutUint16(data[16:], 1)
+		binary.BigEndian.PutUint16(data[18:], 1)
+		binary.BigEndian.PutUint16(data[20:], 7)
+
+		if _, err := parseOpenTypeGDEFMarkGlyphSets(data, 10); err == nil {
+			t.Fatal("truncated first Coverage borrowed bytes from following sibling")
+		}
+	})
+
+	t.Run("coverage offset cannot point into offset array", func(t *testing.T) {
+		data := make([]byte, 12)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], 2)
+		binary.BigEndian.PutUint32(data[4:], 8)
+		binary.BigEndian.PutUint32(data[8:], 12)
+		if _, err := parseOpenTypeGDEFMarkGlyphSets(data, 10); err == nil {
+			t.Fatal("MarkGlyphSet Coverage offset into offset array was accepted")
+		}
+	})
+}
+
