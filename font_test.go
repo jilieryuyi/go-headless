@@ -42722,7 +42722,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 			clusters, rule, lookup, position := makeFixture(mode)
 			indices, ok := matchOpenTypeContextRuleWithLookup(clusters, position, rule, lookup)
 			wantIndices := []int{position, position + 1, position + 2}
-			if mode != "dense" {
+			if mode == "non_glyph_clusters" || mode == "ignore_marks_and_non_glyphs" {
 				wantIndices = []int{position, position + 2, position + 3}
 			}
 			if !ok || !reflect.DeepEqual(indices, wantIndices) {
