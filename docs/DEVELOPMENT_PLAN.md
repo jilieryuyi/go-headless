@@ -1,12 +1,24 @@
+## Stage 295 — Verify ClassDef Format 2 maximum glyph-ID boundary (2026-12-28)
+
+- [x] Add a positive case for glyph ID `0xFFFE` with `glyphCount=65535` and verify its decoded class mapping.
+- [x] Add a negative case for glyph ID `0xFFFF` with the same glyph count, proving the count is treated as an exclusive upper bound.
+- [x] Keep both cases beside the existing malformed sparse-range tests in `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `70600f3d`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — maximum glyph-ID acceptance and rejection boundaries are covered; awaiting local full-suite validation.
+
+**Acceptance:** The final in-domain glyph `0xFFFE` is accepted and mapped correctly, while `0xFFFF` is rejected for `glyphCount=65535`.
+
 ## Stage 294 — Cover every maximum ClassDef Format 2 final-record truncation (2026-12-28)
 
 - [x] Extend the existing ClassDef Format 2 maximum-count fuzz fixture with all six incomplete suffix lengths (1 through 6 bytes) of its final record.
 - [x] Retain the complete 65,535-record table as the positive control and reuse existing parser differential, bounds, and offset checks.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `f4cd006f`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — every incomplete suffix length for the final six-byte record is now a fuzz seed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — all six incomplete final-record suffix lengths passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** The complete maximum-count table remains accepted, while truncations missing 1–6 bytes of the final record are safely rejected.
 
@@ -17,9 +29,9 @@
 - [x] Reuse the existing generic/contextual parser differential, offset relocation, class-bound, and deterministic-output invariants.
 - [x] Keep the additions in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `421f1fd5`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — maximum-record-count ClassDef Format 2 table and its truncated twin are now fuzz seeds; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the maximum-record-count Format 2 table and every 1–6 byte final-record truncation seed passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** All 65,535 ordered records decode consistently through generic and contextual parsers; the final-record truncation is rejected safely.
 
