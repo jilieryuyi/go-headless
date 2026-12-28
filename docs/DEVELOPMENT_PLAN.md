@@ -1,3 +1,19 @@
+## Font Stage 4277 — Preserve parent SequenceIndex after nested ChainContextSubst filtering (2026-12-28)
+
+- [x] Add a regression in the existing `font_test.go` for a parent ChainContextSubst with three visible input positions and an intervening mark.
+- [x] Have the child ChainContextSubst apply its own IgnoreMarks flag, skip the intervening mark, and substitute the parent's second visible input.
+- [x] Execute a later parent LookupRecord against SequenceIndex 2 and assert it still targets the original third visible input.
+- [x] Assert source text and cluster count remain stable while both intended glyph substitutions occur.
+- [x] Commit directly to `main`: `c80df3eb4577aa109c8731130d6defc7806fb6ad`.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run `go test ./... -run '^TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex$' -count=1 -v -timeout=120s`.
+- [ ] Run nested ChainContextSubst/ContextSubst SequenceIndex, LookupFlag, sibling reuse, cycle/depth, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime validation remain pending.
+
+**Acceptance:** A nested ChainContextSubst's filtered matching and substitutions must preserve the enclosing ChainContextSubst's original SequenceIndex-to-cluster mapping for subsequent records.
+
+---
 ## Font Stage 4276 — Reject reserved LookupFlag bits in synthetic GSUB contextual execution (2026-12-28)
 
 - [x] Add an execution-time reserved-bit validator for GSUB contextual lookup graphs, complementing SFNT parser validation.
