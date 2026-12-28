@@ -3217,8 +3217,10 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
-	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, flags, scale, deviceContexts...); err != nil { return err }
+	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContexts...); err != nil { return err }
 	copy(shaped.Clusters, staged.Clusters)
+	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
 }
 
