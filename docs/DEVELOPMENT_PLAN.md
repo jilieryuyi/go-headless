@@ -2,7 +2,7 @@
 
 - [x] Trace the validated-entry executor and identify that its early absent-target return bypassed the complete Lookup-entry validation performed by the public referenced-Lookup path.
 - [x] Move the absent-target no-op after empty-entry, LookupFlag, and unsupported-lookup validation, while keeping child-context publication after the no-op.
-- [x] Add regression coverage for a reserved LookupFlag on an out-of-range target and an unsupported sibling subtable when the target glyph is filtered out.
+- [x] Add regression coverage for an empty referenced entry and a reserved LookupFlag on an out-of-range target, plus an unsupported sibling subtable when the target glyph is filtered out.
 - [x] Add a successful control proving a valid Lookup with an absent target remains a no-op and does not publish a child execution context.
 - [ ] Run gofmt and the focused absent-target validation regression locally.
 - [ ] Run referenced Lookup validation, contextual LookupFlag, unsupported-child, cache/rollback, and full Go test groups. Ignore all CI results.
