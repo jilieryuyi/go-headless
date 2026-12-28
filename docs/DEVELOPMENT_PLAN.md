@@ -1,3 +1,16 @@
+### Stage 4202 — Verify CursivePos Lookup rollback across subtables (2026-12-28)
+
+- [x] Audit CursivePos wrapper and outer GPOS pass transaction boundaries; retain the existing implementation where staged cluster state is committed only after a successful subtable and the whole pass.
+- [x] Add a regression where the first CursivePos subtable positions one pair and a later subtable in the same Lookup fails on a non-finite anchor for another pair.
+- [x] Assert the failed selected GPOS pass leaves all caller-owned clusters unchanged.
+- [x] Keep coverage beside existing selected CursivePos tests in `font_test.go`; no new test file or dependency.
+- [ ] Run focused CursivePos transaction tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. No production change was justified by the audit. CI results are ignored.
+
+**Acceptance:** A later CursivePos subtable failure cannot expose earlier subtable positioning from the same selected GPOS pass.
+
+---
 ### Stage 4201 — Verify MarkToMark phase rollback across subtables (2026-12-28)
 
 - [x] Audit existing MarkToMark rollback coverage and identify the missing multi-subtable phase-level failure case.
