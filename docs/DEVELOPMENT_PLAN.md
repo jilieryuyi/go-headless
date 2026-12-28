@@ -1,3 +1,21 @@
+## Font Stage 4437 — PairPos rollback across ignored marks and non-glyph clusters (2026-12-29)
+
+- [x] Add `TestGPOSNestedPairPosRollbackSkipsIgnoredMarkAndNonGlyphClusters` to the existing `font_test.go`; no new test file.
+- [x] Configure the parent ContextPos and PairPos child with independent `IgnoreMarks` LookupFlags backed by a GDEF GlyphClassDef.
+- [x] Place both a layout-only non-glyph cluster and a GDEF-classified Mark glyph between the contextual input glyphs.
+- [x] Verify parent SequenceIndex 1 resolves to the later physical glyph cluster after filtering, and PairPos independently skips the same ignored Mark when finding its second glyph.
+- [x] Assert PairPos changes both endpoints while leaving the skipped Mark and non-glyph cluster untouched; then force a later child failure and assert the complete physical cluster slice is restored.
+- [ ] Run gofmt and the focused Stage 4436–4437 PairPos rollback tests locally.
+- [ ] Run the nested GPOS LookupFlag/PairPos regression group and full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (filtered-index PairPos rollback regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a focused regression beside the existing nested PairPos rollback tests. The parent contextual rule and PairPos child each use IgnoreMarks with a GDEF GlyphClassDef. The input stream contains glyph 11, a non-glyph cluster, ignored mark glyph 13, and glyph 12. The parent must resolve SequenceIndex 1 to glyph 12's physical cluster index; the PairPos child must independently skip the same mark to find its second endpoint. The success control checks both endpoint offsets and verifies neither skipped cluster changes. The failure control applies PairPos, then triggers a negative horizontal advance in the later child and verifies full-slice rollback. Test commit: `257c7c9211c182392f6561975536bc6993e9416d`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** Parent contextual matching and nested PairPos neighbor discovery must apply the current Lookup's own IgnoreMarks policy while preserving physical cluster indices; if a subsequent child fails, all physical clusters—including ignored marks and non-glyph entries—must match their original state.
+
+---
+
 ## Font Stage 4436 — nested PairPos neighbor mutation rollback (2026-12-29)
 
 - [x] Add `TestGPOSNestedPairPosNeighborMutationRollsBackAfterLaterChildFailure` to the existing `font_test.go`; no new test file.
