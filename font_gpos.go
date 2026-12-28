@@ -2118,7 +2118,7 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
-				handledSingle, journalErr := applyGPOSContextualSparseRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
+				handledSingle, journalErr := applyGPOSContextualSparseRecords(clusters, allLookups, rule.Records, inputIndices, scale, active, depth, deviceContext, transactionJournal)
 				if journalErr != nil {
 					return false, position, journalErr
 				}
@@ -2131,7 +2131,7 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(staged, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+					if err := applyGPOSReferencedLookupAt(staged, allLookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
 						return false, position, err
 					}
 				}
@@ -2984,7 +2984,7 @@ func applyOpenTypeCursivePositioningWithLookupInPlace(shaped *ShapedText, lookup
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
-	deviceContext, _ = gposLookupDeviceContext(deviceContext)
+	deviceContext = gposLookupDeviceContext(deviceContext)
 
 	// RIGHT_TO_LEFT changes which glyph receives cross-stream placement.
 	// Build the eligible sequence once so RTL chains can be resolved from the
@@ -3273,7 +3273,7 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if len(deviceContexts) > 0 {
 		deviceContext = deviceContexts[0]
 	}
-	deviceContext, _ = gposLookupDeviceContext(deviceContext)
+	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] {
@@ -3652,7 +3652,7 @@ func applyOpenTypeMarkToMarkWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
-	deviceContext, _ = gposLookupDeviceContext(deviceContext)
+	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark1 := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
