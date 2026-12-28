@@ -45537,3 +45537,72 @@ func TestOpenTypeGPOSNestedMarkToLigatureUsesChildMarkFilteringSet(t *testing.T)
 	}
 }
 
+func TestOpenTypeGPOSNestedCursiveUsesChildMarkFilteringSet(t *testing.T) {
+	tests := []struct {
+		name         string
+		markGlyphSet []uint16
+		wantXOffset  float64
+	}{
+		{
+			name:         "excluded intermediate mark is skipped by child CursivePos",
+			markGlyphSet: []uint16{},
+			wantXOffset:  16,
+		},
+		{
+			name:         "included intermediate mark remains in child CursivePos sequence",
+			markGlyphSet: []uint16{2},
+			wantXOffset:  0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parentGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 1, 3, 1},
+				hasGlyphClassDef: true,
+			}
+			childGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 1, 3, 1},
+				markGlyphSets:    [][]uint16{tt.markGlyphSet},
+				hasGlyphClassDef: true,
+			}
+			if err := validateGPOSLookupFlag(0x0008, 0, parentGDEF); err != nil {
+				t.Fatalf("parent GDEF fixture does not satisfy IgnoreMarks: %v", err)
+			}
+			if err := validateGPOSLookupFlag(0x0010, 0, childGDEF); err != nil {
+				t.Fatalf("child GDEF fixture does not satisfy MarkFilteringSet: %v", err)
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 5},
+				{GlyphID: 2, HasGlyph: true, Advance: 2},
+				{GlyphID: 3, HasGlyph: true},
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					lookupFlag:      0x0008,
+					glyphDefinition: parentGDEF,
+					contextual: []gposContextRule{{
+						Input: [][]uint16{{1}, {3}},
+						Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag:      0x0010,
+					glyphDefinition: childGDEF,
+					cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+						1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10}},
+						3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+					}},
+				},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested CursivePos lookup: %v", err)
+			}
+			if got := clusters[2].XOffset; got != tt.wantXOffset {
+				t.Fatalf("nested CursivePos target XOffset = %v, want %v; clusters=%+v", got, tt.wantXOffset, clusters)
+			}
+		})
+	}
+}
+
