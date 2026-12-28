@@ -49675,6 +49675,34 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 		t.Fatalf("unreplaced occurrence after MarkToBase = (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
 }
+	// A MarkToLigature Lookup that covers a mark but cannot find a matching
+	// ligature base must not clear that occurrence's earlier MarkToBase history.
+	unmatchedShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	unmatchedLigatureLookup := ligatureLookup
+	unmatchedLigatureLookup.markLigature = &gposMarkLigatureLookup{
+		marks: ligatureLookup.markLigature.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			99: ligatureLookup.markLigature.ligatures[1],
+		},
+		classCount: 1,
+	}
+	if err := applyGPOSBaseMarkAttachments(unmatchedShaped, []gposPairLookup{
+		firstBaseLookup, unmatchedLigatureLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply unmatched MarkToLigature Lookup: %v", err)
+	}
+	if got := unmatchedShaped.Clusters[1]; got.XOffset != 47 || got.YOffset != 65 {
+		t.Fatalf("unmatched ligature mark lost prior MarkToBase history: (%g,%g), want (47,65)", got.XOffset, got.YOffset)
+	}
+	if got := unmatchedShaped.Clusters[3]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("unmatched ligature Lookup changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
+}
 
 
 
