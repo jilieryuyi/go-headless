@@ -16130,7 +16130,7 @@ func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T
 		},
 	}
 	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err == nil {
-		t.Fatal("selected GPOS pass unexpectedly accepted a non-finite anchor in a later CursivePos subtable")
+		t.Fatal("selected GPOS pass unexpectedly accepted an unresolved format-2 CursivePos anchor without outline context")
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed CursivePos Lookup retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
@@ -33297,7 +33297,7 @@ func TestGPOSMarkToMarkPhaseRollsBackEarlierSubtableOnFailure(t *testing.T) {
 		},
 	}
 	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err == nil {
-		t.Fatal("MarkToMark phase unexpectedly accepted a non-finite later subtable anchor")
+		t.Fatal("MarkToMark phase unexpectedly accepted an unresolved format-2 anchor without outline context")
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed MarkToMark phase retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
