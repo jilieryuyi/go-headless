@@ -21,10 +21,11 @@
 - [x] Keep the complete lookup slice available for nested PosLookupRecord resolution.
 - [x] Preserve Lookup subtable order, rollback snapshots, and defensive validation wrappers for non-sparse/direct paths.
 - [x] Keep changes in `font_gpos.go`; no new test file or dependency.
-- [ ] Obtain user-local focused contextual and full-suite validation.
+- [x] Obtain user-local focused `TestGPOSContextual` validation; user reports all tests pass.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation; user reports all packages pass.
 - [ ] Benchmark whole-Lookup transactions and repeated-reference rules to verify the indexed path improves or at least does not regress.
 
-**Status:** IMPLEMENTED ON MAIN — sparse rule execution now indexes its referenced LookupList entries once and reuses their ordered subtable slices instead of repeatedly scanning the complete lookup list per record. Local correctness and performance validation are pending.
+**Status:** CORRECTNESS VALIDATED BY USER — focused contextual tests and the full local suite pass. The ten-run `BenchmarkOpenTypeContextualLookupAtWithJournal` is stable across 64, 1,024, and 16,384 clusters at approximately 395–411 ns/op, 104 B/op, and 2 allocs/op. The whole-Lookup transaction benchmark is still needed to quantify Stage 397's end-to-end impact. CI is ignored.
 
 **Acceptance:** The optimized path preserves ordered subtable execution and full nested-lookup visibility while reducing repeated scans over unrelated parsed lookups.
 
