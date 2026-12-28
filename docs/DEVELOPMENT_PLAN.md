@@ -1,3 +1,19 @@
+## Stage 459 — Verify child MarkFilteringSet during nested MarkToMark parent traversal
+
+- [x] Add a contextual PosLookupRecord that invokes a nested MarkToMark Lookup on its target child mark.
+- [x] Verify the child Lookup skips an excluded intermediate Mark and reaches the eligible parent mark.
+- [x] Keep both parent and child marks inside the selected MarkFilteringSet; vary only the intermediate mark membership to isolate traversal behavior.
+- [x] Verify the visible-intermediate control does not incorrectly jump across a mark that remains eligible to the child Lookup.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `ed2b0945`, with fixture correction `594382c1`.
+- [ ] Run the focused nested MarkToMark regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage and fixture correction are committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested MarkToMark Lookup must use its own MarkFilteringSet while searching backward for the parent mark. Excluded intermediate marks are skipped, but eligible parent/child marks remain processable and visible intermediate marks are not crossed.
+
+---
+
 ## Stage 458 — Verify child MarkFilteringSet during nested mark attachment traversal
 
 - [x] Add a contextual PosLookupRecord that invokes a nested MarkToBase Lookup on its target mark.
