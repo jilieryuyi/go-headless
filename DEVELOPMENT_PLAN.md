@@ -1,12 +1,26 @@
+## Font Stage 4107 — Verify cross-type contextual subtable fallthrough after a genuine non-match (2026-12-28)
+
+- [x] Add the ContextPos-first case where its rule does not match and a later ChainContextPos subtable does.
+- [x] Add the ChainContextPos-first case where its rule does not match and a later ContextPos subtable does.
+- [x] Assert the later matching subtable executes its referenced positioning lookup and earlier non-matches do not block it.
+- [x] Keep both cases in the existing `font_test.go`; no production-code change or new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. Complements Stage 4106: subtable order decides precedence, but only a successful match stops traversal.
+
+**Acceptance:** A non-matching contextual subtable of either type permits later subtables of the other type to match; the first actual match applies exactly once.
+
+---
+
 ## Font Stage 4106 — Preserve encoded subtable order across ContextPos and ChainContextPos (2026-12-28)
 
 - [x] Model separate parsed subtable entries sharing one LookupList index, with consistent lookup-level flags and GDEF metadata.
 - [x] Add both ordering cases: an earlier ChainContextPos subtable wins over a later matching ContextPos subtable, and an earlier ContextPos subtable wins over a later matching ChainContextPos subtable.
 - [x] Assert only the first matching subtable's referenced positioning action is applied.
 - [x] Keep coverage in the existing `font_test.go`; no production-code change or new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. The test mirrors the parser's representation: each Lookup subtable is a separate entry, while LookupList index and lookup-level metadata are shared.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Encoded subtable order is preserved across ContextPos and ChainContextPos types; the first matching subtable wins.
 
 **Acceptance:** ContextPos and ChainContextPos subtable types do not override the encoded subtable order; the first matching subtable in a Lookup wins regardless of its contextual lookup type.
 
