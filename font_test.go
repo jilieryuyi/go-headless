@@ -40312,18 +40312,17 @@ func TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins(t *testing.T) {
 func TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder(t *testing.T) {
 	queue := []int{0, 4}
 	seen := map[int]bool{0: true, 4: true}
-	rules := []gposContextRule{
-		{Records: []gposLookupRecord{
-			{SequenceIndex: 0, LookupListIndex: 3},
-			{SequenceIndex: 1, LookupListIndex: 1},
-			{SequenceIndex: 2, LookupListIndex: 3},
-		}},
-		{Records: []gposLookupRecord{
-			{SequenceIndex: 0, LookupListIndex: 1},
-			{SequenceIndex: 1, LookupListIndex: 2},
-			{SequenceIndex: 2, LookupListIndex: 4},
-		}},
+	firstRecords := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 3},
+		{SequenceIndex: 1, LookupListIndex: 1},
+		{SequenceIndex: 2, LookupListIndex: 3},
 	}
+	secondRecords := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 2},
+		{SequenceIndex: 2, LookupListIndex: 4},
+	}
+	rules := []gposContextRule{{Records: firstRecords}, {Records: secondRecords}}
 
 	got := appendGPOSContextLookupReferences(queue, seen, rules)
 	want := []int{0, 4, 3, 1, 2}

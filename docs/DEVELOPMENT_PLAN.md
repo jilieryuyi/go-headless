@@ -1979,3 +1979,15 @@
 **Status:** IN_PROGRESS — compile-time fixture mismatch corrected and committed to `main`; full-suite validation is pending.
 
 **Acceptance:** The GPOS dependency-order regression compiles using the lookup-record type consumed by `gposContextRule` and continues to verify first-seen ordering and deduplication.
+
+
+## Stage 248 — Make GPOS dependency fixture typing explicit (2026-12-28)
+
+- [x] Declare the two dependency record arrays explicitly as `[]gposLookupRecord` before assigning them to `gposContextRule.Records`.
+- [x] Preserve first-seen ordering, duplicate suppression, and preselected queue assertions.
+- [x] Recheck the complete current `main` test function; no GSUB record type remains in this test.
+- [ ] Obtain a fresh user-local `go test ./... -json -timeout=300s` run against the latest `main` commit. CI is ignored.
+
+**Status:** IN_PROGRESS — fixture typing made explicit in a follow-up commit; full-suite validation is pending.
+
+**Acceptance:** Both record arrays are statically typed as `gposLookupRecord`, the test compiles, and its original ordering/deduplication assertions remain intact.
