@@ -1,3 +1,15 @@
+## Font Stage 4378 — reject invalid GPOS cache counts without mutation (2026-12-29)
+
+- [x] Audit corrupt-cache coverage and identify that oversized counts were tested separately but negative counts and full-state immutability were not covered in the same rejection matrix.
+- [x] Extend the existing corrupt-entry table with negative and over-capacity count fixtures.
+- [x] Reuse the existing bitwise snapshot assertions to verify rejection leaves keys, values, store identity, coordinates, count, and binding state unchanged.
+- [ ] Run gofmt and focused corrupt-count / capacity / cache validation tests locally.
+- [ ] Run the full GPOS VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** CORRUPT-COUNT REGRESSION COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** Negative and over-capacity cache counts are rejected before any lookup, rebinding, or mutation; the entire malformed cache snapshot remains unchanged.
+
 ## Font Stage 4377 — preserve full GPOS cache generations on failed context switches (2026-12-29)
 
 - [x] Audit capacity-bound cache behavior and existing context-switch rollback coverage; identify that the rollback regression used only a one-entry generation.
