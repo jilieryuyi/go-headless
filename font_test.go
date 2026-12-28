@@ -42389,3 +42389,37 @@ func TestOpenTypeContextSiblingOffsetsSortAndValidateOnce(t *testing.T) {
 		t.Fatal("duplicate contextual sibling offset was accepted")
 	}
 }
+
+
+func TestOpenTypeContextCoverageSiblingScaleAndAliases(t *testing.T) {
+	const coverageCount = 2048
+	data := make([]byte, coverageCount*6)
+	offsets := make([]int, coverageCount+1)
+	for logicalIndex := 0; logicalIndex < coverageCount; logicalIndex++ {
+		physicalIndex := coverageCount - 1 - logicalIndex
+		offset := physicalIndex * 6
+		offsets[logicalIndex] = offset
+		binary.BigEndian.PutUint16(data[offset:], 1)
+		binary.BigEndian.PutUint16(data[offset+2:], 1)
+		binary.BigEndian.PutUint16(data[offset+4:], uint16(logicalIndex))
+	}
+	// Repeated references to the same Coverage table are legal. Keep the alias
+	// adjacent in the logical input only; physical table order is reversed.
+	offsets[coverageCount] = offsets[0]
+
+	got, err := parseOpenTypeContextCoverageSiblings(data, offsets, coverageCount)
+	if err != nil {
+		t.Fatalf("parse reverse-ordered contextual Coverage siblings: %v", err)
+	}
+	if len(got) != len(offsets) {
+		t.Fatalf("decoded Coverage count = %d, want %d", len(got), len(offsets))
+	}
+	for i := 0; i < coverageCount; i++ {
+		if len(got[i]) != 1 || got[i][0] != uint16(i) {
+			t.Fatalf("Coverage[%d] = %v, want [%d]", i, got[i], i)
+		}
+	}
+	if !reflect.DeepEqual(got[coverageCount], got[0]) {
+		t.Fatalf("aliased Coverage = %v, want %v", got[coverageCount], got[0])
+	}
+}
