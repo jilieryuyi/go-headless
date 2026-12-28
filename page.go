@@ -4442,7 +4442,7 @@ func (p *Page) notifyChange(document *Document) {
 		p.changeMu.Unlock()
 		return
 	}
-	if owner != nil && owner.executing.Load() {
+	if owner != nil && owner.executing.Load() && !owner.deadlineLookup.Load() {
 		// Async Runtime-owner work has no Eval caller to drain the Page queue.
 		// Dispatch from a host goroutine after the owner leaves its callback.
 		p.pendingChangeDispatch = true
@@ -4487,7 +4487,7 @@ func (p *Page) flushPendingChangesAfterOwner(owner *pageRuntimeOwner) {
 			default:
 			}
 		}
-		if currentOwner != nil && currentOwner.executing.Load() && !ownerStopped {
+		if currentOwner != nil && currentOwner.executing.Load() && !currentOwner.deadlineLookup.Load() && !ownerStopped {
 			p.ownerMu.Unlock()
 			time.Sleep(time.Millisecond)
 			continue
