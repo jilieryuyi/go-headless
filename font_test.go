@@ -17799,6 +17799,25 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		}
 	}
 
+	// Valid entries preserve the no-op contract for the same absent targets.
+	for _, target := range []int{-1, 1, 0} {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, Advance: 10}}
+		if target == 1 {
+			clusters = []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		valid := []gposPairLookup{{lookupListIndex: 10, single: map[uint16]gposPairAdjustment{10: {XPlacement: 13}}}}
+		if gotErr := applyGPOSReferencedLookupAt(clusters, valid, 10, target, 1, make(map[gposContextualExecutionKey]bool), 0); gotErr != nil {
+			t.Fatalf("valid referenced lookup rejected absent target %d: %v", target, gotErr)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("valid referenced lookup changed absent target %d: got %#v, want %#v", target, clusters, before)
+		}
+	}
+	if err := applyGPOSReferencedLookupAt(nil, nil, 11, 0, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil {
+		t.Fatalf("empty referenced lookup entry should remain a no-op: %v", err)
+	}
+
 	parent := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	parentLookups := []gposPairLookup{{
 		lookupListIndex: 3,
