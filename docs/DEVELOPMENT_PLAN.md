@@ -16578,6 +16578,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4410 — restore explicit nil child contexts in sparse-rule rollback (2026-12-29)
+
+- [x] Trace the sparse SinglePos transaction's retained-context snapshot and rollback path after the nil-entry fixes in Stages 4408–4409.
+- [x] Treat a present nil registry value as uninitialized instead of dereferencing it as a retained context.
+- [x] Track whether each newly initialized child Lookup replaced an explicit nil entry or a genuinely absent key.
+- [x] Restore explicit nil entries on whole sparse-rule rollback while continuing to delete keys that were absent before the transaction.
+- [x] Extend the existing `TestGPOSSparseContextualFailureRestoresMixedRetainedAndCreatedChildContexts` fixture in `font_test.go` to start Lookup 8 as an explicit nil entry and assert rollback restores that exact map state after a later Lookup fails.
+- [ ] Run gofmt and the focused mixed retained/created/nil sparse-context rollback regression locally.
+- [ ] Run sparse contextual, nested contextual, and referenced Lookup rollback regression groups locally. Ignore all CI results.
+
+**Status:** SPARSE-TRANSACTION NIL-ENTRY RESTORATION FIX AND REGRESSION COMMITTED TO `main`; local runtime validation pending user feedback. Existing test file reused; no new test file added.
+
+**Commits:** implementation `70bf1327d121ff9e277506ab2ede2aff82ae1114`; regression `c2208ceccb1e18649c820cb3e596089924c11ecd`.
+
 ## Font Stage 4409 — preserve nil child Lookup registry entries on failed execution (2026-12-29)
 
 - [x] Review the Stage 4408 nil-entry initialization path and identify that failure cleanup deleted a pre-existing nil map entry instead of restoring the caller's original registry state.
