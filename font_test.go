@@ -47164,3 +47164,47 @@ func TestGPOSMarkToMarkPassRollsBackVariationCacheAcrossLookups(t *testing.T) {
 		t.Fatalf("failed MarkToMark pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
 }
+
+
+func TestGPOSMarkToBaseAndLigatureSubtablesShareLookupMatchState(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 52,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 52,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: 100, Y: 200}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(&ShapedText{Clusters: shaped.Clusters}, lookups, 1, nil); err != nil {
+		t.Fatalf("apply shared MarkToBase/MarkToLigature Lookup: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != -1 || got.YOffset != 28 {
+		t.Fatalf("same-Lookup first matching MarkToBase result = (%g,%g), want (-1,28); later MarkToLigature subtable must not replace it", got.XOffset, got.YOffset)
+	}
+}
