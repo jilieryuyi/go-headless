@@ -14025,11 +14025,12 @@ func TestPageRuntimeOwnerResetsDeadlineTimerAfterWake(t *testing.T) {
 	firstDeadline := make(chan struct{})
 	timerHandled := make(chan struct{})
 	var firstOnce sync.Once
+	var timerOnce sync.Once
 	owner.setTimerHooks(func() (time.Time, bool) {
 		firstOnce.Do(func() { close(firstDeadline) })
 		return time.Now().Add(time.Hour), true
 	}, func(*headlessjs.Runtime) {
-		close(timerHandled)
+		timerOnce.Do(func() { close(timerHandled) })
 	})
 
 	select {
@@ -14041,11 +14042,7 @@ func TestPageRuntimeOwnerResetsDeadlineTimerAfterWake(t *testing.T) {
 	owner.setTimerHooks(func() (time.Time, bool) {
 		return time.Now(), true
 	}, func(*headlessjs.Runtime) {
-		select {
-		case <-timerHandled:
-		default:
-			close(timerHandled)
-		}
+		timerOnce.Do(func() { close(timerHandled) })
 	})
 
 	select {
