@@ -1,3 +1,14 @@
+## Font Stage 4428 — cover MarkToMark IgnoreBaseGlyphs stream filtering (2026-12-29)
+
+- [x] Extend the existing `TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph` in `font_test.go`; do not create a new test file.
+- [x] Add a GDEF-classified Base glyph between Mark2 and Mark1, excluded by the MarkToMark Lookup's `IgnoreBaseGlyphs` flag.
+- [x] Assert the filtered Base remains unchanged, while its nonzero advance still contributes to the Mark1 horizontal offset.
+- [ ] Await user-local focused and full-suite test results; Go tests are not executable in this editing environment. CI results are ignored.
+
+**Status:** REGRESSION COVERAGE COMMITTED TO MAIN; runtime validation pending. No test pass is claimed.
+
+---
+
 ## Font Stage 4427 — correct repeated nested GPOS child success fixture (2026-12-29)
 
 - [x] Trace the reported assertion: the second child SinglePos entry added an unintended explicit `XAdvance: 8` on top of the initial advance and the VariationIndex delta.
