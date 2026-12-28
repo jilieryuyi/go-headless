@@ -1,3 +1,18 @@
+## Font Stage 4404 — preserve intervening advances across ignored CursivePos glyphs (2026-12-29)
+
+- [x] Inspect CursivePos eligible-glyph construction and verify that ignored glyphs and non-glyph clusters are excluded from pair matching but remain part of the source advance distance.
+- [x] Add a regression to the existing `font_test.go` module suite using IgnoreMarks, an intervening GDEF-classified mark, and a non-glyph cluster between the cursive pair.
+- [x] Assert the right glyph's horizontal and vertical offsets include the complete intervening advance, while the ignored mark and non-glyph cluster remain unmodified.
+- [x] Assert the retained pair-consumption state uses the original cluster indices (0,3), not compacted eligible-sequence indices.
+- [ ] Run gofmt and the focused CursivePos ignored-mark/intervening-advance regression locally.
+- [ ] Run CursivePos LookupFlag, RTL, sibling-subtable, nested contextual rollback, and full Go test groups locally. Ignore all CI results.
+
+**Status:** Regression committed directly to `main`: `50e4321054c1137f3a549e99cafc6e9c12fbd4e6`; fixture correction committed as `65e053f00a73e4e1362ab2e16b3459f56ca72a5b`. Static inspection confirms the in-place CursivePos executor builds eligible glyph indices while summing every source cluster advance between matched endpoints. The regression now protects that behavior with an ignored mark and a no-glyph cluster, and checks that match-state keys preserve original cluster positions. No production behavior was changed. Runtime validation and gofmt remain pending because this execution environment exposes GitHub repository operations but no local Go checkout/test runner.
+
+**Acceptance:** LookupFlag-filtered glyphs and clusters without glyph output do not participate in CursivePos pair matching or receive offsets, but their advances remain included in the pen distance; match-state bookkeeping retains original source-cluster indices.
+
+---
+
 ## Font Stage 4403 — verify nested PairPos neighbor rollback across mixed contextual forms (2026-12-29)
 
 - [x] Extend the existing mixed ContextPos/ChainContextPos descendant-failure regression instead of adding a new test file.
