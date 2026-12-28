@@ -903,14 +903,21 @@ func selectOpenTypePositioningFeaturesForScriptLanguage(data []byte, scriptOffse
 			return nil, err
 		}
 	}
-	for i := range ranges {
-		for j := i + 1; j < len(ranges); j++ {
+	sort.Slice(ranges, func(i, j int) bool {
+		if ranges[i].start != ranges[j].start { return ranges[i].start < ranges[j].start }
+		return ranges[i].end < ranges[j].end
+	})
+	if len(ranges) > 1 {
+		maxEnd := ranges[0].end
+		maxRange := ranges[0]
+		for _, entry := range ranges[1:] {
 			// Equal ranges are legal aliases; partial or nested overlap is not.
-			if ranges[i].start == ranges[j].start && ranges[i].end == ranges[j].end {
-				continue
+			if entry.start < maxEnd && (entry.start != maxRange.start || entry.end != maxRange.end) {
+				return nil, fmt.Errorf("goheadless: GPOS LangSys tables %q and %q overlap", maxRange.tag, entry.tag)
 			}
-			if ranges[i].start < ranges[j].end && ranges[j].start < ranges[i].end {
-				return nil, fmt.Errorf("goheadless: GPOS LangSys tables %q and %q overlap", ranges[i].tag, ranges[j].tag)
+			if entry.end > maxEnd {
+				maxEnd = entry.end
+				maxRange = entry
 			}
 		}
 	}
