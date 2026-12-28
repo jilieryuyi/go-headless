@@ -37523,6 +37523,39 @@ func TestOpenTypeCoverageFormat2RejectsDuplicateAfterMaximumFragmentation(t *tes
 	}
 }
 
+func TestOpenTypeCoverageFormat2MaximumRecordCount(t *testing.T) {
+	const glyphCount = 65535
+	const recordCount = 65535
+	data := make([]byte, 4+recordCount*6)
+	binary.BigEndian.PutUint16(data[0:2], 2)
+	binary.BigEndian.PutUint16(data[2:4], recordCount)
+
+	for i := 0; i < recordCount; i++ {
+		record := data[4+i*6 : 10+i*6]
+		glyph := uint16(i)
+		binary.BigEndian.PutUint16(record[0:2], glyph)
+		binary.BigEndian.PutUint16(record[2:4], glyph)
+		binary.BigEndian.PutUint16(record[4:6], uint16(i))
+	}
+
+	glyphs, err := parseOpenTypeCoverage(data, glyphCount)
+	if err != nil {
+		t.Fatalf("maximum-record-count Coverage rejected: %v", err)
+	}
+	if len(glyphs) != glyphCount {
+		t.Fatalf("decoded %d glyphs, want %d", len(glyphs), glyphCount)
+	}
+	for i, glyph := range glyphs {
+		if glyph != uint16(i) {
+			t.Fatalf("decoded glyph[%d]=%d, want %d", i, glyph, i)
+		}
+	}
+	if glyphs[0] != 0 || glyphs[len(glyphs)-1] != 65534 {
+		t.Fatalf("decoded domain endpoints are %d..%d, want 0..65534",
+			glyphs[0], glyphs[len(glyphs)-1])
+	}
+}
+
 func TestOpenTypeCoverageFormat2MaximumFragmentation(t *testing.T) {
 	const glyphCount = 65535
 	const coverageCount = (glyphCount + 1) / 2 // even glyph IDs: 0, 2, ..., 65534
