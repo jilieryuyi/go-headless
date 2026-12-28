@@ -33,3 +33,17 @@ go test ./... -json -timeout=300s
 ```
 
 CI results remain ignored. No new test file was added.
+
+## Follow-up — distinct target pairs within one child Lookup
+
+A further regression now covers two sibling PosLookupRecords targeting
+successive pairs in the same three-glyph cursive chain. It asserts that the
+second pair remains eligible after the first pair is consumed and that its
+position is computed from the already positioned intermediate glyph.
+
+- [x] Add `TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs` to
+      existing `font_test.go`.
+- [x] Assert both pair placements, including propagated X/Y origins.
+- [ ] Await local focused and full-suite test feedback; CI remains ignored.
+
+No production code changed in this follow-up.
