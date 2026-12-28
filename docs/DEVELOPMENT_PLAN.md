@@ -1,3 +1,15 @@
+## Font Stage 4357 — verify sparse SinglePos rollback after a cached VariationIndex failure (2026-12-29)
+
+- [x] Audit sparse contextual execution: child Lookup contexts are rule-scoped, shared by repeated records, and distinct from the parent cache.
+- [x] Add a regression where the first sparse SinglePos record successfully evaluates a VariationIndex and a later record in the same child Lookup fails on an invalid VariationIndex.
+- [x] Assert the sparse undo journal restores all target clusters and the whole contextual Lookup leaves caller cache fields, cache coordinate storage, and normalized-coordinate storage unchanged.
+- [ ] Run gofmt and focused sparse cache-sharing, sparse rollback, nested contextual rollback, and VariationIndex cache tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; the implementation already scopes child caches to one matched rule and resets the parent Lookup cache on error. Local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A later sparse SinglePos VariationIndex failure restores all earlier cluster mutations and cannot leak cache writes into caller-owned state. Test remains in `font_test.go`.
+
 ## Font Stage 4356 — preserve caller cache ownership on nested contextual failure (2026-12-29)
 
 - [x] Audit parent/child/grandchild GPOS Lookup cache creation and confirm each referenced Lookup uses a private cache and copied normalized-coordinate vector.
