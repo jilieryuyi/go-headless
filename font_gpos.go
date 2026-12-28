@@ -4064,16 +4064,28 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 	for index, offset := range offsets {
 		ordered[index] = indexedOffset{offset: offset, index: index}
 	}
-	slices.SortFunc(ordered, func(a, b indexedOffset) int {
-		switch {
-		case a.offset < b.offset:
-			return -1
-		case a.offset > b.offset:
-			return 1
-		default:
-			return 0
+	// Parser-produced offsets are commonly already monotonic. Avoid invoking
+	// the sort machinery for that dominant case; retain the same sorted
+	// grouping path for arbitrary caller-provided order.
+	sorted := true
+	for i := 1; i < len(ordered); i++ {
+		if ordered[i-1].offset > ordered[i].offset {
+			sorted = false
+			break
 		}
-	})
+	}
+	if !sorted {
+		slices.SortFunc(ordered, func(a, b indexedOffset) int {
+			switch {
+			case a.offset < b.offset:
+				return -1
+			case a.offset > b.offset:
+				return 1
+			default:
+				return 0
+			}
+		})
+	}
 
 	// Multiple contextual positions may legally reference the same Coverage
 	// table. Decode each distinct offset once, then scatter its result directly
