@@ -1,3 +1,18 @@
+## Font Stage 4320 — Verify successful direct CursivePos cache isolation (2026-12-28)
+
+- [x] Extend the existing CursivePos VariationIndex rollback test's successful control to seed a caller-owned cache before invoking the public wrapper.
+- [x] Assert the successful CursivePos positioning still applies the expected VariationIndex adjustment while leaving the caller's pre-existing cache byte-for-byte unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Run the focused CursivePos cache/rollback tests, related GPOS attachment and VariationIndex tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `c7f45aa969b8f54e0b3cb2790b5e55508c3046c7`.
+
+**Acceptance:** The direct public CursivePos wrapper evaluates VariationIndex data through its private Lookup context on success and failure without mutating caller-owned cache state; selected Lookup execution continues to share the cache across subtables.
+
+---
+
 ## Font Stage 4319 — Share VariationIndex cache across CursivePos subtables (2026-12-28)
 
 - [x] Trace selected CursivePos execution: the selected pass already supplied a per-Lookup device context, but the in-place CursivePos helper cloned it again for each subtable.
