@@ -46058,3 +46058,30 @@ func TestGPOSContextualRTLChildCursiveRollsBackWhenLaterRecordFails(t *testing.T
 		t.Fatalf("later contextual record failure leaked nested RTL CursivePos positioning: got %#v, want %#v", clusters, before)
 	}
 }
+
+
+func TestOpenTypeContextCoverageSiblingsPreserveSortedAndUnsortedOrder(t *testing.T) {
+	data := make([]byte, 16)
+	// Two format-1 Coverage tables at offsets 4 and 10.
+	copy(data[4:], []byte{0, 1, 0, 1, 0, 5})
+	copy(data[10:], []byte{0, 1, 0, 1, 0, 7})
+	for _, offsets := range [][]int{{4, 4, 10}, {10, 4, 4}} {
+		got, err := parseOpenTypeContextCoverageSiblings(data, offsets, 16)
+		if err != nil {
+			t.Fatalf("parse offsets %v: %v", offsets, err)
+		}
+		want := [][]uint16{{5}, {5}, {7}}
+		if offsets[0] == 10 {
+			want = [][]uint16{{7}, {5}, {5}}
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("Coverage results for offsets %v = %v, want %v", offsets, got, want)
+		}
+		if offsets[0] == 4 && &got[0][0] != &got[1][0] {
+			t.Fatal("duplicate sorted offsets did not share decoded Coverage")
+		}
+		if offsets[0] == 10 && &got[1][0] != &got[2][0] {
+			t.Fatal("duplicate unsorted offsets did not share decoded Coverage")
+		}
+	}
+}
