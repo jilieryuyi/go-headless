@@ -1,3 +1,16 @@
+## Font Stage 4351 — verify repeated grandchild cache isolation across coordinate contexts (2026-12-28)
+
+- [x] Strengthen the existing repeated-grandchild contextual Lookup test with a parent-owned VariationIndex cache already bound to a distinct coordinate context.
+- [x] Deep-snapshot the parent's coordinate slice and retain its backing-storage pointer.
+- [x] Preserve the two-record grandchild execution that applies the same VariationIndex to separate glyphs and verifies both expected advances.
+- [x] Assert repeated grandchild Lookup records do not mutate the parent cache's entries, context, or backing storage.
+- [x] Keep the regression in `font_test.go`; no new test file and no production code change.
+- [ ] Run focused nested-cache tests and the full suite on local `main`.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
+
+---
+
 ## Font Stage 4350 — correct and verify three-level contextual PairPos cache rollback (2026-12-28)
 
 - [x] Correct the regression fixture so the parent → child ContextPos → grandchild PairPos test owns the caller cache pre-bound to a different variation-coordinate context; leave the unrelated success-isolation fixture unchanged.

@@ -33205,8 +33205,13 @@ func TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache(t *testin
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
 	beforeParentCache := parentCache
+	beforeParentCache.coordinates = append([]float64(nil), parentCache.coordinates...)
+	parentCoordinates := &parentCache.coordinates[0]
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	clusters := []ShapedCluster{
@@ -33247,6 +33252,9 @@ func TestGPOSNestedContextualRecordsShareGrandchildVariationIndexCache(t *testin
 	}
 	if !reflect.DeepEqual(parentCache, beforeParentCache) {
 		t.Fatalf("nested grandchild Lookup mutated parent cache: got %+v, want %+v", parentCache, beforeParentCache)
+	}
+	if len(parentCache.coordinates) == 0 || &parentCache.coordinates[0] != parentCoordinates {
+		t.Fatal("nested grandchild Lookup replaced parent cache coordinate storage")
 	}
 }
 
