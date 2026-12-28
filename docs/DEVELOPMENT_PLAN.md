@@ -1,3 +1,18 @@
+## Stage 448 — Roll back GPOS VariationIndex cache across later contextual matches
+
+- [x] Add a multi-position contextual Lookup regression: an earlier match successfully resolves a PairPos VariationIndex, then a later match fails during SinglePos advance validation.
+- [x] Assert the entire shaped-cluster slice is restored after the later-position error.
+- [x] Assert the caller-owned VariationIndex cache remains unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `840d28d1`.
+- [ ] Run the focused contextual VariationIndex rollback regressions and the full local suite.
+
+**Status:** IN PROGRESS — the missing later-match failure boundary is now covered in addition to Stage 447's later-nested-record case. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A VariationIndex cache entry resolved by an earlier contextual match must not survive when a later match in the same Lookup fails, and all glyph state must be restored exactly.
+
+---
+
 ## Stage 447 — Roll back VariationIndex cache writes across a failed contextual GPOS Lookup
 
 - [x] Make the contextual Lookup's lookup-scoped VariationIndex cache part of its whole-pass transaction.
