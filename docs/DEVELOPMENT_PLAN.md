@@ -1,3 +1,16 @@
+## Stage 265 — Differential-fuzz contextual GPOS Coverage sibling bounds (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target to derive the highest glyph ID across all decoded sibling Coverage tables.
+- [x] Verify that reducing the exclusive glyph-count bound to that highest referenced ID rejects the same sibling set.
+- [x] Add deterministic repeat-parse comparison for accepted sibling Coverage arrays.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `e1cdee30`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — Coverage glyph-bound metamorphism and deterministic sibling decoding checks are added; user-local full-suite validation is pending. Stage 264 remains IN_PROGRESS pending its own user-local validation.
+
+**Acceptance:** Any accepted sibling set must be rejected when the exclusive glyph-count bound is reduced to its highest referenced glyph ID, and repeated parsing with the original bound must return identical Coverage arrays.
+
 ## Stage 264 — Differential-fuzz contextual GPOS ClassDef class bounds (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to derive the highest decoded class ID and verify the exclusive class-count boundary rejects it.
