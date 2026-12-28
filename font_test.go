@@ -52139,8 +52139,12 @@ func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *tes
 			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
 		}},
 	}}
+	const previouslyMatchedPair = uint64(9)<<32 | 10
 	child := &gposDeviceContext{
-		cursiveMatchState: map[uint64]bool{pairKey: false},
+		cursiveMatchState: map[uint64]bool{
+			pairKey: false,
+			previouslyMatchedPair: true,
+		},
 	}
 	contexts := map[int]*gposDeviceContext{lookupIndex: child}
 	clusters := []ShapedCluster{
@@ -52160,6 +52164,12 @@ func TestGPOSReferencedCursiveLookupDoesNotTreatFalseMatchStateAsConsumed(t *tes
 	}
 	if child.cursiveMatchState[pairKey] != true {
 		t.Fatalf("successfully applied CursivePos pair state = %v, want true", child.cursiveMatchState[pairKey])
+	}
+	if child.cursiveMatchState[previouslyMatchedPair] != true {
+		t.Fatal("successful execution discarded a previously consumed CursivePos pair")
+	}
+	if len(child.cursiveMatchState) != 2 {
+		t.Fatalf("successful execution changed child match-state cardinality to %d, want 2", len(child.cursiveMatchState))
 	}
 }
 
