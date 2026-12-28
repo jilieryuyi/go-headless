@@ -56008,6 +56008,108 @@ func TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses(t *testing
 }
 
 
+// TestGPOSNestedChainedContextualLookupFlagFiltersContextZones verifies that
+// a referenced ChainContextPos applies its own base/ligature filters while
+// matching backtrack, subsequent input, and lookahead glyphs.
+func TestGPOSNestedChainedContextualLookupFlagFiltersContextZones(t *testing.T) {
+	tests := []struct {
+		name  string
+		flag  uint16
+		glyph uint16
+		zone  string
+	}{
+		{name: "ignore base backtrack", flag: 0x0002, glyph: 1, zone: "backtrack"},
+		{name: "ignore base input", flag: 0x0002, glyph: 1, zone: "input"},
+		{name: "ignore base lookahead", flag: 0x0002, glyph: 1, zone: "lookahead"},
+		{name: "ignore ligature backtrack", flag: 0x0004, glyph: 2, zone: "backtrack"},
+		{name: "ignore ligature input", flag: 0x0004, glyph: 2, zone: "input"},
+		{name: "ignore ligature lookahead", flag: 0x0004, glyph: 2, zone: "lookahead"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 1, 2},
+				hasGlyphClassDef: true,
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: tt.glyph, HasGlyph: true},
+				{GlyphID: 10, HasGlyph: true},
+			}
+			nestedRule := gposContextRule{Input: [][]uint16{{10}}}
+			switch tt.zone {
+			case "backtrack":
+				nestedRule.Backtrack = [][]uint16{{9}}
+			case "input":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: tt.glyph, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				nestedRule.Input = [][]uint16{{10}, {11}}
+				nestedRule.Records = []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}}
+			case "lookahead":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: tt.glyph, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				nestedRule.Lookahead = [][]uint16{{11}}
+			default:
+				t.Fatalf("unknown context zone %q", tt.zone)
+			}
+			targetGlyph, targetIndex := uint16(10), 0
+			if tt.zone == "input" {
+				targetGlyph, targetIndex = 11, 2
+			}
+			if len(nestedRule.Records) == 0 {
+				nestedRule.Records = []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}}
+			}
+			parent := gposPairLookup{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			}
+			nested := gposPairLookup{
+				lookupListIndex:   1,
+				lookupFlag:        tt.flag,
+				glyphDefinition:   gdef,
+				chainedContextual: []gposContextRule{nestedRule},
+			}
+			child := gposPairLookup{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{targetGlyph: {XPlacement: 31}},
+			}
+			lookups := []gposPairLookup{parent, nested, child}
+
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[1].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered nested %s control: %v", tt.zone, err)
+			}
+			if control[targetIndex].XOffset != 0 {
+				t.Fatalf("unfiltered nested %s unexpectedly crossed visible glyph: XOffset = %g", tt.zone, control[targetIndex].XOffset)
+			}
+
+			lookups[1].lookupFlag = tt.flag
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested %s with LookupFlag %#x: %v", tt.zone, tt.flag, err)
+			}
+			if got[targetIndex].XOffset != 31 {
+				t.Fatalf("nested %s failed to skip excluded glyph: target XOffset = %g, want 31; clusters=%+v", tt.zone, got[targetIndex].XOffset, got)
+			}
+			if got[1].XOffset != 0 {
+				t.Fatalf("excluded glyph was unexpectedly positioned: %+v", got[1])
+			}
+		})
+	}
+}
+
+
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
