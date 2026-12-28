@@ -44916,7 +44916,7 @@ func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.
 		})
 	}
 	lookups := []gposPairLookup{
-		makeParent([]gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 19}}),
+		makeParent(func() []gposLookupRecord {\n\t\t\trecords := make([]gposLookupRecord, 10)\n\t\t\tfor i := range records { records[i] = gposLookupRecord{SequenceIndex: 0, LookupListIndex: uint16(10 + i)} }\n\t\t\treturn records\n\t\t}()),
 	}
 	for i := 0; i < 9; i++ {
 		lookups = append(lookups, gposPairLookup{
