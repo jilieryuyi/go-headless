@@ -20831,6 +20831,40 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheDoesNotCachePPEMDeviceDeltas(t *testing.T) {
+	device := &gposDeviceTable{
+		StartSize: 10,
+		EndSize:   11,
+		DeltaFormat: 1,
+		Deltas:    []int16{2, 3},
+	}
+	context := &gposDeviceContext{PPEM: 10}
+	var cache gposVariationDeviceCache
+
+	first, err := cache.evaluate(device, context)
+	if err != nil {
+		t.Fatalf("evaluate Device delta at 10 ppem: %v", err)
+	}
+	if first.Variation || first.Delta != 2 {
+		t.Fatalf("10 ppem adjustment = %+v, want pixel delta 2", first)
+	}
+	if cache.count != 0 {
+		t.Fatalf("ordinary Device evaluation populated %d VariationIndex cache entries", cache.count)
+	}
+
+	context.PPEM = 11
+	second, err := cache.evaluate(device, context)
+	if err != nil {
+		t.Fatalf("evaluate Device delta at 11 ppem: %v", err)
+	}
+	if second.Variation || second.Delta != 3 {
+		t.Fatalf("11 ppem adjustment = %+v, want pixel delta 3", second)
+	}
+	if cache.count != 0 {
+		t.Fatalf("ordinary Device reevaluation populated %d VariationIndex cache entries", cache.count)
+	}
+}
+
 func TestGPOSVariationDeviceCacheDoesNotRetainFailedEvaluation(t *testing.T) {
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	context := &gposDeviceContext{Coordinates: []float64{0.5}}
