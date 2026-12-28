@@ -15,7 +15,8 @@ git switch main
 git pull --ff-only origin main
 git rev-parse HEAD
 git show HEAD:font_test.go | Select-String -Pattern 'variation coordinate count 1 does not match region axis count 0'
-go test ./... -run '^TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_axis_count_mismatch
+go test ./... -run '^TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences/region_axis_count_mismatch$' -count=1 -v -timeout=120s
+```
 
 ## Font Stage 4392 — verify nonzero VariationIndex identity on cache-hit failures (2026-12-29)
 
