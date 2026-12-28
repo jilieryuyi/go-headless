@@ -16000,7 +16000,8 @@ func TestOpenTypeCursivePositioningRTLMarkFilterFlagPrecedence(t *testing.T) {
 		wantYOffsets []float64
 	}{
 		{
-			name: "MarkFilteringSet takes precedence over MarkAttachmentType",			lookupFlag: 0x0001 | 0x0010 | 0x0200, // RTL | UseMarkFilteringSet | MarkAttachmentType 2.
+			name:       "MarkFilteringSet takes precedence over MarkAttachmentType",
+			lookupFlag: 0x0001 | 0x0010 | 0x0200, // RTL | UseMarkFilteringSet | MarkAttachmentType 2.
 			wantPairs: []uint64{uint64(0)<<32 | 1, uint64(1)<<32 | 2},
 			wantXOffsets: []float64{0, 11, 17},
 			wantYOffsets: []float64{48, 44, 40},
