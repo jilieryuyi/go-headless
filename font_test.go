@@ -48000,3 +48000,39 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	}
 }
 
+
+
+// TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph verifies that a
+// contextual Lookup does not match when its first input glyph is excluded
+// by that Lookup's own LookupFlag.
+func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 0, 3},
+		hasGlyphClassDef: true,
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 2, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			lookupFlag:      0x0008, // IgnoreMarks.
+			glyphDefinition: gdef,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			single:          map[uint16]gposPairAdjustment{2: {XPlacement: 17}},
+		},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual lookup with ignored start glyph: %v", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", clusters, before)
+	}
+}
