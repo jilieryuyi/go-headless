@@ -40036,3 +40036,111 @@ func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.
 		t.Fatalf("clusters changed after nested ChainContext error: %#v", clusters)
 	}
 }
+
+ 
+// TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins verifies
+// first-match short-circuiting across real type-8 ChainContextPos subtables.
+func TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	const (
+		scriptListOffset   = 10
+		featureListOffset  = 30
+		lookupListOffset   = 46
+		parentLookup       = lookupListOffset + 8
+		firstContext       = parentLookup + 10
+		secondContext      = firstContext + 22
+		firstSingleLookup  = secondContext + 22
+		secondSingleLookup = firstSingleLookup + 22
+	)
+	gpos := make([]byte, secondSingleLookup+22)
+	put16(gpos, 0, 1) // GPOS 1.0
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	put16(gpos, scriptListOffset, 1)
+	copy(gpos[scriptListOffset+2:], "DFLT")
+	put16(gpos, scriptListOffset+6, 8)
+	put16(gpos, scriptListOffset+8, 4)
+	put16(gpos, scriptListOffset+14, 0xffff)
+	put16(gpos, scriptListOffset+16, 1)
+
+	put16(gpos, featureListOffset, 1)
+	copy(gpos[featureListOffset+2:], "kern")
+	put16(gpos, featureListOffset+6, 8)
+	put16(gpos, featureListOffset+10, 1)
+	put16(gpos, featureListOffset+12, 0)
+
+	// Lookup 0 is the selected ChainContextPos lookup. Lookups 1 and 2
+	// are non-selected SinglePos dependencies referenced by its subtables.
+	put16(gpos, lookupListOffset, 3)
+	put16(gpos, lookupListOffset+2, 8)
+	put16(gpos, lookupListOffset+4, uint16(firstSingleLookup-lookupListOffset))
+	put16(gpos, lookupListOffset+6, uint16(secondSingleLookup-lookupListOffset))
+	put16(gpos, parentLookup, 8)
+	put16(gpos, parentLookup+4, 2)
+	put16(gpos, parentLookup+6, uint16(firstContext-parentLookup))
+	put16(gpos, parentLookup+8, uint16(secondContext-parentLookup))
+
+	writeChainContext := func(start int) {
+		put16(gpos, start, 3)  // ChainContextPos Format 3.
+		put16(gpos, start+2, 0) // No backtrack glyphs.
+		put16(gpos, start+4, 1) // One input glyph.
+		put16(gpos, start+6, 16) // Input Coverage offset.
+		put16(gpos, start+8, 0) // No lookahead glyphs.
+		put16(gpos, start+10, 1) // One PosLookupRecord.
+		put16(gpos, start+12, 0) // SequenceIndex 0.
+		put16(gpos, start+14, 1) // LookupList index 1.
+		put16(gpos, start+16, 1) // Coverage Format 1.
+		put16(gpos, start+18, 1)
+		put16(gpos, start+20, 10)
+	}
+	writeChainContext(firstContext)
+	writeChainContext(secondContext)
+	put16(gpos, secondContext+14, 2) // Distinct later dependency.
+
+	writeSingle := func(lookupOffset int, adjustment int16) {
+		put16(gpos, lookupOffset, 1) // SinglePos Lookup.
+		put16(gpos, lookupOffset+4, 1)
+		put16(gpos, lookupOffset+6, 8)
+		subtable := gpos[lookupOffset+8:]
+		put16(subtable, 0, 1) // SinglePos Format 1.
+		put16(subtable, 2, 8) // Coverage offset.
+		put16(subtable, 4, 1) // XPlacement.
+		put16(subtable, 6, uint16(adjustment))
+		put16(subtable, 8, 1) // Coverage Format 1.
+		put16(subtable, 10, 1)
+		put16(subtable, 12, 10)
+	}
+	writeSingle(firstSingleLookup, 13)
+	writeSingle(secondSingleLookup, 29)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 32)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 32)
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 10, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("execute selected ChainContextPos subtables: %v", err)
+	}
+	if got := shaped.Clusters[0].XOffset; got != 13 {
+		t.Fatalf("first matching ChainContextPos subtable XOffset = %v, want 13; later adjustment 29 must not run; clusters=%+v", got, shaped.Clusters)
+	}
+}
