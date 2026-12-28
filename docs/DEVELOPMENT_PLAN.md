@@ -1,3 +1,19 @@
+## Font Stage 4417 — verify nested ChainContextPos filters all context zones (2026-12-29)
+
+- [x] Add nested IgnoreBaseGlyphs coverage for Backtrack, subsequent Input, and Lookahead.
+- [x] Add nested IgnoreLigatures coverage for Backtrack, subsequent Input, and Lookahead.
+- [x] Use an unfiltered nested-lookup control to prove each visible glyph blocks the context sequence.
+- [x] Verify the nested LookupFlag skips only its excluded glyph and preserves the PosLookupRecord target.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused nested ChainContextPos LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSNestedChainedContextualLookupFlagFiltersContextZones` in commit `3f351bbabf89a6545afa357ea24cfc83a51045d5`. Six cases cover IgnoreBaseGlyphs and IgnoreLigatures in Backtrack, subsequent Input, and Lookahead for a referenced ChainContextPos Lookup. The parent ContextPos is deliberately unfiltered; the nested ChainContextPos is toggled between an unfiltered control and its own LookupFlag, proving that context-zone filtering is evaluated using the referenced Lookup's GDEF policy. The test also checks that the excluded glyph remains unmodified and that SequenceIndex still reaches the intended input glyph. No production code or new test file was added. Local formatting and runtime validation remain pending because this session has GitHub repository operations but no local Go checkout/test runner; CI results are intentionally ignored.
+
+**Acceptance:** A nested ChainContextPos uses its own LookupFlag and GDEF data consistently in all three context zones without inheriting the parent's filter or shifting the PosLookupRecord target.
+
+---
+
 ## Font Stage 4416 — isolate nested ContextPos LookupFlag base/ligature filters (2026-12-29)
 
 - [x] Add a referenced ContextPos regression for IgnoreBaseGlyphs on its own input start glyph.
