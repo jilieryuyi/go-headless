@@ -14064,3 +14064,21 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Additional regression commit:** `5b60ae7af2cfcb2d32fbf3d779e85ebdad137479`.
 
+
+### Font Stage 4265 — Nested GSUB position-map propagation (2026-12-28)
+
+- [x] Preserve the existing ContextSubst and ChainContextSubst helper signatures as compatibility wrappers.
+- [x] Add mapping-aware execution paths that return an input-index-to-current-index map alongside the existing removed-source-position list.
+- [x] Update the map when MultipleSubst expands a glyph and when LigatureSubst consumes later matched glyphs.
+- [x] Compose child ContextSubst maps into parent SequenceIndex positions and parent source-position maps.
+- [x] Compose child ChainContextSubst maps through the same mapping-aware path.
+- [x] Add a regression for parent ContextSubst actions after nested ContextSubst MultipleSubst expansion.
+- [x] Add a regression for parent ContextSubst actions after nested ChainContextSubst MultipleSubst expansion.
+- [ ] Await local gofmt and focused regression results; compile/runtime correctness is not yet confirmed in this environment.
+- [ ] Add or extend nested rollback coverage if local results expose mapping-state leakage; then run the full local test suite. CI results are ignored.
+
+**Status:** IMPLEMENTED — mapping propagation and both regression fixtures are committed on `main`; pending local verification.
+
+**Commits:** `00efe273581753bb9dd3bfa5f0fc47ee520f7dac` (mapping-aware execution), `0bb1ee68b3b57a455aa2f617899c88b004c22a4b` (avoid double-remapping during composition), `f988d78b8a397beac8fb2423bb593ae7829dee4d` (ChainContextSubst parent regression).
+
+**Acceptance:** A parent rule's later SequenceIndex continues to target the same logical input after nested expansion or ligature consumption; child and parent mappings compose in entry-coordinate space; errors restore the cluster slice atomically.
