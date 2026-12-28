@@ -37421,6 +37421,8 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 		{0, 1, 0, 2, 0, 0, 0, 12, 0, 0, 0, 12},
 		// Reverse-ordered independent Coverage tables (offsets are relative to the definition).
 		{0, 1, 0, 2, 0, 0, 0, 18, 0, 0, 0, 12, 0, 1, 0, 1, 0, 3, 0, 1, 0, 1, 0, 9},
+		// Reverse-ordered empty Format 1 and non-empty Format 2 Coverages.
+		{0, 1, 0, 2, 0, 0, 0, 22, 0, 0, 0, 12, 0, 2, 0, 1, 0, 5, 0, 6, 0, 0, 0, 1, 0, 0},
 		// The first Coverage ends at the next sibling offset and cannot borrow its bytes.
 		{0, 1, 0, 2, 0, 0, 0, 12, 0, 0, 0, 16, 0, 1, 0, 1, 0, 1, 0, 1, 0, 7},
 		{0, 2, 0, 0},
@@ -37439,6 +37441,10 @@ func FuzzOpenTypeGDEFMarkGlyphSets(f *testing.F) {
 		count := int(binary.BigEndian.Uint16(data[2:4]))
 		if len(got) != count {
 			t.Fatalf("decoded %d MarkGlyphSets, want %d", len(got), count)
+		}
+		again, againErr := parseOpenTypeGDEFMarkGlyphSets(data, 0xffff)
+		if againErr != nil || !reflect.DeepEqual(got, again) {
+			t.Fatalf("MarkGlyphSets parsing is not deterministic: first=%v second=%v err=%v", got, again, againErr)
 		}
 		for i, glyphs := range got {
 			for j, glyph := range glyphs {
