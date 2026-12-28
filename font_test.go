@@ -16487,6 +16487,80 @@ func TestOpenTypeGPOSMarkToLigaturePreservesFractionalSignedSkippedAdvances(t *t
 	}
 }
 
+// TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure
+// verifies that a late MarkToMark anchor error cannot leak earlier successful
+// MarkToLigature replacements from the selected positioning transaction.
+func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *testing.T) {
+	newShaped := func() *ShapedText {
+		return &ShapedText{Clusters: []ShapedCluster{
+			{Text: "a", GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 4, LigatureComponents: []string{"a"}},
+			{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 70, YOffset: 80},
+			{GlyphID: 3, HasGlyph: true, XOffset: -5, YOffset: -6},
+		}}
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 101,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 4, Y: 5}}}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 102,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 8, Y: 9}}}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 103,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{AnchorFormat: 1, X: 7, Y: 11}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	// Establish that both ligature Lookups successfully replace the same
+	// parent mark origin when the later failing MarkToMark Lookup is absent.
+	control := newShaped()
+	if err := applySelectedGPOSPositioningPass(control, lookups[:2], 1, nil); err != nil {
+		t.Fatalf("apply successful MarkToLigature replacement control: %v", err)
+	}
+	if got := control.Clusters[1]; got.XOffset != 0 || got.YOffset != 11 {
+		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (0,11)", got.XOffset, got.YOffset)
+	}
+
+	shaped := newShaped()
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("selected GPOS pass error = %v, want unsupported MarkToMark point-anchor error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("failed MarkToMark retained earlier MarkToLigature replacements: got %#v, want %#v", shaped.Clusters, before)
+	}
+}
+
 func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 16},
