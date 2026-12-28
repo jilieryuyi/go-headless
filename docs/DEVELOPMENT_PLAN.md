@@ -7,7 +7,7 @@
 - [ ] Run gofmt and the focused absent-target validation regression locally.
 - [ ] Run referenced Lookup validation, contextual LookupFlag, unsupported-child, cache/rollback, and full Go test groups. Ignore all CI results.
 
-**Status:** PRODUCTION FIX AND REGRESSION COMMITTED DIRECTLY TO `main`: `4b74d8dfa2f0599c515183f93d6b83fca46b44a6` (executor); `942e4e3a6efbfe9e8972dca17cb8415dd99c5d6f` (tests). Static review confirms metadata validation now precedes the absent-target return, while no-op targets still avoid child-context creation. Local gofmt and runtime validation remain pending; do not mark complete until verified.
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED DIRECTLY TO `main`: `4b74d8dfa2f0599c515183f93d6b83fca46b44a6` (executor); `942e4e3a6efbfe9e8972dca17cb8415dd99c5d6f` (initial tests); `40665506b3d5acd029faad8f6aee8ca9f2310af1` (empty-entry case). Static review confirms metadata validation now precedes the absent-target return, while no-op targets still avoid child-context creation. Local gofmt and runtime validation remain pending; do not mark complete until verified.
 
 **Acceptance:** A missing, out-of-range, or filtered target cannot conceal malformed metadata in its referenced Lookup entry; valid absent-target calls remain side-effect-free and do not allocate/publish child Lookup contexts.
 
