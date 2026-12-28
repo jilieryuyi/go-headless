@@ -48036,3 +48036,59 @@ func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
 		t.Fatalf("contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", clusters, before)
 	}
 }
+
+
+// TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
+// referenced contextual Lookup applies its own LookupFlag to the glyph at
+// the PosLookupRecord target, not just to glyphs surrounding that target.
+func TestGPOSNestedContextualLookupFlagFiltersStartGlyph(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 0, 3},
+		hasGlyphClassDef: true,
+	}
+	clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			lookupFlag:      0x0008, // IgnoreMarks.
+			glyphDefinition: gdef,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}},
+		},
+		{
+			lookupListIndex: 2,
+			single:          map[uint16]gposPairAdjustment{2: {XPlacement: 17}},
+		},
+	}
+
+	// Prove the nested PosLookupRecord reaches the SinglePos child when the
+	// referenced contextual Lookup does not exclude its start glyph.
+	control := append([]ShapedCluster(nil), clusters...)
+	lookups[1].lookupFlag = 0
+	if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+		t.Fatalf("execute nested contextual control: %v", err)
+	}
+	if control[0].XOffset != 17 {
+		t.Fatalf("nested contextual control X offset = %g, want 17", control[0].XOffset)
+	}
+
+	// The same referenced Lookup must reject the mark start glyph when its
+	// own IgnoreMarks flag is enabled, leaving the original cluster untouched.
+	lookups[1].lookupFlag = 0x0008
+	got := append([]ShapedCluster(nil), clusters...)
+	if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+		t.Fatalf("execute nested contextual lookup with ignored start glyph: %v", err)
+	}
+	if !reflect.DeepEqual(got, clusters) {
+		t.Fatalf("nested contextual LookupFlag failed to ignore its start glyph: got %#v, want %#v", got, clusters)
+	}
+}
