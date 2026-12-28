@@ -1,3 +1,18 @@
+## Stage 442 — Reject GPOS Device evaluation without a positioning context
+
+- [x] Make the bounded cache evaluator return a descriptive error when a non-nil Device table is evaluated with a nil positioning context.
+- [x] Cover both VariationIndex and ordinary ppem Device tables without allowing a nil-pointer panic.
+- [x] Verify rejected evaluations do not populate the VariationIndex cache.
+- [x] Preserve nil-Device behavior as a zero adjustment without error.
+- [x] Keep regression coverage in the existing `font_test.go`; no new test file.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — nil-context handling is now explicit at the cache boundary. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** A non-nil Device table must never panic or silently evaluate without its required positioning context; nil Device remains a no-op and no failed evaluation may mutate cache state.
+
+---
+
 ## Stage 441 — Keep ppem-dependent Device deltas out of the VariationIndex cache (2026-12-28)
 
 - [x] Add a regression proving ordinary Device-table adjustments are evaluated using the current PPEM on each call.
