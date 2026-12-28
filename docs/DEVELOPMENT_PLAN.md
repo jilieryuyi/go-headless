@@ -5,9 +5,9 @@
 - [x] Add a 2,048-record reverse-physical-order LangSys regression to existing `font_test.go`.
 - [x] Commit implementation directly to `main`: `73b3d291`.
 - [x] Commit scale regression directly to `main`: `fc84d918`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — GPOS LangSys overlap validation now uses an O(n log n) sorted interval sweep; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — GPOS LangSys overlap validation uses an O(n log n) sorted interval sweep; the user confirmed the full suite passes.
 
 **Acceptance:** Large reverse-ordered LangSys directories validate without quadratic comparisons; exact aliases remain accepted, and partial/nested overlaps remain rejected.
 
