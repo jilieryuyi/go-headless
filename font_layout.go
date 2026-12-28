@@ -148,6 +148,41 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 		}
 		lookupEnds[i] = lookupEnd
 	}
+	// Cache each Lookup's record-header end independently from its full
+	// sibling range. Payloads may be interleaved with other Lookup records,
+	// so only the header interval participates in target-overlap checks.
+	lookupHeaderEnds := make([]int, len(lookupStarts))
+	lookupHeaderErrors := make([]uint8, len(lookupStarts))
+	firstInvalidSibling, secondInvalidSibling := -1, -1
+	for i, absolute := range lookupStarts {
+		lookupEnd := lookupEnds[i]
+		if absolute > lookupEnd-6 {
+			lookupHeaderErrors[i] = 1
+		} else {
+			lookupRecord := lookupData[absolute:lookupEnd]
+			count := int(binary.BigEndian.Uint16(lookupRecord[4:6]))
+			extra := 0
+			if binary.BigEndian.Uint16(lookupRecord[2:4])&0x0010 != 0 {
+				extra = 2
+			}
+			if count > (len(lookupRecord)-6-extra)/2 {
+				lookupHeaderErrors[i] = 2
+			} else {
+				lookupHeaderEnds[i] = absolute + 6 + count*2 + extra
+			}
+		}
+		if lookupHeaderErrors[i] != 0 {
+			if firstInvalidSibling < 0 {
+				firstInvalidSibling = i
+			} else if secondInvalidSibling < 0 {
+				secondInvalidSibling = i
+			}
+		}
+	}
+	lookupIndexByStart := make(map[int]int, len(lookupStarts))
+	for i, absolute := range lookupStarts {
+		lookupIndexByStart[absolute] = i
+	}
 	for i, absolute := range lookupStarts {
 		lookupEnd := lookupEnds[i]
 		lookup := lookupData[absolute:lookupEnd]
@@ -253,28 +288,29 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 			// Validate the absolute target against the complete LookupList
 			// region below, rather than the local header slice.
 			target := absolute + subOffset
-			for otherIndex, otherStart := range lookupStarts {
-				if otherIndex == i {
-					continue
+			// Preserve the old validation precedence without walking every
+			// sibling for every subtable: at most the first two malformed
+			// siblings are needed because the current Lookup is excluded.
+			invalidSibling := firstInvalidSibling
+			if invalidSibling == i {
+				invalidSibling = secondInvalidSibling
+			}
+			if invalidSibling >= 0 {
+				if lookupHeaderErrors[invalidSibling] == 1 {
+					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d sibling Lookup %d header out of bounds", tag, i, invalidSibling)
 				}
-				// A subtable payload may be physically interleaved with a
-				// sibling Lookup's payload, but it must never begin inside
-				// that sibling's record header or offset array.
-				otherEnd := lookupEnds[otherIndex]
-				if otherStart > otherEnd-6 {
-					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d sibling Lookup %d header out of bounds", tag, i, otherIndex)
-				}
-				otherRecord := lookupData[otherStart:otherEnd]
-				otherCount := int(binary.BigEndian.Uint16(otherRecord[4:6]))
-				otherExtra := 0
-				if binary.BigEndian.Uint16(otherRecord[2:4])&0x0010 != 0 {
-					otherExtra = 2
-				}
-				if otherCount > (len(otherRecord)-6-otherExtra)/2 {
-					return nil, fmt.Errorf("goheadless: invalid %s table: sibling Lookup %d offset array out of bounds", tag, otherIndex)
-				}
-				otherHeaderEnd := otherStart + 6 + otherCount*2 + otherExtra
-				if target >= otherStart && target < otherHeaderEnd {
+				return nil, fmt.Errorf("goheadless: invalid %s table: sibling Lookup %d offset array out of bounds", tag, invalidSibling)
+			}
+			// Lookup starts are sorted separately from LookupList order.
+			// Binary-search the only record that can contain this target,
+			// then compare against its cached header end.
+			candidate := sort.Search(len(orderedLookupStarts), func(k int) bool {
+				return orderedLookupStarts[k] > target
+			}) - 1
+			if candidate >= 0 {
+				otherStart := orderedLookupStarts[candidate]
+				otherIndex := lookupIndexByStart[otherStart]
+				if otherIndex != i && target < lookupHeaderEnds[otherIndex] {
 					return nil, fmt.Errorf("goheadless: invalid %s table: lookup %d subtable %d target overlaps Lookup %d record", tag, i, j, otherIndex)
 				}
 			}
