@@ -16398,6 +16398,48 @@ func TestSelectedGPOSCursiveLookupChainFlowsIntoMarkToMark(t *testing.T) {
 	}
 }
 
+func TestOpenTypeGPOSMarkToMarkPreservesFractionalSignedSkippedAdvances(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 3, 3, 3, 3},
+		markGlyphSets:    [][]uint16{{1, 3, 4}},
+		hasGlyphClassDef: true,
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 10, YOffset: -4},
+		{Advance: -1.25}, // A no-glyph source cluster contributes its signed advance.
+		{GlyphID: 2, HasGlyph: true, Advance: 2.75}, // Excluded by MarkFilteringSet.
+		{GlyphID: 4, HasGlyph: true, XOffset: 80, YOffset: 90},
+	}}
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			4: {Class: 0, Anchor: gposMarkBaseAnchor{X: 2, Y: -3}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			1: {{X: 8, Y: 6}},
+		},
+		classCount: 1,
+	}
+	flags := &gposPairLookup{
+		lookupFlag:       0x0010,
+		markFilteringSet: 0,
+		glyphDefinition:  gdef,
+	}
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToMark across fractional signed advances: %v", err)
+	}
+	// The complete intervening advance is 3.5 - 1.25 + 2.75 = 5.
+	// Only X subtracts that run distance; Y is the anchor delta alone.
+	if got := shaped.Clusters[3]; got.XOffset != 11 || got.YOffset != 5 {
+		t.Fatalf("MarkToMark child origin = (%g,%g), want (11,5) after signed advance accumulation", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[1]; got.HasGlyph || got.Advance != -1.25 || got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("no-glyph source cluster was modified: %+v", got)
+	}
+	if got := shaped.Clusters[2]; got.XOffset != 0 || got.YOffset != 0 || got.Advance != 2.75 {
+		t.Fatalf("filtered intermediate mark was modified: %+v", got)
+	}
+}
+
 func TestSelectedGPOSCursiveOriginFlowsIntoMarkToMark(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 16},
