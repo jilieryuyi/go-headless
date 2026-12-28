@@ -1,3 +1,18 @@
+## Font Stage 4397 — verify sparse contextual rollback across matched rules (2026-12-29)
+
+- [x] Trace the whole-Lookup sparse execution journal across multiple matched positions and rule-scoped child-context lifetimes.
+- [x] Add a regression where the first contextual rule successfully applies a child SinglePos VariationIndex adjustment at one glyph position.
+- [x] Make a later rule at another position fail on an invalid child VariationIndex after a preceding placement field is present.
+- [x] Assert the whole Lookup restores both positions to their original clusters, preserves the caller-owned VariationIndex cache and its coordinate backing storage, and reports the later failure.
+- [ ] Run gofmt and the focused cross-rule sparse rollback test on the exact current `main` checkout.
+- [ ] Run the sparse contextual, nested contextual rollback, referenced Lookup cache, and full GPOS regression groups locally. Ignore CI results.
+
+**Status:** Cross-rule regression coverage committed to `main` in `font_test.go` (`b4bd349c8c2382807aa778a369d8fe307905db7f`). Static inspection confirms the sparse whole-Lookup path shares one cluster journal across visited positions, while each matched rule owns a separate child-context registry. The test exercises a successful earlier rule followed by a failing later rule; no production behavior was changed. Local gofmt and runtime validation remain pending because this execution environment has GitHub repository access but no local Go checkout/test runner.
+
+**Acceptance:** Failure at a later matched position restores mutations from every earlier successful sparse rule in the same Lookup, including the original caller-visible cluster state, without mutating caller-owned VariationIndex cache state or coordinate storage.
+
+---
+
 ## Font Stage 4396 — verify sparse contextual rollback of retained child caches (2026-12-29)
 
 - [x] Re-read the sparse contextual transaction's retained-child snapshot and rollback path.
