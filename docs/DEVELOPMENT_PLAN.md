@@ -1,3 +1,18 @@
+## Font Stage 4316 — Keep caller VariationIndex cache isolated on selected GPOS rollback (2026-12-28)
+
+- [x] Extend the existing selected MarkToLigature-replacement/MarkToMark-failure regression with a valid VariationIndex-backed ligature anchor.
+- [x] Add a successful two-Lookup control proving the VariationIndex delta participates in the replacement origin.
+- [x] Seed the caller-owned VariationIndex cache before the full pass, trigger the later MarkToMark point-anchor error, and assert the caller cache remains byte-for-byte equivalent in value.
+- [ ] Run the focused rollback regression, adjacent VariationIndex/MarkToLigature/MarkToMark tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `1f651840d44ce4b4395bbb7be61de2aa4cf3429a`.
+
+**Acceptance:** A selected GPOS transaction that evaluates a valid VariationIndex anchor and later fails must preserve the caller's pre-existing VariationIndex cache; the successful control must demonstrate that the VariationIndex delta was actually applied.
+
+---
+
 ## Font Stage 4315 — Preserve caller cluster storage on selected GPOS rollback (2026-12-28)
 
 - [x] Extend the existing MarkToLigature-replacement/MarkToMark-failure regression in `font_test.go`.
