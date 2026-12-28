@@ -51842,6 +51842,70 @@ func TestGPOSReferencedLookupDoesNotRetainContextAfterExecutionFailure(t *testin
 	}
 }
 
+func TestGPOSReferencedLookupFailurePreservesExistingChildContext(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	cache := &gposVariationDeviceCache{
+		outerIndices: [32]uint16{0},
+		innerIndices: [32]uint16{0},
+		values:       [32]gposDeviceAdjustment{{Delta: 2, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	cacheBefore := *cache
+	cacheBefore.coordinates = append([]float64(nil), cache.coordinates...)
+	cacheCoordinateStorage := &cache.coordinates[0]
+	cursiveState := map[uint64]bool{uint64(1)<<32 | 2: true}
+	cursiveStateBefore := map[uint64]bool{uint64(1)<<32 | 2: true}
+	child := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5},
+		variationCache: cache, cursiveMatchState: cursiveState,
+	}
+	contextCoordinatesStorage := &child.Coordinates[0]
+	contexts := map[int]*gposDeviceContext{11: child}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	entry := []gposPairLookup{{
+		lookupListIndex: 11,
+		single: map[uint16]gposPairAdjustment{
+			10: {Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+		},
+	}}
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+
+	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+		clusters, entry, entry, 11, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 1, contexts,
+		&gposDeviceContext{Store: store, Coordinates: []float64{0.5}},
+	)
+	if err == nil {
+		t.Fatal("re-entered child Lookup with invalid VariationIndex unexpectedly succeeded")
+	}
+	if contexts[11] != child {
+		t.Fatal("failed re-entry replaced or removed the previously retained child context")
+	}
+	if child.variationCache != cache || !reflect.DeepEqual(*cache, cacheBefore) {
+		t.Fatalf("failed re-entry changed the retained child cache: got %+v, want %+v", *child.variationCache, cacheBefore)
+	}
+	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinateStorage {
+		t.Fatal("failed re-entry replaced the retained cache coordinate storage")
+	}
+	if !reflect.DeepEqual(child.cursiveMatchState, cursiveStateBefore) {
+		t.Fatalf("failed re-entry changed retained cursive match state: got %v, want %v", child.cursiveMatchState, cursiveStateBefore)
+	}
+	if len(child.Coordinates) == 0 || &child.Coordinates[0] != contextCoordinatesStorage || child.Coordinates[0] != 0.5 {
+		t.Fatal("failed re-entry replaced or mutated the retained child coordinate snapshot")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed re-entry changed target clusters: got %#v, want %#v", clusters, beforeClusters)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

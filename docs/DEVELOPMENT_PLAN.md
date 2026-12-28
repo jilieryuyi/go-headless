@@ -1,3 +1,16 @@
+## Font Stage 4365 — preserve retained child context ownership on failed re-entry
+
+- [x] Add a regression that re-enters an already-registered child Lookup context and triggers an invalid VariationIndex evaluation.
+- [x] Verify the registry retains the exact child context and cache pointers after failure.
+- [x] Verify the existing cache generation, coordinate backing storage, normalized-coordinate snapshot, cursive match state, and target clusters remain unchanged.
+- [x] Keep coverage in the existing `font_test.go` file.
+- [ ] Run gofmt and the focused child-context failure tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** Failed re-entry cannot replace, remove, or mutate an already-retained child Lookup context or its state.
+
 ## Font Stage 4364 — discard newly created child contexts after execution failure
 
 - [x] Make child-context publication transactional for a newly created registry entry.
