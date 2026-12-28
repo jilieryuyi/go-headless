@@ -2440,6 +2440,12 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 					}
 					return err
 				}
+				// A successful MarkToLigature attachment replaces an earlier
+				// MarkToBase attachment, so a later MarkToBase Lookup starts a
+				// fresh attachment origin and subtracts the run advance once.
+				for markIndex := range matched {
+					delete(priorMarkToBaseAttachments, markIndex)
+				}
 			}
 		}
 		for i := range shaped.Clusters {
@@ -2685,6 +2691,12 @@ func cloneGPOSAttachmentLookupFlags(flags *gposPairLookup) *gposPairLookup {
 			staged.matchedAttachmentGlyphs[index] = matched
 		}
 	}
+	if flags.priorMarkToBaseAttachments != nil {
+		staged.priorMarkToBaseAttachments = make(map[int]bool, len(flags.priorMarkToBaseAttachments))
+		for index, matched := range flags.priorMarkToBaseAttachments {
+			staged.priorMarkToBaseAttachments[index] = matched
+		}
+	}
 	return &staged
 }
 
@@ -2699,6 +2711,16 @@ func commitGPOSAttachmentLookupFlags(destination, staged *gposPairLookup) {
 	}
 	for index, matched := range staged.matchedAttachmentGlyphs {
 		destination.matchedAttachmentGlyphs[index] = matched
+	}
+	if destination.priorMarkToBaseAttachments == nil {
+		destination.priorMarkToBaseAttachments = staged.priorMarkToBaseAttachments
+	} else {
+		for index := range destination.priorMarkToBaseAttachments {
+			delete(destination.priorMarkToBaseAttachments, index)
+		}
+		for index, matched := range staged.priorMarkToBaseAttachments {
+			destination.priorMarkToBaseAttachments[index] = matched
+		}
 	}
 }
 
