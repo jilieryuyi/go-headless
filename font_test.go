@@ -26604,6 +26604,11 @@ func TestOpenTypeGSUBClusterSnapshotClonesLigatureComponents(t *testing.T) {
 	if clone := cloneOpenTypeShapedClusters(nil); clone != nil {
 		t.Fatalf("nil cluster snapshot = %#v; want nil", clone)
 	}
+	emptyMetadata := []ShapedCluster{{LigatureComponents: []string{}}}
+	emptySnapshot := cloneOpenTypeShapedClusters(emptyMetadata)
+	if emptySnapshot[0].LigatureComponents == nil {
+		t.Fatal("snapshot collapsed non-nil empty ligature metadata to nil")
+	}
 }
 
 func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *testing.T) {
