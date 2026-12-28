@@ -16427,3 +16427,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** RETAINED-CONTEXT FAILURE/RETRY REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
 
 **Commits:** `0527da50ad915f97c8118b2a3bb3a5a6887e1580` (initial regression); `9efe79813fccf633952691e3095e7af0e6e2fb49` (exercise two separate child-pair records); `a9f88a1f45f886183b337d3df8ad8ae32d04428c` (require a successful new cache write before the later anchor error).
+
+## Font Stage 4393 — fix Go map identity assertion in retained CursivePos retry regression (2026-12-29)
+
+- [x] Reproduce the supplied build failure at `font_test.go:34355`: Go maps are only comparable to nil, so direct map identity comparison is illegal.
+- [x] Preserve the independent deep-equality assertion for the expected Cursive Match State contents.
+- [x] Replace direct map comparison with a mutation-observation identity probe: mutate the caller-retained map after rollback and verify the retained child context observes the same key.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or production behavior change.
+- [ ] Run gofmt and the exact focused retained-child CursivePos failure/retry regression locally.
+- [ ] Run the reported referenced-Cursive, Cursive VariationIndex, contextual rollback, and nested contextual test group. Ignore all CI results.
+
+**Status:** COMPILATION ASSERTION FIX COMMITTED TO `main`; local formatting and runtime validation remain pending user feedback.
+
+**Acceptance:** The test compiles, still verifies map contents, and proves the child context retains the caller-owned map instance without comparing maps directly.
+
+**Commit:** `3ea995741f1c9140b611bd9fe1cebc5a2cdd74cb`.
