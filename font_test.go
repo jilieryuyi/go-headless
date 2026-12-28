@@ -42049,3 +42049,40 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 		})
 	}
 }
+
+
+func TestOpenTypeFeatureTableIndexedSiblingBoundariesScale(t *testing.T) {
+	const count = 2048
+	const recordsEnd = 2 + count*6
+	data := make([]byte, recordsEnd+count*4)
+	binary.BigEndian.PutUint16(data, count)
+	for i := 0; i < count; i++ {
+		// Feature payloads are physically stored in reverse record order.
+		relative := recordsEnd + (count-1-i)*4
+		binary.BigEndian.PutUint16(data[2+i*6+4:], uint16(relative))
+		copy(data[relative:], []byte{0, 0, 0, 0})
+	}
+	offsets, ordered, err := openTypeFeatureTableOffsets(data, 0)
+	if err != nil {
+		t.Fatalf("index FeatureList offsets: %v", err)
+	}
+	if len(offsets) != count || len(ordered) != count {
+		t.Fatalf("indexed FeatureList sizes = %d/%d, want %d", len(offsets), len(ordered), count)
+	}
+	for i := 0; i < count; i++ {
+		feature, err := openTypeFeatureTableWithOffsets(data, 0, i, offsets, ordered)
+		if err != nil {
+			t.Fatalf("resolve Feature %d: %v", i, err)
+		}
+		if len(feature) != 4 || binary.BigEndian.Uint16(feature[2:4]) != 0 {
+			t.Fatalf("Feature %d resolved to %d bytes: %v", i, len(feature), feature)
+		}
+	}
+	// The directory is validated as a whole before any selected feature is
+	// returned, including offsets belonging to unselected FeatureRecords.
+	malformed := append([]byte(nil), data...)
+	binary.BigEndian.PutUint16(malformed[2+(count-1)*6+4:], 1)
+	if _, _, err := openTypeFeatureTableOffsets(malformed, 0); err == nil {
+		t.Fatal("accepted an unselected Feature offset into the FeatureRecord array")
+	}
+}
