@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4223 — Preserve present-but-empty GDEF ClassDefs (2026-12-28)
+
+- [x] Extend the existing contextual GPOS LookupFlag regression in `font_gdef_test.go`.
+- [x] Cover a present, empty GlyphClassDef with IgnoreMarks and verify the referenced lookup executes.
+- [x] Cover a present, empty MarkAttachClassDef with MarkAttachmentType and verify the referenced lookup executes.
+- [x] Keep the distinction between an absent ClassDef and a present ClassDef containing only implicit class-zero glyphs; no production relaxation.
+- [x] Commit directly to `main`: `5bb5eb3d`.
+- [ ] Await user-local focused test and full-suite feedback; CI is ignored.
+
+**Status:** IN PROGRESS — regression coverage committed. This complements the existing negative cases for missing GDEF definitions and protects the explicit presence-bit semantics. Local Go tests were not run in this environment.
+
+**Validation:** `go test ./... -run '^TestGPOSContextualExecutionGuards$' -count=1 -v -timeout=120s`, followed by `go test ./... -json -timeout=300s`.
+
+---
+
 ## Font Regression Follow-up 4222 — Prove RTL fixture/source identity before changing validation (2026-12-28)
 
 - [x] Re-fetch the exact failing RTL test from remote `main`; it contains `hasGlyphClassDef: true` in the `gposGlyphDefinition` passed to the failing call.
