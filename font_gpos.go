@@ -2373,6 +2373,26 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 	if shaped == nil {
 		return nil
 	}
+	// Validate every selected LookupList entry before the first attachment
+	// mutation. MarkToBase/MarkToLigature can run before the contextual phase
+	// in the outer positioning pass, so relying on the later contextual
+	// executor would allow a reserved LookupFlag on a sibling subtable to be
+	// observed only after this phase had already positioned glyphs.
+	validatedLookups := make(map[int]bool)
+	for _, lookup := range lookups {
+		if !lookup.featureSelected || validatedLookups[lookup.lookupListIndex] {
+			continue
+		}
+		validatedLookups[lookup.lookupListIndex] = true
+		for _, sibling := range lookups {
+			if sibling.lookupListIndex != lookup.lookupListIndex {
+				continue
+			}
+			if err := validateGPOSLookupExecutionFlag(sibling); err != nil {
+				return err
+			}
+		}
+	}
 	type markOrigin struct{ x, y float64 }
 	initial := make([]markOrigin, len(shaped.Clusters))
 	previous := make([]markOrigin, len(shaped.Clusters))
