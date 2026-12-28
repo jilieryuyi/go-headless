@@ -231,3 +231,16 @@ Added a wrapper-level success case to the existing `font_test.go`: with a nil ca
 **Status:** REGRESSION COMMITTED; no production changes and no runtime-pass claim. CI remains ignored.
 
 **Commit:** `08f2d5366041a2ca6c6b319fabee45ea9ce6139e`.
+
+
+## Stage 4346 — attachment Lookup cache identity reuse
+
+Extended the successful MarkToLigature and MarkToMark wrapper fixtures to execute the same positioning operation twice, resetting glyph origins between passes. Both now assert that the initially published VariationIndex cache pointer remains identical and that the memoized entry count remains one. This complements the existing MarkToBase repeated-wrapper retention regression and checks that successful nil-cache publication does not break subsequent Lookup cache ownership.
+
+- [x] MarkToLigature cache pointer identity and single-entry reuse.
+- [x] MarkToMark cache pointer identity and single-entry reuse.
+- [ ] Run focused wrapper cache tests and the full local suite; execution is pending.
+
+**Status:** TESTS COMMITTED; no production changes and no runtime-pass claim. CI remains ignored.
+
+**Commit:** `fa781c2a7685d175b109fed2e703552eb7b2741d`.
