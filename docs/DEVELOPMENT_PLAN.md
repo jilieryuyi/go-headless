@@ -1,3 +1,20 @@
+## Font Stage 4409 — cover top-level contextual mark filtering policies (2026-12-29)
+
+- [x] Reconfirm the current top-level contextual executor rejects a start glyph excluded by its own LookupFlag before rule matching.
+- [x] Extend coverage beyond IgnoreMarks with top-level ContextPos cases for MarkAttachmentType mismatch/match and MarkFilteringSet nonmember/member.
+- [x] Add fixture preconditions that compare the start glyph's actual exclusion decision with each test case's expected behavior.
+- [x] Keep all new font regressions in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused top-level/nested contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy` in commit `d21b05b9a0096ef87bd34b479281eb238f201070`. The table covers MarkAttachmentType mismatch and match, plus MarkFilteringSet nonmember and member cases. Each case asserts the GDEF/LookupFlag fixture classifies the contextual start glyph as expected before executing the parent Lookup, then verifies whether the child SinglePos adjustment is suppressed or applied. No production code changed. Runtime validation remains pending.
+
+**Outstanding repeated failure:** The user's repeated `TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph` output still points at the older failure site (line 55467), while current `main` includes the fixture precondition assertion from `173f68be1bb4d3910d4f1e57bedd39873ef9dac3` and has a corresponding later assertion line. The supplied output therefore does not yet establish a failure on the latest source. Before diagnosing production behavior, synchronize the local checkout to latest `main` and report its commit SHA with fresh focused output.
+
+**Acceptance:** Top-level ContextPos applies IgnoreMarks, MarkAttachmentType, and MarkFilteringSet to its start glyph consistently; accepted marks still execute the referenced PosLookupRecord child, while excluded marks do not.
+
+---
+
 ## Font Stage 4408 — diagnose repeated top-level LookupFlag failure (2026-12-29)
 
 - [x] Re-read the current `main` implementation of `gposLookupIgnoresGlyph` and the top-level contextual execution path.
