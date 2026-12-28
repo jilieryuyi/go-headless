@@ -39161,6 +39161,17 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
 	f.Add([]byte{0, 1, 0xff, 0xff, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
 	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 2, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	// ClassDef Format 2 ranges must be strictly ordered and non-overlapping.
+	// Exercise duplicate, descending, overlapping, adjacent, and out-of-domain pairs.
+	for _, seed := range [][]byte{
+		{0, 2, 0, 2, 0, 2, 0, 3, 0, 1, 0, 3, 0, 4, 0, 1}, // duplicate start / overlap
+		{0, 2, 0, 2, 0, 4, 0, 5, 0, 1, 0, 2, 0, 3, 0, 1}, // descending
+		{0, 2, 0, 2, 0, 1, 0, 3, 0, 1, 0, 3, 0, 4, 0, 1}, // overlap
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1, 0, 3, 0, 4, 0, 1}, // adjacent, valid
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1, 0, 0xff, 0xff, 0xff, 0, 1}, // final endpoint out of domain
+	} {
+		f.Add(seed, uint16(0), uint16(8), uint16(2))
+	}
 	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
 		if err != nil {
@@ -39264,6 +39275,17 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 		f.Add(fullFormat2[:len(fullFormat2)-missing], uint16(65535), uint16(2))
 	}
 
+	// Mirror malformed and boundary-sensitive Format 2 range ordering seeds
+	// directly through the contextual entry point.
+	for _, seed := range [][]byte{
+		{0, 2, 0, 2, 0, 2, 0, 3, 0, 1, 0, 3, 0, 4, 0, 1},
+		{0, 2, 0, 2, 0, 4, 0, 5, 0, 1, 0, 2, 0, 3, 0, 1},
+		{0, 2, 0, 2, 0, 1, 0, 3, 0, 1, 0, 3, 0, 4, 0, 1},
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1, 0, 3, 0, 4, 0, 1},
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1, 0, 0xff, 0xff, 0xff, 0, 1},
+	} {
+		f.Add(seed, uint16(8), uint16(2))
+	}
 	// Exercise the contextual parser directly at the maximum glyph-count
 	// boundary, including a full-domain range and sparse ranges at both ends.
 	fullDomain := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 1}
