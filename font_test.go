@@ -26329,8 +26329,12 @@ func TestOpenTypeGSUBMixedNestedContextCycleRollsBack(t *testing.T) {
 	if applyErr == nil {
 		t.Fatal("expected mixed ContextSubst/ChainContextSubst cycle error")
 	}
-	if !matched {
-		t.Fatal("root ContextSubst did not match before nested cycle")
+	// A nested execution error clears the matched result by contract. The
+	// cycle error above proves that the root and its first nested substitution
+	// matched (the cyclic ContextSubst only matches glyph 2), while the checks
+	// below prove the outer transaction restored the original glyph.
+	if matched {
+		t.Fatal("root ContextSubst reported a match despite nested execution failure")
 	}
 	if len(clusters) != 1 || clusters[0].GlyphID != 1 || clusters[0].Text != "a" {
 		t.Fatalf("mixed nested cycle did not roll back earlier SingleSubst: %#v; want original glyph 1/text a", clusters)
