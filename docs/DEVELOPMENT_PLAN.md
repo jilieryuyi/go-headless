@@ -1,3 +1,16 @@
+## Stage 365 — Remove redundant index-map allocation from GPOS ClassDef expansion (2026-12-28)
+
+- [x] Retain the counting pass and exact per-class capacity reservation.
+- [x] Fill each class slice with an ascending append pass; exact reserved capacity prevents growth.
+- [x] Remove the separate per-class cursor/index map.
+- [x] Reuse Stage 364's existing exact-capacity and ordering regression in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `deb706ff`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — ClassDef expansion now uses two maps instead of three while retaining one exact-sized glyph allocation per class; awaiting complete local validation.
+
+**Acceptance:** Identical ascending glyph membership and exact capacities, with no per-class index map.
+
 ## Stage 364 — Preallocate exact GPOS ClassDef glyph memberships (2026-12-28)
 
 - [x] Add a shared two-pass ClassDef expansion helper that counts class membership, allocates exact-sized glyph slices, then fills them in ascending glyph order.
@@ -5,9 +18,9 @@
 - [x] Add regression coverage for class membership, ascending glyph order, exact slice capacity, and empty input.
 - [x] Keep tests in `font_test.go`; no new test file.
 - [x] Commit implementation and regression directly to `main`: `e8cbe71b`, `bdec8d89`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — replaced append-growth based ClassDef expansion with exact-sized per-class slices across both ContextPos Format 2 parsers; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — replaced append-growth based ClassDef expansion with exact-sized per-class slices across both ContextPos Format 2 parsers; awaiting complete local validation.
 
 **Acceptance:** Expanded glyph membership remains ascending and identical, while per-class glyph buffers are allocated once at their final size.
 
