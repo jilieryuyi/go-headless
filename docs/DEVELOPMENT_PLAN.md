@@ -1,12 +1,13 @@
 ## Stage 290 — Verify GPOS Coverage Format 1 glyph-array truncation boundaries (2026-12-28)
 
-- [ ] Add table-driven tests for Format 1 headers declaring multiple glyph IDs when the payload is truncated by one byte or by one complete glyph entry.
-- [ ] Include a zero-length payload after a nonzero declared count and verify rejection without partial glyph output.
-- [ ] Include a maximum-count declaration with a payload one byte short of the complete glyph array.
-- [ ] Keep the tests in the existing `font_test.go`; do not add a test file or alter production code unless a defect is exposed.
+- [x] Add table-driven tests for Format 1 headers declaring multiple glyph IDs when the payload is truncated by one byte or by one complete glyph entry.
+- [x] Include a zero-length payload after a nonzero declared count and verify rejection without partial glyph output.
+- [x] Include a maximum-count declaration with a payload one byte short of the complete glyph array.
+- [x] Keep the tests in the existing `font_test.go`; do not add a test file or alter production code unless a defect is exposed.
+- [x] Commit directly to `main`: `a450fba6`.
 - [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — Format 2 truncation is extensively covered; Format 1's two-byte glyph-array record boundary needs equivalent explicit tests.
+**Status:** IN_PROGRESS — Format 1 truncation cases, including maximum count minus one byte, are implemented; user-local full-suite validation remains pending.
 
 **Acceptance:** Every incomplete Format 1 glyph array is rejected, including a maximum-count payload missing its final byte.
 
