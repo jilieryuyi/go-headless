@@ -2073,7 +2073,12 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 		return false, position, fmt.Errorf("goheadless: cyclic contextual GPOS lookup reference at lookup %d position %d", lookupListIndex, position)
 	}
 	active[key] = true
-	defer delete(active, key)
+	matched, lastInput, err := applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters, allLookups, entry, lookupListIndex, position, scale, active, depth, deviceContext, transactionJournal)
+	delete(active, key)
+	return matched, lastInput, err
+}
+
+func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedCluster, allLookups, entry []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
 
 	parents := entry
 	if parents == nil {
