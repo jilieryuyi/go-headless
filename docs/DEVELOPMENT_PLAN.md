@@ -21,7 +21,8 @@
 - [x] Route sparse SinglePos/PairPos PosLookupRecord execution through the validated helper, avoiding another full LookupFlag scan per record.
 - [x] Preserve depth checks, invalid target no-op behavior, missing lookup errors, unsupported lookup errors, and the staged fallback's validating wrapper.
 - [x] Keep the implementation in `font_gpos.go`; no new test file or dependency.
-- [ ] Obtain user-local focused contextual and full-suite validation.
+- [x] Obtain user-local focused `TestGPOSContextual` validation; user reports all tests pass.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation; user reports all packages pass.
 - [ ] Benchmark repeated-reference contextual rules and the existing whole-Lookup transaction benchmarks.
 
 **Status:** CORRECTNESS VALIDATED BY USER — focused contextual tests and the full local suite pass. The user's ten-run transaction benchmark confirms stable allocation counts across 64, 1,024, and 16,384 clusters; Stage 397 targets remaining whole-slice scans. CI is ignored.
@@ -37,7 +38,8 @@
 - [x] Preserve missing-dependency detection and reject non-sparse dependency graphs exactly as before.
 - [x] Preserve validation timing: referenced LookupFlags are still validated when a matching PosLookupRecord is executed, not merely because an unselected rule references the entry.
 - [x] Keep changes in existing `font_gpos.go`; no new test file or dependency.
-- [ ] Obtain user-local focused contextual and full-suite validation.
+- [x] Obtain user-local focused `TestGPOSContextual` validation; user reports all tests pass.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation; user reports all packages pass.
 - [ ] Benchmark repeated-reference rules to verify reduced work and ensure no regression in ordinary single-reference cases.
 
 **Status:** CORRECTNESS VALIDATED BY USER — focused `TestGPOSContextual` and the full local suite pass. Ten-run whole-Lookup baseline after Stages 395–396: SinglePos 6.6–6.8 μs / 64 clusters, 100.8–103.3 μs / 1,024, 1.61–1.73 ms / 16,384; PairPos 6.9–7.0 μs, 102.5–105.8 μs, 1.63–1.69 ms respectively. Allocations remain constant at 104 B/2 allocs for SinglePos and 296 B/3 allocs for PairPos. Stage 397 will be measured against this baseline. CI is ignored.
