@@ -43722,7 +43722,6 @@ func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 	}
 }
 
-
 func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
 	for _, tc := range []struct {
@@ -43759,7 +43758,6 @@ func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 		})
 	}
 }
-
 
 func BenchmarkOpenTypeGPOSPairValueRecordsExecution(b *testing.B) {
 	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
