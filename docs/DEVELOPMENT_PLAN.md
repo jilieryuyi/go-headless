@@ -1,3 +1,16 @@
+## Stage 305 — Cover populated Format 2 ClassDef tables with a zero class bound (2026-12-28)
+
+- [x] Add a nonempty Format 2 seed containing two explicit class-zero ranges separated by an implicit default-class gap.
+- [x] Add matching generic and contextual fuzz seeds with glyphCount 8 and classCount 0, complementing existing empty-table and Format 1 zero-bound cases.
+- [x] Reuse existing parser validation and determinism/round-trip invariants; keep production parsing unchanged.
+- [x] Keep additions in existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `e0d74413`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — populated zero-bound Format 2 seeds are committed; awaiting local full-suite validation.
+
+**Acceptance:** Both ClassDef fuzz targets cover a populated Format 2 mapping whose explicit and implicit entries all resolve to class zero while the exclusive class bound is zero.
+
 ## Stage 304 — Fuzz explicit class-zero Format 2 ranges and implicit gaps (2026-12-28)
 
 - [x] Add a Format 2 seed with explicit class-zero ranges before and after a non-default class-one range, leaving implicit class-zero gaps between ranges.
