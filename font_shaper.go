@@ -293,9 +293,11 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 					replacement := original
 					replacement.GlyphID = glyph
 					replacement.HasGlyph = true
-					replacement.Advance = 0
 					replacement.LigatureComponents = nil
-					if i > 0 { replacement.Text = "" }
+					if i > 0 {
+						replacement.Text = ""
+						replacement.Advance = 0
+					}
 					replacement.BreakAfter = original.BreakAfter && i == len(outputs)-1
 					replacements[i] = replacement
 				}
