@@ -1,3 +1,22 @@
+## Font Stage 4468 — make direct CursivePos rollback atomic across later-pair failures (2026-12-29)
+
+- [x] Add the regression to the existing `font_test.go`; no new test file.
+- [x] Make the first LTR pair valid and the following pair fail while resolving a malformed VariationIndex anchor.
+- [x] Assert the earlier pair's staged cluster offsets do not escape the failed operation.
+- [x] Assert the caller-owned CursivePos match journal is unchanged, including preservation of its pre-existing entry.
+- [x] Assert the caller-owned VariationIndex cache, pointer, and coordinate backing storage remain unchanged.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4468 regression, related direct CursivePos rollback/VariationIndex and referenced CursivePos rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+
+**Implementation commit:** `c52c0a967d23487a5d214bffebe3f35bd809368b`.
+
+**Rationale:** The public direct-call wrapper stages cluster mutations, match bookkeeping, and a private VariationIndex cache so a late failure cannot publish partial state. Existing referenced-lookup tests exercise the contextual transaction boundary, but a direct-call regression is needed to protect this wrapper's own commit boundary when an earlier LTR pair succeeds before a later pair fails.
+
+**Acceptance:** A malformed later-pair VariationIndex returns an error while restoring all original clusters, preserving the caller's exact match journal, and leaving the caller's cache contents and backing storage untouched.
+
+---
+
 ## Font Stage 4467 — preserve prior matched pair state in LTR CursivePos (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; no new test file.
@@ -5,9 +24,9 @@
 - [x] Re-enter positioning at the next pair and assert the earlier pair's glyph offsets remain unchanged.
 - [x] Assert the next pair's X/Y offsets are computed from the preserved left glyph origin and advance.
 - [x] Assert the journal preserves the earlier pair, records the new pair, and contains exactly both entries.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4467 regression, related LTR/RTL CursivePos and GPOS journal tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`, the focused Stage 4467 regression, related LTR/RTL CursivePos and GPOS journal tests, and `go test ./... -json -timeout=300s`; user reported all commands passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** COMPLETED (user reported gofmt, the focused LTR prior-pair regression, related CursivePos/GPOS tests, and the full suite all passed on 2026-12-29).
 
 **Implementation commit:** `7f25d189f518570485e4746c5205be0732c971fa`.
 
