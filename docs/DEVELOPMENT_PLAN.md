@@ -1,3 +1,18 @@
+## Font Stage 4319 — Share VariationIndex cache across CursivePos subtables (2026-12-28)
+
+- [x] Trace selected CursivePos execution: the selected pass already supplied a per-Lookup device context, but the in-place CursivePos helper cloned it again for each subtable.
+- [x] Move device-context isolation to the public CursivePos wrapper; the selected Lookup now retains one cache across all of its subtables.
+- [x] Add a focused regression executing two CursivePos subtables with the same VariationIndex and asserting that the shared Lookup context evaluates/caches it once.
+- [ ] Run the CursivePos cache-sharing regression, existing CursivePos/RTL/VariationIndex rollback tests, and the full local Go suite. CI results are ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `7d587011538f748710887ace482c6538655b229f` (CursivePos cache ownership); `0639be611bfb29ea21942a88900aee609f5cca63` (regression).
+
+**Acceptance:** MarkToBase, MarkToLigature, MarkToMark, and CursivePos subtables belonging to one LookupList entry reuse one isolated VariationIndex cache; direct public helper calls continue to isolate caller-owned cache state.
+
+---
+
 ## Font Stage 4318 — Preserve MarkToMark Lookup cache across subtables (2026-12-28)
 
 - [x] Apply the same Lookup-owned cache rule to MarkToMark: its in-place helper previously cloned the already-isolated context for every parsed subtable, discarding cache reuse.
