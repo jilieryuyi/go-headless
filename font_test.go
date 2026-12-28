@@ -37905,6 +37905,25 @@ func FuzzOpenTypeContextCoverageSiblings(f *testing.F) {
 					index, got[index], reversed[len(got)-1-index], data)
 			}
 		}
+
+		// Moving the entire Coverage payload must not change sibling results.
+		// Shift every relative table offset by the same prefix length and add
+		// unrelated guard bytes around the original data.
+		for _, prefix := range [][]byte{{0xa5}, {0x7e, 0x81, 0x42, 0x19}, {0xff, 0x00, 0xde, 0xad, 0xbe, 0xef}} {
+			wrapped := make([]byte, 0, len(prefix)+len(data)+4)
+			wrapped = append(wrapped, prefix...)
+			wrapped = append(wrapped, data...)
+			wrapped = append(wrapped, 0xc3, 0x5a, 0xa5, 0x00)
+			shiftedOffsets := make([]int, len(offsets))
+			for i, offset := range offsets {
+				shiftedOffsets[i] = offset + len(prefix)
+			}
+			shifted, shiftedErr := parseOpenTypeContextCoverageSiblings(wrapped, shiftedOffsets, glyphCount)
+			if shiftedErr != nil || !reflect.DeepEqual(got, shifted) {
+				t.Fatalf("Coverage sibling offset translation changed results at prefix length %d: err=%v data=%x offsets=%v",
+					len(prefix), shiftedErr, data, offsets)
+			}
+		}
 		for i, coverage := range got {
 			if len(coverage) == 0 {
 				t.Fatalf("accepted empty Coverage at sibling %d", i)
