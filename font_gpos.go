@@ -4570,25 +4570,31 @@ func parseOpenTypeChainContextPositionFormat2(data []byte, glyphCount, lookupCou
 	lookClassOffset := int(binary.BigEndian.Uint16(data[8:10]))
 	classSetCount := int(binary.BigEndian.Uint16(data[10:12]))
 	headerEnd := 12 + classSetCount*2
-	offsets := []int{coverageOffset, backClassOffset, inputClassOffset, lookClassOffset}
+	childOffsets := [4]int{coverageOffset, backClassOffset, inputClassOffset, lookClassOffset}
 	if headerEnd > len(data) {
 		return nil, errors.New("goheadless: truncated GPOS ChainContextPos format 2 class-set offsets")
 	}
-	for _, offset := range offsets {
+	for _, offset := range childOffsets {
 		if offset < headerEnd || offset > len(data)-4 {
 			return nil, errors.New("goheadless: GPOS ChainContextPos format 2 child offset out of bounds")
 		}
 	}
-	setOffsets := make([]int, 0, classSetCount)
+	// Build the complete sibling boundary list in one backing allocation;
+	// the previous setOffsets-plus-copy sequence allocated the same list twice.
+	siblings := make([]int, 0, classSetCount+len(childOffsets))
 	for i := 0; i < classSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[12+i*2:]))
-		if offset == 0 { continue }
+		if offset == 0 {
+			continue
+		}
 		if offset < headerEnd || offset > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS ChainContextPos ChainPosClassSet offset out of bounds")
 		}
-		setOffsets = append(setOffsets, offset)
+		siblings = append(siblings, offset)
 	}
-	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), offsets...))
+	siblings = append(siblings, childOffsets[:]...)
+	var err error
+	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
 	if err != nil { return nil, err }
 	readClassDef := func(offset int) ([]uint16, error) {
 		end := contextualSiblingEnd(offset, siblings, len(data))
