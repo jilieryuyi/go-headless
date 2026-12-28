@@ -1,3 +1,29 @@
+## Font Stage 4429 — reconcile repeated stale nested GPOS fixture failure (2026-12-29)
+
+- [x] Re-read the failing test from current `main` after the user reported the same `(12,20)` result again.
+- [x] Confirm current source initializes `secondAdvance := int16(0)` and assigns `-20` only in the intentional failure branch; the success fixture therefore cannot add the reported extra +8 from this field.
+- [x] Compare the local failure's observed value with the committed source: `(12,20)` is inconsistent with current `main` and repeats the pre-Stage-4427 behavior.
+- [ ] User to synchronize local `main` and rerun the focused test before investigating any further code defect.
+- [ ] After synchronization, if `(12,20)` persists, provide `git rev-parse HEAD` and the current `makeLookups` block so the exact divergent source can be identified.
+
+**Status:** SOURCE MISMATCH IDENTIFIED; no duplicate code change made. The existing Stage 4427 fix remains in current `main`. Runtime validation is pending. CI results are ignored.
+
+**Local synchronization / verification:**
+```powershell
+git fetch origin
+git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+git show HEAD:font_test.go | Select-String -Pattern 'secondAdvance := int16\(0\)' -Context 0,3
+```
+
+Then rerun:
+```powershell
+go test ./... -run '^TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure$' -count=1 -v -timeout=300s
+```
+
+---
+
 ## Font Stage 4428 — cover MarkToMark IgnoreBaseGlyphs stream filtering (2026-12-29)
 
 - [x] Extend the existing `TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph` in `font_test.go`; do not create a new test file.
