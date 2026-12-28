@@ -1,3 +1,18 @@
+## Font Stage 4224 — Re-audit contextual GPOS LookupFlag preflight (2026-12-28)
+
+- [x] Confirm the restored MarkToMark feature-selection test is followed by the next declared test function, with no package-scope statements at EOF.
+- [x] Locate the existing synthetic nested-lookup validation regression, `TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly`, and verify it covers reserved flags, missing GDEF GlyphClassDef, invalid MarkFilteringSet metadata, and mutation-free failure.
+- [x] Locate `TestGPOSContextualLookupValidatesFlagsAcrossAllSubtables`; it asserts that an invalid sibling subtable flag prevents a contextual match and leaves clusters unchanged.
+- [x] Trace the production path: `applyGPOSContextualLookupAtWithJournal` validates every subtable for the LookupList entry before dispatching to the validated matcher; `applyGPOSReferencedLookupAt` independently validates the complete referenced entry before execution.
+- [ ] Run the focused contextual LookupFlag and nested-reference regressions locally after `gofmt`.
+- [ ] Run the restored MarkToMark feature-selection test and the full Go test suite locally.
+
+**Status:** IN PROGRESS — static source audit confirms the expected validation and rollback coverage is present in current `main`; no production change was justified by this audit. Local Go formatting, compilation, and tests remain pending. CI results remain ignored.
+
+**Acceptance:** Both top-level and referenced contextual LookupList entries reject invalid flags before applying positioning, including invalid flags on sibling subtables, and all focused plus full-suite local tests pass.
+
+---
+
 ## Font Stage 4223 — Restore truncated MarkToMark feature-selection test (2026-12-28)
 
 - [x] Trace the EOF compile error to `TestOpenTypePositioningFeatureSelectionIncludesMarkToMark`, whose body ended immediately after initializing six Feature tables.
