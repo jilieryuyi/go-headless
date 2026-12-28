@@ -39029,6 +39029,8 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	emptyFormat2 := []byte{0, 2, 0, 0}
 	f.Add(emptyFormat2, uint16(0), uint16(0), uint16(1))
 	f.Add(emptyFormat2, uint16(0), uint16(9), uint16(1))
+	// A populated Format 2 table with an exclusive zero class bound can explicitly encode class zero.
+	f.Add([]byte{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 5, 0, 6, 0, 0}, uint16(0), uint16(8), uint16(0))
 	// A zero class bound still permits the implicit default class for an empty Format 2 table.
 	f.Add(emptyFormat2, uint16(0), uint16(0), uint16(0))
 	f.Add(emptyFormat2, uint16(0), uint16(9), uint16(0))
@@ -39128,6 +39130,8 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	emptyFormat2 := []byte{0, 2, 0, 0}
 	f.Add(emptyFormat2, uint16(0), uint16(1))
 	f.Add(emptyFormat2, uint16(9), uint16(1))
+	// Explicit class-zero Format 2 ranges remain valid with a zero exclusive class bound.
+	f.Add([]byte{0, 2, 0, 2, 0, 1, 0, 2, 0, 0, 0, 5, 0, 6, 0, 0}, uint16(8), uint16(0))
 	// Zero class-count inputs must retain the implicit default class without expansion errors.
 	f.Add(emptyFormat2, uint16(0), uint16(0))
 	f.Add(emptyFormat2, uint16(9), uint16(0))
