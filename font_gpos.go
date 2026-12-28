@@ -2475,6 +2475,11 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 	consumedPairSecondGlyphsByLookup := make(map[int]map[int]bool)
 	matchedGlyphsByLookup := make(map[int]map[int]bool)
 	matchedCursivePairsByLookup := make(map[int]map[uint64]bool)
+	// Ordinary ValueRecord execution shares one isolated VariationIndex cache
+	// across all subtables and glyph positions in a LookupList entry. A new
+	// cache is created for each distinct Lookup so memoized values cannot leak
+	// across lookup boundaries or into the caller-owned device context.
+	lookupDeviceContexts := make(map[int]*gposDeviceContext)
 	if err := applyGPOSBaseMarkAttachments(shaped, lookups, scale, deviceContext); err != nil {
 		return err
 	}
@@ -2485,8 +2490,13 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 		if !pairs.featureSelected {
 			continue
 		}
+		lookupDeviceContext, hasLookupContext := lookupDeviceContexts[pairs.lookupListIndex]
+		if !hasLookupContext {
+			lookupDeviceContext = gposLookupDeviceContext(deviceContext)
+			lookupDeviceContexts[pairs.lookupListIndex] = lookupDeviceContext
+		}
 		if !processedContextLookups[pairs.lookupListIndex] && (len(pairs.contextual) != 0 || len(pairs.chainedContextual) != 0) {
-			if err := applyGPOSContextualLookup(shaped.Clusters, lookups, pairs.lookupListIndex, scale, deviceContext); err != nil {
+			if err := applyGPOSContextualLookup(shaped.Clusters, lookups, pairs.lookupListIndex, scale, lookupDeviceContext); err != nil {
 				return err
 			}
 			processedContextLookups[pairs.lookupListIndex] = true
@@ -2495,7 +2505,7 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
 			if matched == nil { matched = make(map[uint64]bool); matchedCursivePairsByLookup[pairs.lookupListIndex] = matched }
 			pairs.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale, deviceContext); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
@@ -2518,7 +2528,7 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 				// The first SinglePos subtable matching this glyph occurrence
 				// wins, including when its ValueRecord contains only zeroes.
 				matchedGlyphs[i] = true
-				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, deviceContext); err != nil { return err }
+				if err := applyOpenTypeGPOSValueRecord(cluster, value, scale, lookupDeviceContext); err != nil { return err }
 			}
 		}
 		for i := 0; i < len(shaped.Clusters); i++ {
@@ -2573,7 +2583,7 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 				consumedPairSecondGlyphs = make(map[int]bool)
 				consumedPairSecondGlyphsByLookup[pairs.lookupListIndex] = consumedPairSecondGlyphs
 			}
-			consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, scale, deviceContext, pairKey, rightIndex, matchedPairs, matchedPairConsumesSecond, consumedPairSecondGlyphs)
+			consumesSecond, err := applyOpenTypeGPOSPairMatch(left, right, value, scale, lookupDeviceContext, pairKey, rightIndex, matchedPairs, matchedPairConsumesSecond, consumedPairSecondGlyphs)
 			if err != nil {
 				return err
 			}
