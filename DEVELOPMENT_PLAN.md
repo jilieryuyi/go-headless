@@ -1,3 +1,17 @@
+## Font Regression Follow-up 4221 — Reconcile remaining RTL CursivePos fixture failure (2026-12-28)
+
+- [x] Compare the reported failing test with the current `main` implementation and fixture.
+- [x] Confirm `TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks` sets `hasGlyphClassDef: true` beside its `glyphClasses` slice.
+- [x] Confirm `validateGPOSLookupExecutionFlag` validates the same lookup's `glyphDefinition`; no production-code change is indicated by the reported error.
+- [ ] Ensure the local checkout includes commit `2f40817b` (the RTL fixture correction) and the later fixture cleanup `f752393a`.
+- [ ] Re-run the focused RTL CursivePos test, then the full suite if it passes.
+
+**Status:** IN PROGRESS — current remote `main` contains the required GDEF presence bit in the exact failing test. The reported error means the executing local fixture still supplies a nil/absent GlyphClassDef, which is consistent with a checkout predating `2f40817b`; it does not justify weakening production validation. No local tests were run here; CI is ignored.
+
+**Acceptance:** The local test source includes `hasGlyphClassDef: true`, the focused RTL CursivePos test passes, and the full local suite passes.
+
+---
+
 ## Font Regression Follow-up 4220 — Make GDEF fixture semantics explicit (2026-12-28)
 
 - [x] Replace the test fixture's implicit `tc.name == "MarkAttachmentType"` condition with an explicit `hasMarkAttachClassDef` case field.
