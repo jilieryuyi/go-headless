@@ -60515,7 +60515,6 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 		zone        string
 		clusters    []ShapedCluster
 		rule        gposContextRule
-
 		targetIndex int
 		targetGlyph uint16
 		sequence    uint16
@@ -60663,7 +60662,6 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 		childGDEF     *gposGlyphDefinition
 		parentInput   [][]uint16
 		parentSequence uint16
-
 		childBacktrack [][]uint16
 	}{
 		{
@@ -60685,7 +60683,7 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 			},
 			parentInput: [][]uint16{{10}, {11}},
 			parentSequence: 1,
-			childBacktrack: [][]uint16{{3}, {10}},
+			childBacktrack: [][]uint16{{10}, {3}},
 		},
 		{
 			name: "child ignores mark while parent matches it",
