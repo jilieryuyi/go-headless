@@ -39026,7 +39026,8 @@ func FuzzOpenTypeContextPositionFormat2(f *testing.F) {
 
 		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
 			return parseOpenTypeContextPositionFormat2(data, glyphBound, lookupBound)
-		})		for ruleIndex, rule := range rules {
+		})
+		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ContextPos format 2 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -39099,7 +39100,8 @@ func FuzzOpenTypeChainContextPositionFormat2(f *testing.F) {
 
 		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
 			return parseOpenTypeChainContextPositionFormat2(data, glyphBound, lookupBound)
-		})		for ruleIndex, rule := range rules {
+		})
+		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ChainContextPos format 2 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -40218,7 +40220,8 @@ func FuzzOpenTypeContextPositionFormat1(f *testing.F) {
 
 		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
 			return parseOpenTypeContextPositionFormat1(data, glyphBound, lookupBound)
-		})		for ruleIndex, rule := range rules {
+		})
+		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ContextPos format 1 rule %d has no input: %x", ruleIndex, data)
 			}
@@ -40280,7 +40283,8 @@ func FuzzOpenTypeChainContextPositionFormat1(f *testing.F) {
 
 		assertOpenTypeContextRulesRespectExclusiveBounds(t, rules, glyphCount, lookupCount, func(glyphBound, lookupBound uint16) ([]gposContextRule, error) {
 			return parseOpenTypeChainContextPositionFormat1(data, glyphBound, lookupBound)
-		})		for ruleIndex, rule := range rules {
+		})
+		for ruleIndex, rule := range rules {
 			if len(rule.Input) == 0 {
 				t.Fatalf("accepted ChainContextPos format 1 rule %d has no input: %x", ruleIndex, data)
 			}
