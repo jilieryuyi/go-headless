@@ -51618,6 +51618,20 @@ func TestGPOSSparseContextualRulesRollbackAcrossLaterMatchFailure(t *testing.T) 
 			},
 		},
 	}
+	// Isolate the first rule to prove it successfully populates a child cache
+	// before the later rule exercises whole-Lookup rollback.
+	controlClusters := append([]ShapedCluster(nil), clusters...)
+	controlLookups := append([]gposPairLookup(nil), lookups...)
+	controlLookups[0].contextual = controlLookups[0].contextual[:1]
+	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, context); err != nil {
+		t.Fatalf("first sparse rule control: %v", err)
+	}
+	if controlClusters[0].Advance != 14 {
+		t.Fatalf("first sparse rule advance = %v, want 14 after VariationIndex delta", controlClusters[0].Advance)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("first sparse rule control mutated caller cache: got %+v, want %+v", callerCache, beforeCache)
+	}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
 		t.Fatal("later sparse contextual rule with invalid VariationIndex unexpectedly succeeded")
 	}

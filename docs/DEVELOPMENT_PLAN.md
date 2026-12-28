@@ -1,3 +1,14 @@
+## Font Stage 4359 — prove the first sparse rule commits before later-rule rollback
+
+- [x] Strengthen the cross-rule sparse rollback regression with an isolated control execution of the first rule.
+- [x] Assert the first rule actually applies its VariationIndex delta before the later rule is allowed to fail.
+- [x] Verify even the successful control execution leaves the caller-owned cache unchanged.
+- [ ] Run gofmt and focused sparse cross-rule rollback and cache-isolation tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION STRENGTHENED AND COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** The rollback test proves a real earlier mutation occurred, then proves the later error restores it without caller-cache leakage. Test remains in `font_test.go`.
 ## Font Stage 4358 — verify sparse contextual rollback across independent rule matches (2026-12-29)
 
 - [x] Audit sparse child-context lifetime: each matched parent rule creates a fresh child Lookup context registry.
