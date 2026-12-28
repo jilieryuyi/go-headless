@@ -4,18 +4,16 @@
 - [x] Add parent and nested child regressions for missing GlyphClassDef, missing MarkAttachClassDef, and out-of-range MarkFilteringSet.
 - [x] Verify valid child MarkAttachClassDef metadata remains executable.
 - [x] Assert failed contextual execution leaves caller clusters unchanged and clears the active contextual-execution path.
-- [x] Correct the two MarkAttachClassDef expected-error substrings to match the production diagnostic wording ("requires").
-- [x] Isolate parent and child GDEF fixtures in `TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag`, and add direct preflight assertions for both LookupFlag/GDEF combinations so fixture failures are distinguished from contextual execution failures.
-- [x] Repair the previously identified synthetic GDEF presence flags in existing `font_test.go` and `font_gdef_test.go`; no new test files or dependencies.
-- [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
+- [x] Use independent parent/child GDEF fixtures and preflight each LookupFlag/GDEF combination in `TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag`.
+- [x] Repair synthetic GDEF presence flags in existing `font_test.go` and `font_gdef_test.go`; no new test files or dependencies.
+- [x] Replace brittle MarkAttachClassDef diagnostic phrase assertions with the stable `MarkAttachClassDef` token.
+- [ ] Obtain a fresh user-reported `go test ./... -json -timeout=300s` result after syncing the latest main commit. CI is ignored.
 
-**Latest user validation:** The latest report contains only the two MarkAttachClassDef assertion failures, still expecting the old substring `require a GDEF MarkAttachClassDef`. The current main revision already had `requires` at both corresponding assertions, confirming the reported test output came from a stale source revision or an unsynchronized checkout. To make the regression independent of wording, both assertions now match the stable token `MarkAttachClassDef`. The earlier 13-test report's other 10 failures are no longer present in the latest user report; no conclusion is drawn about tests not reported.
+**Latest user validation:** The latest report contains only two MarkAttachClassDef assertion failures and still shows the obsolete expected substring `require a GDEF MarkAttachClassDef`. The remote main branch had already been updated to `requires`; both assertions are now wording-independent. This suggests the reported run used a stale or unsynchronized checkout. The earlier 13-failure report's other ten cases were not included in the latest report, so their status is unverified.
 
-**Status:** IN_PROGRESS — latest assertion-hardening commit is on main; user must sync the newest commit before rerunning the full suite. The two MarkAttachClassDef cases in the new atomicity test failed only because the expected substring used "require" while the implementation says "requires"; expectations corrected. The nested LookupFlag test reported missing GlyphClassDef even though the current main-branch fixture explicitly carries `hasGlyphClassDef: true`; parent and child GDEF fixtures are now independent and each has a direct validator preflight assertion to isolate the source. The remaining 10 failures were not included in the user's report, so no assumptions are made about them.
+**Status:** IN_PROGRESS — code/test corrections are committed to main; awaiting a fresh full-suite result from the latest revision.
 
-**Status:** IN_PROGRESS — targeted test fixture corrections committed; awaiting a fresh local test run to determine whether the nested failure reproduces and to obtain the remaining failing test names.
-
-**Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after both success and error.
+**Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after success and error.
 
 ---
 
