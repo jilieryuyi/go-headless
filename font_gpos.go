@@ -559,20 +559,25 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache state")
 	}
 	// Outer/inner indices are meaningful only within one ItemVariationStore
-	// and one normalized coordinate vector. Contexts can be reused by callers
-	// or have their coordinate slice updated, so invalidate stale entries
-	// before looking up the VariationIndex key.
-	if !cache.matchesContext(context) {
-		cache.resetForContext(context)
-	}
-	for i := 0; i < cache.count; i++ {
-		if cache.outerIndices[i] == device.OuterIndex && cache.innerIndices[i] == device.InnerIndex {
-			return cache.values[i], nil
+	// and one normalized coordinate vector. Do not bind a new context until
+	// its first VariationIndex evaluation succeeds: callers may roll back a
+	// failed ValueRecord/Anchor operation by restoring the cache snapshot.
+	matchesContext := cache.matchesContext(context)
+	if matchesContext {
+		for i := 0; i < cache.count; i++ {
+			if cache.outerIndices[i] == device.OuterIndex && cache.innerIndices[i] == device.InnerIndex {
+				return cache.values[i], nil
+			}
 		}
 	}
 	value, err := evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 	if err != nil {
 		return gposDeviceAdjustment{}, err
+	}
+	// Commit the context and memoized value together, only after successful
+	// evaluation. A changed coordinate vector starts a fresh cache generation.
+	if !matchesContext {
+		cache.resetForContext(context)
 	}
 	if cache.count < len(cache.outerIndices) {
 		cache.outerIndices[cache.count] = device.OuterIndex
@@ -5177,11 +5182,10 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	// Copy the slice as well as the context struct so later caller mutations
 	// cannot silently change an in-flight Lookup's VariationIndex results.
 	lookupContext.Coordinates = append([]float64(nil), context.Coordinates...)
-	// Allocate the cache as part of the returned Lookup context and bind its
-	// identity immediately. This prevents cache lifetime or context binding
-	// from depending on the first Device evaluation.
+	// Allocate a private, initially unbound cache for this Lookup. The
+	// cache binds to the copied coordinates only after a VariationIndex
+	// evaluation succeeds, so failed positioning transactions leave it empty.
 	lookupContext.variationCache = &gposVariationDeviceCache{}
-	lookupContext.variationCache.resetForContext(&lookupContext)
 	return &lookupContext
 }
 
