@@ -16578,6 +16578,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4406 — verify Lookup Context coordinate snapshot remains stable after parent mutation (2026-12-29)
+
+- [x] Review the Stage 4405 factory-boundary regression and identify that storage independence was checked by slice backing address but not by mutating the parent after factory return.
+- [x] Extend the existing `TestGPOSLookupDeviceContextDoesNotInheritParentCursiveState` in `font_test.go`; no new test file.
+- [x] Verify immutable font/device inputs (`Font`, `PPEM`, and `Store`) are preserved in the child Lookup Context.
+- [x] Mutate the caller-owned parent coordinate after child creation and assert the child's normalized-coordinate snapshot remains unchanged; restore the parent fixture before its remaining ownership assertions.
+- [ ] Run gofmt and the focused Stage 4405/4406 factory-boundary test locally.
+- [ ] Run sparse and nested contextual registry-isolation tests, referenced-Cursive retry tests, and the full local Go suite. Ignore all CI results.
+
+**Status:** FACTORY OWNERSHIP REGRESSION STRENGTHENED AND COMMITTED TO `main`; local gofmt/runtime validation pending user feedback. Production behavior is unchanged because the implementation already copies normalized coordinates. No new test file was added.
+
+**Commit:** `13e04864f6c18b41399d518cb085c8b9664d2db9`.
+
 ## Font Stage 4405 — verify fresh Lookup Context ownership at the factory boundary (2026-12-29)
 
 - [x] Add a focused factory-level regression to existing `font_test.go`; no new test file.
