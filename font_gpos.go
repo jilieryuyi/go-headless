@@ -4174,55 +4174,41 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 		return false
 	}
 
-	// Build the lookup-visible glyph stream once. Keeping its original cluster
-	// indices makes contextual matching and subsequent PosLookupRecord dispatch
-	// agree about skipped marks, bases, ligatures, and non-glyph clusters.
-	visible := make([]int, 0, len(clusters))
-	start := -1
-	for i := range clusters {
-		cluster := clusters[i]
-		if !cluster.HasGlyph {
-			continue
-		}
-		// LookupFlag filters glyphs around the current glyph, not the
-		// current glyph itself. Nested lookups apply their own flags later
-		// when the PosLookupRecord is dispatched.
-		if i != position && lookup != nil && gposLookupIgnoresGlyph(*lookup, cluster.GlyphID) {
-			continue
-		}
-		if i == position {
-			start = len(visible)
-		}
-		visible = append(visible, i)
-	}
-	if start < 0 {
+	// Keep only the original cluster indices required by the caller. Scan
+	// each context section in visible-glyph order instead of materializing a
+	// second slice containing every lookup-visible glyph in the run.
+	inputIndices := make([]int, len(rule.Input))
+	if !containsGlyph(rule.Input[0], clusters[position].GlyphID) {
 		return nil, false
 	}
+	inputIndices[0] = position
 
-	inputIndices := make([]int, len(rule.Input))
-	for i, allowed := range rule.Input {
-		streamIndex := start + i
-		if streamIndex >= len(visible) {
-			return nil, false
-		}
-		clusterIndex := visible[streamIndex]
-		if !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
+	inputCursor := position
+	for i := 1; i < len(rule.Input); i++ {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, inputCursor+1, 1, lookup)
+		if !ok || !containsGlyph(rule.Input[i], clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
 		inputIndices[i] = clusterIndex
+		inputCursor = clusterIndex
 	}
-	for i, allowed := range rule.Backtrack {
-		streamIndex := start - 1 - i
-		if streamIndex < 0 || !containsGlyph(allowed, clusters[visible[streamIndex]].GlyphID) {
+
+	backtrackCursor := position
+	for _, allowed := range rule.Backtrack {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, backtrackCursor-1, -1, lookup)
+		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
+		backtrackCursor = clusterIndex
 	}
-	lookaheadStart := start + len(rule.Input)
-	for i, allowed := range rule.Lookahead {
-		streamIndex := lookaheadStart + i
-		if streamIndex >= len(visible) || !containsGlyph(allowed, clusters[visible[streamIndex]].GlyphID) {
+
+	lookaheadCursor := inputCursor
+	for _, allowed := range rule.Lookahead {
+		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, lookaheadCursor+1, 1, lookup)
+		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
 			return nil, false
 		}
+		lookaheadCursor = clusterIndex
 	}
 	return inputIndices, true
 }
