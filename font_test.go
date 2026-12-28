@@ -20346,6 +20346,37 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 	}
 }
  
+func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	original := &gposDeviceContext{PPEM: 12, Store: store, Coordinates: []float64{0.25}}
+	context := gposLookupDeviceContext(original)
+	if context == original || context.variationCache == nil || original.variationCache != nil {
+		t.Fatal("attachment lookup did not receive an isolated VariationIndex cache")
+	}
+	firstDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	secondDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	for i, device := range []*gposDeviceTable{firstDevice, secondDevice} {
+		anchor := &gposMarkBaseAnchor{X: 10, Y: 20, XDevice: device}
+		x, y, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, context, 2)
+		if err != nil {
+			t.Fatalf("resolve anchor %d: %v", i, err)
+		}
+		if x != 23 || y != 40 {
+			t.Fatalf("anchor %d position = (%v,%v), want (23,40)", i, x, y)
+		}
+	}
+	if context.variationCache.count != 1 {
+		t.Fatalf("cached VariationIndex entries = %d, want 1 across both anchors", context.variationCache.count)
+	}
+	if original.variationCache != nil {
+		t.Fatal("attachment lookup wrote cache state into the caller-owned context")
+	}
+}
+
 func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
