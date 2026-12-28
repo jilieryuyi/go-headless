@@ -21145,6 +21145,39 @@ func TestOpenTypeGPOSAnchorDeviceAdjustmentsApplyToAttachments(t *testing.T) {
 		if shaped.Clusters[1].XOffset != 11 || shaped.Clusters[1].YOffset != 34 { t.Fatalf("ligature mark offset = (%v,%v), want (11,34)", shaped.Clusters[1].XOffset, shaped.Clusters[1].YOffset) }
 	})
 
+	t.Run("MarkToBase failure rolls back attachment flags and clusters", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 5},
+			{GlyphID: 2, HasGlyph: true},
+			{GlyphID: 3, HasGlyph: true},
+		}}
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		flags := &gposPairLookup{matchedAttachmentGlyphs: map[int]bool{99: true}}
+		beforeFlags := map[int]bool{99: true}
+		invalidVariation := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+		lookup := &gposMarkBaseLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{}},
+				3: {Class: 1, Anchor: gposMarkBaseAnchor{}},
+			},
+			bases: map[uint16][]*gposMarkBaseAnchor{
+				1: {
+					{X: 10, Y: 20, YDevice: variation},
+					{X: 30, Y: 40, YDevice: invalidVariation},
+				},
+			},
+			classCount: 2,
+		}
+		if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup, flags, 2, context); err == nil {
+			t.Fatal("accepted invalid VariationIndex on a later MarkToBase attachment")
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("failed MarkToBase changed clusters: got %+v, want %+v", shaped.Clusters, before)
+		}
+		if !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeFlags) {
+			t.Fatalf("failed MarkToBase changed attachment flags: got %v, want %v", flags.matchedAttachmentGlyphs, beforeFlags)
+		}
+	})
 	t.Run("MarkToLigatureAdvanceAccumulation", func(t *testing.T) {
 		shaped := ShapedText{Clusters: []ShapedCluster{
 			{GlyphID: 7, HasGlyph: true, Advance: math.MaxFloat64, LigatureComponents: []string{"f", "i"}},
