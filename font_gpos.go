@@ -4389,20 +4389,21 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 		if start > int(glyphCount) || count > int(glyphCount)-start || count > (len(data)-6)/2 {
 			return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef format 1 range")
 		}
-		classes = make([]uint16, int(glyphCount))
 		for i := 0; i < count; i++ {
 			classID := binary.BigEndian.Uint16(data[6+i*2:])
 			if classCount != 0 && int(classID) >= int(classCount) {
 				return nil, errors.New("goheadless: GPOS ContextPos ClassDef class out of range")
 			}
-			classes[start+i] = classID
+		}
+		classes = make([]uint16, int(glyphCount))
+		for i := 0; i < count; i++ {
+			classes[start+i] = binary.BigEndian.Uint16(data[6+i*2:])
 		}
 	case 2:
 		rangeCount := int(binary.BigEndian.Uint16(data[2:4]))
 		if rangeCount > (len(data)-4)/6 {
 			return nil, errors.New("goheadless: truncated GPOS ContextPos ClassDef ranges")
 		}
-		classes = make([]uint16, int(glyphCount))
 		previousEnd := -1
 		for i := 0; i < rangeCount; i++ {
 			record := data[4+i*6:]
@@ -4412,10 +4413,18 @@ func parseOpenTypeContextClassDefinition(data []byte, glyphCount, classCount uin
 			if start > end || start <= previousEnd || end >= int(glyphCount) || classCount != 0 && int(classID) >= int(classCount) {
 				return nil, errors.New("goheadless: invalid GPOS ContextPos ClassDef range or class")
 			}
+			previousEnd = end
+		}
+		// Expand only after every range and class has been validated.
+		classes = make([]uint16, int(glyphCount))
+		for i := 0; i < rangeCount; i++ {
+			record := data[4+i*6:]
+			start := int(binary.BigEndian.Uint16(record))
+			end := int(binary.BigEndian.Uint16(record[2:]))
+			classID := binary.BigEndian.Uint16(record[4:])
 			for glyph := start; glyph <= end; glyph++ {
 				classes[glyph] = classID
 			}
-			previousEnd = end
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS ContextPos ClassDef format")
