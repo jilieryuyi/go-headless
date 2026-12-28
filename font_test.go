@@ -51528,8 +51528,12 @@ func TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess(t *testing.T) {
 	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 1, context); err != nil {
 		t.Fatalf("repeat successful MarkToMark with retained cache: %v", err)
 	}
-	if context.variationCache != markMarkCache || context.variationCache.count != 1 {
-		t.Fatalf("repeated MarkToMark replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", context.variationCache, markMarkCache, context.variationCache.count)
+	cacheCount := 0
+	if context.variationCache != nil {
+		cacheCount = context.variationCache.count
+	}
+	if context.variationCache != markMarkCache || cacheCount != 1 {
+		t.Fatalf("repeated MarkToMark replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", context.variationCache, markMarkCache, cacheCount)
 	}
 	if shaped.Clusters[1].XOffset != 13 {
 		t.Fatalf("repeated MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
@@ -51632,8 +51636,12 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("repeat successful MarkToLigature with retained cache: %v", err)
 	}
-	if controlContext.variationCache != ligatureCache || controlContext.variationCache.count != 1 {
-		t.Fatalf("repeated MarkToLigature replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", controlContext.variationCache, ligatureCache, controlContext.variationCache.count)
+	cacheCount := 0
+	if controlContext.variationCache != nil {
+		cacheCount = controlContext.variationCache.count
+	}
+	if controlContext.variationCache != ligatureCache || cacheCount != 1 {
+		t.Fatalf("repeated MarkToLigature replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", controlContext.variationCache, ligatureCache, cacheCount)
 	}
 	if control.Clusters[1].XOffset != 6 || control.Clusters[1].YOffset != 22 {
 		t.Fatalf("repeated MarkToLigature position = (%v,%v), want (6,22)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
