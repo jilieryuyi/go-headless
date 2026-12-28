@@ -15534,10 +15534,15 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 		t.Fatalf("empty surrounding ChainContextPos sections decoded unexpectedly: %#v", emptyContextRules)
 	}
 
+	chain := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
+	chain = append(chain, coverage(2)...)
+	chain = append(chain, coverage(4)...)
+	chain = append(chain, coverage(9)...)
+
 	// Each variable-length section has an independently bounded count and
 	// payload. Truncating at every structural boundary must fail cleanly.
 	for _, truncated := range []struct {
-		name string
+		name   string
 		length int
 	}{
 		{name: "format header", length: 1},
@@ -15556,10 +15561,6 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 			}
 		})
 	}
-	chain := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
-	chain = append(chain, coverage(2)...)
-	chain = append(chain, coverage(4)...)
-	chain = append(chain, coverage(9)...)
 	chainRules, err := parseOpenTypeChainContextPositionFormat3(chain, 16, 4)
 	if err != nil { t.Fatalf("parse ChainContextPos format 3: %v", err) }
 	if len(chainRules) != 1 || len(chainRules[0].Backtrack) != 1 || chainRules[0].Backtrack[0][0] != 2 || chainRules[0].Input[0][0] != 4 || chainRules[0].Lookahead[0][0] != 9 {
