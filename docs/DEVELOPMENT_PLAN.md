@@ -1,3 +1,19 @@
+## Font Stage 4411 — verify top-level contextual mark-filter precedence (2026-12-29)
+
+- [x] Extend the existing top-level ContextPos LookupFlag table with combined MarkFilteringSet and MarkAttachmentType cases.
+- [x] Verify MarkFilteringSet membership takes precedence over an otherwise mismatching attachment class.
+- [x] Verify MarkFilteringSet exclusion still filters a mark whose attachment class matches.
+- [x] Verify IgnoreMarks excludes a mark even when that glyph belongs to the configured MarkFilteringSet.
+- [x] Keep the added cases in the existing `font_test.go` suite and reuse the fixture classification precondition.
+- [ ] Run gofmt and focused top-level/nested contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added three precedence cases to `TestGPOSContextualLookupFlagFiltersTopLevelStartGlyphByMarkPolicy` in commit `c107770992879af816234d606b8ef256a151ee87`. This now checks the complete mark-policy precedence relevant to the helper: IgnoreMarks first, MarkFilteringSet instead of MarkAttachmentType when both are present, and the two opposite outcomes for filtering-set membership. No production code changed. Local gofmt and runtime verification remain pending.
+
+**Acceptance:** Top-level ContextPos start-glyph eligibility agrees with the OpenType LookupFlag precedence rules for independent and combined mark filters; included marks execute their PosLookupRecord, excluded marks do not.
+
+---
+
 ## Font Stage 4410 — normalize top-level mark-policy regression assertions (2026-12-29)
 
 - [x] Align the newly added fixture fields with standard Go formatting.
