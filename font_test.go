@@ -52520,7 +52520,7 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 		nil,
 		map[uint16][]*openTypeChainContextSubstitutionRule{7: {child}},
 		0, 0, nil,
-		map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0}, nil,
 		nil, 0,
 	)
 	if err != nil {
