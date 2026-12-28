@@ -12,6 +12,8 @@
 
 **Status:** IN_PROGRESS — regression coverage committed to `main`; local formatting and execution remain pending.
 
+**Commit:** `7e490780b2cd9f9b0e0803c9f78626d0c17cf043`.
+
 **Acceptance:** Both top-level and referenced GPOS LookupFlags are validated before their respective empty-run or invalid-target early returns.
 
 
