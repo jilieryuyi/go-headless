@@ -17798,6 +17798,37 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 	if missingParentClass[0].XOffset != 0 || missingParentClass[0].Advance != 10 {
 		t.Fatalf("parent lookup with unavailable GlyphClassDef changed positioning: %#v", missingParentClass[0])
 	}
+
+	// The base/ligature attachment phase runs before contextual lookups in
+	// the selected positioning pass. A reserved flag on this selected Lookup
+	// must be rejected before MarkToBase can mutate the mark offset.
+	invalidAttachment := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 0, Y: 0}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			1: {{X: 20, Y: 30}},
+		},
+		classCount: 1,
+	}
+	attachmentRun := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, XOffset: 3, YOffset: 4},
+	}}
+	beforeAttachment := append([]ShapedCluster(nil), attachmentRun.Clusters...)
+	attachmentLookups := []gposPairLookup{{
+		lookupListIndex: 7,
+		lookupFlag: 0x0020,
+		featureSelected: true,
+		markBase: invalidAttachment,
+	}}
+	attachmentErr := applyGPOSBaseMarkAttachments(attachmentRun, attachmentLookups, 1, nil)
+	if attachmentErr == nil || !strings.Contains(attachmentErr.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("reserved MarkToBase LookupFlag error = %v, want explicit rejection", attachmentErr)
+	}
+	if !reflect.DeepEqual(attachmentRun.Clusters, beforeAttachment) {
+		t.Fatalf("invalid MarkToBase LookupFlag mutated clusters: got %#v, want %#v", attachmentRun.Clusters, beforeAttachment)
+	}
 }
 
 func TestOpenTypeGPOSContextualExecutionValidatesParentAndChildFlagsAtomically(t *testing.T) {
