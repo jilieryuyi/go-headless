@@ -244,3 +244,16 @@ Extended the successful MarkToLigature and MarkToMark wrapper fixtures to execut
 **Status:** TESTS COMMITTED; no production changes and no runtime-pass claim. CI remains ignored.
 
 **Commit:** `fa781c2a7685d175b109fed2e703552eb7b2741d`.
+
+
+## Stage 4347 — MarkToMark fixture offset correction
+
+The user's focused run identified one failure in the newly added successful MarkToMark wrapper regression: actual XOffset was 3 while the test expected 13. Inspection of the in-place positioning formula confirms the expected value must include subtraction of the parent cluster advance: parent anchor (10) + VariationIndex delta (4) − mark anchor (1) − parent advance (10) = 3. Updated both initial and repeated invocation assertions to expect 3. This is a test-fixture expectation correction, not a production behavior change.
+
+- [x] Correct initial successful MarkToMark expected offset.
+- [x] Correct repeated successful MarkToMark expected offset.
+- [ ] Re-run the user's focused test command and then the full suite; no rerun has been performed here.
+
+**Status:** FIX COMMITTED; awaiting runtime revalidation. CI remains ignored.
+
+**Commit:** `b1d9a6bb1bb9bcfa028a8875e0aad29db3947e6d`.
