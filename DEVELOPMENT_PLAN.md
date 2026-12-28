@@ -28619,18 +28619,18 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Assert the decoded glyph memberships remain associated with their original set indices.
 - [x] Keep the regression in the existing GDEF test file; no production behavior change and no new test file.
 - [x] Correct the Stage 4125 truncated-Coverage fixture after user testing showed its offset was itself out of bounds; the revised fixture keeps the offset in bounds and truncates the referenced Coverage glyph array, exercising the intended nested-parser error.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the corrected regression and Stage 4126.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation for the corrected regression and Stage 4126; user reports all tests pass (2026-12-28).
 
-**Status:** IN_PROGRESS — unordered-offset regression committed; malformed-Coverage fixture corrected in response to user-reported failure; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Unordered offsets preserve their original set indices, and malformed Coverage fixtures exercise the intended nested-parser path. CI is ignored.
 
 
 ### Stage 4125 follow-up — Correct truncated Coverage fixture (2026-12-28)
 
 - [x] Diagnose the reported failure: the fixture provided only three bytes after the Coverage offset, so the parser correctly rejected the offset before attempting Coverage parsing.
 - [x] Extend the fixture to four bytes: enough for an in-bounds Coverage header with format 1 and glyph count 1, but missing the required glyph ID. This now exercises the intended truncated referenced-Coverage path.
-- [ ] Obtain user-reported full-suite validation after syncing the correction.
+- [x] Obtain user-reported full-suite validation after syncing the correction; user reports all tests pass (2026-12-28).
 
-**Status:** FIX APPLIED — awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The corrected fixture validates a truncated referenced Coverage glyph array. CI is ignored.
 
 
 ---
@@ -28641,6 +28641,18 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Wrap offset-boundary failures with the offending MarkGlyphSet index and the `invalid GDEF MarkGlyphSet N Coverage` context.
 - [x] Preserve the low-level `GDEF MarkGlyphSet Coverage offset out of bounds` diagnostic for existing callers and tests.
 - [x] Keep the implementation in `font_gpos.go` and retain all regressions in the existing `font_gdef_test.go`; no new test file.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports all tests pass (2026-12-28).
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Invalid offsets retain both the offending set index and the underlying bounds diagnostic. CI is ignored.
+
+
+---
+
+## Font Stage 4128 — Identify both MarkGlyphSetsDef entries that alias a Coverage offset (2026-12-28)
+
+- [x] Replace sorted-offset duplicate detection with first-seen offset ownership tracking so malformed aliases can be diagnosed at the point of discovery.
+- [x] Include both the original and duplicate MarkGlyphSet indices in the duplicate-offset error while retaining the existing diagnostic phrase.
+- [x] Strengthen the existing duplicate-offset case in `font_gdef_test.go` to assert the exact pair of conflicting set indices; no new test file.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — source fix committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN_PROGRESS — source and regression updates committed to `main`; awaiting user-local full-suite validation. CI is ignored.
