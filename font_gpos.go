@@ -1646,12 +1646,9 @@ type gposContextualExecutionKey struct {
 // compatibility checks at execution time as SFNT parsing. Synthetic lookup
 // graphs can bypass parsing, so execution must fail closed as well.
 func validateGPOSLookupExecutionFlag(lookup gposPairLookup) error {
-	// RightToLeft is defined for CursivePos only. Applying it to ContextPos
-	// or ChainContextPos would silently accept a flag whose direction semantics
-	// this executor does not implement; fail closed before matching or mutation.
-	if lookup.lookupFlag&0x0001 != 0 && lookup.cursive == nil {
-		return fmt.Errorf("goheadless: GPOS RightToLeft LookupFlag is only supported for CursivePos lookups (lookup %d)", lookup.lookupListIndex)
-	}
+	// RightToLeft is a defined LookupFlag bit for all lookup types. It changes
+	// cursive attachment direction only; non-cursive lookups must still accept
+	// it rather than treating the bit as an unsupported flag.
 	return validateGPOSLookupFlag(lookup.lookupFlag, lookup.markFilteringSet, lookup.glyphDefinition)
 }
 
