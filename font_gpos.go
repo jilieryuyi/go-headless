@@ -3968,7 +3968,7 @@ func parseOpenTypePositionLookupRecords(data []byte, count, inputCount int, look
 	if inputCount < 0 {
 		return nil, errors.New("goheadless: invalid GPOS PosLookupRecord input count")
 	}
-	if count < 0 || count > len(data)/4 || count*4 != len(data) {
+	if count < 0 || count > int(^uint16(0)) || count > len(data)/4 || count*4 != len(data) {
 		return nil, errors.New("goheadless: invalid GPOS PosLookupRecord array length")
 	}
 	result := make([]gposLookupRecord, count)
