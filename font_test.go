@@ -11241,6 +11241,67 @@ func TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles(t *testin
 		})
 	}
 
+
+	// LookupFlag state belongs to each referenced Lookup. Exercise two
+	// contextual levels: lookup 1 must ignore an intervening mark to match
+	// its two-glyph input, then lookup 2 dispatches another contextual rule
+	// which finally performs the SingleSubst at lookup 3.
+	t.Run("nested contextual levels use the intermediate lookup flags", func(t *testing.T) {
+		root := &openTypeContextSubstitutionRule{
+			Input:   [][]uint16{{1}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+		}
+		intermediate := &openTypeContextSubstitutionRule{
+			Input: [][]uint16{{1}, {2}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 1, LookupListIndex: 2},
+			},
+		}
+		leaf := &openTypeContextSubstitutionRule{
+			Input:   [][]uint16{{2}},
+			Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+		}
+		gdef := &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 1, 1, 3},
+			hasGlyphClassDef: true,
+		}
+		for _, tt := range []struct {
+			name       string
+			lookupFlag uint16
+			wantGlyph  uint16
+		}{
+			{name: "without IgnoreMarks", lookupFlag: 0, wantGlyph: 2},
+			{name: "with IgnoreMarks", lookupFlag: 0x0008, wantGlyph: 20},
+		} {
+			t.Run(tt.name, func(t *testing.T) {
+				clusters := []ShapedCluster{
+					{GlyphID: 1, Text: "a", HasGlyph: true},
+					{GlyphID: 3, Text: "\u0301", HasGlyph: true},
+					{GlyphID: 2, Text: "b", HasGlyph: true},
+				}
+				matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+					&clusters, 0, root,
+					map[uint16]openTypeSingleSubstitutionLookup{3: {{2: 20}}},
+					nil, nil,
+					map[uint16][]*openTypeContextSubstitutionRule{
+						1: {intermediate},
+						2: {leaf},
+					},
+					nil, nil, 0, 0, gdef,
+					map[uint16]uint16{1: tt.lookupFlag, 2: 0, 3: 0},
+					nil, nil, 0,
+				)
+				if err != nil {
+					t.Fatalf("execute nested contextual lookup chain: %v", err)
+				}
+				if !matched || len(clusters) != 3 || clusters[2].GlyphID != tt.wantGlyph {
+					t.Fatalf("nested contextual chain = matched %v, glyphs [%d %d %d]; want final glyph %d",
+						matched, clusters[0].GlyphID, clusters[1].GlyphID, clusters[2].GlyphID, tt.wantGlyph)
+				}
+			})
+		}
+	})
+
 	cycleRoot := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}},
 		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
