@@ -6,9 +6,9 @@
 - [x] Keep payload interleaving valid: only the Lookup record header interval is rejected as an overlap target.
 - [x] Scale the existing reverse-payload-order GPOS integration fixture from 1,024 to 2,048 Lookup records in `font_test.go`.
 - [x] Commit directly to `main`: `43fa22ca`, `7a77b110`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — sibling header validation now uses cached metadata and binary search rather than a full scan per subtable; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — indexed sibling-header overlap validation and the 2,048-Lookup reverse-payload regression pass in the user's full-suite run.
 
 **Acceptance:** Existing malformed sibling-header cases retain their explicit errors; the 2,048-Lookup reverse-payload fixture parses all selected lookups correctly.
 
