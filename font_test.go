@@ -16675,6 +16675,27 @@ func TestOpenTypeContextualPositioningRuleMatcher(t *testing.T) {
 	if _, ok := matchOpenTypeContextRule(clusters, 2, rule); ok {
 		t.Fatal("matched a rule starting at a non-glyph cluster")
 	}
+
+	// Parser-produced Coverage sets are sorted. Verify membership semantics
+	// on both sides of the small-set linear / large-set binary crossover.
+	for _, size := range []int{1, 2, 4, 5, 8, 16, 256} {
+		allowed := make([]uint16, size)
+		for i := range allowed {
+			allowed[i] = uint16(i * 2)
+		}
+		sortedRule := gposContextRule{
+			Input: [][]uint16{allowed},
+			sortedGlyphSets: true,
+		}
+		clusters := []ShapedCluster{{GlyphID: allowed[size-1], HasGlyph: true}}
+		if indices, matched := matchOpenTypeContextRuleWithLookup(clusters, 0, sortedRule, nil); !matched || !reflect.DeepEqual(indices, []int{0}) {
+			t.Fatalf("sorted Coverage size %d failed to match final member: indices=%v matched=%v", size, indices, matched)
+		}
+		clusters[0].GlyphID = uint16(size * 2)
+		if indices, matched := matchOpenTypeContextRuleWithLookup(clusters, 0, sortedRule, nil); matched || len(indices) != 0 {
+			t.Fatalf("sorted Coverage size %d matched absent glyph: indices=%v matched=%v", size, indices, matched)
+		}
+	}
 }
 
 
