@@ -20519,6 +20519,98 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 
 var gposVariationCacheInitializationBenchmarkSink uint32
 
+
+var gposVariationCacheWorkloadBenchmarkSink uint32
+
+func BenchmarkOpenTypeGPOSVariationCacheBuildAndLookup(b *testing.B) {
+	const capacity = 32
+	const lookupCount = 64
+	type variationKey struct{ outer, inner uint16 }
+	for _, uniqueCount := range []int{1, 4, 16, 32} {
+		b.Run(fmt.Sprintf("unique_%d", uniqueCount), func(b *testing.B) {
+			for _, strategy := range []string{"linear", "binary", "map"} {
+				b.Run(strategy, func(b *testing.B) {
+					b.ReportAllocs()
+					b.ResetTimer()
+					var checksum uint32
+					for iteration := 0; iteration < b.N; iteration++ {
+						var outer [capacity]uint16
+						var inner [capacity]uint16
+						var values [capacity]uint32
+						used := 0
+						var lookupMap map[variationKey]uint32
+						if strategy == "map" {
+							lookupMap = make(map[variationKey]uint32, uniqueCount)
+						}
+						for keyIndex := uniqueCount - 1; keyIndex >= 0; keyIndex-- {
+							key := variationKey{outer: uint16(keyIndex / 8), inner: uint16(keyIndex % 8)}
+							value := uint32(keyIndex + 1)
+							if strategy == "map" {
+								lookupMap[key] = value
+								continue
+							}
+						if strategy == "binary" {
+							low, high := 0, used
+							for low < high {
+								middle := low + (high-low)/2
+								if outer[middle] < key.outer || (outer[middle] == key.outer && inner[middle] < key.inner) {
+									low = middle + 1
+								} else {
+									high = middle
+								}
+							}
+							copy(outer[low+1:used+1], outer[low:used])
+							copy(inner[low+1:used+1], inner[low:used])
+							copy(values[low+1:used+1], values[low:used])
+							outer[low], inner[low], values[low] = key.outer, key.inner, value
+						} else {
+							outer[used], inner[used], values[used] = key.outer, key.inner, value
+						}
+						used++
+						}
+					for queryIndex := 0; queryIndex < lookupCount; queryIndex++ {
+						key := variationKey{outer: 4, inner: uint16(queryIndex % 8)}
+						if queryIndex%4 != 3 {
+							keyIndex := queryIndex % uniqueCount
+							key = variationKey{outer: uint16(keyIndex / 8), inner: uint16(keyIndex % 8)}
+						}
+						var value uint32
+						switch strategy {
+						case "map":
+							value = lookupMap[key]
+						case "linear":
+							for i := 0; i < used; i++ {
+								if outer[i] == key.outer && inner[i] == key.inner {
+									value = values[i]
+									break
+								}
+							}
+						case "binary":
+							low, high := 0, used
+							for low < high {
+								middle := low + (high-low)/2
+								if outer[middle] < key.outer || (outer[middle] == key.outer && inner[middle] < key.inner) {
+									low = middle + 1
+								} else {
+									high = middle
+								}
+							}
+							if low < used && outer[low] == key.outer && inner[low] == key.inner {
+								value = values[low]
+							}
+						}
+						checksum += value
+					}
+					if checksum == 0 {
+						b.Fatal("benchmark workload produced no lookup results")
+					}
+					gposVariationCacheWorkloadBenchmarkSink = checksum
+				})
+			}
+		})
+	}
+}
+
 func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 	const capacity = 32
 	type variationKey struct {
