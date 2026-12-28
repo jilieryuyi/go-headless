@@ -19779,6 +19779,31 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	if chained.Clusters[2].Advance != 6 || chained.Clusters[3].Advance != 0 {
 		t.Fatalf("chained MarkToMark changed advances: first=%v second=%v", chained.Clusters[2].Advance, chained.Clusters[3].Advance)
 	}
+
+	// A source cluster with no glyph output also occupies horizontal run
+	// advance. Together with the filtered mark, it must shift the attached
+	// mark's X origin without changing the vertical anchor calculation.
+	withNoGlyph := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 7},
+		{Advance: 3}, // Source cluster with no glyph output.
+		{GlyphID: 2, HasGlyph: true, Advance: 5}, // Excluded by MarkFilteringSet.
+		{GlyphID: 3, HasGlyph: true, XOffset: 80, YOffset: 90},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookup(withNoGlyph, chainedLookup, chainedFlags, 1); err != nil {
+		t.Fatalf("apply MarkToMark across no-glyph and filtered clusters: %v", err)
+	}
+	if got := withNoGlyph.Clusters[3]; got.XOffset != 2 || got.YOffset != 25 {
+		t.Fatalf("MarkToMark offset across skipped clusters = (%v,%v), want (2,25)", got.XOffset, got.YOffset)
+	}
+	if got := withNoGlyph.Clusters[1]; got.HasGlyph || got.Advance != 3 || got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("no-glyph source cluster was modified: %+v", got)
+	}
+	if got := withNoGlyph.Clusters[2]; got.XOffset != 0 || got.YOffset != 0 || got.Advance != 5 {
+		t.Fatalf("filtered mark was modified: %+v", got)
+	}
+	if got := withNoGlyph.Clusters[3].Advance; got != 0 {
+		t.Fatalf("MarkToMark changed attached mark advance: %v", got)
+	}
 }
 
 
