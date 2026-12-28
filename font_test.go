@@ -21261,6 +21261,12 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 	if second.Delta != 5 {
 		t.Fatalf("second lookup delta = %v, want 5 for updated normalized coordinates", second.Delta)
 	}
+	if firstLookup.variationCache.coordinates[0] != 0.25 {
+		t.Fatalf("first lookup cache coordinates changed to %v, want 0.25", firstLookup.variationCache.coordinates[0])
+	}
+	if firstLookup.variationCache.values[0].Delta != 10 {
+		t.Fatalf("first lookup cached value mutated to %v, want 10", firstLookup.variationCache.values[0].Delta)
+	}
 
 	// The first lookup retains its own cached result; the new lookup must not
 	// inherit it even though both lookups evaluate the same VariationIndex key.
