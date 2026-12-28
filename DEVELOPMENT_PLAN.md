@@ -3,9 +3,9 @@
 - [x] Add regression cases for subtable offsets into a Lookup header, into a sibling Lookup header, and outside the LookupList.
 - [x] Cover truncated subtable-offset arrays and optional MarkFilteringSet fields.
 - [x] Keep tests in the existing `font_test.go`; commit `62ecb693`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — regression coverage is committed; awaiting local test confirmation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — malformed Lookup header and relative-offset regression cases pass in the user's full-suite run.
 
 ---
 
