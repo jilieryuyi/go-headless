@@ -1,11 +1,24 @@
+## Font Stage 4102 — Verify contextual GPOS continues past non-matching earlier rules (2026-12-28)
+
+- [x] Add a regression with an earlier rule that does not match and a later rule that does.
+- [x] Assert the later matching rule executes its PosLookupRecord and applies the expected positioning exactly once.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** REGRESSION COMMITTED — awaiting user-local validation. This complements first-match termination coverage by verifying that rule search still advances when an earlier candidate genuinely fails to match.
+
+**Acceptance:** A non-matching earlier ContextPos rule does not block a later matching rule; only a successful match terminates rule selection.
+
+---
+
 ## Font Stage 4101 — Verify matched contextual GPOS rules do not fall through when records are inert (2026-12-28)
 
 - [x] Add a regression where the first ContextPos rule matches but has no PosLookupRecords, while a later overlapping rule would visibly change positioning.
 - [x] Assert the matched first rule still terminates rule selection and the later rule does not execute.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production-code change, or dependency.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. This distinguishes rule matching from whether the selected rule happens to contain effective positioning actions.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). A matched rule terminates selection even when it contains no PosLookupRecords.
 
 **Acceptance:** Once a ContextPos rule matches, execution does not fall through to later rules merely because the matched rule has no PosLookupRecords.
 
