@@ -3,14 +3,15 @@
 - [x] Replace the manually prewired shared-cache benchmark path with the production `gposLookupDeviceContext` helper used by attachment/cursive Lookup execution.
 - [x] Keep the per-anchor baseline uncached so the benchmark compares the actual lookup-scoped reuse strategy against independent anchor evaluation.
 - [x] Create a fresh lookup context per benchmark iteration, ensuring the cache lifetime matches one 16-anchor Lookup and does not leak between iterations.
+- [x] Compare 1, 4, 16, and 32 distinct VariationIndex keys across the same 16 anchors to expose cache-cardinality and linear-scan costs.
 - [x] Report allocations and include the private context copy/cache setup in the shared-path measurement.
 - [x] Keep the benchmark in the existing `font_test.go`; no new test file.
-- [x] Commit benchmark: `75aafd7e`.
+- [x] Commit initial production-scope benchmark: `75aafd7e`; cardinality matrix: `83e6dabb`.
 - [ ] Obtain focused Anchor/attachment tests, full-suite local validation, and `BenchmarkOpenTypeGPOSAnchorVariationCache` results with `-benchmem -count=10`.
 
-**Status:** BENCHMARK NOW COVERS THE PRODUCTION LOOKUP-SCOPE FACTORY — the shared path calls `gposLookupDeviceContext` once per 16-anchor iteration, rather than manually attaching a cache outside the measured loop. This includes private-context setup in the measured cost and gives each iteration an isolated cache. Runtime allocation and throughput results remain pending local execution.
+**Status:** BENCHMARK COVERS PRODUCTION LOOKUP SCOPE AND CACHE CARDINALITY — the shared path calls `gposLookupDeviceContext` once per 16-anchor iteration and compares repeated keys at four cardinalities. This includes private-context setup in the measured cost and gives each iteration an isolated cache. Runtime allocation and throughput results remain pending local execution.
 
-**Acceptance:** Both baseline and lookup-scoped cases complete all 16 anchor evaluations; the shared case uses the production context factory and resets naturally through per-iteration context creation; measurements include allocations and quantify the real setup/reuse tradeoff.
+**Acceptance:** Both baseline and lookup-scoped cases complete all 16 anchor evaluations at each of four key cardinalities; the shared case uses the production context factory and resets naturally through per-iteration context creation; measurements include allocations and quantify setup, reuse, and lookup-scan tradeoffs.
 
 ---
 
