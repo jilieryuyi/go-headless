@@ -2300,9 +2300,10 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 		}
 		processedLookups[lookupIndex] = true
 		for i := range shaped.Clusters {
+			// A distinct Lookup accumulates its attachment adjustment on the
+			// result produced by earlier Lookups. The snapshot is retained only
+			// for rollback if this Lookup fails.
 			previous[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
-			shaped.Clusters[i].XOffset = original[i].x
-			shaped.Clusters[i].YOffset = original[i].y
 		}
 		matched := make(map[int]bool)
 		for i := range lookups {
