@@ -43387,6 +43387,60 @@ func TestGPOSContextualDependencyHashSlotMixesLowBitPatterns(t *testing.T) {
 }
 
 
+func TestBuildGPOSContextualDependenciesResolvesCollisionsAfterGrowth(t *testing.T) {
+	const initialTableSize = 16
+	const initialMask = initialTableSize - 1
+	const initialShift = 32 - 4
+	const collisionCount = 12
+	var collidingKeys []uint16
+	initialSlot := -1
+	for candidate := 0; candidate <= int(^uint16(0)) && len(collidingKeys) < collisionCount; candidate++ {
+		slot := gposContextualDependencyHashSlot(candidate, initialMask, initialShift)
+		if initialSlot < 0 {
+			initialSlot = slot
+		}
+		if slot == initialSlot {
+			collidingKeys = append(collidingKeys, uint16(candidate))
+		}
+	}
+	if len(collidingKeys) != collisionCount {
+		t.Fatalf("found %d colliding keys, want %d", len(collidingKeys), collisionCount)
+	}
+
+	// Insert enough distinct keys to force the initial table to grow, then
+	// revisit them in reverse order to exercise duplicate lookup through the
+	// rehashed collision chains.
+	records := make([]gposLookupRecord, 0, collisionCount*2)
+	for _, key := range collidingKeys {
+		records = append(records, gposLookupRecord{LookupListIndex: key})
+	}
+	for i := len(collidingKeys) - 1; i >= 0; i-- {
+		records = append(records, gposLookupRecord{LookupListIndex: collidingKeys[i]})
+	}
+	dependencies, mapping, slots, mask, shift := buildGPOSContextualDependencies(records)
+	if len(dependencies) != collisionCount {
+		t.Fatalf("dependency count = %d, want %d", len(dependencies), collisionCount)
+	}
+	if len(slots) <= initialTableSize {
+		t.Fatalf("slot table did not grow: got %d slots", len(slots))
+	}
+	for i, key := range collidingKeys {
+		if dependencies[i].lookupListIndex != int(key) {
+			t.Fatalf("dependency[%d] = %d, want %d", i, dependencies[i].lookupListIndex, key)
+		}
+		if mapping[i] != uint16(i) {
+			t.Fatalf("first-pass mapping[%d] = %d, want %d", i, mapping[i], i)
+		}
+		reverseRecord := collisionCount + (collisionCount - 1 - i)
+		if mapping[reverseRecord] != uint16(i) {
+			t.Fatalf("reverse-pass mapping[%d] = %d, want %d", reverseRecord, mapping[reverseRecord], i)
+		}
+		if dependencySlot := gposContextualDependencyHashSlot(int(key), mask, shift); dependencySlot < 0 || dependencySlot > mask {
+			t.Fatalf("dependency hash slot %d outside [0,%d]", dependencySlot, mask)
+		}
+	}
+}
+
 func TestBuildGPOSContextualDependenciesIndexThreshold(t *testing.T) {
 	for _, recordCount := range []int{gposContextualLinearDependencyLimit, gposContextualLinearDependencyLimit + 1} {
 		t.Run(fmt.Sprintf("records_%d", recordCount), func(t *testing.T) {
