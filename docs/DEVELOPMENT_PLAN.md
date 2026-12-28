@@ -3,8 +3,9 @@
 - [x] Add a focused microbenchmark comparing linear scan, sorted-array binary search, and prebuilt map lookup at 32 entries.
 - [x] Measure first, middle, last, and absent-key cases so hit-position and miss costs are visible independently.
 - [x] Mirror the production cache's separate outer/inner uint16 key arrays in the linear and binary-search candidates; keep the map as an allocation-free lookup baseline after setup.
-- [x] Keep benchmark code and its sink in the existing `font_test.go`; no new test file and no production cache behavior change.
-- [x] Commit strategy benchmark: `517c5afc`; align key layout with production: `9c4c3ef4`; correct lexicographic comparison: `4251ce46`; move key setup outside timed loop: `100026b6`.
+- [x] Add a correctness regression proving linear, binary, and map candidates agree for first/middle/last hits and an absent key.
+- [x] Keep benchmark and regression code in the existing `font_test.go`; no new test file and no production cache behavior change.
+- [x] Commit strategy benchmark: `517c5afc`; align key layout with production: `9c4c3ef4`; correct lexicographic comparison: `4251ce46`; move key setup outside timed loop: `100026b6`; candidate parity regression: `43a0dfcc`.
 - [ ] Obtain `BenchmarkOpenTypeGPOSVariationCacheLookupStrategies` results with `-benchmem -count=10`, alongside Stage 433 saturation and Stage 432 anchor-scope measurements.
 
 **Status:** ALTERNATIVE LOOKUP STRATEGIES ARE READY FOR MEASUREMENT — the benchmark compares linear scan, binary search over sorted outer/inner keys, and a prebuilt map across representative hit positions and misses. The binary-search candidate assumes sorted entries; the production cache remains insertion-ordered and unchanged. Synthetic lookup timings are evidence for the data-structure tradeoff, not a substitute for end-to-end Lookup benchmarks.
