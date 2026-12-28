@@ -17866,6 +17866,25 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		}
 	}
 
+	// An empty run is also an absent-target case: malformed selected
+	// contextual metadata must still fail validation, while valid metadata
+	// remains an error-free no-op.
+	emptyInvalidParent := []gposPairLookup{{
+		lookupListIndex: 12,
+		lookupFlag: 0x0020,
+		contextual: []gposContextRule{{Input: [][]uint16{{10}}}},
+	}}
+	if err := applyGPOSContextualLookup(nil, emptyInvalidParent, 12, 1); err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("empty contextual run hid malformed parent LookupFlag: %v", err)
+	}
+	emptyValidParent := []gposPairLookup{{
+		lookupListIndex: 12,
+		contextual: []gposContextRule{{Input: [][]uint16{{10}}}},
+	}}
+	if err := applyGPOSContextualLookup(nil, emptyValidParent, 12, 1); err != nil {
+		t.Fatalf("empty contextual run rejected valid parent lookup: %v", err)
+	}
+
 	// Defined filtering bits are not safe to execute when the corresponding
 	// GDEF metadata is unavailable. Synthetic lookups bypass SFNT parsing, so
 	// execution must enforce the same validation contract.
