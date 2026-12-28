@@ -1,3 +1,18 @@
+## Stage 343 — Reuse sorted GPOS contextual sibling indexes (2026-12-28)
+
+- [x] Route ContextPos Format 1/2 and ChainContextPos Format 1/2 sibling-boundary preparation through the shared sort-and-duplicate-check helper.
+- [x] Reuse the already sorted ContextPos Format 1 combined RuleSet/Coverage boundary index for both Coverage and RuleSet parsing instead of rebuilding and sorting a second slice.
+- [x] Replace per-rule append-and-sort copies in ContextPos Format 1/2 and ChainContextPos Format 1/2 with the helper's returned sorted index.
+- [x] Preserve encoded rule iteration order, duplicate-offset rejection, and binary-search boundary lookup.
+- [x] Add a focused helper regression to existing `font_test.go` for sorted output, input-slice immutability, and duplicate rejection.
+- [x] Commit implementation directly to `main`: `c4396875`.
+- [x] Commit regression coverage directly to `main`: `464bd11d`.
+- [ ] Obtain user local validation for the updated GPOS contextual parsers and full test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation and regression coverage are committed; awaiting local test feedback before marking the stage completed.
+
+**Acceptance:** All four GPOS contextual positioning formats reuse one validated sorted index per sibling group, do not make redundant sorted copies, and preserve existing parser behavior for reverse-ordered payloads and duplicate offsets.
+
 ## Stage 342 — Reuse sorted GPOS contextual rule boundaries (2026-12-28)
 
 - [x] Add a helper that returns sorted, duplicate-checked contextual sibling offsets.
