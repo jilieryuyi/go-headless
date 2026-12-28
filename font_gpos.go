@@ -2276,13 +2276,16 @@ func applyGPOSContextualRecords(clusters []ShapedCluster, lookups []gposPairLook
 // mark, even when the font's selected Feature records list "mkmk" first.
 func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
 	matchedByLookup := make(map[int]map[int]bool)
-	// Keep the pre-attachment mark origins. A later, distinct Lookup that
-	// matches the same mark replaces the earlier attachment contribution;
-	// it must not add a second anchor delta on top of the old one.
+	// Keep attachment contributions separate from pre-existing mark
+	// positioning. A later, distinct Lookup replaces the prior attachment
+	// contribution only when it successfully matches that mark.
 	type markOrigin struct { x, y float64 }
 	originalMarkOrigins := make([]markOrigin, len(shaped.Clusters))
+	attachmentContributions := make([]markOrigin, len(shaped.Clusters))
+	lastAttachmentLookup := make([]int, len(shaped.Clusters))
 	for i := range shaped.Clusters {
 		originalMarkOrigins[i] = markOrigin{x: shaped.Clusters[i].XOffset, y: shaped.Clusters[i].YOffset}
+		lastAttachmentLookup[i] = -1
 	}
 	for _, pairs := range lookups {
 		if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
@@ -2292,23 +2295,6 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 		if matched == nil {
 			matched = make(map[int]bool)
 			matchedByLookup[pairs.lookupListIndex] = matched
-			// Reset only marks covered by this new Lookup. Same-Lookup
-			// subtables share matched and therefore retain first-match wins.
-			for i := range shaped.Clusters {
-				glyph := shaped.Clusters[i].GlyphID
-				baseMark := false
-				if pairs.markBase != nil {
-					_, baseMark = pairs.markBase.marks[glyph]
-				}
-				ligatureMark := false
-				if pairs.markLigature != nil {
-					_, ligatureMark = pairs.markLigature.marks[glyph]
-				}
-				if baseMark || ligatureMark {
-					shaped.Clusters[i].XOffset = originalMarkOrigins[i].x
-					shaped.Clusters[i].YOffset = originalMarkOrigins[i].y
-				}
-			}
 		}
 		pairs.matchedAttachmentGlyphs = matched
 		if pairs.markBase != nil {
@@ -2320,6 +2306,19 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
 				return err
 			}
+		}
+		for index := range matched {
+			if !matched[index] || lastAttachmentLookup[index] == pairs.lookupListIndex {
+				continue
+			}
+			cluster := &shaped.Clusters[index]
+			cluster.XOffset -= attachmentContributions[index].x
+			cluster.YOffset -= attachmentContributions[index].y
+			attachmentContributions[index] = markOrigin{
+				x: cluster.XOffset - originalMarkOrigins[index].x,
+				y: cluster.YOffset - originalMarkOrigins[index].y,
+			}
+			lastAttachmentLookup[index] = pairs.lookupListIndex
 		}
 	}
 	return nil
