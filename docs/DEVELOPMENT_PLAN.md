@@ -11,6 +11,8 @@
 
 **Status:** IN_PROGRESS — focused regression committed to `main`; local formatting and execution remain pending.
 
+**Commit:** `b103b3d4e6ed74315b20fe86a2bbe8d70ba33072`.
+
 **Acceptance:** A nested ChainContextSubst matches filtered backtrack, input, and lookahead sequences using its own LookupFlag, while preserving skipped mark clusters and parent matching semantics.
 
 
