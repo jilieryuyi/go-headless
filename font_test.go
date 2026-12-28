@@ -18694,12 +18694,12 @@ func TestOpenTypeContextRuleMatcherScansVisibleStreamWithoutLosingIndices(t *tes
 		{GlyphID: 8, HasGlyph: true},
 		{GlyphID: 3, HasGlyph: true}, // Ignored mark in backtrack.
 		{GlyphID: 10, HasGlyph: true}, // Current glyph must remain eligible.
-		{Text: "\\uFE0F"}, // Non-glyph cluster.
+		{Text: "\uFE0F"}, // Non-glyph cluster.
 		{GlyphID: 3, HasGlyph: true}, // Ignored mark between input glyphs.
 		{GlyphID: 12, HasGlyph: true},
 		{GlyphID: 14, HasGlyph: true},
 		{GlyphID: 3, HasGlyph: true}, // Ignored mark before lookahead.
-		{Text: "\\uFE0F"}, // Non-glyph cluster.
+		{Text: "\uFE0F"}, // Non-glyph cluster.
 		{GlyphID: 16, HasGlyph: true},
 		{GlyphID: 18, HasGlyph: true},
 	}
