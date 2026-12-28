@@ -14015,6 +14015,40 @@ func TestPageCloseStopsRemainingLifecycleCallbacks(t *testing.T) {
 
 // TestBrowserCloseStopsRemainingPageLifecycleCallbacks verifies Browser.Close
 // is safe when invoked reentrantly from a page lifecycle callback.
+func TestPageRuntimeOwnerDeadlineLookupDoesNotMarkRuntimeExecuting(t *testing.T) {
+	owner, err := newPageRuntimeOwnerForGeneration(context.Background(), 1, nil)
+	if err != nil {
+		t.Fatalf("newPageRuntimeOwnerForGeneration: %v", err)
+	}
+	deadlineStarted := make(chan struct{})
+	releaseDeadline := make(chan struct{})
+	var releaseOnce sync.Once
+	release := func() { releaseOnce.Do(func() { close(releaseDeadline) }) }
+	t.Cleanup(func() {
+		release()
+		owner.close()
+	})
+
+	owner.setTimerHooks(func() (time.Time, bool) {
+		select {
+		case <-deadlineStarted:
+		default:
+			close(deadlineStarted)
+		}
+		<-releaseDeadline
+		return time.Time{}, false
+	}, nil)
+
+	select {
+	case <-deadlineStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Runtime owner did not query its timer deadline")
+	}
+	if owner.executing.Load() {
+		t.Fatal("timer deadline bookkeeping marked the Runtime owner as executing")
+	}
+}
+
 func TestBrowserCloseStopsRemainingPageLifecycleCallbacks(t *testing.T) {
 	t.Run("OnLoad", func(t *testing.T) {
 		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
