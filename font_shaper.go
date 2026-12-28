@@ -143,6 +143,13 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 		}
 	}()
 	contextFilter := gsubLookupFilter{lookupFlag: lookupFlag, markFilteringSet: markFilteringSet, glyphDefinition: gdef}
+	// ContextSubst is invoked at its first input glyph. LookupFlags may skip
+	// ignored glyphs between subsequent input positions, but must not advance
+	// the starting position to a later glyph; doing so lets an ignored mark
+	// trigger a contextual substitution intended for the following base.
+	if !(*clusters)[start].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[start].GlyphID) {
+		return false, nil, nil
+	}
 	if positionMap != nil {
 		*positionMap = make([]int, len(*clusters))
 		for i := range *positionMap { (*positionMap)[i] = i }
@@ -152,7 +159,9 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 	for i := range originPositions { originPositions[i] = i }
 	position := start
 	for sequenceIndex, coverage := range rule.Input {
-		for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) { position++ }
+		if sequenceIndex > 0 {
+			for position < len(*clusters) && (!(*clusters)[position].HasGlyph || gsubLookupIgnoresGlyph(contextFilter, (*clusters)[position].GlyphID)) { position++ }
+		}
 		if position >= len(*clusters) { return false, nil, nil }
 		cluster := (*clusters)[position]
 		found := false
