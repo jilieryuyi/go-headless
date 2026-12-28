@@ -7,7 +7,7 @@
 
 **Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commit:** `99130f56a3b75b9a2d179255268cbed4f5acb221`.
+**Commits:** `99130f56a3b75b9a2d179255268cbed4f5acb221` (regression), `129791d7d86116114c700747d41189626b9dae7d` and `9abd2a40d3228a4a8a141f4d6136640730429a94` (fixture isolation corrections).
 
 **Acceptance:** MarkToLigature component selection and horizontal advance accounting remain correct across explicit source continuations and LookupFlag-filtered glyphs, including fractional signed advances.
 
