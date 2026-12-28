@@ -2141,6 +2141,16 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			recordPairOffsets[recordIndex+1] = len(pairRightIndices)
 		}
 	}
+	// A matched rule is one transaction for both glyph positioning and
+	// its rule-scoped child Lookup contexts. Successful earlier records may
+	// have populated caches before a later child fails; discard only contexts
+	// created by this invocation, preserving contexts owned by its caller.
+	createdLookupContexts := make([]int, 0, len(records))
+	rollbackCreatedLookupContexts := func() {
+		for _, lookupIndex := range createdLookupContexts {
+			delete(childLookupContexts, lookupIndex)
+		}
+	}
 	undo := make([]undoEntry, 0, len(records)+len(pairRightIndices))
 	for recordIndex, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
@@ -2164,11 +2174,18 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				undo = append(undo, undoEntry{index: right, value: clusters[right]})
 			}
 		}
+		_, hadLookupContext := childLookupContexts[dependency.lookupListIndex]
 		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, childLookupContexts, deviceContext); err != nil {
 			for i := len(undo) - 1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
+			rollbackCreatedLookupContexts()
 			return true, err
+		}
+		if !hadLookupContext {
+			if _, exists := childLookupContexts[dependency.lookupListIndex]; exists {
+				createdLookupContexts = append(createdLookupContexts, dependency.lookupListIndex)
+			}
 		}
 	}
 	return true, nil

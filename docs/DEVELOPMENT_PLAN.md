@@ -1,3 +1,16 @@
+## Font Stage 4368 — roll back rule-scoped child contexts with sparse records
+
+- [x] Track child Lookup contexts first created by a sparse contextual rule.
+- [x] If a later child record fails, restore the glyph undo journal and remove only contexts created by that rule execution.
+- [x] Preserve any child contexts that existed before the transaction.
+- [x] Add a regression where a valid VariationIndex child succeeds before a later invalid VariationIndex child fails.
+- [ ] Run gofmt and focused sparse contextual transaction / VariationIndex tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** A failed sparse contextual rule leaves neither partial glyph positioning nor newly-created child Lookup cache owners, while caller-owned pre-existing contexts remain intact.
+
 ## Font Stage 4367 — guarantee contextual active-path cleanup at recursion limits
 
 - [x] Make active lookup-key cleanup unconditional with a deferred release immediately after key acquisition.

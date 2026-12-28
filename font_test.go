@@ -33532,6 +33532,50 @@ func TestGPOSContextualWholeLookupSinglePosJournalRollsBackAcrossMatches(t *test
 	}
 }
 
+func TestGPOSContextualSparseRecordsRollBackNewChildContextsOnLaterError(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2}}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{
+			5: {Devices: [8]*gposDeviceTable{nil, nil, validDevice}},
+		}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{
+			5: {Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+		}},
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 0, LookupListIndex: 2},
+	}
+	contexts := make(map[int]*gposDeviceContext)
+	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	journal := make(map[int]ShapedCluster)
+
+	matched, err := applyGPOSContextualSparseRecords(
+		clusters, lookups, records, []int{0}, 1,
+		make(map[gposContextualExecutionKey]bool), 0, parent, journal, contexts,
+	)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("later child VariationIndex error = %v, want invalid VariationIndex failure", err)
+	}
+	if !matched {
+		t.Fatal("sparse transaction did not enter execution before the later child failed")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed sparse transaction retained earlier positioning: got %#v, want %#v", clusters, before)
+	}
+	if len(contexts) != 0 {
+		t.Fatalf("failed sparse transaction retained newly-created child contexts: %#v", contexts)
+	}
+}
+
 func TestGPOSContextualSinglePosJournalRollsBackOnLaterRecordError(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 2}}
 	before := append([]ShapedCluster(nil), clusters...)
