@@ -1,3 +1,17 @@
+## Stage 329 — Index Lookup record headers for overlap validation (2026-12-28)
+
+- [x] Precompute each Lookup record's header end and validation status once.
+- [x] Replace the per-subtable full sibling scan with binary search over sorted Lookup starts and a cached header-end lookup.
+- [x] Preserve prior malformed-sibling error precedence by retaining the first two invalid sibling indices and excluding the current Lookup.
+- [x] Keep payload interleaving valid: only the Lookup record header interval is rejected as an overlap target.
+- [x] Scale the existing reverse-payload-order GPOS integration fixture from 1,024 to 2,048 Lookup records in `font_test.go`.
+- [x] Commit directly to `main`: `43fa22ca`, `7a77b110`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — sibling header validation now uses cached metadata and binary search rather than a full scan per subtable; awaiting user-local full-suite validation.
+
+**Acceptance:** Existing malformed sibling-header cases retain their explicit errors; the 2,048-Lookup reverse-payload fixture parses all selected lookups correctly.
+
 ## Stage 328 — Precompute OpenType Lookup sibling boundaries (2026-12-28)
 
 - [x] Precompute each Lookup record's exclusive sibling end once using binary search over sorted Lookup starts.
