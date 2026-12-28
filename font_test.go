@@ -48594,3 +48594,43 @@ func TestGPOSContextualPairPosJournalRollsBackOverlappingPairWindows(t *testing.
 		t.Fatalf("failed overlapping PairPos transaction retained %d variation-cache entries", context.variationCache.count)
 	}
 }
+
+func TestGPOSNestedContextualPairPosNeighborRollsBackWithParent(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+		{GlyphID: 6, HasGlyph: true, Advance: 9, XOffset: 3, YOffset: 4},
+		{GlyphID: 7, HasGlyph: true, Advance: 8, XOffset: 5, YOffset: 6},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 99},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				}},
+		},
+		{
+			lookupListIndex: 2,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {XPlacement: 11, SecondXPlacement: 12},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil || !strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("later parent record error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("parent rollback failed to restore nested PairPos target and right neighbor: got %#v, want %#v", clusters, before)
+	}
+}
