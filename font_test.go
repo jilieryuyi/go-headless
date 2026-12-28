@@ -37341,6 +37341,8 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 	} {
 		f.Add(seed, uint16(16))
 	}
+	// One range covers the complete valid glyph domain for uint16 glyphCount.
+	f.Add([]byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 0}, uint16(65535))
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
 		if len(data) < 2 || binary.BigEndian.Uint16(data[:2]) != 2 {
 			return
@@ -37444,6 +37446,26 @@ func TestOpenTypeCoverageGlyphIndexUpperBoundary(t *testing.T) {
 				t.Fatalf("accepted boundary coverage ends at %v, want glyph 65534", glyphs)
 			}
 		})
+	}
+}
+
+func TestOpenTypeCoverageFormat2FullGlyphDomain(t *testing.T) {
+	data := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 0}
+	glyphs, err := parseOpenTypeCoverage(data, 65535)
+	if err != nil {
+		t.Fatalf("Format 2 rejected the complete valid glyph domain: %v", err)
+	}
+	if len(glyphs) != 65535 {
+		t.Fatalf("decoded %d glyphs, want 65535", len(glyphs))
+	}
+	if glyphs[0] != 0 || glyphs[len(glyphs)-1] != 65534 {
+		t.Fatalf("decoded glyph domain endpoints are %d..%d, want 0..65534",
+			glyphs[0], glyphs[len(glyphs)-1])
+	}
+	for i, glyph := range glyphs {
+		if glyph != uint16(i) {
+			t.Fatalf("decoded glyph[%d]=%d, want %d", i, glyph, i)
+		}
 	}
 }
 
