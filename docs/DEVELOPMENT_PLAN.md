@@ -1,3 +1,22 @@
+## Font Stage 4441 — filtered PairPos state per physical pair occurrence (2026-12-29)
+
+- [x] Add `TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrenceWithIgnoredMarks` to existing `font_test.go`; no new test file.
+- [x] Repeat the same 11/12 glyph-ID pair twice in one selected positioning pass.
+- [x] Place both an IgnoreMarks-filtered Mark and a non-glyph cluster between each pair's physical endpoints.
+- [x] Give both sibling PairPos subtables the same LookupList index and independent, distinguishable ValueRecords.
+- [x] Assert each physical occurrence receives the first subtable's ValueRecords and the later sibling is blocked independently.
+- [x] Assert filtered Mark clusters, non-glyph clusters, and caller-owned source clusters remain unchanged.
+- [ ] Run gofmt and focused Stage 4440–4441 PairPos tests locally.
+- [ ] Run nested/repeated PairPos, LookupFlag, rollback, and full Go test suites locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added a filtered counterpart to Stage 4440. Two physical occurrences of glyph pair 11/12 are separated internally by both a GDEF Mark ignored by LookupFlag and a layout-only non-glyph cluster. Two sibling subtables share LookupList index 4 but carry deliberately different adjustments. The expected offsets prove that each physical pair independently selects the first matching subtable after visible-glyph traversal; the ignored Marks, layout-only clusters, and caller-owned source slice must remain unchanged. Test commit: `e207ffbfe7e5acf077ad5f02c92895124f0d1116`. Local gofmt and runtime validation remain pending; no test pass is claimed.
+
+**Acceptance:** PairPos subtable precedence and second-glyph consumption must use the physical endpoints resolved by the current Lookup's filtering policy. Repeated glyph-ID pairs at distinct physical positions must not share first-match state, even when their endpoints are separated by ignored Marks and non-glyph clusters.
+
+---
+
 ## Font Stage 4440 — PairPos state keyed by physical pair occurrence (2026-12-29)
 
 - [x] Add `TestGPOSPairPosFirstMatchStateIsPerPhysicalPairOccurrence` to existing `font_test.go`; no new test file.
