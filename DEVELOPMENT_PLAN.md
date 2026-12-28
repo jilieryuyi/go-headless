@@ -1,6 +1,6 @@
 ## Font Stage 4449 — preflight all matched contextual PosLookupRecord dependencies (2026-12-29)
 
-- [x] Reproduce the reported three-zone failure from the supplied fixture and trace the matched-rule execution path.
+- [x] Trace the supplied three-zone failure through the matched-rule execution path; local reproduction remains pending.
 - [x] Validate every matched rule's referenced LookupList entry before executing its first descendant, including missing entries, LookupFlags, and unsupported lookup types.
 - [x] Preserve SequenceIndex validation as the first structural check and retain the existing staged-cluster/undo-journal rollback paths.
 - [x] Keep the change in `font_gpos.go` and the existing `font_test.go`; no new test file.
