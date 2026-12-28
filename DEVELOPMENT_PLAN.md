@@ -1,3 +1,28 @@
+## Font Regression Follow-up 4222 — Prove RTL fixture/source identity before changing validation (2026-12-28)
+
+- [x] Re-fetch the exact failing RTL test from remote `main`; it contains `hasGlyphClassDef: true` in the `gposGlyphDefinition` passed to the failing call.
+- [x] Re-fetch the CursivePos execution wrapper; it validates the supplied flags before copying or mutating them.
+- [x] Confirm no intervening code in the test changes the flags or GDEF presence bit before the call.
+- [x] Keep production GPOS validation strict; the reported error cannot be explained by the currently fetched test source and execution wrapper together.
+- [ ] Verify the local repository root, branch, HEAD commit, tracked test contents, and absence of local edits.
+- [ ] Re-run only the failing test after source identity is established; then proceed to the full suite.
+
+**Status:** IN PROGRESS — remote source inspection shows the failure output is inconsistent with current `main`. Do not alter validation or add a permissive fallback. Most likely causes are a stale/different working tree, testing another checkout, or uncommitted local source. Local tests were not run here; CI is ignored.
+
+**Local source identity commands:**
+```powershell
+git rev-parse --show-toplevel
+git branch --show-current
+git log -1 --oneline
+git status --short
+Select-String -Path .\font_gdef_test.go -Pattern 'func TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks' -Context 0,16
+```
+The test source must show `hasGlyphClassDef: true` in the lookup's GDEF fixture. Confirm HEAD includes `2f40817b` and later commits. If all are true but the same error persists, provide the command output and the exact local test function body so the mismatch can be isolated.
+
+**Acceptance:** The failing test is executed from the intended repository root at the current `main` revision, the focused test passes, and the full local suite passes.
+
+---
+
 ## Font Regression Follow-up 4221 — Reconcile remaining RTL CursivePos fixture failure (2026-12-28)
 
 - [x] Compare the reported failing test with the current `main` implementation and fixture.
