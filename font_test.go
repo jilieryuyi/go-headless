@@ -52436,7 +52436,9 @@ func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 		},
 		{
 			name: "non-finite value",
-			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.NaN(), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
+			// Positive infinity remains non-finite but is reflexively equal under
+			// reflect.DeepEqual, allowing this test to verify cache immutability.
+			cache: gposVariationDeviceCache{outerIndices: [32]uint16{0}, innerIndices: [32]uint16{1}, values: [32]gposDeviceAdjustment{{Delta: math.Inf(1), Variation: true}}, count: 1, store: store, coordinates: []float64{0.5}, contextSet: true},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
