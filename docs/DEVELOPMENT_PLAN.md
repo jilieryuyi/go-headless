@@ -1,3 +1,14 @@
+## Stage 291 — Fuzz maximum GPOS Coverage Format 1 preflight extent (2026-12-28)
+
+- [x] Add a full-domain Format 1 fuzz seed containing all 65,535 glyph IDs and its one-byte-truncated counterpart to the existing size/decoder differential fuzz target.
+- [x] Reuse the existing exact-extent, truncation, relocation, and trailing-sibling invariants; keep all tests in `font_test.go`.
+- [x] Commit the test-only change directly to `main`: `60dc0498`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — maximum Format 1 extent and one-byte-short seeds are now part of the preflight/decoder fuzz target; awaiting user-local full-suite validation.
+
+**Acceptance:** The complete maximum-size Format 1 table is accepted with an exact 131,074-byte extent, while the same declaration missing its final byte is rejected by the decoder and size preflight.
+
 ## Stage 290 — Verify GPOS Coverage Format 1 glyph-array truncation boundaries (2026-12-28)
 
 - [x] Add table-driven tests for Format 1 headers declaring multiple glyph IDs when the payload is truncated by one byte or by one complete glyph entry.
@@ -5,9 +16,9 @@
 - [x] Include a maximum-count declaration with a payload one byte short of the complete glyph array.
 - [x] Keep the tests in the existing `font_test.go`; do not add a test file or alter production code unless a defect is exposed.
 - [x] Commit directly to `main`: `a450fba6`.
-- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — Format 1 truncation cases, including maximum count minus one byte, are implemented; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — all Format 1 truncation boundaries, including the maximum-count one-byte-short payload, passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Every incomplete Format 1 glyph array is rejected, including a maximum-count payload missing its final byte.
 
