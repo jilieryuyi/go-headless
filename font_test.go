@@ -16586,7 +16586,7 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
-		store:        store,
+		store:        variationStore,
 		coordinates:  []float64{0.25},
 		contextSet:   true,
 	}
@@ -16609,6 +16609,9 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed selected GPOS pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != beforeCacheCoordinates {
+		t.Fatalf("failed selected GPOS pass did not restore the caller cache's original coordinate storage")
 	}
 	for i := range lookups {
 		if !reflect.DeepEqual(lookups[i].matchedAttachmentGlyphs, beforeLookupJournals[i].matchedAttachmentGlyphs) ||
@@ -51701,8 +51704,15 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
 	}
+	// The first valid anchor changes the cache's coordinate context before
+	// the later invalid VariationIndex forces the operation to roll back.
 	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	markToLigatureCacheCoordinates := &callerCache.coordinates[0]
 	flags := &gposPairLookup{matchedAttachmentGlyphs: matched}
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 	if err := applyOpenTypeMarkToLigatureWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context); err == nil {
@@ -51717,11 +51727,8 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed MarkToLigature changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
-	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != beforeCacheCoordinates {
-		t.Fatalf("failed MarkToLigature did not restore the caller cache's original coordinate storage: got %p, want %p", func() *float64 {
-			if len(callerCache.coordinates) == 0 { return nil }
-			return &callerCache.coordinates[0]
-		}(), beforeCacheCoordinates)
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != markToLigatureCacheCoordinates {
+		t.Fatal("failed MarkToLigature did not restore the caller cache's original coordinate storage")
 	}
 
 	// Repeat the same late failure with a nil caller cache: the operation-local

@@ -1,9 +1,9 @@
 ## Font Stage 4344 — cover rollback after VariationIndex cache context replacement (2026-12-28)
 
-- [x] Strengthen the MarkToLigature late-failure fixture with an already-bound cache whose coordinates differ from the operation context.
-- [x] Force an earlier valid anchor to replace the cache context, then a later invalid VariationIndex to fail the enclosing operation.
-- [x] Deep-snapshot the original coordinate slice and assert rollback restores both its contents and original backing storage.
-- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Strengthen the selected GPOS cross-lookup rollback fixture and the direct MarkToLigature late-failure fixture with already-bound caches whose coordinates differ from the operation context.
+- [x] Force an earlier valid VariationIndex anchor to replace the cache context, then fail a later MarkToMark operation or invalid MarkToLigature anchor.
+- [x] Deep-snapshot the original coordinate slices and assert rollback restores both their contents and original backing storage.
+- [x] Keep the regressions in the existing `font_test.go`; no new test file and no production behavior change.
 - [ ] Run the focused MarkToLigature rollback test, selected GPOS regression tests, and full suite on local `main`.
 
 **Status:** REGRESSION TEST COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
