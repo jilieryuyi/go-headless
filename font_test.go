@@ -13397,6 +13397,30 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func TestGPOSLookupVariationCacheIsSharedAcrossValueRecords(t *testing.T) {
+	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
+	if err != nil {
+		t.Fatalf("parse ItemVariationStore fixture: %v", err)
+	}
+	var cache gposVariationDeviceCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{1}, variationCache: &cache}
+	firstDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	secondDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	first, second := ShapedCluster{Advance: 20}, ShapedCluster{Advance: 30}
+	if err := applyOpenTypeGPOSValueRecord(&first, gposPairAdjustment{Devices: [8]*gposDeviceTable{nil, nil, firstDevice}}, 1, context); err != nil {
+		t.Fatalf("apply first lookup position: %v", err)
+	}
+	if err := applyOpenTypeGPOSValueRecord(&second, gposPairAdjustment{Devices: [8]*gposDeviceTable{nil, nil, secondDevice}}, 1, context); err != nil {
+		t.Fatalf("apply second lookup position: %v", err)
+	}
+	if first.Advance != 27 || second.Advance != 37 {
+		t.Fatalf("advances = (%v,%v), want (27,37)", first.Advance, second.Advance)
+	}
+	if cache.count != 1 {
+		t.Fatalf("cache entries = %d, want one shared VariationIndex result", cache.count)
+	}
+}
+
 func TestGPOSVariationDeviceCacheReusesRepeatedVariationIndex(t *testing.T) {
 	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
 	if err != nil {
