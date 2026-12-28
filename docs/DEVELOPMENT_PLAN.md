@@ -1,11 +1,13 @@
 ## Font Stage 4303 — Cover MarkToMark advances across no-glyph and filtered clusters (2026-12-28)
 
-- [ ] Extend the existing filtered-intermediate MarkToMark regression in `font_test.go`; do not add a test file.
-- [ ] Verify both no-glyph source clusters and LookupFlag-filtered glyphs contribute their advances to the horizontal attachment origin.
-- [ ] Verify skipped clusters retain their own placement and the vertical anchor equation remains independent of horizontal advances.
+- [x] Extend the existing filtered-intermediate MarkToMark regression in `font_test.go`; do not add a test file.
+- [x] Verify both no-glyph source clusters and LookupFlag-filtered glyphs contribute their advances to the horizontal attachment origin.
+- [x] Verify skipped clusters retain their own placement and the vertical anchor equation remains independent of horizontal advances.
 - [ ] Run focused MarkToMark and attachment rollback tests locally, then the full local Go suite. CI results are ignored.
 
-**Status:** PLANNED — regression fixture and assertions to be committed on `main`; local runtime validation pending.
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `425fa2d881a16f2edb45b1f6fbb8f10d03a1961f`.
 
 **Acceptance:** MarkToMark positions a child relative to the nearest eligible Mark2 parent while accounting for every intervening cluster advance on X only; skipped clusters remain unmodified.
 
