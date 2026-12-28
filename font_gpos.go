@@ -77,16 +77,21 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 	if len(data) < headerEnd {
 		return nil, errors.New("goheadless: truncated versioned GDEF header")
 	}
-	offsets := []int{
-		int(binary.BigEndian.Uint16(data[4:6])),
-		int(binary.BigEndian.Uint16(data[6:8])),
-		int(binary.BigEndian.Uint16(data[8:10])),
-		int(binary.BigEndian.Uint16(data[10:12])),
+	// A GDEF header has at most six child offsets. Keep this small
+	// directory in a fixed array instead of allocating separate offset and
+	// sorted slices for every parsed font.
+	var offsets [6]int
+	for i := 0; i < 4; i++ {
+		offsets[i] = int(binary.BigEndian.Uint16(data[4+i*2:]))
 	}
+	offsetCount := 4
 	markGlyphSetsOffset := 0
 	if minor >= 2 {
 		markGlyphSetsOffset = int(binary.BigEndian.Uint16(data[12:14]))
-		offsets = append(offsets, markGlyphSetsOffset)
+		if markGlyphSetsOffset != 0 {
+			offsets[offsetCount] = markGlyphSetsOffset
+			offsetCount++
+		}
 	}
 	itemVariationStoreOffset := 0
 	if minor >= 3 {
@@ -95,19 +100,22 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 			if itemVariationStoreOffset < headerEnd || itemVariationStoreOffset > len(data)-8 {
 				return nil, errors.New("goheadless: GDEF ItemVariationStore offset out of bounds")
 			}
-			offsets = append(offsets, itemVariationStoreOffset)
+			offsets[offsetCount] = itemVariationStoreOffset
+			offsetCount++
 		}
 	}
-	ordered := make([]int, 0, len(offsets))
-	for _, offset := range offsets {
+	orderedCount := 0
+	for _, offset := range offsets[:offsetCount] {
 		if offset == 0 {
 			continue
 		}
 		if offset < headerEnd || offset > len(data)-4 {
 			return nil, errors.New("goheadless: GDEF child table offset out of bounds")
 		}
-		ordered = append(ordered, offset)
+		offsets[orderedCount] = offset
+		orderedCount++
 	}
+	ordered := offsets[:orderedCount]
 	sort.Ints(ordered)
 	for i := 1; i < len(ordered); i++ {
 		if ordered[i] == ordered[i-1] {
