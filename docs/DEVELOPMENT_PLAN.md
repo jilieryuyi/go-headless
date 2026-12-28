@@ -12,6 +12,8 @@
 
 **Acceptance:** A referenced ChainContextPos Lookup applies its own IgnoreMarks policy consistently to all three context zones, without positioning or consuming the ignored Mark and without shifting the PosLookupRecord target.
 
+**Review correction:** A follow-up source review found that the initial test invocation used index 1 for every zone, which pointed at the intervening Mark rather than the contextual start glyph. Corrected the fixture to start at index 2 for Backtrack and index 0 for Input/Lookahead in commit `5b6c27c34ea5122d8516fed0f912dee2df527f50`. This is a test-fixture correction, not a production behavior change; local execution remains pending.
+
 ---
 
 ## Font Stage 4423 — repeated four-level PairPos Lookup cache reuse (2026-12-29)
