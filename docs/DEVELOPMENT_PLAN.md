@@ -1,3 +1,8 @@
+## Additional local test feedback — 2026-12-28
+
+- [x] User reported `go test ./... -run '^TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph$' -count=1 -v -timeout=120s` passed (`exit 0`). This confirms the direct ContextSubst ignored-start regression only; it does not validate the newer nested ChainContextSubst SequenceIndex/ligature-remapping tests.
+
+---
 ## Font Stage 4278 — Remap parent ChainContext SequenceIndex after nested ligature compaction (2026-12-28)
 
 - [x] Add a regression to existing `font_test.go` with a parent ChainContextSubst matching three inputs and a nested child ChainContextSubst matching the first two.
