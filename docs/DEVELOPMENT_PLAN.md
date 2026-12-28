@@ -1,3 +1,21 @@
+## Font Stage 4301 — Verify MarkToMark parent-offset propagation across LookupList entries (2026-12-28)
+
+- [x] Extend the existing `TestGPOSMarkToMarkRunsAfterBaseAttachment` module test; do not create a new test file.
+- [x] Add a two-level MarkToMark chain split across two distinct selected LookupList entries.
+- [x] Give the initial parent and both child marks non-zero pre-existing offsets to prove each successful attachment replaces the child's local offset while preserving the resolved parent origin.
+- [x] Verify the second Lookup uses the first Lookup's newly resolved parent mark offset, not the phase-entry offset.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused MarkToMark-after-base and cross-Lookup chain tests locally.
+- [ ] Run MarkToMark rollback, lookup-scoped match journal, and full local Go test suite. CI results are ignored.
+
+**Status:** CROSS-LOOKUP REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `622154db3ad48221ee1d48008f0f4eb4b10363e9`.
+
+**Acceptance:** A MarkToMark chain split across distinct LookupList entries resolves each child from the immediately preceding parent's final positioned origin; a later Lookup must neither lose the earlier parent offset nor accumulate the child's stale local offset.
+
+---
+
 ## Font Stage 4300 — Verify chained MarkToMark parent-offset propagation (2026-12-28)
 
 - [x] Extend the existing MarkToMark filtering regression in `font_test.go`; do not create a new test file.
