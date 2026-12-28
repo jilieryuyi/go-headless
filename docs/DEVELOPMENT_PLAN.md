@@ -7,7 +7,7 @@
 - [ ] Run focused CursivePos transaction tests and the full local Go test suite.
 
 **Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. No production change was justified by the audit. CI results are ignored.
-- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure now uses Anchor Format 2 with no outline context, exercising the documented runtime error path while keeping the first subtable valid. The test must be rerun locally.
+- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure now uses Anchor Format 2 with `PointIndex: 0` and no outline context, exercising the documented point-resolution runtime error path while keeping the first subtable valid. Its assertion now names that failure accurately rather than calling the int16 coordinate non-finite. The test must be rerun locally.
 
 
 **Acceptance:** A later CursivePos subtable failure cannot expose earlier subtable positioning from the same selected GPOS pass.
