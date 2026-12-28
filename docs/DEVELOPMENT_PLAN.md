@@ -10,6 +10,8 @@
 
 **Status:** IN_PROGRESS — corrected the invalid test assumption without changing established parser contracts; awaiting local full-suite validation.
 
+**Latest feedback reconciliation:** The newly reported failures contain the old fatal messages `parse offset ClassDef with zero class bound` and `parse explicit class-zero ranges with zero class bound`, plus the removed subtest `explicit class zero with zero bound/generic`. None of these strings exists in the current `main` version of `font_test.go` at `254f0381`; the current offset test expects generic parsing to reject `classCount=0` and succeeds at `classCount=1`. The supplied run therefore does not validate the current file revision. Keep this stage pending until the local checkout is synchronized to current `main` and the full-suite result is rerun.
+
 **Acceptance:** Tests explicitly distinguish the generic parser's strict exclusive bound from the contextual parser's zero-means-unbounded behavior and verify offset parsing/guard bytes accordingly.
 
 ## Stage 307 — Verify zero-bound ClassDef parsing with nonzero offsets and guard bytes (2026-12-28)
