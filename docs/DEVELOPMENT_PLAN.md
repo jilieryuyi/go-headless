@@ -14892,3 +14892,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — local Go tests and gofmt have not been executed here. The regression directly exercises the graph executor with an empty MultipleSubst output; parser-level acceptance of empty Sequence tables remains outside this stage.
 
 **Commits:** `46e180d2a34fb439f5a7f85e8f564f6baaacd4f0` (implementation), `7c66995959c047ba37c06e1fbc80082dfbd3aa18` (regression).
+
+## Font Stage 4300 — Reconcile mixed nested GSUB cycle test revision (2026-12-28)
+
+- [x] Inspect the latest `main` implementation of the shared ContextSubst/ChainContextSubst graph executor.
+- [x] Inspect the latest `TestOpenTypeGSUBMixedNestedContextCycleRollsBack` fixture and its assertions.
+- [x] Confirm the current committed regression follows the error-result contract: a nested execution error clears `matched` and the outer transaction restores the original clusters.
+- [x] Confirm the reported failure text `root ContextSubst did not match before nested cycle` does not occur in the currently fetched `main` test source; the committed test instead asserts that `matched` is false after the propagated cycle error.
+- [ ] Reconcile the user's local checkout with the current `main` commit and obtain its exact `git rev-parse HEAD` plus the complete failing test body if the failure persists.
+- [ ] Once the tested revision is aligned, rerun the focused mixed-cycle and adjacent nested rollback/snapshot tests, then fix any reproducible production defect in the existing implementation and test module.
+
+**Status:** BLOCKED ON SOURCE-REVISION RECONCILIATION — the supplied assertion diagnostic is absent from the latest committed test source, so a code change based on it would be speculative. Current `main` already contains the Stage 4298 correction that expects `matched == false` when nested execution returns an error. Local tests cannot be executed from this GitHub editing environment; CI remains excluded.
+
+**Relevant current main commits:** `f71a097018d58ea5fde0a1dbe9054dd2e31fdf67` (error-result contract regression); `ad510629e0778b61265a5c8f97ee4e7f4912de87` (latest plan update).
