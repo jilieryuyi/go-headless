@@ -55919,10 +55919,38 @@ func TestOpenTypeGPOSMixedNestedContextualFormsRollbackOnDescendantError(t *test
 			}
 			terminal := gposPairLookup{
 				lookupListIndex: 2,
-				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 19}},
+				format1: map[uint32]gposPairAdjustment{
+					uint32(10)<<16 | uint32(11): {XPlacement: 19, SecondXPlacement: 23},
+				},
 			}
-			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 3, YOffset: -4, Advance: 12}}
+			clusters := []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true, XOffset: 3, YOffset: -4, Advance: 12},
+				{GlyphID: 11, HasGlyph: true, XOffset: 5, YOffset: 6, Advance: 8},
+			}
 			before := append([]ShapedCluster(nil), clusters...)
+
+			// Prove the nested PairPos dependency mutates both the target and
+			// its neighboring glyph before the later missing descendant fails.
+			controlClusters := append([]ShapedCluster(nil), clusters...)
+			controlParent := parent
+			controlChild := child
+			if parentChained {
+				controlChild.contextual = append([]gposContextRule(nil), child.contextual...)
+				controlChild.contextual[0].Records = append([]gposLookupRecord(nil), child.contextual[0].Records[:1]...)
+			} else {
+				controlChild.chainedContextual = append([]gposContextRule(nil), child.chainedContextual...)
+				controlChild.chainedContextual[0].Records = append([]gposLookupRecord(nil), child.chainedContextual[0].Records[:1]...)
+			}
+			if _, _, controlErr := applyGPOSContextualLookupAt(
+				controlClusters, []gposPairLookup{controlParent, controlChild, terminal}, 0, 0, 1,
+				make(map[gposContextualExecutionKey]bool), 0,
+			); controlErr != nil {
+				t.Fatalf("nested PairPos success control: %v", controlErr)
+			}
+			if reflect.DeepEqual(controlClusters, clusters) {
+				t.Fatal("nested PairPos control did not mutate target and neighboring glyph")
+			}
+
 			_, _, err := applyGPOSContextualLookupAt(
 				clusters, []gposPairLookup{parent, child, terminal}, 0, 0, 1,
 				make(map[gposContextualExecutionKey]bool), 0,
