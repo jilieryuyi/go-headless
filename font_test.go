@@ -37364,6 +37364,19 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 		binary.BigEndian.PutUint16(record[4:6], uint16(i))
 	}
 	f.Add(maxFragmented, uint16(65535))
+	// Maximum record count: one ordered one-glyph range for every valid
+	// glyph ID. This reaches the uint16 record-count limit exactly.
+	maxRecordCount := make([]byte, 4+65535*6)
+	binary.BigEndian.PutUint16(maxRecordCount[0:2], 2)
+	binary.BigEndian.PutUint16(maxRecordCount[2:4], 65535)
+	for i := 0; i < 65535; i++ {
+		record := maxRecordCount[4+i*6 : 10+i*6]
+		glyph := uint16(i)
+		binary.BigEndian.PutUint16(record[0:2], glyph)
+		binary.BigEndian.PutUint16(record[2:4], glyph)
+		binary.BigEndian.PutUint16(record[4:6], uint16(i))
+	}
+	f.Add(maxRecordCount, uint16(65535))
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount uint16) {
 		if len(data) < 2 || binary.BigEndian.Uint16(data[:2]) != 2 {
 			return
