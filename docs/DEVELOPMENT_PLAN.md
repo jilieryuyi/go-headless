@@ -6,7 +6,7 @@
 - [x] Verify filtered intermediate marks do not consume per-Lookup attachment match state.
 - [x] Verify skipped intermediate advances remain represented in attachment positioning geometry.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
-- [x] Commit directly to `main`: `6b8d5283` and `34b7860f`.
+- [x] Commit directly to `main`: `6b8d5283`, `34b7860f`, and `0f725bc6` (keeps the MarkToMark parent in the selected attachment class).
 - [ ] Run the focused MarkAttachmentType regressions and full local suite.
 
 **Status:** IN PROGRESS — coverage now exercises MarkAttachmentType filtering in MarkToBase, MarkToLigature, and MarkToMark. Runtime validation is pending; CI results are ignored.
