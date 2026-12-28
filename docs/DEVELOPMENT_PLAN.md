@@ -4,9 +4,9 @@
 - [x] Preserve the table-scoped fallback for legacy nested fixtures whose extension payload lies beyond the current Lookup's own range.
 - [x] Retain the existing GSUB ExtensionSubst selection/execution and malformed-target regression coverage in `font_test.go`.
 - [x] Commit directly to `main`: `cd9c7817`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — both repeated GSUB ExtensionSubst sibling-boundary scans are logarithmic; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — both indexed GSUB ExtensionSubst sibling-boundary paths pass in the user's full-suite run.
 
 **Acceptance:** Existing ExtensionSubst selection, execution, malformed-offset, and sibling-boundary tests pass without changing legacy fallback semantics.
 
