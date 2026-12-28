@@ -47347,6 +47347,36 @@ func TestGPOSAttachmentLookupFlagsCommitDoesNotAliasStagedJournals(t *testing.T)
 	}
 }
 
+func TestGPOSAttachmentLookupFlagsCommitPreservesCursiveJournal(t *testing.T) {
+	const originalPair = uint64(1)<<32 | 2
+	const stagedPair = uint64(3)<<32 | 4
+	destination := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{5: true},
+		priorMarkToBaseAttachments: map[int]bool{6: true},
+		matchedCursivePairs:        map[uint64]bool{originalPair: true},
+	}
+	staged := &gposPairLookup{
+		matchedAttachmentGlyphs:    map[int]bool{7: true},
+		priorMarkToBaseAttachments: map[int]bool{8: true},
+		matchedCursivePairs:        map[uint64]bool{stagedPair: true},
+	}
+
+	commitGPOSAttachmentLookupFlags(destination, staged)
+
+	if !reflect.DeepEqual(destination.matchedCursivePairs, map[uint64]bool{originalPair: true}) {
+		t.Fatalf("attachment journal commit changed the destination CursivePos journal: got %#v, want %#v", destination.matchedCursivePairs, map[uint64]bool{originalPair: true})
+	}
+	staged.matchedCursivePairs[stagedPair] = false
+	staged.matchedCursivePairs[uint64(9)<<32|10] = true
+	if !reflect.DeepEqual(destination.matchedCursivePairs, map[uint64]bool{originalPair: true}) {
+		t.Fatalf("destination CursivePos journal aliases the staged lookup: got %#v", destination.matchedCursivePairs)
+	}
+	if !reflect.DeepEqual(destination.matchedAttachmentGlyphs, map[int]bool{7: true}) ||
+		!reflect.DeepEqual(destination.priorMarkToBaseAttachments, map[int]bool{8: true}) {
+		t.Fatalf("attachment journals were not independently committed: matched=%#v prior=%#v", destination.matchedAttachmentGlyphs, destination.priorMarkToBaseAttachments)
+	}
+}
+
 func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
