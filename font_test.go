@@ -13601,6 +13601,57 @@ func TestOpenTypeGPOSValueRecordRollsBackVariationCacheOnDeviceError(t *testing.
 	}
 }
 
+func TestOpenTypeGPOSValueRecordRollbackPreservesPreviousCacheGeneration(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0.25, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.5}})
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	initial, err := context.variationCache.evaluate(valid, context)
+	if err != nil {
+		t.Fatalf("prime original cache generation: %v", err)
+	}
+	if initial.Delta != 8 {
+		t.Fatalf("original generation delta = %v, want 8", initial.Delta)
+	}
+
+	// A failed ValueRecord in a new coordinate generation must restore the
+	// previous successful generation, not leave the cache bound to the new
+	// coordinates or discard the older reusable entry.
+	context.Coordinates[0] = 0.75
+	cluster := &ShapedCluster{XOffset: 2, YOffset: 3, Advance: 7}
+	before := *cluster
+	value := gposPairAdjustment{
+		XPlacement: 5, YPlacement: 6,
+		Devices: [8]*gposDeviceTable{valid, invalid},
+	}
+	if err := applyOpenTypeGPOSValueRecord(cluster, value, 1, context); err == nil {
+		t.Fatal("SinglePos unexpectedly succeeded with an invalid later Device field")
+	}
+	if *cluster != before {
+		t.Fatalf("failed SinglePos modified cluster: got %+v want %+v", *cluster, before)
+	}
+	cache := context.variationCache
+	if cache.count != 1 || !cache.contextSet || cache.coordinates[0] != 0.5 ||
+		cache.values[0].Delta != 8 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 {
+		t.Fatalf("failed generation switch did not restore original cache: count=%d contextSet=%t coordinates=%v values=%+v keys=(%d,%d)",
+			cache.count, cache.contextSet, cache.coordinates, cache.values[:cache.count],
+			cache.outerIndices[0], cache.innerIndices[0])
+	}
+
+	context.Coordinates[0] = 0.5
+	reused, err := cache.evaluate(valid, context)
+	if err != nil {
+		t.Fatalf("reuse original cache generation after rollback: %v", err)
+	}
+	if reused.Delta != 8 {
+		t.Fatalf("restored cache delta = %v, want 8", reused.Delta)
+	}
+}
+
 func TestOpenTypeGPOSPairValueRecordsAreAtomic(t *testing.T) {
 	left := &ShapedCluster{XOffset: 3, YOffset: 4, Advance: 20, YAdvance: 1}
 	right := &ShapedCluster{XOffset: math.MaxFloat64, YOffset: -2, Advance: 10, YAdvance: 0}
