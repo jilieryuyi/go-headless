@@ -60647,3 +60647,145 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 		})
 	}
 }
+
+
+// TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF verifies parent ContextPos and child ChainContextPos use
+// independent LookupFlags and GDEF definitions when mapping SequenceIndex
+// across Marks. The two cases deliberately reverse which lookup ignores the
+// Mark; a deep failure must still roll back the terminal SinglePos.
+func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T) {
+	tests := []struct {
+		name          string
+		clusters      []ShapedCluster
+		parentFlag    uint16
+		parentGDEF    *gposGlyphDefinition
+		childFlag     uint16
+		childGDEF     *gposGlyphDefinition
+		parentInput   [][]uint16
+		parentSequence uint16
+		childBacktrack [][]uint16
+	}{
+		{
+			name: "parent ignores mark while child matches it",
+			clusters: []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // Parent GDEF: Mark; child GDEF: Base.
+				{GlyphID: 10, HasGlyph: true},
+				{Text: "layout-only cluster"},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			parentFlag: 0x0008,
+			parentGDEF: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 0, 0, 3}, hasGlyphClassDef: true,
+			},
+			childFlag: 0,
+			childGDEF: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 0, 0, 1}, hasGlyphClassDef: true,
+			},
+			parentInput: [][]uint16{{10}, {11}},
+			parentSequence: 1,
+			childBacktrack: [][]uint16{{10}, {3}},
+		},
+		{
+			name: "child ignores mark while parent matches it",
+			clusters: []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true}, // Parent GDEF: Base; child GDEF: Mark.
+				{Text: "layout-only cluster"},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			parentFlag: 0,
+			parentGDEF: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 0, 0, 1}, hasGlyphClassDef: true,
+			},
+			childFlag: 0x0008,
+			childGDEF: &gposGlyphDefinition{
+				glyphClasses: []uint16{0, 0, 0, 3}, hasGlyphClassDef: true,
+			},
+			parentInput: [][]uint16{{10}, {3}, {11}},
+			parentSequence: 2,
+			childBacktrack: [][]uint16{{10}, {9}},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := validateGPOSLookupFlag(tt.parentFlag, 0, tt.parentGDEF); err != nil {
+				t.Fatalf("parent GDEF does not satisfy LookupFlag %#x: %v", tt.parentFlag, err)
+			}
+			if err := validateGPOSLookupFlag(tt.childFlag, 0, tt.childGDEF); err != nil {
+				t.Fatalf("child GDEF does not satisfy LookupFlag %#x: %v", tt.childFlag, err)
+			}
+			makeLookups := func(includeFailure bool) []gposPairLookup {
+				records := []gposLookupRecord{{
+					SequenceIndex: 0, LookupListIndex: 2,
+				}}
+				if includeFailure {
+					records = append(records, gposLookupRecord{
+						SequenceIndex: 0, LookupListIndex: 99,
+					})
+				}
+				return []gposPairLookup{
+					{
+						lookupListIndex: 0,
+						lookupFlag: tt.parentFlag,
+						glyphDefinition: tt.parentGDEF,
+						contextual: []gposContextRule{{
+							Input: tt.parentInput,
+							Records: []gposLookupRecord{{
+								SequenceIndex: tt.parentSequence, LookupListIndex: 1,
+							}},
+						}},
+					},
+					{
+						lookupListIndex: 1,
+						lookupFlag: tt.childFlag,
+						glyphDefinition: tt.childGDEF,
+						chainedContextual: []gposContextRule{{
+							Backtrack: tt.childBacktrack,
+							Input: [][]uint16{{11}},
+							Records: records,
+						}},
+					},
+					{
+						lookupListIndex: 2,
+						single: map[uint16]gposPairAdjustment{
+							11: {XPlacement: 47},
+						},
+					},
+				}
+			}
+
+			// The nested child must use its own GDEF and LookupFlag rather
+			// than inheriting the parent's Mark classification or filter.
+			success := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 2); err != nil {
+				t.Fatalf("execute independent parent/child filters: %v", err)
+			}
+			if got := success[4].XOffset; got != 47 {
+				t.Fatalf("nested target XOffset = %g, want 47; clusters=%+v", got, success)
+			}
+			for i := range tt.clusters {
+				if i == 4 {
+					continue
+				}
+				if !reflect.DeepEqual(success[i], tt.clusters[i]) {
+					t.Fatalf("nested filters changed non-target cluster %d: got %+v, want %+v",
+						i, success[i], tt.clusters[i])
+				}
+			}
+
+			// The leaf SinglePos runs before the missing sibling reference.
+			// No staged mutation may escape either contextual transaction.
+			failed := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 2); err == nil ||
+				!strings.Contains(err.Error(), "LookupList index 99") {
+				t.Fatalf("deep descendant failure = %v, want missing LookupList index 99", err)
+			}
+			if !reflect.DeepEqual(failed, tt.clusters) {
+				t.Fatalf("independent-filter failure escaped nested transaction: got %#v, want %#v",
+					failed, tt.clusters)
+			}
+		})
+	}
+}
