@@ -406,10 +406,19 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	if context != nil && context.variationCache != nil {
 		cache = context.variationCache
 	}
-	return applyOpenTypeGPOSValueRecordFields(cluster, [4]float64{
+	// A SinglePos ValueRecord can evaluate several Device fields. Keep its
+	// memoization writes atomic with the cluster update: a later malformed
+	// VariationIndex must not leave an earlier field cached after this record
+	// fails. PairPos applies the same rule across both ValueRecords below.
+	cacheSnapshot := *cache
+	if err := applyOpenTypeGPOSValueRecordFields(cluster, [4]float64{
 		float64(value.XPlacement), float64(value.YPlacement),
 		float64(value.XAdvance), float64(value.YAdvance),
-	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, cache)
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, cache); err != nil {
+		*cache = cacheSnapshot
+		return err
+	}
+	return nil
 }
 
 // applyOpenTypeGPOSValueRecordFields applies one four-coordinate ValueRecord
