@@ -558,7 +558,9 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 	if !device.VariationIndex {
 		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 	}
-	if cache.count < 0 || cache.count > len(cache.outerIndices) || (!cache.contextSet && cache.count != 0) {
+	if cache.count < 0 || cache.count > len(cache.outerIndices) ||
+		(!cache.contextSet && cache.count != 0) ||
+		(cache.contextSet && (cache.count == 0 || cache.store == nil)) {
 		return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache state")
 	}
 	// Outer/inner indices are meaningful only within one ItemVariationStore
