@@ -27046,6 +27046,8 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainExpansion(t *testing.T) 
 		Input: [][]uint16{{1}, {2}, {3}, {4}},
 		Records: []openTypeSubstitutionLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 0, LookupListIndex: 10},
+			{SequenceIndex: 0, LookupListIndex: 11},
 			{SequenceIndex: 2, LookupListIndex: 12},
 		},
 	}
@@ -27062,7 +27064,11 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainExpansion(t *testing.T) 
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{12: {{3: 30}}},
+		map[uint16]openTypeSingleSubstitutionLookup{
+			10: {{10: 20}},
+			11: {{20: 21}},
+			12: {{3: 30}},
+		},
 		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
 		nil, nil, nil,
 		map[uint16][]*openTypeChainContextSubstitutionRule{7: {nested}},
@@ -27080,7 +27086,7 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainExpansion(t *testing.T) 
 	if len(removed) != 0 {
 		t.Fatalf("nested chain expansion unexpectedly removed source positions: %v", removed)
 	}
-	wantGlyphs := []uint16{10, 11, 2, 30, 4}
+	wantGlyphs := []uint16{21, 11, 2, 30, 4}
 	wantTexts := []string{"a", "", "b", "c", "d"}
 	if len(clusters) != len(wantGlyphs) {
 		t.Fatalf("nested chain expansion produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
