@@ -18688,6 +18688,39 @@ func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 	}
 }
 
+func TestOpenTypeContextRuleMatcherScansVisibleStreamWithoutLosingIndices(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 6, HasGlyph: true},
+		{GlyphID: 8, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true}, // Ignored mark in backtrack.
+		{GlyphID: 10, HasGlyph: true}, // Current glyph must remain eligible.
+		{Text: "\\uFE0F"}, // Non-glyph cluster.
+		{GlyphID: 3, HasGlyph: true}, // Ignored mark between input glyphs.
+		{GlyphID: 12, HasGlyph: true},
+		{GlyphID: 14, HasGlyph: true},
+		{GlyphID: 3, HasGlyph: true}, // Ignored mark before lookahead.
+		{Text: "\\uFE0F"}, // Non-glyph cluster.
+		{GlyphID: 16, HasGlyph: true},
+		{GlyphID: 18, HasGlyph: true},
+	}
+	classes := make([]uint16, 32)
+	classes[3] = 3
+	lookup := &gposPairLookup{
+		lookupFlag: 0x0008, // IgnoreMarks.
+		glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
+	}
+	rule := gposContextRule{
+		Backtrack: [][]uint16{{8}, {6}},
+		Input: [][]uint16{{10}, {12}, {14}},
+		Lookahead: [][]uint16{{16}, {18}},
+	}
+	indices, matched := matchOpenTypeContextRuleWithLookup(clusters, 3, rule, lookup)
+	want := []int{3, 6, 7}
+	if !matched || !reflect.DeepEqual(indices, want) {
+		t.Fatalf("visible-stream input indices = %v, matched=%v; want %v", indices, matched, want)
+	}
+}
+
 func TestNextVisibleOpenTypeContextGlyphSkipsFilteredAndNonGlyphClusters(t *testing.T) {
 	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2, 3}}
 	lookup := &gposPairLookup{lookupFlag: 0x0006, glyphDefinition: gdef}
