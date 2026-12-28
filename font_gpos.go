@@ -1598,15 +1598,24 @@ func gposLookupEntryIsSparsePositioningOnly(lookups []gposPairLookup, lookupList
 }
 
 func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupListIndex int) (singleOnly, hasRecords bool, err error) {
+	// Multiple rules commonly reference the same positioning LookupList
+	// entry. Classify each dependency once rather than rescanning all parsed
+	// subtables for every PosLookupRecord.
+	classified := make(map[int]bool)
 	for _, parent := range lookups {
 		if parent.lookupListIndex != lookupListIndex { continue }
 		for _, rules := range [][]gposContextRule{parent.contextual, parent.chainedContextual} {
 			for _, rule := range rules {
 				for _, record := range rule.Records {
 					hasRecords = true
-					ok, validationErr := gposLookupEntryIsSparsePositioningOnly(lookups, int(record.LookupListIndex))
+					dependencyIndex := int(record.LookupListIndex)
+					if classified[dependencyIndex] {
+						continue
+					}
+					ok, validationErr := gposLookupEntryIsSparsePositioningOnly(lookups, dependencyIndex)
 					if validationErr != nil { return false, true, validationErr }
 					if !ok { return false, true, nil }
+					classified[dependencyIndex] = true
 				}
 			}
 		}
@@ -1615,8 +1624,14 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 }
 
 func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
+	// A rule can contain multiple records targeting the same LookupList
+	// entry. Validate and classify each dependency once per matched rule.
+	validated := make(map[int]bool, len(records))
 	for _, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
+		if validated[lookupListIndex] {
+			continue
+		}
 		found := false
 		for _, lookup := range lookups {
 			if lookup.lookupListIndex != lookupListIndex { continue }
@@ -1626,6 +1641,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		ok, err := gposLookupEntryIsSparsePositioningOnly(lookups, lookupListIndex)
 		if err != nil { return false, err }
 		if !found || !ok { return false, nil }
+		validated[lookupListIndex] = true
 	}
 	// Save each target immediately before its record. Repeated targets are
 	// intentional: reverse replay restores the exact pre-transaction value.

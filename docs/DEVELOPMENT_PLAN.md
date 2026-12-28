@@ -1,3 +1,19 @@
+## Stage 395 — Deduplicate contextual dependency preflight (2026-12-28)
+
+- [x] Cache sparse-positioning classification by referenced LookupList index during whole-Lookup dependency preflight.
+- [x] Cache LookupFlag validation and sparse dependency classification once per distinct referenced LookupList entry within each matched rule.
+- [x] Preserve missing-dependency detection and reject non-sparse dependency graphs exactly as before.
+- [x] Preserve validation timing: referenced LookupFlags are still validated when a matching PosLookupRecord is executed, not merely because an unselected rule references the entry.
+- [x] Keep changes in existing `font_gpos.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark repeated-reference rules to verify reduced work and ensure no regression in ordinary single-reference cases.
+
+**Status:** IMPLEMENTED ON MAIN — repeated PosLookupRecords that reference the same LookupList entry no longer trigger repeated whole-slice dependency classification and per-rule flag validation. Local validation and targeted performance evidence are pending.
+
+**Acceptance:** Duplicate references preserve exact execution/error semantics while each distinct dependency is preflight-classified once per top-level lookup and validated once per matched rule.
+
+---
+
 ## Stage 394 — Validate contextual GPOS LookupFlags once per whole Lookup (2026-12-28)
 
 - [x] Move whole-entry LookupFlag validation out of the per-cluster-position loop and perform it once before either sparse or staged contextual execution.
