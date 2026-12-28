@@ -52409,6 +52409,49 @@ func TestGPOSVariationDeviceCacheSortsReverseEncounterOrder(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.T) {
+	store := &itemVariationStore{AxisCount: 1}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	for _, tt := range []struct {
+		name        string
+		coordinates []float64
+	}{
+		{name: "NaN", coordinates: []float64{math.NaN()}},
+		{name: "positive infinity", coordinates: []float64{math.Inf(1)}},
+		{name: "below normalized range", coordinates: []float64{-1.01}},
+		{name: "above normalized range", coordinates: []float64{1.01}},
+		{name: "axis count mismatch", coordinates: []float64{0.25, 0.5}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cache := gposVariationDeviceCache{
+				outerIndices: [32]uint16{0},
+				innerIndices: [32]uint16{0},
+				values:       [32]gposDeviceAdjustment{{Delta: 7, Variation: true}},
+				count:        1,
+				store:        store,
+				coordinates:  append([]float64(nil), tt.coordinates...),
+				contextSet:   true,
+			}
+			before := cache
+			before.coordinates = append([]float64(nil), cache.coordinates...)
+			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: tt.coordinates}); err == nil {
+				t.Fatal("cache hit accepted invalid normalized variation coordinates")
+			}
+			if cache.outerIndices != before.outerIndices || cache.innerIndices != before.innerIndices ||
+				cache.values != before.values || cache.count != before.count ||
+				cache.store != before.store || cache.contextSet != before.contextSet ||
+				len(cache.coordinates) != len(before.coordinates) {
+				t.Fatalf("invalid coordinate rejection changed cache state: got %+v, want %+v", cache, before)
+			}
+			for i := range cache.coordinates {
+				if math.Float64bits(cache.coordinates[i]) != math.Float64bits(before.coordinates[i]) {
+					t.Fatalf("invalid coordinate rejection changed cache coordinate %d: got %v, want %v", i, cache.coordinates[i], before.coordinates[i])
+				}
+			}
+		})
+	}
+}
+
 func TestGPOSVariationDeviceCacheRejectsCorruptEntries(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
