@@ -4,6 +4,7 @@
 - [x] Make the child context explicitly consume a following Mark and route its LookupRecord to a leaf SingleSubst.
 - [x] Assert the parent matches its Base input and the child substitutes the Mark that only the child's own LookupFlag permits.
 - [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: test `c9771399999fdc72dd57e9f0e9c3a56c422df019`, plan `b0d307d800619adff31291f1d09aec5ece035478`.
 - [ ] Run gofmt and the focused Stage 4264–4267 GSUB ContextSubst/ChainContextSubst regressions locally.
 - [ ] Run the nested contextual lookup flag tests and the full local suite. CI results are ignored.
 
