@@ -15651,3 +15651,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** REGRESSION ASSERTIONS COMMITTED; local Go test execution and formatting validation pending. No production behavior changed in this stage; CI remains ignored.
 
 **Commit:** `d18649462ddf9150efa6879774ff20192887a635`.
+
+
+## Font Stage 4345 — cover successful MarkToMark cache publication (2026-12-28)
+
+- [x] Add a wrapper-level success regression for MarkToMark when the caller's VariationIndex cache is initially nil.
+- [x] Assert that successful positioning publishes exactly one memoized VariationIndex entry and produces the expected mark offset.
+- [x] Keep the regression in the existing `font_test.go`; no production behavior changed.
+- [ ] Run the MarkToMark publication/rollback tests together with MarkToBase and MarkToLigature wrapper/cache-sharing tests.
+- [ ] Run the full local Go suite after focused tests pass.
+
+**Status:** SUCCESS-PUBLICATION REGRESSION COMMITTED; local Go execution and formatting validation pending. CI remains ignored.
+
+**Commit:** `08f2d5366041a2ca6c6b319fabee45ea9ce6139e`.
