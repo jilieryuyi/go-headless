@@ -4252,7 +4252,10 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 		classDefOffset < headerEnd || classDefOffset > len(data)-4 || coverageOffset == classDefOffset {
 		return nil, errors.New("goheadless: invalid GPOS ContextPos format 2 header or child offset")
 	}
-	setOffsets := make([]int, 0, classSetCount)
+	// Collect ClassSet and child-table boundaries directly into one slice.
+	// This avoids allocating a second copy solely to append the two fixed child
+	// offsets before sorting and duplicate-boundary validation.
+	siblings := make([]int, 0, classSetCount+2)
 	for i := 0; i < classSetCount; i++ {
 		offset := int(binary.BigEndian.Uint16(data[8+i*2:]))
 		if offset == 0 {
@@ -4261,9 +4264,11 @@ func parseOpenTypeContextPositionFormat2(data []byte, glyphCount, lookupCount ui
 		if offset < headerEnd || offset > len(data)-2 {
 			return nil, errors.New("goheadless: GPOS ContextPos PosClassSet offset out of bounds")
 		}
-		setOffsets = append(setOffsets, offset)
+		siblings = append(siblings, offset)
 	}
-	siblings, err := sortOpenTypeContextSiblingOffsetsOwned(append(append([]int(nil), setOffsets...), coverageOffset, classDefOffset))
+	siblings = append(siblings, coverageOffset, classDefOffset)
+	var err error
+	siblings, err = sortOpenTypeContextSiblingOffsetsOwned(siblings)
 	if err != nil {
 		return nil, err
 	}
