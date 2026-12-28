@@ -59706,4 +59706,23 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 	if len(context.variationCache.coordinates) != 1 || &context.variationCache.coordinates[0] != cacheCoordinate {
 		t.Fatal("second shared child failure replaced caller cache coordinate storage")
 	}
+
+	// Retry the same parent Lookup with the same caller-owned device context.
+	// A failed transaction must not leave stale child contexts or staged cache
+	// entries that affect a later successful execution.
+	retry := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(retry, makeLookups(false), 0, 1, context); err != nil {
+		t.Fatalf("retry repeated shared child after rollback: %v", err)
+	}
+	if retry[1].Advance != 12 || retry[2].Advance != 12 {
+		t.Fatalf("repeated shared child retry advances = (%g,%g), want (12,12); clusters=%+v",
+			retry[1].Advance, retry[2].Advance, retry)
+	}
+	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
+		t.Fatalf("successful retry mutated caller-owned cache: got %+v, want %+v",
+			*context.variationCache, beforeCache)
+	}
+	if len(context.variationCache.coordinates) != 1 || &context.variationCache.coordinates[0] != cacheCoordinate {
+		t.Fatal("successful retry replaced caller cache coordinate storage")
+	}
 }
