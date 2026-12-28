@@ -1,3 +1,17 @@
+## Stage 378 — Record binary-search wide-Coverage measurements and complete paired comparison (2026-12-28)
+
+- [x] Receive ten local runs of the binary-search `wide_coverage` workload on Windows amd64 / Intel i5-8500.
+- [x] Record the measured range: 124.1–126.2 ns/op; 24 B/op; 1 alloc/op.
+- [ ] Obtain ten or more runs of `wide_coverage_linear` from the same checkout and machine.
+- [ ] Compare medians and spread before deciding whether to retain binary search or introduce a size threshold.
+- [ ] Preserve all existing GPOS correctness tests and avoid adding a test file.
+
+**Status:** BINARY PATH MEASURED — the reported ten-run result is stable around 125 ns/op. The user selected only the `wide_coverage` sub-benchmark, so the linear control has not yet been measured. No speedup percentage or strategy decision is claimed until the matching linear result is available.
+
+**Acceptance:** Both algorithms are measured with identical 256-element candidate sets, matching glyph at the final entry, and identical traversal and allocation behavior.
+
+---
+
 ## Stage 377 — Ensure the paired wide-Coverage benchmark shares the same candidate data (2026-12-28)
 
 - [x] Audit Stage 376 after reviewing the user's benchmark output.
