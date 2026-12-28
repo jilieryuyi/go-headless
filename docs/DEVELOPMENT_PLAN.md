@@ -2,7 +2,7 @@
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
 - Latest GPOS code commits: `346918dbc77451f6cf4bfaa1a1ccec313f8c99ff` (selected MarkToMark execution boundary) and `67efae62d00fdea4058fbfae73b14f447a4a2e9d` (selected CursivePos execution boundary).
-- Current active work: Font Stages 4327–4330. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback tests and the relevant broader local suite pass.
+- Current active work: Font Stages 4327–4331. Implementations and regressions are committed; local formatting/runtime validation remains **pending**. Do not mark these stages complete until focused selected GPOS cache/rollback and nested attachment tests plus the relevant broader local suite pass.
 - Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
 - Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
 - CI is explicitly excluded from progress decisions.
@@ -10,6 +10,20 @@
 
 ---
 
+
+## Font Stage 4331 — Verify nested attachment Lookup cache reuse (2026-12-28)
+
+- [x] Audit the referenced-Lookup context registry: child Lookup contexts are isolated from the parent and retained by LookupList index for repeated PosLookupRecords within one matched parent rule.
+- [x] Add a regression for repeated PosLookupRecords targeting two different marks through the same nested MarkToBase Lookup.
+- [x] Assert the nested attachment Lookup evaluates a shared VariationIndex only once, retains a child-owned cache, and leaves the parent cache unchanged.
+- [ ] Run focused repeated nested attachment/PairPos cache tests and contextual attachment rollback tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4327–4331.
+
+**Status:** REGRESSION COMMITTED — local gofmt, compilation, and runtime validation pending. This closes a coverage gap: repeated nested cache reuse was already tested for SinglePos and PairPos, but not for attachment Lookup execution. The new case reuses the existing `font_test.go`; no test file was added. CI remains excluded.
+
+**Commit:** `19af060e9679afbc1efcd92e4bd4e972cb53060a`.
+
+---
 
 ## Font Stage 4330 — Make selected base/ligature attachment boundaries explicit (2026-12-28)
 
