@@ -1025,7 +1025,9 @@ func openTypeCoverageTableSize(data []byte) (int, error) {
 	}
 }
 
-func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAdjustment, minimumOffset, coverageOffset int, deviceOffsets []int) error {
+// deviceCache is scoped to one subtable and its fixed sibling boundaries.
+// Decoded Device tables are immutable and may be shared by ValueRecords.
+func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAdjustment, minimumOffset, coverageOffset int, deviceOffsets []int, deviceCache map[uint16]*gposDeviceTable) error {
 	if value == nil {
 		return nil
 	}
@@ -1036,6 +1038,10 @@ func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAd
 		offset := int(rawOffset)
 		if offset < minimumOffset || offset > len(subtable)-6 || offset == coverageOffset {
 			return fmt.Errorf("goheadless: GPOS ValueRecord Device offset %d overlaps inline data or Coverage", offset)
+		}
+		if device, ok := deviceCache[rawOffset]; ok {
+			value.Devices[i] = device
+			continue
 		}
 		end := len(subtable)
 		if coverageOffset > offset {
@@ -1055,6 +1061,7 @@ func resolveOpenTypeValueRecordDevicesBounded(subtable []byte, value *gposPairAd
 			return err
 		}
 		value.Devices[i] = &device
+		deviceCache[rawOffset] = &device
 	}
 	return nil
 }
@@ -1153,8 +1160,9 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 		return nil, errors.New("goheadless: GPOS SinglePos ValueRecord count differs from Coverage")
 	}
 
+	deviceCache := make(map[uint16]*gposDeviceTable, len(deviceOffsets))
 	for i := range values {
-		if err := resolveOpenTypeValueRecordDevicesBounded(data, &values[i], recordEnd, coverageOffset, deviceOffsets); err != nil {
+		if err := resolveOpenTypeValueRecordDevicesBounded(data, &values[i], recordEnd, coverageOffset, deviceOffsets, deviceCache); err != nil {
 			return nil, err
 		}
 		if format == 1 {
@@ -1308,10 +1316,11 @@ func parseOpenTypePairPositionFormat1(data []byte, glyphCount uint16) (map[uint3
 	if len(coverage) != pairSetCount {
 		return nil, errors.New("goheadless: GPOS PairSet count does not match Coverage")
 	}
+	deviceCache := make(map[uint16]*gposDeviceTable, len(deviceOffsets))
 	for i := range pairs {
 		pairs[i].key = uint32(coverage[pairs[i].key>>16])<<16 | uint32(uint16(pairs[i].key))
 		for _, value := range []*gposPairAdjustment{&pairs[i].first, &pairs[i].second} {
-			if err := resolveOpenTypeValueRecordDevicesBounded(data, value, headerEnd, coverageOffset, allOffsets); err != nil {
+			if err := resolveOpenTypeValueRecordDevicesBounded(data, value, headerEnd, coverageOffset, allOffsets, deviceCache); err != nil {
 				return nil, err
 			}
 		}
