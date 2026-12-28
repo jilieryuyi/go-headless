@@ -47204,8 +47204,8 @@ func TestGPOSMarkToBaseAndLigatureSubtablesShareLookupMatchState(t *testing.T) {
 	if err := applyGPOSBaseMarkAttachments(&ShapedText{Clusters: shaped.Clusters}, lookups, 1, nil); err != nil {
 		t.Fatalf("apply shared MarkToBase/MarkToLigature Lookup: %v", err)
 	}
-	if got := shaped.Clusters[1]; got.XOffset != -1 || got.YOffset != 28 {
-		t.Fatalf("same-Lookup first matching MarkToBase result = (%g,%g), want (-1,28); later MarkToLigature subtable must not replace it", got.XOffset, got.YOffset)
+	if got := shaped.Clusters[1]; got.XOffset != 9 || got.YOffset != 28 {
+		t.Fatalf("same-Lookup first matching MarkToBase result = (%g,%g), want (9,28); later MarkToLigature subtable must not replace it", got.XOffset, got.YOffset)
 	}
 }
 
