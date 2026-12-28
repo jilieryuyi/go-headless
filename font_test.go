@@ -61320,3 +61320,57 @@ func TestGPOSSparseRollbackRestoresOverlappingPairPosNeighbors(t *testing.T) {
 		}
 	}
 }
+
+
+// TestGPOSSparseRollbackPreservesPreexistingCallerJournalEntries verifies a
+// nested sparse PairPos failure keeps earlier caller snapshots while adding
+// original values for newly touched neighbors and later sibling targets.
+func TestGPOSSparseRollbackPreservesPreexistingCallerJournalEntries(t *testing.T) {
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): {XAdvance: 2, SecondXAdvance: 3},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			single: map[uint16]gposPairAdjustment{
+				13: {XAdvance: -100},
+			},
+		},
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 2},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 21, XOffset: 4},
+		{GlyphID: 12, HasGlyph: true, Advance: 22, XOffset: 5},
+		{GlyphID: 13, HasGlyph: true, Advance: 23, XOffset: 6},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	outerSnapshot := ShapedCluster{GlyphID: 11, HasGlyph: true, Advance: 11, XOffset: 1}
+	journal := map[int]ShapedCluster{1: outerSnapshot}
+
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, lookups, records, []int{1, 3}, 1,
+		nil, 0, nil, journal,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse transaction = (matched=%v, err=%v), want negative-advance failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("failed sparse transaction leaked PairPos changes: got %#v, want %#v", failed, initial)
+	}
+	if got := journal[1]; !reflect.DeepEqual(got, outerSnapshot) {
+		t.Fatalf("sparse transaction overwrote caller journal entry: got %#v, want %#v", got, outerSnapshot)
+	}
+	for _, index := range []int{2, 3} {
+		if got, ok := journal[index]; !ok || !reflect.DeepEqual(got, initial[index]) {
+			t.Fatalf("sparse transaction journal[%d] = (%#v, %v), want pre-sparse cluster %#v",
+				index, got, ok, initial[index])
+		}
+	}
+}
