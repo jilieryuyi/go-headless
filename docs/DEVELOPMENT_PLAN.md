@@ -14,7 +14,7 @@
 ## Stage 380 — Measure the GPOS Coverage membership crossover by candidate-set size (2026-12-28)
 
 - [x] Extend the existing `BenchmarkOpenTypeContextRuleMatching` in `font_test.go`; no new test file.
-- [x] Add paired binary/linear workloads for 1, 2, 4, 8, 16, 32, 64, 128, and 256 candidates.
+- [x] Add paired binary/linear workloads for 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, and 4096 candidates to expose behavior well beyond the initial 256-glyph sample.
 - [x] Expand benchmark source to cover first, middle, and last hits plus misses, with identical ascending candidate sets and correctness assertions.
 - [x] Record user-local full-suite validation: `go test ./... -json -timeout=300s` passes.
 - [x] Record five-run candidate-size medians on Windows amd64 / Intel i5-8500 (ns/op; both strategies report 24 B/op and 1 alloc/op):
