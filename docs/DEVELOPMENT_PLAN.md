@@ -1,3 +1,20 @@
+## Font Stage 4158 — Correct PairPos variation fixture and cross-Lookup mark replacement (2026-12-28)
+
+- [x] Correct the PairPos VariationIndex fixture: XAdvance's Device field is slot 6; ValueRecord2 YPlacement remains slot 5. The earlier slot-2 fixture tested XPlacement and could not affect Advance.
+- [x] Track each mark's GPOS attachment contribution separately from its original offset during base/ligature attachment.
+- [x] When a distinct Lookup successfully attaches the same mark, remove the previous attachment contribution before retaining the new result; do not erase prior attachment state when the new Lookup fails to match.
+- [x] Preserve first-matching-subtable behavior within one Lookup through the existing per-Lookup matched-glyph map.
+- [x] Keep coverage in the existing `font_test.go` and implementation in `font_gpos.go`; no new test files.
+- [ ] Verify PairPos cache and MarkToLigature scope regressions locally, plus all GPOS contextual tests.
+- [ ] Resolve the remaining ChainContextPos duplicate-RuleSet diagnostic mismatch against the exact local source revision; current `main` has a pre-sort duplicate guard in `parseOpenTypeChainContextPositionFormat1`, so the reported generic error indicates the test binary may not contain that revision or the exercised path differs.
+- [ ] Obtain the fourth omitted failure from the latest full-suite output and continue the unresolved contextual allocation investigation.
+
+**Status:** IN_PROGRESS — PairPos fixture correction committed as `bef736d3`; mark attachment contribution replacement committed as `cbeb1558`. Local verification pending. The ChainContextPos diagnostic is not marked complete based on contradictory local output. CI results are ignored.
+
+**Acceptance:** PairPos VariationIndex updates the intended ValueRecord field and shares one cache result; a later successful mark attachment Lookup replaces only the prior attachment delta while failed lookups and same-Lookup subtable precedence remain unchanged; parser diagnostics match the actual executing source revision.
+
+---
+
 ## Font Stage 4157 — Eliminate contextual parent lookup escape allocation (2026-12-28)
 
 - [x] Trace the remaining record-free contextual allocation past the earlier Lookup-entry slice and local predicate closure removals.
