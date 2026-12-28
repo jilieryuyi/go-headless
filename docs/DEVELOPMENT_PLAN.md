@@ -1,3 +1,19 @@
+## Font Stage 4415 — cover base/ligature LookupFlag traversal in ChainContextPos (2026-12-29)
+
+- [x] Cover IgnoreBaseGlyphs exclusion in Backtrack, subsequent Input, and Lookahead.
+- [x] Cover IgnoreLigatures exclusion in Backtrack, subsequent Input, and Lookahead.
+- [x] Include unfiltered controls proving the visible base/ligature blocks the contextual sequence.
+- [x] Verify the filtered PosLookupRecord still targets the intended input glyph and leaves the excluded glyph unchanged.
+- [x] Keep the regression in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused ChainContextPos / LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses` in commit `1609f335f95293c55c4ffc0c20f056f2ca2dd2fd`. Six cases cover IgnoreBaseGlyphs and IgnoreLigatures across Backtrack, subsequent Input, and Lookahead. Every case first verifies that the unfiltered glyph blocks the rule, then verifies the LookupFlag skips it, preserves the PosLookupRecord target, and does not position the excluded glyph. No production code or new test file was added. Local formatting and runtime validation remain pending because this session has GitHub repository operations but no local Go checkout/test runner; CI results are intentionally ignored.
+
+**Acceptance:** ChainContextPos applies all non-mark LookupFlag class filters consistently in each context zone, without changing SequenceIndex mapping or mutating excluded glyphs.
+
+---
+
 ## Font Stage 4414 — cover mark-specific LookupFlag traversal in ChainContextPos (2026-12-29)
 
 - [x] Cover MarkAttachmentType exclusion in Backtrack, subsequent Input, and Lookahead.
