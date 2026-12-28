@@ -1,3 +1,19 @@
+## Font Stage 4237 — Verify nested GSUB MarkFilteringSet precedence (2026-12-28)
+
+- [x] Continue nested ChainContext LookupFlag coverage from Stage 4236 and inspect the shared mark-filter precedence contract.
+- [x] Add a regression in the existing `font_test.go` where a nested lookup sets both `UseMarkFilteringSet` and `MarkAttachmentType`.
+- [x] Make the nested ChainContext skip a mark excluded from its filtering set while retaining a set member whose attachment class does not match; assert the nested substitution reaches that retained glyph.
+- [x] Keep the test in the existing font test module; no new test file and no production code change.
+- [x] Commit directly to `main`: `e8a7ef8f87c39c3ce32af9e01b4121df32f2ef36`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested ChainContext/mark-filter tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — the precedence regression is committed; formatting, compilation, and execution have not yet been reported.
+
+**Acceptance:** When both flags are present on a nested GSUB lookup, `UseMarkFilteringSet` controls mark visibility: marks outside the selected set are skipped, and marks inside the set remain visible regardless of MarkAttachmentType class.
+
+---
+
 ## Font Stage 4236 — Verify nested GSUB ChainContext filtering across all context sequences (2026-12-28)
 
 - [x] Continue Stage 4235 after the user confirmed `gofmt -w font_test.go` passed; do not treat formatting as test execution.
