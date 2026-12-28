@@ -18688,6 +18688,31 @@ func TestOpenTypeGPOSContextRuleMatchesVisibleGlyphStream(t *testing.T) {
 	}
 }
 
+func TestNextVisibleOpenTypeContextGlyphSkipsFilteredAndNonGlyphClusters(t *testing.T) {
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{1, 0, 3, 2, 3}}
+	lookup := &gposPairLookup{lookupFlag: 0x0006, glyphDefinition: gdef}
+	clusters := []ShapedCluster{
+		{GlyphID: 0, HasGlyph: true}, // Ignored base.
+		{Text: "\uFE0F"},            // Non-glyph cluster.
+		{GlyphID: 2, HasGlyph: true}, // Visible mark.
+		{GlyphID: 3, HasGlyph: true}, // Ignored ligature.
+		{GlyphID: 4, HasGlyph: true}, // Visible mark.
+	}
+
+	if index, ok := nextVisibleOpenTypeContextGlyph(clusters, 0, 1, lookup); !ok || index != 2 {
+		t.Fatalf("forward visible glyph = (%d, %v), want (2, true)", index, ok)
+	}
+	if index, ok := nextVisibleOpenTypeContextGlyph(clusters, 3, 1, lookup); !ok || index != 4 {
+		t.Fatalf("forward visible glyph after ignored ligature = (%d, %v), want (4, true)", index, ok)
+	}
+	if index, ok := nextVisibleOpenTypeContextGlyph(clusters, 3, -1, lookup); !ok || index != 2 {
+		t.Fatalf("backward visible glyph = (%d, %v), want (2, true)", index, ok)
+	}
+	if _, ok := nextVisibleOpenTypeContextGlyph(clusters, len(clusters), 1, lookup); ok {
+		t.Fatal("forward scan beyond the cluster slice unexpectedly found a glyph")
+	}
+}
+
 func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:  []uint16{0, 3, 3, 3},
