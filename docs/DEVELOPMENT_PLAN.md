@@ -1,3 +1,16 @@
+## Stage 344 — Stress GPOS contextual Coverage sibling decoding (2026-12-28)
+
+- [x] Add a 2,048-table reverse-physical-order Coverage sibling regression using the existing shared contextual Coverage decoder.
+- [x] Verify logical input order is preserved independently of physical table order.
+- [x] Verify legal duplicate Coverage offsets are decoded once and returned for every alias.
+- [x] Keep the scale regression in existing `font_test.go`; no new test file or dependency.
+- [x] Commit regression directly to `main`: `f746734d`.
+- [ ] Obtain user local validation for this regression and the complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — scale/alias regression committed; awaiting local test feedback.
+
+**Acceptance:** 2,048 reverse-physical-order Coverage tables decode in their caller-specified order, and repeated references to the same Coverage offset produce equivalent results without rejection.
+
 ## Stage 343 — Reuse sorted GPOS contextual sibling indexes (2026-12-28)
 
 - [x] Route ContextPos Format 1/2 and ChainContextPos Format 1/2 sibling-boundary preparation through the shared sort-and-duplicate-check helper.
