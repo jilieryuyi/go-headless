@@ -5,9 +5,9 @@
 - [x] Cover an Offset16 that resolves beyond the bounded LookupList region.
 - [x] Assert malformed tables fail through the selected-GPOS entry point; keep tests in `font_test.go`.
 - [x] Commit directly to `main`: `852a164c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — LookupList index-table boundary regressions are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — duplicate, self-overlapping, and out-of-range LookupList offset regressions pass in the user's full-suite run.
 
 **Acceptance:** Duplicate, self-overlapping, and out-of-range LookupList Offset16 entries are rejected before selected GPOS lookups can be consumed.
 
