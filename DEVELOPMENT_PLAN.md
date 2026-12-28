@@ -28899,3 +28899,13 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; CI ignored. Stages 4135–4142 remain pending.
 
 **Status:** IN_PROGRESS — allocation consolidation committed; local validation pending.
+
+## Font Stage 4144 — Consolidate ChainContextPos Format 3 offset storage (2026-12-28)
+
+- [x] Replace separate backtrack/input/lookahead offset allocations plus the merged copy with one exact-sized owned offset slice (5d1c95c6).
+- [x] Preserve section order through non-overlapping slice views and retain shared-Coverage alias handling in the existing sibling decoder.
+- [x] Keep header truncation, zero-input, record bounds, and Coverage offset validation before dereferencing child tables.
+- [x] Reuse existing Format 3 shared-offset regressions and fuzz seeds; no new test file.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation and contextual parser benchmark feedback; CI ignored. Stages 4135–4143 remain pending.
+
+**Status:** IN_PROGRESS — offset storage consolidation committed; local validation pending.
