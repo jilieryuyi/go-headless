@@ -1,3 +1,16 @@
+### Stage 4201 — Verify MarkToMark phase rollback across subtables (2026-12-28)
+
+- [x] Audit existing MarkToMark rollback coverage and identify the missing multi-subtable phase-level failure case.
+- [x] Add a regression where one subtable successfully positions a mark and a later subtable fails on a non-finite anchor.
+- [x] Assert the public MarkToMark phase leaves every caller-owned cluster unchanged after the later failure.
+- [x] Keep coverage in `font_test.go`; no new test file or dependency.
+- [ ] Run focused MarkToMark transaction tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. CI results are ignored.
+
+**Acceptance:** A failure in any later MarkToMark subtable rolls back all earlier subtable positioning in the phase.
+
+---
 ### Stage 4200 — Preserve MarkToMark first-match state across subtables (2026-12-28)
 
 - [x] Trace the MarkToMark executor and identify that its per-subtable transactional wrapper cloned the shared match journal, then committed into a local Lookup copy rather than the executor's shared map.
