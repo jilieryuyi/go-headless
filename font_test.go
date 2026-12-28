@@ -27358,7 +27358,7 @@ func TestSelectedGPOSContextPositionSubtablesFirstMatchWins(t *testing.T) {
 		scriptListOffset  = 10
 		featureListOffset = 30
 		lookupListOffset  = 46
-		parentLookup      = lookupListOffset + 6
+		parentLookup      = lookupListOffset + 8
 		firstContext      = parentLookup + 10
 		secondContext     = firstContext + 18
 		singleLookup      = secondContext + 18
