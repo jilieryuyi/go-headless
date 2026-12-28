@@ -48359,3 +48359,50 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 		})
 	}
 }
+
+
+// TestGPOSContextualLookupFlagsFailExplicitly verifies that RightToLeft,
+// whose execution semantics are defined for CursivePos only, is rejected
+// rather than silently accepted by ContextPos and ChainContextPos.
+func TestGPOSContextualLookupFlagsFailExplicitly(t *testing.T) {
+	tests := []struct {
+		name    string
+		chained bool
+	}{
+		{name: "ContextPos"},
+		{name: "ChainContextPos", chained: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 2, HasGlyph: true}}
+			before := append([]ShapedCluster(nil), clusters...)
+			rule := gposContextRule{
+				Input:   [][]uint16{{2}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}
+			contextLookup := gposPairLookup{
+				lookupListIndex: 0,
+				lookupFlag:      0x0001, // RightToLeft: CursivePos only.
+			}
+			if tt.chained {
+				contextLookup.chainedContextual = []gposContextRule{rule}
+			} else {
+				contextLookup.contextual = []gposContextRule{rule}
+			}
+			lookups := []gposPairLookup{
+				contextLookup,
+				{
+					lookupListIndex: 1,
+					single:          map[uint16]gposPairAdjustment{2: {XPlacement: 31}},
+				},
+			}
+			err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+			if err == nil || !strings.Contains(err.Error(), "RightToLeft") {
+				t.Fatalf("contextual lookup with unsupported LookupFlag error = %v, want explicit RightToLeft rejection", err)
+			}
+			if !reflect.DeepEqual(clusters, before) {
+				t.Fatalf("unsupported contextual LookupFlag mutated clusters: got %#v, want %#v", clusters, before)
+			}
+		})
+	}
+}
