@@ -1,3 +1,21 @@
+## Font Stage 4455 — restore retained cache across repeated sparse records (2026-12-29)
+
+- [x] Extend the existing `font_test.go` suite; do not create a new test file.
+- [x] Seed a retained child Lookup context with a populated VariationIndex cache and a different normalized coordinate vector.
+- [x] Execute a successful first PosLookupRecord and a failing second PosLookupRecord that reference the same child LookupList entry.
+- [x] Assert the outer sparse transaction restores all clusters, the retained context/cache pointer identities, cache contents, and the original coordinate backing storage.
+- [ ] Run `gofmt -w font_test.go`, the focused repeated-record regression, related sparse rollback/cache tests, and the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+
+**Implementation commit:** `9e9ede5a0b7b48937110134f4e412134b158d0b3`.
+
+**Rationale:** Stage 4454 covers a retained child context that is successfully rebound by one sparse record before a different sibling Lookup fails. A separate boundary remains when multiple records reuse the same child Lookup: the per-record failure handler restores the state immediately before the failing record, while the enclosing sparse transaction must still restore the cache state from before the first record. This regression makes the two rollback layers observable and verifies that the retained context is snapshotted only once per LookupList index.
+
+**Acceptance:** A successful first record followed by a failing second record for the same child Lookup must leave the caller-visible cluster slice, retained context, cache object, cache contents, and original coordinate backing storage unchanged.
+
+---
+
 # Mandatory development and test-feedback rule
 
 - After every commit that changes Go implementation or test code, the assistant's completion reply MUST include the exact next test command for the user to run. Put the command directly in the conversation in a copy/paste-ready fenced code block; never make the user ask for it.
@@ -15,9 +33,12 @@
 - [x] Run a sparse child SinglePos using a different normalized coordinate vector so the retained cache is rebound during the transaction.
 - [x] Force a later sibling child to fail with a negative horizontal advance.
 - [x] Assert cluster rollback, retained context identity, cache pointer identity, cache contents, and original coordinate backing storage.
-- [ ] Run gofmt, the focused retained-cache rollback regression, related sparse contextual rollback tests, and the complete Go test suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run the focused `TestGPOSSparseRollbackRestoresRetainedVariationCacheBackingState`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback` and `TestGPOSLookupVariationCacheIsSharedAcrossValueRecords` regressions; user reported success on 2026-12-29.
+- [x] Run the complete Go test suite with `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local formatting and test feedback pending).
+**Task status:** COMPLETED (formatting, focused regression, related sparse rollback/cache tests, and full-suite passes were explicitly reported by the user).
 
 **Implementation commit:** `093ecfcac09f6e1734110af1c161c390419886ee`.
 
