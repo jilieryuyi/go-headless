@@ -1,3 +1,17 @@
+## Stage 360 — Preserve caller-owned GPOS contextual offset slices (2026-12-28)
+
+- [x] Restore copy-before-sort behavior in `sortedOpenTypeContextSiblingOffsets`; return a sorted independent slice without mutating caller input.
+- [x] Preserve duplicate-offset rejection after sorting the copy.
+- [x] Retain the existing `TestOpenTypeContextSiblingOffsetsSortAndValidateOnce` regression in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `18a8bab1`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — the reported caller-mutation regression is addressed; awaiting complete local validation.
+
+**Acceptance:** The helper returns sorted, duplicate-checked offsets while leaving the caller's input slice byte-for-byte unchanged.
+
+**Plan correction:** Stage 358's in-place-sort optimization assumed all callers transferred ownership, but the existing helper contract explicitly protects caller-owned input. Correctness and API behavior take precedence over eliminating this copy; further allocation work must preserve input immutability.
+
 ## Stage 359 — Align FeatureList scale regression with the reduced helper API (2026-12-28)
 
 - [x] Update `TestOpenTypeFeatureTableIndexedSiblingBoundariesScale` to consume the single sorted offset index returned by `openTypeFeatureTableOffsets`.
