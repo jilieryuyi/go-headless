@@ -3,7 +3,8 @@
 - [x] Route contextual CursivePos PosLookupRecords through the selected/in-place subtable executor so repeated records reuse the same child Lookup cache.
 - [x] Add regression coverage in existing `font_test.go` for two contextual targets sharing one child VariationIndex cache.
 - [x] Assert the parent cache remains unchanged.
-- [x] Commit directly to `main`: `47b07412`, `5ee8e4c6`.
+- [x] Preserve nested child LookupFlag validation when switching to the in-place executor.
+- [x] Commit directly to `main`: `47b07412`, `5ee8e4c6`, `aa39907c`.
 - [ ] Await focused CursivePos and contextual tests plus full local test feedback; CI is ignored.
 
 **Status:** IMPLEMENTED — awaiting local validation. Follow-up is recorded in `development/4335-stage-cursive-cache-ownership.md`.
