@@ -17,6 +17,7 @@
 - [x] Add a two-record success control for the overlapping PairPos-window regression, proving both target/right-neighbor mutations occur before the third record triggers rollback.
 - [x] Add a nested ContextPos -> PairPos parent-rollback regression: the child successfully adjusts its target and right neighbor, then a later parent record references a missing LookupList entry; assert the entire original cluster slice is restored.
 - [x] Add a nested ContextPos -> PairPos VariationIndex rollback regression: prove the child PairPos delta applies, then fail a later parent PairPos on an invalid VariationIndex; assert all clusters and the caller-owned cache remain unchanged.
+- [x] Add a sibling PosLookupRecord PairPos regression where two targets reuse the same VariationIndex-backed PairPos Lookup; verify both adjustments execute independently and the caller-owned cache remains unchanged.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
