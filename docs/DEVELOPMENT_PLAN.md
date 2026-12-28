@@ -15664,3 +15664,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** SUCCESS-PUBLICATION REGRESSION COMMITTED; local Go execution and formatting validation pending. CI remains ignored.
 
 **Commit:** `08f2d5366041a2ca6c6b319fabee45ea9ce6139e`.
+
+
+## Font Stage 4346 — verify attachment Lookup cache identity reuse (2026-12-28)
+
+- [x] Extend the MarkToLigature successful wrapper fixture to repeat the operation with reset glyph origins and assert the same cache pointer is retained with one memoized entry.
+- [x] Extend the MarkToMark successful wrapper fixture with the same pointer-identity and single-entry reuse assertions.
+- [x] Preserve the existing MarkToBase repeated-wrapper cache-retention test; keep all regressions in `font_test.go`.
+- [ ] Run the focused three-wrapper cache publication/identity/rollback tests locally.
+- [ ] Run the full local Go suite after focused tests pass.
+
+**Status:** CACHE-IDENTITY REGRESSIONS COMMITTED; local Go execution and formatting validation pending. No production behavior changed; CI remains ignored.
+
+**Commit:** `fa781c2a7685d175b109fed2e703552eb7b2741d`.
