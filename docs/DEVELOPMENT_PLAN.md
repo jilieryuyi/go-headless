@@ -1,3 +1,17 @@
+## Stage 368 — Restore GPOS ChainContextPos lookahead cursor semantics (2026-12-28)
+
+- [x] Trace the reported Format 1/2/3 dispatch failures to the shared contextual matcher.
+- [x] Keep the allocation-free directional glyph scan introduced in Stage 366.
+- [x] Reset the lookahead scan to the cluster immediately after the final matched input glyph, rather than reusing the backtrack cursor.
+- [x] Preserve original cluster indices for nested PosLookupRecord dispatch and LookupFlag filtering.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — targeted source correction committed; awaiting the user's complete local test result. The reported failures are consistent with lookahead being checked from the wrong cursor after backtrack matching.
+
+**Acceptance:** ChainContextPos Format 1/2/3 matches backtrack, full input, and lookahead in their distinct sequence regions; referenced positioning lookups execute at the original input-cluster indices. Existing regression cases remain in `font_test.go`; no new test file.
+
+---
+
 ## Stage 367 — Defer GPOS contextual result allocation until a match succeeds (2026-12-28)
 
 - [x] Experimental validate-before-allocation matcher was reverted after user-reported ChainContextPos dispatch regressions.
