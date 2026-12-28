@@ -43385,3 +43385,75 @@ func TestGPOSContextualDependencyHashSlotMixesLowBitPatterns(t *testing.T) {
 		t.Fatalf("mixed hash distribution: used buckets = %d, max bucket = %d; want at least 16 buckets and max <= 2", used, maxBucket)
 	}
 }
+
+
+func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *testing.T) {
+	for _, uniqueCount := range []int{1, 4, 16, 128, 1024} {
+		t.Run(fmt.Sprintf("unique_%d", uniqueCount), func(t *testing.T) {
+			const recordCount = 1024
+			records := make([]gposLookupRecord, recordCount)
+			for i := range records {
+				records[i] = gposLookupRecord{LookupListIndex: uint16(i % uniqueCount)}
+			}
+			dependencies, recordDependencies, slots, mask, shift := buildGPOSContextualDependencies(records)
+			if len(dependencies) != uniqueCount {
+				t.Fatalf("dependency count = %d, want %d", len(dependencies), uniqueCount)
+			}
+			if len(recordDependencies) != recordCount {
+				t.Fatalf("record mapping length = %d, want %d", len(recordDependencies), recordCount)
+			}
+			for i, dependency := range dependencies {
+				if dependency.lookupListIndex != i {
+					t.Fatalf("dependency[%d] LookupListIndex = %d, want %d", i, dependency.lookupListIndex, i)
+				}
+			}
+			for i, dependencyIndex := range recordDependencies {
+				want := i % uniqueCount
+				if dependencyIndex != want {
+					t.Fatalf("recordDependencies[%d] = %d, want %d", i, dependencyIndex, want)
+				}
+			}
+			if len(records) <= 8 {
+				if len(slots) != 0 {
+					t.Fatalf("small rule unexpectedly allocated dependency slots: %d", len(slots))
+				}
+			} else {
+				if len(slots) == 0 || len(slots)&(len(slots)-1) != 0 {
+					t.Fatalf("dependency slot count = %d, want nonzero power of two", len(slots))
+				}
+				if len(dependencies)*2 > len(slots) {
+					t.Fatalf("dependency load exceeds 50%%: %d dependencies, %d slots", len(dependencies), len(slots))
+				}
+				for i, dependency := range dependencies {
+					slot := gposContextualDependencyHashSlot(dependency.lookupListIndex, mask, shift)
+					for probes := 0; slots[slot] != i+1; probes++ {
+						if slots[slot] == 0 || probes >= len(slots) {
+							t.Fatalf("dependency %d missing from probe table", i)
+						}
+						slot = (slot + 1) & mask
+					}
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
+	const recordCount = 16384
+	for _, uniqueCount := range []int{1, 4, 64, 4096, 16384} {
+		b.Run(fmt.Sprintf("records_%d/unique_%d", recordCount, uniqueCount), func(b *testing.B) {
+			records := make([]gposLookupRecord, recordCount)
+			for i := range records {
+				records[i] = gposLookupRecord{LookupListIndex: uint16(i % uniqueCount)}
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				dependencies, mapping, _, _, _ := buildGPOSContextualDependencies(records)
+				if len(dependencies) != uniqueCount || len(mapping) != recordCount {
+					b.Fatalf("unexpected dependency build result: dependencies=%d mapping=%d", len(dependencies), len(mapping))
+				}
+			}
+		})
+	}
+}
