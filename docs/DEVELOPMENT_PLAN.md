@@ -5,9 +5,9 @@
 - [x] Route parser call sites using freshly allocated Rule offsets, RuleSet offsets, and assembled child-offset lists through the owned helper, avoiding the wrapper's second copy.
 - [x] Preserve duplicate-offset rejection and existing parser/test coverage in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `fe72744f` (validation-wrapper immutability follow-up: `e6c9af59`).
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — parser-owned temporary slices now avoid redundant defensive copies while the general helper preserves caller immutability; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — parser-owned temporary slices now avoid redundant defensive copies while the general helper preserves caller immutability; awaiting complete local validation.
 
 **Acceptance:** Existing immutability tests continue to pass, and parser call sites sort their own temporary buffers in place without an additional full-slice copy.
 
@@ -17,9 +17,9 @@
 - [x] Preserve duplicate-offset rejection after sorting the copy.
 - [x] Retain the existing `TestOpenTypeContextSiblingOffsetsSortAndValidateOnce` regression in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `18a8bab1`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — the reported caller-mutation regression is addressed; awaiting complete local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the reported caller-mutation regression is addressed; awaiting complete local validation.
 
 **Acceptance:** The helper returns sorted, duplicate-checked offsets while leaving the caller's input slice byte-for-byte unchanged.
 
@@ -32,9 +32,9 @@
 - [x] Preserve the 2,048-record reverse-physical-order scale coverage and malformed unselected-record validation.
 - [x] Keep the regression in `font_test.go`; no new test file.
 - [x] Commit the test/API alignment directly to `main`: `2fb67e19`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — compile-time test call-site mismatch fixed; awaiting full local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — compile-time test call-site mismatch fixed; awaiting full local validation.
 
 **Acceptance:** The FeatureList scale regression exercises the one-index API while retaining scale, reverse-order, and whole-directory validation assertions.
 
@@ -45,9 +45,9 @@
 - [x] Confirm all parser call sites provide owned temporary slices (RuleSet/Rule offsets or freshly assembled child-offset lists); no caller-owned semantic ordering is reused afterward.
 - [x] Reuse existing ContextPos and ChainContextPos format 1/2/3, duplicate-offset, malformed-boundary, and nested contextual regressions in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `7f43b15a`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed complete local validation with `go test ./... -json -timeout=300s`; CI is ignored.
 
-**Status:** IN_PROGRESS — contextual sibling sorting no longer allocates a second copy of parser-owned offset slices; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contextual sibling sorting no longer allocates a second copy of parser-owned offset slices; awaiting user local validation.
 
 **Acceptance:** Contextual sibling boundaries remain sorted and duplicate-checked while the helper sorts its owned input in place, eliminating one temporary allocation/copy per call.
 
