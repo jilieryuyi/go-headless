@@ -53192,6 +53192,25 @@ func TestGPOSReferencedLookupValidatesEntryBeforeAbsentTargetNoOp(t *testing.T) 
 			want: "LookupFlag has reserved bits set",
 		},
 		{
+			name: "ignore marks requires missing GDEF GlyphClassDef",
+			entry: []gposPairLookup{{
+				lookupListIndex: 11,
+				lookupFlag:      0x0008,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+			}},
+			want: "require a GDEF GlyphClassDef",
+		},
+		{
+			name: "mark filtering set index out of range",
+			entry: []gposPairLookup{{
+				lookupListIndex: 11,
+				lookupFlag:      0x0010,
+				glyphDefinition: &gposGlyphDefinition{hasGlyphClassDef: true},
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 7}},
+			}},
+			want: "MarkFilteringSet index 0 out of range",
+		},
+		{
 			name:  "missing lookup entry on out-of-range target",
 			entry: nil,
 			want:  "was not parsed",
