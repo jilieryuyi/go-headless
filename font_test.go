@@ -22356,6 +22356,39 @@ func TestGPOSBaseMarkSubtablesShareVariationIndexCache(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToMarkSubtablesShareVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.25}})
+	makeLookup := func(markGlyph uint16) *gposMarkMarkLookup {
+		return &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				markGlyph: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 3, X: 3, Y: 5, XDevice: device}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				2: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
+			},
+			classCount: 1,
+		}
+	}
+	for _, markGlyph := range []uint16{3, 4} {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 2, HasGlyph: true, Advance: 5},
+			{GlyphID: markGlyph, HasGlyph: true},
+		}}
+		if err := applyOpenTypeMarkToMarkWithLookupInPlace(shaped, makeLookup(markGlyph), nil, 2, context); err != nil {
+			t.Fatalf("apply MarkToMark subtable for mark %d: %v", markGlyph, err)
+		}
+	}
+	if context.variationCache.count != 1 {
+		t.Fatalf("same Lookup's MarkToMark subtables cached %d VariationIndex entries, want one shared entry", context.variationCache.count)
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
