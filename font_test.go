@@ -13397,6 +13397,42 @@ func TestOpenTypeGPOSPairPositionFormat2DeviceReferences(t *testing.T) {
 	}
 }
 
+func BenchmarkOpenTypeGPOSLookupVariationCache(b *testing.B) {
+	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(1))
+	if err != nil {
+		b.Fatalf("parse VariationIndex benchmark store: %v", err)
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	value := gposPairAdjustment{Devices: [8]*gposDeviceTable{nil, nil, device}}
+	for _, tc := range []struct {
+		name string
+		shared bool
+	}{
+		{name: "per_position", shared: false},
+		{name: "lookup_shared", shared: true},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			var cache gposVariationDeviceCache
+			context := &gposDeviceContext{Store: store, Coordinates: []float64{1}}
+			if tc.shared {
+				context.variationCache = &cache
+			}
+			clusters := make([]ShapedCluster, 16)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				for j := range clusters {
+					clusters[j] = ShapedCluster{Advance: 100}
+					if err := applyOpenTypeGPOSValueRecord(&clusters[j], value, 1, context); err != nil {
+						b.Fatalf("apply ValueRecord at position %d: %v", j, err)
+					}
+				}
+				cache = gposVariationDeviceCache{}
+			}
+		})
+	}
+}
+
 func TestGPOSLookupVariationCacheIsSharedAcrossValueRecords(t *testing.T) {
 	store, err := parseOpenTypeItemVariationStore(makeAvar2ItemVariationStore(7))
 	if err != nil {
