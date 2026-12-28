@@ -28815,16 +28815,11 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 ## Font Stage 4135 — Reduce ChainContextPos class-rule expansion allocations (2026-12-28)
 
-- [ ] Audit the current Format 2 ChainContextPos parser's class-to-glyph expansion and per-rule slice copying.
-- [ ] Replace repeated per-rule copies with a representation that preserves rule matching semantics and bounds while sharing immutable class membership data.
-- [ ] Add focused regression coverage in the existing `font_test.go` for shared class membership, empty classes, and independent rule execution.
-- [ ] Preserve malformed-offset diagnostics, deterministic rule order, and parser resource limits.
-- [ ] Commit implementation, tests, and this plan directly to `main`; do not add a new test file.
+- [x] Audit Format 2 ChainContextPos class-to-glyph expansion and per-rule slice copying.
+- [x] Replace repeated per-rule copies of Coverage, backtrack, input-tail, and lookahead memberships with references to immutable parser-owned slices.
+- [x] Extend the existing `font_test.go` class-expansion regression to cover two independent class sets, shared ClassDef membership, distinct Coverage glyph slices, and empty classes.
+- [x] Preserve malformed Coverage class validation, deterministic rule order, and parser resource bounds.
+- [x] Commit implementation, regression, and plan directly to `main`; no new test file.
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation; ignore CI results.
 
-- [x] Replace per-rule copies of Coverage, backtrack, input-tail, and lookahead class membership with references to immutable parser-owned slices.
-- [x] Extend the existing Format 2 class-expansion regression to parse two independent class sets and assert shared ClassDef membership while Coverage-specific glyph slices remain distinct.
-- [x] Preserve empty-class behavior and malformed Coverage class validation; keep tests in existing `font_test.go`.
-- [x] Commit implementation, regression, and plan directly to `main`; no new test file.
-
-**Status:** IN PROGRESS — parser now shares immutable class membership slices across rules; awaiting user-local full-suite validation. CI is ignored.
+**Status:** IN PROGRESS — immutable class membership is shared across parsed rules; awaiting user-local full-suite validation. CI is ignored.
