@@ -6,11 +6,12 @@
 - [x] Add a nested PosLookupRecord regression proving a referenced ContextPos Lookup applies its own IgnoreMarks flag to the target glyph; include a no-flag control that reaches the SinglePos child.
 - [x] Add the equivalent nested ChainContextPos regression to cover the chained contextual execution path and its first input glyph.
 - [x] Add table-driven nested ContextPos/ChainContextPos regressions for MarkAttachmentType and UseMarkFilteringSet, each with an unfiltered execution control.
+- [x] Cover both sides of each mark-specific filter: excluded marks are skipped and matching marks still reach the referenced SinglePos child.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, and MarkFilteringSet LookupFlag tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — top-level and nested ContextPos/ChainContextPos IgnoreMarks regressions are committed. The latest nested mark-specific matrix is committed as `4b692d3abc2dd2bd3d7028cb6e080287e516c26a`, covering MarkAttachmentType and UseMarkFilteringSet in both contextual lookup forms. The latest user-provided local run predates these tests; focused contextual and full-suite verification remain pending. CI results are ignored.
+**Status:** IN PROGRESS — top-level and nested ContextPos/ChainContextPos IgnoreMarks regressions are committed. The nested mark-specific matrix was expanded in `dee3dca0b1ba63fe1f42f83449e69a63fa41cb32` to verify both exclusion and inclusion for MarkAttachmentType and UseMarkFilteringSet in ContextPos and ChainContextPos. The latest user-provided local run predates these tests; focused contextual and full-suite verification remain pending. CI results are ignored.
 
 **Acceptance:** A ContextPos/ChainContextPos Lookup must not match when its first input glyph is excluded by that Lookup's own LookupFlag. This rule applies equally to top-level and referenced contextual Lookups.
 
