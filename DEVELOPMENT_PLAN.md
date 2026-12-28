@@ -28568,6 +28568,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Extend the existing `TestGPOSContextualExecutionGuards` in `font_gdef_test.go` with a referenced SinglePos lookup containing a reserved LookupFlag bit.
 - [x] Assert the invalid referenced lookup returns the reserved-bit validation error and rolls back the complete contextual run without partial positioning.
 - [x] Keep the regression in the existing font test module; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this regression.
+- [x] Record user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — referenced-lookup flag regression committed; awaiting user-reported local validation. CI is ignored.
+**Status:** COMPLETED — user reported the full local test suite passed on 2026-12-28. CI results remain intentionally ignored.
+
+---
+
+## Font Stage 4123 — Validate GDEF-dependent flags on referenced GPOS lookups (2026-12-28)
+
+- [x] Extend the existing contextual execution guard test with missing-GDEF, out-of-range MarkFilteringSet, and missing GlyphClassDef cases.
+- [x] Assert each invalid referenced lookup is rejected before positioning and leaves all clusters unchanged.
+- [x] Keep all cases table-driven in `font_gdef_test.go`; no new test file or production behavior change.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — GDEF-dependent referenced-lookup regressions committed; awaiting local validation. CI is ignored.
