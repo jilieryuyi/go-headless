@@ -47208,3 +47208,45 @@ func TestGPOSMarkToBaseAndLigatureSubtablesShareLookupMatchState(t *testing.T) {
 		t.Fatalf("same-Lookup first matching MarkToBase result = (%g,%g), want (-1,28); later MarkToLigature subtable must not replace it", got.XOffset, got.YOffset)
 	}
 }
+
+
+func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 61,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 62,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply distinct MarkToBase Lookups: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != 27 || got.YOffset != 45 {
+		t.Fatalf("MarkToBase offsets after distinct Lookups = (%g,%g), want additive result (27,45)", got.XOffset, got.YOffset)
+	}
+}
