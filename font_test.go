@@ -30378,6 +30378,53 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	}
 }
 
+func TestOpenTypeMarkToBaseFailureRollsBackEarlierAnchorAndMatchState(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	lookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice}},
+			4: {{AnchorFormat: 3, X: 12, Y: 22, XDevice: invalidDevice}},
+		},
+		classCount: 1,
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1},
+		{GlyphID: 2, HasGlyph: true, Advance: 2, XOffset: 3, YOffset: 4},
+		{GlyphID: 4, HasGlyph: true, Advance: 8, XOffset: 5},
+		{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 6, YOffset: 7},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	matched := map[int]bool{0: false, 1: false, 2: false, 3: false}
+	flags := &gposPairLookup{matchedAttachmentGlyphs: matched}
+	beforeFlags := make(map[int]bool, len(matched))
+	for index, value := range matched {
+		beforeFlags[index] = value
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	if err := applyOpenTypeMarkToBaseWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context); err == nil {
+		t.Fatal("MarkToBase unexpectedly succeeded with an invalid later anchor VariationIndex")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("failed MarkToBase changed earlier mark: got %#v, want %#v", clusters, before)
+	}
+	if !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeFlags) {
+		t.Fatalf("failed MarkToBase changed attachment match state: got %#v, want %#v", flags.matchedAttachmentGlyphs, beforeFlags)
+	}
+	if context.variationCache != nil && context.variationCache.count != 0 {
+		t.Fatalf("failed MarkToBase mutated caller cache: count=%d", context.variationCache.count)
+	}
+}
+
 func TestGPOSContextualWholeLookupKeepsCallerVariationCacheIsolatedOnSuccess(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
