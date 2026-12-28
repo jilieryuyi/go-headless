@@ -1,3 +1,16 @@
+## Font Stage 4373 — correct referenced Lookup sibling-subtable failure fixture (2026-12-29)
+
+- [x] Trace the reported nil error to the regression fixture: its earlier MarkToBase subtable successfully matched the target, so the GPOS Lookup correctly stopped before the later CursivePos subtable.
+- [x] Preserve OpenType first-matching-subtable behavior; do not change production dispatch to execute later siblings after a successful match.
+- [x] Make the earlier MarkToBase subtable a deliberate non-match while retaining the later CursivePos valid-exit/invalid-entry VariationIndex failure path.
+- [x] Rename the regression to describe the nonmatching earlier subtable and retained-context rollback contract.
+- [ ] Run gofmt and the focused regression locally, then related referenced Lookup, CursivePos VariationIndex rollback, and child-context ownership tests.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** TEST FIXTURE CORRECTED AND COMMITTED; local formatting and runtime validation remain pending because this GitHub editing environment cannot execute the repository's Go test suite.
+
+**Acceptance:** The earlier subtable is visited but does not match; CursivePos is therefore reached, its valid exit-anchor VariationIndex write is followed by the invalid entry-anchor error, and failed re-entry restores the caller-owned child cache/context state. No production behavior is weakened or changed; regression remains in `font_test.go`.
+
 ## Font Regression Follow-up 4339 — contextual attachment first-match state (2026-12-28)
 
 - [x] Execute nested MarkToBase, MarkToLigature, and MarkToMark subtables in place inside the parent contextual transaction.
