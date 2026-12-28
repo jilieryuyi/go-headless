@@ -1,3 +1,19 @@
+## Stage 461 — Verify child MarkFilteringSet during nested CursivePos sequence construction
+
+- [x] Add a contextual PosLookupRecord that invokes a nested CursivePos Lookup on its target glyph.
+- [x] Verify the child Lookup excludes an intermediate Mark not present in its MarkFilteringSet and connects the surrounding cursive glyphs.
+- [x] Verify the skipped Mark's advance remains included in the cursive anchor geometry.
+- [x] Add the inverse control where the intermediate Mark belongs to the selected set and therefore remains in the child Lookup's eligible sequence.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `f1e1d380`.
+- [ ] Run the focused nested CursivePos regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested CursivePos Lookup must construct its eligible glyph sequence with its own GDEF and LookupFlag. Filtered intermediate marks are skipped for pair selection but their advances remain in anchor geometry; marks included by the selected MarkFilteringSet remain visible and may break the cursive connection.
+
+---
+
 ## Stage 460 — Verify child MarkFilteringSet during nested MarkToLigature traversal
 
 - [x] Add a contextual PosLookupRecord that invokes a nested MarkToLigature Lookup on its target mark.
