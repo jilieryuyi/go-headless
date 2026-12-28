@@ -26585,14 +26585,25 @@ func TestOpenTypeGSUBDeepNestedMixedContextRemapsExpansionAndLigature(t *testing
 
 
 func TestOpenTypeGSUBClusterSnapshotClonesLigatureComponents(t *testing.T) {
-	original := []ShapedCluster{{
-		Text: "ab", GlyphID: 23, HasGlyph: true,
-		LigatureComponents: []string{"a", "b"},
-	}}
-	snapshot := cloneOpenTypeShapedClusters(original)
-	if len(snapshot) != 1 || len(snapshot[0].LigatureComponents) != 2 {
-		t.Fatalf("snapshot = %#v; want one cluster with two ligature components", snapshot)
+	sharedComponents := []string{"a", "b", "c"}
+	original := []ShapedCluster{
+		{
+			Text: "ab", Advance: 12.5, BreakAfter: true, GlyphID: 23, HasGlyph: true,
+			LigatureComponents: sharedComponents[:2], LigatureSpanContinuation: true,
+			XOffset: -1.5, YOffset: 2.5, YAdvance: 3.5,
+		},
+		{
+			Text: "bc", Advance: 7.25, GlyphID: 24, HasGlyph: true,
+			LigatureComponents: sharedComponents[1:],
+		},
 	}
+	snapshot := cloneOpenTypeShapedClusters(original)
+	if !reflect.DeepEqual(snapshot, original) {
+		t.Fatalf("snapshot changed cluster values: got %#v, want %#v", snapshot, original)
+	}
+
+	// Source clusters may share a backing array. The snapshot must detach
+	// every component slice, including from other snapshot entries.
 	original[0].LigatureComponents[0] = "mutated-original"
 	if snapshot[0].LigatureComponents[0] != "a" {
 		t.Fatalf("snapshot shares mutable ligature components with original: %#v", snapshot[0].LigatureComponents)
@@ -26600,6 +26611,9 @@ func TestOpenTypeGSUBClusterSnapshotClonesLigatureComponents(t *testing.T) {
 	snapshot[0].LigatureComponents[1] = "mutated-snapshot"
 	if original[0].LigatureComponents[1] != "b" {
 		t.Fatalf("original shares mutable ligature components with snapshot: %#v", original[0].LigatureComponents)
+	}
+	if snapshot[1].LigatureComponents[0] != "b" {
+		t.Fatalf("snapshot clusters share component backing storage: first=%#v second=%#v", snapshot[0].LigatureComponents, snapshot[1].LigatureComponents)
 	}
 	if clone := cloneOpenTypeShapedClusters(nil); clone != nil {
 		t.Fatalf("nil cluster snapshot = %#v; want nil", clone)
