@@ -1,11 +1,12 @@
 ## Stage 286 — Reject truncated GPOS Coverage Format 2 maximum-count payloads (2026-12-28)
 
-- [ ] Add a regression declaring 65,535 Format 2 records while truncating the final record by one byte.
-- [ ] Assert parsing rejects the incomplete payload without returning a partial Coverage result.
-- [ ] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [x] Add a regression declaring 65,535 Format 2 records while truncating the final record by one byte.
+- [x] Assert parsing rejects the incomplete payload without returning a partial Coverage result.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [x] Commit directly to `main`: `6c3f7803`.
 - [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — maximum-count valid input is covered; the corresponding truncated boundary has not yet been asserted directly.
+**Status:** IN_PROGRESS — the one-byte-truncated maximum-count regression is implemented; user-local full-suite validation remains pending.
 
 **Acceptance:** A maximum-count Format 2 header with even one missing record byte is rejected.
 
