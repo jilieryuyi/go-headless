@@ -47296,3 +47296,49 @@ func TestGPOSMarkToLigatureReplacesEarlierMarkToBaseAcrossLookups(t *testing.T) 
 		t.Fatalf("later MarkToLigature attachment = (%g,%g), want replacement (87,196)", got.XOffset, got.YOffset)
 	}
 }
+
+
+func TestGPOSMarkToBaseAccumulatesAfterEarlierMarkToLigatureAcrossLookups(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 81,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: 100, Y: 200}},
+					}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 82,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature then MarkToBase: %v", err)
+	}
+	// MarkToLigature establishes (87,196); the later MarkToBase Lookup
+	// adds its own (8,27) adjustment without discarding that prior result.
+	if got := shaped.Clusters[1]; got.XOffset != 95 || got.YOffset != 223 {
+		t.Fatalf("later MarkToBase adjustment = (%g,%g), want accumulated (95,223)", got.XOffset, got.YOffset)
+	}
+}
