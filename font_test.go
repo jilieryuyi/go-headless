@@ -55947,8 +55947,8 @@ func TestOpenTypeGPOSMixedNestedContextualFormsRollbackOnDescendantError(t *test
 			); controlErr != nil {
 				t.Fatalf("nested PairPos success control: %v", controlErr)
 			}
-			if reflect.DeepEqual(controlClusters, clusters) {
-				t.Fatal("nested PairPos control did not mutate target and neighboring glyph")
+			if got := []float64{controlClusters[0].XOffset, controlClusters[1].XOffset}; !reflect.DeepEqual(got, []float64{22, 28}) {
+				t.Fatalf("nested PairPos control offsets = %v, want [22 28]", got)
 			}
 
 			_, _, err := applyGPOSContextualLookupAt(
