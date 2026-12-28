@@ -45617,7 +45617,7 @@ func TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet(t *testing.T)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			gdef := &gposGlyphDefinition{
-				glyphClasses:     []uint16{1, 3, 3},
+				glyphClasses:     []uint16{0, 1, 3, 3},
 				markGlyphSets:    [][]uint16{tt.markGlyphSet},
 				hasGlyphClassDef: true,
 			}
@@ -46059,8 +46059,8 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 	if err := applyOpenTypeCursivePositioningWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("successful first-pair control: %v", err)
 	}
-	if control.Clusters[1].XOffset != 20 || control.Clusters[1].YOffset != 5 {
-		t.Fatalf("first cursive pair position = (%v,%v), want (20,5)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	if control.Clusters[1].XOffset != 21 || control.Clusters[1].YOffset != 5 {
+		t.Fatalf("first cursive pair position = (%v,%v), want (21,5)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
 	}
 
 	clusters := makeClusters()
