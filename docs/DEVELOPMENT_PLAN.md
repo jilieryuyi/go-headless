@@ -1,3 +1,15 @@
+## Font Stage 4336 — reconcile repeated local failures with committed main (2026-12-28)
+
+- [x] Recheck the reported MarkToMark assertion against the current remote `main`: the committed fixture explicitly expects `3`, not `13`, because its parent has Advance 10 and the implementation subtracts that advance once.
+- [x] Recheck the reported MarkToLigature repeat failure: the committed test now restores the original mark offset `(3,4)` before the second invocation. The previous `(0,0)` reset was the test defect and has already been corrected.
+- [x] Verify the remote branch head is `56b5e8ac84ae7461cb68e788086c86a2647f8104`; the test file blob is `ee6aa90afd4a6fd055a1416a30cb7e5fb6cc20b6`, containing both corrections.
+- [ ] Obtain the local checkout's `git rev-parse HEAD`, `git status --short`, and the two failing test source snippets (around lines 51510–51535 and 51630–51660). The repeated failures are byte-for-byte consistent with a checkout that has not incorporated the committed test changes, or with local uncommitted edits.
+- [ ] Once local source is synchronized, rerun the two focused tests, then the full Go suite. If the synchronized test still fails, use its exact source/fixture to revisit the implementation.
+ 
+**Status:** REMOTE MAIN FIXES VERIFIED; LOCAL CHECKOUT DIVERGENCE SUSPECTED; LOCAL TEST VERIFICATION PENDING. No production positioning semantics changed. CI is intentionally excluded; tests remain in `font_test.go`.
+
+---
+
 ## Font Stage 4335 — correct repeated MarkToLigature cache test input (2026-12-28)
 
 - [x] Inspect both newly reported failures against the current `main` test and implementation.
