@@ -1,3 +1,15 @@
+## Font Stage 4371 — exercise reachable child Lookup partial-failure path
+
+- [x] Use a single referenced Lookup containing MarkToBase followed by CursivePos, both of which execute in the same Lookup invocation.
+- [x] Ensure MarkToBase and the CursivePos exit anchor populate VariationIndex cache entries before the CursivePos entry anchor fails.
+- [x] Verify failed re-entry restores the pre-existing cache contents and backing storage and preserves the existing cursive state map.
+- [ ] Run gofmt and the focused child-context rollback test locally.
+- [ ] Run related MarkToBase, CursivePos, and contextual GPOS tests. CI results remain ignored.
+
+**Status:** REGRESSION FIXTURE REWORKED TO A REACHABLE EXECUTION PATH AND COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** The test reaches a genuine partial-success-then-failure path within one referenced Lookup, and verifies that the pre-existing child context is restored.
+
 ## Font Stage 4370 — harden child-context rollback regression fixture
 
 - [x] Replace the sibling-subtable fixture with a reachable same-Lookup sequence: MarkToBase succeeds, then MarkToLigature fails on VariationIndex evaluation.

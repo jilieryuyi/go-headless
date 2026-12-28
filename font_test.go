@@ -52074,30 +52074,30 @@ func TestGPOSReferencedLookupFailureRestoresExistingContextAfterEarlierSubtable(
 	contexts := map[int]*gposDeviceContext{11: child}
 	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
-	// One Lookup can contain multiple positioning subtables. MarkToBase
-	// succeeds first and writes the cache; MarkToLigature then fails while
-	// processing the same target mark, exercising rollback inside one child
-	// Lookup execution rather than relying on unreachable later subtables.
+	// The MarkToBase subtable first writes a valid VariationIndex result.
+	// CursivePos then resolves its exit anchor successfully before the entry
+	// anchor fails, proving that re-entry rollback covers writes from earlier
+	// subtable work in the same child Lookup.
 	entry := []gposPairLookup{{
 		lookupListIndex: 11,
 		markBase: &gposMarkBaseLookup{
-			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}}},
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
 			bases: map[uint16][]*gposMarkBaseAnchor{
 				1: {{AnchorFormat: 3, X: 8, Y: 9, XDevice: validDevice}},
 			},
 			classCount: 1,
 		},
-		markLigature: &gposMarkLigatureLookup{
-			marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}}},
-			ligatures: map[uint16]gposMarkLigatureAttach{
-				1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 3, X: 10, Y: 11, XDevice: invalidDevice}}}},
-			},
-			classCount: 1,
-		},
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 5, Y: 7, XDevice: validDevice}},
+			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 3, XDevice: invalidDevice}},
+		}},
 	}}
 	clusters := []ShapedCluster{
-		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
 		{GlyphID: 2, HasGlyph: true, Advance: 3},
+		{GlyphID: 3, HasGlyph: true, Advance: 4},
 	}
 
 	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
@@ -52106,7 +52106,7 @@ func TestGPOSReferencedLookupFailureRestoresExistingContextAfterEarlierSubtable(
 		&gposDeviceContext{Store: store, Coordinates: []float64{0.5}},
 	)
 	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
-		t.Fatalf("later MarkToLigature VariationIndex error = %v, want invalid VariationIndex failure", err)
+		t.Fatalf("later CursivePos VariationIndex error = %v, want invalid VariationIndex failure", err)
 	}
 	if contexts[11] != child {
 		t.Fatal("failed re-entry replaced the existing child context")
