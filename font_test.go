@@ -33289,9 +33289,9 @@ func TestGPOSMarkToMarkPhaseRollsBackEarlierSubtableOnFailure(t *testing.T) {
 					4: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
 				},
 				mark2: map[uint16][]*gposMarkBaseAnchor{
-					// Anchor format 2 requires outline-point resolution; the nil outline
-					// context makes this a runtime failure after the earlier subtable succeeds.
-					3: {{AnchorFormat: 2, X: 5, Y: 6}},
+					// Anchor format 2 uses PointIndex (not coordinate fields) and
+					// requires outline-point resolution; nil context triggers runtime failure.
+					3: {{AnchorFormat: 2, PointIndex: 0}},
 				},
 			},
 		},
