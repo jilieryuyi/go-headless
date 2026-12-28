@@ -16411,4 +16411,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** NESTED GRANDCHILD ROLLBACK REGRESSION ADDED; production implementation unchanged pending local validation. No new test file was added.
 
-**Commit:** pending.
+**Commit:** `10f377e741efb69b5278db92561cd0b42ecbe829`.
