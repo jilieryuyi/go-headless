@@ -4273,7 +4273,7 @@ func parseOpenTypeContextPositionFormat1(data []byte, glyphCount, lookupCount ui
 	sort.Ints(siblings)
 	for i := 1; i < len(siblings); i++ {
 		if siblings[i] == siblings[i-1] {
-			return nil, errors.New("goheadless: duplicate GPOS ContextPos offset")
+			return nil, errors.New("goheadless: duplicate GPOS ContextPos RuleSet offset")
 		}
 	}
 	siblings = append(siblings, coverageOffset)
