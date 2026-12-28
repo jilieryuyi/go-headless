@@ -1,3 +1,16 @@
+## Stage 270 — Differential-check generic and contextual GPOS ClassDef parsers (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeClassDefinition` target to compare the generic offset-based parser with the contextual ClassDef parser.
+- [x] Exercise the generic parser with a nonzero table offset and a prefixed input buffer.
+- [x] Compare both decoded glyph-class arrays for accepted inputs with a nonzero exclusive class bound.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `2b7e8d35`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — cross-parser equivalence and nonzero-offset coverage are added; user-local full-suite validation is pending.
+
+**Acceptance:** For every accepted ClassDef with a nonzero class bound, the generic offset-based parser and contextual parser must produce identical glyph-class mappings.
+
 ## Stage 269 — Differential-fuzz split and explicit-zero ClassDef Format 2 ranges (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextClassDefinition` target to re-encode every decoded glyph as its own Format 2 range.
