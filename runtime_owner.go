@@ -311,10 +311,18 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// JavaScript, however, so Page change notifications may still use
 			// their synchronous host-side path while this marker is set.
 			var deadlineErr error
+			// This loop reaches deadline lookup only after normalizing the owner
+			// to idle at its top. Set the state explicitly here rather than
+			// relying on a nested callback wrapper: the deadline provider must
+			// observe executing=true even when it panics.
 			func() {
 				o.deadlineLookup.Store(true)
-				defer o.deadlineLookup.Store(false)
-				deadlineErr = o.invokeCallbackWhileExecuting(func() { due, ok = deadline() })
+				o.executing.Store(true)
+				defer func() {
+					o.executing.Store(false)
+					o.deadlineLookup.Store(false)
+				}()
+				deadlineErr = invokePageRuntimeOwnerCallback(func() { due, ok = deadline() })
 			}()
 			if deadlineErr == nil && ok {
 				delay := time.Until(due)
