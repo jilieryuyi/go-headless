@@ -1669,7 +1669,7 @@ type gposContextualDependency struct {
 	hasPairPos      bool
 }
 
-func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextualDependency, []int, []int, int, int) {
+func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextualDependency, []uint16, []int, int, int) {
 	// Tiny contextual rules are common and cheaper to resolve with a short
 	// linear scan than to allocate a probe table. Larger uint16-bounded record
 	// lists use open addressing to avoid quadratic dependency discovery.
@@ -1683,7 +1683,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 		dependencyCapacity = 16
 	}
 	dependencies := make([]gposContextualDependency, 0, dependencyCapacity)
-	recordDependencies := make([]int, len(records))
+	recordDependencies := make([]uint16, len(records))
 	var dependencySlots []int
 	tableMask := 0
 	hashShift := 0
@@ -1740,7 +1740,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 				dependencies = append(dependencies, gposContextualDependency{lookupListIndex: lookupListIndex})
 			}
 		}
-		recordDependencies[recordIndex] = dependencyIndex
+		recordDependencies[recordIndex] = uint16(dependencyIndex)
 	}
 	return dependencies, recordDependencies, dependencySlots, tableMask, hashShift
 }
