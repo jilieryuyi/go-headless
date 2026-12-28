@@ -35270,6 +35270,48 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			t.Fatalf("nil active path cycle failed to roll back its earlier sibling adjustment: got %#v, want %#v", clusters, before)
 		}
 	})
+
+	t.Run("nil active path cycle rolls back PairPos neighbor adjustments", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 10, HasGlyph: true, Advance: 12, XOffset: 2},
+			{GlyphID: 11, HasGlyph: true, Advance: 18, XOffset: 3},
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 0, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(10)<<16 | uint32(11): {XAdvance: 5, SecondXPlacement: 7},
+				},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				}},
+			},
+		}
+		_, _, err := applyGPOSContextualLookupAt(
+			clusters, lookups, 0, 0, 1, nil, 0,
+		)
+		if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+			t.Fatalf("nil active path PairPos cycle error = %v, want contextual cycle error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("nil active path cycle retained PairPos neighbor changes: got %#v, want %#v", clusters, before)
+		}
+	})
 }
 
 func TestGPOSContextualLookupRejectsMalformedSiblingRecordsAtomically(t *testing.T) {
