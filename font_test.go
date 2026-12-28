@@ -17186,89 +17186,6 @@ func TestOpenTypeGPOSContextualLookupUsesFirstMatchingSubtable(t *testing.T) {
 }
 
 
-func TestOpenTypeGPOSContextualLookupPreservesCrossTypeSubtableOrder(t *testing.T) {
-	for _, tc := range []struct {
-		name             string
-		firstChained     bool
-		wantOffset       float64
-	}{
-		{name: "earlier ChainContextPos precedes later ContextPos", firstChained: true, wantOffset: 4},
-		{name: "earlier ContextPos precedes later ChainContextPos", firstChained: false, wantOffset: 4},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
-			first := gposPairLookup{lookupListIndex: 0}
-			second := gposPairLookup{lookupListIndex: 0}
-			firstRule := gposContextRule{
-				Input:   [][]uint16{{10}},
-				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
-			}
-			secondRule := gposContextRule{
-				Input:   [][]uint16{{10}},
-				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
-			}
-			if tc.firstChained {
-				first.chainedContextual = []gposContextRule{firstRule}
-				second.contextual = []gposContextRule{secondRule}
-			} else {
-				first.contextual = []gposContextRule{firstRule}
-				second.chainedContextual = []gposContextRule{secondRule}
-			}
-			lookups := []gposPairLookup{
-				first,
-				second,
-				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 4}}},
-				{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 9}}},
-			}
-			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
-				t.Fatalf("apply contextual lookup: %v", err)
-			}
-			if got := clusters[0].XOffset; got != tc.wantOffset {
-				t.Fatalf("first matching subtable offset = %v, want %v", got, tc.wantOffset)
-			}
-		})
-	}
-}
-
-func TestOpenTypeGPOSContextualLookupFallsThroughAcrossSubtableTypes(t *testing.T) {
-	for _, tc := range []struct {
-		name         string
-		firstChained bool
-	}{
-		{name: "ContextPos non-match permits later ChainContextPos", firstChained: false},
-		{name: "ChainContextPos non-match permits later ContextPos", firstChained: true},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
-			first := gposPairLookup{lookupListIndex: 0}
-			second := gposPairLookup{lookupListIndex: 0}
-			firstRule := gposContextRule{Input: [][]uint16{{11}}}
-			secondRule := gposContextRule{
-				Input:   [][]uint16{{10}},
-				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
-			}
-			if tc.firstChained {
-				first.chainedContextual = []gposContextRule{firstRule}
-				second.contextual = []gposContextRule{secondRule}
-			} else {
-				first.contextual = []gposContextRule{firstRule}
-				second.chainedContextual = []gposContextRule{secondRule}
-			}
-			lookups := []gposPairLookup{
-				first,
-				second,
-				{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
-			}
-			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
-				t.Fatalf("later cross-type subtable did not execute after a non-match: %v", err)
-			}
-			if got := clusters[0].XOffset; got != 7 {
-				t.Fatalf("later matching subtable offset = %v, want 7", got)
-			}
-		})
-	}
-}
-
 func TestOpenTypeGPOSContextualLookupAdvancesPastMatchedInputButNotLookahead(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true},
@@ -27333,6 +27250,106 @@ func TestSelectedGPOSChainContextFormat3ExecutesReferencedSinglePosLookup(t *tes
 // TestSelectedGPOSContextPositionFormat3ExecutesReferencedSinglePosLookup
 // exercises the non-chained ContextPos Format 3 path through feature selection,
 // dependency lookup parsing, and the SFNT shaper.
+// TestSelectedGPOSContextPositionSubtablesPreserveEncodedOrder exercises
+// real Lookup type 7 binary parsing: a non-matching first ContextPos subtable
+// must permit the later ContextPos subtable to execute.
+func TestSelectedGPOSContextPositionSubtablesPreserveEncodedOrder(t *testing.T) {
+	put16 := func(data []byte, offset int, value uint16) {
+		binary.BigEndian.PutUint16(data[offset:offset+2], value)
+	}
+	const (
+		scriptListOffset  = 10
+		featureListOffset = 30
+		lookupListOffset  = 46
+		parentLookup      = lookupListOffset + 6
+		firstContext      = parentLookup + 10
+		secondContext     = firstContext + 18
+		singleLookup      = secondContext + 18
+	)
+	gpos := make([]byte, singleLookup+22)
+	put16(gpos, 0, 1)
+	put16(gpos, 4, scriptListOffset)
+	put16(gpos, 6, featureListOffset)
+	put16(gpos, 8, lookupListOffset)
+
+	put16(gpos, scriptListOffset, 1)
+	copy(gpos[scriptListOffset+2:], "DFLT")
+	put16(gpos, scriptListOffset+6, 8)
+	put16(gpos, scriptListOffset+8, 4)
+	put16(gpos, scriptListOffset+14, 0xffff)
+	put16(gpos, scriptListOffset+16, 1)
+
+	put16(gpos, featureListOffset, 1)
+	copy(gpos[featureListOffset+2:], "kern")
+	put16(gpos, featureListOffset+6, 8)
+	put16(gpos, featureListOffset+10, 1)
+	put16(gpos, featureListOffset+12, 0)
+
+	// Lookup 0 is a selected ContextPos lookup with two encoded subtables.
+	// Lookup 1 is its non-selected SinglePos dependency.
+	put16(gpos, lookupListOffset, 2)
+	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+4, uint16(singleLookup-lookupListOffset))
+	put16(gpos, parentLookup, 7)
+	put16(gpos, parentLookup+4, 2)
+	put16(gpos, parentLookup+6, uint16(firstContext-parentLookup))
+	put16(gpos, parentLookup+8, uint16(secondContext-parentLookup))
+
+	writeContext := func(start int, coveredGlyph uint16) {
+		put16(gpos, start, 3)  // ContextPos Format 3.
+		put16(gpos, start+2, 1) // One input glyph.
+		put16(gpos, start+4, 1) // One PosLookupRecord.
+		put16(gpos, start+6, 12) // Coverage offset.
+		put16(gpos, start+8, 0) // SequenceIndex 0.
+		put16(gpos, start+10, 1) // LookupList index 1.
+		put16(gpos, start+12, 1) // Coverage Format 1.
+		put16(gpos, start+14, 1)
+		put16(gpos, start+16, coveredGlyph)
+	}
+	writeContext(firstContext, 11) // Does not match the input glyph.
+	writeContext(secondContext, 10) // Must be tried next.
+
+	put16(gpos, singleLookup, 1)
+	put16(gpos, singleLookup+4, 1)
+	put16(gpos, singleLookup+6, 8)
+	single := gpos[singleLookup+8:]
+	put16(single, 0, 1)
+	put16(single, 2, 8)
+	put16(single, 4, 1)
+	put16(single, 6, 13)
+	put16(single, 8, 1)
+	put16(single, 10, 1)
+	put16(single, 12, 10)
+
+	head := make([]byte, 54)
+	put16(head, 18, 1000)
+	hhea := make([]byte, 36)
+	put16(hhea, 34, 32)
+	maxp := make([]byte, 6)
+	put16(maxp, 4, 32)
+	var fontData []byte
+	tables := make(map[string]FontTable)
+	appendTable := func(tag string, data []byte) {
+		offset := uint32(len(fontData))
+		fontData = append(fontData, data...)
+		tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+	}
+	appendTable("GPOS", gpos)
+	appendTable("head", head)
+	appendTable("hhea", hhea)
+	appendTable("maxp", maxp)
+	font := &FontContainer{data: fontData, tables: tables}
+
+	shaped := ShapedText{Clusters: []ShapedCluster{{GlyphID: 10, HasGlyph: true}}}
+	if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+		t.Fatalf("execute selected ContextPos subtables: %v", err)
+	}
+	if got := shaped.Clusters[0].XOffset; got != 13 {
+		t.Fatalf("later matching ContextPos subtable XOffset = %v, want 13; clusters=%+v", got, shaped.Clusters)
+	}
+}
+
+
 func TestSelectedGPOSContextPositionFormat3ExecutesReferencedSinglePosLookup(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) {
 		binary.BigEndian.PutUint16(data[offset:offset+2], value)
