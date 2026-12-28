@@ -11,6 +11,8 @@
 
 **Task status:** IN PROGRESS (fixture correction committed to main; local formatting and execution remain pending).
 
+**Validation environment:** This session cannot currently resolve `github.com` from its local execution container (`git clone` failed with DNS resolution error). Consequently, no local `gofmt` or Go test result is claimed. This is an environment limitation, not a passing validation result; keep this stage IN PROGRESS until the repository can be checked out and the listed commands run locally.
+
 **Failure analysis:** The prior fixture appended LookupList index 99 to the deepest ContextPos rule. In the three `deep base is filtered` cases, that deepest Lookup correctly ignored its starting glyph and therefore never entered its own contextual rule; its malformed record was unreachable, so the test observed a nil error. This was a test-fixture control-flow error, not evidence that the production rollback path failed.
 
 **Correction:** The invalid record now follows the descendant record in the matched middle ChainContextPos rule. The middle rule is known to match in all three zones. Thus the missing-reference error is reached regardless of whether the deepest Lookup applies SinglePos or filters its target, while eligible deep positioning still happens before the error. The existing full-slice equality assertion checks that any staged descendant mutation is rolled back.
