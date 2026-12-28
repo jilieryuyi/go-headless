@@ -1,3 +1,10 @@
+## Local test feedback — 2026-12-28
+
+- [x] User reported the following focused GSUB regressions passed (`exit 0`): `TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent`, `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles`, `TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph`, `TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs`, `TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass`, and `TestOpenTypeGSUBChainContextLookupFlagsFilterVisibleSequences`.
+- [ ] This feedback does not include the newer Stage 4275 nested ChainContextSubst start-class matrix or Stage 4276 reserved-flag execution regression; keep those acceptance checks open until their exact tests are reported.
+- [ ] Stage 4277 nested ChainContextSubst parent SequenceIndex regression was added after this test run and still requires local formatting and execution.
+
+---
 ## Font Stage 4277 — Preserve parent SequenceIndex after nested ChainContextSubst filtering (2026-12-28)
 
 - [x] Add a regression in the existing `font_test.go` for a parent ChainContextSubst with three visible input positions and an intervening mark.
