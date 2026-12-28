@@ -26622,7 +26622,7 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 	)
 	leave()
 	if applyErr == nil {
-		t.Fatal("expected invalid deepest SequenceIndex to fail after expansion and ligature")
+		t.Fatal("expected invalid final parent SequenceIndex to fail after nested edits and repeated parent lookups")
 	}
 	if !reflect.DeepEqual(clusters, original) {
 		t.Fatalf("deep nested failure did not roll back all GSUB mutations: got %#v, want %#v", clusters, original)
