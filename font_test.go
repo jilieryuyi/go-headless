@@ -47301,9 +47301,11 @@ func TestGPOSAttachmentLookupFlagsCommitIndependentJournals(t *testing.T) {
 }
 
 func TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals(t *testing.T) {
+	const cursivePair = uint64(5)<<32 | 6
 	source := &gposPairLookup{
 		matchedAttachmentGlyphs:    map[int]bool{1: true},
 		priorMarkToBaseAttachments: map[int]bool{2: true},
+		matchedCursivePairs:        map[uint64]bool{cursivePair: true},
 	}
 
 	cloned := cloneGPOSAttachmentLookupFlags(source)
@@ -47320,6 +47322,11 @@ func TestGPOSAttachmentLookupFlagsCloneDeepCopiesJournals(t *testing.T) {
 	}
 	if !source.priorMarkToBaseAttachments[2] || source.priorMarkToBaseAttachments[4] {
 		t.Fatalf("source prior MarkToBase journal changed through clone: %v", source.priorMarkToBaseAttachments)
+	}
+	cloned.matchedCursivePairs[cursivePair] = false
+	cloned.matchedCursivePairs[uint64(7)<<32|8] = true
+	if !source.matchedCursivePairs[cursivePair] || source.matchedCursivePairs[uint64(7)<<32|8] {
+		t.Fatalf("source CursivePos journal changed through clone: %v", source.matchedCursivePairs)
 	}
 }
 
