@@ -1,0 +1,44 @@
+# Font Stage 4335 — isolate direct CursivePos cache ownership (2026-12-28)
+
+## Failure
+
+Local full-suite feedback reports one failure in
+`TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState`.
+The first, successful two-glyph control call mutates the caller-provided
+VariationIndex cache. The test expects glyph positioning to succeed while the
+caller's cache remains byte-for-byte unchanged.
+
+## Root cause
+
+`applyOpenTypeCursivePositioningWithLookup` staged clusters and match-state,
+but passed the caller's `gposDeviceContext` directly into the in-place
+positioner. The in-place operation therefore wrote memoized VariationIndex
+entries into caller-owned cache state. Its rollback snapshot only restored
+that cache on error; success intentionally retained the writes, violating the
+public wrapper's isolation boundary.
+
+Selected-pass execution has a separate in-place entry point:
+`applySelectedGPOSCursiveSubtableInPlace`. That path must continue sharing
+the selected Lookup's cache across subtables and must not be changed by this
+fix.
+
+## Change
+
+- [x] Clone the device context at the public CursivePos wrapper boundary.
+- [x] Copy normalized coordinates and seed an operation-local cache from the
+      caller cache, when one exists.
+- [x] Execute the staged CursivePos operation against the local context.
+- [x] Do not publish local cache writes or cache allocation back to caller state.
+- [x] Preserve the selected-pass in-place path and its shared Lookup cache.
+- [x] Commit directly to `main`: `e1401a10`.
+
+## Validation
+
+Local Go tests cannot be executed through the GitHub file interface.
+Request focused validation for:
+`TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState`,
+the related CursivePos rollback/cache tests, then the full
+`go test ./... -json -timeout=300s` run. CI results remain ignored.
+
+**Status:** IMPLEMENTED — awaiting local test feedback. No new test file added;
+existing font tests remain consolidated.
