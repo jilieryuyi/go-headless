@@ -12,6 +12,8 @@
 
 **Acceptance:** A referenced ChainContextPos Lookup applies its own MarkAttachmentType and UseMarkFilteringSet consistently to Backtrack, Input, and Lookahead, without inheriting the parent Lookup's filtering policy or changing SequenceIndex target identity.
 
+**Compile-failure correction:** The local compiler feedback reported four type errors because both Stage 4424/4425 tests passed an `int` start index where `applyGPOSContextualLookup` requires a `float64` scale. All four calls now pass `1.0`; the redundant `startIndex` test fields were removed. The helper scans the complete Lookup across positions, so the explicit start-index argument was unnecessary. Fixed in commit `d84ca52dc4c0b6461c87b1e4ee4a591a724ee7d1`.
+
 ---
 
 ## Font Stage 4424 — nested ChainContextPos IgnoreMarks across context zones (2026-12-29)
@@ -28,7 +30,7 @@
 
 **Acceptance:** A referenced ChainContextPos Lookup applies its own IgnoreMarks policy consistently to all three context zones, without positioning or consuming the ignored Mark and without shifting the PosLookupRecord target.
 
-**Review correction:** A follow-up source review found that the initial test invocation used index 1 for every zone, which pointed at the intervening Mark rather than the contextual start glyph. Corrected the fixture to start at index 2 for Backtrack and index 0 for Input/Lookahead in commit `5b6c27c34ea5122d8516fed0f912dee2df527f50`. This is a test-fixture correction, not a production behavior change; local execution remains pending.
+**Review correction:** The `applyGPOSContextualLookup` helper's fourth argument is the positioning scale (`float64`), not a starting cluster index. An earlier follow-up mistakenly substituted a test `startIndex` into that argument. The test now passes the intended scale `1.0` and uses the helper's whole-Lookup scan to exercise each contextual start glyph. Corrected in commit `d84ca52dc4c0b6461c87b1e4ee4a591a724ee7d1`; no production code changed.
 
 ---
 
