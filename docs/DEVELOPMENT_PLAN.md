@@ -12874,10 +12874,11 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 - [x] Add two selected MarkToBase LookupList entries that both attach the same mark to the same base.
 - [x] Use distinct base/mark anchor coordinates so the second Lookup must compose with the first result rather than replace it.
-- [x] Assert the final offsets are the additive result \`(27, 45)\`.
+- [x] Assert the final offsets are \`(7, 45)\`: first Lookup contributes \`(-1, 18)\`, second contributes \`(8, 27)\` using the existing preceding-advance correction, and the adjustments accumulate.
 - [x] Reuse \`font_test.go\`; no new test file or dependency.
 - [x] Commit regression directly to \`main\`: \`544d83e60db5f10cdd4a90fb2ebbe6ebe4e9a5c2\`.
 - [ ] Await focused and full local test feedback. CI results are ignored.
+- [x] Correct the expected cumulative result and record the arithmetic correction directly on \`main\`: \`51cf0f0ed4faa81478bce86da09707e55f1609ec\`.
 
 **Status:** IN PROGRESS — distinct-Lookup MarkToBase accumulation regression committed; local verification pending.
 
