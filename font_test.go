@@ -26618,6 +26618,7 @@ func TestOpenTypeGSUBContextMismatchRestoresPositionMap(t *testing.T) {
 		{GlyphID: 2, Text: "b", HasGlyph: true},
 	}
 	originalClusters := append([]ShapedCluster(nil), clusters...)
+	originalStorage := &clusters[0]
 	positionMap := []int{7, 9, 11}
 	rule := &openTypeContextSubstitutionRule{
 		Input: [][]uint16{{1}, {99}},
@@ -26634,6 +26635,9 @@ func TestOpenTypeGSUBContextMismatchRestoresPositionMap(t *testing.T) {
 	}
 	if !reflect.DeepEqual(clusters, originalClusters) {
 		t.Fatalf("clusters changed after ContextSubst mismatch: got %#v, want %#v", clusters, originalClusters)
+	}
+	if &clusters[0] != originalStorage {
+		t.Fatal("ContextSubst mismatch replaced the caller's cluster backing storage")
 	}
 	if !reflect.DeepEqual(positionMap, []int{7, 9, 11}) {
 		t.Fatalf("position map after ContextSubst mismatch = %v, want [7 9 11]", positionMap)
