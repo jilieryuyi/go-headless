@@ -487,7 +487,7 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 	if err != nil {
 		return gposDeviceAdjustment{}, err
 	}
-	if cache.count < len(cache.devices) {
+	if cache.count < len(cache.outerIndices) {
 		cache.outerIndices[cache.count] = device.OuterIndex
 		cache.innerIndices[cache.count] = device.InnerIndex
 		cache.values[cache.count] = value
