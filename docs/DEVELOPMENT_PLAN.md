@@ -16354,4 +16354,4 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 **Status:** REGRESSION COVERAGE COMMITTED TO `main`; local Go formatting and runtime validation are pending. This stage strengthens the test's independent rollback oracles and does not claim a production fix. Do not mark complete until local test feedback is received.
 
-**Commit:** pending.
+**Commit:** `bf73ffad5328694d8ff5a1d57854078faa60453c`.
