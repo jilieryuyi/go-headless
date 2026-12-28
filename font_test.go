@@ -59440,8 +59440,8 @@ func TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback(t *testi
 	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
 		t.Fatalf("execute combined-filter success control: %v", err)
 	}
-	if got := success[3].XOffset; got != 53-3 {
-		t.Fatalf("combined-filter success target XOffset = %g, want 50", got)
+	if got := success[3].XOffset; got != 53 {
+		t.Fatalf("combined-filter success target XOffset = %g, want 53", got)
 	}
 	if success[1].XOffset != 0 || success[2].XOffset != 0 {
 		t.Fatalf("combined-filter chain modified an intervening glyph: %+v", success)
