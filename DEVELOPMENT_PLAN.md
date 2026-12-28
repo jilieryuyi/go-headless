@@ -1,3 +1,18 @@
+## Font Stage 4455 — enforce recursion limits across shared dependency paths (2026-12-29)
+
+- [x] Identify a depth-accounting flaw in the recursive GPOS dependency preflight: a boolean visited set could suppress a second traversal when a shared Lookup was reached through a deeper path.
+- [x] Replace boolean completed-node tracking with the deepest validated depth; skip only when a prior traversal occurred at an equal or deeper depth.
+- [x] Preserve active-path cycle protection and the existing maximum-depth diagnostic.
+- [x] Add a regression to the existing font_test.go covering a shared Lookup first reached shallowly and then through a path whose descendants exceed the limit.
+- [ ] Run gofmt and the new shared-path regression plus both existing recursion-boundary tests locally.
+- [ ] Run the three-zone filtered-descendant, nested LookupFlag/rollback, and full local Go suite. Ignore CI results.
+
+**Status:** IMPLEMENTATION COMMITTED; local runtime validation pending. No new test file was added. This fixes a graph traversal edge case independent of the previously reported stale diagnostic discrepancy.
+
+**Acceptance:** Shared descendants must be revalidated when reached at a greater depth; valid shallow paths remain accepted; over-limit deeper paths return the recursion-depth error without executing or mutating clusters.
+
+---
+
 ## Font Stage 4454 — repository-wide audit of repeated recursion diagnostic (2026-12-29)
 
 - [x] Re-fetch the current \`main\` branch and confirm Stage 4453's committed implementation is present.

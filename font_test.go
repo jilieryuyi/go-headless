@@ -35077,6 +35077,48 @@ func TestGPOSContextualSiblingRecordsReuseNestedLookupState(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualDependencyGraphRevalidatesSharedLookupAtDeeperPath(t *testing.T) {
+	// Lookup 1 is first reached directly at depth 1 and has a valid ten-edge
+	// tail. A second path reaches that same Lookup at depth 24, where the
+	// identical tail exceeds the maximum dependency depth. Boolean visited
+	// tracking incorrectly skipped the second, deeper traversal.
+	lookups := make([]gposPairLookup, maxGPOSContextualLookupDepth+3)
+	makeLookup := func(index int, dependencies ...uint16) gposPairLookup {
+		records := make([]gposLookupRecord, len(dependencies))
+		for i, dependency := range dependencies {
+			records[i] = gposLookupRecord{SequenceIndex: 0, LookupListIndex: dependency}
+		}
+		return gposPairLookup{
+			lookupListIndex: index,
+			contextual: []gposContextRule{{
+				Input:   [][]uint16{{5}},
+				Records: records,
+			}},
+		}
+	}
+	lookups[0] = makeLookup(0, 1, 2)
+	lookups[1] = makeLookup(1, 25)
+	for index := 2; index < 24; index++ {
+		lookups[index] = makeLookup(index, uint16(index+1))
+	}
+	lookups[24] = makeLookup(24, 1)
+	for index := 25; index < len(lookups)-1; index++ {
+		lookups[index] = makeLookup(index, uint16(index+1))
+	}
+	lookups[len(lookups)-1] = gposPairLookup{lookupListIndex: len(lookups) - 1}
+
+	err := validateGPOSLookupDependencyGraph(
+		lookups,
+		collectGPOSLookupEntry(lookups, 0),
+		make(map[int]bool),
+		make(map[int]int),
+		0,
+	)
+	if err == nil || !strings.Contains(err.Error(), "contextual GPOS lookup recursion exceeds depth") {
+		t.Fatalf("shared dependency reached through deeper path error = %v, want recursion-depth error", err)
+	}
+}
+
 func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 	makeContextLookup := func(index, dependency int) gposPairLookup {
 		return gposPairLookup{

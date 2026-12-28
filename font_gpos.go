@@ -1761,7 +1761,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 // of a referenced Lookup before executing it. A descendant Lookup can be
 // filtered at its target glyph, so validating only rules reached during
 // execution can hide malformed sibling references in that descendant.
-func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visiting, visited map[int]bool, depth int) error {
+func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visiting map[int]bool, validatedAtDepth map[int]int, depth int) error {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1769,7 +1769,14 @@ func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visit
 		return nil
 	}
 	lookupIndex := entry[0].lookupListIndex
-	if visited[lookupIndex] || visiting[lookupIndex] {
+	if visiting[lookupIndex] {
+		return nil
+	}
+	// A Lookup validated at a deeper (or equal) depth has already exercised
+	// a stricter remaining-depth budget. A shallower prior visit must not
+	// suppress this traversal: reaching the same node through a longer path
+	// can make one of its descendants exceed the recursion limit.
+	if previousDepth, ok := validatedAtDepth[lookupIndex]; ok && previousDepth >= depth {
 		return nil
 	}
 	visiting[lookupIndex] = true
@@ -1793,14 +1800,14 @@ func validateGPOSLookupDependencyGraph(allLookups, entry []gposPairLookup, visit
 					if len(childEntry) == 0 {
 						return fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", childIndex)
 					}
-					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, visiting, visited, depth+1); err != nil {
+					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, visiting, validatedAtDepth, depth+1); err != nil {
 						return err
 					}
 				}
 			}
 		}
 	}
-	visited[lookupIndex] = true
+	validatedAtDepth[lookupIndex] = depth
 	return nil
 }
 
@@ -1878,8 +1885,8 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 	}
-	visitedDependencies := make(map[int]bool)
-	if err := validateGPOSLookupDependencyGraph(allLookups, lookupEntry, make(map[int]bool), visitedDependencies, depth); err != nil {
+	validatedDependencies := make(map[int]int)
+	if err := validateGPOSLookupDependencyGraph(allLookups, lookupEntry, make(map[int]bool), validatedDependencies, depth); err != nil {
 		return err
 	}
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
@@ -2613,7 +2620,7 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 					// Validate descendants here, while the parent rule is
 					// already known to match and before sparse/full execution
 					// classification can route around recursive dispatch.
-					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, make(map[int]bool), make(map[int]bool), depth+1); err != nil {
+					if err := validateGPOSLookupDependencyGraph(allLookups, childEntry, make(map[int]bool), make(map[int]int), depth+1); err != nil {
 						return false, position, err
 					}
 				}
