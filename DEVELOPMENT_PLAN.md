@@ -28679,3 +28679,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
 
 **Status:** IN_PROGRESS — timer reuse and regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+
+---
+
+## Page Stage 4131 — Preserve deadline callback execution state without deferring synchronous DOM notifications (2026-12-28)
+
+- [x] Diagnose the regression: the Stage 4129 fix removed the owner executing marker entirely, conflicting with the established owner-callback isolation invariant asserted by `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated`.
+- [x] Restore `executing` around the deadline provider using the standard panic-contained owner callback wrapper.
+- [x] Add a dedicated atomic `deadlineLookup` classification so Page mutation delivery distinguishes host-only scheduler bookkeeping from callbacks that may execute JavaScript.
+- [x] Keep both synchronous notification dispatch and the deferred-drain owner-idle check from treating deadline bookkeeping as active JavaScript execution.
+- [x] Update the existing `page_test.go` regression to assert both `executing` and `deadlineLookup` are true while the deadline provider is blocked; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation, including `TestPageRuntimeOwnerTimerDeadlinePanicIsIsolated` and the Browser.Close OnChange lifecycle case.
+
+**Status:** IN_PROGRESS — owner state classification, Page notification logic, and regression assertion committed to `main`; awaiting user-local full-suite validation. CI is ignored.
