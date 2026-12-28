@@ -1,3 +1,16 @@
+## Font Stage 4391 — preserve VariationIndex identity on cache-hit coordinate failures (2026-12-29)
+
+- [x] Align the GPOS VariationIndex cache-hit preflight error path with the uncached ItemVariationStore path by adding the requested outer/inner indices.
+- [x] Preserve the underlying normalized-coordinate validation error with `%w`.
+- [x] Extend the existing cache-hit invalid-coordinate test in `font_test.go` for NaN, infinities, out-of-range values, and axis-count mismatch.
+- [x] Assert both the VariationIndex pair and the specific underlying validation diagnostic, while retaining cache-state immutability assertions.
+- [ ] Run gofmt and the focused cache-hit invalid-coordinate regression locally.
+- [ ] Run ItemVariationStore, VariationIndex cache, and nested contextual/CursivePos rollback groups locally. CI results remain ignored.
+
+**Status:** PRODUCTION DIAGNOSTIC AND REGRESSION ASSERTIONS COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Invalid coordinates are rejected consistently whether the VariationIndex result is cached or evaluated from the ItemVariationStore; both paths identify the requested outer/inner indices and retain the underlying validation error without mutating the cache.
+
 ## Font Stage 4390 — retain VariationIndex context for invalid normalized coordinates (2026-12-29)
 
 - [x] Wrap normalized-coordinate validation failures with the ItemVariationData outer/inner indices at the `evaluateDelta` boundary.
