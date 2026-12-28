@@ -21356,14 +21356,20 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsMalformedDeltaRows(t *tes
 			store := &itemVariationStore{
 				AxisCount: 1,
 				Regions: []variationRegion{region},
-				Data: []itemVariationData{{
-					RegionIndices: []uint16{0},
-					Deltas:        [][]int32{tc.deltas},
-				}},
+				Data: []itemVariationData{
+					{
+						RegionIndices: []uint16{0},
+						Deltas:        [][]int32{{7}},
+					},
+					{
+						RegionIndices: []uint16{0},
+						Deltas:        [][]int32{{7}, tc.deltas},
+					},
+				},
 			}
-			if _, err := store.evaluateDelta(0, 0, []float64{1}); err == nil ||
-				!strings.Contains(err.Error(), "ItemVariationData outer index 0 inner index 0 delta row") {
-				t.Fatalf("evaluateDelta error = %v, want malformed delta row error identifying outer index 0 and inner index 0", err)
+			if _, err := store.evaluateDelta(1, 1, []float64{1}); err == nil ||
+				!strings.Contains(err.Error(), "ItemVariationData outer index 1 inner index 1 delta row") {
+				t.Fatalf("evaluateDelta error = %v, want malformed delta row error identifying outer index 1 and inner index 1", err)
 			}
 		})
 	}
