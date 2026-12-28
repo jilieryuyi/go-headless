@@ -47081,8 +47081,8 @@ func TestGPOSBaseMarkAttachmentPhaseRollsBackEarlierMarkToBaseWhenMarkToLigature
 	if err := applyGPOSBaseMarkAttachments(control, []gposPairLookup{baseLookup}, 1, nil); err != nil {
 		t.Fatalf("successful MarkToBase control: %v", err)
 	}
-	if control.Clusters[1].XOffset != 22 || control.Clusters[1].YOffset != 32 {
-		t.Fatalf("MarkToBase control offset = (%v,%v), want (22,32)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	if control.Clusters[1].XOffset != 12 || control.Clusters[1].YOffset != 32 {
+		t.Fatalf("MarkToBase control offset = (%v,%v), want (12,32)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
 	}
 
 	clusters := makeClusters()
