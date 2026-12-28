@@ -49926,6 +49926,34 @@ func TestGPOSContextualWholeLookupRollsBackNestedAttachmentVariationIndexOnLater
 	}
 }
 
+func TestGPOSCursiveSubtablesShareVariationIndexCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.25}})
+	makeLookup := func(leftGlyph, rightGlyph uint16) *gposCursiveLookup {
+		return &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			leftGlyph:  {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 10, Y: 5, XDevice: device}},
+			rightGlyph: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+		}}
+	}
+	for _, pair := range [][2]uint16{{1, 2}, {3, 4}} {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: pair[0], HasGlyph: true, Advance: 10},
+			{GlyphID: pair[1], HasGlyph: true, Advance: 8},
+		}}
+		if err := applyOpenTypeCursivePositioningWithLookupInPlace(shaped, makeLookup(pair[0], pair[1]), nil, 2, context); err != nil {
+			t.Fatalf("apply CursivePos subtable for pair %v: %v", pair, err)
+		}
+	}
+	if context.variationCache.count != 1 {
+		t.Fatalf("same Lookup's CursivePos subtables cached %d VariationIndex entries, want one shared entry", context.variationCache.count)
+	}
+}
+
 func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
