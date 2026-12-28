@@ -1,3 +1,17 @@
+## Font Stage 4339 — distinguish updated fixture from stale positioning implementation (2026-12-28)
+
+- [x] Verify current `main` includes the explicit pre-call assertion that the repeated MarkToLigature origin is exactly `(3,4)`.
+- [x] Verify the wrapper copies the entire `ShapedCluster` slice into a staged slice and commits the staged result only on success.
+- [x] Verify the in-place implementation computes `newXOffset := mark.XOffset + base.XOffset` and `newYOffset := mark.YOffset + base.YOffset` before applying anchors and advance compensation.
+- [x] Verify the expected result for the fixture is `(6,22)`; the reported `(3,18)` is consistent with the mark origin being zero at the point of calculation.
+- [ ] Compare the local `font_gpos.go` against remote blob `0caa557c09c6053b9cbd1e88634a36d3011e8787` and local `font_test.go` against `509f26d176a75f7e825592494a8bad6b333685b2`. If test fixture assertion passes but production blob differs, fast-forward/sync the implementation before changing semantics.
+- [ ] If both blobs match and the focused test still fails, provide the exact local source around the wrapper and in-place offset calculation plus `git rev-parse HEAD`; investigate compiler/build-tag or duplicate implementation paths.
+- [ ] Rerun the focused test, selected six-test group, then full suite after source parity is established.
+
+**Status:** REMOTE FIXTURE AND IMPLEMENTATION ARE INTERNALLY CONSISTENT; REPEATED FAILURE CANNOT BE REPRODUCED FROM THE CURRENT REMOTE SOURCE WITHOUT LOCAL SOURCE DIVERGENCE OR A DIFFERENT EXECUTED CODE PATH. No production change made; CI excluded.
+
+---
+
 ## Font Stage 4338 — make repeated MarkToLigature input divergence explicit (2026-12-28)
 
 - [x] Reconfirm the current `main` fixture restores the repeated mark's origin to `(3,4)`.
