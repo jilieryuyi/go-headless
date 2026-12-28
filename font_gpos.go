@@ -4876,42 +4876,35 @@ func matchOpenTypeContextRuleWithLookup(clusters []ShapedCluster, position int, 
 // matchOpenTypeContextRuleWithLookupMode validates a complete contextual
 // candidate and optionally materializes Input indices for PosLookupRecords.
 // Callers that only need the consumed endpoint can avoid that allocation.
+func openTypeContextGlyphSetContains(allowed []uint16, glyph uint16, sorted bool) bool {
+	// Keep tiny Coverage sets on a linear scan and use binary search for larger sorted sets.
+	if sorted && len(allowed) > 4 {
+		low, high := 0, len(allowed)
+		for low < high {
+			mid := low + (high-low)/2
+			if allowed[mid] < glyph { low = mid + 1 } else { high = mid }
+		}
+		return low < len(allowed) && allowed[low] == glyph
+	}
+	for _, candidate := range allowed {
+		if candidate == glyph { return true }
+	}
+	return false
+}
+
 func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position int, rule gposContextRule, lookup *gposPairLookup, collectInputIndices bool) ([]int, int, bool) {
 	if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph || len(rule.Input) == 0 {
 		return nil, position, false
 	}
-	containsGlyph := func(allowed []uint16, glyph uint16) bool {
-		// Benchmarks show a short linear scan wins for tiny Coverage sets,
-		// while binary search scales better once the candidate set grows.
-		if rule.sortedGlyphSets && len(allowed) > 4 {
-			low, high := 0, len(allowed)
-			for low < high {
-				mid := low + (high-low)/2
-				if allowed[mid] < glyph {
-					low = mid + 1
-				} else {
-					high = mid
-				}
-			}
-			return low < len(allowed) && allowed[low] == glyph
-		}
-		for _, candidate := range allowed {
-			if candidate == glyph {
-				return true
-			}
-		}
-		return false
-	}
-
 	// Validate the complete context before allocating the Input index slice.
-	if !containsGlyph(rule.Input[0], clusters[position].GlyphID) {
+	if !openTypeContextGlyphSetContains(rule.Input[0], clusters[position].GlyphID, rule.sortedGlyphSets) {
 		return nil, position, false
 	}
 
 	inputCursor := position
 	for i := 1; i < len(rule.Input); i++ {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, inputCursor+1, 1, lookup)
-		if !ok || !containsGlyph(rule.Input[i], clusters[clusterIndex].GlyphID) {
+		if !ok || !openTypeContextGlyphSetContains(rule.Input[i], clusters[clusterIndex].GlyphID, rule.sortedGlyphSets) {
 			return nil, position, false
 		}
 		inputCursor = clusterIndex
@@ -4920,7 +4913,7 @@ func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position i
 	backtrackCursor := position
 	for _, allowed := range rule.Backtrack {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, backtrackCursor-1, -1, lookup)
-		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
+		if !ok || !openTypeContextGlyphSetContains(allowed, clusters[clusterIndex].GlyphID, rule.sortedGlyphSets) {
 			return nil, position, false
 		}
 		backtrackCursor = clusterIndex
@@ -4929,7 +4922,7 @@ func matchOpenTypeContextRuleWithLookupMode(clusters []ShapedCluster, position i
 	lookaheadCursor := inputCursor
 	for _, allowed := range rule.Lookahead {
 		clusterIndex, ok := nextVisibleOpenTypeContextGlyph(clusters, lookaheadCursor+1, 1, lookup)
-		if !ok || !containsGlyph(allowed, clusters[clusterIndex].GlyphID) {
+		if !ok || !openTypeContextGlyphSetContains(allowed, clusters[clusterIndex].GlyphID, rule.sortedGlyphSets) {
 			return nil, position, false
 		}
 		lookaheadCursor = clusterIndex
