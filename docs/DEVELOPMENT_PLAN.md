@@ -1,3 +1,17 @@
+## Stage 348 — Merge sorted GPOS PairPos sibling offsets linearly (2026-12-28)
+
+- [x] Add a two-way merge helper for already sorted, duplicate-free offset slices; return whether the two sets share an offset.
+- [x] Replace append-plus-sort of structural and Device offsets in PairPos Format 1 and Format 2 with a linear merge.
+- [x] Preserve duplicate/cross-table overlap rejection and the complete sorted sibling index used for bounded table parsing.
+- [x] Add helper coverage for interleaved inputs, cross-list overlap, and empty inputs in existing `font_test.go`.
+- [x] Commit implementation directly to `main`: `45f12c8f`.
+- [x] Commit regression directly to `main`: `13647b41`.
+- [ ] Obtain user local validation for the linear merge and full test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation and focused regression committed; awaiting user local test feedback.
+
+**Acceptance:** PairPos structural and Device offset lists are combined in O(n) time without a second sorting pass, while cross-list collisions remain rejected.
+
 ## Stage 347 — Use typed sorting for GPOS PairSet ranges (2026-12-28)
 
 - [x] Replace the PairPos Format 1 local `[2]int` range slice's reflection-based `sort.Slice` with Go 1.23 `slices.SortFunc`.
@@ -5,9 +19,9 @@
 - [x] Preserve equal-start ordering as equivalent for the overlap check; duplicate/overlapping PairSet structure remains governed by the existing parser validation.
 - [x] Reuse the existing PairPos Format 1 regression suite in `font_test.go`; no new test file or dependency.
 - [x] Commit implementation directly to `main`: `c9d3bffb`.
-- [ ] Obtain user local validation for this typed sorting change and complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the PairSet range sorting commit on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — typed PairSet range sorting committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Acceptance:** PairSet inline ranges are ordered by start offset without reflection-based sorting, and the Device overlap sweep retains its existing behavior.
 
@@ -18,9 +32,9 @@
 - [x] Preserve distinct-offset boundary calculation, one-decode-per-offset behavior, and caller-order restoration.
 - [x] Reuse the existing 2,048-entry reverse-order and duplicate-alias regression; no additional test file or dependency.
 - [x] Commit implementation directly to `main`: `0620f542`.
-- [ ] Obtain user local validation for the typed sorting change and complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the typed sorting commit on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — typed sorting optimization committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Acceptance:** Indexed contextual Coverage offsets are sorted without reflection-based slice sorting, while preserving all decoding, alias, boundary, and result-order semantics.
 
