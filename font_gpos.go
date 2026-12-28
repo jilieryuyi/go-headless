@@ -3438,22 +3438,34 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 	if len(offsets) == 0 {
 		return result, nil
 	}
-	ordered := append([]int(nil), offsets...)
-	sort.Ints(ordered)
-	// Multiple contextual positions may legally reference the same Coverage
-	// table. Collapse duplicate boundaries so lookup and decoding are bounded
-	// by the number of distinct child tables rather than offsetCount squared.
-	distinct := ordered[:0]
-	for _, offset := range ordered {
-		if len(distinct) == 0 || distinct[len(distinct)-1] != offset {
-			distinct = append(distinct, offset)
-		}
+
+	type indexedOffset struct {
+		offset int
+		index  int
 	}
-	decoded := make(map[int][]uint16, len(distinct))
-	for index, offset := range distinct {
+	ordered := make([]indexedOffset, len(offsets))
+	for index, offset := range offsets {
+		ordered[index] = indexedOffset{offset: offset, index: index}
+	}
+	sort.Slice(ordered, func(i, j int) bool {
+		if ordered[i].offset == ordered[j].offset {
+			return ordered[i].index < ordered[j].index
+		}
+		return ordered[i].offset < ordered[j].offset
+	})
+
+	// Multiple contextual positions may legally reference the same Coverage
+	// table. Decode each distinct offset once, then scatter its result directly
+	// to the original positions without a distinct-offset slice or lookup map.
+	for start := 0; start < len(ordered); {
+		endIndex := start + 1
+		offset := ordered[start].offset
+		for endIndex < len(ordered) && ordered[endIndex].offset == offset {
+			endIndex++
+		}
 		end := len(data)
-		if index+1 < len(distinct) {
-			end = distinct[index+1]
+		if endIndex < len(ordered) {
+			end = ordered[endIndex].offset
 		}
 		if offset < 0 || offset > end-4 {
 			return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
@@ -3465,14 +3477,10 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 		if len(coverage) == 0 {
 			return nil, errors.New("goheadless: GPOS contextual Coverage is empty")
 		}
-		decoded[offset] = coverage
-	}
-	for i, offset := range offsets {
-		coverage, ok := decoded[offset]
-		if !ok {
-			return nil, errors.New("goheadless: GPOS contextual Coverage sibling bounds are invalid")
+		for index := start; index < endIndex; index++ {
+			result[ordered[index].index] = coverage
 		}
-		result[i] = coverage
+		start = endIndex
 	}
 	return result, nil
 }
