@@ -26914,6 +26914,60 @@ func TestApplyOpenTypeChainContextRollsBackLigatureExpansionOnLaterFailure(t *te
 	}
 }
 
+func TestOpenTypeGSUBContextRemapsAfterEmptyMultipleSubstitution(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true, BreakAfter: true},
+	}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			// The source for SequenceIndex 0 was deleted and this action must
+			// be skipped rather than targeting the glyph shifted into its slot.
+			{SequenceIndex: 0, LookupListIndex: 9},
+			// The original third input must still resolve after the deletion.
+			{SequenceIndex: 2, LookupListIndex: 8},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rule,
+		map[uint16]openTypeSingleSubstitutionLookup{
+			9: {{2: 20}},
+			8: {{3: 30}},
+		},
+		map[uint16]openTypeMultipleSubstitutionLookup{
+			7: {{1: []uint16{}}},
+		},
+		nil, nil, nil, nil,
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0}, nil,
+		&path, 0,
+	)
+	leave()
+	if applyErr != nil {
+		t.Fatalf("execute ContextSubst with empty MultipleSubst: %v", applyErr)
+	}
+	if !matched {
+		t.Fatal("ContextSubst did not match")
+	}
+	if !reflect.DeepEqual(removed, []int{0}) {
+		t.Fatalf("removed source positions = %v, want [0]", removed)
+	}
+	if len(clusters) != 2 || clusters[0].GlyphID != 2 || clusters[1].GlyphID != 30 {
+		t.Fatalf("clusters after empty MultipleSubst = %#v, want glyphs [2 30]", clusters)
+	}
+	if clusters[1].Text != "c" || !clusters[1].BreakAfter {
+		t.Fatalf("shifted final input lost source metadata: %#v", clusters[1])
+	}
+}
+
 func TestOpenTypeGSUBParentContextRemapsAfterNestedMultipleExpansion(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
