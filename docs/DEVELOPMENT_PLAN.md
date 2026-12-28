@@ -34,6 +34,7 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Close the zero-duration timer delivery race: after a wake, compare the recorded due time as well as the timer channel before allowing another deadline lookup to replace it.
 - [x] Commit the deadline-based arbitration correction directly to `main`: `fc5a1e8e`.
 - [x] Commit the wake/timer dispatch implementation directly to `main`: `64ca2d5d`, `8daade09`.
+- [x] Commit the follow-up that dispatches an elapsed recorded deadline after a replacement wake even before the zero-duration timer channel is readable: `d998410f`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — the wake path now dispatches a timer whose recorded deadline has elapsed even if the timer channel has not delivered yet; awaiting user-local regression and full-suite validation.
