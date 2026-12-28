@@ -16,12 +16,13 @@
 ### Stage 4201 — Verify MarkToMark phase rollback across subtables (2026-12-28)
 
 - [x] Audit existing MarkToMark rollback coverage and identify the missing multi-subtable phase-level failure case.
-- [x] Add a regression where one subtable successfully positions a mark and a later subtable fails on a non-finite anchor.
+- [x] Add a regression where one subtable successfully positions a mark and a later subtable fails because Anchor Format 2 cannot resolve an outline point without an outline context.
 - [x] Assert the public MarkToMark phase leaves every caller-owned cluster unchanged after the later failure.
 - [x] Keep coverage in `font_test.go`; no new test file or dependency.
+- [x] Replace the invalid `math.NaN()` coordinate (the anchor coordinate is `int16`) with the runtime-invalid Anchor Format 2 fixture; no production-code change is required.
 - [ ] Run focused MarkToMark transaction tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. CI results are ignored.
+**Status:** IN PROGRESS — test fixture compile error corrected and committed directly to `main` as `14ae5fae`; local verification is pending because this repository interface does not provide a local Go execution environment. CI results are ignored.
 
 **Acceptance:** A failure in any later MarkToMark subtable rolls back all earlier subtable positioning in the phase.
 
