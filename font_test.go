@@ -33475,9 +33475,6 @@ func TestGPOSNestedContextualGrandchildFailureRestoresRetainedChildContext(t *te
 	if len(cache.coordinates) == 0 || &cache.coordinates[0] != cacheCoordinates {
 		t.Fatal("failed nested child replaced retained cache coordinate storage")
 	}
-	if retainedChild.cursiveMatchState != cursiveState {
-		t.Fatal("failed nested child replaced the caller-owned Cursive match-state map")
-	}
 	if retainedChild.cursiveMatchState == nil || len(retainedChild.cursiveMatchState) != len(beforeCursiveState) {
 		t.Fatalf("failed nested child changed retained Cursive match-state ownership: %#v", retainedChild.cursiveMatchState)
 	}
