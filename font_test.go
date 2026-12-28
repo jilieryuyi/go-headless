@@ -28027,6 +28027,48 @@ func TestGPOSNestedContextualErrorReleasesActiveLookupPath(t *testing.T) {
 }
 
 
+func TestGPOSContextualLookupReentersAtDifferentGlyphPosition(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true},
+		{GlyphID: 6, HasGlyph: true},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 0}},
+			}},
+		},
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{6}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{6: {XPlacement: 7}},
+		},
+	}
+	active := make(map[gposContextualExecutionKey]bool)
+	matched, lastInput, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+	if err != nil {
+		t.Fatalf("re-enter same contextual lookup at second glyph position: %v", err)
+	}
+	if !matched || lastInput != 1 {
+		t.Fatalf("cross-position contextual result = matched %v, last input %d; want true, 1", matched, lastInput)
+	}
+	if got := clusters[1].XOffset; got != 7 {
+		t.Fatalf("nested second-glyph XOffset = %v, want 7", got)
+	}
+	if len(active) != 0 {
+		t.Fatalf("active contextual path leaked after cross-position re-entry: %#v", active)
+	}
+}
+
+
 func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing.T) {
 	base := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
 	makeContextLookup := func(index, dependency int) gposPairLookup {
