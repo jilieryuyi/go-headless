@@ -49789,6 +49789,66 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	if got := componentTextMismatchShaped.Clusters[4]; got.XOffset != 87 || got.YOffset != 105 {
 		t.Fatalf("continuation text mismatch changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
 	}
+	// Flattened continuation metadata must exactly reproduce its source text.
+	flattenedTextMismatchShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b"}},
+		{Text: "ab", LigatureComponents: []string{"a", "x"}, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	flattenedTextMismatchLookup := ligatureLookup
+	flattenedTextMismatchLookup.markLigature = &gposMarkLigatureLookup{
+		marks: ligatureLookup.markLigature.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 100, Y: 200}},
+				{{AnchorFormat: 1, X: 120, Y: 220}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyGPOSBaseMarkAttachments(flattenedTextMismatchShaped, []gposPairLookup{
+		firstBaseLookup, flattenedTextMismatchLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature Lookup with inconsistent flattened text: %v", err)
+	}
+	if got := flattenedTextMismatchShaped.Clusters[2]; got.XOffset != 47 || got.YOffset != 65 {
+		t.Fatalf("flattened text mismatch cleared prior MarkToBase history: (%g,%g), want (47,65)", got.XOffset, got.YOffset)
+	}
+	if got := flattenedTextMismatchShaped.Clusters[4]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("flattened text mismatch changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
+	// Flattened metadata can match its source while still overrunning the GSUB component list.
+	componentOverflowShaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b"}},
+		{Text: "abc", LigatureComponents: []string{"a", "b", "c"}, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	componentOverflowLookup := ligatureLookup
+	componentOverflowLookup.markLigature = &gposMarkLigatureLookup{
+		marks: ligatureLookup.markLigature.marks,
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			1: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 100, Y: 200}},
+				{{AnchorFormat: 1, X: 120, Y: 220}},
+			}},
+		},
+		classCount: 1,
+	}
+	if err := applyGPOSBaseMarkAttachments(componentOverflowShaped, []gposPairLookup{
+		firstBaseLookup, componentOverflowLookup, secondBaseLookup,
+	}, 1, nil); err != nil {
+		t.Fatalf("apply MarkToLigature Lookup with component mapping overflow: %v", err)
+	}
+	if got := componentOverflowShaped.Clusters[2]; got.XOffset != 47 || got.YOffset != 65 {
+		t.Fatalf("component mapping overflow cleared prior MarkToBase history: (%g,%g), want (47,65)", got.XOffset, got.YOffset)
+	}
+	if got := componentOverflowShaped.Clusters[4]; got.XOffset != 87 || got.YOffset != 105 {
+		t.Fatalf("component mapping overflow changed second MarkToBase occurrence: (%g,%g), want (87,105)", got.XOffset, got.YOffset)
+	}
 }
 
 
