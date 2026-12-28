@@ -1,3 +1,16 @@
+## Stage 379 — Lock down the linear wide-Coverage matcher control (2026-12-28)
+
+- [x] Reuse the existing wide-Coverage correctness fixture in `font_test.go`; no new test file.
+- [x] Run the same 256-entry ascending Backtrack/Input/Lookahead candidate sets through both the sorted binary-search path and the unsorted-hint linear fallback.
+- [x] Assert both paths return the exact original cluster indices `[2, 3, 4]`.
+- [x] Keep the only behavioral difference between the paired benchmark modes as the `sortedGlyphSets` hint.
+- [ ] Obtain user-local full-suite validation and rerun the paired benchmark, including `wide_coverage_linear`.
+- [ ] If the benchmark still fails, compare local `git rev-parse HEAD`, `git status --short`, and the exact `makeFixture` / matcher source against `main` before changing production logic.
+
+**Status:** REGRESSION COVERAGE COMMITTED — the checked-in matcher has an explicit linear membership fallback, and the shared wide fixture now directly asserts that fallback independently of benchmark timing. The supplied local benchmark failure is not yet explained by the current checked-in source; no speculative production change or performance claim is made.
+
+**Acceptance:** The regular test suite independently proves that both membership strategies match identical wide Coverage data and return identical cluster indices; the user-provided paired benchmark completes both modes successfully.
+
 ## Stage 378 — Record binary-search wide-Coverage measurements and complete paired comparison (2026-12-28)
 
 - [x] Receive ten local runs of the binary-search `wide_coverage` workload on Windows amd64 / Intel i5-8500.
