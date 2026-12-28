@@ -1,12 +1,26 @@
+## Stage 297 — Seed contextual ClassDef fuzzing at maximum glyph bounds (2026-12-28)
+
+- [x] Add a full-domain Format 2 seed spanning glyph IDs 0 through 0xFFFE with glyphCount 65535.
+- [x] Add a sparse maximum-domain seed with default-class gaps and ranges at both ends.
+- [x] Add an out-of-domain 0xFFFF range seed to the existing contextual fuzz target.
+- [x] Reuse contextual determinism, class-bound, glyph-bound, and Format 1/Format 2 round-trip invariants.
+- [x] Keep all additions in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `7c8af944`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — contextual fuzzing now starts from valid and invalid maximum-glyph boundary cases; awaiting local full-suite validation.
+
+**Acceptance:** Contextual ClassDef parsing accepts full-domain and sparse in-domain ranges, rejects glyph 0xFFFF for glyphCount 65535, and preserves existing round-trip and determinism invariants.
+
 ## Stage 296 — Verify full-domain and sparse ClassDef Format 2 ranges (2026-12-28)
 
 - [x] Add a single inclusive range spanning glyph IDs 0 through 0xFFFE with glyphCount 65535 and verify both endpoints.
 - [x] Add sparse ranges with a default-class gap and a final range ending at 0xFFFE; verify the gap and final mapping.
 - [x] Keep the cases in the existing malformed sparse-range test function in `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `7da8b46c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — full-domain and sparse maximum-endpoint cases are added; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — full-domain and sparse maximum-endpoint mappings passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Format 2 correctly maps the entire 65,535-glyph domain and sparse ranges ending at 0xFFFE without changing default-class gaps or crossing the exclusive upper bound.
 
