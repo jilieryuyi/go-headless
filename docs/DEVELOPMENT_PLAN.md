@@ -1,3 +1,18 @@
+## Font Stage 4420 — verify four-level mixed contextual rollback (2026-12-29)
+
+- [x] Audit existing sparse and staged GPOS contextual transaction paths and nearby rollback regressions.
+- [x] Confirm existing tests cover sparse SinglePos/PairPos journals, nested VariationIndex rollback, retained child contexts, and mixed two-level ContextPos/ChainContextPos failures.
+- [x] Add a four-level ContextPos → ChainContextPos → ContextPos → SinglePos regression in the existing `font_test.go`.
+- [x] Verify the regression includes a successful terminal-action control and a later missing descendant LookupList reference.
+- [ ] Run gofmt and the focused four-level rollback test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSFourLevelMixedContextualRollbackOnDeepRecordFailure`. The control proves the terminal SinglePos is reachable through all three contextual levels; the failure case applies that leaf action in staged state and then encounters a missing LookupList index, asserting the original cluster (including pre-existing offsets and advance) remains unchanged. No production-code change was justified by the audit: the full-run staging/commit boundary already provides the required rollback. Local gofmt and tests remain pending.
+
+**Acceptance:** A successful leaf positioning action must not escape when a later record at the deepest contextual level fails; all contextual ancestors remain atomic.
+
+---
+
 ## Font Stage 4419 — correct nested ChainContextPos backtrack regression target (2026-12-29)
 
 - [x] Reproduce and inspect the two reported IgnoreBaseGlyphs / IgnoreLigatures backtrack failures.
