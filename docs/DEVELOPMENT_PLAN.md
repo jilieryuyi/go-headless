@@ -1,3 +1,22 @@
+## Font Stage 4469 — verify RTL direct CursivePos rollback after a later-pair failure (2026-12-29)
+
+- [x] Add the regression to the existing `font_test.go`; no new test file.
+- [x] Arrange RTL traversal so one pair is positioned successfully before the next pair fails on an invalid VariationIndex anchor.
+- [x] Assert every cluster offset is rolled back, including the earlier RTL pair's staged cross-stream adjustment.
+- [x] Assert the caller-owned match journal preserves its pre-existing entry and receives no partial pair records.
+- [x] Assert the caller-owned VariationIndex cache pointer, contents, and coordinate backing storage remain unchanged.
+- [ ] Run `gofmt -w font_test.go`, the focused Stage 4469 regression, related RTL CursivePos/direct rollback and VariationIndex tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+
+**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+
+**Implementation commit:** `7257858abd15e977e6353473d3b79036a0bf7e39`.
+
+**Rationale:** Stage 4468 protects the direct LTR wrapper's atomic commit boundary. RTL CursivePos resolves cross-stream attachments in reverse pair order and has a separate horizontal-origin pass, so it needs an explicit late-failure regression proving that an already processed RTL pair cannot leak mutations when an earlier pair fails afterward.
+
+**Acceptance:** A malformed anchor on the later-visited RTL pair returns an error while all original glyph positions, caller match-journal state, and caller-owned VariationIndex cache state remain unchanged.
+
+---
+
 ## Font Stage 4468 — make direct CursivePos rollback atomic across later-pair failures (2026-12-29)
 
 - [x] Add the regression to the existing `font_test.go`; no new test file.
@@ -5,9 +24,9 @@
 - [x] Assert the earlier pair's staged cluster offsets do not escape the failed operation.
 - [x] Assert the caller-owned CursivePos match journal is unchanged, including preservation of its pre-existing entry.
 - [x] Assert the caller-owned VariationIndex cache, pointer, and coordinate backing storage remain unchanged.
-- [ ] Run `gofmt -w font_test.go`, the focused Stage 4468 regression, related direct CursivePos rollback/VariationIndex and referenced CursivePos rollback tests, and `go test ./... -json -timeout=300s`. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`, the focused Stage 4468 regression, related direct CursivePos rollback/VariationIndex and referenced CursivePos rollback tests, and `go test ./... -json -timeout=300s`; user reported all commands passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** REGRESSION COMMITTED TO `main`; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** COMPLETED (user reported gofmt, the focused direct LTR rollback regression, related CursivePos/GPOS rollback tests, and the full suite all passed on 2026-12-29).
 
 **Implementation commit:** `c52c0a967d23487a5d214bffebe3f35bd809368b`.
 
