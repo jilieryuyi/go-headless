@@ -55327,6 +55327,78 @@ func TestGPOSNestedContextualPairPosVariationErrorRollsBackParent(t *testing.T) 
 	}
 }
 
+func TestGPOSContextualSparseRecordsCreateIsolatedChildLookupCaches(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	coordinates := []float64{0.5}
+	parent := &gposDeviceContext{Store: store, Coordinates: coordinates}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 7,
+			single: map[uint16]gposPairAdjustment{
+				5: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+			},
+		},
+		{
+			lookupListIndex: 8,
+			single: map[uint16]gposPairAdjustment{
+				6: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+			},
+		},
+	}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10},
+		{GlyphID: 6, HasGlyph: true, Advance: 20},
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 7},
+		{SequenceIndex: 1, LookupListIndex: 8},
+	}
+	childContexts := make(map[int]*gposDeviceContext)
+	handled, err := applyGPOSContextualSparseRecords(
+		clusters, lookups, records, []int{0, 1}, 1,
+		make(map[gposContextualExecutionKey]bool), 0, parent,
+		make(map[int]ShapedCluster), childContexts,
+	)
+	if err != nil || !handled {
+		t.Fatalf("execute distinct sparse child Lookups: handled=%v err=%v", handled, err)
+	}
+	if got := []float64{clusters[0].Advance, clusters[1].Advance}; !reflect.DeepEqual(got, []float64{14, 24}) {
+		t.Fatalf("distinct child Lookup advances = %v, want [14 24]", got)
+	}
+
+	first, second := childContexts[7], childContexts[8]
+	if first == nil || second == nil || first == second {
+		t.Fatalf("distinct child Lookup contexts = (%p,%p), want two retained contexts", first, second)
+	}
+	if first.variationCache == nil || second.variationCache == nil || first.variationCache == second.variationCache {
+		t.Fatalf("distinct child Lookup caches = (%p,%p), want independent caches", first.variationCache, second.variationCache)
+	}
+	if first.Store != store || second.Store != store ||
+		len(first.Coordinates) != 1 || len(second.Coordinates) != 1 ||
+		first.Coordinates[0] != 0.5 || second.Coordinates[0] != 0.5 {
+		t.Fatalf("child Lookup device contexts lost parent inputs: first=%+v second=%+v", first, second)
+	}
+	if first.variationCache.count != 1 || second.variationCache.count != 1 ||
+		first.variationCache.outerIndices[0] != 0 || second.variationCache.outerIndices[0] != 0 ||
+		first.variationCache.innerIndices[0] != 0 || second.variationCache.innerIndices[0] != 0 {
+		t.Fatalf("distinct child Lookup caches were not independently populated: first=%+v second=%+v", *first.variationCache, *second.variationCache)
+	}
+	if len(first.variationCache.coordinates) != 1 || len(second.variationCache.coordinates) != 1 ||
+		&first.variationCache.coordinates[0] == &second.variationCache.coordinates[0] {
+		t.Fatal("distinct child Lookup caches share coordinate snapshot storage")
+	}
+	if &first.Coordinates[0] == &second.Coordinates[0] ||
+		&first.Coordinates[0] == &coordinates[0] ||
+		&second.Coordinates[0] == &coordinates[0] {
+		t.Fatal("child Lookup contexts share mutable coordinate storage with each other or their parent")
+	}
+}
+
 func TestGPOSContextualSiblingPairPosLookupsIsolateVariationCaches(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
