@@ -1,3 +1,20 @@
+## Stage 431 — Share VariationIndex results across attachment and cursive anchors (2026-12-28)
+
+- [x] Route Anchor X/Y Device evaluation through the transaction-local VariationIndex cache, retaining direct evaluation for ordinary ppem Device tables.
+- [x] Create an isolated device-context copy and fixed-capacity cache for each MarkToBase, MarkToMark, MarkToLigature, and CursivePos Lookup execution.
+- [x] Preserve Anchor Format 2 outline-point resolution and all existing anchor scaling, overflow, and finite-value checks.
+- [x] Keep cache state out of caller-owned device contexts and limit its lifetime to the attachment/cursive Lookup.
+- [x] Add a regression test covering separately decoded Anchor Device references sharing one VariationIndex result and verifying context isolation.
+- [x] Add a 16-anchor benchmark comparing per-anchor evaluation with Lookup-shared cache reuse.
+- [x] Commit implementation: `fbe5d277`; simplify private context creation: `edca6afd`; regression test: `646b87ed`; benchmark: `3a25ac18`; fixture expectation correction: `d7f48ce3`.
+- [ ] Obtain focused Anchor/MarkToBase/MarkToMark/MarkToLigature/CursivePos tests, full-suite local validation, and anchor cache benchmarks with `-benchmem -count=10`.
+
+**Status:** ATTACHMENT/ANCHOR LOOKUP CACHE IMPLEMENTED — Anchor XDevice/YDevice VariationIndex evaluations now use the same bounded fixed-array cache as ValueRecord Device adjustments. Each attachment/cursive Lookup receives a private context copy with its own cache; ordinary Device deltas remain uncached. Format 2 outline lookup and existing error/atomicity paths are unchanged. Local test and performance results remain pending.
+
+**Acceptance:** Repeated VariationIndex references across multiple anchors in one Lookup reuse results; independent Lookup calls do not share state; Anchor Format 2 and Device errors preserve their existing behavior; attachment/cursive rollback remains intact; local measurements quantify the benefit and overhead.
+
+---
+
 ## Stage 430 — Share VariationIndex results across one complete GPOS Lookup (2026-12-28)
 
 - [x] Extend the positioning device context with an optional transaction-owned VariationIndex cache reference.
