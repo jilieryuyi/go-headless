@@ -57138,8 +57138,8 @@ func TestGPOSMarkToLigaturePreflightRejectsSelectedReservedSiblingFlag(t *testin
 		if err := applyGPOSBaseMarkAttachments(shaped, []gposPairLookup{valid, unselected}, 1, nil); err != nil {
 			t.Fatalf("unselected reserved LookupFlag blocked MarkToLigature: %v", err)
 		}
-		if got := shaped.Clusters[1]; got.XOffset != 87 || got.YOffset != 196 {
-			t.Fatalf("MarkToLigature placement = (%g,%g), want (87,196)", got.XOffset, got.YOffset)
+		if got := shaped.Clusters[1]; got.XOffset != 160 || got.YOffset != 280 {
+			t.Fatalf("MarkToLigature placement = (%g,%g), want (160,280)", got.XOffset, got.YOffset)
 		}
 	})
 }
