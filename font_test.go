@@ -43082,7 +43082,7 @@ func BenchmarkOpenTypeContextualLookupTransaction(b *testing.B) {
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
 				matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
-					if err != nil || !matched {
+				if err != nil || !matched {
 					b.Fatalf("record-free benchmark matched=%v, err=%v", matched, err)
 				}
 			}
@@ -43516,10 +43516,10 @@ func BenchmarkApplyGPOSContextualSparseRecordsThreshold(b *testing.B) {
 					matched, err := applyGPOSContextualSparseRecords(
 						clusters, lookups, records, inputIndices, 1, active, 0, nil, nil,
 					)
-				if err != nil || !matched {
+					if err != nil || !matched {
 						b.Fatalf("sparse record execution = (%t, %v), want match", matched, err)
-					}
-				if clusters[0].XOffset != float64(recordCount) {
+						}
+					if clusters[0].XOffset != float64(recordCount) {
 					b.Fatalf("XOffset = %v, want %d", clusters[0].XOffset, recordCount)
 				}
 				}
