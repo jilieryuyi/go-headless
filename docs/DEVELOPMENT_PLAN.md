@@ -4,7 +4,7 @@
 - [x] Retain binary search for sorted sets larger than four glyphs; retain linear behavior for unsorted synthetic sets.
 - [x] Add regression coverage for sorted-set hit-at-end and miss cases at sizes 1, 2, 4, 5, 8, 16, and 256.
 - [x] Reuse the existing `font_test.go`; no new test file.
-- [x] Commit implementation: `47fbbbb2`; regression coverage: `84ca5582`; clarify adaptive benchmark labels: `a664308b`.
+- [x] Commit implementation: `47fbbbb2`; regression coverage: `84ca5582`; benchmark labels/comment cleanup: `a664308b`, `d63f5fce`.
 - [ ] Obtain focused matcher tests, full-suite local validation, and the complete `BenchmarkOpenTypeContextRuleMatching` crossover matrix.
 
 **Status:** MEASUREMENT-DRIVEN HYBRID SEARCH IMPLEMENTED — the change uses the previously reported crossover (linear faster at 1/2/4, parity at 8, binary faster from 16+) to avoid binary-search overhead on tiny sorted Coverage sets. No new performance claim is made until the updated benchmark matrix is collected.
