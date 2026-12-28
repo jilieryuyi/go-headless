@@ -37555,6 +37555,41 @@ func TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount(t *testing.T)
 	}
 }
 
+func TestOpenTypeCoverageFormat1RejectsTruncatedGlyphArrays(t *testing.T) {
+	tests := []struct {
+		name       string
+		count      uint16
+		arrayBytes int
+	}{
+		{name: "zero_array", count: 3, arrayBytes: 0},
+		{name: "one_byte", count: 3, arrayBytes: 1},
+		{name: "one_glyph", count: 3, arrayBytes: 2},
+		{name: "one_byte_short", count: 3, arrayBytes: 5},
+		{name: "maximum_count_one_byte_short", count: 65535, arrayBytes: 65535*2 - 1},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := make([]byte, 4+tt.arrayBytes)
+			binary.BigEndian.PutUint16(data[0:2], 1)
+			binary.BigEndian.PutUint16(data[2:4], tt.count)
+
+			completeGlyphs := tt.arrayBytes / 2
+			for i := 0; i < completeGlyphs; i++ {
+				binary.BigEndian.PutUint16(data[4+i*2:], uint16(i))
+			}
+
+			glyphs, err := parseOpenTypeCoverage(data, 65535)
+			if err == nil {
+				t.Fatalf("accepted truncated Format 1 array: count=%d bytes=%d glyphs=%d", tt.count, tt.arrayBytes, len(glyphs))
+			}
+			if len(glyphs) != 0 {
+				t.Fatalf("truncated Format 1 array returned partial glyphs: %v", glyphs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageAcceptsEmptySupportedFormats(t *testing.T) {
 	for _, format := range []uint16{1, 2} {
 		t.Run(fmt.Sprintf("format_%d", format), func(t *testing.T) {
