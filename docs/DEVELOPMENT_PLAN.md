@@ -1,3 +1,16 @@
+## Stage 326 — Reject malformed GPOS Lookup header and subtable boundaries (2026-12-28)
+
+- [x] Extend the existing 256-Lookup sibling-boundary integration test with malformed selected Lookup header cases.
+- [x] Cover subtable offsets into the Lookup's own header, exactly at the next sibling Lookup header, and beyond the LookupList.
+- [x] Cover a declared subtable count that would extend the header into the next Lookup, plus a truncated optional MarkFilteringSet field.
+- [x] Keep all regression cases in the existing `font_test.go`; no new test file or production behavior change.
+- [x] Commit directly to `main`: `62ecb693`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — malformed Lookup header and relative-offset regressions are committed; awaiting the user's local full-suite result.
+
+**Acceptance:** Selected GPOS parsing rejects truncated Lookup headers, offsets that overlap the Lookup header or a sibling Lookup header, and offsets outside the declared LookupList region without accepting partial positioning data.
+
 Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 - [x] Add generic parser seeds for offsets spanning in-buffer positions, end-of-buffer, beyond-buffer, and maximum uint16 values for both formats.
