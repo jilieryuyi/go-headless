@@ -1,3 +1,15 @@
+## Font Stage 4125 — Index FeatureVariations nested sibling boundaries (2026-12-28)
+
+- [x] Use binary search for ConditionSet and FeatureTableSubstitution sibling ends.
+- [x] Use binary search for ConditionTable and alternate Feature table boundaries.
+- [x] Add a 1,024-record FeatureVariations regression in the existing font test file.
+- [x] Commit directly to `main`: `10c2219e`, `bf38526c`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — nested FeatureVariations sibling-boundary validation is indexed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4124 — Index Lookup record headers for overlap validation (2026-12-28)
 
 - [x] Cache Lookup header ends and malformed-header status once.
