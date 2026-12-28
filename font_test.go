@@ -53018,7 +53018,7 @@ func TestGPOSVariationDeviceCacheSortsReverseEncounterOrder(t *testing.T) {
 
 func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.T) {
 	store := &itemVariationStore{AxisCount: 1}
-	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 3, InnerIndex: 7}
 	for _, tt := range []struct {
 		name           string
 		coordinates    []float64
@@ -53032,8 +53032,8 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			cache := gposVariationDeviceCache{
-				outerIndices: [32]uint16{0},
-				innerIndices: [32]uint16{0},
+				outerIndices: [32]uint16{3},
+				innerIndices: [32]uint16{7},
 				values:       [32]gposDeviceAdjustment{{Delta: 7, Variation: true}},
 				count:        1,
 				store:        store,
@@ -53044,7 +53044,7 @@ func TestGPOSVariationDeviceCacheRejectsInvalidCoordinatesOnCacheHit(t *testing.
 			before.coordinates = append([]float64(nil), cache.coordinates...)
 			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: tt.coordinates}); err == nil {
 				t.Fatal("cache hit accepted invalid normalized variation coordinates")
-			} else if !strings.Contains(err.Error(), "GPOS VariationIndex outer index 0 inner index 0 coordinates") ||
+			} else if !strings.Contains(err.Error(), "GPOS VariationIndex outer index 3 inner index 7 coordinates") ||
 				!strings.Contains(err.Error(), tt.wantValidation) {
 				t.Fatalf("cache hit coordinate error = %v, want VariationIndex outer/inner context and wrapped validation detail", err)
 			}
