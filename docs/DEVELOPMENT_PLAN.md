@@ -1,11 +1,23 @@
+## Stage 272 — Verify contextual GPOS Coverage sibling offset invariance (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target to relocate the complete Coverage payload behind multiple nonzero prefixes.
+- [x] Shift every sibling offset by the same prefix length and surround the payload with distinct guard bytes.
+- [x] Compare the relocated parse with the original sibling results, preserving duplicate/shared-offset and reversed-order coverage.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — guarded offset-translation metamorphic coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Translating the complete Coverage payload and every sibling offset by the same amount must preserve the decoded sibling associations, regardless of surrounding guard bytes.
+
 ## Stage 271 — Verify GPOS ClassDef offset invariance (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeClassDefinition` target to exercise multiple nonzero prefix lengths and distinct prefix/suffix guard bytes.
 - [x] Compare every offset-based parse against the accepted generic mapping and the contextual parser result.
 - [x] Keep the regression in `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — offset-window metamorphic coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ClassDef offset invariance across multiple guarded table placements passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** A valid ClassDef must decode identically at multiple table offsets when surrounded by guard bytes, without changing the decoded mapping when valid table bytes are surrounded by guard data.
 
