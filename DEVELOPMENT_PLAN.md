@@ -1,3 +1,14 @@
+## Font Regression Follow-up 4335 — isolate direct CursivePos cache ownership (2026-12-28)
+
+- [x] Fix the public direct CursivePos wrapper to use an operation-local copy of the device context and VariationIndex cache.
+- [x] Keep selected-pass in-place execution unchanged so subtables in one Lookup continue sharing their Lookup-scoped cache.
+- [x] Commit directly to `main`: `e1401a10`.
+- [ ] Await focused CursivePos cache/rollback tests and full local test feedback; CI is ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Details: `development/4335-stage-cursive-cache-ownership.md`.
+
+---
+
 ## Font Regression Follow-up 4226 — Verify chained MarkToMark parent-origin accumulation (2026-12-28)
 
 - [x] Add a three-glyph base → parent mark → child mark regression in the existing `font_gdef_test.go`.
