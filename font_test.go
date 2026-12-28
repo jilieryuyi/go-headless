@@ -41274,8 +41274,48 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	f.Add(outOfDomain, uint16(0xffff), uint16(2))
 	f.Fuzz(func(t *testing.T, data []byte, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
-		if err != nil {
-			return
+		// Independent decoder: check acceptance as well as the complete
+		// glyph-indexed result, including implicit class-zero gaps.
+		want := make([]uint16, int(glyphCount))
+		valid := len(data) >= 4
+		if valid {
+			switch binary.BigEndian.Uint16(data) {
+			case 1:
+				valid = len(data) >= 6
+				if valid {
+					start := int(binary.BigEndian.Uint16(data[2:]))
+					count := int(binary.BigEndian.Uint16(data[4:]))
+					valid = start <= int(glyphCount) && count <= int(glyphCount)-start && count <= (len(data)-6)/2
+					for i := 0; valid && i < count; i++ {
+						c := binary.BigEndian.Uint16(data[6+i*2:])
+						valid = classCount == 0 || c < classCount
+						want[start+i] = c
+					}
+				}
+			case 2:
+				count := int(binary.BigEndian.Uint16(data[2:]))
+				valid = count <= (len(data)-4)/6
+				previous := -1
+				for i := 0; valid && i < count; i++ {
+					r := data[4+i*6:]
+					start, end := int(binary.BigEndian.Uint16(r)), int(binary.BigEndian.Uint16(r[2:]))
+					c := binary.BigEndian.Uint16(r[4:])
+					valid = start <= end && start > previous && end < int(glyphCount) && (classCount == 0 || c < classCount)
+					if valid {
+						for g := start; g <= end; g++ { want[g] = c }
+						previous = end
+					}
+				}
+			default:
+				valid = false
+			}
+		}
+		if (err == nil) != valid {
+			t.Fatalf("ClassDef acceptance = %v, want %v: data=%x glyphs=%d classes=%d err=%v", err == nil, valid, data, glyphCount, classCount, err)
+		}
+		if err != nil { return }
+		if !reflect.DeepEqual(classes, want) {
+			t.Fatalf("ClassDef expansion differs from oracle: got=%v want=%v", classes, want)
 		}
 		if classCount != 0 {
 			var maxClass uint16
