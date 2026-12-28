@@ -20540,7 +20540,9 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 						values[used] = uint32(i + 1)
 						used++
 					}
-					checksum += uint32(outer[used-1]) + uint32(inner[used-1]) + values[used-1]
+					for i := 0; i < used; i++ {
+						checksum += uint32(outer[i]) + uint32(inner[i]) + values[i]
+					}
 				}
 				gposVariationCacheInitializationBenchmarkSink = checksum
 			})
@@ -20570,7 +20572,9 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 						outer[low], inner[low], values[low] = key.outer, key.inner, uint32(i+1)
 						used++
 					}
-					checksum += uint32(outer[0]) + uint32(inner[0]) + values[0]
+					for i := 0; i < used; i++ {
+						checksum += uint32(outer[i]) + uint32(inner[i]) + values[i]
+					}
 				}
 				gposVariationCacheInitializationBenchmarkSink = checksum
 			})
@@ -20584,7 +20588,10 @@ func BenchmarkOpenTypeGPOSVariationCacheInitialization(b *testing.B) {
 						key := variationKey{outer: uint16(i / 8), inner: uint16(i % 8)}
 						cache[key] = uint32(i + 1)
 					}
-					checksum += cache[variationKey{}]
+					for i := 0; i < count; i++ {
+						key := variationKey{outer: uint16(i / 8), inner: uint16(i % 8)}
+						checksum += uint32(key.outer) + uint32(key.inner) + cache[key]
+					}
 				}
 				gposVariationCacheInitializationBenchmarkSink = checksum
 			})
