@@ -12528,6 +12528,8 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 - [x] Commit staged offsets only after every selected MarkToMark Lookup succeeds; return errors without exposing earlier Lookup mutations.
 - [x] Add a regression where a valid first Lookup attaches a parent mark and a malformed anchor in a later Lookup fails; assert the original cluster slice remains byte-for-byte equivalent at the value level.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit implementation, regression, and plan directly to `main`: `edee5653`, `0cf9b126`, `8edfa45b`.
+- [x] Tighten the malformed-anchor fixture to use a non-finite coordinate rejected by the production anchor validator: `4ca23986`.
 - [ ] Await user-local focused rollback test and full-suite validation; CI results are ignored.
 
 **Status:** IN PROGRESS — implementation and regression are committed; local runtime validation is pending.
