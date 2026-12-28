@@ -16128,9 +16128,9 @@ func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T
 				4: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 1}},
 			}},
 		},
-	}
-		t.Fatal("selected GPOS pass unexpectedly accepted an unresolved format-2 CursivePos anchor without outline context")
-		t.Fatal("selected GPOS pass unexpectedly accepted an unresolved format-2 CursivePos anchor without outline context")
+	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("selected CursivePos pass error = %v, want unresolved Anchor Format 2 point", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed CursivePos Lookup retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
@@ -33295,9 +33295,9 @@ func TestGPOSMarkToMarkPhaseRollsBackEarlierSubtableOnFailure(t *testing.T) {
 				},
 			},
 		},
-	}
-		t.Fatal("MarkToMark phase unexpectedly accepted an unresolved format-2 anchor without outline context")
-		t.Fatal("MarkToMark phase unexpectedly accepted an unresolved format-2 anchor without outline context")
+	err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
+		t.Fatalf("MarkToMark phase error = %v, want unresolved Anchor Format 2 point", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed MarkToMark phase retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
