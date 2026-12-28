@@ -1,3 +1,19 @@
+## Font Stage 4322 — Reuse child GPOS cache across repeated PosLookupRecords (2026-12-28)
+
+- [x] Scope a child-Lookup context registry to one matched contextual parent rule.
+- [x] Reuse the same isolated child Lookup context/cache when multiple PosLookupRecords in that rule reference the same LookupList entry at different target positions.
+- [x] Preserve parent/child isolation and avoid retaining the child cache across separate parent-rule executions.
+- [x] Add a regression in the existing `font_test.go` that executes the same child SinglePos Lookup for two targets, verifies one shared VariationIndex cache entry, and confirms the parent cache is unchanged.
+- [ ] Run the focused repeated-child cache test, contextual GPOS/VariationIndex regressions, and the full local Go suite. CI results are ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `6b522ac0413904187863121ebfc5f1f89a714ad6` (implementation); `8ac8a4b5ff8c00230f7fced08a4c687bb02a9e34` (regression).
+
+**Acceptance:** Repeated child Lookup executions within one matched parent contextual rule reuse the child's private VariationIndex cache, while parent state and other rule executions remain isolated.
+
+---
+
 ## Font Stage 4321 — Verify per-Lookup normalized-coordinate snapshots (2026-12-28)
 
 - [x] Extend the existing PairPos cross-Lookup cache-isolation regression with a caller-owned normalized-coordinate slice.
