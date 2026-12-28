@@ -13507,7 +13507,7 @@ func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
 	// physically stored in reverse LookupList order. The parser must bound
 	// each header by the next Lookup and each payload by its next sibling
 	// subtable without assuming payload order matches LookupList order.
-	const count = 256
+	const count = 1024
 	lookupListOffset := 42 + 2*count
 	lookupHeadersStart := lookupListOffset + 2 + 2*count
 	payloadStart := lookupHeadersStart + 8*count
