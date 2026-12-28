@@ -4,9 +4,9 @@
 - [x] Add a 2,048-entry reverse-physical-order AlternateSet regression to existing `font_test.go`, checking every output mapping.
 - [x] Commit implementation directly to `main`: `0af3184b`.
 - [x] Commit scale regression directly to `main`: `c9eabe58`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — AlternateSubst sibling boundary resolution now uses binary search; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — AlternateSubst sibling boundary resolution uses binary search; the user confirmed the full suite passes.
 
 **Acceptance:** Reverse-ordered AlternateSet payloads resolve to the next true sibling or Coverage boundary, and all 2,048 substitutions decode correctly.
 
