@@ -1,3 +1,18 @@
+## Font Stage 4217 — Validate mixed flattened and source-only continuation mapping (2026-12-28)
+
+- [x] Extend the existing MarkToLigature occurrence-history test in `font_test.go`.
+- [x] Cover flattened multi-component metadata followed by a source-only continuation.
+- [x] Cover a source-only continuation followed by flattened multi-component metadata.
+- [x] Include variation selectors in both mapping paths and verify both orders select the same final component anchor.
+- [x] Keep coverage in the existing font test file; no production-code change or new dependency.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression tests committed directly to `main` (`c108e166`). Both mixed-path orders must consume the same GSUB components exactly once and select the fourth component anchor, yielding offsets (146,256). Local validation is pending; CI results are ignored.
+
+**Acceptance:** Flattened and source-only continuation paths share a monotonic component cursor; selector-stripped component text matches in source order regardless of which path appears first.
+
+---
 ## Font Stage 4216 — Validate ordered multi-cluster ligature continuation mapping (2026-12-28)
 
 - [x] Extend the existing MarkToLigature occurrence-history test in `font_test.go`.
