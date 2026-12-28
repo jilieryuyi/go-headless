@@ -16554,9 +16554,13 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 
 	shaped := newShaped()
 	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	originalStorage := &shaped.Clusters[0]
 	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
 	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
 		t.Fatalf("selected GPOS pass error = %v, want unsupported MarkToMark point-anchor error", err)
+	}
+	if &shaped.Clusters[0] != originalStorage {
+		t.Fatal("failed MarkToMark replaced the caller-owned cluster backing array")
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed MarkToMark retained earlier MarkToLigature replacements: got %#v, want %#v", shaped.Clusters, before)
