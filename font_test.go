@@ -40113,15 +40113,6 @@ func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *
 		put16(gpos, parentLookup+4, 1)
 		put16(gpos, parentLookup+6, 8)
 
-		// Assert the exact bytes consumed by Lookup 0 before wrapping the
-		// table in a FontContainer. This separates fixture construction errors
-		// from lookup-offset resolution errors in the parser.
-		if got := binary.BigEndian.Uint16(gpos[chainSubtable : chainSubtable+2]); got != 3 {
-			t.Fatalf("ChainContextPos fixture format at %d = %d, want 3", chainSubtable, got)
-		}
-		if got := binary.BigEndian.Uint16(gpos[parentLookup+6 : parentLookup+8]); got != uint16(chainSubtable-parentLookup) {
-			t.Fatalf("ChainContextPos Lookup subtable offset = %d, want %d", got, chainSubtable-parentLookup)
-		}
 		// ChainContextPos Format 3: one backtrack, input, and lookahead
 		// coverage, followed by a record targeting the input glyph.
 		put16(gpos, chainSubtable, 3)
@@ -40139,6 +40130,16 @@ func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *
 			put16(gpos, base, 1)
 			put16(gpos, base+2, 1)
 			put16(gpos, base+4, glyph)
+		}
+
+		// Assert the exact bytes consumed by Lookup 0 before wrapping the
+		// table in a FontContainer. This separates fixture construction errors
+		// from lookup-offset resolution errors in the parser.
+		if got := binary.BigEndian.Uint16(gpos[chainSubtable : chainSubtable+2]); got != 3 {
+			t.Fatalf("ChainContextPos fixture format at %d = %d, want 3", chainSubtable, got)
+		}
+		if got := binary.BigEndian.Uint16(gpos[parentLookup+6 : parentLookup+8]); got != uint16(chainSubtable-parentLookup) {
+			t.Fatalf("ChainContextPos Lookup subtable offset = %d, want %d", got, chainSubtable-parentLookup)
 		}
 
 		put16(gpos, singleLookup, 1)

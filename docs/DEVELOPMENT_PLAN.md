@@ -2003,3 +2003,13 @@
 **Status:** IN_PROGRESS — deterministic boundary coverage added to `main`; local full-suite validation is pending.
 
 **Acceptance:** GPOS PosLookupRecord arrays are accepted only when their byte length exactly matches the declared count and every SequenceIndex/LookupListIndex is within its respective bound.
+
+## Stage 250 — Correct ChainContextPos Format 3 fixture assertion order (2026-12-28)
+
+- [x] Move the format and Lookup subtable-offset assertions until after the ChainContextPos Format 3 bytes have been written.
+- [x] Keep the same offsets and expected values; the regression now validates the completed fixture rather than its zero-initialized buffer.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — deterministic fixture-construction defect corrected on `main`; full-suite validation is pending.
+
+**Acceptance:** The three backtrack/lookahead subtests reach parser/execution assertions instead of failing while inspecting an unwritten Format 3 header.
