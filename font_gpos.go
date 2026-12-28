@@ -2196,11 +2196,10 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 		if position < 0 || position >= len(clusters) || !clusters[position].HasGlyph {
 			continue
 		}
-		// The top-level lookup is already positioned at its current glyph;
-		// LookupFlag filters the surrounding glyph stream, not that start
-		// glyph. A referenced contextual lookup, however, must apply its own
-		// flag to the PosLookupRecord target before matching.
-		if depth > 0 && gposLookupIgnoresGlyph(parent, clusters[position].GlyphID) {
+		// LookupFlag applies to every glyph processed by this Lookup, including
+		// the first input glyph. The matcher filters only surrounding glyphs,
+		// so reject an ignored start/target glyph before attempting any rule.
+		if gposLookupIgnoresGlyph(parent, clusters[position].GlyphID) {
 			continue
 		}
 		// Keep the encoded rule-set precedence without constructing a
