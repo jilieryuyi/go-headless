@@ -50813,7 +50813,11 @@ func TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache(t *testing.T) {
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
 	}
-	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{}}
+	parentContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{}}
+	context := gposLookupDeviceContext(parentContext)
+	if context == nil || context == parentContext || context.variationCache == nil || context.variationCache == parentContext.variationCache {
+		t.Fatal("Lookup context did not receive an independent VariationIndex cache")
+	}
 	anchor := &gposMarkBaseAnchor{
 		AnchorFormat: 3,
 		X: 10,
@@ -50830,6 +50834,9 @@ func TestGPOSVariationIndexAnchorCoordinatesPopulateLookupCache(t *testing.T) {
 		}
 		if context.variationCache.count != 1 {
 			t.Fatalf("Anchor format 3 pass %d retained %d VariationIndex entries, want one memoized entry", i, context.variationCache.count)
+		}
+		if parentContext.variationCache.count != 0 {
+			t.Fatalf("Anchor format 3 pass %d leaked %d VariationIndex entries into the parent cache", i, parentContext.variationCache.count)
 		}
 	}
 }
