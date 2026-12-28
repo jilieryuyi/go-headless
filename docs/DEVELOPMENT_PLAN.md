@@ -2,7 +2,7 @@
 
 - [x] Fix the reported compile error: `applyGPOSContextualLookup`'s fourth argument is a scale (`float64`), not a physical cluster start index.
 - [x] Remove the misleading `startIndex` fixture fields from the Stage 4443 and Stage 4444 tests and use a neutral scale of `1.0`.
-- [x] Correct the first Stage 4444 case's nearest-first Backtrack order to match the child's own GDEF view: Mark-classified-by-parent glyph 3 is a visible Base to the child and is therefore the nearest backtrack glyph before glyph 10.
+- [x] Verify and preserve nearest-first Backtrack ordering for the child view: glyph 10 is immediately before the target glyph 11, followed by glyph 3, which the child sees as a Base.
 - [x] Keep all three Stage 4443 zones and both inverse Stage 4444 parent/child policy scenarios.
 - [ ] Run gofmt and focused GPOS nested LookupFlag tests locally.
 - [ ] Run GPOS multi-level filtering, contextual rollback, PairPos, and full Go test suites locally. Ignore all CI results.
