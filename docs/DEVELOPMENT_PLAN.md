@@ -14095,3 +14095,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** TEST FIXTURES CORRECTED — no production behavior was changed for these three reports because inspection found two invalid GSUB test fixtures and one incorrect GPOS expected coordinate. Local execution remains pending.
 
 **Commit:** `3868cf8da9f9dc6b8ed592c29d08b87dfffe4b49`.
+
+### Font Stage 4267 — Nested LigatureSubst position-map regression (2026-12-28)
+
+- [x] Extend parent/child GSUB mapping coverage beyond MultipleSubst expansion.
+- [x] Add a nested ContextSubst → LigatureSubst case where the child consumes the parent's second input glyph.
+- [x] Assert the parent's later SequenceIndex still substitutes the original third input glyph after the child removes an intervening position.
+- [x] Assert the removed-source position is reported in the nested lookup's entry coordinates and trailing BreakAfter metadata survives.
+- [ ] Run gofmt on the new fixture and focused GSUB mapping tests locally.
+- [ ] If focused tests pass, add a nested error/rollback case to prove mapping state cannot escape a failed child action.
+- [ ] Re-run the full local test suite after all reported failures are resolved. CI results are ignored.
+
+**Status:** REGRESSION ADDED — awaiting local formatting, compilation, and execution. The previous user feedback confirmed only `gofmt -w font_test.go`; it did not confirm Go tests passed.
+
+**Commit:** `b3aaa945496dbeba4de8b180ba7c87bf792ae4bd`.
