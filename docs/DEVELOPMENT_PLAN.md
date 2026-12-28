@@ -1,3 +1,20 @@
+## Font Stage 4234 — Verify GSUB ChainContext lookup filtering (2026-12-28)
+
+- [x] Continue the GSUB contextual-filter audit through ChainContextSubst: verify that the outer LookupFlag filters Backtrack, Input, and Lookahead as one visible glyph stream.
+- [x] Add an existing-file regression covering ignored marks in all three ChainContext sequences and checking that the selected nested substitution still applies to the correct visible Input glyph.
+- [x] Add a second regression proving a nested ChainContext action obeys its own `IgnoreMarks` flag even when the parent ChainContext matches the mark target.
+- [x] Correct the Stage 4232 synthetic GDEF fixture to set `hasGlyphClassDef: true` when it supplies `glyphClasses`; retain strict production validation.
+- [x] Keep the regressions in `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `36e609f2d037c83adff13e9eb5978d76b2e3c4c9` (GDEF fixture correction) and `0b8eeedfc174128e39a0579d12b91510f133cd21` (ChainContext regressions).
+- [ ] Run `gofmt -w font_test.go` and focused GSUB/GPOS LookupFlag tests locally.
+- [ ] Run the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — ChainContext sequence filtering and nested-action flag behavior now have targeted regression coverage; local formatting, compilation, and execution remain pending.
+
+**Acceptance:** Backtrack, Input, and Lookahead matching consistently skip glyphs excluded by the parent LookupFlag; each nested action independently applies its own LookupFlag.
+
+---
+
 ## Font Stage 4233 — Repair GPOS LookupFlag test GDEF fixtures (2026-12-28)
 
 - [x] Analyze the user's full-suite feedback: the reported GPOS CursivePos and attachment-traversal failures came from manually constructed `gposGlyphDefinition` fixtures that populated class arrays but left the corresponding ClassDef-presence metadata false.
