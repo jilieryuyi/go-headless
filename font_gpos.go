@@ -699,7 +699,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 				case 3:
 					parsed.chainedContextual, parseErr = parseOpenTypeChainContextPositionFormat3(subtable, metrics.GlyphCount, uint16(len(layout.LookupOffsets)))
 				default:
-					parseErr = errors.New("goheadless: unsupported GPOS ChainContextPos format")
+					parseErr = fmt.Errorf(
+						"goheadless: unsupported GPOS ChainContextPos format %d (lookup=%d subtableOffset=%d subtableLength=%d)",
+						binary.BigEndian.Uint16(subtable[:2]), index, offset, len(subtable),
+					)
 				}
 			default:
 				return nil, errors.New("goheadless: unsupported selected GPOS ExtensionPos lookup type")
