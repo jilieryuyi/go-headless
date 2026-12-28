@@ -3,7 +3,7 @@
 - [x] Add a focused benchmark around `applyOpenTypeGPOSPairValueRecords`, covering base adjustments and Device-backed adjustments on both glyph clusters.
 - [x] Reuse the existing PairPos atomicity regression tests, including the case where the second ValueRecord fails after the first succeeds.
 - [x] Keep benchmark coverage in `font_test.go`; no new test file.
-- [x] Commit benchmark: `1d542d9d`.
+- [x] Commit benchmark: `1d542d9d`; benchmark formatting cleanup: `adc58dcf`.
 - [ ] Obtain focused PairPos atomicity/device test results, full-suite local validation, and `BenchmarkOpenTypeGPOSPairValueRecordsExecution` allocation/throughput results with `-benchmem -count=10`.
 
 **Status:** TWO-GLYPH TRANSACTION BENCHMARK ADDED — the benchmark measures the public internal execution boundary that stages both glyph clusters and commits them only after both ValueRecords succeed. It complements the single-record benchmark from Stage 426; no performance improvement is claimed before measurements.
