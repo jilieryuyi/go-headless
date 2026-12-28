@@ -56132,10 +56132,10 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersMarkPoliciesAcrossContextZo
 	}{
 		{name: "attachment backtrack", zone: "backtrack", flag: 0x0200, targetGlyph: 10, targetIndex: 2},
 		{name: "attachment input", zone: "input", flag: 0x0200, targetGlyph: 11, targetIndex: 2},
-		{name: "attachment lookahead", zone: "lookahead", flag: 0x0200, startIndex: 0, targetGlyph: 10, targetIndex: 0},
-		{name: "filtering set backtrack", zone: "backtrack", flag: 0x0010, startIndex: 2, targetGlyph: 10, targetIndex: 2},
-		{name: "filtering set input", zone: "input", flag: 0x0010, startIndex: 0, targetGlyph: 11, targetIndex: 2},
-		{name: "filtering set lookahead", zone: "lookahead", flag: 0x0010, startIndex: 0, targetGlyph: 10, targetIndex: 0},
+		{name: "attachment lookahead", zone: "lookahead", flag: 0x0200, targetGlyph: 10, targetIndex: 0},
+		{name: "filtering set backtrack", zone: "backtrack", flag: 0x0010, targetGlyph: 10, targetIndex: 2},
+		{name: "filtering set input", zone: "input", flag: 0x0010, targetGlyph: 11, targetIndex: 2},
+		{name: "filtering set lookahead", zone: "lookahead", flag: 0x0010, targetGlyph: 10, targetIndex: 0},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
