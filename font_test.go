@@ -57095,3 +57095,51 @@ func TestGPOSAttachmentPhasesRejectAllReservedLookupFlagBits(t *testing.T) {
 		})
 	}
 }
+
+func TestGPOSMarkToLigaturePreflightRejectsSelectedReservedSiblingFlag(t *testing.T) {
+	makeShaped := func() *ShapedText {
+		return &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 4, LigatureComponents: []string{"a"}},
+			{GlyphID: 2, HasGlyph: true, Advance: 1, XOffset: 70, YOffset: 80},
+		}}
+	}
+	validLigature := func() *gposMarkLigatureLookup {
+		return &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{
+					{{AnchorFormat: 1, X: 100, Y: 200}},
+				}},
+			},
+			classCount: 1,
+		}
+	}
+	valid := gposPairLookup{lookupListIndex: 0, featureSelected: true, markLigature: validLigature()}
+	reserved := gposPairLookup{lookupListIndex: 1, featureSelected: true, lookupFlag: 0x0020}
+
+	t.Run("selected sibling is rejected before MarkToLigature mutation", func(t *testing.T) {
+		shaped := makeShaped()
+		before := append([]ShapedCluster(nil), shaped.Clusters...)
+		err := applyGPOSBaseMarkAttachments(shaped, []gposPairLookup{valid, reserved}, 1, nil)
+		if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("selected reserved LookupFlag error = %v, want reserved-bit rejection", err)
+		}
+		if !reflect.DeepEqual(shaped.Clusters, before) {
+			t.Fatalf("selected reserved sibling mutated MarkToLigature clusters: got %#v, want %#v", shaped.Clusters, before)
+		}
+	})
+
+	t.Run("unselected sibling does not block valid MarkToLigature", func(t *testing.T) {
+		shaped := makeShaped()
+		unselected := reserved
+		unselected.featureSelected = false
+		if err := applyGPOSBaseMarkAttachments(shaped, []gposPairLookup{valid, unselected}, 1, nil); err != nil {
+			t.Fatalf("unselected reserved LookupFlag blocked MarkToLigature: %v", err)
+		}
+		if got := shaped.Clusters[1]; got.XOffset != 87 || got.YOffset != 196 {
+			t.Fatalf("MarkToLigature placement = (%g,%g), want (87,196)", got.XOffset, got.YOffset)
+		}
+	})
+}
