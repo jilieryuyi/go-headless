@@ -1,11 +1,12 @@
 ## Stage 283 — Reject over-fragmented GPOS Coverage Format 2 tables (2026-12-28)
 
-- [ ] Add a malformed Format 2 regression with 32,769 one-glyph records, where the final record duplicates the highest glyph and breaks strict range ordering.
-- [ ] Require the parser to reject the table rather than accepting duplicate glyph coverage or inconsistent coverage indices.
-- [ ] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [x] Add a malformed Format 2 regression with 32,769 one-glyph records, where the final record duplicates the highest glyph and breaks strict range ordering.
+- [x] Require the parser to reject the table rather than accepting duplicate glyph coverage or inconsistent coverage indices.
+- [x] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency unless a parser defect is exposed.
+- [x] Commit directly to `main`: `a39f578b`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — valid maximum fragmentation is covered; the immediately-over-limit malformed counterpart is not yet asserted explicitly.
+**Status:** IN_PROGRESS — the immediately-over-limit duplicate-range rejection regression is implemented; user-local full-suite validation remains pending.
 
 **Acceptance:** A Format 2 table whose final one-glyph range duplicates the preceding terminal glyph must be rejected.
 
