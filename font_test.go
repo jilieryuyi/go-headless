@@ -51493,6 +51493,38 @@ func TestGPOSVariationDeviceCacheCapacityAndCorruptCount(t *testing.T) {
 }
 
 
+func TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: device}},
+		},
+		classCount: 1,
+	}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true},
+	}}
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 1, context); err != nil {
+		t.Fatalf("apply successful MarkToMark wrapper: %v", err)
+	}
+	if context.variationCache == nil || context.variationCache.count != 1 {
+		t.Fatalf("successful MarkToMark did not publish its memoized cache: %#v", context.variationCache)
+	}
+	if shaped.Clusters[1].XOffset != 13 {
+		t.Fatalf("successful MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
+	}
+}
+
 func TestOpenTypeMarkToMarkFailureRollsBackEarlierAnchorAndMatchState(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
