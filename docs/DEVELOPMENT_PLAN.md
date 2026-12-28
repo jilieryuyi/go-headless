@@ -1,3 +1,17 @@
+## Font Stage 4272 — Reject filtered ChainContextSubst starting glyphs (2026-12-28)
+
+- [x] Add a table-driven regression covering IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, UseMarkFilteringSet, and glyphless starting clusters.
+- [x] Assert ChainContextSubst does not skip an ignored first input and act on a later visible cluster.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [ ] Run gofmt and the focused ChainContextSubst start/filter regressions locally.
+- [ ] Run the Stage 4271 focused tests, broader GSUB contextual tests, and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime validation are pending. Stage 4271 focused/full test feedback is also still pending.
+
+**Acceptance:** Every LookupFlag category supported by `gsubLookupIgnoresGlyph` prevents ChainContextSubst from matching an ignored starting glyph; a glyphless start is rejected without mutating any cluster.
+
+---
+
 
 ## Font Stage 4271 follow-up — isolate nested IgnoreMarks leaf mapping
 
