@@ -2659,7 +2659,7 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
 			if matched == nil { matched = make(map[uint64]bool); matchedCursivePairsByLookup[pairs.lookupListIndex] = matched }
 			pairs.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookupInPlace(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
+			if err := applySelectedGPOSCursiveSubtableInPlace(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
@@ -3277,6 +3277,14 @@ func parseOpenTypeCursiveCoverage(data []byte, glyphCount uint16) ([]uint16,erro
 // supported horizontal LTR model. It preserves advances and source clusters.
 func applyOpenTypeCursivePositioning(shaped *ShapedText, lookup *gposCursiveLookup, scale float64) error {
 	return applyOpenTypeCursivePositioningWithLookup(shaped, lookup, nil, scale)
+}
+
+// applySelectedGPOSCursiveSubtableInPlace executes one selected CursivePos
+// subtable using the selected pass's already isolated Lookup-scoped context.
+// The outer selected-pass transaction owns cluster/cache rollback; unlike the
+// public wrapper this boundary must not clone the context per subtable.
+func applySelectedGPOSCursiveSubtableInPlace(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	return applyOpenTypeCursivePositioningWithLookupInPlace(shaped, lookup, flags, scale, deviceContext)
 }
 
 func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposCursiveLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
