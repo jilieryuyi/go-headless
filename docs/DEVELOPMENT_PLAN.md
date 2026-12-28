@@ -1967,3 +1967,15 @@
 **Status:** IN_PROGRESS — regression added to `main`; local validation is pending.
 
 **Acceptance:** A later malformed/missing PosLookupRecord dependency cannot leave earlier nested adjustments partially committed to the shaped run.
+
+
+## Stage 247 — Fix GPOS contextual dependency test record type (2026-12-28)
+
+- [x] Replace the GSUB-specific `openTypeSubstitutionLookupRecord` fixture slices with the GPOS-specific `gposLookupRecord` type in `TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder`.
+- [x] Preserve the test's record order, duplicate suppression, and preselected queue assertions unchanged.
+- [x] Keep the correction in the existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — compile-time fixture mismatch corrected and committed to `main`; full-suite validation is pending.
+
+**Acceptance:** The GPOS dependency-order regression compiles using the lookup-record type consumed by `gposContextRule` and continues to verify first-seen ordering and deduplication.

@@ -40313,12 +40313,12 @@ func TestAppendGPOSContextLookupReferencesPreservesFirstSeenOrder(t *testing.T) 
 	queue := []int{0, 4}
 	seen := map[int]bool{0: true, 4: true}
 	rules := []gposContextRule{
-		{Records: []openTypeSubstitutionLookupRecord{
+		{Records: []gposLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 3},
 			{SequenceIndex: 1, LookupListIndex: 1},
 			{SequenceIndex: 2, LookupListIndex: 3},
 		}},
-		{Records: []openTypeSubstitutionLookupRecord{
+		{Records: []gposLookupRecord{
 			{SequenceIndex: 0, LookupListIndex: 1},
 			{SequenceIndex: 1, LookupListIndex: 2},
 			{SequenceIndex: 2, LookupListIndex: 4},
