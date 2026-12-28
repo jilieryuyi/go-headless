@@ -269,6 +269,12 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 
 	appliedCompletions := make(map[uint64]struct{})
 	var highestCompletionID uint64
+	var ownerTimer *time.Timer
+	defer func() {
+		if ownerTimer != nil {
+			ownerTimer.Stop()
+		}
+	}()
 	for {
 		// The owner loop is idle between top-level tasks. Normalize the marker
 		// before selecting the next task so a recovered host callback can never
@@ -305,7 +311,28 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				if delay < 0 {
 					delay = 0
 				}
-				timerC = time.After(delay)
+				// Reuse one owner-loop timer. A request, completion, or wake may
+				// win the select first; stopping/draining before reset prevents
+				// abandoned deadline timers from accumulating until expiry.
+				if ownerTimer == nil {
+					ownerTimer = time.NewTimer(delay)
+				} else {
+					if !ownerTimer.Stop() {
+						select {
+						case <-ownerTimer.C:
+						default:
+						}
+					}
+					ownerTimer.Reset(delay)
+				}
+				timerC = ownerTimer.C
+			} else if ownerTimer != nil {
+				if !ownerTimer.Stop() {
+					select {
+					case <-ownerTimer.C:
+					default:
+					}
+				}
 			}
 		}
 		select {
