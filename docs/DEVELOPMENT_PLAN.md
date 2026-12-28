@@ -1,3 +1,21 @@
+## Font Stage 4434 — nested GPOS SequenceIndex mapping across non-glyph clusters (2026-12-29)
+
+- [x] Add `TestGPOSNestedChainLookupPreservesSequenceIndicesAcrossNonGlyphClusters` to the existing `font_test.go`; no new test file.
+- [x] Interleave two non-glyph layout clusters and two ignored Marks between the parent ContextPos input glyphs.
+- [x] Verify the nested ChainContextPos independently filters Marks in its Input and Lookahead while resolving child SequenceIndex 1 to glyph 11.
+- [x] Verify the parent's later SequenceIndex 2 still resolves to glyph 12 using the parent's own visible glyph stream.
+- [x] Add controls disabling only the child filter and only the parent filter, distinguishing their respective matching responsibilities.
+- [ ] Run gofmt and focused Stage 4431–4434 nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Task status:** IN PROGRESS (regression test committed to main; local formatting and Go execution remain pending).
+
+**Status:** Added one regression to the existing font test module. The physical cluster sequence is glyph 10, non-glyph cluster, Mark 3, glyph 11, non-glyph cluster, Mark 5, glyph 12. The parent ContextPos uses IgnoreMarks to match its three-glyph input; its first PosLookupRecord invokes a child ChainContextPos, which must independently skip both Marks while matching Input and Lookahead, then position glyph 11 through child SequenceIndex 1. The parent's later SequenceIndex 2 must still position glyph 12. Separate controls disable only the child filter (glyph 11 remains unpositioned, glyph 12 still positions) or only the parent filter (the parent rule does not match and neither glyph positions). Test commit: `b99f74641fe811a44e760372eada8669d2c17a9e`. No production code changed. Local gofmt and runtime validation remain pending; no test pass is claimed. This environment cannot resolve GitHub from the local Go runner, so no local test result is asserted.
+
+**Acceptance:** Non-glyph clusters must not enter any contextual glyph sequence; each nested Lookup must apply its own LookupFlag to the visible glyph stream while all PosLookupRecord SequenceIndex values continue to map to the correct original shaped-cluster indices.
+
+---
+
 ## Font Stage 4433 — three-level GPOS contextual Lookup filtering and SequenceIndex isolation (2026-12-29)
 
 - [x] Add `TestGPOSThreeLevelContextLookupsKeepLevelLocalSequenceAcrossIgnoredMarks` to the existing `font_test.go`; no new test file.
