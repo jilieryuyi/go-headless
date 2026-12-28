@@ -1,3 +1,18 @@
+## Stage 457 — Verify nested GPOS mark-filter precedence against the child Lookup's GDEF
+
+- [x] Extend nested contextual Lookup coverage beyond IgnoreMarks to MarkFilteringSet and MarkAttachmentType.
+- [x] Verify MarkFilteringSet membership wins when it conflicts with MarkAttachmentType in both directions.
+- [x] Verify MarkAttachmentType still filters correctly when MarkFilteringSet is absent.
+- [x] Keep all regression cases in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `345b4f4a`.
+- [ ] Run the focused nested mark-filter regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested PosLookupRecord must apply the referenced Lookup's own GDEF and LookupFlag. When both mark filters are enabled, MarkFilteringSet membership determines inclusion even if MarkAttachmentType disagrees; without set filtering, the attachment class determines inclusion.
+
+---
+
 ## Stage 456 — Lock down combined GPOS mark-filter precedence and sparse class defaults
 
 - [x] Expand the existing LookupFlag predicate table to cover both MarkFilteringSet membership outcomes while MarkAttachmentType is also set.
