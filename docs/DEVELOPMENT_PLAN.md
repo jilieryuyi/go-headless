@@ -1,3 +1,16 @@
+## Stage 359 — Align FeatureList scale regression with the reduced helper API (2026-12-28)
+
+- [x] Update `TestOpenTypeFeatureTableIndexedSiblingBoundariesScale` to consume the single sorted offset index returned by `openTypeFeatureTableOffsets`.
+- [x] Update selected Feature resolution to the reduced `openTypeFeatureTableWithOffsets` signature.
+- [x] Preserve the 2,048-record reverse-physical-order scale coverage and malformed unselected-record validation.
+- [x] Keep the regression in `font_test.go`; no new test file.
+- [x] Commit the test/API alignment directly to `main`: `2fb67e19`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — compile-time test call-site mismatch fixed; awaiting full local validation.
+
+**Acceptance:** The FeatureList scale regression exercises the one-index API while retaining scale, reverse-order, and whole-directory validation assertions.
+
 ## Stage 358 — Sort GPOS contextual sibling offsets in place (2026-12-28)
 
 - [x] Remove the defensive copy in `sortedOpenTypeContextSiblingOffsets`; sort parser-owned temporary offset slices in place.
