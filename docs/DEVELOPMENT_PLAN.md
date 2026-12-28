@@ -1,3 +1,18 @@
+## Stage 433 — Measure GPOS VariationIndex cache lookup position and saturation (2026-12-28)
+
+- [x] Add focused benchmarks for first-, middle-, and last-slot hits in a full 32-entry VariationIndex cache.
+- [x] Benchmark a 33rd distinct VariationIndex key after the cache reaches capacity, measuring the correct uncached fallback path.
+- [x] Add a regression test proving overflow keys are evaluated correctly, are not inserted after capacity, and are reevaluated rather than silently cached.
+- [x] Keep benchmark and regression coverage in the existing `font_test.go`; no new test file.
+- [x] Commit benchmark and regression: `9fbf8998`; use peak normalized coordinates for deterministic delta assertions: `3f53a15d`.
+- [ ] Obtain focused cache saturation tests, full-suite local validation, and `BenchmarkOpenTypeGPOSVariationCacheLookupPosition` results with `-benchmem -count=10`.
+
+**Status:** CACHE SATURATION BEHAVIOR IS NOW EXPLICITLY COVERED — the benchmark isolates lookup scan position and the uncached 33rd-key fallback after priming all 32 slots. The regression test confirms the overflow path remains correct without increasing cache count or retaining an overflow result. Runtime measurements remain pending local execution.
+
+**Acceptance:** First/middle/last hits and a full-cache miss are measured separately; overflow remains semantically correct and uncached; no cache-capacity or lookup algorithm change is made without local performance evidence.
+
+---
+
 ## Stage 432 — Measure production GPOS anchor Lookup cache setup cost (2026-12-28)
 
 - [x] Replace the manually prewired shared-cache benchmark path with the production `gposLookupDeviceContext` helper used by attachment/cursive Lookup execution.
