@@ -1,3 +1,19 @@
+## Font Stage 4240 — Verify ChainContext SequenceIndex remapping after nested ligature removal (2026-12-28)
+
+- [x] Extend the nested GSUB sequence-position audit from ContextSubst to the separate ChainContextSubst execution path.
+- [x] Add a regression in the existing `font_test.go` where the first ChainContext action merges two input glyphs through nested LigatureSubst and a later action targets the final original input through its original `SequenceIndex`.
+- [x] Assert the later SingleSubst reaches the correct shifted cluster, the consumed source position is reported in entry coordinates, and ligature text/component provenance is preserved.
+- [x] Keep the regression in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `72c5f85915629d283d5f2874ae387a662fadcbbc`.
+- [ ] Run `gofmt -w font_test.go` and focused ChainContext/nested-ligature tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — the ChainContext ligature-remapping regression is committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** When an earlier nested ChainContext action consumes a later input glyph as a ligature component, subsequent records still resolve their original SequenceIndex to the correct surviving cluster, with removal coordinates and source text/components preserved.
+
+---
+
 ## Font Stage 4239 — Verify nested GSUB base and ligature filtering (2026-12-28)
 
 - [x] Continue the nested GSUB LookupFlag matrix after the mark-filter precedence cases in Stages 4237–4238.
