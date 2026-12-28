@@ -25,6 +25,19 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Replacing timer hooks while the previous deadline provider is blocked cannot schedule or dispatch work using the old snapshot; the replacement deadline is queried and its handler can run.
 
+## Stage 323 — Validate empty and mixed-format GDEF MarkGlyphSets (2026-12-28)
+
+- [x] Add a deterministic case with an empty Format 1 Coverage and a non-empty Format 2 Coverage in reverse offset order.
+- [x] Verify empty sets retain their original MarkGlyphSet index while Format 2 glyph expansion remains correct.
+- [x] Add the mixed-format case to the existing `FuzzOpenTypeGDEFMarkGlyphSets` corpus and assert deterministic decoding for every accepted input.
+- [x] Keep additions in existing `font_gdef_test.go` and `font_test.go`; no new test files or production behavior changes.
+- [x] Commit directly to `main`: `2b16c8df`, `a23b5dbf`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — deterministic and fuzz coverage are committed; awaiting local full-suite validation.
+
+**Acceptance:** MarkGlyphSetsDef accepts valid empty Coverage sets, correctly decodes Format 2 Coverage regardless of encoded offset order, preserves set indices, and produces deterministic results.
+
 ## Stage 321 — Verify GDEF MarkGlyphSets coverage region isolation (2026-12-28)
 
 - [x] Add deterministic coverage for reverse-ordered Coverage offsets and verify each set maps to its own glyph list.
