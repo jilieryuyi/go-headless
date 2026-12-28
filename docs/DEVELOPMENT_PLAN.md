@@ -7,6 +7,7 @@
 - [x] Replace ContextSubst Format 2 ClassSet and ClassRule sibling scans with binary search while preserving Coverage/ClassDef boundaries.
 - [x] Add a 2,048-Coverage reverse-physical-order ContextSubst Format 3 regression in existing `font_test.go`.
 - [x] Commit implementation directly to `main`: `ecce0de7`.
+- [x] Complete remaining ContextSubst Format 2 ClassRule and Format 3 Coverage binary-search paths directly on `main`: `2cab4332`.
 - [x] Commit scale regression directly to `main`: `5e28baff`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
