@@ -43487,6 +43487,39 @@ func TestBuildGPOSContextualDependenciesSupportsFullLookupIndexRange(t *testing.
 	}
 }
 
+func BenchmarkBuildGPOSContextualDependenciesThreshold(b *testing.B) {
+	for _, recordCount := range []int{7, 8, 9, 16, 32} {
+		for _, uniqueMode := range []string{"single_dependency", "all_unique"} {
+			b.Run(fmt.Sprintf("records_%d/%s", recordCount, uniqueMode), func(b *testing.B) {
+				records := make([]gposLookupRecord, recordCount)
+				for i := range records {
+					lookupListIndex := 0
+					if uniqueMode == "all_unique" {
+						lookupListIndex = i
+					}
+					records[i] = gposLookupRecord{LookupListIndex: uint16(lookupListIndex)}
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					dependencies, mapping, slots, _, _ := buildGPOSContextualDependencies(records)
+					wantDependencies := 1
+					if uniqueMode == "all_unique" {
+						wantDependencies = recordCount
+					}
+					if len(dependencies) != wantDependencies || len(mapping) != recordCount {
+						b.Fatalf("unexpected dependency build result: dependencies=%d mapping=%d", len(dependencies), len(mapping))
+					}
+					wantIndexed := recordCount > gposContextualLinearDependencyLimit
+					if (len(slots) != 0) != wantIndexed {
+						b.Fatalf("indexed strategy = %t, want %t", len(slots) != 0, wantIndexed)
+					}
+				}
+			})
+		}
+	}
+}
+
 func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 	const recordCount = 16384
 	for _, uniqueCount := range []int{1, 4, 64, 1024, 2048} {
