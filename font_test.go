@@ -16534,6 +16534,14 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 		{
 			lookupListIndex: 103,
 			featureSelected: true,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 5, Y: 7}},
+				2: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+			}},
+		},
+		{
+			lookupListIndex: 104,
+			featureSelected: true,
 			markMark: &gposMarkMarkLookup{
 				marks: map[uint16]gposMarkBaseRecord{
 					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}},
@@ -16564,7 +16572,7 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	// the failing transaction, after the successful control pass above.
 	lookups[0].matchedAttachmentGlyphs = map[int]bool{88: true}
 	lookups[0].priorMarkToBaseAttachments = map[int]bool{89: true}
-	lookups[0].matchedCursivePairs = map[uint64]bool{0x10002: true}
+	lookups[2].matchedCursivePairs = map[uint64]bool{0x10002: true}
 	beforeLookupJournals := make([]gposPairLookup, len(lookups))
 	for i := range lookups {
 		beforeLookupJournals[i] = *cloneGPOSAttachmentLookupFlags(&lookups[i])
