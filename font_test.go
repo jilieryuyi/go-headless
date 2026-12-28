@@ -56417,6 +56417,24 @@ func TestOpenTypeGPOSContextualLookupRejectsReservedLookupFlagsAtomically(t *tes
 			t.Fatalf("invalid nested LookupFlag mutated clusters: got %#v, want %#v", clusters, before)
 		}
 	})
+
+	t.Run("invalid sibling subtable preflight", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2}}
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{lookupListIndex: 0, contextual: newRule()},
+			// The first child subtable would mutate the target if execution
+			// began before validation reached the malformed sibling.
+			{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 7}}},
+			{lookupListIndex: 1, lookupFlag: 0x0020, single: map[uint16]gposPairAdjustment{10: {XAdvance: -1}}},
+		}
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("malformed sibling LookupFlag error = %v, want reserved-bits error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("malformed sibling LookupFlag allowed earlier subtable mutation: got %#v, want %#v", clusters, before)
+		}
+	})
 }
 
 func TestOpenTypeGPOSContextualLookupValidatesReservedFlagsBeforeEmptyRunNoOps(t *testing.T) {
