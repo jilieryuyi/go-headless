@@ -27386,7 +27386,7 @@ func TestSelectedGPOSContextPositionSubtablesFirstMatchWins(t *testing.T) {
 	// Lookup 0 is a selected ContextPos lookup with two encoded subtables.
 	// Lookups 1 and 2 are non-selected SinglePos dependencies.
 	put16(gpos, lookupListOffset, 3)
-	put16(gpos, lookupListOffset+2, 6)
+	put16(gpos, lookupListOffset+2, 8)
 	put16(gpos, lookupListOffset+4, uint16(singleLookup-lookupListOffset))
 	put16(gpos, lookupListOffset+6, uint16(secondSingleLookup-lookupListOffset))
 	put16(gpos, parentLookup, 7)
