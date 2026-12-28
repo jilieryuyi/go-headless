@@ -17778,6 +17778,27 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		t.Fatalf("reserved contextual LookupFlag changed glyph positioning: %#v", flagged[0])
 	}
 
+	// An absent target makes the referenced operation a no-op, but must not
+	// bypass validation of the complete LookupList entry.
+	for _, target := range []int{-1, 1, 0} {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, Advance: 10}}
+		if target == 1 {
+			clusters = []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+		}
+		lookups := []gposPairLookup{
+			{lookupListIndex: 9, single: map[uint16]gposPairAdjustment{10: {XPlacement: 13}}},
+			{lookupListIndex: 9, lookupFlag: 0x0020},
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		gotErr := applyGPOSReferencedLookupAt(clusters, lookups, 9, target, 1, make(map[gposContextualExecutionKey]bool), 0)
+		if gotErr == nil || !strings.Contains(gotErr.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("target %d hid malformed referenced sibling LookupFlag: %v", target, gotErr)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("target %d mutated clusters while validating referenced lookup: got %#v, want %#v", target, clusters, before)
+		}
+	}
+
 	parent := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
 	parentLookups := []gposPairLookup{{
 		lookupListIndex: 3,
