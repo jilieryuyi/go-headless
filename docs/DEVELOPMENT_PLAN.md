@@ -1,3 +1,18 @@
+## Font Stage 4309 — Cover signed fractional advances in MarkToMark attachments (2026-12-28)
+
+- [x] Extend the existing font module test file with a MarkToMark regression using fractional positive and negative advances.
+- [x] Include both a no-glyph source cluster and a LookupFlag-filtered intermediate mark; verify their signed advances contribute to the child X origin.
+- [x] Verify the Y origin remains governed only by the parent origin and anchor delta, and skipped clusters remain unchanged.
+- [ ] Run the focused signed-advance regression, related MarkToMark/CursivePos/MarkToBase/MarkToLigature tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `ffc44966941948558bb08921e961067cfe01b1e7`.
+
+**Acceptance:** MarkToMark accumulates fractional signed advances across every cluster between the selected parent and child, subtracting the total from X exactly once without affecting Y or mutating skipped clusters.
+
+---
+
 ## Font Stage 4308 — Correct MarkToMark advance-aware expectation (2026-12-28)
 
 - [x] Reconcile the reported Stage 4306 failure with the MarkToMark horizontal attachment formula.
