@@ -51306,10 +51306,10 @@ func TestGPOSMarkToLigatureReplacementRebasesFractionalSourceSpan(t *testing.T) 
 	}
 	// The second Lookup replaces the first from the original glyph origins.
 	// Its run distance includes the base and source-only continuation:
-	// X = 7 + 4 + 300 - 5 - (3.5 - 1.25) = 302.75.
+	// X = 7 + 4 + 300 - 5 - (3.5 - 1.25) = 303.75.
 	// Y = -3 - 2 + 400 - 6 = 389; the continuation advance is X-only.
-	if got := shaped.Clusters[2]; got.XOffset != 302.75 || got.YOffset != 389 {
-		t.Fatalf("successive fractional MarkToLigature attachment = (%g,%g), want replacement (302.75,389)", got.XOffset, got.YOffset)
+	if got := shaped.Clusters[2]; got.XOffset != 303.75 || got.YOffset != 389 {
+		t.Fatalf("successive fractional MarkToLigature attachment = (%g,%g), want replacement (303.75,389)", got.XOffset, got.YOffset)
 	}
 	if got := shaped.Clusters[1]; got.HasGlyph || got.Advance != -1.25 || !got.LigatureSpanContinuation || got.XOffset != 0 || got.YOffset != 0 {
 		t.Fatalf("source-only continuation was modified: %+v", got)
