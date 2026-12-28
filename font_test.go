@@ -34340,7 +34340,7 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 	afterFirstMatches := map[uint64]bool{77: true, uint64(0)<<32 | 1: true}
 
 	// Re-enter the same child Lookup for pair (1,2). Its valid first pair
-	// remains consumed, while this pair fails on the invalid exit anchor.
+	// remains consumed, while this pair fails on the invalid entry anchor.
 	err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
 		clusters, lookupEntry, lookupEntry, 11, 1, 1, active, 1, contexts, parent,
 	)
