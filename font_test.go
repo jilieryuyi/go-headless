@@ -42408,7 +42408,6 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 			}
 		})
 	}
-}
 
 	// The binary record count is uint16-bounded, while LookupListIndex is
 	// validated against the uint16 LookupList count (whose largest valid
@@ -42420,7 +42419,7 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 		binary.BigEndian.PutUint16(maxRecordsData[i*4+2:], uint16(i))
 	}
 	// SequenceIndex 65,535 is representable and valid when the matched input
-	// sequence contains 65,,536 glyph positions.
+	// sequence contains 65,536 glyph positions.
 	binary.BigEndian.PutUint16(maxRecordsData[(maxRecordCount-1)*4:], ^uint16(0))
 	got, err := parseOpenTypePositionLookupRecords(maxRecordsData, maxRecordCount, 1<<16, ^uint16(0))
 	if err != nil {
