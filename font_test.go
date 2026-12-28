@@ -19821,6 +19821,26 @@ func TestOpenTypeGPOSAnchorFormat3RetainsDeviceReferences(t *testing.T) {
 }
 
 
+func TestOpenTypeValueRecordDecodesAllFieldsWithoutReordering(t *testing.T) {
+	data := make([]byte, 16)
+	for i, value := range []uint16{0xfffe, 2, 3, 0xfffc, 20, 22, 24, 26} {
+		binary.BigEndian.PutUint16(data[i*2:], value)
+	}
+	got, err := parseOpenTypeValueRecord(data, 0x00ff)
+	if err != nil {
+		t.Fatalf("parse complete ValueRecord: %v", err)
+	}
+	if got.XPlacement != -2 || got.YPlacement != 2 || got.XAdvance != 3 || got.YAdvance != -4 {
+		t.Fatalf("ValueRecord scalar fields = (%d,%d,%d,%d), want (-2,2,3,-4)", got.XPlacement, got.YPlacement, got.XAdvance, got.YAdvance)
+	}
+	if got.DeviceOffsets != [4]uint16{20, 22, 24, 26} {
+		t.Fatalf("ValueRecord Device offsets = %v, want [20 22 24 26]", got.DeviceOffsets)
+	}
+	if _, err := parseOpenTypeValueRecord(data[:14], 0x00ff); err == nil {
+		t.Fatal("accepted truncated complete ValueRecord")
+	}
+}
+
 func TestOpenTypeGPOSValueRecordDeviceParsingAndExecution(t *testing.T) {
 	// SinglePos format 1: XPlacementDevice points to a one-entry PPEM table.
 	single := make([]byte, 26)
