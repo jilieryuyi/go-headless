@@ -1,3 +1,19 @@
+## Stage 408 — Mix contextual dependency hash slots to reduce clustering (2026-12-28)
+
+- [x] Mix the bounded LookupList index before extracting the power-of-two probe-table bucket.
+- [x] Use the same hash-slot helper for record dependency insertion and parsed LookupList attachment.
+- [x] Keep linear probing and the small-rule no-index path unchanged.
+- [x] Add a focused distribution regression test to the existing `font_test.go`; no new test file.
+- [x] Commit implementation, regression coverage, and plan directly to `main`.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark repeated, sequential, and low-bit-correlated LookupList indices to verify probe and runtime impact.
+
+**Status:** IMPLEMENTED ON MAIN — high-bit mixing reduces clustering for index sets sharing low bits; the regression test checks a deliberately correlated set. Runtime impact remains pending local benchmarks.
+
+**Acceptance:** Both index construction and lookup use identical deterministic buckets, linear probing remains bounded by the load factor, and dependency/subtable ordering is unchanged.
+
+---
+
 ## Stage 407 — Avoid probe-table allocation for tiny contextual rules (2026-12-28)
 
 - [x] Add a small-record fast path that resolves dependencies with bounded linear scans and no probe-table allocation.
