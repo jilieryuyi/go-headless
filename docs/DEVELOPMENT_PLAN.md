@@ -1,3 +1,20 @@
+## Font Stage 4275 — Cover every supported ignored start class in nested ChainContextSubst (2026-12-28)
+
+- [x] Extend the existing `font_test.go` module test suite; no new test file.
+- [x] Add nested child-lookup cases for IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, and UseMarkFilteringSet.
+- [x] Give the parent ContextSubst an unfiltered match on each starting glyph while the child ChainContextSubst must reject that same starting cluster under its own LookupFlag.
+- [x] Include a later visible glyph covered by the child rule and a leaf SingleSubst, so incorrectly skipping the ignored start causes an observable mutation.
+- [x] Assert the parent still matches and the entire cluster slice remains unchanged after the child lookup rejects its start.
+- [x] Commit directly to `main`: `839123534b64774d5952a4d4dccfec440496ecb6`.
+- [ ] Run `gofmt -w font_test.go` locally after this addition.
+- [ ] Run `go test ./... -run '^TestOpenTypeNestedChainContextRejectsEveryIgnoredStartClass$' -count=1 -v -timeout=120s`.
+- [ ] Run the Stage 4272–4274 direct and nested filtering regressions, broader nested GSUB contextual tests, and the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — nested flag matrix committed; formatting and runtime validation for this new test remain pending.
+
+**Acceptance:** Every supported LookupFlag class rejects a nested ChainContextSubst invocation at an ignored starting glyph, without skipping forward or mutating later visible clusters; the enclosing ContextSubst retains its independent match.
+
+---
 ## Font Stage 4274 — Cover ignored starting glyphs in nested ChainContextSubst lookups (2026-12-28)
 
 - [x] Extend the existing nested ChainContextSubst LookupFlag test rather than creating another test file.
