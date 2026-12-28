@@ -39379,10 +39379,36 @@ func FuzzOpenTypeChainContextPositionFormat3(f *testing.F) {
 				}
 			}
 		}
+		var maxGlyph uint16
+		for _, section := range [][][]uint16{rule.Backtrack, rule.Input, rule.Lookahead} {
+			for _, coverage := range section {
+				for _, glyph := range coverage {
+					if glyph > maxGlyph {
+						maxGlyph = glyph
+					}
+				}
+			}
+		}
+		if _, err := parseOpenTypeChainContextPositionFormat3(data, maxGlyph, lookupCount); err == nil {
+			t.Fatalf("ChainContextPos accepted glyph bound %d although glyph %d is present: %x", maxGlyph, maxGlyph, data)
+		}
+
+		var maxLookupIndex uint16
+		hasLookupRecords := false
 		for _, record := range rule.Records {
 			if int(record.SequenceIndex) >= len(rule.Input) || record.LookupListIndex >= lookupCount {
 				t.Fatalf("accepted ChainContextPos lookup record out of range: %+v input=%d lookupCount=%d data=%x",
 					record, len(rule.Input), lookupCount, data)
+			}
+			if !hasLookupRecords || record.LookupListIndex > maxLookupIndex {
+				maxLookupIndex = record.LookupListIndex
+			}
+			hasLookupRecords = true
+		}
+		if hasLookupRecords {
+			if _, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, maxLookupIndex); err == nil {
+				t.Fatalf("ChainContextPos accepted lookup bound %d although lookup index %d is present: %x",
+					maxLookupIndex, maxLookupIndex, data)
 			}
 		}
 		again, err := parseOpenTypeChainContextPositionFormat3(data, glyphCount, lookupCount)
