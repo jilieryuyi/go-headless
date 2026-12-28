@@ -1724,10 +1724,6 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	// can reserve its exact size without overallocating when no neighbor exists.
 	// SinglePos-only transactions do not need either PairPos index slice.
 	hasPairPos := false
-	for _, record := range records {
-		dependency := &dependencies[recordDependencies[len(dependencies)*0]]
-		_ = dependency
-	}
 	for recordIndex := range records {
 		for _, lookup := range dependencies[recordDependencies[recordIndex]].entry {
 			if lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil {
