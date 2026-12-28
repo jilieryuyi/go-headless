@@ -28233,6 +28233,64 @@ func TestGPOSContextualLookupDoesNotFallThroughAfterMatchedRuleError(t *testing.
 	}
 }
 
+func TestGPOSContextualRulesPrecedeChainedRules(t *testing.T) {
+	t.Run("matched contextual rule prevents chained fallback", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2}}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{
+					{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					},
+				},
+				chainedContextual: []gposContextRule{
+					{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}},
+					},
+				},
+			},
+			{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
+			{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{10: {XPlacement: 100}}},
+		}
+
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("chained rule was evaluated after a contextual rule matched: %v", err)
+		}
+		if got := clusters[0].XOffset; got != 7 {
+			t.Fatalf("contextual rule result = %v, want 7", got)
+		}
+	})
+
+	t.Run("unmatched contextual rules permit chained match", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2}}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{
+					{Input: [][]uint16{{11}}},
+				},
+				chainedContextual: []gposContextRule{
+					{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					},
+				},
+			},
+			{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 5}}},
+		}
+
+		if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+			t.Fatalf("execute chained rule after contextual rules fail to match: %v", err)
+		}
+		if got := clusters[0].XOffset; got != 7 {
+			t.Fatalf("chained rule result = %v, want 7", got)
+		}
+	})
+}
+
 func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing.T) {
 	base := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
 	makeContextLookup := func(index, dependency int) gposPairLookup {
