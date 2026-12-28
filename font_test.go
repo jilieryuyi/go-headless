@@ -20534,6 +20534,7 @@ func BenchmarkOpenTypeGPOSVariationCacheBuildAndLookup(b *testing.B) {
 					b.ResetTimer()
 					var checksum uint32
 					for iteration := 0; iteration < b.N; iteration++ {
+						var iterationChecksum uint32
 						var outer [capacity]uint16
 						var inner [capacity]uint16
 						var values [capacity]uint32
@@ -20599,12 +20600,14 @@ func BenchmarkOpenTypeGPOSVariationCacheBuildAndLookup(b *testing.B) {
 								value = values[low]
 							}
 						}
-						checksum += value
+						iterationChecksum += value
 					}
-					if checksum == 0 {
+					if iterationChecksum == 0 {
 						b.Fatal("benchmark workload produced no lookup results")
 					}
-					gposVariationCacheWorkloadBenchmarkSink = checksum
+					checksum += iterationChecksum
+				}
+				gposVariationCacheWorkloadBenchmarkSink = checksum
 				})
 			}
 		})
