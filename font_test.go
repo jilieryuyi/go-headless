@@ -51473,6 +51473,92 @@ func TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs(t *testi
 	}
 }
 
+
+// TestOpenTypeGSUBNestedContextSubstPreservesParentSequenceIndex verifies
+// that a nested ContextSubst may skip a mark using its own LookupFlag without
+// changing the enclosing lookup's SequenceIndex mapping for later records.
+func TestOpenTypeGSUBNestedContextSubstPreservesParentSequenceIndex(t *testing.T) {
+	cases := []struct {
+		name     string
+		flag     uint16
+		gdef     *gposGlyphDefinition
+		markSets map[uint16]uint16
+	}{
+		{
+			name: "MarkAttachmentType",
+			flag: 0x0100,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:          []uint16{0, 1, 3, 1, 1, 1, 1},
+				markAttachClasses:     []uint16{0, 0, 2, 0, 0, 0, 0},
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			},
+		},
+		{
+			name: "UseMarkFilteringSet",
+			flag: 0x0010,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 1, 3, 1, 1, 1, 1},
+				markGlyphSets:    [][]uint16{{7}},
+				hasGlyphClassDef: true,
+			},
+			markSets: map[uint16]uint16{1: 0},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			clusters := []ShapedCluster{
+				{GlyphID: 1, Text: "a", HasGlyph: true},
+				{GlyphID: 2, Text: "mark", HasGlyph: true},
+				{GlyphID: 6, Text: "b", HasGlyph: true},
+			}
+			parent := &openTypeContextSubstitutionRule{
+				Input: [][]uint16{{1}, {2}, {6}},
+				Records: []openTypeSubstitutionLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 4},
+				},
+			}
+			child := &openTypeContextSubstitutionRule{
+				Input:   [][]uint16{{1}, {6}},
+				Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 3}},
+			}
+
+			matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+				&clusters, 0, parent,
+				map[uint16]openTypeSingleSubstitutionLookup{
+					3: {{6: 60}},
+					4: {{2: 20}},
+				},
+				nil, nil,
+				map[uint16][]*openTypeContextSubstitutionRule{1: {child}},
+				nil, nil,
+				0, 0, tc.gdef,
+				map[uint16]uint16{1: tc.flag, 3: 0, 4: 0},
+				tc.markSets,
+				nil, 0,
+			)
+			if err != nil {
+				t.Fatalf("execute nested ContextSubst with parent follow-up record: %v", err)
+			}
+			if !matched {
+				t.Fatal("parent ContextSubst did not match its three input glyphs")
+			}
+			if len(clusters) != 3 {
+				t.Fatalf("cluster count = %d, want 3: %#v", len(clusters), clusters)
+			}
+			wantGlyphs := []uint16{1, 20, 60}
+			wantTexts := []string{"a", "mark", "b"}
+			for i := range wantGlyphs {
+				if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+					t.Errorf("cluster %d = %+v, want glyph %d text %q", i, clusters[i], wantGlyphs[i], wantTexts[i])
+				}
+			}
+		})
+	}
+}
+
 // TestOpenTypeGSUBNestedContextLookupFlagsApplyChildMarkFilters verifies that
 // child ContextSubst input matching honors MarkAttachmentType and
 // UseMarkFilteringSet independently of the parent lookup.

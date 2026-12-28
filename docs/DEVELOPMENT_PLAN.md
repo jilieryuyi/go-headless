@@ -1,3 +1,20 @@
+
+## Font Stage 4270 — Preserve parent SequenceIndex after nested ContextSubst mark filtering (2026-12-28)
+
+- [x] Add table-driven nested ContextSubst regressions for child MarkAttachmentType and UseMarkFilteringSet.
+- [x] Make the parent match Base–Mark–Base while the child matches the two Base inputs across the filtered Mark.
+- [x] Apply a child LookupRecord to the later Base, then a parent LookupRecord to the original Mark SequenceIndex.
+- [x] Assert the mark remains in place and both records substitute their intended glyphs.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run gofmt and focused nested ContextSubst/ChainContextSubst LookupFlag tests locally.
+- [ ] Run the full local Go test suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression added and committed pending local formatting, compilation, and runtime validation.
+
+**Acceptance:** Child mark filtering does not shift or overwrite the enclosing ContextSubst SequenceIndex mapping; the child substitutes the later Base while the subsequent parent record still targets the original Mark cluster.
+
+---
+
 ## Font Stage 4269 — Nested ContextSubst honors child mark-filter flags (2026-12-28)
 
 - [x] Add table-driven nested ContextSubst cases for MarkAttachmentType and UseMarkFilteringSet.
