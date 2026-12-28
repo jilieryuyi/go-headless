@@ -3,7 +3,8 @@
 - [x] Replace the temporary GDEF child-offset slice and its separately allocated sorted slice with one fixed-capacity six-entry array.
 - [x] Compact nonzero offsets in place, then sort only the populated prefix for sibling-boundary lookup.
 - [x] Preserve GDEF 1.0/1.2/1.3 offset selection, ItemVariationStore's stricter minimum-size validation, zero-offset semantics, duplicate rejection, and bounded child parsing.
-- [ ] Extend the existing GDEF parser regressions in `font_test.go` if needed and obtain user local validation with the full test suite; CI is ignored.
+- [x] Reuse the existing GDEF 1.0/1.2/1.3 parser, malformed-offset, duplicate-offset, MarkGlyphSets, and ItemVariationStore regressions in `font_test.go`; no new test file was needed.
+- [ ] Obtain user local validation with the full test suite; CI is ignored.
 - [x] Commit implementation directly to `main`: `bf91ad6f`.
 
 **Status:** IN_PROGRESS — fixed-array implementation committed; awaiting user local validation.
