@@ -2432,7 +2432,7 @@ func applyOpenTypeMarkToLigatureWithLookupInPlace(shaped *ShapedText, lookup *gp
 	if shaped == nil || lookup == nil { return nil }
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts) > 0 { deviceContext = deviceContexts[0] }
-	deviceContext, _ = gposLookupDeviceContext(deviceContext)
+	deviceContext = gposLookupDeviceContext(deviceContext)
 	for i := 0; i < len(shaped.Clusters); i++ {
 		mark := &shaped.Clusters[i]
 		if flags != nil && flags.matchedAttachmentGlyphs != nil && flags.matchedAttachmentGlyphs[i] { continue }
@@ -4785,14 +4785,14 @@ func effectiveGPOSAnchorPositionForGlyph(anchor *gposMarkBaseAnchor, context *gp
 
 // gposLookupDeviceContext gives one attachment/cursive Lookup a private
 // VariationIndex cache while preserving all immutable font/device inputs.
-func gposLookupDeviceContext(context *gposDeviceContext) (*gposDeviceContext, gposVariationDeviceCache) {
-	var cache gposVariationDeviceCache
+func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	if context == nil {
-		return nil, cache
+		return nil
 	}
 	lookupContext := *context
+	var cache gposVariationDeviceCache
 	lookupContext.variationCache = &cache
-	return &lookupContext, cache
+	return &lookupContext
 }
 
 func effectiveGPOSAnchorCoordinates(anchor *gposMarkBaseAnchor, designX, designY float64, context *gposDeviceContext, scale float64) (float64, float64, error) {
