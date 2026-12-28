@@ -62207,3 +62207,48 @@ func TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState(t *tes
 		t.Fatalf("failed RTL CursivePos changed caller cache coordinates: got %v, want %v", cache.coordinates, originalCacheCoordinates)
 	}
 }
+
+
+// TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow verifies
+// the RTL horizontal-origin pass remains transactional when a positioned
+// GDEF mark becomes the source of a later pair and its accumulated pen overflows.
+func TestOpenTypeCursivePositioningRTLRollsBackHorizontalPassOverflow(t *testing.T) {
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 1, XOffset: 2, YOffset: 3},
+		{GlyphID: 2, HasGlyph: true, Advance: math.MaxFloat64 * 0.5, XOffset: 4, YOffset: 6},
+		{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 7, YOffset: 9},
+	}}
+	originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{X: math.MaxFloat64 * 0.75, Y: 2}},
+		2: {
+			Entry: &gposMarkBaseAnchor{X: 0, Y: 1},
+			Exit:  &gposMarkBaseAnchor{X: 0, Y: 2},
+		},
+		3: {Entry: &gposMarkBaseAnchor{X: 0, Y: 1}},
+	}}
+	const priorPair = uint64(8)<<32 | 9
+	flags := &gposPairLookup{
+		lookupFlag: 0x0001, // RightToLeft.
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 1, 3, 1},
+			hasGlyphClassDef: true,
+		},
+		matchedCursivePairs: map[uint64]bool{priorPair: true},
+	}
+	originalMatches := map[uint64]bool{priorPair: true}
+
+	err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1)
+	if err == nil || !strings.Contains(err.Error(), "source pen overflow") {
+		t.Fatalf("RTL CursivePos horizontal-pass failure = %v, want source pen overflow", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, originalClusters) {
+		t.Fatalf("failed RTL CursivePos horizontal pass changed clusters: got %#v, want %#v", shaped.Clusters, originalClusters)
+	}
+	if !reflect.DeepEqual(flags.matchedCursivePairs, originalMatches) {
+		t.Fatalf("failed RTL CursivePos horizontal pass changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
+	}
+	if len(flags.matchedCursivePairs) != 1 {
+		t.Fatalf("failed RTL CursivePos horizontal pass changed caller journal cardinality: %#v", flags.matchedCursivePairs)
+	}
+}
