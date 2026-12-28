@@ -46396,3 +46396,49 @@ func TestApplyGPOSPairAdjustmentsRequiresFontWithoutMutatingShapedText(t *testin
 		t.Fatalf("nil-font GPOS call mutated shaped clusters: got %+v want %+v", shaped.Clusters, before)
 	}
 }
+
+
+func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *testing.T) {
+	before := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
+		{GlyphID: 2, HasGlyph: true, Advance: 3, XOffset: 7, YOffset: 6},
+		{GlyphID: 3, HasGlyph: true, XOffset: -8, YOffset: 9},
+	}
+	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 6,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 7,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					2: {{AnchorFormat: 2, PointIndex: 0}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+
+	err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires glyph outline") {
+		t.Fatalf("later MarkToMark error = %v, want missing glyph-outline context", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("MarkToMark failure committed earlier BaseMark positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
+	}
+}
