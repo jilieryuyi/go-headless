@@ -26571,6 +26571,85 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 	}
 }
 
+
+func TestOpenTypeGSUBDeepNestedRepeatedExpansionThenLigatureRemapsConsumedInput(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true, BreakAfter: true},
+	}
+	root := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	chain := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 8}},
+	}
+	inner := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+			{SequenceIndex: 1, LookupListIndex: 10},
+			{SequenceIndex: 2, LookupListIndex: 11},
+			// The original fourth input was consumed by the ligature above.
+			// It must remap to that ligature head for this final substitution.
+			{SequenceIndex: 3, LookupListIndex: 12},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, root,
+		map[uint16]openTypeSingleSubstitutionLookup{12: {30: 31}},
+		map[uint16]openTypeMultipleSubstitutionLookup{
+			9:  {{1: []uint16{10, 11}}},
+			10: {{2: []uint16{20, 21}}},
+		},
+		map[uint16]map[uint16][]openTypeLigatureRule{
+			11: {3: {{OutputGlyph: 30, Components: []uint16{4}}}},
+		},
+		map[uint16][]*openTypeContextSubstitutionRule{8: {inner}},
+		nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{7: {chain}},
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0}, nil,
+		&path, 0,
+	)
+	leave()
+	if applyErr != nil {
+		t.Fatalf("execute repeated expansion and consumed-input ligature in deep nested context: %v", applyErr)
+	}
+	if !matched {
+		t.Fatal("root ContextSubst did not match")
+	}
+	if !reflect.DeepEqual(removed, []int{3}) {
+		t.Fatalf("deep nested removed source positions = %v, want [3]", removed)
+	}
+	wantGlyphs := []uint16{10, 11, 20, 21, 31}
+	wantTexts := []string{"a", "", "b", "", "cd"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("repeated expansion/ligature result has %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters: %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+	if len(clusters[4].LigatureComponents) != 2 ||
+		clusters[4].LigatureComponents[0] != "c" ||
+		clusters[4].LigatureComponents[1] != "d" {
+		t.Fatalf("consumed original input lost ligature component history: %#v", clusters[4].LigatureComponents)
+	}
+	if !clusters[4].BreakAfter {
+		t.Fatalf("ligature head lost trailing source BreakAfter: %#v", clusters[4])
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
