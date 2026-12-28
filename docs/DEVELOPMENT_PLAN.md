@@ -12640,3 +12640,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
 
 **Acceptance:** A cached VariationIndex result is reusable only for the same ItemVariationStore and identical normalized coordinates. Cache capacity remains bounded and malformed cache state cannot cause an out-of-range access.
+
+
+### Stage 4176 — Roll back SinglePos VariationIndex cache writes on ValueRecord failure (2026-12-28)
+
+- [x] Snapshot the Lookup-scoped VariationIndex cache before applying one SinglePos ValueRecord.
+- [x] Restore the complete cache snapshot when any later Device field fails, matching PairPos's all-or-nothing cache behavior.
+- [x] Add a regression where the first VariationIndex succeeds and a later field references an invalid index; assert both the cluster and cache return to their exact pre-call state.
+- [x] Reuse the existing `font_test.go`; no new test file or dependency.
+- [x] Commit implementation and regression directly to `main`: source `fb6d6ae4`, test `9bf06a3d`.
+- [ ] Run the focused SinglePos cache rollback regression, existing PairPos cache rollback regression, and full local Go test suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending because the connected GitHub repository interface does not execute Go tests.
+
+**Acceptance:** A failed SinglePos ValueRecord must leave both the caller's ShapedCluster and its Lookup-scoped VariationIndex cache unchanged; successful records must continue sharing cache entries within the Lookup.
