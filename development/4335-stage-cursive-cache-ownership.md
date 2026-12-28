@@ -131,3 +131,17 @@ go test ./... -json -timeout=300s
 
 Local Go tests have not been run here. CI results remain ignored. No new test
 file was added.
+
+
+## Stage 4340 follow-up — cover nil caller cache allocation
+
+Added direct-wrapper regression coverage to the existing `font_test.go` for a caller `gposDeviceContext` whose `variationCache` starts nil:
+
+- A successful CursivePos call resolves the valid VariationIndex and produces the expected glyph offsets without publishing a cache pointer to the caller.
+- A later invalid VariationIndex rolls back the earlier pair's glyph positions and match-state map, and still leaves the caller cache nil.
+- Existing preallocated-cache success/failure assertions remain unchanged.
+
+The regression and plan update were committed directly to `main`:
+`345a57e23cb7798d9f7ebe538970eb54aeebcd83` (test) and the plan update is tracked separately.
+
+**Validation:** source review only; local Go tests remain pending. Run the focused CursivePos LTR/RTL rollback/cache tests, then `go test ./... -json -timeout=300s`. CI results remain ignored.
