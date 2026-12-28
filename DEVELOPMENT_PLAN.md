@@ -28799,3 +28799,27 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 **Status:** IN_PROGRESS — stale-hook generation check and regression committed to `main`; awaiting user-local full-suite validation. CI is ignored.
 
+---
+
+## Font Stage 4134 — Validate GPOS decoding allocation reductions (2026-12-28)
+
+- [x] Record the user's confirmation that `go test ./... -json -timeout=300s` passes on the current `main` checkout.
+- [x] Close the pending local-validation item for Page Stage 4133: stale Runtime timer handlers are rejected after timer-hook replacement.
+- [x] Accept the GPOS parser optimization sequence already committed to `main`: reuse contextual Coverage decoding, typed/in-place sibling-offset sorting, linear merge of sorted PairPos offsets, in-place mark-anchor offset sorting, shared Anchor Device decoding, and direct ValueRecord field decoding without a temporary pointer slice.
+- [x] Retain all regression coverage in the existing font test files; no new test files.
+- [x] Commit this validation/progress record directly to `main`; CI results are ignored.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). The current GPOS allocation-reduction sequence and pending timer-hook regression are accepted by the user's local full-suite run.
+
+---
+
+## Font Stage 4135 — Reduce ChainContextPos class-rule expansion allocations (2026-12-28)
+
+- [ ] Audit the current Format 2 ChainContextPos parser's class-to-glyph expansion and per-rule slice copying.
+- [ ] Replace repeated per-rule copies with a representation that preserves rule matching semantics and bounds while sharing immutable class membership data.
+- [ ] Add focused regression coverage in the existing `font_test.go` for shared class membership, empty classes, and independent rule execution.
+- [ ] Preserve malformed-offset diagnostics, deterministic rule order, and parser resource limits.
+- [ ] Commit implementation, tests, and this plan directly to `main`; do not add a new test file.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation; ignore CI results.
+
+**Status:** PLANNED — next optimization target selected from the current ChainContextPos Format 2 parser; no implementation is claimed yet.
