@@ -42086,3 +42086,77 @@ func TestOpenTypeFeatureTableIndexedSiblingBoundariesScale(t *testing.T) {
 		t.Fatal("accepted an unselected Feature offset into the FeatureRecord array")
 	}
 }
+
+
+func TestOpenTypeLayoutSiblingBoundaryIndexScale(t *testing.T) {
+	const count = 2048
+	putTag := func(dst []byte, value int) {
+		for i := 3; i >= 0; i-- {
+			dst[i] = byte('A' + value%26)
+			value /= 26
+		}
+	}
+
+	t.Run("FeatureList reverse payloads", func(t *testing.T) {
+		const recordSize = 6
+		headerEnd := 2 + count*recordSize
+		data := make([]byte, headerEnd+count*4)
+		binary.BigEndian.PutUint16(data, count)
+		for i := 0; i < count; i++ {
+			record := data[2+i*recordSize:]
+			copy(record[:4], "test")
+			relative := headerEnd + (count-1-i)*4
+			binary.BigEndian.PutUint16(record[4:6], uint16(relative))
+		}
+		if got, err := validateOpenTypeFeatureList(data, 0, 0, "GPOS"); err != nil || got != count {
+			t.Fatalf("validate %d reverse-ordered Features: count=%d err=%v", count, got, err)
+		}
+	})
+
+	t.Run("ScriptList reverse payloads", func(t *testing.T) {
+		const recordSize = 6
+		headerEnd := 2 + count*recordSize
+		data := make([]byte, headerEnd+count*4)
+		binary.BigEndian.PutUint16(data, count)
+		for i := 0; i < count; i++ {
+			record := data[2+i*recordSize:]
+			putTag(record[:4], i)
+			relative := headerEnd + (count-1-i)*4
+			binary.BigEndian.PutUint16(record[4:6], uint16(relative))
+		}
+		for i := 0; i < count; i++ {
+			start := headerEnd + i*4
+			// No default LangSys and no language records.
+			binary.BigEndian.PutUint16(data[start+2:], 0)
+		}
+		if err := validateOpenTypeScriptList(data, 0, 0, "GPOS"); err != nil {
+			t.Fatalf("validate %d reverse-ordered Scripts: %v", count, err)
+		}
+	})
+
+	t.Run("LangSys reverse payloads", func(t *testing.T) {
+		const scriptListOffset = 0
+		const scriptOffset = 8
+		scriptHeaderEnd := 4 + count*6
+		data := make([]byte, scriptOffset+scriptHeaderEnd+count*6)
+		binary.BigEndian.PutUint16(data[scriptListOffset:], 1)
+		copy(data[2:6], "DFLT")
+		binary.BigEndian.PutUint16(data[6:], uint16(scriptOffset))
+		script := data[scriptOffset:]
+		binary.BigEndian.PutUint16(script[2:], count)
+		for i := 0; i < count; i++ {
+			record := script[4+i*6:]
+			putTag(record[:4], i)
+			relative := scriptHeaderEnd + (count-1-i)*6
+			binary.BigEndian.PutUint16(record[4:6], uint16(relative))
+		}
+		for i := 0; i < count; i++ {
+			lang := script[scriptHeaderEnd+i*6:]
+			binary.BigEndian.PutUint16(lang[2:], 0xffff) // No required feature.
+			binary.BigEndian.PutUint16(lang[4:], 0)      // No optional features.
+		}
+		if err := validateOpenTypeScriptList(data, 0, 0, "GPOS"); err != nil {
+			t.Fatalf("validate %d reverse-ordered LangSys tables: %v", count, err)
+		}
+	})
+}
