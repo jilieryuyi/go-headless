@@ -33292,6 +33292,64 @@ func TestSelectedGPOSChainContextFormat2ExecutesReferencedSinglePosLookup(t *tes
 	}
 }
 
+func TestGPOSNestedContextualReservedChildLookupFlagRollsBackEarlierSiblingMutation(t *testing.T) {
+	makeLookups := func(childFlag uint16) []gposPairLookup {
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {11}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 1, LookupListIndex: 2},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 31}},
+			},
+			{
+				lookupListIndex: 2,
+				lookupFlag:      childFlag,
+				chainedContextual: []gposContextRule{{
+					Input:   [][]uint16{{11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				single:          map[uint16]gposPairAdjustment{11: {XPlacement: 37}},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, XOffset: 2},
+		{GlyphID: 11, HasGlyph: true, XOffset: 4},
+	}
+
+	// The valid control proves both sibling records execute in order.
+	control := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(control, makeLookups(0), 0, 1); err != nil {
+		t.Fatalf("execute valid nested contextual siblings: %v", err)
+	}
+	if got := []float64{control[0].XOffset, control[1].XOffset}; !reflect.DeepEqual(got, []float64{33, 41}) {
+		t.Fatalf("valid nested contextual offsets = %v, want [33 41]", got)
+	}
+
+	// The first sibling SinglePos mutates glyph 10 in the staged transaction.
+	// The second sibling enters a nested ChainContextPos with a reserved flag;
+	// its validation error must roll back the earlier successful mutation.
+	failed := append([]ShapedCluster(nil), initial...)
+	err := applyGPOSContextualLookup(failed, makeLookups(0x0020), 0, 1)
+	if err == nil {
+		t.Fatal("nested contextual Lookup unexpectedly executed with reserved LookupFlag bit 0x0020")
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("nested reserved LookupFlag failure leaked earlier sibling mutation: got %#v, want %#v", failed, initial)
+	}
+}
+
 func TestGPOSContextualLookupValidatesFlagsAcrossAllSubtables(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true}}
 	before := append([]ShapedCluster(nil), clusters...)
