@@ -1,3 +1,19 @@
+## Font Stage 4230 — Validate selected GSUB LookupFlags for empty runs (2026-12-28)
+
+- [x] Audit the GSUB execution entry point and identify that `applyGSUBSubstitutions` returned for an empty cluster slice before parsing selected contextual and ligature LookupList entries.
+- [x] Move the empty-run no-op until after selected GSUB lookup parsing and execution-plan construction; empty runs still do not execute substitutions.
+- [x] Extend the existing `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` fixture to mutate a selected LookupFlag to reserved bits and assert an empty run rejects it.
+- [x] Commit the production fix directly to `main`: `4d3d5c94280655fde58a4a442d1b4fd5e5277a6c`.
+- [x] Commit the regression coverage directly to `main`: `a8f4eb9515a4e8f851c11046f3bbdc62ded25af5`.
+- [ ] Run `gofmt` on `font_shaper.go` and `font_test.go`, then execute the focused GSUB LookupFlag tests locally.
+- [ ] Run adjacent GSUB contextual/ligature tests and the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — production ordering and regression coverage are committed; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** An empty glyph run cannot bypass validation of malformed selected GSUB LookupFlags, while valid empty runs remain execution no-ops.
+
+---
+
 ## Font Stage 4229 — Validate contextual GPOS metadata for empty runs (2026-12-28)
 
 - [x] Identify an early-return gap in `applyGPOSContextualLookup`: empty cluster slices returned before the selected parent LookupList entry's LookupFlags were validated.
