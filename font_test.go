@@ -47211,21 +47211,69 @@ func TestGPOSMarkToBaseAndLigatureSubtablesShareLookupMatchState(t *testing.T) {
 
 
 func TestGPOSAttachmentLookupFlagsCommitIndependentJournals(t *testing.T) {
-	destination := &gposPairLookup{
-		priorMarkToBaseAttachments: map[int]bool{1: true},
-	}
-	staged := &gposPairLookup{
-		matchedAttachmentGlyphs:    map[int]bool{2: true},
-		priorMarkToBaseAttachments: map[int]bool{3: true},
+	tests := []struct {
+		name                  string
+		destinationMatched    map[int]bool
+		destinationPrior      map[int]bool
+		stagedMatched         map[int]bool
+		stagedPrior           map[int]bool
+		wantMatched           map[int]bool
+		wantPrior             map[int]bool
+	}{
+		{
+			name:               "matched nil does not skip prior",
+			destinationPrior:   map[int]bool{1: true},
+			stagedMatched:      map[int]bool{2: true},
+			stagedPrior:        map[int]bool{3: true},
+			wantMatched:        map[int]bool{2: true},
+			wantPrior:          map[int]bool{3: true},
+		},
+		{
+			name:               "prior nil does not skip matched",
+			destinationMatched: map[int]bool{1: true},
+			stagedMatched:      map[int]bool{2: true},
+			stagedPrior:        map[int]bool{3: true},
+			wantMatched:        map[int]bool{2: true},
+			wantPrior:          map[int]bool{3: true},
+		},
+		{
+			name:               "both existing journals are replaced",
+			destinationMatched: map[int]bool{1: true},
+			destinationPrior:   map[int]bool{1: true},
+			stagedMatched:      map[int]bool{2: true},
+			stagedPrior:        map[int]bool{3: true},
+			wantMatched:        map[int]bool{2: true},
+			wantPrior:          map[int]bool{3: true},
+		},
+		{
+			name:        "nil staged journals clear existing state",
+			destinationMatched: map[int]bool{1: true},
+			destinationPrior:   map[int]bool{1: true},
+			wantMatched: nil,
+			wantPrior:   nil,
+		},
 	}
 
-	commitGPOSAttachmentLookupFlags(destination, staged)
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			destination := &gposPairLookup{
+				matchedAttachmentGlyphs:    tt.destinationMatched,
+				priorMarkToBaseAttachments: tt.destinationPrior,
+			}
+			staged := &gposPairLookup{
+				matchedAttachmentGlyphs:    tt.stagedMatched,
+				priorMarkToBaseAttachments: tt.stagedPrior,
+			}
 
-	if !destination.matchedAttachmentGlyphs[2] || len(destination.matchedAttachmentGlyphs) != 1 {
-		t.Fatalf("matched attachment journal = %v, want only mark 2", destination.matchedAttachmentGlyphs)
-	}
-	if !destination.priorMarkToBaseAttachments[3] || len(destination.priorMarkToBaseAttachments) != 1 {
-		t.Fatalf("prior MarkToBase journal = %v, want only mark 3", destination.priorMarkToBaseAttachments)
+			commitGPOSAttachmentLookupFlags(destination, staged)
+
+			if !reflect.DeepEqual(destination.matchedAttachmentGlyphs, tt.wantMatched) {
+				t.Fatalf("matched attachment journal = %v, want %v", destination.matchedAttachmentGlyphs, tt.wantMatched)
+			}
+			if !reflect.DeepEqual(destination.priorMarkToBaseAttachments, tt.wantPrior) {
+				t.Fatalf("prior MarkToBase journal = %v, want %v", destination.priorMarkToBaseAttachments, tt.wantPrior)
+			}
+		})
 	}
 }
 
