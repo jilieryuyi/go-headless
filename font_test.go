@@ -19805,6 +19805,19 @@ func TestOpenTypeGPOSAnchorFormat3RetainsDeviceReferences(t *testing.T) {
 	if !parsed.YDevice.VariationIndex || parsed.YDevice.OuterIndex != 2 || parsed.YDevice.InnerIndex != 4 {
 		t.Fatalf("Y VariationIndex reference = %+v", parsed.YDevice)
 	}
+
+	aliased := make([]byte, 16)
+	binary.BigEndian.PutUint16(aliased[0:], 3)
+	binary.BigEndian.PutUint16(aliased[6:], 10)
+	binary.BigEndian.PutUint16(aliased[8:], 10)
+	copy(aliased[10:], []byte{0, 2, 0, 4, 0x80, 0})
+	shared, err := parseOpenTypeAnchorData(aliased)
+	if err != nil {
+		t.Fatalf("parse aliased X/Y Device table: %v", err)
+	}
+	if shared.XDevice == nil || shared.YDevice != shared.XDevice {
+		t.Fatalf("aliased X/Y Device references were not decoded once and shared: X=%p Y=%p", shared.XDevice, shared.YDevice)
+	}
 }
 
 
