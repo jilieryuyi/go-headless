@@ -56902,3 +56902,45 @@ func TestGPOSNilAttachmentLookupsAreSideEffectFree(t *testing.T) {
 	})
 
 }
+
+
+// TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation
+// ensures a malformed later selected Lookup is rejected before an earlier
+// MarkToBase Lookup can change any cluster offsets.
+func TestGPOSBaseMarkAttachmentPreflightsSelectedLookupFlagsBeforeMutation(t *testing.T) {
+	baseAnchor := &gposMarkBaseAnchor{X: 20, Y: 30}
+	markLookup := &gposMarkBaseLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 3, Y: 4}},
+		},
+		bases: map[uint16][]*gposMarkBaseAnchor{
+			1: {baseAnchor},
+		},
+		classCount: 1,
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 5, YOffset: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 0, XOffset: 7, YOffset: 8},
+	}}
+	before := append([]ShapedCluster(nil), shaped.Clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			featureSelected: true,
+			markBase:        markLookup,
+		},
+		{
+			lookupListIndex: 1,
+			featureSelected: true,
+			lookupFlag:      0x0020,
+		},
+	}
+
+	err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil)
+	if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("base-mark attachment preflight error = %v, want reserved LookupFlag rejection", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("invalid later selected LookupFlag allowed earlier MarkToBase mutation: got %#v, want %#v", shaped.Clusters, before)
+	}
+}
