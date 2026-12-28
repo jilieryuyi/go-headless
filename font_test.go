@@ -16546,8 +16546,10 @@ func TestSelectedGPOSMarkToLigatureReplacementRollsBackOnMarkToMarkFailure(t *te
 	if err := applySelectedGPOSPositioningPass(control, lookups[:2], 1, nil); err != nil {
 		t.Fatalf("apply successful MarkToLigature replacement control: %v", err)
 	}
-	if got := control.Clusters[1]; got.XOffset != 0 || got.YOffset != 11 {
-		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (0,11)", got.XOffset, got.YOffset)
+	// Replacement discards the earlier Lookup's attachment, but preserves
+	// the mark's phase-entry local offset and the ligature parent's origin.
+	if got := control.Clusters[1]; got.XOffset != 70 || got.YOffset != 91 {
+		t.Fatalf("final MarkToLigature parent origin = (%g,%g), want (70,91)", got.XOffset, got.YOffset)
 	}
 
 	shaped := newShaped()
