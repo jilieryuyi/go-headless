@@ -1,16 +1,17 @@
 ## Font Stage 4097 — Expand contextual GPOS execution-path flag parity coverage (2026-12-28)
 
-- [x] Audit the direct referenced-lookup and contextual-lookup execution boundaries; both validate LookupFlag/GDEF compatibility before applying the selected operation.
-- [x] Add table-driven regressions for parent contextual lookups missing GlyphClassDef, missing MarkAttachClassDef, and containing an out-of-range MarkFilteringSet.
-- [x] Add nested child-lookup regressions where a valid first PosLookupRecord applies to the staged run and a later child fails because GlyphClassDef or MarkAttachClassDef is missing, or MarkFilteringSet is out of range.
+- [x] Audit direct referenced-lookup and contextual-lookup execution boundaries; both validate LookupFlag/GDEF compatibility before applying the selected operation.
+- [x] Add parent and nested child regressions for missing GlyphClassDef, missing MarkAttachClassDef, and out-of-range MarkFilteringSet.
 - [x] Verify valid child MarkAttachClassDef metadata remains executable.
 - [x] Assert failed contextual execution leaves caller clusters unchanged and clears the active contextual-execution path.
-- [x] Fix legacy synthetic GPOS fixtures to declare the GDEF ClassDef tables they actually model: GlyphClassDef for IgnoreMarks, and MarkAttachClassDef for MarkAttachmentType. Updated existing `font_test.go` and `font_gdef_test.go`; no new test file or dependency.
+- [x] Correct the two MarkAttachClassDef expected-error substrings to match the production diagnostic wording ("requires").
+- [x] Isolate parent and child GDEF fixtures in `TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag`, and add direct preflight assertions for both LookupFlag/GDEF combinations so fixture failures are distinguished from contextual execution failures.
+- [x] Repair the previously identified synthetic GDEF presence flags in existing `font_test.go` and `font_gdef_test.go`; no new test files or dependencies.
 - [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
 
-**Latest user validation:** Full suite failed with 11 tests. The reported ChainContextPos non-match cases and nested IgnoreMarks case all failed during LookupFlag/GDEF precondition validation because their synthetic GDEF fixtures omitted the corresponding presence flags despite carrying the class arrays. Corrected the known fixture groups without weakening production validation. Await the next local test report to identify any remaining failures.
+**Latest user validation:** Full suite failed with 13 tests. The two MarkAttachClassDef cases in the new atomicity test failed only because the expected substring used "require" while the implementation says "requires"; expectations corrected. The nested LookupFlag test reported missing GlyphClassDef even though the current main-branch fixture explicitly carries `hasGlyphClassDef: true`; parent and child GDEF fixtures are now independent and each has a direct validator preflight assertion to isolate the source. The remaining 10 failures were not included in the user's report, so no assumptions are made about them.
 
-**Status:** IN_PROGRESS — execution-boundary regression coverage and identified synthetic fixture corrections are committed. Local Go test execution is not available through the connected GitHub repository interface.
+**Status:** IN_PROGRESS — targeted test fixture corrections committed; awaiting a fresh local test run to determine whether the nested failure reproduces and to obtain the remaining failing test names.
 
 **Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after both success and error.
 
