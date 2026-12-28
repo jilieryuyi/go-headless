@@ -21043,6 +21043,58 @@ func TestOpenTypePairPositionFormat1DeviceSiblingBounds(t *testing.T) {
 			t.Fatal("accepted truncated first Device payload")
 		}
 	})
+
+	t.Run("many reversed PairSets share a Device", func(t *testing.T) {
+		// PairSet offsets are in Coverage order, but their physical storage is
+		// reversed. Every ValueRecord refers to the same trailing Device table.
+		const count = 1024
+		const headerEnd = 10 + 2*count
+		const coverageOffset = headerEnd + 6*count
+		const deviceOffset = coverageOffset + 4 + 2*count
+		data := make([]byte, deviceOffset+8)
+		put := func(offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
+		put(0, 1)
+		put(2, coverageOffset)
+		put(4, 0x0010) // first ValueRecord XPlacement Device
+		put(8, count)
+		put(coverageOffset, 1)
+		put(coverageOffset+2, count)
+		put(deviceOffset, 12)
+		put(deviceOffset+2, 12)
+		put(deviceOffset+4, 1)
+		put(deviceOffset+6, 0x4000) // +1 at PPEM 12
+		for i := 0; i < count; i++ {
+			pairSet := headerEnd + 6*(count-1-i)
+			put(10+2*i, uint16(pairSet))
+			put(pairSet, 1)
+			put(pairSet+2, uint16(i+1))
+			put(pairSet+4, deviceOffset)
+			put(coverageOffset+4+2*i, uint16(i))
+		}
+		pairs, err := parseOpenTypePairPositionFormat1(data, count+1)
+		if err != nil {
+			t.Fatalf("parse reversed PairSets with shared Device: %v", err)
+		}
+		if len(pairs) != count {
+			t.Fatalf("decoded %d pairs, want %d", len(pairs), count)
+		}
+		for i := 0; i < count; i++ {
+			value, ok := pairs[uint32(i)<<16|uint32(i+1)]
+			if !ok || value.DeviceOffsets[0] != deviceOffset || value.Devices[0] == nil ||
+				len(value.Devices[0].Deltas) != 1 || value.Devices[0].Deltas[0] != 1 {
+				t.Fatalf("pair (%d,%d) has incorrect shared Device: %+v", i, i+1, value)
+			}
+		}
+		// A Device beginning inside any PairSet's inline records must still
+		// be rejected, even when the PairSets are physically out of order.
+		bad := append([]byte(nil), data...)
+		pairSet := headerEnd + 6*(count/2)
+		binary.BigEndian.PutUint16(bad[pairSet+4:], uint16(pairSet+2))
+		if _, err := parseOpenTypePairPositionFormat1(bad, count+1); err == nil ||
+			!strings.Contains(err.Error(), "Device overlaps PairSet records") {
+			t.Fatalf("overlapping Device error = %v, want PairSet overlap", err)
+		}
+	})
 }
 
 
