@@ -1,3 +1,19 @@
+## Stage 437 — Benchmark combined GPOS cache build and lookup workloads (2026-12-28)
+
+- [x] Add an end-to-end microbenchmark comparing linear append, sorted insertion/binary lookup, and map creation/fill plus lookup in one cache lifetime.
+- [x] Cover 1, 4, 16, and 32 unique composite VariationIndex keys with a 64-query workload containing 75% hits and 25% misses.
+- [x] Include cache construction and map allocation in the timed iteration so lookup-only wins cannot hide setup costs.
+- [x] Assert every intended hit resolves and every absent-key query remains absent while accumulating results into a benchmark sink.
+- [x] Keep the workload benchmark in the existing `font_test.go`; no production cache changes or new test file.
+- [x] Commit combined workload benchmark: `30f8fb57`; per-iteration result validation: `029d92e5`; hit/miss assertions: `bff83af1`.
+- [ ] Obtain `BenchmarkOpenTypeGPOSVariationCacheBuildAndLookup` results with `-benchmem -count=10`, and compare against lookup-only and initialization-only results from Stages 434–436.
+
+**Status:** COMBINED CACHE COST IS NOW MEASURABLE — each benchmark iteration builds one candidate cache and executes the same 64-query mix, including map allocation where applicable. Hit/miss assertions guard workload equivalence. No production strategy has been selected; local measurements remain pending.
+
+**Acceptance:** All candidates process identical composite keys and query distributions; construction, allocation, and lookup are included; hit/miss semantics are checked; results are consumed; production changes wait for measured wins and end-to-end confirmation.
+
+---
+
 ## Stage 436 — Align cache strategy benchmarks with composite VariationIndex keys (2026-12-28)
 
 - [x] Correct the initialization benchmark to consume every generated key/value, preventing dead-store elimination from making partial construction appear cheaper.
