@@ -1,3 +1,18 @@
+## Font Stage 4216 — Validate ordered multi-cluster ligature continuation mapping (2026-12-28)
+
+- [x] Extend the existing MarkToLigature occurrence-history test in `font_test.go`.
+- [x] Verify two flattened continuation clusters advance the component cursor in source order.
+- [x] Include a trailing variation selector and verify selector-stripped component comparison still selects the correct anchor.
+- [x] Reverse the continuation cluster order and verify the invalid mapping is rejected rather than selecting an anchor by component count alone.
+- [x] Keep coverage in the existing font test file; no production-code change or new dependency.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression tests committed directly to `main` (`8123f60a`). The valid ordered mapping must select the third component anchor; reversed source order must remain unattached. Local validation is pending; CI results are ignored.
+
+**Acceptance:** Multiple continuation clusters are consumed in source order, selector-stripped text agrees with each next GSUB component, and invalid order cannot produce a MarkToLigature attachment.
+
+---
 ## Font Stage 4215 — Preserve MarkToBase history on invalid flattened ligature mappings (2026-12-28)
 
 - [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
