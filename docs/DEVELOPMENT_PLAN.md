@@ -12194,3 +12194,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, including the Format 3 structural truncation matrix and corrected fixture initialization. CI is ignored.
 
 **Acceptance:** Every incomplete count/offset/record section is rejected deterministically without panic, while complete Format 3 fixtures continue to parse.
+
+
+## Font Stage 4147 — Skip sorting for monotonic contextual Coverage offsets (2026-12-28)
+
+- [x] Detect whether sibling Coverage offsets are already nondecreasing and bypass sorting for the common monotonic parser path.
+- [x] Preserve the existing arbitrary-order behavior by sorting only when an inversion is detected.
+- [x] Add a regression covering sorted duplicates and unsorted duplicate offsets while asserting original result order and shared decoded Coverage storage.
+- [x] Keep regression coverage in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IN_PROGRESS — fast path and regression are committed; local runtime validation is pending.
+
+**Acceptance:** Monotonic offsets must avoid sorting without changing result order, duplicate-offset decode reuse, bounds behavior, or error semantics. Arbitrary input order must continue to produce the same results as before.
