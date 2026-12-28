@@ -1,3 +1,15 @@
+# Main-branch execution checkpoint — 2026-12-28 22:23 +08:00
+
+- Repository: `jilieryuyi/go-headless`; target branch: `main` (no development branch created).
+- Latest code commit observed: `4c076a178af536b73ec84b6412c473bf6ce543b1` — reuse selected GPOS CursivePos Lookup cache.
+- Current active work: Font Stage 4327. Implementation and regression are committed; local formatting/runtime validation remains **pending**. Do not mark this stage complete until focused selected CursivePos/cache/rollback tests and the relevant broader local suite pass.
+- Related unverified transaction regressions: Stages 4325–4326 (caller Lookup-journal rollback and CursivePos rollback when later MarkToMark fails).
+- Test organization constraint: keep all font regressions in the existing `font_test.go`; do not add per-feature test files.
+- CI is explicitly excluded from progress decisions.
+- Execution limitation for this checkpoint: the available GitHub integration can inspect and commit repository files but does not provide a local Go execution environment. No local test result is claimed here. Resume with the focused Go tests on the project runtime before closing Stage 4327.
+
+---
+
 ### Stage 4325 follow-up — Align rollback snapshot with transaction boundary
 
 - [x] Move the caller Lookup journal snapshot to immediately before the failing selected GPOS pass, after the successful control pass.
