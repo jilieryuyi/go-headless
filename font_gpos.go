@@ -1653,36 +1653,62 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 }
 
 func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
-	// Build ordered entry slices for only dependencies referenced by this
-	// rule. One pass over parsed lookups preserves each entry's subtable order.
-	needed := make(map[int]struct{}, len(records))
-	for _, record := range records {
-		needed[int(record.LookupListIndex)] = struct{}{}
+	// Keep dependencies in first-record order. The record list is typically
+	// short, so a compact slice avoids several per-match hash maps while
+	// retaining one ordered subtable slice per referenced LookupList entry.
+	type dependency struct {
+		lookupListIndex int
+		entry           []gposPairLookup
+		validated       bool
 	}
-	entries := make(map[int][]gposPairLookup, len(needed))
-	for _, lookup := range lookups {
-		if _, ok := needed[lookup.lookupListIndex]; ok {
-			entries[lookup.lookupListIndex] = append(entries[lookup.lookupListIndex], lookup)
-		}
-	}
-	validatedEntries := make(map[int]struct{}, len(entries))
+	dependencies := make([]dependency, 0, len(records))
 	for _, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		entry := entries[lookupListIndex]
-		if len(entry) == 0 {
+		found := false
+		for i := range dependencies {
+			if dependencies[i].lookupListIndex == lookupListIndex {
+				found = true
+				break
+			}
+		}
+		if !found {
+			dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+		}
+	}
+	// One lookup-list pass preserves the encoded subtable order for each
+	// dependency without allocating a map keyed by LookupList index.
+	for _, lookup := range lookups {
+		for i := range dependencies {
+			if dependencies[i].lookupListIndex == lookup.lookupListIndex {
+				dependencies[i].entry = append(dependencies[i].entry, lookup)
+				break
+			}
+		}
+	}
+	findDependency := func(lookupListIndex int) *dependency {
+		for i := range dependencies {
+			if dependencies[i].lookupListIndex == lookupListIndex {
+				return &dependencies[i]
+			}
+		}
+		return nil
+	}
+	for _, record := range records {
+		dependency := findDependency(int(record.LookupListIndex))
+		if dependency == nil || len(dependency.entry) == 0 {
 			return false, nil
 		}
-		if _, checked := validatedEntries[lookupListIndex]; checked {
+		if dependency.validated {
 			continue
 		}
 		// Preserve the original error precedence: validate every subtable's
 		// LookupFlag before classifying whether the entry is sparse-safe.
-		for _, lookup := range entry {
+		for _, lookup := range dependency.entry {
 			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 				return false, err
 			}
 		}
-		for _, lookup := range entry {
+		for _, lookup := range dependency.entry {
 			pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
 			if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 				lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
@@ -1690,7 +1716,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 				return false, nil
 			}
 		}
-		validatedEntries[lookupListIndex] = struct{}{}
+		dependency.validated = true
 	}
 	// Save each target immediately before its record. Repeated targets are
 	// intentional: reverse replay restores the exact pre-transaction value.
@@ -1701,27 +1727,37 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	undo := make([]undoEntry, 0, len(records))
 	for _, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
+		dependency := findDependency(int(record.LookupListIndex))
+		if dependency == nil {
+			return false, nil
+		}
 		if transactionJournal != nil {
-			if _, exists := transactionJournal[target]; !exists { transactionJournal[target] = clusters[target] }
+			if _, exists := transactionJournal[target]; !exists {
+				transactionJournal[target] = clusters[target]
+			}
 		}
 		undo = append(undo, undoEntry{index: target, value: clusters[target]})
 		// PairPos may also update the next glyph accepted by each subtable's
 		// LookupFlag. Snapshot those exact neighbors before executing the record.
 		// Duplicate snapshots are safe: reverse replay restores each intermediate
 		// value and avoids allocating a per-record deduplication map.
-		for _, lookup := range entries[int(record.LookupListIndex)] {
+		for _, lookup := range dependency.entry {
 			if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
 				continue
 			}
 			right := nextGPOSLookupGlyph(clusters, target+1, lookup)
-			if right < 0 { continue }
+			if right < 0 {
+				continue
+			}
 			if transactionJournal != nil {
-				if _, exists := transactionJournal[right]; !exists { transactionJournal[right] = clusters[right] }
+				if _, exists := transactionJournal[right]; !exists {
+					transactionJournal[right] = clusters[right]
+				}
 			}
 			undo = append(undo, undoEntry{index: right, value: clusters[right]})
 		}
-		if err := applyGPOSReferencedLookupAtValidatedEntry(clusters, lookups, entries[int(record.LookupListIndex)], int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
-			for i := len(undo)-1; i >= 0; i-- {
+		if err := applyGPOSReferencedLookupAtValidatedEntry(clusters, lookups, dependency.entry, dependency.lookupListIndex, target, scale, active, depth+1, deviceContext); err != nil {
+			for i := len(undo) - 1; i >= 0; i-- {
 				clusters[undo[i].index] = undo[i].value
 			}
 			return true, err

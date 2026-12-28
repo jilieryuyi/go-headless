@@ -1,3 +1,19 @@
+## Stage 400 — Replace sparse dependency maps with compact ordered descriptors (2026-12-28)
+
+- [x] Deduplicate referenced LookupList indices in first-record order using a compact descriptor slice.
+- [x] Build each dependency's ordered subtable slice in one pass over the parsed lookup list.
+- [x] Store validation state on the dependency descriptor, removing per-match `needed`, `entries`, and `validatedEntries` maps.
+- [x] Preserve missing-entry fallback, LookupFlag-before-classification error precedence, subtable order, PairPos neighbor journaling, and reverse rollback.
+- [x] Reuse existing contextual dependency and transaction regression coverage in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark whole-Lookup SinglePos/PairPos transactions and compare allocations and latency.
+
+**Status:** IMPLEMENTED ON MAIN — sparse contextual dependency bookkeeping now uses ordered descriptors rather than three per-match maps. The optimization is intended to reduce hash-map allocation/lookup overhead for the common short PosLookupRecord list; performance remains unverified pending user benchmarks.
+
+**Acceptance:** Repeated dependency indices share one ordered descriptor and one validation pass, with unchanged fallback and transaction behavior.
+
+---
+
 ## Stage 399 — Remove per-position contextual rule-set slice construction (2026-12-28)
 
 - [x] Replace the temporary two-element rule-set slice with direct ordered iteration over contextual then chained-contextual rules.
