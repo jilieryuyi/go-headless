@@ -1,3 +1,17 @@
+## Stage 356 — Replace the direct-feature Lookup membership map with a dense marker (2026-12-28)
+
+- [x] Retain the shared `seen` map for both direct lookups and contextual dependencies, since it tracks the complete work queue.
+- [x] Replace the separate `featureSelected` map with a `[]bool` sized to the parsed LookupList.
+- [x] Preserve the distinction between feature-selected lookups and contextual-only dependencies when setting `gposPairLookup.featureSelected`.
+- [x] Preserve duplicate suppression, canonical direct-lookup ordering, and contextual dependency queue behavior.
+- [x] Reuse existing GPOS feature-selection, contextual lookup, unsupported lookup, and lookup-flag regressions in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `0c20eb8d`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — direct-feature membership now uses a dense marker instead of a second map; awaiting user local validation.
+
+**Acceptance:** GPOS selected-lookup preparation uses one map for all work-queue deduplication and a dense boolean marker only for the directly selected subset, without changing contextual dependency semantics.
+
 ## Stage 355 — Avoid a duplicate GPOS Lookup start index (2026-12-28)
 
 - [x] Remove the original-order `starts` slice from selected GPOS Lookup preparation.
@@ -6,9 +20,9 @@
 - [x] Preserve LookupList canonical execution order, selected-index validation, sibling boundaries, and subtable-vs-later-Lookup clipping.
 - [x] Reuse existing selected GPOS lookup, extension lookup, contextual dependency, and malformed-boundary tests in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `9f385244`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — duplicate start-index allocation removed; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete suite passes after removing the duplicate Lookup start-index allocation.
 
 **Acceptance:** Selected GPOS Lookup parsing stores only the sorted sibling-boundary index and derives each selected Lookup's original start from the parsed LookupList offsets without changing bounds or execution behavior.
 
