@@ -1,3 +1,16 @@
+## Font Stage 4334 follow-up — reconcile MarkToMark wrapper offset regression (2026-12-28 23:26 +08:00)
+
+- [x] Consume the latest supplied local failure: `TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess` reports actual XOffset 3 and expected 13.
+- [x] Inspect the current `main` implementation and test fixture. The checked-in wrapper regression currently expects 3, using a parent advance of 10; the MarkToMark implementation subtracts that advance when converting the parent-relative anchor to the child origin.
+- [x] Inspect the separate MarkToMark pass regression: it expects 13 in a fixture whose parent advance is zero. This confirms that 13 is not a universal expected offset and that advance compensation is intentionally exercised elsewhere.
+- [ ] Synchronize the local test source with current `main` and provide the complete fixture around the reported failure (or rerun the exact test against the checked-in revision) before changing positioning semantics.
+- [ ] If the synchronized fixture still expects 13 with a parent advance of 10, trace the caller's coordinate convention and update the implementation plus neighboring advance/ligature-parent regressions together.
+- [ ] Re-run the focused MarkToMark wrapper, selected-pass, replaced-parent-origin, and cache rollback tests locally.
+
+**Status:** INVESTIGATION IN PROGRESS — the supplied failure's expected value (13) conflicts with the checked-in test's expected value (3), while the observed value 3 is consistent with the checked-in fixture's 10-unit parent advance. No production change is justified until the test-source/fixture mismatch is resolved. No local Go test was run in this environment; CI remains excluded. All font tests remain in `font_test.go`.
+
+---
+
 ## Font Stage 4334 follow-up — preserve contextual cache identity across attachment wrappers (2026-12-28)
 
 - [x] Trace all attachment/cursive wrappers receiving the child Lookup context from contextual dispatch.
