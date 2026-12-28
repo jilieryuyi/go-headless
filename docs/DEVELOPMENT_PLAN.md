@@ -6,9 +6,9 @@
 - [x] Add 2,048-entry reverse-physical-order Feature, Script, and LangSys regression coverage in existing `font_test.go`.
 - [x] Commit implementation directly to `main`: `7a8743d8`.
 - [x] Commit scale regressions directly to `main`: `ef035874`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — common GSUB/GPOS directory validation now resolves Feature, Script, and LangSys sibling ends in logarithmic time; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — common GSUB/GPOS directory validation now resolves Feature, Script, and LangSys sibling ends in logarithmic time; awaiting user-local full-suite validation. User confirmed the full suite passes.
 
 **Acceptance:** All three validators preserve reverse-ordered physical payload support and existing malformed-offset behavior while avoiding quadratic sibling-boundary scans.
 
@@ -20,9 +20,9 @@
 - [x] Add a 2,048-Feature reverse-payload regression and an unselected malformed-offset rejection case in existing `font_test.go`.
 - [x] Commit production implementation directly to `main`: `b21f1e88`.
 - [x] Commit regression coverage directly to `main`: `2ad2b005`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — selected GPOS feature resolution now reuses a validated sorted offset index; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — selected GPOS feature resolution now reuses a validated sorted offset index; awaiting user-local full-suite validation. User confirmed the full suite passes.
 
 **Acceptance:** Resolving many selected GPOS features no longer rescans the full FeatureRecord array for each feature; all Feature offsets are validated before selection, and reverse-ordered payloads remain independently bounded.
 
