@@ -49199,7 +49199,7 @@ func TestGPOSContextualSparseRecordsPreflightAllDependenciesBeforeMutation(t *te
 	journal := make(map[int]ShapedCluster)
 	matched, err := applyGPOSContextualSparseRecords(
 		clusters, lookups, records, []int{0}, 1,
-		make(map[gposContextualExecutionKey]bool), 0, nil, journal,
+		make(map[gposContextualExecutionKey]bool), 0, nil, journal, make(map[int]*gposDeviceContext),
 	)
 	if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
 		t.Fatalf("sparse dependency preflight error = %v, want reserved LookupFlag rejection", err)
@@ -49242,7 +49242,7 @@ func BenchmarkApplyGPOSContextualSparseRecordsThreshold(b *testing.B) {
 				for i := 0; i < b.N; i++ {
 					clusters[0].XOffset = 0
 					matched, err := applyGPOSContextualSparseRecords(
-						clusters, lookups, records, inputIndices, 1, active, 0, nil, nil,
+						clusters, lookups, records, inputIndices, 1, active, 0, nil, nil, make(map[int]*gposDeviceContext),
 					)
 					if err != nil || !matched {
 						b.Fatalf("sparse record execution = (%t, %v), want match", matched, err)
