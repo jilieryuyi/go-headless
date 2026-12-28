@@ -37483,6 +37483,49 @@ func TestOpenTypeCoverageFullGlyphDomainFormatEquivalence(t *testing.T) {
 	}
 }
 
+func TestOpenTypeCoverageFormat2MaximumFragmentation(t *testing.T) {
+	const glyphCount = 65535
+	const coverageCount = (glyphCount + 1) / 2 // even glyph IDs: 0, 2, ..., 65534
+
+	format1 := make([]byte, 4+coverageCount*2)
+	binary.BigEndian.PutUint16(format1[0:2], 1)
+	binary.BigEndian.PutUint16(format1[2:4], coverageCount)
+	format2 := make([]byte, 4+coverageCount*6)
+	binary.BigEndian.PutUint16(format2[0:2], 2)
+	binary.BigEndian.PutUint16(format2[2:4], coverageCount)
+
+	for i := 0; i < coverageCount; i++ {
+		glyph := uint16(i * 2)
+		binary.BigEndian.PutUint16(format1[4+i*2:], glyph)
+		record := format2[4+i*6 : 10+i*6]
+		binary.BigEndian.PutUint16(record[0:2], glyph)
+		binary.BigEndian.PutUint16(record[2:4], glyph)
+		binary.BigEndian.PutUint16(record[4:6], uint16(i))
+	}
+
+	format1Glyphs, format1Err := parseOpenTypeCoverage(format1, glyphCount)
+	format2Glyphs, format2Err := parseOpenTypeCoverage(format2, glyphCount)
+	if format1Err != nil || format2Err != nil {
+		t.Fatalf("maximum-fragmentation Coverage parse errors: Format1=%v Format2=%v", format1Err, format2Err)
+	}
+	if len(format1Glyphs) != coverageCount || len(format2Glyphs) != coverageCount {
+		t.Fatalf("maximum-fragmentation lengths: Format1=%d Format2=%d, want %d",
+			len(format1Glyphs), len(format2Glyphs), coverageCount)
+	}
+	if !reflect.DeepEqual(format1Glyphs, format2Glyphs) {
+		t.Fatal("maximum-fragmentation Format 1 and Format 2 glyph sequences differ")
+	}
+	for i, glyph := range format2Glyphs {
+		want := uint16(i * 2)
+		if glyph != want {
+			t.Fatalf("Format 2 glyph[%d]=%d, want %d", i, glyph, want)
+		}
+	}
+	if got := format2Glyphs[len(format2Glyphs)-1]; got != 65534 {
+		t.Fatalf("last Format 2 glyph=%d, want 65534", got)
+	}
+}
+
 func TestOpenTypeCoverageFormat2FullGlyphDomain(t *testing.T) {
 	data := []byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 0}
 	glyphs, err := parseOpenTypeCoverage(data, 65535)
