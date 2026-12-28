@@ -4,9 +4,9 @@
 - [x] Add focused coverage in `font_test.go` proving contextual dependencies preserve first-seen record order and are deduplicated across rules.
 - [x] Verify repeated dependency references across contextual rules are queued only once.
 - [x] Keep the existing dependency parser and LookupFlag validation paths unchanged.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Record user-reported `go test ./... -json -timeout=300s` validation.
 
-**Status:** IN_PROGRESS — dependency-order regression committed; awaiting user-reported full-suite validation. CI is ignored.
+**Status:** COMPLETED — user reported the full local test suite passed on 2026-12-28. CI results remain intentionally ignored.
 
 ---
 
@@ -28548,3 +28548,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 **Status:** IN PROGRESS — the first wrapper-level correction did not resolve the reported result. The error/match invariant is now normalized at the shared executor's named return boundary as well as the ChainContext wrapper; awaiting user-local full-suite validation. CI is ignored.
 
 **Acceptance:** A failure several levels into nested ChainContext execution must unwind every active lookup-path entry and preserve transactional cluster state.
+
+
+## Font Stage 4121 — Harden contextual lookup dependency graph validation (2026-12-28)
+
+- [ ] Audit GPOS ContextPos and ChainContextPos dependency discovery for invalid indices, repeated references, self-reference, and multi-lookup cycles.
+- [ ] Add table-driven regression coverage to the existing font test module for valid shared dependencies and malformed dependency indices.
+- [ ] Verify dependency discovery remains bounded and deterministic without recursively expanding font-controlled lookup graphs.
+- [ ] Preserve canonical LookupList order for selected lookups and first-seen order for contextual dependencies.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** TODO — next focused parser/runtime hardening task. CI is ignored.
