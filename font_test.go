@@ -21247,6 +21247,9 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 	}
 
 	original.Coordinates[0] = 0.5
+	if firstLookup.Coordinates[0] != 0.25 {
+		t.Fatalf("first lookup coordinates changed with caller mutation: got %v, want 0.25", firstLookup.Coordinates[0])
+	}
 	secondLookup := gposLookupDeviceContext(original)
 	if secondLookup.variationCache == firstLookup.variationCache {
 		t.Fatal("separate lookups unexpectedly share a VariationIndex cache")
