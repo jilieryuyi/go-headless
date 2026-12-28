@@ -37555,6 +37555,32 @@ func TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount(t *testing.T)
 	}
 }
 
+func TestOpenTypeCoverageFormat2RejectsEveryFinalRecordTruncation(t *testing.T) {
+	const recordCount = 65535
+	const headerSize = 4
+	const recordSize = 6
+
+	for missing := 1; missing <= recordSize; missing++ {
+		t.Run(fmt.Sprintf("missing_%d_bytes", missing), func(t *testing.T) {
+			data := make([]byte, headerSize+recordCount*recordSize-missing)
+			binary.BigEndian.PutUint16(data[0:2], 2)
+			binary.BigEndian.PutUint16(data[2:4], recordCount)
+
+			for i := 0; i < recordCount-1; i++ {
+				record := data[headerSize+i*recordSize : headerSize+(i+1)*recordSize]
+				glyph := uint16(i)
+				binary.BigEndian.PutUint16(record[0:2], glyph)
+				binary.BigEndian.PutUint16(record[2:4], glyph)
+				binary.BigEndian.PutUint16(record[4:6], uint16(i))
+			}
+
+			if glyphs, err := parseOpenTypeCoverage(data, 65535); err == nil {
+				t.Fatalf("accepted final record truncated by %d bytes: decoded %d glyphs", missing, len(glyphs))
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageFormat2MaximumRecordCount(t *testing.T) {
 	const glyphCount = 65535
 	const recordCount = 65535
