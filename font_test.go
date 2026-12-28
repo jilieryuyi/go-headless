@@ -13657,6 +13657,36 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 		})
 	}
 
+	// A zero contextual class bound disables class-ID upper-bound checks,
+	// but it must not disable the independent Format 2 structural checks.
+	zeroBoundMalformed := []struct {
+		name string
+		data []byte
+	}{
+		{name: "truncated records", data: []byte{0, 2, 0, 1, 0, 2, 0, 3, 0}},
+		{name: "reversed range", data: build([3]uint16{5, 4, 0})},
+		{name: "overlapping ranges", data: build([3]uint16{2, 5, 0}, [3]uint16{5, 7, 0})},
+		{name: "descending ranges", data: build([3]uint16{6, 7, 0}, [3]uint16{2, 3, 0})},
+	}
+	for _, tc := range zeroBoundMalformed {
+		t.Run("zero class bound/"+tc.name, func(t *testing.T) {
+			if _, err := parseOpenTypeContextClassDefinition(tc.data, 10, 0); err == nil {
+				t.Fatalf("contextual parser accepted structurally malformed zero-bound ClassDef: %x", tc.data)
+			}
+			const offset = 3
+			prefix := []byte{0xa5, 0x5a, 0xc3}
+			suffix := []byte{0xde, 0xad}
+			wrapped := append(append(append([]byte(nil), prefix...), tc.data...), suffix...)
+			if _, err := parseOpenTypeClassDefinition(wrapped, offset, 10, 0); err == nil {
+				t.Fatalf("generic parser accepted malformed zero-bound ClassDef: %x", tc.data)
+			}
+			if !reflect.DeepEqual(wrapped[:offset], prefix) ||
+				!reflect.DeepEqual(wrapped[offset+len(tc.data):], suffix) {
+				t.Fatal("malformed ClassDef parsing modified surrounding guard bytes")
+			}
+		})
+	}
+
 	// glyphCount is a count, so the highest representable in-domain glyph
 	// for the maximum count is 0xFFFE; 0xFFFF must remain out of range.
 	boundary := build([3]uint16{0xfffe, 0xfffe, 1})
