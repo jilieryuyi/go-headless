@@ -51636,6 +51636,9 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	// resulting position; this repeat checks cache reuse, not idempotence.
 	control.Clusters[1].XOffset = 3
 	control.Clusters[1].YOffset = 4
+	if control.Clusters[1].XOffset != 3 || control.Clusters[1].YOffset != 4 {
+		t.Fatalf("repeated MarkToLigature fixture origin = (%v,%v), want (3,4)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
+	}
 	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
 		t.Fatalf("repeat successful MarkToLigature with retained cache: %v", err)
 	}
