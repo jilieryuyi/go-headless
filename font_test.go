@@ -42887,6 +42887,39 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 }
 func BenchmarkOpenTypeContextualLookupTransaction(b *testing.B) {
 	for _, size := range []int{64, 1024, 16384} {
+		b.Run(fmt.Sprintf("clusters_%d/invalid_sequence_index", size), func(b *testing.B) {
+			clusters := make([]ShapedCluster, size)
+			for i := range clusters {
+				clusters[i] = ShapedCluster{GlyphID: 5, HasGlyph: true}
+			}
+			lookups := []gposPairLookup{{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 1, LookupListIndex: 1},
+					},
+				}},
+			}, {
+				lookupListIndex: 1,
+				single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}},
+			}}
+			active := make(map[gposContextualExecutionKey]bool)
+			if matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0); err == nil || matched {
+				b.Fatalf("invalid SequenceIndex fixture matched=%v, err=%v", matched, err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+				if err == nil || matched {
+					b.Fatalf("invalid SequenceIndex benchmark matched=%v, err=%v", matched, err)
+				}
+			}
+		})
+	}
+	for _, size := range []int{64, 1024, 16384} {
 		b.Run(fmt.Sprintf("clusters_%d/match_without_records", size), func(b *testing.B) {
 			clusters := make([]ShapedCluster, size)
 			for i := range clusters {
