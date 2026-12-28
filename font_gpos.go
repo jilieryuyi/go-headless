@@ -479,6 +479,9 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 	if device == nil {
 		return gposDeviceAdjustment{}, nil
 	}
+	if context == nil {
+		return gposDeviceAdjustment{}, errors.New("goheadless: GPOS Device evaluation requires a positioning device context")
+	}
 	if !device.VariationIndex {
 		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 	}
