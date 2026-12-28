@@ -4661,6 +4661,34 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 	})
 
+	t.Run("two-lookup cycle reports a cycle without mutation", func(t *testing.T) {
+		clusters := newCluster()
+		before := append([]ShapedCluster(nil), clusters...)
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{7}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{7}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 0}},
+				}},
+			},
+		}
+		err := applyGPOSContextualLookup(clusters, lookups, 0, 1)
+		if err == nil || !strings.Contains(err.Error(), "cyclic contextual GPOS lookup reference") {
+			t.Fatalf("two-lookup cycle error = %v, want contextual cycle error", err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("two-lookup cycle partially changed clusters: got %+v, want %+v", clusters, before)
+		}
+	})
+
 	t.Run("excessive nested depth reports an error without mutation", func(t *testing.T) {
 		clusters := newCluster()
 		before := append([]ShapedCluster(nil), clusters...)
