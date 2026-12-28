@@ -33376,6 +33376,40 @@ func TestGPOSMarkToMarkPhaseRollsBackEarlierSubtableOnFailure(t *testing.T) {
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed MarkToMark phase retained an earlier subtable result: got %#v, want %#v", shaped.Clusters, before)
 	}
+
+	// A valid MarkToMark subtable must not run before an invalid sibling
+	// LookupFlag in the same LookupList entry is discovered.
+	flagRun := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 3},
+		{GlyphID: 2, HasGlyph: true, Advance: 1, XOffset: 4, YOffset: 5},
+	}}
+	flagBefore := append([]ShapedCluster(nil), flagRun.Clusters...)
+	flagLookups := []gposPairLookup{
+		{
+			lookupListIndex: 52,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 5, Y: 6}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 52,
+			featureSelected: true,
+			lookupFlag: 0x0020,
+		},
+	}
+	flagErr := applyGPOSMarkToMarkAttachments(flagRun, flagLookups, 1, nil)
+	if flagErr == nil || !strings.Contains(flagErr.Error(), "LookupFlag has reserved bits set") {
+		t.Fatalf("MarkToMark reserved sibling LookupFlag error = %v, want explicit rejection", flagErr)
+	}
+	if !reflect.DeepEqual(flagRun.Clusters, flagBefore) {
+		t.Fatalf("invalid MarkToMark sibling LookupFlag allowed attachment mutation: got %#v, want %#v", flagRun.Clusters, flagBefore)
+	}
 }
 func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
