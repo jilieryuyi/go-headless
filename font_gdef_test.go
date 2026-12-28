@@ -5126,3 +5126,40 @@ func TestGPOSChainContextExecutionPreservesFilteredBacktrackAndLookaheadOrder(t 
 		}
 	})
 }
+
+
+// TestOpenTypeGDEFRejectsUndefinedVersion verifies that only the standardized
+// GDEF 1.0, 1.2, and 1.3 headers are accepted.
+func TestOpenTypeGDEFRejectsUndefinedVersion(t *testing.T) {
+	for _, version := range []struct {
+		minor uint16
+		wantErr bool
+	}{
+		{minor: 0},
+		{minor: 1, wantErr: true},
+		{minor: 2},
+		{minor: 3},
+		{minor: 4, wantErr: true},
+	} {
+		headerSize := 12
+		if version.minor >= 2 && version.minor <= 3 {
+			headerSize = 14
+		}
+		if version.minor == 3 {
+			headerSize = 18
+		}
+		data := make([]byte, headerSize)
+		binary.BigEndian.PutUint16(data[0:], 1)
+		binary.BigEndian.PutUint16(data[2:], version.minor)
+		_, err := parseOpenTypeGDEF(data, 8)
+		if version.wantErr {
+			if err == nil || !strings.Contains(err.Error(), "unsupported GDEF version") {
+				t.Fatalf("GDEF version 1.%d error = %v, want unsupported-version error", version.minor, err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Fatalf("GDEF version 1.%d rejected: %v", version.minor, err)
+		}
+	}
+}
