@@ -1,3 +1,20 @@
+## Font Stage 4259 — Preserve contextual SequenceIndex mapping with MarkFilteringSet (2026-12-28)
+
+- [x] Add a ChainContextSubst regression using `UseMarkFilteringSet` rather than `IgnoreMarks`.
+- [x] Place a GDEF Mark glyph outside the selected mark set between visible input glyphs.
+- [x] Expand the first visible input with MultipleSubst and then apply a later SequenceIndex to the third visible input.
+- [x] Assert the excluded mark remains in the cluster stream and the later original input is substituted without index drift.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `a5ea75008f0f0bf74ced4877a653ebee3b6fa4af`.
+- [ ] Run `gofmt -w font_test.go` and both IgnoreMarks/MarkFilteringSet contextual expansion tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** ChainContextSubst uses the selected GDEF mark glyph set to skip excluded marks while preserving original visible-input SequenceIndex mapping across earlier MultipleSubst expansion.
+
+---
+
 ## Font Stage 4258 — Preserve filtered SequenceIndex mapping across MultipleSubst expansion (2026-12-28)
 
 - [x] Add a ChainContextSubst regression with an IgnoreMarks-filtered glyph between visible input positions.
