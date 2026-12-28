@@ -1,3 +1,15 @@
+## Stage 300 — Seed empty ClassDef tables in both fuzz targets (2026-12-28)
+
+- [x] Add zero-range Format 2 seeds for glyphCount zero and a populated glyph domain to the generic ClassDef fuzz target.
+- [x] Add matching empty-table seeds to the contextual ClassDef fuzz target.
+- [x] Preserve the existing deterministic, bounds, parser-differential, and format round-trip fuzz invariants.
+- [x] Keep all changes in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `9a5a1a1d`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — empty-range cases are now first-class fuzz corpus seeds for both parser entry points; awaiting local full-suite validation.
+
+**Acceptance:** Fuzzing begins with valid zero-range Format 2 tables across empty and non-empty glyph domains, while existing invariants verify deterministic mappings and parser parity.
 ## Stage 299 — Cover empty ClassDef Format 2 range tables (2026-12-28)
 
 - [x] Add a zero-range Format 2 fixture and verify that every glyph remains in implicit class 0.
@@ -5,9 +17,9 @@
 - [x] Assert parser output lengths and exact mapping parity for both domain sizes.
 - [x] Keep coverage in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `73b40175`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — empty-range semantics are covered for both parsers; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — empty-range semantics and parser parity passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** A valid Format 2 ClassDef with zero range records maps every glyph to the default class and returns an empty mapping for glyphCount zero, consistently in both parsers.
 ## Stage 298 — Assert generic/contextual ClassDef parity at maximum glyph bounds (2026-12-28)
