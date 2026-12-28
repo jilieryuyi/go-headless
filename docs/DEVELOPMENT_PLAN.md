@@ -1,3 +1,17 @@
+### Stage 4200 — Preserve MarkToMark first-match state across subtables (2026-12-28)
+
+- [x] Trace the MarkToMark executor and identify that its per-subtable transactional wrapper cloned the shared match journal, then committed into a local Lookup copy rather than the executor's shared map.
+- [x] Execute MarkToMark subtables in place against the pass-local staged run so first-match state remains shared within one Lookup while the whole MarkToMark phase remains atomic.
+- [x] Add a focused regression with two conflicting subtables in one Lookup; assert the first matching subtable owns the mark.
+- [x] Keep the regression beside existing MarkToMark coverage in `font_test.go`; no new test file or dependency.
+- [ ] Run focused MarkToMark Lookup-state tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — executor now uses the in-place subtable helper under its existing whole-phase staged transaction. Regression committed directly to `main`; local verification is pending. CI results are ignored.
+
+**Acceptance:** Every subtable belonging to one MarkToMark Lookup observes the same mutable first-match journal; a later distinct Lookup receives independent match state, and any phase error leaves caller-owned clusters unchanged.
+
+---
+
 ### Stage 4199 — Preserve unrelated CursivePos match state during attachment journal commits (2026-12-28)
 
 - [x] Audit the shared `gposPairLookup` state and identify that attachment journal commits must not replace the independent `matchedCursivePairs` journal.
