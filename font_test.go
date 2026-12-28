@@ -26475,7 +26475,7 @@ func TestOpenTypeGSUBDeepNestedMixedContextRemapsExpansionAndLigature(t *testing
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{11: {4: 40}},
+		map[uint16]openTypeSingleSubstitutionLookup{11: {{4: 40}}},
 		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
 		map[uint16]map[uint16][]openTypeLigatureRule{
 			10: {2: {{OutputGlyph: 23, Components: []uint16{3}}}},
@@ -26550,7 +26550,7 @@ func TestOpenTypeGSUBDeepNestedContextFailureRollsBackExpansionAndLigature(t *te
 	}
 	_, _, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{11: {4: 40}},
+		map[uint16]openTypeSingleSubstitutionLookup{11: {{4: 40}}},
 		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
 		map[uint16]map[uint16][]openTypeLigatureRule{
 			10: {2: {{OutputGlyph: 23, Components: []uint16{3}}}},
@@ -26605,7 +26605,7 @@ func TestOpenTypeGSUBDeepNestedRepeatedExpansionThenLigatureRemapsConsumedInput(
 	}
 	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
 		&clusters, 0, root,
-		map[uint16]openTypeSingleSubstitutionLookup{12: {30: 31}},
+		map[uint16]openTypeSingleSubstitutionLookup{12: {{30: 31}}},
 		map[uint16]openTypeMultipleSubstitutionLookup{
 			9:  {{1: []uint16{10, 11}}},
 			10: {{2: []uint16{20, 21}}},
@@ -26810,7 +26810,7 @@ func TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically(t *
 		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}, BreakAfter: true},
 		{GlyphID: 3, Text: "\u0301", HasGlyph: true, LigatureComponents: []string{"source-mark"}},
 		{GlyphID: 2, Text: "b", HasGlyph: true, LigatureComponents: []string{"source-b"}},
-		{GlyphID: 4, Text: "c", HasGlyph: true, BreakBefore: true},
+		{GlyphID: 4, Text: "c", HasGlyph: true, },
 		{GlyphID: 5, Text: "d", HasGlyph: true, BreakAfter: true},
 	}
 	original := append([]ShapedCluster(nil), clusters...)
