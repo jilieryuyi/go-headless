@@ -45251,3 +45251,90 @@ func BenchmarkOpenTypeGPOSPairValueRecordsExecution(b *testing.B) {
 		})
 	}
 }
+
+func TestOpenTypeGPOSNestedLookupUsesItsOwnMarkFilterPrecedence(t *testing.T) {
+	tests := []struct {
+		name              string
+		lookupFlag        uint16
+		markAttachClasses []uint16
+		markGlyphSets     [][]uint16
+		wantXOffset       float64
+	}{
+		{
+			name:              "MarkFilteringSet includes glyph despite attachment mismatch",
+			lookupFlag:        0x0010 | 0x0200,
+			markAttachClasses: []uint16{0, 1, 0},
+			markGlyphSets:     [][]uint16{{1}},
+			wantXOffset:       7,
+		},
+		{
+			name:              "MarkFilteringSet excludes glyph despite attachment match",
+			lookupFlag:        0x0010 | 0x0100,
+			markAttachClasses: []uint16{0, 1, 0},
+			markGlyphSets:     [][]uint16{{2}},
+			wantXOffset:       0,
+		},
+		{
+			name:              "MarkAttachmentType includes matching class without set filtering",
+			lookupFlag:        0x0100,
+			markAttachClasses: []uint16{0, 1, 0},
+			wantXOffset:       7,
+		},
+		{
+			name:              "MarkAttachmentType excludes mismatching class without set filtering",
+			lookupFlag:        0x0200,
+			markAttachClasses: []uint16{0, 1, 0},
+			wantXOffset:       0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parentGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{3, 3, 1},
+				hasGlyphClassDef: true,
+			}
+			childGDEF := &gposGlyphDefinition{
+				glyphClasses:          []uint16{3, 3, 1},
+				markAttachClasses:     tt.markAttachClasses,
+				markGlyphSets:         tt.markGlyphSets,
+				hasGlyphClassDef:      true,
+				hasMarkAttachClassDef: true,
+			}
+			if err := validateGPOSLookupFlag(0x0008, 0, parentGDEF); err != nil {
+				t.Fatalf("parent GDEF fixture does not satisfy IgnoreMarks: %v", err)
+			}
+			if err := validateGPOSLookupFlag(tt.lookupFlag, 0, childGDEF); err != nil {
+				t.Fatalf("child GDEF fixture does not satisfy LookupFlag 0x%04x: %v", tt.lookupFlag, err)
+			}
+
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					lookupFlag:      0x0008,
+					glyphDefinition: parentGDEF,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{1}, {2}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex: 1,
+					lookupFlag:      tt.lookupFlag,
+					glyphDefinition: childGDEF,
+					single:          map[uint16]gposPairAdjustment{1: {XPlacement: 7}},
+				},
+			}
+			clusters := []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true},
+				{GlyphID: 2, HasGlyph: true},
+			}
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+				t.Fatalf("execute contextual lookup with nested mark filters: %v", err)
+			}
+			if got := clusters[0].XOffset; got != tt.wantXOffset {
+				t.Fatalf("nested SinglePos XOffset = %v, want %v; clusters=%+v", got, tt.wantXOffset, clusters)
+			}
+		})
+	}
+}
+
