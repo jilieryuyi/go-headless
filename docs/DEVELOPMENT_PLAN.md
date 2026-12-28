@@ -14484,3 +14484,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — recursion-path coverage now includes root and nested ChainContextSubst edges. Local Go tests have not been executed here. The empty-run report remains a local-source/remote-source discrepancy; current main's test assertion accepts the exact reported error substring. The three omitted failures remain untriaged until their names and diagnostics are supplied.
 
 **Commit:** `807a5f3e38bb21e80f8fbfa49f86f9b00d36f094`.
+
+
+### Font Stage 4270 — Correct duplicate ChainContextSubst path entry (2026-12-28)
+
+- [x] Re-audit the recursion path ownership after Stage 4269.
+- [x] Confirm `applyOpenTypeChainContextSubstitutionRuleGraphWithMapping` already enters its own `lookup.LookupIndex`, both for top-level Type-6 operations and for nested ChainContextSubst calls.
+- [x] Remove the extra caller-side entries introduced in Stage 4269. Those entries duplicated the same active LookupList index and would incorrectly report a cycle before executing a valid Type-6 rule.
+- [x] Keep the original ownership model: ContextSubst call sites enter the referenced child lookup; ChainContextSubst graph execution enters its own lookup exactly once.
+- [ ] Run gofmt and focused tests for top-level Type-6 success, nested Type-6 success, and mixed Type-5/Type-6 cycle detection locally.
+
+**Status:** CORRECTED — duplicate path registration has been reverted. Stage 4269's claim that an additional caller-side entry was needed was incorrect; the graph executor already owns ChainContextSubst entry/leave. This correction has not been locally tested.
+
+**Commit:** `d075de2ea4554b070da82af7a9cf00caf23f1156`.
