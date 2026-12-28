@@ -1,3 +1,17 @@
+## Stage 441 — Keep ppem-dependent Device deltas out of the VariationIndex cache (2026-12-28)
+
+- [x] Add a regression proving ordinary Device-table adjustments are evaluated using the current PPEM on each call.
+- [x] Verify the same Device table returns distinct expected pixel deltas at 10 and 11 ppem.
+- [x] Verify ordinary Device evaluations never consume VariationIndex cache capacity.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production behavior change.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — the distinction between ppem-dependent Device deltas and coordinate-dependent VariationIndex deltas is explicitly guarded. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** Device deltas must reflect the current PPEM and must not be retained in the lookup's VariationIndex cache; cache capacity remains unchanged.
+
+---
+
 ## Stage 440 — Verify VariationIndex cache isolation across Lookup coordinate contexts (2026-12-28)
 
 - [x] Add a regression using one VariationIndex key evaluated under two different normalized-coordinate vectors.
