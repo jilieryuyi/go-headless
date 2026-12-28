@@ -1,3 +1,19 @@
+## Font Stage 4256 — Verify rollback after repeated same-index contextual expansion (2026-12-28)
+
+- [x] Add a regression in the existing `font_test.go` that performs two ordered MultipleSubst expansions at the same SequenceIndex.
+- [x] Trigger an out-of-range later SequenceIndex only after both expansions have mutated the cluster stream.
+- [x] Assert complete rollback of glyphs, text, offsets, source metadata, ligature-component metadata, and break flags.
+- [x] Keep the regression in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `81e4b44b8b8b27f71af42f0748c0a69bb7330cbb`.
+- [ ] Run `gofmt -w font_test.go` and both focused repeated-expansion tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — rollback regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** Any error after repeated contextual MultipleSubst expansion restores the exact pre-lookup cluster state, including non-glyph metadata and slice-owned ligature component data.
+
+---
+
 ## Font Stage 4255 — Verify repeated MultipleSubst expansion at one contextual SequenceIndex (2026-12-28)
 
 - [x] Add a regression in the existing `font_test.go` where two ordered MultipleSubst records target the same original SequenceIndex.
