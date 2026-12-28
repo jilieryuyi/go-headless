@@ -47246,8 +47246,8 @@ func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
 		t.Fatalf("apply distinct MarkToBase Lookups: %v", err)
 	}
-	// Each Lookup contributes its base/mark anchor delta. The run advance is
-	// removed once for the attachment origin, not once per additive Lookup.
+	// Each Lookup contributes its base/mark anchor delta. A later Lookup
+	// compensates the run-advance term already embedded by the first attachment.
 	if got := shaped.Clusters[1]; got.XOffset != 27 || got.YOffset != 45 {
 		t.Fatalf("MarkToBase offsets after distinct Lookups = (%g,%g), want additive anchor result (27,45)", got.XOffset, got.YOffset)
 	}
