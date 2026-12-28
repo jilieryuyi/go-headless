@@ -1,12 +1,13 @@
 ## Stage 281 — Stress GPOS Coverage Format 2 maximum fragmentation (2026-12-28)
 
-- [ ] Add a sparse Coverage fixture with the maximum valid alternating-glyph fragmentation under `glyphCount=65535` (32,768 one-glyph ranges covering even glyph IDs through 65,534).
-- [ ] Differential-check the expanded Format 2 result against an equivalent Format 1 glyph array.
-- [ ] Assert exact range count, coverage-index continuity, output length, strict ordering, and terminal glyph without weakening parser validation.
-- [ ] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Add a sparse Coverage fixture with the maximum valid alternating-glyph fragmentation under `glyphCount=65535` (32,768 one-glyph ranges covering even glyph IDs through 65,534).
+- [x] Differential-check the expanded Format 2 result against an equivalent Format 1 glyph array.
+- [x] Assert exact range count, coverage-index continuity, output length, strict ordering, and terminal glyph without weakening parser validation.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run focused local font tests and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Commit directly to `main`: `9cfc7aeb`.
 
-**Status:** TODO — maximum-fragmentation allocation and ordering behavior has not yet been exercised as one end-to-end fixture.
+**Status:** IN_PROGRESS — maximum-fragmentation differential regression is implemented in the existing font test module; focused and full local validation remain pending.
 
 **Acceptance:** A valid maximally fragmented Format 2 table must expand to exactly 32,768 ordered even glyph IDs, and its decoded result must exactly match the equivalent Format 1 representation.
 
