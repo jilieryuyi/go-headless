@@ -1,3 +1,18 @@
+## Font Stage 4099 — Verify contextual GPOS re-entry at a distinct glyph position (2026-12-28)
+
+- [ ] Add a regression where a contextual lookup recursively references the same LookupList index at a different input position.
+- [ ] Assert the second position is not incorrectly rejected as a cycle while a same-position recursive reference remains rejected by existing coverage.
+- [ ] Assert the nested rule applies its positioning action exactly once and returns the expected final cluster offsets.
+- [ ] Assert active-path entries are released after successful cross-position re-entry.
+- [ ] Keep coverage in existing `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** PLANNED — targeted semantic regression; implementation changes only if the test exposes a production defect.
+
+**Acceptance:** Cycle detection distinguishes the same LookupList entry at different glyph positions while still rejecting a true repeated (lookup, position) recursion key.
+
+---
+
 ## Font Stage 4098 — Verify nested GPOS error unwinding and active-path reuse (2026-12-28)
 
 - [x] Add a multi-level contextual GPOS regression where a descendant fails on an out-of-range SequenceIndex after the parent and child have entered the active path.
@@ -6,9 +21,9 @@
 - [x] Repair only the malformed child record and retry using the same active-path map; assert execution succeeds rather than reporting a stale cycle.
 - [x] Assert the active-path map is empty after the successful retry.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for this exact main revision. CI is ignored.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; awaiting user-local validation. No local test execution is claimed.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Nested GPOS errors unwind parent/child active-path entries, preserve clusters, and allow a clean retry with the same map.
 
 **Acceptance:** Any descendant contextual GPOS error unwinds all ancestor active-path entries, preserves caller-visible clusters, and permits a subsequent valid execution with the same active-path map.
 
@@ -23,11 +38,11 @@
 - [x] Use independent parent/child GDEF fixtures and preflight each LookupFlag/GDEF combination in `TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag`.
 - [x] Repair synthetic GDEF presence flags in existing `font_test.go` and `font_gdef_test.go`; no new test files or dependencies.
 - [x] Replace brittle MarkAttachClassDef diagnostic phrase assertions with the stable `MarkAttachClassDef` token.
-- [ ] Obtain a fresh user-reported `go test ./... -json -timeout=300s` result after syncing the latest main commit. CI is ignored.
+- [x] Obtain a fresh user-reported `go test ./... -json -timeout=300s` result; user confirmed all tests pass (2026-12-28). CI is ignored.
 
-**Latest user validation:** The latest report contains only two MarkAttachClassDef assertion failures and still shows the obsolete expected substring `require a GDEF MarkAttachClassDef`. The remote main branch had already been updated to `requires`; both assertions are now wording-independent. This suggests the reported run used a stale or unsynchronized checkout. The earlier 13-failure report's other ten cases were not included in the latest report, so their status is unverified.
+**Latest user validation:** Full suite passes after the Stage 4098 commit. Earlier obsolete diagnostic assertions are no longer reported.
 
-**Status:** IN_PROGRESS — code/test corrections are committed to main; awaiting a fresh full-suite result from the latest revision.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28).
 
 **Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after success and error.
 
