@@ -1,3 +1,13 @@
+# Mandatory development and test-feedback rule
+
+- After every commit that changes Go implementation or test code, the assistant's completion reply MUST include the exact next test command for the user to run. Put the command directly in the conversation in a copy/paste-ready fenced code block; never make the user ask for it.
+- Prefer a focused command covering the newly changed behavior first. Include the full-suite command when the change warrants broader validation. State clearly whether the command is a focused regression check or the full suite.
+- If the assistant cannot run tests locally, say so explicitly and label the command as awaiting the user's local execution. Never imply that a command passed when it was not run.
+- If the user supplies test feedback marked as not requiring repetition, do not rerun that test; continue with the next task and provide the next applicable command after the next code commit.
+- Ignore all CI results; only report local test results actually executed or test feedback explicitly supplied by the user.
+
+---
+
 ## Font Stage 4455 — enforce recursion limits across shared dependency paths (2026-12-29)
 
 - [x] Identify a depth-accounting flaw in the recursive GPOS dependency preflight: a boolean visited set could suppress a second traversal when a shared Lookup was reached through a deeper path.
