@@ -50801,6 +50801,9 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 		innerIndices: [32]uint16{9},
 		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
 		count:        1,
+		store:        store,
+		coordinates:  []float64{0.5},
+		contextSet:   true,
 	}
 	beforeCache := callerCache
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
