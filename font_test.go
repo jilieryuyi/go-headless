@@ -42388,6 +42388,7 @@ func TestParseOpenTypePositionLookupRecordsValidatesBoundsAndExactLength(t *test
 			{SequenceIndex: 0, LookupListIndex: 1},
 		}},
 		{name: "negative count", data: []byte{}, count: -1, inputCount: 1, lookupCount: 1, wantError: true},
+		{name: "count exceeds uint16 encoding", data: make([]byte, (1<<16)*4), count: 1 << 16, inputCount: 1, lookupCount: 1, wantError: true},
 		{name: "negative input count", data: []byte{0, 0, 0, 0}, count: 1, inputCount: -1, lookupCount: 1, wantError: true},
 		{name: "truncated record", data: truncated, count: 2, inputCount: 3, lookupCount: 5, wantError: true},
 		{name: "trailing bytes", data: extra, count: 2, inputCount: 3, lookupCount: 5, wantError: true},
