@@ -9,9 +9,9 @@
 - [x] Commit implementation directly to `main`: `ecce0de7`.
 - [x] Complete remaining ContextSubst Format 2 ClassRule and Format 3 Coverage binary-search paths directly on `main`: `2cab4332`.
 - [x] Commit scale regression directly to `main`: `5e28baff`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — contextual substitution sibling-end resolution now uses binary search across the covered GSUB formats; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contextual substitution sibling-end resolution uses binary search across the covered GSUB formats; the user confirmed the full suite passes.
 
 **Acceptance:** Reverse-ordered contextual Coverage, ClassSet, RuleSet, and nested Rule payloads remain correctly bounded, with all non-sibling table boundaries preserved and no repeated linear sibling scans.
 
