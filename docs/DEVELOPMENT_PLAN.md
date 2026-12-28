@@ -1,3 +1,18 @@
+## Stage 463 — Verify nested attachment rollback when a later PosLookupRecord fails
+
+- [x] Add a contextual rule whose first PosLookupRecord successfully applies a nested MarkToBase attachment.
+- [x] Make a later sibling PosLookupRecord reference a missing LookupList entry so the parent transaction fails after the attachment has changed staged offsets.
+- [x] Assert that the parent reports failure and the original cluster slice retains every field, including preexisting X/Y offsets and advances.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `e35d4386`.
+- [ ] Run the focused attachment rollback regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested attachment Lookup may mutate the parent transaction's staged cluster stream, but a later failing PosLookupRecord must prevent every staged attachment change from escaping to the caller's original clusters. Existing cluster geometry and offsets must be restored exactly.
+
+---
+
 ## Stage 462 — Verify independent attachment-target state across sibling PosLookupRecords
 
 - [x] Add one contextual rule with two sibling PosLookupRecords targeting different marks through the same MarkToBase LookupList entry.
