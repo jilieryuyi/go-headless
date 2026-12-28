@@ -181,3 +181,27 @@ Removed the stale diagnostic `t.Log` revision string and documented the format-3
 - [ ] Run related cache-reuse and rollback tests, then the full local Go suite.
 
 **Status:** SOURCE CONTRACT REVIEWED; local runtime validation remains pending. This does not claim the earlier reported test passed. CI remains ignored.
+
+
+## Stage 4343 — transactional publication of attachment Lookup caches
+
+A follow-up review found that the public MarkToBase, MarkToLigature, and MarkToMark wrappers eagerly allocated `context.variationCache` before executing their staged positioning transaction. On a late VariationIndex error, they restored the cache contents but left the newly allocated pointer published to the caller. This differed from the CursivePos direct-wrapper nil-cache ownership boundary.
+
+Added `gposAttachmentOperationDeviceContext` to centralize the boundary:
+
+- Existing non-nil Lookup cache pointers are reused in place, preserving successful memoization and pointer identity.
+- A nil caller cache is represented by an operation-local context copy and private cache.
+- Failure restores the cache snapshot and never publishes a new pointer.
+- Success publishes the newly allocated cache only after positioning has committed.
+
+Applied this behavior to all three public attachment wrappers. Added `TestGPOSMarkToBaseWrapperPublishesNilCacheOnlyOnSuccess` in the existing `font_test.go`; it covers successful cache publication and a two-mark transaction where the first VariationIndex succeeds and the later one fails, requiring both glyph state and nil cache ownership to roll back.
+
+Commits: `9effe204d791cc6f2efcd6dc518fac0e9267234d` (implementation), `772c9a9e55da2fcff39c9e9d0678abeb042fec10` (test), `5a4adacc404c9524a25b61f77563226e937db322` (plan).
+
+- [x] Share one cache-staging helper across MarkToBase, MarkToLigature, and MarkToMark wrappers.
+- [x] Preserve existing cache identity and reuse when a caller supplies a cache.
+- [x] Keep a newly allocated cache private on failure and publish it only on success.
+- [x] Add success/failure regression coverage in `font_test.go`.
+- [ ] Run focused and full local tests; local execution is unavailable in this GitHub-only environment.
+
+**Status:** CODE AND REGRESSION COMMITTED; local Go formatting and runtime validation pending. CI remains ignored.
