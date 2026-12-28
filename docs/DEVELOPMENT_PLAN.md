@@ -1,3 +1,18 @@
+## Font Stage 4334 — Preserve child cache identity through MarkToBase transactions (2026-12-28)
+
+- [x] Reproduce from the supplied local result: repeated attachment child Lookup execution retained a context but exposed zero cached VariationIndex entries.
+- [x] Trace the cache path through the referenced-Lookup registry and MarkToBase transactional wrapper.
+- [x] Change the MarkToBase wrapper to retain the child Lookup's existing cache pointer, snapshot its value before execution, and restore that snapshot if attachment execution fails. Cluster and Lookup-flag state remain staged and are published only on success.
+- [x] Keep the existing repeated attachment regression in `font_test.go`; no test file added.
+- [ ] Run focused repeated attachment, repeated PairPos, sparse contextual, nested attachment rollback, and selected-pass rollback tests locally.
+- [ ] Run the broader local Go suite before accepting Stages 4331–4334.
+
+**Status:** IMPLEMENTATION COMMITTED — local gofmt, compilation, and runtime validation pending. The change makes cache identity stable across repeated PosLookupRecords while preserving rollback on a failed MarkToBase operation. This is a targeted implementation hypothesis for the reported zero-entry failure; it is not yet considered fixed until the supplied regression passes locally. CI is excluded.
+
+**Commit:** `50d71586a9451299d431fe79faf7440c7208afeb`.
+
+---
+
 # Main-branch execution checkpoint — 2026-12-28 22:37 +08:00
 
 - Repository: `jilieryuyi/go-headless`; target branch: `main`; no development branch created.
