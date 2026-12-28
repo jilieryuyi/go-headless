@@ -15638,3 +15638,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local formatting/runtime validation pending. Existing non-nil child-cache identity and successful reuse behavior are preserved. No new test file was added and no assertions were weakened.
 
 **Commits:** `9effe204d791cc6f2efcd6dc518fac0e9267234d` (implementation); `772c9a9e55da2fcff39c9e9d0678abeb042fec10` (regression).
+
+
+## Font Stage 4344 — verify nil-cache rollback across attachment wrappers (2026-12-28)
+
+- [x] Tighten the MarkToMark late-VariationIndex failure regression: a nil caller cache must remain exactly nil, rather than merely having zero entries.
+- [x] Extend MarkToLigature regression coverage to assert successful cache publication and a late failure with a nil caller cache, including unchanged staged glyph state.
+- [x] Keep all coverage in existing `font_test.go`; retain the existing non-nil cache rollback checks.
+- [ ] Run MarkToBase, MarkToLigature, and MarkToMark wrapper tests locally, including cache reuse and attachment transaction rollback cases.
+- [ ] Run the full local Go suite after focused tests pass.
+
+**Status:** REGRESSION ASSERTIONS COMMITTED; local Go test execution and formatting validation pending. No production behavior changed in this stage; CI remains ignored.
+
+**Commit:** `d18649462ddf9150efa6879774ff20192887a635`.
