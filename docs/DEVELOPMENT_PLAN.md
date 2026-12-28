@@ -1,3 +1,16 @@
+## Stage 310 — Fuzz every ClassDef Format 1 final-record truncation (2026-12-28)
+
+- [x] Extend the generic ClassDef fuzz corpus with both incomplete suffix lengths (1 and 2 bytes) of the final Format 1 class-value record.
+- [x] Add the maximum 65,535-glyph Format 1 table and matching 1–2 byte truncation seeds to the contextual ClassDef fuzz corpus.
+- [x] Reuse the existing fuzz invariants for deterministic parsing, bounds, parser parity, offset handling, and implicit class-zero behavior.
+- [x] Keep all additions in existing `font_test.go`; no production behavior, new test file, or dependency.
+- [x] Commit directly to `main`: `15450b9c`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — generic and contextual maximum-domain Format 1 truncation seeds are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** Both ClassDef fuzz entry points accept the complete maximum-domain Format 1 table and safely reject either incomplete suffix length of its final two-byte class record.
+
 ## Stage 309 — Preserve Format 2 structural validation with zero class bounds (2026-12-28)
 
 - [x] Extend the existing malformed sparse-range test with zero-bound contextual cases for truncated records, reversed ranges, overlapping ranges, and descending ranges.
