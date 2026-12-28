@@ -17270,6 +17270,12 @@ func TestOpenTypeGPOSNestedLookupUsesItsOwnLookupFlag(t *testing.T) {
 			glyphClasses: []uint16{3, 3, 1},
 			hasGlyphClassDef: true,
 		}
+		if err := validateGPOSLookupFlag(0x0008, 0, parentGDEF); err != nil {
+			t.Fatalf("parent GDEF fixture does not satisfy IgnoreMarks: %v", err)
+		}
+		if err := validateGPOSLookupFlag(nestedFlag, 0, childGDEF); err != nil {
+			t.Fatalf("child GDEF fixture does not satisfy nested LookupFlag 0x%04x: %v", nestedFlag, err)
+		}
 		return []gposPairLookup{
 			{
 				lookupListIndex: 0,
