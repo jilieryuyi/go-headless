@@ -1722,7 +1722,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 						for newSlots[newSlot] != 0 {
 							newSlot = (newSlot + 1) & newMask
 						}
-						newSlots[newSlot] = index + 1
+						newSlots[newSlot] = uint32(index + 1)
 					}
 					dependencySlots = newSlots
 					tableMask = newMask
