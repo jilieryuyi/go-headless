@@ -32784,6 +32784,58 @@ func TestGPOSMarkToLigatureMatchStateIsScopedToLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToLigatureInterleavedSubtablesStayInOneLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, LigatureComponents: []string{"a"}},
+		{GlyphID: 20, HasGlyph: true},
+	}}
+	firstSubtable := gposPairLookup{
+		lookupListIndex: 21,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 10}}}},
+			},
+		},
+	}
+	laterLookup := gposPairLookup{
+		lookupListIndex: 22,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 20}}}},
+			},
+		},
+	}
+	// This is a second subtable of Lookup 21, deliberately separated from
+	// the first by Lookup 22. It must share Lookup 21's match journal.
+	secondSubtable := gposPairLookup{
+		lookupListIndex: 21,
+		featureSelected: true,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 100}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				10: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 50}}}},
+			},
+		},
+	}
+	lookups := []gposPairLookup{firstSubtable, laterLookup, secondSubtable}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply interleaved MarkToLigature lookups: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 17 {
+		t.Fatalf("interleaved MarkToLigature offset = %g, want 17 (Lookup 21 first-match, then Lookup 22)", got)
+	}
+}
+
 func TestGPOSMarkToMarkMatchStateIsScopedToLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 20, HasGlyph: true},
