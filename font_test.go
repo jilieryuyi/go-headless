@@ -46380,3 +46380,19 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 		t.Fatalf("failed base-mark pass committed earlier Lookup offsets: got %+v want %+v", shaped.Clusters, before)
 	}
 }
+
+
+func TestApplyGPOSPairAdjustmentsRequiresFontWithoutMutatingShapedText(t *testing.T) {
+	before := []ShapedCluster{
+		{GlyphID: 17, HasGlyph: true, Advance: 23, XOffset: 4, YOffset: -6},
+	}
+	shaped := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+
+	err := (SFNTShaper{}).applyGPOSPairAdjustments(shaped, 1)
+	if err == nil || err.Error() != "goheadless: GPOS positioning requires a font" {
+		t.Fatalf("nil-font GPOS error = %v, want explicit missing-font error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, before) {
+		t.Fatalf("nil-font GPOS call mutated shaped clusters: got %+v want %+v", shaped.Clusters, before)
+	}
+}
