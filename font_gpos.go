@@ -546,6 +546,14 @@ func (cache *gposVariationDeviceCache) matchesContext(context *gposDeviceContext
 }
 
 func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
+	if context.Store != nil {
+		// A cache hit bypasses itemVariationStore.evaluateDelta, so validate
+		// normalized coordinates before consulting memoized values as well.
+		if err := validateNormalizedVariationCoordinates(context.Store.AxisCount, context.Coordinates); err != nil {
+			return gposDeviceAdjustment{}, err
+		}
+	}
+
 	if device == nil {
 		return gposDeviceAdjustment{}, nil
 	}
