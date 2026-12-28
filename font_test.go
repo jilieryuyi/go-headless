@@ -51535,8 +51535,8 @@ func TestOpenTypeMarkToMarkFailureRollsBackEarlierAnchorAndMatchState(t *testing
 	if !reflect.DeepEqual(flags.matchedAttachmentGlyphs, beforeFlags) {
 		t.Fatalf("failed MarkToMark changed attachment match state: got %#v, want %#v", flags.matchedAttachmentGlyphs, beforeFlags)
 	}
-	if context.variationCache != nil && context.variationCache.count != 0 {
-		t.Fatalf("failed MarkToMark mutated caller cache: count=%d", context.variationCache.count)
+	if context.variationCache != nil {
+		t.Fatalf("failed MarkToMark published a caller cache despite rollback: %#v", context.variationCache)
 	}
 }
 
@@ -51580,6 +51580,9 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	if control.Clusters[1].XOffset != 6 || control.Clusters[1].YOffset != 22 {
 		t.Fatalf("first ligature mark position = (%v,%v), want (6,22)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
 	}
+	if controlContext.variationCache == nil || controlContext.variationCache.count != 1 {
+		t.Fatalf("successful MarkToLigature did not publish its VariationIndex cache: %#v", controlContext.variationCache)
+	}
 
 	clusters := makeClusters()
 	before := append([]ShapedCluster(nil), clusters...)
@@ -51608,6 +51611,21 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	}
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed MarkToLigature changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+
+	// Repeat the same late failure with a nil caller cache: the operation-local
+	// cache must remain private when the staged glyph transaction is discarded.
+	nilCacheContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	nilCacheClusters := makeClusters()
+	nilCacheBefore := append([]ShapedCluster(nil), nilCacheClusters...)
+	if err := applyOpenTypeMarkToLigatureWithLookup(&ShapedText{Clusters: nilCacheClusters}, lookup, nil, 1, nilCacheContext); err == nil {
+		t.Fatal("MarkToLigature with a nil caller cache unexpectedly accepted a later invalid VariationIndex")
+	}
+	if nilCacheContext.variationCache != nil {
+		t.Fatalf("failed MarkToLigature published a caller cache: %#v", nilCacheContext.variationCache)
+	}
+	if !reflect.DeepEqual(nilCacheClusters, nilCacheBefore) {
+		t.Fatalf("failed nil-cache MarkToLigature changed glyph state: got %#v, want %#v", nilCacheClusters, nilCacheBefore)
 	}
 }
 
