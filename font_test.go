@@ -37352,6 +37352,15 @@ func FuzzOpenTypeGDEF(f *testing.F) {
 		{0, 1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
 		{0, 1, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0},
 		{0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
+		// GDEF 1.0 with a valid MarkAttachClassDef Format 1 table.
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 1, 0, 5, 0, 2, 0, 7, 0, 7},
+		// GDEF 1.0 with a valid sparse MarkAttachClassDef Format 2 table.
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 2, 0, 1, 0, 5, 0, 6, 0, 7},
+		// The child offset is valid, but each malformed ClassDef extent must be rejected.
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 1, 0, 5, 0, 2, 0, 7},
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 0, 2, 0, 1, 0, 6, 0, 5, 0, 7},
+		// A MarkAttachClassDef offset at the end of the table cannot supply a header.
+		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12},
 		nil,
 	} {
 		f.Add(seed)
@@ -37384,6 +37393,10 @@ func FuzzOpenTypeGDEF(f *testing.F) {
 		}
 		if minor < 3 && got.variationStore != nil {
 			t.Fatalf("GDEF %d.%d unexpectedly contains an ItemVariationStore", major, minor)
+		}
+		if got.hasMarkAttachClassDef && len(got.markAttachClasses) != 0xffff {
+			t.Fatalf("GDEF MarkAttachClassDef decoded %d glyph classes, want %d",
+				len(got.markAttachClasses), 0xffff)
 		}
 	})
 }
