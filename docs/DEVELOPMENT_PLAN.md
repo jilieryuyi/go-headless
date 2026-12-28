@@ -3,10 +3,11 @@
 - [x] Audit the shared `gposPairLookup` state and identify that attachment journal commits must not replace the independent `matchedCursivePairs` journal.
 - [x] Add a regression proving attachment commit replaces both attachment journals while preserving the destination's CursivePos journal.
 - [x] Mutate the staged CursivePos map after commit and verify the destination journal remains isolated.
+- [x] Deep-copy `matchedCursivePairs` in the shared journal clone helper and extend the existing clone regression to prove the source map cannot be mutated through a clone.
 - [x] Keep the regression beside the existing attachment-journal tests in `font_test.go`; no new test file or dependency.
 - [ ] Await focused journal and full local test feedback.
 
-**Status:** IN PROGRESS — regression committed directly to `main`; production helper already updates only the two attachment journals. Local verification is pending; CI results are ignored.
+**Status:** IN PROGRESS — the clone helper now deep-copies all three mutable journals, while attachment commit still replaces only the two attachment journals and preserves the destination CursivePos journal. Regression coverage is committed directly to `main`; local verification is pending. CI results are ignored.
 
 **Acceptance:** Committing MarkToBase/MarkToLigature attachment state must not overwrite or alias CursivePos match state carried by the same lookup structure.
 
