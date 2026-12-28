@@ -1,3 +1,18 @@
+## Stage 467 — Verify contextual RTL CursivePos child rollback on a later PosLookupRecord failure
+
+- [x] Add a three-glyph contextual rule whose first PosLookupRecord invokes an RTL CursivePos child Lookup at the first input glyph.
+- [x] Add a successful control proving the nested child lookup applies the expected RTL source-glyph vertical correction.
+- [x] Add a later sibling PosLookupRecord that references a missing LookupList entry and must fail after the child positioning has been staged.
+- [x] Assert the parent contextual transaction restores the complete original cluster slice, including the nested RTL CursivePos correction.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `69c0584a`.
+- [ ] Run the focused contextual RTL CursivePos rollback regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** A nested RTL CursivePos child Lookup may stage its target pair's reverse-pass positioning, but a later sibling PosLookupRecord error must prevent any of that child positioning from escaping the parent contextual transaction.
+
+---
 ## Stage 466 — Verify RTL CursivePos reverse-pass VariationIndex rollback
 
 - [x] Add a three-glyph RTL CursivePos chain where the rightmost pair resolves a valid Y VariationIndex and stages a vertical correction first.
