@@ -4,7 +4,7 @@
 - [x] Extend the existing `TestOpenTypeGSUBNestedContextSubstitutionExecutesAndRejectsCycles` test with nested `IgnoreBaseGlyphs`, `IgnoreLigatures`, and `UseMarkFilteringSet` cases.
 - [x] Assert the parent ContextSubst still matches while each referenced Lookup independently filters its own target, leaving the target glyph unchanged.
 - [x] Keep all cases in the existing `font_test.go`; no new test file and no production behavior change.
-- [x] Commit the regression coverage directly to `main`: `9b8aadcf768ba3569056c868b7cd6087f42b93b4`.
+- [x] Commit the regression coverage and unfiltered controls directly to `main`: `9b8aadcf768ba3569056c868b7cd6087f42b93b4`, `e260f8887c2206a3b24a2a55bcf0492e8a11e253`.
 - [ ] Run `gofmt -w font_test.go` and the focused nested ContextSubst/LookupFlag tests locally.
 - [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
 
