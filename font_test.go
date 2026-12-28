@@ -29962,7 +29962,7 @@ func TestGPOSContextualWholeLookupRollsBackNestedPairVariationCacheOnLaterError(
 		},
 		{
 			lookupListIndex: 2,
-			single: map[uint16]gposPairAdjustment{5: {XAdvance: -11}},
+			single: map[uint16]gposPairAdjustment{5: {XAdvance: -20}},
 		},
 	}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
