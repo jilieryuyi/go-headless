@@ -1,3 +1,16 @@
+## Stage 346 — Use typed sorting for GPOS contextual Coverage siblings (2026-12-28)
+
+- [x] Replace reflection-based `sort.Slice` on the local indexed-offset records with Go 1.23 `slices.SortFunc`.
+- [x] Compare only the encoded offset; equal-offset entries may appear in any order because each alias receives the same decoded Coverage and is scattered by its original index.
+- [x] Preserve distinct-offset boundary calculation, one-decode-per-offset behavior, and caller-order restoration.
+- [x] Reuse the existing 2,048-entry reverse-order and duplicate-alias regression; no additional test file or dependency.
+- [x] Commit implementation directly to `main`: `0620f542`.
+- [ ] Obtain user local validation for the typed sorting change and complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — typed sorting optimization committed; awaiting user local test feedback.
+
+**Acceptance:** Indexed contextual Coverage offsets are sorted without reflection-based slice sorting, while preserving all decoding, alias, boundary, and result-order semantics.
+
 ## Stage 345 — Reduce GPOS contextual Coverage sibling decode allocations (2026-12-28)
 
 - [x] Replace the copied/sorted integer slice plus distinct-offset slice and map with one sorted offset/index slice.
@@ -7,9 +20,9 @@
 - [x] Keep implementation and regression in existing `font_gpos.go` and `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `8e24ff42`.
 - [x] Commit alias reuse assertion directly to `main`: `38a7267c`.
-- [ ] Obtain user local validation for the allocation reduction and complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the allocation reduction and regression commits on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full suite passed after the allocation reduction was committed.
 
 **Acceptance:** Contextual Coverage siblings are sorted once using indexed offsets, each distinct table is decoded once, results are restored to caller order, and duplicate references share the same decoded backing array without a temporary lookup map.
 
