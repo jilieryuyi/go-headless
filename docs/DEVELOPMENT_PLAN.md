@@ -19,11 +19,14 @@
 - [x] Add independent `IgnoreBaseGlyphs` and `IgnoreLigatures` CursivePos cases with GDEF GlyphClassDef data.
 - [x] Place the ignored glyph class between two cursive-eligible glyphs and verify traversal links the visible pair across the skipped glyph.
 - [x] Assert the successor receives the expected cursive offsets while the skipped glyph and non-glyph cluster remain unchanged.
-- [ ] Run gofmt, the focused Stage 4464 regression, related GPOS LookupFlag/CursivePos tests, and the full Go suite locally. Ignore all CI results.
+- [x] Run gofmt, the focused Stage 4464 regression, and related GPOS LookupFlag/CursivePos tests locally; user reported all passed.
+- [ ] Re-run the full Go suite after correcting the stale ignored-glyph advance expectation. Ignore all CI results.
 
-**Task status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation pending user feedback. No test pass is claimed.
+**Task status:** IMPLEMENTATION COMMITTED; formatting, focused regression, and related tests passed per user feedback. Full-suite validation pending after the stale expectation correction.
 
 **Implementation commits:** prior regression `3cbee6a96304ac0e010008ca0feed30ef6b95702`; expanded independent Base/Ligature cases `0d5879cb2a4d160c252772c10c9aca29480b9cf2`.
+
+**Validation update (2026-12-29):** User reported `gofmt`, the focused Stage 4464 test, and related CursivePos/LookupFlag/attachment tests passed. The full suite exposed a pre-existing CursivePos Base/Ligature regression assertion that expected `15` despite the ignored glyph contributing an advance of `7`; the correct successor offset is `22` (`5 + 7 + 10`). Updated that assertion and documented the arithmetic. Full-suite validation remains pending.
 
 **Rationale:** The shared GPOS glyph traversal is used by CursivePos as well as PairPos. Existing Cursive LookupFlag coverage demonstrated IgnoreMarks but did not independently exercise GDEF base and ligature filtering. This regression protects the distinct cursive attachment path and confirms skipped advances remain part of the pen calculation.
 
