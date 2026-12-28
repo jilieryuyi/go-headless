@@ -1,3 +1,17 @@
+## Stage 351 — Reuse aliased GPOS Anchor Device tables (2026-12-28)
+
+- [x] Detect when Anchor Format 3 XDevice and YDevice offsets refer to the same nonzero table.
+- [x] Decode the shared immutable Device/VariationIndex table once and assign the same parsed pointer to both axes.
+- [x] Preserve independent parsing for distinct offsets and zero-offset semantics.
+- [x] Extend the existing Anchor Format 3 Device-reference test in `font_test.go` to cover shared-offset pointer identity; no new test file.
+- [x] Commit implementation directly to `main`: `30f8e692`.
+- [x] Commit regression directly to `main`: `5c9bea18`.
+- [ ] Obtain user local validation for shared Device-table reuse and the complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
+
+**Acceptance:** An Anchor Format 3 table whose XDevice and YDevice offsets alias is decoded once, with both references sharing the immutable parsed result.
+
 ## Stage 350 — Eliminate temporary offset slices in GPOS Anchor Format 3 (2026-12-28)
 
 - [x] Read XDevice and YDevice offsets directly from the fixed-size Anchor header without allocating a field descriptor slice.
@@ -6,9 +20,9 @@
 - [x] Preserve zero-offset handling, shared-offset aliases, reverse physical order, bounds checks, and Device table truncation errors.
 - [x] Reuse existing Anchor Format 3 and Device-table parser tests in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `95bc7466`.
-- [ ] Obtain user local validation for this allocation reduction and the complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the Anchor Format 3 allocation reduction on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — implementation committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Acceptance:** Anchor Format 3 parsing performs no temporary slice allocation or sorting for its at-most-two Device offsets, without changing accepted table layouts or error behavior.
 
@@ -20,7 +34,9 @@
 - [x] Preserve duplicate-offset rejection and sibling-boundary lookup semantics.
 - [x] Reuse existing MarkToBase, MarkToMark, and MarkToLigature parser regression suites in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `0187e242`.
-- [ ] Obtain user local validation for the in-place offset sorting change and complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the in-place anchor-offset sorting change on 2026-12-28; CI is ignored.
+
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Status:** IN_PROGRESS — redundant anchor-offset copies removed; awaiting user local test feedback.
 
