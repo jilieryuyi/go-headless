@@ -1,3 +1,16 @@
+## Latest local full-suite feedback — 2026-12-28 (follow-up triage)
+
+- [x] Record the user's latest `go test ./... -json -timeout=300s` result: 6 failures; only three diagnostics were supplied: `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables`, `TestOpenTypeGSUBMixedNestedContextCycleRollsBack`, and `TestOpenTypeGSUBNestedContextLookupFlagsSkipOnlyChildIgnoredInputs`.
+- [x] Re-inspect the current `main` implementation and existing regressions before changing behavior. The current tracked test source already checks the empty-run diagnostic using the substring `reserved flag bits set`; the reported error text contains that substring. This discrepancy means the reported test output and the currently fetched `main` test source are not yet demonstrably from the same revision.
+- [x] Confirm the mixed-cycle test currently includes a recursive ChainContextSubst rule matching the glyph produced by its preceding SingleSubst; do not weaken the expected cycle error or rollback assertion.
+- [x] Confirm the nested IgnoreMarks regression has a dedicated child LookupFlag fixture; do not alter expected glyph output without tracing the actual nested lookup dispatch.
+- [ ] Reconcile the local test run with the current `main` head and obtain the exact remaining three failure names/diagnostics. Then fix the production defect or stale fixture at its source; do not infer causes from omitted failures.
+- [ ] Add focused coverage for selected empty-run LookupFlag validation, mixed ContextSubst/ChainContextSubst recursion rollback, and child-only IgnoreMarks filtering; run the focused tests and full local suite. CI results are ignored.
+
+**Status:** TRIAGE IN_PROGRESS — failure feedback recorded and current source inspected; no production fix or test pass is claimed. The three supplied failures conflict in part with the current tracked regression source, so a code change before revision reconciliation would risk fixing an already-corrected snapshot or masking a real runtime defect.
+
+---
+
 ## Local formatting feedback and Stage 4280 — 2026-12-28
 
 - [x] User reported `gofmt -w font_shaper.go font_test.go` completed successfully (`exit 0`). This confirms formatting only; it is not evidence that the Stage 4279 runtime regression or full test suite passed.
