@@ -51523,6 +51523,17 @@ func TestGPOSMarkToMarkWrapperPublishesNilCacheOnSuccess(t *testing.T) {
 	if shaped.Clusters[1].XOffset != 13 {
 		t.Fatalf("successful MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
 	}
+	markMarkCache := context.variationCache
+	shaped.Clusters[1].XOffset = 0
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, nil, 1, context); err != nil {
+		t.Fatalf("repeat successful MarkToMark with retained cache: %v", err)
+	}
+	if context.variationCache != markMarkCache || context.variationCache.count != 1 {
+		t.Fatalf("repeated MarkToMark replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", context.variationCache, markMarkCache, context.variationCache.count)
+	}
+	if shaped.Clusters[1].XOffset != 13 {
+		t.Fatalf("repeated MarkToMark mark XOffset = %v, want 13", shaped.Clusters[1].XOffset)
+	}
 }
 
 func TestOpenTypeMarkToMarkFailureRollsBackEarlierAnchorAndMatchState(t *testing.T) {
@@ -51614,6 +51625,18 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 	}
 	if controlContext.variationCache == nil || controlContext.variationCache.count != 1 {
 		t.Fatalf("successful MarkToLigature did not publish its VariationIndex cache: %#v", controlContext.variationCache)
+	}
+	ligatureCache := controlContext.variationCache
+	control.Clusters[1].XOffset = 0
+	control.Clusters[1].YOffset = 0
+	if err := applyOpenTypeMarkToLigatureWithLookup(control, lookup, nil, 1, controlContext); err != nil {
+		t.Fatalf("repeat successful MarkToLigature with retained cache: %v", err)
+	}
+	if controlContext.variationCache != ligatureCache || controlContext.variationCache.count != 1 {
+		t.Fatalf("repeated MarkToLigature replaced or duplicated its Lookup cache: pointer=%p want=%p count=%d", controlContext.variationCache, ligatureCache, controlContext.variationCache.count)
+	}
+	if control.Clusters[1].XOffset != 6 || control.Clusters[1].YOffset != 22 {
+		t.Fatalf("repeated MarkToLigature position = (%v,%v), want (6,22)", control.Clusters[1].XOffset, control.Clusters[1].YOffset)
 	}
 
 	clusters := makeClusters()
