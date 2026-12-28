@@ -28664,7 +28664,7 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Diagnose the reported `OnChange callbacks = (0, 0)` failure: the Runtime owner briefly marked itself executing while reading a host-only timer deadline, which could spuriously defer a synchronous Go DOM mutation notification.
 - [x] Keep panic containment for deadline providers while removing the Runtime-executing marker from this non-JavaScript bookkeeping callback.
 - [x] Add a deterministic regression to the existing `page_test.go` that blocks inside the deadline provider and asserts `owner.executing` remains false; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports all tests pass (2026-12-28).
 - [x] Confirm `TestBrowserCloseStopsRemainingPageLifecycleCallbacks/OnChange` passes with synchronous first-callback delivery and no second callback after Browser.Close, per user-reported full-suite pass.
 
 **Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Deadline bookkeeping no longer defers synchronous DOM notifications. CI is ignored.
