@@ -302,14 +302,11 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		if deadline != nil {
 			var due time.Time
 			var ok bool
-			// Deadline providers only inspect host-side scheduler state; they
-			// never execute JavaScript. Keep panic containment, but do not mark
-			// this bookkeeping read as active Runtime work: doing so can make an
-			// unrelated synchronous Go DOM mutation spuriously defer OnChange.
-			// Deadline lookup is owner-thread work and remains visible through
-			// executing for lifecycle/panic-isolation invariants. It does not run
-			// JavaScript, however, so Page change notifications may still use
-			// their synchronous host-side path while this marker is set.
+			// Deadline providers inspect host-side scheduler state rather than
+			// executing JavaScript. They still run on the owner goroutine and
+			// publish executing=true for callback lifecycle/panic-isolation
+			// invariants; deadlineLookup lets Page notifications distinguish this
+			// bookkeeping from JavaScript work and preserve synchronous OnChange.
 			var deadlineErr error
 			// This loop reaches deadline lookup only after normalizing the owner
 			// to idle at its top. Set the state explicitly here rather than
