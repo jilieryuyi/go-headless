@@ -563,6 +563,15 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		(cache.contextSet && (cache.count == 0 || cache.store == nil)) {
 		return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache state")
 	}
+	for i := 0; i < cache.count; i++ {
+		if !cache.values[i].Variation || math.IsNaN(cache.values[i].Delta) || math.IsInf(cache.values[i].Delta, 0) {
+			return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache entry")
+		}
+		if i > 0 && (cache.outerIndices[i-1] > cache.outerIndices[i] ||
+			(cache.outerIndices[i-1] == cache.outerIndices[i] && cache.innerIndices[i-1] >= cache.innerIndices[i])) {
+			return gposDeviceAdjustment{}, errors.New("goheadless: unsorted or duplicate GPOS VariationIndex cache entries")
+		}
+	}
 	// Outer/inner indices are meaningful only within one ItemVariationStore
 	// and one normalized coordinate vector. Do not bind a new context until
 	// its first VariationIndex evaluation succeeds: callers may roll back a
