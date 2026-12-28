@@ -42201,3 +42201,36 @@ func TestOpenTypeLigatureSiblingBoundaryIndexScale(t *testing.T) {
 		}
 	}
 }
+
+
+func TestOpenTypeContextSubstitutionFormat3CoverageBoundaryIndexScale(t *testing.T) {
+	const count = 2048
+	headerEnd := 6 + count*2
+	coverageSize := 6
+	data := make([]byte, headerEnd+count*coverageSize)
+	binary.BigEndian.PutUint16(data[0:], 3)
+	binary.BigEndian.PutUint16(data[2:], count)
+	binary.BigEndian.PutUint16(data[4:], 0)
+	for i := 0; i < count; i++ {
+		// Coverage tables are deliberately stored in reverse order relative
+		// to their offsets in the ContextSubst header.
+		relative := headerEnd + (count-1-i)*coverageSize
+		binary.BigEndian.PutUint16(data[6+i*2:], uint16(relative))
+		coverage := data[relative : relative+coverageSize]
+		binary.BigEndian.PutUint16(coverage[0:], 1)
+		binary.BigEndian.PutUint16(coverage[2:], 1)
+		binary.BigEndian.PutUint16(coverage[4:], uint16(i))
+	}
+	rule, err := parseOpenTypeContextSubstitutionFormat3(data, count, 1)
+	if err != nil {
+		t.Fatalf("parse %d reverse-ordered ContextSubst Coverages: %v", count, err)
+	}
+	if len(rule.Input) != count {
+		t.Fatalf("got %d input Coverages, want %d", len(rule.Input), count)
+	}
+	for i := range rule.Input {
+		if len(rule.Input[i]) != 1 || rule.Input[i][0] != uint16(i) {
+			t.Fatalf("input Coverage %d = %v, want [%d]", i, rule.Input[i], i)
+		}
+	}
+}
