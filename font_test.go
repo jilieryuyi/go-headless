@@ -51581,6 +51581,54 @@ func TestGPOSSparseContextualFailureRollsBackClustersAndCallerVariationCache(t *
 	}
 }
 
+func TestGPOSSparseContextualRulesRollbackAcrossLaterMatchFailure(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10, XOffset: 2},
+		{GlyphID: 6, HasGlyph: true, Advance: 20, XOffset: 3},
+	}
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}},
+				{Input: [][]uint16{{6}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single: map[uint16]gposPairAdjustment{
+				5: {Devices: [8]*gposDeviceTable{nil, nil, validDevice}},
+				6: {Devices: [8]*gposDeviceTable{nil, nil, invalidDevice}},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
+		t.Fatal("later sparse contextual rule with invalid VariationIndex unexpectedly succeeded")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("later sparse rule failure changed earlier match: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("later sparse rule failure mutated caller cache: got %+v, want %+v", callerCache, beforeCache)
+	}
+}
+
 func TestGPOSReferencedLookupOwnsVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,

@@ -1,3 +1,14 @@
+## Font Stage 4358 — verify sparse contextual rollback across independent rule matches (2026-12-29)
+
+- [x] Audit sparse child-context lifetime: each matched parent rule creates a fresh child Lookup context registry.
+- [x] Add a regression where the first sparse rule successfully evaluates a child SinglePos VariationIndex and a later rule reuses that child Lookup but fails.
+- [x] Assert the whole parent Lookup rolls back the earlier rule's cluster mutation and preserves the caller-owned VariationIndex cache.
+- [ ] Run gofmt and focused sparse same-rule rollback, cross-rule rollback, cache-sharing, and nested contextual tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** A later sparse rule failure cannot leave positioning changes from an earlier matched rule or mutate caller-owned cache state. Test remains in `font_test.go`.
 ## Font Stage 4357 — verify sparse SinglePos rollback after a cached VariationIndex failure (2026-12-29)
 
 - [x] Audit sparse contextual execution: child Lookup contexts are rule-scoped, shared by repeated records, and distinct from the parent cache.
