@@ -560,13 +560,7 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 	for workIndex := 0; workIndex < len(lookupIndices); workIndex++ {
 		index := lookupIndices[workIndex]
 		start := starts[index]
-		end := lookupListEnd
-		for _, next := range orderedStarts {
-			if next > start {
-				end = next
-				break
-			}
-		}
+		end := contextualSiblingEnd(start, orderedStarts, lookupListEnd)
 		if start < 0 || start > end-6 {
 			return nil, errors.New("goheadless: invalid selected GPOS lookup bounds")
 		}
@@ -628,18 +622,10 @@ func (f *FontContainer) parseSelectedGPOSPairLookupsForScriptLanguage(overrides 
 		}
 		for _, offset := range offsets {
 			target := start + offset
-			subEnd := lookupListEnd
-			for _, next := range ordered {
-				if next > offset {
-					subEnd = start + next
-					break
-				}
-			}
+			subEnd := start + contextualSiblingEnd(offset, ordered, lookupListEnd-start)
 			// Do not let a subtable slice consume a later sibling Lookup header.
-			for _, siblingStart := range orderedStarts {
-				if siblingStart > target && siblingStart < subEnd {
-					subEnd = siblingStart
-				}
+			if siblingEnd := contextualSiblingEnd(target, orderedStarts, lookupListEnd); siblingEnd < subEnd {
+				subEnd = siblingEnd
 			}
 			if target > subEnd-2 {
 				return nil, errors.New("goheadless: truncated selected GPOS positioning subtable")
@@ -1138,12 +1124,7 @@ func parseOpenTypeSinglePositioning(data []byte, glyphCount uint16) (map[uint16]
 	}
 	deviceOffsets = uniqueDeviceOffsets
 
-	coverageEnd := len(data)
-	for _, offset := range deviceOffsets {
-		if offset > coverageOffset && offset < coverageEnd {
-			coverageEnd = offset
-		}
-	}
+	coverageEnd := contextualSiblingEnd(coverageOffset, deviceOffsets, len(data))
 	coverageData := data[coverageOffset:coverageEnd]
 	coverageSize, err := openTypeCoverageTableSize(coverageData)
 	if err != nil {
@@ -2157,13 +2138,7 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 			if deviceOffset == 0 {
 				continue
 			}
-			end := len(anchor)
-			for _, next := range deviceOffsets {
-				if next > deviceOffset {
-					end = next
-					break
-				}
-			}
+			end := contextualSiblingEnd(deviceOffset, deviceOffsets, len(anchor))
 			size, sizeErr := openTypeDeviceTableSize(anchor[deviceOffset:end])
 			if sizeErr != nil {
 				return nil, sizeErr
