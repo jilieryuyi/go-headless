@@ -1,3 +1,18 @@
+## Font Stage 4405 — preserve RTL CursivePos state across already-consumed sibling pairs (2026-12-29)
+
+- [x] Inspect existing RTL chain, mark-filter, no-glyph advance, and pair-consumption coverage to avoid duplicating established cases.
+- [x] Add a regression to the existing `font_test.go` suite with the first RTL pair already consumed by an earlier sibling subtable and the following pair still eligible.
+- [x] Assert the consumed pair's source glyph remains unchanged, the later pair still updates its left glyph's cross-stream position, and the right glyph's horizontal origin includes the middle glyph's pre-existing XOffset.
+- [x] Assert both original-index pair keys remain present after the RTL pass.
+- [ ] Run gofmt and the focused previously-matched RTL sibling-pair regression locally.
+- [ ] Run RTL CursivePos chain, sibling fallback/consumption, mark-filter, rollback, and full Go test groups locally. Ignore all CI results.
+
+**Status:** Regression committed directly to `main`: `6f7dc23207e1a735e1c8867a7533c4e56d115e85`; test assertion made independent of whole-struct comparability in `4ae6edf83de0e9b5b806b7417a20919bcafc5207`. Existing tests already cover RTL with ignored marks and no-glyph advances together, so this stage targets a distinct sibling-lookup interaction: an earlier subtable has consumed one original-index pair, while the next pair in the RTL chain must still execute without rewriting the consumed pair. The regression also protects the source glyph's pre-existing horizontal offset when it becomes the left side of the next eligible pair. No production behavior was changed. Local gofmt and runtime validation remain pending because this environment exposes GitHub repository operations but no local Go checkout/test runner.
+
+**Acceptance:** RTL CursivePos must skip pair state already committed by an earlier sibling subtable, preserve that pair's glyph placement, continue applying later unmatched pairs, and calculate the next pair from the source glyph's pre-existing offset without losing original cluster-index bookkeeping.
+
+---
+
 ## Font Stage 4404 — preserve intervening advances across ignored CursivePos glyphs (2026-12-29)
 
 - [x] Inspect CursivePos eligible-glyph construction and verify that ignored glyphs and non-glyph clusters are excluded from pair matching but remain part of the source advance distance.
