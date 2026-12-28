@@ -51274,6 +51274,48 @@ func TestGPOSMarkToBaseAccumulatesAfterEarlierMarkToLigatureAcrossLookups(t *tes
 }
 
 
+func TestGPOSMarkToLigatureReplacementRebasesFractionalSourceSpan(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 3.5, XOffset: 4, YOffset: -2, LigatureComponents: []string{"a", "b"}},
+		{Text: "b", Advance: -1.25, LigatureSpanContinuation: true},
+		{GlyphID: 2, HasGlyph: true, Advance: 0.75, XOffset: 7, YOffset: -3},
+	}}
+	makeLookup := func(index int, baseX, baseY, markX, markY int16) gposPairLookup {
+		return gposPairLookup{
+			lookupListIndex: index,
+			featureSelected: true,
+			markLigature: &gposMarkLigatureLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: markX, Y: markY}},
+				},
+				ligatures: map[uint16]gposMarkLigatureAttach{
+					1: {Components: [][]*gposMarkBaseAnchor{
+						{{AnchorFormat: 1, X: baseX, Y: baseY}},
+						{{AnchorFormat: 1, X: baseX, Y: baseY}},
+					}},
+				},
+				classCount: 1,
+			},
+		}
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, []gposPairLookup{
+		makeLookup(120, 100, 200, 3, 4),
+		makeLookup(121, 300, 400, 5, 6),
+	}, 1, nil); err != nil {
+		t.Fatalf("apply successive fractional-span MarkToLigature Lookups: %v", err)
+	}
+	// The second Lookup replaces the first from the original glyph origins.
+	// Its run distance includes the base and source-only continuation:
+	// X = 7 + 4 + 300 - 5 - (3.5 - 1.25) = 302.75.
+	// Y = -3 - 2 + 400 - 6 = 389; the continuation advance is X-only.
+	if got := shaped.Clusters[2]; got.XOffset != 302.75 || got.YOffset != 389 {
+		t.Fatalf("successive fractional MarkToLigature attachment = (%g,%g), want replacement (302.75,389)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[1]; got.HasGlyph || got.Advance != -1.25 || !got.LigatureSpanContinuation || got.XOffset != 0 || got.YOffset != 0 {
+		t.Fatalf("source-only continuation was modified: %+v", got)
+	}
+}
+
 func TestGPOSMarkToLigatureReplacesEarlierLigatureAcrossDistinctLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
