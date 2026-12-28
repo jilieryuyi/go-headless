@@ -1,3 +1,16 @@
+## Font/Runtime Regression Follow-up 4112 — Align ContextPos fixture body with LookupList offset (2026-12-28)
+
+- [x] Re-check the prior Stage 4111 fixture after the reported out-of-bounds failure.
+- [x] Correct the remaining `parentLookup` constant to point at the first Lookup body at `lookupListOffset + 8`; the Offset16 entry itself is at `+2`, not the body.
+- [x] Keep the repair in the existing `font_test.go`; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation for the Stage 4111 and 4112 changes together.
+
+**Status:** IN_PROGRESS — the remaining binary fixture pointer is corrected and committed; awaiting user-local full-suite validation. CI is ignored.
+
+**Acceptance:** The first Lookup body starts at the location referenced by LookupList entry 0, and the ContextPos binary integration test parses and executes both encoded subtables.
+
+---
+
 ## Font/Runtime Regression Follow-up 4111 — Repair binary fixture and stabilize timer panic assertion (2026-12-28)
 
 - [x] Correct the three-entry GPOS LookupList fixture: Lookup 0 begins after the count plus all three Offset16 entries (relative offset 8), not offset 6.
