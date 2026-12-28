@@ -1,3 +1,22 @@
+## Font Stage 4293 — Make nested GSUB lookup-path release activation-safe (2026-12-28)
+
+- [x] Replace the active lookup set's marker with a per-entry activation token.
+- [x] Make each leave callback remove only the exact activation created by its matching enter call.
+- [x] Preserve cycle detection and sibling lookup reuse semantics.
+- [x] Extend the existing lookup-path guard test to call a stale leave callback after the same lookup index has been re-entered.
+- [x] Assert the stale callback cannot clear the newer activation, the newer activation still triggers cycle detection, and its own leave callback clears it.
+- [ ] Run `gofmt -w font_shaper.go font_test.go` locally.
+- [ ] Run the focused lookup-path guard, nested ContextSubst/ChainContextSubst error-release, sibling-reuse, cycle, and depth-boundary tests.
+- [ ] Run the GSUB nested lookup regression group and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — activation-safe cleanup and regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commits:** `8ac78fbb4b82c6327c8b6631d80125fbbd15e8de` (activation-token implementation); `ba51d06e7eb984446c3b623aafb80dba189fad89` (stale-release regression).
+
+**Acceptance:** A leave callback is idempotent with respect to its own activation and cannot erase a later activation of the same LookupList index; ordinary cycle detection, nested cleanup, and sibling reuse remain unchanged.
+
+---
+
 ## Font Stage 4292 — Roll back repeated parent records after deep nested GSUB edits (2026-12-28)
 
 - [x] Extend the existing deep nested GSUB rollback test in `font_test.go`; no new test file.
