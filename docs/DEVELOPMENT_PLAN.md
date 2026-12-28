@@ -1,3 +1,18 @@
+## Font Stage 4212 — Reject unsupported LookupFlags in every contextual execution path (2026-12-28)
+
+- [ ] Reproduce the reported `TestOpenTypeGPOSContextualLookupFlagsFailExplicitly` failure against the current `main` implementation.
+- [ ] Trace LookupFlag propagation from parsed LookupList entries through top-level, nested ContextPos, and nested ChainContextPos execution.
+- [ ] Fix the narrowest execution boundary that permits an unsupported flag to reach a positioning operation; preserve validation-before-mutation and rollback semantics.
+- [ ] Add or correct regression coverage in the existing `font_test.go`; do not create a new test file.
+- [ ] Run the focused contextual LookupFlag regression locally.
+- [ ] Run the relevant ContextPos/ChainContextPos and GPOS regression groups locally.
+
+**Status:** IN PROGRESS — the latest user-reported failure is that a contextual lookup carrying an unsupported LookupFlag executed instead of being rejected. The current source has LookupFlag validation in several wrappers and a sparse SinglePos dependency preflight; the next implementation step is to identify which route bypasses or loses that validation. No production change is marked complete until the failing path is reproduced and the focused local test passes. CI results are ignored.
+
+**Acceptance:** Every referenced GPOS LookupList entry must have all of its subtables' LookupFlags validated before any glyph or variation-cache mutation. Unsupported/reserved flags must return an explicit error and leave the entire affected cluster state unchanged.
+
+---
+
 ## Font Stage 4211 — Apply contextual LookupFlag to the first input glyph (2026-12-28)
 
 - [x] Trace top-level and nested ContextPos/ChainContextPos start-glyph filtering.
