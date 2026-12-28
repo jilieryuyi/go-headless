@@ -1157,6 +1157,18 @@ func variationRegionScalar(region variationRegion, coordinates []float64) (float
 
 // evaluateDelta returns the interpolated design-unit delta identified by an
 // ItemVariationStore outer/inner index pair.
+func validateNormalizedVariationCoordinates(axisCount uint16, coordinates []float64) error {
+	if len(coordinates) != int(axisCount) {
+		return fmt.Errorf("goheadless: variation coordinate count %d does not match ItemVariationStore axis count %d", len(coordinates), axisCount)
+	}
+	for axisIndex, coordinate := range coordinates {
+		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
+			return fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", axisIndex)
+		}
+	}
+	return nil
+}
+
 func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, coordinates []float64) (float64, error) {
 	if store == nil {
 		return 0, fmt.Errorf("goheadless: missing ItemVariationStore")
@@ -1168,13 +1180,8 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	if int(innerIndex) >= len(data.Deltas) {
 		return 0, fmt.Errorf("goheadless: VariationIndex inner index %d out of range", innerIndex)
 	}
-	if len(coordinates) != int(store.AxisCount) {
-		return 0, fmt.Errorf("goheadless: variation coordinate count %d does not match ItemVariationStore axis count %d", len(coordinates), store.AxisCount)
-	}
-	for axisIndex, coordinate := range coordinates {
-		if math.IsNaN(coordinate) || math.IsInf(coordinate, 0) || coordinate < -1 || coordinate > 1 {
-			return 0, fmt.Errorf("goheadless: invalid normalized variation coordinate at axis %d", axisIndex)
-		}
+	if err := validateNormalizedVariationCoordinates(store.AxisCount, coordinates); err != nil {
+		return 0, err
 	}
 	var result float64
 	if len(data.Deltas[innerIndex]) != len(data.RegionIndices) {
