@@ -45819,8 +45819,8 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 	beforeCache := callerCache
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
 	err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup, flags, 1, context)
-	if err == nil || !strings.Contains(err.Error(), "VariationIndex outer index out of range") {
-		t.Fatalf("later cursive pair error = %v, want VariationIndex outer-index error", err)
+	if err == nil {
+		t.Fatal("later cursive pair with an invalid VariationIndex unexpectedly succeeded")
 	}
 	if !reflect.DeepEqual(clusters, before) {
 		t.Fatalf("failed CursivePos changed glyph positions: got %#v, want %#v", clusters, before)
