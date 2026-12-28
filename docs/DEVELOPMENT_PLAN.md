@@ -4,9 +4,9 @@
 - [x] Cover both zero-length and populated glyph domains, retaining the invariant that all decoded glyphs use implicit class zero.
 - [x] Keep additions in the existing `font_test.go`; no new test file, production dependency, or parser behavior change.
 - [x] Commit directly to `main`: `ed748070`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after this commit on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — the zero-class-bound seed cases are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the zero-class-bound seeds passed the user's full-suite run.
 
 **Acceptance:** Both fuzz targets exercise valid empty Format 2 tables when the exclusive class bound is zero, and any accepted result maps every glyph to implicit class zero.
 
@@ -1575,7 +1575,7 @@
 - [x] Add a missing-region-reference regression and a compact encoded fixture whose decoded row/value expansion exceeds the shared budget.
 - [x] Reuse `font_test.go`; no new test file.
 - [x] Commit directly to `main`: production `3bcd83ec`; regression `8ef33b98`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] User confirmed focused/full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full `go test ./... -json -timeout=300s` suite passes on 2026-12-28. The extent helper rejects invalid region references and excessive decoded-value expansion before callers validate sibling structures.
 
@@ -1585,7 +1585,7 @@
 - [x] Fix the compile-time overflow in the existing support-coordinate regression: encode signed -16385 using its 16-bit representation `0xbfff` instead of converting an out-of-range constant through `int16`.
 - [x] Keep the test in the existing `TestItemVariationStoreEncodedLengthRejectsTruncatedExtents`; no new test file.
 - [x] Commit directly to `main`: `dafd8820`.
-- [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] User confirmed full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — included in the user's successful full-suite run on 2026-12-28. This was a test-fixture compilation correction; production behavior is unchanged.
 
@@ -1597,7 +1597,7 @@
 - [x] Add a decoder regression for the lower out-of-domain encoding (-16385) in the existing `font_test.go`.
 - [x] Keep tests in the existing font test module; no new test file.
 - [x] Commit directly to `main`: implementation `f6db9ce9`; regression `8e16775e`.
-- [ ] Obtain user-local full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] User confirmed full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passes on 2026-12-28. The shared raw-integer check keeps the preflight and decoder aligned on the inclusive [-1, 1] F2DOT14 domain and support-triple ordering.
 
@@ -1609,7 +1609,7 @@
 - [x] Make HVAR/VVAR reject DeltaSetIndexMaps embedded in the declared VariationRegionList before coordinate validation or full Store decoding.
 - [x] Reuse the existing MVAR and HVAR/VVAR regression cases in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: shared range helper `56bc811b` / formatting `1fe6d905`; MVAR diagnostic preservation `41db40be`, compatibility `fa6dc6bb`; HVAR overlap preflight `88fcbe06`, compatibility `387c797a`; VVAR overlap preflight `3aea7c12`, compatibility `8a57ad1e`.
-- [ ] Obtain user-local focused and full `go test ./... -json -timeout=300s` validation; CI is ignored.
+- [x] User confirmed focused/full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passes on 2026-12-28 after the three reported regressions were fixed. MVAR preserves the RegionIndex diagnostic, and HVAR/VVAR detect map/region overlap before full Store decoding. No test file was added.
 
@@ -2540,7 +2540,7 @@
 - [x] Preserve detailed LookupList offset diagnostics while including the stable `lookup N offset out of bounds` classification expected by callers and regression tests.
 - [x] Pass the active subtest's `*testing.T` into the ChainContextPos Format 3 fixture builder so fixture failures cannot invoke `FailNow` on the parent test.
 - [x] Keep regression coverage in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. The LookupList diagnostic classification and subtest-scoped fixture failure behavior are covered by the passing full suite.
 
@@ -2634,7 +2634,7 @@
 - [x] Exercise the existing parser using prefixes of a canonical valid Format 3 fixture, isolating each encoded boundary.
 - [x] Initialize the canonical fixture before the truncation matrix; fix the test's declaration/use ordering and format the table.
 - [x] Keep all cases in the existing `font_test.go`; no new test file, production dependency, or CI reliance.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed full local validation on 2026-12-28; CI is ignored.
 
 **Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, including the Format 3 structural truncation matrix and corrected fixture initialization. CI is ignored.
 
