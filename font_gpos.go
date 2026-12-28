@@ -2433,6 +2433,10 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				}
 			}
 			if pairs.markLigature != nil {
+				matchedBeforeLigature := make(map[int]bool, len(matched))
+				for markIndex := range matched {
+					matchedBeforeLigature[markIndex] = true
+				}
 				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
@@ -2443,8 +2447,14 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 				// A successful MarkToLigature attachment replaces an earlier
 				// MarkToBase attachment, so a later MarkToBase Lookup starts a
 				// fresh attachment origin and subtracts the run advance once.
+				// Only marks newly matched by this MarkToLigature subtable
+				// replace the previous MarkToBase attachment. Marks already
+				// claimed by a MarkToBase subtable in this same Lookup retain
+				// first-subtable precedence.
 				for markIndex := range matched {
-					delete(priorMarkToBaseAttachments, markIndex)
+					if !matchedBeforeLigature[markIndex] {
+						delete(priorMarkToBaseAttachments, markIndex)
+					}
 				}
 			}
 		}
@@ -3610,11 +3620,16 @@ func applyOpenTypeMarkToBaseWithLookupInPlace(shaped *ShapedText, lookup *gposMa
 		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
 			return errors.New("goheadless: GPOS MarkToBase mark-anchor subtraction overflow")
 		}
-		if flags == nil || !flags.priorMarkToBaseAttachments[i] {
+		if flags != nil && flags.priorMarkToBaseAttachments[i] {
+			// The earlier MarkToBase Lookup already incorporated this run
+			// advance into the mark origin. Compensate it when adding another
+			// independent anchor delta so the advance is not subtracted twice.
+			newXOffset += precedingAdvance
+		} else {
 			newXOffset -= precedingAdvance
-			if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
-				return errors.New("goheadless: GPOS MarkToBase advance adjustment overflow")
-			}
+		}
+		if err := validateGPOSMarkOffsets(newXOffset, newYOffset); err != nil {
+			return errors.New("goheadless: GPOS MarkToBase advance adjustment overflow")
 		}
 		if flags != nil && flags.priorMarkToBaseAttachments != nil {
 			flags.priorMarkToBaseAttachments[i] = true
