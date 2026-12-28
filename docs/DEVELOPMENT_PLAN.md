@@ -1,3 +1,16 @@
+## Font Stage 4306 — Verify CursivePos origins flow into MarkToMark attachments (2026-12-28)
+
+- [x] Trace selected GPOS phase order: MarkToBase/MarkToLigature, selected CursivePos and ordinary positioning, then MarkToMark.
+- [ ] Add an end-to-end synthetic selected-pass regression where CursivePos repositions a parent mark before a later MarkToMark Lookup attaches its child.
+- [ ] Assert the child inherits the parent's resolved CursivePos origin plus the MarkToMark anchor delta, with no stale phase-entry offset.
+- [ ] Run focused cross-phase GPOS tests, related cursive/mark attachment regressions, and the full local Go suite. CI results are ignored.
+
+**Status:** IN PROGRESS — phase ordering confirmed; regression pending.
+
+**Acceptance:** MarkToMark consumes the final parent origin after earlier selected CursivePos positioning, while preserving its own anchor-relative displacement.
+
+---
+
 ## Font Stage 4305 — Isolate CursivePos match state per LookupList entry (2026-12-28)
 
 - [x] Inspect selected GPOS pass state ownership and confirm cursive pair journals are keyed by original LookupList index.
