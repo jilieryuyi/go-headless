@@ -1,3 +1,18 @@
+## Stage 450 — Complete the MarkToBase attachment atomicity regression matrix
+
+- [x] Add MarkToBase to the shared Anchor format-2 late-failure atomicity suite already covering MarkToLigature, MarkToMark, and Cursive.
+- [x] Make the first MarkToBase attachment succeed and the later attachment fail on an invalid base Anchor point.
+- [x] Assert the full shaped run and pre-existing attachment flags remain unchanged after the error.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `5e4e15d2`.
+- [ ] Run the focused attachment atomicity test and full local suite.
+
+**Status:** IN PROGRESS — MarkToBase now participates in the same cross-attachment failure regression matrix as the other attachment lookup types. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** MarkToBase must provide the same all-or-nothing cluster and attachment-flag behavior as MarkToLigature, MarkToMark, and Cursive when a later Anchor format-2 resolution fails.
+
+---
+
 ## Stage 449 — Roll back MarkToBase attachment flags when a later anchor fails
 
 - [x] Clone occurrence-level attachment flags before applying a MarkToBase subtable, matching MarkToLigature and MarkToMark transaction behavior.
