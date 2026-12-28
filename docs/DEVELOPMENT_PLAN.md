@@ -3,7 +3,7 @@
 - [x] Replace pairwise GPOS Feature payload overlap comparisons with a sorted interval sweep, preserving detection of partial and nested overlaps.
 - [x] Add a 2,048-record reverse-physical-order GPOS FeatureList regression to existing `font_test.go`; verify complete directory validation and selected feature output.
 - [x] Commit implementation directly to `main`: `c99d9ad4`.
-- [x] Commit scale regression directly to `main`: `0a64ee92`.
+- [x] Commit scale regression directly to `main`: `eb759410` (fixture layout corrected in follow-up).
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
 **Status:** IN PROGRESS — GPOS FeatureList overlap validation now uses an O(n log n) sorted interval sweep; awaiting user-local full-suite validation.
