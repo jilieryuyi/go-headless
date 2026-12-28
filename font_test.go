@@ -42753,7 +42753,7 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	// Measure the membership-strategy crossover across realistic Coverage
 	// cardinalities and hit distributions. Each strategy sees identical sorted
 	// candidate sets; only the parser-proven sorted-set hint differs.
-	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256} {
+	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 4096} {
 		for _, distribution := range []struct {
 			name          string
 			glyph         uint16
