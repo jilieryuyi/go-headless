@@ -55706,6 +55706,110 @@ func TestGPOSChainedContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) 
 	}
 }
 
+// TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs verifies
+// that ChainContextPos matching skips ignored marks consistently in
+// backtrack, subsequent input, and lookahead sequences.
+func TestGPOSChainedContextualLookupFlagFiltersSurroundingGlyphs(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 0, 3},
+		hasGlyphClassDef: true,
+	}
+	tests := []struct {
+		name       string
+		clusters   []ShapedCluster
+		rule       gposContextRule
+		target     uint16
+		wantTarget int
+	}{
+		{
+			name: "backtrack",
+			clusters: []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: 2, HasGlyph: true},
+				{GlyphID: 10, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Backtrack: [][]uint16{{9}},
+				Input:     [][]uint16{{10}},
+				Records:   []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			},
+			target:     10,
+			wantTarget: 2,
+		},
+		{
+			name: "subsequent input",
+			clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 2, HasGlyph: true},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Input: [][]uint16{{10}, {11}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 1, LookupListIndex: 1},
+				},
+			},
+			target:     11,
+			wantTarget: 2,
+		},
+		{
+			name: "lookahead",
+			clusters: []ShapedCluster{
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 2, HasGlyph: true},
+				{GlyphID: 11, HasGlyph: true},
+			},
+			rule: gposContextRule{
+				Input:     [][]uint16{{10}},
+				Lookahead: [][]uint16{{11}},
+				Records:   []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			},
+			target:     10,
+			wantTarget: 0,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			parent := gposPairLookup{
+				lookupListIndex:  0,
+				lookupFlag:       0x0008, // IgnoreMarks
+				glyphDefinition:  gdef,
+				chainedContextual: []gposContextRule{tt.rule},
+			}
+			child := gposPairLookup{
+				lookupListIndex: 1,
+				single:          map[uint16]gposPairAdjustment{tt.target: {XPlacement: 31}},
+			}
+			lookups := []gposPairLookup{parent, child}
+
+			// Without IgnoreMarks the intervening mark is visible and breaks
+			// the requested backtrack/input/lookahead sequence.
+			control := append([]ShapedCluster(nil), tt.clusters...)
+			lookups[0].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered ChainContextPos control: %v", err)
+			}
+			if control[tt.wantTarget].XOffset != 0 {
+				t.Fatalf("unfiltered ChainContextPos unexpectedly crossed mark: target XOffset = %g", control[tt.wantTarget].XOffset)
+			}
+
+			lookups[0] = parent
+			got := append([]ShapedCluster(nil), tt.clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute ChainContextPos with IgnoreMarks: %v", err)
+			}
+			if got[tt.wantTarget].XOffset != 31 {
+				t.Fatalf("ChainContextPos failed to skip ignored mark in %s: target XOffset = %g, want 31; clusters=%+v", tt.name, got[tt.wantTarget].XOffset, got)
+			}
+			for i, cluster := range got {
+				if cluster.GlyphID == 2 && cluster.XOffset != 0 {
+					t.Fatalf("ignored mark at cluster %d was unexpectedly positioned: %+v", i, cluster)
+				}
+			}
+		})
+	}
+}
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
