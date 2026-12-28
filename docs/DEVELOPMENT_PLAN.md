@@ -1,3 +1,19 @@
+## Font Stage 4321 — Verify per-Lookup normalized-coordinate snapshots (2026-12-28)
+
+- [x] Extend the existing PairPos cross-Lookup cache-isolation regression with a caller-owned normalized-coordinate slice.
+- [x] Mutate the caller slice after constructing two Lookup contexts and assert each context retains its own copied coordinate vector.
+- [x] Assert distinct Lookup contexts do not share coordinate-slice backing storage; retain the existing independent VariationIndex result assertions for coordinates 0.25 and 0.5.
+- [x] Keep the regression in the existing `font_test.go`; no new test file.
+- [ ] Run the focused PairPos cache-isolation test, related VariationIndex tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `c6d7a978745aa648eb079f3bdbd4eac24fdb224c`.
+
+**Acceptance:** Each GPOS Lookup context owns an immutable snapshot of normalized coordinates and an independent VariationIndex cache, even when contexts originate from caller-owned slices.
+
+---
+
 ## Font Stage 4320 — Verify successful direct CursivePos cache isolation (2026-12-28)
 
 - [x] Extend the existing CursivePos VariationIndex rollback test's successful control to seed a caller-owned cache before invoking the public wrapper.
