@@ -1,3 +1,14 @@
+## Font Stage 4372 — isolate retained cursive state from target pair
+
+- [x] Ensure the pre-existing cursive match-state sentinel is not the pair under test, so the target pair is eligible for CursivePos execution.
+- [x] Preserve the assertion that rollback retains the original map identity and sentinel entry.
+- [ ] Run gofmt and the focused child-context rollback test locally.
+- [ ] Run related MarkToBase, CursivePos, and contextual GPOS tests. CI results remain ignored.
+
+**Status:** TEST FIXTURE SENTINEL CORRECTED AND COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** The CursivePos entry anchor is actually evaluated and fails after the successful exit anchor cache write, while unrelated pre-existing match state remains intact.
+
 ## Font Stage 4371 — exercise reachable child Lookup partial-failure path
 
 - [x] Use a single referenced Lookup containing MarkToBase followed by CursivePos, both of which execute in the same Lookup invocation.
