@@ -1,3 +1,16 @@
+## Font Stage 4383 — validate GPOS VariationIndex cache entry integrity (2026-12-29)
+
+- [x] Validate that populated cache entries are marked as VariationIndex results and contain finite deltas.
+- [x] Validate strict lexicographic ordering of `(outerIndex, innerIndex)` keys, rejecting both descending and duplicate keys before binary-search reuse.
+- [x] Add regressions for descending keys, duplicate keys, non-VariationIndex values, and non-finite cached deltas; assert rejection does not mutate cache state.
+- [ ] Run gofmt and focused corrupt-entry regressions locally.
+- [ ] Run cache ordering, reuse, capacity, context-generation, and transaction rollback regressions. CI results remain ignored.
+
+**Status:** PRODUCTION VALIDATION AND REGRESSION TESTS COMMITTED TO MAIN; local Go formatting/runtime validation pending.
+
+**Acceptance:** Every cache entry consumed by lookup must satisfy the invariants guaranteed by successful sorted insertion; malformed entries must fail closed without mutation.
+
+---
 ## Font Stage 4382 — reject stale metadata in unbound GPOS cache state (2026-12-29)
 
 - [x] Complete the unbound-cache invariant: when `contextSet` is false, count must be zero and both the store pointer and coordinate snapshot must be nil.
