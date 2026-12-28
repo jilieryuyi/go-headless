@@ -1652,6 +1652,19 @@ func validateGPOSLookupExecutionFlag(lookup gposPairLookup) error {
 	return validateGPOSLookupFlag(lookup.lookupFlag, lookup.markFilteringSet, lookup.glyphDefinition)
 }
 
+func applyGPOSReferencedLookupAtWithContexts(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, lookupContexts map[int]*gposDeviceContext, deviceContexts ...*gposDeviceContext) error {
+	if depth > maxGPOSContextualLookupDepth {
+		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
+	}
+	for _, lookup := range allLookups {
+		if lookup.lookupListIndex == lookupListIndex {
+			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return err }
+		}
+	}
+	entry := collectGPOSLookupEntry(allLookups, lookupListIndex)
+	return applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, allLookups, entry, lookupListIndex, target, scale, active, depth, lookupContexts, deviceContexts...)
+}
+
 func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
@@ -1692,6 +1705,10 @@ func applyGPOSReferencedLookupAtValidated(clusters []ShapedCluster, allLookups [
 // retained for resolving nested PosLookupRecords; lookupEntry is the compact
 // ordered set of subtables belonging to the current entry.
 func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
+	return applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters, allLookups, lookupEntry, lookupListIndex, target, scale, active, depth, nil, deviceContexts...)
+}
+
+func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedCluster, allLookups, lookupEntry []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, lookupContexts map[int]*gposDeviceContext, deviceContexts ...*gposDeviceContext) error {
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1702,7 +1719,13 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	// child Lookup its own cache instead of inheriting the parent's cache (or
 	// mutating a cache supplied by a direct caller). Subtables within this
 	// child entry still share the isolated cache for this execution.
-	lookupDeviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+	lookupDeviceContext, hasLookupContext := lookupContexts[lookupListIndex]
+	if !hasLookupContext {
+		lookupDeviceContext = gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+		if lookupContexts != nil {
+			lookupContexts[lookupListIndex] = lookupDeviceContext
+		}
+	}
 	found := false
 	for _, lookup := range lookupEntry {
 		found = true
@@ -2248,10 +2271,15 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 				// Pair, attachment, cursive, and nested contextual dependencies
 				// retain full-run staging because they may touch neighboring glyphs.
 				staged := append([]ShapedCluster(nil), clusters...)
+				// Repeated PosLookupRecords that reference the same child
+				// Lookup within this matched parent rule share one child cache.
+				// The map is local to the rule, so parent/child and separate
+				// parent-rule executions remain isolated.
+				childLookupContexts := make(map[int]*gposDeviceContext)
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)
 					target := inputIndices[sequence]
-					if err := applyGPOSReferencedLookupAt(staged, allLookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+					if err := applyGPOSReferencedLookupAtWithContexts(staged, allLookups, int(record.LookupListIndex), target, scale, active, depth+1, childLookupContexts, deviceContext); err != nil {
 						return false, position, err
 					}
 				}
