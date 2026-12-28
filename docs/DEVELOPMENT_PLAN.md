@@ -12611,3 +12611,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
 
 **Acceptance:** Selected ordinary GPOS ValueRecords must share memoized VariationIndex results only within their LookupList entry, and must never mutate a caller-owned cache. Each distinct LookupList entry receives an independent cache.
+
+
+### Stage 4174 — nested PosLookupRecord cache ownership (2026-12-28)
+
+- [x] Audit recursive PosLookupRecord execution and identify that non-contextual child SinglePos/PairPos and attachment/cursive paths inherited the parent's VariationIndex cache.
+- [x] Give each referenced LookupList entry an isolated cache derived from the parent positioning context; keep cache reuse within the child entry and prevent mutation of parent/caller cache state.
+- [x] Preserve recursive contextual execution semantics: a referenced contextual Lookup establishes its own complete-Lookup cache scope, and deeper PosLookupRecords establish further child scopes.
+- [x] Add a regression that executes a referenced SinglePos child with a sentinel parent cache and verifies the child adjustment succeeds without modifying the parent cache.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [ ] Await user-local focused and full-suite validation; CI results are ignored.
+
+**Status:** IMPLEMENTED AND COMMITTED — local test execution is pending.
+
+**Acceptance:** A PosLookupRecord child Lookup must not mutate or reuse the parent's VariationIndex memoization state. The child may share its own cache across its subtables for that execution.
