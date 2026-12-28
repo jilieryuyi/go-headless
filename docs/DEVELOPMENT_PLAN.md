@@ -1,12 +1,12 @@
 ## Stage 278 — Verify GPOS Coverage glyph-index upper boundaries (2026-12-28)
 
-- [ ] Extend the existing `FuzzOpenTypeCoverageFormat1` and `FuzzOpenTypeCoverageFormat2` seeds with valid highest-representable glyph indices under `glyphCount=65535`.
-- [ ] Add boundary seeds that use glyph index `65535` and require rejection because the exclusive glyph-count bound cannot include it.
-- [ ] Preserve the existing Format 1/Format 2 differential and range/index invariants.
-- [ ] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Extend the existing `FuzzOpenTypeCoverageFormat1` and `FuzzOpenTypeCoverageFormat2` seeds with valid highest-representable glyph indices under `glyphCount=65535`.
+- [x] Add boundary seeds that use glyph index `65535` and require rejection because the exclusive glyph-count bound cannot include it.
+- [x] Preserve the existing Format 1/Format 2 differential and range/index invariants.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — boundary-focused fuzz seeds are planned; implementation and user-local validation are pending.
+**Status:** IN_PROGRESS — boundary fuzz seeds and a focused regression test are implemented; user-local full-suite validation is pending.
 
 **Acceptance:** Coverage parsing accepts glyph `65534` when `glyphCount` is `65535`, and rejects glyph `65535` for that same exclusive bound in both supported formats.
 
