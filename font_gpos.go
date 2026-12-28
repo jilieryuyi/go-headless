@@ -1608,7 +1608,6 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	return nil
 }
 
-}
 // applyGPOSContextualSparseRecords executes SinglePos and PairPos-only
 // dependency graphs with a sparse rollback journal. SinglePos mutates its
 // target cluster; PairPos mutates the target and the next non-ignored glyph.
@@ -1654,29 +1653,22 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 }
 
 func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
-	// Build ordered entry slices in one pass. PosLookupRecords often repeat
-	// the same LookupList index; reusing these slices avoids rescanning the
-	// complete parsed lookup list for every record.
-	entries := make(map[int][]gposPairLookup, len(records))
-	for _, lookup := range lookups {
-		if _, needed := entries[lookup.lookupListIndex]; !needed {
-			validatedEntries := make(map[int]struct{}, len(records))
+	// Build ordered entry slices for only dependencies referenced by this
+	// rule. One pass over parsed lookups preserves each entry's subtable order.
+	needed := make(map[int]struct{}, len(records))
 	for _, record := range records {
-				if int(record.LookupListIndex) == lookup.lookupListIndex {
-					entries[lookup.lookupListIndex] = append(entries[lookup.lookupListIndex], lookup)
-					break
-				}
-			}
-		} else {
+		needed[int(record.LookupListIndex)] = struct{}{}
+	}
+	entries := make(map[int][]gposPairLookup, len(needed))
+	for _, lookup := range lookups {
+		if _, ok := needed[lookup.lookupListIndex]; ok {
 			entries[lookup.lookupListIndex] = append(entries[lookup.lookupListIndex], lookup)
 		}
 	}
+	validatedEntries := make(map[int]struct{}, len(entries))
 	for _, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		entry, exists := entries[lookupListIndex]
-		if !exists {
-			return false, nil
-		}
+		entry := entries[lookupListIndex]
 		if len(entry) == 0 {
 			return false, nil
 		}
@@ -1684,7 +1676,9 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			continue
 		}
 		for _, lookup := range entry {
-			if err := validateGPOSLookupExecutionFlag(lookup); err != nil { return false, err }
+			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+				return false, err
+			}
 			pairPos := lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil
 			if lookup.unsupported || (lookup.single == nil && !pairPos) ||
 				lookup.markBase != nil || lookup.markLigature != nil || lookup.markMark != nil || lookup.cursive != nil ||
