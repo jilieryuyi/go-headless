@@ -2446,6 +2446,16 @@ func (s SFNTShaper) applyGPOSPairAdjustments(shaped *ShapedText, scale float64) 
 	if coordinateErr != nil { return coordinateErr }
 	deviceContext.Coordinates = coordinates
 
+	return applySelectedGPOSPositioningPass(shaped, lookups, scale, deviceContext)
+}
+
+// applySelectedGPOSPositioningPass executes the selected positioning phases as
+// one transaction. Keeping the parsed Lookup input separate makes the outer
+// transaction independently testable with focused synthetic lookup fixtures.
+func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLookup, scale float64, deviceContext *gposDeviceContext) error {
+	if shaped == nil || len(shaped.Clusters) == 0 {
+		return nil
+	}
 	// A positioning pass is atomic across selected LookupList entries. Keep
 	// every successful earlier lookup private until all later lookups succeed.
 	original := shaped
