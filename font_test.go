@@ -21317,25 +21317,31 @@ func TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences(t
 			name: "region index out of range",
 			regions: nil,
 			regionIndices: []uint16{1},
-			wantError: "region index 1 out of range",
+			wantError: "region index 1 out of range (outer index 1 inner index 1 region slot 0)",
 		},
 		{
 			name: "region axis count mismatch",
 			regions: []variationRegion{{Axes: nil}},
 			regionIndices: []uint16{0},
-			wantError: "coordinate count 1 does not match region axis count 0",
+			wantError: "ItemVariationData outer index 1 inner index 1 region index 0 slot 0: goheadless: coordinate count 1 does not match region axis count 0",
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := &itemVariationStore{
 				AxisCount: 1,
 				Regions: tc.regions,
-				Data: []itemVariationData{{
-					RegionIndices: tc.regionIndices,
-					Deltas:        [][]int32{{5}},
-				}},
+				Data: []itemVariationData{
+					{
+						RegionIndices: []uint16{0},
+						Deltas:        [][]int32{{5}},
+					},
+					{
+						RegionIndices: tc.regionIndices,
+						Deltas:        [][]int32{{5}, {5}},
+					},
+				},
 			}
-			if _, err := store.evaluateDelta(0, 0, []float64{0.5}); err == nil ||
+			if _, err := store.evaluateDelta(1, 1, []float64{0.5}); err == nil ||
 				!strings.Contains(err.Error(), tc.wantError) {
 				t.Fatalf("evaluateDelta error = %v, want %q", err, tc.wantError)
 			}
