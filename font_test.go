@@ -56059,6 +56059,11 @@ func TestGPOSNestedChainedContextualLookupFlagFiltersContextZones(t *testing.T) 
 				t.Fatalf("unknown context zone %q", tt.zone)
 			}
 			targetGlyph, targetIndex := uint16(10), 0
+			if tt.zone == "backtrack" {
+				// The contextual rule starts at glyph 10 after the backtrack
+				// sequence; the positioning record still targets that glyph.
+				targetIndex = 2
+			}
 			if tt.zone == "input" {
 				targetGlyph, targetIndex = 11, 2
 			}
