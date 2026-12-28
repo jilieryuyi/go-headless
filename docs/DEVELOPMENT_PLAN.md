@@ -8,11 +8,12 @@
 - [x] Add table-driven nested ContextPos/ChainContextPos regressions for MarkAttachmentType and UseMarkFilteringSet, each with an unfiltered execution control.
 - [x] Cover both sides of each mark-specific filter: excluded marks are skipped and matching marks still reach the referenced SinglePos child.
 - [x] Cover combined UseMarkFilteringSet + MarkAttachmentType flags, proving the filtering set takes precedence for both included and excluded marks in ContextPos and ChainContextPos.
+- [x] Reject the RightToLeft LookupFlag on ContextPos and ChainContextPos explicitly; the flag's execution semantics are supported only by CursivePos.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
 
-**Status:** IN PROGRESS — top-level and nested ContextPos/ChainContextPos IgnoreMarks regressions are committed. The nested mark-specific matrix was expanded in `dee3dca0b1ba63fe1f42f83449e69a63fa41cb32` to verify inclusion and exclusion for both filter types; commit `576b82b35251088aa4a319720fbaba899d9c04a2` adds combined-flag cases proving UseMarkFilteringSet takes precedence over MarkAttachmentType in both contextual lookup forms. The latest user-provided local run predates these tests; focused contextual and full-suite verification remain pending. CI results are ignored.
+**Status:** IN PROGRESS — top-level and nested ContextPos/ChainContextPos IgnoreMarks regressions are committed. The nested mark-specific matrix was expanded in `dee3dca0b1ba63fe1f42f83449e69a63fa41cb32` to verify inclusion and exclusion for both filter types; commit `576b82b35251088aa4a319720fbaba899d9c04a2` adds combined-flag cases proving UseMarkFilteringSet takes precedence over MarkAttachmentType in both contextual lookup forms. The latest user-provided local run predates these tests. The new RightToLeft rejection is implemented with focused regressions; focused contextual and full-suite local verification remain pending. CI results are ignored.
 
 **Acceptance:** A ContextPos/ChainContextPos Lookup must not match when its first input glyph is excluded by that Lookup's own LookupFlag. This rule applies equally to top-level and referenced contextual Lookups.
 
