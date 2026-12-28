@@ -329,6 +329,13 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 				}()
 				deadlineErr = invokePageRuntimeOwnerCallback(func() { due, ok = deadline() })
 			}()
+			// The deadline provider may block while another goroutine replaces
+			// the hooks. Do not schedule a timer from that stale snapshot: the
+			// replacement's wake notification can otherwise race a ready timer
+			// and defer the new deadline lookup until after an obsolete dispatch.
+			if !o.timerHooksVersionMatches(hooksVersion) {
+				continue
+			}
 			if deadlineErr == nil && ok {
 				delay := time.Until(due)
 				if delay < 0 {
