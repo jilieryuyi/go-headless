@@ -1,3 +1,17 @@
+## Font Stage 4377 — cover a nonmatching sibling CursivePos subtable before rollback (2026-12-29)
+
+- [x] Extend the existing referenced-Lookup rollback regression with an earlier CursivePos subtable that does not cover the target glyph pair.
+- [x] Keep both subtables within the same LookupList entry and preserve valid CursivePos-only subtable typing.
+- [x] Retain the later valid-exit/invalid-entry VariationIndex failure and caller-owned cache/map rollback assertions.
+- [ ] Run gofmt and the focused referenced-Lookup rollback regression locally.
+- [ ] Run related CursivePos, child-context, and contextual GPOS rollback tests. CI results remain ignored.
+
+**Status:** REGRESSION EXTENDED AND COMMITTED TO MAIN; local Go formatting and runtime validation remain pending.
+
+**Acceptance:** A nonmatching earlier subtable must not prevent a later sibling subtable from executing; when the later subtable fails after a successful VariationIndex cache write, the retained child context, cache backing storage, and exact cursive match-state map remain unchanged.
+
+---
+
 ## Font Stage 4376 — preserve exact CursivePos match-state values on rollback (2026-12-29)
 
 - [x] Audit the retained child-context rollback snapshot for exact map-state preservation.
