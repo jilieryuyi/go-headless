@@ -12761,3 +12761,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — PairPos regression committed; local verification pending.
 
 **Acceptance:** PairPos rollback restores a pre-existing cache generation exactly when the second ValueRecord fails after the first ValueRecord has evaluated against a different coordinate vector.
+
+
+### Stage 4185 — Verify contextual GPOS cache isolation on successful execution (2026-12-28)
+
+- [x] Add a successful contextual PairPos regression with a pre-populated caller-owned VariationIndex cache.
+- [x] Verify the nested PairPos applies the expected VariationIndex adjustment.
+- [x] Verify the contextual Lookup uses its private execution cache and leaves the caller-owned cache byte-for-byte unchanged on success.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `a4a20d2115802b7a7c43661270c9182525a2ca86`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — success-path isolation regression committed; local verification pending.
+
+**Acceptance:** Contextual GPOS execution may memoize VariationIndex results internally but must not mutate or retain the caller's cache, whether execution succeeds or fails.
