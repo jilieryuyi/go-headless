@@ -4971,6 +4971,51 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 	})
 
+	t.Run("present empty GDEF class definitions satisfy lookup flags", func(t *testing.T) {
+		tests := []struct {
+			name string
+			flag uint16
+			gdef *gposGlyphDefinition
+		}{
+			{
+				name: "empty GlyphClassDef",
+				flag: 0x0008, // IgnoreMarks.
+				gdef: &gposGlyphDefinition{hasGlyphClassDef: true},
+			},
+			{
+				name: "empty MarkAttachClassDef",
+				flag: 0x0100, // MarkAttachmentType 1.
+				gdef: &gposGlyphDefinition{hasMarkAttachClassDef: true},
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				clusters := newCluster()
+				lookups := []gposPairLookup{
+					{
+						lookupListIndex: 0,
+						contextual: []gposContextRule{{
+							Input:   [][]uint16{{7}},
+							Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+						}},
+					},
+					{
+						lookupListIndex: 1,
+						lookupFlag:      tt.flag,
+						glyphDefinition: tt.gdef,
+						single:          map[uint16]gposPairAdjustment{7: {XPlacement: 9}},
+					},
+				}
+				if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+					t.Fatalf("valid LookupFlag with present empty GDEF ClassDef: %v", err)
+				}
+				if got := clusters[0].XOffset; got != 9 {
+					t.Fatalf("referenced lookup XOffset = %v, want 9", got)
+				}
+			})
+		}
+	})
+
 	t.Run("excessive nested depth reports an error without mutation", func(t *testing.T) {
 		clusters := newCluster()
 		before := append([]ShapedCluster(nil), clusters...)
