@@ -5,9 +5,9 @@
 - [x] Retain deterministic repeat-parse and exclusive glyph-bound checks in the same fuzz target.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
 - [x] Commit directly to `main`: `2cb7481a`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — sibling-order metamorphic coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — reversed-offset sibling association, including shared Coverage offsets, passed the user-local full suite on 2026-12-28. CI is ignored.
 
 **Acceptance:** Reordering the requested child offsets must reorder the decoded result identically without changing any individual Coverage payload, including when multiple siblings alias the same offset.
 
