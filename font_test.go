@@ -46820,7 +46820,7 @@ func TestGPOSBaseMarkAndLigatureSyntheticRollbackDefense(t *testing.T) {
 
 func TestGPOSBaseMarkSubtablesUseFirstMatchingSubtable(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
-		{GlyphID: 1, HasGlyph: true, Advance: 0},
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
 		{GlyphID: 2, HasGlyph: true, Advance: 1},
 	}}
 	lookups := []gposPairLookup{
@@ -46854,10 +46854,9 @@ func TestGPOSBaseMarkSubtablesUseFirstMatchingSubtable(t *testing.T) {
 	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
 		t.Fatalf("apply same-Lookup MarkToBase subtables: %v", err)
 	}
-	// The first matching subtable wins. Include the base's run advance in
-	// the expected origin so the assertion remains valid if the fixture's
-	// advance is adjusted while investigating shaping-origin semantics.
-	wantX, wantY := 20-1-shaped.Clusters[0].Advance, 30-2
+	// The first matching subtable wins. Its X offset includes the ten-unit
+	// base advance exactly once: 20 - 1 - 10 = 9.
+	wantX, wantY := 9.0, 28.0
 	// The later subtable's distinct anchors must not replace this result.
 	if got := shaped.Clusters[1]; got.XOffset != wantX || got.YOffset != wantY {
 		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want (%g,%g)", got.XOffset, got.YOffset, wantX, wantY)
