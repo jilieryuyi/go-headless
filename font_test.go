@@ -43759,3 +43759,45 @@ func BenchmarkOpenTypeGPOSValueRecordExecution(b *testing.B) {
 		})
 	}
 }
+
+
+func BenchmarkOpenTypeGPOSPairValueRecordsExecution(b *testing.B) {
+	device := &gposDeviceTable{StartSize: 12, EndSize: 12, DeltaFormat: 1, Deltas: []int16{1}}
+	for _, tc := range []struct {
+		name    string
+		value   gposPairAdjustment
+		context *gposDeviceContext
+	}{
+		{
+			name: "base_fields",
+			value: gposPairAdjustment{
+				XPlacement: 2, YPlacement: -1, XAdvance: 3, YAdvance: 1,
+				SecondXPlacement: -2, SecondYPlacement: 1, SecondXAdvance: -3, SecondYAdvance: -1,
+				SecondValueRecordPresent: true,
+			},
+		},
+		{
+			name: "device_adjustments",
+			value: gposPairAdjustment{
+				XAdvance: 3, SecondYPlacement: -1, SecondValueRecordPresent: true,
+				Devices: [8]*gposDeviceTable{device, nil, nil, nil, nil, device},
+			},
+			context: &gposDeviceContext{PPEM: 12},
+		},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			left, right := ShapedCluster{Advance: 100}, ShapedCluster{Advance: 100}
+			if err := applyOpenTypeGPOSPairValueRecords(&left, &right, tc.value, 1, tc.context); err != nil {
+				b.Fatalf("validate benchmark fixture: %v", err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				left, right = ShapedCluster{Advance: 100}, ShapedCluster{Advance: 100}
+				if err := applyOpenTypeGPOSPairValueRecords(&left, &right, tc.value, 1, tc.context); err != nil {
+					b.Fatalf("execute PairPos ValueRecords: %v", err)
+				}
+			}
+		})
+	}
+}
