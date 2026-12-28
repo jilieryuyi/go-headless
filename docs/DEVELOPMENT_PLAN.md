@@ -15677,3 +15677,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** CACHE-IDENTITY REGRESSIONS COMMITTED; local Go execution and formatting validation pending. No production behavior changed; CI remains ignored.
 
 **Commit:** `fa781c2a7685d175b109fed2e703552eb7b2741d`.
+
+
+## Font Stage 4347 — correct MarkToMark regression geometry (2026-12-28)
+
+- [x] Reconcile the user's focused test failure: the wrapper and cache assertions were reached successfully, but the new fixture expected an incorrect glyph offset.
+- [x] Correct both first-pass and repeated-pass expectations to XOffset 3, accounting for the parent advance subtraction in MarkToMark positioning (parent anchor 10 + VariationIndex delta 4 − mark anchor 1 − parent advance 10).
+- [x] Keep the fix isolated to the existing regression test; no production code changed.
+- [ ] Re-run the exact focused command supplied by the user.
+- [ ] After focused tests pass, run the full local Go suite.
+
+**Status:** TEST EXPECTATION CORRECTED FROM USER FEEDBACK; runtime revalidation pending. CI remains ignored.
+
+**Commit:** `b1d9a6bb1bb9bcfa028a8875e0aad29db3947e6d`.
