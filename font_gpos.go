@@ -2029,8 +2029,12 @@ func applyGPOSContextualLookupAtWithJournal(clusters []ShapedCluster, lookups []
 // whole-Lookup path validates once before scanning cluster positions, while
 // recursive references continue to use the validating wrapper above.
 func applyGPOSContextualLookupAtWithJournalValidated(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, int, error) {
-	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
-	return applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters, lookups, entry, lookupListIndex, position, scale, active, depth, deviceContext, transactionJournal)
+	// The single-position path scans the original lookup slice directly.
+	// Materializing a filtered entry here allocated once even for a
+	// record-free rule, whose successful execution otherwise needs no
+	// temporary storage. Whole-Lookup execution still preselects its entry
+	// once because it reuses that entry across every cluster position.
+	return applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters, lookups, nil, lookupListIndex, position, scale, active, depth, deviceContext, transactionJournal)
 }
 
 // collectGPOSLookupEntry returns the ordered subtables for one LookupList
@@ -2071,7 +2075,14 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 	active[key] = true
 	defer delete(active, key)
 
-	for _, parent := range entry {
+	parents := entry
+	if parents == nil {
+		parents = allLookups
+	}
+	for _, parent := range parents {
+		if parent.lookupListIndex != lookupListIndex {
+			continue
+		}
 		if len(parent.contextual) == 0 && len(parent.chainedContextual) == 0 {
 			continue
 		}
