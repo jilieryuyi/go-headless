@@ -19833,7 +19833,7 @@ func TestOpenTypeValueRecordDecodesAllFieldsWithoutReordering(t *testing.T) {
 	if got.XPlacement != -2 || got.YPlacement != 2 || got.XAdvance != 3 || got.YAdvance != -4 {
 		t.Fatalf("ValueRecord scalar fields = (%d,%d,%d,%d), want (-2,2,3,-4)", got.XPlacement, got.YPlacement, got.XAdvance, got.YAdvance)
 	}
-	if got.DeviceOffsets != [4]uint16{20, 22, 24, 26} {
+	if got.DeviceOffsets != [8]uint16{20, 22, 24, 26} {
 		t.Fatalf("ValueRecord Device offsets = %v, want [20 22 24 26]", got.DeviceOffsets)
 	}
 	if _, err := parseOpenTypeValueRecord(data[:14], 0x00ff); err == nil {
