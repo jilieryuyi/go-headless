@@ -1,3 +1,15 @@
+## Stage 294 — Cover every maximum ClassDef Format 2 final-record truncation (2026-12-28)
+
+- [x] Extend the existing ClassDef Format 2 maximum-count fuzz fixture with all six incomplete suffix lengths (1 through 6 bytes) of its final record.
+- [x] Retain the complete 65,535-record table as the positive control and reuse existing parser differential, bounds, and offset checks.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `f4cd006f`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — every incomplete suffix length for the final six-byte record is now a fuzz seed; awaiting local full-suite validation.
+
+**Acceptance:** The complete maximum-count table remains accepted, while truncations missing 1–6 bytes of the final record are safely rejected.
+
 ## Stage 293 — Fuzz maximum OpenType ClassDef Format 2 record extent (2026-12-28)
 
 - [x] Add a valid Format 2 table with the maximum 65,535 ordered one-glyph ranges spanning glyph IDs 0 through 65,534.
