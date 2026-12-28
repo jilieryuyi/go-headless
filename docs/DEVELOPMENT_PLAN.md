@@ -1,3 +1,15 @@
+### Stage 4204 — Require exact outline-resolution errors in attachment rollback regressions (2026-12-28)
+
+- [x] Tighten MarkToMark and CursivePos rollback regressions to require the exact Anchor Format 2 missing-outline-context error, not merely any non-nil error.
+- [x] Restore the lookup-slice closing delimiters in both tests and inspect the complete remote function bodies after commit.
+- [x] Preserve the existing caller-owned cluster equality assertions; no production behavior change or new test file.
+- [ ] Run the focused MarkToMark, CursivePos, and BaseMark rollback tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — assertion and syntax corrections are committed directly to `main` as `70ef22c6` and `7311fbc5`. Remote source inspection is complete; local Go verification remains pending. CI results are ignored.
+
+**Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
+
+---
 ### Stage 4203 — Verify BaseMark rollback fixture reports unresolved outline point (2026-12-28)
 
 - [x] Audit the existing cross-Lookup BaseMark rollback regression and confirm the later Lookup uses Anchor Format 2 without an outline context.
@@ -19,7 +31,7 @@
 - [ ] Run focused CursivePos transaction tests and the full local Go test suite.
 
 **Status:** IN PROGRESS — regression committed directly to `main`; local verification is pending. No production change was justified by the audit. CI results are ignored.
-- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure uses Anchor Format 2 with `PointIndex: 0` and no outline context. Its assertion now checks the exact point-resolution error rather than accepting any error. The test must be rerun locally.
+- **Follow-up correction:** the initial regression used `math.NaN()` for an `int16` design-unit coordinate and therefore did not compile. The later-subtable failure uses Anchor Format 2 with `PointIndex: 0` and no outline context. Its assertion now checks the exact point-resolution error rather than accepting any error. The final assertion block was restored with the proper lookup-slice boundary and committed as `7311fbc5`. The test must be rerun locally.
 
 
 **Acceptance:** A later CursivePos subtable failure cannot expose earlier subtable positioning from the same selected GPOS pass.
@@ -34,7 +46,7 @@
 - [x] Replace the invalid `math.NaN()` coordinate (the anchor coordinate is `int16`) with the runtime-invalid Anchor Format 2 fixture; no production-code change is required.
 - [ ] Run focused MarkToMark transaction tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — test fixture compile error corrected and committed directly to `main` as `14ae5fae`. Repeated local feedback (including the latest focused MarkToMark/Cursive run) still reports `math.NaN()` at `font_test.go:33292`. I re-fetched `font_test.go` from the current `main` HEAD `3f573ff6e52eca88a8fb6d9577b05ae832b1265f` and verified the exact corresponding MarkToMark fixture is `3: {{AnchorFormat: 2, X: 5, Y: 6}}`; the surrounding test has no `math.NaN()` value. The Cursive fixture likewise uses `AnchorFormat: 2, PointIndex: 0`. The local test source therefore still differs from the current remote file. In this follow-up, the MarkToMark fixture was made more explicit: Anchor Format 2 now sets `PointIndex: 0` (its actual payload field) rather than unused coordinate members, committed as `fdb808ae`. Current `main` contains no `math.NaN()` in this test and the complete file still has other legitimate NaN validation cases. The local checkout must pull this new commit before the reported compile error can disappear; compare `git rev-parse HEAD` and the exact test body after syncing. Local execution is unavailable through the repository interface; CI results are ignored.
+**Status:** IN PROGRESS — the invalid `math.NaN()` fixture was replaced by Anchor Format 2 with `PointIndex: 0`, then the regression was tightened to require the exact missing-outline-context error. The latest assertion/syntax repair is committed directly to `main` as `7311fbc5`; remote source inspection confirms the lookup slice is closed correctly and the caller-owned cluster rollback assertion remains. Local execution is still pending; CI results are ignored.
 
 **Acceptance:** A failure in any later MarkToMark subtable rolls back all earlier subtable positioning in the phase.
 
