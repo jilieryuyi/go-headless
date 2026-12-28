@@ -46442,3 +46442,44 @@ func TestSelectedGPOSPositioningPassRollsBackBaseMarkWhenMarkToMarkFails(t *test
 		t.Fatalf("MarkToMark failure committed earlier BaseMark positioning:\nbefore: %#v\nafter:  %#v", before, shaped.Clusters)
 	}
 }
+
+
+func TestSelectedGPOSValueRecordsDoNotMutateCallerVariationCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	deviceContext := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache,
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 1, HasGlyph: true, Advance: 20},
+	}}
+	lookups := []gposPairLookup{{
+		lookupListIndex: 4,
+		featureSelected: true,
+		single: map[uint16]gposPairAdjustment{
+			1: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+		},
+	}}
+
+	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, deviceContext); err != nil {
+		t.Fatalf("apply selected SinglePos lookup: %v", err)
+	}
+	if shaped.Clusters[0].Advance != 14 || shaped.Clusters[1].Advance != 24 {
+		t.Fatalf("SinglePos advances = (%v,%v), want (14,24)", shaped.Clusters[0].Advance, shaped.Clusters[1].Advance)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("selected GPOS pass mutated caller-owned VariationIndex cache: got %+v want %+v", callerCache, beforeCache)
+	}
+}
