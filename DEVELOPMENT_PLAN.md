@@ -1,3 +1,15 @@
+## Font Stage 4126 — Index top-level GSUB ExtensionSubst sibling bounds (2026-12-28)
+
+- [x] Replace both top-level ExtensionSubst Lookup-start scans with binary search.
+- [x] Preserve table-scoped fallback behavior for legacy nested fixtures.
+- [x] Retain existing ExtensionSubst regression coverage.
+- [x] Commit directly to `main`: `cd9c7817`.
+- [ ] Obtain user-local full-suite validation; CI is ignored.
+
+**Status:** IN_PROGRESS — ExtensionSubst sibling-boundary lookup is indexed; awaiting local test confirmation.
+
+---
+
 ## Font Stage 4125 — Index FeatureVariations nested sibling boundaries (2026-12-28)
 
 - [x] Use binary search for ConditionSet and FeatureTableSubstitution sibling ends.
