@@ -1,3 +1,16 @@
+## Font Stage 4367 — guarantee contextual active-path cleanup at recursion limits
+
+- [x] Make active lookup-key cleanup unconditional with a deferred release immediately after key acquisition.
+- [x] Extend the existing recursion-depth regression to retain a caller-owned sentinel across a rejected over-depth traversal.
+- [x] Verify a chain ending exactly at the supported maximum depth succeeds when the same active map is reused.
+- [x] Verify rejected and successful executions leave no transient active-path entries and preserve cluster state on failure.
+- [ ] Run gofmt and focused recursion-depth / contextual-cycle tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local formatting and runtime validation remain pending.
+
+**Acceptance:** Recursion depth N is accepted while N+1 is rejected without contaminating reusable caller state; every acquired active key is released on function exit.
+
 ## Font Stage 4366 — prove contextual cycle paths are reusable after repair
 
 - [x] Add direct and indirect contextual-cycle cases using a caller-owned active-path map.

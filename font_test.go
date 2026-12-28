@@ -19238,14 +19238,36 @@ func TestOpenTypeGPOSContextualLookupDepthLimit(t *testing.T) {
 		lookupListIndex: len(lookups)-1,
 		single: map[uint16]gposPairAdjustment{10: {XPlacement: 1}},
 	}
-	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+	active := make(map[gposContextualExecutionKey]bool)
+	sentinel := gposContextualExecutionKey{lookupListIndex: 99, position: 0}
+	active[sentinel] = true
+	before := append([]ShapedCluster(nil), clusters...)
+	if _, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0); err == nil {
 		t.Fatal("excessively deep contextual lookup unexpectedly executed")
 	}
-	if clusters[0].XOffset != 0 {
-		t.Fatalf("depth-limited contextual lookup changed positioning: %v", clusters[0].XOffset)
+	if len(active) != 1 || !active[sentinel] {
+		t.Fatalf("depth failure corrupted caller-owned active path: %#v", active)
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("depth-limited contextual lookup changed positioning: got %#v, want %#v", clusters, before)
+	}
+	delete(active, sentinel)
+
+	// Shorten the chain by one edge so its terminal SinglePos executes at
+	// exactly the supported maximum depth. Reuse the same active map.
+	lookups[maxGPOSContextualLookupDepth].single = map[uint16]gposPairAdjustment{10: {XPlacement: 4}}
+	lookups[maxGPOSContextualLookupDepth].contextual = nil
+	matched, _, err := applyGPOSContextualLookupAt(clusters, lookups, 0, 0, 1, active, 0)
+	if err != nil {
+		t.Fatalf("lookup chain ending at maximum supported depth: %v", err)
+	}
+	if !matched || clusters[0].XOffset != 4 {
+		t.Fatalf("maximum-depth result = matched %v, XOffset %v; want true and 4", matched, clusters[0].XOffset)
+	}
+	if len(active) != 0 {
+		t.Fatalf("maximum-depth execution leaked active path: %#v", active)
 	}
 }
-
 
 func TestOpenTypeGPOSNestedContextualLookupFallsThroughUnmatchedSubtable(t *testing.T) {
 	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
