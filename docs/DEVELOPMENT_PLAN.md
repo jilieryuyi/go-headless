@@ -1,3 +1,19 @@
+## Font Stage 4416 — isolate nested ContextPos LookupFlag base/ligature filters (2026-12-29)
+
+- [x] Add a referenced ContextPos regression for IgnoreBaseGlyphs on its own input start glyph.
+- [x] Add a referenced ChainContextPos regression for IgnoreBaseGlyphs on its own input start glyph.
+- [x] Cover IgnoreLigatures for both nested contextual lookup forms.
+- [x] Prove each nested lookup executes with its own filter disabled, then suppresses its child action when enabled.
+- [x] Keep all cases in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused nested contextual LookupFlag tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses` in commit `cf1380b8832310ac626c93b707adcfc085c4b8c5`. Four cases cover IgnoreBaseGlyphs and IgnoreLigatures on referenced ContextPos and ChainContextPos entries. Each case first proves the nested rule reaches its SinglePos child without the flag, then verifies the nested lookup's own flag suppresses that child without mutating the run. The parent lookup has no filter, explicitly checking that filtering belongs to the referenced lookup rather than being inherited from the parent. No production code or new test file was added. Local formatting and runtime verification remain pending because this session has GitHub repository operations but no local Go checkout/test runner; CI results are intentionally ignored.
+
+**Acceptance:** A referenced contextual Lookup applies its own GDEF class filtering to its start glyph; parent LookupFlag state does not replace or leak into the child Lookup's filtering policy.
+
+---
+
 ## Font Stage 4415 — cover base/ligature LookupFlag traversal in ChainContextPos (2026-12-29)
 
 - [x] Cover IgnoreBaseGlyphs exclusion in Backtrack, subsequent Input, and Lookahead.
