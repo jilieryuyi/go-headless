@@ -12,6 +12,8 @@
 
 **Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
 
+**Commit:** `d8f9b6858ed1740778f6ba49a1a38dc9eef9d6db`.
+
 **Acceptance:** Empty MultipleSubst deletion inside a nested ChainContextSubst updates the parent source-position mapping, so subsequent parent SequenceIndex actions target the correct surviving glyph and preserve source metadata.
 
 
