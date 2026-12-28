@@ -26872,6 +26872,66 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedMultipleExpansion(t *testing.
 	}
 }
 
+func TestOpenTypeGSUBParentContextRemapsAfterNestedChainExpansion(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true, BreakAfter: true},
+	}
+	root := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 2, LookupListIndex: 12},
+		},
+	}
+	nested := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+		},
+	}
+	var path openTypeGSUBNestedLookupPath
+	leave, err := path.enter(0, 0)
+	if err != nil {
+		t.Fatalf("enter root lookup: %v", err)
+	}
+	matched, removed, applyErr := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, root,
+		map[uint16]openTypeSingleSubstitutionLookup{12: {{3: 30}}},
+		map[uint16]openTypeMultipleSubstitutionLookup{9: {{1: []uint16{10, 11}}}},
+		nil, nil, nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{7: {nested}},
+		0, 0, nil,
+		map[uint16]uint16{7: 0, 9: 0, 12: 0}, nil,
+		&path, 0,
+	)
+	leave()
+	if applyErr != nil {
+		t.Fatalf("execute parent ContextSubst after nested ChainContextSubst expansion: %v", applyErr)
+	}
+	if !matched {
+		t.Fatal("root ContextSubst did not match")
+	}
+	if len(removed) != 0 {
+		t.Fatalf("nested chain expansion unexpectedly removed source positions: %v", removed)
+	}
+	wantGlyphs := []uint16{10, 11, 2, 30, 4}
+	wantTexts := []string{"a", "", "b", "c", "d"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("nested chain expansion produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+	if !clusters[4].BreakAfter {
+		t.Fatalf("nested chain expansion lost trailing BreakAfter metadata: %#v", clusters[4])
+	}
+}
+
 func TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}, BreakAfter: true},
