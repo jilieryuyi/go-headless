@@ -1646,7 +1646,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	// child Lookup its own cache instead of inheriting the parent's cache (or
 	// mutating a cache supplied by a direct caller). Subtables within this
 	// child entry still share the isolated cache for this execution.
-	lookupDeviceContext := gposLookupDeviceContext(lookupDeviceContext)
+	lookupDeviceContext := gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
 	found := false
 	for _, lookup := range lookupEntry {
 		found = true
