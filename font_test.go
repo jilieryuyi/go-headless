@@ -61484,8 +61484,8 @@ func TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors(t *testing.T) {
 			name: "MarkAttachmentType",
 			flag: 0x0200, // MarkAttachmentType 2.
 			gdef: &gposGlyphDefinition{
-				glyphClasses:          []uint16{0, 0, 0, 0, 3},
-				markAttachClasses:     []uint16{0, 0, 0, 0, 1},
+				glyphClasses:          []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3},
+				markAttachClasses:     []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
 				hasGlyphClassDef:      true,
 				hasMarkAttachClassDef: true,
 			},
@@ -61494,7 +61494,7 @@ func TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors(t *testing.T) {
 			name: "UseMarkFilteringSet",
 			flag: 0x0010,
 			gdef: &gposGlyphDefinition{
-				glyphClasses:     []uint16{0, 0, 0, 0, 3},
+				glyphClasses:     []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3},
 				markGlyphSets:    [][]uint16{{12}},
 				hasGlyphClassDef: true,
 			},
