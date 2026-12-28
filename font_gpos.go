@@ -388,11 +388,15 @@ func applyOpenTypeGPOSValueRecord(cluster *ShapedCluster, value gposPairAdjustme
 	if cluster == nil {
 		return nil
 	}
-	var variationCache gposVariationDeviceCache
+	var localCache gposVariationDeviceCache
+	cache := &localCache
+	if context != nil && context.variationCache != nil {
+		cache = context.variationCache
+	}
 	return applyOpenTypeGPOSValueRecordFields(cluster, [4]float64{
 		float64(value.XPlacement), float64(value.YPlacement),
 		float64(value.XAdvance), float64(value.YAdvance),
-	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, &variationCache)
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, cache)
 }
 
 // applyOpenTypeGPOSValueRecordFields applies one four-coordinate ValueRecord
@@ -501,11 +505,15 @@ func applyOpenTypeGPOSPairValueRecords(left, right *ShapedCluster, value gposPai
 		return errors.New("goheadless: GPOS PairPos requires two glyph clusters")
 	}
 	updatedLeft, updatedRight := *left, *right
-	var variationCache gposVariationDeviceCache
+	var localCache gposVariationDeviceCache
+	cache := &localCache
+	if context != nil && context.variationCache != nil {
+		cache = context.variationCache
+	}
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedLeft, [4]float64{
 		float64(value.XPlacement), float64(value.YPlacement),
 		float64(value.XAdvance), float64(value.YAdvance),
-	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, &variationCache); err != nil {
+	}, [4]*gposDeviceTable{value.Devices[0], value.Devices[1], value.Devices[2], value.Devices[3]}, scale, context, cache); err != nil {
 		return err
 	}
 	if err := applyOpenTypeGPOSValueRecordFields(&updatedRight, [4]float64{
@@ -2089,6 +2097,15 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntry(clusters []ShapedClust
 
 func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex int, scale float64, deviceContexts ...*gposDeviceContext) error {
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	// Share VariationIndex results across every position and recursive
+	// PosLookupRecord in this one Lookup execution, without retaining them
+	// beyond the lookup or mutating the caller-owned context.
+	if deviceContext != nil {
+		lookupContext := *deviceContext
+		var lookupCache gposVariationDeviceCache
+		lookupContext.variationCache = &lookupCache
+		deviceContext = &lookupContext
+	}
 	if len(clusters) == 0 {
 		return nil
 	}
@@ -4734,6 +4751,7 @@ type gposDeviceContext struct {
 	PPEM uint16
 	Store *itemVariationStore
 	Coordinates []float64
+	variationCache *gposVariationDeviceCache
 }
 
 // effectiveGPOSAnchorPosition applies Anchor format 3 Device and VariationIndex
