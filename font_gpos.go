@@ -1642,6 +1642,11 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 	if target < 0 || target >= len(clusters) || !clusters[target].HasGlyph {
 		return nil
 	}
+	// Every PosLookupRecord executes a distinct LookupList entry. Give that
+	// child Lookup its own cache instead of inheriting the parent's cache (or
+	// mutating a cache supplied by a direct caller). Subtables within this
+	// child entry still share the isolated cache for this execution.
+	lookupDeviceContext := gposLookupDeviceContext(lookupDeviceContext)
 	found := false
 	for _, lookup := range lookupEntry {
 		found = true
@@ -1649,7 +1654,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, deviceContexts...)
+			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, lookupDeviceContext)
 			if err != nil {
 				return err
 			}
@@ -1664,7 +1669,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 			}
 			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
 				cluster := &clusters[target]
-				return applyOpenTypeGPOSValueRecord(cluster, value, scale, firstGPOSDeviceContext(deviceContexts))
+				return applyOpenTypeGPOSValueRecord(cluster, value, scale, lookupDeviceContext)
 			}
 		}
 		if lookup.format1 != nil || lookup.classMatrix != nil {
@@ -1680,7 +1685,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 				continue
 			}
 			left, right := &clusters[target], &clusters[rightIndex]
-			return applyOpenTypeGPOSPairValueRecords(left, right, value, scale, firstGPOSDeviceContext(deviceContexts))
+			return applyOpenTypeGPOSPairValueRecords(left, right, value, scale, lookupDeviceContext)
 		}
 		// Attachment lookups operate on a run because their anchor search
 		// needs neighboring glyphs. Restrict their match state to this one
@@ -1694,13 +1699,13 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 			lookup.matchedAttachmentGlyphs = matched
 			shaped := &ShapedText{Clusters: clusters}
 			if lookup.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, deviceContexts...); err != nil { return err }
+				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if lookup.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, deviceContexts...); err != nil { return err }
+				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if lookup.markMark != nil {
-				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
+				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			}
 			if matched[target] { return nil }
 			continue
@@ -1729,7 +1734,7 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 				i = left
 			}
 			lookup.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil { return err }
 			if matched[pairKey] { return nil }
 			continue
 		}
