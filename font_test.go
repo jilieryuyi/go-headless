@@ -42821,6 +42821,53 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	}
 
 }
+func TestOpenTypeContextRuleMismatchDoesNotAllocateInputIndices(t *testing.T) {
+	rule := gposContextRule{
+		Backtrack: [][]uint16{{8}},
+		Input:     [][]uint16{{10}, {12}, {14}},
+		Lookahead: [][]uint16{{16}},
+	}
+	for _, sorted := range []bool{false, true} {
+		rule.sortedGlyphSets = sorted
+		strategy := "linear"
+		if sorted {
+			strategy = "binary"
+		}
+		t.Run(strategy, func(t *testing.T) {
+			for _, mismatch := range []string{"input_first", "input_middle", "backtrack", "lookahead"} {
+				t.Run(mismatch, func(t *testing.T) {
+					clusters := []ShapedCluster{
+						{GlyphID: 8, HasGlyph: true},
+						{GlyphID: 10, HasGlyph: true},
+						{GlyphID: 12, HasGlyph: true},
+						{GlyphID: 14, HasGlyph: true},
+						{GlyphID: 16, HasGlyph: true},
+					}
+					switch mismatch {
+					case "input_first":
+						clusters[1].GlyphID = 99
+					case "input_middle":
+						clusters[2].GlyphID = 99
+					case "backtrack":
+						clusters[0].GlyphID = 99
+					case "lookahead":
+						clusters[4].GlyphID = 99
+					}
+					allocations := testing.AllocsPerRun(100, func() {
+						_, matched := matchOpenTypeContextRuleWithLookup(clusters, 1, rule, nil)
+						if matched {
+							t.Fatal("mismatching contextual rule unexpectedly matched")
+						}
+					})
+					if allocations != 0 {
+						t.Fatalf("failed contextual match allocations = %v, want 0", allocations)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1000, HasGlyph: true},
