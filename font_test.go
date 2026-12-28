@@ -43630,8 +43630,13 @@ func BenchmarkBuildGPOSContextualDependenciesThreshold(b *testing.B) {
 
 func BenchmarkBuildGPOSContextualDependencies(b *testing.B) {
 	const recordCount = 16384
-	for _, uniqueCount := range []int{1, 4, 64, 1024, 2048} {
-		for _, pattern := range []string{"repeated", "sequential", "low_bit_correlated"} {
+	for _, uniqueCount := range []int{1, 4, 64, 1024, 2048, 4096, 8192, 16384} {
+		patterns := []string{"repeated", "sequential"}
+		if uniqueCount <= 2048 {
+			// Five fixed low bits leave at most 2,048 distinct uint16 values.
+			patterns = append(patterns, "low_bit_correlated")
+		}
+		for _, pattern := range patterns {
 			b.Run(fmt.Sprintf("records_%d/unique_%d/%s", recordCount, uniqueCount, pattern), func(b *testing.B) {
 				records := make([]gposLookupRecord, recordCount)
 				for i := range records {
