@@ -2293,7 +2293,6 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 		for last < len(lookups) && lookups[last].lookupListIndex == lookups[first].lookupListIndex {
 			last++
 		}
-		lookupIndex := lookups[first].lookupListIndex
 		matched := make(map[int]bool)
 		for i := range shaped.Clusters {
 			shaped.Clusters[i].XOffset -= contribution[i].x
@@ -2335,7 +2334,6 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 				shaped.Clusters[i].YOffset += contribution[i].y
 			}
 		}
-		_ = lookupIndex
 		first = last
 	}
 	return nil
