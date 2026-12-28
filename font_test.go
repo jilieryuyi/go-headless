@@ -39173,6 +39173,18 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	}
 	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
+	// Declared Format 2 range counts delimit the table: zero records may
+	// have sibling bytes after the header, while incomplete declared records
+	// must fail and bytes beyond a complete declared prefix must be ignored.
+	for _, seed := range [][]byte{
+		{0, 2, 0, 0, 0, 1, 0, 2, 0, 1}, // zero declared records, trailing record bytes
+		{0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0xaa, 0xbb}, // one record plus sibling bytes
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1}, // two declared records, one supplied
+		{0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1}, // three declared, two supplied
+		{0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1}, // undeclared trailing range
+	} {
+		f.Add(seed, uint16(8), uint16(2))
+	}
 	// ClassDef Format 2 ranges must be strictly ordered and non-overlapping.
 	// Exercise duplicate, descending, overlapping, adjacent, and out-of-domain pairs.
 	for _, seed := range [][]byte{
@@ -39298,6 +39310,17 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	}
 	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(2), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(2), uint16(0))
+	// Exercise declared Format 2 range-count boundaries independently of
+	// trailing sibling data in the contextual parser.
+	for _, seed := range [][]byte{
+		{0, 2, 0, 0, 0, 1, 0, 2, 0, 1},
+		{0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0xaa, 0xbb},
+		{0, 2, 0, 2, 0, 1, 0, 2, 0, 1},
+		{0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1},
+		{0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1},
+	} {
+		f.Add(seed, uint16(8), uint16(2))
+	}
 	// Mirror malformed and boundary-sensitive Format 2 range ordering seeds
 	// directly through the contextual entry point.
 	for _, seed := range [][]byte{
