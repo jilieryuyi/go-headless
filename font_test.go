@@ -26059,6 +26059,55 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+func TestApplyOpenTypeChainContextNestedLigatureRemapsLaterSequenceIndex(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true},
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 6},
+			{SequenceIndex: 3, LookupListIndex: 7},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			6: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			7: {{4: 14}},
+		},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ChainContextSubst with nested ligature and later SequenceIndex: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst rule did not match")
+	}
+	if len(removed) != 1 || removed[0] != 1 {
+		t.Fatalf("nested ligature removed source positions %v, want [1]", removed)
+	}
+	if len(clusters) != 3 || clusters[0].GlyphID != 11 || clusters[0].Text != "ab" ||
+		clusters[1].GlyphID != 3 || clusters[1].Text != "c" ||
+		clusters[2].GlyphID != 14 || clusters[2].Text != "d" {
+		t.Fatalf("later ChainContext SequenceIndex was not remapped after ligature removal: %#v", clusters)
+	}
+	if len(clusters[0].LigatureComponents) != 2 ||
+		clusters[0].LigatureComponents[0] != "a" || clusters[0].LigatureComponents[1] != "b" {
+		t.Fatalf("nested ligature source components = %#v, want [a b]", clusters[0].LigatureComponents)
+	}
+}
+
 func TestSFNTShaperExecutesChainContextSubstitutionFormat3Lookup(t *testing.T) {
 	buildFont := func(extension bool) *FontContainer {
 		put16 := func(data []byte, offset int, value uint16) { binary.BigEndian.PutUint16(data[offset:], value) }
