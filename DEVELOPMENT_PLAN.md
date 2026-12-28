@@ -28705,3 +28705,16 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 
 ---
 
+
+---
+
+## Page Stage 4133 — Reject stale Runtime timer handlers after hook replacement (2026-12-28)
+
+- [x] Add a monotonically increasing timer-hook generation protected by `timerHooksMu`; increment it on every hook update, including hook removal.
+- [x] Snapshot the hook generation alongside the deadline provider and handler used to calculate the current timer.
+- [x] Before dispatching a fired timer, verify that its captured generation is still current; skip obsolete handlers when a concurrent hook update wins the race against the wake event.
+- [x] Add a deterministic regression in the existing `page_test.go`: block the original deadline lookup, replace its hooks, release the old lookup, and assert only the replacement handler runs; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — stale-hook generation check and regression committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+
