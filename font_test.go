@@ -47095,3 +47095,72 @@ func TestGPOSBaseMarkAttachmentPhaseRollsBackEarlierMarkToBaseWhenMarkToLigature
 		t.Fatalf("failed base/ligature attachment phase leaked earlier MarkToBase positioning: got %#v, want %#v", clusters, before)
 	}
 }
+
+
+func TestGPOSMarkToMarkPassRollsBackVariationCacheAcrossLookups(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
+	first := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice}},
+		},
+		classCount: 1,
+	}
+	second := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			2: {{AnchorFormat: 3, X: 12, Y: 22, XDevice: invalidDevice}},
+		},
+		classCount: 1,
+	}
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 1, YOffset: 2},
+			{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 3, YOffset: 4},
+			{GlyphID: 3, HasGlyph: true, Advance: 1, XOffset: 5, YOffset: 6},
+		}
+	}
+	control := &ShapedText{Clusters: makeClusters()}
+	if err := applyGPOSMarkToMarkAttachments(control, []gposPairLookup{
+		{lookupListIndex: 40, featureSelected: true, markMark: first},
+	}, 1, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err != nil {
+		t.Fatalf("successful first MarkToMark Lookup control: %v", err)
+	}
+	if control.Clusters[1].XOffset == 3 && control.Clusters[1].YOffset == 4 {
+		t.Fatalf("first MarkToMark Lookup did not position its child: %+v", control.Clusters[1])
+	}
+
+	clusters := makeClusters()
+	beforeClusters := append([]ShapedCluster(nil), clusters...)
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{7},
+		innerIndices: [32]uint16{8},
+		values:       [32]gposDeviceAdjustment{{Delta: 91, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	err := applyGPOSMarkToMarkAttachments(&ShapedText{Clusters: clusters}, []gposPairLookup{
+		{lookupListIndex: 40, featureSelected: true, markMark: first},
+		{lookupListIndex: 41, featureSelected: true, markMark: second},
+	}, 1, context)
+	if err == nil {
+		t.Fatal("later MarkToMark Lookup with invalid VariationIndex unexpectedly succeeded")
+	}
+	if !reflect.DeepEqual(clusters, beforeClusters) {
+		t.Fatalf("failed MarkToMark pass committed earlier Lookup positioning: got %#v, want %#v", clusters, beforeClusters)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed MarkToMark pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+}
