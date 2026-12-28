@@ -52343,3 +52343,72 @@ func TestOpenTypeGPOSContextualLookupValidatesReservedFlagsBeforeEmptyRunNoOps(t
 		}
 	})
 }
+
+// TestOpenTypeGSUBNestedChainContextFiltersBacktrackAndLookahead verifies
+// that a nested ChainContextSubst applies its own LookupFlag while matching
+// backtrack, input, and lookahead glyph streams independently of the parent.
+func TestOpenTypeGSUBNestedChainContextFiltersBacktrackAndLookahead(t *testing.T) {
+	newClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 8, Text: "backtrack", HasGlyph: true},
+			{GlyphID: 2, Text: "backtrack-mark", HasGlyph: true},
+			{GlyphID: 1, Text: "a", HasGlyph: true},
+			{GlyphID: 2, Text: "input-mark", HasGlyph: true},
+			{GlyphID: 6, Text: "b", HasGlyph: true},
+			{GlyphID: 2, Text: "lookahead-mark", HasGlyph: true},
+			{GlyphID: 9, Text: "lookahead", HasGlyph: true},
+		}
+	}
+	parent := &openTypeContextSubstitutionRule{
+		Input:   [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Backtrack: [][]uint16{{8}},
+		Input:     [][]uint16{{1}, {6}},
+		Lookahead: [][]uint16{{9}},
+		Records:   []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 3}},
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 1, 3, 1, 1, 1, 1, 1, 1, 1},
+		hasGlyphClassDef: true,
+	}
+
+	withoutFilter := newClusters()
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&withoutFilter, 2, parent,
+		map[uint16]openTypeSingleSubstitutionLookup{3: {{6: 60}}},
+		nil, nil, nil, nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{1: {child}},
+		0, 0, gdef, map[uint16]uint16{1: 0, 3: 0}, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ChainContextSubst without child filtering: %v", err)
+	}
+	if !matched || withoutFilter[4].GlyphID != 6 {
+		t.Fatalf("unfiltered child result = matched %v clusters %#v; want parent match and unchanged glyph 6", matched, withoutFilter)
+	}
+
+	withFilter := newClusters()
+	matched, _, err = applyOpenTypeContextSubstitutionRuleGraph(
+		&withFilter, 2, parent,
+		map[uint16]openTypeSingleSubstitutionLookup{3: {{6: 60}}},
+		nil, nil, nil, nil,
+		map[uint16][]*openTypeChainContextSubstitutionRule{1: {child}},
+		0, 0, gdef, map[uint16]uint16{1: 0x0008, 3: 0}, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ChainContextSubst with child IgnoreMarks: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ContextSubst did not match its base input")
+	}
+	if withFilter[4].GlyphID != 60 {
+		t.Fatalf("child IgnoreMarks did not match filtered backtrack/input/lookahead: %#v", withFilter)
+	}
+	for _, index := range []int{1, 3, 5} {
+		if withFilter[index].GlyphID != 2 || !withFilter[index].HasGlyph {
+			t.Fatalf("child filtering mutated intervening mark at %d: %+v", index, withFilter[index])
+		}
+	}
+}

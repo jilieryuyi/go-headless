@@ -1,5 +1,19 @@
 
 
+## Font Stage 4283 — Verify nested ChainContextSubst filtering across backtrack and lookahead (2026-12-28)
+
+- [x] Extend the existing `font_test.go` module test file; no new test file.
+- [x] Add a nested ChainContextSubst fixture with ignored marks in backtrack, between input glyphs, and in lookahead.
+- [x] Compare child LookupFlag disabled/enabled behavior to prove filtering belongs to the child Lookup and does not mutate skipped mark clusters.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused nested ChainContextSubst filter regression and the existing child IgnoreMarks/MarkFilteringSet tests.
+- [ ] Run mixed ContextSubst/ChainContextSubst cycle rollback and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — focused regression committed to `main`; local formatting and execution remain pending.
+
+**Acceptance:** A nested ChainContextSubst matches filtered backtrack, input, and lookahead sequences using its own LookupFlag, while preserving skipped mark clusters and parent matching semantics.
+
+
 ## Font Stage 4282 — Validate GPOS LookupFlags before empty-run and missing-target no-ops (2026-12-28)
 
 - [x] Extend the existing `font_test.go` module test file; no new test file.
