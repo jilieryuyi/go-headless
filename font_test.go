@@ -59215,3 +59215,141 @@ func TestGPOSNestedChainedContextMarkFilteringSetPrecedenceAcrossContextZones(t 
 		})
 	}
 }
+
+ 
+// TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones verifies
+// a parent ContextPos, nested ChainContextPos, and grandchild ContextPos each
+// use the GDEF definition belonging to their own Lookup while matching context.
+func TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones(t *testing.T) {
+	tests := []struct {
+		name          string
+		zone          string
+		targetGlyph   uint16
+		targetIndex   int
+		deepClass     uint16
+		wantPosition  bool
+	}{
+		{name: "backtrack/deep ligature remains eligible", zone: "backtrack", targetGlyph: 10, targetIndex: 2, deepClass: 2, wantPosition: true},
+		{name: "backtrack/deep base is filtered", zone: "backtrack", targetGlyph: 10, targetIndex: 2, deepClass: 1},
+		{name: "input/deep ligature remains eligible", zone: "input", targetGlyph: 11, targetIndex: 2, deepClass: 2, wantPosition: true},
+		{name: "input/deep base is filtered", zone: "input", targetGlyph: 11, targetIndex: 2, deepClass: 1},
+		{name: "lookahead/deep ligature remains eligible", zone: "lookahead", targetGlyph: 10, targetIndex: 0, deepClass: 2, wantPosition: true},
+		{name: "lookahead/deep base is filtered", zone: "lookahead", targetGlyph: 10, targetIndex: 0, deepClass: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var clusters []ShapedCluster
+			middleRule := gposContextRule{Input: [][]uint16{{10}}}
+			switch tt.zone {
+			case "backtrack":
+				clusters = []ShapedCluster{
+					{GlyphID: 9, HasGlyph: true},
+					{GlyphID: 3, HasGlyph: true}, // Base in the middle GDEF, Ligature in the parent GDEF.
+					{GlyphID: 10, HasGlyph: true},
+				}
+				middleRule.Backtrack = [][]uint16{{9}}
+			case "input":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: 3, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				middleRule.Input = [][]uint16{{10}, {11}}
+				middleRule.Records = []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 2}}
+			case "lookahead":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: 3, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				middleRule.Lookahead = [][]uint16{{11}}
+			default:
+				t.Fatalf("unknown context zone %q", tt.zone)
+			}
+			if len(middleRule.Records) == 0 {
+				middleRule.Records = []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}}
+			}
+
+			// The parent calls glyph 3 a Ligature. The middle Lookup calls it
+			// a Base and must therefore skip it under IgnoreBaseGlyphs.
+			parentGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 2},
+				hasGlyphClassDef: true,
+			}
+			middleGDEF := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, 0, 0, 1},
+				hasGlyphClassDef: true,
+			}
+			// The grandchild deliberately disagrees with the middle GDEF
+			// about the target glyph. Its own classification decides whether
+			// the nested SinglePos is eligible.
+			deepClasses := []uint16{0, 0, 0, 0}
+			deepClasses[tt.targetGlyph] = tt.deepClass
+			deepGDEF := &gposGlyphDefinition{
+				glyphClasses:     deepClasses,
+				hasGlyphClassDef: true,
+			}
+			lookups := []gposPairLookup{
+				{
+					lookupListIndex: 0,
+					glyphDefinition: parentGDEF,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{10}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+					}},
+				},
+				{
+					lookupListIndex:   1,
+					lookupFlag:        0x0002, // IgnoreBaseGlyphs, using middleGDEF.
+					glyphDefinition:   middleGDEF,
+					chainedContextual: []gposContextRule{middleRule},
+				},
+				{
+					lookupListIndex:   2,
+					lookupFlag:        0x0002, // Independently filters its own start glyph.
+					glyphDefinition:   deepGDEF,
+					contextual: []gposContextRule{{
+						Input:   [][]uint16{{tt.targetGlyph}},
+						Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 3}},
+					}},
+				},
+				{
+					lookupListIndex: 3,
+					single:          map[uint16]gposPairAdjustment{tt.targetGlyph: {XPlacement: 47}},
+				},
+			}
+			if err := validateGPOSLookupFlag(0x0002, 0, middleGDEF); err != nil {
+				t.Fatalf("middle GDEF fixture does not satisfy IgnoreBaseGlyphs: %v", err)
+			}
+			if err := validateGPOSLookupFlag(0x0002, 0, deepGDEF); err != nil {
+				t.Fatalf("deep GDEF fixture does not satisfy IgnoreBaseGlyphs: %v", err)
+			}
+
+			// With the middle filter disabled, glyph 3 remains visible and
+			// blocks the ChainContextPos match in every tested zone.
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[1].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1.0); err != nil {
+				t.Fatalf("execute unfiltered middle-level %s control: %v", tt.zone, err)
+			}
+			if control[tt.targetIndex].XOffset != 0 {
+				t.Fatalf("unfiltered middle-level %s unexpectedly crossed glyph 3: %+v", tt.zone, control)
+			}
+			lookups[1].lookupFlag = 0x0002
+
+			if err := applyGPOSContextualLookup(clusters, lookups, 0, 1.0); err != nil {
+				t.Fatalf("execute three-level %s chain: %v", tt.zone, err)
+			}
+			wantOffset := float64(0)
+			if tt.wantPosition {
+				wantOffset = 47
+			}
+			if got := clusters[tt.targetIndex].XOffset; got != wantOffset {
+				t.Fatalf("three-level %s chain target XOffset = %g, want %g; deep GDEF class=%d; clusters=%+v", tt.zone, got, wantOffset, tt.deepClass, clusters)
+			}
+			if clusters[1].XOffset != 0 {
+				t.Fatalf("three-level %s chain unexpectedly positioned filtered glyph 3: %+v", tt.zone, clusters[1])
+			}
+		})
+	}
+}
