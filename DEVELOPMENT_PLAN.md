@@ -1,3 +1,18 @@
+## Font Regression Follow-up 4226 — Verify chained MarkToMark parent-origin accumulation (2026-12-28)
+
+- [x] Add a three-glyph base → parent mark → child mark regression in the existing `font_gdef_test.go`.
+- [x] Assert the parent mark receives its anchor-derived offset before the child is processed.
+- [x] Assert the child offset includes the already-resolved parent offset, both anchor pairs, and the intervening advance.
+- [x] Keep production code unchanged; the current sequential MarkToMark pass already propagates the resolved parent origin.
+- [x] Commit directly to `main`: `f9387f4e`.
+- [ ] Await focused and full local test feedback; CI is ignored.
+
+**Status:** IN PROGRESS — chained attachment regression committed. Static calculation for the fixture expects parent offset `(-55, 34)` and child offset `(-42, 56)`. Local Go tests were not run in this environment.
+
+**Validation:** `go test ./... -run '^TestApplyOpenTypeMarkToMarkResolvesChainedParentOffsets$' -count=1 -v -timeout=120s`, followed by `go test ./... -json -timeout=300s`.
+
+---
+
 ## Font Regression Follow-up 4225 — Verify MarkToMark subtable precedence and Lookup isolation (2026-12-28)
 
 - [x] Add coverage in the existing `font_gdef_test.go` for two matching MarkToMark subtables sharing one LookupList index.
