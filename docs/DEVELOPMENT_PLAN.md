@@ -1,3 +1,15 @@
+## Font Stage 4380 — protect nested contextual Lookup coordinate ownership (2026-12-29)
+
+- [x] Audit the existing nested ContextPos → referenced Lookup → grandchild Lookup cache-isolation regression.
+- [x] Extend the existing test to capture caller-context and parent-cache coordinate backing-array identities before nested execution.
+- [x] Assert nested grandchild VariationIndex evaluation preserves both caller-owned coordinate storage and the parent cache's independent coordinate snapshot.
+- [ ] Run gofmt and the focused nested contextual cache ownership test locally.
+- [ ] Run the broader GPOS contextual / VariationIndex cache regression group. CI results remain ignored.
+
+**Status:** NESTED LOOKUP COORDINATE OWNERSHIP ASSERTIONS COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** A nested grandchild Lookup may evaluate and memoize its own VariationIndex values without replacing caller-context or parent-cache coordinate backing arrays.
+
 ## Font Stage 4379 — assert GPOS rollback preserves coordinate backing arrays (2026-12-29)
 
 - [x] Review SinglePos and PairPos cache-generation rollback tests for slice-aliasing blind spots.
