@@ -12668,3 +12668,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending.
 
 **Acceptance:** A failed Anchor format 3 X/Y Device evaluation must not leave partial VariationIndex memoization state in its Lookup cache; successful X/Y evaluation continues to reuse shared cache entries.
+
+
+### Stage 4178 — Snapshot normalized coordinates when creating a GPOS Lookup context (2026-12-28)
+
+- [x] Fix shallow-copy aliasing in `gposLookupDeviceContext` by cloning the normalized coordinate slice as well as the context struct.
+- [x] Preserve Lookup execution identity when callers mutate or reuse their original coordinate slice.
+- [x] Strengthen `TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates` to assert the first Lookup's coordinate snapshot remains unchanged after caller mutation; its cached delta must remain 10 while a subsequent Lookup evaluates the updated coordinate to 5.
+- [x] Reuse `font_test.go`; no new test file or dependency.
+- [x] Commit implementation and regression directly to `main`: source `1f72865a`, test `d8587a54`.
+- [ ] Run the focused cache-scope and related GPOS cache tests, then the full local Go test suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — implementation and regression are committed; local runtime verification is pending.
+
+**Acceptance:** Each GPOS Lookup context owns an immutable snapshot of normalized coordinates for its lifetime. Mutating the caller's original coordinate slice must not alter an existing Lookup's cache identity or computed VariationIndex values.
