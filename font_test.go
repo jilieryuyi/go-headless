@@ -46336,7 +46336,7 @@ func TestGPOSMarkToMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 	}
 	invalid := &gposMarkMarkLookup{
 		marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}}},
-		mark2: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 1, X: math.NaN()}}},
+		mark2: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 2, PointIndex: 0}}},
 		classCount: 1,
 	}
 	lookups := []gposPairLookup{
@@ -46365,7 +46365,7 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 		classCount: 1,
 	}
 	second := &gposMarkBaseLookup{
-		marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: math.NaN(), Y: 3}}},
+		marks: map[uint16]gposMarkBaseRecord{3: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 2, PointIndex: 0}}},
 		bases: map[uint16][]*gposMarkBaseAnchor{2: {{AnchorFormat: 1, X: 30, Y: 40}}},
 		classCount: 1,
 	}
