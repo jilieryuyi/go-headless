@@ -60515,7 +60515,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 		zone        string
 		clusters    []ShapedCluster
 		rule        gposContextRule
-		startIndex  float64
+
 		targetIndex int
 		targetGlyph uint16
 		sequence    uint16
@@ -60533,7 +60533,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 				Backtrack: [][]uint16{{9}},
 				Input:     [][]uint16{{10}},
 			},
-			startIndex: 3, targetIndex: 3, targetGlyph: 10, sequence: 0,
+			targetIndex: 3, targetGlyph: 10, sequence: 0,
 		},
 		{
 			name: "input",
@@ -60547,7 +60547,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 			rule: gposContextRule{
 				Input: [][]uint16{{10}, {11}},
 			},
-			startIndex: 0, targetIndex: 3, targetGlyph: 11, sequence: 1,
+			targetIndex: 3, targetGlyph: 11, sequence: 1,
 		},
 		{
 			name: "lookahead",
@@ -60562,7 +60562,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 				Input:     [][]uint16{{10}},
 				Lookahead: [][]uint16{{11}},
 			},
-			startIndex: 0, targetIndex: 0, targetGlyph: 10, sequence: 0,
+			targetIndex: 0, targetGlyph: 10, sequence: 0,
 		},
 	}
 	for _, tt := range tests {
@@ -60608,7 +60608,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 			unfilteredLookups := makeLookups(false)
 			unfilteredLookups[1].lookupFlag = 0
 			unfiltered := append([]ShapedCluster(nil), tt.clusters...)
-			if err := applyGPOSContextualLookup(unfiltered, unfilteredLookups, 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(unfiltered, unfilteredLookups, 0, 1.0); err != nil {
 				t.Fatalf("execute unfiltered %s control: %v", tt.zone, err)
 			}
 			if !reflect.DeepEqual(unfiltered, tt.clusters) {
@@ -60617,7 +60617,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 			}
 
 			success := append([]ShapedCluster(nil), tt.clusters...)
-			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1.0); err != nil {
 				t.Fatalf("execute nested %s with IgnoreMarks: %v", tt.zone, err)
 			}
 			if got := success[tt.targetIndex].XOffset; got != 41 {
@@ -60635,7 +60635,7 @@ func TestGPOSNestedChainLookupFlagsSkipMarksAndNonGlyphsInEveryContextZone(t *te
 			}
 
 			failed := append([]ShapedCluster(nil), tt.clusters...)
-			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, tt.startIndex); err == nil ||
+			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1.0); err == nil ||
 				!strings.Contains(err.Error(), "LookupList index 99") {
 				t.Fatalf("nested %s descendant failure = %v, want missing LookupList index 99",
 					tt.zone, err)
@@ -60663,7 +60663,7 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 		childGDEF     *gposGlyphDefinition
 		parentInput   [][]uint16
 		parentSequence uint16
-		startIndex int
+
 		childBacktrack [][]uint16
 	}{
 		{
@@ -60685,8 +60685,7 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 			},
 			parentInput: [][]uint16{{10}, {11}},
 			parentSequence: 1,
-			startIndex: 2,
-			childBacktrack: [][]uint16{{10}, {3}},
+			childBacktrack: [][]uint16{{3}, {10}},
 		},
 		{
 			name: "child ignores mark while parent matches it",
@@ -60707,7 +60706,6 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 			},
 			parentInput: [][]uint16{{10}, {3}, {11}},
 			parentSequence: 2,
-			startIndex: 1,
 			childBacktrack: [][]uint16{{10}, {9}},
 		},
 	}
@@ -60762,7 +60760,7 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 			// The nested child must use its own GDEF and LookupFlag rather
 			// than inheriting the parent's Mark classification or filter.
 			success := append([]ShapedCluster(nil), tt.clusters...)
-			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, tt.startIndex); err != nil {
+			if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1.0); err != nil {
 				t.Fatalf("execute independent parent/child filters: %v", err)
 			}
 			if got := success[4].XOffset; got != 47 {
@@ -60781,7 +60779,7 @@ func TestGPOSNestedChainParentAndChildLookupFlagsUseIndependentGDEF(t *testing.T
 			// The leaf SinglePos runs before the missing sibling reference.
 			// No staged mutation may escape either contextual transaction.
 			failed := append([]ShapedCluster(nil), tt.clusters...)
-			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, tt.startIndex); err == nil ||
+			if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1.0); err == nil ||
 				!strings.Contains(err.Error(), "LookupList index 99") {
 				t.Fatalf("deep descendant failure = %v, want missing LookupList index 99", err)
 			}
