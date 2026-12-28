@@ -55910,6 +55910,104 @@ func TestGPOSChainedContextualLookupFlagFiltersMarksByPolicy(t *testing.T) {
 	}
 }
 
+
+// TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses verifies
+// that IgnoreBaseGlyphs and IgnoreLigatures skip excluded glyphs consistently
+// in backtrack, subsequent input, and lookahead sequences.
+func TestGPOSChainedContextualLookupFlagFiltersBaseAndLigatureClasses(t *testing.T) {
+	tests := []struct {
+		name  string
+		flag  uint16
+		glyph uint16
+		zone  string
+	}{
+		{name: "ignore base backtrack", flag: 0x0002, glyph: 1, zone: "backtrack"},
+		{name: "ignore base input", flag: 0x0002, glyph: 1, zone: "input"},
+		{name: "ignore base lookahead", flag: 0x0002, glyph: 1, zone: "lookahead"},
+		{name: "ignore ligature backtrack", flag: 0x0004, glyph: 2, zone: "backtrack"},
+		{name: "ignore ligature input", flag: 0x0004, glyph: 2, zone: "input"},
+		{name: "ignore ligature lookahead", flag: 0x0004, glyph: 2, zone: "lookahead"},
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses:     []uint16{0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+		hasGlyphClassDef: true,
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			clusters := []ShapedCluster{
+				{GlyphID: 9, HasGlyph: true},
+				{GlyphID: tt.glyph, HasGlyph: true},
+				{GlyphID: 10, HasGlyph: true},
+			}
+			rule := gposContextRule{Input: [][]uint16{{10}}}
+			switch tt.zone {
+			case "backtrack":
+				rule.Backtrack = [][]uint16{{9}}
+			case "input":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: tt.glyph, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				rule.Input = [][]uint16{{10}, {11}}
+				rule.Records = []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}}
+			case "lookahead":
+				clusters = []ShapedCluster{
+					{GlyphID: 10, HasGlyph: true},
+					{GlyphID: tt.glyph, HasGlyph: true},
+					{GlyphID: 11, HasGlyph: true},
+				}
+				rule.Lookahead = [][]uint16{{11}}
+			default:
+				t.Fatalf("unknown context zone %q", tt.zone)
+			}
+			if len(rule.Records) == 0 {
+				rule.Records = []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}}
+			}
+			targetGlyph := uint16(10)
+			targetIndex := 2
+			if tt.zone == "input" {
+				targetGlyph = 11
+			} else if tt.zone == "lookahead" {
+				targetIndex = 0
+			}
+			parent := gposPairLookup{
+				lookupListIndex:   0,
+				lookupFlag:        tt.flag,
+				glyphDefinition:   gdef,
+				chainedContextual: []gposContextRule{rule},
+			}
+			child := gposPairLookup{
+				lookupListIndex: 1,
+				single:          map[uint16]gposPairAdjustment{targetGlyph: {XPlacement: 41}},
+			}
+			lookups := []gposPairLookup{parent, child}
+
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[0].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered %s control: %v", tt.zone, err)
+			}
+			if control[targetIndex].XOffset != 0 {
+				t.Fatalf("unfiltered %s unexpectedly crossed visible glyph: XOffset = %g", tt.zone, control[targetIndex].XOffset)
+			}
+
+			lookups[0] = parent
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute %s with LookupFlag %#x: %v", tt.zone, tt.flag, err)
+			}
+			if got[targetIndex].XOffset != 41 {
+				t.Fatalf("%s failed to skip excluded glyph class: target XOffset = %g, want 41; clusters=%+v", tt.zone, got[targetIndex].XOffset, got)
+			}
+			if got[1].XOffset != 0 {
+				t.Fatalf("excluded glyph class was unexpectedly positioned: %+v", got[1])
+			}
+		})
+	}
+}
+
+
 // TestGPOSNestedContextualLookupFlagFiltersStartGlyph verifies that a
 // referenced contextual Lookup applies its own LookupFlag to the glyph at
 // the PosLookupRecord target, not just to glyphs surrounding that target.
