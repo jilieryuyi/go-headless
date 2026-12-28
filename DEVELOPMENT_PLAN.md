@@ -5,10 +5,12 @@
 - [x] Add nested child-lookup regressions where a valid first PosLookupRecord applies to the staged run and a later child fails because GlyphClassDef or MarkAttachClassDef is missing, or MarkFilteringSet is out of range.
 - [x] Verify valid child MarkAttachClassDef metadata remains executable.
 - [x] Assert failed contextual execution leaves caller clusters unchanged and clears the active contextual-execution path.
-- [x] Reuse the existing `font_test.go`; no new test file or dependency. Commits: `c8582a23`, `56f54b74`.
+- [x] Fix legacy synthetic GPOS fixtures to declare the GDEF ClassDef tables they actually model: GlyphClassDef for IgnoreMarks, and MarkAttachClassDef for MarkAttachmentType. Updated existing `font_test.go` and `font_gdef_test.go`; no new test file or dependency.
 - [ ] Run targeted font tests locally; obtain user-reported `go test ./... -json -timeout=300s` validation before marking complete. CI is ignored.
 
-**Status:** IN_PROGRESS — execution-boundary regression coverage committed. Local Go test execution is not available through the connected GitHub repository interface; await the user's local test result before closing the stage.
+**Latest user validation:** Full suite failed with 11 tests. The reported ChainContextPos non-match cases and nested IgnoreMarks case all failed during LookupFlag/GDEF precondition validation because their synthetic GDEF fixtures omitted the corresponding presence flags despite carrying the class arrays. Corrected the known fixture groups without weakening production validation. Await the next local test report to identify any remaining failures.
+
+**Status:** IN_PROGRESS — execution-boundary regression coverage and identified synthetic fixture corrections are committed. Local Go test execution is not available through the connected GitHub repository interface.
 
 **Acceptance:** Parent and nested GPOS execution reject invalid LookupFlag/GDEF combinations before caller-visible mutation, valid metadata remains executable, and active-lookup bookkeeping is empty after both success and error.
 
