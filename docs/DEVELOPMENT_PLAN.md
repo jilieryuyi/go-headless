@@ -12,6 +12,19 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
+
+## Stage 322 — Discard stale timer deadline snapshots after hook replacement (2026-12-28)
+
+- [x] Recheck the timer-hook generation immediately after invoking the deadline provider.
+- [x] Restart the owner loop without scheduling a timer when the provider returns from an obsolete hook snapshot.
+- [x] Preserve the existing timer-dispatch generation check as a second guard against replacements racing a ready timer.
+- [x] Fix committed directly to `main`: `e9f61e5e`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — stale deadline snapshots are discarded before timer scheduling; awaiting local full-suite validation.
+
+**Acceptance:** Replacing timer hooks while the previous deadline provider is blocked cannot schedule or dispatch work using the old snapshot; the replacement deadline is queried and its handler can run.
+
 ## Stage 321 — Verify GDEF MarkGlyphSets coverage region isolation (2026-12-28)
 
 - [x] Add deterministic coverage for reverse-ordered Coverage offsets and verify each set maps to its own glyph list.
