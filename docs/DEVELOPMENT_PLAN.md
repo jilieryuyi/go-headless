@@ -2,11 +2,13 @@
 
 - [x] Audit nested contextual execution staging and confirm the per-match clone preserves atomicity for direct helper callers as well as nested PosLookupRecords.
 - [x] Skip the full-run staging clone when a matched contextual rule has no PosLookupRecords; the rule still consumes its matched Input sequence without mutating clusters.
+- [x] Validate all matched PosLookupRecord SequenceIndex values before staging, so an invalid later record fails without cloning the full Cluster run or executing earlier records.
+- [x] Add an invalid-SequenceIndex benchmark across 64, 1,024, and 16,384 Clusters to quantify the rejected transaction's allocation cost.
 - [x] Add paired match/miss benchmarks at 64, 1,024, and 16,384 clusters to isolate full-run staging cost; fixture setup stays outside the timed loop.
 - [ ] Obtain user-local focused and full-suite validation; CI is ignored.
 - [ ] Obtain ten-run benchmark results and quantify allocation/latency scaling before considering any transactional redesign.
 
-**Status:** OPTIMIZATION AND BENCHMARK ADDED ON MAIN — matched rules with no PosLookupRecords now return their consumed Input endpoint without cloning the cluster run. Rules with records retain transactional staging to preserve rollback guarantees. Local test and benchmark validation is pending.
+**Status:** TWO SAFE FAST PATHS AND BENCHMARKS ADDED ON MAIN — record-free matches skip staging, and matched rules with invalid SequenceIndex values are rejected before staging or executing records. Valid rules with records retain transactional staging. Local test and benchmark validation is pending.
 
 **Acceptance:** Match/miss measurements expose the incremental full-run copy cost at increasing cluster counts; any future optimization must preserve direct-call and nested transaction rollback guarantees.
 
