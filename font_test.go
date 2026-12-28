@@ -39150,6 +39150,17 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	for missing := 1; missing <= 6; missing++ {
 		f.Add(fullFormat2[:len(fullFormat2)-missing], uint16(0), uint16(65535), uint16(2))
 	}
+	// Pin the unsigned glyph-domain edge: 0xfffe is the final valid glyph
+	// in a 65,535-glyph domain, while 0xffff is outside that domain.
+	f.Add([]byte{0, 2, 0, 1, 0xff, 0xfe, 0xff, 0xfe, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 2, 0, 1, 0xff, 0xff, 0xff, 0xff, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 2, 0, 1, 0xff, 0xfe, 0xff, 0xff, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 2, 0, 1, 0xff, 0xff, 0xff, 0xfe, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 2, 0, 1, 0xff, 0xfe, 0xff, 0xfe, 0, 0}, uint16(0), uint16(0xffff), uint16(0))
+	// Format 1 startGlyph plus glyphCount must not wrap at the uint16 edge.
+	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 1, 0xff, 0xff, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
+	f.Add([]byte{0, 1, 0xff, 0xfe, 0, 2, 0, 1, 0, 1}, uint16(0), uint16(0xffff), uint16(2))
 	f.Fuzz(func(t *testing.T, data []byte, rawOffset, glyphCount, classCount uint16) {
 		classes, err := parseOpenTypeClassDefinition(data, int(rawOffset), glyphCount, classCount)
 		if err != nil {
