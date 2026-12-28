@@ -1,3 +1,15 @@
+## Font Regression Follow-up 4338 — RTL contextual CursivePos record order (2026-12-28)
+
+- [x] Add a three-glyph RTL contextual CursivePos chain with two records targeting adjacent pairs.
+- [x] Encode records from the rightmost pair to the leftmost pair, matching RTL chain resolution.
+- [x] Assert reverse cross-stream propagation and the per-pair horizontal origins.
+- [x] Keep the regression in existing `font_test.go`; no new test file.
+- [ ] Await focused local test and full-suite feedback; CI remains ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Details: `development/4335-stage-cursive-cache-ownership.md`.
+
+---
+
 ## Font Regression Follow-up 4337A — distinct contextual CursivePos target pairs (2026-12-28)
 
 - [x] Add a same-child-Lookup regression with sibling PosLookupRecords targeting two adjacent, distinct cursive pairs.
