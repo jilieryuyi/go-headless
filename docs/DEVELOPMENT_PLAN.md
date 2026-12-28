@@ -24,6 +24,10 @@
 
 **Commits:** `53a0f6c16e1d386cb1d9f98ae4a074c627b135a3` (implementation); `162a417f5c32afbdf997dfaac5b8525ab5efea99` (regression); `202dc71673617a172269b2833e24369cbf3dda39` (remaining test/benchmark call sites).
 
+**Compatibility follow-up:** `applyGPOSContextualSparseRecords` now accepts the child-context registry as an optional variadic argument. Existing direct helper callers remain source-compatible and receive a private registry by default; the optimized parent-rule path still passes its shared registry explicitly. This avoids turning an internal helper signature extension into a package-wide compile break for older call sites. Local compile/runtime validation remains pending.
+
+**Follow-up commit:** `f89b26316c55278883bbf423191028a8bd7a8ff2`.
+
 **Acceptance:** Every matched contextual parent rule uses one child-context registry regardless of whether its dependencies run through sparse or complex execution; repeated child Lookup references reuse the child's private VariationIndex cache, while parent and separate-rule state remain isolated.
 
 ---
