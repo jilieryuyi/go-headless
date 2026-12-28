@@ -1,3 +1,18 @@
+## Stage 445 — Isolate VariationIndex cache entries across PairPos Lookup contexts
+
+- [x] Execute the same PairPos VariationIndex reference through two separately created Lookup contexts with different normalized coordinates.
+- [x] Verify the resulting glyph advances reflect each context's distinct variation delta.
+- [x] Verify each Lookup owns exactly one cache entry and the cached values remain distinct after both executions.
+- [x] Verify lookup setup does not mutate the caller-owned context's cache.
+- [x] Keep coverage in the existing `font_test.go`; no new test file and no production behavior change.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — PairPos-level coverage now exercises coordinate isolation through the actual two-ValueRecord application path. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** Reusing a VariationIndex key across separate PairPos Lookups must not leak cached deltas across normalized-coordinate contexts.
+
+---
+
 ## Stage 444 — Share VariationIndex cache entries across both PairPos ValueRecords
 
 - [x] Add a PairPos regression where the first and second glyph ValueRecords reference the same VariationIndex key through separate Device pointers.
