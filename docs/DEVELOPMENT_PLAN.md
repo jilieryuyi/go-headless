@@ -1,3 +1,15 @@
+## Stage 284 — Exercise the maximum valid GPOS Coverage Format 2 record count (2026-12-28)
+
+- [ ] Add a valid Format 2 table with 65,535 one-glyph ranges, one for every glyph ID from 0 through 65,534.
+- [ ] Set each `StartCoverageIndex` to its record index and use `glyphCount=65535`.
+- [ ] Assert successful expansion to the complete ascending glyph domain and verify both endpoints and exact length.
+- [ ] Keep the regression in the existing `font_test.go`; no new test file, production change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — current coverage includes maximum alternating-glyph fragmentation and full-domain single-range expansion, but not the maximum legal record count.
+
+**Acceptance:** The parser accepts 65,535 ordered one-glyph ranges with continuous coverage indices and returns exactly glyph IDs 0..65534.
+
 ## Stage 283 — Reject over-fragmented GPOS Coverage Format 2 tables (2026-12-28)
 
 - [x] Add a malformed Format 2 regression with 32,769 one-glyph records, where the final record duplicates the highest glyph and breaks strict range ordering.
