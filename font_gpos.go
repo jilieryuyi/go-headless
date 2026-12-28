@@ -1722,6 +1722,11 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	lookupDeviceContext, hasLookupContext := lookupContexts[lookupListIndex]
 	if !hasLookupContext {
 		lookupDeviceContext = gposLookupDeviceContext(firstGPOSDeviceContext(deviceContexts))
+		if lookupDeviceContext == nil {
+			// A child Lookup still needs match-state ownership when no
+			// VariationIndex device context is required.
+			lookupDeviceContext = &gposDeviceContext{}
+		}
 		if lookupContexts != nil {
 			lookupContexts[lookupListIndex] = lookupDeviceContext
 		}
