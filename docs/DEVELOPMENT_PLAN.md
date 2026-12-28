@@ -1,3 +1,19 @@
+## Font Stage 4228 — Cover parent GPOS contextual preflight for absent targets (2026-12-28)
+
+- [x] Extend the existing contextual LookupFlag regression to verify parent LookupList entries are validated before target-position checks.
+- [x] Cover negative, out-of-range, and non-glyph parent positions with a reserved LookupFlag on the contextual parent entry.
+- [x] Assert malformed parent metadata fails explicitly without mutating clusters.
+- [x] Assert valid parent contextual entries preserve error-free, mutation-free no-op behavior for the same absent positions.
+- [x] Commit the regression additions directly to `main`: `4d9f1e4390559f314c17048bcaa2a4f7c9791ba0` and `c2260df37a689aff022a141c0aa7f9c7bd88ebb3`.
+- [ ] Run `gofmt` and the focused contextual GPOS LookupFlag tests locally.
+- [ ] Run adjacent sparse dependency, contextual rollback, and full Go test suites. CI results remain ignored.
+
+**Status:** IN PROGRESS — parent-entry edge-case coverage is committed; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** Parent and referenced-child GPOS LookupList entries both validate malformed LookupFlags before absent-target no-op returns, while valid entries remain mutation-free no-ops.
+
+---
+
 ## Font Stage 4227 — Preserve valid GPOS absent-target no-op behavior (2026-12-28)
 
 - [x] Extend the existing contextual GPOS LookupFlag regression to cover valid referenced entries for negative, out-of-range, and non-glyph targets.
