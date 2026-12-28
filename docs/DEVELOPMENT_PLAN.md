@@ -1,3 +1,17 @@
+## Font Stage 4164 — Make PairPos ValueRecord field/device mapping explicit (2026-12-28)
+
+- [x] Replace pointer-array target indirection with explicit field dispatch for XPlacement, YPlacement, XAdvance, and YAdvance in both base and Device adjustments.
+- [x] Preserve VariationIndex cache reuse and the existing two-ValueRecord transaction/rollback behavior.
+- [x] Keep the change in `font_gpos.go`; reuse `TestGPOSPairValueRecordsShareVariationIndexCache` in `font_test.go`.
+- [ ] Run the PairPos cache test and confirm first-record XAdvance receives its Device delta (16 total) while second-record YPlacement remains 11.
+- [ ] Re-run the attachment Lookup-state regressions and full local test suite.
+
+**Status:** IN_PROGRESS — explicit field mapping committed as `25b05ece`. This removes the indirect pointer-index mapping implicated by the observed asymmetric PairPos result; the fix remains unverified until local test feedback. CI results are ignored.
+
+**Acceptance:** Both ValueRecords apply the Device adjustment to the field represented by the corresponding bit/slot; repeated VariationIndex references share one cached evaluation and failures remain atomic.
+
+---
+
 ## Font Stage 4163 — Accumulate attachment offsets across distinct GPOS Lookups (2026-12-28)
 
 - [x] Reproduce the cross-Lookup regression: the second MarkToBase Lookup produced offset 28 instead of the cumulative 35.
