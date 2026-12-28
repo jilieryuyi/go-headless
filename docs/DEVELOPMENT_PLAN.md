@@ -1,3 +1,20 @@
+## Stage 405 — Reuse PairPos classification from dependency preflight (2026-12-28)
+
+- [x] Record whether each validated dependency contains PairPos while classifying its ordered subtables.
+- [x] Accumulate the matched transaction's PairPos requirement during the existing record preflight.
+- [x] Remove the follow-up nested scan over records and dependency entries before neighbor indexing.
+- [x] Preserve LookupFlag validation before sparse classification, unsupported-dependency fallback, and ordered PairPos neighbor snapshots.
+- [x] Keep the implementation in `font_gpos.go`; reuse existing contextual SinglePos/PairPos rollback coverage in `font_test.go`.
+- [x] Commit implementation and plan directly to `main`.
+- [ ] Obtain user-local focused contextual tests and full-suite validation.
+- [ ] Benchmark Whole-Lookup SinglePos/PairPos cases and compare allocations and latency.
+
+**Status:** IMPLEMENTED ON MAIN — PairPos presence is now accumulated during the existing dependency preflight instead of requiring a second record/dependency traversal. Runtime validation and benchmark impact remain pending.
+
+**Acceptance:** Identical sparse/complex dependency classification and rollback behavior, with no dedicated PairPos-detection traversal after preflight.
+
+---
+
 ## Stage 404 — Avoid PairPos bookkeeping allocations for SinglePos-only contextual transactions (2026-12-28)
 
 - [x] Detect whether the matched rule's resolved dependencies contain any PairPos subtable before constructing neighbor bookkeeping.
