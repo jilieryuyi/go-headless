@@ -68,6 +68,7 @@ type pageRuntimeOwner struct {
 	closeInfoMu sync.Mutex
 	closeInfo string
 	executing  atomic.Bool
+	deadlineLookup atomic.Bool
 	timerHooksMu sync.RWMutex
 	timerDeadline func() (time.Time, bool)
 	timerHandler func(*headlessjs.Runtime)
@@ -305,7 +306,16 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 			// never execute JavaScript. Keep panic containment, but do not mark
 			// this bookkeeping read as active Runtime work: doing so can make an
 			// unrelated synchronous Go DOM mutation spuriously defer OnChange.
-			deadlineErr := invokePageRuntimeOwnerCallback(func() { due, ok = deadline() })
+			// Deadline lookup is owner-thread work and remains visible through
+			// executing for lifecycle/panic-isolation invariants. It does not run
+			// JavaScript, however, so Page change notifications may still use
+			// their synchronous host-side path while this marker is set.
+			var deadlineErr error
+			func() {
+				o.deadlineLookup.Store(true)
+				defer o.deadlineLookup.Store(false)
+				deadlineErr = o.invokeCallbackWhileExecuting(func() { due, ok = deadline() })
+			}()
 			if deadlineErr == nil && ok {
 				delay := time.Until(due)
 				if delay < 0 {
