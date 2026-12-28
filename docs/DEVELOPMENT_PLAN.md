@@ -1,3 +1,19 @@
+## Stage 415 — Unify contextual dependency index threshold (2026-12-28)
+
+- [x] Replace the duplicated small-rule threshold with the shared `gposContextualLinearDependencyLimit` constant.
+- [x] Ensure dependency construction and parsed LookupList attachment select the same strategy from that constant.
+- [x] Add boundary regression coverage for exactly eight and nine PosLookupRecords, including dependency order and record mapping.
+- [x] Reuse the existing `font_test.go`; do not add a test file.
+- [x] Commit implementation and tests directly to `main`: `15a0d842`, `f76f47f3`.
+- [ ] Obtain user-local focused test and full-suite validation.
+- [ ] Revisit the threshold only after Stage 414 benchmark measurements are available.
+
+**Status:** IMPLEMENTED ON MAIN — strategy selection now has one source of truth, and the regression test checks both sides of the current boundary. Local test execution remains pending.
+
+**Acceptance:** Eight-record rules remain on the allocation-free linear path; nine-record rules allocate/use the indexed path; both preserve first-occurrence dependency order and complete record mapping.
+
+---
+
 ## Stage 414 — Benchmark contextual dependency index distributions (2026-12-28)
 
 - [x] Extend the existing dependency-construction benchmark with repeated, sequential, and low-bit-correlated LookupList index distributions.
