@@ -20346,6 +20346,41 @@ func TestOpenTypeGPOSDeviceAdjustmentEvaluation(t *testing.T) {
 	}
 }
  
+func BenchmarkOpenTypeGPOSAnchorVariationCache(b *testing.B) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	anchor := &gposMarkBaseAnchor{X: 10, Y: 20, XDevice: device}
+	for _, tc := range []struct {
+		name string
+		shared bool
+	}{
+		{name: "per_anchor"},
+		{name: "lookup_shared", shared: true},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			context := &gposDeviceContext{Store: store, Coordinates: []float64{0.25}}
+			var cache gposVariationDeviceCache
+			if tc.shared {
+				context.variationCache = &cache
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				for j := 0; j < 16; j++ {
+					if _, _, err := effectiveGPOSAnchorCoordinates(anchor, 10, 20, context, 2); err != nil {
+						b.Fatalf("resolve anchor %d: %v", j, err)
+					}
+				}
+				cache = gposVariationDeviceCache{}
+			}
+		})
+	}
+}
+
 func TestGPOSAttachmentLookupSharesAnchorVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
