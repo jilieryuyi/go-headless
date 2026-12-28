@@ -145,7 +145,7 @@ func applyOpenTypeContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedClus
 		originalPositionMap = append([]int(nil), (*positionMap)...)
 	}
 	defer func() {
-		if resultErr != nil {
+		if resultErr != nil || !matchedResult {
 			*clusters = originalClusters
 			if positionMap != nil {
 				*positionMap = originalPositionMap
