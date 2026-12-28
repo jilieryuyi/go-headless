@@ -175,32 +175,39 @@ func parseOpenTypeGDEFMarkGlyphSets(data []byte, glyphCount uint16) ([][]uint16,
 	if headerEnd > len(data) {
 		return nil, errors.New("goheadless: truncated GDEF MarkGlyphSetsDef offsets")
 	}
-	offsets := make([]int, count)
-	ordered := make([]int, 0, count)
-	firstSetForOffset := make(map[int]int, count)
+	type indexedCoverageOffset struct {
+		offset int
+		set    int
+	}
+	offsets := make([]indexedCoverageOffset, count)
 	for i := range offsets {
-		offsets[i] = int(binary.BigEndian.Uint32(data[4+i*4:]))
-		if offsets[i] < headerEnd || offsets[i] > len(data)-4 {
+		offset := int(binary.BigEndian.Uint32(data[4+i*4:]))
+		if offset < headerEnd || offset > len(data)-4 {
 			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: GDEF MarkGlyphSet Coverage offset out of bounds", i)
 		}
-		if first, exists := firstSetForOffset[offsets[i]]; exists {
-			return nil, fmt.Errorf("goheadless: duplicate GDEF MarkGlyphSet Coverage offset shared by sets %d and %d", first, i)
-		}
-		firstSetForOffset[offsets[i]] = i
-		ordered = append(ordered, offsets[i])
+		offsets[i] = indexedCoverageOffset{offset: offset, set: i}
 	}
-	sort.Ints(ordered)
+	// Keep the encoded set index beside each offset so one sorted index can
+	// provide sibling bounds and restore results to their original order.
+	slices.SortFunc(offsets, func(a, b indexedCoverageOffset) int {
+		return a.offset - b.offset
+	})
+	for i := 1; i < len(offsets); i++ {
+		if offsets[i].offset == offsets[i-1].offset {
+			return nil, fmt.Errorf("goheadless: duplicate GDEF MarkGlyphSet Coverage offset shared by sets %d and %d", offsets[i-1].set, offsets[i].set)
+		}
+	}
 	sets := make([][]uint16, count)
-	for i, offset := range offsets {
+	for i, entry := range offsets {
 		end := len(data)
-		if nextIndex := sort.SearchInts(ordered, offset+1); nextIndex < len(ordered) {
-			end = ordered[nextIndex]
+		if i+1 < len(offsets) {
+			end = offsets[i+1].offset
 		}
-		glyphs, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
+		glyphs, err := parseOpenTypeCoverage(data[entry.offset:end], glyphCount)
 		if err != nil {
-			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: %w", i, err)
+			return nil, fmt.Errorf("goheadless: invalid GDEF MarkGlyphSet %d Coverage: %w", entry.set, err)
 		}
-		sets[i] = glyphs
+		sets[entry.set] = glyphs
 	}
 	return sets, nil
 }
