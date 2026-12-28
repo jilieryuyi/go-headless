@@ -59609,9 +59609,9 @@ func TestGPOSSharedNestedChainLookupUsesOwnGDEFAcrossParentExecutions(t *testing
 
 
 // TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure
-// verifies two records invoke the same nested contextual Lookup and share its
-// VariationIndex evaluation, while a failure in the second invocation rolls
-// back both positioning mutations and the caller-owned cache.
+// verifies two records invoke the same nested contextual Lookup across a
+// non-glyph cluster and share its VariationIndex evaluation, while a failure
+// in the second invocation rolls back positioning and caller-owned cache state.
 func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
@@ -59655,6 +59655,7 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 	initial := []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 1},
 		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 2},
+		{Text: "layout-only cluster between contextual input glyphs"},
 		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 3},
 	}
 	context := &gposDeviceContext{
@@ -59679,9 +59680,12 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1, context); err != nil {
 		t.Fatalf("execute repeated shared child success control: %v", err)
 	}
-	if success[1].Advance != 12 || success[2].Advance != 12 {
+	if success[1].Advance != 12 || success[3].Advance != 12 {
 		t.Fatalf("repeated shared child advances = (%g,%g), want (12,12); clusters=%+v",
-			success[1].Advance, success[2].Advance, success)
+			success[1].Advance, success[3].Advance, success)
+	}
+	if success[2] != initial[2] {
+		t.Fatalf("successful nested Lookup mutated intervening non-glyph cluster: got %+v, want %+v", success[2], initial[2])
 	}
 	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
 		t.Fatalf("successful nested Lookup mutated caller-owned cache: got %+v, want %+v",
@@ -59714,9 +59718,12 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 	if err := applyGPOSContextualLookup(retry, makeLookups(false), 0, 1, context); err != nil {
 		t.Fatalf("retry repeated shared child after rollback: %v", err)
 	}
-	if retry[1].Advance != 12 || retry[2].Advance != 12 {
+	if retry[1].Advance != 12 || retry[3].Advance != 12 {
 		t.Fatalf("repeated shared child retry advances = (%g,%g), want (12,12); clusters=%+v",
-			retry[1].Advance, retry[2].Advance, retry)
+			retry[1].Advance, retry[3].Advance, retry)
+	}
+	if retry[2] != initial[2] {
+		t.Fatalf("successful retry mutated intervening non-glyph cluster: got %+v, want %+v", retry[2], initial[2])
 	}
 	if !reflect.DeepEqual(*context.variationCache, beforeCache) {
 		t.Fatalf("successful retry mutated caller-owned cache: got %+v, want %+v",
