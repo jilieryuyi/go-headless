@@ -1,3 +1,18 @@
+## Font Stage 4227 — Preserve valid GPOS absent-target no-op behavior (2026-12-28)
+
+- [x] Extend the existing contextual GPOS LookupFlag regression to cover valid referenced entries for negative, out-of-range, and non-glyph targets.
+- [x] Assert valid absent-target invocations remain error-free and mutation-free after validation was moved ahead of the target checks.
+- [x] Assert an empty referenced LookupList entry remains a no-op.
+- [x] Commit the focused test extension directly to `main`: `996457b4ed19aea1e94a51a324c2d537e97df6bf`.
+- [ ] Run `gofmt` and the focused GPOS contextual LookupFlag tests locally.
+- [ ] Run adjacent sparse dependency regressions and the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — compatibility regression coverage is committed; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** Invalid referenced entries fail closed regardless of target validity, while valid entries and empty entries retain their documented no-op behavior for absent targets.
+
+---
+
 ## Font Stage 4226 — Validate referenced GPOS entries before target no-op checks (2026-12-28)
 
 - [x] Trace a fail-open ordering issue in `applyGPOSReferencedLookupAt`: invalid or non-glyph targets returned before the referenced LookupList entry's LookupFlags were validated.
