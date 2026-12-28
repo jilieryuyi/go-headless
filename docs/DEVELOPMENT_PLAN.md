@@ -16578,6 +16578,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4411 — cover repeated sparse references to a newly created child Lookup context (2026-12-29)
+
+- [x] Trace repeated LookupList references through sparse-rule context creation, per-record rollback, and whole-rule rollback.
+- [x] Confirm that the first successful reference records the newly created context once, while a later failed reference first restores its per-call state and then triggers the enclosing rule rollback.
+- [x] Add `TestGPOSSparseRepeatedCreatedChildContextRollbackRestoresNilEntry` to the existing `font_test.go` file.
+- [x] Exercise two records referencing the same Lookup index: the first applies a valid VariationIndex adjustment, and the second fails with an invalid VariationIndex.
+- [x] Assert that the enclosing rollback restores clusters, the original explicit nil registry entry, and the active lookup set.
+- [ ] Run gofmt and the focused repeated-child sparse rollback regression locally.
+- [ ] Run sparse contextual repeated-record, retained-cache rollback, nested contextual, and referenced Lookup regression groups locally. Ignore all CI results.
+
+**Status:** REPEATED-REFERENCE SPARSE ROLLBACK REGRESSION COMMITTED TO `main`; local runtime validation pending user feedback. Existing test file reused; no new test file added.
+
+**Commit:** regression `d2523c7884a96fcf3fef99d308251f9544f0cfe5`.
+
 ## Font Stage 4410 — restore explicit nil child contexts in sparse-rule rollback (2026-12-29)
 
 - [x] Trace the sparse SinglePos transaction's retained-context snapshot and rollback path after the nil-entry fixes in Stages 4408–4409.
