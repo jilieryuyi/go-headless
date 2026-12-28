@@ -1805,7 +1805,15 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 				rightIndex = target
 			}
 			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
-			matched := make(map[uint64]bool)
+			// Keep only successfully consumed target pairs in the child
+			// Lookup context. The temporary map masks every other pair for
+			// this PosLookupRecord, while the persistent map prevents a later
+			// sibling record from applying the same pair a second time.
+			processed := lookupDeviceContext.cursiveMatchState
+			matched := make(map[uint64]bool, len(processed)+len(clusters))
+			for key := range processed {
+				matched[key] = true
+			}
 			for i := 0; i < len(clusters); i++ {
 				left := nextGPOSLookupGlyph(clusters, i, lookup)
 				if left < 0 { break }
@@ -1821,7 +1829,13 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			// VariationIndex cache; the public wrapper deliberately isolates direct
 			// callers and would discard these child-cache writes.
 			if err := applySelectedGPOSCursiveSubtableInPlace(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, lookupDeviceContext); err != nil { return err }
-			if matched[pairKey] { return nil }
+			if matched[pairKey] {
+				if lookupDeviceContext.cursiveMatchState == nil {
+					lookupDeviceContext.cursiveMatchState = make(map[uint64]bool)
+				}
+				lookupDeviceContext.cursiveMatchState[pairKey] = true
+				return nil
+			}
 			continue
 		}
 	}
@@ -5358,6 +5372,9 @@ type gposDeviceContext struct {
 	Store *itemVariationStore
 	Coordinates    []float64
 	variationCache *gposVariationDeviceCache
+	// cursiveMatchState tracks pairs already consumed by contextual
+	// PosLookupRecords that share this child Lookup execution context.
+	cursiveMatchState map[uint64]bool
 }
 
 // effectiveGPOSAnchorPosition applies Anchor format 3 Device and VariationIndex
@@ -5400,6 +5417,9 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	// cache binds to the copied coordinates only after a VariationIndex
 	// evaluation succeeds, so failed positioning transactions leave it empty.
 	lookupContext.variationCache = &gposVariationDeviceCache{}
+	// Match state is Lookup-scoped just like the VariationIndex cache, but
+	// must not inherit a parent's or a previous execution's consumed pairs.
+	lookupContext.cursiveMatchState = nil
 	return &lookupContext
 }
 
