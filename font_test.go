@@ -49975,6 +49975,52 @@ func TestGPOSContextualCursivePosRepeatedRecordDoesNotReapplyPair(t *testing.T) 
 	}
 }
 
+func TestGPOSContextualCursivePosSiblingRecordsKeepDistinctPairs(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 8},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}, {3}},
+				Records: []gposLookupRecord{
+					{SequenceIndex: 0, LookupListIndex: 1},
+					{SequenceIndex: 1, LookupListIndex: 1},
+				},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5}},
+				2: {
+					Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
+					Exit:  &gposMarkBaseAnchor{AnchorFormat: 1, X: 10, Y: 5},
+				},
+				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+			}},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute sibling contextual CursivePos records: %v", err)
+	}
+	if got := clusters[1].XOffset; got != 18 {
+		t.Errorf("first CursivePos pair target XOffset = %v, want 18; clusters=%+v", got, clusters)
+	}
+	if got := clusters[1].YOffset; got != 4 {
+		t.Errorf("first CursivePos pair target YOffset = %v, want 4; clusters=%+v", got, clusters)
+	}
+	if got := clusters[2].XOffset; got != 34 {
+		t.Errorf("second CursivePos pair target XOffset = %v, want 34; clusters=%+v", got, clusters)
+	}
+	if got := clusters[2].YOffset; got != 8 {
+		t.Errorf("second CursivePos pair target YOffset = %v, want 8; clusters=%+v", got, clusters)
+	}
+}
+
 func TestGPOSContextualSiblingAttachmentRecordsKeepIndependentTargetState(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5},
