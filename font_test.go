@@ -13698,6 +13698,36 @@ func TestOpenTypeClassDefinitionFormat2RejectsMalformedSparseRanges(t *testing.T
 		t.Fatalf("sparse maximum-domain mappings unexpected: len=%d [0]=%d [2]=%d [0xFFFD]=%d [0xFFFE]=%d",
 			len(classes), classes[0], classes[2], classes[0xfffd], classes[0xfffe])
 	}
+
+	// The contextual parser must agree with the generic GPOS parser at the
+	// same maximum-domain endpoints, not merely accept the fuzz seed.
+	contextualCases := []struct {
+		name string
+		data []byte
+	}{
+		{name: "single full-domain range", data: fullDomain},
+		{name: "sparse final-domain range", data: sparseDomain},
+	}
+	for _, tc := range contextualCases {
+		t.Run("contextual "+tc.name, func(t *testing.T) {
+			contextual, err := parseOpenTypeContextClassDefinition(tc.data, 0xffff, 2)
+			if err != nil {
+				t.Fatalf("contextual parser rejected valid maximum-domain ranges: %v", err)
+			}
+			generic, err := parseOpenTypeClassDefinition(tc.data, 0, 0xffff, 2)
+			if err != nil {
+				t.Fatalf("generic parser rejected valid maximum-domain ranges: %v", err)
+			}
+			if !reflect.DeepEqual(contextual, generic) {
+				t.Fatal("contextual/generic ClassDef mismatch at maximum glyph bound")
+			}
+		})
+	}
+
+	contextualOutOfDomain, err := parseOpenTypeContextClassDefinition(outOfDomain, 0xffff, 2)
+	if err == nil {
+		t.Fatalf("contextual parser accepted glyph 0xFFFF with glyphCount=65535: %v", contextualOutOfDomain)
+	}
 }
 
 func TestOpenTypeClassDefinitionRejectsInvalidRanges(t *testing.T) {
