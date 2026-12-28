@@ -1,3 +1,19 @@
+## Stage 416 — Benchmark contextual index threshold crossover (2026-12-28)
+
+- [x] Add a focused benchmark for 7, 8, 9, 16, and 32 PosLookupRecords around the linear/indexed strategy boundary.
+- [x] Measure both a single repeated dependency and all-unique dependencies to expose the two workload extremes.
+- [x] Report allocations and assert the benchmark exercises the expected strategy and result cardinalities.
+- [x] Keep the benchmark in the existing `font_test.go`; no new test file.
+- [x] Commit directly to `main`: `d0360e62`.
+- [ ] Obtain user-local `-benchmem -count=10` measurements before changing the threshold.
+- [ ] Compare crossover timing and allocation cost with the 16,384-record Stage 414 distributions.
+
+**Status:** BENCHMARK ADDED — no threshold change or performance claim is made until measurements are available.
+
+**Acceptance:** The benchmark distinguishes the 8-record linear path from the 9-record indexed path under both repeated and all-distinct dependency distributions.
+
+---
+
 ## Stage 415 — Unify contextual dependency index threshold (2026-12-28)
 
 - [x] Replace the duplicated small-rule threshold with the shared `gposContextualLinearDependencyLimit` constant.
