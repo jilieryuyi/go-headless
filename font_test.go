@@ -59353,3 +59353,108 @@ func TestGPOSMultiLevelChainedContextLookupsUseLevelLocalGDEFAcrossZones(t *test
 		})
 	}
 }
+
+
+// TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback verifies
+// IgnoreBaseGlyphs composes with MarkAttachmentType and MarkFilteringSet in a
+// nested ChainContextPos, and that a deep record failure rolls back the
+// terminal SinglePos reached through that filtered context.
+func TestGPOSNestedChainCombinedLookupFlagsPreserveFilteringAndRollback(t *testing.T) {
+	const combinedFlag = uint16(0x0212) // IgnoreBaseGlyphs | MarkAttachmentType(1) | UseMarkFilteringSet.
+	gdef := &gposGlyphDefinition{
+		glyphClasses:          []uint16{0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0},
+		markAttachClasses:     []uint16{0, 0, 0, 0, 2},
+		markGlyphSets:         [][]uint16{{4}},
+		hasGlyphClassDef:      true,
+		hasMarkAttachClassDef: true,
+	}
+	if err := validateGPOSLookupFlag(combinedFlag, 0, gdef); err != nil {
+		t.Fatalf("GDEF fixture does not satisfy combined LookupFlag %#x: %v", combinedFlag, err)
+	}
+
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10, XOffset: 2},
+		{GlyphID: 3, HasGlyph: true}, // Base: ignored by IgnoreBaseGlyphs.
+		{GlyphID: 4, HasGlyph: true}, // Mark-set member: remains visible despite attachment class 2.
+		{GlyphID: 11, HasGlyph: true, Advance: 7, YOffset: -3},
+	}
+	makeLookups := func(includeFailure bool) []gposPairLookup {
+		grandchildRecords := []gposLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 3},
+		}
+		if includeFailure {
+			grandchildRecords = append(grandchildRecords, gposLookupRecord{
+				SequenceIndex: 0, LookupListIndex: 99,
+			})
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{
+				lookupListIndex:   1,
+				lookupFlag:        combinedFlag,
+				markFilteringSet:  0,
+				glyphDefinition:   gdef,
+				chainedContextual: []gposContextRule{{
+					Input: [][]uint16{{10}, {4}, {11}},
+					Records: []gposLookupRecord{{
+						SequenceIndex: 2, LookupListIndex: 2,
+					}},
+				}},
+			},
+			{
+				lookupListIndex: 2,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{11}},
+					Records: grandchildRecords,
+				}},
+			},
+			{
+				lookupListIndex: 3,
+				single:          map[uint16]gposPairAdjustment{11: {XPlacement: 53}},
+			},
+		}
+	}
+
+	// Without the middle Lookup's filter, the intervening Base prevents the
+	// chained rule from matching; with the combined flag it is skipped, while
+	// the MarkFilteringSet member remains part of the matched input sequence.
+	unfiltered := append([]ShapedCluster(nil), initial...)
+	unfilteredLookups := makeLookups(false)
+	unfilteredLookups[1].lookupFlag = 0
+	if err := applyGPOSContextualLookup(unfiltered, unfilteredLookups, 0, 1); err != nil {
+		t.Fatalf("execute unfiltered control: %v", err)
+	}
+	if !reflect.DeepEqual(unfiltered, initial) {
+		t.Fatalf("unfiltered control unexpectedly crossed the Base glyph: got %#v, want %#v", unfiltered, initial)
+	}
+
+	// A successful deep descendant proves that the combined filtering policy
+	// reaches the intended target and does not incorrectly discard Mark 4.
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("execute combined-filter success control: %v", err)
+	}
+	if got := success[3].XOffset; got != 53-3 {
+		t.Fatalf("combined-filter success target XOffset = %g, want 50", got)
+	}
+	if success[1].XOffset != 0 || success[2].XOffset != 0 {
+		t.Fatalf("combined-filter chain modified an intervening glyph: %+v", success)
+	}
+
+	// The terminal SinglePos executes before the invalid sibling reference.
+	// The entire nested transaction must nevertheless leave caller state intact.
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "LookupList index 99") {
+		t.Fatalf("deep descendant error = %v, want missing LookupList index 99", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("combined-filter deep failure escaped nested transaction: got %#v, want %#v", failed, initial)
+	}
+}
