@@ -1,3 +1,16 @@
+## Font Stage 4381 — verify contextual later-match rollback preserves cache storage (2026-12-29)
+
+- [x] Review the existing regression where an earlier contextual match successfully evaluates PairPos VariationIndex and a later match fails.
+- [x] Seed the caller cache with a bound coordinate generation and capture its coordinate backing-array identity.
+- [x] Capture caller normalized-coordinate storage and assert both caller-owned slices remain unchanged after the later-match failure.
+- [x] Retain the existing glyph rollback and full cache-value equality assertions.
+- [ ] Run gofmt and the focused later-match rollback test locally.
+- [ ] Run contextual nested/sibling cache rollback regression tests. CI results remain ignored.
+
+**Status:** CONTEXTUAL LATER-MATCH CACHE STORAGE ASSERTIONS COMMITTED TO `main`; local formatting and runtime validation are pending user feedback. Existing `font_test.go` is reused; no test file was added.
+
+**Acceptance:** A successful earlier child Lookup followed by a later contextual-match failure leaves the caller cache generation, its coordinate backing storage, and the caller's normalized coordinate storage untouched.
+
 ## Font Stage 4380 — protect nested contextual Lookup coordinate ownership (2026-12-29)
 
 - [x] Audit the existing nested ContextPos → referenced Lookup → grandchild Lookup cache-isolation regression.
