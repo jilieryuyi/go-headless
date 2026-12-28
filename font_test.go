@@ -39173,6 +39173,18 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	}
 	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(0), uint16(2), uint16(0))
+	// Offset handling must reject positions at and beyond the buffer end,
+	// including the largest uint16 offset, without integer-wraparound reads.
+	for _, offset := range []uint16{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0xfffe, 0xffff} {
+		f.Add([]byte{0, 1, 0, 0, 0, 1, 0, 0}, offset, uint16(1), uint16(1))
+		f.Add([]byte{0, 2, 0, 0}, offset, uint16(1), uint16(1))
+	}
+	// A table header truncated at each byte boundary must never be accepted.
+	for _, table := range [][]byte{{0, 1, 0, 0, 0, 1, 0, 0}, {0, 2, 0, 0}} {
+		for length := 0; length < len(table); length++ {
+			f.Add(table[:length], uint16(0), uint16(4), uint16(1))
+		}
+	}
 	// Declared Format 2 range counts delimit the table: zero records may
 	// have sibling bytes after the header, while incomplete declared records
 	// must fail and bytes beyond a complete declared prefix must be ignored.
@@ -39310,6 +39322,12 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	}
 	f.Add([]byte{0, 1, 0, 0, 0, 1, 0xff, 0xff}, uint16(2), uint16(0))
 	f.Add([]byte{0, 2, 0, 1, 0, 0, 0, 0, 0xff, 0xff}, uint16(2), uint16(0))
+	// Exercise every incomplete header prefix for both ClassDef formats.
+	for _, table := range [][]byte{{0, 1, 0, 0, 0, 1, 0, 0}, {0, 2, 0, 0}} {
+		for length := 0; length < len(table); length++ {
+			f.Add(table[:length], uint16(4), uint16(1))
+		}
+	}
 	// Exercise declared Format 2 range-count boundaries independently of
 	// trailing sibling data in the contextual parser.
 	for _, seed := range [][]byte{
