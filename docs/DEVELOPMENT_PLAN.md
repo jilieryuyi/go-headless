@@ -1,3 +1,17 @@
+## Stage 444 — Share VariationIndex cache entries across both PairPos ValueRecords
+
+- [x] Add a PairPos regression where the first and second glyph ValueRecords reference the same VariationIndex key through separate Device pointers.
+- [x] Verify both glyph adjustments receive the exact coordinate-scaled variation delta.
+- [x] Verify the PairPos lookup retains exactly one cache entry across both ValueRecords.
+- [x] Keep the regression in the existing `font_test.go`; no new test file and no production change.
+- [ ] Obtain focused regression and full-suite local validation.
+
+**Status:** IN PROGRESS — explicit coverage now checks the shared-cache contract across both glyph records of one PairPos operation. Runtime validation remains pending; CI results are ignored.
+
+**Acceptance:** Both PairPos ValueRecords must resolve the same VariationIndex consistently while reusing one lookup-scoped cache entry.
+
+---
+
 ## Stage 443 — Reject VariationIndex evaluation through a nil cache receiver
 
 - [x] Guard the cache evaluator against a nil receiver before accessing cache storage.
