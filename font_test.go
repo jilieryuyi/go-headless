@@ -35210,6 +35210,29 @@ func TestGPOSContextualLookupRecursionDepthBoundary(t *testing.T) {
 			t.Fatalf("depth overflow partially committed nested positioning:\nbefore: %#v\nafter:  %#v", before, clusters)
 		}
 	})
+
+	t.Run("nil active path initializes safely", func(t *testing.T) {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true}}
+		lookups := []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			},
+			{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{10: {XPlacement: 6}}},
+		}
+		matched, _, err := applyGPOSContextualLookupAt(
+			clusters, lookups, 0, 0, 1, nil, 0,
+		)
+		if err != nil {
+			t.Fatalf("execute contextual lookup with nil active path: %v", err)
+		}
+		if !matched || clusters[0].XOffset != 6 {
+			t.Fatalf("nil active path result = matched %v, XOffset %v; want true and 6", matched, clusters[0].XOffset)
+		}
+	})
 }
 
 func TestGPOSContextualLookupRejectsMalformedSiblingRecordsAtomically(t *testing.T) {
