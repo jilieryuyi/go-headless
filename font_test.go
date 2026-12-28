@@ -62134,3 +62134,76 @@ func TestOpenTypeCursivePositioningRollsBackEarlierPairsAndCallerState(t *testin
 		t.Fatalf("failed CursivePos changed caller cache coordinates: got %v, want %v", cache.coordinates, originalCoordinateValue)
 	}
 }
+
+// TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState verifies
+// a later RTL pair failure rolls back earlier pair mutations, the caller-owned
+// match journal, and the caller-owned VariationIndex cache.
+func TestOpenTypeCursivePositioningRTLRollsBackEarlierPairsAndCallerState(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{6}}}},
+	}
+	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 12, InnerIndex: 0}
+	lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+		1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, XDevice: invalidDevice}},
+		2: {
+			Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1},
+			Exit:  &gposMarkBaseAnchor{AnchorFormat: 1, X: 7, Y: 3},
+		},
+		3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 1}},
+	}}
+	originalCoordinates := []float64{0.375}
+	cache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{1},
+		innerIndices: [32]uint16{2},
+		values:       [32]gposDeviceAdjustment{{Delta: 321, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  originalCoordinates,
+		contextSet:   true,
+	}
+	context := &gposDeviceContext{
+		Store: store, Coordinates: []float64{0.375}, variationCache: &cache,
+	}
+	originalCache := cache
+	originalCacheCoordinates := append([]float64(nil), cache.coordinates...)
+	shaped := ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 3, YOffset: 5},
+		{GlyphID: 2, HasGlyph: true, Advance: 9, XOffset: 17, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 8, XOffset: 7, YOffset: 40},
+	}}
+	originalClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+	const priorPair = uint64(9)<<32 | 10
+	flags := &gposPairLookup{
+		lookupFlag:          0x0001, // RightToLeft.
+		matchedCursivePairs: map[uint64]bool{priorPair: true},
+	}
+	originalMatches := map[uint64]bool{priorPair: true}
+
+	err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1, context)
+	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
+		t.Fatalf("RTL CursivePos later-pair failure = %v, want invalid VariationIndex error", err)
+	}
+	if !reflect.DeepEqual(shaped.Clusters, originalClusters) {
+		t.Fatalf("failed RTL CursivePos changed earlier clusters: got %#v, want %#v", shaped.Clusters, originalClusters)
+	}
+	if !reflect.DeepEqual(flags.matchedCursivePairs, originalMatches) {
+		t.Fatalf("failed RTL CursivePos changed caller match journal: got %#v, want %#v", flags.matchedCursivePairs, originalMatches)
+	}
+	if flags.matchedCursivePairs == nil || len(flags.matchedCursivePairs) != 1 {
+		t.Fatalf("failed RTL CursivePos changed caller match journal cardinality: %#v", flags.matchedCursivePairs)
+	}
+	if context.variationCache != &cache {
+		t.Fatalf("failed RTL CursivePos replaced caller cache pointer: got %p, want %p", context.variationCache, &cache)
+	}
+	if !reflect.DeepEqual(cache, originalCache) {
+		t.Fatalf("failed RTL CursivePos changed caller cache: got %+v, want %+v", cache, originalCache)
+	}
+	if cache.coordinates == nil || &cache.coordinates[0] != &originalCoordinates[0] {
+		t.Fatal("failed RTL CursivePos replaced caller cache coordinate backing storage")
+	}
+	if !reflect.DeepEqual(cache.coordinates, originalCacheCoordinates) {
+		t.Fatalf("failed RTL CursivePos changed caller cache coordinates: got %v, want %v", cache.coordinates, originalCacheCoordinates)
+	}
+}
