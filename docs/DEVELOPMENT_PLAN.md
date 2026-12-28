@@ -1,3 +1,16 @@
+## Stage 338 — Index GSUB/GPOS Feature table boundaries (2026-12-28)
+
+- [x] Replace FeatureVariations alternate FeatureTable sibling scans with binary search over sorted absolute starts.
+- [x] Replace GSUB/GPOS FeatureList sibling-end scans with binary search over sorted Feature offsets.
+- [x] Replace quadratic pairwise Feature payload overlap validation with a sorted interval sweep that preserves nested-overlap detection.
+- [x] Reuse existing 2,048-record FeatureList reverse-payload scale coverage in `font_test.go`; retain the existing FeatureVariations large-sibling and overlap regressions.
+- [x] Commit implementation directly to `main`: `059a4ea1`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — FeatureVariations and FeatureList sibling resolution now use binary search, and Feature payload overlap checks use an O(n log n) interval sweep; awaiting user-local full-suite validation.
+
+**Acceptance:** Reverse-ordered alternate Feature tables and FeatureList payloads remain correctly bounded; all overlapping Feature intervals, including nested intervals, are rejected without quadratic pairwise comparisons.
+
 ## Stage 337 — Index GSUB reverse-chain, sequence, and lookup boundaries (2026-12-28)
 
 - [x] Replace ReverseChainSingleSubst Coverage sibling scans with binary search over sorted Coverage offsets.
