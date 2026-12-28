@@ -4,11 +4,12 @@
 - [x] Preserve the ligature parent's own offset so attachment to a positioned parent remains correct.
 - [x] Keep MarkToBase additive behavior unchanged and retain same-Lookup first-match journals.
 - [x] Reuse the existing MarkToLigature lookup-scope and interleaved-subtable regressions.
-- [ ] Verify both MarkToLigature regressions locally and run the complete Go test suite.
+- [x] Add a focused regression proving stale mark-local offsets are discarded while the ligature parent's offsets are retained.
+- [ ] Verify the three MarkToLigature regressions and the MarkToBase cross-Lookup regression locally; then run the complete Go test suite.
 
-**Status:** IN_PROGRESS — committed as `fdcb778b`. This changes the actual MarkToLigature offset formula rather than relying only on an outer-loop reset; local verification is pending. CI results are ignored.
+**Status:** IN_PROGRESS — implementation committed as `796d4275` and regression committed as `eb144cd0`. The MarkToLigature formula now starts from the positioned ligature parent rather than adding the mark's previous local offset. Local verification remains pending because the connected GitHub repository interface cannot execute Go tests. CI results are ignored.
 
-**Acceptance:** The later Lookup produces its own parent-relative attachment offset (expected 17 in both current regressions), without carrying the earlier mark attachment's displacement.
+**Acceptance:** The later Lookup produces its own parent-relative attachment offset (expected 17 in both lookup-order regressions), discards stale mark-local displacement, and preserves the ligature parent's own offset.
 
 ---
 
