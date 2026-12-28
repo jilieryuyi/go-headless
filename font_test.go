@@ -47690,6 +47690,57 @@ func TestGPOSMarkToBaseOffsetsAccumulateAcrossDistinctLookups(t *testing.T) {
 }
 
 
+func TestGPOSMarkToBaseAdvanceHistoryIsScopedToMarkOccurrence(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+		{GlyphID: 3, HasGlyph: true, Advance: 6},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 63,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 64,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+					3: {{AnchorFormat: 1, X: 40, Y: 50}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply occurrence-scoped MarkToBase Lookups: %v", err)
+	}
+	// The first Lookup attaches only the first occurrence. The second Lookup
+	// must compensate its already-subtracted ten-unit advance, while the
+	// previously untouched second occurrence subtracts its six-unit advance.
+	if got := shaped.Clusters[1]; got.XOffset != 27 || got.YOffset != 45 {
+		t.Fatalf("previously attached occurrence = (%g,%g), want (27,45)", got.XOffset, got.YOffset)
+	}
+	if got := shaped.Clusters[3]; got.XOffset != 30 || got.YOffset != 45 {
+		t.Fatalf("newly attached occurrence = (%g,%g), want (30,45)", got.XOffset, got.YOffset)
+	}
+}
+
+
 func TestGPOSMarkToLigatureReplacesEarlierMarkToBaseAcrossLookups(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a"}},
