@@ -2280,24 +2280,25 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 	}
 	type markOrigin struct{ x, y float64 }
 	original := make([]markOrigin, len(shaped.Clusters))
-	contribution := make([]markOrigin, len(shaped.Clusters))
+	previous := make([]markOrigin, len(shaped.Clusters))
 	for i := range shaped.Clusters {
 		original[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
 	}
 
-	// GPOS Lookup subtables share first-match state. Process each contiguous
-	// LookupList entry as one transaction so a later Lookup calculates anchors
-	// from the mark's original origin, not from an earlier attachment delta.
+	// A new Lookup replaces a prior base/ligature attachment for marks it
+	// matches. Recompute from the offsets that entered this phase rather than
+	// subtracting a derived delta: anchor evaluation itself reads mark offsets.
 	for first := 0; first < len(lookups); {
 		last := first + 1
 		for last < len(lookups) && lookups[last].lookupListIndex == lookups[first].lookupListIndex {
 			last++
 		}
-		matched := make(map[int]bool)
 		for i := range shaped.Clusters {
-			shaped.Clusters[i].XOffset -= contribution[i].x
-			shaped.Clusters[i].YOffset -= contribution[i].y
+			previous[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
+			shaped.Clusters[i].XOffset = original[i].x
+			shaped.Clusters[i].YOffset = original[i].y
 		}
+		matched := make(map[int]bool)
 		for i := first; i < last; i++ {
 			pairs := lookups[i]
 			if !pairs.featureSelected || (pairs.markBase == nil && pairs.markLigature == nil) {
@@ -2307,8 +2308,8 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			if pairs.markBase != nil {
 				if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
 					for j := range shaped.Clusters {
-						shaped.Clusters[j].XOffset += contribution[j].x
-						shaped.Clusters[j].YOffset += contribution[j].y
+						shaped.Clusters[j].XOffset = previous[j].x
+						shaped.Clusters[j].YOffset = previous[j].y
 					}
 					return err
 				}
@@ -2316,22 +2317,17 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			if pairs.markLigature != nil {
 				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
 					for j := range shaped.Clusters {
-						shaped.Clusters[j].XOffset += contribution[j].x
-						shaped.Clusters[j].YOffset += contribution[j].y
+						shaped.Clusters[j].XOffset = previous[j].x
+						shaped.Clusters[j].YOffset = previous[j].y
 					}
 					return err
 				}
 			}
 		}
 		for i := range shaped.Clusters {
-			if matched[i] {
-				contribution[i] = markOrigin{
-					shaped.Clusters[i].XOffset - original[i].x,
-					shaped.Clusters[i].YOffset - original[i].y,
-				}
-			} else {
-				shaped.Clusters[i].XOffset += contribution[i].x
-				shaped.Clusters[i].YOffset += contribution[i].y
+			if !matched[i] {
+				shaped.Clusters[i].XOffset = previous[i].x
+				shaped.Clusters[i].YOffset = previous[i].y
 			}
 		}
 		first = last
