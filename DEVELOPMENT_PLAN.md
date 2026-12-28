@@ -1,3 +1,18 @@
+## Font Stage 4212 — Preserve attachment history when a ligature component anchor is absent (2026-12-28)
+
+- [x] Extend the existing occurrence-scoped MarkToBase/MarkToLigature integration test in `font_test.go`.
+- [x] Cover a MarkToLigature Lookup that finds the matching ligature base but has a nil anchor for the mark's attachment class.
+- [x] Verify that both same-glyph mark occurrences retain their prior MarkToBase advance history after the unsuccessful attachment.
+- [x] Keep the regression in the existing font test file; no production-code change or new dependency.
+- [ ] Run focused MarkToBase/MarkToLigature occurrence-history tests locally.
+- [ ] Run the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main` (`30434884`). The missing-anchor path must behave like any other unsuccessful MarkToLigature match: it must not clear prior MarkToBase history. Expected offsets remain (47,65) and (87,105). Local validation is pending; CI results are ignored.
+
+**Acceptance:** A MarkToLigature Lookup clears prior MarkToBase advance history only after it successfully resolves a component anchor and applies an attachment. Missing anchors leave all affected occurrence history intact.
+
+---
+
 ## Font Stage 4211 — Preserve MarkToBase history when MarkToLigature does not attach (2026-12-28)
 
 - [x] Reuse the existing occurrence-scoped MarkToBase/MarkToLigature integration fixture in `font_test.go`.
