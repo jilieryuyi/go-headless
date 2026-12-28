@@ -19,11 +19,23 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Restart the owner loop without scheduling a timer when the provider returns from an obsolete hook snapshot.
 - [x] Preserve the existing timer-dispatch generation check as a second guard against replacements racing a ready timer.
 - [x] Fix committed directly to `main`: `e9f61e5e`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — stale deadline snapshots are discarded before timer scheduling; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.ne snapshots are discarded before timer scheduling; awaiting local full-suite validation.
 
 **Acceptance:** Replacing timer hooks while the previous deadline provider is blocked cannot schedule or dispatch work using the old snapshot; the replacement deadline is queried and its handler can run.
+
+## Stage 324 — Scale GDEF MarkGlyphSets sibling-boundary lookup (2026-12-28)
+
+- [x] Replace the per-set linear scan of all sorted Coverage offsets with binary search for the next sibling boundary.
+- [x] Preserve reverse-offset decoding and strict per-Coverage bounds while reducing sibling lookup from quadratic to O(n log n).
+- [x] Add a 4,096-set reverse-ordered empty-Coverage regression case in existing `font_gdef_test.go`.
+- [x] Commit directly to `main`: `8e379e0f`, `0fe2a2a8`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — optimized sibling-boundary lookup and large-set regression coverage are committed; awaiting local full-suite validation.
+
+**Acceptance:** GDEF MarkGlyphSets with many independently referenced Coverage tables preserve set order and strict sibling boundaries without quadratic boundary lookup.
 
 ## Stage 323 — Validate empty and mixed-format GDEF MarkGlyphSets (2026-12-28)
 
@@ -32,9 +44,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Add the mixed-format case to the existing `FuzzOpenTypeGDEFMarkGlyphSets` corpus and assert deterministic decoding for every accepted input.
 - [x] Keep additions in existing `font_gdef_test.go` and `font_test.go`; no new test files or production behavior changes.
 - [x] Commit directly to `main`: `2b16c8df`, `a23b5dbf`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — deterministic and fuzz coverage are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.nistic and fuzz coverage are committed; awaiting local full-suite validation.
 
 **Acceptance:** MarkGlyphSetsDef accepts valid empty Coverage sets, correctly decodes Format 2 Coverage regardless of encoded offset order, preserves set indices, and produces deterministic results.
 
@@ -46,9 +58,9 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 - [x] Add reverse-order and sibling-boundary inputs to the existing `FuzzOpenTypeGDEFMarkGlyphSets` corpus.
 - [x] Keep tests in existing `font_gdef_test.go` and `font_test.go`; no new test files or production changes.
 - [x] Commit directly to `main`: `7fbfc0a5`, `7f8286e9`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — deterministic and fuzz boundary cases are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full Go test suite passes.nistic and fuzz boundary cases are committed; awaiting local full-suite validation.
 
 **Acceptance:** Coverage offsets are resolved relative to MarkGlyphSetsDef, decoded correctly regardless of encoded offset order, and each Coverage table is strictly bounded by the next sibling offset.
 
