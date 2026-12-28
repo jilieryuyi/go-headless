@@ -26710,6 +26710,101 @@ func TestApplyOpenTypeChainContextRemapsAcrossConsecutiveLigatures(t *testing.T)
 	}
 }
 
+
+func TestApplyOpenTypeChainContextRemapsLigatureExpansionAndLaterInput(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+		{GlyphID: 3, Text: "c", HasGlyph: true},
+		{GlyphID: 4, Text: "d", HasGlyph: true, BreakAfter: true},
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 0, LookupListIndex: 8},
+			{SequenceIndex: 2, LookupListIndex: 9},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			7: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			8: {{11: []uint16{20, 21}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			9: {{3: 30}},
+		},
+	}
+	matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("apply ligature, expand its head, and target later original input: %v", err)
+	}
+	if !matched {
+		t.Fatal("ChainContextSubst rule did not match")
+	}
+	if !reflect.DeepEqual(removed, []int{1}) {
+		t.Fatalf("ligature-plus-expansion removed positions = %v, want original position [1]", removed)
+	}
+	wantGlyphs := []uint16{20, 21, 30, 4}
+	wantTexts := []string{"ab", "", "c", "d"}
+	if len(clusters) != len(wantGlyphs) {
+		t.Fatalf("ligature expansion produced %d clusters, want %d: %#v", len(clusters), len(wantGlyphs), clusters)
+	}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Fatalf("cluster %d = %#v, want glyph %d text %q; all clusters: %#v", i, clusters[i], wantGlyphs[i], wantTexts[i], clusters)
+		}
+	}
+	if len(clusters[0].LigatureComponents) != 0 || len(clusters[1].LigatureComponents) != 0 {
+		t.Fatalf("MultipleSubst descendants retained stale ligature-component metadata: first=%#v second=%#v", clusters[0].LigatureComponents, clusters[1].LigatureComponents)
+	}
+	if !clusters[3].BreakAfter {
+		t.Fatalf("trailing source BreakAfter was not preserved after expansion: %#v", clusters[3])
+	}
+}
+
+func TestApplyOpenTypeChainContextRollsBackLigatureExpansionOnLaterFailure(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, XOffset: 1, LigatureComponents: []string{"prior-a"}},
+		{GlyphID: 2, Text: "b", HasGlyph: true, YOffset: 2, LigatureComponents: []string{"prior-b"}},
+		{GlyphID: 3, Text: "c", HasGlyph: true, BreakAfter: true},
+	}
+	before := append([]ShapedCluster(nil), clusters...)
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 0, LookupListIndex: 8},
+			{SequenceIndex: 99, LookupListIndex: 9},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			7: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			8: {{11: []uint16{20, 21}}},
+		},
+	}
+	_, _, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err == nil {
+		t.Fatal("invalid later SequenceIndex unexpectedly succeeded after ligature expansion")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("later contextual failure did not roll back ligature and MultipleSubst mutations: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsAfterNestedContextLigature(t *testing.T) {
 	for _, nestedKind := range []string{"ContextSubst", "ChainContextSubst"} {
 		t.Run(nestedKind, func(t *testing.T) {
