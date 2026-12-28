@@ -38530,13 +38530,29 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 		// the same wire formats. With a nonzero class bound, their decoded
 		// mappings must agree even when the table begins at a nonzero offset.
 		if classCount != 0 {
-			wrapped := append([]byte{0xa5, 0x5a, 0xc3}, data...)
-			fromOffset, offsetErr := parseOpenTypeClassDefinition(wrapped, 3, glyphCount, classCount)
 			fromContext, contextErr := parseOpenTypeContextClassDefinition(data, glyphCount, classCount)
-			if offsetErr != nil || contextErr != nil ||
-				!reflect.DeepEqual(classes, fromOffset) || !reflect.DeepEqual(classes, fromContext) {
-				t.Fatalf("ClassDef parser differential mismatch: offsetErr=%v contextErr=%v data=%x",
-					offsetErr, contextErr, data)
+			if contextErr != nil || !reflect.DeepEqual(classes, fromContext) {
+				t.Fatalf("ClassDef contextual parser differential mismatch: contextErr=%v data=%x",
+					contextErr, data)
+			}
+
+			// Exercise several table starts and guard bytes on both sides. The
+			// offset parser must decode only the selected table window, regardless
+			// of the amount or contents of unrelated surrounding data.
+			for _, prefix := range [][]byte{
+				{0xa5},
+				{0xa5, 0x5a, 0xc3},
+				{0xff, 0x00, 0x7e, 0x81, 0x42, 0x19, 0xd0},
+			} {
+				wrapped := make([]byte, 0, len(prefix)+len(data)+4)
+				wrapped = append(wrapped, prefix...)
+				wrapped = append(wrapped, data...)
+				wrapped = append(wrapped, 0xde, 0xad, 0xbe, 0xef)
+				fromOffset, offsetErr := parseOpenTypeClassDefinition(wrapped, len(prefix), glyphCount, classCount)
+				if offsetErr != nil || !reflect.DeepEqual(classes, fromOffset) {
+					t.Fatalf("ClassDef offset parser mismatch at prefix length %d: offsetErr=%v data=%x",
+						len(prefix), offsetErr, data)
+				}
 			}
 		}
 	})
