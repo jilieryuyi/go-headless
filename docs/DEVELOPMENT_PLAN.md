@@ -1,3 +1,15 @@
+## Stage 263 — Differential-check contextual GPOS Format 1/2 exclusive bounds (2026-12-28)
+
+- [x] Add a shared invariant helper that derives the highest glyph and LookupList indices actually referenced by accepted contextual rules.
+- [x] Extend the existing ContextPos and ChainContextPos Format 1/2 fuzz targets to lower each applicable exclusive bound to the highest referenced index and require rejection.
+- [x] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `6d8068d5` (fuzz invariants), `75f93753` (formatting correction).
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — exclusive-bound metamorphic checks are added to all four Format 1/2 contextual GPOS fuzz targets; user-local full-suite validation is pending.
+
+**Acceptance:** Every accepted contextual Format 1/2 table must be rejected when its glyph or LookupList exclusive bound is reduced below any referenced index, while deterministic parsing and existing accepted-input invariants remain intact.
+
 ## Stage 262 — Correct reversed GPOS MarkToBase anchor regression fixture (2026-12-28)
 
 - [x] Preserve the 1,024-entry reverse-ordered MarkArray and BaseArray offsets.
