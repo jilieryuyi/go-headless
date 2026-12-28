@@ -384,13 +384,30 @@ func applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(clusters *[]Shap
 	return applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters, start, rule, lookup, path, depth, nil)
 }
 
-func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int, positionMap *[]int) (bool, []int, error) {
+func applyOpenTypeChainContextSubstitutionRuleGraphWithMapping(clusters *[]ShapedCluster, start int, rule *openTypeChainContextSubstitutionRule, lookup openTypeContextSubstitutionLookup, path *openTypeGSUBNestedLookupPath, depth int, positionMap *[]int) (matchedResult bool, removedResult []int, resultErr error) {
 	if clusters == nil || rule == nil || start < 0 || start >= len(*clusters) || len(rule.Input) == 0 {
 		return false, nil, nil
 	}
 	if err := validateOpenTypeGSUBLookupFlagReservedBits(lookup.LookupFlag); err != nil {
 		return false, nil, err
 	}
+	// ChainContextSubst is transactional just like ContextSubst: a nested
+	// lookup error must not expose earlier substitutions or position-map edits.
+	originalClusters := append([]ShapedCluster(nil), (*clusters)...)
+	originalPositionMap := []int(nil)
+	if positionMap != nil {
+		originalPositionMap = append([]int(nil), (*positionMap)...)
+	}
+	defer func() {
+		if resultErr != nil {
+			*clusters = originalClusters
+			if positionMap != nil {
+				*positionMap = originalPositionMap
+			}
+			matchedResult = false
+			removedResult = nil
+		}
+	}()
 	filter := gsubLookupFilter{lookupFlag: lookup.LookupFlag, markFilteringSet: lookup.MarkFilteringSet, glyphDefinition: lookup.GlyphDefinition}
 	ignored := func(cluster ShapedCluster) bool { return !cluster.HasGlyph || gsubLookupIgnoresGlyph(filter, cluster.GlyphID) }
 	matches := func(position int, coverage []uint16) bool {
