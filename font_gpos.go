@@ -2852,22 +2852,35 @@ func commitGPOSAttachmentLookupFlags(destination, staged *gposPairLookup) {
 	destination.priorMarkToBaseAttachments = committed.priorMarkToBaseAttachments
 }
 
+// gposAttachmentOperationDeviceContext stages a new cache allocation until
+// the public attachment operation commits. Existing Lookup-owned caches keep
+// their identity so successful calls can reuse memoized VariationIndex values.
+func gposAttachmentOperationDeviceContext(context *gposDeviceContext) (*gposDeviceContext, *gposVariationDeviceCache, bool) {
+	if context == nil {
+		return nil, nil, false
+	}
+	if context.variationCache != nil {
+		return context, context.variationCache, false
+	}
+	operationContext := *context
+	cache := &gposVariationDeviceCache{}
+	operationContext.variationCache = cache
+	return &operationContext, cache, true
+}
+
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
 	if shaped == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	operationContext, cache, publishCache := gposAttachmentOperationDeviceContext(deviceContext)
 	var cacheSnapshot gposVariationDeviceCache
-	if deviceContext != nil {
-		if deviceContext.variationCache == nil {
-			deviceContext.variationCache = &gposVariationDeviceCache{}
-		}
-		cacheSnapshot = *deviceContext.variationCache
-	}
-	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
-		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
+	if cache != nil { cacheSnapshot = *cache }
+	if err := applyOpenTypeMarkToLigatureWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
+		if cache != nil { *cache = cacheSnapshot }
 		return err
 	}
+	if publishCache { deviceContext.variationCache = cache }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -3677,22 +3690,18 @@ func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseL
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
+	operationContext, cache, publishCache := gposAttachmentOperationDeviceContext(parentDeviceContext)
 	var cacheSnapshot gposVariationDeviceCache
-	if parentDeviceContext != nil {
-		if parentDeviceContext.variationCache == nil {
-			parentDeviceContext.variationCache = &gposVariationDeviceCache{}
-		}
-		// Keep the child Lookup's cache pointer stable across repeated
-		// PosLookupRecords. The cluster/flag state is staged separately, while
-		// this snapshot makes cache writes part of the same transaction.
-		cacheSnapshot = *parentDeviceContext.variationCache
+	if cache != nil {
+		// Keep an existing child Lookup cache pointer stable across repeated
+		// PosLookupRecords, but publish a newly allocated cache only on commit.
+		cacheSnapshot = *cache
 	}
-	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, parentDeviceContext); err != nil {
-		if parentDeviceContext != nil {
-			*parentDeviceContext.variationCache = cacheSnapshot
-		}
+	if err := applyOpenTypeMarkToBaseWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
+		if cache != nil { *cache = cacheSnapshot }
 		return err
 	}
+	if publishCache { parentDeviceContext.variationCache = cache }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
@@ -4092,17 +4101,14 @@ func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkL
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
+	operationContext, cache, publishCache := gposAttachmentOperationDeviceContext(deviceContext)
 	var cacheSnapshot gposVariationDeviceCache
-	if deviceContext != nil {
-		if deviceContext.variationCache == nil {
-			deviceContext.variationCache = &gposVariationDeviceCache{}
-		}
-		cacheSnapshot = *deviceContext.variationCache
-	}
-	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
-		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
+	if cache != nil { cacheSnapshot = *cache }
+	if err := applyOpenTypeMarkToMarkWithLookupInPlace(staged, lookup, stagedFlags, scale, operationContext); err != nil {
+		if cache != nil { *cache = cacheSnapshot }
 		return err
 	}
+	if publishCache { deviceContext.variationCache = cache }
 	copy(shaped.Clusters, staged.Clusters)
 	commitGPOSAttachmentLookupFlags(flags, stagedFlags)
 	return nil
