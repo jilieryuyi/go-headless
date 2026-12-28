@@ -44882,6 +44882,20 @@ func TestOpenTypeContextRuleMatchingWideCoverage(t *testing.T) {
 // contextual-lookup transaction boundary, including its run-wide atomicity
 // staging. The lower-level At benchmark isolates per-match execution; this
 // benchmark prevents that microbenchmark from hiding an outer full-run copy.
+func TestGPOSContextualSparseClassifierCollectedEntryMatchesLookupScan(t *testing.T) {
+	lookups := []gposPairLookup{
+		{lookupListIndex: 3, contextual: []gposContextRule{{Input: [][]uint16{{5}}, Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}}}}},
+		{lookupListIndex: 7, single: map[uint16]gposPairAdjustment{5: {XPlacement: 1}}},
+		{lookupListIndex: 8, cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{}}},
+	}
+	entry := collectGPOSLookupEntry(lookups, 3)
+	wantSingle, wantRecords, wantErr := gposContextualLookupSparsePositioningOnly(lookups, 3)
+	gotSingle, gotRecords, gotErr := gposContextualLookupSparsePositioningOnlyEntry(lookups, entry)
+	if gotSingle != wantSingle || gotRecords != wantRecords || fmt.Sprint(gotErr) != fmt.Sprint(wantErr) {
+		t.Fatalf("collected-entry classifier = (%v, %v, %v), full-scan classifier = (%v, %v, %v)", gotSingle, gotRecords, gotErr, wantSingle, wantRecords, wantErr)
+	}
+}
+
 func TestGPOSContextualSparseClassifierSmallAndPromotedDependencySet(t *testing.T) {
 	makeParent := func(records []gposLookupRecord) gposPairLookup {
 		return gposPairLookup{
