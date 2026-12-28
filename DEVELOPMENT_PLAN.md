@@ -28653,9 +28653,9 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Replace sorted-offset duplicate detection with first-seen offset ownership tracking so malformed aliases can be diagnosed at the point of discovery.
 - [x] Include both the original and duplicate MarkGlyphSet indices in the duplicate-offset error while retaining the existing diagnostic phrase.
 - [x] Strengthen the existing duplicate-offset case in `font_gdef_test.go` to assert the exact pair of conflicting set indices; no new test file.
-- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user reports all tests pass (2026-12-28).
 
-**Status:** IN_PROGRESS — source and regression updates committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Duplicate offsets identify both conflicting MarkGlyphSet indices. CI is ignored.
 
 ---
 
@@ -28665,6 +28665,17 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [x] Keep panic containment for deadline providers while removing the Runtime-executing marker from this non-JavaScript bookkeeping callback.
 - [x] Add a deterministic regression to the existing `page_test.go` that blocks inside the deadline provider and asserts `owner.executing` remains false; no new test file.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
-- [ ] Confirm `TestBrowserCloseStopsRemainingPageLifecycleCallbacks/OnChange` passes with synchronous first-callback delivery and no second callback after Browser.Close.
+- [x] Confirm `TestBrowserCloseStopsRemainingPageLifecycleCallbacks/OnChange` passes with synchronous first-callback delivery and no second callback after Browser.Close, per user-reported full-suite pass.
 
-**Status:** IN_PROGRESS — runtime-owner fix and regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Deadline bookkeeping no longer defers synchronous DOM notifications. CI is ignored.
+
+---
+
+## Page Stage 4130 — Reuse the Runtime owner's event-loop deadline timer (2026-12-28)
+
+- [x] Replace per-iteration `time.After` allocations with one owner-scoped timer that is stopped, drained, and reset when the owner wakes for a request, completion, or hook update.
+- [x] Stop the retained timer during Runtime owner shutdown so a far-future deadline does not retain timer resources beyond the owner lifetime.
+- [x] Add a deterministic regression in the existing `page_test.go`: replace a far-future deadline with an immediate deadline after a wake and verify the timer callback is dispatched; no new test file.
+- [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation.
+
+**Status:** IN_PROGRESS — timer reuse and regression test committed to `main`; awaiting user-local full-suite validation. CI is ignored.
