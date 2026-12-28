@@ -1,3 +1,21 @@
+## Font Stage 4289 — Preserve repeated parent SequenceIndex after direct ContextSubst ligature consumption (2026-12-28)
+
+- [x] Extend the existing direct parent ContextSubst ligature-consumption regression in `font_test.go`; no new test file.
+- [x] Add two ordered parent LookupRecords for the SequenceIndex consumed into the nested ligature.
+- [x] Chain SingleSubst lookups so the first consumed-index record changes the ligature glyph and the repeated record must target that changed ligature glyph.
+- [x] Retain the later distinct SequenceIndex assertion to verify the surviving third input remains correctly mapped.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused direct ContextSubst consumed-index regression and its ChainContextSubst counterpart.
+- [ ] Run related GSUB deletion, expansion, ligature, rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commit:** `b26784f02de2acffcb20d3747c97c73d4129f3ba`.
+
+**Acceptance:** Repeated parent records for an input consumed by nested LigatureSubst continue to target the resulting ligature glyph under direct ContextSubst, while later surviving source inputs remain correctly mapped.
+
+---
+
 
 
 ## Font Stage 4288 — Preserve repeated parent SequenceIndex after nested ligature consumption (2026-12-28)
