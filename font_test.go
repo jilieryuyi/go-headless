@@ -47518,6 +47518,48 @@ func TestGPOSBaseMarkAttachmentPhaseRollsBackEarlierMarkToBaseWhenMarkToLigature
 }
 
 
+func TestGPOSMarkToMarkPassIsolatesCallerVariationCache(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &gposVariationDeviceCache{
+		outerIndices: [32]uint16{0},
+		innerIndices: [32]uint16{0},
+		values: [32]gposDeviceAdjustment{{Delta: 100, Variation: true}},
+		count: 1, store: store, coordinates: []float64{0.5}, contextSet: true,
+	}}
+	cacheBefore := *context.variationCache
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 2, HasGlyph: true},
+	}}
+	lookup := gposPairLookup{
+		lookupListIndex: 73,
+		featureSelected: true,
+		markMark: &gposMarkMarkLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+			},
+			mark2: map[uint16][]*gposMarkBaseAnchor{
+				1: {{AnchorFormat: 3, X: 10, XDevice: device}},
+			},
+			classCount: 1,
+		},
+	}
+	if err := applyGPOSMarkToMarkAttachments(shaped, []gposPairLookup{lookup}, 1, context); err != nil {
+		t.Fatalf("apply MarkToMark with isolated lookup cache: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 13 {
+		t.Fatalf("MarkToMark offset = %v, want 13 using evaluated VariationIndex delta rather than caller cache", got)
+	}
+	if !reflect.DeepEqual(*context.variationCache, cacheBefore) {
+		t.Fatalf("MarkToMark mutated caller-owned VariationIndex cache: got %+v, want %+v", *context.variationCache, cacheBefore)
+	}
+}
+
 func TestGPOSMarkToMarkPassRollsBackVariationCacheAcrossLookups(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
