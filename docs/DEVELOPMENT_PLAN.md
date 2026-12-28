@@ -1,3 +1,22 @@
+## Font Stage 4290 — Preserve repeated parent SequenceIndex after direct ContextSubst expansion (2026-12-28)
+
+- [x] Extend the existing direct parent ContextSubst / nested ChainContextSubst expansion regression in `font_test.go`; no new test file.
+- [x] Add two ordered parent LookupRecords for the SequenceIndex expanded by the nested MultipleSubst.
+- [x] Chain SingleSubst lookups so the first expanded glyph is transformed twice through repeated parent records.
+- [x] Retain a later distinct SequenceIndex assertion to verify the following original input remains correctly mapped.
+- [x] Preserve assertions for expansion order, text ownership, removed positions, and trailing BreakAfter metadata.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run focused Stage 4290, Stage 4286, and neighboring GSUB remapping regressions.
+- [ ] Run related GSUB deletion, ligature, rollback, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commit:** `217a38bcf5bb78ea10c0a62b9c86e8e4ffcc0d67`.
+
+**Acceptance:** Repeated direct parent ContextSubst records after nested MultipleSubst expansion must continue targeting the first output glyph; later source SequenceIndexes and cluster metadata must remain intact.
+
+---
+
 ## Font Stage 4289 — Preserve repeated parent SequenceIndex after direct ContextSubst ligature consumption (2026-12-28)
 
 - [x] Extend the existing direct parent ContextSubst ligature-consumption regression in `font_test.go`; no new test file.
