@@ -34316,6 +34316,18 @@ func TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext(t *testi
 		Store: store, Coordinates: []float64{0.5},
 		variationCache: cache, cursiveMatchState: matchState,
 	}
+	// Validate both rows independently before entering the referenced Lookup.
+	// This separates a malformed fixture/store from a context-routing or
+	// mutation bug inside the CursivePos execution path.
+	for innerIndex, want := range []float64{4, 6} {
+		got, err := store.evaluateDelta(0, uint16(innerIndex), child.Coordinates)
+		if err != nil {
+			t.Fatalf("fixture VariationIndex (0,%d): %v; store data = %+v", innerIndex, err, store.Data[0])
+		}
+		if got != want {
+			t.Fatalf("fixture VariationIndex (0,%d) delta = %v, want %v", innerIndex, got, want)
+		}
+	}
 	contexts := map[int]*gposDeviceContext{11: child}
 	parent := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
 	active := make(map[gposContextualExecutionKey]bool)
