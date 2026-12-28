@@ -1,3 +1,16 @@
+## Stage 311 — Match contextual ClassDef Format 2 maximum-record fuzz coverage (2026-12-28)
+
+- [x] Add a contextual Format 2 seed containing the maximum 65,535 ordered one-glyph ranges, matching the generic ClassDef fuzz target.
+- [x] Add all six incomplete suffix lengths of the final six-byte range record to the contextual fuzz corpus.
+- [x] Reuse existing contextual parser invariants for deterministic output, glyph/class bounds, and Format 1/Format 2 round trips.
+- [x] Keep additions in existing `font_test.go`; no production behavior, new test file, or dependency.
+- [x] Commit directly to `main`: `ed83b3fd`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — maximum-record contextual Format 2 seed and every final-record truncation suffix are committed; awaiting local full-suite validation.
+
+**Acceptance:** The contextual parser accepts the complete maximum-record Format 2 table and rejects each truncation that removes 1–6 bytes from the final record without panicking or producing a partial mapping.
+
 ## Stage 310 — Fuzz every ClassDef Format 1 final-record truncation (2026-12-28)
 
 - [x] Extend the generic ClassDef fuzz corpus with both incomplete suffix lengths (1 and 2 bytes) of the final Format 1 class-value record.
@@ -5,9 +18,9 @@
 - [x] Reuse the existing fuzz invariants for deterministic parsing, bounds, parser parity, offset handling, and implicit class-zero behavior.
 - [x] Keep all additions in existing `font_test.go`; no production behavior, new test file, or dependency.
 - [x] Commit directly to `main`: `15450b9c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — generic and contextual maximum-domain Format 1 truncation seeds are committed; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — both ClassDef fuzz entry points accepted the complete maximum-domain Format 1 table and safely rejected its 1-byte and 2-byte final-record truncations.
 
 **Acceptance:** Both ClassDef fuzz entry points accept the complete maximum-domain Format 1 table and safely reject either incomplete suffix length of its final two-byte class record.
 
