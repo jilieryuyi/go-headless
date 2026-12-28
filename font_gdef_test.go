@@ -4689,8 +4689,6 @@ func TestGPOSContextualExecutionGuards(t *testing.T) {
 		}
 	})
 
-	})
-
 	t.Run("referenced lookup rejects reserved flags without mutation", func(t *testing.T) {
 		clusters := newCluster()
 		before := append([]ShapedCluster(nil), clusters...)
