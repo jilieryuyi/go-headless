@@ -1,3 +1,16 @@
+## Stage 307 — Verify zero-bound ClassDef parsing with nonzero offsets and guard bytes (2026-12-28)
+
+- [x] Extend the existing Format 2 ClassDef test with a guarded table at a nonzero byte offset and parse it through the generic offset-aware entry point with `classCount=0`.
+- [x] Compare the offset-aware result against the contextual parser and the exact eight-entry all-zero mapping.
+- [x] Assert prefix and suffix guard bytes remain unchanged after parsing.
+- [x] Keep the test in existing `font_test.go`; no new test file, production behavior change, or dependency.
+- [x] Commit directly to `main`: `89c424af`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — zero-bound offset and guard-byte parity coverage is committed; awaiting local full-suite validation.
+
+**Acceptance:** Generic offset parsing and contextual parsing produce identical all-zero mappings for a populated Format 2 table with a zero class bound, without modifying surrounding bytes.
+
 ## Stage 306 — Assert populated zero-bound Format 2 mappings in both parsers (2026-12-28)
 
 - [x] Extend the existing `TestOpenTypeClassDefinitionFormat2` with a populated two-range Format 2 table whose explicit entries all use class zero and whose gaps remain implicit class zero.
