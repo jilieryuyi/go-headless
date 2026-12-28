@@ -465,9 +465,10 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 // one ValueRecord or PairPos transaction. Its fixed capacity covers all eight
 // Device references in a PairPos adjustment without allocating a map.
 type gposVariationDeviceCache struct {
-	devices [8]*gposDeviceTable
-	values  [8]gposDeviceAdjustment
-	count   int
+	outerIndices [8]uint16
+	innerIndices [8]uint16
+	values       [8]gposDeviceAdjustment
+	count        int
 }
 
 func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
@@ -478,7 +479,7 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 	}
 	for i := 0; i < cache.count; i++ {
-		if cache.devices[i] == device {
+		if cache.outerIndices[i] == device.OuterIndex && cache.innerIndices[i] == device.InnerIndex {
 			return cache.values[i], nil
 		}
 	}
@@ -487,7 +488,8 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 		return gposDeviceAdjustment{}, err
 	}
 	if cache.count < len(cache.devices) {
-		cache.devices[cache.count] = device
+		cache.outerIndices[cache.count] = device.OuterIndex
+		cache.innerIndices[cache.count] = device.InnerIndex
 		cache.values[cache.count] = value
 		cache.count++
 	}
