@@ -1,3 +1,20 @@
+## Font Stage 4254 — Verify contextual ligature-head expansion and subsequent SequenceIndex remapping (2026-12-28)
+
+- [x] Add a regression in the existing `font_test.go` where a LigatureSubst is immediately followed by MultipleSubst on the resulting ligature head.
+- [x] Target a later original input after the ligature-head expansion and verify its SequenceIndex follows the inserted descendant.
+- [x] Assert the expanded glyph/text sequence, consumed original source coordinate, stale ligature-component metadata clearing, and trailing `BreakAfter` preservation.
+- [x] Add a failure-path regression that raises an invalid later SequenceIndex after both ligature consumption and MultipleSubst expansion; verify the original cluster slice and metadata are restored.
+- [x] Keep coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `90a075030895d68111cafee72a7bce22849be7e1`.
+- [ ] Run `gofmt -w font_test.go` and the focused ligature-expansion and rollback regressions locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — ligature-head expansion/remapping and transactional rollback regressions are committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** MultipleSubst applied to a ligature head produces the expected descendants, later original SequenceIndex actions remain aligned, obsolete ligature-component metadata is not propagated to non-ligature descendants, and a later contextual failure restores the entire pre-lookup cluster state.
+
+---
+
 ## Font Stage 4253 — Verify consecutive contextual ligatures and original removal coordinates (2026-12-28)
 
 - [x] Add a focused regression in the existing `font_test.go` for two LigatureSubst actions in one ChainContextSubst lookup.
