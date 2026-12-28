@@ -46818,6 +46818,49 @@ func TestGPOSBaseMarkAndLigatureSyntheticRollbackDefense(t *testing.T) {
 	}
 }
 
+func TestGPOSBaseMarkSubtablesUseFirstMatchingSubtable(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 1},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 92,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 92,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 100, Y: 200}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply same-Lookup MarkToBase subtables: %v", err)
+	}
+	// The first matching subtable wins: (20 - 1, 30 - 2).
+	// The later subtable's distinct anchors must not replace this result.
+	if got := shaped.Clusters[1]; got.XOffset != 19 || got.YOffset != 28 {
+		t.Fatalf("same-Lookup MarkToBase first match = (%g,%g), want (19,28)", got.XOffset, got.YOffset)
+	}
+}
+
 func TestGPOSBaseMarkSubtablesRollbackWithinLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 8},
