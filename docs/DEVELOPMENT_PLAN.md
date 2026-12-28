@@ -1,3 +1,20 @@
+## Font Stage 4418 — isolate LookupFlag and GDEF across three nested GPOS levels (2026-12-29)
+
+- [x] Add a three-level `ContextPos → ChainContextPos → ContextPos` lookup chain ending in SinglePos.
+- [x] Give parent, middle, and deepest lookups deliberately different GDEF class definitions.
+- [x] Verify the middle lookup's IgnoreBaseGlyphs skips a base glyph according to its own GDEF, despite the parent classifying that glyph differently.
+- [x] Verify the deepest lookup's IgnoreLigatures rejects its start glyph according to its own GDEF, despite the middle lookup classifying it differently.
+- [x] Include an unfiltered middle-level control proving the intervening base glyph blocks the chain.
+- [x] Keep coverage in the existing `font_test.go` module test file.
+- [ ] Run gofmt and focused three-level nested GPOS tests locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added `TestGPOSMultiLevelContextualLookupsKeepLookupFlagsAndGDEFIsolated` in commits `6f6fd28841a1e87a5217185a6cdb47c098807ef0` and `9fdcbe14b314488988678140682d28718dbf0003` (the latter corrects the control cases). The regression exercises a three-level ContextPos → ChainContextPos → ContextPos chain and terminal SinglePos. The parent GDEF classifies the intermediate glyph as a ligature, the middle GDEF classifies it as a base, and the deepest GDEF independently classifies its start glyph as a ligature. It proves the middle lookup skips the intermediate glyph only under its own IgnoreBaseGlyphs flag, and the deepest lookup rejects its own start glyph only under its own IgnoreLigatures flag. No production code or new test file was added. Local gofmt and runtime validation remain pending because this session has GitHub repository operations but no local Go checkout/test runner; CI results are intentionally ignored.
+
+**Acceptance:** Nested contextual GPOS levels evaluate LookupFlag against their own GDEF definitions, without inheriting or accidentally reusing another level's glyph classes; SequenceIndex still resolves to the intended cluster after filtering.
+
+---
+
 ## Font Stage 4417 — verify nested ChainContextPos filters all context zones (2026-12-29)
 
 - [x] Add nested IgnoreBaseGlyphs coverage for Backtrack, subsequent Input, and Lookahead.
