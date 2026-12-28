@@ -1702,7 +1702,7 @@ func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextu
 		if useDependencyIndex {
 			slot := gposContextualDependencyHashSlot(lookupListIndex, tableMask, hashShift)
 			for dependencySlots[slot] != 0 {
-				dependencyIndex = dependencySlots[slot] - 1
+				dependencyIndex = int(dependencySlots[slot]) - 1
 				if dependencies[dependencyIndex].lookupListIndex == lookupListIndex {
 					break
 				}
