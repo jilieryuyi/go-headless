@@ -19735,6 +19735,52 @@ func TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph(t *testing.T) {
 		t.Fatalf("MarkToMark changed advances: parent=%v child=%v", shaped.Clusters[0].Advance, child.Advance)
 	}
 }
+	// A second attachment must inherit the already-resolved parent offset.
+	// The filtered mark between the parent and first child still contributes
+	// its advance, and the first child's own advance contributes to the next
+	// attachment in the chain.
+	chained := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 7},
+		{GlyphID: 2, HasGlyph: true, Advance: 5}, // Excluded by MarkFilteringSet.
+		{GlyphID: 3, HasGlyph: true, Advance: 6, XOffset: 99, YOffset: 101},
+		{GlyphID: 4, HasGlyph: true, XOffset: -50, YOffset: -60},
+	}}
+	chainedLookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1, Y: 2}},
+			4: {Class: 0, Anchor: gposMarkBaseAnchor{X: 2, Y: 3}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{
+			1: {{X: 10, Y: 20}},
+			3: {{X: 20, Y: 30}},
+		},
+		classCount: 1,
+	}
+	chainedFlags := &gposPairLookup{
+		lookupFlag:       0x0010,
+		markFilteringSet: 0,
+		glyphDefinition: &gposGlyphDefinition{
+			glyphClasses:      []uint16{0, 3, 3, 3, 3},
+			markGlyphSets:     [][]uint16{{1, 3, 4}},
+			hasGlyphClassDef:  true,
+		},
+	}
+	if err := applyOpenTypeMarkToMarkWithLookup(chained, chainedLookup, chainedFlags, 1); err != nil {
+		t.Fatalf("apply chained MarkToMark with filtered intermediate mark: %v", err)
+	}
+	if got := chained.Clusters[2]; got.XOffset != 5 || got.YOffset != 25 {
+		t.Fatalf("first chained MarkToMark offset = (%v,%v), want (5,25)", got.XOffset, got.YOffset)
+	}
+	if got := chained.Clusters[3]; got.XOffset != 17 || got.YOffset != 46 {
+		t.Fatalf("second chained MarkToMark offset = (%v,%v), want (17,46) including parent offset", got.XOffset, got.YOffset)
+	}
+	if chained.Clusters[1].XOffset != 0 || chained.Clusters[1].YOffset != 0 {
+		t.Fatalf("filtered intermediate mark was unexpectedly positioned: %+v", chained.Clusters[1])
+	}
+	if chained.Clusters[2].Advance != 6 || chained.Clusters[3].Advance != 0 {
+		t.Fatalf("chained MarkToMark changed advances: first=%v second=%v", chained.Clusters[2].Advance, chained.Clusters[3].Advance)
+	}
+}
 
 
 func TestOpenTypeGPOSDeviceTableParsing(t *testing.T) {
