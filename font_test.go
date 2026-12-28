@@ -54492,4 +54492,30 @@ func TestGPOSNilAttachmentLookupsAreSideEffectFree(t *testing.T) {
 		return applyOpenTypeCursivePositioningWithLookup(shaped, nil, flags, 1, context)
 	})
 
+	t.Run("CursivePosNilLookupSkipsFlagValidation", func(t *testing.T) {
+		shaped := &ShapedText{Clusters: []ShapedCluster{
+			{GlyphID: 7, HasGlyph: true, Advance: 12, XOffset: 3, YOffset: 4},
+		}}
+		beforeClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+		flags := &gposPairLookup{
+			markFilteringSet: 1, // invalid unless the MarkFilteringSet flag is set
+			matchedCursivePairs: map[uint64]bool{0x70008: true},
+		}
+		beforeFlags := cloneGPOSAttachmentLookupFlags(flags)
+		context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+
+		if err := applyOpenTypeCursivePositioningWithLookup(shaped, nil, flags, 1, context); err != nil {
+			t.Fatalf("nil CursivePos Lookup should return before flag validation: %v", err)
+		}
+		if !reflect.DeepEqual(shaped.Clusters, beforeClusters) {
+			t.Fatalf("nil CursivePos Lookup changed clusters: got %#v, want %#v", shaped.Clusters, beforeClusters)
+		}
+		if !reflect.DeepEqual(flags, beforeFlags) {
+			t.Fatalf("nil CursivePos Lookup changed journals: got %#v, want %#v", flags, beforeFlags)
+		}
+		if context.variationCache != nil {
+			t.Fatalf("nil CursivePos Lookup published a VariationIndex cache: %#v", context.variationCache)
+		}
+	})
+
 }

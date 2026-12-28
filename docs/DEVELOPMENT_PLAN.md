@@ -1,3 +1,15 @@
+## Font Stage 4354 — verify nil CursivePos Lookup bypasses flag validation (2026-12-28)
+
+- [x] Add a focused regression using malformed MarkFilteringSet metadata with a nil CursivePos Lookup.
+- [x] Assert the nil Lookup returns successfully before LookupFlag validation, leaves glyphs and caller match journals unchanged, and does not allocate a VariationIndex cache.
+- [x] Keep the regression alongside the existing nil GPOS Lookup matrix in `font_test.go`.
+- [ ] Run gofmt and the focused nil-Lookup / invalid-flag / CursivePos rollback tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** REGRESSION COMMITTED; local Go formatting and runtime validation have not been executed in this environment.
+
+**Acceptance:** The nil CursivePos fast path is explicitly proven to precede flag validation and all operation-local state creation. No new test file is added.
+
 ## Font Stage 4353 — keep nil CursivePos Lookups side-effect free (2026-12-28)
 
 - [x] Audit the remaining public GPOS Lookup wrappers after Stage 4352 and identify CursivePos as the remaining attachment/positioning wrapper that stages glyphs and cache state before the in-place nil-Lookup guard.
