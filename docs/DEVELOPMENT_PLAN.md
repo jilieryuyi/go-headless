@@ -3,6 +3,7 @@
 - [x] Extend the Stage 4264 start-position invariant across IgnoreBaseGlyphs, IgnoreLigatures, IgnoreMarks, MarkAttachmentType, MarkFilteringSet, and glyphless clusters.
 - [x] Add one table-driven regression in the existing `font_test.go`; no new test file.
 - [x] Assert each filtered start leaves both the start cluster and the following visible base unchanged and does not report a match.
+- [x] Commit regression directly to `main`: `bb31a1ba242f2803ec19d5055d7401c11c9b7a07`; follow-up assertion correction `d1324053b4d4b6eb88362642ad89bd9ed9a276df`.
 - [ ] Run gofmt and the focused Stage 4264–4266 ContextSubst regressions locally.
 - [ ] Run adjacent ChainContextSubst LookupFlag tests and the full local suite. CI results are ignored.
 
