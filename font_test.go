@@ -42210,6 +42210,61 @@ func TestOpenTypeContextCoverageSiblingsHandlesManySharedOffsets(t *testing.T) {
 	}
 }
 
+func TestOpenTypeContextCoverageSiblingsSmallAndWideScratch(t *testing.T) {
+	data := []byte{0xaa, 0xbb, 0xcc, 0xdd, 0, 1, 0, 1, 0, 5}
+	for _, count := range []int{31, 32, 33} {
+		t.Run(fmt.Sprintf("references_%d", count), func(t *testing.T) {
+			offsets := make([]int, count)
+			for i := range offsets {
+				offsets[i] = 4
+			}
+			got, err := parseOpenTypeContextCoverageSiblings(data, offsets, 8)
+			if err != nil {
+				t.Fatalf("parse %d shared Coverage references: %v", count, err)
+			}
+			if len(got) != count {
+				t.Fatalf("decoded %d Coverage entries, want %d", len(got), count)
+			}
+			for i, coverage := range got {
+				if !reflect.DeepEqual(coverage, []uint16{5}) {
+					t.Fatalf("Coverage %d = %v, want [5]", i, coverage)
+				}
+				if i > 0 && &coverage[0] != &got[0][0] {
+					t.Fatalf("Coverage %d did not reuse the decoded shared table", i)
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkOpenTypeContextCoverageSiblingsScratch(b *testing.B) {
+	data := []byte{0xaa, 0xbb, 0xcc, 0xdd, 0, 1, 0, 1, 0, 5}
+	for _, size := range []struct {
+		name  string
+		count int
+	}{
+		{name: "small_8", count: 8},
+		{name: "stack_limit_32", count: 32},
+		{name: "heap_fallback_33", count: 33},
+		{name: "wide_128", count: 128},
+		{name: "wide_2048", count: 2048},
+	} {
+		b.Run(size.name, func(b *testing.B) {
+			offsets := make([]int, size.count)
+			for i := range offsets {
+				offsets[i] = 4
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, err := parseOpenTypeContextCoverageSiblings(data, offsets, 8); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageFormat1GlyphArrayValidation(t *testing.T) {
 	validCases := []struct {
 		name string

@@ -28918,3 +28918,14 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation and parser allocation benchmark feedback; CI ignored. Stages 4135–4144 remain pending.
 
 **Status:** IN_PROGRESS — small-set scratch optimization committed; local validation pending.
+
+## Font Stage 4146 — Lock in contextual Coverage scratch boundary behavior (2026-12-28)
+
+- [x] Add regression coverage at 31, 32, and 33 references to exercise both sides of the fixed 32-entry scratch threshold.
+- [x] Assert duplicate offsets decode once and every original position receives the shared immutable Coverage slice.
+- [x] Add allocation-reporting benchmarks for 8, 32, 33, 128, and 2,048 shared Coverage references.
+- [x] Keep tests and benchmarks in the existing `font_test.go`; no new test file or dependency.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation and `BenchmarkOpenTypeContextCoverageSiblingsScratch` results; CI ignored.
+
+**Status:** IN_PROGRESS — threshold regressions and a focused allocation benchmark are committed; local runtime validation is pending.
+
