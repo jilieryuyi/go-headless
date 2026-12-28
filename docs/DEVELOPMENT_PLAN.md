@@ -1,3 +1,17 @@
+## Font Stage 4334 follow-up — isolate MarkToBase wrapper cache retention (2026-12-28)
+
+- [x] Add a focused regression invoking `applyOpenTypeMarkToBaseWithLookup` directly with a child context created by `gposLookupDeviceContext`.
+- [x] Verify Anchor format 3 VariationIndex changes the mark offset, the wrapper retains exactly one child cache entry across repeated calls, and the parent cache remains untouched.
+- [ ] Run this wrapper-level test and the Anchor helper-level test locally.
+- [ ] Run the repeated contextual PosLookupRecord regression against the same `main` revision to determine whether the remaining failure is in dispatch/context registry rather than anchor evaluation or wrapper transaction handling.
+- [ ] Apply a production fix only after the failing layer is identified; retain cache rollback and parent/child isolation coverage.
+
+**Status:** WRAPPER-LEVEL REGRESSION COMMITTED; runtime validation pending. The new test bridges the gap between the Anchor-only test and the full contextual dispatch test. No local Go tests were run; CI remains excluded.
+
+**Commit:** `25f1bf7d6a500298e882d1338dc0f62ab0714f4c`.
+
+---
+
 ## Font Stage 4334 follow-up — verify child cache isolation at Anchor boundary (2026-12-28)
 
 - [x] Strengthen the Anchor format 3 cache regression to obtain its context through `gposLookupDeviceContext`, rather than constructing a child cache directly.
