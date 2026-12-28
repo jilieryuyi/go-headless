@@ -1,3 +1,15 @@
+## Font Regression Follow-up 4336 — retain contextual CursivePos child cache (2026-12-28)
+
+- [x] Route contextual CursivePos PosLookupRecords through the selected/in-place subtable executor so repeated records reuse the same child Lookup cache.
+- [x] Add regression coverage in existing `font_test.go` for two contextual targets sharing one child VariationIndex cache.
+- [x] Assert the parent cache remains unchanged.
+- [x] Commit directly to `main`: `47b07412`, `5ee8e4c6`.
+- [ ] Await focused CursivePos and contextual tests plus full local test feedback; CI is ignored.
+
+**Status:** IMPLEMENTED — awaiting local validation. Follow-up is recorded in `development/4335-stage-cursive-cache-ownership.md`.
+
+---
+
 ## Font Regression Follow-up 4335 — isolate direct CursivePos cache ownership (2026-12-28)
 
 - [x] Fix the public direct CursivePos wrapper to use an operation-local copy of the device context and VariationIndex cache.
