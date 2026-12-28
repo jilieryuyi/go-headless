@@ -1,3 +1,17 @@
+## Font Stage 4225 — Cover sparse contextual dependency preflight atomicity (2026-12-28)
+
+- [x] Audit `applyGPOSContextualSparseRecords`: it resolves and validates every distinct referenced LookupList entry, including every sibling subtable flag, before allocating undo entries or applying the first PosLookupRecord.
+- [x] Add a focused regression in `font_test.go` with an initially valid SinglePos dependency followed by a dependency containing a reserved LookupFlag bit.
+- [x] Assert the later invalid dependency returns the explicit validation error, reports no successful match, leaves the earlier target cluster unchanged, and does not populate the caller transaction journal.
+- [ ] Run `gofmt` on `font_test.go` and execute `TestGPOSContextualSparseRecordsPreflightAllDependenciesBeforeMutation` locally.
+- [ ] Run the adjacent sparse-record regression tests, contextual LookupFlag tests, MarkToMark feature-selection test, and full Go test suite.
+
+**Status:** IN PROGRESS — regression test added and committed directly to `main` in `2fe0774cb84db7004b38459df7eb6aae79f90be6`; local formatting, compilation, and test execution remain pending. CI results remain ignored.
+
+**Acceptance:** A malformed later dependency cannot allow an earlier valid SinglePos dependency to mutate clusters or the transaction journal before the entire sparse dependency set passes preflight.
+
+---
+
 ## Font Stage 4224 — Re-audit contextual GPOS LookupFlag preflight (2026-12-28)
 
 - [x] Confirm the restored MarkToMark feature-selection test is followed by the next declared test function, with no package-scope statements at EOF.
