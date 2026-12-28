@@ -60,7 +60,10 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 		return nil, errors.New("goheadless: truncated GDEF header")
 	}
 	major, minor := binary.BigEndian.Uint16(data[:2]), binary.BigEndian.Uint16(data[2:4])
-	if major != 1 || minor > 3 {
+	// OpenType defines GDEF versions 1.0, 1.2, and 1.3. Minor
+	// version 1 is not a defined table version and must not be treated as
+	// the 1.0 header merely because its prefix has the same length.
+	if major != 1 || (minor != 0 && minor != 2 && minor != 3) {
 		return nil, fmt.Errorf("goheadless: unsupported GDEF version %d.%d", major, minor)
 	}
 	headerEnd := 12
