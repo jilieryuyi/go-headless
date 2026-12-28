@@ -1,3 +1,19 @@
+## Stage 451 — Verify GPOS attachment match-state Lookup scoping
+
+- [x] Add a multi-subtable MarkToBase regression for two subtables sharing one LookupList index.
+- [x] Verify the later subtable cannot reposition a glyph already matched by the earlier subtable.
+- [x] Verify the later subtable can still attach a different, previously unmatched glyph.
+- [x] Add a distinct LookupList index and verify its independent match state permits a second adjustment to the same glyph.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `d7e47d01`.
+- [ ] Run the focused Lookup-scope regression and full local suite.
+
+**Status:** IN PROGRESS — the regression now exercises both sides of the attachment match-state boundary: sharing across subtables within one Lookup and isolation across distinct Lookups. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** Subtables belonging to one GPOS Lookup must share per-glyph first-match state, while distinct LookupList entries must not suppress each other's attachment operations.
+
+---
+
 ## Stage 450 — Complete the MarkToBase attachment atomicity regression matrix
 
 - [x] Add MarkToBase to the shared Anchor format-2 late-failure atomicity suite already covering MarkToLigature, MarkToMark, and Cursive.
