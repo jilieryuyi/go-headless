@@ -52439,7 +52439,7 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 		&clusters, 0, parent,
 		map[uint16]openTypeSingleSubstitutionLookup{9: {{3: 30}}},
 		map[uint16]openTypeMultipleSubstitutionLookup{
-			8: {{1: {}}},
+			8: {{1: []uint16{}}},
 		},
 		nil,
 		nil,
