@@ -2,12 +2,13 @@
 
 - [x] Trace the reported one-allocation regression to filtered Lookup-entry materialization in the single-position contextual executor.
 - [x] Reuse the original Lookup slice and filter by LookupListIndex during the single-position scan, avoiding a temporary entry slice.
+- [x] Replace deferred active-lookup cleanup with explicit cleanup around a non-deferred execution helper, removing a second suspected per-call allocation source.
 - [x] Preserve the preselected-entry path for whole-Lookup execution, where one entry is reused across all cluster positions.
 - [x] Keep the change in the existing GPOS implementation; no new source, test file, or dependency.
 - [ ] Verify `TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy` reports zero allocations.
 - [ ] Re-run focused contextual GPOS tests and the repeated sparse-rule benchmark; record ns/op, B/op, and allocs/op.
 
-**Status:** IN_PROGRESS — allocation path removed in commit `dd0d26e2`; user-local validation is pending. CI results are ignored.
+**Status:** IN_PROGRESS — lookup-entry allocation removed in `dd0d26e2`; deferred cleanup split into an explicit wrapper/body path in `503c2ba9`; user-local validation is pending. CI results are ignored.
 
 **Acceptance:** A successful record-free contextual match performs zero allocations per call while preserving LookupListIndex filtering, subtable order, recursion detection, and the existing whole-Lookup reuse optimization.
 
