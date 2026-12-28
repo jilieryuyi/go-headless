@@ -26059,6 +26059,49 @@ func TestApplyOpenTypeNestedChainContextSubstitutionRuleGraph(t *testing.T) {
 	if clusters[2].GlyphID != 3 { t.Fatalf("cyclic nested lookup was not rolled back: glyph = %d", clusters[2].GlyphID) }
 }
 
+func TestApplyOpenTypeChainContextRollsBackLigatureWhenLaterActionFails(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}},
+		{GlyphID: 2, Text: "b", HasGlyph: true, LigatureComponents: []string{"source-b"}},
+		{GlyphID: 3, Text: "c", HasGlyph: true, BreakAfter: true},
+	}
+	original := append([]ShapedCluster(nil), clusters...)
+	for i := range original {
+		original[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+	}
+	rule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {3}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 6},
+			{SequenceIndex: 3, LookupListIndex: 7},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 5,
+		ChainRules: []*openTypeChainContextSubstitutionRule{rule},
+		Ligatures: map[uint16]map[uint16][]openTypeLigatureRule{
+			6: {1: {{OutputGlyph: 11, Components: []uint16{2}}}},
+		},
+		NestedLookupFlags: map[uint16]uint16{},
+		NestedMarkFilteringSets: map[uint16]uint16{},
+	}
+	matched, removed, err := applyOpenTypeChainContextSubstitutionRuleGraphWithRemovals(
+		&clusters, 0, rule, lookup, nil, 0,
+	)
+	if err == nil || !strings.Contains(err.Error(), "sequence index 3 out of range") {
+		t.Fatalf("later invalid SequenceIndex error = %v, want out-of-range error", err)
+	}
+	if matched {
+		t.Fatal("ChainContextSubst reported a match after a nested action failed")
+	}
+	if removed != nil {
+		t.Fatalf("failed ChainContextSubst reported removals %v, want nil", removed)
+	}
+	if !reflect.DeepEqual(clusters, original) {
+		t.Fatalf("clusters were not fully restored after nested ligature then error:\n got %#v\nwant %#v", clusters, original)
+	}
+}
+
 func TestApplyOpenTypeChainContextRemapsSequenceIndexAcrossMultipleLigatures(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
