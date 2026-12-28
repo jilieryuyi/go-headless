@@ -3485,6 +3485,9 @@ func parseOpenTypeContextCoverageSiblings(data []byte, offsets []int, glyphCount
 }
 
 func parseOpenTypePositionLookupRecords(data []byte, count, inputCount int, lookupCount uint16) ([]gposLookupRecord, error) {
+	if inputCount < 0 {
+		return nil, errors.New("goheadless: invalid GPOS PosLookupRecord input count")
+	}
 	if count < 0 || count > len(data)/4 || count*4 != len(data) {
 		return nil, errors.New("goheadless: invalid GPOS PosLookupRecord array length")
 	}

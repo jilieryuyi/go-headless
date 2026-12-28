@@ -2013,3 +2013,14 @@
 **Status:** IN_PROGRESS — deterministic fixture-construction defect corrected on `main`; full-suite validation is pending.
 
 **Acceptance:** The three backtrack/lookahead subtests reach parser/execution assertions instead of failing while inspecting an unwritten Format 3 header.
+
+## Stage 251 — Reject negative GPOS contextual input counts
+
+- [x] Make `parseOpenTypePositionLookupRecords` reject negative `inputCount` explicitly before decoding record indices.
+- [x] Add a regression case proving a syntactically sized record cannot be accepted with a negative matched-input bound.
+- [x] Keep the change in the existing GPOS parser and `font_test.go`; no new test file.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — parser boundary hardened on `main`; local full-suite validation is pending.
+
+**Acceptance:** All parser bounds are non-negative before any record index is compared, and malformed negative input bounds fail with an explicit error.
