@@ -1,3 +1,19 @@
+## Stage 403 — Resolve PairPos rollback neighbors before journal allocation (2026-12-28)
+
+- [x] Replace the pessimistic PairPos-subtable upper-bound reservation with a compact per-record offset table and a flat list of actual accepted right-neighbor indices.
+- [x] Resolve neighbors once before executing records; GPOS PairPos changes positioning values, not glyph identity, so the accepted neighbor set is stable throughout this sparse transaction.
+- [x] Allocate the undo journal to the exact target-plus-neighbor snapshot count, avoiding large unused reservations when LookupFlags reject all following glyphs or the run has no eligible neighbor.
+- [x] Reuse the precomputed neighbor indices during snapshot collection, preserving subtable order and intentional duplicate snapshots for reverse rollback.
+- [x] Keep implementation in `font_gpos.go` and reuse existing PairPos whole-lookup rollback tests in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark Whole-Lookup SinglePos/PairPos transactions and compare allocations and latency.
+
+**Status:** IMPLEMENTED ON MAIN — neighbor discovery is performed once per record/subtable and the undo journal reserves only snapshots that will actually be recorded. Runtime and allocation impact remain unverified.
+
+**Acceptance:** The journal contains the same ordered snapshots as before, rollback remains exact, and PairPos paths with no accepted neighbor do not reserve phantom undo entries.
+
+---
+
 ## Stage 402 — Pre-size contextual rollback journal (2026-12-28)
 
 - [x] Calculate an upper bound for undo snapshots from the record count and each referenced dependency's PairPos subtable count.

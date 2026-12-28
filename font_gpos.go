@@ -1719,18 +1719,25 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		index int
 		value ShapedCluster
 	}
-	// Each record always snapshots its target and may snapshot one right
-	// neighbor per PairPos subtable. Compute that upper bound once so the
-	// journal append loop does not repeatedly grow its backing array.
-	undoCapacity := len(records)
-	for _, dependencyIndex := range recordDependencies {
-		for _, lookup := range dependencies[dependencyIndex].entry {
-			if lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil {
-				undoCapacity++
+	// PairPos only changes positioning fields, never glyph identity. Resolve
+	// each subtable's accepted right neighbor before execution so the journal
+	// can reserve its exact size without overallocating when no neighbor exists.
+	recordPairOffsets := make([]int, len(records)+1)
+	pairRightIndices := make([]int, 0)
+	for recordIndex, record := range records {
+		target := inputIndices[int(record.SequenceIndex)]
+		dependency := &dependencies[recordDependencies[recordIndex]]
+		for _, lookup := range dependency.entry {
+			if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
+				continue
+			}
+			if right := nextGPOSLookupGlyph(clusters, target+1, lookup); right >= 0 {
+				pairRightIndices = append(pairRightIndices, right)
 			}
 		}
+		recordPairOffsets[recordIndex+1] = len(pairRightIndices)
 	}
-	undo := make([]undoEntry, 0, undoCapacity)
+	undo := make([]undoEntry, 0, len(records)+len(pairRightIndices))
 	for recordIndex, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
 		dependency := &dependencies[recordDependencies[recordIndex]]
@@ -1740,18 +1747,10 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 		}
 		undo = append(undo, undoEntry{index: target, value: clusters[target]})
-		// PairPos may also update the next glyph accepted by each subtable's
-		// LookupFlag. Snapshot those exact neighbors before executing the record.
-		// Duplicate snapshots are safe: reverse replay restores each intermediate
-		// value and avoids allocating a per-record deduplication map.
-		for _, lookup := range dependency.entry {
-			if lookup.format1 == nil && lookup.coverage == nil && lookup.classMatrix == nil {
-				continue
-			}
-			right := nextGPOSLookupGlyph(clusters, target+1, lookup)
-			if right < 0 {
-				continue
-			}
+		// PairPos may also update the accepted right neighbor. Keep duplicate
+		// snapshots in subtable order so reverse replay restores intermediate
+		// values exactly, without a per-record deduplication map.
+		for _, right := range pairRightIndices[recordPairOffsets[recordIndex]:recordPairOffsets[recordIndex+1]] {
 			if transactionJournal != nil {
 				if _, exists := transactionJournal[right]; !exists {
 					transactionJournal[right] = clusters[right]
