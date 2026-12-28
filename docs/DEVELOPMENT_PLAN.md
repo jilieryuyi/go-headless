@@ -5,9 +5,9 @@
 - [x] Replace quadratic pairwise Feature payload overlap validation with a sorted interval sweep that preserves nested-overlap detection.
 - [x] Reuse existing 2,048-record FeatureList reverse-payload scale coverage in `font_test.go`; retain the existing FeatureVariations large-sibling and overlap regressions.
 - [x] Commit implementation directly to `main`: `059a4ea1`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — FeatureVariations and FeatureList sibling resolution now use binary search, and Feature payload overlap checks use an O(n log n) interval sweep; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — FeatureVariations and FeatureList sibling resolution use binary search, and Feature payload overlap checks use an O(n log n) interval sweep; the user confirmed the full suite passes.
 
 **Acceptance:** Reverse-ordered alternate Feature tables and FeatureList payloads remain correctly bounded; all overlapping Feature intervals, including nested intervals, are rejected without quadratic pairwise comparisons.
 
