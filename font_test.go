@@ -32460,6 +32460,66 @@ func TestSFNTShaperDejaVuSansGSUBRealFont(t *testing.T) {
 }
 
 
+func TestGPOSAttachmentMatchStateIsScopedToLookup(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true},
+		{GlyphID: 20, HasGlyph: true},
+		{GlyphID: 30, HasGlyph: true},
+	}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 7,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10}},
+				},
+			},
+		},
+		{
+			// This is another subtable of Lookup 7. It must not reposition
+			// glyph 20, but it may still match the previously unseen glyph 30.
+			lookupListIndex: 7,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1}},
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 4}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 20}},
+				},
+			},
+		},
+		{
+			// A distinct LookupList entry owns independent match state, so
+			// glyph 20 can be positioned again and its adjustment accumulates.
+			lookupListIndex: 8,
+			featureSelected: true,
+			markBase: &gposMarkBaseLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2}},
+				},
+				bases: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 30}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil); err != nil {
+		t.Fatalf("apply MarkToBase Lookup subtables: %v", err)
+	}
+	if got := shaped.Clusters[1].XOffset; got != 35 {
+		t.Fatalf("glyph 20 offset = %g, want 35 (first and third Lookup only)", got)
+	}
+	if got := shaped.Clusters[2].XOffset; got != 16 {
+		t.Fatalf("glyph 30 offset = %g, want 16 (second subtable of Lookup 7)", got)
+	}
+}
+
 func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, Advance: 5},
