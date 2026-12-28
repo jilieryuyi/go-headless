@@ -1476,7 +1476,6 @@ func validateGPOSLookupExecutionFlag(lookup gposPairLookup) error {
 }
 
 func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPairLookup, lookupListIndex, target int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) error {
-	deviceContext := firstGPOSDeviceContext(deviceContexts)
 	if depth > maxGPOSContextualLookupDepth {
 		return fmt.Errorf("goheadless: contextual GPOS lookup recursion exceeds depth %d", maxGPOSContextualLookupDepth)
 	}
@@ -1496,7 +1495,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
 		if len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
-			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, deviceContext)
+			matched, _, err := applyGPOSContextualLookupAt(clusters, allLookups, lookup.lookupListIndex, target, scale, active, depth, deviceContexts...)
 			if err != nil {
 				return err
 			}
@@ -1511,7 +1510,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			}
 			if value, ok := lookup.single[clusters[target].GlyphID]; ok {
 				cluster := &clusters[target]
-				return applyOpenTypeGPOSValueRecord(cluster, value, scale, deviceContext)
+				return applyOpenTypeGPOSValueRecord(cluster, value, scale, firstGPOSDeviceContext(deviceContexts))
 			}
 		}
 		if lookup.format1 != nil || lookup.classMatrix != nil {
@@ -1527,7 +1526,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 				continue
 			}
 			left, right := &clusters[target], &clusters[rightIndex]
-			return applyOpenTypeGPOSPairValueRecords(left, right, value, scale, deviceContext)
+			return applyOpenTypeGPOSPairValueRecords(left, right, value, scale, firstGPOSDeviceContext(deviceContexts))
 		}
 		// Attachment lookups operate on a run because their anchor search
 		// needs neighboring glyphs. Restrict their match state to this one
@@ -1541,13 +1540,13 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 			lookup.matchedAttachmentGlyphs = matched
 			shaped := &ShapedText{Clusters: clusters}
 			if lookup.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, deviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToBaseWithLookup(shaped, lookup.markBase, &lookup, scale, deviceContexts...); err != nil { return err }
 			}
 			if lookup.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, deviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup.markLigature, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
 			}
 			if lookup.markMark != nil {
-				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, deviceContext); err != nil { return err }
+				if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup.markMark, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
 			}
 			if matched[target] { return nil }
 			continue
@@ -1569,7 +1568,7 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 				i = left
 			}
 			lookup.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, deviceContext); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: clusters}, lookup.cursive, &lookup, scale, firstGPOSDeviceContext(deviceContexts)); err != nil { return err }
 			if matched[pairKey] { return nil }
 			continue
 		}

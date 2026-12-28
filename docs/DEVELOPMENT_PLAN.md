@@ -1,3 +1,14 @@
+## Stage 392 — Explicit device-context forwarding (2026-12-28)
+
+- [x] Remove the local deviceContext variable from applyGPOSReferencedLookupAt.
+- [x] Forward variadic contexts directly to nested contextual, attachment, and cursive APIs; resolve the optional first context inline only for ValueRecord and PairPos APIs requiring a pointer.
+- [ ] Obtain focused contextual test and full-suite validation from the user's checkout.
+- [ ] Resume Stage 390 allocation profiling after compilation is confirmed.
+
+**Status:** DEFENSIVE COMPILE FIX COMMITTED TO MAIN. No local Go tests were run.
+
+---
+
 ## Stage 391 — Restore referenced-lookup device context (2026-12-28)
 
 - [x] Fix the compile regression in applyGPOSReferencedLookupAt: resolve its optional variadic device context through firstGPOSDeviceContext before forwarding it to nested contextual lookups, ValueRecord application, PairPos, attachment, and cursive executors.
