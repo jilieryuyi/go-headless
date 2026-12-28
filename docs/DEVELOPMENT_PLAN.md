@@ -1,3 +1,18 @@
+## Stage 345 — Reduce GPOS contextual Coverage sibling decode allocations (2026-12-28)
+
+- [x] Replace the copied/sorted integer slice plus distinct-offset slice and map with one sorted offset/index slice.
+- [x] Decode each distinct Coverage offset once and scatter the shared decoded slice directly to all original positions.
+- [x] Preserve input order, legal duplicate-offset aliases, and the same sibling-boundary validation.
+- [x] Strengthen the existing scale regression to assert aliases share the decoded backing array.
+- [x] Keep implementation and regression in existing `font_gpos.go` and `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `8e24ff42`.
+- [x] Commit alias reuse assertion directly to `main`: `38a7267c`.
+- [ ] Obtain user local validation for the allocation reduction and complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
+
+**Acceptance:** Contextual Coverage siblings are sorted once using indexed offsets, each distinct table is decoded once, results are restored to caller order, and duplicate references share the same decoded backing array without a temporary lookup map.
+
 ## Stage 344 — Stress GPOS contextual Coverage sibling decoding (2026-12-28)
 
 - [x] Add a 2,048-table reverse-physical-order Coverage sibling regression using the existing shared contextual Coverage decoder.
@@ -5,9 +20,9 @@
 - [x] Verify legal duplicate Coverage offsets are decoded once and returned for every alias.
 - [x] Keep the scale regression in existing `font_test.go`; no new test file or dependency.
 - [x] Commit regression directly to `main`: `f746734d`.
-- [ ] Obtain user local validation for this regression and the complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the regression commit on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — scale/alias regression committed; awaiting local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full test suite passed after the scale/alias regression was committed.
 
 **Acceptance:** 2,048 reverse-physical-order Coverage tables decode in their caller-specified order, and repeated references to the same Coverage offset produce equivalent results without rejection.
 
@@ -20,9 +35,9 @@
 - [x] Add a focused helper regression to existing `font_test.go` for sorted output, input-slice immutability, and duplicate rejection.
 - [x] Commit implementation directly to `main`: `c4396875`.
 - [x] Commit regression coverage directly to `main`: `464bd11d`.
-- [ ] Obtain user local validation for the updated GPOS contextual parsers and full test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the implementation and regression commits on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — implementation and regression coverage are committed; awaiting local test feedback before marking the stage completed.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the full test suite passed after the updated contextual parsers were committed.
 
 **Acceptance:** All four GPOS contextual positioning formats reuse one validated sorted index per sibling group, do not make redundant sorted copies, and preserve existing parser behavior for reverse-ordered payloads and duplicate offsets.
 
