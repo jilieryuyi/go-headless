@@ -25142,6 +25142,7 @@ func TestOpenTypePositionLookupRecordValidation(t *testing.T) {
 // TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions verifies that
 // cycle and depth failures do not leave earlier records partially applied.
 func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T) {
+	cycleActivation := uint64(1)
 	for _, tc := range []struct {
 		name  string
 		path  *openTypeGSUBNestedLookupPath
@@ -25149,11 +25150,11 @@ func TestApplyOpenTypeContextNestedLookupErrorsRollbackPriorActions(t *testing.T
 	}{
 		{
 			name: "active lookup cycle",
-			path: &openTypeGSUBNestedLookupPath{active: map[uint16]struct{}{7: {}}},
+			path: &openTypeGSUBNestedLookupPath{active: map[uint16]*uint64{7: &cycleActivation}},
 		},
 		{
 			name:  "maximum nesting depth",
-			path:  &openTypeGSUBNestedLookupPath{active: map[uint16]struct{}{}},
+			path:  &openTypeGSUBNestedLookupPath{active: map[uint16]*uint64{}},
 			depth: maxOpenTypeGSUBNestedLookupDepth - 1,
 		},
 	} {
@@ -26355,12 +26356,12 @@ func TestOpenTypeGSUBMixedNestedContextCycleRollsBack(t *testing.T) {
 	}
 	directLookup := openTypeContextSubstitutionLookup{
 		LookupIndex: 0,
-		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {1: 2}},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{9: {{1: 2}}},
 		NestedContexts: map[uint16][]*openTypeContextSubstitutionRule{10: {directCycleContext}},
 		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{7: {directRecursiveChain}},
 		NestedLookupFlags: map[uint16]uint16{7: 0, 9: 0, 10: 0},
 	}
-	matched, _, directErr := applyOpenTypeChainContextSubstitutionRuleGraph(&directClusters, 0, directRootChain, directLookup, nil, 0)
+	matched, directErr := applyOpenTypeChainContextSubstitutionRuleGraph(&directClusters, 0, directRootChain, directLookup, nil, 0)
 	if directErr == nil {
 		t.Fatal("expected direct ChainContextSubst nested cycle error")
 	}
