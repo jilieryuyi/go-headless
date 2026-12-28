@@ -57557,7 +57557,7 @@ func TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances(t *te
 		lookupFlag: 0x0008, // IgnoreMarks.
 		glyphDefinition: &gposGlyphDefinition{
 			hasGlyphClassDef: true,
-			glyphClasses:     []uint16{0, 0, 3},
+			glyphClasses:     []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 3},
 		},
 		matchedCursivePairs: make(map[uint64]bool),
 	}
