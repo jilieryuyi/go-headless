@@ -46284,7 +46284,7 @@ func TestOpenTypeGSUBNestedChainContextRemapsParentSequenceAfterLigatureRemoval(
 	}
 	if clusters[0].GlyphID != 11 || clusters[0].Text != "ab" ||
 		clusters[1].GlyphID != 30 || clusters[1].Text != "c" {
-		t.Fatalf("parent SequenceIndex after nested ligature removal = %#v, want [10:ab 30:c]", clusters)
+		t.Fatalf("parent SequenceIndex after nested ligature removal = %#v, want [11:ab 30:c]", clusters)
 	}
 	if !reflect.DeepEqual(clusters[0].LigatureComponents, []string{"a", "b"}) {
 		t.Fatalf("nested ligature component mapping = %#v, want [a b]", clusters[0].LigatureComponents)
