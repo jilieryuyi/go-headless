@@ -12924,3 +12924,14 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — repeated cross-Lookup ligature replacement regression committed; local verification pending.
 
 **Acceptance:** A later MarkToLigature Lookup replaces an earlier MarkToLigature attachment for the same mark, while unrelated marks and rollback state remain intact.
+
+### Synchronization note — MarkToBase attachment feedback (2026-12-28)
+
+- [x] Compare the supplied failures against the current `main` source and the exact fixture arithmetic.
+- [x] Confirm the same-Lookup regression currently expects `(9,28)`: `20 - 1 - 10 = 9`; the reported `(-1,28)` expectation is from an earlier fixture/revision and does not match the committed fixture on current `main`.
+- [x] Confirm the distinct-Lookup regression currently expects `(7,45)`: first Lookup contributes `(-1,18)`, second contributes `(8,27)`; the reported `(27,45)` expectation was corrected in commit `51cf0f0ed4faa81478bce86da09707e55f1609ec`.
+- [ ] Re-run the two focused tests and full suite against the latest `main` checkout before changing implementation semantics.
+
+**Status:** IN_PROGRESS — no production-code change is justified by these two stale expected values. The current main test fixtures and arithmetic corrections are authoritative until a fresh run against that revision demonstrates a behavioral failure. CI results are ignored; local test feedback is still required.
+
+**Acceptance:** Both attachment-state tests pass against the same latest-main source revision used to produce the test output; any new failure is diagnosed from that synchronized source rather than applying obsolete expected values.
