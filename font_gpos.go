@@ -2659,7 +2659,7 @@ func applySelectedGPOSPositioningPass(shaped *ShapedText, lookups []gposPairLook
 			matched := matchedCursivePairsByLookup[pairs.lookupListIndex]
 			if matched == nil { matched = make(map[uint64]bool); matchedCursivePairsByLookup[pairs.lookupListIndex] = matched }
 			pairs.matchedCursivePairs = matched
-			if err := applyOpenTypeCursivePositioningWithLookup(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
+			if err := applyOpenTypeCursivePositioningWithLookupInPlace(shaped, pairs.cursive, &pairs, scale, lookupDeviceContext); err != nil { return err }
 		}
 		if pairs.single != nil {
 			for i := range shaped.Clusters {
