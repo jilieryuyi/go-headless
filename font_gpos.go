@@ -115,11 +115,8 @@ func parseOpenTypeGDEF(data []byte, glyphCount uint16) (*gposGlyphDefinition, er
 	}
 	bounded := func(offset int) []byte {
 		end := len(data)
-		for _, next := range ordered {
-			if next > offset {
-				end = next
-				break
-			}
+		if nextIndex := sort.SearchInts(ordered, offset+1); nextIndex < len(ordered) {
+			end = ordered[nextIndex]
 		}
 		return data[offset:end]
 	}
