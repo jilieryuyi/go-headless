@@ -21,10 +21,11 @@
 - [x] Add a validated internal execution path used only after whole-Lookup preflight, avoiding repeated sibling-subtable scans without weakening malformed-flag rejection.
 - [x] Preserve empty-run behavior by returning before validation, matching the previous no-position/no-execution semantics.
 - [x] Keep the implementation in existing `font_gpos.go`; reuse existing contextual LookupFlag regressions in `font_test.go`, with no new test file or dependency.
-- [ ] Obtain user-local focused contextual and full-suite validation.
+- [x] Obtain user-local focused `TestGPOSContextual` validation; user reports all tests pass.
+- [x] Obtain user-local full `go test ./... -json -timeout=300s` validation; user reports all packages pass.
 - [ ] Obtain ten-run whole-Lookup benchmarks for SinglePos and PairPos at 64, 1,024, and 16,384 clusters to quantify the validation-scan reduction.
 
-**Status:** IMPLEMENTED ON MAIN — complete LookupFlag validation now runs once at the transaction boundary; the validated execution helper is used for each position. Direct helper and recursive entry points retain their defensive validation. Local verification and performance measurements are pending.
+**Status:** CORRECTNESS VALIDATED BY USER — focused contextual tests and the complete local suite pass on the updated main checkout. Performance attribution remains pending; CI is ignored.
 
 **Acceptance:** Invalid flags on any sibling subtable are still rejected before mutation; direct helper calls remain protected; whole-Lookup execution no longer repeats invariant validation for each candidate position.
 
