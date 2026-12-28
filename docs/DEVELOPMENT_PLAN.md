@@ -2042,9 +2042,10 @@
 
 - [x] Add table-driven rejection cases for a truncated format header, backtrack count/offsets, input count/offsets, lookahead count/offsets, PosLookupRecord count, and PosLookupRecord payload.
 - [x] Exercise the existing parser using prefixes of a canonical valid Format 3 fixture, isolating each encoded boundary.
+- [x] Initialize the canonical fixture before the truncation matrix; fix the test's declaration/use ordering and format the table.
 - [x] Keep all cases in the existing `font_test.go`; no new test file, production dependency, or CI reliance.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — explicit structural truncation matrix added to `main`; local full-suite validation is pending.
+**Status:** IN_PROGRESS — structural truncation coverage is committed, and the fixture declaration order has been corrected. The user-reported focused execution test passed, but it does not exercise this parser-boundary matrix; local parser/full-suite validation remains pending. CI is ignored.
 
 **Acceptance:** Every incomplete count/offset/record section is rejected deterministically without panic, while complete Format 3 fixtures continue to parse.
