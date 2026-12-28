@@ -1,3 +1,16 @@
+## Font Stage 4389 — retain VariationIndex context for invalid region references (2026-12-29)
+
+- [x] Extend ItemVariationStore evaluation diagnostics so an out-of-range region reference identifies its VariationIndex outer/inner indices and region slot.
+- [x] Wrap malformed region-support evaluation errors with the same outer/inner/region-slot context while preserving the underlying error via `%w`.
+- [x] Reuse `font_test.go` region-reference regressions and move both malformed cases to nonzero outer/inner indices (1, 1).
+- [x] Assert both invalid region references and region-axis dimension failures identify the actual VariationIndex row and region slot.
+- [ ] Run gofmt and `TestOpenTypeItemVariationStoreEvaluateDeltaRejectsInvalidRegionReferences` locally.
+- [ ] Run ItemVariationStore, GPOS VariationIndex cache, and CursivePos rollback regression groups locally. CI results remain ignored.
+
+**Status:** DIAGNOSTICS AND REGRESSION ASSERTIONS COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Invalid region references and malformed region support errors identify the exact outer index, inner index, region index, and region slot; callers can still inspect wrapped validation errors with `errors.Is`/`errors.As` where applicable.
+
 ## Font Stage 4388 — assert actionable ItemVariationData row diagnostics (2026-12-29)
 
 - [x] Reuse the existing malformed delta-row evaluation test in `font_test.go`; do not create a new test file.
