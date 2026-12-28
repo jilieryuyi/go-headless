@@ -3,30 +3,15 @@
 - [x] Add focused benchmarks for contextual matching with representative input, backtrack, lookahead, ignored marks, and non-glyph clusters in the existing `font_test.go`.
 - [x] Cover three distinct workloads: dense glyph streams, non-glyph clusters without lookup filtering, and IgnoreMarks combined with non-glyph clusters.
 - [x] Assert exact original cluster indices for every benchmark fixture before timing.
-- [ ] Capture baseline allocations and throughput for the restored visible-stream matcher using `go test ./... -run '^
+- [x] Compare the reported benchmark failure diagnostic with current `main`: the reported `benchmark fixture did not match` text belongs to the earlier fixture revision; current `main` has the corrected dense glyph sequence and exact-index assertion.
+- [ ] Capture baseline allocations and throughput for the current matcher using `go test ./... -run '^$' -bench '^BenchmarkOpenTypeContextRuleMatching$' -benchmem -count=5`.
 - [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
 - [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
 - [x] Commit benchmark coverage directly to `main`; ignore CI results.
 
-**Status:** IN_PROGRESS — three reproducible benchmark workloads are committed. The user confirmed the full local test suite passed after the initial benchmark fixture correction. The user reports the full local suite passes. The benchmark failure output uses the diagnostic from the pre-correction fixture revision; current `main` contains the corrected dense sequence (`10, 12, 14` immediately followed by lookahead `16, 18`) and a different exact-index diagnostic. The current benchmark revision still needs to be run locally, and no complete timing/allocation baseline has been supplied. No matcher optimization will be attempted until those results are available.
+**Status:** IN_PROGRESS — the benchmark failure supplied by the user came from a pre-correction fixture revision (its diagnostic text is absent from current `main`). The user also confirms the complete local test suite passes. The current three-scenario benchmark revision still needs to be run locally; no complete timing/allocation baseline has been supplied. No matcher optimization will be attempted until those measurements are available.
 
-**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the restored matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results. -bench '^BenchmarkOpenTypeContextRuleMatching
-- [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
-- [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
-- [x] Commit benchmark coverage directly to `main`; ignore CI results.
-
-**Status:** IN_PROGRESS — three reproducible benchmark workloads are committed. The user confirmed the full local test suite passed after the initial benchmark fixture correction. The latest workload expansion has not yet received local validation, and no timing/allocation baseline has been supplied. No matcher optimization will be attempted until those results are available.
-
-**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the restored matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results. -benchmem -count=5`.
-- [x] Compare the reported benchmark failure diagnostic with current `main`: the reported `benchmark fixture did not match` text is from the earlier fixture revision; current `main` has the corrected dense glyph sequence and exact-index assertion.
-- [ ] Evaluate any replacement matcher against the same benchmark and full semantic regression set; retain the current implementation unless both correctness and measured performance improve.
-- [x] Avoid speculative cursor-only rewrites; preserve LookupFlag semantics and original cluster indices.
-- [x] Commit benchmark coverage directly to `main`; ignore CI results.
-
-**Status:** IN_PROGRESS — three reproducible benchmark workloads are committed. The user confirmed the full local test suite passed after the initial benchmark fixture correction. The latest workload expansion has not yet received local validation, and no timing/allocation baseline has been supplied. No matcher optimization will be attempted until those results are available.
-
-**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the restored matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results.
----
+**Acceptance:** The existing test module contains reproducible dense, sparse, and lookup-filtered workloads; the current matcher has a recorded baseline; no optimization is accepted without passing the complete local test command and improving measured results.
 
 ## Stage 369 — Revert GPOS contextual directional-scan regression (2026-12-28)
 
