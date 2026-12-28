@@ -50453,6 +50453,41 @@ func TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState(t
 	if !reflect.DeepEqual(callerCache, beforeCache) {
 		t.Fatalf("failed CursivePos changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
+
+	// A caller that has not allocated a cache must keep that ownership
+	// boundary on both success and failure. The public wrapper may allocate
+	// an operation-local cache, but it must never publish that allocation.
+	nilCacheContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	nilCacheControl := &ShapedText{Clusters: makeClusters()[:2]}
+	if err := applyOpenTypeCursivePositioningWithLookup(nilCacheControl, lookup, nil, 1, nilCacheContext); err != nil {
+		t.Fatalf("successful CursivePos call with nil caller cache: %v", err)
+	}
+	if nilCacheContext.variationCache != nil {
+		t.Fatalf("successful direct CursivePos allocated caller-owned cache: %#v", nilCacheContext.variationCache)
+	}
+	if got := nilCacheControl.Clusters[1]; got.XOffset != 21 || got.YOffset != 5 {
+		t.Fatalf("nil-cache CursivePos result = (%v,%v), want (21,5)", got.XOffset, got.YOffset)
+	}
+
+	nilCacheFailureContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+	nilCacheFailureClusters := makeClusters()
+	nilCacheFailureBefore := append([]ShapedCluster(nil), nilCacheFailureClusters...)
+	nilCacheFailureMatches := map[uint64]bool{77: true}
+	nilCacheFailureMatchesBefore := map[uint64]bool{77: true}
+	nilCacheFailureFlags := &gposPairLookup{matchedCursivePairs: nilCacheFailureMatches}
+	err = applyOpenTypeCursivePositioningWithLookup(&ShapedText{Clusters: nilCacheFailureClusters}, lookup, nilCacheFailureFlags, 1, nilCacheFailureContext)
+	if err == nil {
+		t.Fatal("nil-cache CursivePos call with a later invalid VariationIndex unexpectedly succeeded")
+	}
+	if !reflect.DeepEqual(nilCacheFailureClusters, nilCacheFailureBefore) {
+		t.Fatalf("failed nil-cache CursivePos changed glyph positions: got %#v, want %#v", nilCacheFailureClusters, nilCacheFailureBefore)
+	}
+	if !reflect.DeepEqual(nilCacheFailureMatches, nilCacheFailureMatchesBefore) {
+		t.Fatalf("failed nil-cache CursivePos changed match state: got %#v, want %#v", nilCacheFailureMatches, nilCacheFailureMatchesBefore)
+	}
+	if nilCacheFailureContext.variationCache != nil {
+		t.Fatalf("failed direct CursivePos allocated caller-owned cache: %#v", nilCacheFailureContext.variationCache)
+	}
 }
 
 func TestOpenTypeCursiveRTLVariationIndexFailureRollsBackEarlierReversePair(t *testing.T) {
