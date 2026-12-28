@@ -49729,6 +49729,54 @@ func TestOpenTypeGPOSNestedMarkAttachmentUsesChildMarkFilteringSet(t *testing.T)
 	}
 }
 
+func TestGPOSContextualMarkToMarkStopsAfterFirstMatchingSubtable(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 3, YOffset: 4},
+		{GlyphID: 2, HasGlyph: true, Advance: 2},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{1}, {2}},
+				Records: []gposLookupRecord{{SequenceIndex: 1, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+				classCount: 1,
+			},
+		},
+		{
+			lookupListIndex: 1,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 100, Y: 200}},
+				},
+				// If the second subtable is incorrectly executed, its
+				// malformed parent anchor turns this into an error.
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					1: {{AnchorFormat: 2, PointIndex: 0}},
+				},
+				classCount: 1,
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual MarkToMark first matching subtable: %v", err)
+	}
+	if got := clusters[1]; got.XOffset != 7 || got.YOffset != 22 {
+		t.Fatalf("contextual MarkToMark target = (%g,%g), want (7,22); clusters=%+v", got.XOffset, got.YOffset, clusters)
+	}
+}
+
 func TestOpenTypeGPOSNestedMarkToMarkUsesChildMarkFilteringSet(t *testing.T) {
 	tests := []struct {
 		name         string
