@@ -1,3 +1,16 @@
+## Stage 341 — Optimize GPOS LangSys overlap validation (2026-12-28)
+
+- [x] Replace pairwise LangSys interval overlap checks with a sorted interval sweep.
+- [x] Preserve legal exact-range aliases while rejecting partial and nested overlaps.
+- [x] Add a 2,048-record reverse-physical-order LangSys regression to existing `font_test.go`.
+- [x] Commit implementation directly to `main`: `73b3d291`.
+- [x] Commit scale regression directly to `main`: `fc84d918`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — GPOS LangSys overlap validation now uses an O(n log n) sorted interval sweep; awaiting user-local full-suite validation.
+
+**Acceptance:** Large reverse-ordered LangSys directories validate without quadratic comparisons; exact aliases remain accepted, and partial/nested overlaps remain rejected.
+
 ## Stage 340 — Optimize GPOS FeatureList overlap validation (2026-12-28)
 
 - [x] Replace pairwise GPOS Feature payload overlap comparisons with a sorted interval sweep, preserving detection of partial and nested overlaps.
