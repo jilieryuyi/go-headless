@@ -1,3 +1,18 @@
+## Font Stage 4311 — Verify rollback after MarkToLigature replacement (2026-12-28)
+
+- [x] Add a same-module regression for a successful MarkToBase attachment followed by a successful cross-Lookup MarkToLigature replacement.
+- [x] Append a later MarkToBase Lookup that reaches the covered mark/base but fails while resolving an unsupported point anchor.
+- [x] Verify the successful two-Lookup control origin and assert the failed three-Lookup phase leaves every caller-owned cluster unchanged.
+- [ ] Run the focused rollback regression, related MarkToBase/MarkToLigature history and rollback tests, and the full local Go suite. CI results are ignored.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commit:** `0ecd6506b9ed9a678b3db23dec622af5a0ad3a89`.
+
+**Acceptance:** A failure after a successful MarkToLigature replacement rolls back all earlier base/ligature attachment offsets; no partial replacement or advance-history state escapes the phase transaction.
+
+---
+
 ## Font Stage 4310 — Cover signed fractional advances in MarkToLigature attachments (2026-12-28)
 
 - [x] Extend the existing font module tests with a MarkToLigature fixture containing fractional positive and negative advances.
