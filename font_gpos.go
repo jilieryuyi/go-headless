@@ -2302,19 +2302,13 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 		return nil
 	}
 	type markOrigin struct{ x, y float64 }
-	original := make([]markOrigin, len(shaped.Clusters))
 	previous := make([]markOrigin, len(shaped.Clusters))
-	for i := range shaped.Clusters {
-		original[i] = markOrigin{shaped.Clusters[i].XOffset, shaped.Clusters[i].YOffset}
-	}
 
-	// A new Lookup replaces a prior base/ligature attachment for marks it
-	// matches. Recompute from the offsets that entered this phase rather than
-	// subtracting a derived delta: anchor evaluation itself reads mark offsets.
-	// Parsed Lookup subtables are normally adjacent, but callers may supply
-	// a sparse/interleaved worklist. Group by LookupListIndex rather than by
-	// adjacency so every subtable shares one first-match journal and a later
-	// Lookup cannot be accidentally split into a second transaction.
+	// A Lookup's subtables share one first-match journal. Distinct LookupList
+	// entries get independent journals and accumulate their successful
+	// attachment offsets in Lookup execution order. Execute the in-place
+	// helpers here so the shared journal and the shaped offsets have one
+	// transaction boundary; the snapshot below restores both offsets on error.
 	processedLookups := make(map[int]bool)
 	for first := range lookups {
 		lookupIndex := lookups[first].lookupListIndex
@@ -2339,7 +2333,7 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			}
 			pairs.matchedAttachmentGlyphs = matched
 			if pairs.markBase != nil {
-				if err := applyOpenTypeMarkToBaseWithLookup(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
+				if err := applyOpenTypeMarkToBaseWithLookupInPlace(shaped, pairs.markBase, &pairs, scale, deviceContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
@@ -2348,7 +2342,7 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 				}
 			}
 			if pairs.markLigature != nil {
-				if err := applyOpenTypeMarkToLigatureWithLookup(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
+				if err := applyOpenTypeMarkToLigatureWithLookupInPlace(shaped, pairs.markLigature, &pairs, scale, deviceContext); err != nil {
 					for j := range shaped.Clusters {
 						shaped.Clusters[j].XOffset = previous[j].x
 						shaped.Clusters[j].YOffset = previous[j].y
