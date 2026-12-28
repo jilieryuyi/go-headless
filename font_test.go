@@ -42753,6 +42753,43 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	// Measure the membership-strategy crossover across realistic Coverage
 	// cardinalities and hit distributions. Each strategy sees identical sorted
 	// candidate sets; only the parser-proven sorted-set hint differs.
+	// Keep a filtered failure workload beside the Coverage crossover study.
+	// It exercises the allocation-free path after both an ignored mark and a
+	// non-glyph cluster have been skipped in the visible glyph stream.
+	for _, strategy := range []struct {
+		name   string
+		sorted bool
+	}{{name: "binary", sorted: true}, {name: "linear", sorted: false}} {
+		b.Run("filtered_miss_ignore_marks_"+strategy.name, func(b *testing.B) {
+			clusters := []ShapedCluster{
+				{GlyphID: 8, HasGlyph: true},
+				{GlyphID: 10, HasGlyph: true},
+				{GlyphID: 3, HasGlyph: true},
+				{GlyphID: 12, HasGlyph: false},
+				{GlyphID: 99, HasGlyph: true},
+				{GlyphID: 16, HasGlyph: true},
+			}
+			classes := make([]uint16, 128)
+			classes[3] = 3
+			lookup := &gposPairLookup{
+				lookupFlag: 0x0008, // IgnoreMarks.
+				glyphDefinition: &gposGlyphDefinition{glyphClasses: classes},
+			}
+			rule := gposContextRule{
+				Input: [][]uint16{{10}, {12}, {14}},
+				sortedGlyphSets: strategy.sorted,
+			}
+			if _, matched := matchOpenTypeContextRuleWithLookup(clusters, 1, rule, lookup); matched {
+				b.Fatal("filtered mismatch benchmark fixture unexpectedly matched")
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				benchmarkOpenTypeContextMatchIndices, _ = matchOpenTypeContextRuleWithLookup(clusters, 1, rule, lookup)
+			}
+		})
+	}
+
 	for _, size := range []int{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 4096} {
 		for _, distribution := range []struct {
 			name          string
