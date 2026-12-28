@@ -40040,6 +40040,125 @@ func TestOpenTypeGSUBNestedChainContextErrorReleasesActiveLookupPath(t *testing.
  
 // TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins verifies
 // first-match short-circuiting across real type-8 ChainContextPos subtables.
+
+func TestSelectedGPOSChainContextPositionFormat3MatchesBacktrackAndLookahead(t *testing.T) {
+	buildFont := func(backtrackGlyph, inputGlyph, lookaheadGlyph uint16) *FontContainer {
+		put16 := func(data []byte, offset int, value uint16) {
+			binary.BigEndian.PutUint16(data[offset:offset+2], value)
+		}
+		const (
+			scriptListOffset  = 10
+			featureListOffset = 30
+			lookupListOffset  = 46
+			parentLookup      = lookupListOffset + 6
+			chainSubtable     = parentLookup + 10
+			singleLookup      = chainSubtable + 38
+		)
+		gpos := make([]byte, singleLookup+22)
+		put16(gpos, 0, 1)
+		put16(gpos, 4, scriptListOffset)
+		put16(gpos, 6, featureListOffset)
+		put16(gpos, 8, lookupListOffset)
+
+		put16(gpos, scriptListOffset, 1)
+		copy(gpos[scriptListOffset+2:], "DFLT")
+		put16(gpos, scriptListOffset+6, 8)
+		put16(gpos, scriptListOffset+8, 4)
+		put16(gpos, scriptListOffset+14, 0xffff)
+		put16(gpos, scriptListOffset+16, 1)
+
+		put16(gpos, featureListOffset, 1)
+		copy(gpos[featureListOffset+2:], "kern")
+		put16(gpos, featureListOffset+6, 8)
+		put16(gpos, featureListOffset+10, 1)
+		put16(gpos, featureListOffset+12, 0)
+
+		put16(gpos, lookupListOffset, 2)
+		put16(gpos, lookupListOffset+2, 6)
+		put16(gpos, lookupListOffset+4, uint16(singleLookup-lookupListOffset))
+		put16(gpos, parentLookup, 8)
+		put16(gpos, parentLookup+4, 1)
+		put16(gpos, parentLookup+6, 8)
+
+		// ChainContextPos Format 3: one backtrack, input, and lookahead
+		// coverage, followed by a record targeting the input glyph.
+		put16(gpos, chainSubtable, 3)
+		put16(gpos, chainSubtable+2, 1)
+		put16(gpos, chainSubtable+4, 20)
+		put16(gpos, chainSubtable+6, 1)
+		put16(gpos, chainSubtable+8, 26)
+		put16(gpos, chainSubtable+10, 1)
+		put16(gpos, chainSubtable+12, 32)
+		put16(gpos, chainSubtable+14, 1)
+		put16(gpos, chainSubtable+16, 0)
+		put16(gpos, chainSubtable+18, 1)
+		for i, glyph := range []uint16{backtrackGlyph, inputGlyph, lookaheadGlyph} {
+			base := chainSubtable + 20 + i*6
+			put16(gpos, base, 1)
+			put16(gpos, base+2, 1)
+			put16(gpos, base+4, glyph)
+		}
+
+		put16(gpos, singleLookup, 1)
+		put16(gpos, singleLookup+4, 1)
+		put16(gpos, singleLookup+6, 8)
+		single := gpos[singleLookup+8:]
+		put16(single, 0, 1)
+		put16(single, 2, 8)
+		put16(single, 4, 1)
+		put16(single, 6, 17)
+		put16(single, 8, 1)
+		put16(single, 10, 1)
+		put16(single, 12, inputGlyph)
+
+		head := make([]byte, 54)
+		put16(head, 18, 1000)
+		hhea := make([]byte, 36)
+		put16(hhea, 34, 32)
+		maxp := make([]byte, 6)
+		put16(maxp, 4, 32)
+		var fontData []byte
+		tables := make(map[string]FontTable)
+		appendTable := func(tag string, data []byte) {
+			offset := uint32(len(fontData))
+			fontData = append(fontData, data...)
+			tables[tag] = FontTable{Offset: offset, Length: uint32(len(data))}
+		}
+		appendTable("GPOS", gpos)
+		appendTable("head", head)
+		appendTable("hhea", hhea)
+		appendTable("maxp", maxp)
+		return &FontContainer{data: fontData, tables: tables}
+	}
+
+	for _, tc := range []struct {
+		name string
+		backtrack uint16
+		input uint16
+		lookahead uint16
+		want float64
+	}{
+		{name: "both contexts match", backtrack: 9, input: 10, lookahead: 11, want: 17},
+		{name: "backtrack does not match", backtrack: 8, input: 10, lookahead: 11},
+		{name: "lookahead does not match", backtrack: 9, input: 10, lookahead: 12},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			font := buildFont(9, 10, 11)
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: tc.backtrack, HasGlyph: true},
+				{GlyphID: tc.input, HasGlyph: true},
+				{GlyphID: tc.lookahead, HasGlyph: true},
+			}}
+			if err := (SFNTShaper{Font: font}).applyGPOSPairAdjustments(&shaped, 1); err != nil {
+				t.Fatalf("execute ChainContextPos backtrack/lookahead fixture: %v", err)
+			}
+			if got := shaped.Clusters[1].XOffset; got != tc.want {
+				t.Fatalf("input glyph XOffset = %v, want %v; clusters=%+v", got, tc.want, shaped.Clusters)
+			}
+		})
+	}
+}
+
 func TestSelectedGPOSChainContextPositionSubtablesFirstMatchWins(t *testing.T) {
 	put16 := func(data []byte, offset int, value uint16) {
 		binary.BigEndian.PutUint16(data[offset:offset+2], value)
