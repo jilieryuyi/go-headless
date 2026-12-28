@@ -59596,7 +59596,7 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 	}
 	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	makeLookups := func(failSecond bool) []gposPairLookup {
-		secondAdvance := int16(8)
+		secondAdvance := int16(0)
 		if failSecond {
 			secondAdvance = -20
 		}
