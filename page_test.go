@@ -14064,7 +14064,6 @@ func TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement(t *testing.T) {
 	oldHandlerCalled := make(chan struct{}, 1)
 	newHandlerCalled := make(chan struct{})
 	var oldDeadlineOnce sync.Once
-	var newDeadlineOnce sync.Once
 
 	owner.setTimerHooks(func() (time.Time, bool) {
 		oldDeadlineOnce.Do(func() {
@@ -14082,11 +14081,16 @@ func TestPageRuntimeOwnerSkipsTimerHandlerAfterHookReplacement(t *testing.T) {
 		t.Fatal("Runtime owner did not enter the original deadline provider")
 	}
 
+	newDeadlineCalls := 0
+	var newHandlerOnce sync.Once
 	owner.setTimerHooks(func() (time.Time, bool) {
-		newDeadlineOnce.Do(func() {})
-		return time.Now(), true
+		newDeadlineCalls++
+		if newDeadlineCalls == 1 {
+			return time.Now(), true
+		}
+		return time.Now().Add(time.Hour), true
 	}, func(*headlessjs.Runtime) {
-		close(newHandlerCalled)
+		newHandlerOnce.Do(func() { close(newHandlerCalled) })
 	})
 	close(releaseOldDeadline)
 
