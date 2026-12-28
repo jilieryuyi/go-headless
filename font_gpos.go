@@ -1662,16 +1662,14 @@ func gposContextualDependencyHashSlot(lookupListIndex, tableMask, hashShift int)
 	return int(key>>uint(hashShift)) & tableMask
 }
 
-func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
-	// Keep dependencies in first-record order. The record list is typically
-	// short, so a compact slice avoids several per-match hash maps while
-	// retaining one ordered subtable slice per referenced LookupList entry.
-	type dependency struct {
-		lookupListIndex int
-		entry           []gposPairLookup
-		validated       bool
-		hasPairPos      bool
-	}
+type gposContextualDependency struct {
+	lookupListIndex int
+	entry           []gposPairLookup
+	validated       bool
+	hasPairPos      bool
+}
+
+func buildGPOSContextualDependencies(records []gposLookupRecord) ([]gposContextualDependency, []int, []int, int, int) {
 	// Tiny contextual rules are common and cheaper to resolve with a short
 	// linear scan than to allocate a probe table. Larger uint16-bounded record
 	// lists use open addressing to avoid quadratic dependency discovery.
@@ -1712,7 +1710,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 			if dependencySlots[slot] == 0 {
 				dependencyIndex = len(dependencies)
-				dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+				dependencies = append(dependencies, gposContextualDependency{lookupListIndex: lookupListIndex})
 				dependencySlots[slot] = dependencyIndex + 1
 				if len(dependencies)*2 > len(dependencySlots) {
 					newSlots := make([]int, len(dependencySlots)*2)
@@ -1739,11 +1737,18 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 			if dependencyIndex < 0 {
 				dependencyIndex = len(dependencies)
-				dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
+				dependencies = append(dependencies, gposContextualDependency{lookupListIndex: lookupListIndex})
 			}
 		}
 		recordDependencies[recordIndex] = dependencyIndex
 	}
+	return dependencies, recordDependencies, dependencySlots, tableMask, hashShift
+}
+
+func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
+	// Keep dependency descriptors in first-record order; parsed lookups are
+	// attached below in source order.
+	dependencies, recordDependencies, dependencySlots, tableMask, hashShift := buildGPOSContextualDependencies(records)
 	// Attach parsed lookups in source order. Large rules use the same probe
 	// index; tiny rules avoid the index allocation and use bounded linear work.
 	for _, lookup := range lookups {
