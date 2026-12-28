@@ -48571,6 +48571,19 @@ func TestGPOSContextualPairPosJournalRollsBackOverlappingPairWindows(t *testing.
 			},
 			},
 	}
+	// A two-record control proves both overlapping PairPos windows match
+	// and mutate their target/right-neighbor glyphs before the third record
+	// is allowed to provide the failure that exercises rollback.
+	controlClusters := append([]ShapedCluster(nil), clusters...)
+	controlLookups := append([]gposPairLookup(nil), lookups[:3]...)
+	controlLookups[0].contextual = append([]gposContextRule(nil), lookups[0].contextual...)
+	controlLookups[0].contextual[0].Records = append([]gposLookupRecord(nil), lookups[0].contextual[0].Records[:2]...)
+	if err := applyGPOSContextualLookup(controlClusters, controlLookups, 0, 1, context); err != nil {
+		t.Fatalf("two-record PairPos control: %v", err)
+	}
+	if got := []float64{controlClusters[0].XOffset, controlClusters[1].XOffset, controlClusters[2].XOffset}; !reflect.DeepEqual(got, []float64{12, 28, 19}) {
+		t.Fatalf("overlapping PairPos control offsets = %v, want [12 28 19]", got)
+	}
 	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err == nil {
 		t.Fatal("contextual PairPos unexpectedly succeeded with an invalid third-record VariationIndex")
 	}
