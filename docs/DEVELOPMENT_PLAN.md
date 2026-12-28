@@ -1,3 +1,16 @@
+## Font Stage 4386 — correct the retained-context CursivePos failure fixture (2026-12-29)
+
+- [x] Reproduce the reported runtime failure against the committed fixture and trace the child Lookup subtable execution order.
+- [x] Identify the fixture defect: it combined MarkToBase and CursivePos in one Lookup entry; a successful MarkToBase match correctly terminates Lookup subtable search, so CursivePos is never reached.
+- [x] Make the regression represent a valid single-type CursivePos Lookup and retain the existing child-context, nil-cache, match-state ownership, coordinate-storage, and cluster rollback assertions.
+- [x] Rename the test to describe the behavior it actually covers: preserving a nil cache after failed CursivePos execution.
+- [ ] Run gofmt and the focused retained-context failure test locally.
+- [ ] Run the child-context failure and GPOS Cursive/cache rollback regression group. CI results remain ignored.
+
+**Status:** TEST FIX COMMITTED TO `main`; local Go tests remain pending user verification.
+
+**Acceptance:** The fixture reaches the invalid CursivePos VariationIndex operation and returns the expected error; assertions verify the existing child context and its nil cache/state remain intact.
+
 ## Font Stage 4385 — repair child-context rollback regression compilation and ownership probe (2026-12-29)
 
 - [x] Fix the misplaced target-cluster snapshot assertion: keep it inside the lazy-cache rollback test where its snapshot is declared.

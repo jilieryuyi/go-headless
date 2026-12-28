@@ -52214,13 +52214,12 @@ func TestGPOSReferencedLookupFailurePreservesExistingChildContext(t *testing.T) 
 	}
 }
 
-func TestGPOSReferencedLookupFailureDoesNotPublishLazyCacheOnExistingContext(t *testing.T) {
+func TestGPOSReferencedLookupFailurePreservesNilCacheOnExistingContext(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
 		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
 	}
-	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	invalidDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 9, InnerIndex: 0}
 	child := &gposDeviceContext{
 		Store: store, Coordinates: []float64{0.5},
@@ -52230,27 +52229,16 @@ func TestGPOSReferencedLookupFailureDoesNotPublishLazyCacheOnExistingContext(t *
 	cursiveState := child.cursiveMatchState
 	cursiveStateBefore := map[uint64]bool{uint64(9)<<32 | 10: true}
 	contexts := map[int]*gposDeviceContext{11: child}
-	entry := []gposPairLookup{
-		{
-			lookupListIndex: 11,
-			markBase: &gposMarkBaseLookup{
-				marks: map[uint16]gposMarkBaseRecord{
-					2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
-				},
-				bases: map[uint16][]*gposMarkBaseAnchor{
-					1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice}},
-				},
-				classCount: 1,
-			},
-		},
-		{
-			lookupListIndex: 11,
-			cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
-				2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 5, Y: 7, XDevice: validDevice}},
-				3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 3, XDevice: invalidDevice}},
-			}},
-		},
-	}
+	// A Lookup has one positioning type. Keep this fixture to CursivePos:
+	// an earlier MarkToBase match would terminate Lookup subtable search and
+	// make the later CursivePos failure unreachable.
+	entry := []gposPairLookup{{
+		lookupListIndex: 11,
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			2: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 5, Y: 7}},
+			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 3, XDevice: invalidDevice}},
+		}},
+	}}
 	clusters := []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
 		{GlyphID: 2, HasGlyph: true},
@@ -52264,7 +52252,7 @@ func TestGPOSReferencedLookupFailureDoesNotPublishLazyCacheOnExistingContext(t *
 		&gposDeviceContext{Store: store, Coordinates: []float64{0.5}},
 	)
 	if err == nil || !strings.Contains(err.Error(), "VariationIndex") {
-		t.Fatalf("later CursivePos VariationIndex error = %v, want invalid VariationIndex failure", err)
+		t.Fatalf("CursivePos VariationIndex error = %v, want invalid VariationIndex failure", err)
 	}
 	if contexts[11] != child {
 		t.Fatal("failed re-entry replaced the existing child context")
