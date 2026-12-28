@@ -1,3 +1,20 @@
+## Stage 466 — Verify RTL CursivePos reverse-pass VariationIndex rollback
+
+- [x] Add a three-glyph RTL CursivePos chain where the rightmost pair resolves a valid Y VariationIndex and stages a vertical correction first.
+- [x] Add a successful two-glyph control proving the rightmost pair applies the expected RTL source-glyph Y offset.
+- [x] Make the subsequent left pair fail while resolving an invalid Y VariationIndex after the right pair has already been processed.
+- [x] Assert the entire caller cluster slice is restored, including the earlier right-pair vertical correction.
+- [x] Assert caller-owned matched-pair bookkeeping and VariationIndex cache state remain unchanged.
+- [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit the regression directly to `main`: `670d668a`.
+- [ ] Run the focused RTL CursivePos rollback regression and full local suite.
+
+**Status:** IN PROGRESS — regression coverage is committed. Local runtime validation is pending; CI results are ignored.
+
+**Acceptance:** RTL CursivePos processes pairs from right to left for cross-stream alignment. If a later-visited pair fails to resolve its VariationIndex, all earlier staged pair offsets and match bookkeeping must be discarded, and caller-owned variation cache state must remain unchanged.
+
+---
+
 ## Stage 465 — Verify CursivePos VariationIndex failure rolls back earlier pair positioning
 
 - [x] Add a three-glyph CursivePos chain where the first pair uses a valid anchor VariationIndex and the later pair uses an invalid VariationIndex.
