@@ -19063,6 +19063,46 @@ func TestOpenTypeGPOSFilteredIntermediateMarkDoesNotConsumeAttachmentMatchState(
 	}
 }
 
+func TestOpenTypeGPOSMarkToMarkAttachmentTypeFilteredGlyphDoesNotConsumeMatchState(t *testing.T) {
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 3, 3, 3},
+		markAttachClasses: []uint16{0, 1, 1, 2},
+		hasGlyphClassDef: true,
+		hasMarkAttachClassDef: true,
+	}
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 4},
+		{GlyphID: 2, HasGlyph: true, Advance: 6}, // Mark attachment class 1; filtered by type 2.
+		{GlyphID: 3, HasGlyph: true},
+	}}
+	flags := &gposPairLookup{
+		lookupListIndex: 11,
+		lookupFlag: 0x0200,
+		glyphDefinition: gdef,
+		matchedAttachmentGlyphs: make(map[int]bool),
+	}
+	lookup := &gposMarkMarkLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			2: {Class: 0, Anchor: gposMarkBaseAnchor{X: 100}},
+			3: {Class: 0, Anchor: gposMarkBaseAnchor{X: 1}},
+		},
+		mark2: map[uint16][]*gposMarkBaseAnchor{1: {{X: 10}}},
+		classCount: 1,
+	}
+	if err := applyOpenTypeMarkToMarkWithLookup(shaped, lookup, flags, 1); err != nil {
+		t.Fatalf("apply MarkToMark with MarkAttachmentType-filtered intermediate mark: %v", err)
+	}
+	if got := shaped.Clusters[2].XOffset; got != -1 {
+		t.Fatalf("eligible child mark XOffset = %g, want -1 including filtered-mark advance", got)
+	}
+	if flags.matchedAttachmentGlyphs[1] {
+		t.Fatal("MarkAttachmentType-filtered intermediate mark consumed attachment match state")
+	}
+	if !flags.matchedAttachmentGlyphs[2] || len(flags.matchedAttachmentGlyphs) != 1 {
+		t.Fatalf("attachment match state = %+v, want only eligible child cluster 2", flags.matchedAttachmentGlyphs)
+	}
+}
+
 func TestOpenTypeGPOSMarkToMarkFilteredGlyphDoesNotConsumeAttachmentMatchState(t *testing.T) {
 	gdef := &gposGlyphDefinition{
 		glyphClasses:  []uint16{0, 3, 3, 3},
