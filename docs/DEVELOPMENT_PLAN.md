@@ -1,3 +1,16 @@
+## Font Stage 4387 — distinguish stale local VariationIndex fixtures from current-main regressions (2026-12-29)
+
+- [x] Re-read the current `main` versions of `font_gpos.go`, `font_test.go`, and the development plan before changing production behavior.
+- [x] Inspect `TestGPOSReferencedCursiveLookupRetriesAfterRollbackWithSameContext`: its current-main fixture has one RegionIndex and two separate one-value delta rows, and independently evaluates both rows before exercising the child Lookup.
+- [x] Trace the reported older error, `ItemVariationData delta row has 2 values for 1 region indices`, to the pre-diagnostic error format; current main includes outer/inner VariationIndex indices in this validation error (commit `734efe4ae1b81bf5fcbc77a525a5225566f249b9`).
+- [x] Confirm the retry regression already exercises failure rollback followed by a successful retry using the same lookup-context registry, active-path map, retained child context, cache pointer, and cursive match-state map.
+- [ ] Before making a production change, synchronize the local checkout to the current `main` commit and confirm the reported fixture/error still reproduces against the current source.
+- [ ] Run the focused retry test and the related child-context/CursivePos/VariationIndex rollback regression group locally; CI results remain ignored.
+
+**Status:** SOURCE REVIEW COMPLETE; NO PRODUCTION DEFECT CONFIRMED. The reported two-values/one-region error is inconsistent with the current-main retry fixture and predates the diagnostic error wording. Keep this task `IN_PROGRESS` until local HEAD/source parity and focused runtime validation are confirmed.
+
+**Acceptance:** The focused retry test passes against the exact current-main source, or a reproducible current-main failure is isolated with its precise VariationIndex outer/inner indices before any production behavior is changed. Do not mask malformed ItemVariationData or weaken validation.
+
 ## Font Stage 4386 — correct the retained-context CursivePos failure fixture (2026-12-29)
 
 - [x] Reproduce the reported runtime failure against the committed fixture and trace the child Lookup subtable execution order.
@@ -10,7 +23,6 @@
 **Status:** TEST FIX COMMITTED TO `main`; local Go tests remain pending user verification.
 
 **Acceptance:** The fixture reaches the invalid CursivePos VariationIndex operation and returns the expected error; assertions verify the existing child context and its nil cache/state remain intact.
-
 ## Font Stage 4385 — repair child-context rollback regression compilation and ownership probe (2026-12-29)
 
 - [x] Fix the misplaced target-cluster snapshot assertion: keep it inside the lazy-cache rollback test where its snapshot is declared.
