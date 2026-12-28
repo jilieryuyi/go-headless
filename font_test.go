@@ -33056,6 +33056,29 @@ func TestGPOSMarkToLigatureMatchStateIsScopedToLookup(t *testing.T) {
 	}
 }
 
+func TestGPOSMarkToLigatureReplacesMarkLocalOffsetAndKeepsParentOffset(t *testing.T) {
+	shaped := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, XOffset: 5, YOffset: 6, LigatureComponents: []string{"a"}},
+		{GlyphID: 20, HasGlyph: true, XOffset: 9, YOffset: 4},
+	}}
+	lookup := &gposMarkLigatureLookup{
+		marks: map[uint16]gposMarkBaseRecord{
+			20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 3, Y: 4}},
+		},
+		ligatures: map[uint16]gposMarkLigatureAttach{
+			10: {Components: [][]*gposMarkBaseAnchor{
+				{{AnchorFormat: 1, X: 20, Y: 30}},
+			}},
+		},
+	}
+	if err := applyOpenTypeMarkToLigatureWithLookup(shaped, lookup, nil, 1); err != nil {
+		t.Fatalf("apply MarkToLigature replacement: %v", err)
+	}
+	if got := shaped.Clusters[1]; got.XOffset != 22 || got.YOffset != 32 {
+		t.Fatalf("MarkToLigature offset = (%g,%g), want (22,32): discard mark-local (9,4), preserve parent (5,6)", got.XOffset, got.YOffset)
+	}
+}
+
 func TestGPOSMarkToLigatureInterleavedSubtablesStayInOneLookup(t *testing.T) {
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 10, HasGlyph: true, LigatureComponents: []string{"a"}},
