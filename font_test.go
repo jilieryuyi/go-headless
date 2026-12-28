@@ -35538,7 +35538,6 @@ func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 	if got := shaped.Clusters[2]; got.XOffset != 8 || got.YOffset != 23 {
 		t.Fatalf("child MarkToMark offset = (%g,%g), want (8,23) including parent displacement", got.XOffset, got.YOffset)
 	}
-}
 	// A second MarkToMark Lookup must use the first Lookup's resolved mark
 	// origin as its parent, rather than the parent's phase-entry offset.
 	chained := &ShapedText{Clusters: []ShapedCluster{
