@@ -11,7 +11,7 @@
 
 **Status:** REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commit:** `1f9f6b4c523ae9eb972906ba128b198edc4e827b`.
+**Commits:** `1f9f6b4c523ae9eb972906ba128b198edc4e827b` (initial regression); `1a69e5b94aad9b2de277e1e0ac120298c014c24f` (keep the regression inside its test function); `8cdefb6832df2f22d5779ce8c017a1f82106f27c` (correct expected cumulative offsets).
 
 **Acceptance:** A MarkToMark child is positioned from the resolved parent origin, including earlier attachment offsets; filtered intermediate glyph advances are accounted for; child prior offsets are replaced; and multi-level attachment chains remain stable.
 
