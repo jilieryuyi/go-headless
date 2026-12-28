@@ -13528,6 +13528,8 @@ func TestSelectedGPOSLookupSiblingBoundsScale(t *testing.T) {
 	put(24, 0xffff) // Required feature is absent.
 	put(26, 1)
 	put(28, 0) // Select the kern feature.
+	put(30, 1) // One FeatureList entry.
+	copy(gpos[32:36], "kern")
 	put(36, 8)
 	put(38, 0) // FeatureParams.
 	put(40, count)
