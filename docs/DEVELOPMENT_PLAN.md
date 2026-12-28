@@ -14545,3 +14545,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — ordinary mismatch no longer swaps the cluster slice backing storage. Local Go tests and gofmt have not been executed here.
 
 **Commits:** `a3a6a7911fadd5ee4b9992760d7914c8ee043ab4` (implementation), `6d5349c237f2c8709572d5f7c6a3bf4f8f2eca9c` (regression).
+
+
+### Font Stage 4275 — Remap contextual positions after empty MultipleSubst (2026-12-28)
+
+- [x] Handle zero-output MultipleSubst as deletion in the contextual graph executor.
+- [x] Mark deleted source positions unavailable to later records targeting the same SequenceIndex; skip those records instead of applying them to a shifted glyph.
+- [x] Shift later SequenceIndex targets and caller position-map entries, and report the deleted source position through the removal result.
+- [x] Add `TestOpenTypeGSUBContextRemapsAfterEmptyMultipleSubstitution` covering deletion, repeated action on the deleted input, later-input remapping, and source metadata.
+- [ ] Run gofmt and focused ContextSubst remapping, nested expansion/ligature, and rollback tests locally.
+
+**Status:** IMPLEMENTED — local Go tests and gofmt have not been executed here. The regression directly exercises the graph executor with an empty MultipleSubst output; parser-level acceptance of empty Sequence tables remains outside this stage.
+
+**Commits:** `46e180d2a34fb439f5a7f85e8f564f6baaacd4f0` (implementation), `7c66995959c047ba37c06e1fbc80082dfbd3aa18` (regression).
