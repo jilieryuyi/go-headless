@@ -47268,10 +47268,10 @@ func TestGPOSAttachmentLookupFlagsCommitIndependentJournals(t *testing.T) {
 			commitGPOSAttachmentLookupFlags(destination, staged)
 
 			if !reflect.DeepEqual(destination.matchedAttachmentGlyphs, tt.wantMatched) {
-				t.Fatalf("matched attachment journal = %v, want %v", destination.matchedAttachmentGlyphs, tt.wantMatched)
+				t.Fatalf("matched attachment journal = %#v (nil=%t), want %#v (nil=%t)", destination.matchedAttachmentGlyphs, destination.matchedAttachmentGlyphs == nil, tt.wantMatched, tt.wantMatched == nil)
 			}
 			if !reflect.DeepEqual(destination.priorMarkToBaseAttachments, tt.wantPrior) {
-				t.Fatalf("prior MarkToBase journal = %v, want %v", destination.priorMarkToBaseAttachments, tt.wantPrior)
+				t.Fatalf("prior MarkToBase journal = %#v (nil=%t), want %#v (nil=%t)", destination.priorMarkToBaseAttachments, destination.priorMarkToBaseAttachments == nil, tt.wantPrior, tt.wantPrior == nil)
 			}
 		})
 	}
