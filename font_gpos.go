@@ -2104,7 +2104,8 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 	if parents == nil {
 		parents = allLookups
 	}
-	for _, parent := range parents {
+	for parentIndex := range parents {
+		parent := parents[parentIndex]
 		if parent.lookupListIndex != lookupListIndex {
 			continue
 		}
@@ -2133,7 +2134,7 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 				rules = parent.chainedContextual
 			}
 			for _, rule := range rules {
-				inputIndices, lastInput, matched := matchOpenTypeContextRuleWithLookupMode(clusters, position, rule, &parent, len(rule.Records) != 0)
+				inputIndices, lastInput, matched := matchOpenTypeContextRuleWithLookupMode(clusters, position, rule, &parents[parentIndex], len(rule.Records) != 0)
 				if !matched {
 					continue
 				}
