@@ -45842,6 +45842,41 @@ func TestOpenTypeNestedChainContextUsesItsOwnLookupFlag(t *testing.T) {
 			t.Fatalf("nested ChainContext unexpectedly skipped mark: %#v", clusters)
 		}
 	})
+
+	t.Run("IgnoreMarks rejects an ignored nested starting glyph", func(t *testing.T) {
+		clusters := []ShapedCluster{
+			{GlyphID: 1, Text: "ignored-mark", HasGlyph: true, Advance: 3, XOffset: 2, YOffset: 1},
+			{GlyphID: 3, Text: "later-base", HasGlyph: true, Advance: 9, XOffset: 4, YOffset: 5},
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		chainStartRule := &openTypeChainContextSubstitutionRule{
+			Input: [][]uint16{{3}},
+			Records: []openTypeSubstitutionLookupRecord{
+				{SequenceIndex: 0, LookupListIndex: 8},
+			},
+		}
+		nestedChainContexts := map[uint16][]*openTypeChainContextSubstitutionRule{
+			7: {chainStartRule},
+		}
+		nestedFlags := map[uint16]uint16{7: 0x0008}
+		nestedGDEF := &gposGlyphDefinition{glyphClasses: []uint16{0, 3, 0, 1}}
+		path := openTypeGSUBNestedLookupPath{}
+		matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+			&clusters, 0, contextRule,
+			map[uint16]openTypeSingleSubstitutionLookup{8: {{3: 9}}},
+			nil, nil, nil, nil, nestedChainContexts,
+			0, 0, nestedGDEF, nestedFlags, nil, &path, 0,
+		)
+		if err != nil {
+			t.Fatalf("execute nested ChainContext from ignored start: %v", err)
+		}
+		if !matched {
+			t.Fatal("outer ContextSubst should match its own unfiltered starting glyph")
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("nested ChainContext advanced past its ignored starting mark: got %#v, want unchanged %#v", clusters, before)
+		}
+	})
 }
 
 
