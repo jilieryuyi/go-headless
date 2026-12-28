@@ -230,8 +230,11 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				candidateEnd := lookupEnd
 				if target >= lookupEnd {
 					candidateEnd = len(data)
-					for _, next := range orderedLookupStarts {
-						if next > target && next < candidateEnd { candidateEnd = next }
+					next := sort.Search(len(orderedLookupStarts), func(k int) bool {
+						return orderedLookupStarts[k] > target
+					})
+					if next < len(orderedLookupStarts) {
+						candidateEnd = orderedLookupStarts[next]
 					}
 				}
 				if target > candidateEnd { continue }
@@ -261,8 +264,11 @@ func (f *FontContainer) parseOpenTypeLayoutTable(tag string) (*openTypeLayoutTab
 				candidateEnd := lookupEnd
 				if target >= lookupEnd {
 					candidateEnd = len(data)
-					for _, next := range orderedLookupStarts {
-						if next > target && next < candidateEnd { candidateEnd = next }
+					next := sort.Search(len(orderedLookupStarts), func(k int) bool {
+						return orderedLookupStarts[k] > target
+					})
+					if next < len(orderedLookupStarts) {
+						candidateEnd = orderedLookupStarts[next]
 					}
 				}
 				if target > candidateEnd { continue }
