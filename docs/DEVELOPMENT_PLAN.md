@@ -1,3 +1,19 @@
+## Stage 336 — Index GSUB contextual substitution sibling boundaries (2026-12-28)
+
+- [x] Replace ChainContextSubst Format 3 Coverage sibling scans with binary search over sorted Coverage offsets.
+- [x] Replace ChainContextSubst Format 2 ClassSet and ClassRule sibling scans with binary search while retaining ClassDef/other-table boundary minima.
+- [x] Replace ContextSubst Format 3 Coverage sibling scans with binary search.
+- [x] Replace ContextSubst Format 1 RuleSet and Rule sibling scans with binary search while preserving the Coverage boundary.
+- [x] Replace ContextSubst Format 2 ClassSet and ClassRule sibling scans with binary search while preserving Coverage/ClassDef boundaries.
+- [x] Add a 2,048-Coverage reverse-physical-order ContextSubst Format 3 regression in existing `font_test.go`.
+- [x] Commit implementation directly to `main`: `ecce0de7`.
+- [x] Commit scale regression directly to `main`: `5e28baff`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — contextual substitution sibling-end resolution now uses binary search across the covered GSUB formats; awaiting user-local full-suite validation.
+
+**Acceptance:** Reverse-ordered contextual Coverage, ClassSet, RuleSet, and nested Rule payloads remain correctly bounded, with all non-sibling table boundaries preserved and no repeated linear sibling scans.
+
 ## Stage 335 — Index GSUB LigatureSubst sibling boundaries (2026-12-28)
 
 - [x] Replace Coverage's next-sibling scan with binary search over sorted Coverage/LigatureSet offsets.
