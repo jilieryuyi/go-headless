@@ -49822,7 +49822,7 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 	// Flattened metadata can match its source while still overrunning the GSUB component list.
 	componentOverflowShaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"a", "b"}},
-		{Text: "abc", LigatureComponents: []string{"a", "b", "c"}, LigatureSpanContinuation: true},
+		{Text: "bc", LigatureComponents: []string{"b", "c"}, LigatureSpanContinuation: true},
 		{GlyphID: 2, HasGlyph: true, Advance: 1, LigatureSpanContinuation: true},
 		{GlyphID: 3, HasGlyph: true, Advance: 6},
 		{GlyphID: 2, HasGlyph: true, Advance: 1},
