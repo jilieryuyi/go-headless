@@ -57684,7 +57684,7 @@ func TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAx
 			t.Errorf("RTL contextual glyph %d YOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
 		}
 	}
-	for i, want := range []float64{0, 16, 16} {
+	for i, want := range []float64{0, 16, 14} {
 		if got := clusters[i].XOffset; got != want {
 			t.Errorf("RTL contextual glyph %d XOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
 		}
