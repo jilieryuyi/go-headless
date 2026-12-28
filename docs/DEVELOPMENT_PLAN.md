@@ -16578,6 +16578,20 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 
 
 
+## Font Stage 4400 — verify cache isolation for newly created sibling child Lookups (2026-12-29)
+
+- [x] Add a focused regression beside existing contextual GPOS cache tests; do not create a new test file.
+- [x] Execute two distinct child LookupList entries from one sparse contextual rule with the same parent ItemVariationStore and normalized coordinates.
+- [x] Assert each child Lookup creates and retains a distinct execution Context and VariationIndex cache.
+- [x] Assert both caches independently memoize the expected VariationIndex key and preserve independent coordinate snapshot storage.
+- [x] Assert child Context coordinate slices do not alias each other or the caller-owned parent coordinate slice.
+- [ ] Run gofmt and the focused new test locally.
+- [ ] Run sparse contextual cache, sibling PairPos isolation, multiple retained-cache rollback, referenced Lookup retry, and full Go tests. Ignore all CI results.
+
+**Status:** REGRESSION TEST COMMITTED TO `main`; local formatting and runtime validation remain pending.
+
+**Acceptance:** Distinct child LookupList indices invoked by one contextual rule retain separate Context and VariationIndex cache ownership while producing the expected positioning adjustments.
+
 ## Font Stage 4399 — retry CursivePos child after a second rollback (2026-12-29)
 
 - [x] Extend the Stage 4398 regression with a final repair and retry of the third independent CursivePos pair.
