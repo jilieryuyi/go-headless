@@ -1,3 +1,18 @@
+## Font Stage 4419 — correct nested ChainContextPos backtrack regression target (2026-12-29)
+
+- [x] Reproduce and inspect the two reported IgnoreBaseGlyphs / IgnoreLigatures backtrack failures.
+- [x] Trace nested ChainContextPos matching and confirm LookupFlag filtering skips the excluded backtrack glyph.
+- [x] Correct the regression fixture's target cluster index: the matched Input glyph follows the Backtrack glyphs and is at index 2.
+- [x] Keep the fix in the existing `font_test.go` module test file; no production code change.
+- [ ] Run gofmt and the focused `TestGPOSNestedChainedContextualLookupFlagFiltersContextZones` test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** User-reported failures for `ignore_base_backtrack` and `ignore_ligature_backtrack` were caused by the shared test fixture assigning `targetIndex = 0` to the Backtrack cases. The actual contextual start/Input glyph is Glyph 10 at cluster index 2; the output showed its XOffset was correctly set to 31, while the assertion inspected unrelated Glyph 9 at index 0. Updated the fixture to assert index 2 for Backtrack cases. The nested matcher already calls `nextVisibleOpenTypeContextGlyph` with the referenced Lookup's own LookupFlag/GDEF, so no production change was warranted. Fix committed as `9001789242ba073b3d76c73eb0b8c78536c0dae4`. Local gofmt and tests remain pending; CI results are intentionally ignored.
+
+**Acceptance:** Backtrack filtering assertions inspect the actual PosLookupRecord target, while still proving that the excluded intervening glyph is skipped and left unmodified.
+
+---
+
 ## Font Stage 4418 — isolate LookupFlag and GDEF across three nested GPOS levels (2026-12-29)
 
 - [x] Add a three-level `ContextPos → ChainContextPos → ContextPos` lookup chain ending in SinglePos.
