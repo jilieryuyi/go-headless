@@ -26805,6 +26805,68 @@ func TestApplyOpenTypeChainContextRollsBackLigatureExpansionOnLaterFailure(t *te
 	}
 }
 
+func TestOpenTypeGSUBNestedMarkFilteringSetMultipleRecordsRollbackAtomically(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true, LigatureComponents: []string{"source-a"}, BreakAfter: true},
+		{GlyphID: 3, Text: "\u0301", HasGlyph: true, LigatureComponents: []string{"source-mark"}},
+		{GlyphID: 2, Text: "b", HasGlyph: true, LigatureComponents: []string{"source-b"}},
+		{GlyphID: 4, Text: "c", HasGlyph: true, BreakBefore: true},
+		{GlyphID: 5, Text: "d", HasGlyph: true, BreakAfter: true},
+	}
+	original := append([]ShapedCluster(nil), clusters...)
+	for i := range original {
+		original[i].LigatureComponents = append([]string(nil), clusters[i].LigatureComponents...)
+	}
+	parentRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {3}, {2}, {4}, {5}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 7},
+			{SequenceIndex: 4, LookupListIndex: 8},
+			{SequenceIndex: 99, LookupListIndex: 12},
+		},
+	}
+	nestedRule := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}, {4}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 9},
+			{SequenceIndex: 2, LookupListIndex: 10},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 6,
+		ChainRules: []*openTypeChainContextSubstitutionRule{parentRule},
+		GlyphDefinition: &gposGlyphDefinition{
+			glyphClasses: []uint16{0, 1, 1, 3, 1, 1},
+			markGlyphSets: [][]uint16{{6}},
+			hasGlyphClassDef: true,
+		},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+			7: {nestedRule},
+		},
+		NestedLookupFlags: map[uint16]uint16{7: 0x0010},
+		NestedMarkFilteringSets: map[uint16]uint16{7: 0},
+		Multiples: map[uint16]openTypeMultipleSubstitutionLookup{
+			9: {{1: []uint16{10, 11}}},
+		},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			8:  {{5: 50}},
+			10: {{4: 40}},
+		},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, parentRule, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err == nil {
+		t.Fatal("expected invalid final parent SequenceIndex to fail after nested expansion and substitutions")
+	}
+	if matched {
+		t.Fatal("failed parent ChainContextSubst reported a successful match")
+	}
+	if !reflect.DeepEqual(clusters, original) {
+		t.Fatalf("nested MarkFilteringSet multi-record failure did not roll back all cluster metadata: got %#v, want %#v", clusters, original)
+	}
+}
+
 func TestOpenTypeGSUBNestedMarkFilteringSetRemapsMultipleLookupRecords(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
