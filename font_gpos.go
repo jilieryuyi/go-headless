@@ -1719,7 +1719,18 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		index int
 		value ShapedCluster
 	}
-	undo := make([]undoEntry, 0, len(records))
+	// Each record always snapshots its target and may snapshot one right
+	// neighbor per PairPos subtable. Compute that upper bound once so the
+	// journal append loop does not repeatedly grow its backing array.
+	undoCapacity := len(records)
+	for _, dependencyIndex := range recordDependencies {
+		for _, lookup := range dependencies[dependencyIndex].entry {
+			if lookup.format1 != nil || lookup.coverage != nil || lookup.classMatrix != nil {
+				undoCapacity++
+			}
+		}
+	}
+	undo := make([]undoEntry, 0, undoCapacity)
 	for recordIndex, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
 		dependency := &dependencies[recordDependencies[recordIndex]]

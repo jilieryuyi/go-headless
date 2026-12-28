@@ -1,3 +1,18 @@
+## Stage 402 — Pre-size contextual rollback journal (2026-12-28)
+
+- [x] Calculate an upper bound for undo snapshots from the record count and each referenced dependency's PairPos subtable count.
+- [x] Allocate the undo journal once at the calculated capacity, avoiding backing-array growth while recording targets and PairPos neighbors.
+- [x] Preserve per-record snapshot order, duplicate snapshots, reverse rollback, and transaction journal semantics.
+- [x] Keep the change in `font_gpos.go`; reuse existing rollback and PairPos contextual tests in `font_test.go`.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark Whole-Lookup SinglePos/PairPos transactions and inspect allocations.
+
+**Status:** IMPLEMENTED ON MAIN — the undo slice now reserves enough capacity for every target snapshot and every possible PairPos neighbor snapshot. This removes append-driven growth when the upper bound is exact; runtime impact remains unverified.
+
+**Acceptance:** Rollback restores identical intermediate states and the undo slice does not grow during normal sparse-record snapshot collection.
+
+---
+
 ## Stage 401 — Resolve record dependencies once per matched rule (2026-12-28)
 
 - [x] Resolve each PosLookupRecord to its compact dependency descriptor while deduplicating first-seen LookupList indices.
