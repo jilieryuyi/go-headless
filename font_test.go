@@ -60213,3 +60213,74 @@ func TestGPOSRepeatedPairPosChildLookupProcessesOverlappingRecordWindows(t *test
 		t.Fatalf("repeated shared PairPos retry offsets = %v, want [4 14 27 21]; clusters=%+v", got, retry)
 	}
 }
+
+
+// TestGPOSReferencedPairPosUsesFirstMatchingSubtablePerPair verifies a referenced PairPos Lookup selects the first matching
+// subtable independently for each glyph-pair occurrence. A zero-valued first
+// match must still block later subtables, while a later pair may fall through
+// to the next subtable; a failure there must roll back the complete parent.
+func TestGPOSReferencedPairPosUsesFirstMatchingSubtablePerPair(t *testing.T) {
+	makeLookups := func(failSecondPair bool) []gposPairLookup {
+		secondPair := gposPairAdjustment{XPlacement: 7, SecondXPlacement: 11}
+		if failSecondPair {
+			secondPair = gposPairAdjustment{XAdvance: -20}
+		}
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{11}, {12}, {13}, {14}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 2, LookupListIndex: 1},
+					},
+				}},
+			},
+			{
+				lookupListIndex: 1,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(11)<<16 | uint32(12): {},
+				},
+			},
+			{
+				lookupListIndex: 1,
+				format1: map[uint32]gposPairAdjustment{
+					uint32(11)<<16 | uint32(12): {XPlacement: 31, SecondXPlacement: 37},
+					uint32(13)<<16 | uint32(14): secondPair,
+				},
+			},
+		}
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 8, XOffset: 1},
+		{GlyphID: 12, HasGlyph: true, Advance: 8, XOffset: 2},
+		{GlyphID: 13, HasGlyph: true, Advance: 8, XOffset: 3},
+		{GlyphID: 14, HasGlyph: true, Advance: 8, XOffset: 4},
+	}
+
+	success := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(success, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("execute referenced PairPos with sibling subtables: %v", err)
+	}
+	if got := []float64{success[1].XOffset, success[2].XOffset, success[3].XOffset, success[4].XOffset}; !reflect.DeepEqual(got, []float64{1, 2, 10, 15}) {
+		t.Fatalf("referenced PairPos first-match offsets = %v, want [1 2 10 15]; clusters=%+v", got, success)
+	}
+
+	failed := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(failed, makeLookups(true), 0, 1); err == nil ||
+		!strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("later pair subtable failure = %v, want negative-advance error", err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("later pair subtable failure leaked earlier first-match result: got %#v, want %#v", failed, initial)
+	}
+
+	retry := append([]ShapedCluster(nil), initial...)
+	if err := applyGPOSContextualLookup(retry, makeLookups(false), 0, 1); err != nil {
+		t.Fatalf("retry referenced PairPos after rollback: %v", err)
+	}
+	if got := []float64{retry[1].XOffset, retry[2].XOffset, retry[3].XOffset, retry[4].XOffset}; !reflect.DeepEqual(got, []float64{1, 2, 10, 15}) {
+		t.Fatalf("referenced PairPos retry offsets = %v, want [1 2 10 15]; clusters=%+v", got, retry)
+	}
+}
