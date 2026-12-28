@@ -1,3 +1,15 @@
+## Local formatting feedback and Stage 4280 — 2026-12-28
+
+- [x] User reported `gofmt -w font_shaper.go font_test.go` completed successfully (`exit 0`). This confirms formatting only; it is not evidence that the Stage 4279 runtime regression or full test suite passed.
+- [x] Add Stage 4280 regression in existing `font_test.go`: parent ContextSubst invokes nested ChainContextSubst with its own `UseMarkFilteringSet` flag; GDEF's selected set excludes the intervening Mark, so the child must skip it and substitute the later Base.
+- [x] Assert parent match, preservation of the skipped Mark, and unchanged cluster count.
+- [x] Commit directly to `main`: `7c725ebf849d944b33400c96a8356f572a13325c`.
+- [ ] Run `gofmt -w font_test.go` and the exact Stage 4280 regression locally.
+- [ ] Run Stage 4279's child IgnoreMarks test, Stage 4280 MarkFilteringSet test, nested parent SequenceIndex/remapping, cycle/depth, and full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — formatting feedback recorded and Stage 4280 regression committed; runtime validation is pending.
+
+---
 ## Font Stage 4279 — Nested ChainContextSubst child-only IgnoreMarks filtering (2026-12-28)
 
 - [x] Add a regression in existing `font_test.go`: parent ContextSubst matches its Base start, nested ChainContextSubst uses its own `IgnoreMarks` flag to match across an intervening Mark, and its leaf SingleSubst changes only the later Base.
