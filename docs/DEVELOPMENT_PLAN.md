@@ -1,3 +1,18 @@
+## Font Stage 4403 — verify nested PairPos neighbor rollback across mixed contextual forms (2026-12-29)
+
+- [x] Extend the existing mixed ContextPos/ChainContextPos descendant-failure regression instead of adding a new test file.
+- [x] Make the first nested child dependency a PairPos operation that changes both its target glyph and the adjacent glyph.
+- [x] Add a successful control proving the nested PairPos actually mutates both glyphs before introducing the later missing descendant reference.
+- [x] Verify both ContextPos-to-ChainContextPos and ChainContextPos-to-ContextPos paths restore the complete original cluster slice after the later descendant error.
+- [ ] Run gofmt and the focused mixed nested contextual rollback regression locally.
+- [ ] Run nested PairPos/attachment/cursive rollback groups, contextual cache rollback groups, and the full Go test suite. Ignore all CI results.
+
+**Status:** REGRESSION COMMITTED DIRECTLY TO main: 05ba26b8fb3a5df1fbd7bd7958bc35e554f6ffed. The test now exercises a nested PairPos that updates both the record target and its right neighbor, followed by a missing descendant Lookup. A successful control confirms the mutation path is reached; both mixed contextual form orders assert full cluster restoration after failure. Local gofmt and runtime validation remain pending.
+
+**Acceptance:** A failure in a later descendant record must not leak either target-glyph or neighboring-glyph PairPos changes through any mixed ContextPos/ChainContextPos nesting order.
+
+---
+
 ## Font Stage 4402 — cover GDEF-dependent LookupFlags in sparse dependency preflight (2026-12-29)
 
 - [x] Inspect the sparse SinglePos/PairPos dependency preflight and confirm every distinct dependency's complete Lookup entry is validated before cluster journaling or mutation.
