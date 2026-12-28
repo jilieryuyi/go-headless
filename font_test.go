@@ -19911,6 +19911,92 @@ func TestOpenTypeGPOSLookupFlagFiltersAttachmentTraversal(t *testing.T) {
 // TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs verifies that
 // CursivePos traversal uses the same GDEF class filters as PairPos when
 // finding the next eligible glyph across an ignored base or ligature.
+// TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance verifies that
+// LTR CursivePos traversal applies both GDEF mark filtering policies while
+// retaining the advance of a filtered mark in the following glyph's origin.
+func TestOpenTypeCursivePositioningLTRMarkFiltersPreserveAdvance(t *testing.T) {
+	tests := []struct {
+		name             string
+		lookupFlag       uint16
+		markFilteringSet uint16
+		gdef             *gposGlyphDefinition
+	}{
+		{
+			name:       "MarkAttachmentType excludes nonmatching mark",
+			lookupFlag: 0x0200, // MarkAttachmentType 2.
+			gdef: &gposGlyphDefinition{
+				glyphClasses:       []uint16{0, 1, 3, 1, 1},
+				markAttachClasses: []uint16{0, 0, 1, 0, 0},
+				hasGlyphClassDef: true, hasMarkAttachClassDef: true,
+			},
+		},
+		{
+			name:             "MarkFilteringSet excludes mark outside set",
+			lookupFlag:       0x0010, // UseMarkFilteringSet.
+			markFilteringSet: 0,
+			gdef: &gposGlyphDefinition{
+				glyphClasses:      []uint16{0, 1, 3, 1, 1},
+				markGlyphSets:     [][]uint16{{4}},
+				hasGlyphClassDef: true,
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			shaped := ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 10},
+				{GlyphID: 2, HasGlyph: true, Advance: 5, XOffset: 7, YOffset: 13},
+				{GlyphID: 3, HasGlyph: true, Advance: 10},
+				{GlyphID: 4, HasGlyph: true, Advance: 10},
+			}}
+			beforeFilteredMark := shaped.Clusters[1]
+			lookup := &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+				1: {Exit: &gposMarkBaseAnchor{X: 2, Y: 3}},
+				3: {
+					Entry: &gposMarkBaseAnchor{X: 1, Y: 7},
+					Exit:  &gposMarkBaseAnchor{X: 2, Y: 3},
+				},
+				4: {Entry: &gposMarkBaseAnchor{X: 1, Y: 7}},
+			}}
+			flags := &gposPairLookup{
+				lookupFlag:       tt.lookupFlag,
+				markFilteringSet: tt.markFilteringSet,
+				glyphDefinition: tt.gdef,
+				matchedCursivePairs: make(map[uint64]bool),
+			}
+			if err := applyOpenTypeCursivePositioningWithLookup(&shaped, lookup, flags, 1); err != nil {
+				t.Fatalf("apply LTR CursivePos with %s: %v", tt.name, err)
+			}
+
+			// Glyph 2 is filtered from attachment, but its advance remains in
+			// glyph 3's origin: 10 + 5 + exit 2 - entry 1 = 16.
+			if got := shaped.Clusters[2].XOffset; got != 16 {
+				t.Errorf("first visible successor XOffset = %v, want 16 including filtered-mark advance", got)
+			}
+			if got := shaped.Clusters[3].XOffset; got != 11 {
+				t.Errorf("second visible successor XOffset = %v, want 11", got)
+			}
+			if got := shaped.Clusters[2].YOffset; got != -4 {
+				t.Errorf("first visible successor YOffset = %v, want -4", got)
+			}
+			if got := shaped.Clusters[3].YOffset; got != -8 {
+				t.Errorf("second visible successor YOffset = %v, want -8", got)
+			}
+			if !reflect.DeepEqual(shaped.Clusters[1], beforeFilteredMark) {
+				t.Errorf("filtered mark changed: got %+v, want %+v", shaped.Clusters[1], beforeFilteredMark)
+			}
+			for _, key := range []uint64{uint64(0)<<32 | 2, uint64(2)<<32 | 3} {
+				if !flags.matchedCursivePairs[key] {
+					t.Errorf("eligible LTR pair %x was not marked as matched: %+v", key, flags.matchedCursivePairs)
+				}
+			}
+			if len(flags.matchedCursivePairs) != 2 {
+				t.Errorf("matched pair count = %d, want 2: %+v", len(flags.matchedCursivePairs), flags.matchedCursivePairs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCursiveLookupFlagSkipsBaseAndLigatureGlyphs(t *testing.T) {
 	tests := []struct {
 		name       string
