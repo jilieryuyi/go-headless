@@ -1,3 +1,19 @@
+## Font Stage 4317 — Share VariationIndex cache across attachment subtables in one Lookup (2026-12-28)
+
+- [x] Trace MarkToBase/MarkToLigature subtable execution: each in-place helper was cloning the supplied device context, unintentionally resetting the Lookup-local VariationIndex cache for every subtable.
+- [x] Move cache ownership to the caller boundary: the selected base/ligature phase now creates one isolated device context per LookupList entry and shares it across that entry's attachment subtables.
+- [x] Preserve direct helper transaction boundaries by cloning the device context once in each public MarkToBase/MarkToLigature wrapper; in-place helpers now consume the already-owned Lookup context.
+- [x] Add a focused regression proving two MarkToBase subtables sharing one Lookup context reuse a single VariationIndex cache entry.
+- [ ] Run the focused cache-sharing test, related MarkToBase/MarkToLigature/VariationIndex tests, and the full local Go suite. CI results are ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
+
+**Commits:** `61af30bba29e88bd389991f2a96223f394e53d0a` (Lookup-scoped cache ownership); `e381554271b41a291d577009ebcaa7909d2e52ad` (regression).
+
+**Acceptance:** All attachment subtables belonging to one LookupList entry share a single isolated VariationIndex cache, while distinct Lookup entries and direct helper calls retain independent cache ownership.
+
+---
+
 ## Font Stage 4316 — Keep caller VariationIndex cache isolated on selected GPOS rollback (2026-12-28)
 
 - [x] Extend the existing selected MarkToLigature-replacement/MarkToMark-failure regression with a valid VariationIndex-backed ligature anchor.
