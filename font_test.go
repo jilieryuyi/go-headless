@@ -12310,6 +12310,31 @@ func TestOpenTypeFeatureVariationsSiblingBoundaries(t *testing.T) {
 }
 
 
+func TestOpenTypeFeatureVariationsLargeSiblingIndex(t *testing.T) {
+	const count = 1024
+	const recordsEnd = 8 + count*8
+	conditionStart := recordsEnd
+	substitutionStart := conditionStart + count*2
+	data := make([]byte, substitutionStart+count*6)
+	binary.BigEndian.PutUint16(data[0:], 1) // FeatureVariations 1.0.
+	binary.BigEndian.PutUint32(data[4:], count)
+	for i := 0; i < count; i++ {
+		record := 8 + i*8
+		condition := conditionStart + i*2
+		substitution := substitutionStart + i*6
+		binary.BigEndian.PutUint32(data[record:], uint32(condition))
+		binary.BigEndian.PutUint32(data[record+4:], uint32(substitution))
+		binary.BigEndian.PutUint16(data[condition:], 0) // Empty ConditionSet.
+		binary.BigEndian.PutUint16(data[substitution:], 1)
+		binary.BigEndian.PutUint16(data[substitution+2:], 0)
+		binary.BigEndian.PutUint16(data[substitution+4:], 0) // Empty substitutions.
+	}
+	if err := validateOpenTypeFeatureVariations(data, 0, 1, 1, "GSUB"); err != nil {
+		t.Fatalf("rejected %d valid FeatureVariation sibling pairs: %v", count, err)
+	}
+}
+
+
 func TestOpenTypeFeatureVariationsSelectionRejectsSiblingCrossing(t *testing.T) {
 	for _, tag := range []string{"GSUB", "GPOS"} {
 		t.Run(tag, func(t *testing.T) {
