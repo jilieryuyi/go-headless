@@ -2286,9 +2286,9 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 			}
 		}()
 	}
-	if len(clusters) == 0 {
-		return nil
-	}
+	// Collect and validate the complete LookupList entry even for an
+	// empty run. An absent glyph stream is an execution no-op, but it must not
+	// suppress malformed LookupFlag metadata on a selected contextual lookup.
 	// Collect the parent Lookup once and share it between sparse-path
 	// classification, flag validation, and the per-position executor.
 	entry := collectGPOSLookupEntry(lookups, lookupListIndex)
@@ -2303,6 +2303,9 @@ func applyGPOSContextualLookup(clusters []ShapedCluster, lookups []gposPairLooku
 		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
 			return err
 		}
+	}
+	if len(clusters) == 0 {
+		return nil
 	}
 	if sparseOnly {
 		var journal map[int]ShapedCluster
