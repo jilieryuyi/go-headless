@@ -48373,3 +48373,49 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 	}
 }
 
+
+
+// TestOpenTypeGPOSNestedContextualLookupAcceptsRightToLeftFlag verifies that
+// referenced ContextPos and ChainContextPos Lookups accept the defined
+// RightToLeft flag while continuing to execute their nested SinglePos child.
+func TestOpenTypeGPOSNestedContextualLookupAcceptsRightToLeftFlag(t *testing.T) {
+	for _, chained := range []bool{false, true} {
+		name := "ContextPos"
+		if chained {
+			name = "ChainContextPos"
+		}
+		t.Run(name, func(t *testing.T) {
+			clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+			makeRule := func(target int) gposContextRule {
+				return gposContextRule{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: uint16(target)}},
+				}
+			}
+			parent := gposPairLookup{
+				lookupListIndex: 0,
+				featureSelected: true,
+				contextual:      []gposContextRule{makeRule(1)},
+			}
+			nested := gposPairLookup{
+				lookupListIndex: 1,
+				lookupFlag:      0x0001, // RightToLeft is defined for this lookup type.
+			}
+			if chained {
+				nested.chainedContextual = []gposContextRule{makeRule(2)}
+			} else {
+				nested.contextual = []gposContextRule{makeRule(2)}
+			}
+			child := gposPairLookup{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{10: {XPlacement: 17}},
+			}
+			if err := applyGPOSContextualRecords(clusters, []gposPairLookup{parent, nested, child}, 1); err != nil {
+				t.Fatalf("execute nested %s with RightToLeft LookupFlag: %v", name, err)
+			}
+			if got := clusters[0].XOffset; got != 17 {
+				t.Fatalf("nested %s SinglePos XOffset = %v, want 17", name, got)
+			}
+		})
+	}
+}
