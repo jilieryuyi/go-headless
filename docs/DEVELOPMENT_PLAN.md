@@ -1,3 +1,18 @@
+## Stage 434 — Compare bounded GPOS VariationIndex cache lookup strategies (2026-12-28)
+
+- [x] Add a focused microbenchmark comparing linear scan, sorted-array binary search, and prebuilt map lookup at 32 entries.
+- [x] Measure first, middle, last, and absent-key cases so hit-position and miss costs are visible independently.
+- [x] Mirror the production cache's separate outer/inner uint16 key arrays in the linear and binary-search candidates; keep the map as an allocation-free lookup baseline after setup.
+- [x] Keep benchmark code and its sink in the existing `font_test.go`; no new test file and no production cache behavior change.
+- [x] Commit strategy benchmark: `517c5afc`; align key layout with production: `9c4c3ef4`; correct lexicographic comparison: `4251ce46`; move key setup outside timed loop: `100026b6`.
+- [ ] Obtain `BenchmarkOpenTypeGPOSVariationCacheLookupStrategies` results with `-benchmem -count=10`, alongside Stage 433 saturation and Stage 432 anchor-scope measurements.
+
+**Status:** ALTERNATIVE LOOKUP STRATEGIES ARE READY FOR MEASUREMENT — the benchmark compares linear scan, binary search over sorted outer/inner keys, and a prebuilt map across representative hit positions and misses. The binary-search candidate assumes sorted entries; the production cache remains insertion-ordered and unchanged. Synthetic lookup timings are evidence for the data-structure tradeoff, not a substitute for end-to-end Lookup benchmarks.
+
+**Acceptance:** Candidate strategies return the same values for hit and miss cases; benchmark setup is excluded from timed loops; no production algorithm or cache representation is selected until local results are reviewed together with setup cost, allocations, and end-to-end anchor measurements.
+
+---
+
 ## Stage 433 — Measure GPOS VariationIndex cache lookup position and saturation (2026-12-28)
 
 - [x] Add focused benchmarks for first-, middle-, and last-slot hits in a full 32-entry VariationIndex cache.
