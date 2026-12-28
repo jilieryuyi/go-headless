@@ -46005,6 +46005,70 @@ func TestOpenTypeGSUBContextualExecutionRejectsReservedLookupFlags(t *testing.T)
 	})
 }
 
+// TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex verifies
+// that a child ChainContextSubst may skip an intervening mark using its own
+// LookupFlag without shifting the parent's later SequenceIndex target.
+func TestOpenTypeGSUBNestedChainContextPreservesParentSequenceIndex(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "mark", HasGlyph: true},
+		{GlyphID: 6, Text: "b", HasGlyph: true},
+		{GlyphID: 7, Text: "c", HasGlyph: true},
+	}
+	parent := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {6}, {7}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 0, LookupListIndex: 1},
+			{SequenceIndex: 2, LookupListIndex: 3},
+		},
+	}
+	child := &openTypeChainContextSubstitutionRule{
+		Input: [][]uint16{{1}, {6}},
+		Records: []openTypeSubstitutionLookupRecord{
+			{SequenceIndex: 1, LookupListIndex: 2},
+		},
+	}
+	lookup := openTypeContextSubstitutionLookup{
+		LookupIndex: 0,
+		ChainRules: []*openTypeChainContextSubstitutionRule{parent},
+		Substitutions: map[uint16]openTypeSingleSubstitutionLookup{
+			2: {{6: 60}},
+			3: {{7: 70}},
+		},
+		NestedChainContexts: map[uint16][]*openTypeChainContextSubstitutionRule{
+			1: {child},
+		},
+		NestedLookupFlags: map[uint16]uint16{
+			1: 0x0008, // The child skips the intervening Mark.
+			2: 0,
+			3: 0,
+		},
+		GlyphDefinition: &gposGlyphDefinition{
+			glyphClasses:     []uint16{0, 1, 3, 0, 0, 0, 1, 1},
+			hasGlyphClassDef: true,
+		},
+	}
+	matched, err := applyOpenTypeChainContextSubstitutionRuleGraph(
+		&clusters, 0, parent, lookup, &openTypeGSUBNestedLookupPath{}, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ChainContextSubst with parent follow-up record: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ChainContextSubst did not match its three input glyphs")
+	}
+	if len(clusters) != 4 {
+		t.Fatalf("cluster count = %d, want 4: %#v", len(clusters), clusters)
+	}
+	wantGlyphs := []uint16{1, 2, 60, 70}
+	wantTexts := []string{"a", "mark", "b", "c"}
+	for i := range wantGlyphs {
+		if clusters[i].GlyphID != wantGlyphs[i] || clusters[i].Text != wantTexts[i] {
+			t.Errorf("cluster %d = %+v, want glyph %d text %q", i, clusters[i], wantGlyphs[i], wantTexts[i])
+		}
+	}
+}
+
 func TestOpenTypeGSUBNestedChainContextRejectsCyclesAtomically(t *testing.T) {
 	clusters := []ShapedCluster{
 		{GlyphID: 1, Text: "a", HasGlyph: true},
