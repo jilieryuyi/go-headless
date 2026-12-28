@@ -39020,6 +39020,8 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(0), uint16(4), uint16(0))
 	// Explicit class-zero values in a nonzero-start range coexist with implicit class-zero gaps.
 	f.Add([]byte{0, 1, 0, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(0), uint16(8), uint16(1))
+	// Format 2 explicit class-zero ranges interleave with non-default ranges and implicit gaps.
+	f.Add([]byte{0, 2, 0, 3, 0, 1, 0, 2, 0, 0, 0, 4, 0, 4, 0, 1, 0, 6, 0, 7, 0, 0}, uint16(0), uint16(9), uint16(2))
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(0), uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(0), uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0), uint16(0))
@@ -39117,6 +39119,8 @@ func FuzzOpenTypeContextClassDefinition(f *testing.F) {
 	f.Add([]byte{0, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(4), uint16(0))
 	// Preserve explicit class-zero coverage and implicit gaps for a populated glyph domain.
 	f.Add([]byte{0, 1, 0, 3, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0}, uint16(8), uint16(1))
+	// Keep explicit Format 2 class-zero ranges distinct from implicit gaps in contextual parsing.
+	f.Add([]byte{0, 2, 0, 3, 0, 1, 0, 2, 0, 0, 0, 4, 0, 4, 0, 1, 0, 6, 0, 7, 0, 0}, uint16(9), uint16(2))
 	f.Add([]byte{0, 2, 0, 1, 0, 1, 0, 0, 0, 1}, uint16(4), uint16(2))
 	f.Add([]byte{0, 2, 0, 2, 0, 3, 0, 4, 0, 1, 0, 4, 0, 5, 0, 1}, uint16(10), uint16(2))
 	f.Add([]byte{}, uint16(0), uint16(0))
