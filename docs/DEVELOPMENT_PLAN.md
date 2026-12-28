@@ -1,3 +1,19 @@
+## Font Stage 4231 — Reject unknown selected GSUB LookupTypes (2026-12-28)
+
+- [x] Continue the empty-run GSUB metadata audit and identify that the selected-lookup parser silently skipped LookupTypes outside its supported set, allowing invalid LookupType values to pass even when no glyphs were present.
+- [x] Keep LookupTypes 5 and 6 delegated to the contextual parser; reject values outside the OpenType GSUB LookupType range 1–8 with an explicit error.
+- [x] Extend the existing `TestSFNTShaperAppliesGSUBLookupFlagsFromFontTables` fixture to mutate the selected lookup to type 9 and assert an empty run fails explicitly.
+- [x] Commit the production fix directly to `main`: `08db78bc904ed17855a12fe2f7e97c9deb2dbd3b`.
+- [x] Commit the regression coverage directly to `main`: `2c0538fa2afe75eda7a7bb9df665e7ce536df86b`.
+- [ ] Run `gofmt` on `font_layout.go` and `font_test.go`, then execute the focused GSUB selected-lookup tests.
+- [ ] Run adjacent GSUB contextual/ligature tests and the full Go test suite. CI results remain ignored.
+
+**Status:** IN PROGRESS — unknown LookupType rejection and regression coverage are committed; local formatting, compilation, and test execution remain pending.
+
+**Acceptance:** Selected GSUB LookupTypes outside 1–8 cannot be silently ignored, including for empty glyph runs; valid contextual types 5 and 6 remain handled by the contextual parser.
+
+---
+
 ## Font Stage 4230 — Validate selected GSUB LookupFlags for empty runs (2026-12-28)
 
 - [x] Audit the GSUB execution entry point and identify that `applyGSUBSubstitutions` returned for an empty cluster slice before parsing selected contextual and ligature LookupList entries.
