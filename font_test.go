@@ -16129,7 +16129,7 @@ func TestSelectedGPOSCursiveLookupRollsBackEarlierSubtableOnFailure(t *testing.T
 			}},
 		},
 	}
-	if err := applySelectedGPOSPositioningPass(shaped, lookups, 1, nil); err == nil {
+		t.Fatal("selected GPOS pass unexpectedly accepted an unresolved format-2 CursivePos anchor without outline context")
 		t.Fatal("selected GPOS pass unexpectedly accepted an unresolved format-2 CursivePos anchor without outline context")
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
@@ -33296,7 +33296,7 @@ func TestGPOSMarkToMarkPhaseRollsBackEarlierSubtableOnFailure(t *testing.T) {
 			},
 		},
 	}
-	if err := applyGPOSMarkToMarkAttachments(shaped, lookups, 1, nil); err == nil {
+		t.Fatal("MarkToMark phase unexpectedly accepted an unresolved format-2 anchor without outline context")
 		t.Fatal("MarkToMark phase unexpectedly accepted an unresolved format-2 anchor without outline context")
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
