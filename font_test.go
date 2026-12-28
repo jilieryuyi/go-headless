@@ -29028,6 +29028,38 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualSinglePosJournalRollsBackOnLaterRecordError(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 2}}
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{5}},
+					Records: []gposLookupRecord{
+						{SequenceIndex: 0, LookupListIndex: 1},
+						{SequenceIndex: 0, LookupListIndex: 2},
+					},
+				}},
+		},
+		{lookupListIndex: 1, single: map[uint16]gposPairAdjustment{5: {XPlacement: 7}}},
+		{lookupListIndex: 2, single: map[uint16]gposPairAdjustment{5: {XAdvance: -1}}},
+	}
+	matched, _, err := applyGPOSContextualLookupAt(
+		clusters, lookups, 0, 0, 1,
+		make(map[gposContextualExecutionKey]bool), 0,
+	)
+	if err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("later SinglePos error = %v, want negative-advance error", err)
+	}
+	if matched {
+		t.Fatal("contextual lookup reported success after a later record failed")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("SinglePos journal failed to roll back: got %#v, want %#v", clusters, before)
+	}
+}
+
 func TestGPOSContextualReferencedLookupValidationIsAtomic(t *testing.T) {
 	baseClusters := []ShapedCluster{
 		{GlyphID: 5, HasGlyph: true},

@@ -1581,6 +1581,55 @@ func applyGPOSReferencedLookupAt(clusters []ShapedCluster, allLookups []gposPair
 	return nil
 }
 
+// applyGPOSContextualSingleRecords executes the common SinglePos-only
+// dependency case with a sparse rollback journal. SinglePos can mutate only
+// its target cluster, so copying the complete shaped run is unnecessary.
+// The caller falls back to full staging for pair, attachment, cursive, or
+// nested contextual dependencies.
+func applyGPOSContextualSingleRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext) (bool, error) {
+	for _, record := range records {
+		lookupListIndex := int(record.LookupListIndex)
+		found := false
+		for _, lookup := range lookups {
+			if lookup.lookupListIndex != lookupListIndex {
+				continue
+			}
+			found = true
+			if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+				return false, err
+			}
+			if lookup.unsupported || lookup.single == nil ||
+				lookup.format1 != nil || lookup.classMatrix != nil ||
+				lookup.markBase != nil || lookup.markLigature != nil ||
+				lookup.markMark != nil || lookup.cursive != nil ||
+				len(lookup.contextual) != 0 || len(lookup.chainedContextual) != 0 {
+				return false, nil
+			}
+		}
+		if !found {
+			return false, nil
+		}
+	}
+	// Save each target immediately before its record. Repeated targets are
+	// intentional: reverse replay restores the exact pre-transaction value.
+	type undoEntry struct {
+		index int
+		value ShapedCluster
+	}
+	undo := make([]undoEntry, 0, len(records))
+	for _, record := range records {
+		target := inputIndices[int(record.SequenceIndex)]
+		undo = append(undo, undoEntry{index: target, value: clusters[target]})
+		if err := applyGPOSReferencedLookupAt(clusters, lookups, int(record.LookupListIndex), target, scale, active, depth+1, deviceContext); err != nil {
+			for i := len(undo)-1; i >= 0; i-- {
+				clusters[undo[i].index] = undo[i].value
+			}
+			return true, err
+		}
+	}
+	return true, nil
+}
+
 func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLookup, lookupListIndex, position int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContexts ...*gposDeviceContext) (bool, int, error) {
 	var deviceContext *gposDeviceContext
 	if len(deviceContexts)>0 { deviceContext=deviceContexts[0] }
@@ -1646,8 +1695,16 @@ func applyGPOSContextualLookupAt(clusters []ShapedCluster, lookups []gposPairLoo
 						return false, position, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 				}
-				// Execute a matched rule against a staged cluster slice so a
-				// referenced lookup failure cannot partially mutate the caller.
+				// SinglePos-only dependency graphs touch only their record
+				// targets; use a compact undo journal instead of cloning the run.
+				if handled, err := applyGPOSContextualSingleRecords(clusters, lookups, rule.Records, inputIndices, scale, active, depth, deviceContext); handled {
+					if err != nil {
+						return false, position, err
+					}
+					return true, lastInput, nil
+				}
+				// Pair, attachment, cursive, and nested contextual dependencies
+				// retain full-run staging because they may touch neighboring glyphs.
 				staged := append([]ShapedCluster(nil), clusters...)
 				for _, record := range rule.Records {
 					sequence := int(record.SequenceIndex)

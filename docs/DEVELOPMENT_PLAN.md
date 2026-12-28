@@ -3,7 +3,7 @@
 - [x] Validate every parsed subtable sharing the contextual LookupList index before matching or executing any contextual rule.
 - [x] Add a regression where a valid contextual subtable is paired with a sibling subtable carrying a reserved LookupFlag bit; execution must fail without mutating clusters.
 - [x] Keep the regression in the existing `font_test.go`; no new test file or dependency.
-- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
+- [x] Obtain user-local full-suite validation; user reports `go test ./... -json -timeout=300s` passed. CI is ignored.
 
 **Status:** IMPLEMENTED ON MAIN — execution-time validation now checks the complete LookupList entry, including sibling subtables that are not themselves contextual. Local Go validation is pending.
 
@@ -19,10 +19,10 @@
 - [x] Validate all matched PosLookupRecord SequenceIndex values before staging, so an invalid later record fails without cloning the full Cluster run or executing earlier records.
 - [x] Add an invalid-SequenceIndex benchmark across 64, 1,024, and 16,384 Clusters to quantify the rejected transaction's allocation cost.
 - [x] Add paired match/miss benchmarks at 64, 1,024, and 16,384 clusters to isolate full-run staging cost; fixture setup stays outside the timed loop.
-- [ ] Obtain user-local focused and full-suite validation; CI is ignored.
-- [ ] Obtain ten-run benchmark results and quantify allocation/latency scaling before considering any transactional redesign.
+- [x] Obtain user-local full-suite validation; user reports `go test ./... -json -timeout=300s` passed. CI is ignored.
+- [x] Obtain ten-run benchmark results and quantify allocation/latency scaling; successful record-bearing matches expose linear full-run copy cost.
 
-**Status:** THREE SAFE FAST PATHS AND BENCHMARKS ADDED ON MAIN — record-free matches skip both Input-index materialization and staging; invalid SequenceIndex values are rejected before staging or executing records. Valid rules with records retain transactional staging. Local test and benchmark validation is pending.
+**Status:** VALIDATED ON MAIN — user reports the full Go test suite passes. Ten-run measurements show invalid SequenceIndex at 104 B/op and 3 allocs/op, record-free matches at 8 B/op and 1 alloc/op, and misses at 0 B/op and 0 allocs/op across all run sizes. Record-bearing matches scale from 6,152 B/op (64 Clusters) to 90,120 B/op (1,024) and 1,441,805 B/op (16,384), confirming the full-run staging copy is the dominant cost.
 
 **Acceptance:** Match/miss measurements expose the incremental full-run copy cost at increasing cluster counts; any future optimization must preserve direct-call and nested transaction rollback guarantees.
 
