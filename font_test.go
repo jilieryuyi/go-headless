@@ -20444,23 +20444,25 @@ var gposVariationCacheLookupBenchmarkSink uint32
 
 func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 	const capacity = 32
+	type variationKey struct { outer, inner uint16 }
 	var outerIndices [capacity]uint16
 	var innerIndices [capacity]uint16
 	var values [capacity]uint32
-	lookupMap := make(map[uint32]uint32, capacity)
+	lookupMap := make(map[variationKey]uint32, capacity)
 	for i := 0; i < capacity; i++ {
-		innerIndices[i] = uint16(i)
+		outerIndices[i] = uint16(i / 8)
+		innerIndices[i] = uint16(i % 8)
 		values[i] = uint32(i + 1)
-		lookupMap[uint32(innerIndices[i])] = values[i]
+		lookupMap[variationKey{outer: outerIndices[i], inner: innerIndices[i]}] = values[i]
 	}
 	for _, tc := range []struct {
 		name string
-		key uint32
+		key variationKey
 	}{
-		{name: "first", key: 0},
-		{name: "middle", key: 15},
-		{name: "last", key: 31},
-		{name: "miss", key: 32},
+		{name: "first", key: variationKey{outer: 0, inner: 0}},
+		{name: "middle", key: variationKey{outer: 1, inner: 7}},
+		{name: "last", key: variationKey{outer: 3, inner: 7}},
+		{name: "miss", key: variationKey{outer: 4, inner: 0}},
 	} {
 		b.Run(tc.name, func(b *testing.B) {
 			b.Run("linear", func(b *testing.B) {
@@ -20470,7 +20472,7 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 				for i := 0; i < b.N; i++ {
 					result = 0
 					for j := 0; j < capacity; j++ {
-						if outerIndices[j] == 0 && innerIndices[j] == uint16(tc.key) {
+						if outerIndices[j] == tc.key.outer && innerIndices[j] == tc.key.inner {
 							result = values[j]
 							break
 						}
@@ -20480,7 +20482,7 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 			})
 			b.Run("binary", func(b *testing.B) {
 				var result uint32
-				outerKey, innerKey := uint16(0), uint16(tc.key)
+				outerKey, innerKey := tc.key.outer, tc.key.inner
 				b.ReportAllocs()
 				b.ResetTimer()
 				for i := 0; i < b.N; i++ {
@@ -20494,7 +20496,7 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
 						}
 					}
 					result = 0
-					if low < capacity && outerIndices[low] == 0 && innerIndices[low] == uint16(tc.key) {
+					if low < capacity && outerIndices[low] == tc.key.outer && innerIndices[low] == tc.key.inner {
 						result = values[low]
 					}
 				}
@@ -20639,25 +20641,27 @@ func TestGPOSVariationCacheSortedInsertionMaintainsLookupOrder(t *testing.T) {
 
 func TestGPOSVariationCacheLookupStrategyCandidatesAgree(t *testing.T) {
 	const capacity = 32
+	type variationKey struct { outer, inner uint16 }
 	var outerIndices [capacity]uint16
 	var innerIndices [capacity]uint16
 	var values [capacity]uint32
-	lookupMap := make(map[uint32]uint32, capacity)
+	lookupMap := make(map[variationKey]uint32, capacity)
 	for i := 0; i < capacity; i++ {
-		innerIndices[i] = uint16(i)
+		outerIndices[i] = uint16(i / 8)
+		innerIndices[i] = uint16(i % 8)
 		values[i] = uint32(i + 1)
-		lookupMap[uint32(innerIndices[i])] = values[i]
+		lookupMap[variationKey{outer: outerIndices[i], inner: innerIndices[i]}] = values[i]
 	}
-	for _, key := range []uint32{0, 15, 31, 32} {
+	for _, key := range []variationKey{{outer: 0, inner: 0}, {outer: 1, inner: 7}, {outer: 3, inner: 7}, {outer: 4, inner: 0}} {
 		var linear uint32
 		for i := 0; i < capacity; i++ {
-			if outerIndices[i] == 0 && innerIndices[i] == uint16(key) {
+			if outerIndices[i] == key.outer && innerIndices[i] == key.inner {
 				linear = values[i]
 				break
 			}
 		}
 		low, high := 0, capacity
-		outerKey, innerKey := uint16(0), uint16(key)
+		outerKey, innerKey := key.outer, key.inner
 		for low < high {
 			middle := low + (high-low)/2
 			if outerIndices[middle] < outerKey || (outerIndices[middle] == outerKey && innerIndices[middle] < innerKey) {
@@ -20672,14 +20676,14 @@ func TestGPOSVariationCacheLookupStrategyCandidatesAgree(t *testing.T) {
 		}
 		mapped := lookupMap[key]
 		if linear != binary || linear != mapped {
-			t.Errorf("key %d: linear=%d binary=%d map=%d", key, linear, binary, mapped)
+			t.Errorf("key (%d,%d): linear=%d binary=%d map=%d", key.outer, key.inner, linear, binary, mapped)
 		}
 		want := uint32(0)
-		if key < capacity {
-			want = key + 1
+		if key.outer < 4 {
+			want = uint32(key.outer*8 + key.inner + 1)
 		}
 		if linear != want {
-			t.Errorf("key %d: lookup result = %d, want %d", key, linear, want)
+			t.Errorf("key (%d,%d): lookup result = %d, want %d", key.outer, key.inner, linear, want)
 		}
 	}
 }
