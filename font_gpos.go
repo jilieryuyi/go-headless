@@ -5177,8 +5177,11 @@ func gposLookupDeviceContext(context *gposDeviceContext) *gposDeviceContext {
 	// Copy the slice as well as the context struct so later caller mutations
 	// cannot silently change an in-flight Lookup's VariationIndex results.
 	lookupContext.Coordinates = append([]float64(nil), context.Coordinates...)
-	var cache gposVariationDeviceCache
-	lookupContext.variationCache = &cache
+	// Allocate the cache as part of the returned Lookup context and bind its
+	// identity immediately. This prevents cache lifetime or context binding
+	// from depending on the first Device evaluation.
+	lookupContext.variationCache = &gposVariationDeviceCache{}
+	lookupContext.variationCache.resetForContext(&lookupContext)
 	return &lookupContext
 }
 
