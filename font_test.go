@@ -42426,3 +42426,30 @@ func TestOpenTypeContextCoverageSiblingScaleAndAliases(t *testing.T) {
 		t.Fatal("aliased Coverage was decoded into a separate backing array")
 	}
 }
+
+func TestMergeSortedOpenTypeOffsets(t *testing.T) {
+	tests := []struct {
+		name string
+		first, second []int
+		want []int
+		wantOverlap bool
+	}{
+		{name: "interleaved", first: []int{4, 12, 20}, second: []int{2, 8, 16}, want: []int{2, 4, 8, 12, 16, 20}},
+		{name: "shared offset", first: []int{4, 12, 20}, second: []int{2, 12, 16}, want: []int{2, 4, 12, 16, 20}, wantOverlap: true},
+		{name: "empty first", second: []int{2, 8}, want: []int{2, 8}},
+		{name: "empty second", first: []int{2, 8}, want: []int{2, 8}},
+		{name: "both empty", want: []int{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, overlap := mergeSortedOpenTypeOffsets(tt.first, tt.second)
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Fatalf("merged offsets = %v, want %v", got, tt.want)
+			}
+			if overlap != tt.wantOverlap {
+				t.Fatalf("overlap = %v, want %v", overlap, tt.wantOverlap)
+			}
+		})
+	}
+}
+
