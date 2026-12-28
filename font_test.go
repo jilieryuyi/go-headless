@@ -13569,6 +13569,49 @@ func TestOpenTypeGPOSPairValueRecordsRollbackVariationCacheOnSecondRecordError(t
 	}
 }
 
+func TestOpenTypeGPOSPairValueRecordsRollbackPreservesPreviousCacheGeneration(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0.25, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{8}}}},
+	}
+	context := gposLookupDeviceContext(&gposDeviceContext{Store: store, Coordinates: []float64{0.5}})
+	valid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	invalid := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	initial, err := context.variationCache.evaluate(valid, context)
+	if err != nil || initial.Delta != 8 {
+		t.Fatalf("prime original cache generation: delta=%v err=%v", initial.Delta, err)
+	}
+
+	context.Coordinates[0] = 0.75
+	left := &ShapedCluster{Advance: 7, XOffset: 2}
+	right := &ShapedCluster{Advance: 9, YOffset: 3}
+	beforeLeft, beforeRight := *left, *right
+	value := gposPairAdjustment{
+		XAdvance: 1, SecondXAdvance: 2,
+		Devices: [8]*gposDeviceTable{nil, nil, valid, nil, nil, nil, invalid, nil},
+	}
+	if err := applyOpenTypeGPOSPairValueRecords(left, right, value, 1, context); err == nil {
+		t.Fatal("PairPos unexpectedly succeeded with an invalid second-record VariationIndex")
+	}
+	if !reflect.DeepEqual(*left, beforeLeft) || !reflect.DeepEqual(*right, beforeRight) {
+		t.Fatalf("failed PairPos modified glyphs: left=%+v right=%+v; want originals %+v %+v",
+			*left, *right, beforeLeft, beforeRight)
+	}
+	cache := context.variationCache
+	if cache.count != 1 || !cache.contextSet || cache.coordinates[0] != 0.5 ||
+		cache.values[0].Delta != 8 || cache.outerIndices[0] != 0 || cache.innerIndices[0] != 0 {
+		t.Fatalf("failed PairPos generation switch did not restore original cache: count=%d contextSet=%t coordinates=%v values=%+v keys=(%d,%d)",
+			cache.count, cache.contextSet, cache.coordinates, cache.values[:cache.count],
+			cache.outerIndices[0], cache.innerIndices[0])
+	}
+	context.Coordinates[0] = 0.5
+	reused, err := cache.evaluate(valid, context)
+	if err != nil || reused.Delta != 8 {
+		t.Fatalf("reuse original PairPos cache generation: delta=%v err=%v, want 8", reused.Delta, err)
+	}
+}
+
 func TestOpenTypeGPOSValueRecordRollsBackVariationCacheOnDeviceError(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
