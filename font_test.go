@@ -51383,7 +51383,7 @@ func TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass(t *testing
 			if err != nil {
 				t.Fatalf("execute ContextSubst from filtered start: %v", err)
 			}
-			if matched || clusters[0] != tc.start || clusters[1].GlyphID != 6 {
+			if matched || clusters[0].GlyphID != tc.start.GlyphID || clusters[0].Text != tc.start.Text || clusters[0].HasGlyph != tc.start.HasGlyph || clusters[1].GlyphID != 6 {
 				t.Fatalf("filtered starting cluster triggered ContextSubst: matched=%v clusters=%#v", matched, clusters)
 			}
 		})
