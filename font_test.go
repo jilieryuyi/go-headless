@@ -20967,6 +20967,59 @@ func TestGPOSVariationDeviceCacheIsScopedToLookupCoordinates(t *testing.T) {
 	}
 }
 
+func TestGPOSPairLookupsIsolateVariationIndexCaches(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0.25, Peak: 0.25, End: 0.75}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{10}}}},
+	}
+	original := &gposDeviceContext{Store: store}
+	firstLookup := gposLookupDeviceContext(&gposDeviceContext{
+		Store: store, Coordinates: []float64{0.25},
+	})
+	secondLookup := gposLookupDeviceContext(&gposDeviceContext{
+		Store: store, Coordinates: []float64{0.5},
+	})
+	if firstLookup == nil || secondLookup == nil ||
+		firstLookup.variationCache == nil || secondLookup.variationCache == nil {
+		t.Fatal("PairPos lookups did not receive VariationIndex caches")
+	}
+	if firstLookup.variationCache == secondLookup.variationCache {
+		t.Fatal("independent PairPos lookups share a VariationIndex cache")
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	value := gposPairAdjustment{Devices: [8]*gposDeviceTable{nil, nil, device, nil}}
+	firstLeft, firstRight := &ShapedCluster{Advance: 1}, &ShapedCluster{}
+	if err := applyOpenTypeGPOSPairValueRecords(firstLeft, firstRight, value, 2, firstLookup); err != nil {
+		t.Fatalf("apply first PairPos lookup: %v", err)
+	}
+	secondLeft, secondRight := &ShapedCluster{Advance: 1}, &ShapedCluster{}
+	if err := applyOpenTypeGPOSPairValueRecords(secondLeft, secondRight, value, 2, secondLookup); err != nil {
+		t.Fatalf("apply second PairPos lookup: %v", err)
+	}
+	if firstLeft.Advance != 21 || secondLeft.Advance != 11 {
+		t.Fatalf("PairPos advances = (%v,%v), want (21,11)", firstLeft.Advance, secondLeft.Advance)
+	}
+	if firstLookup.variationCache.count != 1 || secondLookup.variationCache.count != 1 {
+		t.Fatalf("PairPos cache counts = (%d,%d), want one independent entry each",
+			firstLookup.variationCache.count, secondLookup.variationCache.count)
+	}
+	firstAgain, err := firstLookup.variationCache.evaluate(device, firstLookup)
+	if err != nil {
+		t.Fatalf("re-evaluate first PairPos lookup: %v", err)
+	}
+	secondAgain, err := secondLookup.variationCache.evaluate(device, secondLookup)
+	if err != nil {
+		t.Fatalf("re-evaluate second PairPos lookup: %v", err)
+	}
+	if firstAgain.Delta != 10 || secondAgain.Delta != 5 {
+		t.Fatalf("cached PairPos deltas = (%v,%v), want (10,5)", firstAgain.Delta, secondAgain.Delta)
+	}
+	if original.variationCache != nil {
+		t.Fatal("PairPos lookup populated cache on caller-owned context")
+	}
+}
+
 func TestGPOSPairValueRecordsShareVariationIndexCache(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
