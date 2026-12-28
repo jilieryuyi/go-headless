@@ -2296,8 +2296,14 @@ func applyGPOSBaseMarkAttachments(shaped *ShapedText, lookups []gposPairLookup, 
 			// subtables share matched and therefore retain first-match wins.
 			for i := range shaped.Clusters {
 				glyph := shaped.Clusters[i].GlyphID
-				_, baseMark := pairs.markBase.marks[glyph]
-				_, ligatureMark := pairs.markLigature.marks[glyph]
+				baseMark := false
+				if pairs.markBase != nil {
+					_, baseMark = pairs.markBase.marks[glyph]
+				}
+				ligatureMark := false
+				if pairs.markLigature != nil {
+					_, ligatureMark = pairs.markLigature.marks[glyph]
+				}
 				if baseMark || ligatureMark {
 					shaped.Clusters[i].XOffset = originalMarkOrigins[i].x
 					shaped.Clusters[i].YOffset = originalMarkOrigins[i].y
