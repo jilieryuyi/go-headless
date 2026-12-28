@@ -55438,7 +55438,7 @@ func TestGPOSMarkToLigatureHistoryResetIsScopedToMatchedOccurrence(t *testing.T)
 // by that Lookup's own LookupFlag.
 func TestGPOSContextualLookupFlagFiltersTopLevelStartGlyph(t *testing.T) {
 	gdef := &gposGlyphDefinition{
-		glyphClasses:     []uint16{0, 0, 3},
+		glyphClasses:     []uint16{0, 0, 0, 0, 0, 0, 0, 0, 0, 3},
 		hasGlyphClassDef: true,
 	}
 	clusters := []ShapedCluster{
@@ -57563,7 +57563,7 @@ func TestOpenTypeCursivePositioningIgnoreMarksPreservesInterveningAdvances(t *te
 	}
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 10},
-		{GlyphID: 2, HasGlyph: true, Advance: 3}, // Ignored mark still advances the pen.
+		{GlyphID: 9, HasGlyph: true, Advance: 3}, // Ignored mark still advances the pen.
 		{Advance: 4},                            // Non-glyph cluster also contributes its advance.
 		{GlyphID: 2, HasGlyph: true, Advance: 5},
 	}}
