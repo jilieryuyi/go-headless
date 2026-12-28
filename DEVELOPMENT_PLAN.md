@@ -1,3 +1,16 @@
+## Font Stage 4381 — validate complete bound GPOS cache generations (2026-12-29)
+
+- [x] Tighten the cache invariant: a bound VariationIndex generation must have a non-nil ItemVariationStore and at least one successfully memoized entry.
+- [x] Reject impossible `contextSet=true` states with zero entries or a nil store before cache lookup.
+- [x] Add table-driven regressions for both malformed generations and assert the cache remains unchanged after rejection.
+- [ ] Run gofmt and the focused malformed-generation tests locally.
+- [ ] Run cache reuse, capacity, context-generation switching, and transaction rollback tests. CI results remain ignored.
+
+**Status:** PRODUCTION VALIDATION AND REGRESSIONS COMMITTED TO MAIN; local Go formatting/runtime validation pending.
+
+**Acceptance:** Only generations that could have been produced by a successful VariationIndex evaluation are eligible for cache hits; malformed bound generations fail without mutation.
+
+---
 ## Font Stage 4380 — reject unbound GPOS VariationIndex cache entries (2026-12-29)
 
 - [x] Audit the VariationIndex cache state machine: cached entries are valid only after a successful evaluation has bound the cache to a store/coordinate context.
