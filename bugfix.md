@@ -6980,3 +6980,13 @@ Commit: `83b8883d19c955df464d308448fc35d934d00c18`.
 - **Status:** Corrective production change and updated tests committed; focused and full validation pending user execution.
 - **CI:** Ignored completely.
 - **Commits:** 60e5ab7ef443982e47fd131b3a8cefa93c254d1a (production), fcfde0c4d7c4fcaec14c2bfc343f10f8e6b5ea29 (tests).
+
+
+## Bugfix 2157 — MarkToMark IgnoreBaseGlyphs intermediate advance coverage
+
+- **Risk:** MarkToMark may correctly skip a GDEF Base glyph excluded by `IgnoreBaseGlyphs` during parent matching but omit that skipped cluster's advance when computing the target Mark1 origin.
+- **Expected behavior:** LookupFlag-excluded Base glyphs are invisible to parent matching, but all intervening cluster advances remain part of horizontal positioning.
+- **Coverage:** Extended the existing `TestOpenTypeGPOSMarkToMarkSkipsFilteredIntermediateGlyph` in `font_test.go` with an IgnoreBaseGlyphs case. It checks the filtered Base is unchanged and the Mark1 offset includes its nonzero advance.
+- **Status:** Regression guard committed directly to main; focused and full local validation pending user execution. No production behavior was changed.
+- **CI:** Ignored completely.
+- **Commit:** 30d2db323d4c2809ed246b6b5d01f1a7134c7c6b.
