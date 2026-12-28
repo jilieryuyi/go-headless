@@ -13371,3 +13371,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Stage 4198 diagnostic follow-up (2026-12-28):** The repeated local failure prints `map[]` for both actual and expected, which does not distinguish a nil map from an allocated empty map. Updated the existing matrix test failure messages to print Go-syntax values and explicit nil booleans for both journals. This is diagnostic-only; it does not relax the equality assertion or alter production behavior. Commit: `283a1e39ed62f1006ca768b441e6e05a2265e30b`. Current remote `main` was verified at `8e849a5b165c79dd43d63a863d513f6d1d4befa5` immediately before this diagnostic commit; rerun after pulling latest `main` to identify whether the local checkout is stale or a new discrepancy exists.
 
 **Stage 4198 commit-isolation regression (2026-12-28):** Extended the existing `font_test.go` coverage with `TestGPOSAttachmentLookupFlagsCommitDoesNotAliasStagedJournals`. It mutates both staged maps after commit and verifies that the committed destination retains only the committed snapshot. This directly covers the production helper's clone-before-replacement guarantee; no new test file. Commit: `9aed07a416cb6cf548f94b1df799de35a01ed67e`. Local focused and full-suite verification remain pending.
+
+### Font Stage 4226 — GPOS sparse contextual execution rollback audit (2026-12-28)
+
+- [x] Trace sparse-record dependency preflight through the validated referenced-Lookup executor.
+- [x] Verify SinglePos stages each ValueRecord on a local cluster copy and restores its VariationIndex cache snapshot on failure.
+- [x] Verify PairPos stages both left/right clusters, restores the cache snapshot if either ValueRecord fails, and commits both clusters only after success.
+- [x] Verify the sparse executor snapshots each target and every candidate PairPos right neighbor before execution, and replays its local undo entries in reverse order on failure.
+- [x] Verify the enclosing contextual Lookup restores its transaction journal when sparse execution returns an error, including the first pre-transaction value for clusters touched by earlier records or positions.
+- [x] Verify the outer contextual Lookup discards its private VariationIndex cache on error and does not mutate the caller-owned cache.
+- [x] Keep the implementation unchanged because the inspected error paths preserve the intended all-or-nothing cluster and cache semantics.
+- [x] Reuse the existing source and plan; no new test file or dependency.
+- [ ] Await focused and full local Go test feedback against the latest `main`. CI results are ignored.
+
+**Status:** IN PROGRESS — static rollback-path audit found no production defect requiring a code change. This is source-level verification only; it does not establish gofmt, compilation, or test success.
+
+**Acceptance:** A failure in a later sparse PosLookupRecord restores all cluster values touched by the contextual Lookup, including PairPos right neighbors, and does not expose partial VariationIndex cache writes. Any future production change must be justified by a failing regression or a separately demonstrated invariant violation.
