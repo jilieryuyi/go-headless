@@ -42971,8 +42971,8 @@ func BenchmarkOpenTypeContextRuleMatching(b *testing.B) {
 	}
 
 	// Measure the membership-strategy crossover across realistic Coverage
-	// cardinalities and hit distributions. Both paths see identical sorted candidate sets; the sorted hint selects
-	// the adaptive small-set/large-set membership strategy.
+	// cardinalities and hit distributions. Both paths see identical sorted
+	// candidate sets; the sorted hint selects the adaptive membership strategy.
 	// Keep a filtered failure workload beside the Coverage crossover study.
 	// It exercises the allocation-free path after both an ignored mark and a
 	// non-glyph cluster have been skipped in the visible glyph stream.
