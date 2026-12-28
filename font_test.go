@@ -39195,7 +39195,7 @@ func FuzzOpenTypeClassDefinition(f *testing.F) {
 		{0, 2, 0, 3, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1}, // three declared, two supplied
 		{0, 2, 0, 1, 0, 1, 0, 2, 0, 1, 0, 4, 0, 5, 0, 1}, // undeclared trailing range
 	} {
-		f.Add(seed, uint16(8), uint16(2))
+		f.Add(seed, uint16(0), uint16(8), uint16(2))
 	}
 	// ClassDef Format 2 ranges must be strictly ordered and non-overlapping.
 	// Exercise duplicate, descending, overlapping, adjacent, and out-of-domain pairs.
