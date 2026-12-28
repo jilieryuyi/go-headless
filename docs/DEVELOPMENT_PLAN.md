@@ -10,6 +10,20 @@
 **Acceptance:** Each rollback regression must fail for the intended unresolved outline point and prove that no earlier attachment escapes the transaction.
 
 ---
+### Stage 4207 — Verify MarkToBase first-match precedence within a Lookup (2026-12-28)
+
+- [x] Add a spec-valid pair of MarkToBase subtables sharing one LookupList index and covering the same mark glyph.
+- [x] Give the second subtable deliberately different anchors so an accidental second application changes the expected result.
+- [x] Assert that only the first matching subtable determines the mark offset.
+- [x] Keep the regression in `font_test.go`; no new test file or production dependency.
+- [ ] Run focused same-Lookup MarkToBase tests and the full local Go test suite.
+
+**Status:** IN PROGRESS — regression committed directly to `main`; local Go verification is pending. CI results are ignored.
+
+**Acceptance:** The first matching MarkToBase subtable in a Lookup owns each mark occurrence; later subtables in that Lookup must not replace or accumulate another attachment for the same occurrence.
+
+---
+
 ### Stage 4206 — Cover spec-valid same-type MarkToBase subtable rollback (2026-12-28)
 
 - [x] Audit OpenType GPOS Lookup structure: a LookupList entry has one lookup type, so mixed MarkToBase/MarkToLigature entries under one index are not a spec-valid font fixture.
