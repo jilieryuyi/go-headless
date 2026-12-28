@@ -1,3 +1,16 @@
+## Stage 332 — Index selected GSUB Lookup and subtable boundaries (2026-12-28)
+
+- [x] Replace selected GSUB Lookup sibling-end scans with binary search over sorted Lookup starts.
+- [x] Replace ExtensionSubst and ordinary selected subtable sibling-end scans with binary search over sorted absolute Lookup starts and relative subtable offsets.
+- [x] Preserve the nearest-boundary minimum across the LookupList and current Lookup's subtable siblings, including interleaved payload layouts.
+- [x] Retain existing reverse-chain ExtensionSubst, selected top-level GSUB, malformed target, and nested sibling regression tests in `font_test.go`.
+- [x] Commit directly to `main`: `0a9e504d`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — selected GSUB Lookup and both subtable paths now resolve next sibling boundaries by binary search; awaiting user-local full-suite validation.
+
+**Acceptance:** Existing selected GSUB and ExtensionSubst execution/boundary tests preserve behavior, including reverse/interleaved payload ordering.
+
 ## Stage 331 — Index top-level GSUB ExtensionSubst sibling bounds (2026-12-28)
 
 - [x] Replace the two top-level ExtensionSubst preflight scans for the next Lookup boundary with binary search over sorted Lookup starts.
