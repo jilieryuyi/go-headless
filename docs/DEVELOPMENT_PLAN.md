@@ -1,3 +1,17 @@
+## Stage 349 — Remove redundant GPOS mark-anchor offset copies (2026-12-28)
+
+- [x] Sort MarkToBase MarkArray and BaseArray anchor-offset slices in place instead of copying them into separate ordered slices.
+- [x] Sort MarkToMark Mark1Array and Mark2Array anchor-offset slices in place.
+- [x] Sort MarkToLigature MarkArray and per-LigatureAttach anchor-offset slices in place; retain original LigatureAttach record order because it maps directly to Coverage order.
+- [x] Preserve duplicate-offset rejection and sibling-boundary lookup semantics.
+- [x] Reuse existing MarkToBase, MarkToMark, and MarkToLigature parser regression suites in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `0187e242`.
+- [ ] Obtain user local validation for the in-place offset sorting change and complete test suite; CI is ignored.
+
+**Status:** IN_PROGRESS — redundant anchor-offset copies removed; awaiting user local test feedback.
+
+**Acceptance:** Anchor-offset slices that have no subsequent caller-order use are sorted in place, eliminating one allocation and copy per affected array without changing parser behavior.
+
 ## Stage 348 — Merge sorted GPOS PairPos sibling offsets linearly (2026-12-28)
 
 - [x] Add a two-way merge helper for already sorted, duplicate-free offset slices; return whether the two sets share an offset.
@@ -6,9 +20,9 @@
 - [x] Add helper coverage for interleaved inputs, cross-list overlap, and empty inputs in existing `font_test.go`.
 - [x] Commit implementation directly to `main`: `45f12c8f`.
 - [x] Commit regression directly to `main`: `13647b41`.
-- [ ] Obtain user local validation for the linear merge and full test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed after the linear merge and regression commits on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — implementation and focused regression committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed.
 
 **Acceptance:** PairPos structural and Device offset lists are combined in O(n) time without a second sorting pass, while cross-list collisions remain rejected.
 
