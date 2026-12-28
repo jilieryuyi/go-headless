@@ -13710,6 +13710,34 @@ func TestGPOSVariationDeviceCacheRejectsIncompleteBoundContext(t *testing.T) {
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsUnboundContextMetadata(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{7}}}},
+	}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	for _, tt := range []struct {
+		name  string
+		cache gposVariationDeviceCache
+	}{
+		{name: "store without context binding", cache: gposVariationDeviceCache{store: store}},
+		{name: "coordinates without context binding", cache: gposVariationDeviceCache{coordinates: []float64{0.5}}},
+		{name: "empty coordinate slice without context binding", cache: gposVariationDeviceCache{coordinates: make([]float64, 0)}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			cache := tt.cache
+			before := cache
+			if _, err := cache.evaluate(device, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err == nil {
+				t.Fatal("VariationIndex evaluation accepted unbound context metadata")
+			}
+			if !reflect.DeepEqual(cache, before) {
+				t.Fatalf("invalid unbound cache changed after rejection: got %+v, want %+v", cache, before)
+			}
+		})
+	}
+}
+
 func TestGPOSVariationDeviceCacheRejectsEntriesWithoutBoundContext(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
