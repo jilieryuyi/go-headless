@@ -46982,3 +46982,62 @@ func TestOpenTypeMarkToLigatureFailureRollsBackEarlierAnchorAndMatchState(t *tes
 		t.Fatalf("failed MarkToLigature changed caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
 	}
 }
+
+
+func TestGPOSContextualMarkToLigatureRollsBackWhenLaterRecordFails(t *testing.T) {
+	makeClusters := func() []ShapedCluster {
+		return []ShapedCluster{
+			{GlyphID: 1, HasGlyph: true, Advance: 10, LigatureComponents: []string{"f"}, XOffset: 2, YOffset: 3},
+			{GlyphID: 2, HasGlyph: true, Advance: 2, XOffset: 4, YOffset: 5},
+		}
+	}
+	attachment := gposPairLookup{
+		lookupListIndex: 1,
+		markLigature: &gposMarkLigatureLookup{
+			marks: map[uint16]gposMarkBaseRecord{
+				2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+			},
+			ligatures: map[uint16]gposMarkLigatureAttach{
+				1: {Components: [][]*gposMarkBaseAnchor{{{AnchorFormat: 1, X: 10, Y: 20}}}},
+			},
+			classCount: 1,
+		},
+	}
+	makeLookups := func(records []gposLookupRecord) []gposPairLookup {
+		return []gposPairLookup{
+			{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input: [][]uint16{{1}, {2}},
+					Records: records,
+				}},
+			},
+			attachment,
+		}
+	}
+
+	// Prove that the nested MarkToLigature record really changes the mark
+	// before adding a later sibling record that fails lookup resolution.
+	control := makeClusters()
+	if err := applyGPOSContextualLookup(control, makeLookups([]gposLookupRecord{
+		{SequenceIndex: 1, LookupListIndex: 1},
+	}), 0, 1); err != nil {
+		t.Fatalf("execute nested MarkToLigature control: %v", err)
+	}
+	if control[1].XOffset == 4 && control[1].YOffset == 5 {
+		t.Fatalf("nested MarkToLigature control did not position the mark: %+v", control)
+	}
+
+	clusters := makeClusters()
+	before := append([]ShapedCluster(nil), clusters...)
+	lookups := makeLookups([]gposLookupRecord{
+		{SequenceIndex: 1, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 99},
+	})
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err == nil {
+		t.Fatal("contextual MarkToLigature followed by a missing Lookup unexpectedly succeeded")
+	}
+	if !reflect.DeepEqual(clusters, before) {
+		t.Fatalf("later contextual record failure leaked nested MarkToLigature positioning: got %#v, want %#v", clusters, before)
+	}
+}
