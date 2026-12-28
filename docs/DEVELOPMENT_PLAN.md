@@ -1,3 +1,20 @@
+## Font Stage 4249 — Validate nested mixed-context SequenceIndex remapping across repeated ligatures (2026-12-28)
+
+- [x] Add a regression in the existing `font_test.go` where a root ContextSubst dispatches a nested ChainContextSubst.
+- [x] Have the nested rule apply two LigatureSubst actions at distinct original SequenceIndex values, then apply a trailing SingleSubst at a later original SequenceIndex.
+- [x] Assert both ligature outputs, the untouched intervening glyph, the trailing SingleSubst output, and merged source text.
+- [x] Assert two consumed source entries are reported after the nested mixed-kind execution.
+- [x] Keep the coverage in the existing font test module; no new test file and no production behavior change.
+- [x] Commit the regression directly to `main`: `e3703be818314b3654db8b02c877128426ad5bd5`; correct its ligature-map type in `3c7f81a6d00cfef5746e7b4ef34b2bad164377eb`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested mixed-context remapping test locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN_PROGRESS — repeated nested ligature remapping coverage is committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** A nested ChainContextSubst reached through ContextSubst preserves original SequenceIndex semantics after multiple ligature removals, and later actions still target the intended original glyphs.
+
+---
+
 ## Font Stage 4248 — Verify rollback across mixed nested contextual lookup cycles (2026-12-28)
 
 - [x] Add a mixed GSUB graph regression in the existing `font_test.go`: root ContextSubst dispatches ChainContextSubst, which performs a SingleSubst before dispatching a ContextSubst back to the active lookup path.
