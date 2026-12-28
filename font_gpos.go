@@ -2482,6 +2482,27 @@ func applyGPOSContextualLookupAtWithJournalValidatedEntryBody(clusters []ShapedC
 						return false, position, fmt.Errorf("goheadless: contextual GPOS SequenceIndex %d exceeds matched input", sequence)
 					}
 				}
+				// Resolve every PosLookupRecord dependency before executing any
+				// child. A malformed later LookupList reference is a property of
+				// the matched rule and must not be hidden by an earlier child
+				// whose target glyph is filtered by that child's LookupFlag.
+				// Preflight also keeps LookupFlag/unsupported-entry errors ahead
+				// of all staged descendant mutations.
+				for _, record := range rule.Records {
+					lookupListIndex := int(record.LookupListIndex)
+					childEntry := collectGPOSLookupEntry(allLookups, lookupListIndex)
+					if len(childEntry) == 0 {
+						return false, position, fmt.Errorf("goheadless: contextual GPOS LookupList index %d was not parsed", lookupListIndex)
+					}
+					for _, child := range childEntry {
+						if err := validateGPOSLookupExecutionFlag(child); err != nil {
+							return false, position, err
+						}
+						if child.unsupported {
+							return false, position, fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", child.lookupListIndex)
+						}
+					}
+				}
 				// SinglePos-only dependency graphs touch only their record
 				// targets; use a compact undo journal instead of cloning the run.
 				childLookupContexts := make(map[int]*gposDeviceContext)

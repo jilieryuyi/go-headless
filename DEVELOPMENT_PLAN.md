@@ -1,3 +1,18 @@
+## Font Stage 4449 — preflight all matched contextual PosLookupRecord dependencies (2026-12-29)
+
+- [x] Reproduce the reported three-zone failure from the supplied fixture and trace the matched-rule execution path.
+- [x] Validate every matched rule's referenced LookupList entry before executing its first descendant, including missing entries, LookupFlags, and unsupported lookup types.
+- [x] Preserve SequenceIndex validation as the first structural check and retain the existing staged-cluster/undo-journal rollback paths.
+- [x] Keep the change in `font_gpos.go` and the existing `font_test.go`; no new test file.
+- [ ] Run gofmt and the exact three-level Backtrack/Input/Lookahead regression locally.
+- [ ] Run nested contextual LookupFlag, sparse-record rollback, and the full local Go suite. Ignore all CI results.
+
+**Task status:** IMPLEMENTATION COMMITTED; local formatting and runtime validation pending. The change ensures a later missing child reference cannot be masked by an earlier descendant whose target is filtered by that child's GDEF/LookupFlag. It also validates all child LookupFlags and unsupported-entry metadata before any child mutation. Do not mark this stage complete until local test feedback confirms the reported cases and rollback controls.
+
+**Acceptance:** All three reported `deep_base_is_filtered` cases must return the missing LookupList index 99 error and leave the original cluster slice unchanged; eligible descendant controls and nested LookupFlag rollback tests must retain their existing behavior.
+
+---
+
 ## Font Stage 4429 — reconcile repeated stale nested GPOS fixture failure (2026-12-29)
 
 - [x] Re-read the failing test from current `main` after the user reported the same `(12,20)` result again.
