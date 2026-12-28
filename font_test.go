@@ -15518,6 +15518,22 @@ func TestOpenTypeContextualPositioningFormat3Parsers(t *testing.T) {
 		t.Fatal("accepted empty ContextPos Coverage")
 	}
 
+	// Zero backtrack and lookahead counts are valid: the input sequence
+	// still requires exactly one Coverage, while both surrounding contexts
+	// are empty.
+	emptySurroundingContexts := []byte{0, 3, 0, 0, 0, 1, 0, 12, 0, 0, 0, 0}
+	emptySurroundingContexts = append(emptySurroundingContexts, coverage(6)...)
+	emptyContextRules, err := parseOpenTypeChainContextPositionFormat3(emptySurroundingContexts, 16, 0)
+	if err != nil {
+		t.Fatalf("parse ChainContextPos with empty backtrack/lookahead: %v", err)
+	}
+	if len(emptyContextRules) != 1 || len(emptyContextRules[0].Backtrack) != 0 ||
+		len(emptyContextRules[0].Input) != 1 || len(emptyContextRules[0].Lookahead) != 0 ||
+		len(emptyContextRules[0].Input[0]) != 1 || emptyContextRules[0].Input[0][0] != 6 ||
+		len(emptyContextRules[0].Records) != 0 {
+		t.Fatalf("empty surrounding ChainContextPos sections decoded unexpectedly: %#v", emptyContextRules)
+	}
+
 	chain := []byte{0, 3, 0, 1, 0, 20, 0, 1, 0, 26, 0, 1, 0, 32, 0, 1, 0, 0, 0, 3}
 	chain = append(chain, coverage(2)...)
 	chain = append(chain, coverage(4)...)

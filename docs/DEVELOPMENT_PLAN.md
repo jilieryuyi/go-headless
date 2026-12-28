@@ -1964,7 +1964,7 @@
 - [x] Keep the regression beside existing GPOS contextual cycle/depth tests in `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — regression added to `main`; local validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** A later malformed/missing PosLookupRecord dependency cannot leave earlier nested adjustments partially committed to the shaped run.
 
@@ -1976,7 +1976,7 @@
 - [x] Keep the correction in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — compile-time fixture mismatch corrected and committed to `main`; full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The GPOS dependency-order regression compiles using the lookup-record type consumed by `gposContextRule` and continues to verify first-seen ordering and deduplication.
 
@@ -1988,7 +1988,7 @@
 - [x] Recheck the complete current `main` test function; no GSUB record type remains in this test.
 - [ ] Obtain a fresh user-local `go test ./... -json -timeout=300s` run against the latest `main` commit. CI is ignored.
 
-**Status:** IN_PROGRESS — fixture typing made explicit in a follow-up commit; full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** Both record arrays are statically typed as `gposLookupRecord`, the test compiles, and its original ordering/deduplication assertions remain intact.
 
@@ -2000,7 +2000,7 @@
 - [x] Keep the table-driven parser regression in the existing `font_test.go`; no new test file or dependency.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — deterministic boundary coverage added to `main`; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** GPOS PosLookupRecord arrays are accepted only when their byte length exactly matches the declared count and every SequenceIndex/LookupListIndex is within its respective bound.
 
@@ -2010,7 +2010,7 @@
 - [x] Keep the same offsets and expected values; the regression now validates the completed fixture rather than its zero-initialized buffer.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — deterministic fixture-construction defect corrected on `main`; full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** The three backtrack/lookahead subtests reach parser/execution assertions instead of failing while inspecting an unwritten Format 3 header.
 
@@ -2021,6 +2021,18 @@
 - [x] Keep the change in the existing GPOS parser and `font_test.go`; no new test file.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** IN_PROGRESS — parser boundary hardened on `main`; local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — user confirmed the full suite passed on 2026-12-28. CI is ignored.
 
 **Acceptance:** All parser bounds are non-negative before any record index is compared, and malformed negative input bounds fail with an explicit error.
+
+
+## Stage 252 — Cover empty surrounding sections in ChainContextPos Format 3
+
+- [x] Add a valid Format 3 fixture with zero backtrack glyphs and zero lookahead glyphs, while retaining one required input Coverage.
+- [x] Assert the parser preserves empty surrounding sections, the single input Coverage, and an empty PosLookupRecord list.
+- [x] Keep the regression beside existing contextual Format 3 parser cases in `font_test.go`; no new test file or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — legal empty-context boundary coverage added to `main`; local full-suite validation is pending.
+
+**Acceptance:** ChainContextPos Format 3 accepts empty backtrack/lookahead sections without losing the required input Coverage or manufacturing lookup records.
