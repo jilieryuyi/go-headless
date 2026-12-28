@@ -1,3 +1,15 @@
+## Font Stage 4426 — reconcile repeated stale GPOS fixture compiler report (2026-12-29)
+
+- [x] Re-fetch the exact current `main` source at the reported test location.
+- [x] Verify `secondAdvance := int16(8)` is present and the `XAdvance: secondAdvance` literal now has the required type.
+- [x] Confirm the reported `float64` diagnostic describes the pre-fix source, not the currently committed `main` file.
+- [ ] Obtain a fresh local test run after updating the user's checkout to commit `b7b31a02480fefb8b1b20613396fa4390aad8f70` or a descendant.
+- [ ] If the same diagnostic persists on that exact commit, inspect the actual local checkout / duplicate declaration before changing the already-correct fixture again.
+
+**Status:** CURRENT MAIN SOURCE IS FIXED; the supplied failure report is stale relative to the committed source. Runtime validation is still pending; no test pass is claimed. CI results are ignored.
+
+---
+
 ## Font Stage 4425 — fix nested GPOS rollback fixture compile error (2026-12-29)
 
 - [x] Reproduce the reported source-level type mismatch by inspecting `TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure`: `gposPairAdjustment.XAdvance` is an `int16`, but the fixture declared `secondAdvance` as `float64`.
