@@ -1,3 +1,21 @@
+## Font Stage 4291 — Preserve repeated parent indexes after nested mixed expansion and ligature (2026-12-28)
+
+- [x] Extend the existing deep mixed GSUB regression in `font_test.go`; no new test file.
+- [x] Add repeated root ContextSubst LookupRecords after a nested ChainContextSubst performs MultipleSubst expansion, LigatureSubst compaction, and a later SingleSubst.
+- [x] Chain two parent SingleSubst actions against the first expanded output to expose stale or shifted SequenceIndex remapping.
+- [x] Retain assertions for the other expanded glyph, ligature output/text ownership, later surviving input, removed source position, and BreakAfter metadata.
+- [ ] Run `gofmt -w font_test.go` locally.
+- [ ] Run the focused mixed nested remapping test and the existing deep repeated-expansion/ligature regression.
+- [ ] Run GSUB rollback, deletion, expansion, ligature, and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — regression committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commits:** `3256f569a1806c5943337bf4f3beb178083fc733` (test extension); `891016cac332de8d31d582de137e4371f4c8f457` (complete lookup-flag fixture).
+
+**Acceptance:** After nested mixed GSUB edits change the cluster sequence, repeated root ContextSubst records for the expanded source SequenceIndex must continue to target its first output, without corrupting ligature or later-source mappings.
+
+---
+
 ## Font Stage 4290 — Preserve repeated parent SequenceIndex after direct ContextSubst expansion (2026-12-28)
 
 - [x] Extend the existing direct parent ContextSubst / nested ChainContextSubst expansion regression in `font_test.go`; no new test file.
