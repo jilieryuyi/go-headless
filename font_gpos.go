@@ -1872,8 +1872,10 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 			// sibling record from applying the same pair a second time.
 			processed := lookupDeviceContext.cursiveMatchState
 			matched := make(map[uint64]bool, len(processed)+len(clusters))
-			for key := range processed {
-				matched[key] = true
+			for key, wasMatched := range processed {
+				if wasMatched {
+					matched[key] = true
+				}
 			}
 			for i := 0; i < len(clusters); i++ {
 				left := nextGPOSLookupGlyph(clusters, i, lookup)
