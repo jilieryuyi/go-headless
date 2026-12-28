@@ -14379,26 +14379,46 @@ func TestOpenTypeMarkToBasePositioning(t *testing.T) {
 			}
 		}
 		put(markArrayOffset, count)
+		// Build the logical MarkRecords separately from the physically
+		// reversed Anchor payload. Glyph 0 must point at the final payload.
 		for i := 0; i < count; i++ {
 			record := markArrayOffset + 2 + i*4
 			put(record, 0)
 			put(record+2, uint16(markRecordEnd+(count-1-i)*6))
-			anchor := markArrayOffset + markRecordEnd + (count-1-i)*6
-			put(anchor, 1)
-			anchorIndex := count - 1 - i
-			put(anchor+2, uint16(int16(anchorIndex-512)))
-			put(anchor+4, uint16(int16(512-anchorIndex)))
 		}
+		for physicalIndex := 0; physicalIndex < count; physicalIndex++ {
+			anchor := markArrayOffset + markRecordEnd + physicalIndex*6
+			put(anchor, 1)
+			put(anchor+2, uint16(int16(physicalIndex-512)))
+			put(anchor+4, uint16(int16(512-physicalIndex)))
+		}
+
 		put(baseArrayOffset, count)
+		// BaseRecords also reference Anchor payloads in reverse order.
 		for i := 0; i < count; i++ {
 			record := baseArrayOffset + 2 + i*2
 			put(record, uint16(baseRecordEnd+(count-1-i)*6))
-			anchor := baseArrayOffset + baseRecordEnd + (count-1-i)*6
-			put(anchor, 1)
-			anchorIndex := count - 1 - i
-			put(anchor+2, uint16(int16(anchorIndex-512)))
-			put(anchor+4, uint16(int16(512-anchorIndex)))
 		}
+		for physicalIndex := 0; physicalIndex < count; physicalIndex++ {
+			anchor := baseArrayOffset + baseRecordEnd + physicalIndex*6
+			put(anchor, 1)
+			put(anchor+2, uint16(int16(physicalIndex-512)))
+			put(anchor+4, uint16(int16(512-physicalIndex)))
+		}
+
+		// Assert the raw fixture's first logical references before parsing:
+		// both must target the final physical Anchor (coordinate +511).
+		firstMarkOffset := int(binary.BigEndian.Uint16(data[markArrayOffset+4:]))
+		firstBaseOffset := int(binary.BigEndian.Uint16(data[baseArrayOffset+2:]))
+		if firstMarkOffset != markRecordEnd+(count-1)*6 ||
+			int16(binary.BigEndian.Uint16(data[markArrayOffset+firstMarkOffset+2:])) != 511 ||
+			firstBaseOffset != baseRecordEnd+(count-1)*6 ||
+			int16(binary.BigEndian.Uint16(data[baseArrayOffset+firstBaseOffset+2:])) != 511 {
+			t.Fatalf("reversed fixture first references: Mark offset/X=%d/%d, Base offset/X=%d/%d",
+				firstMarkOffset, int16(binary.BigEndian.Uint16(data[markArrayOffset+firstMarkOffset+2:])),
+				firstBaseOffset, int16(binary.BigEndian.Uint16(data[baseArrayOffset+firstBaseOffset+2:])))
+		}
+
 		lookup, err := parseOpenTypeMarkToBasePositioning(data, count*2)
 		if err != nil {
 			t.Fatalf("parse large reversed Mark/Base anchor arrays: %v", err)
