@@ -51314,3 +51314,31 @@ func TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph(t *testing.
 		t.Fatalf("ContextSubst did not substitute the visible base while preserving the mark: matched=%v clusters=%#v", matched, clusters)
 	}
 }
+
+
+// TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs verifies
+// that rejecting an ignored starting glyph does not disable filtering between
+// subsequent ContextSubst input positions.
+func TestOpenTypeGSUBContextSubstitutionSkipsIgnoredInterveningGlyphs(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 3, Text: "mark", HasGlyph: true},
+		{GlyphID: 2, Text: "b", HasGlyph: true},
+	}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 0, 3}}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 7}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{7: {{2: 20}}}
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rule, substitutions, nil, nil, nil, nil, nil,
+		0x0008, 0, gdef, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute ContextSubst across ignored intervening mark: %v", err)
+	}
+	if !matched || len(clusters) != 3 || clusters[0].GlyphID != 1 || clusters[1].GlyphID != 3 || clusters[2].GlyphID != 20 {
+		t.Fatalf("filtered ContextSubst result = matched %v, clusters %#v; want [1, 3, 20]", matched, clusters)
+	}
+}
