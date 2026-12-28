@@ -49968,3 +49968,33 @@ func TestOpenTypePositioningFeatureSelectionIncludesMarkToMark(t *testing.T) {
 		binary.BigEndian.PutUint16(data[offset:], 0)
 		binary.BigEndian.PutUint16(data[offset+2:], 0)
 	}
+	// Assert the fixture's absolute offsets before exercising the parser. This
+	// prevents an accidental overlap from masquerading as a selector failure.
+	if got := binary.BigEndian.Uint16(data[24:26]); got != 6 {
+		t.Fatalf("LangSys feature count = %d, want 6", got)
+	}
+	if got := binary.BigEndian.Uint16(data[featureOffset:]); got != 6 {
+		t.Fatalf("FeatureList count = %d, want 6", got)
+	}
+	for i := 0; i < 6; i++ {
+		if got := binary.BigEndian.Uint16(data[26+i*2:]); got != uint16(i) {
+			t.Fatalf("LangSys feature index %d = %d, want %d", i, got, i)
+		}
+	}
+
+	indices, err := selectOpenTypePositioningFeatures(data, 0, featureOffset)
+	if err != nil {
+		t.Fatalf("select GPOS positioning features: %v", err)
+	}
+	// dist is a supported standard GPOS feature tag and must be retained
+	// alongside kern, mark, mkmk, abvm, and blwm.
+	want := []int{0, 1, 2, 3, 4, 5}
+	if len(indices) != len(want) {
+		t.Fatalf("selected feature indices = %v, want %v", indices, want)
+	}
+	for i := range want {
+		if indices[i] != want[i] {
+			t.Fatalf("selected feature indices = %v, want %v", indices, want)
+		}
+	}
+}
