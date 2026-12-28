@@ -1,3 +1,18 @@
+## Stage 354 — Reuse one indexed offset slice for GDEF MarkGlyphSets (2026-12-28)
+
+- [x] Replace the original-order offset slice, copied/sorted sibling-offset slice, and duplicate-detection map with one offset/index record slice.
+- [x] Sort records by physical Coverage offset while retaining each MarkGlyphSet's encoded index.
+- [x] Detect duplicate offsets from adjacent sorted records and report the original set indices.
+- [x] Parse Coverages in physical order using the next record as the sibling boundary, then scatter decoded results back to encoded set order.
+- [x] Preserve offset bounds, duplicate rejection, reverse-physical-order handling, glyph validation, and per-set error attribution.
+- [x] Reuse FuzzOpenTypeGDEFMarkGlyphSets seeds and existing MarkGlyphSets parser regressions in font_test.go; no new test file.
+- [x] Commit implementation directly to main: 11132aa3.
+- [ ] Obtain user local validation with go test ./... -json -timeout=300s; CI is ignored.
+
+**Status:** IN_PROGRESS — single indexed-offset implementation committed; awaiting user local validation.
+
+**Acceptance:** MarkGlyphSets sibling boundaries and duplicate detection use one sorted offset/index allocation instead of three temporary indexing structures, while decoded sets retain encoded order.
+
 ## Stage 353 — Use fixed storage for GDEF child-table offsets (2026-12-28)
 
 - [x] Replace the temporary GDEF child-offset slice and its separately allocated sorted slice with one fixed-capacity six-entry array.
