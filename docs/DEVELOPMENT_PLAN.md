@@ -1,3 +1,16 @@
+## Stage 358 — Sort GPOS contextual sibling offsets in place (2026-12-28)
+
+- [x] Remove the defensive copy in `sortedOpenTypeContextSiblingOffsets`; sort parser-owned temporary offset slices in place.
+- [x] Preserve duplicate sibling-offset rejection and the sorted result required by binary-search boundary lookup.
+- [x] Confirm all parser call sites provide owned temporary slices (RuleSet/Rule offsets or freshly assembled child-offset lists); no caller-owned semantic ordering is reused afterward.
+- [x] Reuse existing ContextPos and ChainContextPos format 1/2/3, duplicate-offset, malformed-boundary, and nested contextual regressions in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `7f43b15a`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — contextual sibling sorting no longer allocates a second copy of parser-owned offset slices; awaiting user local validation.
+
+**Acceptance:** Contextual sibling boundaries remain sorted and duplicate-checked while the helper sorts its owned input in place, eliminating one temporary allocation/copy per call.
+
 ## Stage 357 — Remove the duplicate GPOS Feature offset index (2026-12-28)
 
 - [x] Keep one sorted Feature-offset slice for sibling-boundary lookup instead of allocating both record-order and sorted copies.
@@ -5,9 +18,9 @@
 - [x] Preserve complete FeatureList record validation, selected-index validation, sibling clipping, duplicate-offset behavior, and encoded Feature ordering.
 - [x] Reuse existing GPOS feature-selection, alternate Feature, malformed FeatureList, and selected Feature boundary regressions in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `8fa5684d`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — the redundant record-order Feature-offset slice has been removed; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete suite passes after removing the redundant Feature-offset index.
 
 **Acceptance:** GPOS FeatureList preparation stores only a sorted sibling-boundary index and derives a selected Feature's original offset directly from its FeatureRecord without changing bounds or record-index semantics.
 
