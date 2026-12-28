@@ -1,12 +1,24 @@
+## Stage 281 — Stress GPOS Coverage Format 2 maximum fragmentation (2026-12-28)
+
+- [ ] Add a sparse Coverage fixture with the maximum valid alternating-glyph fragmentation under `glyphCount=65535` (32,768 one-glyph ranges covering even glyph IDs through 65,534).
+- [ ] Differential-check the expanded Format 2 result against an equivalent Format 1 glyph array.
+- [ ] Assert exact range count, coverage-index continuity, output length, strict ordering, and terminal glyph without weakening parser validation.
+- [ ] Keep the regression in the existing `font_test.go`; no new test file or dependency.
+- [ ] Run focused local font tests and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — maximum-fragmentation allocation and ordering behavior has not yet been exercised as one end-to-end fixture.
+
+**Acceptance:** A valid maximally fragmented Format 2 table must expand to exactly 32,768 ordered even glyph IDs, and its decoded result must exactly match the equivalent Format 1 representation.
+
 ## Stage 280 — Differential-check full-domain GPOS Coverage Format 1 and Format 2 (2026-12-28)
 
 - [x] Add a generated full-domain Format 1 seed (`0..65534`) to the existing `FuzzOpenTypeCoverageFormat1` target with `glyphCount=65535`.
 - [x] Add a focused regression comparing full-domain Format 1 and single-range Format 2 decoding.
 - [x] Verify both representations produce exactly 65,535 identical glyph IDs in ascending order.
 - [x] Keep all coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — generated fuzz seed and full-domain differential regression are implemented; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — full-domain Format 1/Format 2 equivalence and the generated fuzz seed passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Format 1's explicit glyph array and Format 2's single full-domain range must decode identically for the complete valid uint16 glyph domain.
 
