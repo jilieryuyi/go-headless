@@ -50937,6 +50937,12 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAfterLigatureReplacement(t *testing.
 }
 
 func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	validDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
 	shaped := &ShapedText{Clusters: []ShapedCluster{
 		{GlyphID: 1, HasGlyph: true, Advance: 5, XOffset: 4, YOffset: -2},
 		{GlyphID: 2, HasGlyph: true, Advance: 3, XOffset: 7, YOffset: 6},
@@ -50945,7 +50951,7 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 	before := append([]ShapedCluster(nil), shaped.Clusters...)
 	first := &gposMarkBaseLookup{
 		marks: map[uint16]gposMarkBaseRecord{2: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}}},
-		bases: map[uint16][]*gposMarkBaseAnchor{1: {{AnchorFormat: 1, X: 10, Y: 20}}},
+		bases: map[uint16][]*gposMarkBaseAnchor{1: {{AnchorFormat: 3, X: 10, Y: 20, XDevice: validDevice}}},
 		classCount: 1,
 	}
 	second := &gposMarkBaseLookup{
@@ -50957,12 +50963,43 @@ func TestGPOSBaseMarkAttachmentPassRollsBackAcrossLookups(t *testing.T) {
 		{lookupListIndex: 6, featureSelected: true, markBase: first},
 		{lookupListIndex: 7, featureSelected: true, markBase: second},
 	}
-	err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, nil)
+
+	// Prove the first Lookup really resolves its VariationIndex before the
+	// later Lookup fails. Its base anchor is X=10 plus the region delta 4.
+	control := &ShapedText{Clusters: append([]ShapedCluster(nil), before...)}
+	if err := applyGPOSBaseMarkAttachments(control, lookups[:1], 1, &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}); err != nil {
+		t.Fatalf("successful VariationIndex MarkToBase control: %v", err)
+	}
+	if got := control.Clusters[1]; got.XOffset != 19 || got.YOffset != 22 {
+		t.Fatalf("VariationIndex MarkToBase control offset = (%g,%g), want (19,22)", got.XOffset, got.YOffset)
+	}
+
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+		store:        store,
+		coordinates:  []float64{0.25},
+		contextSet:   true,
+	}
+	beforeCache := callerCache
+	beforeCache.coordinates = append([]float64(nil), callerCache.coordinates...)
+	callerCoordinates := &callerCache.coordinates[0]
+	deviceContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+
+	err := applyGPOSBaseMarkAttachments(shaped, lookups, 1, deviceContext)
 	if err == nil || !strings.Contains(err.Error(), "Anchor format 2 requires a font outline context") {
 		t.Fatalf("later MarkToBase Lookup error = %v, want unresolved Anchor format 2 point", err)
 	}
 	if !reflect.DeepEqual(shaped.Clusters, before) {
 		t.Fatalf("failed base-mark pass committed earlier Lookup offsets: got %+v want %+v", shaped.Clusters, before)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("failed base-mark pass mutated caller VariationIndex cache: got %#v, want %#v", callerCache, beforeCache)
+	}
+	if len(callerCache.coordinates) == 0 || &callerCache.coordinates[0] != callerCoordinates {
+		t.Fatal("failed base-mark pass replaced the caller cache's retained coordinate storage")
 	}
 }
 

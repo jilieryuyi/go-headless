@@ -1,3 +1,16 @@
+## Font Stage 4346 — assert MarkToBase cross-Lookup cache isolation (2026-12-28)
+
+- [x] Extend the existing cross-Lookup rollback regression so the earlier MarkToBase Lookup resolves a valid VariationIndex anchor before a later Lookup fails on an unresolved point anchor.
+- [x] Add a successful control asserting the VariationIndex-adjusted anchor position, proving the earlier Lookup exercised the cache path.
+- [x] Seed a caller-owned cache with a different coordinate context; deep-snapshot its contents and backing storage.
+- [x] Assert the failed multi-Lookup phase rolls back glyph positions and preserves caller cache contents and coordinate storage.
+- [x] Keep the regression in `font_test.go`; no new test file and no production behavior change.
+- [ ] Run focused MarkToBase cross-Lookup/cache tests and the full suite on local `main`.
+
+**Status:** REGRESSION COVERAGE COMMITTED; LOCAL GO TESTS NOT RUN in this execution environment. CI excluded.
+
+---
+
 ## Font Stage 4345 — verify selected CursivePos cache context isolation (2026-12-28)
 
 - [x] Seed the selected CursivePos test with a pre-bound caller cache using coordinates different from the active Lookup context.
