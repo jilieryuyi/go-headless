@@ -1652,6 +1652,16 @@ func gposContextualLookupSparsePositioningOnly(lookups []gposPairLookup, lookupL
 	return true, hasRecords, nil
 }
 
+// gposContextualDependencyHashSlot mixes the low, bounded LookupList index
+// bits before selecting a power-of-two probe-table bucket. This avoids
+// clustering when valid indices share the table's low-bit pattern.
+func gposContextualDependencyHashSlot(lookupListIndex, tableMask, hashShift int) int {
+	key := uint32(lookupListIndex)
+	key ^= key >> 8
+	key *= uint32(2654435761)
+	return int(key>>uint(hashShift)) & tableMask
+}
+
 func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPairLookup, records []gposLookupRecord, inputIndices []int, scale float64, active map[gposContextualExecutionKey]bool, depth int, deviceContext *gposDeviceContext, transactionJournal map[int]ShapedCluster) (bool, error) {
 	// Keep dependencies in first-record order. The record list is typically
 	// short, so a compact slice avoids several per-match hash maps while
@@ -1671,6 +1681,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	useDependencyIndex := len(records) > linearDependencyLimit
 	var dependencySlots []int
 	tableMask := 0
+	hashShift := 0
 	if useDependencyIndex {
 		tableSize := 1
 		for tableSize < len(records)*2 {
@@ -1678,12 +1689,13 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		}
 		dependencySlots = make([]int, tableSize)
 		tableMask = tableSize - 1
+		hashShift = 32 - (bits.Len(uint(tableSize)) - 1)
 	}
 	for recordIndex, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
 		dependencyIndex := -1
 		if useDependencyIndex {
-			slot := lookupListIndex & tableMask
+			slot := gposContextualDependencyHashSlot(lookupListIndex, tableMask, hashShift)
 			for dependencySlots[slot] != 0 {
 				dependencyIndex = dependencySlots[slot] - 1
 				if dependencies[dependencyIndex].lookupListIndex == lookupListIndex {
@@ -1715,7 +1727,7 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 	for _, lookup := range lookups {
 		dependencyIndex := -1
 		if useDependencyIndex {
-			slot := lookup.lookupListIndex & tableMask
+			slot := gposContextualDependencyHashSlot(lookup.lookupListIndex, tableMask, hashShift)
 			for dependencySlots[slot] != 0 {
 				candidate := dependencySlots[slot] - 1
 				if dependencies[candidate].lookupListIndex == lookup.lookupListIndex {
