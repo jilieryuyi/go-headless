@@ -2194,9 +2194,15 @@ func parseOpenTypeAnchorData(anchor []byte) (*gposMarkBaseAnchor, error) {
 		if err != nil {
 			return nil, err
 		}
-		result.YDevice, err = parseDevice(yDeviceOffset, xDeviceOffset)
-		if err != nil {
-			return nil, err
+		if yDeviceOffset != 0 && yDeviceOffset == xDeviceOffset {
+			// XDevice and YDevice may legally alias the same immutable table.
+			// Reuse the decoded value rather than parsing the same bytes twice.
+			result.YDevice = result.XDevice
+		} else {
+			result.YDevice, err = parseDevice(yDeviceOffset, xDeviceOffset)
+			if err != nil {
+				return nil, err
+			}
 		}
 	default:
 		return nil, errors.New("goheadless: unsupported GPOS Anchor format")
