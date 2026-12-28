@@ -14533,3 +14533,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IMPLEMENTED — mismatch paths now restore the original cluster slice and position map. Local Go tests and gofmt have not been executed here.
 
 **Commits:** `4fe1a44b53e548a9469aceeb2b2abfe1741dafd6` (implementation), `3b5a12760448ef58b57779e515c9695140ae803f` (regression).
+
+
+### Font Stage 4274 — Keep ContextSubst mismatch rollback side-effect free (2026-12-28)
+
+- [x] Separate error rollback from ordinary no-match cleanup: restore clusters only on execution errors, and restore only the caller position map on a no-match.
+- [x] Avoid replacing the caller's cluster backing array when contextual input coverage does not match.
+- [x] Extend `TestOpenTypeGSUBContextMismatchRestoresPositionMap` to assert the original cluster backing storage remains intact.
+- [ ] Run gofmt and focused ContextSubst mismatch, error rollback, nested path cleanup, and mixed-cycle tests locally.
+
+**Status:** IMPLEMENTED — ordinary mismatch no longer swaps the cluster slice backing storage. Local Go tests and gofmt have not been executed here.
+
+**Commits:** `a3a6a7911fadd5ee4b9992760d7914c8ee043ab4` (implementation), `6d5349c237f2c8709572d5f7c6a3bf4f8f2eca9c` (regression).
