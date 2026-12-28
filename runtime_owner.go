@@ -72,6 +72,7 @@ type pageRuntimeOwner struct {
 	timerHooksMu sync.RWMutex
 	timerDeadline func() (time.Time, bool)
 	timerHandler func(*headlessjs.Runtime)
+	timerHooksVersion uint64
 }
 
 func newPageRuntimeOwner(ctx context.Context, initialize func(*headlessjs.Runtime) error) (*pageRuntimeOwner, error) {
@@ -148,6 +149,7 @@ func (o *pageRuntimeOwner) setTimerHooks(deadline func() (time.Time, bool), hand
 	}
 	o.timerHooksMu.Lock()
 	active := !isClosed(o.stop) && !isClosed(o.done) && (o.ctx == nil || o.ctx.Err() == nil)
+	o.timerHooksVersion++
 	if active {
 		o.timerDeadline = deadline
 		o.timerHandler = handler
@@ -164,10 +166,16 @@ func (o *pageRuntimeOwner) setTimerHooks(deadline func() (time.Time, bool), hand
 	}
 }
 
-func (o *pageRuntimeOwner) timerHooks() (func() (time.Time, bool), func(*headlessjs.Runtime)) {
+func (o *pageRuntimeOwner) timerHooks() (func() (time.Time, bool), func(*headlessjs.Runtime), uint64) {
 	o.timerHooksMu.RLock()
 	defer o.timerHooksMu.RUnlock()
-	return o.timerDeadline, o.timerHandler
+	return o.timerDeadline, o.timerHandler, o.timerHooksVersion
+}
+
+func (o *pageRuntimeOwner) timerHooksVersionMatches(version uint64) bool {
+	o.timerHooksMu.RLock()
+	defer o.timerHooksMu.RUnlock()
+	return o.timerHooksVersion == version
 }
 
 func (o *pageRuntimeOwner) invokeCallbackWhileExecuting(callback func()) error {
@@ -298,7 +306,7 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		default:
 		}
 		var timerC <-chan time.Time
-		deadline, handler := o.timerHooks()
+		deadline, handler, hooksVersion := o.timerHooks()
 		if deadline != nil {
 			var due time.Time
 			var ok bool
@@ -361,7 +369,10 @@ func (o *pageRuntimeOwner) run(ctx context.Context, initialize func(*headlessjs.
 		}
 		select {
 		case <-timerC:
-			if handler != nil {
+			// A hook update can race a ready timer and the select may choose the
+			// timer branch instead of the queued wake. Never dispatch a handler
+			// captured from an obsolete hook generation.
+			if handler != nil && o.timerHooksVersionMatches(hooksVersion) {
 				// Timer callbacks can execute arbitrary JavaScript. Give them the
 				// same interruption and shutdown guarantees as request, wake, and
 				// completion callbacks so a runaway timer cannot pin the owner.
