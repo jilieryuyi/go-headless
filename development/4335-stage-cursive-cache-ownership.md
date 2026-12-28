@@ -42,3 +42,23 @@ the related CursivePos rollback/cache tests, then the full
 
 **Status:** IMPLEMENTED — awaiting local test feedback. No new test file added;
 existing font tests remain consolidated.
+
+## Follow-up — preserve contextual child Lookup cache reuse
+
+A static call-site audit found that `applyGPOSReferencedLookupAtValidatedEntryWithContexts`
+still routed nested CursivePos through the public direct-call wrapper. Since
+that wrapper now correctly isolates caller cache writes, repeated contextual
+PosLookupRecords would lose the child Lookup's memoized VariationIndex entries.
+
+- [x] Route nested contextual CursivePos through
+      `applySelectedGPOSCursiveSubtableInPlace`, using its already isolated
+      child Lookup context.
+- [x] Add a regression to the existing `font_test.go` proving repeated
+      contextual CursivePos targets retain one child cache entry and do not
+      mutate the parent cache.
+- [x] Commit production and test changes directly to `main`:
+      `47b07412`, `5ee8e4c6`.
+
+**Validation:** Static source inspection only; local Go tests remain pending.
+Run `go test ./... -run 'Test(OpenTypeCursive|GPOSCursive|GPOSContextualCursive)' -count=1 -v -timeout=120s`
+and then the full suite. CI remains ignored.
