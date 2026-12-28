@@ -17829,6 +17829,25 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		t.Fatalf("reserved parent contextual LookupFlag error = %v, want explicit rejection", parentErr)
 	}
 
+	// Parent contextual LookupFlags are preflighted even when the starting
+	// position cannot participate in matching. This mirrors referenced-child
+	// validation and prevents malformed sibling metadata from being hidden by
+	// an absent or non-glyph target.
+	for _, position := range []int{-1, 1, 0} {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, Advance: 10}}
+		if position == 1 {
+			clusters = []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		matched, _, err := applyGPOSContextualLookupAt(clusters, parentLookups, 3, position, 1, make(map[gposContextualExecutionKey]bool), 0)
+		if err == nil || !strings.Contains(err.Error(), "LookupFlag has reserved bits set") {
+			t.Fatalf("parent position %d hid malformed contextual LookupFlag: matched=%v err=%v", position, matched, err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("parent position %d mutated clusters during LookupFlag preflight: got %#v, want %#v", position, clusters, before)
+		}
+	}
+
 	// Defined filtering bits are not safe to execute when the corresponding
 	// GDEF metadata is unavailable. Synthetic lookups bypass SFNT parsing, so
 	// execution must enforce the same validation contract.
