@@ -6,6 +6,21 @@
 
 **Commit:** `097eb4a37e9dc767af0f552e6f01a545691ac123`.
 
+## Font Stage 4326 — Roll back CursivePos when a later MarkToMark lookup fails (2026-12-28)
+
+- [x] Extend the existing selected GPOS transaction regression with a successful CursivePos Lookup between MarkToLigature and the deliberately failing MarkToMark Lookup.
+- [x] Seed the CursivePos Lookup's caller-owned match journal and include it in the transaction-boundary snapshot.
+- [x] Reuse the existing `font_test.go` regression; no new test file.
+- [ ] Run focused selected GPOS rollback and CursivePos chaining tests locally.
+
+**Status:** REGRESSION COMMITTED — local formatting and runtime validation pending. The failure now occurs after both base/ligature attachment and cursive positioning have modified the staged run, so the outer transaction must discard both sets of offsets and preserve caller-owned Lookup journals.
+
+**Commit:** `1e97c99c81b62bf6cda4e16373bc758e29b75ac6`.
+
+**Acceptance:** A later unsupported MarkToMark anchor leaves the original cluster backing array and values unchanged, and does not mutate the caller's attachment, prior-MarkToBase, or CursivePos journal maps.
+
+---
+
 ## Font Stage 4325 — Verify selected GPOS failure preserves caller Lookup journals (2026-12-28)
 
 - [x] Extend the existing MarkToLigature-then-MarkToMark failure regression with pre-seeded caller-owned attachment/cursive journal maps.
