@@ -1,3 +1,16 @@
+## Stage 357 — Remove the duplicate GPOS Feature offset index (2026-12-28)
+
+- [x] Keep one sorted Feature-offset slice for sibling-boundary lookup instead of allocating both record-order and sorted copies.
+- [x] Read a selected Feature's relative offset directly from its validated FeatureRecord using the original feature index.
+- [x] Preserve complete FeatureList record validation, selected-index validation, sibling clipping, duplicate-offset behavior, and encoded Feature ordering.
+- [x] Reuse existing GPOS feature-selection, alternate Feature, malformed FeatureList, and selected Feature boundary regressions in `font_test.go`; no new test file.
+- [x] Commit implementation directly to `main`: `8fa5684d`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — the redundant record-order Feature-offset slice has been removed; awaiting user local validation.
+
+**Acceptance:** GPOS FeatureList preparation stores only a sorted sibling-boundary index and derives a selected Feature's original offset directly from its FeatureRecord without changing bounds or record-index semantics.
+
 ## Stage 356 — Replace the direct-feature Lookup membership map with a dense marker (2026-12-28)
 
 - [x] Retain the shared `seen` map for both direct lookups and contextual dependencies, since it tracks the complete work queue.
@@ -6,9 +19,9 @@
 - [x] Preserve duplicate suppression, canonical direct-lookup ordering, and contextual dependency queue behavior.
 - [x] Reuse existing GPOS feature-selection, contextual lookup, unsupported lookup, and lookup-flag regressions in `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `0c20eb8d`.
-- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — direct-feature membership now uses a dense marker instead of a second map; awaiting user local validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — the user confirmed the complete suite passes after replacing the direct-feature membership map with a dense marker.
 
 **Acceptance:** GPOS selected-lookup preparation uses one map for all work-queue deduplication and a dense boolean marker only for the directly selected subset, without changing contextual dependency semantics.
 
