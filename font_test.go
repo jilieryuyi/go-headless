@@ -20439,6 +20439,78 @@ func BenchmarkOpenTypeGPOSVariationCacheLookupPosition(b *testing.B) {
 	}
 }
 
+
+var gposVariationCacheLookupBenchmarkSink uint32
+
+func BenchmarkOpenTypeGPOSVariationCacheLookupStrategies(b *testing.B) {
+	const capacity = 32
+	var keys [capacity]uint32
+	var values [capacity]uint32
+	lookupMap := make(map[uint32]uint32, capacity)
+	for i := 0; i < capacity; i++ {
+		keys[i] = uint32(i)
+		values[i] = uint32(i + 1)
+		lookupMap[keys[i]] = values[i]
+	}
+	for _, tc := range []struct {
+		name string
+		key uint32
+	}{
+		{name: "first", key: 0},
+		{name: "middle", key: 15},
+		{name: "last", key: 31},
+		{name: "miss", key: 32},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			b.Run("linear", func(b *testing.B) {
+				var result uint32
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					result = 0
+					for j := 0; j < capacity; j++ {
+						if keys[j] == tc.key {
+							result = values[j]
+							break
+						}
+					}
+				}
+				gposVariationCacheLookupBenchmarkSink = result
+			})
+			b.Run("binary", func(b *testing.B) {
+				var result uint32
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					low, high := 0, capacity
+					for low < high {
+						middle := low + (high-low)/2
+						if keys[middle] < tc.key {
+							low = middle + 1
+						} else {
+							high = middle
+						}
+					}
+					result = 0
+					if low < capacity && keys[low] == tc.key {
+						result = values[low]
+					}
+				}
+				gposVariationCacheLookupBenchmarkSink = result
+			})
+			b.Run("map", func(b *testing.B) {
+				var result uint32
+				b.ReportAllocs()
+				b.ResetTimer()
+				for i := 0; i < b.N; i++ {
+					result = lookupMap[tc.key]
+				}
+				gposVariationCacheLookupBenchmarkSink = result
+			})
+		})
+	}
+}
+
 func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
