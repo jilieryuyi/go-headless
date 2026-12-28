@@ -1,3 +1,17 @@
+## Font Stage 4373 — correct non-finite cache immutability fixture (2026-12-29)
+
+- [x] Trace `TestGPOSVariationDeviceCacheRejectsCorruptEntries` and confirm `evaluate` rejects NaN before mutating the cache.
+- [x] Identify that `reflect.DeepEqual` reports two otherwise unchanged structs as unequal when either contains NaN, because NaN is not equal to itself.
+- [x] Replace the fixture's NaN payload with positive infinity: it remains non-finite and is still rejected, while the existing whole-cache `reflect.DeepEqual` assertion can correctly verify immutability.
+- [ ] Run gofmt and the focused corrupt-entry / VariationIndex cache regression tests locally.
+- [ ] Run the related GPOS VariationIndex cache and contextual rollback tests after the focused test passes. CI results remain ignored.
+
+**Status:** TEST FIX COMMITTED TO `main`; local runtime validation is pending user feedback. No production cache behavior was changed. The regression remains in the existing `font_test.go`; no test file was added.
+
+**Commit:** `2451098263323b3b2cf7fe25f16ccab249787bb1`.
+
+**Acceptance:** All corrupt cache variants, including a non-finite cached delta, are rejected without changing any cache field; the immutability assertion itself must be valid for its chosen floating-point payload.
+
 ## Font Stage 4372 — isolate retained cursive state from target pair
 
 - [x] Ensure the pre-existing cursive match-state sentinel is not the pair under test, so the target pair is eligible for CursivePos execution.
