@@ -1662,18 +1662,21 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		validated       bool
 	}
 	dependencies := make([]dependency, 0, len(records))
-	for _, record := range records {
+	recordDependencies := make([]int, len(records))
+	for recordIndex, record := range records {
 		lookupListIndex := int(record.LookupListIndex)
-		found := false
+		dependencyIndex := -1
 		for i := range dependencies {
 			if dependencies[i].lookupListIndex == lookupListIndex {
-				found = true
+				dependencyIndex = i
 				break
 			}
 		}
-		if !found {
+		if dependencyIndex < 0 {
+			dependencyIndex = len(dependencies)
 			dependencies = append(dependencies, dependency{lookupListIndex: lookupListIndex})
 		}
+		recordDependencies[recordIndex] = dependencyIndex
 	}
 	// One lookup-list pass preserves the encoded subtable order for each
 	// dependency without allocating a map keyed by LookupList index.
@@ -1685,17 +1688,9 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 			}
 		}
 	}
-	findDependency := func(lookupListIndex int) *dependency {
-		for i := range dependencies {
-			if dependencies[i].lookupListIndex == lookupListIndex {
-				return &dependencies[i]
-			}
-		}
-		return nil
-	}
-	for _, record := range records {
-		dependency := findDependency(int(record.LookupListIndex))
-		if dependency == nil || len(dependency.entry) == 0 {
+	for recordIndex := range records {
+		dependency := &dependencies[recordDependencies[recordIndex]]
+		if len(dependency.entry) == 0 {
 			return false, nil
 		}
 		if dependency.validated {
@@ -1725,12 +1720,9 @@ func applyGPOSContextualSparseRecords(clusters []ShapedCluster, lookups []gposPa
 		value ShapedCluster
 	}
 	undo := make([]undoEntry, 0, len(records))
-	for _, record := range records {
+	for recordIndex, record := range records {
 		target := inputIndices[int(record.SequenceIndex)]
-		dependency := findDependency(int(record.LookupListIndex))
-		if dependency == nil {
-			return false, nil
-		}
+		dependency := &dependencies[recordDependencies[recordIndex]]
 		if transactionJournal != nil {
 			if _, exists := transactionJournal[target]; !exists {
 				transactionJournal[target] = clusters[target]

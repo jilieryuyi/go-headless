@@ -1,3 +1,18 @@
+## Stage 401 — Resolve record dependencies once per matched rule (2026-12-28)
+
+- [x] Resolve each PosLookupRecord to its compact dependency descriptor while deduplicating first-seen LookupList indices.
+- [x] Reuse the recorded descriptor index during dependency preflight and execution, removing repeated linear dependency searches.
+- [x] Preserve record order, shared validation state, ordered subtable dispatch, and rollback behavior.
+- [x] Keep changes in `font_gpos.go`; reuse existing contextual dependency and transaction tests in `font_test.go`.
+- [ ] Obtain user-local focused contextual and full-suite validation.
+- [ ] Benchmark Whole-Lookup SinglePos/PairPos transactions to verify the extra record-index slice is worthwhile.
+
+**Status:** IMPLEMENTED ON MAIN — each PosLookupRecord now carries a local descriptor index through the matched-rule transaction, avoiding repeated dependency lookup scans. Performance and correctness validation are pending user-local results.
+
+**Acceptance:** Every record dispatches through the same deduplicated dependency descriptor selected during preflight, without changing execution order or transaction semantics.
+
+---
+
 ## Stage 400 — Replace sparse dependency maps with compact ordered descriptors (2026-12-28)
 
 - [x] Deduplicate referenced LookupList indices in first-record order using a compact descriptor slice.
