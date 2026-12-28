@@ -4,9 +4,9 @@
 - [x] Use binary search for ConditionTable and alternate Feature table boundaries.
 - [x] Add a 1,024-record FeatureVariations regression in the existing font test file.
 - [x] Commit directly to `main`: `10c2219e`, `bf38526c`.
-- [ ] Obtain user-local full-suite validation; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28; CI is ignored.
 
-**Status:** IN_PROGRESS — nested FeatureVariations sibling-boundary validation is indexed; awaiting local test confirmation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — indexed FeatureVariations sibling boundaries and the 1,024-record regression pass in the user's full-suite run.
 
 ---
 
