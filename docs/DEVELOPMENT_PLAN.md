@@ -1,3 +1,21 @@
+## Font Stage 4294 — Defer nested ContextSubst lookup-path release (2026-12-28)
+
+- [x] Scope each nested ContextSubst LookupList activation to the current lookup record.
+- [x] Defer release inside a short-lived closure so error returns and panic unwinding cannot retain the activation.
+- [x] Preserve the prior release boundary before subsequent sibling records and ChainContextSubst dispatch.
+- [x] Review existing nested ContextSubst error-release and sibling-lookup reuse regressions in `font_test.go`.
+- [ ] Run `gofmt -w font_shaper.go` locally.
+- [ ] Run the nested ContextSubst error-release, sibling reuse, cycle, and depth-limit tests.
+- [ ] Run the complete GSUB nested lookup regression group and full local tests. CI results are ignored.
+
+**Status:** IN_PROGRESS — deferred cleanup committed directly to `main`; local formatting and runtime validation are pending.
+
+**Commit:** `5585a9a8bbcaad702e809cb519367e95c15f1cbf`.
+
+**Acceptance:** Every nested ContextSubst activation is released on normal completion, returned error, or panic unwinding, without remaining active while later sibling records execute.
+
+---
+
 ## Font Stage 4293 — Make nested GSUB lookup-path release activation-safe (2026-12-28)
 
 - [x] Replace the active lookup set's marker with a per-entry activation token.
