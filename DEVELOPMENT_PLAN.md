@@ -1,3 +1,16 @@
+## Font Stage 4378 — honor false CursivePos match-state entries (2026-12-29)
+
+- [x] Trace referenced CursivePos execution and confirm that copying map keys without checking boolean values turns explicit `false` entries into consumed pairs.
+- [x] Copy only entries whose match-state value is `true` into the temporary per-record mask.
+- [x] Add a regression that re-enters an existing child Lookup with the target pair present as `false`, then verifies the pair is positioned and committed as `true`.
+- [ ] Run gofmt and the focused false-match-state regression locally.
+- [ ] Run related CursivePos, referenced child-context, and contextual GPOS tests. CI results remain ignored.
+
+**Status:** PRODUCTION FIX AND REGRESSION COMMITTED TO MAIN; local Go formatting and runtime validation remain pending.
+
+**Acceptance:** A false-valued CursivePos match-state entry must not suppress execution; a successful target pair must receive its expected X/Y offsets and transition to `true`, while previously true pairs remain masked.
+
+---
 ## Font Stage 4377 — cover a nonmatching sibling CursivePos subtable before rollback (2026-12-29)
 
 - [x] Extend the existing referenced-Lookup rollback regression with an earlier CursivePos subtable that does not cover the target glyph pair.
