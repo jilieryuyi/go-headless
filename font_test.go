@@ -61265,3 +61265,58 @@ func TestGPOSSparseRollbackRestoresRetainedVariationCacheAcrossRepeatedLookupRec
 			cache.coordinates, originalCacheCoordinateValue)
 	}
 }
+
+// TestGPOSSparseRollbackRestoresOverlappingPairPosNeighbors verifies that
+// adjacent PairPos records journal shared glyphs in execution order and
+// restore the original cluster state when a later sibling fails.
+func TestGPOSSparseRollbackRestoresOverlappingPairPosNeighbors(t *testing.T) {
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(11)<<16 | uint32(12): {XAdvance: 2, SecondXAdvance: 3},
+			},
+		},
+		{
+			lookupListIndex: 2,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(12)<<16 | uint32(13): {XAdvance: 4, SecondXAdvance: 5},
+			},
+		},
+		{
+			lookupListIndex: 3,
+			single: map[uint16]gposPairAdjustment{
+				13: {XAdvance: -100},
+			},
+		},
+	}
+	records := []gposLookupRecord{
+		{SequenceIndex: 0, LookupListIndex: 1},
+		{SequenceIndex: 1, LookupListIndex: 2},
+		{SequenceIndex: 2, LookupListIndex: 3},
+	}
+	initial := []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 10},
+		{GlyphID: 11, HasGlyph: true, Advance: 11},
+		{GlyphID: 12, HasGlyph: true, Advance: 12},
+		{GlyphID: 13, HasGlyph: true, Advance: 13},
+	}
+	failed := append([]ShapedCluster(nil), initial...)
+	journal := make(map[int]ShapedCluster)
+	matched, err := applyGPOSContextualSparseRecords(
+		failed, lookups, records, []int{1, 2, 3}, 1,
+		nil, 0, nil, journal,
+	)
+	if !matched || err == nil || !strings.Contains(err.Error(), "negative horizontal advance") {
+		t.Fatalf("sparse transaction = (matched=%v, err=%v), want negative-advance failure", matched, err)
+	}
+	if !reflect.DeepEqual(failed, initial) {
+		t.Fatalf("failed overlapping PairPos transaction leaked cluster changes: got %#v, want %#v", failed, initial)
+	}
+	for index := 1; index <= 3; index++ {
+		if got, ok := journal[index]; !ok || got != initial[index] {
+			t.Fatalf("transaction journal[%d] = (%#v, %v), want original cluster %#v",
+				index, got, ok, initial[index])
+		}
+	}
+}
