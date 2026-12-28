@@ -1,3 +1,15 @@
+## Stage 353 — Use fixed storage for GDEF child-table offsets (2026-12-28)
+
+- [x] Replace the temporary GDEF child-offset slice and its separately allocated sorted slice with one fixed-capacity six-entry array.
+- [x] Compact nonzero offsets in place, then sort only the populated prefix for sibling-boundary lookup.
+- [x] Preserve GDEF 1.0/1.2/1.3 offset selection, ItemVariationStore's stricter minimum-size validation, zero-offset semantics, duplicate rejection, and bounded child parsing.
+- [ ] Extend the existing GDEF parser regressions in `font_test.go` if needed and obtain user local validation with the full test suite; CI is ignored.
+- [x] Commit implementation directly to `main`: `bf91ad6f`.
+
+**Status:** IN_PROGRESS — fixed-array implementation committed; awaiting user local validation.
+
+**Acceptance:** GDEF child-directory preparation uses no heap-backed offset slices while preserving all version-specific bounds, alias rejection, and sibling boundaries.
+
 ## Stage 352 — Decode GPOS ValueRecord fields without a pointer slice (2026-12-28)
 
 - [x] Replace the temporary four-element `[]*int16` field-address slice with direct bit-indexed assignments.
@@ -5,9 +17,9 @@
 - [x] Add a focused complete-field and truncated-record regression in the existing `font_test.go`; no new test file.
 - [x] Commit implementation directly to `main`: `eb4703e3`.
 - [x] Commit regression directly to `main`: `a982a16f`.
-- [ ] Obtain user local validation for direct ValueRecord decoding and the complete test suite; CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28 after the implementation and regression commits; CI is ignored.
 
-**Status:** IN_PROGRESS — implementation and regression committed; awaiting user local test feedback.
+**Status:** COMPLETED AND LOCALLY VALIDATED — direct ValueRecord decoding preserves all existing field and Device-offset semantics; the user confirmed the complete suite passes.
 
 **Acceptance:** ValueRecord decoding no longer constructs a temporary pointer slice for its four scalar fields and preserves all existing field and Device-offset semantics.
 
