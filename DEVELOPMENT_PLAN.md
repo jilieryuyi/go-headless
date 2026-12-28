@@ -28909,3 +28909,12 @@ A subsequent user run reported the same cardinality mismatch after this fix. The
 - [ ] Await user-local `go test ./... -json -timeout=300s` validation and contextual parser benchmark feedback; CI ignored. Stages 4135–4143 remain pending.
 
 **Status:** IN_PROGRESS — offset storage consolidation committed; local validation pending.
+
+## Font Stage 4145 — Stack-backed scratch for small contextual Coverage sets (2026-12-28)
+
+- [x] Use a fixed 32-entry local indexed-offset buffer for common small ContextPos / ChainContextPos Format 3 Coverage sets (b88d3108).
+- [x] Retain heap fallback for larger sets, including the existing 2,048-reference shared-Coverage regression.
+- [x] Preserve caller offset order, duplicate-offset alias grouping, and one-time decoding per distinct Coverage offset.
+- [ ] Await user-local `go test ./... -json -timeout=300s` validation and parser allocation benchmark feedback; CI ignored. Stages 4135–4144 remain pending.
+
+**Status:** IN_PROGRESS — small-set scratch optimization committed; local validation pending.
