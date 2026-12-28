@@ -1,3 +1,15 @@
+## Stage 290 — Verify GPOS Coverage Format 1 glyph-array truncation boundaries (2026-12-28)
+
+- [ ] Add table-driven tests for Format 1 headers declaring multiple glyph IDs when the payload is truncated by one byte or by one complete glyph entry.
+- [ ] Include a zero-length payload after a nonzero declared count and verify rejection without partial glyph output.
+- [ ] Include a maximum-count declaration with a payload one byte short of the complete glyph array.
+- [ ] Keep the tests in the existing `font_test.go`; do not add a test file or alter production code unless a defect is exposed.
+- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** TODO — Format 2 truncation is extensively covered; Format 1's two-byte glyph-array record boundary needs equivalent explicit tests.
+
+**Acceptance:** Every incomplete Format 1 glyph array is rejected, including a maximum-count payload missing its final byte.
+
 ## Stage 289 — Verify empty and unsupported GPOS Coverage Format tables (2026-12-28)
 
 - [x] Add regressions confirming zero-record Format 1 and Format 2 tables decode to empty Coverage results.
@@ -5,9 +17,9 @@
 - [x] Assert unsupported formats return errors and no partial glyph list.
 - [x] Keep all tests in the existing `font_test.go`; no new test file or production change unless a defect is exposed.
 - [x] Commit directly to `main`: `fad7a4a9`.
-- [ ] Commit directly to `main` and obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — empty supported formats and unsupported format identifiers are covered; user-local full-suite validation remains pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — empty supported tables and unsupported format identifiers passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Empty tables in supported formats are handled consistently, and unsupported format identifiers are rejected without output.
 
