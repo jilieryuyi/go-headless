@@ -16466,3 +16466,15 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** MALFORMED TEST FIXTURE CORRECTED AND COMMITTED TO `main`; local formatting/runtime validation remains pending. The fixture now has one delta per declared region for each inner-index row, preserving the intended distinct values for VariationIndex `(0,0)` and `(0,1)`.
 
 **Commit:** `2990b074cbcadda68555ea365fc0674eaf96aa2f`.
+
+
+## Font Stage 4396 — identify the exact malformed ItemVariationData row (2026-12-29)
+
+- [x] Reconfirm the Stage 4395 CursivePos fixture on remote `main`: it declares one region and two distinct inner-index rows, each containing one delta.
+- [x] Trace the reported error to `itemVariationStore.evaluateDelta`, where the current diagnostic reports row and region counts but omits the outer/inner VariationIndex that selected the malformed row.
+- [x] Extend the validation error with the outer and inner indices so the next local failure identifies the exact ItemVariationData row being evaluated; preserve strict validation behavior.
+- [ ] Run gofmt and focused ItemVariationStore/VariationIndex validation tests locally.
+- [ ] Run the reported referenced-Cursive, Cursive VariationIndex, contextual rollback, nested contextual, and full Go test groups. Ignore all CI results.
+
+**Status:** DIAGNOSTIC IMPROVEMENT COMMITTED TO `main`; local formatting and runtime validation remain pending. This does not relax validation or claim that the repeated local failure is resolved; it makes the actual failing outer/inner row observable if it persists after synchronizing `main`.
+
