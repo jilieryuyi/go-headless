@@ -4723,7 +4723,8 @@ func TestApplyOpenTypeCursiveRightToLeftSkipsIgnoredMarks(t *testing.T) {
 	flags := &gposPairLookup{
 		lookupFlag: 0x0001 | 0x0008, // RightToLeft | IgnoreMarks.
 		glyphDefinition: &gposGlyphDefinition{
-			glyphClasses: []uint16{0, 0, 3, 0},
+			glyphClasses:      []uint16{0, 0, 3, 0},
+			hasGlyphClassDef: true,
 		},
 		matchedCursivePairs: make(map[uint64]bool),
 	}
