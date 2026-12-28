@@ -32,8 +32,9 @@
   | 256 | 125.50 | 795.00 | 6.33× |
 
 - [x] Flatten distribution benchmark names to one sub-benchmark segment (`coverage_size_N_hit_first_binary`, etc.) so Go benchmark filtering and output make each workload unambiguous; this is a naming-only test change.
-- [x] Expand miss workloads beyond the first Input coverage: fail at the first, middle, and last Input positions, the first Backtrack position, and the first Lookahead position. Each fixture starts from a matching glyph and changes only the selected cluster to a glyph outside the Coverage set; benchmark setup asserts the expected non-match before timing.
-- [ ] Run the expanded flattened matrix to obtain first/middle/last-hit and early/middle/late miss timing. The supplied five-run output predates these distribution-specific cases.
+- [x] Expand miss workloads beyond the first Input coverage: fail at the first, middle, and last Input positions, and at both the first and last Backtrack and Lookahead positions. Each fixture starts from a matching glyph and changes only the selected cluster to a glyph outside the Coverage set; benchmark setup asserts the expected non-match before timing.
+- [x] Express miss placement as a signed cluster offset from the input start, keeping benchmark fixture construction independent of the failure-section name.
+- [ ] Run the expanded flattened matrix to obtain first/middle/last-hit and early/middle/late Input plus Backtrack/Lookahead boundary miss timing. The supplied five-run output predates these distribution-specific cases.
 - [ ] Repeat the size 4/8/16 comparison with ten runs before selecting a threshold; verify that any gain is not just a hit-position artifact.
 
 **Status:** CARDINALITY RESULTS RECORDED; DISTRIBUTION BENCHMARKS EXPANDED — current measurements favor linear search for sizes 1–4, are effectively tied at size 8, and favor binary search from size 16 onward. This supports a focused follow-up experiment, not an immediate production threshold: distribution-specific timing is still pending.
