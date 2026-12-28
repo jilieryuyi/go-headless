@@ -1,3 +1,18 @@
+## Stage 425 — Adapt GPOS Coverage membership to measured set cardinality (2026-12-28)
+
+- [x] Use linear membership scans for parser-proven sorted Coverage sets of up to four glyphs.
+- [x] Retain binary search for sorted sets larger than four glyphs; retain linear behavior for unsorted synthetic sets.
+- [x] Add regression coverage for sorted-set hit-at-end and miss cases at sizes 1, 2, 4, 5, 8, 16, and 256.
+- [x] Reuse the existing `font_test.go`; no new test file.
+- [x] Commit implementation: `47fbbbb2`; commit regression coverage: `84ca5582`.
+- [ ] Obtain focused matcher tests, full-suite local validation, and the complete `BenchmarkOpenTypeContextRuleMatching` crossover matrix.
+
+**Status:** MEASUREMENT-DRIVEN HYBRID SEARCH IMPLEMENTED — the change uses the previously reported crossover (linear faster at 1/2/4, parity at 8, binary faster from 16+) to avoid binary-search overhead on tiny sorted Coverage sets. No new performance claim is made until the updated benchmark matrix is collected.
+
+**Acceptance:** Sorted parser-produced sets match and reject glyphs identically across the small-set linear and large-set binary paths; unsorted sets preserve their existing linear semantics; updated benchmarks confirm the crossover without regressing wide Coverage.
+
+---
+
 ## Stage 424 — Enforce the encoded uint16 GPOS lookup-record count limit (2026-12-28)
 
 - [x] Reject parser helper counts above 65,535 even when the supplied byte slice has a matching 4-byte-per-record length.
