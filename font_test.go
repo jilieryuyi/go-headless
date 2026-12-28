@@ -30378,6 +30378,54 @@ func TestGPOSContextualLookupWithoutRecordsSkipsTransactionCopy(t *testing.T) {
 	}
 }
 
+func TestGPOSContextualWholeLookupKeepsCallerVariationCacheIsolatedOnSuccess(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	callerCache := gposVariationDeviceCache{
+		outerIndices: [32]uint16{9},
+		innerIndices: [32]uint16{9},
+		values:       [32]gposDeviceAdjustment{{Delta: 99, Variation: true}},
+		count:        1,
+	}
+	beforeCache := callerCache
+	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &callerCache}
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	clusters := []ShapedCluster{
+		{GlyphID: 5, HasGlyph: true, Advance: 10},
+		{GlyphID: 6, HasGlyph: true, Advance: 8},
+	}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{{
+				Input: [][]uint16{{5}, {6}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+			}},
+		},
+		{
+			lookupListIndex: 1,
+			format1: map[uint32]gposPairAdjustment{
+				uint32(5)<<16 | uint32(6): {
+					Devices: [8]*gposDeviceTable{nil, nil, device},
+				},
+			},
+		},
+	}
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1, context); err != nil {
+		t.Fatalf("successful contextual Lookup: %v", err)
+	}
+	if clusters[0].Advance != 14 {
+		t.Fatalf("contextual PairPos advance = %v, want 14", clusters[0].Advance)
+	}
+	if !reflect.DeepEqual(callerCache, beforeCache) {
+		t.Fatalf("successful contextual Lookup mutated caller-owned VariationIndex cache: got %#v, want %#v",
+			callerCache, beforeCache)
+	}
+}
+
 func TestGPOSContextualWholeLookupRollsBackNestedPairVariationCacheOnLaterError(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
