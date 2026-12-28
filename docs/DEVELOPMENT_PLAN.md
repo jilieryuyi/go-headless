@@ -15903,3 +15903,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** TEST EXPECTATION CORRECTED FROM USER FEEDBACK; runtime revalidation pending. CI remains ignored.
 
 **Commit:** `b1d9a6bb1bb9bcfa028a8875e0aad29db3947e6d`.
+
+
+## Font Stage 4352 — keep nil GPOS attachment Lookups side-effect free (2026-12-28)
+
+- [x] Inspect the public MarkToBase, MarkToLigature, and MarkToMark Lookup wrappers and confirm that a nil subtable returned early only in the in-place helper, after the wrapper had already allocated an operation-local VariationIndex cache.
+- [x] Make all three public wrappers return immediately when either the shaped run or the Lookup is nil, preserving the no-op contract and avoiding empty cache publication or journal replacement.
+- [x] Add `TestGPOSNilAttachmentLookupsAreSideEffectFree` to the existing `font_test.go`; cover all three attachment types, unchanged clusters, unchanged caller journals, and a nil caller cache remaining nil.
+- [ ] Run gofmt and the focused nil-Lookup, cache-publication, rollback, and repeated child-cache tests locally.
+- [ ] Run the full local Go suite after focused tests pass. CI results remain ignored.
+
+**Status:** IMPLEMENTATION AND REGRESSION COMMITTED; local Go formatting and runtime validation have not been executed in this environment. Do not mark complete until local test feedback confirms the change.
+
+**Acceptance:** A nil attachment Lookup is a strict no-op: no error, no glyph mutation, no caller journal mutation, and no VariationIndex cache allocation/publication. No new test file is added.

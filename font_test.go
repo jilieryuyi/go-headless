@@ -54438,3 +54438,54 @@ func TestOpenTypeGSUBParentContextRemapsAfterNestedChainEmptyMultiple(t *testing
 		t.Fatalf("nested deletion lost the surviving source cluster boundary metadata: %#v", clusters)
 	}
 }
+
+
+// TestGPOSNilAttachmentLookupsAreSideEffectFree verifies that absent
+// MarkToBase, MarkToLigature, and MarkToMark subtables do not publish an
+// empty VariationIndex cache or replace caller-owned attachment journals.
+func TestGPOSNilAttachmentLookupsAreSideEffectFree(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}}}},
+	}
+	apply := func(name string, operation func(*ShapedText, *gposPairLookup, *gposDeviceContext) error) {
+		t.Run(name, func(t *testing.T) {
+			shaped := &ShapedText{Clusters: []ShapedCluster{
+				{GlyphID: 1, HasGlyph: true, Advance: 10, XOffset: 2, YOffset: 3},
+				{GlyphID: 2, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 6},
+			}}
+			beforeClusters := append([]ShapedCluster(nil), shaped.Clusters...)
+			flags := &gposPairLookup{
+				matchedAttachmentGlyphs: map[int]bool{1: true, 9: false},
+				priorMarkToBaseAttachments: map[int]bool{2: true},
+				matchedCursivePairs: map[uint64]bool{0x10002: true},
+			}
+			beforeFlags := cloneGPOSAttachmentLookupFlags(flags)
+			context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
+
+			if err := operation(shaped, flags, context); err != nil {
+				t.Fatalf("nil attachment Lookup returned an error: %v", err)
+			}
+			if context.variationCache != nil {
+				t.Fatalf("nil attachment Lookup published an empty VariationIndex cache: %#v", context.variationCache)
+			}
+			if !reflect.DeepEqual(shaped.Clusters, beforeClusters) {
+				t.Fatalf("nil attachment Lookup changed clusters: got %#v, want %#v", shaped.Clusters, beforeClusters)
+			}
+			if !reflect.DeepEqual(flags, beforeFlags) {
+				t.Fatalf("nil attachment Lookup changed caller journals: got %#v, want %#v", flags, beforeFlags)
+			}
+		})
+	}
+
+	apply("MarkToBase", func(shaped *ShapedText, flags *gposPairLookup, context *gposDeviceContext) error {
+		return applyOpenTypeMarkToBaseWithLookup(shaped, nil, flags, 1, context)
+	})
+	apply("MarkToLigature", func(shaped *ShapedText, flags *gposPairLookup, context *gposDeviceContext) error {
+		return applyOpenTypeMarkToLigatureWithLookup(shaped, nil, flags, 1, context)
+	})
+	apply("MarkToMark", func(shaped *ShapedText, flags *gposPairLookup, context *gposDeviceContext) error {
+		return applyOpenTypeMarkToMarkWithLookup(shaped, nil, flags, 1, context)
+	})
+}

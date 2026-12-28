@@ -2869,7 +2869,7 @@ func gposAttachmentOperationDeviceContext(context *gposDeviceContext) (*gposDevi
 }
 
 func applyOpenTypeMarkToLigatureWithLookup(shaped *ShapedText, lookup *gposMarkLigatureLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil { return nil }
+	if shaped == nil || lookup == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
@@ -3686,7 +3686,7 @@ func applyOpenTypeMarkToBase(shaped *ShapedText, lookup *gposMarkBaseLookup, sca
 }
 
 func applyOpenTypeMarkToBaseWithLookup(shaped *ShapedText, lookup *gposMarkBaseLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil { return nil }
+	if shaped == nil || lookup == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
@@ -4097,7 +4097,7 @@ func applySelectedGPOSMarkToMarkSubtableInPlace(shaped *ShapedText, lookup *gpos
 }
 
 func applyOpenTypeMarkToMarkWithLookup(shaped *ShapedText, lookup *gposMarkMarkLookup, flags *gposPairLookup, scale float64, deviceContexts ...*gposDeviceContext) error {
-	if shaped == nil { return nil }
+	if shaped == nil || lookup == nil { return nil }
 	staged := &ShapedText{Clusters: append([]ShapedCluster(nil), shaped.Clusters...)}
 	stagedFlags := cloneGPOSAttachmentLookupFlags(flags)
 	deviceContext := firstGPOSDeviceContext(deviceContexts)
