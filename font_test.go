@@ -56332,6 +56332,78 @@ func TestGPOSNestedContextualLookupFlagsFilterMarkClasses(t *testing.T) {
 
 
 
+
+// TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses verifies
+// that a referenced ContextPos or ChainContextPos applies its own
+// IgnoreBaseGlyphs and IgnoreLigatures flags independently of its parent.
+func TestGPOSNestedContextualLookupFlagsFilterBaseAndLigatureClasses(t *testing.T) {
+	tests := []struct {
+		name    string
+		chained bool
+		flag    uint16
+		class   uint16
+	}{
+		{name: "ContextPos ignores base", flag: 0x0002, class: 1},
+		{name: "ChainContextPos ignores base", chained: true, flag: 0x0002, class: 1},
+		{name: "ContextPos ignores ligature", flag: 0x0004, class: 2},
+		{name: "ChainContextPos ignores ligature", chained: true, flag: 0x0004, class: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			gdef := &gposGlyphDefinition{
+				glyphClasses:     []uint16{0, tt.class},
+				hasGlyphClassDef: true,
+			}
+			clusters := []ShapedCluster{{GlyphID: 1, HasGlyph: true}}
+			parent := gposPairLookup{
+				lookupListIndex: 0,
+				contextual: []gposContextRule{{
+					Input:   [][]uint16{{1}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				}},
+			}
+			nestedRule := gposContextRule{
+				Input:   [][]uint16{{1}},
+				Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+			}
+			nested := gposPairLookup{
+				lookupListIndex: 1,
+				lookupFlag:      tt.flag,
+				glyphDefinition: gdef,
+			}
+			if tt.chained {
+				nested.chainedContextual = []gposContextRule{nestedRule}
+			} else {
+				nested.contextual = []gposContextRule{nestedRule}
+			}
+			child := gposPairLookup{
+				lookupListIndex: 2,
+				single:          map[uint16]gposPairAdjustment{1: {XPlacement: 29}},
+			}
+			lookups := []gposPairLookup{parent, nested, child}
+
+			control := append([]ShapedCluster(nil), clusters...)
+			lookups[1].lookupFlag = 0
+			if err := applyGPOSContextualLookup(control, lookups, 0, 1); err != nil {
+				t.Fatalf("execute unfiltered nested control: %v", err)
+			}
+			if control[0].XOffset != 29 {
+				t.Fatalf("unfiltered nested control XOffset = %g, want 29", control[0].XOffset)
+			}
+
+			lookups[1].lookupFlag = tt.flag
+			got := append([]ShapedCluster(nil), clusters...)
+			if err := applyGPOSContextualLookup(got, lookups, 0, 1); err != nil {
+				t.Fatalf("execute nested lookup with flag %#x: %v", tt.flag, err)
+			}
+			if !reflect.DeepEqual(got, clusters) {
+				t.Fatalf("nested lookup did not apply its own glyph-class filter: got %#v, want unchanged %#v", got, clusters)
+			}
+		})
+	}
+}
+
+
 // TestOpenTypeGPOSNestedContextualLookupAcceptsRightToLeftFlag verifies that
 // referenced ContextPos and ChainContextPos Lookups accept the defined
 // RightToLeft flag while continuing to execute their nested SinglePos child.
