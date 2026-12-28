@@ -20831,6 +20831,17 @@ func TestGPOSVariationDeviceCacheCapacityPreservesUncachedEvaluation(t *testing.
 	}
 }
 
+func TestGPOSVariationDeviceCacheRejectsNilReceiver(t *testing.T) {
+	device := &gposDeviceTable{VariationIndex: true, OuterIndex: 1, InnerIndex: 2}
+	var cache *gposVariationDeviceCache
+	if _, err := cache.evaluate(device, &gposDeviceContext{}); err == nil {
+		t.Fatal("VariationIndex evaluation unexpectedly succeeded with a nil cache receiver")
+	}
+	if value, err := cache.evaluate(nil, nil); err != nil || value != (gposDeviceAdjustment{}) {
+		t.Fatalf("nil Device evaluation with nil cache = (%+v, %v), want zero adjustment and no error", value, err)
+	}
+}
+
 func TestGPOSVariationDeviceCacheRejectsNilContext(t *testing.T) {
 	devices := []*gposDeviceTable{
 		{VariationIndex: true, OuterIndex: 0, InnerIndex: 0},
