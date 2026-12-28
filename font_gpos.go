@@ -546,14 +546,6 @@ func (cache *gposVariationDeviceCache) matchesContext(context *gposDeviceContext
 }
 
 func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context *gposDeviceContext) (gposDeviceAdjustment, error) {
-	if context.Store != nil {
-		// A cache hit bypasses itemVariationStore.evaluateDelta, so validate
-		// normalized coordinates before consulting memoized values as well.
-		if err := validateNormalizedVariationCoordinates(context.Store.AxisCount, context.Coordinates); err != nil {
-			return gposDeviceAdjustment{}, err
-		}
-	}
-
 	if device == nil {
 		return gposDeviceAdjustment{}, nil
 	}
@@ -566,10 +558,25 @@ func (cache *gposVariationDeviceCache) evaluate(device *gposDeviceTable, context
 	if !device.VariationIndex {
 		return evaluateOpenTypeDeviceAdjustment(device, context.PPEM, context.Store, context.Coordinates)
 	}
+	if context.Store != nil {
+		// A cache hit bypasses itemVariationStore.evaluateDelta, so validate
+		// normalized coordinates before consulting memoized values as well.
+		if err := validateNormalizedVariationCoordinates(context.Store.AxisCount, context.Coordinates); err != nil {
+			return gposDeviceAdjustment{}, err
+		}
+	}
 	if cache.count < 0 || cache.count > len(cache.outerIndices) ||
 		(!cache.contextSet && (cache.count != 0 || cache.store != nil || cache.coordinates != nil)) ||
 		(cache.contextSet && (cache.count == 0 || cache.store == nil)) {
 		return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache state")
+	}
+	if cache.contextSet {
+		// The cache's coordinate snapshot is part of its identity. Treat
+		// malformed retained metadata as corruption instead of silently
+		// discarding and rebinding it to the caller's current context.
+		if err := validateNormalizedVariationCoordinates(cache.store.AxisCount, cache.coordinates); err != nil {
+			return gposDeviceAdjustment{}, errors.New("goheadless: invalid GPOS VariationIndex cache coordinates")
+		}
 	}
 	for i := 0; i < cache.count; i++ {
 		if !cache.values[i].Variation || math.IsNaN(cache.values[i].Delta) || math.IsInf(cache.values[i].Delta, 0) {
