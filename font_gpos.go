@@ -2378,19 +2378,12 @@ func applyGPOSBaseMarkAttachmentsInPlace(shaped *ShapedText, lookups []gposPairL
 	// in the outer positioning pass, so relying on the later contextual
 	// executor would allow a reserved LookupFlag on a sibling subtable to be
 	// observed only after this phase had already positioned glyphs.
-	validatedLookups := make(map[int]bool)
 	for _, lookup := range lookups {
-		if !lookup.featureSelected || validatedLookups[lookup.lookupListIndex] {
+		if !lookup.featureSelected {
 			continue
 		}
-		validatedLookups[lookup.lookupListIndex] = true
-		for _, sibling := range lookups {
-			if sibling.lookupListIndex != lookup.lookupListIndex {
-				continue
-			}
-			if err := validateGPOSLookupExecutionFlag(sibling); err != nil {
-				return err
-			}
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
 		}
 	}
 	type markOrigin struct{ x, y float64 }
