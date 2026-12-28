@@ -1,3 +1,16 @@
+## Stage 369 — Revert GPOS contextual directional-scan regression (2026-12-28)
+
+- [x] Compare the failing matcher against the pre-optimization implementation from commit `ae4cf071`.
+- [x] Restore the proven lookup-visible glyph stream matcher, including original-cluster index mapping and LookupFlag treatment of the current glyph.
+- [x] Keep all ChainContextPos Format 1/2/3 and referenced-lookup regressions in the existing `font_test.go`.
+- [ ] Obtain user local validation with `go test ./... -json -timeout=300s`; CI is ignored.
+
+**Status:** IN_PROGRESS — reverted the directional cursor matcher after the user's repeated 14-failure report. Stage 368's lookahead cursor adjustment did not resolve the failures; the matcher is now restored to the earlier full visible-stream implementation rather than layering further speculative cursor changes.
+
+**Acceptance:** Selected ChainContextPos Format 1/2/3 matches and referenced SinglePos dispatch pass; LookupFlag-skipped glyphs, non-glyph clusters, backtrack ordering, and original cluster indices retain their established behavior.
+
+---
+
 ## Stage 368 — Restore GPOS ChainContextPos lookahead cursor semantics (2026-12-28)
 
 - [x] Trace the reported Format 1/2/3 dispatch failures to the shared contextual matcher.
