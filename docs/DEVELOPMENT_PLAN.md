@@ -1,3 +1,19 @@
+## Font Stage 4422 — four-level PairPos VariationIndex rollback (2026-12-29)
+
+- [x] Audit existing nested-grandchild cache rollback, whole-Lookup cache rollback, and caller-coordinate isolation tests.
+- [x] Identify the remaining composition gap: VariationIndex rollback is covered in nested contextual paths, but not combined with the four-level PairPos neighbor rollback case.
+- [x] Add `TestGPOSFourLevelContextualPairVariationCacheRollsBackOnDeepFailure` to the existing `font_test.go`.
+- [x] Add a successful control proving the deepest PairPos changes both pair placements and applies the VariationIndex advance delta.
+- [x] Add a later missing descendant LookupList reference and assert full glyph rollback, caller-cache preservation, and coordinate backing-storage identity.
+- [ ] Run gofmt and the focused four-level VariationIndex rollback test locally.
+- [ ] Run the full Go test suite locally. Ignore all CI results.
+
+**Status:** Added a four-level ContextPos → ChainContextPos → ContextPos → PairPos regression. Its successful control expects XOffsets 44/48 and first-glyph Advance 16 from the VariationIndex delta. The failure path performs the same leaf PairPos before a later descendant record references LookupList index 99, then verifies the full cluster snapshot, caller cache contents, and both cache/coordinate storage identities remain unchanged. No production-code change is justified by the current audit. Local gofmt and tests remain pending.
+
+**Acceptance:** A deep PairPos VariationIndex cache entry and both pair-glyph positioning changes must remain transaction-local and be discarded together if any later descendant record fails.
+
+---
+
 ## Font Stage 4421 — four-level PairPos neighbor rollback (2026-12-29)
 
 - [x] Review existing nested PairPos neighbor and VariationIndex rollback regressions.
