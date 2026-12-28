@@ -37258,6 +37258,8 @@ func FuzzOpenTypeCoverageFormat1(f *testing.F) {
 		{0, 1, 0, 3, 0, 2, 0, 2, 0, 5},
 		{0, 1, 0, 2, 0, 7, 0, 3},
 		{0, 1, 0, 1, 0, 8},
+		{0, 1, 0, 1, 0xff, 0xfe}, // highest glyph representable by glyphCount=65535
+		{0, 1, 0, 1, 0xff, 0xff}, // exclusive upper bound: must be rejected
 		nil,
 	} {
 		f.Add(seed, uint16(16))
@@ -37333,6 +37335,8 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 		{0, 2, 0, 0},
 		{0, 2, 0, 1, 0, 4, 0, 2, 0, 0},
 		{0, 2, 0, 1, 0, 4, 0, 5, 0, 1},
+		{0, 2, 0, 1, 0xff, 0xfd, 0xff, 0xfe, 0, 0}, // highest valid range under glyphCount=65535
+		{0, 2, 0, 1, 0xff, 0xff, 0xff, 0xff, 0, 0}, // range at exclusive upper bound: must be rejected
 		nil,
 	} {
 		f.Add(seed, uint16(16))
@@ -37403,6 +37407,44 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 				glyphs, splitGlyphs, splitErr, data)
 		}
 	})
+}
+
+func TestOpenTypeCoverageGlyphIndexUpperBoundary(t *testing.T) {
+	cases := []struct {
+		name string
+		data []byte
+		wantErr bool
+	}{
+		{
+			name: "Format 1 accepts highest glyph below exclusive bound",
+			data: []byte{0, 1, 0, 1, 0xff, 0xfe},
+		},
+		{
+			name: "Format 1 rejects exclusive upper bound",
+			data: []byte{0, 1, 0, 1, 0xff, 0xff},
+			wantErr: true,
+		},
+		{
+			name: "Format 2 accepts highest glyph below exclusive bound",
+			data: []byte{0, 2, 0, 1, 0xff, 0xfd, 0xff, 0xfe, 0, 0},
+		},
+		{
+			name: "Format 2 rejects exclusive upper bound",
+			data: []byte{0, 2, 0, 1, 0xff, 0xff, 0xff, 0xff, 0, 0},
+			wantErr: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			glyphs, err := parseOpenTypeCoverage(tc.data, 65535)
+			if (err != nil) != tc.wantErr {
+				t.Fatalf("parseOpenTypeCoverage error=%v, wantErr=%v; glyphs=%v", err, tc.wantErr, glyphs)
+			}
+			if !tc.wantErr && (len(glyphs) == 0 || glyphs[len(glyphs)-1] != 65534) {
+				t.Fatalf("accepted boundary coverage ends at %v, want glyph 65534", glyphs)
+			}
+		})
+	}
 }
 
 func FuzzOpenTypeCoverageTableSize(f *testing.F) {
