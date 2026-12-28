@@ -43479,7 +43479,7 @@ func TestBuildGPOSContextualDependenciesIndexThreshold(t *testing.T) {
 }
 
 func TestBuildGPOSContextualDependenciesPreservesUniqueOrderAndRecordMapping(t *testing.T) {
-	for _, uniqueCount := range []int{1, 4, 16, 128, 1024} {
+	for _, uniqueCount := range []int{1, 4, 8, 9, 16, 17, 32, 33, 64, 65, 128, 1024} {
 		t.Run(fmt.Sprintf("unique_%d", uniqueCount), func(t *testing.T) {
 			const recordCount = 1024
 			records := make([]gposLookupRecord, recordCount)
