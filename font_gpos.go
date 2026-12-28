@@ -284,6 +284,19 @@ func nextGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLoo
 	return -1
 }
 
+// previousGPOSLookupGlyph finds the previous glyph participating in a lookup.
+// PosLookupRecords target the glyph at SequenceIndex, which may be the right
+// endpoint of a CursivePos pair; that case must inspect the preceding visible
+// glyph rather than requiring a following glyph.
+func previousGPOSLookupGlyph(clusters []ShapedCluster, start int, lookup gposPairLookup) int {
+	for i := start; i >= 0; i-- {
+		if clusters[i].HasGlyph && !gposLookupIgnoresGlyph(lookup, clusters[i].GlyphID) {
+			return i
+		}
+	}
+	return -1
+}
+
 // validateGPOSLookupFlag checks the reserved LookupFlag bits and resolves the
 // MarkFilteringSet reference against the GDEF table associated with the font.
 func validateOpenTypeLookupFlag(tag string, flag, markFilteringSet uint16, gdef *gposGlyphDefinition) error {
@@ -1673,7 +1686,14 @@ func applyGPOSReferencedLookupAtValidatedEntry(clusters []ShapedCluster, allLook
 			leftIndex := target
 			if gposLookupIgnoresGlyph(lookup, clusters[leftIndex].GlyphID) { continue }
 			rightIndex := nextGPOSLookupGlyph(clusters, leftIndex+1, lookup)
-			if rightIndex < 0 { continue }
+			if rightIndex < 0 {
+				// A PosLookupRecord applies at its target glyph. For CursivePos
+				// that target can be the second glyph of an attachment pair, so
+				// fall back to the preceding glyph in the child's visible stream.
+				leftIndex = previousGPOSLookupGlyph(clusters, target-1, lookup)
+				if leftIndex < 0 { continue }
+				rightIndex = target
+			}
 			pairKey := uint64(uint32(leftIndex))<<32 | uint64(uint32(rightIndex))
 			matched := make(map[uint64]bool)
 			for i := 0; i < len(clusters); i++ {
