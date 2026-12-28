@@ -1,12 +1,13 @@
 ## Stage 285 — Seed GPOS Coverage Format 2 fuzzing with maximum record count (2026-12-28)
 
-- [ ] Add a generated Format 2 fuzz seed containing 65,535 ordered one-glyph ranges for glyph IDs 0 through 65,534.
-- [ ] Assign each range its matching sequential `StartCoverageIndex` and use `glyphCount=65535`.
-- [ ] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for range bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
-- [ ] Keep the generated seed in the existing `font_test.go`; no new test file, production change, or dependency.
+- [x] Add a generated Format 2 fuzz seed containing 65,535 ordered one-glyph ranges for glyph IDs 0 through 65,534.
+- [x] Assign each range its matching sequential `StartCoverageIndex` and use `glyphCount=65535`.
+- [x] Reuse the existing `FuzzOpenTypeCoverageFormat2` invariants for range bounds, ordering, index continuity, deterministic decoding, and alternate segmentation.
+- [x] Keep the generated seed in the existing `font_test.go`; no new test file, production change, or dependency.
+- [x] Commit directly to `main`: `8852efcf`.
 - [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** TODO — maximum record count has a focused regression, but the equivalent case is not yet included in the Format 2 fuzz corpus.
+**Status:** IN_PROGRESS — maximum-record-count fuzz seed is implemented; user-local full-suite validation remains pending.
 
 **Acceptance:** The generated maximum-record-count seed is accepted by the Format 2 fuzz target and satisfies every existing parser invariant.
 
