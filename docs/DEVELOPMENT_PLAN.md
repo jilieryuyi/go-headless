@@ -1,3 +1,21 @@
+## Font Stage 4261 — Nested MarkFilteringSet expansion preserves parent SequenceIndex (2026-12-28)
+
+- [x] Add a nested ChainContextSubst regression where the nested lookup uses its own `UseMarkFilteringSet` flag and selected GDEF MarkGlyphSet.
+- [x] Put a Mark glyph outside the selected set between the nested lookup's visible input glyphs; the parent context explicitly includes that mark.
+- [x] Expand the nested lookup's later visible input through MultipleSubst.
+- [x] Apply a subsequent parent-level LookupRecord to a later original SequenceIndex and assert it still reaches the intended glyph after nested expansion.
+- [x] Assert exact glyph and source-text order, including preservation of the filtered mark.
+- [x] Keep the regression in existing `font_test.go`; no new test file and no production change.
+- [x] Commit directly to `main`: `0e21178dbd08bc277670bf55403213ece00b4296`.
+- [ ] Run `gofmt -w font_test.go` and the focused nested MarkFilteringSet remapping test locally.
+- [ ] Run the Stage 4258–4261 focused contextual expansion/filtering tests, then the full local suite. CI results are ignored.
+
+**Status:** IN_PROGRESS — nested filtering/expansion regression committed; local formatting, compilation, and runtime results have not yet been reported.
+
+**Acceptance:** A nested ChainContextSubst applies its own MarkFilteringSet while skipping excluded marks, and its MultipleSubst expansion does not corrupt the enclosing contextual lookup's original SequenceIndex mapping.
+
+---
+
 ## Font Stage 4260 — Correct GDEF class indices in contextual mark-filter regressions (2026-12-28)
 
 - [x] Review the new MarkFilteringSet fixture against the GDEF GlyphClassDef indexing rule (the class array is indexed by GlyphID).
