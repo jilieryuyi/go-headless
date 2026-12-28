@@ -5,6 +5,8 @@
 - [x] Keep SinglePos-only transactions on the compact target-only journal path without allocating PairPos index slices.
 - [x] Preserve PairPos neighbor ordering, duplicate snapshots, exact journal capacity, and reverse rollback.
 - [x] Reuse existing contextual SinglePos/PairPos rollback tests and whole-Lookup benchmarks in `font_test.go`; no new test file or dependency.
+- [x] Commit the implementation directly to `main`: `fbe32819` (optimization), `8ddd7208` (cleanup).
+- [x] Commit this plan entry directly to `main`: `cff619d5`.
 - [ ] Obtain user-local focused `TestGPOSContextual` and full `go test ./... -json -timeout=300s` validation.
 - [ ] Benchmark `BenchmarkOpenTypeContextualWholeLookupTransaction` for SinglePos and PairPos and compare allocation counts with the Stage 395 baseline.
 
