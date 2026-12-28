@@ -4,11 +4,25 @@
 - [x] Give each subtable a distinct SinglePos dependency and adjustment so the winner is observable.
 - [x] Assert only the first encoded matching subtable executes; the later matching subtable must not apply its different adjustment.
 - [x] Keep the regression in the existing `font_test.go`; no production-code change or new test file.
+- [x] Obtain user-reported `go test ./... -json -timeout=300s` validation; user confirmed all tests pass (2026-12-28). CI is ignored.
+
+**Status:** COMPLETED — USER-REPORTED FULL-SUITE PASS (2026-12-28). Binary-level ContextPos first-match short-circuit behavior is verified with distinct positioning dependencies.
+
+**Acceptance:** For a valid GPOS Lookup with multiple matching ContextPos subtables, only the first matching subtable in encoded order applies its referenced positioning action.
+
+---
+
+## Font Stage 4110 — Verify first-match precedence across real ChainContextPos binary subtables (2026-12-28)
+
+- [x] Build a real selected GPOS type-8 Lookup containing two encoded ChainContextPos Format 3 subtables, both matching the same input glyph.
+- [x] Give each subtable a distinct SinglePos dependency and adjustment so the winning subtable is observable.
+- [x] Assert only the first encoded matching ChainContextPos subtable executes and the later dependency does not alter positioning.
+- [x] Keep the regression in the existing `font_test.go`; no production-code change or new test file.
 - [ ] Obtain user-reported `go test ./... -json -timeout=300s` validation. CI is ignored.
 
-**Status:** REGRESSION COMMITTED — awaiting user-local validation. Complements Stage 4108's non-match fallthrough check with a binary-level first-match short-circuit assertion.
+**Status:** IN PROGRESS — binary-level ChainContextPos first-match regression committed; awaiting user-local full-suite validation. CI is ignored.
 
-**Acceptance:** For a valid GPOS Lookup with multiple matching subtables, only the first matching subtable in encoded order applies its referenced positioning action.
+**Acceptance:** For a valid GPOS type-8 Lookup with multiple matching ChainContextPos subtables, the first matching subtable in encoded order applies exactly one referenced positioning action; later matching subtables are not executed.
 
 ---
 
