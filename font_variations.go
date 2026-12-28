@@ -1189,11 +1189,11 @@ func (store *itemVariationStore) evaluateDelta(outerIndex, innerIndex uint16, co
 	}
 	for i, regionIndex := range data.RegionIndices {
 		if int(regionIndex) >= len(store.Regions) {
-			return 0, fmt.Errorf("goheadless: ItemVariationData region index %d out of range", regionIndex)
+			return 0, fmt.Errorf("goheadless: ItemVariationData region index %d out of range (outer index %d inner index %d region slot %d)", regionIndex, outerIndex, innerIndex, i)
 		}
 		scalar, err := variationRegionScalar(store.Regions[regionIndex], coordinates)
 		if err != nil {
-			return 0, err
+			return 0, fmt.Errorf("goheadless: ItemVariationData outer index %d inner index %d region index %d slot %d: %w", outerIndex, innerIndex, regionIndex, i, err)
 		}
 		result += float64(data.Deltas[innerIndex][i]) * scalar
 	}
