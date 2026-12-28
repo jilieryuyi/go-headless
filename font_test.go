@@ -51665,6 +51665,9 @@ func TestOpenTypeGSUBChainContextRejectsEveryIgnoredStartClass(t *testing.T) {
 				{GlyphID: 6, Text: "later-visible", HasGlyph: true, Advance: 17, XOffset: 8, YOffset: 9, LigatureComponents: []string{"later-visible"}},
 			}
 			before := append([]ShapedCluster(nil), clusters...)
+			for i := range before {
+				before[i].LigatureComponents = append([]string(nil), before[i].LigatureComponents...)
+			}
 			rule := &openTypeChainContextSubstitutionRule{
 				Input:   [][]uint16{{6}},
 				Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
