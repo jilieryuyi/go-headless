@@ -37555,6 +37555,40 @@ func TestOpenTypeCoverageFormat2RejectsTruncatedMaximumRecordCount(t *testing.T)
 	}
 }
 
+func TestOpenTypeCoverageAcceptsEmptySupportedFormats(t *testing.T) {
+	for _, format := range []uint16{1, 2} {
+		t.Run(fmt.Sprintf("format_%d", format), func(t *testing.T) {
+			data := make([]byte, 4)
+			binary.BigEndian.PutUint16(data[0:2], format)
+
+			glyphs, err := parseOpenTypeCoverage(data, 65535)
+			if err != nil {
+				t.Fatalf("empty Coverage Format %d rejected: %v", format, err)
+			}
+			if len(glyphs) != 0 {
+				t.Fatalf("empty Coverage Format %d decoded %d glyphs, want none", format, len(glyphs))
+			}
+		})
+	}
+}
+
+func TestOpenTypeCoverageRejectsUnsupportedFormats(t *testing.T) {
+	for _, format := range []uint16{0, 3, 0xffff} {
+		t.Run(fmt.Sprintf("format_%d", format), func(t *testing.T) {
+			data := make([]byte, 4)
+			binary.BigEndian.PutUint16(data[0:2], format)
+
+			glyphs, err := parseOpenTypeCoverage(data, 65535)
+			if err == nil {
+				t.Fatalf("unsupported Coverage format %d accepted with glyphs %v", format, glyphs)
+			}
+			if len(glyphs) != 0 {
+				t.Fatalf("unsupported Coverage format %d returned partial glyphs %v", format, glyphs)
+			}
+		})
+	}
+}
+
 func TestOpenTypeCoverageFormat2RejectsTruncatedHeaders(t *testing.T) {
 	for length := 0; length < 4; length++ {
 		t.Run(fmt.Sprintf("header_length_%d", length), func(t *testing.T) {
