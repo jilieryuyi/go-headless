@@ -12,6 +12,19 @@ Stage 316 — Fuzz ClassDef header truncation and offset boundaries (2026-12-28)
 
 **Acceptance:** Both parsers safely reject incomplete headers; the generic offset parser rejects out-of-buffer and extreme offsets without panics or wrapped reads.
 
+## Stage 318 — Reject undefined GDEF minor version 1 (2026-12-28)
+
+- [x] Restrict the GDEF parser to standardized versions 1.0, 1.2, and 1.3; reject 1.1 instead of silently interpreting it as a 1.0-shaped header.
+- [x] Add direct parser coverage for accepted versions 1.0/1.2/1.3 and rejected versions 1.1/1.4 in the existing `font_gdef_test.go`.
+- [x] Add the undefined 1.1 version to the existing GDEF fuzz corpus and assert only standardized minor versions can be accepted.
+- [x] Keep production changes localized to `font_gpos.go`; no new files or dependencies.
+- [x] Commit directly to `main`: `8091f22a`, `fe1bc4c9`, `909480b6`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — parser strictness and regression/fuzz coverage are committed; awaiting user-local full-suite validation.
+
+**Acceptance:** GDEF 1.0, 1.2, and 1.3 parse with their respective header lengths; undefined 1.1 and unsupported 1.4 are rejected explicitly.
+
 ## Stage 317 — Fuzz GDEF MarkAttachClassDef integration boundaries (2026-12-28)
 
 - [x] Add valid GDEF 1.0 seeds embedding MarkAttachClassDef Format 1 and sparse Format 2 tables.
