@@ -12,6 +12,8 @@
 
 **Status:** IN_PROGRESS — regression committed to `main`; local formatting and execution remain pending.
 
+**Commit:** `9377b979b240ea809ea15e16e90f3e562bfb2c87`.
+
 **Acceptance:** Repeated records for a parent SequenceIndex continue to resolve to the first output of a nested MultipleSubst expansion, without shifting later source inputs or corrupting cluster metadata.
 
 
