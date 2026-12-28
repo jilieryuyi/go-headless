@@ -1,12 +1,24 @@
+## Stage 276 — Verify exact GPOS Coverage table extents (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeCoverageSizeMatchesDecoder` target to derive the exact encoded extent from the accepted Coverage format and record count.
+- [x] Require `openTypeCoverageTableSize` to match that exact extent for every table accepted by the decoder.
+- [x] Verify a non-empty accepted table is rejected when truncated by one byte at its declared extent.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — exact preflight/decoder extent agreement and one-byte truncation checks are added; user-local full-suite validation is pending.
+
+**Acceptance:** For every accepted Coverage table, preflight size must equal its exact format-derived encoded extent, and removing any byte from that extent must make decoding fail.
+
 ## Stage 275 — Differential-check GPOS Coverage Format 1 and Format 2 (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeCoverageFormat1` target to encode accepted sorted glyph sequences as contiguous Format 2 ranges.
 - [x] Assign each range its expanded sequence's starting coverage index and decode the alternate representation.
 - [x] Compare Format 1 and Format 2 decoded glyph sequences exactly, including empty coverage and discontiguous glyph runs.
 - [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] Obtain user-local `go test ./... -json -timeout=300s` validation — user confirmed all tests passed on 2026-12-28. CI is ignored.
 
-**Status:** IN_PROGRESS — Format 1/Format 2 differential representation coverage is added; user-local full-suite validation is pending.
+**Status:** COMPLETED AND LOCALLY VALIDATED — Format 1/Format 2 differential representation coverage passed the user-local full suite on 2026-12-28.
 
 **Acceptance:** Every accepted Format 1 glyph sequence must decode identically when represented as maximally coalesced Format 2 contiguous ranges with correct `StartCoverageIndex` values.
 
