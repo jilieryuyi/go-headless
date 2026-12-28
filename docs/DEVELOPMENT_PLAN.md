@@ -12866,3 +12866,18 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — same-Lookup cross-type Mark attachment match-state regression committed; local verification pending.
 
 **Acceptance:** MarkToBase and MarkToLigature subtables belonging to one LookupList entry share one first-match journal; a later subtable must not reposition an already matched mark.
+
+
+
+### Stage 4193 — Verify MarkToBase adjustments accumulate across distinct Lookups (2026-12-28)
+
+- [x] Add two selected MarkToBase LookupList entries that both attach the same mark to the same base.
+- [x] Use distinct base/mark anchor coordinates so the second Lookup must compose with the first result rather than replace it.
+- [x] Assert the final offsets are the additive result \`(27, 45)\`.
+- [x] Reuse \`font_test.go\`; no new test file or dependency.
+- [x] Commit regression directly to \`main\`: \`544d83e60db5f10cdd4a90fb2ebbe6ebe4e9a5c2\`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — distinct-Lookup MarkToBase accumulation regression committed; local verification pending.
+
+**Acceptance:** Distinct MarkToBase LookupList entries accumulate their positioning adjustments, while each Lookup retains its own first-match state.
