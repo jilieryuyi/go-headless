@@ -35539,6 +35539,49 @@ func TestGPOSMarkToMarkRunsAfterBaseAttachment(t *testing.T) {
 		t.Fatalf("child MarkToMark offset = (%g,%g), want (8,23) including parent displacement", got.XOffset, got.YOffset)
 	}
 }
+	// A second MarkToMark Lookup must use the first Lookup's resolved mark
+	// origin as its parent, rather than the parent's phase-entry offset.
+	chained := &ShapedText{Clusters: []ShapedCluster{
+		{GlyphID: 10, HasGlyph: true, Advance: 4, XOffset: 5, YOffset: 7},
+		{GlyphID: 20, HasGlyph: true, Advance: 6, XOffset: 90, YOffset: 91},
+		{GlyphID: 30, HasGlyph: true, XOffset: -90, YOffset: -91},
+	}}
+	chainedLookups := []gposPairLookup{
+		{
+			lookupListIndex: 11,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					20: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 1, Y: 2}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					10: {{AnchorFormat: 1, X: 10, Y: 20}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 12,
+			featureSelected: true,
+			markMark: &gposMarkMarkLookup{
+				marks: map[uint16]gposMarkBaseRecord{
+					30: {Class: 0, Anchor: gposMarkBaseAnchor{AnchorFormat: 1, X: 2, Y: 3}},
+				},
+				mark2: map[uint16][]*gposMarkBaseAnchor{
+					20: {{AnchorFormat: 1, X: 20, Y: 30}},
+				},
+			},
+		},
+	}
+	if err := applyGPOSMarkToMarkAttachments(chained, chainedLookups, 1, nil); err != nil {
+		t.Fatalf("apply chained MarkToMark Lookups: %v", err)
+	}
+	if got := chained.Clusters[1]; got.XOffset != 10 || got.YOffset != 25 {
+		t.Fatalf("first Lookup MarkToMark parent offset = (%g,%g), want (10,25)", got.XOffset, got.YOffset)
+	}
+	if got := chained.Clusters[2]; got.XOffset != 22 || got.YOffset != 52 {
+		t.Fatalf("second Lookup MarkToMark child offset = (%g,%g), want (22,52) including prior Lookup parent offset", got.XOffset, got.YOffset)
+	}
+}
 
 
 func makeHVARItemVariationStore(deltas ...int16) []byte {
