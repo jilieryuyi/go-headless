@@ -6,9 +6,9 @@
 - [x] Add a 1,024-record FeatureVariations regression with separate empty ConditionSets and FeatureTableSubstitution tables in existing `font_test.go`.
 - [x] Preserve out-of-order sibling support and existing malformed-boundary checks.
 - [x] Commit directly to `main`: `10c2219e`, `bf38526c`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — all repeated nested sibling scans in FeatureVariations boundary validation are now binary-searched; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — indexed nested sibling-boundary validation and the 1,024-record regression pass in the user's full-suite run.
 
 **Acceptance:** Existing FeatureVariations malformed-boundary tests retain their behavior, and 1,024 valid sibling pairs validate successfully.
 
