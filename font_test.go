@@ -31998,7 +31998,8 @@ func TestSFNTShaperAppliesGPOSAfterGSUBSubstitution(t *testing.T) {
 		put16(data, 18, 4)
 		put16(data, 24, 0xffff)
 		put16(data, 26, 1)
-		put16(data, 28, 0)		put16(data, featureList, 1)
+		put16(data, 28, 0)
+		put16(data, featureList, 1)
 		copy(data[featureList+2:], tag)
 		put16(data, featureList+6, 10)
 		put16(data, 42, 0)
@@ -39997,7 +39998,8 @@ func FuzzOpenTypeCoverageFormat2(f *testing.F) {
 	f.Add([]byte{0, 2, 0, 1, 0, 0, 0xff, 0xfe, 0, 0}, uint16(65535))
 	// Maximum valid fragmentation: one range for each even glyph ID.
 	// This exercises the largest possible range count and expanded output
-	// without exceeding the uint16 glyph domain.	maxFragmented := make([]byte, 4+32768*6)
+	// without exceeding the uint16 glyph domain.
+	maxFragmented := make([]byte, 4+32768*6)
 	binary.BigEndian.PutUint16(maxFragmented[0:2], 2)
 	binary.BigEndian.PutUint16(maxFragmented[2:4], 32768)
 	for i := 0; i < 32768; i++ {
