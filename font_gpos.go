@@ -1729,6 +1729,9 @@ func applyGPOSReferencedLookupAtValidatedEntryWithContexts(clusters []ShapedClus
 	found := false
 	for _, lookup := range lookupEntry {
 		found = true
+		if err := validateGPOSLookupExecutionFlag(lookup); err != nil {
+			return err
+		}
 		if lookup.unsupported {
 			return fmt.Errorf("goheadless: contextual GPOS lookup %d has an unsupported lookup type", lookup.lookupListIndex)
 		}
