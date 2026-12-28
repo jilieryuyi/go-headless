@@ -4,9 +4,10 @@
 - [x] Give the second subtable deliberately different anchors so an accidental second application changes the expected result.
 - [x] Assert that only the first matching subtable determines the mark offset.
 - [x] Keep the regression in `font_test.go`; no new test file or production dependency.
-- [ ] Run focused same-Lookup MarkToBase tests and the full local Go test suite.
+- [x] Correct the regression fixture after local feedback exposed an unrelated run-advance contribution: set the base advance to zero so the expected (19,28) measures anchor precedence alone.
+- [ ] Re-run the focused same-Lookup MarkToBase tests and the full local Go test suite.
 
-**Status:** IN PROGRESS — regression committed directly to `main`; local Go verification is pending. CI results are ignored.
+**Status:** IN PROGRESS — the first local run reported (9,28) rather than (19,28). Production behavior is consistent with MarkToBase's required preceding-advance subtraction; the fixture now removes that independent variable. The correction is committed directly to `main`; focused and full local verification remain pending. CI results are ignored.
 
 **Acceptance:** The first matching MarkToBase subtable in a Lookup owns each mark occurrence; later subtables in that Lookup must not replace or accumulate another attachment for the same occurrence.
 
