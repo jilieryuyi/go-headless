@@ -16384,3 +16384,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** BOTH TEST FIXTURES CORRECTED AND COMMITTED; local gofmt/runtime validation pending. Production behavior is unchanged; no new test file was added. The previously reported line 50778 corresponds to the pre-correction file; current `main` has the successful-control call at line 50784.
 
 **Commits:** `bbbf3c3049cf515fc4e8659de86bc9af086d1c4b` (first fixture); follow-up commit `71f2d6580e31542ee6bd76049f024d9e9e541f59`.
+
+
+## Font Stage 4390 — restore multiple retained child caches on sparse-rule failure (2026-12-29)
+
+- [x] Review existing sparse PairPos journal coverage and confirm overlapping target/right-neighbor rollback already has a dedicated regression.
+- [x] Identify the missing sparse SinglePos case: two distinct caller-retained child Lookup contexts successfully mutate their VariationIndex caches before a third record fails.
+- [x] Add a regression to the existing `font_test.go` that verifies both retained context identities, cache pointers, cache contents, and coordinate backing storage are restored to rule-entry state.
+- [x] Verify the failing third child context, created during the failed transaction, is removed.
+- [ ] Run gofmt and the focused multi-cache rollback regression locally.
+- [ ] Run sparse contextual cache rollback/sharing tests, overlapping PairPos journal tests, nested contextual rollback tests, and the full local Go suite. Ignore all CI results.
+
+**Status:** REGRESSION ADDED AND COMMITTED; no production change was necessary because the current rollback path snapshots each distinct retained child Lookup. Local formatting/runtime validation pending.
+
+**Commit:** pending.
