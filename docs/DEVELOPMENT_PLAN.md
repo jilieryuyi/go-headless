@@ -15,6 +15,7 @@
 - [x] Add mixed nested ContextPos/ChainContextPos rollback regressions: a terminal SinglePos succeeds inside the child, then a later descendant reference fails; assert the original full cluster state is preserved for both nesting directions.
 - [x] Add an overlapping PairPos-window rollback regression: consecutive records mutate (5,6) and (6,7), then a third PairPos fails on VariationIndex; verify reverse journal replay restores every cluster and leaves no failed-transaction cache entries.
 - [x] Add a two-record success control for the overlapping PairPos-window regression, proving both target/right-neighbor mutations occur before the third record triggers rollback.
+- [x] Add a nested ContextPos -> PairPos parent-rollback regression: the child successfully adjusts its target and right neighbor, then a later parent record references a missing LookupList entry; assert the entire original cluster slice is restored.
 - [x] Keep all regressions in the existing `font_test.go`; no new test file or dependency.
 - [ ] Run the focused top-level, nested ContextPos, nested ChainContextPos, MarkAttachmentType, MarkFilteringSet, and combined-flag precedence tests locally.
 - [ ] Run the full local Go test suite.
