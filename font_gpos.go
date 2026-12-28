@@ -3335,16 +3335,24 @@ func applyOpenTypeCursivePositioningWithLookup(shaped *ShapedText, lookup *gposC
 			}
 		}
 	}
-	deviceContext := firstGPOSDeviceContext(deviceContexts)
-	var cacheSnapshot gposVariationDeviceCache
-	if deviceContext != nil {
-		if deviceContext.variationCache == nil {
-			deviceContext.variationCache = &gposVariationDeviceCache{}
+	parentDeviceContext := firstGPOSDeviceContext(deviceContexts)
+	// The public wrapper is an operation boundary: it may use memoized
+	// VariationIndex values while resolving this CursivePos call, but it must
+	// not publish cache writes (or allocate a cache) into caller-owned state.
+	// Selected-pass execution uses the in-place subtable entry point instead,
+	// where the enclosing Lookup owns and commits the shared cache.
+	var operationDeviceContext *gposDeviceContext
+	if parentDeviceContext != nil {
+		contextCopy := *parentDeviceContext
+		contextCopy.Coordinates = append([]float64(nil), parentDeviceContext.Coordinates...)
+		localCache := gposVariationDeviceCache{}
+		if parentDeviceContext.variationCache != nil {
+			localCache = *parentDeviceContext.variationCache
 		}
-		cacheSnapshot = *deviceContext.variationCache
+		contextCopy.variationCache = &localCache
+		operationDeviceContext = &contextCopy
 	}
-	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, deviceContext); err != nil {
-		if deviceContext != nil { *deviceContext.variationCache = cacheSnapshot }
+	if err := applyOpenTypeCursivePositioningWithLookupInPlace(staged, lookup, stagedFlags, scale, operationDeviceContext); err != nil {
 		return err
 	}
 	copy(shaped.Clusters, staged.Clusters)
