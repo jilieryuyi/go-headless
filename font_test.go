@@ -28130,6 +28130,40 @@ func TestGPOSContextualLookupDoesNotFallThroughAfterEmptyMatchedRule(t *testing.
 	}
 }
 
+func TestGPOSContextualLookupSkipsNonMatchingEarlierRules(t *testing.T) {
+	clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: true, XOffset: 2}}
+	lookups := []gposPairLookup{
+		{
+			lookupListIndex: 0,
+			contextual: []gposContextRule{
+				{
+					Input:   [][]uint16{{11}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+				},
+				{
+					Input:   [][]uint16{{10}},
+					Records: []gposLookupRecord{{SequenceIndex: 0, LookupListIndex: 2}},
+				},
+			},
+		},
+		{
+			lookupListIndex: 1,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 100}},
+		},
+		{
+			lookupListIndex: 2,
+			single:          map[uint16]gposPairAdjustment{10: {XPlacement: 5}},
+		},
+	}
+
+	if err := applyGPOSContextualLookup(clusters, lookups, 0, 1); err != nil {
+		t.Fatalf("execute contextual lookup after an earlier rule fails to match: %v", err)
+	}
+	if got := clusters[0].XOffset; got != 7 {
+		t.Fatalf("later matching rule was not selected after earlier mismatch: XOffset = %v, want 7", got)
+	}
+}
+
 func TestGPOSContextualLookupRejectsDirectAndIndirectCyclesAtomically(t *testing.T) {
 	base := []ShapedCluster{{GlyphID: 5, HasGlyph: true, XOffset: 3}}
 	makeContextLookup := func(index, dependency int) gposPairLookup {
