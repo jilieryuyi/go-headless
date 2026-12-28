@@ -1,3 +1,18 @@
+## Stage 337 — Index GSUB reverse-chain, sequence, and lookup boundaries (2026-12-28)
+
+- [x] Replace ReverseChainSingleSubst Coverage sibling scans with binary search over sorted Coverage offsets.
+- [x] Replace MultipleSubst Sequence sibling scans with binary search while preserving the independent Coverage boundary.
+- [x] Replace selected GSUB LookupList sibling scans with binary search.
+- [x] Replace nested ExtensionSubst target boundaries against LookupList entries and sibling extension subtables with binary search.
+- [x] Add a 2,048-Sequence reverse-physical-order MultipleSubst regression in existing `font_test.go`, validating every mapping.
+- [x] Commit implementation directly to `main`: `3414bd9a`.
+- [x] Commit scale regression directly to `main`: `af488438`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN PROGRESS — ReverseChain, MultipleSubst, LookupList, and ExtensionSubst sibling-end lookup now use binary search; awaiting user-local full-suite validation.
+
+**Acceptance:** Reverse-ordered Sequence and Coverage records, selected LookupList entries, and nested ExtensionSubst targets remain bounded by their true next sibling and enclosing table boundaries.
+
 ## Stage 336 — Index GSUB contextual substitution sibling boundaries (2026-12-28)
 
 - [x] Replace ChainContextSubst Format 3 Coverage sibling scans with binary search over sorted Coverage offsets.
