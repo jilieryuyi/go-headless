@@ -59613,13 +59613,6 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 				}},
 			},
 			{
-				lookupListIndex: 1,
-				single: map[uint16]gposPairAdjustment{
-					11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
-					12: {XAdvance: secondAdvance, Devices: [8]*gposDeviceTable{nil, nil, device}},
-				},
-			},
-			{
 				lookupListIndex: 2,
 				contextual: []gposContextRule{
 					{Input: [][]uint16{{11}}, Records: childRecords},
@@ -59630,7 +59623,7 @@ func TestGPOSRepeatedNestedChainLookupRollsBackAfterSecondSharedChildFailure(t *
 				lookupListIndex: 3,
 				single: map[uint16]gposPairAdjustment{
 					11: {Devices: [8]*gposDeviceTable{nil, nil, device}},
-					12: {Devices: [8]*gposDeviceTable{nil, nil, device}},
+					12: {XAdvance: secondAdvance, Devices: [8]*gposDeviceTable{nil, nil, device}},
 				},
 			},
 		}
