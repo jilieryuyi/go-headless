@@ -57629,3 +57629,70 @@ func TestOpenTypeCursivePositioningRTLChainPreservesPreviouslyMatchedSiblingPair
 		t.Fatalf("RTL CursivePos did not preserve and extend sibling pair state: %+v", flags.matchedCursivePairs)
 	}
 }
+
+
+func TestGPOSContextualRTLCursivePosRecordsReuseChildVariationIndexCacheAcrossAxes(t *testing.T) {
+	store := &itemVariationStore{
+		AxisCount: 1,
+		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
+		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: [][]int32{{4}, {6}}}},
+	}
+	xDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 0}
+	yDevice := &gposDeviceTable{VariationIndex: true, OuterIndex: 0, InnerIndex: 1}
+	entry := []gposPairLookup{{
+		lookupListIndex: 7,
+		lookupFlag:      0x0001, // RIGHT_TO_LEFT.
+		cursive: &gposCursiveLookup{records: map[uint16]gposCursiveRecord{
+			1: {Exit: &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, XDevice: xDevice, YDevice: yDevice}},
+			2: {
+				Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 1, XDevice: xDevice, YDevice: yDevice},
+				Exit:  &gposMarkBaseAnchor{AnchorFormat: 3, X: 8, Y: 4, XDevice: xDevice, YDevice: yDevice},
+			},
+			3: {Entry: &gposMarkBaseAnchor{AnchorFormat: 3, X: 2, Y: 1, XDevice: xDevice, YDevice: yDevice}},
+		}},
+	}}
+	clusters := []ShapedCluster{
+		{GlyphID: 1, HasGlyph: true, Advance: 10, YOffset: 10},
+		{GlyphID: 2, HasGlyph: true, Advance: 8, YOffset: 20},
+		{GlyphID: 3, HasGlyph: true, Advance: 6, YOffset: 40},
+	}
+	parentCache := gposVariationDeviceCache{}
+	parentContext := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}, variationCache: &parentCache}
+	lookupContexts := make(map[int]*gposDeviceContext)
+	active := make(map[gposContextualExecutionKey]bool)
+
+	// RTL PosLookupRecords visit the right pair before the left pair. Both
+	// records resolve X and Y VariationIndex adjustments through one child
+	// Lookup context, despite the horizontal and cross-stream passes being
+	// separated inside CursivePos execution.
+	for _, target := range []int{1, 0} {
+		if err := applyGPOSReferencedLookupAtValidatedEntryWithContexts(
+			clusters, entry, entry, 7, target, 1, active, 1, lookupContexts, parentContext,
+		); err != nil {
+			t.Fatalf("execute RTL contextual CursivePos child at target %d: %v", target, err)
+		}
+		child := lookupContexts[7]
+		if child == nil || child.variationCache == nil {
+			t.Fatalf("target %d did not retain its child CursivePos context/cache", target)
+		}
+		if child.variationCache.count != 2 {
+			t.Fatalf("after target %d child cache has %d entries, want the shared X/Y VariationIndex pair", target, child.variationCache.count)
+		}
+	}
+	for i, want := range []float64{34, 37, 40} {
+		if got := clusters[i].YOffset; got != want {
+			t.Errorf("RTL contextual glyph %d YOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
+		}
+	}
+	for i, want := range []float64{0, 16, 16} {
+		if got := clusters[i].XOffset; got != want {
+			t.Errorf("RTL contextual glyph %d XOffset = %v, want %v; clusters=%+v", i+1, got, want, clusters)
+		}
+	}
+	if child := lookupContexts[7]; child == nil || child.cursiveMatchState[uint64(0)<<32|1] != true || child.cursiveMatchState[uint64(1)<<32|2] != true {
+		t.Fatalf("RTL contextual child did not retain both original-index pair matches: %+v", child)
+	}
+	if parentCache.count != 0 {
+		t.Fatalf("RTL contextual CursivePos leaked %d entries into parent cache, want zero", parentCache.count)
+	}
+}
