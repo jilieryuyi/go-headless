@@ -466,12 +466,12 @@ func applyOpenTypeGPOSValueRecordFields(cluster *ShapedCluster, values [4]float6
 
 
 // gposVariationDeviceCache reuses expensive VariationIndex evaluations within
-// one ValueRecord or PairPos transaction. Its fixed capacity covers all eight
-// Device references in a PairPos adjustment without allocating a map.
+// one GPOS Lookup execution. Its bounded fixed capacity avoids map allocation
+// while allowing reuse across multiple glyph positions and nested lookups.
 type gposVariationDeviceCache struct {
-	outerIndices [8]uint16
-	innerIndices [8]uint16
-	values       [8]gposDeviceAdjustment
+	outerIndices [32]uint16
+	innerIndices [32]uint16
+	values       [32]gposDeviceAdjustment
 	count        int
 }
 
@@ -4750,7 +4750,7 @@ type gposDeviceContext struct {
 	Font *FontContainer
 	PPEM uint16
 	Store *itemVariationStore
-	Coordinates []float64
+	Coordinates    []float64
 	variationCache *gposVariationDeviceCache
 }
 
