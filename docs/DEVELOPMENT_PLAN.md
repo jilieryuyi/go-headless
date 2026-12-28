@@ -16369,3 +16369,17 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** PRODUCTION FIX AND REGRESSION COMMITTED; local Go formatting/runtime validation pending user feedback. No new test file was added.
 
 **Commit:** `230bd82cfa268aa84d045d7c3fd64efc68d5af10` (implementation/regression); `123ab47dfd40d634452129887acf9834ce61d139` (plan record).
+
+
+## Font Stage 4389 — repair CursivePos rollback regression cache fixtures (2026-12-29)
+
+- [x] Reproduce the supplied failure location: the two pre-populated VariationIndex caches in `TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState` declared `count: 1` while omitting their required store/coordinate context metadata.
+- [x] Keep production cache validation strict; do not permit a non-empty cache without a bound ItemVariationStore and normalized-coordinate snapshot.
+- [x] Initialize both control and failure-path cache fixtures with the test ItemVariationStore, normalized coordinates, and `contextSet: true`, preserving their preloaded entries.
+- [x] Retain the test's successful first-pair control and its subsequent failure assertions for cluster positions, matched-pair state, and caller cache rollback.
+- [ ] Run gofmt and the exact `TestOpenTypeCursiveVariationIndexFailureRollsBackEarlierPairAndMatchState` test locally.
+- [ ] Run the related LTR/RTL CursivePos VariationIndex rollback tests and the full local Go suite. Ignore all CI results.
+
+**Status:** TEST FIXTURE CORRECTED AND COMMITTED; local gofmt/runtime validation pending. Production behavior is unchanged; no new test file was added.
+
+**Commit:** pending.
