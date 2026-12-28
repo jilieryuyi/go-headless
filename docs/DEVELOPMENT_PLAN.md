@@ -1,3 +1,16 @@
+## Stage 266 — Verify contextual GPOS Coverage sibling order invariance (2026-12-28)
+
+- [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target with a reversed-offset metamorphic parse.
+- [x] Assert that reversing the requested sibling offsets reverses the returned Coverage association exactly, including duplicate/shared child offsets.
+- [x] Retain deterministic repeat-parse and exclusive glyph-bound checks in the same fuzz target.
+- [x] Keep coverage in the existing `font_test.go`; no new test file, production parser change, or dependency.
+- [x] Commit directly to `main`: `2cb7481a`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+
+**Status:** IN_PROGRESS — sibling-order metamorphic coverage is added; user-local full-suite validation is pending.
+
+**Acceptance:** Reordering the requested child offsets must reorder the decoded result identically without changing any individual Coverage payload, including when multiple siblings alias the same offset.
+
 ## Stage 265 — Differential-fuzz contextual GPOS Coverage sibling bounds (2026-12-28)
 
 - [x] Extend the existing `FuzzOpenTypeContextCoverageSiblings` target to derive the highest glyph ID across all decoded sibling Coverage tables.
