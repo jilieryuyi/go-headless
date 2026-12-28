@@ -51272,3 +51272,45 @@ func TestGPOSContextualSiblingPairPosLookupsIsolateVariationCaches(t *testing.T)
 		t.Fatalf("sibling child lookups mutated caller VariationIndex cache: got %+v, want %+v", callerCache, beforeCache)
 	}
 }
+
+
+// TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph verifies
+// LookupFlags skip intervening marks but never move a ContextSubst start to a
+// later visible glyph when the requested start itself is ignored.
+func TestOpenTypeGSUBContextSubstitutionDoesNotSkipIgnoredStartGlyph(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 3, Text: "mark", HasGlyph: true},
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+	}
+	gdef := &gposGlyphDefinition{glyphClasses: []uint16{0, 1, 0, 3}}
+	rule := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 7}},
+	}
+	substitutions := map[uint16]openTypeSingleSubstitutionLookup{7: {{1: 2}}}
+
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, rule, substitutions, nil, nil, nil, nil, nil,
+		0x0008, 0, gdef, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute ContextSubst at ignored mark: %v", err)
+	}
+	if matched {
+		t.Fatal("ContextSubst skipped its ignored starting mark and matched the following base")
+	}
+	if clusters[0].GlyphID != 3 || clusters[1].GlyphID != 1 {
+		t.Fatalf("ignored starting mark changed the cluster stream: %#v", clusters)
+	}
+
+	matched, _, err = applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 1, rule, substitutions, nil, nil, nil, nil, nil,
+		0x0008, 0, gdef, nil, nil, nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute ContextSubst at visible base: %v", err)
+	}
+	if !matched || clusters[1].GlyphID != 2 || clusters[0].GlyphID != 3 {
+		t.Fatalf("ContextSubst did not substitute the visible base while preserving the mark: matched=%v clusters=%#v", matched, clusters)
+	}
+}
