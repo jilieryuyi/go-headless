@@ -8,7 +8,7 @@
 
 **Status:** IMPLEMENTATION AND REGRESSION COMMITTED — local formatting and runtime validation pending.
 
-**Commits:** `6b522ac0413904187863121ebfc5f1f89a714ad6` (implementation); `8ac8a4b5ff8c00230f7fced08a4c687bb02a9e34` (regression).
+**Commits:** `6b522ac0413904187863121ebfc5f1f89a714ad6` (implementation); `8ac8a4b5ff8c00230f7fced08a4c687bb02a9e34` (regression); `4daab7af8e35a896b747524deee5fb72119485c9` (lifecycle comment).
 
 **Acceptance:** Repeated child Lookup executions within one matched parent contextual rule reuse the child's private VariationIndex cache, while parent state and other rule executions remain isolated.
 
