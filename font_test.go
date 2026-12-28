@@ -52371,10 +52371,13 @@ func TestGPOSVariationDeviceCacheSortsReverseEncounterOrder(t *testing.T) {
 	store := &itemVariationStore{
 		AxisCount: 1,
 		Regions: []variationRegion{{Axes: []variationRegionAxis{{Start: 0, Peak: 0.5, End: 1}}}},
-		Data: []itemVariationData{{RegionIndices: []uint16{0}, Deltas: make([][]int32, count)}},
+		Data: make([]itemVariationData, 3),
 	}
-	for i := range store.Data[0].Deltas {
-		store.Data[0].Deltas[i] = []int32{int32(i + 1)}
+	for outer := range store.Data {
+		store.Data[outer] = itemVariationData{RegionIndices: []uint16{0}, Deltas: make([][]int32, 4)}
+		for inner := range store.Data[outer].Deltas {
+			store.Data[outer].Deltas[inner] = []int32{int32(outer*4 + inner + 1)}
+		}
 	}
 	context := &gposDeviceContext{Store: store, Coordinates: []float64{0.5}}
 	var cache gposVariationDeviceCache
