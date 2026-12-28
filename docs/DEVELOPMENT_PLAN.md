@@ -1,3 +1,19 @@
+## Stage 452 — Extend attachment Lookup-scope coverage to MarkToLigature and MarkToMark
+
+- [x] Add MarkToLigature coverage for first-match sharing across two subtables in one LookupList entry.
+- [x] Verify a distinct MarkToLigature LookupList entry can independently reposition the same mark.
+- [x] Add equivalent MarkToMark coverage for same-Lookup suppression and distinct-Lookup reapplication.
+- [x] Assert final offsets distinguish the first and third Lookup from the ignored second subtable.
+- [x] Keep both regressions in the existing `font_test.go`; no new test file or dependency.
+- [x] Commit directly to `main`: `4dde29de` and `82e3eb89`.
+- [ ] Run all three attachment Lookup-scope regressions and the full local suite.
+
+**Status:** IN PROGRESS — MarkToBase, MarkToLigature, and MarkToMark now have explicit coverage for per-Lookup attachment match-state sharing and isolation. Runtime validation is pending; CI results are ignored.
+
+**Acceptance:** Every supported mark attachment lookup family must suppress duplicate matches across subtables within one LookupList entry while allowing independent matches in another LookupList entry.
+
+---
+
 ## Stage 451 — Verify GPOS attachment match-state Lookup scoping
 
 - [x] Add a multi-subtable MarkToBase regression for two subtables sharing one LookupList index.
