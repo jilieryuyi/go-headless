@@ -7,9 +7,9 @@
 - [x] Add a 2,048-Sequence reverse-physical-order MultipleSubst regression in existing `font_test.go`, validating every mapping.
 - [x] Commit implementation directly to `main`: `3414bd9a`.
 - [x] Commit scale regression directly to `main`: `af488438`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28. CI is ignored.
 
-**Status:** IN PROGRESS — ReverseChain, MultipleSubst, LookupList, and ExtensionSubst sibling-end lookup now use binary search; awaiting user-local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — ReverseChain, MultipleSubst, LookupList, and ExtensionSubst sibling-end lookup use binary search; the user confirmed the full suite passes.
 
 **Acceptance:** Reverse-ordered Sequence and Coverage records, selected LookupList entries, and nested ExtensionSubst targets remain bounded by their true next sibling and enclosing table boundaries.
 
