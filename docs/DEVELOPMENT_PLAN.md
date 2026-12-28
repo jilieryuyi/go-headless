@@ -1,3 +1,19 @@
+## Font Stage 4244 — Verify nested ContextSubst and ChainContextSubst removal remapping (2026-12-28)
+
+- [x] Extend outer ChainContext SequenceIndex coverage to removals returned by nested contextual lookups.
+- [x] Add subtests in the existing `font_test.go` for both nested ContextSubst and nested ChainContextSubst: each nested lookup ligates the first two glyphs, then the outer lookup substitutes its later original SequenceIndex.
+- [x] Assert both nested paths report the consumed entry-coordinate position `[1]` and preserve the final glyph/text sequence.
+- [x] Keep the coverage in the existing font test file; no new test file and no production behavior change.
+- [x] Commit directly to `main`: `a8c90ffafb31ed479850893d98634dfc7b87c77a`.
+- [ ] Run `gofmt -w font_test.go` and focused nested-context remapping tests locally.
+- [ ] Run the full local Go test suite after focused tests pass. CI results are ignored.
+
+**Status:** IN PROGRESS — nested contextual-removal regressions are committed; formatting, compilation, and runtime execution have not yet been reported.
+
+**Acceptance:** An outer contextual lookup retains original SequenceIndex targeting when a nested ContextSubst or ChainContextSubst removes clusters, and nested removal positions are propagated in the coordinate space expected by the parent executor.
+
+---
+
 ## Font Stage 4243 — Verify mixed MultipleSubst and LigatureSubst remapping (2026-12-28)
 
 - [x] Extend contextual SequenceIndex coverage from isolated MultipleSubst expansion and LigatureSubst removal to their ordered combination.
