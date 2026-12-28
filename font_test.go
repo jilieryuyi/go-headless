@@ -51389,3 +51389,44 @@ func TestOpenTypeGSUBContextSubstitutionRejectsEveryIgnoredStartClass(t *testing
 		})
 	}
 }
+
+
+// TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent verifies that a child ContextSubst uses its referenced lookup's
+// LookupFlag rather than inheriting the parent's IgnoreMarks policy.
+func TestOpenTypeGSUBNestedContextLookupFlagsAreIndependent(t *testing.T) {
+	clusters := []ShapedCluster{
+		{GlyphID: 1, Text: "a", HasGlyph: true},
+		{GlyphID: 2, Text: "mark", HasGlyph: true},
+	}
+	root := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 0, LookupListIndex: 1}},
+	}
+	child := &openTypeContextSubstitutionRule{
+		Input: [][]uint16{{1}, {2}},
+		Records: []openTypeSubstitutionLookupRecord{{SequenceIndex: 1, LookupListIndex: 3}},
+	}
+	gdef := &gposGlyphDefinition{
+		glyphClasses: []uint16{0, 1, 3},
+		hasGlyphClassDef: true,
+	}
+	matched, _, err := applyOpenTypeContextSubstitutionRuleGraph(
+		&clusters, 0, root,
+		map[uint16]openTypeSingleSubstitutionLookup{3: {{2: 20}}},
+		nil, nil,
+		map[uint16][]*openTypeContextSubstitutionRule{1: {child}},
+		nil, nil,
+		0x0008, 0, gdef,
+		map[uint16]uint16{1: 0, 3: 0}, nil,
+		nil, 0,
+	)
+	if err != nil {
+		t.Fatalf("execute nested ContextSubst with independent LookupFlags: %v", err)
+	}
+	if !matched {
+		t.Fatal("parent ContextSubst did not match its visible Base input")
+	}
+	if len(clusters) != 2 || clusters[0].GlyphID != 1 || clusters[1].GlyphID != 20 || clusters[1].Text != "mark" {
+		t.Fatalf("nested lookup inherited parent's IgnoreMarks filter: clusters = %#v, want Base(1), substituted Mark(20)", clusters)
+	}
+}
