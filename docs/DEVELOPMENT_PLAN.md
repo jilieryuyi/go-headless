@@ -1,3 +1,15 @@
+## Stage 299 — Cover empty ClassDef Format 2 range tables (2026-12-28)
+
+- [x] Add a zero-range Format 2 fixture and verify that every glyph remains in implicit class 0.
+- [x] Exercise both generic and contextual parsers with an empty glyph domain and a non-empty domain.
+- [x] Assert parser output lengths and exact mapping parity for both domain sizes.
+- [x] Keep coverage in the existing `font_test.go`; no new test file or production dependency.
+- [x] Commit directly to `main`: `73b40175`.
+- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+
+**Status:** IN_PROGRESS — empty-range semantics are covered for both parsers; awaiting local full-suite validation.
+
+**Acceptance:** A valid Format 2 ClassDef with zero range records maps every glyph to the default class and returns an empty mapping for glyphCount zero, consistently in both parsers.
 ## Stage 298 — Assert generic/contextual ClassDef parity at maximum glyph bounds (2026-12-28)
 
 - [x] Add deterministic contextual-parser acceptance checks for the full-domain Format 2 range and the sparse range ending at glyph 0xFFFE.
@@ -5,9 +17,9 @@
 - [x] Add an explicit contextual-parser rejection assertion for glyph 0xFFFF when glyphCount is 65535.
 - [x] Keep assertions alongside the existing ClassDef Format 2 sparse-range tests in `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `182e6818`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — deterministic maximum-boundary parity and rejection assertions are committed; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — maximum-boundary parser parity and out-of-domain rejection assertions passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Both parsers produce identical mappings for valid full-domain and sparse maximum-boundary inputs, and both reject the out-of-domain 0xFFFF range.
 
@@ -19,9 +31,9 @@
 - [x] Reuse contextual determinism, class-bound, glyph-bound, and Format 1/Format 2 round-trip invariants.
 - [x] Keep all additions in the existing `font_test.go`; no new test file or production dependency.
 - [x] Commit directly to `main`: `7c8af944`.
-- [ ] Obtain user-local `go test ./... -json -timeout=300s` validation for this exact commit. CI is ignored.
+- [x] User confirmed `go test ./... -json -timeout=300s` passed on 2026-12-28, validating this stage and subsequent `main` commits. CI is ignored.
 
-**Status:** IN_PROGRESS — contextual fuzzing now starts from valid and invalid maximum-glyph boundary cases; awaiting local full-suite validation.
+**Status:** COMPLETED AND LOCALLY VALIDATED — contextual maximum-glyph fuzz seeds passed the user-confirmed full-suite run on 2026-12-28.
 
 **Acceptance:** Contextual ClassDef parsing accepts full-domain and sparse in-domain ranges, rejects glyph 0xFFFF for glyphCount 65535, and preserves existing round-trip and determinism invariants.
 
