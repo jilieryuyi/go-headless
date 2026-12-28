@@ -12789,3 +12789,19 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — MarkToBase rollback regression committed; local verification pending.
 
 **Acceptance:** A failed MarkToBase Lookup is atomic across multiple marks, including anchor VariationIndex evaluation and attachment match bookkeeping.
+
+
+
+### Stage 4188 — Cover MarkToLigature multi-anchor transaction rollback (2026-12-28)
+
+- [x] Add a regression where an earlier MarkToLigature attachment successfully evaluates a VariationIndex anchor and a later component-class anchor fails on an invalid VariationIndex.
+- [x] Assert the earlier mark's staged offsets are not committed after the later failure.
+- [x] Assert attachment match bookkeeping and the caller-owned VariationIndex cache remain unchanged.
+- [x] Include a successful first-mark control proving the valid VariationIndex anchor is actually evaluated.
+- [x] Reuse \`font_test.go\`; no new test file or dependency.
+- [x] Commit regression directly to \`main\`: \`4b19046f20553a75923f8effe2987d1c29e1216c\`.
+- [ ] Await focused and full local test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — MarkToLigature multi-anchor rollback regression committed; local verification pending.
+
+**Acceptance:** A failed MarkToLigature Lookup is atomic across multiple marks, including component-class anchor VariationIndex evaluation, attachment match bookkeeping, and caller-owned cache state.
