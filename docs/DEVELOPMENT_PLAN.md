@@ -1,3 +1,18 @@
+## Font Stage 4222 — Audit font source for residual embedded-tab joins (2026-12-28)
+
+- [x] Re-scan the complete `font_test.go` after the Stage 4221 repairs; no tab remains after the first non-whitespace character on any source line.
+- [x] Scan the current `font_gpos.go` implementation file; no embedded-tab joins were found.
+- [x] Scan the current `font.go` entry-point file; no embedded-tab joins were found.
+- [x] Check the three previously repaired statement boundaries and the MarkFilteringSet fixture normalization against the current `main` contents.
+- [ ] Run `gofmt` on the font Go files and verify the vertical-origin, OpenType feature-builder, and maximum-fragmentation test cases locally.
+- [ ] Run the outstanding focused GPOS regression groups and full Go test suite locally.
+
+**Status:** IN PROGRESS — source-level whitespace audit completed against current `main`; this is not a substitute for Go parsing, formatting, compilation, or test execution. CI results remain ignored.
+
+**Acceptance:** No residual embedded-tab statement joins remain in the audited font source files, and local Go formatting/compilation/test feedback confirms the repairs.
+
+---
+
 ## Font Stage 4221 — Repair additional joined statements in font tests (2026-12-28)
 
 - [x] Scan the complete `font_test.go` for non-leading tabs embedded in source lines after the reported vertical-origin syntax repair.
