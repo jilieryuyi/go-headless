@@ -12721,3 +12721,16 @@ Stage 312 — Fuzz ClassDef uint16 glyph-domain boundary arithmetic (2026-12-28)
 **Status:** IN PROGRESS — key-stability assertion committed; root-cause classification awaits local test execution.
 
 **Acceptance:** The regression distinguishes cache-context mismatch from VariationIndex-key mutation before the final lookup cache hit.
+
+
+### Stage 4182 — Commit GPOS VariationIndex cache identity only after successful evaluation (2026-12-28)
+
+- [x] Remove eager cache-context binding from `gposLookupDeviceContext`; each Lookup still receives a private cache.
+- [x] Make cache evaluation transactional: evaluate against the requested Store/coordinates first, then reset/bind the cache generation and append the memoized value only on success.
+- [x] Preserve cache hits only when the existing Store/coordinate identity matches; a different identity starts a fresh generation after successful evaluation.
+- [x] Commit production fix directly to `main`: `91b3cb44433991309a1f3f1f5469b1184548632f`.
+- [ ] Await local focused and full-suite test feedback. CI results are ignored.
+
+**Status:** IN PROGRESS — production fix committed; local verification pending.
+
+**Acceptance:** Failed SinglePos and Anchor Device evaluations leave an initially unbound Lookup cache unbound and empty; successful VariationIndex evaluations bind the context and populate one cache entry.
