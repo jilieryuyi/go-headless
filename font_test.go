@@ -17848,6 +17848,24 @@ func TestOpenTypeGPOSContextualUnsupportedLookupFailsExplicitly(t *testing.T) {
 		}
 	}
 
+	validParentLookups := []gposPairLookup{{
+		lookupListIndex: 3,
+		contextual: []gposContextRule{{Input: [][]uint16{{10}}}},
+	}}
+	for _, position := range []int{-1, 1, 0} {
+		clusters := []ShapedCluster{{GlyphID: 10, HasGlyph: false, Advance: 10}}
+		if position == 1 {
+			clusters = []ShapedCluster{{GlyphID: 10, HasGlyph: true, Advance: 10}}
+		}
+		before := append([]ShapedCluster(nil), clusters...)
+		if matched, _, err := applyGPOSContextualLookupAt(clusters, validParentLookups, 3, position, 1, make(map[gposContextualExecutionKey]bool), 0); err != nil || matched {
+			t.Fatalf("valid parent lookup position %d = matched %v, err %v; want no-op", position, matched, err)
+		}
+		if !reflect.DeepEqual(clusters, before) {
+			t.Fatalf("valid parent lookup changed absent position %d: got %#v, want %#v", position, clusters, before)
+		}
+	}
+
 	// Defined filtering bits are not safe to execute when the corresponding
 	// GDEF metadata is unavailable. Synthetic lookups bypass SFNT parsing, so
 	// execution must enforce the same validation contract.
