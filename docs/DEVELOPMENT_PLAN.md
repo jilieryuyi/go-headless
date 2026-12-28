@@ -1,3 +1,20 @@
+## Stage 411 — Isolate and measure contextual dependency construction (2026-12-28)
+
+- [x] Extract record-to-unique-dependency construction into `buildGPOSContextualDependencies` without changing execution semantics.
+- [x] Add regression coverage for 1, 4, 16, 128, and 1024 unique dependencies across 1024 records.
+- [x] Verify first-occurrence descriptor ordering, every record mapping, power-of-two slot capacity, 50% maximum load, and successful probe-table lookup.
+- [x] Add allocation-reporting benchmarks for 16384 records with 1, 4, 64, 4096, and 16384 unique dependencies.
+- [x] Keep tests and benchmarks in the existing `font_test.go`.
+- [x] Commit implementation, coverage, and plan directly to `main`.
+- [ ] Obtain user-local focused test and full-suite results.
+- [ ] Capture benchmark results with `-benchmem -count=10` and compare allocation/runtime behavior across uniqueness ratios.
+
+**Status:** IMPLEMENTED ON MAIN — dependency collection is now independently testable and measurable. The benchmark isolates the allocation behavior of record mapping, dependency descriptors, and adaptive hash-table growth from unrelated shaping and raster work. Performance conclusions remain pending user-local measurements.
+
+**Acceptance:** Regression tests confirm stable descriptor indices and complete mappings across repeated and distinct dependencies; benchmarks report allocations for each workload without changing production ordering or fallback semantics.
+
+---
+
 ## Stage 410 — Bound contextual dependency descriptor capacity (2026-12-28)
 
 - [x] Stop reserving one dependency descriptor per record for large indexed contextual rules.
