@@ -1359,11 +1359,8 @@ func parseOpenTypeContextSubstitutionFormat3(data []byte, glyphCount, lookupCoun
 	}
 	for i, offset := range offsets {
 		end := len(data)
-		for _, next := range ordered {
-			if next > offset {
-				end = next
-				break
-			}
+		if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+			end = ordered[next]
 		}
 		coverage, err := parseOpenTypeCoverage(data[offset:end], glyphCount)
 		if err != nil {
@@ -1594,7 +1591,9 @@ func parseOpenTypeContextSubstitutionFormat2(data []byte, glyphCount, lookupCoun
 		if len(firstGlyphs) == 0 { continue }
 		for ruleIndex, offset := range offsets {
 			end := len(setData)
-			for _, next := range ordered { if next > offset && next < end { end = next } }
+			if next := sort.Search(len(ordered), func(j int) bool { return ordered[j] > offset }); next < len(ordered) {
+				end = ordered[next]
+			}
 			ruleData := setData[offset:end]
 			if len(ruleData) < 4 { return nil, fmt.Errorf("goheadless: truncated GSUB ContextSubst ClassSet %d ClassRule %d", setIndex, ruleIndex) }
 			inputCount := int(binary.BigEndian.Uint16(ruleData[:2]))
