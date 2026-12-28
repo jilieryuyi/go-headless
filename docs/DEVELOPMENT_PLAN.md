@@ -1,3 +1,21 @@
+## Font Stage 4461 — honor MarkFilteringSet precedence in sparse PairPos (2026-12-29)
+
+- [x] Add a regression to the existing `font_test.go`; do not create a new test file.
+- [x] Set both `UseMarkFilteringSet` and `MarkAttachmentType` LookupFlag bits.
+- [x] Make the intervening mark fail the attachment type but belong to the selected MarkFilteringSet.
+- [x] Assert the mark is selected as PairPos's right endpoint, the later negative-advance error rolls back all clusters, and only the target plus included mark enter the journal.
+- [ ] Run formatting, focused precedence regression, related GDEF/sparse PairPos tests, and the full Go suite locally. Ignore all CI results.
+
+**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+
+**Implementation commit:** `4d92a8973e8c66f1c39276a9e10e82c312c21170`.
+
+**Rationale:** OpenType GPOS specifies that `UseMarkFilteringSet` takes precedence over `MarkAttachmentType`. Stage 4460 tested each filter independently; this regression exercises their combined flag state through sparse PairPos endpoint discovery, ensuring the rollback journal follows the same precedence as execution.
+
+**Acceptance:** A mark included in the selected filtering set remains eligible even when its attachment class differs; the failing PairPos restores all clusters and journals only the actual participating endpoints.
+
+---
+
 ## Font Stage 4460 — journal PairPos neighbors filtered by GDEF mark policies (2026-12-29)
 
 - [x] Add table-driven regressions to the existing `font_test.go`; do not create a new test file.
@@ -5,11 +23,14 @@
 - [x] Cover `UseMarkFilteringSet` filtering of an intervening mark.
 - [x] Force PairPos's accepted right glyph to fail negative-advance validation after the target has been updated.
 - [x] Assert full cluster rollback and exact journal membership for the target and accepted right glyph only.
-- [ ] Run formatting, focused GDEF-filtering regression, related sparse PairPos/LookupFlag tests, and the full Go suite locally. Ignore all CI results.
+- [x] Run `gofmt -w font_test.go`; user reported success on 2026-12-29.
+- [x] Run `TestGPOSSparseRollbackTracksGDEFFilteredPairPosNeighbors`; user reported success on 2026-12-29.
+- [x] Run related `TestGPOSSparseRollback|TestGPOS.*PairPos|TestGPOS.*MarkFilteringSet|TestGPOS.*MarkAttachment` tests; user reported all passed on 2026-12-29.
+- [x] Run `go test ./... -json -timeout=300s`; user reported all tests passed on 2026-12-29. Ignore all CI results.
 
-**Task status:** IN_PROGRESS (regression committed to `main`; local validation pending).
+**Task status:** COMPLETED (formatting, focused GDEF-filtering regression, related tests, and full-suite passes were explicitly reported by the user on 2026-12-29).
 
-**Implementation commit:** `3495522250423acda242707b583f9cd9493b21a7`.
+**Implementation commits:** `3495522250423acda242707b583f9cd9493b21a7`; fixture correction `a73de9a140a0e43a996261401adcf6518bfc687c`.
 
 **Rationale:** Stage 4459 establishes sparse neighbor journaling across a non-glyph cluster and an `IgnoreMarks` mark. GDEF supports additional independent mark filtering policies: `MarkAttachmentType` and `UseMarkFilteringSet`. Since sparse rollback pre-resolves PairPos endpoints, it must use the same policy-aware glyph traversal as execution for both policies.
 
